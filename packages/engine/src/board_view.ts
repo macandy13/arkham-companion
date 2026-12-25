@@ -569,6 +569,11 @@ export interface AgendaView {
    */
   doomCounted: number;
   threshold?: number;
+  /**
+   * Set when something else takes its doom (`CardStats.doomInstead`): the mythos phase places
+   * breaches, not doom, on The Chariot · VII.
+   */
+  doomInstead?: true;
   /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */
   number?: DeckNumber;
 }
@@ -2051,7 +2056,7 @@ function agendaView(
   agenda: CardInstance,
   number: DeckNumber | undefined,
 ): AgendaView {
-  const { imageSrc, encounterCode } = cardStats(ctx.cards, agenda.code);
+  const { imageSrc, encounterCode, doomInstead } = cardStats(ctx.cards, agenda.code);
   const threshold = agendaThreshold(ctx, state, agenda);
   return {
     id: agenda.id,
@@ -2061,6 +2066,7 @@ function agendaView(
     doom: agenda.tokens.doom ?? 0,
     doomCounted: doomTowards(state, agenda.id),
     ...(threshold === undefined ? {} : { threshold }),
+    ...(doomInstead === undefined ? {} : { doomInstead: true }),
     ...(number === undefined ? {} : { number }),
   };
 }

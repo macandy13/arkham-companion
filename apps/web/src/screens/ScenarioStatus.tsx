@@ -100,8 +100,8 @@ export function ScenarioStatus({
  * - "Scenario" and the side the game's difficulty plays with as the kicker, its name as the title;
  * - on the page the cards set aside and the victory points so far (`BoardView.victoryPoints`);
  * - one row per symbol token at the page's print size, the token beside its printed text, since
- *   on the card they stay too small to read on a tablet, then a row per key with where it is
- *   (`ScenarioKeys`, MC8.12b);
+ *   on the card they stay too small to read on a tablet, headed "Chaos tokens" when the keys'
+ *   section follows them (`ScenarioKeys`, MC8.12b: each key with where it is and its Move pill);
  * - the scenario's named counters among those values, each changed in its − / + bubble
  *   (`ScenarioCounterRows`, MH.7d);
  * - in a campaign game, the lines and tallies the players write in the campaign log
@@ -159,6 +159,8 @@ function ScenarioDetails({
       >
         <ScenarioCounterRows board={board} />
       </CardStats>
+      {/* Headed only once the keys' section follows, so a key never reads as one more token. */}
+      {reference && board.keys.length > 0 && <h3>{t('header.reference')}</h3>}
       {reference && <ReferenceRows reference={reference} printed={printed} />}
       <ScenarioKeys board={board} />
       <HandWrittenLog board={board} />

@@ -20,7 +20,7 @@ import type {
   InvestigatorId,
   InvestigatorSeat,
   LoggedEvent,
-  ProposedChange,
+  StepProposal,
   ReplaceInvestigator,
   Rejection,
   ScenarioOutcome,
@@ -134,12 +134,18 @@ interface OpenCampaign {
 
 /**
  * One resolution of the ended game's scenario and what it would write into the campaign log
- * (`campaign.proposeResolution` for that outcome): the log changes in the order the resolution
- * lists them, then the trauma of the game's defeats.
+ * (`campaign.askResolution` for that outcome): the log changes in the order the resolution lists
+ * them, then the trauma of the game's defeats.
  */
 export interface ResolutionOption {
   outcome: ScenarioOutcome;
-  changes: readonly ProposedChange[];
+  /**
+   * The resolution's proposal for the players' `answers` to its questions so far: its next
+   * question, or its changes once every question it asks has an answer. A function because the
+   * changes can hang on the answers (Union and Disillusion's "Is Carl Sanford good?" leads to
+   * Resolution 2's steps or Resolution 3's), so they can't be worked out ahead.
+   */
+  propose: (answers: readonly number[]) => StepProposal;
 }
 
 /**
@@ -488,9 +494,25 @@ function pendingResolution(
     })),
     { kind: 'noResolution' },
   ];
-  const options = outcomes.flatMap((outcome) => {
-    const changes = campaign.proposeResolution(ctx, state, resolutions, outcome);
-    return changes ? [{ outcome, changes }] : [];
+  const options = outcomes.flatMap((outcome): ResolutionOption[] => {
+    const propose = (answers: readonly number[]) =>
+      campaign.askResolution(ctx, state, resolutions, outcome, answers);
+    const first = propose([]);
+    if (first === undefined) return [];
+    return [
+      {
+        outcome,
+        // Only the game and the outcome decide whether there is a proposal, never the answers.
+        propose: (answers) => {
+          const proposal = propose(answers);
+          if (proposal === undefined)
+            throw new Error(
+              `The resolution proposed nothing for the answers ${answers.join(', ')}`,
+            );
+          return proposal;
+        },
+      },
+    ];
   });
   // Only a game that ended with a resolution its scenario defines has anything to propose.
   if (!options.some((option) => campaign.sameOutcome(option.outcome, reached))) return undefined;

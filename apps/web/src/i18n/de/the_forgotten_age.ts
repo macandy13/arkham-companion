@@ -2,7 +2,8 @@ import type { CampaignTexts } from '../index';
 
 /**
  * The Forgotten Age's German strings: its name, its scenarios, the steps done by hand and its
- * log. The scenario and campaign titles stay English until the German printing's are checked.
+ * log. Card, scenario and campaign names are the German printing's, as ArkhamDB's German card
+ * data gives them.
  */
 export const theForgottenAgeTexts = {
   scenario: {
@@ -23,7 +24,7 @@ export const theForgottenAgeTexts = {
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
         goBackOrDestroy:
-          'Entscheidet gemeinsam. Zurück hinein (Auflösung 4): Spielt The Doom of Eztli ab seinem Aufbau neu; übernehmt nichts von dem oben fürs Kampagnenlogbuch Vorgeschlagenen, auch nicht die Striche unter Yigs Zorn, nur das Trauma dieses Spiels, und erhaltet keine Erfahrung; wer getötet oder wahnsinnig wurde, wählt einen neuen Ermittler; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Oder zerstört den Tempel (Auflösung 5): Notiert, dass ihr das Relikt der Zeitalter geborgen habt (ein Ermittler nimmt es in sein Deck, wo es nicht zur Deckgröße zählt); ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert, dass er noch lebt, mit seinem Schaden; macht für jeden Rachepunkt in der Siegpunktezone einen Strich unter Yigs Zorn und zehn weitere; jeder Ermittler erhält die Siegpunkte in der Siegpunktezone als Erfahrung; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck.',
+          'Entscheidet gemeinsam. Zurück hinein (Auflösung 4): Spielt „Das Verderben von Eztli“ ab seinem Aufbau neu; übernehmt nichts von dem oben fürs Kampagnenlogbuch Vorgeschlagenen, auch nicht die Striche unter Yigs Zorn, nur das Trauma dieses Spiels, und erhaltet keine Erfahrung; wer getötet oder wahnsinnig wurde, wählt einen neuen Ermittler; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Oder zerstört den Tempel (Auflösung 5): Notiert, dass ihr das Relikt der Zeitalter geborgen habt (ein Ermittler nimmt es in sein Deck, wo es nicht zur Deckgröße zählt); ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert, dass er noch lebt, mit seinem Schaden; macht für jeden Rachepunkt in der Siegpunktezone einen Strich unter Yigs Zorn und zehn weitere; jeder Ermittler erhält die Siegpunkte in der Siegpunktezone als Erfahrung; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck.',
         relicHolder:
           'Hat der Ermittler mit dem Relikt der Zeitalter aufgegeben, wählt Auflösung 1. Wurde er besiegt, wählt Auflösung 3.',
       },
@@ -60,9 +61,9 @@ export const theForgottenAgeTexts = {
         twoFewerCards:
           'Ichtaca tappt im Dunkeln: Jeder Ermittler beginnt dieses Szenario mit 2 Karten weniger auf der Starthand.',
         swapRelic:
-          'Ihr habt das verschwundene Relikt gefunden: Der Ermittler mit dem Relikt der Zeitalter (…A Device, of Some Sort) im Deck tauscht es gegen das Relikt der Zeitalter (Forestalling the Future).',
+          'Ihr habt das verschwundene Relikt gefunden: Der Ermittler mit dem Relikt der Zeitalter (… ein Gerät irgendeiner Art) im Deck tauscht es gegen das Relikt der Zeitalter (Es kommt der Zukunft zuvor).',
         removeRelic:
-          'Das Relikt ist verschwunden: Entfernt das Relikt der Zeitalter (Forestalling the Future) aus dem Spiel.',
+          'Das Relikt ist verschwunden: Entfernt das Relikt der Zeitalter (Es kommt der Zukunft zuvor) aus dem Spiel.',
         twoExtraResources:
           'Ihr habt Alejandro gerettet: Jeder Ermittler beginnt dieses Szenario mit 2 zusätzlichen Ressourcen.',
         noMulligan:
@@ -98,7 +99,7 @@ export const theForgottenAgeTexts = {
         canteenClue:
           'Jeder Ermittler mit einer Feldflasche beginnt dieses Szenario mit 1 Hinweis aus dem Vorrat.',
         reachedActTwo:
-          'Ihr habt Akt 2 schon erreicht: Rückt Akt 1 sofort vor, sodass seine andere Seite, The Winged Serpent, an der Mündung von K’n-yan im Spiel ist.',
+          'Ihr habt Akt 2 schon erreicht: Rückt Akt 1 sofort vor, sodass seine andere Seite, Die geflügelte Schlange, im Maul von K’n-yan im Spiel ist.',
       },
       resolution: {
         poisoned:
@@ -119,16 +120,26 @@ export const theForgottenAgeTexts = {
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
       },
     },
+    theCityOfArchives: {
+      setup: {
+        setAsideItems:
+          'Bevor ihr Starthände zieht, legt jeder Ermittler alle einzigartigen Gegenstand-Vorteile aus seinem Deck und Spielbereich beiseite, aus dem Spiel, und Alejandro Vela, wenn er in seinem Deck ist. Sie existieren in dieser Zeit nicht.',
+        captivity: 'Die Kreaturen befragen euch. Was entscheiden die Ermittler?',
+        cooperate: 'Kooperiert und erzählt den Kreaturen alles, was ihr wisst.',
+        resist: 'Weigert euch und leistet Widerstand gegen die Gefangenschaft.',
+      },
+    },
   },
   scenarios: {
-    theUntamedWilds: 'The Untamed Wilds',
-    theDoomOfEztli: 'The Doom of Eztli',
-    threadsOfFate: 'Threads of Fate',
-    theBoundaryBeyond: 'The Boundary Beyond',
-    heartOfTheEldersPartOne: 'Heart of the Elders, Teil 1',
-    heartOfTheEldersPartTwo: 'Heart of the Elders, Teil 2',
+    theUntamedWilds: 'Die ungezähmte Wildnis',
+    theDoomOfEztli: 'Das Verderben von Eztli',
+    threadsOfFate: 'Fäden des Schicksals',
+    theBoundaryBeyond: 'Die jenseitige Grenze',
+    heartOfTheEldersPartOne: 'Das Herz der Älteren, Teil 1',
+    heartOfTheEldersPartTwo: 'Das Herz der Älteren, Teil 2',
+    theCityOfArchives: 'Die Archivstadt',
   },
-  campaigns: { theForgottenAge: 'The Forgotten Age' },
+  campaigns: { theForgottenAge: 'Das vergessene Zeitalter' },
   story: {
     theForgottenAge: {
       interludes: {
@@ -139,6 +150,20 @@ export const theForgottenAgeTexts = {
         'the-drive-south': 'Die Fahrt nach Süden',
         'the-jungle-beckons': 'Der Ruf des Dschungels',
         'six-paths-known': 'Sechs bekannte Pfade',
+        'those-held-captive': 'Die Gefangenen',
+      },
+      thoseHeldCaptive: {
+        revealOneToken:
+          'Der Vorgang ging nach hinten los: Jeder Ermittler enthüllt einen zufälligen Chaosmarker. Älteres Zeichen oder +1: keine Folgen. Totenkopf oder jede andere Zahl: Nimm Außerkörperliche Erfahrung in dein Deck. Kultist, Schrifttafel, Älteres Wesen oder automatischer Fehlschlag: Nimm Außerkörperliche Erfahrung in dein Deck und nutze für den Rest der Kampagne Körper eines Yithianers als Ermittlerkarte.',
+        revealTwoTokens:
+          'Der Vorgang ging spektakulär nach hinten los: Jeder Ermittler enthüllt zwei zufällige Chaosmarker und handelt den ab, der in dieser Liste weiter unten steht. Älteres Zeichen oder +1: keine Folgen. Totenkopf oder jede andere Zahl: Nimm Außerkörperliche Erfahrung in dein Deck. Kultist, Schrifttafel, Älteres Wesen oder automatischer Fehlschlag: Nimm Außerkörperliche Erfahrung in dein Deck und nutze für den Rest der Kampagne Körper eines Yithianers als Ermittlerkarte.',
+        removeAlejandro:
+          'Ist Alejandro Vela im Deck eines Ermittlers, entfernt ihn für den Rest der Kampagne daraus.',
+        custodian: {
+          question: 'Kontrollierte ein Ermittler den Hüter, als „Die Archivstadt“ endete?',
+          controlled: 'Ja, ein Ermittler kontrollierte den Hüter.',
+          notControlled: 'Nein.',
+        },
       },
       sixPathsKnown: {
         jungleBeckons:
@@ -195,6 +220,17 @@ export const theForgottenAgeTexts = {
       alejandroIsMissing: { yes: 'Alejandro ist verschwunden.' },
       forgedABondWithIchtaca: { yes: 'Ihr habt mit Ichtaca ein Band geschmiedet.' },
       ichtacaIsInTheDark: { yes: 'Ichtaca tappt im Dunkeln.' },
+      tasksCompleted: 'Erledigte Aufgaben auf Szene 2',
+      cooperatedWithYithians: { yes: 'Ihr habt mit den Yithianern kooperiert.' },
+      resistedCaptivity: { yes: 'Ihr habt euch der Gefangenschaft widersetzt.' },
+      hadMemoriesExpunged: { yes: 'Eure Erinnerungen wurden gelöscht.' },
+      processWasPerfected: { yes: 'Der Vorgang wurde perfektioniert.' },
+      processWasSuccessful: { yes: 'Der Vorgang war erfolgreich.' },
+      processBackfired: { yes: 'Der Vorgang ging nach hinten los.' },
+      processBackfiredSpectacularly: { yes: 'Der Vorgang ging spektakulär nach hinten los.' },
+      alejandroRemembersEverything: { yes: 'Alejandro erinnert sich an alles.' },
+      alejandroIsSetAgainstYou: { yes: 'Alejandro ist gegen euch.' },
+      theWayIsShut: { yes: 'Der Weg ist versperrt: kein Mulligan im nächsten Szenario.' },
     },
   },
 } satisfies CampaignTexts;

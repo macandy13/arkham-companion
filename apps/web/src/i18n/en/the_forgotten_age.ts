@@ -116,6 +116,15 @@ export const theForgottenAgeTexts = {
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
       },
     },
+    theCityOfArchives: {
+      setup: {
+        setAsideItems:
+          'Before drawing opening hands, each investigator sets aside, out of play, every unique Item asset from their deck and play area, and Alejandro Vela if he is in their deck. They do not exist in this time period.',
+        captivity: 'The creatures question you. What do the investigators decide?',
+        cooperate: 'Cooperate and tell the creatures everything you know.',
+        resist: 'Refuse and resist captivity.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'The Untamed Wilds',
@@ -124,6 +133,7 @@ export const theForgottenAgeTexts = {
     theBoundaryBeyond: 'The Boundary Beyond',
     heartOfTheEldersPartOne: 'Heart of the Elders, Part 1',
     heartOfTheEldersPartTwo: 'Heart of the Elders, Part 2',
+    theCityOfArchives: 'The City of Archives',
   },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -137,6 +147,21 @@ export const theForgottenAgeTexts = {
         'the-drive-south': 'The Drive South',
         'the-jungle-beckons': 'The Jungle Beckons',
         'six-paths-known': 'Six Paths Known',
+        'those-held-captive': 'Those Held Captive',
+      },
+      thoseHeldCaptive: {
+        revealOneToken:
+          'The process backfired: each investigator reveals a random chaos token. Elder sign or +1: no ill effects. Skull or any other number: add Out of Body Experience to your deck. Cultist, tablet, elder thing or auto-fail: add Out of Body Experience to your deck, and use the Body of a Yithian as your investigator card for the rest of the campaign.',
+        revealTwoTokens:
+          'The process backfired spectacularly: each investigator reveals two random chaos tokens and resolves the one lower on this list. Elder sign or +1: no ill effects. Skull or any other number: add Out of Body Experience to your deck. Cultist, tablet, elder thing or auto-fail: add Out of Body Experience to your deck, and use the Body of a Yithian as your investigator card for the rest of the campaign.',
+        removeAlejandro:
+          'If Alejandro Vela is in an investigator’s deck, remove him from it for the rest of the campaign.',
+        custodian: {
+          question:
+            'Was The Custodian under an investigator’s control when The City of Archives ended?',
+          controlled: 'Yes, an investigator controlled The Custodian.',
+          notControlled: 'No.',
+        },
       },
       sixPathsKnown: {
         jungleBeckons:
@@ -190,6 +215,17 @@ export const theForgottenAgeTexts = {
       alejandroIsMissing: { yes: 'Alejandro is missing.' },
       forgedABondWithIchtaca: { yes: 'You forged a bond with Ichtaca.' },
       ichtacaIsInTheDark: { yes: 'Ichtaca is in the dark.' },
+      tasksCompleted: 'Tasks completed on act 2',
+      cooperatedWithYithians: { yes: 'You cooperated with the Yithians.' },
+      resistedCaptivity: { yes: 'You resisted captivity.' },
+      hadMemoriesExpunged: { yes: 'You had your memories expunged.' },
+      processWasPerfected: { yes: 'The process was perfected.' },
+      processWasSuccessful: { yes: 'The process was successful.' },
+      processBackfired: { yes: 'The process backfired.' },
+      processBackfiredSpectacularly: { yes: 'The process backfired spectacularly.' },
+      alejandroRemembersEverything: { yes: 'Alejandro remembers everything.' },
+      alejandroIsSetAgainstYou: { yes: 'Alejandro is set against you.' },
+      theWayIsShut: { yes: 'The way is shut: no mulligan in the next scenario.' },
     },
   },
 } satisfies CampaignTexts;

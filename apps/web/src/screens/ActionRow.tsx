@@ -21,6 +21,7 @@ export type ActionIcon =
   | 'investigate'
   | 'move'
   | 'clue'
+  | 'key'
   | 'resign'
   | 'parley'
   | 'cardAction'
