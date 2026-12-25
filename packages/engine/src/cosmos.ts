@@ -291,6 +291,7 @@ export function handleConnectFromCosmos(
       id: position.direction,
       label: `decision.cosmosSide.${position.direction}${position.atCost ? 'AtCost' : ''}`,
       target: position.nextTo,
+      place: { mapId: position.mapId, at: position.at, ...(position.atCost && { priced: true }) },
       commands: [{ ...cmd, nextTo: position.nextTo, at: position.at }],
     })),
   });

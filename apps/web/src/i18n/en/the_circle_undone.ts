@@ -56,6 +56,72 @@ export const theCircleUndoneTexts = {
           'Any one investigator may add the Puzzle Box to their deck; it does not count toward deck size. Pick them, or take the Puzzle Box out of the list if nobody wants it.',
       },
     },
+    unionAndDisillusion: {
+      setup: {
+        missingPersons:
+          'Check "Missing Persons" in the campaign log. For each missing person whose profile is crossed off, remove their story asset and their Fate card from the game. Place the Fate card of each other one beneath the scenario reference card.',
+      },
+      resolution: {
+        isSanfordGood: {
+          question: 'Anette asks whether you believe Carl Sanford will use this power for good.',
+          yes: '“Yes.” (Resolution 2)',
+          no: '“No.” (Resolution 3)',
+        },
+        removeCultistTokens:
+          'If act 3, Beyond the Mist (v. II), advanced: remove every [cultist] token from the chaos bag for the rest of the campaign.',
+        removePuzzleBox:
+          "If an investigator's deck contains the Puzzle Box, remove it from that deck.",
+        missingPersons:
+          'Check "Missing Persons" in the campaign log. For each missing person who disappeared into the mist, whose trail you are on, and who left the island alive, record next to their profile that they are alive; any one investigator may add their story asset to their deck (it does not count toward deck size). Record each other one who was in the game as dead.',
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
+    beforeTheBlackThrone: {
+      whatMustBeDone: {
+        prompt: 'What Must Be Done: the investigators may choose',
+        pipers: 'Join the pipers in their dance (Resolution 2)',
+        barrier: 'Weave a barrier against Azathoth (Resolution 3)',
+        blackBook: 'Neither: turn to the Black Book (Resolution 4)',
+      },
+      setup: {
+        emptySpace:
+          'Lay a facedown card from the top of the lead investigator’s deck on each empty space of the map.',
+        pathWinds:
+          'Place 1 resource on the scenario reference card for each tally mark next to “the path winds before you” in the campaign log.',
+      },
+      resolution: {
+        finalChoice: {
+          question:
+            'Keziah’s Black Book offers a way out: sign it with your blood and take a new secret name. The investigators must decide:',
+          sign: '“It must be done.” (This will doom you.)',
+          refuse: '“I refuse!” (This will doom the universe.)',
+        },
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
+    inTheClutchesOfChaos: {
+      resolution: {
+        anettesFate: {
+          question:
+            'Anette Mason is free of the spirit that possessed her. The investigators must decide:',
+          alone: '“You’ve done enough harm. We’ll handle this from here.”',
+          askForHelp: '“We will need your help to fix this.”',
+          underArrest:
+            '“You are under arrest.” (Only if an investigator has the Detective, Police or Agency trait.)',
+          learnSpells:
+            '“Then teach me how to be stronger.” (Only if an investigator has the Sorcerer, Miskatonic or Scholar trait.)',
+        },
+        sanfordsFate: {
+          question: 'Carl Sanford is defeated. The investigators must decide:',
+          alone: '“You’ve done enough harm. We’ll handle this from here.”',
+          askForHelp: '“We will need your help to fix this.”',
+          underArrest:
+            '“You are under arrest.” (Only if an investigator has the Detective, Police or Agency trait.)',
+          seizeControl:
+            '“You don’t deserve to lead us.” (Only if an investigator has the Sorcerer, Silver Twilight or Cultist trait.)',
+        },
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
@@ -64,6 +130,9 @@ export const theCircleUndoneTexts = {
     theSecretName: 'The Secret Name',
     theWagesOfSin: 'The Wages of Sin',
     forTheGreaterGood: 'For the Greater Good',
+    unionAndDisillusion: 'Union and Disillusion',
+    inTheClutchesOfChaos: 'In the Clutches of Chaos',
+    beforeTheBlackThrone: 'Before the Black Throne',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -73,6 +142,7 @@ export const theCircleUndoneTexts = {
         'the-price-of-progress': 'The Price of Progress',
         'tell-the-lodge': 'The Lodge Asks About the Witches',
         'the-inner-circle': 'The Inner Circle',
+        'twist-of-fate': 'Twist of Fate',
         'the-point-of-no-return': 'The Point of No Return',
       },
       yourFate: {
@@ -110,6 +180,7 @@ export const theCircleUndoneTexts = {
         give: 'Give Mr. Sanford everything you have found.',
         lie: 'Tell him you have nothing to show. (You are lying.)',
       },
+      twistOfFate: { upgradeDecks: 'Each investigator spends experience on deck upgrades.' },
       pointOfNoReturn: {
         question:
           'This is a point of no return: you will not get the chance to change your mind later. The investigators must decide:',
@@ -147,8 +218,32 @@ export const theCircleUndoneTexts = {
       keptTheirMementosHidden: { yes: 'The investigators kept their mementos hidden.' },
       sidedWithTheLodge: { yes: 'The investigators sided with the Lodge.' },
       sidedWithTheCoven: { yes: 'The investigators sided with the coven.' },
+      trueWorkOfTheLodgeHasBegun: {
+        yes: 'The true work of the Silver Twilight Lodge has begun.',
+      },
+      carlSanfordPossessesTheSecretsOfTheUniverse: {
+        yes: 'Carl Sanford possesses the secrets of the universe.',
+      },
+      anetteMasonIsPossessedByEvil: { yes: 'Anette Mason is possessed by evil.' },
+      continuedAlone: { yes: 'The investigators continued alone.' },
+      askedAnetteForAssistance: { yes: 'The investigators asked Anette for assistance.' },
+      arrestedAnette: { yes: 'The investigators arrested Anette.' },
+      anetteTaughtYouTheSpellsOfOld: { yes: 'Anette taught you the spells of old.' },
+      askedSanfordForAssistance: { yes: 'The investigators asked Sanford for assistance.' },
+      arrestedSanford: { yes: 'The investigators arrested Sanford.' },
+      assumedControlOfTheSilverTwilightLodge: {
+        yes: 'The investigators assumed control of the Silver Twilight Lodge.',
+      },
+      doomDrawsEverCloser: { yes: 'Doom draws ever closer.' },
+      azathothDevouredTheUniverse: { yes: 'Azathoth devoured the universe.' },
+      azathothSlumbers: { yes: 'Azathoth slumbers… for now.' },
+      leadInvestigatorJoinedThePipers: {
+        yes: 'The lead investigator has joined the pipers of Azathoth.',
+      },
+      signedTheBlackBook: { yes: 'The investigators signed the Black Book of Azathoth.' },
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
+      pathWindsBeforeYou: 'The Path Winds Before You',
     },
   },
 } satisfies CampaignTexts;

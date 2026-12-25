@@ -26,6 +26,7 @@ import { CardPatterns } from './CardPatterns';
 import { EnemyToken } from './EnemyToken';
 import { LocationTile, type TilePiece } from './LocationTile';
 import { Pawn } from './Pawn';
+import { EmptySpaceTile } from './EmptySpaceTile';
 import { FreePlaceTile } from './FreePlaceTile';
 import { LaneShade, MapLane } from './MapLane';
 import {
@@ -360,6 +361,7 @@ function MapDrawing({
   const drawing = withLanes(
     drawingBox([
       ...Object.values(cells),
+      ...map.emptySpace,
       ...free.map(({ cell }) => cell),
       ...lanes.flatMap(({ head, slot }) => (onPickPlace ? [head, slot] : [head])),
     ]),
@@ -404,6 +406,13 @@ function MapDrawing({
                 </marker>
                 <CardPatterns />
               </defs>
+              {map.emptySpace.map((cell) => (
+                <EmptySpaceTile
+                  key={`${cell.column}:${cell.row}`}
+                  cell={cell}
+                  label={t('map.emptySpace')}
+                />
+              ))}
               {lanes.flatMap((lane) => {
                 const owner = owners.find(({ id }) => id === lane.investigator);
                 return owner

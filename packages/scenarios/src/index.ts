@@ -187,6 +187,42 @@ export {
 export { forTheGreaterGood } from './for_the_greater_good/scenario';
 export { greaterGoodResolutions } from './for_the_greater_good/resolutions';
 export {
+  FATE_GEISTS,
+  GEIST_TRAP_CELL,
+  MISSING_PERSONS_CARDS,
+  UNION_AND_DISILLUSION_CODES,
+  UNION_AND_DISILLUSION_RESOLUTIONS,
+  UNION_AND_DISILLUSION_SETS,
+  UNVISITED_ISLE_MAP,
+  UNVISITED_ISLES,
+  unionAndDisillusionCardDefs,
+  unionAndDisillusionCards,
+  unionAndDisillusionOwnCardDefs,
+} from './union_and_disillusion/cards';
+export { unionAndDisillusion } from './union_and_disillusion/scenario';
+export { unionAndDisillusionResolutions } from './union_and_disillusion/resolutions';
+export {
+  CLUTCHES_OF_CHAOS_CODES,
+  CLUTCHES_OF_CHAOS_RESOLUTIONS,
+  CLUTCHES_OF_CHAOS_SETS,
+  clutchesOfChaosCardDefs,
+  clutchesOfChaosCards,
+  clutchesOfChaosOwnCardDefs,
+} from './in_the_clutches_of_chaos/cards';
+export { ARKHAM_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
+export { clutchesOfChaosResolutions } from './in_the_clutches_of_chaos/resolutions';
+export {
+  BLACK_THRONE_CODES,
+  WHAT_MUST_BE_DONE_DECISION,
+  BLACK_THRONE_RESOLUTIONS,
+  BLACK_THRONE_SETS,
+  blackThroneCardDefs,
+  blackThroneCards,
+  blackThroneOwnCardDefs,
+} from './before_the_black_throne/cards';
+export { COSMOS_MAP, beforeTheBlackThrone } from './before_the_black_throne/scenario';
+export { blackThroneResolutions } from './before_the_black_throne/resolutions';
+export {
   RIVER_OF_BLOOD_CODES,
   RIVER_OF_BLOOD_RESOLUTIONS,
   RIVER_OF_BLOOD_SETS,

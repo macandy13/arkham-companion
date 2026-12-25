@@ -179,6 +179,17 @@ export function drawWithoutReplacement<T>(
   return { drawn, left };
 }
 
+/**
+ * Every way to choose `count` different items of `items`, each in the items' order ("choose 2
+ * different locations"): none when there are fewer than `count`, one empty choice for 0.
+ */
+export function combinations<T>(items: readonly T[], count: number): T[][] {
+  if (count === 0) return [[]];
+  return items.flatMap((item, index) =>
+    combinations(items.slice(index + 1), count - 1).map((rest) => [item, ...rest]),
+  );
+}
+
 /** `value` as a list: itself when it is one, else a list of just it ("a zone or several zones"). */
 export function asArray<T>(value: T | readonly T[]): readonly T[] {
   return isList(value) ? value : [value];
@@ -187,4 +198,15 @@ export function asArray<T>(value: T | readonly T[]): readonly T[] {
 /** Narrows `T | readonly T[]`, which `Array.isArray` alone doesn't for a readonly list. */
 function isList<T>(value: T | readonly T[]): value is readonly T[] {
   return Array.isArray(value);
+}
+
+/**
+ * Every non-empty selection of `items`, largest first, each keeping `items`' order and, within a
+ * size, in the order of their first differing item ("any number of their keys": all of them, then
+ * each but one, …, then each alone).
+ */
+export function nonEmptySubsets<T>(items: readonly T[]): T[][] {
+  return range(items.length)
+    .map((missing) => items.length - missing)
+    .flatMap((size) => combinations(items, size));
 }

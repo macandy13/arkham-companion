@@ -499,7 +499,9 @@ function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step
  * `events`, then the defeats they cause by changing an investigator's health or sanity
  * (`limitDefeatEvents`) or an enemy's health (`healthDefeatEvents`), as defeat is checked
  * constantly, then the tokens sealed on cards that have left play back into the bag
- * (`releasedFromCardsOutOfPlay`); returns all of them, for their triggers.
+ * (`releasedFromCardsOutOfPlay`), then the keys of the cards that have left play (`keysLeftPlayEvents`):
+ * an enemy's to the investigator the group names as its cause, or to its location, another card's
+ * to its location; returns all of them, for their triggers.
  */
 function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]): Event[] {
   emit(resolution, events);

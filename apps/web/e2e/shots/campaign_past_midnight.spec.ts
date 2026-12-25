@@ -2,7 +2,8 @@ import { expect, test } from '../fixtures/test';
 import { openStoredCampaign, pastMidnightEvents, rolandBanks } from '../fixtures/saved_campaigns';
 
 // The Devourer Below after The Midnight Masks ended past midnight (coding guidelines §3): the
-// setup preview names the discard the players do by hand, and the game asks for it as it starts.
+// setup preview names the discard the players do by hand, and the game asks for it at the table
+// as it starts, after the opening hands.
 
 test('the by-hand discard of a game set up past midnight', async ({ page }) => {
   await openStoredCampaign(page, 'Zealot – past midnight', (id) =>
@@ -15,9 +16,16 @@ test('the by-hand discard of a game set up past midnight', async ({ page }) => {
     'Each player discards 2 random cards from their opening hand.',
   );
   await preview.getByRole('button', { name: 'Start game' }).click();
+  // The opening hands come first: the discard is from them.
+  const atTheTable = page.getByRole('dialog', { name: 'At the table' });
+  await atTheTable
+    .filter({ has: page.getByRole('group', { name: 'Roland Banks' }) })
+    .getByRole('button', { name: 'Done' })
+    .click();
 
-  const asked = page.getByRole('dialog', {
-    name: 'Each player discards 2 random cards from their opening hand.',
-  });
-  await expect(asked.getByRole('button', { name: /Done at the table/ })).toBeVisible();
+  await expect(
+    atTheTable.getByRole('checkbox', {
+      name: 'Each player discards 2 random cards from their opening hand.',
+    }),
+  ).toBeVisible();
 });
