@@ -209,7 +209,16 @@ export function answerCommands(state: GameState, command: Command): readonly Com
   if (command.type !== 'ResolveDecision') return [];
   const chosen = optionCommands(state, command);
   const margin = answeredMargin(state, command);
-  return margin === undefined ? chosen : chosen.flatMap((entry) => withMargin(entry, margin));
+  return margin === undefined ? chosen : applyMargin(chosen, margin);
+}
+
+/**
+ * `entries` with the answered test's `margin` applied to each (`withMargin`): an outcome's
+ * commands, or a revealed chaos token's effects ("For each point you fail by, remove 1 breach from
+ * the current act", `tokenEffectCommands`).
+ */
+export function applyMargin(entries: readonly Command[], margin: number): Command[] {
+  return entries.flatMap((entry) => withMargin(entry, margin));
 }
 
 /**

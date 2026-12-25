@@ -758,28 +758,41 @@ function withDifficultyChanges(
  * investigator discards 1 card at random") is deferred the same way, so it
  * repeats itself after the answer instead of repeating the whole choice.
  */
+/** `effects`, each to resolve later against the state then, in its own `ResolveEffect`. */
+function deferred(effects: readonly AbilityEffect[], opened: OpenedWindow): ResolveEffect[] {
+  return effects.map((outcome) => ({
+    type: 'ResolveEffect',
+    effect: outcome,
+    opened,
+    ...(pickedRef(outcome) === undefined ? {} : { picks: true }),
+  }));
+}
+
+/**
+ * A test's outcome entries, each deferred (`ResolveEffect`) except a margin entry
+ * (`ForEachPoint`, `ByMargin`), which stays itself for the answer's margin to expand
+ * (`applyMargin`) with what it holds deferred. A test's outcomes and a revealed chaos token's
+ * effects (`tokenEffectCommands`) resolve this way.
+ */
+export function deferredOutcomes(
+  effects: readonly AbilityEffect[],
+  opened: OpenedWindow,
+): Command[] {
+  return effects.map((outcome): Command => {
+    if (outcome.type === 'ForEachPoint')
+      return { ...outcome, commands: deferredOutcomes(outcome.commands, opened) };
+    if (outcome.type === 'ByMargin') {
+      const tiers = outcome.tiers.map((tier) => ({
+        ...tier,
+        commands: deferredOutcomes(tier.commands, opened),
+      }));
+      return { ...outcome, tiers };
+    }
+    return deferred([outcome], opened)[0]!;
+  });
+}
+
 function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unknown {
-  const defer = (effects: readonly AbilityEffect[]): ResolveEffect[] =>
-    effects.map((outcome) => ({
-      type: 'ResolveEffect',
-      effect: outcome,
-      opened,
-      ...(pickedRef(outcome) === undefined ? {} : { picks: true }),
-    }));
-  // A margin entry stays itself for `answerCommands` to expand: what it holds is deferred.
-  const deferOutcomes = (effects: readonly AbilityEffect[]): unknown[] =>
-    effects.map((outcome) => {
-      if (outcome.type === 'ForEachPoint')
-        return { ...outcome, commands: deferOutcomes(outcome.commands) };
-      if (outcome.type === 'ByMargin') {
-        const tiers = outcome.tiers.map((tier) => ({
-          ...tier,
-          commands: deferOutcomes(tier.commands),
-        }));
-        return { ...outcome, tiers };
-      }
-      return defer([outcome])[0];
-    });
   if (effect.type === 'RequestDecision') {
     const options = effect.decision.options.map((option) => ({
       ...option,
@@ -788,19 +801,19 @@ function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unkn
         if (inner.type === 'TestSkill') return withDeferredOutcomes(inner, opened);
         return repeatedRef(inner) === undefined && pickedRef(inner) === undefined
           ? inner
-          : defer([inner])[0];
+          : deferred([inner], opened)[0];
       }),
     }));
     return { ...effect, decision: { ...effect.decision, options } };
   }
   // "Then, …" after drawing several cards resolves only after all of them, against the state then.
   if (effect.type === 'DrawEncounterCards' && effect.then !== undefined)
-    return { ...effect, then: defer(effect.then) };
+    return { ...effect, then: deferred(effect.then, opened) };
   if (effect.type !== 'TestSkill') return effect;
   return {
     ...effect,
-    onPass: deferOutcomes(effect.onPass),
-    onFail: deferOutcomes(effect.onFail),
+    onPass: deferredOutcomes(effect.onPass, opened),
+    onFail: deferredOutcomes(effect.onFail, opened),
   };
 }
 

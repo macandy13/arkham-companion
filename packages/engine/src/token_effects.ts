@@ -1,10 +1,10 @@
 import { assertNever } from '@arkham/util';
-import { conditionHolds } from './abilities/resolve';
+import { conditionHolds, deferredOutcomes } from './abilities/resolve';
 import type { OpenedWindow } from './abilities/windows';
 import { cardStats, type EngineContext } from './cards';
 import type { RevealRules, SkillTestContext } from './skill_modifiers';
-import type { Command, ResolveEffect } from './commands';
-import { answerOutcome, pendingDecision } from './decisions';
+import type { Command } from './commands';
+import { answerOutcome, applyMargin, pendingDecision } from './decisions';
 import {
   isSymbolToken,
   pickReferenceSide,
@@ -26,14 +26,15 @@ import type { Decision, GameState, SkillTestOutcome } from './state';
  * is the test's: the window names the tested card, the tester ("you") and their location ("your
  * location"). Nothing for an answer that is not to one investigator's test, or that lists no
  * revealed tokens. A token treated as another resolves the other's effects
- * (`ResolveDecision.resolved`).
+ * (`ResolveDecision.resolved`). "For each point you fail by" (`ForEachPoint`, `ByMargin`) reads
+ * the answer's margin, as a test's own outcomes do (`applyMargin`).
  */
 export function tokenEffectCommands(
   ctx: EngineContext,
   state: GameState,
   command: Command,
   timing: TokenEffect['timing'],
-): ResolveEffect[] {
+): Command[] {
   if (command.type !== 'ResolveDecision') return [];
   const tokens = command.resolved ?? command.revealed;
   if (tokens === undefined) return [];
@@ -42,17 +43,17 @@ export function tokenEffectCommands(
   const opened = decision && testWindow(state, decision, outcome);
   if (opened === undefined) return [];
   const side = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)];
-  return tokens.filter(isSymbolToken).flatMap((token) =>
-    (side?.[token]?.effects ?? [])
-      .filter((effect) => effect.timing === timing && applies(ctx, state, effect, outcome, opened))
-      .flatMap((effect) =>
-        effect.effects.map((each): ResolveEffect => ({
-          type: 'ResolveEffect',
-          effect: each,
-          opened,
-        })),
-      ),
-  );
+  // Without a margin in the answer, a fail counts as one by 1, as for a test's own outcomes.
+  const margin = command.margin ?? (outcome === 'fail' ? 1 : 0);
+  return tokens
+    .filter(isSymbolToken)
+    .flatMap((token) =>
+      (side?.[token]?.effects ?? [])
+        .filter(
+          (effect) => effect.timing === timing && applies(ctx, state, effect, outcome, opened),
+        )
+        .flatMap((effect) => applyMargin(deferredOutcomes(effect.effects, opened), margin)),
+    );
 }
 
 /** The window a token effect of `decision`'s test resolves in, or none for a group's test. */

@@ -1989,6 +1989,19 @@ export function placeBreachesAtRandom(count: TokenAmount): PlaceBreachesAtRandom
   return { type: 'PlaceBreachesAtRandom', count };
 }
 
+/** "Remove `amount` breaches from" a card ("from the current act"), back to the pool. */
+export function removeBreachesFrom(card: RelativeCard, amount: TokenAmount): AbilityEffect {
+  return tokenMove('breach', amount, { card }, 'pool');
+}
+
+/**
+ * "The current act": of each act deck only the current card is in play (`isInPlay`), so the one
+ * act in play, and with several act decks the one the lead picks.
+ */
+export function currentAct(): PickedCard {
+  return { ref: 'pick', among: eachInPlay({ typeCode: 'act' }), chooser: 'lead' };
+}
+
 /** "Resolve an incursion at [location]" (`ResolveIncursion`), such as `resolveIncursion(yourLocation())`. */
 export function resolveIncursion(location: RelativeCard): AbilityEffect {
   return { type: 'ResolveIncursion', locationId: location };
