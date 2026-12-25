@@ -19,12 +19,14 @@ const RETURN_TO_THE_UNTAMED_WILDS_SET = encounterSetCode('return_to_the_untamed_
 export const RETURN_TO_THE_UNTAMED_WILDS_CODE = cardCode('53016');
 
 /**
- * The scenario card, which the setup keeps next to the agenda deck for its rule "Forced - After a
+ * The scenario card, which asks to be attached to the scenario reference card as a reminder; the
+ * setup keeps it next to the agenda deck instead, as the board has no place on the reference card,
+ * for its rule "Forced - After a
  * successful exploration ends: Shuffle the top card of the encounter deck into the exploration
  * deck." Its other rule, the Expedition Camp's "check your supplies" from any location, is the
  * players' (the camp's ability is played from its details).
  */
-const returnToTheUntamedWildsCard: CardStats = scenarioCard({
+export const returnToTheUntamedWildsCard: CardStats = scenarioCard({
   code: RETURN_TO_THE_UNTAMED_WILDS_CODE,
   name: 'Return to The Untamed Wilds',
   set: RETURN_TO_THE_UNTAMED_WILDS_SET,

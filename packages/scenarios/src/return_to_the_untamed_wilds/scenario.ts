@@ -49,8 +49,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
  * Return to box's exceptions, as its scenario card lists them. The exploration deck is River
  * Canyon and 1 of each pair of [[Jungle]] locations at random, without treacheries, so the
  * treacheries the original deck took stay in the encounter deck; the Doomed Expedition replaces
- * the Expedition. The scenario card waits next to the agenda deck as the reminder of its rules
- * and shuffles the top encounter card into the exploration deck after each successful
+ * the Expedition. The scenario card waits next to the agenda deck (the card asks to be attached
+ * to the reference card, which the board has no place on) and shuffles the top encounter card into the exploration deck after each successful
  * exploration. Chaos bags, reference card, agendas, acts and resolutions are The Untamed Wilds'.
  */
 export const returnToTheUntamedWilds: ScenarioDefinition = {

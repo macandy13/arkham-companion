@@ -57,6 +57,7 @@ import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
+import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
@@ -424,7 +425,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   {
     campaign: 'Return to The Forgotten Age',
     pack: 'rttfa',
-    cards: returnToTheForgottenAgeEncounterCardDefs,
+    cards: [...returnToTheForgottenAgeEncounterCardDefs, returnToTheUntamedWildsCard],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

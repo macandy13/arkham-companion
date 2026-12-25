@@ -400,7 +400,7 @@ function treachery({
   };
 }
 
-/** The printed values of a Return to scenario card whose rules for the scenario the game runs. */
+/** The printed values of a Return to scenario card, whose rules for the scenario's duration the game runs. */
 export interface ScenarioCardOptions {
   code: string;
   name: string;
@@ -410,7 +410,8 @@ export interface ScenarioCardOptions {
   /**
    * The rules it adds "for the duration of this scenario" (Return to The Untamed Wilds' forced
    * shuffle after a successful exploration), which fire while the setup keeps it next to the
-   * agenda deck as the reminder the card asks for.
+   * agenda deck. The card asks to be attached to the scenario reference card as a reminder; the
+   * board has no place on the reference card, so the agenda deck stands in for it.
    */
   abilities: readonly Ability[];
 }

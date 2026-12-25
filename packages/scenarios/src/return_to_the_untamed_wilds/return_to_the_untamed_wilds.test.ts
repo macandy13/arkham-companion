@@ -104,7 +104,7 @@ describe('Return to The Untamed Wilds setup', () => {
     }
   });
 
-  it('shuffles the Doomed Expedition in instead of the Expedition, and every Snake Bite with it', () => {
+  it('shuffles the Doomed Expedition in instead of the Expedition, and the treacheries the original exploration deck took', () => {
     const state = started();
 
     expect(copiesIn(state, encounterDeck, 'Best-Laid Plans')).toBe(3);
@@ -112,9 +112,11 @@ describe('Return to The Untamed Wilds setup', () => {
     expect(copiesIn(state, encounterDeck, 'Lost in the Wilds')).toBe(0);
     expect(copiesIn(state, encounterDeck, 'Low on Supplies')).toBe(0);
     expect(copiesIn(state, encounterDeck, 'Snake Bite')).toBe(3);
+    expect(copiesIn(state, encounterDeck, 'Overgrowth')).toBe(2);
+    expect(copiesIn(state, encounterDeck, 'Arrows from the Trees')).toBe(2);
   });
 
-  it('keeps the Return to scenario card next to the agenda deck, with the tank at the Expedition Camp', () => {
+  it('keeps the Return to scenario card next to the agenda deck in place of the reference card, with the tank at the Expedition Camp', () => {
     const state = started();
 
     expect(namesIn(state, nextToDeck('agenda'))).toEqual(['Return to The Untamed Wilds']);
