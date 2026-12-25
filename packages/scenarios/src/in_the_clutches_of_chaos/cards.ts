@@ -28,6 +28,7 @@ import {
   type CardDb,
   type CardStats,
   type LocationSymbol,
+  type TokenX,
 } from '@arkham/engine';
 import { setBuilders } from '../card_builders';
 import { DEATHS_DOORSTEP_SETS, deathsDoorstepOwnCardDefs } from '../at_deaths_doorstep/cards';
@@ -123,6 +124,18 @@ const ANETTE_POSSESSED: AbilityCondition = {
 
 /** The opposite of `ANETTE_POSSESSED`: Carl Sanford's version. */
 const notAnettePossessed: AbilityCondition = { kind: 'not', condition: ANETTE_POSSESSED };
+
+/**
+ * "The total amount of doom and breaches on your location" (the scenario reference card's skull,
+ * Terror Unleashed's X).
+ */
+export const DOOM_AND_BREACHES_HERE: TokenX = {
+  kind: 'total',
+  of: [
+    { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
+    { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
+  ],
+};
 
 /** One Arkham neighbourhood; the two versions of each print the same name and symbols. */
 function neighbourhood(
@@ -348,7 +361,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
         { max: 0 },
         whenRevealed(placeBreachesOn(yourLocation(), 1)),
       ),
-      whenRevealed(takeDividedWounds({ tokens: ['doom', 'breach'], on: yourLocation() })),
+      whenRevealed(takeDividedWounds(DOOM_AND_BREACHES_HERE)),
     ],
   }),
   secrets.enemy({

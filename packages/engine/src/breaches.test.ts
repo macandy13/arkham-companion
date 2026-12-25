@@ -191,7 +191,15 @@ describe('a breach on your location if it has none, then damage or horror by its
         { max: 0 },
         whenRevealed(placeBreachesOn(yourLocation(), 1)),
       ),
-      whenRevealed(takeDividedWounds({ tokens: ['doom', 'breach'], on: yourLocation() })),
+      whenRevealed(
+        takeDividedWounds({
+          kind: 'total',
+          of: [
+            { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
+            { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
+          ],
+        }),
+      ),
     ],
   });
 

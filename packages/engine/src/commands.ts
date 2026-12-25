@@ -722,22 +722,14 @@ export interface TakeDamageAndHorror extends AskedByCard {
  * investigator takes `total` damage and horror between them, split as they choose. It asks them
  * once (`dividedWoundsDecision`) for the damage and horror they keep, which add up to at most
  * `total`: any split, less what their assets take (Rules Reference, "Damage/Horror"), leaves
- * them any such pair, so one question covers both. Then a direct `TakeDamageAndHorror` places
- * them. A `total` of 0 takes nothing.
+ * them such a pair, so one question covers both. Then a direct `TakeDamageAndHorror` places
+ * them. A `total` of 0 takes nothing. Card data may write the total as an X read from the table
+ * as the ability resolves (`AbilityDividedWounds`).
  */
 export interface TakeDividedWounds extends AskedByCard {
   type: 'TakeDividedWounds';
   investigatorId: InvestigatorId;
-  total: number | TokensOnCard;
-}
-
-/**
- * A count read from the table as a command resolves: the tokens of every kind in `tokens` on the
- * card `on`, added up ("X is the total amount of doom and breaches on your location").
- */
-export interface TokensOnCard {
-  tokens: readonly TokenKind[];
-  on: InstanceId;
+  total: number;
 }
 
 /**

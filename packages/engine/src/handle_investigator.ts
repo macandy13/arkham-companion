@@ -1,4 +1,4 @@
-import { sum, withoutKey } from '@arkham/util';
+import { withoutKey } from '@arkham/util';
 import { requireLocationInPlay } from './board';
 import { cardStats, resolveValue, type EngineContext } from './cards';
 import type {
@@ -17,7 +17,6 @@ import type {
   SwapPlaces,
   TakeDamageAndHorror,
   TakeDividedWounds,
-  TokensOnCard,
 } from './commands';
 import { investigatorLeavesEvents, woundEvents } from './elimination';
 import { engageEvents } from './engagement';
@@ -305,17 +304,10 @@ function woundsDecision(
  */
 export function handleTakeDividedWounds(state: GameState, cmd: TakeDividedWounds): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  const total = typeof cmd.total === 'number' ? cmd.total : tokensOnCard(state, cmd.total);
-  if (!Number.isInteger(total) || total < 0)
-    throw new CommandRejected({ code: 'invalidWounds', damage: total, horror: 0 });
-  if (total === 0) return [];
-  return requestDecision(state, dividedWoundsDecision(cmd, investigator.id, total));
-}
-
-/** The tokens of each kind `count` names on its card, added up; none on a card not in the game. */
-function tokensOnCard(state: GameState, count: TokensOnCard): number {
-  const card = state.cards[count.on];
-  return sum(count.tokens.map((token) => card?.tokens[token] ?? 0));
+  if (!Number.isInteger(cmd.total) || cmd.total < 0)
+    throw new CommandRejected({ code: 'invalidWoundsTotal', total: cmd.total });
+  if (cmd.total === 0) return [];
+  return requestDecision(state, dividedWoundsDecision(cmd, investigator.id, cmd.total));
 }
 
 /**
