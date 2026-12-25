@@ -42,7 +42,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] Anette Mason (alert, hunter), Carl Sanford (hunter, retaliate), the Lodge Enforcer and the Witness of Chaos show their printed values and keywords.
 - [ ] The Lodge Enforcer spawns on the location with the most breaches (the Silver Twilight Lodge when no location has any), the Witness of Chaos on the one with the fewest: the app places them, and asks only between tied locations. The Witness of Chaos's breach is placed by hand.
 - [ ] Striking Fear's Rotting Remains, Frozen in Fear and Dissonant Voices resolve in the app.
-- [ ] Chaos Manifest, Primordial Gateway, Terror Unleashed, Secrets of the Beyond, Toil and Trouble and the other sets' treacheries the game doesn't run wait on the "do this by hand" page.
+- [ ] Chaos Manifest tests willpower (3) and on a fail places 1 breach on as many different random locations as the test failed by.
+- [ ] Primordial Gateway, Terror Unleashed, Secrets of the Beyond, Toil and Trouble and the other sets' treacheries the game doesn't run wait on the "do this by hand" page.
 
 **Chaos tokens**
 
