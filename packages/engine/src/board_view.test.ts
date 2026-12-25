@@ -350,7 +350,7 @@ describe('a skill test whose drawn cultist places doom the skull counts', () => 
    * reference card whose cultist (0) places 1 doom on her location as it comes out and reveals another
    * token, and whose skull is -X, X the doom on her location.
    */
-  const { context, state } = newGame()
+  const aliceInTheStudy = newGame()
     .withDifficulty('standard')
     .withReferenceCard({
       easyStandard: {
@@ -373,7 +373,8 @@ describe('a skill test whose drawn cultist places doom the skull counts', () => 
       skills: { willpower: 3, intellect: 3, combat: 1, agility: 4 },
     })
     .withChaosBag(['cultist', 'skull'])
-    .start();
+    .withTurnOf(alice);
+  const { context, state } = aliceInTheStudy.start();
   const investigation = { skill: 'intellect', difficulty: 2, action: 'investigate' } as const;
 
   it.each<{ order: string; tokens: ChaosToken[] }>([
@@ -385,10 +386,11 @@ describe('a skill test whose drawn cultist places doom the skull counts', () => 
     expect(result).toMatchObject({ skill: 1, outcome: 'fail' });
   });
 
-  it('suggests the same fail for alice’s pending investigation, which the play tester answers by', () => {
-    const asked = stateAfter(context, state, { type: 'Investigate', investigatorId: alice });
+  it('suggests the same fail for alice’s pending investigation, the suggestion the play tester answers with', () => {
+    const table = PlayTable.start(aliceInTheStudy);
+    table.investigate(alice, { result: 'open' });
 
-    const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, {
+    const suggestion = suggestSkillTest(table.ctx, table.state, table.state.pending[0]!, {
       tokens: ['cultist', 'skull'],
     });
 
