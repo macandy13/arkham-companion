@@ -22,4 +22,15 @@ export const DUNWICH_STORY = {
    * House Always Wins, R4), which Interlude I, Armitage's Fate, reads.
    */
   unconsciousForSeveralHours: 'unconsciousForSeveralHours',
+  /**
+   * "The O'Bannion gang has a bone to pick with the investigators." (The House Always Wins, R1, R2
+   * and R4).
+   */
+  oBannionGangHasABoneToPick: 'oBannionGangHasABoneToPick',
+  /** "Dr. Francis Morgan was kidnapped." (The House Always Wins, every ending but R2). */
+  francisMorganKidnapped: 'francisMorganKidnapped',
+  /** "The investigators rescued Dr. Francis Morgan." (The House Always Wins, R2). */
+  rescuedFrancisMorgan: 'rescuedFrancisMorgan',
+  /** "Naomi has the investigators' back." (The House Always Wins, R3). */
+  naomiHasTheInvestigatorsBack: 'naomiHasTheInvestigatorsBack',
 } as const;

@@ -436,3 +436,13 @@ export {
 } from './extracurricular_activity/cards';
 export { extracurricularActivity } from './extracurricular_activity/scenario';
 export { extracurricularActivityResolutions } from './extracurricular_activity/resolutions';
+export {
+  CLOVER_CLUB,
+  HOUSE_ALWAYS_WINS_CODES,
+  HOUSE_ALWAYS_WINS_RESOLUTIONS,
+  HOUSE_ALWAYS_WINS_SETS,
+  theHouseAlwaysWinsCardDefs,
+  theHouseAlwaysWinsCards,
+} from './the_house_always_wins/cards';
+export { theHouseAlwaysWins } from './the_house_always_wins/scenario';
+export { theHouseAlwaysWinsResolutions } from './the_house_always_wins/resolutions';
