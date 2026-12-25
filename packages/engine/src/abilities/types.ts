@@ -754,7 +754,9 @@ export type CountedToken =
  * - `actNumber` / `agendaNumber`: the current act's or agenda's number;
  * - `sealedOnYou`: how many `token`s are sealed on the investigator taking the test ("X is 1
  *   more than the number of [blood] tokens sealed on your investigator", Blood Money);
- * - `vengeance`: the vengeance points in the victory display (The Forgotten Age).
+ * - `vengeance`: the vengeance points in the victory display (The Forgotten Age);
+ * - `total`: the Xs of `of` added up, for an X that counts things of different kinds ("X is the
+ *   total amount of doom and breaches on your location", In the Clutches of Chaos).
  */
 export type TokenX =
   | { kind: 'count'; of: RepeatedRef }
@@ -762,7 +764,8 @@ export type TokenX =
   | { kind: 'doomInPlay' }
   | { kind: 'actNumber' | 'agendaNumber' }
   | { kind: 'sealedOnYou'; token: ChaosToken }
-  | { kind: 'vengeance' };
+  | { kind: 'vengeance' }
+  | { kind: 'total'; of: readonly TokenX[] };
 
 /**
  * A number on the table a `valueOf` condition reads:

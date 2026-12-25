@@ -5,12 +5,17 @@ import {
   emptyState,
   execute,
   instanceId,
+  investigatorId,
   neighbours,
   placeDoomOnAgenda,
   placeTokens,
   scenario,
+  PlayTable,
+  skillTestSuggestion,
   type CampaignLog,
   type CardCode,
+  type TokenHolder,
+  type Difficulty,
   type GameState,
   type InstanceId,
   type ResolutionId,
@@ -464,6 +469,100 @@ describe('In the Clutches of Chaos reference card', () => {
         tokens?.elderThing?.modifier,
         tokens?.cultist?.revealsAnother !== undefined,
       ]).toEqual([tablet, elderThing, true]);
+    },
+  );
+});
+
+describe('In the Clutches of Chaos chaos tokens in play', () => {
+  /**
+   * The tank alone in Southside, set up standalone on `difficulty` (seed 1), with exactly
+   * `breaches` breaches and `doom` doom on Southside, whatever the setup's random breaches were.
+   */
+  function tankInSouthside({
+    difficulty,
+    breaches,
+    doom,
+  }: {
+    difficulty: Difficulty;
+    breaches: number;
+    doom: number;
+  }): { table: PlayTable; southside: InstanceId } {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      difficulty,
+      investigators: investigatorSeats(1),
+    });
+    const southside = table.state.investigators[0]!.locationId!;
+    // A move of no tokens is refused, and the setup may have left Southside without breaches.
+    const place = (
+      token: 'breach' | 'doom',
+      amount: number,
+      from: TokenHolder,
+      to: TokenHolder,
+    ) => {
+      if (amount > 0) table.play({ type: 'MoveTokens', token, amount, from, to });
+    };
+    place('breach', table.state.cards[southside]?.tokens.breach ?? 0, { card: southside }, 'pool');
+    place('breach', breaches, 'pool', { card: southside });
+    place('doom', doom, 'pool', { card: southside });
+    return { table, southside };
+  }
+
+  it.each<{ difficulty: Difficulty; value: number }>([
+    { difficulty: 'standard', value: -3 },
+    { difficulty: 'hard', value: -4 },
+  ])(
+    'makes the skull $value on $difficulty with 1 doom and 2 breaches on Southside',
+    ({ difficulty, value }) => {
+      const { table, southside } = tankInSouthside({ difficulty, breaches: 2, doom: 1 });
+      const test = {
+        investigatorId: table.state.investigators[0]!.id,
+        skill: 'intellect',
+        difficulty: 2,
+        locationId: southside,
+      } as const;
+
+      const suggestion = skillTestSuggestion(ctx, table.state, test, { tokens: ['skull'] });
+
+      expect(suggestion.trace.find(({ source }) => source.kind === 'chaosToken')?.change).toBe(
+        value,
+      );
+    },
+  );
+
+  it.each<{ before: number; after: number }>([
+    { before: 1, after: 2 },
+    { before: 2, after: 3 },
+    { before: 3, after: 3 },
+  ])(
+    'leaves $after breaches on Southside as the cultist comes out of an investigation there with $before',
+    ({ before, after }) => {
+      const { table, southside } = tankInSouthside({
+        difficulty: 'standard',
+        breaches: before,
+        doom: 0,
+      });
+
+      table.investigate(investigatorId('tank'), { result: 'open' });
+      table.resolveTest('pass', { revealed: ['cultist', '0'] });
+
+      expect(table.state.cards[southside]?.tokens.breach).toBe(after);
+    },
+  );
+
+  it.each<{ result: 'pass' | 'fail'; placed: number }>([
+    { result: 'fail', placed: 1 },
+    { result: 'pass', placed: 0 },
+  ])(
+    'places $placed breach on a random location as the elder thing comes out of an investigation that is a $result',
+    ({ result, placed }) => {
+      const { table } = tankInSouthside({ difficulty: 'standard', breaches: 0, doom: 0 });
+      const breachesBefore = totalBreaches(table.state);
+
+      table.investigate(investigatorId('tank'), { result: 'open' });
+      table.resolveTest(result, { revealed: ['elderThing'] });
+
+      expect(totalBreaches(table.state) - breachesBefore).toBe(placed);
     },
   );
 });

@@ -438,6 +438,8 @@ function tokenX(ctx: EngineContext, state: GameState, x: TokenX, opened: WindowV
     }
     case 'vengeance':
       return vengeanceInDisplay(ctx, state);
+    case 'total':
+      return sum(x.of.map((each) => tokenX(ctx, state, each, opened)));
     default:
       return assertNever(x);
   }
