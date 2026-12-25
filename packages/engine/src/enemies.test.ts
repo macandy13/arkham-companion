@@ -1801,6 +1801,24 @@ describe('SpawnEnemy with a location enemies cannot spawn at', () => {
     expect(zoneOf(after, ghoul)).toEqual(atLocation(attic));
   });
 
+  it('offers the hall and the attic, not the gates, for a spawn text the engine cannot read', () => {
+    const { context, state } = aliceAt(hall)
+      .withCard(ghoul, unreadableSpawnGhoulCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(after.pending[0]?.options.map((option) => option.id)).toEqual([
+      'hall',
+      'attic',
+      'byHand',
+    ]);
+  });
+
   it('spawns a ghoul alice draws in the hall as usual, engaged with her', () => {
     const { context, state } = aliceAt(hall).withCard(ghoul, ghoulCard, setAside).start();
 

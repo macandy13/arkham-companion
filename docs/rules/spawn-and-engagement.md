@@ -16,7 +16,8 @@
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location enemies cannot spawn at › spawns an acolyte with "Spawn - Any empty location" in the attic, passing over the empty gates`](../../packages/engine/src/enemies.test.ts#L1745)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location enemies cannot spawn at › spawns a hunter engaged with prey "Most clues" with bob in the hall, as alice with more clues stands at the gates`](../../packages/engine/src/enemies.test.ts#L1764)
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location enemies cannot spawn at › spawns a ghoul with "Spawn - Gates. Otherwise, Attic" in the attic`](../../packages/engine/src/enemies.test.ts#L1789)
-  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location enemies cannot spawn at › spawns a ghoul alice draws in the hall as usual, engaged with her`](../../packages/engine/src/enemies.test.ts#L1804)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location enemies cannot spawn at › offers the hall and the attic, not the gates, for a spawn text the engine cannot read`](../../packages/engine/src/enemies.test.ts#L1804)
+  Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a location enemies cannot spawn at › spawns a ghoul alice draws in the hall as usual, engaged with her`](../../packages/engine/src/enemies.test.ts#L1822)
   Test: [`packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts › For the Greater Good's enemies and agenda 2 › discards $enemy a card effect spawns at the Lodge Gates ($log): enemies cannot spawn there`](../../packages/scenarios/src/for_the_greater_good/for_the_greater_good.test.ts#L319)
 - No legal location: the enemy is discarded instead.
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › discards the enemy when the named location is not in play`](../../packages/engine/src/enemies.test.ts#L212)
@@ -57,7 +58,7 @@
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › asks between the locations tied for the most clues`](../../packages/engine/src/enemies.test.ts#L1540)
   - "Any empty [[Trait]] location" (Waterfront Civilian) takes only the empty ones among them.
     Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy with a filtered spawn instruction › spawns "Any empty Woods location" in the Woods location without an enemy`](../../packages/engine/src/enemies.test.ts#L1501)
-- "X. Otherwise, Y." (Jeremiah Pierce): Y only when X gives no location in play.
+- "X. Otherwise, Y." (Jeremiah Pierce): Y only when X gives no location in play that the enemy may spawn at.
 - An enemy is either engaged (in an investigator's threat area, which counts as that investigator's location and moves with them) or unengaged at a location.
 - A **ready, unengaged** enemy engages as soon as it shares a location with an investigator: when it spawns there, moves there, or an investigator moves in.
   Test: [`packages/engine/src/enemies.test.ts › SpawnEnemy › produces a move and an engagement`](../../packages/engine/src/enemies.test.ts#L136)
