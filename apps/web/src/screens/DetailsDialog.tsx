@@ -25,6 +25,14 @@ export interface OpenDecision {
 export interface DecisionHost {
   decision: OpenDecision | undefined;
   setHosted: (hosted: boolean) => void;
+  /**
+   * Whether the players pick the decision's answer on the map, and the switch to start or stop
+   * it (`DecisionDialog`'s `picking` and `onPicking`): a hosting dialog lowers for it as the
+   * screen's own would, since the act's action that draws from the Cosmos asks where the drawn
+   * card connects from inside the act's dialog.
+   */
+  picking?: boolean;
+  onPicking?: (picking: boolean) => void;
 }
 
 /** The game screen's `DecisionHost`; without it (a details dialog alone) a dialog hosts nothing. */
@@ -39,6 +47,9 @@ export interface HostedDecision {
    * that raises one (a fight, an evasion, an investigation, an engagement that provokes).
    */
   host: () => void;
+  /** The screen's picking on the map (`DecisionHost.picking`), while the dialog hosts. */
+  picking: boolean;
+  onPicking?: ((picking: boolean) => void) | undefined;
 }
 
 /**
@@ -63,6 +74,8 @@ export function useDecisionHost(): HostedDecision {
       setHosting(true);
       setHosted?.(true);
     },
+    picking: hosting && shared?.picking === true,
+    onPicking: hosting ? shared?.onPicking : undefined,
   };
 }
 
@@ -97,7 +110,7 @@ export function DetailsDialog({
   const { t } = useTranslation();
   // Lowered belongs to one decision, so the next opens raised, as the screen's dialog does.
   const [loweredFor, setLoweredFor] = useState<DecisionId>();
-  const { decision } = hosted;
+  const { decision, picking, onPicking } = hosted;
   // One `CardDialog` in both cases, so the same `<dialog>` stays open while its page changes.
   if (!decision)
     return (
@@ -124,10 +137,13 @@ export function DetailsDialog({
       drawn={own ? drawn : undefined}
       {...decisionHeading(t, board, view)}
       onCancel={(event) => event.preventDefault()}
-      lowered={loweredFor === id}
-      onLower={(to) => setLoweredFor(to ? id : undefined)}
+      lowered={loweredFor === id || picking}
+      onLower={(to) => {
+        setLoweredFor(to ? id : undefined);
+        if (!to) onPicking?.(false);
+      }}
     >
-      <DecisionPage key={id} board={board} decision={view} />
+      <DecisionPage key={id} board={board} decision={view} {...(onPicking ? { onPicking } : {})} />
     </CardDialog>
   );
 }

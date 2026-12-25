@@ -87,6 +87,7 @@ export {
   type SecondEncounterPilesView,
   type EnemyAction,
   type EnemyCardEffectsView,
+  type CosmosCardView,
   type EnemyStatsView,
   type EnemyView,
   type InvestigatorView,

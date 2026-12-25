@@ -57,7 +57,10 @@ import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
+<<<<<<< HEAD
 import { returnToTheDoomOfEztliCardDefs } from './return_to_the_doom_of_eztli/cards';
+=======
+>>>>>>> origin/main
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 
@@ -426,6 +429,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   {
     campaign: 'Return to The Forgotten Age',
     pack: 'rttfa',
+<<<<<<< HEAD
     cards: [
       ...returnToTheForgottenAgeEncounterCardDefs,
       returnToTheUntamedWildsCard,
@@ -434,6 +438,9 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
         (card) => card.encounterCode !== DOOM_OF_EZTLI_SETS.eztli,
       ),
     ],
+=======
+    cards: [...returnToTheForgottenAgeEncounterCardDefs, returnToTheUntamedWildsCard],
+>>>>>>> origin/main
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
