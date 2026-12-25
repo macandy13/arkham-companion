@@ -294,11 +294,15 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
       const cathedral = instanceId(`${returnTo.metropolitanCathedral}#1`);
       const temples = original.templesOfTenochtitlanDoom;
       const table = rolandsTurnAt(seedWithNewCathedral, cathedral, instanceId(`${temples}#1`));
-      table.gainResources(roland, resources - 5);
+      const rolandsStartingResources = 5;
+      table.gainResources(roland, resources - rolandsStartingResources);
 
       const exploreAction = 1;
       if (explores) table.useCardAction(roland, cathedral, exploreAction);
-      else expect(() => table.useCardAction(roland, cathedral, exploreAction)).toThrow();
+      else
+        expect(() => table.useCardAction(roland, cathedral, exploreAction)).toThrow(
+          `the condition of action ${exploreAction} of ${cathedral}`,
+        );
 
       expect(table.state.cards[cathedral]?.code).toBe(
         explores ? temples : returnTo.metropolitanCathedral,
@@ -320,7 +324,10 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
       table.takeHorror(roland, horror);
 
       if (explores) table.useCardAction(roland, coyoacan);
-      else expect(() => table.useCardAction(roland, coyoacan)).toThrow();
+      else
+        expect(() => table.useCardAction(roland, coyoacan)).toThrow(
+          `the condition of action 0 of ${coyoacan}`,
+        );
 
       expect(table.state.cards[coyoacan]?.code).toBe(explores ? woods : returnTo.coyoacan);
     },
