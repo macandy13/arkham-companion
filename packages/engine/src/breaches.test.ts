@@ -4,8 +4,10 @@ import {
   blankAct,
   blankAgenda,
   blankLocation,
+  blankTreachery,
   execute,
   fixed,
+  forEachPoint,
   instanceId,
   investigatorId,
   newGame,
@@ -13,11 +15,13 @@ import {
   placeBreachesOn,
   placeDoomOnAgenda,
   placeTokens,
+  skillTest,
   whenAdvanced,
+  whenRevealed,
   type LocationsPickedAtRandom,
   type ScaledValue,
 } from './index';
-import { answer, stateAfter } from '../test/utils';
+import { answer, resolveRevelation, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -131,6 +135,40 @@ describe('ResolveIncursion', () => {
 
     expect(incursion.meta.incursions).toEqual([rivertown]);
     expect(nextPhase.meta.incursions).toBeUndefined();
+  });
+});
+
+describe('breaches placed at random for each point a test fails by', () => {
+  const manifest = instanceId('manifest');
+  /** A treachery testing willpower (3); each point failed by places 1 breach at random. */
+  const manifestTreachery = blankTreachery('manifest_treachery', {
+    abilities: [
+      whenRevealed(skillTest('willpower', 3, { onFail: [forEachPoint(placeBreachesAtRandom(1))] })),
+    ],
+  });
+
+  it('places 1 breach on each of 3 different random locations as alice fails by 3', () => {
+    const { context, state } = arkham()
+      .withCard(manifest, manifestTreachery, { kind: 'encounterDeck' })
+      .start();
+
+    const result = execute(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'DrawCard', investigatorId: alice, from: { kind: 'encounterDeck' } },
+        resolveRevelation('manifest'),
+      ),
+      { ...answer('test:manifest', 'fail'), margin: 3 },
+    );
+
+    const picks = result.events.filter(
+      (event): event is LocationsPickedAtRandom => event.type === 'LocationsPickedAtRandom',
+    );
+    expect(picks.map(({ locationIds }) => new Set(locationIds).size)).toEqual([3]);
+    for (const id of picks[0]!.locationIds)
+      expect(result.state.cards[id]!.tokens).toEqual({ breach: 1 });
   });
 });
 

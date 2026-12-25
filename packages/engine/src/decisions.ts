@@ -278,8 +278,8 @@ function withMargin(entry: Command, margin: number): Command[] {
 
 /**
  * `command` with its amount multiplied by `margin`, for an effect that is an amount (damage,
- * horror, clues, doom), also when deferred as a card's effect (`ResolveEffect`); undefined for
- * any other.
+ * horror, clues, doom, breaches on random locations), also when deferred as a card's effect
+ * (`ResolveEffect`); undefined for any other.
  */
 function timesMargin(command: Command, margin: number): Command | undefined {
   if (command.type === 'ResolveEffect') {
@@ -296,6 +296,12 @@ function timesMargin(command: Command, margin: number): Command | undefined {
     case 'MoveTokens':
       return typeof command.amount === 'number'
         ? { ...command, amount: command.amount * margin }
+        : undefined;
+    // "Place 1 breach on X different random locations": one pick of X, never X picks of one,
+    // which could land on the same location twice.
+    case 'PlaceBreachesAtRandom':
+      return typeof command.count === 'number'
+        ? { ...command, count: command.count * margin }
         : undefined;
     default:
       return undefined;
