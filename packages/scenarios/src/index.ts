@@ -302,6 +302,21 @@ export {
 } from './return_to_heart_of_the_elders_part_one/cards';
 export { returnToHeartOfTheEldersPartOne } from './return_to_heart_of_the_elders_part_one/scenario';
 export {
+  RETURN_TO_HEART_OF_THE_ELDERS_PART_TWO_CODES,
+  returnToHeartOfTheEldersPartTwoCardDefs,
+  returnToHeartOfTheEldersPartTwoCards,
+} from './return_to_heart_of_the_elders_part_two/cards';
+export { returnToHeartOfTheEldersPartTwo } from './return_to_heart_of_the_elders_part_two/scenario';
+export {
+  RETURN_TO_THE_CITY_OF_ARCHIVES_CODES,
+  returnToTheCityOfArchivesCardDefs,
+  returnToTheCityOfArchivesCards,
+} from './return_to_the_city_of_archives/cards';
+export {
+  returnToTheCityOfArchives,
+  returnToTheCityOfArchivesResolutions,
+} from './return_to_the_city_of_archives/scenario';
+export {
   RETURN_TO_THREADS_OF_FATE_CODES,
   returnToThreadsOfFateCardDefs,
   returnToThreadsOfFateCards,

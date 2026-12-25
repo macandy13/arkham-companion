@@ -1,7 +1,7 @@
 # Playtest: In the Clutches of Chaos
 
 A checklist for playing _In the Clutches of Chaos_ (scenario VII of _The Circle Undone_) and Interlude IV, _Twist of Fate_, at the table with the app, from the setup in Southside to the tally marks of "the path winds before you".
-It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app picks Anette Mason's or Carl Sanford's version from the log, one of the two versions of each of six neighbourhoods at random and the setup's breaches by the player count, and runs the agenda's breaches instead of doom with every incursion, act 1's hand-on of its breaches and its boss's spawn, act 2's objective, the enemies' printed values and keywords, the rounds, the resolutions with their question, the reference card's skull, cultist and elder thing, and the interlude. Act 1's forced spend-and-advance, the tablet's breach removal, the locations' fast abilities and actions (South Church's resign runs in the app), the bosses' abilities, the spawns on the most or fewest breaches and every treachery of the scenario's own sets are done by hand (follow-up #2317). Note what felt fiddly, so the automation picks the right cards first.
+It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app picks Anette Mason's or Carl Sanford's version from the log, one of the two versions of each of six neighbourhoods at random and the setup's breaches by the player count, and runs the agenda's breaches instead of doom with every incursion, act 1's hand-on of its breaches and its boss's spawn, act 2's objective, the enemies' printed values and keywords, the rounds, the resolutions with their question, the reference card's tokens, and the interlude. Act 1's forced spend-and-advance, the locations' fast abilities and actions (South Church's resign runs in the app), the bosses' abilities, the spawns on the most or fewest breaches and every treachery of the scenario's own sets are done by hand (follow-up #2317). Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -28,7 +28,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 1, Dark Knowledge**
 
-- [ ] The act needs 3 clues per investigator; as soon as the team holds them, spend them and advance by hand (the app offers it but doesn't force it).
+- [ ] The act needs 3 clues per investigator; as soon as the team holds them between them, the app spends them and advances the act on its own; when one gain takes two or more of you past it, spend them at once with the act's Advance, which asks who pays.
 - [ ] The locations' abilities that remove breaches, from a location or the act, are done by hand with the token bubble, and so are those that place a clue on a random location.
 - [ ] As it advances, the boss spawns at Hangman's Hill (Anette) or the Silver Twilight Lodge (Carl), and every breach on act 1 moves onto act 2.
 
@@ -47,7 +47,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 **Chaos tokens**
 
 - [ ] The tablet and elder thing show -2/-3 on Easy and Standard, -3/-4 on Hard and Expert; the skull counts the doom and breaches on your location (1 more on Hard and Expert).
-- [ ] The cultist reveals another token and places 1 breach on your location while it holds fewer than 3; a failed test with the elder thing places 1 breach on a random location. The tablet's removal of breaches from the act is done by hand.
+- [ ] The cultist reveals another token and places 1 breach on your location while it holds fewer than 3; a failed test with the elder thing places 1 breach on a random location. A failed test with the tablet removes 1 breach from the act for each point it failed by.
 
 **The end**
 

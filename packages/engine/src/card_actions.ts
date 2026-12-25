@@ -6,7 +6,10 @@ import {
   advanceBySpendingCluesAtRoundEnd,
   conditionHolds,
   effectOrigin,
+  eachInvestigator,
+  leadDecides,
   whenTokensOnSelf,
+  type Ability,
   type AbilityCondition,
   type AbilityEffect,
   type AbilityStep,
@@ -25,7 +28,7 @@ import {
 import type { ClueSpend, ExploreTarget, UseCardAction } from './commands';
 import { locationOf } from './enemies';
 import type { CardActionUsed, CommandDeferred, TokensChanged } from './events';
-import type { CardCode, InstanceId, InvestigatorId } from './ids';
+import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from './ids';
 import { activeInvestigator, cluePaymentsAt, findInvestigator } from './investigators';
 import { currentCardIds, requireCard, theOnlyCopy } from './lookup';
 import { cluesHeldForObjective, objectiveLocations } from './abilities/objectives';
@@ -288,6 +291,52 @@ function advanceBySpendingClues(clues: ScaledValue, location: CardCode | undefin
 }
 
 /**
+ * "When the investigators have collected the requisite number of clues, they must immediately
+ * spend them and advance": as soon as a clue placed on an investigator brings the clues they hold
+ * between them to `clues`, they spend them as a group and the act advances. The players split a
+ * group spend as they choose, so the app spends on its own only while there is nothing to choose
+ * (they hold exactly `clues`, or one of them holds them all); when one gain takes them past it
+ * with clues on several investigators, they spend with the act's own action, which asks who pays.
+ * Clues placed on several investigators at once open the window once each, so this is read again
+ * as each resolves (an option offered only while it holds, `ChoiceOption.when`, applies without
+ * asking): the first spends and advances, and the next finds the act gone.
+ */
+function advanceAsSoonAsHeld(act: CardCode, clues: ScaledValue): Ability {
+  const heldWithoutSplit: AbilityCondition = {
+    kind: 'allOf',
+    conditions: [
+      { kind: 'currentCard', deck: 'act', codes: [act] },
+      { kind: 'valueOf', value: { kind: 'groupClues' }, min: clues },
+      {
+        kind: 'anyOf',
+        conditions: [
+          { kind: 'valueOf', value: { kind: 'groupClues' }, max: clues },
+          {
+            kind: 'countOf',
+            of: eachInvestigator({ holding: { token: 'clue', min: 1 } }),
+            max: 1,
+          },
+        ],
+      },
+    ],
+  };
+  return {
+    window: { on: 'tokensPlaced', token: 'clue', of: 'currentActOrAgenda' },
+    condition: heldWithoutSplit,
+    effects: [
+      leadDecides(decisionId('advanceAtOnce'), 'decision.advanceAtOnce', [
+        {
+          id: 'advance',
+          label: 'decision.advanceAtOnce',
+          when: heldWithoutSplit,
+          effects: [{ type: 'SpendCluesAsGroup', amount: clues }, advanceAct()],
+        },
+      ]),
+    ],
+  };
+}
+
+/**
  * `stats` with the ability or action its `advance` asks for added after its own, so the printed
  * actions keep their indices (`UseCardAction.action`): the spend-clues action, the round-end
  * question (`advanceBySpendingCluesAtRoundEnd`) or the objective on its own clues
@@ -304,6 +353,9 @@ export function withAdvance(stats: CardStats): CardStats {
           ...(stats.actions ?? []),
           advanceBySpendingClues(advance.clues, advance.location),
         ],
+        ...(advance.atOnce && {
+          abilities: [...(stats.abilities ?? []), advanceAsSoonAsHeld(stats.code, advance.clues)],
+        }),
       };
     case 'spendCluesAtRoundEnd': {
       const { decision, clues, location } = advance;

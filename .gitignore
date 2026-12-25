@@ -7,7 +7,7 @@ dist/
 # Local
 .env*
 *.tsbuildinfo
-packages/carddata/.cache/
+packages/carddata/.cache
 packages/play_tester/.runs/
 
 # Test output
