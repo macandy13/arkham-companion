@@ -19,7 +19,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 **Every scenario with a Return to scenario card**
 
 - [ ] The Return to scenario card lies next to the agenda deck in The Untamed Wilds, The Doom of Eztli, both parts of Heart of the Elders, Shattered Aeons and Turn Back Time; after each successful exploration the app shuffles the top encounter card into the exploration deck.
-- [ ] The encounter deck uses Doomed Expedition, Venomous Hate, Temporal Hunters and the Cult of Pnakotus instead of Expedition, Poisonous Venom, Temporal Flux and the Dark Cult.
+- [ ] The encounter deck uses Doomed Expedition, Venomous Hate, Temporal Hunters and the Cult of Pnakotus instead of Expedition, Yig's Venom, Temporal Flux and the Dark Cult.
 
 **Return to Threads of Fate**
 

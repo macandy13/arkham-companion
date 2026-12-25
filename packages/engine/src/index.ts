@@ -262,6 +262,7 @@ export {
   ifThereAre,
   thereAre,
   ifNoCandidate,
+  attachAtRandom,
   enemyWithMost,
   placeBreachesForEach,
   takeDividedWounds,
