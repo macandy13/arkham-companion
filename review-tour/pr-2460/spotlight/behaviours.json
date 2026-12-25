@@ -1,0 +1,29 @@
+{
+  "head": "3780ee4e8790f9fc97fb76a730d4beb23ff55d01",
+  "behaviours": [
+    {
+      "texts": [
+        "Return to The Forgotten Age",
+        "Return to The Untamed Wilds",
+        "Return to The Doom of Eztli",
+        "Return to Threads of Fate",
+        "Return to The Boundary Beyond",
+        "Return to Heart of the Elders, Part 1",
+        "Return to Heart of the Elders, Part 2",
+        "Return to The City of Archives",
+        "Return to The Depths of Yoth",
+        "Return to Shattered Aeons",
+        "Return to Turn Back Time"
+      ],
+      "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
+      "tablet": {
+        "before": "before-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png",
+        "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+      }
+    }
+  ]
+}
