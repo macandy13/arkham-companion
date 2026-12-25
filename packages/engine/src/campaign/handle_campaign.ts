@@ -2,6 +2,7 @@ import { duplicates } from '@arkham/util';
 import type { CardDb } from '../cards';
 import type {
   AdvanceScenario,
+  PlayNextScenario,
   ReplayScenario,
   CampaignCommand,
   RecordStory,
@@ -88,6 +89,8 @@ export function handleCommand(
       return handleJoinCampaign(ctx, log, command);
     case 'AdvanceScenario':
       return handleAdvanceScenario(log, command);
+    case 'PlayNextScenario':
+      return handlePlayNextScenario(log, command);
     case 'ReplayScenario':
       return handleReplayScenario(log, command);
     case 'CompleteInterlude':
@@ -209,6 +212,17 @@ function handleReplayScenario(log: CampaignLog, command: ReplayScenario): Campai
   const scenarioId = findCurrentScenarioId(log);
   if (scenarioId === undefined) throw new CampaignCommandRejected({ code: 'campaignComplete' });
   return [{ type: 'ScenarioPlayed', scenarioId, outcome: command.outcome, replayed: true }];
+}
+
+function handlePlayNextScenario(log: CampaignLog, command: PlayNextScenario): CampaignEvent[] {
+  const { scenarioId } = command;
+  const reached = log.scenarioIds.slice(0, log.position);
+  const ahead = log.scenarioIds.slice(log.position);
+  if (!ahead.includes(scenarioId))
+    throw new CampaignCommandRejected({ code: 'scenarioNotAhead', scenarioId });
+  if (ahead[0] === scenarioId) return [];
+  const scenarioIds = [...reached, scenarioId, ...ahead.filter((id) => id !== scenarioId)];
+  return [{ type: 'ScenarioOrderChanged', scenarioIds }];
 }
 
 function handleAdvanceScenario(log: CampaignLog, command: AdvanceScenario): CampaignEvent[] {

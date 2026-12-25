@@ -788,6 +788,81 @@ describe('proposeInterlude', () => {
   });
 });
 
+describe('findDueInterlude for an interlude after whichever of two scenarios came second', () => {
+  const armitagesFate = interludeId('armitages_fate');
+  const definition: CampaignDefinition = {
+    id: campaignDefinitionId('test_campaign'),
+    scenarios: [firstScenario, secondScenario],
+    chaosBag: { easy: [], standard: [], hard: [], expert: [] },
+    interludes: [
+      {
+        id: armitagesFate,
+        afterScenario: [firstScenario, secondScenario],
+        when: {
+          kind: 'allOf',
+          conditions: [
+            { kind: 'played', scenario: firstScenario },
+            { kind: 'played', scenario: secondScenario },
+          ],
+        },
+        steps: [],
+      },
+    ],
+    log: { notes: [], sheets: [] },
+  };
+
+  it.each([
+    { played: [firstScenario], due: undefined },
+    { played: [secondScenario], due: undefined },
+    { played: [firstScenario, secondScenario], due: armitagesFate },
+    { played: [secondScenario, firstScenario], due: armitagesFate },
+  ])('names $due after $played', ({ played, due }) => {
+    const log = makeCampaignLog({
+      playedScenarios: played.map((id) => ({
+        scenarioId: id,
+        outcome: { kind: 'noResolution' as const },
+      })),
+      position: played.length,
+    });
+
+    expect(campaign.findDueInterlude(definition, log)?.id).toBe(due);
+  });
+});
+
+describe('a prologue in which the players choose the first scenario', () => {
+  const choosingPrologue: InterludeDefinition = {
+    id: thePrologue,
+    steps: [
+      {
+        kind: 'decide',
+        questionKey: 'prologue.whichFirst',
+        options: [
+          { labelKey: 'prologue.first', steps: [{ kind: 'playNext', scenario: firstScenario }] },
+          { labelKey: 'prologue.second', steps: [{ kind: 'playNext', scenario: secondScenario }] },
+        ],
+      },
+    ],
+  };
+  const beforeAnyScenario = makeCampaignLog({ scenarioIds: [firstScenario, secondScenario] });
+
+  it('proposes to play the second scenario next once the players pick it', () => {
+    expect(campaign.proposeInterlude(beforeAnyScenario, choosingPrologue, [1])).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: { type: 'PlayNextScenario', scenarioId: secondScenario } },
+      ],
+    });
+  });
+
+  it('plays the second scenario first, then the first one, once written', () => {
+    const written = campaign.applyInterlude(campaignContext, beforeAnyScenario, choosingPrologue, [
+      { type: 'PlayNextScenario', scenarioId: secondScenario },
+    ]);
+
+    expect(written.log.scenarioIds).toEqual([secondScenario, firstScenario]);
+  });
+});
+
 describe('applyInterlude', () => {
   it('writes the confirmed commands and the interlude as played, each caused by it', () => {
     const written = campaign.applyInterlude(campaignContext, afterFirstScenario, interludeOf(), [

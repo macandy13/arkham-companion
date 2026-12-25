@@ -326,6 +326,46 @@ describe('AdvanceScenario', () => {
   });
 });
 
+describe('PlayNextScenario', () => {
+  /** A campaign of three scenarios, The Gathering already played. */
+  const afterTheGathering = startedCampaign(
+    { scenarioIds: ['the-gathering', 'the-midnight-masks', 'the-devourer-below'].map(scenarioId) },
+    { type: 'AdvanceScenario', outcome: { kind: 'noResolution' } },
+  );
+
+  it.each([
+    {
+      next: 'the-devourer-below',
+      order: ['the-gathering', 'the-devourer-below', 'the-midnight-masks'],
+    },
+    {
+      next: 'the-midnight-masks',
+      order: ['the-gathering', 'the-midnight-masks', 'the-devourer-below'],
+    },
+  ])('puts $next next after The Gathering, in the order $order', ({ next, order }) => {
+    const log = executeCommand(campaignContext, afterTheGathering, {
+      type: 'PlayNextScenario',
+      scenarioId: scenarioId(next),
+    }).log;
+
+    expect([log.scenarioIds, log.position]).toEqual([order, 1]);
+  });
+
+  it.each([
+    { scenario: 'the-gathering', why: 'already played' },
+    { scenario: 'the-untamed-wilds', why: 'not in the campaign' },
+  ])('rejects $scenario, $why', ({ scenario }) => {
+    expect(
+      campaignRejectionOf(() =>
+        handleCommand(campaignContext, afterTheGathering, {
+          type: 'PlayNextScenario',
+          scenarioId: scenarioId(scenario),
+        }),
+      ),
+    ).toEqual({ code: 'scenarioNotAhead', scenarioId: scenario });
+  });
+});
+
 describe('ReplayScenario', () => {
   const replay = { type: 'ReplayScenario', outcome: { kind: 'noResolution' } } as const;
 

@@ -1492,6 +1492,7 @@ export const appTexts = {
       lost: 'Die Kampagne endet: Die Ermittler haben verloren.',
       survived: 'Die Kampagne endet.',
     },
+    playNext: 'Spielt als Nächstes {{scenario}}.',
     replay:
       'Spielt dieses Szenario noch einmal ab seinem Aufbau: Sonst kommt nichts aus diesem Spiel ins Kampagnenlogbuch, und niemand erhält Erfahrung.',
     failed:
