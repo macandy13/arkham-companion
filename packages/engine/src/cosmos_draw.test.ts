@@ -263,6 +263,31 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     expect([...idsIn(after, cosmos)].sort()).toEqual(['dancers_mist', 'flight_into_oblivion']);
   });
 
+  it('hands the screen each drawn card and whether it connects, the Palace taking the cell above', () => {
+    const { context, state } = aliceAtIngress({ clues: 2, ingressAt: at(1, 1) })
+      .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(1, 0) })
+      .withCard(mist, rightOnly, cosmos)
+      .withCard(flight, aboveOnly, cosmos)
+      .start();
+
+    const drawn = stateAfter(context, state, {
+      type: 'DrawFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      count: 2,
+    });
+
+    const [decision] = boardView(context, drawn).decisions;
+    expect(decision?.cosmos?.['dancers_mist']).toMatchObject({
+      card: { id: mist },
+      connects: true,
+    });
+    expect(decision?.cosmos?.['flight_into_oblivion']).toMatchObject({
+      card: { id: flight },
+      connects: false,
+    });
+  });
+
   it('shifts the map down to connect above a location in the first row', () => {
     const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 0) })
       .withCard(flight, aboveOnly, cosmos)

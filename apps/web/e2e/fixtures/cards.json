@@ -113,5 +113,19 @@
     "pack_code": "core",
     "text": "Mock text for the screenshots, not the printed card.\n<b>Forced</b> – A mock effect after you enter the Hallway: nothing happens.",
     "back_text": "Mock text for the screenshots, not the printed card's back."
+  },
+  {
+    "code": "05336",
+    "name": "Dancer's Mist",
+    "type_code": "location",
+    "pack_code": "bbt",
+    "text": "Mock text for the screenshots, not the printed card.\n<b>Cosmos</b> – A mock instruction: connect to the right of your location."
+  },
+  {
+    "code": "05339",
+    "name": "Cosmic Gate",
+    "type_code": "location",
+    "pack_code": "bbt",
+    "text": "Mock text for the screenshots, not the printed card.\n<b>Cosmos</b> – A mock instruction: connect next to any revealed location."
   }
 ]

@@ -463,6 +463,7 @@ export const appTexts = {
     exploration: 'Erkundungsdeck',
     unknownPlaces: 'Unbekannte Orte',
     heretics: 'Häretiker',
+    cosmos: 'Kosmos',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1286,6 +1287,10 @@ export const appTexts = {
     drawFromCosmos: 'Wie viele Hinweise gibst du aus, um aus dem Kosmos zu ziehen?',
     spendCluesToDraw: 'Hinweise ausgeben und so viele Karten ziehen',
     chooseCosmosLocation: 'Welchen gezogenen Ort bringst du ins Spiel?',
+    cosmosCard: {
+      connects: 'Kann angelegt werden',
+      goesBack: 'Kann nicht angelegt werden: Der Ort geht zurück, {{investigator}} bleibt',
+    },
     chooseCosmosNeighbour: 'Neben welchem Ort wird {{card}} angelegt?',
     chooseCosmosSide: 'Wo wird {{card}} angelegt?',
     cosmosSide: {
