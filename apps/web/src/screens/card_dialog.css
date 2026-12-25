@@ -338,7 +338,10 @@
   gap: var(--space-1);
 }
 
+/* The scenario page heads its token rows (once keys follow), its keys and its log the same way. */
 #board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > h3,
+#board > header > section dialog[data-dialog='scenario'] > article > h3,
+#board > header > section dialog[data-dialog='scenario'] > article > section > h3,
 #map [data-mode='location'] > [data-part='sheet'] > section > h3 {
   margin: 0;
   font-size: var(--font-size-caption);

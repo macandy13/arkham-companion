@@ -281,19 +281,6 @@
 }
 
 /*
- * The page's headings, the chaos tokens' above their rows once keys follow, the keys' and the
- * log's: small muted capitals, as the location and enemy pages head their sections.
- */
-#board > header > section dialog[data-dialog='scenario'] > article > h3,
-#board > header > section dialog[data-dialog='scenario'] > article > section > h3 {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-caption);
-  font-weight: normal;
-  text-transform: uppercase;
-}
-
-/*
  * The scenario's keys (ScenarioKeys): each a box of the page's lighter paper, so it reads as a
  * thing on the table rather than one more token modifier, its token beside its name over where it
  * is, and its Move pill at the end of the row.
