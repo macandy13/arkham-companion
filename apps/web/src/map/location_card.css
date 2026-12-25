@@ -84,12 +84,14 @@
 
 /*
  * The picture shows once it has loaded: its art in the window under the face in the Exact theme,
- * the whole card over the face in the card pictures theme (`data-card-theme` on the document).
+ * the whole card over the face in the card pictures theme (`data-card-theme` on the document) and
+ * in a dialog that shows its card whole (`data-whole`, the location's details) in every theme.
  */
 #board svg[data-location-card] > image {
   visibility: hidden;
 }
 
-:root[data-card-theme='pictures'] #board svg[data-location-card][data-picture] > image {
+:root[data-card-theme='pictures'] #board svg[data-location-card][data-picture] > image,
+#board [data-whole] svg[data-location-card][data-picture] > image {
   visibility: visible;
 }

@@ -14,6 +14,7 @@ import type { ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import { CardZoom } from './CardZoom';
+import { useDoubleTap } from './useDoubleTap';
 import { PageTurnContext, type PageTurner, type TurnedPageHeading } from './TurnedPage';
 import './card_dialog.css';
 
@@ -36,7 +37,11 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
  * without a card, the investigator who acts (`actor`) stands large over the page instead, and with
  * one they sit small in the kicker. On a phone held upright the
  * page is a sheet along the bottom with the card peeking out beside its title (card_dialog.css).
- * The card is a button that opens it whole (`CardZoom`), since on a phone only its top shows.
+ * The card is a button that opens it whole (`CardZoom`), since on a phone only its top shows;
+ * a dialog that shows its card whole already (`whole`: the details of a location, an agenda or an
+ * act, which open only on a tablet or desktop, as a phone shows those in its location mode and
+ * detail view) opens no second view: its card shows the card's picture over the drawing once
+ * loaded, in every theme, and a tap turns a card with a back over in place.
  * The cards of the decisions that wait after this one (`waiting`, the next enemies to attack) fan
  * out behind it, and a card just drawn (`justDrawn`) deals in.
  * Opening and closing stay the caller's: the shell opens as a modal when it mounts and passes on
@@ -53,6 +58,7 @@ export function CardDialog({
   name,
   card,
   drawn,
+  whole = false,
   justDrawn = false,
   waiting = [],
   actor,
@@ -73,6 +79,11 @@ export function CardDialog({
    * picture over itself once loaded (an enemy's `EnemyCard`, a location's `LocationCard`), so it reads offline too.
    */
   drawn?: ReactNode;
+  /**
+   * Whether the dialog shows `card` whole, as its picture over `drawn`, so a tap on it turns it
+   * over in place rather than opening the card zoom.
+   */
+  whole?: boolean;
   /** Whether `card` was just drawn, so it deals in (card_dialog.css) rather than standing there. */
   justDrawn?: boolean;
   /** The cards behind `card`, next first (`DecisionView.waiting`). */
@@ -130,7 +141,11 @@ export function CardDialog({
       data-turned={page ? '' : undefined}
     >
       {card && (
-        <figure data-part="cards" data-just-drawn={justDrawn || undefined}>
+        <figure
+          data-part="cards"
+          data-just-drawn={justDrawn || undefined}
+          data-whole={whole || undefined}
+        >
           {waiting.length > 0 && (
             <ul aria-label={t('cardDialog.waiting')}>
               {waiting.map((each) => (
@@ -138,7 +153,11 @@ export function CardDialog({
               ))}
             </ul>
           )}
-          <SubjectCard card={card} drawn={drawn} onOpen={() => setZoomed(true)} />
+          {whole ? (
+            <WholeCard card={card} drawn={drawn} />
+          ) : (
+            <SubjectCard card={card} drawn={drawn} onOpen={() => setZoomed(true)} />
+          )}
         </figure>
       )}
       {card === undefined && actor && <InvestigatorArt image={actor.image} />}
@@ -227,6 +246,59 @@ function SubjectCard({
     );
   return <PictureCard card={card} label={label} onOpen={onOpen} />;
 }
+
+/**
+ * The card a dialog shows whole (`whole`): its drawing (`drawn`), which lays the picture over
+ * itself once loaded, else its picture, or its name on its pattern until that has loaded. A card
+ * with a back is a button that turns it over in place, its back as its picture, once no second tap
+ * came; one without is no button, as there is nothing more to see.
+ */
+function WholeCard({ card, drawn }: { card: ShownCard; drawn: ReactNode }) {
+  const { t } = useTranslation();
+  const [side, setSide] = useState<'front' | 'back'>('front');
+  const back = card.backImage;
+  const turned = side === 'back' && back !== undefined;
+  const showsDrawing = drawn !== undefined && !turned;
+  const picture = useCardPicture(showsDrawing ? undefined : turned ? back : card.image);
+  // A double tap on a drawing opens the bubble of its tokens (a location's), so a tap turns the
+  // card only once no second tap came.
+  const turn = useDoubleTap<HTMLButtonElement>(ignoreDoubleTap, () =>
+    setSide((current) => (current === 'front' ? 'back' : 'front')),
+  );
+  const content = showsDrawing ? (
+    drawn
+  ) : (
+    <>
+      {picture && (
+        <img src={picture.url} alt="" onLoad={picture.onLoad} onError={picture.onError} />
+      )}
+      <span>{card.name}</span>
+    </>
+  );
+  const shown = picture?.shown ? 'shown' : undefined;
+  if (back === undefined)
+    return (
+      <div data-part="subject" data-picture={shown}>
+        {content}
+      </div>
+    );
+  const label = t(side === 'front' ? 'cardZoom.showBack' : 'cardZoom.showFront');
+  return (
+    <button
+      type="button"
+      data-part="subject"
+      data-picture={shown}
+      aria-label={label}
+      title={label}
+      onClick={turn}
+    >
+      {content}
+    </button>
+  );
+}
+
+/** A double tap on a whole card belongs to its drawing (`WholeCard`), so the card ignores it. */
+function ignoreDoubleTap(): void {}
 
 /** The subject card as its picture, or its name on the card's pattern until that has loaded. */
 function PictureCard({

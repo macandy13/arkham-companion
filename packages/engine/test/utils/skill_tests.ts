@@ -19,6 +19,8 @@ export interface AnsweredTest {
   readonly revealed: readonly ChaosToken[];
   /** The same tokens as they resolve, when one is treated as another (`ResolveDecision.resolved`). */
   readonly resolved?: readonly ChaosToken[];
+  /** How much the test passed or failed by, when the answer says it (`ResolveDecision.margin`). */
+  readonly margin?: number;
 }
 
 /**
@@ -29,7 +31,7 @@ export interface AnsweredTest {
  */
 export function answerTest(
   table: GameBuilder,
-  { investigator, card, outcome, revealed, resolved }: AnsweredTest,
+  { investigator, card, outcome, revealed, resolved, margin }: AnsweredTest,
 ): { state: GameState; events: Event[] } {
   const { context, state } = table.start();
   const asked = stateAfter(context, state, {
@@ -45,6 +47,7 @@ export function answerTest(
       ...answer(`test:${card}`, outcome),
       revealed,
       ...(resolved === undefined ? {} : { resolved }),
+      ...(margin === undefined ? {} : { margin }),
     },
   ]);
   while (answered.state.pending.some(({ id }) => id === `wounds:${card}:${investigator}`)) {

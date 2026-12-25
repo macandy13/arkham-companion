@@ -245,8 +245,9 @@ export interface MoveCard {
   index?: number;
   /**
    * "Shuffle it into the encounter deck": the destination, a deck, is shuffled once the card is in.
-   * Asked by a card (`source`), a single card is not shuffled into an empty deck: it stays where it
-   * is (Rules Reference, "Discard Piles").
+   * Asked by a card (`source`), a single card is not shuffled into an empty encounter deck: it stays
+   * where it is (Rules Reference, "Discard Piles", which names only the player and encounter decks,
+   * so an empty scenario deck such as the exploration deck takes it).
    */
   shuffled?: true;
 }
@@ -290,6 +291,8 @@ export type Adjustment =
  * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`. A cell
  * another location of the map holds is refused ("a new location cannot enter play in a position
  * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
+ * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it,
+ * and `ExplorationEnded` comes last.
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
@@ -818,6 +821,7 @@ export type ReleaseChaosToken = { type: 'ReleaseChaosToken'; token: ChaosToken }
 export type TokenHolder =
   | 'pool'
   | 'currentAgenda'
+  | 'currentAct'
   | { card: InstanceId }
   | { investigator: InvestigatorId }
   | { locationOf: InvestigatorId };
@@ -1062,7 +1066,9 @@ export interface ShuffleEncounterDeck {
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the
  * found location's `CardMoved` and `LocationExplored`, or the treachery's
- * draw events, then a `DeckShuffled` when locations were passed over.
+ * draw events, then a `DeckShuffled` when locations were passed over. Seeking a matching symbol, the
+ * found location covers the explorer's at once (`LocationCovered`), and `ExplorationEnded` follows
+ * the shuffle.
  */
 export interface Explore {
   type: 'Explore';
@@ -1095,7 +1101,8 @@ export interface DrawFromCosmos {
  * instruction allows (`CardStats.cosmos`, `cosmosPositions`): in cell `at` beside, above or below
  * the location `nextTo` on the map of `investigatorId`'s location, and the investigator moves to
  * it; then the deck is shuffled. Without `at` the players are asked: for `nextTo` when several
- * locations are allowed, then for the side. An instruction that can't be followed shuffles the
+ * locations are allowed, then for the side; a cell only the priced alternative allows is asked
+ * about too, so its answer charges the price first (`pricePaid`). An instruction that can't be followed shuffles the
  * card back and cancels the move. Rejected for a card not in that deck (`notInCosmos`) and a
  * `nextTo` or cell the instruction doesn't allow (`cosmosPositionRefused`). Produces
  * `MapLayoutShifted` when the cell lies left of the first column or above the first row, the
@@ -1111,6 +1118,12 @@ export interface ConnectFromCosmos {
   cardId: InstanceId;
   nextTo?: InstanceId;
   at?: GridCell;
+  /**
+   * The drawer has paid the price of the card's priced alternative. Set only by the side
+   * question's own option for a priced position, which charges the price first; a caller setting
+   * it takes the cell for free. Without it a priced position is only ever asked about, never taken.
+   */
+  pricePaid?: true;
 }
 
 /**

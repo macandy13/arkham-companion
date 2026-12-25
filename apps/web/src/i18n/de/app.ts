@@ -463,6 +463,7 @@ export const appTexts = {
     exploration: 'Erkundungsdeck',
     unknownPlaces: 'Unbekannte Orte',
     heretics: 'Häretiker',
+    cosmos: 'Kosmos',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1089,6 +1090,7 @@ export const appTexts = {
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
         enemiesMoveInto: 'Gegner können sich nicht hineinbewegen',
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
+        enemiesSpawn: 'Gegner können hier nicht erscheinen',
         engaged: 'Kann nicht in einen Kampf verwickelt werden',
         ready: 'Kann nicht spielbereit gemacht werden',
         placeDoom: 'Kein Verderben kann darauf platziert werden',
@@ -1291,12 +1293,18 @@ export const appTexts = {
     advanceWhichAgenda:
       'Beide Agenden erreichen ihre Verderbensschwelle: Welche schreitet zuerst voran?',
     whichAgenda: 'Welche Agenda gilt hier als die aktuelle?',
+    whichAct: 'Welcher Akt gilt hier als der aktuelle?',
     chooseEngagement: 'Wen verwickelt {{card}} in einen Kampf?',
     choosePrey: 'Wen wählt die Beute von {{card}}? Sieh auf der Karte nach.',
     chooseHunterOrder: 'Welcher Jäger bewegt sich zuerst?',
     drawFromCosmos: 'Wie viele Hinweise gibst du aus, um aus dem Kosmos zu ziehen?',
     spendCluesToDraw: 'Hinweise ausgeben und so viele Karten ziehen',
     chooseCosmosLocation: 'Welchen gezogenen Ort bringst du ins Spiel?',
+    cosmosCard: {
+      connects: 'Kann angelegt werden',
+      goesBack: 'Kann nicht angelegt werden: Der Ort geht zurück, {{investigator}} bleibt',
+      goesBackUnnamed: 'Kann nicht angelegt werden: Der Ort geht zurück, niemand bewegt sich',
+    },
     chooseCosmosNeighbour: 'Neben welchem Ort wird {{card}} angelegt?',
     chooseCosmosSide: 'Wo wird {{card}} angelegt?',
     cosmosSide: {

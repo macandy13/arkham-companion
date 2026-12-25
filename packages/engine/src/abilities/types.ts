@@ -127,6 +127,12 @@ export type WindowEvent =
   /** "At the end of the round", upkeep step 4.6, for every card in play; names no investigator. */
   | { on: 'roundEnds' }
   /**
+   * "After a successful exploration ends" (`ExplorationEnded`): the location an Explore found is in
+   * play and its explorer, whom the window names, has moved to it. Every card in play hears it, as
+   * the Return to The Forgotten Age scenario cards next to the agenda deck do.
+   */
+  | { on: 'explored' }
+  /**
    * The agenda or act advanced: its reverse side, opened by `AgendaAdvanced`
    * or `ActAdvanced` for that card while it is still current (`completeAdvance`
    * replaces it afterwards); names no investigator.
@@ -214,6 +220,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
       return 'yours';
     case 'phaseEnds':
     case 'roundEnds':
+    case 'explored':
     case 'spawnBlocked':
       return 'inPlay';
     case 'addedToVictoryDisplay':
@@ -717,11 +724,13 @@ export type AbilityCondition =
    * Ghoul Priest is still alive"); a standalone game answers as an empty log. Or the game's
    * difficulty ("2 instead if playing on Hard or Expert difficulty"), or whether a team member
    * has earned a story card (`earnedCard`: "if Alejandro Vela is not already part of an
-   * investigator's deck", Threads of Fate's resolution). The other `LogCondition`, `players`,
+   * investigator's deck", Threads of Fate's resolution), or whether the campaign has completed a
+   * scenario (`played`: "If the players have completed The House Always Wins, advance directly to
+   * agenda 2b", Extracurricular Activity). The other `LogCondition`, `players`,
    * stays out: during play eliminated investigators no longer count (Rules Reference,
    * "Elimination"), which `countOf(eachInvestigator())` already answers.
    */
-  | Extract<LogCondition, { kind: 'story' | 'difficulty' | 'earnedCard' }>;
+  | Extract<LogCondition, { kind: 'story' | 'difficulty' | 'earnedCard' | 'played' }>;
 
 /**
  * A symbol chaos token's value the scenario reference card has the table decide
@@ -745,7 +754,9 @@ export type CountedToken =
  * - `actNumber` / `agendaNumber`: the current act's or agenda's number;
  * - `sealedOnYou`: how many `token`s are sealed on the investigator taking the test ("X is 1
  *   more than the number of [blood] tokens sealed on your investigator", Blood Money);
- * - `vengeance`: the vengeance points in the victory display (The Forgotten Age).
+ * - `vengeance`: the vengeance points in the victory display (The Forgotten Age);
+ * - `total`: the Xs of `of` added up, for an X that counts things of different kinds ("X is the
+ *   total amount of doom and breaches on your location", In the Clutches of Chaos).
  */
 export type TokenX =
   | { kind: 'count'; of: RepeatedRef }
@@ -753,7 +764,8 @@ export type TokenX =
   | { kind: 'doomInPlay' }
   | { kind: 'actNumber' | 'agendaNumber' }
   | { kind: 'sealedOnYou'; token: ChaosToken }
-  | { kind: 'vengeance' };
+  | { kind: 'vengeance' }
+  | { kind: 'total'; of: readonly TokenX[] };
 
 /**
  * A number on the table a `valueOf` condition reads:

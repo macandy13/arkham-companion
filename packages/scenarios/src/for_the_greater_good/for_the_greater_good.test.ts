@@ -10,6 +10,7 @@ import {
   skillTestSuggestion,
   investigatorId,
   type CampaignLog,
+  type Command,
   type CardCode,
   type Difficulty,
   type GameState,
@@ -293,6 +294,68 @@ describe("For the Greater Good's enemies and agenda 2", () => {
       keysOnCard(state, onlyCopyOf(initial, code)),
     ]).toEqual([2, [expect.any(String)]]);
   });
+
+  it.each([
+    { agenda: 'The Hierophant, where it stays aloof', engages: false },
+    { agenda: 'Ends and Means, where it loses aloof', engages: true },
+  ])(
+    'has the Lodge Jailor in the Lodge Catacombs, a Sanctum, engage the tank moving in under $agenda: $engages',
+    ({ engages }) => {
+      const initial = started({ story: membersLog });
+      const jailor = onlyCopyOf(initial, codes.lodgeJailor);
+      const catacombs = onlyCopyOf(initial, codes.lodgeCatacombs);
+      const toEndsAndMeans: Command = {
+        type: 'Advance',
+        deck: 'agenda',
+        to: onlyCopyOf(initial, codes.endsAndMeans),
+      };
+      const state = runFrom(ctx, initial, [
+        { type: 'MoveCard', cardId: jailor, to: { kind: 'atLocation', locationId: catacombs } },
+        ...(engages ? [toEndsAndMeans] : []),
+        { type: 'MoveInvestigator', investigatorId: tank, to: catacombs, ignoreConnections: true },
+      ]).state;
+
+      expect(state.cards[jailor]?.zone).toEqual(
+        engages
+          ? { kind: 'engaged', investigatorId: tank }
+          : { kind: 'atLocation', locationId: catacombs },
+      );
+    },
+  );
+
+  it.each<{
+    enemy: string;
+    log: string;
+    story: CampaignLog['story'] | undefined;
+    code: CardCode;
+    gates: CardCode;
+  }>([
+    {
+      enemy: 'the Lodge Jailor',
+      log: 'members of the Lodge',
+      story: membersLog,
+      code: codes.lodgeJailor,
+      gates: codes.lodgeGatesExpected,
+    },
+    {
+      enemy: 'the Cell Keeper',
+      log: 'no log (standalone)',
+      story: undefined,
+      code: codes.cellKeeper,
+      gates: codes.lodgeGatesMembersOnly,
+    },
+  ])(
+    'discards $enemy a card effect spawns at the Lodge Gates ($log): enemies cannot spawn there',
+    ({ story, code, gates }) => {
+      const initial = started({ story });
+      const enemyId = onlyCopyOf(initial, code);
+      const state = runFrom(ctx, initial, [
+        { type: 'SpawnEnemy', enemyId, at: onlyCopyOf(initial, gates) },
+      ]).state;
+
+      expect(state.cards[enemyId]?.zone).toEqual({ kind: 'encounterDiscard' });
+    },
+  );
 
   it('makes The Greater Good, the back of Ends and Means, both the act and the agenda', () => {
     const initial = started();

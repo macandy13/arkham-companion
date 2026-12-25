@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  cardImagePath,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -13,6 +14,7 @@ import {
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { CardDialog } from './CardDialog';
+import { DOUBLE_TAP_MS } from './useDoubleTap';
 
 const study = instanceId('study');
 const alder = investigatorId('alder');
@@ -108,6 +110,62 @@ describe('CardDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Read Ghoul Priest' }));
 
     expect(screen.getByRole('dialog', { name: 'Ghoul Priest' })).toBeDefined();
+  });
+
+  describe('showing its card whole, as the details of a location, agenda or act do', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    /** The details of the Study, its drawing beside the page, the Study's back named or not. */
+    function renderStudy(back: boolean) {
+      const card = {
+        ...board().cardFace(study),
+        ...(back ? { backImage: cardImagePath('/bundles/cards/study_back.png') } : {}),
+      };
+      render(
+        <CardDialog
+          name="location"
+          card={card}
+          drawn={<svg aria-label="the Study's card" />}
+          whole
+          title="Study"
+          onCancel={() => {}}
+        >
+          <p>The page</p>
+        </CardDialog>,
+      );
+    }
+
+    it('turns a card with a back over in place on a tap, opening no second view', () => {
+      vi.useFakeTimers();
+      renderStudy(true);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
+      act(() => vi.advanceTimersByTime(DOUBLE_TAP_MS));
+
+      expect(screen.getByRole('button', { name: 'Turn it back' })).toBeDefined();
+      expect(screen.queryByLabelText("the Study's card")).toBeNull();
+      expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    });
+
+    it('leaves the card as it is on a double tap, which a drawing keeps for its tokens', () => {
+      vi.useFakeTimers();
+      renderStudy(true);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
+      act(() => vi.advanceTimersByTime(DOUBLE_TAP_MS));
+
+      expect(screen.getByLabelText("the Study's card")).toBeDefined();
+    });
+
+    it('shows a card without a back as no button at all', () => {
+      renderStudy(false);
+
+      expect(screen.getByLabelText("the Study's card")).toBeDefined();
+      expect(screen.queryByRole('button', { name: /Read|Turn/ })).toBeNull();
+    });
   });
 
   it('fans the cards waiting after its own behind it, next first', () => {

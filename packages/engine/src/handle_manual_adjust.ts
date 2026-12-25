@@ -1,5 +1,5 @@
 import { assertNever, withoutKey } from '@arkham/util';
-import { cardStats, type EngineContext } from './cards';
+import type { EngineContext } from './cards';
 import type { Adjustment, AskedByCard, ManualAdjust, MoveCard } from './commands';
 import { agendaThresholdDecision, isInPlay } from './doom';
 import type {
@@ -15,9 +15,9 @@ import type { InstanceId } from './ids';
 import { activeInvestigator } from './investigators';
 import { cardsInZone, currentCardIds, requireCard } from './lookup';
 import { cardMoved, clearTokensEvents, discardEncounterCard, limitReached } from './placement';
-import { apply, replay } from './reducer';
+import { apply } from './reducer';
 import { shuffle } from './rng';
-import { readyEnemyEngagements } from './engagement';
+import { engagementsOnceGrantsChange } from './engagement';
 import { discardPileOf } from './player_cards';
 import { CommandRejected, requireTokenDelta } from './rejection';
 import type { CardInstance, GameState } from './state';
@@ -41,12 +41,14 @@ function assertNotCurrentStage(state: GameState, cardId: InstanceId): void {
  * `MoveCard`: the same move a `ManualAdjust` makes, as a game event. A card it takes out of play (to
  * a deck or pile, the victory display, set aside, out of the game or beneath a card) leaves its
  * tokens and attachments behind first, is readied, and a keyword it granted enemies goes with it
- * (`engagementsOnceGrantsLeave`); a player card sent to the encounter discard goes out of the game
+ * (`engagementsOnceGrantsChange`); a player card sent to the encounter discard goes out of the game
  * (Rules Reference, "Leaves Play"; "Escape the Dorms" removes Your Friend's Room with its Fire! and sets
  * the Servant of Flame aside healed); a correction moves the card alone. A card whose limit is
  * reached there (`limitReached`) does not move: the limit keeps it out, so a revelation leaves it
  * in `resolving`, to be discarded. `shuffled` shuffles the deck it went into; a card's effect
- * shuffles no single card into an empty deck (RR "Discard Piles"), so that card stays too.
+ * shuffles no single card into an empty encounter deck (RR "Discard Piles"), so that card stays too.
+ * The rule names only the player and encounter decks, so a scenario deck of the scenario's own (the
+ * exploration deck) takes a single card while empty.
  */
 export function handleMoveCard(
   ctx: EngineContext,
@@ -57,7 +59,8 @@ export function handleMoveCard(
   // A player card discarded from the table goes back to its owner, out of the scenario's game.
   const to: Zone = cmd.to.kind === 'encounterDiscard' ? discardPileOf(ctx, card) : cmd.to;
   if (limitReached(ctx, state, card.id, to) || strandsAnInvestigator(state, card, to)) return [];
-  if (cmd.shuffled && cmd.source !== undefined && cardsInZone(state, to).length === 0) return [];
+  const intoEmptyEncounterDeck = to.kind === 'encounterDeck' && cardsInZone(state, to).length === 0;
+  if (cmd.shuffled && cmd.source !== undefined && intoEmptyEncounterDeck) return [];
   const moved = cardMoved(state, card, to, cmd.index);
   const placed: Event[] = cmd.shuffled ? [moved, shuffledWith(state, to, card.id)] : [moved];
   if (!leavesPlay(state, card, to)) return placed;
@@ -69,7 +72,7 @@ export function handleMoveCard(
     ? [{ type: 'ExhaustChanged', cardId: card.id, exhausted: false }]
     : [];
   const left = [...attachments, ...clearTokensEvents(card), ...readied, ...placed];
-  return [...left, ...engagementsOnceGrantsLeave(ctx, state, left)];
+  return [...left, ...engagementsOnceGrantsChange(ctx, state, left)];
 }
 
 /** The deck `zone` shuffled with `cardId` added, in an order drawn from the state's RNG. */
@@ -99,19 +102,6 @@ function strandsAnInvestigator(state: GameState, card: CardInstance, to: Zone): 
 /** Whether moving `card` to `to` takes it out of play: to a deck or pile, set aside, out of the game or beneath a card. */
 function leavesPlay(state: GameState, card: CardInstance, to: Zone): boolean {
   return isInPlay(state, card) && !isInPlay(state, { ...card, zone: to });
-}
-
-/**
- * A card that gave enemies a keyword (Hiding Spot's aloof) takes it along as it leaves play, so a
- * ready enemy left unengaged next to an investigator engages them (RR "Enemy Engagement").
- */
-function engagementsOnceGrantsLeave(ctx: EngineContext, state: GameState, left: Event[]): Event[] {
-  const grantsLeft = left.some(
-    (event) =>
-      event.type === 'CardMoved' &&
-      cardStats(ctx.cards, requireCard(state.cards, event.cardId).code).keywordGrants !== undefined,
-  );
-  return grantsLeft ? readyEnemyEngagements(ctx, replay(left, state)) : [];
 }
 
 /**

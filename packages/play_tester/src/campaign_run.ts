@@ -212,7 +212,8 @@ export function playCampaign(
     const game = next;
     const played = checkRun(game, options);
     games.push(played);
-    if (played.end === 'finding' || played.end === 'stepCap') return stopped();
+    if (played.end === 'finding' || played.end === 'stepCap' || played.end === 'roundCap')
+      return stopped();
     const ctx = scenarioContext(game);
     const state = PlayTable.resume(ctx, played.log).state;
     const proposed = ctx.scenario.resolutions
