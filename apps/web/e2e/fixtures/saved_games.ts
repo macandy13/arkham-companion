@@ -42,6 +42,8 @@ import {
   theGatheringHouse,
   theMidnightMasks,
   theMidnightMasksCards,
+  theWagesOfSin,
+  wagesOfSinCards,
 } from '@arkham/scenarios';
 import { serialiseGameExport } from '../../src/storage/gameExport';
 import { ROLAND_PICTURE } from './mock_card_art';
@@ -332,6 +334,30 @@ export function pilesFilledExport(title: string): Buffer {
 }
 
 /**
+ * An export file of a two-player game of The Gathering titled `title`, just set up for Roland Banks
+ * and Daisy Walker: nobody has played a step, so it opens asking for their opening hands.
+ */
+export function gatheringStartedForTwoExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(daisy),
+      ]),
+      scenario: theGathering,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: daisyId, code: daisy.code },
+      ],
+      seed: 3,
+    },
+  );
+  return exportOf(title, table, 'gathering_started_for_two');
+}
+
+/**
  * An export file of a solo game of The Gathering titled `title` in which the house map is in
  * play while Roland Banks is still in the Study, so two maps are visible at once. No scenario reaches
  * this yet (act 1 removes the Study as it opens the house), so the house is added directly; it
@@ -520,6 +546,37 @@ export function ghoulPriestInCellarExport(title: string): Buffer {
 }
 
 /**
+ * Like `ghoulPriestInCellarExport`, with four keys the players set aside and placed by hand, as
+ * For the Greater Good's setup and cards do (The Gathering has none): the skull key on the Hallway,
+ * the cultist key on the Ghoul Priest, the tablet key controlled by Roland Banks and the elder thing
+ * key still set aside.
+ */
+export function keysPlacedExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const ghoulPriest = cardIn(table, GATHERING_CODES.ghoulPriest);
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: ghoulPriest,
+    at: cardIn(table, GATHERING_CODES.cellar),
+  });
+  for (const key of ['skull', 'cultist', 'tablet', 'elderThing'] as const) {
+    table.play({ type: 'MoveKey', key, to: { kind: 'setAside' } });
+  }
+  table.play({
+    type: 'MoveKey',
+    key: 'skull',
+    to: { kind: 'card', cardId: cardIn(table, GATHERING_CODES.hallway) },
+  });
+  table.play({ type: 'MoveKey', key: 'cultist', to: { kind: 'card', cardId: ghoulPriest } });
+  table.play({
+    type: 'MoveKey',
+    key: 'tablet',
+    to: { kind: 'investigator', investigatorId: rolandId },
+  });
+  return exportOf(title, table, 'keys_placed');
+}
+
+/**
  * Like `ghoulPriestInCellarExport`, with the Ghoul Priest exhausted, given by hand, so its token
  * lies on its side in a grey ring.
  */
@@ -686,6 +743,23 @@ export function midnightMasksStartedExport(title: string): Buffer {
   );
   table.nextPhase();
   return exportOf(title, table, 'midnight_masks_started');
+}
+
+/**
+ * An export file of a solo game of The Wages of Sin titled `title`, set up from the hand-entered
+ * scenario cards with seed 3: Roland Banks at Hangman's Brook, the Spectral encounter deck beside
+ * the standard one with its 20 cards, Trapped Spirits on top, and both discard piles empty.
+ */
+export function wagesOfSinStartedExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(wagesOfSinCards, [investigatorCardStats(roland)]),
+      scenario: theWagesOfSin,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  table.nextPhase();
+  return exportOf(title, table, 'wages_of_sin_started');
 }
 
 /** The invented catalog's Fake Seeker (`cards.json`), a seeker, with the stats it lists. */

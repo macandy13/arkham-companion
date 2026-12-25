@@ -137,3 +137,10 @@
   --chaos-face: var(--chaos-face-frost);
   --chaos-symbol: url('../symbols/frost.svg');
 }
+
+/* In a drawing (`SvgChaosToken`) the token fills its object, whose size the drawing sets. */
+[data-svg-chaos-token] > [data-chaos-face] {
+  --chaos-token-size: 100%;
+
+  display: grid;
+}

@@ -1,4 +1,4 @@
-import { keyPlace, keysOf, type Key, type KeyPlace } from './keys';
+import { keyPlace, keysControlledBy, keysOf, keysOnCard, type Key, type KeyPlace } from './keys';
 import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
@@ -165,11 +165,14 @@ import { SKILL_TEST_OUTCOMES } from './state';
 import {
   encounterDeck,
   encounterDiscard,
+  namedEncounterDeck,
+  namedEncounterDiscard,
   nextToDeck,
   resolvingZone,
   scenarioDeck,
   setAside,
   victoryDisplay,
+  type EncounterDeckName,
   type ScenarioDeck,
   type Zone,
 } from './zone';
@@ -219,6 +222,8 @@ export interface InvestigatorView {
   horror: number;
   /** Doom on their player cards (their `doom` tokens), left out while there is none. */
   doom?: number;
+  /** The keys they control (Rules Reference, "Keys"), in `BoardView.keys` order; left out while none. */
+  keys?: Key[];
   /**
    * The hand size they discard down to in the upkeep phase (`handSize`), left out while the
    * cards in play leave it at the printed 8.
@@ -282,6 +287,11 @@ export interface EnemyView {
    * out while there are none (`otherTokens`).
    */
   otherTokens?: CardTokens;
+  /**
+   * The keys on it; left out while none. The investigator who causes it to leave play takes them,
+   * otherwise they go to its location (Rules Reference, "Keys").
+   */
+  keys?: Key[];
 }
 
 /**
@@ -353,6 +363,11 @@ interface LocationViewBase {
    * location), left out while there are none (`otherTokens`).
    */
   otherTokens?: CardTokens;
+  /**
+   * The keys on it, which an investigator at it may take as a [free] ability once it has no clues;
+   * left out while none.
+   */
+  keys?: Key[];
   investigators?: InvestigatorId[];
   cards?: CardName[];
   attachments?: CardName[];
@@ -728,6 +743,23 @@ export interface EncounterPilesView {
    * empty, then any other deck that holds cards (one a test or a card effect filled).
    */
   scenarioDecks: readonly ScenarioDeckView[];
+  /**
+   * The scenario's second encounter deck (`ScenarioDefinition.secondEncounterDeck`, The Wages of
+   * Sin's spectral deck) with its own discard pile, which the screen shows beside the standard
+   * ones; none in a scenario with one encounter deck.
+   */
+  secondDeck?: SecondEncounterPilesView;
+}
+
+/**
+ * The second encounter deck as the screen shows it (`EncounterPilesView.secondDeck`): its name,
+ * which the screen translates, its cards top first (seen only while the players search it) and its
+ * discard pile top first.
+ */
+export interface SecondEncounterPilesView {
+  name: EncounterDeckName;
+  deck: readonly EncounterCardView[];
+  discard: readonly EncounterCardView[];
 }
 
 /**
@@ -782,14 +814,10 @@ export interface ResolvingCardView extends EncounterCardView {
  * other zone (a deck of the act or agenda, out of the game) is `elsewhere`.
  */
 export type CardPlaceView =
+  /** In an encounter deck or discard pile: the second deck's by its name (`deck`). */
+  | { kind: 'encounterDeck' | 'encounterDiscard'; deck?: EncounterDeckName }
   | {
-      kind:
-        | 'encounterDeck'
-        | 'encounterDiscard'
-        | 'setAside'
-        | 'victoryDisplay'
-        | 'resolving'
-        | 'elsewhere';
+      kind: 'setAside' | 'victoryDisplay' | 'resolving' | 'elsewhere';
     }
   | { kind: 'threatArea' | 'engaged' | 'playArea'; investigator: InvestigatorId }
   | { kind: 'atLocation'; location: CardName }
@@ -1158,6 +1186,7 @@ export class BoardView {
    * cards beneath the act or next to the act or agenda deck.
    */
   get encounter(): EncounterPilesView {
+    const second = this.ctx.scenario?.secondEncounterDeck;
     const cardsIn = (zone: Zone) =>
       cardsInZone(this.state, zone).map((id) =>
         encounterCardView(this.ctx, requireCard(this.state.cards, id)),
@@ -1178,6 +1207,13 @@ export class BoardView {
         deck,
         cards: cardsIn(scenarioDeck(deck)),
       })),
+      ...(second && {
+        secondDeck: {
+          name: second.name,
+          deck: cardsIn(namedEncounterDeck(second.name)),
+          discard: cardsIn(namedEncounterDiscard(second.name)),
+        },
+      }),
     };
   }
 
@@ -1256,6 +1292,7 @@ export class BoardView {
     switch (zone.kind) {
       case 'encounterDeck':
       case 'encounterDiscard':
+        return zone.deck === undefined ? { kind: zone.kind } : { kind: zone.kind, deck: zone.deck };
       case 'setAside':
       case 'victoryDisplay':
       case 'resolving':
@@ -1809,6 +1846,7 @@ function freshInvestigatorView(
     sanity: limits.sanity,
     horror: heldTokens(investigator, 'horror'),
     ...(investigator.tokens.doom === undefined ? {} : { doom: investigator.tokens.doom }),
+    ...listIfAny('keys', keysControlledBy(state, investigator.id)),
     ...(hand === PRINTED_HAND_SIZE ? {} : { handSize: hand }),
     skills: investigator.skills,
     ...(investigator.skillBoosts === undefined ? {} : { boosts: investigator.skillBoosts }),
@@ -1855,6 +1893,7 @@ function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): E
     ...(enemy.exhausted ? { exhausted: true as const } : {}),
     ...listIfAny('attachments', cardNamesIn(ctx, state, { kind: 'attachedTo', hostId: enemy.id })),
     ...otherTokens(enemy, ['damage', 'doom']),
+    ...listIfAny('keys', keysOnCard(state, enemy.id)),
   };
 }
 
@@ -1924,6 +1963,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
     clues: location.tokens.clue ?? 0,
     ...(location.tokens.doom ? { doom: location.tokens.doom } : {}),
     ...otherTokens(location, ['clue', 'doom']),
+    ...listIfAny('keys', keysOnCard(state, location.id)),
     ...listIfAny(
       'investigators',
       present.map((inv) => inv.id),
