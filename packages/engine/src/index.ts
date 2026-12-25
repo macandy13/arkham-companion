@@ -264,6 +264,7 @@ export {
   ifNoCandidate,
   enemyWithMost,
   placeBreachesForEach,
+  takeDividedWounds,
   forEachEnemy,
   forEachInvestigator,
   searchAndDraw,

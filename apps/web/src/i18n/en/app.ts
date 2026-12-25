@@ -1344,6 +1344,7 @@ export const appTexts = {
     alert: '{{card}} attacks after the failed evasion',
     cardAttack: '{{card}} attacks',
     wounds: 'Damage and horror from {{card}}',
+    dividedWounds: '{{card}}: damage and horror, divided as you wish',
     pass: 'Passed',
     fail: 'Failed',
     yes: 'Yes',

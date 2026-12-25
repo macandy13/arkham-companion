@@ -10,6 +10,11 @@ import {
   trait,
   fixed,
   forEachPoint,
+  ifValue,
+  placeBreachesOn,
+  takeDividedWounds,
+  tokensOn,
+  yourLocation,
   ifCondition,
   onlyCopy,
   perInvestigator,
@@ -28,6 +33,7 @@ import {
   type CardDb,
   type CardStats,
   type LocationSymbol,
+  type TokenX,
 } from '@arkham/engine';
 import { setBuilders } from '../card_builders';
 import { DEATHS_DOORSTEP_SETS, deathsDoorstepOwnCardDefs } from '../at_deaths_doorstep/cards';
@@ -127,6 +133,18 @@ const notAnettePossessed: AbilityCondition = { kind: 'not', condition: ANETTE_PO
 /** "The [[Cultist]] enemy in play with the most doom on it" (Secrets of the Beyond). */
 const mostDoomCultist = enemyWithMost('doom', { trait: trait('Cultist') });
 
+/**
+ * "The total amount of doom and breaches on your location" (the scenario reference card's skull,
+ * Terror Unleashed's X).
+ */
+export const DOOM_AND_BREACHES_HERE: TokenX = {
+  kind: 'total',
+  of: [
+    { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
+    { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
+  ],
+};
+
 /** One Arkham neighbourhood; the two versions of each print the same name and symbols. */
 function neighbourhood(
   code: CardCode,
@@ -177,15 +195,15 @@ function darkKnowledge(
 
 /**
  * In the Clutches of Chaos's own cards as printed, entered by hand from ArkhamDB, with the
- * connection symbols read from the card pictures. Rules are the printed values and keywords, the
- * agenda's breaches instead of doom (incursions come with every breach, `breaches.ts`) and its
- * back (R3 or R4 by the log), acts 1's clue thresholds, hand-on of breaches and boss spawn, acts
- * 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as the
- * investigators have them, the spawns on the most or fewest breaches, Chaos Manifest, Secrets of
- * the Beyond and South Church's resign action. By hand, from the cards' texts: every fast ability and action that
- * removes breaches or places a clue on a random location, Anette's and Carl's health loss and
- * forced abilities, Witness of Chaos's breach, Lodge Enforcer's and Primordial Gateway's blank
- * text box and every other treachery.
+ * connection symbols read from the card pictures. Rules are the printed values and keywords,
+ * the agenda's breaches instead of doom (incursions come with every breach, `breaches.ts`) and
+ * its back (R3 or R4 by the log), acts 1's clue thresholds, hand-on of breaches and boss spawn,
+ * acts 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as
+ * the investigators have them, the spawns on the most or fewest breaches, Chaos Manifest,
+ * Secrets of the Beyond, Terror Unleashed and South Church's resign action. By hand, from the
+ * cards' texts: every fast ability and action that removes breaches or places a clue on a
+ * random location, Anette's and Carl's health loss and forced abilities, Witness of Chaos's
+ * breach, Lodge Enforcer's and Primordial Gateway's blank text box and every other treachery.
  */
 export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
   {
@@ -345,7 +363,14 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     name: 'Terror Unleashed',
     traits: ['Curse'],
     quantity: 3,
-    byHand: true,
+    abilities: [
+      ifValue(
+        tokensOn(yourLocation(), 'breach'),
+        { max: 0 },
+        whenRevealed(placeBreachesOn(yourLocation(), 1)),
+      ),
+      whenRevealed(takeDividedWounds(DOOM_AND_BREACHES_HERE)),
+    ],
   }),
   secrets.enemy({
     code: '05309',

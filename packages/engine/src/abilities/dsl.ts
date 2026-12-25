@@ -87,6 +87,7 @@ import type {
   RepeatedRef,
   StatRange,
   Templated,
+  TokenX,
 } from './types';
 
 /**
@@ -660,6 +661,19 @@ export function takeDamage(
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
 ): Wounds {
   return wounds({ damage: amount, horror: 0 }, who);
+}
+
+/**
+ * "You must take X damage or horror, divided as you wish" (`TakeDividedWounds`): X a number or
+ * read from the table as the ability resolves (`TokenX`), written `takeDividedWounds({ kind:
+ * 'total', of: [{ kind: 'sum', of: tokensOn(yourLocation(), 'doom') }, { kind: 'sum', of:
+ * tokensOn(yourLocation(), 'breach') }] })` (Terror Unleashed).
+ */
+export function takeDividedWounds(
+  total: number | TokenX,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'TakeDividedWounds', investigatorId: who, total };
 }
 
 /**

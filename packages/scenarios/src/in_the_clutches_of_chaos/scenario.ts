@@ -20,7 +20,7 @@ import { combinations } from '@arkham/util';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
 import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
-import { CLUTCHES_OF_CHAOS_CODES, CLUTCHES_OF_CHAOS_SETS } from './cards';
+import { CLUTCHES_OF_CHAOS_CODES, CLUTCHES_OF_CHAOS_SETS, DOOM_AND_BREACHES_HERE } from './cards';
 import { clutchesOfChaosResolutions } from './resolutions';
 
 const codes = CLUTCHES_OF_CHAOS_CODES;
@@ -157,17 +157,7 @@ function version(
  * the location card's own tokens, not those of the enemies there.
  */
 function doomAndBreachesHere(plus: number): CountedToken {
-  return {
-    kind: 'minusX',
-    x: {
-      kind: 'total',
-      of: [
-        { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
-        { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
-      ],
-    },
-    plus,
-  };
+  return { kind: 'minusX', x: DOOM_AND_BREACHES_HERE, plus };
 }
 
 /** "If there are fewer than 3 breaches on your location". */

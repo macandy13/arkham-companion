@@ -628,6 +628,11 @@ export interface DecisionOption {
    */
   amounts?: Readonly<Partial<Record<NamedAmount, AmountRange>>>;
   /**
+   * The most the named counts may add up to, each answered or left at its default: damage and
+   * horror divided from one total as the players wish (`TakeDividedWounds`).
+   */
+  amountsAtMost?: number;
+  /**
    * Where on a map the option puts a card, when it does (where a location drawn from the Cosmos
    * connects), so the players can answer by tapping that cell on the map
    * (`DecisionView.places`).
