@@ -8,7 +8,7 @@ import { normalisePack } from './schema';
 /**
  * The packs `pnpm carddata:fetch` loads without arguments: the Chapter One core set first,
  * since Night of the Zealot is the first campaign, with its Return to box, then the Chapter Two
- * core set and Children of Blood, then The Circle Undone and The Forgotten Age with its Return to box. CI's Carddata check
+ * core set and Children of Blood, then The Circle Undone and The Forgotten Age with its Return to box, then The Dunwich Legacy. CI's Carddata check
  * fetches these, so every pack `arkhamdb_check.test.ts` compares a scenario with must be listed.
  */
 export const DEFAULT_PACKS = [
@@ -31,6 +31,7 @@ export const DEFAULT_PACKS = [
   'tdoy',
   'sha',
   'rttfa',
+  'dwl',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */

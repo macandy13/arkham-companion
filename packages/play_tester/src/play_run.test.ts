@@ -13,7 +13,7 @@ import {
   checkedStep,
   checkRun,
   logDifference,
-  pastDeadline,
+  pastRoundCap,
   playRun,
   resumeDifference,
 } from './play_run';
@@ -153,14 +153,14 @@ describe('playing a run', () => {
   });
 });
 
-describe('whether a game should have ended by round 30 (pastDeadline)', () => {
+describe('what going past round 30 means for a game (pastRoundCap)', () => {
   it.each([
-    { round: 31, agenda: { threshold: 10 }, stuck: true, why: 'its agenda counts doom' },
-    { round: 30, agenda: { threshold: 10 }, stuck: false, why: 'the cap is not passed yet' },
-    { round: 31, agenda: {}, stuck: false, why: 'its agenda prints no doom threshold' },
-    { round: 31, agenda: undefined, stuck: false, why: 'no agenda is current' },
-  ])('says $stuck in round $round when $why', ({ round, agenda, stuck }) => {
-    expect(pastDeadline({ round, ...(agenda && { agenda }) }, 30)).toBe(stuck);
+    { round: 31, agenda: { threshold: 10 }, past: 'stuck', why: 'its agenda counts doom' },
+    { round: 30, agenda: { threshold: 10 }, past: undefined, why: 'the cap is not passed yet' },
+    { round: 31, agenda: {}, past: 'cutOff', why: 'its agenda prints no doom threshold' },
+    { round: 31, agenda: undefined, past: 'cutOff', why: 'no agenda is current' },
+  ] as const)('says $past in round $round when $why', ({ round, agenda, past }) => {
+    expect(pastRoundCap({ round, ...(agenda && { agenda }) }, 30)).toBe(past);
   });
 });
 

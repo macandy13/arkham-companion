@@ -42,6 +42,11 @@ import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_m
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
 import {
+  EXTRACURRICULAR_ACTIVITY_SETS,
+  extracurricularActivityCardDefs,
+} from './extracurricular_activity/cards';
+import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
+import {
   THREADS_OF_FATE_CODES,
   THREADS_OF_FATE_SETS,
   threadsOfFateCardDefs,
@@ -249,7 +254,8 @@ type CheckedPack =
   | 'tcoa'
   | 'tdoy'
   | 'sha'
-  | 'rttfa';
+  | 'rttfa'
+  | 'dwl';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -454,6 +460,18 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheBoundaryBeyondCardDefs,
       ...returnToHeartOfTheEldersPartOneCardDefs,
     ],
+  },
+  {
+    campaign: 'The Dunwich Legacy, its shared sets',
+    pack: 'dwl',
+    cards: dunwichEncounterCardDefs,
+  },
+  {
+    campaign: 'Extracurricular Activity',
+    pack: 'dwl',
+    cards: extracurricularActivityCardDefs.filter(
+      (card) => card.encounterCode === EXTRACURRICULAR_ACTIVITY_SETS.extracurricularActivity,
+    ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

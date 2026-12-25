@@ -405,3 +405,19 @@ export {
 } from './turn_back_time/cards';
 export { turnBackTimeResolutions } from './turn_back_time/resolutions';
 export { turnBackTime } from './turn_back_time/scenario';
+export {
+  DUNWICH_CODES,
+  DUNWICH_SETS,
+  dunwichEncounterCardDefs,
+} from './the_dunwich_legacy/encounter_sets';
+export { DUNWICH_STORY } from './the_dunwich_legacy/story';
+export {
+  UNIVERSITY,
+  EXTRACURRICULAR_ACTIVITY_CODES,
+  EXTRACURRICULAR_ACTIVITY_RESOLUTIONS,
+  EXTRACURRICULAR_ACTIVITY_SETS,
+  extracurricularActivityCardDefs,
+  extracurricularActivityCards,
+} from './extracurricular_activity/cards';
+export { extracurricularActivity } from './extracurricular_activity/scenario';
+export { extracurricularActivityResolutions } from './extracurricular_activity/resolutions';
