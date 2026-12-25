@@ -56,7 +56,7 @@ describe('Return to The Doom of Eztli card data', () => {
       code: '53027',
       name: 'Chamber of Time',
       symbol: 'hourglass',
-      connectsTo: ['double_slash', 'triangle', 't'],
+      connectsTo: ['tilde', 'triangle', 't'],
     },
   ])(
     'gives $name ($code) its symbol $symbol and connections to $connectsTo, as its picture prints them',

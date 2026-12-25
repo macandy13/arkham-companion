@@ -38,8 +38,8 @@ const ancientRuins = ['Ancient', 'Ruins'];
 
 /**
  * The set's cards as printed, entered by hand from ArkhamDB, the connection symbols read from the
- * card pictures. The Chamber of Time connects to the same unprinted double slash as the original
- * one, besides the triangle and the T. Rules are printed values, keywords and the Entryway's
+ * card pictures. The Chamber of Time prints the tilde (Your House's squiggle, which no other
+ * location here has), the triangle and the T. Rules are printed values, keywords and the Entryway's
  * Resign. The scenario card asks to be attached to the scenario reference card as a reminder; the
  * setup keeps it next to the agenda deck instead, as the board has no place on the reference card,
  * for its rule "Forced - After a successful exploration ends: Shuffle the top card of the
@@ -164,7 +164,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     victory: 2,
     vengeance: 2,
     symbol: 'hourglass',
-    connectsTo: ['double_slash', 'triangle', 't'],
+    connectsTo: ['tilde', 'triangle', 't'],
   }),
 ];
 
