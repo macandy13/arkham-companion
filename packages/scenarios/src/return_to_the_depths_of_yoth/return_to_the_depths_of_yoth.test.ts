@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import {
+  cardDbWith,
+  emptyState,
+  execute,
+  explorationDeck,
+  investigatorId,
+  nextToDeck,
+  resolutionId,
+  scenario,
+  scenarioDeck,
+  type GameState,
+  type ResolutionStep,
+  type ScenarioContext,
+} from '@arkham/engine';
+import {
+  answer,
+  daisyMember,
+  makeCampaignLog,
+  namesIn,
+  rolandMember,
+  stateAfter,
+} from '@arkham/engine/test/utils';
+import {
+  FORGOTTEN_AGE_STORY,
+  returnToTheDepthsOfYoth,
+  returnToTheDepthsOfYothCards,
+  returnToTheDepthsOfYothResolutions,
+} from '../index';
+import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+
+const ctx: ScenarioContext = {
+  cards: cardDbWith(returnToTheDepthsOfYothCards, zealotInvestigatorCards),
+  scenario: returnToTheDepthsOfYoth,
+};
+const story = FORGOTTEN_AGE_STORY;
+const investigators = [
+  { id: investigatorId('roland'), code: rolandBanks.code },
+  { id: investigatorId('daisy'), code: daisyWalker.code },
+];
+const exploration = scenarioDeck(explorationDeck);
+
+/** The setup of Roland's and Daisy's campaign game with seed 1, Yig's Fury at 3. */
+function campaignSetup() {
+  return scenario.compileSetup(ctx, {
+    seed: 1,
+    investigators,
+    campaign: makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story: { [story.yigsFury]: { kind: 'count', value: 3 } },
+      scenarioIds: [returnToTheDepthsOfYoth.id],
+    }),
+  });
+}
+
+/** Roland's and Daisy's campaign game once its setup has run, each by-hand line marked done. */
+function started(): GameState {
+  const setup = campaignSetup();
+  return stateAfter(
+    ctx,
+    execute(ctx, emptyState(), setup).state,
+    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+  );
+}
+
+describe('Return to The Depths of Yoth setup', () => {
+  it('shuffles Perils of Yoth into the exploration deck with Steps of Yoth and 4 other locations', () => {
+    const deck = namesIn(ctx.cards, started(), exploration);
+
+    expect(deck).toHaveLength(6);
+    expect(deck).toContain('Perils of Yoth');
+    expect(deck).toContain('Steps of Yoth');
+  });
+
+  it('builds the encounter deck with Venomous Hate and the Doomed Expedition, without Perils of Yoth', () => {
+    const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
+
+    expect(deck).toContain('Vengeful Serpent');
+    expect(deck).not.toContain('Fang of Yig');
+    expect(deck).not.toContain('Perils of Yoth');
+  });
+
+  it('asks the players to set aside the new Harbinger of Valusia instead of the original', () => {
+    const byHand = campaignSetup().byHand ?? [];
+
+    expect(byHand).toContain('scenario.returnToTheDepthsOfYoth.setup.harbinger');
+    expect(byHand).not.toContain('scenario.theDepthsOfYoth.setup.harbinger');
+  });
+
+  it('keeps the Return to scenario card next to the agenda deck as the reminder of its rule', () => {
+    expect(namesIn(ctx.cards, started(), nextToDeck('agenda'))).toEqual([
+      'Return to The Depths of Yoth',
+    ]);
+  });
+});
+
+describe('Return to The Depths of Yoth resolutions', () => {
+  /** The translation keys of the by-hand lines among `steps`, in order. */
+  const byHandLines = (steps: readonly ResolutionStep[] = []) =>
+    steps.flatMap((step) => (step.kind === 'byHand' ? [step.textKey] : []));
+
+  it.each([
+    { ending: 'no resolution', steps: returnToTheDepthsOfYothResolutions.none },
+    {
+      ending: 'Resolution 1',
+      steps: returnToTheDepthsOfYothResolutions.byId[resolutionId('R1')],
+    },
+    {
+      ending: 'Resolution 2',
+      steps: returnToTheDepthsOfYothResolutions.byId[resolutionId('R2')],
+    },
+  ])('asks about the strange liquid before the Harbinger’s fate after $ending', ({ steps }) => {
+    expect(byHandLines(steps)).toEqual([
+      'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid',
+      'scenario.theDepthsOfYoth.resolution.harbinger',
+      'scenario.theDepthsOfYoth.resolution.poisoned',
+    ]);
+  });
+});
