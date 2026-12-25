@@ -59,6 +59,7 @@ function houseWith(
     cells,
     connections: connected.map(([from, to]) => ({ from, to, oneWay: false })),
     enemies: {},
+    emptySpace: [],
   };
 }
 

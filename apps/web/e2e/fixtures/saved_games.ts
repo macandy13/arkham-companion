@@ -577,6 +577,18 @@ export function keysPlacedExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, with empty space laid by hand right of the Attic and of the Cellar, as
+ * Before the Black Throne lays it in the Cosmos, so the map's right column is full.
+ */
+export function emptySpaceLaidExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  for (const row of [0, 6]) {
+    table.play({ type: 'PlaceEmptySpace', mapId: mapId('house'), at: { column: 3, row } });
+  }
+  return exportOf(title, table, 'empty_space_laid');
+}
+
+/**
  * Like `ghoulPriestInCellarExport`, with the Ghoul Priest exhausted, given by hand, so its token
  * lies on its side in a grey ring.
  */

@@ -602,6 +602,7 @@ export const appTexts = {
     zoomOut: 'Verkleinern',
     fit: 'Ganze Karte',
     connectionSymbol: 'Verbindungssymbol: {{symbol}}',
+    emptySpace: 'Leerer Raum',
     freePlace: {
       right: 'Freier Platz rechts von {{location}}',
       below: 'Freier Platz unter {{location}}',

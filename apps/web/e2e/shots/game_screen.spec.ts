@@ -7,6 +7,7 @@ import {
   breachesOnHallwayExport,
   fogOnHallwayExport,
   gatheringStartedForTwoExport,
+  emptySpaceLaidExport,
   ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
   lockedDoorOnRivertownExport,
@@ -289,6 +290,17 @@ test('the Ghoul Priest exhausted in the Cellar, its token on its side in a grey 
 
   const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
   await expect(cellar.getByRole('img', { name: 'Ghoul Priest, exhausted' })).toBeVisible();
+});
+
+test('empty space right of the Attic and the Cellar, as facedown cards in the Cosmos', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(page, 'Empty space', emptySpaceLaidExport('Empty space'));
+
+  const house = page.getByRole('figure', { name: 'House' });
+  await expect(house.getByRole('img', { name: 'Empty space' })).toHaveCount(2);
 });
 
 test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills under its name', async ({
