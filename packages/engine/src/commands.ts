@@ -113,6 +113,7 @@ export type Command = AskedByCard &
     | GainSurge
     | BlankCard
     | PickAtRandom
+    | AttachAtRandom
     | ChangeScenarioCounter
     | RecordCampaignStory
     | RemoveScenarioCounter
@@ -1444,6 +1445,17 @@ export type RandomPickSet =
 export interface PickAtRandom {
   type: 'PickAtRandom';
   among: RandomPickSet;
+}
+
+/**
+ * "Attach to a random location" (Primordial Gateway): the card attaches to one of the locations in
+ * play it may attach to (within its `CardStats.limit`), picked with the game's seeded RNG, so the
+ * pick is logged, replayed and undone like any step. Nothing happens when there is none. Produces
+ * `PickedAtRandom`, then `CardMoved`.
+ */
+export interface AttachAtRandom extends AskedByCard {
+  type: 'AttachAtRandom';
+  cardId: InstanceId;
 }
 
 /**
