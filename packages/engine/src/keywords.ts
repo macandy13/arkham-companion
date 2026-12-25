@@ -42,23 +42,29 @@ export function hasKeyword(stats: CardStats, name: KeywordName): boolean {
 }
 
 /**
- * A keyword a card in play gives other cards (`CardStats.keywordGrants`): `{ gains: 'aloof', of:
- * 'enemiesAtHost', exceptTraits: [trait('Elite')] }` is Hiding Spot ("Each non-Elite enemy at
- * attached location gains aloof"). A card with one of `exceptTraits` does not gain it. Read with
- * the printed keywords by `cardHasKeyword`.
+ * A keyword a card in play gives other cards or takes from them (`CardStats.keywordGrants`): `{
+ * gains: 'aloof', of: 'enemiesAtHost', exceptTraits: [trait('Elite')] }` is Hiding Spot ("Each
+ * non-Elite enemy at attached location gains aloof"), `{ loses: 'aloof', of: 'eachEnemy', traits:
+ * [trait('Silver Twilight')], whileAt: { trait: trait('Sanctum') } }` Ends and Means ("Each Silver
+ * Twilight enemy in a Sanctum location loses aloof"). A card with one of `exceptTraits` is left
+ * alone. Read with the printed keywords by `cardHasKeyword`.
  */
-export interface KeywordGrant {
-  gains: KeywordName;
+export type KeywordGrant = KeywordGrantScope & ({ gains: KeywordName } | { loses: KeywordName });
+
+/** Which cards a `KeywordGrant` gives its keyword to or takes it from. */
+export interface KeywordGrantScope {
   of: Exclude<CardScope, 'currentAgenda'>;
   exceptTraits?: readonly Trait[];
+  /** Only a card with one of these traits ("Each Silver Twilight enemy"). Any card when absent. */
+  traits?: readonly Trait[];
   /**
-   * Only a card with one of these codes gains it ("Each copy of Yithian Observer gains aloof", The
+   * Only a card with one of these codes ("Each copy of Yithian Observer gains aloof", The
    * City of Archives' act 1a), narrowing `of: 'eachEnemy'`. A copy is defined by title (RR "Copy"),
    * so a scenario lists every code that prints the title it names. Any card when absent.
    */
   codes?: readonly CardCode[];
   /**
-   * Only a unique card gains it (`true`), or only one that is not unique (`false`): "If attached
+   * Only a unique card (`true`), or only one that is not unique (`false`): "If attached
    * enemy is not unique, it gains aloof. If attached enemy is unique, it gains retaliate." (Mask
    * of Umôrdhoth). Any card when absent.
    */

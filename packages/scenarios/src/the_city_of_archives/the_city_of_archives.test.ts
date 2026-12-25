@@ -200,16 +200,22 @@ describe('The City of Archives reference card', () => {
 });
 
 describe('The City of Archives Yithian Observer under each act', () => {
-  it.each<{ act: string; advances: number; keywords: string[] }>([
-    { act: 'act 1', advances: 0, keywords: ['prey', 'aloof'] },
-    { act: 'act 2', advances: 1, keywords: ['prey'] },
-    { act: 'act 3', advances: 2, keywords: ['prey', 'hunter'] },
+  const advanceAct: Command = { type: 'Advance', deck: 'act' };
+  /** Act 1's aloof ends, so the Observer next to Roland and Daisy engages; its prey ties. */
+  const observerEngagesRoland = answer(`engage:${yithianObserver}`, roland);
+
+  it.each<{ act: string; steps: Command[]; keywords: string[] }>([
+    { act: 'act 1', steps: [], keywords: ['prey', 'aloof'] },
+    { act: 'act 2', steps: [advanceAct, observerEngagesRoland], keywords: ['prey'] },
+    {
+      act: 'act 3',
+      steps: [advanceAct, observerEngagesRoland, advanceAct],
+      keywords: ['prey', 'hunter'],
+    },
   ])(
     'gives the Yithian Observer the keywords $keywords under $act, its printed prey included',
-    ({ advances, keywords }) => {
-      let state = started('cooperate');
-      for (let advanced = 0; advanced < advances; advanced++)
-        state = stateAfter(ctx, state, { type: 'Advance', deck: 'act' });
+    ({ steps, keywords }) => {
+      const state = stateAfter(ctx, started('cooperate'), ...steps);
 
       expect(
         boardView(ctx, state)
@@ -218,6 +224,12 @@ describe('The City of Archives Yithian Observer under each act', () => {
       ).toEqual(keywords);
     },
   );
+
+  it('has the Yithian Observer engage Roland, asked as its prey ties, once act 1 and its aloof are gone', () => {
+    const state = stateAfter(ctx, started('cooperate'), advanceAct, observerEngagesRoland);
+
+    expect(state.cards[yithianObserver]?.zone).toEqual({ kind: 'engaged', investigatorId: roland });
+  });
 });
 
 describe('The City of Archives act 1', () => {

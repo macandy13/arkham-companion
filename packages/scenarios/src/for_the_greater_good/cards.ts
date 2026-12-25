@@ -198,37 +198,51 @@ function lodgeLocation(
  * Lodge Jailor and Cell Keeper, with their 2 doom), the locations the Lounge and the Lodge
  * Catacombs bring into play, act 1's back (Nathan Wick and the Puzzle Box), act 3's back (R1 for
  * members of the Lodge, else R2), agenda 2's back replacing both decks, spawning the Summoned
- * Beast and removing the Puzzle Box, and the Summoned Beast's objective (R3). By hand, from the cards' texts: the locked and hidden doors (Lobby, Lodge
- * Cellar, Vault, Lodge Catacombs, Inner Sanctum) and the Lodge Gates' actions that open them, the
- * Library's shroud with the tablet key, the Ceremony Room's horror and the Holding Cells' search,
- * the Lodge Gates' "Enemies cannot spawn at the Lodge Gates", the agendas' forced abilities,
- * agenda 1's back, agenda 2's "loses aloof" for Silver Twilight enemies in a Sanctum location,
- * Infiltrating the Lodge's reaction, act 2's and act 3's objectives, the Summoned Beast's boosts, the enemies' other abilities and
+ * Beast and removing the Puzzle Box, its "loses aloof" for Silver Twilight enemies in a Sanctum
+ * location, and the Summoned Beast's objective (R3). By hand, from the cards' texts: the locked
+ * and hidden doors (Lobby, Lodge Cellar, Vault, Lodge Catacombs, Inner Sanctum) and the Lodge
+ * Gates' actions that open them, the Library's shroud with the tablet key, the Ceremony Room's
+ * horror and the Holding Cells' search, the Lodge Gates' "Enemies cannot spawn at the Lodge
+ * Gates", the agendas' forced abilities, agenda 1's back, Infiltrating the Lodge's reaction, act
+ * 2's and act 3's objectives, the Summoned Beast's boosts, the enemies' other abilities and
  * Parleys, August Lindquist's Parley, the Puzzle Box and every treachery.
  */
 export const greaterGoodOwnCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.theHierophant, name: 'THE HIEROPHANT · V', stage: 1, doom: 8 }),
-  build.agenda({
-    code: codes.endsAndMeans,
-    name: 'Ends and Means',
-    stage: 2,
-    doom: 10,
-    // The Greater Good, its back, replaces the act and agenda decks. The box's removal comes last,
-    // so the Sanctum spawn still sees whether the box was in play.
-    abilities: [
-      whenAdvanced(
-        becomeActAndAgenda(),
-        spawnEnemyAt(setAsideCopy(codes.summonedBeast), locationOf(onlyCopy(codes.puzzleBox))),
-      ),
-      ifCondition(
-        not(thereAre(eachInPlay({ code: codes.puzzleBox }), { min: 1 })),
+  {
+    ...build.agenda({
+      code: codes.endsAndMeans,
+      name: 'Ends and Means',
+      stage: 2,
+      doom: 10,
+      // The Greater Good, its back, replaces the act and agenda decks. The box's removal comes last,
+      // so the Sanctum spawn still sees whether the box was in play.
+      abilities: [
         whenAdvanced(
-          spawnEnemyAt(setAsideCopy(codes.summonedBeast), anyLocation({ trait: trait('Sanctum') })),
+          becomeActAndAgenda(),
+          spawnEnemyAt(setAsideCopy(codes.summonedBeast), locationOf(onlyCopy(codes.puzzleBox))),
         ),
-      ),
-      whenAdvanced(move(onlyCopy(codes.puzzleBox), outOfGame)),
+        ifCondition(
+          not(thereAre(eachInPlay({ code: codes.puzzleBox }), { min: 1 })),
+          whenAdvanced(
+            spawnEnemyAt(
+              setAsideCopy(codes.summonedBeast),
+              anyLocation({ trait: trait('Sanctum') }),
+            ),
+          ),
+        ),
+        whenAdvanced(move(onlyCopy(codes.puzzleBox), outOfGame)),
+      ],
+    }),
+    keywordGrants: [
+      {
+        loses: 'aloof',
+        of: 'eachEnemy',
+        traits: [trait('Silver Twilight')],
+        whileAt: { trait: trait('Sanctum') },
+      },
     ],
-  }),
+  },
   {
     ...build.act({
       code: codes.warmWelcome,

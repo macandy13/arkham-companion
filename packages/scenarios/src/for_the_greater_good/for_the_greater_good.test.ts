@@ -10,6 +10,7 @@ import {
   skillTestSuggestion,
   investigatorId,
   type CampaignLog,
+  type Command,
   type CardCode,
   type Difficulty,
   type GameState,
@@ -293,6 +294,34 @@ describe("For the Greater Good's enemies and agenda 2", () => {
       keysOnCard(state, onlyCopyOf(initial, code)),
     ]).toEqual([2, [expect.any(String)]]);
   });
+
+  it.each([
+    { agenda: 'The Hierophant, where it stays aloof', advanced: false, engages: false },
+    { agenda: 'Ends and Means, where it loses aloof', advanced: true, engages: true },
+  ])(
+    'has the Lodge Jailor in the Lodge Catacombs, a Sanctum, engage the tank moving in under $agenda: $engages',
+    ({ advanced, engages }) => {
+      const initial = started({ story: membersLog });
+      const jailor = onlyCopyOf(initial, codes.lodgeJailor);
+      const catacombs = onlyCopyOf(initial, codes.lodgeCatacombs);
+      const toEndsAndMeans: Command = {
+        type: 'Advance',
+        deck: 'agenda',
+        to: onlyCopyOf(initial, codes.endsAndMeans),
+      };
+      const state = runFrom(ctx, initial, [
+        { type: 'MoveCard', cardId: jailor, to: { kind: 'atLocation', locationId: catacombs } },
+        ...(advanced ? [toEndsAndMeans] : []),
+        { type: 'MoveInvestigator', investigatorId: tank, to: catacombs, ignoreConnections: true },
+      ]).state;
+
+      expect(state.cards[jailor]?.zone).toEqual(
+        engages
+          ? { kind: 'engaged', investigatorId: tank }
+          : { kind: 'atLocation', locationId: catacombs },
+      );
+    },
+  );
 
   it('makes The Greater Good, the back of Ends and Means, both the act and the agenda', () => {
     const initial = started();
