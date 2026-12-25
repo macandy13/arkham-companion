@@ -37,7 +37,7 @@ import {
   type CounterName,
 } from './ids';
 import type { Defeat, EncounterCardDrawn } from './events';
-import type { GameMap } from './map';
+import type { GameMap, GridCell } from './map';
 import type { RngState } from './rng';
 import type { Zone, ZoneKey } from './zone';
 
@@ -70,12 +70,33 @@ export interface LastRandomPick {
 /**
  * Kinds of tokens a card instance or an investigator holds. An investigator's doom is the doom on
  * their player cards, which the app does not model, so the players keep it on the investigator.
+ * A breach is In the Clutches of Chaos's (`SCENARIO_TOKEN_KINDS`): the players use resource tokens
+ * for it, but it counts apart from the resources a card holds, so it is a kind of its own.
  */
-export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource';
+export type TokenKind = 'doom' | 'clue' | 'damage' | 'horror' | 'resource' | 'breach';
 /** The two kinds of wounds an investigator takes and heals ("heal 3 damage", "heal 1 horror"). */
 export type WoundKind = 'damage' | 'horror';
 /** All token kinds, e.g. for iterating in the UI or in tests. */
-export const TOKEN_KINDS: readonly TokenKind[] = ['doom', 'clue', 'damage', 'horror', 'resource'];
+export const TOKEN_KINDS: readonly TokenKind[] = [
+  'doom',
+  'clue',
+  'damage',
+  'horror',
+  'resource',
+  'breach',
+];
+/**
+ * The token kinds only some scenarios use, which a scenario names in
+ * `ScenarioDefinition.scenarioTokens`: the screen offers to place them only there.
+ */
+export type ScenarioTokenKind = Extract<TokenKind, 'breach'>;
+/** Every `ScenarioTokenKind`. */
+const SCENARIO_TOKEN_KINDS: readonly ScenarioTokenKind[] = ['breach'];
+
+/** Whether `kind` is one of the token kinds only some scenarios use (`SCENARIO_TOKEN_KINDS`). */
+export function isScenarioTokenKind(kind: TokenKind): kind is ScenarioTokenKind {
+  return (SCENARIO_TOKEN_KINDS as readonly TokenKind[]).includes(kind);
+}
 
 /**
  * One physical card on the table (architecture "Game state"). Multiple copies of the same
@@ -606,6 +627,24 @@ export interface DecisionOption {
    * the option's `AnsweredAmount` of that name.
    */
   amounts?: Readonly<Partial<Record<NamedAmount, AmountRange>>>;
+  /**
+   * Where on a map the option puts a card, when it does (where a location drawn from the Cosmos
+   * connects), so the players can answer by tapping that cell on the map
+   * (`DecisionView.places`).
+   */
+  place?: DecisionPlace;
+}
+
+/**
+ * A cell an option puts a card in (`DecisionOption.place`): cell `at` of map `mapId`, which may lie
+ * left of the first column or above the first row, since the map shifts to make room as the card
+ * enters; `priced` when the option takes the card's priced alternative ("or lose 2 resources and
+ * connect in a direction of your choice"), which the players pay at the table.
+ */
+export interface DecisionPlace {
+  readonly mapId: MapId;
+  readonly at: GridCell;
+  readonly priced?: true;
 }
 
 /**
@@ -721,6 +760,12 @@ export interface GameMeta {
    * phase changes, so the next check asks again. Absent otherwise.
    */
   agendaAdvanceHeld?: 'phase';
+  /**
+   * The locations an incursion was resolved at this phase (`IncursionResolved`), in order: breaches
+   * from other incursions are not placed on them for the rest of the phase (`breaches.ts`). Cleared
+   * as the phase changes. None when absent.
+   */
+  incursions?: InstanceId[];
   /**
    * The agenda or act whose reverse side, resolving as it advances, said to flip it back over
    * (`StageCardFlippedBack`): the advance then keeps it current (`completeAdvance`), and its

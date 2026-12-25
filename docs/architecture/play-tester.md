@@ -81,7 +81,7 @@ flowchart LR
 - an offered answer (`answer`, `resolveTest`) that is refused, or a "Next" that is accepted but changes nothing, is a `liveness` finding.
 
 `checkRun` plays a run twice; another event log the second time is a `determinism` finding. It then replays the steps up to one the run's seeds pick, resumes a new table from that log (`resumeDifference`, as the app resumes a saved game) and plays the rest there; another log is a `resume` finding. Group ids are compared by their place in the log, since a resumed table numbers its groups on from the log while the straight play also counted the groups an undo took back. One resume point per run keeps a run's cost linear.
-A game still going past `ROUND_CAP` (30 rounds) is a `liveness` finding too.
+A game still going past `ROUND_CAP` (30 rounds) is a `liveness` finding too, while its current agenda prints a doom threshold (`pastDeadline`). An agenda that prints none (For the Greater Good's The Greater Good, The Devourer Below's Vengeance Awaits) sets no deadline: such a game ends only by its objective, resigning or defeat, so it plays on to `STEP_CAP` and ends as `stepCap`, which is no finding. The trade-off: a game that loops in such an endgame goes unreported unless a "Next" that changes nothing catches it.
 
 ## Records and replay
 

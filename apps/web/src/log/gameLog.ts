@@ -390,6 +390,12 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
             ? names.card(event.picked.card)
             : names.investigator(event.picked.investigator),
       });
+    case 'LocationsPickedAtRandom':
+      return t('log.locationsPickedAtRandom', {
+        names: event.locationIds.map((id) => names.card(id)).join(', '),
+      });
+    case 'IncursionResolved':
+      return t('log.incursion', { location: names.card(event.locationId) });
     case 'ScenarioCounterChanged':
       if (event.from === undefined)
         return t('log.counterAdded', { name: event.name, to: event.to });
@@ -480,6 +486,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     // the rest is the engine's own bookkeeping, or a notice the play screen shows by itself.
     case 'MapAdded':
     case 'LayoutCellSet':
+    case 'MapLayoutShifted':
     case 'LocationCovered':
     case 'LocationPutInFrontOf':
     case 'ConnectionChanged':

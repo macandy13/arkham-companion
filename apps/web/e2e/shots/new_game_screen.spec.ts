@@ -1,19 +1,21 @@
+import { ownPacks } from '../fixtures/settings';
 import { expect, test } from '../fixtures/test';
 
 // Situations in the new game wizard, each photographed as it ends; corner cases are in
 // `e2e/states/` (coding guidelines §3).
 
-test("a new campaign's first step: Night of the Zealot's cover with its key art, then its Return to version and Brethren of Ash's", async ({
+test("a new campaign's first step from a collection of finished campaigns: Night of the Zealot's cover with its key art, its Return to version, Brethren of Ash's, and Children of Blood without key art", async ({
   page,
 }) => {
+  // Only finished campaigns' packs, so a scenario or campaign added later changes no picture.
+  await ownPacks(page, ['core', 'rtnotz', 'core_2026', 'cob']);
   await page.goto('/#/new');
   await page.getByRole('link', { name: 'New campaign' }).click();
 
   await expect(page.getByRole('radio', { name: 'Night of the Zealot', exact: true })).toBeChecked();
-  await expect(
-    page.getByRole('radio', { name: 'Return to the Night of the Zealot' }),
-  ).toBeVisible();
-  await expect(page.getByRole('radio', { name: 'Brethren of Ash' })).toBeVisible();
+  for (const name of ['Return to the Night of the Zealot', 'Brethren of Ash', 'Children of Blood'])
+    await expect(page.getByRole('radio', { name })).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(4);
 });
 
 test("a quick game's first step with Return to The Gathering after The Devourer Below", async ({

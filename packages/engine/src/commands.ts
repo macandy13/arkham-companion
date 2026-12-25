@@ -93,9 +93,13 @@ export type Command = AskedByCard &
     | ShuffleScenarioDeck
     | MoveKey
     | PlaceRandomKey
+    | PlaceBreachesAtRandom
+    | ResolveIncursion
     | TakeKeys
     | GiveKeys
     | Explore
+    | DrawFromCosmos
+    | ConnectFromCosmos
     | CoverLocation
     | UncoverLocation
     | DiscardEncounterCardsUntil
@@ -837,7 +841,9 @@ export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
  * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
  * damage as its health is defeated. Doom on the agenda is checked at the mythos threshold step
- * only (`CheckDoomThreshold`). The players' own corrections stay a `ManualAdjust`. Produces
+ * only (`CheckDoomThreshold`), and an agenda that takes no doom resolves its replacement instead
+ * (`CardStats.doomInstead`). Breaches go onto a location one at a time, an incursion instead of
+ * any 4th (`breaches.ts`). The players' own corrections stay a `ManualAdjust`. Produces
  * `TokensChanged` for each card and investigator, then any
  * `EnemyDefeated`.
  */
@@ -1066,6 +1072,48 @@ export interface Explore {
 }
 
 /**
+ * "[action] Spend X clues: Draw the top X cards of the Cosmos. Choose one to put into play using
+ * its "Cosmos –" instructions, and move to it. Shuffle the rest back into the Cosmos." (Before the
+ * Black Throne's acts): `investigatorId` spends `count` clues and looks at that many cards from
+ * the top of the scenario deck `deck`; the players choose one whose instruction can be followed
+ * (`ConnectFromCosmos`), also one whose instruction can't be followed. Without `count` the
+ * investigator is asked for it first, at least 1 and at most the clues they hold and the cards in
+ * the deck. Rejected for an empty deck (`nothingToDraw`), a count that isn't a whole number from 1
+ * to the cards in the deck (`invalidCosmosDraw`) and more clues than the investigator holds
+ * (`tooFewTokens`). Produces their `TokensChanged`, then a decision, or the connection of the one
+ * card drawn.
+ */
+export interface DrawFromCosmos {
+  type: 'DrawFromCosmos';
+  investigatorId: InvestigatorId;
+  deck: ScenarioDeck;
+  count?: number;
+}
+
+/**
+ * The location `cardId` of the scenario deck `deck` (the Cosmos) enters play where its "Cosmos –"
+ * instruction allows (`CardStats.cosmos`, `cosmosPositions`): in cell `at` beside, above or below
+ * the location `nextTo` on the map of `investigatorId`'s location, and the investigator moves to
+ * it; then the deck is shuffled. Without `at` the players are asked: for `nextTo` when several
+ * locations are allowed, then for the side. An instruction that can't be followed shuffles the
+ * card back and cancels the move. Rejected for a card not in that deck (`notInCosmos`) and a
+ * `nextTo` or cell the instruction doesn't allow (`cosmosPositionRefused`). Produces
+ * `MapLayoutShifted` when the cell lies left of the first column or above the first row, the
+ * card's `CardMoved` and `LayoutCellSet` (with `EmptySpaceRemoved` when empty space lay there),
+ * the move's events and `DeckShuffled`.
+ * Raised by `DrawFromCosmos`'s choice among the cards it drew; the engine keeps no record of
+ * which those were, so a card from deeper in the deck is the caller's mistake.
+ */
+export interface ConnectFromCosmos {
+  type: 'ConnectFromCosmos';
+  investigatorId: InvestigatorId;
+  deck: ScenarioDeck;
+  cardId: InstanceId;
+  nextTo?: InstanceId;
+  at?: GridCell;
+}
+
+/**
  * The location an `Explore` looks for: one connecting to the explorer's, one a filter matches, or
  * one printing the explorer's location's own symbol in its upper-left corner, which is placed on
  * top of that location at once, taking its place (`matchingSymbol`, The Boundary Beyond: "If it is
@@ -1136,6 +1184,30 @@ export interface MoveKey {
 export interface PlaceRandomKey {
   type: 'PlaceRandomKey';
   cardId: InstanceId;
+}
+
+/**
+ * "Place 1 breach on a number of different random locations" (In the Clutches of Chaos): `count`
+ * different locations in play are chosen at random with the game's RNG, all of them when fewer are
+ * in play, and 1 breach goes on each in turn, so an incursion one of them causes resolves before
+ * the next breach (`breaches.ts`). Produces `LocationsPickedAtRandom`, then the breaches'
+ * `TokensChanged` and any `IncursionResolved`; nothing when no location is in play.
+ */
+export interface PlaceBreachesAtRandom {
+  type: 'PlaceBreachesAtRandom';
+  count: TokenAmount;
+}
+
+/**
+ * "Resolve an incursion at your location" (Toil and Trouble): all breaches on `locationId` come off,
+ * 1 doom goes on it, then 1 breach on each connecting location, which may cause further incursions
+ * (`breaches.ts`). An incursion of its own resolves even where one already did this phase; only
+ * breaches from other incursions stay off such a location. Produces `TokensChanged`,
+ * `IncursionResolved` and the breaches it places; nothing for a location out of play.
+ */
+export interface ResolveIncursion {
+  type: 'ResolveIncursion';
+  locationId: InstanceId;
 }
 
 /**

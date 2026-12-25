@@ -49,6 +49,8 @@ export const appTexts = {
     horrorCount_other: '{{count}} Horror',
     resourceCount_one: '{{count}} Ressource',
     resourceCount_other: '{{count}} Ressourcen',
+    breachCount_one: '{{count}} Riss',
+    breachCount_other: '{{count}} Risse',
     health: 'Ausdauer',
     sanity: 'Geistige Gesundheit',
     setup: 'Aufbau',
@@ -116,6 +118,7 @@ export const appTexts = {
       damage: '$t(terms.damageCount)',
       horror: '$t(terms.horrorCount)',
       resource: '$t(terms.resourceCount)',
+      breach: '$t(terms.breachCount)',
     },
     investigator: {
       damage: {
@@ -153,6 +156,8 @@ export const appTexts = {
     surge: '{{card}} erhält Nachrücken',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
+    locationsPickedAtRandom: 'Zufällige Orte: {{names}}',
+    incursion: 'Ein Einfall wird bei {{location}} abgehandelt',
     counterAdded: 'Zähler {{name}} mit {{to}} hinzugefügt',
     keySetAside: 'Der Schlüssel {{key}} wird beiseitegelegt',
     keyPlaced: 'Der Schlüssel {{key}} wird auf {{card}} gelegt',
@@ -348,6 +353,8 @@ export const appTexts = {
     scenarioDeckCount_other: 'Noch {{count}} Karten im {{deck}}',
     encounterDiscardTop_one: 'Begegnungsablagestapel, {{count}} Karte, oben {{card}}',
     encounterDiscardTop_other: 'Begegnungsablagestapel, {{count}} Karten, oben {{card}}',
+    pileTop_one: '{{pile}}, {{count}} Karte, oben {{card}}',
+    pileTop_other: '{{pile}}, {{count}} Karten, oben {{card}}',
     doom: 'Verderben {{doom}}',
     doomOf: 'Verderben {{doom}} / {{threshold}}',
     cluesOf: 'Hinweise {{clues}} / {{threshold}}',
@@ -442,6 +449,14 @@ export const appTexts = {
   },
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
   notice: { dismiss: 'OK' },
+  /** A scenario's second encounter deck (`EncounterDeckName`): deck, discard pile, header label. */
+  encounterDecks: {
+    spectral: {
+      deck: 'Geisterhaftes Begegnungsdeck',
+      discard: 'Geisterhafter Ablagestapel',
+      label: 'Geisterhaft',
+    },
+  },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: {
     cultist: 'Kultistendeck',
@@ -530,6 +545,13 @@ export const appTexts = {
     cardText: 'Handelt ihren Text am Tisch ab',
     cardTextNote: 'mit euren Karten und auf dem Spielplan',
     doIt: 'Handelt sie am Tisch ab',
+    setup: 'Spielaufbau',
+    openingHand: 'Ziehe deine Starthand von {{count}} Karten',
+    openingHandNote:
+      'lege jede gezogene Schwäche beiseite, ziehe eine andere und mische die Schwächen zurück, sobald deine Hand steht',
+    mulligan: 'Nimm einen Mulligan, wenn du willst',
+    mulliganNote:
+      'lege beliebig viele davon beiseite, ziehe ebenso viele neu und mische sie zurück',
     done: 'Fertig',
   },
   rejections: {
@@ -747,6 +769,12 @@ export const appTexts = {
       remove: 'Ressource entfernen',
       count: '$t(terms.resourceCount)',
     },
+    breach: {
+      label: 'Risse',
+      add: 'Riss hinzufügen',
+      remove: 'Riss entfernen',
+      count: '$t(terms.breachCount)',
+    },
   },
   chaosToken: {
     '+1': '+1',
@@ -858,6 +886,14 @@ export const appTexts = {
     readyCaption: 'Bereit',
     exhausted:
       'Sie ist erschöpft, bis sie spielbereit gemacht wird, spätestens in der Unterhaltsphase.',
+  },
+  keys: {
+    title: 'Schlüssel',
+    row: '{{key}}: {{place}}',
+    name: 'Schlüssel {{key}}',
+    setAside: 'beiseitegelegt',
+    on: 'auf {{card}}',
+    controlledBy: 'bei {{investigator}}',
   },
   reminders: {
     open: 'Erinnerungen',
@@ -1245,6 +1281,21 @@ export const appTexts = {
     chooseEngagement: 'Wen verwickelt {{card}} in einen Kampf?',
     choosePrey: 'Wen wählt die Beute von {{card}}? Sieh auf der Karte nach.',
     chooseHunterOrder: 'Welcher Jäger bewegt sich zuerst?',
+    drawFromCosmos: 'Wie viele Hinweise gibst du aus, um aus dem Kosmos zu ziehen?',
+    spendCluesToDraw: 'Hinweise ausgeben und so viele Karten ziehen',
+    chooseCosmosLocation: 'Welchen gezogenen Ort bringst du ins Spiel?',
+    chooseCosmosNeighbour: 'Neben welchem Ort wird {{card}} angelegt?',
+    chooseCosmosSide: 'Wo wird {{card}} angelegt?',
+    cosmosSide: {
+      right: 'Rechts daneben',
+      left: 'Links daneben',
+      above: 'Darüber',
+      below: 'Darunter',
+      rightAtCost: 'Rechts daneben, gegen die Kosten der Karte',
+      leftAtCost: 'Links daneben, gegen die Kosten der Karte',
+      aboveAtCost: 'Darüber, gegen die Kosten der Karte',
+      belowAtCost: 'Darunter, gegen die Kosten der Karte',
+    },
     chooseCoveringLocation: 'Welcher Ort kommt auf {{card}}?',
     chooseDrawOrder: 'Welche gezogene Karte handelst du zuerst ab?',
     chooseHunterTarget: 'Wen jagt {{card}}?',

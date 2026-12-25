@@ -4,6 +4,8 @@ import { ENEMY_AVATAR, PORTRAIT_SCAN } from '../catalog/cardArt';
 import { RisingDelta } from '../catalog/cardFace';
 import { type CountChange, useCountChange } from '../screens/countChange';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
+import { keyName } from '../tokens/keyName';
+import { SvgChaosToken } from '../tokens/SvgChaosToken';
 import { SvgGameToken } from '../tokens/SvgGameToken';
 import {
   BADGE_COUNT_RADIUS,
@@ -26,10 +28,11 @@ import { TokenPicture } from './TokenPicture';
  * of the investigator it is engaged with (`data-engaged`), since the threat area shows it in full.
  * A red badge on its rim shows its damage and one across from it its doom, each pulsing with the
  * change (`RisingDelta`), a badge in a free corner each other token a card placed on it (clues on
- * a Fanatic: `otherTokens`, MH.1a), and an exhausted enemy's initial lies on its side, like
+ * a Fanatic: `otherTokens`, MH.1a) and each key on it as its chaos token (`EnemyView.keys`,
+ * MC8.12b), which the investigator who causes it to leave play takes, and an exhausted enemy's initial lies on its side, like
  * the exhausted card turned sideways (`data-exhausted`). A brass bookmark in the next free corner
- * shows that `reminders` lie on it (MH.4d3), which its details list; with all three other kinds of
- * token on it as well (clues, horror, resources), rare enough to accept, it shares the first's corner. Its accessible name says the
+ * shows that `reminders` lie on it (MH.4d3), which its details list; with three other kinds of
+ * token or keys on it as well, rare enough to accept, it shares the first's corner. Its accessible name says the
  * same, with whom of `investigators` it is engaged with and how many reminders lie on it. With `drag` it can be dragged; a `ghost` is the copy
  * that follows the pointer. With `tokenDrag` a token can be dragged off its doom badge or a badge
  * of another kind instead (MH.1d), and with `damageDrag` a damage off its damage badge. Its id
@@ -65,6 +68,7 @@ export function EnemyToken({
     ...(reminders > 0 ? [t('reminders.count', { count: reminders })] : []),
   ];
   const otherTokens = heldTokens(enemy.otherTokens);
+  const keys = enemy.keys ?? [];
   const damageChange = useCountChange(enemy.damage ?? 0);
   const doomChange = useCountChange(enemy.doom ?? 0);
   return (
@@ -128,6 +132,22 @@ export function EnemyToken({
           beside={{ enemy: enemy.id, engaged, ghost }}
         />
       ))}
+      {keys.map((key, i) => (
+        <g
+          key={key}
+          aria-hidden="true"
+          data-marker="key"
+          data-badge-of={enemy.id}
+          data-engaged={engaged || undefined}
+          data-ghost={ghost || undefined}
+        >
+          <SvgChaosToken
+            token={key}
+            centre={otherBadgeCentre(centre, otherTokens.length + i)}
+            radius={BADGE_RADIUS}
+          />
+        </g>
+      ))}
       {reminders > 0 && (
         <polygon
           aria-hidden="true"
@@ -135,7 +155,7 @@ export function EnemyToken({
           data-badge-of={enemy.id}
           data-engaged={engaged || undefined}
           data-ghost={ghost || undefined}
-          points={bookmarkPoints(otherBadgeCentre(centre, otherTokens.length))
+          points={bookmarkPoints(otherBadgeCentre(centre, otherTokens.length + keys.length))
             .map(({ x, y }) => `${x},${y}`)
             .join(' ')}
         />
@@ -194,7 +214,7 @@ function Badge({
 
 /**
  * What an enemy token's accessible name says about the enemy besides where it is: its damage, its
- * doom, the other tokens on it and whether it is exhausted. Shared by the map's tokens and the threat area's, so both read alike.
+ * doom, the other tokens and keys on it and whether it is exhausted. Shared by the map's tokens and the threat area's, so both read alike.
  */
 export function enemyConditions(
   enemy: EnemyView,
@@ -204,6 +224,7 @@ export function enemyConditions(
     ...(enemy.damage ? [t('map.damage', { count: enemy.damage })] : []),
     ...(enemy.doom ? [t('map.doom', { count: enemy.doom })] : []),
     ...heldTokens(enemy.otherTokens).map(([kind, count]) => t(`tokens.${kind}.count`, { count })),
+    ...(enemy.keys ?? []).map((key) => keyName(key, t)),
     ...(enemy.exhausted ? [t('map.exhausted')] : []),
   ];
 }

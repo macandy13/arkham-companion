@@ -84,6 +84,7 @@ export {
   type EncounterCardView,
   type EncounterPilesView,
   type ScenarioDeckView,
+  type SecondEncounterPilesView,
   type EnemyAction,
   type EnemyCardEffectsView,
   type EnemyStatsView,
@@ -266,6 +267,9 @@ export {
   modify,
   shuffleEncounterDeck,
   placeRandomKey,
+  placeBreachesOn,
+  placeBreachesAtRandom,
+  resolveIncursion,
   disengageFromEachEnemy,
   engageReadyEnemies,
   locationWith,
@@ -381,11 +385,19 @@ export type {
 } from './abilities';
 export { MAX_TRIGGERED_COMMANDS } from './triggers';
 export {
+  cosmosPositions,
+  type CosmosDirection,
+  type CosmosInstruction,
+  type CosmosPlacement,
+  type CosmosPosition,
+} from './cosmos';
+export {
   withAdvance,
   parleyAction,
   resignAction,
   exploreAction,
   explores,
+  drawFromCosmosAction,
   type ActionCost,
   type GroupClueCost,
   type CardAction,

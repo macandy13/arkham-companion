@@ -8,6 +8,7 @@ import {
   type CardTokens,
   type EncounterSetCode,
   type InstanceId,
+  type ScenarioTokenKind,
   type TokenKind,
 } from '@arkham/engine';
 import { useCardPicture } from '../catalog/cardImages';
@@ -87,7 +88,15 @@ export function HeaderCard({
   set: EncounterSetCode | undefined;
   threshold: number | undefined;
   onOpen: (() => void) | undefined;
-  tokens?: { card: InstanceId; held: CardTokens; usual: readonly TokenKind[] } | undefined;
+  tokens?:
+    | {
+        card: InstanceId;
+        held: CardTokens;
+        usual: readonly TokenKind[];
+        /** The scenario's own kinds the bubble offers to place (an act's breaches). */
+        scenarioTokens?: readonly ScenarioTokenKind[];
+      }
+    | undefined;
   children: ReactNode;
 }) {
   const [anchor, setAnchor] = useState<Element>();
@@ -126,6 +135,7 @@ export function HeaderCard({
           title={name}
           tokens={tokens.held}
           usual={tokens.usual}
+          scenarioTokens={tokens.scenarioTokens}
           anchor={anchor}
           onClose={() => setAnchor(undefined)}
         />

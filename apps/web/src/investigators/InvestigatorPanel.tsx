@@ -17,6 +17,8 @@ import { TurnControls } from './TurnControls';
 import { DrawWeakness, DrawWeaknessDialog, WeaknessPicks } from './DrawWeakness';
 import { InvestigatorCard, WholeCard } from './InvestigatorCard';
 import { usePlay } from '../screens/PlayContext';
+import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
+import { keyName } from '../tokens/keyName';
 import { Counters, statusLine } from './Counters';
 import { Skills } from './Skills';
 
@@ -28,7 +30,8 @@ import { Skills } from './Skills';
  * the art shows the whole card with its text (`InvestigatorCard`). Then where they are and how their round goes, the
  * cards they control (`PlayArea`) and their turn controls. Before where they are, a pentagon marks
  * the lead investigator, like the game's lead investigator token, and a bookmark that reminders
- * lie on them (MH.4d2, listed by the header's Reminders); whose turn it is needs no
+ * lie on them (MH.4d2, listed by the header's Reminders), then the keys they control as the chaos
+ * tokens they are (`InvestigatorView.keys`, MC8.12b); whose turn it is needs no
  * marker, since their card glows (`data-turn`) and, on a phone, only their turn controls carry
  * the action arrows. Health and sanity show what is left of the printed value, like
  * the dials, while the damage and horror taken lie on them like the tokens on the card. Where the
@@ -238,6 +241,11 @@ export function InvestigatorPanel({
             data-marker="reminders"
           />
         )}
+        {investigator.keys?.map((key) => (
+          <span key={key} role="img" aria-label={keyName(key, t)} data-key="">
+            <ChaosTokenFace token={key} />
+          </span>
+        ))}
         <span>{statusLine(investigator, onTurn, t)}</span>
       </p>
       <PlayArea
