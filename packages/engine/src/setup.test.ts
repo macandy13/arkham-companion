@@ -2698,6 +2698,7 @@ describe('setupChoicesOf with the players’ answers', () => {
     difficulty: 'standard',
     chaosBag: [],
     investigators: [],
+    playedScenarios: [],
   } as const;
 
   it.each<{ choices: Readonly<Record<string, string>>; asked: readonly string[] }>([

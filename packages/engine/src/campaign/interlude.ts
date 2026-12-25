@@ -164,6 +164,7 @@ function logReader(log: CampaignLog): StepReader<'log'> {
         difficulty: log.difficulty,
         chaosBag: log.chaosBag,
         investigators: log.investigators,
+        playedScenarios: log.playedScenarios,
       };
       const holds = logConditionHolds(facts, condition);
       const mismatch = holds === undefined ? mismatchedStory(facts, condition) : undefined;
