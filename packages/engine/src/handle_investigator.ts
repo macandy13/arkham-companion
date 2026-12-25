@@ -1,4 +1,4 @@
-import { withoutKey } from '@arkham/util';
+import { sum, withoutKey } from '@arkham/util';
 import { requireLocationInPlay } from './board';
 import { cardStats, resolveValue, type EngineContext } from './cards';
 import type {
@@ -16,6 +16,8 @@ import type {
   SpendCluesAsGroup,
   SwapPlaces,
   TakeDamageAndHorror,
+  TakeDividedWounds,
+  TokensOnCard,
 } from './commands';
 import { investigatorLeavesEvents, woundEvents } from './elimination';
 import { engageEvents } from './engagement';
@@ -292,6 +294,67 @@ function woundsDecision(
         amounts: Object.fromEntries(
           asked.map((kind) => [kind, { default: amounts[kind], min: 0, max: amounts[kind] }]),
         ),
+      },
+    ],
+  };
+}
+
+/**
+ * `TakeDividedWounds`: asks the investigator how to divide its total (`dividedWoundsDecision`);
+ * nothing for a total of 0.
+ */
+export function handleTakeDividedWounds(state: GameState, cmd: TakeDividedWounds): Event[] {
+  const investigator = activeInvestigator(state, cmd.investigatorId);
+  const total = typeof cmd.total === 'number' ? cmd.total : tokensOnCard(state, cmd.total);
+  if (!Number.isInteger(total) || total < 0)
+    throw new CommandRejected({ code: 'invalidWounds', damage: total, horror: 0 });
+  if (total === 0) return [];
+  return requestDecision(state, dividedWoundsDecision(cmd, investigator.id, total));
+}
+
+/** The tokens of each kind `count` names on its card, added up; none on a card not in the game. */
+function tokensOnCard(state: GameState, count: TokensOnCard): number {
+  const card = state.cards[count.on];
+  return sum(count.tokens.map((token) => card?.tokens[token] ?? 0));
+}
+
+/**
+ * The one question of `TakeDividedWounds`: the damage and the horror the investigator keeps, each
+ * from 0 to `total` and together at most `total` (`amountsAtMost`), placed as direct wounds so
+ * they are not asked again. It starts from an even split, horror taking the odd one. Its id names
+ * the card asking, or the investigator when no card does.
+ */
+function dividedWoundsDecision(
+  cmd: TakeDividedWounds,
+  investigatorId: InvestigatorId,
+  total: number,
+): Decision {
+  const asker = cmd.source?.cardId ?? investigatorId;
+  const damage = Math.floor(total / 2);
+  return {
+    id: decisionId(`dividedWounds:${asker}:${investigatorId}`),
+    kind: 'confirm',
+    ...(cmd.source === undefined ? {} : { subject: cmd.source.cardId }),
+    prompt: 'decision.dividedWounds',
+    decider: { kind: 'investigator', investigatorId },
+    options: [
+      {
+        id: 'take',
+        label: 'decision.takeWounds',
+        commands: [
+          {
+            type: 'TakeDamageAndHorror',
+            investigatorId,
+            damage: { answer: 'damage' },
+            horror: { answer: 'horror' },
+            direct: true,
+          },
+        ],
+        amounts: {
+          damage: { default: damage, min: 0, max: total },
+          horror: { default: total - damage, min: 0, max: total },
+        },
+        amountsAtMost: total,
       },
     ],
   };

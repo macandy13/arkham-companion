@@ -1356,6 +1356,7 @@ export const appTexts = {
     alert: '{{card}} greift nach dem misslungenen Entkommen an',
     cardAttack: '{{card}} greift an',
     wounds: 'Schaden und Horror durch {{card}}',
+    dividedWounds: '{{card}}: Schaden und Horror, beliebig aufgeteilt',
     pass: 'Bestanden',
     fail: 'Misslungen',
     yes: 'Ja',

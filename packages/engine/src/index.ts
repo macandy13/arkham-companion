@@ -262,6 +262,7 @@ export {
   ifThereAre,
   thereAre,
   ifNoCandidate,
+  takeDividedWounds,
   forEachEnemy,
   forEachInvestigator,
   searchAndDraw,

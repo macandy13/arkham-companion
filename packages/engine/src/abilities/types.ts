@@ -494,6 +494,7 @@ export type AbilityCommand =
           | 'ReadCodexEntry'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
+          | 'TakeDividedWounds'
           | 'CheckDoomThreshold'
           | 'MoveTokens'
           | 'SpendCluesAsGroup'

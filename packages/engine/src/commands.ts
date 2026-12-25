@@ -74,6 +74,7 @@ export type Command = AskedByCard &
     | PlayCard
     | SpendCluesAsGroup
     | TakeDamageAndHorror
+    | TakeDividedWounds
     | DefeatInvestigator
     | DiscoverClues
     | MoveTokens
@@ -714,6 +715,29 @@ export interface TakeDamageAndHorror extends AskedByCard {
   horror: number;
   /** Direct damage and horror, or the part the players left on the investigator once asked. */
   direct?: true;
+}
+
+/**
+ * "You must take X damage or horror, divided as you wish" (Terror Unleashed): an active
+ * investigator takes `total` damage and horror between them, split as they choose. It asks them
+ * once (`dividedWoundsDecision`) for the damage and horror they keep, which add up to at most
+ * `total`: any split, less what their assets take (Rules Reference, "Damage/Horror"), leaves
+ * them any such pair, so one question covers both. Then a direct `TakeDamageAndHorror` places
+ * them. A `total` of 0 takes nothing.
+ */
+export interface TakeDividedWounds extends AskedByCard {
+  type: 'TakeDividedWounds';
+  investigatorId: InvestigatorId;
+  total: number | TokensOnCard;
+}
+
+/**
+ * A count read from the table as a command resolves: the tokens of every kind in `tokens` on the
+ * card `on`, added up ("X is the total amount of doom and breaches on your location").
+ */
+export interface TokensOnCard {
+  tokens: readonly TokenKind[];
+  on: InstanceId;
 }
 
 /**

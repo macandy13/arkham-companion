@@ -21,6 +21,7 @@ import type {
   TokenHolder,
   TokenMoveAmount,
   TakeDamageAndHorror,
+  TokensOnCard,
 } from '../commands';
 import type { TraumaKind } from '../campaign/campaign_log';
 import {
@@ -646,6 +647,18 @@ export function takeDamage(
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
 ): Wounds {
   return wounds({ damage: amount, horror: 0 }, who);
+}
+
+/**
+ * "You must take X damage or horror, divided as you wish" (`TakeDividedWounds`): X a number or
+ * the tokens of the kinds `tokens` on the card `on`, written `takeDividedWounds({ tokens: ['doom',
+ * 'breach'], on: yourLocation() })` (Terror Unleashed).
+ */
+export function takeDividedWounds(
+  total: number | Templated<TokensOnCard>,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'TakeDividedWounds', investigatorId: who, total };
 }
 
 /**
