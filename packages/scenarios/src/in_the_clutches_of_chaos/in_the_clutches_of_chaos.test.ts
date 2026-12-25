@@ -563,6 +563,22 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
     },
   );
 
+  it('takes the breaches off act 1 in one removal of 3 as the tablet comes out of an investigation that fails by 3', () => {
+    const { table } = tankInSouthside({ difficulty: 'standard', breaches: 0, doom: 0 });
+    const act = table.state.act.current!;
+    table.play(placeTokens(act, 'breach', 3));
+    const before = table.events.length;
+
+    table.investigate(investigatorId('tank'), { result: 'open' });
+    table.resolveTest({ failedBy: 3 }, { revealed: ['tablet'] });
+
+    expect(
+      table.events
+        .slice(before)
+        .filter((event) => event.type === 'TokensChanged' && event.token === 'breach'),
+    ).toEqual([expect.objectContaining({ delta: -3 })]);
+  });
+
   it.each<{ result: 'pass' | 'fail'; placed: number }>([
     { result: 'fail', placed: 1 },
     { result: 'pass', placed: 0 },

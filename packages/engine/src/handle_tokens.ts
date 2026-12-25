@@ -87,6 +87,18 @@ const CURRENT_HOLDER = { agenda: 'currentAgenda', act: 'currentAct' } as const s
 
 const STAGE_DECKS: readonly StageDeck[] = ['agenda', 'act'];
 
+/** The question that asks which card of several decks is "the current" one. */
+const WHICH_CURRENT = { agenda: 'whichAgenda', act: 'whichAct' } as const satisfies Record<
+  StageDeck,
+  string
+>;
+
+/** The deck whose current card each such holder names. */
+const DECK_OF_CURRENT = { currentAgenda: 'agenda', currentAct: 'act' } as const satisfies Record<
+  (typeof CURRENT_HOLDER)[StageDeck],
+  StageDeck
+>;
+
 /**
  * "The current agenda" or "the current act" while several decks of `deck` are in play: the players
  * decide which card (Black Stars Rise: "Whenever 1 or more doom is placed on 'the current agenda,'
@@ -104,7 +116,7 @@ function whichCurrent(
   const labels = cardOptionLabels(ctx, state, cards);
   const named = (holder: TokenHolder, id: InstanceId): TokenHolder =>
     holder === CURRENT_HOLDER[deck] ? { card: id } : holder;
-  const kind = deck === 'agenda' ? 'whichAgenda' : 'whichAct';
+  const kind = WHICH_CURRENT[deck];
   return requestDecision(state, {
     id: decisionId(`${kind}:${nextQuestionNumber(state, kind)}`),
     kind: 'chooseOption',
@@ -141,11 +153,7 @@ function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind):
   if (holder === 'currentAgenda' || holder === 'currentAct' || 'card' in holder) {
     // Once the first deck has run out, "the current agenda" is the one left in another deck.
     const id =
-      holder === 'currentAgenda'
-        ? currentCardIds(state, 'agenda')[0]
-        : holder === 'currentAct'
-          ? currentCardIds(state, 'act')[0]
-          : holder.card;
+      typeof holder === 'string' ? currentCardIds(state, DECK_OF_CURRENT[holder])[0] : holder.card;
     if (id === undefined) return { kind: 'absent' };
     const card = requireCard(state.cards, id);
     return isInPlay(state, card) ? { kind: 'card', card } : { kind: 'absent' };

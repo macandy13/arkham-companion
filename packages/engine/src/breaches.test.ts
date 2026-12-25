@@ -235,6 +235,7 @@ describe('an act that hands its breaches on to the next act (passesTokensOn)', (
 describe('removing breaches from the current act (currentAct)', () => {
   const actOne = instanceId('act_one');
   const otherDeckAct = instanceId('other_deck_act');
+  const secondActDeck = 2;
   const removeThree = {
     type: 'MoveTokens',
     token: 'breach',
@@ -258,7 +259,7 @@ describe('removing breaches from the current act (currentAct)', () => {
   it('asks which act counts as the current one with a second act deck, and takes them off the one picked', () => {
     const { context, state } = arkham()
       .withAct(actOne, blankAct('act_one'))
-      .withAct(otherDeckAct, blankAct('other_deck_act'), 2)
+      .withAct(otherDeckAct, blankAct('other_deck_act'), secondActDeck)
       .start();
     const placed = stateAfter(context, state, placeTokens(otherDeckAct, 'breach', 3));
 
