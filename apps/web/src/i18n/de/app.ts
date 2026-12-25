@@ -632,6 +632,7 @@ export const appTexts = {
       spade: 'Pik',
       clover: 'Kleeblatt',
       comma: 'Komma',
+      blank: 'leere Scheibe',
     },
     shroud: 'Schleier {{shroud}}',
     shroudChanged: 'Schleier {{shroud}}, aufgedruckt {{printed}}',

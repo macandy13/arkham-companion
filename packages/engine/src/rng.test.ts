@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextInt, nextU32, seedRng, shuffle, type RngState } from './rng';
+import { nextInt, nextU32, pickDistinct, seedRng, shuffle, type RngState } from './rng';
 
 describe('xoshiro128**', () => {
   it('matches the reference output for state [1, 2, 3, 4]', () => {
@@ -69,5 +69,30 @@ describe('shuffle', () => {
     const distinct = new Set<string>();
     for (let seed = 0; seed < 50; seed++) distinct.add(shuffle(items, seedRng(seed))[0].join());
     expect(distinct.size).toBeGreaterThan(45);
+  });
+});
+
+describe('pickDistinct', () => {
+  const locations = ['hall', 'study', 'attic', 'cellar'];
+
+  it.each([
+    { count: 2, picked: 2 },
+    { count: 4, picked: 4 },
+    { count: 6, picked: 4 },
+    { count: 0, picked: 0 },
+  ])('picks $picked different locations of the 4 when asked for $count', ({ count, picked }) => {
+    const [drawn] = pickDistinct(locations, count, seedRng(7));
+
+    expect(drawn).toHaveLength(picked);
+    expect(new Set(drawn).size).toBe(picked);
+    expect(drawn.every((location) => locations.includes(location))).toBe(true);
+  });
+
+  it('draws the same locations from the same state and moves the state on', () => {
+    const [first, after] = pickDistinct(locations, 3, seedRng(7));
+    const [again] = pickDistinct(locations, 3, seedRng(7));
+
+    expect(again).toEqual(first);
+    expect(after).not.toEqual(seedRng(7));
   });
 });

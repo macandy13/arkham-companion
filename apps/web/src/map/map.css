@@ -839,6 +839,10 @@
   --connection-colour: var(--color-connection-comma);
 }
 
+#map svg g[data-connection='blank'] {
+  --connection-colour: var(--color-connection-blank);
+}
+
 #map svg g[role='button']:focus-visible {
   outline: var(--border-width) solid var(--color-accent);
 }

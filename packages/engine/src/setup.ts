@@ -81,9 +81,12 @@ export interface MapLocation {
 }
 
 /**
- * A connection an `AddMapStep` declares between two of its own locations, by card code, for one
- * no card prints (the cards' own come from their symbols, `printedConnections`). One-way
- * connections only allow movement from `from` to `to`.
+ * A connection an `AddMapStep` declares by card code, for one no card prints (the cards' own come
+ * from their symbols, `printedConnections`). One-way connections only allow movement from `from`
+ * to `to`. Each end is one of the step's own locations or, failing that, any card an earlier step
+ * placed, such as one set aside or in a scenario deck that joins the map later: "Museum Halls is
+ * connected to each copy of Exhibit Hall", the Exhibit Halls waiting in a scenario deck (The
+ * Miskatonic Museum). The edge counts once both ends are in play.
  */
 export interface MapConnection {
   from: CardCode;
@@ -1174,8 +1177,8 @@ function withPickedLocations(steps: readonly PlacingStep[], seed: number): reado
 /**
  * The map step with its `atRandom` locations picked and placed in their cells, and without the
  * connections to the ones not picked, which `left` names. One kept set aside (`rest`) connects
- * by its printed symbols once a card puts it into play, as a map's declared connections only join
- * its own locations.
+ * only by its printed symbols once a card puts it into play: the left-out locations are only set
+ * aside after the map step, so a declared connection to one would name a card no step has placed.
  */
 function withRandomLocations(
   step: AddMapStep,
@@ -1374,7 +1377,9 @@ function withMap(draft: SetupDraft, step: AddMapStep): SetupDraft {
   const map: MapSpec = {
     name: step.name,
     visible: step.visible ?? true,
-    connections: (step.connections ?? []).map((connection) => edge(locations, connection)),
+    connections: (step.connections ?? []).map((connection) =>
+      edge(locations, draft.cards, connection),
+    ),
     // `withCard` appended one card per step location, in step order.
     layout: layoutOf([
       ...locations.map(({ id }, i) => ({ id, at: step.locations[i]?.at })),
@@ -1421,13 +1426,18 @@ interface CodedCard {
   readonly code: CardCode;
 }
 
-/** The edge for a connection, resolved among the map's own location cards. */
-function edge(locations: readonly CodedCard[], connection: MapConnection): Edge {
-  return {
-    from: targetId(locations, connection.from),
-    to: targetId(locations, connection.to),
-    oneWay: connection.oneWay ?? false,
-  };
+/**
+ * The edge for a connection, each end resolved among the map's own location cards, or among the
+ * cards earlier steps placed (`placed`) when the map has none of its code.
+ */
+function edge(
+  locations: readonly CodedCard[],
+  placed: readonly CodedCard[],
+  connection: MapConnection,
+): Edge {
+  const end = (code: CardCode): InstanceId =>
+    targetId(locations.some((card) => card.code === code) ? locations : placed, code);
+  return { from: end(connection.from), to: end(connection.to), oneWay: connection.oneWay ?? false };
 }
 
 /** The draft with one new instance of `code` appended in `zone`, carrying `extra`'s tokens or investigator if given. */
