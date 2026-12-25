@@ -51,6 +51,9 @@ import { theGatheringCards } from './the_gathering/cards';
 import { theGathering } from './the_gathering/scenario';
 import { theMidnightMasksCards } from './the_midnight_masks/cards';
 import { theMidnightMasks } from './the_midnight_masks/scenario';
+import { theDunwichLegacy } from './the_dunwich_legacy/campaign';
+import { extracurricularActivityCards } from './extracurricular_activity/cards';
+import { extracurricularActivity } from './extracurricular_activity/scenario';
 import { theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -65,6 +68,10 @@ import { cityOfArchivesCards } from './the_city_of_archives/cards';
 import { theCityOfArchives } from './the_city_of_archives/scenario';
 import { depthsOfYothCards } from './the_depths_of_yoth/cards';
 import { theDepthsOfYoth } from './the_depths_of_yoth/scenario';
+import { shatteredAeonsCards } from './shattered_aeons/cards';
+import { shatteredAeons } from './shattered_aeons/scenario';
+import { turnBackTimeCards } from './turn_back_time/cards';
+import { turnBackTime } from './turn_back_time/scenario';
 import { theBoundaryBeyond } from './the_boundary_beyond/scenario';
 import { threadsOfFateCards } from './threads_of_fate/cards';
 import { threadsOfFate } from './threads_of_fate/scenario';
@@ -138,6 +145,11 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: riverOfBlood, cards: riverOfBloodCards, textKey: 'riverOfBlood' },
   { definition: newHorizons, cards: newHorizonsCards, textKey: 'newHorizons' },
   { definition: bloodMoney, cards: bloodMoneyCards, textKey: 'bloodMoney' },
+  {
+    definition: extracurricularActivity,
+    cards: extracurricularActivityCards,
+    textKey: 'extracurricularActivity',
+  },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },
@@ -154,6 +166,8 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   },
   { definition: theCityOfArchives, cards: cityOfArchivesCards, textKey: 'theCityOfArchives' },
   { definition: theDepthsOfYoth, cards: depthsOfYothCards, textKey: 'theDepthsOfYoth' },
+  { definition: shatteredAeons, cards: shatteredAeonsCards, textKey: 'shatteredAeons' },
+  { definition: turnBackTime, cards: turnBackTimeCards, textKey: 'turnBackTime' },
   {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.
@@ -198,6 +212,12 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
   },
   { definition: brethrenOfAsh, textKey: 'brethrenOfAsh', packCodes: ['core_2026'] },
   { definition: childrenOfBlood, textKey: 'childrenOfBlood', packCodes: ['cob'] },
+  {
+    definition: theDunwichLegacy,
+    textKey: 'theDunwichLegacy',
+    // The Dunwich Legacy's deluxe box and its six Mythos packs; its campaign expansion reprints them.
+    packCodes: ['dwl', 'tmm', 'tece', 'bota', 'uau', 'wda', 'litas', 'dwlc'],
+  },
   {
     definition: theForgottenAge,
     textKey: 'theForgottenAge',

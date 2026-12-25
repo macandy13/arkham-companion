@@ -71,6 +71,7 @@ describe('offeredTargets', () => {
         'river-of-blood',
         'new-horizons',
         'blood-money',
+        'extracurricular-activity',
         'the-untamed-wilds',
         'the-doom-of-eztli',
         'threads-of-fate',
@@ -79,6 +80,8 @@ describe('offeredTargets', () => {
         'heart-of-the-elders-part-2',
         'the-city-of-archives',
         'the-depths-of-yoth',
+        'shattered-aeons',
+        'turn-back-time',
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
         'at-deaths-doorstep',
@@ -133,6 +136,8 @@ describe('offeredTargets', () => {
         'heart-of-the-elders-part-2',
         'the-city-of-archives',
         'the-depths-of-yoth',
+        'shattered-aeons',
+        'turn-back-time',
       ],
     },
     {
@@ -149,7 +154,8 @@ describe('offeredTargets', () => {
         'before-the-black-throne',
       ],
     },
-    { owned: ['dwl'], scenarios: [] },
+    { owned: ['dwl'], scenarios: ['extracurricular-activity'] },
+    { owned: ['ptc'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);
   });
@@ -162,6 +168,7 @@ describe('offeredTargets', () => {
         'return-to-the-night-of-the-zealot',
         'brethren-of-ash',
         'children-of-blood',
+        'the-dunwich-legacy',
         'the-forgotten-age',
         'the-circle-undone',
       ],
@@ -175,7 +182,8 @@ describe('offeredTargets', () => {
     { owned: ['cob'], campaigns: ['children-of-blood'] },
     { owned: ['tfa'], campaigns: ['the-forgotten-age'] },
     { owned: ['tcu'], campaigns: ['the-circle-undone'] },
-    { owned: ['dwl'], campaigns: [] },
+    { owned: ['dwl'], campaigns: ['the-dunwich-legacy'] },
+    { owned: ['ptc'], campaigns: [] },
   ])('offers the campaigns of the packs $owned', ({ owned, campaigns }) => {
     expect(ids('campaign', owned)).toEqual(campaigns);
   });

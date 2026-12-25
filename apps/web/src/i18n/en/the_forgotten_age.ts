@@ -176,6 +176,37 @@ export const theForgottenAgeTexts = {
           'Each investigator adds a random basic Injury weakness from the collection to their deck.',
       },
     },
+    shatteredAeons: {
+      setup: {
+        twoFewerCards:
+          'The braziers remain unlit: each investigator draws 2 fewer cards for their opening hand.',
+        vengeance:
+          "For every 10 tally marks under Yig's Fury, place the top card of the lead investigator's deck facedown in the victory display. Each of those cards has Vengeance 1.",
+      },
+      itIsDone: {
+        prompt: 'Act 4b, It Is Done: which Relic of Ages do the investigators control?',
+        repossessThePast: 'Relic of Ages (Repossess the Past): Resolution 5.',
+        otherRelic: 'Another version of the Relic of Ages: Resolution 1.',
+        acceptedAnOffer:
+          "Neither: we accepted Ichtaca's or Alejandro's offer and advance to Paradise Lost or Timelock.",
+      },
+      resolution: {
+        relicLocations:
+          'Add each location attached to the Relic of Ages with Victory X to the victory display, and add its points to the experience each investigator earns.',
+        anotherTime:
+          'These investigators now live in another time: they cannot be used in another campaign.',
+      },
+    },
+    turnBackTime: {
+      setup: {
+        crossOff:
+          'In the campaign log, cross off every entry after the first three: your actions have undone them.',
+        relics:
+          'Take Relic of Ages (Repossess the Past) out of its owner’s deck: the app has set it aside. Remove Relic of Ages (…A Device, of Some Sort) from the game.',
+        poisoned:
+          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'The Untamed Wilds',
@@ -186,6 +217,8 @@ export const theForgottenAgeTexts = {
     heartOfTheEldersPartTwo: 'Heart of the Elders, Part 2',
     theCityOfArchives: 'The City of Archives',
     theDepthsOfYoth: 'The Depths of Yoth',
+    shatteredAeons: 'Shattered Aeons',
+    turnBackTime: 'Turn Back Time',
   },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -201,7 +234,10 @@ export const theForgottenAgeTexts = {
         'six-paths-known': 'Six Paths Known',
         'those-held-captive': 'Those Held Captive',
         'the-darkness': 'The Darkness',
+        'the-forgotten-age-epilogue': 'Epilogue',
       },
+      epilogue:
+        'Read the epilogue in the campaign guide: the investigators turned back time, and Turn Back Time follows.',
       theDarkness: {
         swapRelic:
           'Final Dawning: the investigator with Relic of Ages (Forestalling the Future) in their deck swaps it for Relic of Ages (Repossess the Past).',
@@ -288,6 +324,12 @@ export const theForgottenAgeTexts = {
       theNexusIsNear: { yes: 'The nexus is near.' },
       braziersAreLit: { yes: 'The braziers are lit.' },
       braziersRemainUnlit: { yes: 'The braziers remain unlit.' },
+      mendedTheTearInTime: { yes: 'You mended the tear in time.' },
+      savedTheSerpents: { yes: 'You saved the Serpents in another time.' },
+      savedTheYithians: { yes: 'You saved the Yithians in another time.' },
+      fabricOfTimeUnwoven: { yes: 'The fabric of time is unwoven.' },
+      turnedBackTime: { yes: 'You turned back time.' },
+      sealedTheRelicOfAgesForever: { yes: 'You sealed the Relic of Ages forever.' },
     },
   },
 } satisfies CampaignTexts;

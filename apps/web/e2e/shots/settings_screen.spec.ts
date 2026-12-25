@@ -10,10 +10,12 @@ test('the settings with the unofficial fan project notice', async ({ page }) => 
   await expect(page.getByRole('region', { name: 'About' })).toContainText('unofficial fan project');
 });
 
-test('the collection, the Core Set ticked', async ({ page }) => {
+test('the collection, the Core Set ticked', async ({ page, pictureOf }) => {
   await page.goto('/#/settings/collection');
 
   await page.getByRole('checkbox', { name: 'Core Set', exact: true }).check();
 
   await expect(page.getByRole('group', { name: 'Night of the Zealot' })).toContainText('Core Set');
+  // Only the first two campaigns' packs, so a campaign added later changes no picture.
+  pictureOf(page.getByRole('group', { name: /^(Night of the Zealot|Brethren of Ash)$/ }));
 });
