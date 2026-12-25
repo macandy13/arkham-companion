@@ -11,7 +11,7 @@ import {
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { KeyMoves, ScenarioKeys } from './ScenarioKeys';
+import { ScenarioKeys } from './ScenarioKeys';
 
 const lobby = instanceId('lobby');
 const roland = investigatorId('roland');
@@ -38,17 +38,32 @@ describe('the scenario page’s keys', () => {
       </PlayingOn>,
     );
 
-    const rows = within(screen.getByRole('list', { name: 'Keys' }))
+    const rows = within(screen.getByRole('region', { name: 'Keys' }))
       .getAllByRole('listitem')
-      .map((row) => row.textContent);
+      .map((row) => [...row.querySelectorAll('p')].map((line) => line.textContent));
     expect(rows).toEqual([
-      'Skull key: set aside',
-      'Cultist key: on Lobby',
-      'Tablet key: controlled by Roland Banks',
+      ['Skull key', 'set aside'],
+      ['Cultist key', 'on Lobby'],
+      ['Tablet key', 'controlled by Roland Banks'],
     ]);
   });
 
-  it('shows no list in a scenario without keys', () => {
+  it('puts a Move pill on each key’s own row', () => {
+    render(
+      <PlayingOn table={table}>
+        <ScenarioKeys board={table.board} />
+      </PlayingOn>,
+    );
+
+    const cultistRow = within(screen.getByRole('region', { name: 'Keys' }))
+      .getAllByRole('listitem')
+      .find((row) => row.textContent?.startsWith('Cultist key'));
+    expect(
+      within(cultistRow!).getByRole('button', { name: 'Move the Cultist key to' }).textContent,
+    ).toBe('Move');
+  });
+
+  it('shows no keys section in a scenario without keys', () => {
     const keyless = PlayTable.start(newGame().withLocation(lobby, blankLocation('Lobby')));
 
     render(
@@ -57,7 +72,7 @@ describe('the scenario page’s keys', () => {
       </PlayingOn>,
     );
 
-    expect(screen.queryByRole('list', { name: 'Keys' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Keys' })).toBeNull();
   });
 });
 
@@ -83,7 +98,7 @@ describe('moving a key by hand from the scenario page', () => {
     const table = skullOnTheLobby();
     render(
       <PlayingOn table={table}>
-        <KeyMoves board={table.board} />
+        <ScenarioKeys board={table.board} />
       </PlayingOn>,
     );
 
@@ -100,7 +115,7 @@ describe('moving a key by hand from the scenario page', () => {
     const table = skullOnTheLobby();
     render(
       <PlayingOn table={table}>
-        <KeyMoves board={table.board} />
+        <ScenarioKeys board={table.board} />
       </PlayingOn>,
     );
 

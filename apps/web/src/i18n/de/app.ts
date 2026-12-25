@@ -879,7 +879,6 @@ export const appTexts = {
   },
   keys: {
     title: 'Schlüssel',
-    row: '{{key}}: {{place}}',
     name: 'Schlüssel {{key}}',
     setAside: 'beiseitegelegt',
     on: 'auf {{card}}',

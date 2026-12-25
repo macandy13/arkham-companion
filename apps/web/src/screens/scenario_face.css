@@ -156,7 +156,11 @@
 #board
   > header
   > section
-  :is([data-card='scenario'], dialog[data-dialog='scenario'] > article)
+  :is(
+    [data-card='scenario'],
+    dialog[data-dialog='scenario'] > article,
+    dialog[data-dialog='scenario'] > article > section
+  )
   > ul
   > li
   > span {
@@ -171,7 +175,11 @@
 #board
   > header
   > section
-  :is([data-card='scenario'], dialog[data-dialog='scenario'] > article)
+  :is(
+    [data-card='scenario'],
+    dialog[data-dialog='scenario'] > article,
+    dialog[data-dialog='scenario'] > article > section
+  )
   > ul
   > li
   > span::before {
@@ -272,9 +280,143 @@
   font-size: var(--font-size-body);
 }
 
+/*
+ * The page's headings, the chaos tokens' above their rows once keys follow, the keys' and the
+ * log's: small muted capitals, as the location and enemy pages head their sections.
+ */
+#board > header > section dialog[data-dialog='scenario'] > article > h3,
 #board > header > section dialog[data-dialog='scenario'] > article > section > h3 {
   margin: 0;
+  color: var(--color-text-muted);
   font-size: var(--font-size-caption);
+  font-weight: normal;
+  text-transform: uppercase;
+}
+
+/*
+ * The scenario's keys (ScenarioKeys): each a box of the page's lighter paper, so it reads as a
+ * thing on the table rather than one more token modifier, its token beside its name over where it
+ * is, and its Move pill at the end of the row.
+ */
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section[aria-labelledby='scenario-keys-title']
+  > ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section[aria-labelledby='scenario-keys-title']
+  > ul
+  > li {
+  display: grid;
+  grid-template-columns: var(--touch-target) 1fr auto;
+  column-gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--color-paper-rule);
+  border-radius: var(--radius);
+  background: var(--color-paper-surface);
+}
+
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section[aria-labelledby='scenario-keys-title']
+  > ul
+  > li
+  > span {
+  grid-row: 1 / span 2;
+}
+
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section[aria-labelledby='scenario-keys-title']
+  > ul
+  > li
+  > p {
+  grid-column: 2;
+  margin: 0;
+  font-weight: bold;
+}
+
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section[aria-labelledby='scenario-keys-title']
+  > ul
+  > li
+  > p
+  + p {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-note);
+  font-weight: normal;
+}
+
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section[aria-labelledby='scenario-keys-title']
+  > ul
+  > li
+  > [data-split] {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+}
+
+/* The Move pill: an outlined pill with its icon before its word, like the paper's other pills. */
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section[aria-labelledby='scenario-keys-title']
+  > ul
+  > li
+  > [data-split]
+  > button {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  min-height: var(--button-compact);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-note);
+}
+
+#board
+  > header
+  > section
+  dialog[data-dialog='scenario']
+  > article
+  > section[aria-labelledby='scenario-keys-title']
+  > ul
+  > li
+  > [data-split]
+  > button::before {
+  margin: 0;
+  mask-image: url('./icons/move.svg');
 }
 
 /*

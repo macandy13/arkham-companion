@@ -983,7 +983,7 @@ test('the scenario page listing where each key is: set aside, on a card or with 
 
   const card = page.getByRole('dialog', { name: 'The Gathering' });
   await expect(
-    card.getByRole('list', { name: 'Keys' }).getByText('Tablet key: controlled by Roland Banks'),
+    card.getByRole('region', { name: 'Keys' }).getByText('controlled by Roland Banks'),
   ).toBeInViewport();
   await expect(card.getByRole('button', { name: 'Move the Elder Thing key to' })).toBeVisible();
 });

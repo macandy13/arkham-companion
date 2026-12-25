@@ -12,7 +12,6 @@ import { ActionButton, ActionGroup } from './ActionRow';
 import { ConfirmDialog } from './ConfirmDialog';
 import { usePlay } from './PlayContext';
 import { useRandomPick } from './useRandomPick';
-import { KeyMoves } from './ScenarioKeys';
 
 /** What the players are naming in the scenario page's dialog: a counter, a log line or a tally. */
 type Naming = 'counter' | 'line' | 'tally';
@@ -25,8 +24,7 @@ type Naming = 'counter' | 'line' | 'tally';
  *   investigator", MH.7b, `useRandomPick`), named above the row;
  * - in a campaign game, Record and Tally write a line or start a tally at 0 in the campaign log
  *   (a `RecordCampaignStory`, MH.7e), for a card's "record in your campaign log", Conviction and
- *   Doubt or supplies; the lines and tallies show above the row (`HandWrittenLog`);
- * - in a scenario with keys, a Move to… pill per key (`KeyMoves`, MC8.12b).
+ *   Doubt or supplies; the lines and tallies show above the row (`HandWrittenLog`).
  * A name already on the card or in the log is kept as it is; a line struck out comes back when
  * typed again.
  */
@@ -83,7 +81,6 @@ export function ScenarioActions({ board }: { board: BoardView }) {
             />
           )}
         </ActionGroup>
-        <KeyMoves board={board} />
         {records && (
           <ActionGroup title={t('header.logGroup')}>
             <ActionButton
