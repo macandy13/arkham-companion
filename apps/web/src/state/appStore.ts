@@ -310,11 +310,15 @@ export interface AppState {
   startScenario(start: ScenarioStart): Promise<GameId>;
   /**
    * Starts a campaign (`StartCampaign` on a new campaign log) and sets its first scenario up from
-   * that log as a new saved game of the campaign, then opens the game. Rejects with
+   * that log as a new saved game of the campaign, then opens the game. A campaign that opens with
+   * a prologue (an interlude due before the first scenario) gets no game yet, as the prologue may
+   * change what comes first (The Dunwich Legacy's choice of opener) and what the players carry
+   * into it (The Forgotten Age's supplies): the campaign log reads it and then sets the first
+   * scenario up, so the promise holds no game id then. Rejects with
    * `CampaignCommandRejected` for an invalid team or `CommandRejected` for invalid scenario data
    * before anything is stored.
    */
-  startCampaign(start: CampaignStart): Promise<GameId>;
+  startCampaign(start: CampaignStart): Promise<GameId | undefined>;
   /**
    * Sets the campaign's next scenario up from its stored log as a new game of the campaign, the
    * team in the log's order (the first is the lead investigator), and opens it. Its
@@ -720,6 +724,11 @@ export function createAppStore(
         });
         const { log, events } = startCampaignLog(start, campaignId);
         await gameStore.appendCampaignEvents(campaignId, events);
+        if (campaign.findDueInterlude(start.definition, log)) {
+          await get().refresh();
+          await loadCampaign(campaignId);
+          return undefined;
+        }
         const { title, ctx, seed, investigators, standIns, choices } = start;
         const options = {
           campaign: log,

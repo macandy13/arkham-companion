@@ -102,6 +102,19 @@ export function chosenScenario(choices: WizardChoices): ScenarioEntry | undefine
   return first && findScenario(first);
 }
 
+/**
+ * The scenario whose setup questions the wizard asks: the one it starts (`chosenScenario`), but
+ * none for a campaign that opens with a prologue, as that campaign's first game is set up on the
+ * campaign log after the prologue (`AppState.startCampaign`), which may change it (The Dunwich
+ * Legacy's choice of opener).
+ */
+export function setupAskedFor(choices: WizardChoices): ScenarioEntry | undefined {
+  const opensWithPrologue = chosenCampaign(choices)?.definition.interludes?.some(
+    (interlude) => interlude.afterScenario === undefined,
+  );
+  return opensWithPrologue ? undefined : chosenScenario(choices);
+}
+
 function isChoices(value: unknown): value is WizardChoices {
   if (typeof value !== 'object' || value === null) return false;
   const v = value as Record<string, unknown>;

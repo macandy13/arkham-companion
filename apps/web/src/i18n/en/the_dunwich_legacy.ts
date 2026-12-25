@@ -23,6 +23,15 @@ export const theDunwichLegacyTexts = {
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     theDunwichLegacy: {
+      interludes: {
+        'dunwich-prologue': 'Prologue',
+        'armitages-fate': "Armitage's Fate",
+      },
+      prologue: {
+        question: 'Which missing professor do you look for first?',
+        rice: 'Professor Warren Rice, at Miskatonic University: play Extracurricular Activity first',
+        morgan: 'Dr. Francis Morgan, at the Clover Club: play The House Always Wins first',
+      },
       warrenRiceKidnapped: { yes: 'Professor Warren Rice was kidnapped.' },
       rescuedWarrenRice: { yes: 'You rescued Professor Warren Rice.' },
       studentsWereRescued: { yes: 'The students were rescued.' },
@@ -32,6 +41,8 @@ export const theDunwichLegacyTexts = {
       oBannionGangHasABoneToPick: { yes: "The O'Bannion gang has a bone to pick with you." },
       francisMorganKidnapped: { yes: 'Dr. Francis Morgan was kidnapped.' },
       rescuedFrancisMorgan: { yes: 'You rescued Dr. Francis Morgan.' },
+      henryArmitageKidnapped: { yes: 'Dr. Henry Armitage was kidnapped.' },
+      rescuedHenryArmitage: { yes: 'You rescued Dr. Henry Armitage.' },
       naomiHasTheInvestigatorsBack: { yes: 'Naomi has your back.' },
     },
   },
