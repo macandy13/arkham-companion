@@ -46,7 +46,6 @@ const investigators = [
 const setupKey = 'scenario.theCityOfArchives.setup';
 const pnakotus = { kind: 'location', mapId: PNAKOTUS } as const;
 const southernCorridors = instanceId(`${codes.southernCorridors}#1`);
-const towersOfPnakotus = instanceId(`${original.towersOfPnakotus}#1`);
 const cyclopeanVaults = instanceId(`${codes.cyclopeanVaults}#1`);
 const alienConservatory = instanceId(`${codes.alienConservatory}#1`);
 
@@ -69,7 +68,7 @@ function started(): GameState {
 }
 
 describe('Return to The City of Archives setup', () => {
-  it('puts the four Halls of Pnakotus into play, the Southern Corridors between the Western and Eastern ones', () => {
+  it('puts the four Halls of Pnakotus into play, the Southern Corridors below the gap between the Western and Eastern ones', () => {
     const state = started();
 
     expect(namesIn(ctx.cards, state, pnakotus).sort()).toEqual([
@@ -81,7 +80,7 @@ describe('Return to The City of Archives setup', () => {
       'Interview Room',
       'Interview Room',
     ]);
-    expect(state.board.maps[PNAKOTUS]?.layout[southernCorridors]).toEqual(cardCell(1, 2));
+    expect(state.board.maps[PNAKOTUS]?.layout[southernCorridors]).toEqual(cardCell(1, 3));
   });
 
   it('sets aside Cyclopean Vaults and the Alien Conservatory with the other five locations and The Custodian', () => {
@@ -116,14 +115,13 @@ describe('Return to The City of Archives setup', () => {
 });
 
 describe('Return to The City of Archives act 1', () => {
-  it('puts Cyclopean Vaults and the Alien Conservatory into play below the Southern Corridors with the others, the Towers above the Western Corridors', () => {
+  it('puts Cyclopean Vaults and the Alien Conservatory into play beside the Southern Corridors with the others', () => {
     const state = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
     const layout = state.board.maps[PNAKOTUS]?.layout;
 
     expect(codesIn(state, { kind: 'setAside' })).toEqual([original.theCustodian]);
-    expect(layout?.[cyclopeanVaults]).toEqual(cardCell(1, 3));
+    expect(layout?.[cyclopeanVaults]).toEqual(cardCell(1, 4));
     expect(layout?.[alienConservatory]).toEqual(cardCell(2, 3));
-    expect(layout?.[towersOfPnakotus]).toEqual(cardCell(0, 1));
   });
 });
 

@@ -102,7 +102,7 @@ export const SET_ASIDE_LOCATION_CELLS = {
 /**
  * Act 1, Exploring Pnakotus: 2 clues per investigator, each Yithian Observer aloof, and as it
  * advances each set-aside location of `cells` goes into play at its cell. Return to The City of
- * Archives plays it with two more locations and its own layout.
+ * Archives plays it with two more locations.
  */
 export function exploringPnakotus(cells: Readonly<Record<CardCode, GridCell>>): CardStats {
   return {

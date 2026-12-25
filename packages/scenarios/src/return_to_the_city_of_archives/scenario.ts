@@ -23,12 +23,12 @@ const codes = RETURN_TO_THE_CITY_OF_ARCHIVES_CODES;
 function returnToStep(step: SetupStep): SetupStep[] {
   switch (step.kind) {
     case 'addMap':
-      // "Put Halls of Pnakotus (Southern Corridors) into play", below the Northern Corridors
-      // between the Western and Eastern Corridors in the guide's layout.
+      // "Put Halls of Pnakotus (Southern Corridors) into play", below the gap between the Western
+      // and Eastern Corridors in the guide's layout, as the Northern Corridors are above it.
       return [
         {
           ...step,
-          locations: [...step.locations, { code: codes.southernCorridors, at: cardCell(1, 2) }],
+          locations: [...step.locations, { code: codes.southernCorridors, at: cardCell(1, 3) }],
         },
       ];
     case 'setAside':
@@ -54,6 +54,7 @@ const possibleTaskCounts = [8, 7, 6, 5, 4, 3];
 export const returnToTheCityOfArchivesResolutions: ScenarioResolutions = {
   ...cityOfArchivesResolutions,
   byId: {
+    ...cityOfArchivesResolutions.byId,
     [CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture]: (
       cityOfArchivesResolutions.byId[CITY_OF_ARCHIVES_RESOLUTIONS.backToTheFuture] ?? []
     ).map((step) =>

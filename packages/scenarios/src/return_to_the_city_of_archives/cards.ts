@@ -37,16 +37,14 @@ const build = setBuilders(RETURN_TO_THE_CITY_OF_ARCHIVES_SET);
 const pnakotus = ['Ancient', 'Pnakotus'];
 
 /**
- * Where act 1b puts each set-aside location into play. The guide's layout puts the Southern
- * Corridors in the cell The City of Archives leaves for the Towers of Pnakotus, between the Western
- * and Eastern Corridors, so the Towers move above the Western Corridors, the only location they
- * connect to. Cyclopean Vaults and the Alien Conservatory, which connect to each other and to the
- * Southern Corridors, go below it side by side.
+ * Where act 1b puts each set-aside location into play: The City of Archives' cells, and our own
+ * for the two new locations, which the guide doesn't place. Cyclopean Vaults and the Alien
+ * Conservatory connect to each other and to the Southern Corridors, so they go below and right of
+ * it.
  */
 const RETURN_TO_SET_ASIDE_LOCATION_CELLS = {
   ...SET_ASIDE_LOCATION_CELLS,
-  [original.towersOfPnakotus]: cardCell(0, 1),
-  [codes.cyclopeanVaults]: cardCell(1, 3),
+  [codes.cyclopeanVaults]: cardCell(1, 4),
   [codes.alienConservatory]: cardCell(2, 3),
 } as const;
 
