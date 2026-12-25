@@ -714,8 +714,9 @@ function revealDrawn(
   const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
   // A revelation the app resolves asks, and a card it runs no rules of waits on its by-hand page;
   // a treachery without a revealed ability asks nothing, its text being left to the players. An
-  // enemy spawns whatever its rules; a story asset shuffled into the encounter deck ("Jazz"
-  // Mulligan: "Revelation – Put him into play at your location") waits like a treachery.
+  // enemy spawns whatever its rules; any other drawn card waits like a treachery (a story asset
+  // shuffled into the encounter deck, "Jazz" Mulligan: "Revelation – Put him into play at your
+  // location").
   const byHand = stats.typeCode !== 'enemy' && stats.byHand === true;
   const asksRevelation =
     byHand ||
