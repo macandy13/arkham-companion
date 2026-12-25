@@ -6,9 +6,9 @@ Source: In the Clutches of Chaos campaign guide, "Breaches and Incursions", and 
 ## Breaches
 
 - A breach counts on its own, apart from resources, though the box marks breaches with resource tokens: the reference card's skull adds up "doom and breaches" on a location, and no effect that gains or spends resources touches them.
-  Test: [`packages/engine/src/board_view.test.ts › breaches › lists breaches on a location among its other tokens, apart from resources`](../../../packages/engine/src/board_view.test.ts#L2633)
+  Test: [`packages/engine/src/board_view.test.ts › breaches › lists breaches on a location among its other tokens, apart from resources`](../../../packages/engine/src/board_view.test.ts#L2644)
 - Only a scenario that uses breaches offers them, on its locations and its act.
-  Test: [`packages/engine/src/board_view.test.ts › breaches › names the token kinds of $scenario`](../../../packages/engine/src/board_view.test.ts#L2650)
+  Test: [`packages/engine/src/board_view.test.ts › breaches › names the token kinds of $scenario`](../../../packages/engine/src/board_view.test.ts#L2661)
 
 ## Placing breaches and incursions
 
@@ -42,8 +42,6 @@ Source: In the Clutches of Chaos campaign guide, "Breaches and Incursions", and 
   Test: [`packages/engine/src/breaches.test.ts › removing breaches from the current act (currentAct) › takes 3 of the 4 breaches off the one act in play in one move`](../../../packages/engine/src/breaches.test.ts#L679)
   Test: [`packages/scenarios/src/in_the_clutches_of_chaos/in_the_clutches_of_chaos.test.ts › In the Clutches of Chaos chaos tokens in play › takes the breaches off act 1 in one removal of 3 as the tablet comes out of an investigation that fails by 3`](../../../packages/scenarios/src/in_the_clutches_of_chaos/in_the_clutches_of_chaos.test.ts#L655)
   Test: [`packages/scenarios/src/in_the_clutches_of_chaos/in_the_clutches_of_chaos.test.ts › In the Clutches of Chaos chaos tokens in play › makes the cultist 0 and the skull $value with 1 doom and $breaches breaches on Southside, counting any breach the cultist places`](../../../packages/scenarios/src/in_the_clutches_of_chaos/in_the_clutches_of_chaos.test.ts#L596)
-  Test: [`packages/engine/src/board_view.test.ts › a skill test whose drawn cultist places doom the skull counts › makes the skull -2 with the cultist’s doom on the study, $order`](../../../packages/engine/src/board_view.test.ts#L381)
-  Test: [`packages/engine/src/board_view.test.ts › a skill test whose drawn cultist places doom the skull counts › passes half the draws: the skull alone is -1, after the cultist -2`](../../../packages/engine/src/board_view.test.ts#L395)
 - With several act decks in play, "the current act" is the act the players pick for each removal or placement, as "the current agenda" is with several agenda decks (Black Stars Rise). Our reading; no card of this scenario needs it.
   Test: [`packages/engine/src/breaches.test.ts › removing breaches from the current act (currentAct) › asks which act counts as the current one with a second act deck, and takes them off the one picked`](../../../packages/engine/src/breaches.test.ts#L691)
 - In the Clutches of Chaos's setup places 1 breach on each of 2 different random locations: once alone, twice with 2 investigators, three times with 3, and with 4 three times on 3 different locations. No location can reach 4 this way, so setup causes no incursion.

@@ -41,10 +41,11 @@ export function skillTestOdds(
 ): SkillTestOdds {
   const rules = revealRules(ctx, state, test);
   // Only the symbol tokens change the board as they come out, so the draws that revealed the same
-  // ones share it.
+  // ones in the same order share it; their effects resolve in that order, and one may read what
+  // another placed.
   const boards = new Map<string, GameState>();
   const boardFor = (tokens: readonly ChaosToken[]): GameState => {
-    const key = tokens.filter(isSymbolToken).sort().join(' ');
+    const key = tokens.filter(isSymbolToken).join(' ');
     const board = boards.get(key) ?? boardAsRevealed(ctx, state, test, tokens);
     boards.set(key, board);
     return board;

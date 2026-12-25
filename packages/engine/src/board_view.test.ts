@@ -44,6 +44,7 @@ import {
   skillTest,
   skillTestDecision,
   skillTestOfEither,
+  suggestSkillTest,
   whenRevealed,
   resignAction,
   takeHorror,
@@ -382,6 +383,16 @@ describe('a skill test whose drawn cultist places doom the skull counts', () => 
     const result = boardView(context, state).skillTest(alice, investigation, { tokens }, study);
 
     expect(result).toMatchObject({ skill: 1, outcome: 'fail' });
+  });
+
+  it('suggests the same fail for alice’s pending investigation, which the play tester answers by', () => {
+    const asked = stateAfter(context, state, { type: 'Investigate', investigatorId: alice });
+
+    const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, {
+      tokens: ['cultist', 'skull'],
+    });
+
+    expect(suggestion).toMatchObject({ skill: 1, outcome: 'fail' });
   });
 
   it('leaves the study’s doom at 1 on the board itself', () => {

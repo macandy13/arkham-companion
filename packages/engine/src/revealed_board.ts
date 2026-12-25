@@ -1,7 +1,12 @@
 import type { EngineContext } from './cards';
 import { execute } from './execute';
-import type { SkillTestContext } from './skill_modifiers';
-import type { ChaosToken, GameState } from './state';
+import {
+  skillTestContext,
+  skillTestSuggestion,
+  type SkillTestContext,
+  type SkillTestInput,
+} from './skill_modifiers';
+import type { ChaosToken, Decision, GameState, SkillTestSuggestion } from './state';
 import { revealedEffectCommands } from './token_effects';
 
 /**
@@ -28,4 +33,27 @@ export function boardAsRevealed(
     board = execute(ctx, board, command).state;
   }
   return board;
+}
+
+/**
+ * The suggestion for a pending `skillTestResult` decision with what the players entered so far,
+ * valued on the board as the drawn tokens' revealed effects leave it (`boardAsRevealed`), as the
+ * screen's (`BoardView.skillTest`); `undefined` where `skillTestContext` has no test. The UI
+ * calls this whenever the players change their modifier or reveal a token (see `SkillTestInput`
+ * for when that happens), and the play tester answers with it.
+ */
+export function suggestSkillTest(
+  ctx: EngineContext,
+  state: GameState,
+  decision: Decision,
+  input: SkillTestInput = {},
+): SkillTestSuggestion | undefined {
+  const test = skillTestContext(state, decision);
+  if (test === undefined) return undefined;
+  return skillTestSuggestion(
+    ctx,
+    boardAsRevealed(ctx, state, test, input.tokens ?? []),
+    test,
+    input,
+  );
 }
