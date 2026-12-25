@@ -244,7 +244,8 @@ describe('Return to Threads of Fate resolution', () => {
   });
 
   it('adds the Harbinger of Valusia’s Vengeance 5 to Yig’s Fury once it is in the victory display', () => {
-    const begun = started();
+    // Seed 1 picks the Seeking Trouble that spawns the Harbinger, which setup set aside.
+    const begun = started('scenario.returnToThreadsOfFate.setup.findTheSource', 1);
     const harbinger = Object.values(begun.cards).find((card) => card.code === harbingerOfValusia);
     const defeated = stateAfter(ctx, begun, {
       type: 'MoveCard',

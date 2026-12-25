@@ -15,6 +15,12 @@ function replace(code: CardCode, replacement: CardCode): SetupStep {
   return { kind: 'replaceDeckCard', code, with: replacement };
 }
 
+/** The Harbinger of Valusia (The Sleeper Returns), set aside for the act 2s that spawn it. */
+const harbinger: SetupStep = {
+  kind: 'setAside',
+  codes: [RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia],
+};
+
 /**
  * The fourth, "g/h" act deck's versions, by the investigators' choice. Finding the source named
  * in the Advertiser's story: Search for the Source and 1 of the 2 Seeking Trouble at random.
@@ -24,14 +30,9 @@ function replace(code: CardCode, replacement: CardCode): SetupStep {
  * the one whose reverse side is a card of its own. So the deck holds that act 3 only and advances
  * in order, and the cards an act's reverse side brings into play wait set aside. The Harbinger of
  * Valusia (The Sleeper Returns), which the Impossible Pursuit versions' act 2 searches the
- * collection for, waits set aside too, so the players can put it into play from there.
+ * collection for, waits set aside too (`harbinger`), so the players can put it into play from
+ * there.
  */
-const harbinger: SetupStep = {
-  kind: 'setAside',
-  codes: [RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia],
-};
-
-/** The fourth act deck, as described above. */
 const ghActDeck: SetupStep = {
   kind: 'choose',
   key: `${setupKey}.anotherExpedition`,
