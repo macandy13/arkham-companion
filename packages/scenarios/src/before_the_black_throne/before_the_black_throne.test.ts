@@ -440,17 +440,26 @@ describe('Before the Black Throne cards', () => {
     {
       name: "Dancer's Mist",
       location: codes.dancersMist,
-      cosmos: { connect: 'right', otherwise: 'anyDirection' },
+      cosmos: {
+        connect: 'right',
+        otherwise: { connect: 'anyDirection', price: { pay: 'resource', amount: 2 } },
+      },
     },
     {
       name: 'Flight into Oblivion',
       location: codes.flightIntoOblivion,
-      cosmos: { connect: 'above', otherwise: 'topmostRevealed' },
+      cosmos: {
+        connect: 'above',
+        otherwise: { connect: 'topmostRevealed', price: { pay: 'horror', amount: 2 } },
+      },
     },
     {
       name: 'Infinity of Darkness',
       location: codes.infinityOfDarkness,
-      cosmos: { connect: 'below', otherwise: 'bottommostRevealed' },
+      cosmos: {
+        connect: 'below',
+        otherwise: { connect: 'bottommostRevealed', price: { pay: 'damage', amount: 2 } },
+      },
     },
     { name: 'Cosmic Gate', location: codes.cosmicGate, cosmos: { connect: 'anyRevealed' } },
     {
