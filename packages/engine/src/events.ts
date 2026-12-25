@@ -373,8 +373,9 @@ export interface LocationExplored {
 
 /**
  * `investigatorId`'s successful exploration ended: the location `cardId` their Explore found is in
- * play and they moved to it (or had left the game). Produced by `PutLocationIntoPlay` of an explored
- * card, last; it changes nothing itself and only opens the `explored` window ("After a successful
+ * play and they moved to it (or had left the game). Produced last by `PutLocationIntoPlay` of an
+ * explored card, and by an `Explore` seeking a matching symbol after it placed the found location on
+ * top of the explorer's (`cardId` then is that place); it changes nothing itself and only opens the `explored` window ("After a successful
  * exploration ends", the Return to The Forgotten Age scenario cards).
  */
 export interface ExplorationEnded {

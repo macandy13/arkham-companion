@@ -96,6 +96,7 @@ Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled 
 Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled into an empty encounter deck › leaves the one set-aside card set aside`](../../packages/engine/src/scenario_effects.test.ts#L277)
 Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled into an empty encounter deck › shuffles two set-aside cards in, as they are not a single card`](../../packages/engine/src/scenario_effects.test.ts#L288)
 Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled into an empty encounter deck › shuffles the card in when the players move it by hand`](../../packages/engine/src/scenario_effects.test.ts#L304)
+Test: [`packages/engine/src/explore.test.ts › After a successful exploration ends › shuffles the top encounter card into the exploration deck that finding the last location emptied`](../../packages/engine/src/explore.test.ts#L233)
 Not modelled yet: an effect naming several set-aside cards of which only one copy is left still shuffles that one card into an empty deck (the engine counts the cards named, not the copies found); no scenario card is known to hit this (#1784).
 
 ## A second encounter deck

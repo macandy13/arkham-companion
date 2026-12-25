@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   afterSuccessfulExploration,
   blankLocation,
+  blankScenarioCard,
   blankTreachery,
   encounterDeck,
   encounterDiscard,
@@ -205,12 +206,9 @@ describe('PutLocationIntoPlay of an explored location', () => {
 
 describe('After a successful exploration ends', () => {
   /** The Return to scenario card's rule, beside the agenda deck: it is in play, so its ability fires. */
-  const returnToCard = {
-    ...blankTreachery('return_to_the_untamed_wilds', {
-      abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
-    }),
-    typeCode: 'scenario' as const,
-  };
+  const returnToCard = blankScenarioCard('return_to_the_untamed_wilds', {
+    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+  });
   const aliceFindsTheRiverCanyon = aliceAtCamp
     .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
     .withCard(instanceId('river_canyon'), riverCanyon, exploration)
@@ -256,6 +254,19 @@ describe('After a successful exploration ends', () => {
 
     expect(idsIn(after, exploration)).toEqual(['rope_bridge']);
     expect(idsIn(after, encounterDeck)).toEqual(['encounter_top', 'encounter_second']);
+  });
+
+  it('does nothing after an exploration that ran out of deck without finding a location', () => {
+    const { context, state } = aliceAtCamp
+      .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
+      .withCard(instanceId('rope_bridge'), ropeBridge, exploration)
+      .withCard(instanceId('encounter_top'), blankTreachery('snake_bite'), encounterDeck)
+      .start();
+
+    const after = stateAfter(context, state, aliceExplores);
+
+    expect(idsIn(after, encounterDeck)).toEqual(['encounter_top']);
+    expect(idsIn(after, exploration)).toEqual(['rope_bridge']);
   });
 
   it('does nothing after a failed exploration that drew a treachery', () => {

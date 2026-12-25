@@ -1065,7 +1065,9 @@ export interface ShuffleEncounterDeck {
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the
  * found location's `CardMoved` and `LocationExplored`, or the treachery's
- * draw events, then a `DeckShuffled` when locations were passed over.
+ * draw events, then a `DeckShuffled` when locations were passed over. Seeking a matching symbol, the
+ * found location covers the explorer's at once (`LocationCovered`), and `ExplorationEnded` follows
+ * the shuffle.
  */
 export interface Explore {
   type: 'Explore';
