@@ -1294,6 +1294,7 @@ export const appTexts = {
       'Beide Agenden erreichen ihre Verderbensschwelle: Welche schreitet zuerst voran?',
     whichAgenda: 'Welche Agenda gilt hier als die aktuelle?',
     whichAct: 'Welcher Akt gilt hier als der aktuelle?',
+    advanceAtOnce: 'Die Hinweise ausgeben und den Akt vorrücken lassen',
     chooseEngagement: 'Wen verwickelt {{card}} in einen Kampf?',
     choosePrey: 'Wen wählt die Beute von {{card}}? Sieh auf der Karte nach.',
     chooseHunterOrder: 'Welcher Jäger bewegt sich zuerst?',

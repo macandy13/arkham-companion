@@ -4,6 +4,8 @@ import {
   cardDbWith,
   emptyState,
   execute,
+  gainClues,
+  requireInvestigator,
   instanceId,
   investigatorId,
   neighbours,
@@ -314,6 +316,32 @@ describe('In the Clutches of Chaos agenda and acts', () => {
       });
       expect(after.cards[after.act.current!]!.code).toBe(nextAct);
       expect(after.cards[after.act.current!]!.tokens).toEqual({ breach: 4 });
+    },
+  );
+});
+
+describe('In the Clutches of Chaos act 1 objective', () => {
+  it.each<{ gained: number; actOne: boolean; clues: { tank: number; seeker: number } }>([
+    { gained: 1, actOne: true, clues: { tank: 4, seeker: 1 } },
+    { gained: 2, actOne: false, clues: { tank: 0, seeker: 0 } },
+  ])(
+    'leaves act 1 current: $actOne as the seeker gains $gained clues beside the tank’s 4, the 6 they need spent at once',
+    ({ gained, actOne, clues }) => {
+      const state = started({ story: undefined, players: 2, seed: 1 });
+      const firstAct = state.act.current!;
+
+      const after = runFrom(ctx, state, [
+        gainClues(4, investigatorId('tank')),
+        gainClues(gained, investigatorId('seeker')),
+      ]).state;
+
+      expect([
+        after.act.current === firstAct,
+        {
+          tank: requireInvestigator(after, investigatorId('tank')).tokens.clue ?? 0,
+          seeker: requireInvestigator(after, investigatorId('seeker')).tokens.clue ?? 0,
+        },
+      ]).toEqual([actOne, clues]);
     },
   );
 });
