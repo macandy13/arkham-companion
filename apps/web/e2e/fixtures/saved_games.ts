@@ -42,6 +42,8 @@ import {
   theGatheringHouse,
   theMidnightMasks,
   theMidnightMasksCards,
+  theWagesOfSin,
+  wagesOfSinCards,
 } from '@arkham/scenarios';
 import { serialiseGameExport } from '../../src/storage/gameExport';
 import { ROLAND_PICTURE } from './mock_card_art';
@@ -544,6 +546,37 @@ export function ghoulPriestInCellarExport(title: string): Buffer {
 }
 
 /**
+ * Like `ghoulPriestInCellarExport`, with four keys the players set aside and placed by hand, as
+ * For the Greater Good's setup and cards do (The Gathering has none): the skull key on the Hallway,
+ * the cultist key on the Ghoul Priest, the tablet key controlled by Roland Banks and the elder thing
+ * key still set aside.
+ */
+export function keysPlacedExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const ghoulPriest = cardIn(table, GATHERING_CODES.ghoulPriest);
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: ghoulPriest,
+    at: cardIn(table, GATHERING_CODES.cellar),
+  });
+  for (const key of ['skull', 'cultist', 'tablet', 'elderThing'] as const) {
+    table.play({ type: 'MoveKey', key, to: { kind: 'setAside' } });
+  }
+  table.play({
+    type: 'MoveKey',
+    key: 'skull',
+    to: { kind: 'card', cardId: cardIn(table, GATHERING_CODES.hallway) },
+  });
+  table.play({ type: 'MoveKey', key: 'cultist', to: { kind: 'card', cardId: ghoulPriest } });
+  table.play({
+    type: 'MoveKey',
+    key: 'tablet',
+    to: { kind: 'investigator', investigatorId: rolandId },
+  });
+  return exportOf(title, table, 'keys_placed');
+}
+
+/**
  * Like `ghoulPriestInCellarExport`, with the Ghoul Priest exhausted, given by hand, so its token
  * lies on its side in a grey ring.
  */
@@ -586,6 +619,21 @@ export function doomBesideDamageExport(title: string): Buffer {
   table.play(placeDoomOn(ghoulPriest, 1));
   table.play(placeDoomOn(cellar, 1));
   return exportOf(title, table, 'doom_beside_damage');
+}
+
+/**
+ * Like `houseOpenedExport`, with 2 breaches (In the Clutches of Chaos's tokens) and 1 doom on the
+ * Hallway, given by hand: The Gathering uses no breaches, but a tile shows whatever lies on it.
+ */
+export function breachesOnHallwayExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const hallway = cardIn(table, GATHERING_CODES.hallway);
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: { kind: 'tokens', cardId: hallway, token: 'breach', delta: 2 },
+  });
+  table.play(placeDoomOn(hallway, 1));
+  return exportOf(title, table, 'breaches_on_hallway');
 }
 
 /**
@@ -695,6 +743,23 @@ export function midnightMasksStartedExport(title: string): Buffer {
   );
   table.nextPhase();
   return exportOf(title, table, 'midnight_masks_started');
+}
+
+/**
+ * An export file of a solo game of The Wages of Sin titled `title`, set up from the hand-entered
+ * scenario cards with seed 3: Roland Banks at Hangman's Brook, the Spectral encounter deck beside
+ * the standard one with its 20 cards, Trapped Spirits on top, and both discard piles empty.
+ */
+export function wagesOfSinStartedExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(wagesOfSinCards, [investigatorCardStats(roland)]),
+      scenario: theWagesOfSin,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  table.nextPhase();
+  return exportOf(title, table, 'wages_of_sin_started');
 }
 
 /** The invented catalog's Fake Seeker (`cards.json`), a seeker, with the stats it lists. */

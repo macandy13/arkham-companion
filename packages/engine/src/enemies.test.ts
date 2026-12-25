@@ -183,9 +183,30 @@ describe('SpawnEnemy', () => {
     expect(after.pending).toMatchObject([
       {
         kind: 'chooseLocation',
-        options: [{ target: hall }, { target: cellar }, { target: attic }],
+        options: [
+          { target: hall },
+          { target: cellar },
+          { target: attic },
+          { id: 'byHand', label: 'decision.spawnByHand' },
+        ],
       },
     ]);
+  });
+
+  it('sets the drawn enemy aside when the players do its unreadable spawn text by hand', () => {
+    const { context, state } = aliceInHall
+      .withCard(ghoul, unreadableSpawnGhoulCard, { kind: 'encounterDeck' })
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', from: { kind: 'encounterDeck' }, investigatorId: alice },
+      answer(`spawn:${ghoul}`, 'byHand'),
+    );
+
+    expect(zoneOf(after, ghoul)).toEqual(setAside);
+    expect(after.pending).toEqual([]);
   });
 
   it('discards the enemy when the named location is not in play', () => {

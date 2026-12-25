@@ -18,10 +18,15 @@ export const DEFAULT_PACKS = [
   'cob',
   'tcu',
   'tsn',
+  'wos',
+  'fgg',
   'tfa',
   'tof',
   'tbb',
   'hote',
+  'tcoa',
+  'tdoy',
+  'sha',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */

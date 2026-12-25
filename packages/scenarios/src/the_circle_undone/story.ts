@@ -33,6 +33,24 @@ export const CIRCLE_STORY = {
   toldTheLodgeAboutTheCoven: 'toldTheLodgeAboutTheCoven',
   /** "The investigators hid their knowledge of the coven." (The Secret Name's intro, lying). */
   hidTheirKnowledgeOfTheCoven: 'hidTheirKnowledgeOfTheCoven',
+  /** "X heretics were unleashed unto Arkham." (a count, The Wages of Sin's resolutions). */
+  hereticsUnleashed: 'hereticsUnleashed',
+  /** "The investigators survived the watcher's embrace." (The Wages of Sin's R2). */
+  survivedTheWatchersEmbrace: 'survivedTheWatchersEmbrace',
+  /** "The guardian of the trap emerged." (For the Greater Good, no resolution). */
+  guardianOfTheTrapEmerged: 'guardianOfTheTrapEmerged',
+  /** "The guardian of the trap emerged and was defeated." (For the Greater Good's R3). */
+  guardianOfTheTrapEmergedAndWasDefeated: 'guardianOfTheTrapEmergedAndWasDefeated',
+  /** "The investigators discovered how to open the puzzle box." (For the Greater Good's R1 and R2). */
+  discoveredHowToOpenThePuzzleBox: 'discoveredHowToOpenThePuzzleBox',
+  /** "The investigators were inducted into the Inner Circle." (Interlude III, The Inner Circle). */
+  inductedIntoTheInnerCircle: 'inductedIntoTheInnerCircle',
+  /** "The investigators kept their mementos hidden." (Interlude III, lying to Carl Sanford). */
+  keptTheirMementosHidden: 'keptTheirMementosHidden',
+  /** "The investigators sided with the Lodge." (Union and Disillusion's intro, helping the ritual). */
+  sidedWithTheLodge: 'sidedWithTheLodge',
+  /** "The investigators sided with the coven." (Union and Disillusion's intro, stopping the ritual). */
+  sidedWithTheCoven: 'sidedWithTheCoven',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;

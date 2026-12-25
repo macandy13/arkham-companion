@@ -6,6 +6,7 @@ import {
   listRecord,
   findInvestigator,
   logConditionHolds,
+  mismatchedStory,
   suppliesOf,
   type CampaignInvestigator,
   type CampaignLog,
@@ -157,21 +158,20 @@ function logReader(log: CampaignLog): StepReader<'log'> {
       // A killed or insane investigator's player keeps the seat until they pick a newcomer or
       // leave the campaign (Rules Reference, "Campaign Play"), so every seat counts; a replaced
       // one has left `investigators`.
-      const holds = logConditionHolds(
-        {
-          story: log.story,
-          playerCount: log.investigators.length,
-          difficulty: log.difficulty,
-          chaosBag: log.chaosBag,
-          investigators: log.investigators,
-        },
-        condition,
-      );
-      if (holds === undefined && condition.kind === 'story')
+      const facts = {
+        story: log.story,
+        playerCount: log.investigators.length,
+        difficulty: log.difficulty,
+        chaosBag: log.chaosBag,
+        investigators: log.investigators,
+      };
+      const holds = logConditionHolds(facts, condition);
+      const mismatch = holds === undefined ? mismatchedStory(facts, condition) : undefined;
+      if (mismatch !== undefined)
         throw new CampaignCommandRejected({
           code: 'storyConditionMismatch',
-          key: condition.story.key,
-          condition: condition.story.kind,
+          key: mismatch.key,
+          condition: mismatch.kind,
         });
       return holds === true;
     },

@@ -16,6 +16,9 @@ import {
   counterName,
   instanceId,
   investigatorId,
+  mapId,
+  placeEmptySpace,
+  removeEmptySpace,
   newGame,
   placeDoomOnAgenda,
   PlayTable,
@@ -24,6 +27,7 @@ import {
   scenarioDeckName,
   shuffleScenarioDeck,
   removeReminder,
+  type KeyPlace,
   type Phase,
   setAside,
   skillTest,
@@ -336,6 +340,20 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
+  it('tells the players to lay empty space and to shuffle it back into its deck', () => {
+    const table = PlayTable.start(rolandsTurn);
+    const cell = { column: 0, row: 0 };
+
+    table.play(placeEmptySpace(mapId('main'), cell));
+    const placed = lastStepOf(t, table);
+    table.play(removeEmptySpace(mapId('main'), cell));
+
+    expect([placed, lastStepOf(t, table)]).toEqual([
+      ['Place the top card of the active investigator’s deck facedown as empty space.'],
+      ['Shuffle the empty space’s card back into its owner’s deck.'],
+    ]);
+  });
+
   it('names the encounter card drawn and its failed test', () => {
     const table = PlayTable.start(
       rolandsTurn
@@ -455,6 +473,26 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
+  it.each<{ case: string; to: KeyPlace; line: string }>([
+    { case: 'set aside', to: { kind: 'setAside' }, line: 'The Tablet key is set aside' },
+    {
+      case: 'placed on the Study',
+      to: { kind: 'card', cardId: study },
+      line: 'The Tablet key is placed on Study',
+    },
+    {
+      case: 'taken by Roland',
+      to: { kind: 'investigator', investigatorId: roland },
+      line: 'Roland Banks takes control of the Tablet key',
+    },
+  ])('tells that the Tablet key was $case', ({ to, line }) => {
+    const table = PlayTable.start(rolandsTurn.withSetAsideKeys(['tablet']));
+
+    table.play({ type: 'MoveKey', key: 'tablet', to });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
   it('tells that the Time counter was removed', () => {
     const table = PlayTable.start(rolandsTurn);
     table.play({ type: 'ChangeScenarioCounter', name: counterName('Time'), by: 1 });
@@ -475,6 +513,31 @@ describe('gameLog', () => {
     table.play(shuffleScenarioDeck(cultist));
 
     expect(lastStepOf(t, table)).toEqual(['The Cultist deck is shuffled']);
+  });
+
+  it('tells an incursion at the Study and the breach it opens in the connecting Hallway', () => {
+    const table = PlayTable.start(rolandsTurn.withScenarioTokens(['breach']));
+
+    table.play({ type: 'ResolveIncursion', locationId: study });
+
+    expect(lastStepOf(t, table)).toEqual([
+      'An incursion resolves at Study',
+      '1 doom on Study',
+      '1 breach on Hallway',
+    ]);
+  });
+
+  it('names the locations a random breach placement picks, the only one in play here', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withScenarioTokens(['breach'])
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: study }),
+    );
+
+    table.play({ type: 'PlaceBreachesAtRandom', count: fixed(2) });
+
+    expect(lastStepOf(t, table)).toEqual(['Random locations: Study', '1 breach on Study']);
   });
 
   it('names the only investigator a random pick could pick', () => {

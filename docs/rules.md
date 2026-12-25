@@ -47,6 +47,7 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Damage, horror and defeat](rules/damage-horror-and-defeat.md)
 - [Elimination and resign](rules/elimination-and-resign.md)
 - [Campaign](rules/campaign.md)
+- [Keys](rules/keys.md)
 
 ## Card rulings
 
@@ -57,4 +58,6 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Searching, drawing and attaching encounter cards](rules/cards/encounter-searches.md)
 - [Resolution order](rules/cards/resolution-order.md)
 - [Children of Blood](rules/cards/children-of-blood.md)
+- [The Cosmos](rules/cards/cosmos.md)
 - [Bless and curse tokens](rules/cards/bless-and-curse.md)
+- [Scenario tokens (breaches)](rules/cards/scenario-tokens.md)

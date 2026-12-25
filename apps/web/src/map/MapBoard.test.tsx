@@ -639,6 +639,26 @@ describe('MapBoard', () => {
     expect(within(tile('hallway')).getByRole('img', { name: 'rats' })).toBeTruthy();
   });
 
+  it('draws the skull key on the Study and the tablet key beside the rats in the Hallway', () => {
+    const rats = instanceId('rats');
+    const table = PlayTable.start(
+      house
+        .withCard(rats, blankEnemy('rats'), atLocation(hallway))
+        .withSetAsideKeys(['skull', 'tablet']),
+    );
+    table.play({ type: 'MoveKey', key: 'skull', to: { kind: 'card', cardId: study } });
+    table.play({ type: 'MoveKey', key: 'tablet', to: { kind: 'card', cardId: rats } });
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    expect(within(tile('study')).getByRole('img', { name: 'Skull key' })).toBeTruthy();
+    expect(within(tile('hallway')).getByRole('img', { name: 'rats, Tablet key' })).toBeTruthy();
+  });
+
   it('lets the clue taken from a location rise from its count, and marks no count first shown', () => {
     const table = PlayTable.start(house.withInvestigator(alder, { locationId: study }));
     const board = () => (
@@ -2458,6 +2478,26 @@ describe('MapBoard', () => {
           .map((button) => button.getAttribute('aria-label')),
       ).not.toContain('Add horror');
       expect(within(tile('study')).getByRole('img', { name: '1 horror' })).toBeTruthy();
+    });
+
+    it('offers a breach to place on the hallway when the scenario uses breaches, and counts it on the tile', async () => {
+      const table = PlayTable.start(house.withScenarioTokens(['breach']));
+      const { rerender } = render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      doubleTap(tile('hallway'));
+
+      fireEvent.click(within(bubble('hallway')).getByRole('button', { name: 'Add a breach' }));
+      await expect.poll(() => table.board.tokensOn(hallway).breach).toBe(1);
+      rerender(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(within(tile('hallway')).getByRole('img', { name: '1 breach' })).toBeTruthy();
     });
 
     it('turns off removing doom at the hallway, which has none', () => {

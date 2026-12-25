@@ -1,0 +1,388 @@
+import { describe, expect, it } from 'vitest';
+import { rejectionOf } from '../test/utils';
+import {
+  atLocation,
+  blankAgenda,
+  blankAsset,
+  blankEnemy,
+  defeatEnemy,
+  eachEnemy,
+  encounterDiscard,
+  fixed,
+  blankLocation,
+  engagedWith,
+  instanceId,
+  investigatorId,
+  newGame,
+  placeRandomKey,
+  PlayTable,
+  whenAdvanced,
+  whenRevealed,
+  type InstanceId,
+  type InvestigatorId,
+  type Key,
+  type KeyPlace,
+  type Rejection,
+} from './index';
+
+const lobby = instanceId('lobby');
+const vault = instanceId('vault');
+const alice = investigatorId('alice');
+const bob = investigatorId('bob');
+const carol = investigatorId('carol');
+
+/**
+ * Alice and Bob in the Lobby, which has no clues, Carol in the Vault with `vaultClues` clues; the
+ * scenario set `setAside` aside.
+ */
+const lodge = ({ setAside, vaultClues }: { setAside: readonly Key[]; vaultClues: number }) =>
+  PlayTable.start(
+    newGame()
+      .withLocation(lobby, blankLocation('lobby'), { revealed: true, clues: 0 })
+      .withLocation(vault, blankLocation('vault'), { revealed: true, clues: vaultClues })
+      .withInvestigator(alice, { locationId: lobby })
+      .withInvestigator(bob, { locationId: lobby })
+      .withInvestigator(carol, { locationId: vault })
+      .withSetAsideKeys(setAside),
+  );
+
+const onCard = (cardId: InstanceId): KeyPlace => ({ kind: 'card', cardId });
+const heldBy = (investigatorId: InvestigatorId): KeyPlace => ({
+  kind: 'investigator',
+  investigatorId,
+});
+
+/** The players moving each of `keys` to `place` by hand. */
+function moveKeys(table: PlayTable, keys: readonly Key[], place: KeyPlace): void {
+  for (const key of keys) table.play({ type: 'MoveKey', key, to: place });
+}
+
+describe('placing a random set-aside key', () => {
+  it.each<{ setAside: Key[]; placed: Key[] }>([
+    { setAside: ['skull'], placed: ['skull'] },
+    { setAside: [], placed: [] },
+  ])('places $placed on the Vault with $setAside set aside', ({ setAside, placed }) => {
+    const table = lodge({ setAside, vaultClues: 0 });
+
+    table.play({ type: 'PlaceRandomKey', cardId: vault });
+
+    expect(table.board.keys.filter(({ place }) => place.kind === 'card')).toEqual(
+      placed.map((key) => ({ key, place: onCard(vault) })),
+    );
+  });
+
+  it('places one of the two set-aside keys, leaving the other set aside', () => {
+    const table = lodge({ setAside: ['skull', 'tablet'], vaultClues: 0 });
+
+    table.play({ type: 'PlaceRandomKey', cardId: vault });
+
+    const places = table.board.keys.map(({ place }) => place.kind).sort();
+    expect(places).toEqual(['card', 'setAside']);
+  });
+});
+
+describe('taking the keys of a cleared location', () => {
+  it('gives Alice every key on the Lobby, which has no clues', () => {
+    const table = lodge({ setAside: ['skull', 'cultist'], vaultClues: 0 });
+    moveKeys(table, ['skull', 'cultist'], onCard(lobby));
+
+    table.play({ type: 'TakeKeys', investigatorId: alice });
+
+    expect(table.board.keys).toEqual([
+      { key: 'skull', place: heldBy(alice) },
+      { key: 'cultist', place: heldBy(alice) },
+    ]);
+  });
+
+  it('refuses Alice keys on the Lobby, which has none', () => {
+    const table = lodge({ setAside: ['tablet'], vaultClues: 0 });
+
+    const rejection = rejectionOf(() => table.play({ type: 'TakeKeys', investigatorId: alice }));
+
+    expect(rejection).toEqual({ code: 'noKeysToTake', investigatorId: alice });
+  });
+
+  it('refuses Carol the key on the Vault while it still has clues', () => {
+    const table = lodge({ setAside: ['tablet'], vaultClues: 2 });
+    moveKeys(table, ['tablet'], onCard(vault));
+
+    const rejection = rejectionOf(() => table.play({ type: 'TakeKeys', investigatorId: carol }));
+
+    expect(rejection).toEqual({ code: 'noKeysToTake', investigatorId: carol });
+  });
+});
+
+describe('giving keys', () => {
+  it('lets Alice give the skull key to Bob in the Lobby', () => {
+    const table = lodge({ setAside: ['skull'], vaultClues: 0 });
+    moveKeys(table, ['skull'], heldBy(alice));
+
+    table.play({ type: 'GiveKeys', from: alice, to: bob, keys: ['skull'] });
+
+    expect(table.board.keys).toEqual([{ key: 'skull', place: heldBy(bob) }]);
+  });
+
+  it.each<{ case: string; to: InvestigatorId; keys: Key[]; rejection: Rejection }>([
+    {
+      case: 'to Carol in the Vault',
+      to: carol,
+      keys: ['skull'],
+      rejection: { code: 'notAtSameLocation', investigatorId: carol },
+    },
+    {
+      case: 'a key she lacks',
+      to: bob,
+      keys: ['tablet'],
+      rejection: { code: 'keyNotThere', key: 'tablet' },
+    },
+    {
+      case: 'to herself',
+      to: alice,
+      keys: ['skull'],
+      rejection: { code: 'noKeysToGive', investigatorId: alice },
+    },
+    {
+      case: 'no keys',
+      to: bob,
+      keys: [],
+      rejection: { code: 'noKeysToGive', investigatorId: alice },
+    },
+  ])('refuses Alice giving $case', ({ to, keys, rejection }) => {
+    const table = lodge({ setAside: ['skull'], vaultClues: 0 });
+    moveKeys(table, ['skull'], heldBy(alice));
+
+    expect(rejectionOf(() => table.play({ type: 'GiveKeys', from: alice, to, keys }))).toEqual(
+      rejection,
+    );
+  });
+});
+
+describe('a location that places a key as it is revealed', () => {
+  /** "Forced – After the Lobby is revealed: Place 1 random set-aside key on it." */
+  const keyedLobby = blankLocation('keyed_lobby', {
+    abilities: [whenRevealed(placeRandomKey())],
+  });
+
+  it('puts the one set-aside key on the Lobby as Alice reveals it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, keyedLobby)
+        .withInvestigator(alice, { locationId: lobby })
+        .withSetAsideKeys(['elderThing']),
+    );
+
+    table.play({ type: 'RevealLocation', locationId: lobby });
+
+    expect(table.board.keys).toEqual([{ key: 'elderThing', place: onCard(lobby) }]);
+  });
+});
+
+describe('moving a key by hand', () => {
+  it.each<{ case: string; key: Key; to: KeyPlace; rejection: Rejection }>([
+    {
+      case: 'a key the scenario never set aside',
+      key: 'tablet',
+      to: onCard(lobby),
+      rejection: { code: 'keyNotThere', key: 'tablet' },
+    },
+    {
+      case: 'a card not in play',
+      key: 'skull',
+      to: onCard(instanceId('missing_card')),
+      rejection: { code: 'unknownCard', cardId: instanceId('missing_card') },
+    },
+    {
+      case: 'an investigator not in the game',
+      key: 'skull',
+      to: heldBy(investigatorId('missing_investigator')),
+      rejection: {
+        code: 'unknownInvestigator',
+        investigatorId: investigatorId('missing_investigator'),
+      },
+    },
+  ])('refuses $case', ({ key, to, rejection }) => {
+    const table = lodge({ setAside: ['skull'], vaultClues: 0 });
+
+    expect(rejectionOf(() => table.play({ type: 'MoveKey', key, to }))).toEqual(rejection);
+  });
+});
+
+describe('giving keys as an action', () => {
+  const ghoul = instanceId('ghoul');
+
+  it('costs Alice one of her actions on her turn', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withInvestigator(bob, { locationId: lobby })
+        .withSetAsideKeys(['skull'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'skull', to: heldBy(alice) });
+
+    table.play({ type: 'GiveKeys', from: alice, to: bob, keys: ['skull'], asAction: true });
+
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
+  it('costs Alice nothing as a free action', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withInvestigator(bob, { locationId: lobby })
+        .withSetAsideKeys(['skull'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'skull', to: heldBy(alice) });
+
+    table.play({ type: 'GiveKeys', from: alice, to: bob, keys: ['skull'], asAction: 'free' });
+
+    expect(table.board.investigator(alice).actions).toBe(3);
+  });
+
+  it('provokes an attack of opportunity from the ghoul engaged with Alice before Bob gets the key', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withInvestigator(bob, { locationId: lobby })
+        .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))
+        .withSetAsideKeys(['skull'])
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'MoveKey', key: 'skull', to: heldBy(alice) });
+
+    table.play({ type: 'GiveKeys', from: alice, to: bob, keys: ['skull'], asAction: true });
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([`attackOfOpportunity:${ghoul}`]);
+    expect(table.board.keys).toEqual([{ key: 'skull', place: heldBy(alice) }]);
+  });
+});
+
+describe('the keys of a defeated enemy', () => {
+  const lodgeJailor = instanceId('lodge_jailor');
+
+  /** Alice and Bob in the Lobby, the Lodge Jailor engaged with Alice, holding the cultist key. */
+  const jailorWithKey = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withInvestigator(bob, { locationId: lobby })
+        .withCard(lodgeJailor, blankEnemy('Lodge Jailor'), engagedWith(alice))
+        .withSetAsideKeys(['cultist']),
+    );
+    table.play({ type: 'MoveKey', key: 'cultist', to: onCard(lodgeJailor) });
+    return table;
+  };
+
+  it.each<{ answer: string; place: KeyPlace }>([
+    { answer: 'bob', place: heldBy(bob) },
+    { answer: 'keys to location', place: onCard(lobby) },
+  ])('gives its key to $answer as the group answers who defeated it', ({ answer, place }) => {
+    const table = jailorWithKey();
+    table.play({ type: 'DefeatEnemy', enemyId: lodgeJailor });
+
+    table.answerOnly(answer);
+
+    expect(table.board.keys).toEqual([{ key: 'cultist', place }]);
+  });
+
+  it('asks too when the players discard the Lodge Jailor by hand', () => {
+    const table = jailorWithKey();
+
+    table.play({ type: 'MoveCard', cardId: lodgeJailor, to: encounterDiscard });
+    table.answerOnly('keys to location');
+
+    expect(table.board.keys).toEqual([{ key: 'cultist', place: onCard(lobby) }]);
+  });
+
+  it('asks for the Lodge Jailor when one effect defeats every enemy at once', () => {
+    /** "When this agenda advances, defeat each enemy." */
+    const purge = blankAgenda('purge', fixed(1), {
+      abilities: [whenAdvanced(defeatEnemy(eachEnemy({})))],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withCard(lodgeJailor, blankEnemy('Lodge Jailor'), engagedWith(alice))
+        .withCard(instanceId('acolyte'), blankEnemy('Acolyte'), engagedWith(alice))
+        .withAgenda(instanceId('purge'), purge)
+        .withAgenda(instanceId('aftermath'), blankAgenda('aftermath', fixed(5)))
+        .withSetAsideKeys(['cultist']),
+    );
+    table.play({ type: 'MoveKey', key: 'cultist', to: onCard(lodgeJailor) });
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([`enemyKeys:${lodgeJailor}`]);
+  });
+
+  it('asks nothing for an enemy without keys', () => {
+    const table = jailorWithKey();
+    table.play({ type: 'MoveKey', key: 'cultist', to: onCard(lobby) });
+
+    table.play({ type: 'DefeatEnemy', enemyId: lodgeJailor });
+
+    expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('the keys of a story asset that leaves play', () => {
+  it('puts the key on the Puzzle Box back on the Lobby as the box is discarded', () => {
+    const puzzleBox = instanceId('puzzle_box');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withCard(puzzleBox, blankAsset('Puzzle Box'), atLocation(lobby))
+        .withSetAsideKeys(['skull']),
+    );
+    table.play({ type: 'MoveKey', key: 'skull', to: onCard(puzzleBox) });
+
+    table.play({ type: 'MoveCard', cardId: puzzleBox, to: encounterDiscard });
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.keys).toEqual([{ key: 'skull', place: onCard(lobby) }]);
+  });
+});
+
+describe('the keys of an eliminated investigator', () => {
+  it('puts the skull key Alice held on the Lobby as she is defeated', () => {
+    const table = lodge({ setAside: ['skull'], vaultClues: 0 });
+    moveKeys(table, ['skull'], heldBy(alice));
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+
+    expect(table.board.keys).toEqual([{ key: 'skull', place: onCard(lobby) }]);
+  });
+});
+
+describe('the keys in the views of the cards that hold them', () => {
+  const lodgeJailor = instanceId('lodge_jailor');
+  const table = PlayTable.start(
+    newGame()
+      .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+      .withInvestigator(alice, { locationId: lobby })
+      .withCard(lodgeJailor, blankEnemy('Lodge Jailor'), engagedWith(alice))
+      .withSetAsideKeys(['skull', 'cultist', 'tablet']),
+  );
+  moveKeys(table, ['skull'], onCard(lobby));
+  moveKeys(table, ['cultist'], onCard(lodgeJailor));
+  moveKeys(table, ['tablet'], heldBy(alice));
+
+  it.each<{ holder: string; keys: () => readonly Key[] | undefined; expected: Key[] }>([
+    { holder: 'the Lobby', keys: () => table.board.location(lobby).keys, expected: ['skull'] },
+    {
+      holder: 'the Lodge Jailor',
+      keys: () => table.board.enemy(lodgeJailor).keys,
+      expected: ['cultist'],
+    },
+    { holder: 'Alice', keys: () => table.board.investigator(alice).keys, expected: ['tablet'] },
+  ])('lists the keys on $holder', ({ keys, expected }) => {
+    expect(keys()).toEqual(expected);
+  });
+});

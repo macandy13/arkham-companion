@@ -1,0 +1,333 @@
+import {
+  counterOf,
+  explorationDeck,
+  GRID_CELLS_PER_CARD,
+  mapId,
+  placeCluesOn,
+  scenarioDeck,
+  scenarioId,
+  takeHorror,
+  yourLocation,
+  type CardCode,
+  type ScenarioDefinition,
+  type SetupCondition,
+  type SetupStep,
+  type StoryValue,
+} from '@arkham/engine';
+import { ifYouFail, referenceCard, revealAnother } from '../reference_card';
+import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
+import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
+import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
+import { THREADS_OF_FATE_CODES } from '../threads_of_fate/cards';
+import { CURRENT_DEPTH, DEPTHS_OF_YOTH_CODES, DEPTHS_OF_YOTH_SET } from './cards';
+import { depthsOfYothResolutions } from './resolutions';
+
+const codes = DEPTHS_OF_YOTH_CODES;
+const sets = FORGOTTEN_AGE_SETS;
+const story = FORGOTTEN_AGE_STORY;
+const yes: StoryValue = { kind: 'flag', value: true };
+const no: StoryValue = { kind: 'flag', value: false };
+const setupKey = 'scenario.theDepthsOfYoth.setup';
+
+/** Yoth's caverns, where each level's locations come into play. */
+export const YOTH = mapId('yoth');
+
+const logged = (key: string, value = true): SetupCondition => ({
+  kind: 'story',
+  story: { kind: 'flag', key, value },
+});
+const furyAtLeast = (count: number): SetupCondition => ({
+  kind: 'story',
+  story: { kind: 'atLeastCount', key: story.yigsFury, count },
+});
+const byHand = (textKey: string): SetupStep => ({
+  kind: 'byHand',
+  textKey: `${setupKey}.${textKey}`,
+});
+
+/**
+ * Intro 2 to 8: forging their own path, the investigators turn on Ichtaca (Ichtaca is set against
+ * you, and an elder thing token for the campaign); otherwise, unless her faith was restored, she
+ * turns on them, leaves their decks, and takes the relic they found, unless someone carries a
+ * pocketknife (the log then crosses off the found relic and records it missing again, and the
+ * relic leaves their decks, by hand: The Boundary Beyond swapped it in by hand, so the log doesn't
+ * know whose deck holds it). The log's "the relic is missing" already says she has it (Intro 5).
+ */
+const ichtacasChoice: SetupStep = {
+  kind: 'when',
+  condition: logged(story.forgingOwnPath),
+  then: [
+    { kind: 'record', key: story.ichtacaIsSetAgainstYou, value: yes },
+    { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
+  ],
+  otherwise: [
+    {
+      kind: 'when',
+      condition: logged(story.ichtacasFaithRestored),
+      then: [],
+      otherwise: [
+        { kind: 'record', key: story.ichtacaIsSetAgainstYou, value: yes },
+        {
+          kind: 'when',
+          condition: { kind: 'earnedCard', card: THREADS_OF_FATE_CODES.ichtaca },
+          then: [byHand('removeIchtaca')],
+        },
+        {
+          kind: 'when',
+          condition: logged(story.foundTheMissingRelic),
+          then: [
+            {
+              kind: 'when',
+              condition: { kind: 'supply', supply: FORGOTTEN_AGE_SUPPLIES.pocketknife },
+              then: [],
+              otherwise: [
+                { kind: 'record', key: story.foundTheMissingRelic, value: no },
+                { kind: 'record', key: story.relicIsMissing, value: yes },
+                byHand('removeRelic'),
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/** The game begins at the agenda after each agenda in `removed`, which leave the game. */
+const startAfter = (removed: readonly CardCode[]): SetupStep[] => [
+  { kind: 'removeFromGame', codes: removed },
+];
+
+/**
+ * "Check Campaign Log to see how many marks are under Yig's Fury": at 0 Yig and each Pit Warden
+ * leave the game; from 6 on, agendas 1a and more, so the game begins at a later agenda; at 21 or
+ * more Yig starts in the pursuit area (by hand: the app has none).
+ */
+const yigsFury: SetupStep = {
+  kind: 'when',
+  condition: furyAtLeast(21),
+  then: [
+    ...startAfter([
+      codes.theDescentBegins,
+      codes.horrificDescent,
+      codes.endlessCaverns,
+      codes.cityOfBlood,
+      codes.furyThatShakesTheEarth,
+    ]),
+    byHand('yigInPursuit'),
+  ],
+  otherwise: [
+    {
+      kind: 'when',
+      condition: furyAtLeast(18),
+      then: startAfter([
+        codes.theDescentBegins,
+        codes.horrificDescent,
+        codes.endlessCaverns,
+        codes.cityOfBlood,
+      ]),
+      otherwise: [
+        {
+          kind: 'when',
+          condition: furyAtLeast(15),
+          then: startAfter([codes.theDescentBegins, codes.horrificDescent, codes.endlessCaverns]),
+          otherwise: [
+            {
+              kind: 'when',
+              condition: furyAtLeast(11),
+              then: startAfter([codes.theDescentBegins, codes.horrificDescent]),
+              otherwise: [
+                {
+                  kind: 'when',
+                  condition: furyAtLeast(6),
+                  then: startAfter([codes.theDescentBegins]),
+                  otherwise: [
+                    {
+                      kind: 'when',
+                      condition: furyAtLeast(1),
+                      then: [],
+                      otherwise: [{ kind: 'removeFromGame', codes: [codes.yig, codes.pitWarden] }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/**
+ * Standalone, "The investigators may choose how many tally marks are under 'Yig's Fury.' The lower
+ * the number chosen, the safer and easier the scenario will be": the guide's seven choices,
+ * remembered for `yigsFury` to read (a campaign reads its log instead).
+ */
+const standaloneYigsFury: SetupStep = {
+  kind: 'when',
+  condition: { kind: 'standalone' },
+  then: [
+    {
+      kind: 'choose',
+      key: `${setupKey}.yigsFury`,
+      options: [0, 5, 10, 14, 17, 20, 21].map((count) => ({
+        key: `${setupKey}.yigsFury${count}`,
+        steps: [
+          {
+            kind: 'record',
+            key: story.yigsFury,
+            value: { kind: 'count', value: count },
+            lasts: 'scenario',
+          },
+        ],
+      })),
+    },
+  ],
+};
+
+/** The nine locations other than Steps of Yoth, any of which may begin the game. */
+const otherLocations = [
+  codes.cityOfTheSerpents,
+  codes.hallOfHeresy,
+  codes.crumblingPrecipice,
+  codes.cavernsOfYoth,
+  codes.forkedPath,
+  codes.bridgeOverNKai,
+  codes.brokenPassage,
+  codes.abandonedSite,
+  codes.brightCanyon,
+] as const;
+
+/**
+ * The Depths of Yoth, The Forgotten Age's seventh scenario, set up as the campaign guide
+ * describes: Ichtaca's choice from the introduction (`ichtacasChoice`); one of the nine locations
+ * other than Steps of Yoth in play at random, everyone there, in the middle of an empty map for the
+ * locations explored; the exploration deck of Steps of Yoth and 4 random others, the last 4 set
+ * aside; Yig, the Relic of Ages (Repossess the Past) and the Poisoned weaknesses set aside; the
+ * encounter deck; Yig's Fury removing Yig and the Pit Wardens or the first agendas (`yigsFury`);
+ * the current depth level at 1. By hand: the Harbinger of Valusia (set aside, or in pursuit from
+ * agenda 5 on, with its logged damage), the relic and Ichtaca leaving the decks, returning a
+ * Poisoned weakness already in a deck, and no mulligan when the way is shut. Standalone the bag
+ * is the guide's standalone bag for every difficulty, and the players choose Yig's Fury
+ * (`standaloneYigsFury`). The reference card's skull reads the depth; the cultist's healing and the elder
+ * thing's automatic failure with 3 or more vengeance are played by hand.
+ */
+export const theDepthsOfYoth: ScenarioDefinition = {
+  id: scenarioId('the-depths-of-yoth'),
+  chaosBag: {
+    easy: standaloneBag(),
+    standard: standaloneBag(),
+    hard: standaloneBag(),
+    expert: standaloneBag(),
+  },
+  referenceCode: codes.reference,
+  reference: referenceCard('theDepthsOfYoth', {
+    easyStandard: {
+      skull: { kind: 'minusX', x: { kind: 'sum', of: counterOf(CURRENT_DEPTH) } },
+      cultist: { value: null, revealsAnother: revealAnother() },
+      tablet: {
+        value: null,
+        revealsAnother: revealAnother(),
+        effects: [ifYouFail(placeCluesOn(yourLocation(), 1))],
+      },
+      elderThing: -2,
+    },
+    hardExpert: {
+      skull: {
+        value: { kind: 'minusX', x: { kind: 'sum', of: counterOf(CURRENT_DEPTH) } },
+        effects: [ifYouFail(takeHorror(1))],
+      },
+      cultist: { value: null, revealsAnother: revealAnother() },
+      tablet: {
+        value: null,
+        revealsAnother: revealAnother(),
+        effects: [ifYouFail(placeCluesOn(yourLocation(), 1))],
+      },
+      elderThing: -4,
+    },
+  }),
+  agendaDeck: [
+    codes.theDescentBegins,
+    codes.horrificDescent,
+    codes.endlessCaverns,
+    codes.cityOfBlood,
+    codes.furyThatShakesTheEarth,
+    codes.theRedDepths,
+    codes.vengeance,
+  ],
+  actDeck: [codes.journeyToTheNexus],
+  scenarioDecks: [explorationDeck],
+  setup: [
+    standaloneYigsFury,
+    ichtacasChoice,
+    {
+      kind: 'addMap',
+      mapId: YOTH,
+      name: 'Yoth',
+      locations: [
+        {
+          code: otherLocations[0],
+          versions: otherLocations.slice(1),
+          at: { column: 2 * GRID_CELLS_PER_CARD, row: 2 * GRID_CELLS_PER_CARD },
+        },
+      ],
+    },
+    { kind: 'moveInvestigators', to: otherLocations[0] },
+    { kind: 'scenarioDeck', deck: explorationDeck, codes: otherLocations, skipPlaced: true },
+    { kind: 'shuffle', zone: scenarioDeck(explorationDeck), keep: 4, rest: 'setAside' },
+    { kind: 'scenarioDeck', deck: explorationDeck, codes: [codes.stepsOfYoth] },
+    { kind: 'shuffle', zone: scenarioDeck(explorationDeck) },
+    {
+      kind: 'setAside',
+      codes: [
+        codes.yig,
+        codes.relicOfAgesRepossessThePast,
+        FORGOTTEN_AGE_CODES.poisoned,
+        FORGOTTEN_AGE_CODES.poisoned,
+        FORGOTTEN_AGE_CODES.poisoned,
+        FORGOTTEN_AGE_CODES.poisoned,
+      ],
+    },
+    {
+      kind: 'buildEncounterDeck',
+      sets: [
+        DEPTHS_OF_YOTH_SET,
+        sets.agentsOfYig,
+        sets.venom,
+        sets.expedition,
+        sets.ruins,
+        sets.poison,
+      ],
+      exclude: [codes.yig],
+    },
+    yigsFury,
+    { kind: 'startCounter', name: CURRENT_DEPTH, value: 1 },
+    byHand('harbinger'),
+    byHand('poisoned'),
+    { kind: 'when', condition: logged(story.theWayIsShut), then: [byHand('noMulligan')] },
+  ],
+  resolutions: depthsOfYothResolutions,
+};
+
+/** The guide's standalone bag, one for every difficulty: "+1, 0, 0, 0, -1, -2, -2, -3, -5, …". */
+function standaloneBag() {
+  return [
+    '+1',
+    '0',
+    '0',
+    '0',
+    '-1',
+    '-2',
+    '-2',
+    '-3',
+    '-5',
+    'skull',
+    'skull',
+    'cultist',
+    'tablet',
+    'elderThing',
+    'autoFail',
+    'elderSign',
+  ] as const;
+}

@@ -4,6 +4,7 @@ import {
   atticRevealedExport,
   cluesToShareExport,
   extraplanarVisionsExport,
+  breachesOnHallwayExport,
   fogOnHallwayExport,
   gatheringStartedForTwoExport,
   ghoulPriestExhaustedExport,
@@ -11,10 +12,12 @@ import {
   lockedDoorOnRivertownExport,
   midnightMasksForTwoExport,
   midnightMasksStartedExport,
+  wagesOfSinStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
   houseOpenedExport,
   investigationOpenExport,
+  keysPlacedExport,
   labAssistantControlledExport,
   mythosDrawnExport,
   mythosDrawnStepsExport,
@@ -350,6 +353,25 @@ test('a doom and a horror in a row on the Hallway’s foot, Obscuring Fog’s st
 
   await expect(hallway.getByRole('img', { name: 'Doom 1' })).toBeVisible();
   await expect(hallway.getByRole('img', { name: '1 horror' })).toBeVisible();
+});
+
+test('2 breaches beside a doom on the Hallway’s foot, a violet rift on each token', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(
+    page,
+    'Breaches in the Hallway',
+    breachesOnHallwayExport('Breaches in the Hallway'),
+  );
+
+  await expect(
+    page
+      .getByRole('figure', { name: 'House' })
+      .getByRole('group', { name: 'Hallway' })
+      .getByRole('img', { name: '2 breaches' }),
+  ).toBeVisible();
 });
 
 test('the Hallway’s details with Obscuring Fog attached, on a strip under its card’s foot on a phone', async ({
@@ -925,6 +947,26 @@ test('The Midnight Masks’ Cultist deck beside the encounter deck in the header
   ).toBeVisible();
 });
 
+test('The Wages of Sin’s Spectral encounter deck beside the encounter deck in the header, its discard pile empty', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone’s compact header leaves a second encounter deck out.');
+  pictureOf(headerSlots(page));
+  await resumeImportedGame(
+    page,
+    'The Wages of Sin started',
+    wagesOfSinStartedExport('The Wages of Sin started'),
+  );
+
+  const spectral = page.getByRole('region', { name: 'Spectral' });
+  await expect(
+    spectral.getByRole('button', { name: '20 cards left in the Spectral encounter deck' }),
+  ).toBeVisible();
+  await expect(spectral.getByRole('button', { name: 'Spectral discard pile' })).toBeDisabled();
+});
+
 test('The Gathering’s reference card opened to read', async ({ page, isMobile }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const scenario = page.getByRole('region', { name: 'Scenario' });
@@ -938,6 +980,37 @@ test('The Gathering’s reference card opened to read', async ({ page, isMobile 
       .getByRole('dialog', { name: 'The Gathering' })
       .getByRole('list', { name: 'Chaos tokens' })
       .getByText('-1. On a failure, take 1 horror.'),
+  ).toBeInViewport();
+});
+
+test('the skull key on the Hallway’s foot, the cultist key beside the Ghoul Priest, the tablet key with Roland Banks', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Keys placed', keysPlacedExport('Keys placed'));
+  const house = page.getByRole('figure', { name: 'House' });
+
+  await expect(
+    house.getByRole('group', { name: 'Hallway' }).getByRole('img', { name: 'Skull key' }),
+  ).toBeVisible();
+  await expect(house.getByRole('img', { name: /^Ghoul Priest.*Cultist key/ })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Roland Banks' }).getByRole('img', { name: 'Tablet key' }),
+  ).toBeVisible();
+});
+
+test('the scenario page listing where each key is: set aside, on a card or with Roland Banks', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(page, 'Keys placed', keysPlacedExport('Keys placed'));
+  const scenario = page.getByRole('region', { name: 'Scenario' });
+  // On a phone the first tap expands the header on the card, too narrow there for its rows.
+  if (isMobile) await scenario.locator('[data-card]').click();
+  await scenario.getByRole('button', { name: 'The Gathering' }).click();
+
+  const card = page.getByRole('dialog', { name: 'The Gathering' });
+  await expect(
+    card.getByRole('list', { name: 'Keys' }).getByText('Tablet key: controlled by Roland Banks'),
   ).toBeInViewport();
 });
 

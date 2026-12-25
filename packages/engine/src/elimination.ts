@@ -1,3 +1,4 @@
+import { keysControlledBy, setAsideKey, type KeyPlace } from './keys';
 import type { EngineContext } from './cards';
 import { arrivalEngagements } from './engagement';
 import { decisionId, type InstanceId } from './ids';
@@ -9,6 +10,7 @@ import type {
   Event,
   InvestigatorDefeated,
   InvestigatorResigned,
+  KeyMoved,
   TokensChanged,
 } from './events';
 import { replay } from './reducer';
@@ -34,7 +36,7 @@ const NEW_LEAD_DECISION = decisionId('newLeadInvestigator');
  * 1. `left` itself (`InvestigatorDefeated` or `InvestigatorResigned`), then the weaknesses they own
  *    that are in play are removed from the game, wherever they are (FAQ v2.5, errata to
  *    "Elimination", step 0: "the game has ended for the eliminated investigator").
- * 2. Their clues are placed on their location, enemies engaged with them stay
+ * 2. Their clues and keys are placed on their location, enemies engaged with them stay
  *    at that location unengaged (keeping damage and exhaustion), cards in
  *    their threat area are discarded, cards they control are removed from
  *    the game and the tokens sealed on those cards go back into the chaos bag.
@@ -64,6 +66,7 @@ export function investigatorLeavesEvents(
     left,
     ...owned.flatMap((cardId) => discardEncounterCard(ctx, state, cardId)),
     ...clueEvents(investigator),
+    ...keyEvents(state, investigator),
     ...engagedEnemyEvents(ctx, state, investigator, owned),
     ...threatAreaEvents(ctx, state, investigator, owned),
     ...sealedTokenEvents(state, investigator),
@@ -166,6 +169,19 @@ function clueEvents(investigator: Investigator): Event[] {
   const clues = heldTokens(investigator, 'clue');
   if (clues === 0 || investigator.locationId === undefined) return [];
   return cluesToLocationEvents(investigator.id, investigator.locationId, clues);
+}
+
+/**
+ * Rules Reference, "Keys": "If an investigator who controls one or more keys is eliminated, place
+ * each of their keys on their location." Without a location there is no card to hold them, so they
+ * go back to being set aside, where a card effect can place them again.
+ */
+function keyEvents(state: GameState, investigator: Investigator): KeyMoved[] {
+  const to: KeyPlace =
+    investigator.locationId === undefined
+      ? setAsideKey
+      : { kind: 'card', cardId: investigator.locationId };
+  return keysControlledBy(state, investigator.id).map((key) => ({ type: 'KeyMoved', key, to }));
 }
 
 /**

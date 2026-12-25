@@ -1,6 +1,6 @@
 import { resolveAmount, type ScaledValue, type TokenAmount } from '../cards';
 import type { ByMargin, Command, ForEachPoint, MarginTier, TestSkill } from '../commands';
-import type { CardCode, InstanceId, InvestigatorId } from '../ids';
+import type { CardCode, CounterName, InstanceId, InvestigatorId } from '../ids';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
@@ -254,6 +254,12 @@ export type RelativeCard =
    * while the card is nowhere on the map.
    */
   | { ref: 'selfLocation' }
+  /**
+   * The location `card` is at, attached to or is itself (`locationOfCard`), as `selfLocation` is
+   * for the card with the ability: "the Puzzle Box's location" (`locationOf`). None while `card`
+   * names nothing or is nowhere on the map, so the effect is left out.
+   */
+  | { ref: 'locationOf'; card: RelativeCard }
   /** The card this repetition of a `forEach` ability is for (`thatCard()`); none outside one. */
   | { ref: 'thatCard' }
   /**
@@ -506,11 +512,17 @@ export type AbilityCommand =
           | 'Advance'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
+          | 'FlipBackOver'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
           | 'DiscardEncounterCardsUntil'
+          | 'PlaceRandomKey'
+          | 'PlaceBreachesAtRandom'
+          | 'ResolveIncursion'
+          | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'
+          | 'DrawFromCosmos'
           | 'CoverLocation'
           | 'UncoverLocation'
           | 'DefeatInvestigator'
@@ -672,6 +684,11 @@ export type AbilityCondition =
   /** The game is in `phase` ("after Hellhound attacks you during the enemy phase"). */
   | { kind: 'phase'; phase: Phase }
   /**
+   * The game is played in Campaign Mode, so it keeps a campaign log; a standalone game is not
+   * ("If the current depth level is 5+ and you are playing in Campaign Mode", Journey to the Nexus).
+   */
+  | { kind: 'campaignMode' }
+  /**
    * The test that opened the window (`succeeded`) succeeded by at least `min` ("by 2 or more").
    * It counts only with a margin the players confirm, which the test then asks for
    * (`passMarginMatters`).
@@ -746,11 +763,14 @@ export type TokenX =
  * - `groupClues`: the clues the investigators at the only copy of `location` who may spend them
  *   (`clueSpendersAt`) hold between them, so they can pay a `spendCluesAsGroup` there (The
  *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
+ * - `counter`: the count of the scenario card's counter `name` (`GameState.counters`), 0 while
+ *   the game keeps none ("X is the current depth level", The Depths of Yoth).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
-  | { kind: 'groupClues'; location?: CardCode };
+  | { kind: 'groupClues'; location?: CardCode }
+  | { kind: 'counter'; name: CounterName };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

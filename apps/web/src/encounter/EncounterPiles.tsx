@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import type { BoardView, EncounterCardView, ScenarioDeckView } from '@arkham/engine';
+import type {
+  BoardView,
+  EncounterCardView,
+  ScenarioDeckView,
+  SecondEncounterPilesView,
+} from '@arkham/engine';
 import { Token } from '../screens/Token';
 import { EncounterBack } from './EncounterBack';
 import { EncounterDialog, type HeaderPileKind } from './EncounterDialog';
@@ -40,6 +45,63 @@ export function EncounterPiles(props: PileProps) {
       </button>
       <HeaderPile pile="discard" {...props} />
       {open && <EncounterDialog {...props} start="deck" onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/**
+ * A scenario's second encounter deck (`SecondEncounterPilesView`, The Wages of Sin's Spectral
+ * deck) beside the standard one, drawn the same way: an upright encounter card back with the cards
+ * left on its token and its own discard pile fanned at its corner. The deck opens the encounter
+ * dialog on its draw buttons, the pile on its cards.
+ */
+export function SecondEncounterPiles({
+  second,
+  ...props
+}: PileProps & { second: SecondEncounterPilesView }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState<'deck' | 'discard'>();
+  const count = second.deck.length;
+  const deckName = t(`encounterDecks.${second.name}.deck`);
+  const discardName = t(`encounterDecks.${second.name}.discard`);
+  const [top] = second.discard;
+  return (
+    <>
+      <button
+        type="button"
+        data-card="encounter"
+        data-encounter-deck={second.name}
+        onClick={() => setOpen('deck')}
+      >
+        <EncounterBack />
+        <Token
+          kind="cards"
+          count={count}
+          label={t('header.scenarioDeckCount', { count, deck: deckName })}
+        />
+      </button>
+      <PileFan
+        pile="secondDiscard"
+        cards={second.discard}
+        value={second.discard.length}
+        label={
+          top
+            ? t('header.pileTop', {
+                pile: discardName,
+                count: second.discard.length,
+                card: top.name,
+              })
+            : discardName
+        }
+        onOpen={() => setOpen('discard')}
+      />
+      {open && (
+        <EncounterDialog
+          {...props}
+          start={open === 'deck' ? { secondDeck: second.name } : { secondDiscard: second.name }}
+          onClose={() => setOpen(undefined)}
+        />
+      )}
     </>
   );
 }

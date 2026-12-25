@@ -1,3 +1,4 @@
+import type { Key, KeyPlace } from './keys';
 import type { SetupRecord } from './setup';
 import type { ModifiedTarget, ModifierDuration } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
@@ -29,6 +30,7 @@ import type {
   Difficulty,
   Investigator,
   NamedAmount,
+  ScenarioCounter,
   SealHolder,
   SkillName,
   SkillTest,
@@ -37,7 +39,7 @@ import type {
   WoundKind,
   TestedAction,
 } from './state';
-import type { ScenarioDeck, Zone, ZoneOf } from './zone';
+import type { EncounterDeckName, ScenarioDeck, Zone, ZoneOf } from './zone';
 
 /**
  * Commands are intents from the UI; `handle` validates them and produces events. Any of them may
@@ -50,6 +52,8 @@ export type Command = AskedByCard &
     | MoveCard
     | AddMap
     | PutLocationIntoPlay
+    | PlaceEmptySpace
+    | RemoveEmptySpace
     | RemoveLocation
     | AddConnection
     | RemoveConnection
@@ -81,12 +85,21 @@ export type Command = AskedByCard &
     | Advance
     | BecomeActAndAgenda
     | ReplaceStageDeck
+    | FlipBackOver
     | ResetDeck
     | EndScenario
     | ShuffleEncounterDiscard
     | ShuffleEncounterDeck
     | ShuffleScenarioDeck
+    | MoveKey
+    | PlaceRandomKey
+    | PlaceBreachesAtRandom
+    | ResolveIncursion
+    | TakeKeys
+    | GiveKeys
     | Explore
+    | DrawFromCosmos
+    | ConnectFromCosmos
     | CoverLocation
     | UncoverLocation
     | DiscardEncounterCardsUntil
@@ -205,6 +218,10 @@ export interface StartScenario {
    * standalone game.
    */
   records?: readonly SetupRecord[];
+  /** The scenario's keys, set aside as the game starts (`SetAsideKeysStep`). */
+  keys?: readonly Key[];
+  /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
+  counters?: readonly ScenarioCounter[];
 }
 
 /** Manual correction by the players ("assistant, not referee"). */
@@ -270,7 +287,9 @@ export type Adjustment =
  * `mapId` that is already on the board, unrevealed, in layout cell `at` when
  * given ("put the set-aside Ritual Site into play"). `AddMap` adds a whole
  * new map instead; connections follow as `AddConnection`. Produces
- * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`.
+ * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`. A cell
+ * another location of the map holds is refused ("a new location cannot enter play in a position
+ * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
@@ -282,6 +301,29 @@ export interface PutLocationIntoPlay {
    * Hour), who must be in the game; `CardInstance.inFrontOf`.
    */
   inFrontOf?: InvestigatorId;
+}
+
+/**
+ * "Place empty space" in cell `at` of map `mapId` (Before the Black Throne): the players lay the
+ * top card of the active investigator's deck there facedown, and the map records the cell
+ * (`GameMap.emptySpace`). Refused where a location or empty space already is. Produces
+ * `EmptySpacePlaced`.
+ */
+export interface PlaceEmptySpace {
+  type: 'PlaceEmptySpace';
+  mapId: MapId;
+  at: GridCell;
+}
+
+/**
+ * Takes the empty space in cell `at` of map `mapId` away, its card going back to its owner's deck
+ * at the table ("shuffle each empty space into its owner's deck"). Refused where there is none.
+ * Produces `EmptySpaceRemoved`.
+ */
+export interface RemoveEmptySpace {
+  type: 'RemoveEmptySpace';
+  mapId: MapId;
+  at: GridCell;
 }
 
 /**
@@ -799,7 +841,9 @@ export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
  * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
  * damage as its health is defeated. Doom on the agenda is checked at the mythos threshold step
- * only (`CheckDoomThreshold`). The players' own corrections stay a `ManualAdjust`. Produces
+ * only (`CheckDoomThreshold`), and an agenda that takes no doom resolves its replacement instead
+ * (`CardStats.doomInstead`). Breaches go onto a location one at a time, an incursion instead of
+ * any 4th (`breaches.ts`). The players' own corrections stay a `ManualAdjust`. Produces
  * `TokensChanged` for each card and investigator, then any
  * `EnemyDefeated`.
  */
@@ -907,6 +951,19 @@ export interface ReplaceStageDeck {
   number?: DeckNumber;
 }
 
+/**
+ * "Flip this act back over" on the reverse side of a current agenda or act (Journey to the Nexus,
+ * The Depths of Yoth: each level deeper sends the investigators back to act 1a): as the card
+ * advances, it stays the deck's current card, turned back to its front, instead of leaving the
+ * game for the next one, and no resolution is needed when it is the deck's last card
+ * (`completeAdvance`). Its tokens stay as the advance left them. Rejected for a card that is not a
+ * current agenda or act (`notCurrentStageCard`). Produces `StageCardFlippedBack`.
+ */
+export interface FlipBackOver {
+  type: 'FlipBackOver';
+  cardId: InstanceId;
+}
+
 /** Clues one investigator pays towards advancing the act. */
 export interface ClueSpend {
   investigatorId: InvestigatorId;
@@ -948,6 +1005,8 @@ export interface EndScenario {
 export interface ShuffleEncounterDiscard {
   type: 'ShuffleEncounterDiscard';
   ifDeckEmpty?: true;
+  /** The scenario's second encounter deck by name, with its own discard; the standard one without. */
+  deck?: EncounterDeckName;
 }
 
 /**
@@ -966,6 +1025,8 @@ export interface DiscardEncounterCardsUntil {
   type: 'DiscardEncounterCardsUntil';
   match: CardFilter;
   count: number;
+  /** The scenario's second encounter deck by name, to discard from; the standard one without. */
+  deck?: EncounterDeckName;
 }
 
 /**
@@ -985,6 +1046,8 @@ export interface EngageReadyEnemies {
  */
 export interface ShuffleEncounterDeck {
   type: 'ShuffleEncounterDeck';
+  /** The scenario's second encounter deck by name (the spectral deck); the standard one without. */
+  deck?: EncounterDeckName;
 }
 
 /**
@@ -1006,6 +1069,48 @@ export interface Explore {
   investigatorId: InvestigatorId;
   deck: ScenarioDeck;
   seeking?: ExploreTarget;
+}
+
+/**
+ * "[action] Spend X clues: Draw the top X cards of the Cosmos. Choose one to put into play using
+ * its "Cosmos –" instructions, and move to it. Shuffle the rest back into the Cosmos." (Before the
+ * Black Throne's acts): `investigatorId` spends `count` clues and looks at that many cards from
+ * the top of the scenario deck `deck`; the players choose one whose instruction can be followed
+ * (`ConnectFromCosmos`), also one whose instruction can't be followed. Without `count` the
+ * investigator is asked for it first, at least 1 and at most the clues they hold and the cards in
+ * the deck. Rejected for an empty deck (`nothingToDraw`), a count that isn't a whole number from 1
+ * to the cards in the deck (`invalidCosmosDraw`) and more clues than the investigator holds
+ * (`tooFewTokens`). Produces their `TokensChanged`, then a decision, or the connection of the one
+ * card drawn.
+ */
+export interface DrawFromCosmos {
+  type: 'DrawFromCosmos';
+  investigatorId: InvestigatorId;
+  deck: ScenarioDeck;
+  count?: number;
+}
+
+/**
+ * The location `cardId` of the scenario deck `deck` (the Cosmos) enters play where its "Cosmos –"
+ * instruction allows (`CardStats.cosmos`, `cosmosPositions`): in cell `at` beside, above or below
+ * the location `nextTo` on the map of `investigatorId`'s location, and the investigator moves to
+ * it; then the deck is shuffled. Without `at` the players are asked: for `nextTo` when several
+ * locations are allowed, then for the side. An instruction that can't be followed shuffles the
+ * card back and cancels the move. Rejected for a card not in that deck (`notInCosmos`) and a
+ * `nextTo` or cell the instruction doesn't allow (`cosmosPositionRefused`). Produces
+ * `MapLayoutShifted` when the cell lies left of the first column or above the first row, the
+ * card's `CardMoved` and `LayoutCellSet` (with `EmptySpaceRemoved` when empty space lay there),
+ * the move's events and `DeckShuffled`.
+ * Raised by `DrawFromCosmos`'s choice among the cards it drew; the engine keeps no record of
+ * which those were, so a card from deeper in the deck is the caller's mistake.
+ */
+export interface ConnectFromCosmos {
+  type: 'ConnectFromCosmos';
+  investigatorId: InvestigatorId;
+  deck: ScenarioDeck;
+  cardId: InstanceId;
+  nextTo?: InstanceId;
+  at?: GridCell;
 }
 
 /**
@@ -1057,6 +1162,79 @@ export interface UncoverLocation {
   type: 'UncoverLocation';
   locationId: InstanceId;
   to: ZoneOf<'victoryDisplay'> | ZoneOf<'scenarioDeck'> | ZoneOf<'outOfGame'>;
+}
+
+/**
+ * Puts `key` at `to`: set aside at setup, on a card ("place the [skull] key on …"), or under an
+ * investigator's control, as a card effect or the players by hand say. Produces `KeyMoved`;
+ * rejected for a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for
+ * a card not in play or an investigator out of the game.
+ */
+export interface MoveKey {
+  type: 'MoveKey';
+  key: Key;
+  to: KeyPlace;
+}
+
+/**
+ * "Place 1 random set-aside key on it": one of the set-aside keys, picked with the game's RNG, goes
+ * onto `cardId`. Produces `KeyMoved` with the new RNG state; nothing when no key is set aside
+ * (all four are out, so there is none to place).
+ */
+export interface PlaceRandomKey {
+  type: 'PlaceRandomKey';
+  cardId: InstanceId;
+}
+
+/**
+ * "Place 1 breach on a number of different random locations" (In the Clutches of Chaos): `count`
+ * different locations in play are chosen at random with the game's RNG, all of them when fewer are
+ * in play, and 1 breach goes on each in turn, so an incursion one of them causes resolves before
+ * the next breach (`breaches.ts`). Produces `LocationsPickedAtRandom`, then the breaches'
+ * `TokensChanged` and any `IncursionResolved`; nothing when no location is in play.
+ */
+export interface PlaceBreachesAtRandom {
+  type: 'PlaceBreachesAtRandom';
+  count: TokenAmount;
+}
+
+/**
+ * "Resolve an incursion at your location" (Toil and Trouble): all breaches on `locationId` come off,
+ * 1 doom goes on it, then 1 breach on each connecting location, which may cause further incursions
+ * (`breaches.ts`). An incursion of its own resolves even where one already did this phase; only
+ * breaches from other incursions stay off such a location. Produces `TokensChanged`,
+ * `IncursionResolved` and the breaches it places; nothing for a location out of play.
+ */
+export interface ResolveIncursion {
+  type: 'ResolveIncursion';
+  locationId: InstanceId;
+}
+
+/**
+ * Rules Reference, "Keys": "If a location with a key on it has no clues, an investigator may take
+ * control of each of the location's keys as a [free] ability." `investigatorId` takes every key on
+ * their location: the rule doesn't say where the investigator must be, and the app reads it as
+ * at the location, like a location's own abilities and its clues. Produces a `KeyMoved` per key; rejected while the location has clues or no key
+ * (`noKeysToTake`).
+ */
+export interface TakeKeys {
+  type: 'TakeKeys';
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * Rules Reference, "Keys": "As an [action] ability, an investigator may give any number of their
+ * keys to another investigator at the same location." `from` gives `keys` to `to`; taken as an
+ * action (`asAction`) it costs one and provokes attacks of opportunity, like any action but fight,
+ * evade, parley and resign (Rules Reference, "Attacks of Opportunity"). Produces a `KeyMoved` per key; rejected for a key `from`
+ * doesn't control (`keyNotThere`), for no keys or `to` being `from` (`noKeysToGive`), or a `to`
+ * elsewhere (`notAtSameLocation`).
+ */
+export interface GiveKeys extends ActionCommand {
+  type: 'GiveKeys';
+  from: InvestigatorId;
+  to: InvestigatorId;
+  keys: readonly Key[];
 }
 
 /**
@@ -1760,7 +1938,10 @@ export interface AdjustActions {
  * the action ability number `action` printed on the card `cardId` (`UseCardAction`).
  */
 export type ActionPaidFor =
-  { kind: 'basic'; action: BasicAction } | { kind: 'card'; cardId: InstanceId; action: number };
+  | { kind: 'basic'; action: BasicAction }
+  | { kind: 'card'; cardId: InstanceId; action: number }
+  /** The [action] ability to give keys (Rules Reference, "Keys"), which no card prints. */
+  | { kind: 'giveKeys' };
 
 /**
  * The investigator spends `amount` actions to take the action `for` names (Rules Reference,

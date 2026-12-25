@@ -92,6 +92,13 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           count: step.codes.length,
         }),
       ];
+    case 'removeFromGame':
+      return [
+        t('nextScenario.steps.removedFromGame', {
+          cards: cardNames(step.codes),
+          count: step.codes.length,
+        }),
+      ];
     case 'victoryDisplay': {
       const codes = scenario.victoryDisplayCodes(step, log.story, scenarioCardName);
       if (codes.length === 0) return [];
@@ -142,6 +149,12 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           locations: cardNames(step.at),
         }),
       ];
+    case 'setAsideKeys':
+      return [
+        t('nextScenario.steps.keysSetAside', {
+          keys: step.keys.map((key) => t(`chaosToken.${key}`)).join(', '),
+        }),
+      ];
     case 'byHand':
       return [t(step.textKey)];
     // Nested branches have reads of their own; the rest build the table the players set up
@@ -156,8 +169,10 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'replaceDeckCard':
     case 'dealBeneath':
     case 'dealInFront':
+    case 'nextToDeck':
     case 'attach':
     case 'record':
+    case 'startCounter':
       return [];
     default:
       return assertNever(step);

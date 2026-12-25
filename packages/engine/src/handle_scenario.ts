@@ -6,6 +6,7 @@ import type {
   DeckRef,
   ChangeChaosBag,
   EndScenario,
+  FlipBackOver,
   ReleaseChaosToken,
   ResetDeck,
   SealChaosToken,
@@ -25,9 +26,11 @@ import type {
   CurrentCardChanged,
   Event,
   ScenarioEnded,
+  StageCardFlippedBack,
   TokensChanged,
 } from './events';
 import type { InstanceId } from './ids';
+import { heldTokens } from './tokens';
 import {
   cardsInZone,
   currentCardId,
@@ -39,9 +42,15 @@ import {
 import { sameZone, setAside, type Zone } from './zone';
 import { clearTokensEvents, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
-import { sameSealHolder, sealHolderOf, type CardInstance, type GameState } from './state';
+import {
+  sameSealHolder,
+  sealHolderOf,
+  TOKEN_KINDS,
+  type CardInstance,
+  type GameState,
+} from './state';
 import { isInPlay } from './doom';
-import { cardStats, type EngineContext } from './cards';
+import { cardStats, type CardType, type EngineContext } from './cards';
 
 /**
  * `ChangeChaosBag`: a token into the chaos bag, or one copy of it out of the bag. Removing a token
@@ -105,8 +114,20 @@ export function handleAdvance(
   const cleared =
     cmd.deck === 'agenda'
       ? doomRemoval(ctx, state, requireCurrentCard(state, 'agenda', cmd.number))
-      : clearTokensEvents(requireCurrentCard(state, 'act', cmd.number));
+      : actTokensRemoval(ctx, requireCurrentCard(state, 'act', cmd.number));
   return [...cleared, ...reverseSide(state, cmd)];
+}
+
+/**
+ * The tokens an advancing act loses at once: all but those it hands on to the next act
+ * (`CardStats.passesTokensOn`), which wait on it until that act is current (`passedTokens`).
+ */
+function actTokensRemoval(ctx: EngineContext, act: CardInstance): TokensChanged[] {
+  const handedOn = cardStats(ctx.cards, act.code).passesTokensOn ?? [];
+  return clearTokensEvents(
+    act,
+    TOKEN_KINDS.filter((token) => !handedOn.includes(token)),
+  );
 }
 
 /**
@@ -227,7 +248,8 @@ export function handleReplaceStageDeck(
 
 /**
  * `Advance`, second step, which `handle` runs after the
- * forced effects of the first step: the advanced card leaves the game and the
+ * forced effects of the first step: the advanced card leaves the game (unless its
+ * reverse side placed it somewhere, such as the victory display) and the
  * next card becomes current. When that was the last card, the scenario ends
  * with the command's `resolution` unless the reverse side already ended it or
  * raised a decision whose answer chose the resolution.
@@ -250,26 +272,57 @@ export function completeAdvance(
   advance: Pick<Advance & AskedByCard, 'deck' | 'number' | 'to' | 'resolution' | 'source'>,
   cardId: InstanceId,
   asked: boolean,
-): (CardMoved | CurrentCardChanged | ScenarioEnded)[] {
+): (CardFlipped | TokensChanged | CardMoved | CurrentCardChanged | ScenarioEnded)[] {
   const cmd = ownDeck(state, advance);
   const { deck, to, resolution } = cmd;
   const card = requireCard(state.cards, cardId);
   // Its reverse side made it the act as well (`BecomeActAndAgenda`): it stays, and nothing follows.
   if (state.agenda.current === card.id && state.act.current === card.id) return [];
+  // Its reverse side flipped it back over (`FlipBackOver`): it stays current, even as the last card.
+  if (state.meta.flippingBack === card.id)
+    return [
+      ...(card.faceUp ? [] : [{ type: 'CardFlipped' as const, cardId: card.id, faceUp: true }]),
+      currentCardChanged(cmd, card.id),
+    ];
   const nextId = to ?? nextCardId(state, cmd, card.id);
   // A question that chose no resolution (a prey tie, say) leaves the fallback to end it.
   const decided = state.meta.ended === true || (asked && resolution === undefined);
-  const replaced: (CardMoved | CurrentCardChanged)[] = [
-    moveCardEvent(card, { kind: 'outOfGame' }),
+  // Its reverse side already placed it ("Place this act in the victory display", Turn Back
+  // Time's acts): it stays there instead of leaving the game.
+  const placed = !sameZone(card.zone, deckZone(cmd));
+  const replaced: (TokensChanged | CardMoved | CurrentCardChanged)[] = [
+    ...passedTokens(ctx, card, nextId),
+    ...(placed ? [] : [moveCardEvent(card, { kind: 'outOfGame' })]),
     ...(to === undefined ? [] : toTopOfDeck(ctx, state, cmd, card.id, to)),
     currentCardChanged(cmd, nextId),
   ];
   // Our reading: a deck that runs out beside another deck of its kind ends nothing unless its
   // last card names a resolution (Black Stars Rise's last agendas read "(→R3)").
   const anotherDeck = currentCardIds(state, deck).some((id) => id !== card.id);
-  if (nextId !== undefined || decided || (anotherDeck && resolution === undefined)) return replaced;
+  // "There is no longer an agenda deck, but the scenario is not over" (`goesOnWithoutAgenda`).
+  const goesOn = deck === 'agenda' && cardStats(ctx.cards, card.code).goesOnWithoutAgenda;
+  if (nextId !== undefined || decided || ((anotherDeck || goesOn) && resolution === undefined))
+    return replaced;
   if (resolution === undefined) throw new CommandRejected({ code: 'resolutionRequired', deck });
   return [...replaced, { type: 'ScenarioEnded', resolution }];
+}
+
+/** The tokens `card` hands on to `nextId` as it advances (`CardStats.passesTokensOn`). */
+function passedTokens(
+  ctx: EngineContext,
+  card: CardInstance,
+  nextId: InstanceId | undefined,
+): TokensChanged[] {
+  if (nextId === undefined) return [];
+  return (cardStats(ctx.cards, card.code).passesTokensOn ?? []).flatMap((token) => {
+    const held = heldTokens(card, token);
+    return held === 0
+      ? []
+      : [
+          { type: 'TokensChanged' as const, cardId: card.id, token, delta: -held },
+          { type: 'TokensChanged' as const, cardId: nextId, token, delta: held },
+        ];
+  });
 }
 
 /**
@@ -346,6 +399,14 @@ function ownDeck<C extends Pick<Advance & AskedByCard, 'deck' | 'number' | 'sour
   return own?.number === undefined ? cmd : { ...cmd, number: own.number };
 }
 
+/** `FlipBackOver`: the card must be a current agenda or act; the advance under way keeps it. */
+export function handleFlipBackOver(state: GameState, cmd: FlipBackOver): StageCardFlippedBack[] {
+  const current = [...currentCardIds(state, 'agenda'), ...currentCardIds(state, 'act')];
+  if (!current.includes(cmd.cardId))
+    throw new CommandRejected({ code: 'notCurrentStageCard', cardId: cmd.cardId });
+  return [{ type: 'StageCardFlippedBack', cardId: cmd.cardId }];
+}
+
 /** `EndScenario`: the scenario is over with the command's resolution. */
 export function handleEndScenario(cmd: EndScenario): ScenarioEnded[] {
   return [{ type: 'ScenarioEnded', resolution: cmd.resolution }];
@@ -385,7 +446,7 @@ function deckZone({ deck, number }: DeckRef): Zone {
  * Removes all doom in play, from cards and from the investigators' counters, but that on the
  * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
  * is not removed"; and that on locations when the advancing agenda says so
- * (`CardStats.keepsLocationDoom`).
+ * (`CardStats.keepsLocationDoom`) or on enemies (`CardStats.keepsEnemyDoom`).
  */
 function doomRemoval(
   ctx: EngineContext,
@@ -393,10 +454,14 @@ function doomRemoval(
   advancing: CardInstance,
 ): TokensChanged[] {
   const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing.id);
-  const keepsLocations = cardStats(ctx.cards, advancing.code).keepsLocationDoom === true;
+  const advancingStats = cardStats(ctx.cards, advancing.code);
+  const kept = new Set<CardType>([
+    ...(advancingStats.keepsLocationDoom ? (['location'] as const) : []),
+    ...(advancingStats.keepsEnemyDoom ? (['enemy'] as const) : []),
+  ]);
   const fromCards = cardsWithDoom(state)
     .filter((card) => !otherAgendas.includes(card.id))
-    .filter((card) => !keepsLocations || cardStats(ctx.cards, card.code).typeCode !== 'location')
+    .filter((card) => !kept.has(cardStats(ctx.cards, card.code).typeCode))
     .flatMap((card) => clearTokensEvents(card, ['doom']));
   const fromPlayerCards = activeInvestigators(state).flatMap((inv) =>
     clearTokensEvents(inv, ['doom']),

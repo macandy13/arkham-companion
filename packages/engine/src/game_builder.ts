@@ -1,3 +1,4 @@
+import type { Key } from './keys';
 import { cardDbFrom, resolveValue, type CardStats, type EngineContext } from './cards';
 import type { CampaignLog } from './campaign/campaign_log';
 import type { ScenarioResolutions } from './campaign/resolution';
@@ -27,6 +28,7 @@ import {
   type ChaosToken,
   type Difficulty,
   type GameState,
+  type ScenarioTokenKind,
   type TokenKind,
 } from './state';
 import type { ScenarioDeck, Zone } from './zone';
@@ -39,6 +41,8 @@ export interface LocationOptions {
   clues?: number;
   /** Doom on the location; default none. */
   doom?: number;
+  /** Breaches on the location (In the Clutches of Chaos); default none. */
+  breaches?: number;
   /** The map it is on; default `main`. */
   map?: MapId;
   /** Its cell in the map's book layout; default none. */
@@ -115,6 +119,8 @@ interface GameSpec {
   readonly chaosBag: readonly ChaosToken[];
   /** The text keys of the setup instructions the players carry out by hand (`StartScenario.byHand`). */
   readonly byHand: readonly string[];
+  /** The keys the scenario sets aside as it starts (`StartScenario.keys`). */
+  readonly keys: readonly Key[];
   /** The investigator whose turn `start` begins; none means the table stays at the start of the scenario. */
   readonly turnOf?: InvestigatorId;
   /** The parts of a scenario the engine reads while it plays; set means the context has a scenario. */
@@ -138,6 +144,7 @@ type ScenarioRules = Partial<
     | 'standIns'
     | 'scenarioDecks'
     | 'secondEncounterDeck'
+    | 'scenarioTokens'
   >
 >;
 
@@ -153,6 +160,7 @@ const EMPTY_SPEC: GameSpec = {
   shuffleEncounterDeck: false,
   chaosBag: [],
   byHand: [],
+  keys: [],
 };
 
 /**
@@ -228,6 +236,11 @@ export class GameBuilder {
    */
   withSetupByHand(textKeys: readonly string[]): GameBuilder {
     return this.with({ byHand: textKeys });
+  }
+
+  /** The table starting with these keys set aside, as For the Greater Good's setup does. */
+  withSetAsideKeys(keys: readonly Key[]): GameBuilder {
+    return this.with({ keys });
   }
 
   /** The table played in the campaign `log` (`GameState.campaign`) instead of standalone. */
@@ -324,10 +337,15 @@ export class GameBuilder {
     return this.withRules({ secondEncounterDeck });
   }
 
+  /** The table playing a scenario with token kinds of its own (`ScenarioDefinition.scenarioTokens`). */
+  withScenarioTokens(scenarioTokens: readonly ScenarioTokenKind[]): GameBuilder {
+    return this.withRules({ scenarioTokens });
+  }
+
   /**
    * A context whose card db holds the definition of every card on the table,
    * and a scenario when `withReferenceCard`, `withResolutions`, `withStandIns`,
-   * `withScenarioDecks` or `withSecondEncounterDeck` gave one.
+   * `withScenarioDecks`, `withSecondEncounterDeck` or `withScenarioTokens` gave one.
    */
   context(): EngineContext {
     const { rules } = this.spec;
@@ -355,6 +373,7 @@ export class GameBuilder {
       ],
       ...(this.spec.campaign ? { campaign: this.spec.campaign } : {}),
       ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
+      ...(this.spec.keys.length > 0 ? { keys: [...this.spec.keys] } : {}),
     };
   }
 
@@ -458,6 +477,7 @@ function scenarioOf({
   standIns,
   scenarioDecks,
   secondEncounterDeck,
+  scenarioTokens,
 }: ScenarioRules): ScenarioDefinition {
   return {
     id: CUSTOM_SCENARIO,
@@ -471,6 +491,7 @@ function scenarioOf({
     ...(standIns ? { standIns } : {}),
     ...(scenarioDecks ? { scenarioDecks } : {}),
     ...(secondEncounterDeck ? { secondEncounterDeck } : {}),
+    ...(scenarioTokens ? { scenarioTokens } : {}),
   };
 }
 
@@ -483,11 +504,12 @@ function startingLocation({ id, card, options }: LocationEntry, playerCount: num
     code: card.code,
     zone: { kind: 'location', mapId: options.map ?? MAIN_MAP },
     faceUp: revealed,
-    ...(clues > 0 || options.doom
+    ...(clues > 0 || options.doom || options.breaches
       ? {
           tokens: {
             ...(clues > 0 ? { clue: clues } : {}),
             ...(options.doom ? { doom: options.doom } : {}),
+            ...(options.breaches ? { breach: options.breaches } : {}),
           },
         }
       : {}),

@@ -6,7 +6,7 @@ import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util'
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
 import type { Command, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
-import { cardsInPlay, doomInPlay } from '../doom';
+import { cardsInPlay, doomGatheredOn, doomInPlay } from '../doom';
 import { isBlank } from '../lookup';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
@@ -35,6 +35,7 @@ import {
 import { cardHasKeyword } from '../card_keywords';
 import type { KeywordName } from '../keywords';
 import {
+  counterValue,
   sameSealHolder,
   type CardInstance,
   type Decision,
@@ -45,6 +46,7 @@ import {
   type TestedAction,
 } from '../state';
 import type { Zone } from '../zone';
+import { encounterPilesOf, type EncounterPiles } from '../encounter_decks';
 import {
   type Ability,
   type AbilityChoice,
@@ -348,6 +350,8 @@ export function conditionHolds(
       const refs = windowRefs(ctx, state, opened);
       return namedIds(ctx, state, condition.of, refs).includes(turn.investigatorId);
     }
+    case 'campaignMode':
+      return state.campaign !== undefined;
     case 'allOf':
       return condition.conditions.every((each) => conditionHolds(ctx, state, each, opened));
     case 'anyOf':
@@ -468,12 +472,18 @@ function quantities(
       return namedIds(ctx, state, quantity.who, refs).map((id) =>
         heldTokens(requireInvestigator(state, id as InvestigatorId), quantity.stat),
       );
-    case 'tokens':
-      return namedIds(ctx, state, quantity.on, refs).map(
-        (id) => state.cards[id as InstanceId]?.tokens[quantity.token] ?? 0,
+    case 'tokens': {
+      const gatheredOn = quantity.token === 'doom' ? doomGatheredOn(ctx, state)?.id : undefined;
+      return namedIds(ctx, state, quantity.on, refs).map((id) =>
+        id === gatheredOn
+          ? doomInPlay(state)
+          : (state.cards[id as InstanceId]?.tokens[quantity.token] ?? 0),
       );
+    }
     case 'groupClues':
       return [cluesHeldForObjective(ctx, state, quantity.location)];
+    case 'counter':
+      return [counterValue(state, quantity.name) ?? 0];
     default:
       return assertNever(quantity);
   }
@@ -556,7 +566,10 @@ export function resolveEffect(
   if (Array.isArray(offered))
     return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
   const refs = windowRefs(ctx, state, opened);
-  const deferred = withDeferredOutcomes(withDifficultyChanges(ctx, state, offered, opened), opened);
+  const deferred = withDeferredOutcomes(
+    withDifficultyChanges(ctx, state, onDrawersDeck(ctx, state, offered, refs), opened),
+    opened,
+  );
   const each = repeatedRef(deferred);
   const ids = each === undefined ? [undefined] : eachId(ctx, state, each, refs);
   const commandsFor = (picked?: InstanceId | InvestigatorId): Command[] =>
@@ -586,6 +599,65 @@ export function resolveEffect(
   if (others.length === 0) return commandsFor(first);
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
 }
+
+/**
+ * `effect` with "the encounter deck" and its discard read as the deck of the window's investigator
+ * (`encounterPilesOf`): The Wages of Sin has an investigator at a Spectral location use the
+ * spectral deck "for all purposes … searching, looking at, revealing, or otherwise interacting
+ * with the encounter deck (or encounter discard pile)". So the plain encounter zones in its card
+ * references and moves, and the shuffles and discards that name no deck, become that deck's.
+ * A `DrawCard` by anyone else (the lead, each investigator) is left alone: its handler reads its
+ * own drawer's deck. Unchanged
+ * when the window names nobody or their deck is the standard one, as in every other scenario.
+ */
+function onDrawersDeck(
+  ctx: EngineContext,
+  state: GameState,
+  effect: AbilityEffect,
+  refs: ResolvedRefs,
+): AbilityEffect {
+  const investigator =
+    refs.windowInvestigator === undefined
+      ? undefined
+      : findInvestigator(state, refs.windowInvestigator);
+  if (investigator === undefined) return effect;
+  const piles: EncounterPiles = encounterPilesOf(ctx, state, investigator);
+  const name = piles.deck.deck;
+  if (name === undefined) return effect;
+  const onDeck = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(onDeck);
+    if (typeof value !== 'object' || value === null) return value;
+    if ('kind' in value && value.kind === 'encounterDeck' && !('deck' in value)) return piles.deck;
+    if ('kind' in value && value.kind === 'encounterDiscard' && !('deck' in value))
+      return piles.discard;
+    if ('type' in value) {
+      if (value.type === 'DrawCard' && !drawnByWindowInvestigator(value)) return value;
+      if (NAMING_A_DECK.has(value.type as string) && !('deck' in value))
+        return { ...value, deck: name };
+    }
+    return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, onDeck(inner)]));
+  };
+  // The walk keeps every field and swaps only zones and deck names, so it is still an effect.
+  return onDeck(effect) as AbilityEffect;
+}
+
+/** Whether a `DrawCard` is drawn by the window's investigator, whose deck `onDrawersDeck` reads. */
+function drawnByWindowInvestigator(command: object): boolean {
+  const drawer = (command as { investigatorId?: unknown }).investigatorId;
+  return (
+    typeof drawer === 'object' &&
+    drawer !== null &&
+    'ref' in drawer &&
+    drawer.ref === 'windowInvestigator'
+  );
+}
+
+/** The commands that run on the standard encounter deck unless they name a second deck (`deck`). */
+const NAMING_A_DECK: ReadonlySet<string> = new Set([
+  'ShuffleEncounterDeck',
+  'ShuffleEncounterDiscard',
+  'DiscardEncounterCardsUntil',
+]);
 
 /**
  * The windows a `Repeat` resolves its commands in, one per repetition: for a count of cards, each
@@ -893,6 +965,8 @@ interface ResolvedRefs {
   /** The card the card with the ability is attached to (`host`). */
   host: InstanceId | undefined;
   onlyCopy: (code: CardCode) => InstanceId | undefined;
+  /** Where the card `card` is (`locationOf`). */
+  locationOf: (card: InstanceId) => InstanceId | undefined;
   /**
    * The set-aside copy of `code` this repetition takes (`setAsideCopy`), the first one when the
    * effect repeats for nobody else.
@@ -1119,6 +1193,7 @@ function windowRefs(
       thatCard: undefined,
       host: undefined,
       onlyCopy: (code) => theOnlyCopy(state, code),
+      locationOf: (card) => locationOfInstance(state, card),
       setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
     };
   }
@@ -1143,8 +1218,15 @@ function windowRefs(
     thatCard: opened.thatCardId,
     host: opened.cardId === undefined ? undefined : attachedHostOf(state, opened.cardId),
     onlyCopy: (code) => theOnlyCopy(state, code),
+    locationOf: (card) => locationOfInstance(state, card),
     setAsideCopy: (code) => setAsideCopyOf(state, code, 0),
   };
+}
+
+/** Where `cardId` is (`locationOfCard`); none for a card the game doesn't hold. */
+function locationOfInstance(state: GameState, cardId: InstanceId): InstanceId | undefined {
+  const card = state.cards[cardId];
+  return card === undefined ? undefined : locationOfCard(state, card);
 }
 
 /** The card `cardId` is attached to, if any. */
@@ -1205,6 +1287,10 @@ function resolveRefs(value: unknown, refs: ResolvedRefs): unknown {
         return refs.windowLocation;
       case 'selfLocation':
         return refs.selfLocation;
+      case 'locationOf': {
+        const card = resolveRefs(value.card, refs);
+        return typeof card === 'string' ? refs.locationOf(card as InstanceId) : undefined;
+      }
       case 'thatCard':
         return refs.thatCard;
       case 'host':
@@ -1248,6 +1334,7 @@ export function missingCopies(state: GameState, effect: AbilityEffect): CardCode
         !Array.isArray(value.at)
       )
         walk(value.at);
+      if (value.ref === 'locationOf') walk(value.card);
       if (value.ref !== 'onlyCopy' || missing.includes(value.code)) return;
       if (theOnlyCopy(state, value.code) === undefined) missing.push(value.code);
     } else {

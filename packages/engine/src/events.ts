@@ -1,3 +1,4 @@
+import type { Key, KeyPlace } from './keys';
 import type { LastingModifier } from './lasting_modifiers';
 import type { CampaignLog, StoryValue, TraumaKind } from './campaign/campaign_log';
 import type { AbilityCommand } from './abilities';
@@ -48,7 +49,10 @@ export type Event =
   | ScenarioStarted
   | DeckShuffled
   | PickedAtRandom
+  | LocationsPickedAtRandom
+  | IncursionResolved
   | ScenarioCounterChanged
+  | KeyMoved
   | CampaignStoryRecorded
   | CardMoved
   | TokensChanged
@@ -62,6 +66,9 @@ export type Event =
   | ConnectionChanged
   | MapAdded
   | LayoutCellSet
+  | EmptySpacePlaced
+  | MapLayoutShifted
+  | EmptySpaceRemoved
   | LocationPutInFrontOf
   | LocationExplored
   | LocationCovered
@@ -74,6 +81,7 @@ export type Event =
   | DecisionWithdrawn
   | AgendaAdvanced
   | AgendaAdvanceHeld
+  | StageCardFlippedBack
   | ReminderAdded
   | ReminderRemoved
   | CardBlanked
@@ -151,12 +159,45 @@ export interface PickedAtRandom {
 }
 
 /**
+ * Several different locations chosen at random with the state's RNG, in the order they were drawn.
+ * Produced by `PlaceBreachesAtRandom` before the breaches it places on them.
+ */
+export interface LocationsPickedAtRandom {
+  type: 'LocationsPickedAtRandom';
+  locationIds: InstanceId[];
+  /** RNG state after the picks. */
+  rngState: RngState;
+}
+
+/**
+ * An incursion resolves at `locationId` (`GameMeta.incursions`): the `TokensChanged` after this
+ * event take its breaches off, put 1 doom on it and place 1 breach on each connecting location. Produced by `ResolveIncursion` and by a breach placed on a
+ * location that already has 3 (`breaches.ts`).
+ */
+export interface IncursionResolved {
+  type: 'IncursionResolved';
+  locationId: InstanceId;
+}
+
+/**
  * A named counter on the scenario card changed (`GameState.counters`): added without `from`,
  * removed without `to`. Produced by `ChangeScenarioCounter` and `RemoveScenarioCounter`.
  */
 export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: CounterName } & (
   { from?: undefined; to: number } | { from: number; to: number } | { from: number; to?: undefined }
 );
+
+/**
+ * A key went to `to` (`GameState.keys`): set aside at setup, placed on a card, taken or given by
+ * an investigator. Produced by `MoveKey`, `PlaceRandomKey`, `TakeKeys` and `GiveKeys`. A random
+ * placement carries the RNG state after its pick.
+ */
+export interface KeyMoved {
+  type: 'KeyMoved';
+  key: Key;
+  to: KeyPlace;
+  rngState?: RngState;
+}
 
 /** A story record written during a campaign game. Produced by `RecordCampaignStory`. */
 export interface CampaignStoryRecorded {
@@ -277,6 +318,35 @@ export interface LayoutCellSet {
   type: 'LayoutCellSet';
   mapId: MapId;
   cardId: InstanceId;
+  at: GridCell;
+}
+
+/**
+ * Every cell of map `mapId`'s layout and empty space moves `by` columns rightwards and rows
+ * downwards, both 0 or more, so a location can enter left of the first column or above the first
+ * row (the Cosmos grows every way). Only the drawing moves: adjacency stays as it was. Produced by
+ * `ConnectFromCosmos` before the location's `LayoutCellSet`.
+ */
+export interface MapLayoutShifted {
+  type: 'MapLayoutShifted';
+  mapId: MapId;
+  by: GridCell;
+}
+
+/** Empty space now lies in cell `at` of map `mapId` (`GameMap.emptySpace`). Produced by `PlaceEmptySpace`. */
+export interface EmptySpacePlaced {
+  type: 'EmptySpacePlaced';
+  mapId: MapId;
+  at: GridCell;
+}
+
+/**
+ * The empty space in cell `at` of map `mapId` is gone, its card back in its owner's deck.
+ * Produced by `RemoveEmptySpace`, and by `PutLocationIntoPlay` before the location takes the cell.
+ */
+export interface EmptySpaceRemoved {
+  type: 'EmptySpaceRemoved';
+  mapId: MapId;
   at: GridCell;
 }
 
@@ -479,6 +549,16 @@ export interface ReminderRemoved {
 /** Like `AgendaAdvanced`, for the act deck. Produced by `Advance` of the act. */
 export interface ActAdvanced {
   type: 'ActAdvanced';
+  cardId: InstanceId;
+}
+
+/**
+ * The advancing agenda or act `cardId` turns back over as its reverse side says
+ * (`GameMeta.flippingBack`), so the advance keeps it current (`completeAdvance`). Produced by
+ * `FlipBackOver`.
+ */
+export interface StageCardFlippedBack {
+  type: 'StageCardFlippedBack';
   cardId: InstanceId;
 }
 
