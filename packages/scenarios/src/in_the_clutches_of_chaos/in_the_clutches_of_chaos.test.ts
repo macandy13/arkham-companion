@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   campaign,
+  cardCode,
   cardDbWith,
   emptyState,
   execute,
@@ -622,6 +623,29 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
       expect(totalBreaches(table.state) - breachesBefore).toBe(placed);
     },
   );
+});
+
+describe('In the Clutches of Chaos treacheries', () => {
+  it('places 1 breach on each of 2 different random locations as the tank fails Chaos Manifest by 2', () => {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(1),
+    });
+    const manifest = Object.values(table.state.cards).find(
+      (card) => card.code === cardCode('05306') && card.zone.kind === 'encounterDeck',
+    )!;
+    table.play({ type: 'MoveCard', cardId: manifest.id, to: { kind: 'encounterDeck' }, index: 0 });
+    const before = breachesByLocation(table.state);
+
+    table.drawEncounterCard(investigatorId('tank'));
+    table.resolveRevelation(manifest.id);
+    table.resolveTest({ failedBy: 2 });
+
+    const after = breachesByLocation(table.state);
+    const gained = Object.keys(after).filter((name) => after[name]! > (before[name] ?? 0));
+    expect(gained.map((name) => after[name]! - (before[name] ?? 0))).toEqual([1, 1]);
+  });
 });
 
 describe('In the Clutches of Chaos in The Circle Undone', () => {
