@@ -35,6 +35,7 @@ import {
   cardCode,
   decisionId,
   drawCards,
+  gainClues,
   fixed,
   victoryDisplay,
   youMustEither,
@@ -863,6 +864,59 @@ describe('advancing the act by spending clues', () => {
     const table = PlayTable.start(firstActForOneCluePerInvestigator);
 
     expect(table.board.act?.advance).toEqual({ kind: 'spendClues', held: 2, threshold: 2 });
+  });
+});
+
+describe('an act the investigators must advance as soon as they hold its clues (atOnce)', () => {
+  const firstAct = instanceId('first_act');
+  const secondAct = instanceId('second_act');
+  /**
+   * The first act "must immediately" be advanced for 1 clue per investigator, 2 in all; alice and
+   * bob in the hall, whose action gives each investigator 1 clue; alice's turn.
+   */
+  function firstActAtOnce(clues: { alice: number; bob: number }) {
+    return newGame()
+      .withLocation(
+        hall,
+        blankLocation('hall', { actions: [{ effects: [gainClues(1, eachInvestigator())] }] }),
+        { revealed: true },
+      )
+      .withAct(
+        firstAct,
+        blankAct('first_act', {
+          advance: { kind: 'spendClues', clues: perInvestigator(1), atOnce: true },
+        }),
+      )
+      .withAct(secondAct, blankAct('second_act'))
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: clues.alice } })
+      .withInvestigator(bob, { locationId: hall, tokens: { clue: clues.bob } })
+      .withTurnOf(alice);
+  }
+
+  it.each<{ held: string; clues: { alice: number; bob: number }; act: string; left: number[] }>([
+    { held: 'nobody holds any', clues: { alice: 0, bob: 0 }, act: 'second_act', left: [0, 0] },
+    { held: 'bob holds 2', clues: { alice: 0, bob: 2 }, act: 'second_act', left: [0, 2] },
+  ])(
+    "spends 2 clues, alice's first, and advances once to $act as each gains 1 where $held",
+    ({ clues, act, left }) => {
+      const table = PlayTable.start(firstActAtOnce(clues));
+
+      table.play(useCardAction(alice, hall));
+
+      expect([
+        table.board.act?.name,
+        tokensOf(table.state, alice).clue,
+        tokensOf(table.state, bob).clue,
+      ]).toEqual([act, ...left]);
+    },
+  );
+
+  it('waits while alice and bob hold 1 of the 2 clues between them', () => {
+    const table = PlayTable.start(firstActAtOnce({ alice: 0, bob: 0 }));
+
+    table.play(gainClues(1, alice));
+
+    expect(table.board.act?.name).toBe('first_act');
   });
 });
 

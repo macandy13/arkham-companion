@@ -468,7 +468,9 @@ function withInstructions(def: CardStats): CardStats {
  *
  * - `spendClues`: its printed clue threshold, which the investigators spend as a group during any
  *   turn (`advanceBySpendingClues`), only those at `location` when its objective names one
- *   (Mysterious Gateway's "Only investigators in the Guest Hall may spend").
+ *   (Mysterious Gateway's "Only investigators in the Guest Hall may spend"). With `atOnce`, the
+ *   investigators "must immediately spend them and advance" as soon as they hold that many between
+ *   them (In the Clutches of Chaos's acts 1), and the action stays for a threshold met otherwise.
  * - `spendCluesAtRoundEnd`: an objective that asks, as the round ends, whether those at `location`
  *   (everyone without one) spend `clues` as a group, the lead deciding (`decision`; The Barrier).
  *   A location printed as several cards, of which one is in the game, lists them all (New
@@ -476,7 +478,7 @@ function withInstructions(def: CardStats): CardStats {
  * - `cluesOnSelf`: an objective that advances it once `clues` are on it (Disrupting the Ritual).
  */
 export type ActAdvanceRule =
-  | { kind: 'spendClues'; clues: ScaledValue; location?: CardCode }
+  | { kind: 'spendClues'; clues: ScaledValue; location?: CardCode; atOnce?: true }
   | {
       kind: 'spendCluesAtRoundEnd';
       clues: ScaledValue;

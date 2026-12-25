@@ -28,7 +28,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 1, Dark Knowledge**
 
-- [ ] The act needs 3 clues per investigator; as soon as the team holds them, spend them and advance by hand (the app offers it but doesn't force it).
+- [ ] The act needs 3 clues per investigator; as soon as the team holds them between them, the app spends them (the lead's first) and advances the act on its own.
 - [ ] The locations' abilities that remove breaches, from a location or the act, are done by hand with the token bubble, and so are those that place a clue on a random location.
 - [ ] As it advances, the boss spawns at Hangman's Hill (Anette) or the Silver Twilight Lodge (Carl), and every breach on act 1 moves onto act 2.
 
