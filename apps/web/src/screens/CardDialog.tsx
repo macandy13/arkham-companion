@@ -9,7 +9,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CardFaceView, CardImagePath, CardType, InvestigatorView } from '@arkham/engine';
+import type { CardFaceView, CardType, InvestigatorView } from '@arkham/engine';
 import type { ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
@@ -39,8 +39,9 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
  * page is a sheet along the bottom with the card peeking out beside its title (card_dialog.css).
  * The card is a button that opens it whole (`CardZoom`), since on a phone only its top shows;
  * a dialog that shows its card whole already (`whole`: the details of a location, an agenda or an
- * act) opens no second view: its card shows the card's picture over the drawing once loaded, in
- * every theme, and a tap turns a card with a back over in place.
+ * act, which open only on a tablet or desktop, as a phone shows those in its location mode and
+ * detail view) opens no second view: its card shows the card's picture over the drawing once
+ * loaded, in every theme, and a tap turns a card with a back over in place.
  * The cards of the decisions that wait after this one (`waiting`, the next enemies to attack) fan
  * out behind it, and a card just drawn (`justDrawn`) deals in.
  * Opening and closing stay the caller's: the shell opens as a modal when it mounts and passes on
@@ -248,47 +249,56 @@ function SubjectCard({
 
 /**
  * The card a dialog shows whole (`whole`): its drawing (`drawn`), which lays the picture over
- * itself once loaded, else its picture. A card with a back is a button that turns it over in
- * place, its back as its picture, once no second tap came; one without is no button, as there is
- * nothing more to see.
+ * itself once loaded, else its picture, or its name on its pattern until that has loaded. A card
+ * with a back is a button that turns it over in place, its back as its picture, once no second tap
+ * came; one without is no button, as there is nothing more to see.
  */
 function WholeCard({ card, drawn }: { card: ShownCard; drawn: ReactNode }) {
   const { t } = useTranslation();
   const [side, setSide] = useState<'front' | 'back'>('front');
   const back = card.backImage;
-  const label = t(side === 'front' ? 'cardZoom.showBack' : 'cardZoom.showFront');
+  const turned = side === 'back' && back !== undefined;
+  const showsDrawing = drawn !== undefined && !turned;
+  const picture = useCardPicture(showsDrawing ? undefined : turned ? back : card.image);
   // A double tap on a drawing opens the bubble of its tokens (a location's), so a tap turns the
   // card only once no second tap came.
-  const turn = useDoubleTap<HTMLButtonElement>(
-    () => {},
-    () => setSide((current) => (current === 'front' ? 'back' : 'front')),
+  const turn = useDoubleTap<HTMLButtonElement>(ignoreDoubleTap, () =>
+    setSide((current) => (current === 'front' ? 'back' : 'front')),
   );
-  const shown =
-    side === 'back' && back !== undefined ? (
-      <PictureFace card={card} image={back} />
-    ) : (
-      (drawn ?? <PictureFace card={card} image={card.image} />)
-    );
-  if (back === undefined) return <div data-part="subject">{shown}</div>;
-  return (
-    <button type="button" data-part="subject" aria-label={label} title={label} onClick={turn}>
-      {shown}
-    </button>
-  );
-}
-
-/** A side's picture (`image`), or the card's name on its pattern until that has loaded. */
-function PictureFace({ card, image }: { card: ShownCard; image: CardImagePath | undefined }) {
-  const picture = useCardPicture(image);
-  return (
-    <span data-part="picture" data-picture={picture?.shown ? 'shown' : undefined}>
+  const content = showsDrawing ? (
+    drawn
+  ) : (
+    <>
       {picture && (
         <img src={picture.url} alt="" onLoad={picture.onLoad} onError={picture.onError} />
       )}
       <span>{card.name}</span>
-    </span>
+    </>
+  );
+  const shown = picture?.shown ? 'shown' : undefined;
+  if (back === undefined)
+    return (
+      <div data-part="subject" data-picture={shown}>
+        {content}
+      </div>
+    );
+  const label = t(side === 'front' ? 'cardZoom.showBack' : 'cardZoom.showFront');
+  return (
+    <button
+      type="button"
+      data-part="subject"
+      data-picture={shown}
+      aria-label={label}
+      title={label}
+      onClick={turn}
+    >
+      {content}
+    </button>
   );
 }
+
+/** A double tap on a whole card belongs to its drawing (`WholeCard`), so the card ignores it. */
+function ignoreDoubleTap(): void {}
 
 /** The subject card as its picture, or its name on the card's pattern until that has loaded. */
 function PictureCard({

@@ -710,7 +710,7 @@
  * fills the shell's card over the page, in place of the header's height, also while the shell
  * hosts a decision in its place.
  */
-#board > header dialog[data-shell] > figure > button[data-part='subject'] > [data-card] {
+#board > header dialog[data-shell] > figure > [data-part='subject'] > [data-card] {
   width: 100%;
   height: 100%;
 }

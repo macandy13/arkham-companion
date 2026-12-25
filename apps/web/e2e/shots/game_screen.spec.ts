@@ -945,7 +945,7 @@ test('The Barrier’s details show its picture whole, and a tap turns it over in
 
   const back = details.getByRole('button', { name: 'Turn it back' });
   pictureOf(back);
-  await expect(back.locator('[data-picture]')).toBeVisible();
+  await expect(back).toHaveAttribute('data-picture', 'shown');
   // The details stay the one dialog: no card zoom opens over them.
   await expect(page.getByRole('dialog')).toHaveCount(1);
 });
