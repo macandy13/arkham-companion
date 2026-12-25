@@ -5,7 +5,7 @@ import { cardOptionLabels, confirmOptions, requestDecision } from './decisions';
 import { decisionId, type InstanceId } from './ids';
 import { activeInvestigators } from './investigators';
 import { sum } from '@arkham/util';
-import { currentCardId, currentCards, isBlank } from './lookup';
+import { currentCardId, currentCards, isBlankedByReminder, locationOfCard } from './lookup';
 import { effectiveValue } from './modifiers';
 import type { CardInstance, DecisionOption, GameState } from './state';
 import { heldTokens } from './tokens';
@@ -57,18 +57,56 @@ export function cardsInPlay(state: GameState): readonly CardInstance[] {
 const inPlayByState = new WeakMap<GameState, readonly CardInstance[]>();
 
 /**
+ * Whether an effect treats the card's text box as blank for now (RR "Blank"): a reminder on it
+ * (`isBlankedByReminder`, Roald Ellsworth), or a card in play that blanks its location
+ * (`CardStats.blanksLocation`, Primordial Gateway). It has none of its printed abilities,
+ * modifiers, restrictions, keywords or actions; what other cards give it stays.
+ */
+export function isBlank(ctx: EngineContext, state: GameState, card: CardInstance): boolean {
+  return isBlankedByReminder(state, card) || locationsBlankedByCards(ctx, state).has(card.id);
+}
+
+/**
+ * The locations a card in play blanks (`CardStats.blanksLocation`). A blanking card whose own text
+ * box a reminder blanks (Roald Ellsworth on a Primordial Gateway) has no such ability for now, so
+ * it blanks nothing; asking only its reminders keeps one card's blankness from depending on
+ * another's. Kept per state, as `cardsInPlay` is.
+ */
+function locationsBlankedByCards(ctx: EngineContext, state: GameState): ReadonlySet<InstanceId> {
+  let blanked = blankedByState.get(state);
+  if (blanked === undefined) {
+    blanked = new Set(
+      cardsInPlay(state).flatMap((card) => {
+        if (ctx.cards.get(card.code)?.blanksLocation === undefined) return [];
+        if (isBlankedByReminder(state, card)) return [];
+        const location = locationOfCard(state, card);
+        return location === undefined ? [] : [location];
+      }),
+    );
+    blankedByState.set(state, blanked);
+  }
+  return blanked;
+}
+
+const blankedByState = new WeakMap<GameState, ReadonlySet<InstanceId>>();
+
+/**
  * Whether the card's printed abilities, modifiers and actions are active: all but an unrevealed
  * location's, which are printed on its revealed side (RR "Locations"), and a card whose text box
  * an effect treats as blank (`isBlank`). Its restrictions are kept apart, as some are printed on
  * the unrevealed side (`CardRestriction.unrevealed`).
  */
-export function hasActiveAbilities(state: GameState, card: CardInstance): boolean {
-  return (card.zone.kind !== 'location' || card.faceUp) && !isBlank(state, card);
+export function hasActiveAbilities(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+): boolean {
+  return (card.zone.kind !== 'location' || card.faceUp) && !isBlank(ctx, state, card);
 }
 
 /** The cards in play a window for "each card in play" opens for (`hasActiveAbilities`). */
-export function cardsWithActiveAbilities(state: GameState): CardInstance[] {
-  return cardsInPlay(state).filter((card) => hasActiveAbilities(state, card));
+export function cardsWithActiveAbilities(ctx: EngineContext, state: GameState): CardInstance[] {
+  return cardsInPlay(state).filter((card) => hasActiveAbilities(ctx, state, card));
 }
 
 /** Cards in play that carry doom, including the current agenda. */

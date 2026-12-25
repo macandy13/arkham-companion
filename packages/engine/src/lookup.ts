@@ -267,11 +267,12 @@ export function cardsInZones(
 }
 
 /**
- * Whether an effect treats the card's text box as blank for now (a `Reminder.blank` on it, Roald
- * Ellsworth): it has none of its printed traits, abilities, modifiers, restrictions, keywords or
- * actions (RR "Blank"); what other cards give it stays.
+ * Whether a `Reminder.blank` treats the card's text box as blank for now (Roald Ellsworth): it has
+ * none of its printed traits, abilities, modifiers, restrictions, keywords or actions (RR "Blank");
+ * what other cards give it stays. `isBlank` adds the blanking cards in play (`blanksLocation`),
+ * which leave the traits.
  */
-export function isBlank(state: GameState, card: CardInstance): boolean {
+export function isBlankedByReminder(state: GameState, card: CardInstance): boolean {
   return (
     state.meta.reminders?.some(
       ({ blank, on }) =>
@@ -280,18 +281,21 @@ export function isBlank(state: GameState, card: CardInstance): boolean {
   );
 }
 
-/** The traits `card` has now: its printed ones, or none while its text box is blank (`isBlank`). */
+/**
+ * The traits `card` has now: its printed ones, or none while a reminder blanks its text box
+ * (`isBlankedByReminder`); a card that blanks its location "except for Traits" leaves them.
+ */
 export function traitsOf(
   ctx: EngineContext,
   state: GameState,
   card: CardInstance,
 ): readonly Trait[] {
-  return isBlank(state, card) ? [] : cardStats(ctx.cards, card.code).traits;
+  return isBlankedByReminder(state, card) ? [] : cardStats(ctx.cards, card.code).traits;
 }
 
 /**
  * Whether `card` has what `filter` asks to be printed on it, by the names effects find it by
- * (`namesOf`) and without the traits of a blank text box (`isBlank`). A card the `CardDb` lacks shows no print, so it matches only a filter that asks
+ * (`namesOf`) and without the traits of a text box a reminder blanks (`isBlankedByReminder`). A card the `CardDb` lacks shows no print, so it matches only a filter that asks
  * for nothing but its code.
  */
 export function matchesCard(
@@ -305,7 +309,7 @@ export function matchesCard(
     const { name, ...printed } = filter;
     const names = namesOf(stats, card).map(comparableName);
     return (
-      matchesStats(isBlank(state, card) ? { ...stats, traits: [] } : stats, printed) &&
+      matchesStats(isBlankedByReminder(state, card) ? { ...stats, traits: [] } : stats, printed) &&
       (name === undefined || [name].flat().some((each) => names.includes(comparableName(each))))
     );
   }

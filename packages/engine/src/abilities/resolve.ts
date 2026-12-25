@@ -7,7 +7,7 @@ import { cardStats, comparableName, resolveAmount, type EngineContext } from '..
 import type { Command, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
 import { cardsInPlay, doomGatheredOn, doomInPlay } from '../doom';
-import { isBlank } from '../lookup';
+import { isBlank } from '../doom';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
 import { distance, neighbours } from '../board';
@@ -93,7 +93,7 @@ export function abilitySteps(
   opened: OpenedWindow,
 ): AbilityStep[] {
   const card = state.cards[opened.cardId];
-  if (!card || isBlank(state, card)) return [];
+  if (!card || isBlank(ctx, state, card)) return [];
   const stats = cardStats(ctx.cards, card.code);
   return [...(stats.abilities ?? []), ...keywordAbilities(ctx, state, card)]
     .map((ability, index) => ({ ability, index }))

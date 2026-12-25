@@ -52,7 +52,14 @@ import {
 import { dependsOnMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
 import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './commands';
-import { agendaThreshold, doomInPlay, doomTowards, hasActiveAbilities, isInPlay } from './doom';
+import {
+  agendaThreshold,
+  doomInPlay,
+  doomTowards,
+  hasActiveAbilities,
+  isBlank,
+  isInPlay,
+} from './doom';
 import { changesGameState, handle } from './handle';
 import { advanceTargets, resetTargets } from './handle_scenario';
 import { isInvestigatorScope } from './scopes';
@@ -97,7 +104,6 @@ import {
   currentCard,
   currentCards,
   locationOfCard,
-  isBlank,
   requireCard,
   scenarioDecksOf,
   traitsOf,
@@ -1730,7 +1736,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
-    ...(isBlank(state, card) ? { blank: true as const } : {}),
+    ...(isBlank(ctx, state, card) ? { blank: true as const } : {}),
     ...(card.exhausted ? { exhausted: true as const } : {}),
     ...(card.owner === undefined ? {} : { owner: card.owner }),
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
@@ -1787,7 +1793,7 @@ function hostChangesOf(
       }
     },
   );
-  const triggers = hasActiveAbilities(state, card)
+  const triggers = hasActiveAbilities(ctx, state, card)
     ? (cardStats(ctx.cards, card.code).abilities ?? []).flatMap((ability): HostChange[] => {
         const summary = triggerSummary(ability, 'attachment');
         return summary ? [{ kind: 'trigger', ...summary }] : [];
@@ -1943,11 +1949,12 @@ function otherTokens(
 
 /** The pills for a location's own triggered abilities (`LocationView.triggers`). */
 function locationTriggers(
+  ctx: EngineContext,
   state: GameState,
   location: CardInstance,
   stats: CardStats,
 ): TriggerSummary[] {
-  return hasActiveAbilities(state, location)
+  return hasActiveAbilities(ctx, state, location)
     ? (stats.abilities ?? []).flatMap((ability) => triggerSummary(ability, 'location') ?? [])
     : [];
 }
@@ -1979,7 +1986,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
           printedClues: clues ?? NO_CLUES,
           clueValue: resolveValue(clues ?? NO_CLUES, state.meta.playerCount),
           ...listIfAny('printedActions', printedActions(actions ?? [])),
-          ...listIfAny('triggers', locationTriggers(state, location, stats)),
+          ...listIfAny('triggers', locationTriggers(ctx, state, location, stats)),
           ...(victory === undefined ? {} : { victory }),
         }
       : { revealed: false as const }),

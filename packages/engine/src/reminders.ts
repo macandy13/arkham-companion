@@ -4,7 +4,7 @@ import { isInPlay } from './doom';
 import type { ReminderAdded, ReminderRemoved } from './events';
 import { reminderId, type InstanceId, type InvestigatorId, type ReminderId } from './ids';
 import { activeInvestigator } from './investigators';
-import { isBlank, requireCard } from './lookup';
+import { isBlankedByReminder, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import type { GameMeta, GameState } from './state';
 
@@ -188,7 +188,7 @@ export function nextReminderId(state: GameState): ReminderId {
 export function handleBlankCard(state: GameState, cmd: BlankCard): ReminderAdded[] {
   const card = requireCard(state.cards, cmd.cardId);
   if (!isInPlay(state, card)) throw new CommandRejected({ code: 'cardNotInPlay', cardId: card.id });
-  if (isBlank(state, card)) return [];
+  if (isBlankedByReminder(state, card)) return [];
   return [
     {
       type: 'ReminderAdded',

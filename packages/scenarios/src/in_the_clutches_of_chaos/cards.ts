@@ -232,12 +232,12 @@ function darkKnowledge(
  * its back (R3 or R4 by the log), acts 1's clue thresholds, hand-on of breaches and boss spawn,
  * acts 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as
  * the investigators have them, the spawns on the most or fewest breaches, Chaos Manifest,
- * Secrets of the Beyond, Terror Unleashed, Primordial Gateway's breaches and action, Toil and
- * Trouble, South Church's resign action and the breach Witness of Chaos places on each location
- * it enters. By hand, from the cards' texts: every fast ability and action that removes
- * breaches or places a clue on a random location, Anette's and Carl's health loss and forced
- * abilities, Lodge Enforcer's and Primordial Gateway's blank text box and every other
- * treachery.
+ * Secrets of the Beyond, Terror Unleashed, Primordial Gateway's breaches and action, the text
+ * box it and Lodge Enforcer blank on their location (traits stay), Toil and Trouble, South
+ * Church's resign action and the breach Witness of Chaos places on each location it enters. By
+ * hand, from the cards' texts: every fast ability and action that removes breaches or places a
+ * clue on a random location, Anette's and Carl's health loss and forced abilities and every
+ * other treachery.
  */
 export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
   {
@@ -391,6 +391,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     traits: ['Power'],
     quantity: 2,
     abilities: [whenRevealed(attachAtRandom(), placeBreachesOn(thisLocation(), { upTo: 3 }))],
+    blanksLocation: 'exceptTraits',
     actions: [
       {
         effects: [
@@ -420,6 +421,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     name: 'Lodge Enforcer',
     traits: ['Humanoid', 'Cultist', 'Silver Twilight'],
     quantity: 2,
+    blanksLocation: 'exceptTraits',
     fight: 3,
     evade: 3,
     health: fixed(4),
