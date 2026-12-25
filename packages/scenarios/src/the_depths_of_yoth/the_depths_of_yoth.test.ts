@@ -137,6 +137,21 @@ function currentName(state: GameState, deck: 'agenda' | 'act'): string | undefin
 }
 
 describe('The Depths of Yoth setup', () => {
+  it('leaves the Harbinger and the Poisoned weaknesses to the players, and allows mulligans', () => {
+    expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }))).toEqual(
+      expect.arrayContaining([`${setupKey}.harbinger`, `${setupKey}.poisoned`]),
+    );
+    expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }))).not.toContain(
+      `${setupKey}.noMulligan`,
+    );
+  });
+
+  it('forbids mulligans by hand when the way is shut', () => {
+    expect(
+      byHandLines(logWith({ [story.yigsFury]: fury(3), [story.theWayIsShut]: yes })),
+    ).toContain(`${setupKey}.noMulligan`);
+  });
+
   it('puts one of the nine locations other than Steps of Yoth into play at random, Roland and Daisy there', () => {
     const state = started(logWith({ [story.yigsFury]: fury(3) }));
 
@@ -240,8 +255,11 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
     { tally: 6, agenda: 'Horrific Descent' },
     { tally: 10, agenda: 'Horrific Descent' },
     { tally: 11, agenda: 'Endless Caverns' },
+    { tally: 14, agenda: 'Endless Caverns' },
     { tally: 15, agenda: 'City of Blood' },
+    { tally: 17, agenda: 'City of Blood' },
     { tally: 18, agenda: 'Fury That Shakes the Earth' },
+    { tally: 20, agenda: 'Fury That Shakes the Earth' },
     { tally: 21, agenda: 'The Red Depths' },
   ])('begins the game at $agenda when Yig’s Fury is $tally', ({ tally, agenda }) => {
     const state = started(logWith({ [story.yigsFury]: fury(tally) }));

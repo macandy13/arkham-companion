@@ -78,6 +78,7 @@ describe('offeredTargets', () => {
         'heart-of-the-elders-part-1',
         'heart-of-the-elders-part-2',
         'the-city-of-archives',
+        'the-depths-of-yoth',
         'disappearance-at-the-twilight-estate',
         'the-witching-hour',
         'at-deaths-doorstep',
@@ -131,6 +132,7 @@ describe('offeredTargets', () => {
         'heart-of-the-elders-part-1',
         'heart-of-the-elders-part-2',
         'the-city-of-archives',
+        'the-depths-of-yoth',
       ],
     },
     {
