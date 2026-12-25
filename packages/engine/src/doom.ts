@@ -67,9 +67,10 @@ export function isBlank(ctx: EngineContext, state: GameState, card: CardInstance
 }
 
 /**
- * The locations a card in play blanks (`CardStats.blanksLocation`). A blanking card counts even
- * if a reminder blanks its own text box, which only Roald Ellsworth's turn could do, so that
- * reading one card's blankness never needs another's. Kept per state, as `cardsInPlay` is.
+ * The locations a card in play blanks (`CardStats.blanksLocation`). A blanking card whose own text
+ * box a reminder blanks (Roald Ellsworth on a Primordial Gateway) has no such ability for now, so
+ * it blanks nothing; asking only its reminders keeps one card's blankness from depending on
+ * another's. Kept per state, as `cardsInPlay` is.
  */
 function locationsBlankedByCards(ctx: EngineContext, state: GameState): ReadonlySet<InstanceId> {
   let blanked = blankedByState.get(state);
@@ -77,6 +78,7 @@ function locationsBlankedByCards(ctx: EngineContext, state: GameState): Readonly
     blanked = new Set(
       cardsInPlay(state).flatMap((card) => {
         if (ctx.cards.get(card.code)?.blanksLocation === undefined) return [];
+        if (isBlankedByReminder(state, card)) return [];
         const location = locationOfCard(state, card);
         return location === undefined ? [] : [location];
       }),

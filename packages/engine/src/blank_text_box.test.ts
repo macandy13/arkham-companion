@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   direct,
   attachedTo,
+  engagedWith,
   encounterDiscard,
   locationsMatching,
   atEndOfTurn,
@@ -228,14 +229,20 @@ describe('a card that blanks its location except for traits (blanksLocation)', (
   const shrine = instanceId('shrine');
   const gateway = instanceId('gateway');
   const enforcer = instanceId('enforcer');
-  /** A revealed Arkham location with an action that gives its investigator 1 horror. */
-  const shrineCard = blankLocation('shrine', { traits: [trait('Arkham')], actions: [scareAction] });
+  const hallway = instanceId('hallway');
+  /** A revealed Arkham location, shroud 3, with an action that gives its investigator 1 horror. */
+  const shrineCard = blankLocation('shrine', {
+    traits: [trait('Arkham')],
+    shroud: 3,
+    actions: [scareAction],
+  });
   const gatewayCard = blankTreachery('gateway', { blanksLocation: 'exceptTraits' });
   const enforcerCard = blankEnemy('enforcer', { blanksLocation: 'exceptTraits' });
-  /** Alice in the shrine on her turn. */
+  /** Alice in the shrine on her turn; the hallway lies elsewhere. */
   const aliceInShrine = () =>
     newGame()
       .withLocation(shrine, shrineCard, { revealed: true })
+      .withLocation(hallway, blankLocation('hallway'), { revealed: true })
       .withInvestigator(alice, { locationId: shrine })
       .withTurnOf(alice);
   /** The shrine with the gateway attached to it. */
@@ -250,6 +257,12 @@ describe('a card that blanks its location except for traits (blanksLocation)', (
       zone: attachedTo(shrine),
     },
     { what: 'an enemy at it', blanker: enforcer, card: enforcerCard, zone: atLocation(shrine) },
+    {
+      what: 'an enemy engaged with alice there',
+      blanker: enforcer,
+      card: enforcerCard,
+      zone: engagedWith(alice),
+    },
   ])('offers alice no action of the shrine while $what blanks it', ({ blanker, card, zone }) => {
     const table = PlayTable.start(aliceInShrine().withCard(blanker, card, zone));
 
@@ -260,8 +273,10 @@ describe('a card that blanks its location except for traits (blanksLocation)', (
     });
   });
 
-  it('keeps the shrine’s Arkham trait while the gateway blanks it', () => {
+  it('keeps the shrine’s Arkham trait and shroud 3 while the gateway blanks it', () => {
     const table = gatewayOnShrine();
+
+    expect(table.board.location(shrine)).toMatchObject({ shroud: 3 });
 
     expect(table.board.cardFace(shrine).blank).toBe(true);
     expect(table.board.cardFace(shrine).traits).toEqual([trait('Arkham')]);
@@ -277,6 +292,26 @@ describe('a card that blanks its location except for traits (blanksLocation)', (
     table.useCardAction(alice, shrine);
 
     expect(table.board.cardFace(shrine).blank).toBeUndefined();
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('gives the shrine its action back once the enforcer moves on to the hallway', () => {
+    const table = PlayTable.start(
+      aliceInShrine().withCard(enforcer, enforcerCard, atLocation(shrine)),
+    );
+
+    table.play({ type: 'MoveCard', cardId: enforcer, to: atLocation(hallway) });
+    table.useCardAction(alice, shrine);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('gives the shrine its action back while the gateway’s own text box is blank (Roald Ellsworth)', () => {
+    const table = gatewayOnShrine();
+
+    table.play(blankUntilTurnEnds(gateway));
+    table.useCardAction(alice, shrine);
+
     expect(table.board.investigator(alice).horror).toBe(1);
   });
 });
