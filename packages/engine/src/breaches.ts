@@ -4,7 +4,7 @@ import type { PlaceBreachesAtRandom, ResolveIncursion } from './commands';
 import type { Event } from './events';
 import type { InstanceId } from './ids';
 import { requireCard } from './lookup';
-import { nextInt } from './rng';
+import { pickDistinct } from './rng';
 import type { GameState } from './state';
 import { heldTokens } from './tokens';
 
@@ -69,15 +69,9 @@ export function handlePlaceBreachesAtRandom(
   cmd: PlaceBreachesAtRandom,
 ): Event[] {
   const candidates = locationsInPlay(ctx, state).map((card) => card.id);
-  const wanted = Math.min(resolveAmount(cmd.count, state.meta.playerCount), candidates.length);
-  if (wanted <= 0) return [];
-  let rngState = state.meta.rngState;
-  const picked: InstanceId[] = [];
-  for (let pick = 0; pick < wanted; pick++) {
-    const [index, next] = nextInt(rngState, candidates.length);
-    rngState = next;
-    picked.push(...candidates.splice(index, 1));
-  }
+  const wanted = resolveAmount(cmd.count, state.meta.playerCount);
+  if (wanted <= 0 || candidates.length === 0) return [];
+  const [picked, rngState] = pickDistinct(candidates, wanted, state.meta.rngState);
   const placing = startPlacing(ctx, state);
   placing.events.push({ type: 'LocationsPickedAtRandom', locationIds: picked, rngState });
   for (const locationId of picked) placeBreach(placing, locationId, false);
