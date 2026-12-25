@@ -22,13 +22,13 @@ describe('buildCardTexts', () => {
     },
     {
       prints: 'only flavour text, as the Study does',
-      raw: { code: '9201', text: null, flavor: 'The door to your study has vanished.' },
-      texts: { flavor: 'The door to your study has vanished.' },
+      raw: { code: '9201', text: null, flavor: 'A mock line of flavour.' },
+      texts: { flavor: 'A mock line of flavour.' },
     },
     {
       prints: 'flavour on its front and game text on its back, as an agenda does',
-      raw: { code: '9201', flavor: 'It is late at night.', back_text: 'Take 2 horror.' },
-      texts: { flavor: 'It is late at night.', backText: 'Take 2 horror.' },
+      raw: { code: '9201', flavor: 'A mock story.', back_text: 'Take 2 horror.' },
+      texts: { flavor: 'A mock story.', backText: 'Take 2 horror.' },
     },
     {
       prints: 'flavour on its back',
@@ -77,13 +77,13 @@ describe('cardTextsOf', () => {
 
 describe('sideTextOf', () => {
   const agenda = {
-    flavor: 'It is late at night.',
+    flavor: 'A mock story.',
     backText: 'Take 2 horror.',
     backFlavor: 'You flee the house.',
   };
 
   it.each([
-    { side: 'front', prints: { flavor: 'It is late at night.' } },
+    { side: 'front', prints: { flavor: 'A mock story.' } },
     { side: 'back', prints: { text: 'Take 2 horror.', flavor: 'You flee the house.' } },
   ] as const)('reads the game and flavour text the $side prints', ({ side, prints }) => {
     expect(sideTextOf(agenda, side)).toEqual(prints);
