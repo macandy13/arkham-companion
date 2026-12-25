@@ -4,6 +4,7 @@ name: Deploy
 # gh-pages/pr-preview/ (see preview.yml), review tour pictures under gh-pages/review-tour/
 # (review-tour.yml) and the "Merged without you" page under gh-pages/digest/ (digest.yml); all three are
 # left untouched here.
+# The app downloads its card data from ArkhamDB as it runs, so the build fetches none.
 # Repo setting: Pages → Source: "Deploy from a branch" → gh-pages / (root).
 
 on:
@@ -20,9 +21,6 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      # Bump to force a fresh card data download (e.g. after upstream corrections).
-      CARDDATA_EPOCH: 2026-10
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -31,13 +29,6 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@v6
-        id: carddata
-        with:
-          path: packages/carddata/.cache
-          key: carddata-${{ hashFiles('packages/carddata/src/schema.ts', 'packages/carddata/src/fetch.ts') }}-${{ env.CARDDATA_EPOCH }}
-      - if: steps.carddata.outputs.cache-hit != 'true'
-        run: pnpm carddata:fetch --lang en,de
       - run: pnpm build
         env:
           VITE_BASE: /arkham-companion/
