@@ -480,9 +480,13 @@
   visibility: visible;
 }
 
-#board > header [data-whole] [data-picture] > :is([data-part='name'], [data-part='text']),
-#board > header [data-card][data-whole][data-picture] > h2 {
+#board > header [data-whole] [data-picture] > :is([data-part='name'], [data-part='text']) {
   visibility: hidden;
+}
+
+/* The expanded card's name stays its heading for assistive technology, so it only turns see-through. */
+#board > header [data-card][data-whole][data-picture] > h2 {
+  opacity: 0;
 }
 
 /* The name is the keyboard's way into the full card, so its focus ring shows over the picture. */
