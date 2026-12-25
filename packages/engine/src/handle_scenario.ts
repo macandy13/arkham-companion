@@ -30,6 +30,7 @@ import type {
   TokensChanged,
 } from './events';
 import type { InstanceId } from './ids';
+import { heldTokens } from './tokens';
 import {
   cardsInZone,
   currentCardId,
@@ -41,7 +42,13 @@ import {
 import { sameZone, setAside, type Zone } from './zone';
 import { clearTokensEvents, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
-import { sameSealHolder, sealHolderOf, type CardInstance, type GameState } from './state';
+import {
+  sameSealHolder,
+  sealHolderOf,
+  TOKEN_KINDS,
+  type CardInstance,
+  type GameState,
+} from './state';
 import { isInPlay } from './doom';
 import { cardStats, type CardType, type EngineContext } from './cards';
 
@@ -107,8 +114,20 @@ export function handleAdvance(
   const cleared =
     cmd.deck === 'agenda'
       ? doomRemoval(ctx, state, requireCurrentCard(state, 'agenda', cmd.number))
-      : clearTokensEvents(requireCurrentCard(state, 'act', cmd.number));
+      : actTokensRemoval(ctx, requireCurrentCard(state, 'act', cmd.number));
   return [...cleared, ...reverseSide(state, cmd)];
+}
+
+/**
+ * The tokens an advancing act loses at once: all but those it hands on to the next act
+ * (`CardStats.passesTokensOn`), which wait on it until that act is current (`passedTokens`).
+ */
+function actTokensRemoval(ctx: EngineContext, act: CardInstance): TokensChanged[] {
+  const handedOn = cardStats(ctx.cards, act.code).passesTokensOn ?? [];
+  return clearTokensEvents(
+    act,
+    TOKEN_KINDS.filter((token) => !handedOn.includes(token)),
+  );
 }
 
 /**
@@ -253,7 +272,7 @@ export function completeAdvance(
   advance: Pick<Advance & AskedByCard, 'deck' | 'number' | 'to' | 'resolution' | 'source'>,
   cardId: InstanceId,
   asked: boolean,
-): (CardFlipped | CardMoved | CurrentCardChanged | ScenarioEnded)[] {
+): (CardFlipped | TokensChanged | CardMoved | CurrentCardChanged | ScenarioEnded)[] {
   const cmd = ownDeck(state, advance);
   const { deck, to, resolution } = cmd;
   const card = requireCard(state.cards, cardId);
@@ -271,7 +290,8 @@ export function completeAdvance(
   // Its reverse side already placed it ("Place this act in the victory display", Turn Back
   // Time's acts): it stays there instead of leaving the game.
   const placed = !sameZone(card.zone, deckZone(cmd));
-  const replaced: (CardMoved | CurrentCardChanged)[] = [
+  const replaced: (TokensChanged | CardMoved | CurrentCardChanged)[] = [
+    ...passedTokens(ctx, card, nextId),
     ...(placed ? [] : [moveCardEvent(card, { kind: 'outOfGame' })]),
     ...(to === undefined ? [] : toTopOfDeck(ctx, state, cmd, card.id, to)),
     currentCardChanged(cmd, nextId),
@@ -285,6 +305,24 @@ export function completeAdvance(
     return replaced;
   if (resolution === undefined) throw new CommandRejected({ code: 'resolutionRequired', deck });
   return [...replaced, { type: 'ScenarioEnded', resolution }];
+}
+
+/** The tokens `card` hands on to `nextId` as it advances (`CardStats.passesTokensOn`). */
+function passedTokens(
+  ctx: EngineContext,
+  card: CardInstance,
+  nextId: InstanceId | undefined,
+): TokensChanged[] {
+  if (nextId === undefined) return [];
+  return (cardStats(ctx.cards, card.code).passesTokensOn ?? []).flatMap((token) => {
+    const held = heldTokens(card, token);
+    return held === 0
+      ? []
+      : [
+          { type: 'TokensChanged' as const, cardId: card.id, token, delta: -held },
+          { type: 'TokensChanged' as const, cardId: nextId, token, delta: held },
+        ];
+  });
 }
 
 /**
