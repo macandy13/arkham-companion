@@ -117,26 +117,37 @@ const logged = (key: string): AbilityCondition => ({
 });
 
 /**
- * Act 2b, Gateways to Other Times: the six [[Shattered]] locations join the exploration deck, and
- * if the relic is missing the set-aside Relic of Ages (Unleash the Timestream) waits at A Pocket in
- * Time under no one's control. Each investigator's Hex treachery from the discard pile is by hand.
+ * Act 2, Search for the Brotherhood: it advances once an investigator enters A Pocket in Time. Its
+ * reverse side, Gateways to Other Times, shuffles each [[Shattered]] location of
+ * `shatteredLocations` into the exploration deck, and if the relic is missing the set-aside Relic
+ * of Ages (Unleash the Timestream) waits at A Pocket in Time under no one's control. Each
+ * investigator's Hex treachery from the discard pile is by hand. Return to Shattered Aeons plays
+ * it with two more Shattered locations.
  */
-const gatewaysToOtherTimes = [
-  whenAdvanced(
-    ...SHATTERED_LOCATIONS.map((location) =>
-      move(setAsideCopy(location), scenarioDeck(explorationDeck), 'shuffled'),
-    ),
-  ),
-  ifCondition(
-    logged(story.relicIsMissing),
-    whenAdvanced(
-      move(
-        setAsideCopy(codes.relicOfAgesUnleashTheTimestream),
-        attachedTo(onlyCopy(codes.aPocketInTime)),
+export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[]): CardStats {
+  return build.act({
+    code: codes.searchForTheBrotherhood,
+    name: 'Search for the Brotherhood',
+    stage: 2,
+    abilities: [
+      whenAnInvestigatorEnters(codes.aPocketInTime, advanceAct()),
+      whenAdvanced(
+        ...shatteredLocations.map((location) =>
+          move(setAsideCopy(location), scenarioDeck(explorationDeck), 'shuffled'),
+        ),
       ),
-    ),
-  ),
-];
+      ifCondition(
+        logged(story.relicIsMissing),
+        whenAdvanced(
+          move(
+            setAsideCopy(codes.relicOfAgesUnleashTheTimestream),
+            attachedTo(onlyCopy(codes.aPocketInTime)),
+          ),
+        ),
+      ),
+    ],
+  });
+}
 
 /**
  * Act 3b, The Relic Is the Key: whoever the log sets against the investigators joins the fight,
@@ -193,7 +204,7 @@ const otherworld = ['Otherworld'];
  *   agenda 2b shuffling the discard pile back; agenda 3 ending the game with R4;
  * - act 1b shuffling A Pocket in Time into the exploration deck; act 2's objective, an investigator
  *   entering A Pocket in Time; act 2b's Shattered locations and missing relic
- *   (`gatewaysToOtherTimes`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
+ *   (`searchForTheBrotherhood`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
  *   R1 by the relic's version (`itIsDone`); Paradise Lost's R2 and Timelock's R3;
  * - Shores of R'lyeh's doom as it enters play.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
@@ -242,15 +253,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.act({
-    code: codes.searchForTheBrotherhood,
-    name: 'Search for the Brotherhood',
-    stage: 2,
-    abilities: [
-      whenAnInvestigatorEnters(codes.aPocketInTime, advanceAct()),
-      ...gatewaysToOtherTimes,
-    ],
-  }),
+  searchForTheBrotherhood(SHATTERED_LOCATIONS),
   build.act({
     code: codes.theYithianRelic,
     name: 'The Yithian Relic',

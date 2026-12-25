@@ -73,6 +73,7 @@ import { returnToHeartOfTheEldersPartTwoCardDefs } from './return_to_heart_of_th
 import { returnToTheCityOfArchivesCardDefs } from './return_to_the_city_of_archives/cards';
 import { returnToTurnBackTimeCardDefs } from './return_to_turn_back_time/cards';
 import { returnToTheDepthsOfYothCardDefs } from './return_to_the_depths_of_yoth/cards';
+import { returnToShatteredAeonsCardDefs } from './return_to_shattered_aeons/cards';
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import {
   RETURN_TO_THREADS_OF_FATE_CODES,
@@ -468,6 +469,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheCityOfArchivesCardDefs,
       ...returnToTurnBackTimeCardDefs,
       ...returnToTheDepthsOfYothCardDefs,
+      ...returnToShatteredAeonsCardDefs,
     ],
   },
   {

@@ -13,7 +13,7 @@ import {
   scenarioDeck,
   type GameState,
 } from '@arkham/engine';
-import { answer, codesIn, namesIn, stateAfter } from '@arkham/engine/test/utils';
+import { answer, codesIn, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
 import {
   HEART_OF_THE_ELDERS_PART_TWO_CODES,
   KNYAN,
@@ -47,10 +47,6 @@ function started(seed = 1): GameState {
     ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
   );
 }
-
-/** How many cards named `name` `names` holds. */
-const copies = (names: readonly string[], name: string) =>
-  names.filter((each) => each === name).length;
 
 const pairs = [
   ['Crystal Pillars', 'Treacherous Descent'],
@@ -118,10 +114,10 @@ describe('Return to Heart of the Elders, Part 2 setup', () => {
 
     expect(deck).toContain('Vengeful Serpent');
     expect(deck).not.toContain('Fang of Yig');
-    expect(copies(deck, 'Pitfall')).toBe(3);
-    expect(copies(deck, 'No Turning Back')).toBe(3);
-    expect(copies(deck, 'Deep Dark')).toBe(3);
-    expect(copies(deck, 'Final Mistake')).toBe(3);
+    expect(copiesOf(deck, 'Pitfall')).toBe(3);
+    expect(copiesOf(deck, 'No Turning Back')).toBe(3);
+    expect(copiesOf(deck, 'Deep Dark')).toBe(3);
+    expect(copiesOf(deck, 'Final Mistake')).toBe(3);
   });
 
   it('keeps the Return to scenario card next to the agenda deck, everyone at The Depths Beneath', () => {
