@@ -1989,6 +1989,15 @@ export function placeBreachesAtRandom(count: TokenAmount): PlaceBreachesAtRandom
   return { type: 'PlaceBreachesAtRandom', count };
 }
 
+/**
+ * "Remove `amount` breaches from the current act", back to the pool. "The current act" is a
+ * holder of its own (`currentAct`), not a pick, so "for each point you fail by" scales it into one
+ * removal (Rules Reference, "For each"), and with several act decks the players say which act.
+ */
+export function removeBreachesFromCurrentAct(amount: TokenAmount): AbilityEffect {
+  return tokenMove('breach', amount, 'currentAct', 'pool');
+}
+
 /** "Resolve an incursion at [location]" (`ResolveIncursion`), such as `resolveIncursion(yourLocation())`. */
 export function resolveIncursion(location: RelativeCard): AbilityEffect {
   return { type: 'ResolveIncursion', locationId: location };

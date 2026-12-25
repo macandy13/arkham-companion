@@ -103,19 +103,23 @@ const atTheNexus: AbilityCondition = {
  * clues" is part of the level's reset the players do.
  */
 const journeyOnward = atEndOfRound(
-  leadDecides(decisionId('journeyToTheNexus'), 'scenario.theDepthsOfYoth.journeyToTheNexus', [
-    {
-      id: 'advance',
-      label: 'scenario.theDepthsOfYoth.journeyToTheNexus.advance',
-      when: {
-        kind: 'valueOf',
-        value: { kind: 'groupClues', location: codes.stepsOfYoth },
-        min: perInvestigator(3),
+  leadDecides(
+    decisionId('journeyToTheNexus'),
+    'scenario.theDepthsOfYoth.journeyToTheNexus.prompt',
+    [
+      {
+        id: 'advance',
+        label: 'scenario.theDepthsOfYoth.journeyToTheNexus.advance',
+        when: {
+          kind: 'valueOf',
+          value: { kind: 'groupClues', location: codes.stepsOfYoth },
+          min: perInvestigator(3),
+        },
+        effects: [advanceAct()],
       },
-      effects: [advanceAct()],
-    },
-    { id: 'stay', label: 'scenario.theDepthsOfYoth.journeyToTheNexus.stay', effects: [] },
-  ]),
+      { id: 'stay', label: 'scenario.theDepthsOfYoth.journeyToTheNexus.stay', effects: [] },
+    ],
+  ),
 );
 
 /**
@@ -128,7 +132,7 @@ const journeyOnward = atEndOfRound(
  */
 const ropeAtTheSteps = leadDecides(
   decisionId('ropeAtTheSteps'),
-  'scenario.theDepthsOfYoth.ropeAtTheSteps',
+  'scenario.theDepthsOfYoth.ropeAtTheSteps.prompt',
   [
     {
       id: 'crossOffRope',
@@ -154,7 +158,7 @@ const ropeAtTheSteps = leadDecides(
 const oneLevelDeeper = whenAdvanced(
   changeCounter(CURRENT_DEPTH, 1),
   ropeAtTheSteps,
-  leadDecides(decisionId('oneLevelDeeper'), 'scenario.theDepthsOfYoth.oneLevelDeeper', [
+  leadDecides(decisionId('oneLevelDeeper'), 'scenario.theDepthsOfYoth.oneLevelDeeper.prompt', [
     {
       id: 'nexus',
       label: 'scenario.theDepthsOfYoth.oneLevelDeeper.nexus',

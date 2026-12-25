@@ -125,6 +125,57 @@ export const theForgottenAgeTexts = {
         resist: 'Refuse and resist captivity.',
       },
     },
+    theDepthsOfYoth: {
+      setup: {
+        yigsFury:
+          "How many tally marks are under Yig's Fury? The lower the number, the safer and easier the scenario.",
+        yigsFury0: '0 marks: Yig and each Pit Warden leave the game.',
+        yigsFury5: '5 marks.',
+        yigsFury10: '10 marks: the game begins at agenda 2.',
+        yigsFury14: '14 marks: the game begins at agenda 3.',
+        yigsFury17: '17 marks: the game begins at agenda 4.',
+        yigsFury20: '20 marks: the game begins at agenda 5.',
+        yigsFury21: '21 marks: the game begins at agenda 6, with Yig in pursuit.',
+        removeIchtaca:
+          'Ichtaca is set against you: remove Ichtaca from the deck she is in for the rest of the campaign.',
+        removeRelic:
+          'Ichtaca took the relic: remove Relic of Ages (Forestalling the Future) from the deck it is in for the rest of the campaign.',
+        yigInPursuit:
+          'The game begins at agenda 6: put the set-aside Yig in the pursuit area, beside the act and agenda decks.',
+        harbinger:
+          'If the log says the Harbinger is still alive, take the Harbinger of Valusia from the collection with the damage noted in parentheses on it: set it aside, or put it in the pursuit area if the game begins at agenda 5 or 6.',
+        poisoned:
+          "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
+        noMulligan:
+          'The way is shut: when drawing opening hands, investigators cannot take a mulligan.',
+      },
+      journeyToTheNexus: {
+        prompt:
+          'End of the round: the investigators at Steps of Yoth hold the clues act 1 asks for. Advance to the next depth level? Beware: each investigator not at Steps of Yoth will be defeated.',
+        advance: 'Advance act 1: go one level deeper.',
+        stay: 'Not yet.',
+      },
+      ropeAtTheSteps: {
+        prompt:
+          'The investigators at Steps of Yoth hold 5 clues per investigator. Does an investigator there cross off rope to go one more level deeper (once per game)?',
+        crossOffRope: 'Cross off rope: add 1 more to the current depth level.',
+        noRope: 'No rope.',
+      },
+      oneLevelDeeper: {
+        prompt: 'One level deeper:',
+        nexus: 'The nexus is near: the game ends with Resolution 2.',
+        deeper:
+          'Flip act 1 back over and reset the level by hand from act 1b: each investigator not at Steps of Yoth is left behind and defeated, enemies go to the pursuit area, doom leaves the locations, clues are lost, then a new start and exploration deck.',
+      },
+      resolution: {
+        harbinger:
+          'If the Harbinger of Valusia is in play, set aside or in the pursuit area, write in the log that the Harbinger is still alive, with the damage on it in parentheses. If it is in the victory display, cross that out.',
+        poisoned:
+          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+        injury:
+          'Each investigator adds a random basic Injury weakness from the collection to their deck.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'The Untamed Wilds',
@@ -134,6 +185,7 @@ export const theForgottenAgeTexts = {
     heartOfTheEldersPartOne: 'Heart of the Elders, Part 1',
     heartOfTheEldersPartTwo: 'Heart of the Elders, Part 2',
     theCityOfArchives: 'The City of Archives',
+    theDepthsOfYoth: 'The Depths of Yoth',
   },
   campaigns: { theForgottenAge: 'The Forgotten Age' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -148,6 +200,11 @@ export const theForgottenAgeTexts = {
         'the-jungle-beckons': 'The Jungle Beckons',
         'six-paths-known': 'Six Paths Known',
         'those-held-captive': 'Those Held Captive',
+        'the-darkness': 'The Darkness',
+      },
+      theDarkness: {
+        swapRelic:
+          'Final Dawning: the investigator with Relic of Ages (Forestalling the Future) in their deck swaps it for Relic of Ages (Repossess the Past).',
       },
       thoseHeldCaptive: {
         revealOneToken:
@@ -226,6 +283,11 @@ export const theForgottenAgeTexts = {
       alejandroRemembersEverything: { yes: 'Alejandro remembers everything.' },
       alejandroIsSetAgainstYou: { yes: 'Alejandro is set against you.' },
       theWayIsShut: { yes: 'The way is shut: no mulligan in the next scenario.' },
+      ichtacaIsSetAgainstYou: { yes: 'Ichtaca is set against you.' },
+      fellIntoTheDepths: { yes: 'You fell into the depths.' },
+      theNexusIsNear: { yes: 'The nexus is near.' },
+      braziersAreLit: { yes: 'The braziers are lit.' },
+      braziersRemainUnlit: { yes: 'The braziers remain unlit.' },
     },
   },
 } satisfies CampaignTexts;

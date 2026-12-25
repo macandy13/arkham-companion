@@ -1,8 +1,10 @@
 import {
   GRID_CELLS_PER_CARD,
   mapId,
+  forEachPoint,
   placeBreachesAtRandom,
   placeBreachesOn,
+  removeBreachesFromCurrentAct,
   scenarioId,
   tokensOn,
   yourLocation,
@@ -186,6 +188,9 @@ const cultistBreach = {
   effects: [asRevealed([placeBreachesOn(yourLocation(), 1)], fewerThanThreeBreachesHere)],
 };
 
+/** The tablet's "For each point you fail by, remove 1 breach from the current act." */
+const breachOffTheActPerPoint = forEachPoint(removeBreachesFromCurrentAct(1));
+
 /**
  * In the Clutches of Chaos, The Circle Undone's seventh scenario, set up as the campaign guide
  * describes: Arkham's eight neighbourhoods, one of the two versions of six of them at random and
@@ -199,19 +204,17 @@ export const inTheClutchesOfChaos: ScenarioDefinition = {
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
   scenarioTokens: ['breach'],
   referenceCode: codes.reference,
-  // The tablet's "for each point you fail by" stays by hand: a token effect can't read the
-  // margin yet (#2317).
   reference: referenceCard('inTheClutchesOfChaos', {
     easyStandard: {
       skull: doomAndBreachesHere(0),
       cultist: cultistBreach,
-      tablet: -2,
+      tablet: { value: -2, effects: [ifYouFail(breachOffTheActPerPoint)] },
       elderThing: { value: -3, effects: [ifYouFail(placeBreachesAtRandom(1))] },
     },
     hardExpert: {
       skull: doomAndBreachesHere(1),
       cultist: cultistBreach,
-      tablet: -3,
+      tablet: { value: -3, effects: [ifYouFail(breachOffTheActPerPoint)] },
       elderThing: { value: -4, effects: [ifYouFail(placeBreachesAtRandom(1))] },
     },
   }),

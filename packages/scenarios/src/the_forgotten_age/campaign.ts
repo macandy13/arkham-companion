@@ -454,7 +454,8 @@ const relicSection: CampaignStep<'log'> = {
  * - with torches among the supplies, Torchlight: the braziers are lit, and each investigator with
  *   a map earns 2 experience (Reading Signs); without, The Abyss: the braziers remain unlit;
  * - all provisions and medicine are crossed off.
- * The torches and maps stay in the supplies: the guide crosses neither off.
+ * The torches and maps stay in the supplies: the guide crosses neither off, though Torchlight's
+ * story has the brazier consume the torch (our reading).
  */
 export const THE_DARKNESS: InterludeDefinition = {
   id: interludeId('the-darkness'),
@@ -479,7 +480,7 @@ export const THE_DARKNESS: InterludeDefinition = {
  * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of Eztli,
  * Expedition's End, Threads of Fate, Resupply Point, the drive south, The Boundary Beyond, The
  * Jungle Beckons, both parts of Heart of the Elders (Part 1 skipped with six paths known), The
- * City of Archives and Those Held Captive; the next scenarios join as they are entered (MC6). The campaign bag is the one
+ * City of Archives, Those Held Captive, The Depths of Yoth and The Darkness; the next scenarios join as they are entered (MC6). The campaign bag is the one
  * its guide lists, which the scenario plays with too. The log shows each investigator's supplies,
  * Yig's Fury and the paths known as tally marks, and the cards the jungle watches as a list of
  * names.
@@ -494,6 +495,7 @@ export const theForgottenAge: CampaignDefinition = {
     heartOfTheEldersPartOne.id,
     heartOfTheEldersPartTwo.id,
     theCityOfArchives.id,
+    theDepthsOfYoth.id,
   ],
   chaosBag: theUntamedWilds.chaosBag,
   interludes: [
@@ -505,6 +507,7 @@ export const theForgottenAge: CampaignDefinition = {
     JUNGLE_BECKONS,
     SIX_PATHS_KNOWN,
     THOSE_HELD_CAPTIVE,
+    THE_DARKNESS,
   ],
   log: {
     notes: [
@@ -542,6 +545,11 @@ export const theForgottenAge: CampaignDefinition = {
       story.alejandroRemembersEverything,
       story.alejandroIsSetAgainstYou,
       story.theWayIsShut,
+      story.ichtacaIsSetAgainstYou,
+      story.fellIntoTheDepths,
+      story.theNexusIsNear,
+      story.braziersAreLit,
+      story.braziersRemainUnlit,
     ],
     sheets: [
       { kind: 'tally', record: story.yigsFury },
