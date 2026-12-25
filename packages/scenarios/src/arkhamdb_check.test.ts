@@ -45,6 +45,7 @@ import {
   EXTRACURRICULAR_ACTIVITY_SETS,
   extracurricularActivityCardDefs,
 } from './extracurricular_activity/cards';
+import { HOUSE_ALWAYS_WINS_SETS, theHouseAlwaysWinsCardDefs } from './the_house_always_wins/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -477,6 +478,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'dwl',
     cards: extracurricularActivityCardDefs.filter(
       (card) => card.encounterCode === EXTRACURRICULAR_ACTIVITY_SETS.extracurricularActivity,
+    ),
+  },
+  {
+    campaign: 'The House Always Wins',
+    pack: 'dwl',
+    cards: theHouseAlwaysWinsCardDefs.filter(
+      (card) => card.encounterCode === HOUSE_ALWAYS_WINS_SETS.theHouseAlwaysWins,
     ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
