@@ -251,17 +251,26 @@ export const blackThroneOwnCardDefs: readonly CardStats[] = [
   otherworldLocation(codes.dancersMist, "Dancer's Mist", 3, 2, {
     unrevealedName: 'Cosmos',
     quantity: 3,
-    cosmos: { connect: 'right', otherwise: 'anyDirection' },
+    cosmos: {
+      connect: 'right',
+      otherwise: { connect: 'anyDirection', price: { pay: 'resource', amount: 2 } },
+    },
   }),
   otherworldLocation(codes.flightIntoOblivion, 'Flight into Oblivion', 2, 1, {
     unrevealedName: 'Cosmos',
     quantity: 3,
-    cosmos: { connect: 'above', otherwise: 'topmostRevealed' },
+    cosmos: {
+      connect: 'above',
+      otherwise: { connect: 'topmostRevealed', price: { pay: 'horror', amount: 2 } },
+    },
   }),
   otherworldLocation(codes.infinityOfDarkness, 'Infinity of Darkness', 2, 1, {
     unrevealedName: 'Cosmos',
     quantity: 3,
-    cosmos: { connect: 'below', otherwise: 'bottommostRevealed' },
+    cosmos: {
+      connect: 'below',
+      otherwise: { connect: 'bottommostRevealed', price: { pay: 'damage', amount: 2 } },
+    },
   }),
   otherworldLocation(codes.cosmicGate, 'Cosmic Gate', 1, 1, {
     unrevealedName: 'Cosmos',

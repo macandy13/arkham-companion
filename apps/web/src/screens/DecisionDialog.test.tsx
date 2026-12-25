@@ -319,7 +319,10 @@ describe('DecisionDialog', () => {
           instanceId('dancers_mist'),
           blankLocation('dancers_mist', {
             name: 'Dancer’s Mist',
-            cosmos: { connect: 'right', otherwise: 'anyDirection' },
+            cosmos: {
+              connect: 'right',
+              otherwise: { connect: 'anyDirection', price: { pay: 'resource', amount: 2 } },
+            },
           }),
           scenarioDeck(cosmosDeck),
         ),

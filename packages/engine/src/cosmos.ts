@@ -1,18 +1,18 @@
 import { assertNever, isPositiveInteger, unique, uniqueBy } from '@arkham/util';
 import { cardStats, type EngineContext } from './cards';
-import type { ConnectFromCosmos, DrawFromCosmos } from './commands';
+import type { Command, ConnectFromCosmos, DrawFromCosmos } from './commands';
 import { cardOptionLabels, requestDecision } from './decisions';
 import type { Event, MapLayoutShifted, TokensChanged } from './events';
 import { handlePutLocationIntoPlay } from './handle_board';
 import { handleShuffleScenarioDeck } from './handle_encounter';
 import { decisionId, type InstanceId, type MapId } from './ids';
 import { investigatorMoveEvents } from './investigator_moves';
-import { activeInvestigator } from './investigators';
+import { activeInvestigator, isActiveInvestigator } from './investigators';
 import { cardsInZone, requireCard } from './lookup';
 import { GRID_CELLS_PER_CARD, locationAtCell, mapLocations, sameCell, type GridCell } from './map';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
-import type { GameState, Investigator } from './state';
+import type { GameState, Investigator, TokenKind } from './state';
 import { heldTokens } from './tokens';
 import { scenarioDeck } from './zone';
 
@@ -34,14 +34,24 @@ export type CosmosPlacement =
   | 'bottommostRevealed';
 
 /**
+ * What a Cosmos location's priced alternative costs its drawer: `amount` resources lost to the
+ * pool ("lose 2 resources", Dancer's Mist), or that much horror or damage taken ("take 2 horror",
+ * Flight into Oblivion; "take 2 damage", Infinity of Darkness).
+ */
+export interface CosmosPrice {
+  readonly pay: Extract<TokenKind, 'resource' | 'horror' | 'damage'>;
+  readonly amount: number;
+}
+
+/**
  * A location's "Cosmos –" instruction (`CardStats.cosmos`): where it connects, and the other
  * placement a card offers at a price ("You must either connect to the right, or lose 2 resources
- * and connect to an adjacent location in a direction of your choice"). The players pay that price
- * at the table: the option that takes it says so.
+ * and connect to an adjacent location in a direction of your choice"). Taking the priced
+ * placement charges its drawer the price before the location enters play (`handleConnectFromCosmos`).
  */
 export interface CosmosInstruction {
   readonly connect: CosmosPlacement;
-  readonly otherwise?: CosmosPlacement;
+  readonly otherwise?: { readonly connect: CosmosPlacement; readonly price: CosmosPrice };
 }
 
 /** A side of a location on the grid a Cosmos location may connect to. */
@@ -76,14 +86,16 @@ export interface CosmosPosition {
  * enter play in a position already occupied by a location"); empty space there gives way. The
  * Cosmos grows every way, so a cell may lie left of the first column or above the first row: the
  * connection shifts the map to make room (`MapLayoutShifted`). A position the free instruction
- * allows is never offered at a cost too. Empty when the instruction can't be followed, or the card
- * has none.
+ * allows is never offered at a cost too, and the priced ones only to a drawer who can pay their
+ * price (`canPay`), unless `pricePaid` says they already have. Empty when the instruction can't be
+ * followed, or the card has none.
  */
 export function cosmosPositions(
   ctx: EngineContext,
   state: GameState,
   investigator: Investigator,
   cardId: InstanceId,
+  { pricePaid = false }: { pricePaid?: boolean } = {},
 ): CosmosPosition[] {
   const instruction = cardStats(ctx.cards, requireCard(state.cards, cardId).code).cosmos;
   const here = investigator.locationId && state.cards[investigator.locationId];
@@ -131,7 +143,11 @@ export function cosmosPositions(
       });
     });
   const free = positions(instruction.connect, false);
-  const priced = instruction.otherwise === undefined ? [] : positions(instruction.otherwise, true);
+  const { otherwise } = instruction;
+  const priced =
+    otherwise === undefined || !(pricePaid || canPay(investigator, otherwise.price))
+      ? []
+      : positions(otherwise.connect, true);
   return [
     ...free,
     ...priced.filter(
@@ -141,6 +157,38 @@ export function cosmosPositions(
         ),
     ),
   ];
+}
+
+/**
+ * Whether `investigator` can pay `price`: resources only when they hold that many, as "must"
+ * (Rules Reference, "Must") offers a choice only between what can be done. Damage and horror can
+ * always be taken, even when they defeat the investigator.
+ */
+function canPay(investigator: Investigator, price: CosmosPrice): boolean {
+  return price.pay !== 'resource' || heldTokens(investigator, 'resource') >= price.amount;
+}
+
+/**
+ * The command that charges `price` to `investigator` for the priced placement of `cardId`:
+ * resources back to the pool, or damage or horror the card deals, which they may assign to their
+ * assets as any card's (`TakeDamageAndHorror` asks them).
+ */
+function priceCommand(investigator: Investigator, cardId: InstanceId, price: CosmosPrice): Command {
+  if (price.pay === 'resource')
+    return {
+      type: 'MoveTokens',
+      token: 'resource',
+      amount: price.amount,
+      from: { investigator: investigator.id },
+      to: 'pool',
+    };
+  return {
+    type: 'TakeDamageAndHorror',
+    investigatorId: investigator.id,
+    damage: price.pay === 'damage' ? price.amount : 0,
+    horror: price.pay === 'horror' ? price.amount : 0,
+    source: { cardId, window: 'action' },
+  };
 }
 
 /**
@@ -230,22 +278,28 @@ export function handleDrawFromCosmos(
  * `ConnectFromCosmos`: the drawn location enters play in a position its instruction allows
  * (`cosmosPositions`), its drawer moves to it past any connection, paying a cost to enter as
  * any move the players choose does, and the Cosmos is shuffled. A position left of the first
- * column or above the first row shifts the map first (`MapLayoutShifted`). Without a position the players choose: first the location
- * it connects to when several are allowed, then the side. An instruction that can't be followed
- * shuffles the card back and cancels the move (the guide's "The Cosmos").
+ * column or above the first row shifts the map first (`MapLayoutShifted`). Without a position the
+ * players choose: first the location it connects to when several are allowed, then the side. A
+ * priced position is always taken through the side question, even alone, so its option charges
+ * the price first (`priceCommand`) and then connects with `pricePaid`; a drawer the price defeated
+ * moves nowhere, and the card goes back. An instruction that can't be followed shuffles the card
+ * back and cancels the move (the guide's "The Cosmos").
  */
 export function handleConnectFromCosmos(
   ctx: EngineContext,
   state: GameState,
   cmd: ConnectFromCosmos,
 ): Event[] {
-  const investigator = activeInvestigator(state, cmd.investigatorId);
   const zone = scenarioDeck(cmd.deck);
   if (!cardsInZone(state, zone).includes(cmd.cardId))
     throw new CommandRejected({ code: 'notInCosmos', cardId: cmd.cardId, deck: cmd.deck });
   const shuffled = (from: GameState) =>
     handleShuffleScenarioDeck(from, { type: 'ShuffleScenarioDeck', deck: cmd.deck });
-  const positions = cosmosPositions(ctx, state, investigator, cmd.cardId).filter(
+  if (cmd.pricePaid === true && !isActiveInvestigator(state, cmd.investigatorId))
+    return shuffled(state);
+  const investigator = activeInvestigator(state, cmd.investigatorId);
+  const pricePaid = cmd.pricePaid === true;
+  const positions = cosmosPositions(ctx, state, investigator, cmd.cardId, { pricePaid }).filter(
     (position) =>
       (cmd.nextTo === undefined || position.nextTo === cmd.nextTo) &&
       (cmd.at === undefined || sameCell(position.at, cmd.at)),
@@ -261,10 +315,12 @@ export function handleConnectFromCosmos(
       });
     return shuffled(state);
   }
-  if (positions.length === 1) {
+  if (positions.length === 1 && (!only.atCost || pricePaid)) {
     const events = connectionEvents(ctx, state, investigator, cmd.cardId, only);
     return [...events, ...shuffled(replay(events, state))];
   }
+  const price = cardStats(ctx.cards, requireCard(state.cards, cmd.cardId).code).cosmos?.otherwise
+    ?.price;
   const neighbours = unique(positions.map((position) => position.nextTo));
   if (neighbours.length > 1) {
     const labels = cardOptionLabels(ctx, state, neighbours);
@@ -293,7 +349,17 @@ export function handleConnectFromCosmos(
       label: `decision.cosmosSide.${position.direction}${position.atCost ? 'AtCost' : ''}`,
       target: position.nextTo,
       place: { mapId: position.mapId, at: position.at, ...(position.atCost && { priced: true }) },
-      commands: [{ ...cmd, nextTo: position.nextTo, at: position.at }],
+      commands: [
+        ...(position.atCost && price !== undefined && !pricePaid
+          ? [priceCommand(investigator, cmd.cardId, price)]
+          : []),
+        {
+          ...cmd,
+          nextTo: position.nextTo,
+          at: position.at,
+          ...(position.atCost && { pricePaid: true as const }),
+        },
+      ],
     })),
   });
 }
