@@ -288,6 +288,24 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     });
   });
 
+  it('counts a card as connecting through its priced alternative alone, the Palace taking the cell above', () => {
+    const { context, state } = aliceAtIngress({ clues: 2, ingressAt: at(1, 1) })
+      .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(1, 0) })
+      .withCard(mist, rightOnly, cosmos)
+      .withCard(flight, flightIntoOblivion, cosmos)
+      .start();
+
+    const drawn = stateAfter(context, state, {
+      type: 'DrawFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      count: 2,
+    });
+
+    const [decision] = boardView(context, drawn).decisions;
+    expect(decision?.cosmos?.['flight_into_oblivion']).toMatchObject({ connects: true });
+  });
+
   it('shifts the map down to connect above a location in the first row', () => {
     const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 0) })
       .withCard(flight, aboveOnly, cosmos)

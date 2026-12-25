@@ -1290,6 +1290,7 @@ export const appTexts = {
     cosmosCard: {
       connects: 'Kann angelegt werden',
       goesBack: 'Kann nicht angelegt werden: Der Ort geht zurück, {{investigator}} bleibt',
+      goesBackUnnamed: 'Kann nicht angelegt werden: Der Ort geht zurück, niemand bewegt sich',
     },
     chooseCosmosNeighbour: 'Neben welchem Ort wird {{card}} angelegt?',
     chooseCosmosSide: 'Wo wird {{card}} angelegt?',

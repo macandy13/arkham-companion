@@ -1278,6 +1278,7 @@ export const appTexts = {
     cosmosCard: {
       connects: 'Can connect',
       goesBack: "Can't connect: it goes back and {{investigator}} stays",
+      goesBackUnnamed: "Can't connect: it goes back and no one moves",
     },
     chooseCosmosNeighbour: 'Next to which location does {{card}} connect?',
     chooseCosmosSide: 'Where does {{card}} connect?',
