@@ -550,8 +550,8 @@ export function printsConnectionTo(from: PrintedSymbols, to: PrintedSymbols): bo
 /**
  * Whether the card goes to the victory display instead of a discard pile as it is defeated, as its
  * revelation completes or, for a location, as the scenario ends cleared: it has victory points
- * or the vengeance keyword (Rules Reference, "Victory Display"; The Forgotten Age campaign guide,
- * "Vengeance X"). Vengeance 0 counts too: Vengeful Serpent waits in the display for its copies.
+ * or the vengeance keyword (Rules Reference, "Victory Display" and "Vengeance X"). Vengeance 0
+ * counts too: Vengeful Serpent waits in the display for its copies (our reading of a printed 0).
  */
 export function goesToVictoryDisplay(stats: CardStats): boolean {
   return (stats.victory ?? 0) > 0 || stats.vengeance !== undefined;

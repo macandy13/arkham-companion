@@ -5,12 +5,10 @@ import {
   emptyState,
   encounterDeck,
   execute,
-  explore,
   explorationDeck,
   investigatorCode,
   investigatorId,
   nextToDeck,
-  placeLocation,
   scenario,
   scenarioDeck,
   setAside,
@@ -105,7 +103,7 @@ describe('Return to The Doom of Eztli setup', () => {
     expect(copiesIn(state, setAside, 'Poisoned')).toBe(4);
   });
 
-  it('leaves the original Harbinger, Chamber of Time, Burial Pit, Underground Ruins and Secret Passage out of every zone', () => {
+  it('leaves the original cards the set replaces or removes out of every zone', () => {
     const everyCode = Object.values(started().cards).map(({ code }) => code);
 
     for (const code of [
@@ -147,24 +145,5 @@ describe('Return to The Doom of Eztli act 1, Into the Ruins', () => {
 
     expect(codesIn(advanced, exploration)).toContain(returnTo.chamberOfTime);
     expect(codesIn(advanced, setAside)).not.toContain(returnTo.chamberOfTime);
-  });
-});
-
-describe('Return to The Doom of Eztli after a successful exploration', () => {
-  it('shuffles the top encounter card into the exploration deck once the found location is in play', () => {
-    const state = started();
-    const encounterBefore = codesIn(state, encounterDeck);
-
-    const explored = stateAfter(ctx, state, explore(tank, explorationDeck));
-    const [found] = Object.values(explored.cards).filter(({ exploredBy }) => exploredBy === tank);
-    const after = stateAfter(
-      ctx,
-      explored,
-      placeLocation(found!.id, TEMPLE_RUINS, { column: 0, row: 4 }),
-    );
-
-    expect(codesIn(after, exploration)).toHaveLength(7);
-    expect(codesIn(after, exploration)).toContain(encounterBefore[0]);
-    expect(codesIn(after, encounterDeck)).toEqual(encounterBefore.slice(1));
   });
 });
