@@ -104,6 +104,7 @@
   --color-connection-spade: #ab629b;
   --color-connection-clover: #82946d;
   --color-connection-comma: #764729;
+  --color-connection-blank: #e3d8bd;
   /*
    * The face of a card drawn by the app (map tiles, attachments): dark in both themes, like the
    * printed cards, so these are not redefined for the light theme.
