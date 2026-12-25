@@ -1,4 +1,35 @@
 {
-  "head": "3e421f0e246c0f1638ee054d9a9e2b661e1fe61b",
-  "behaviours": []
+  "head": "79a58cf5f8fca902af7b9d7bde3d22503060c37f",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › remind of the smoke filled Hallway and remove the reminder",
+      "goldens": 3,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_remind-of-the-smoke-filled-Hallway-and-remove-the-reminder.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_investigators.spec.ts › investigate another location by a card effect",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png",
+        "after": "after-golden-flow-picture_play_investigators.spec.ts_investigate-another-location-by-a-card-effect.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › swap Downtown for its set aside version and reveal it",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_swap-Downtown-for-its-set-aside-version-and-reveal-it.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_swap-Downtown-for-its-set-aside-version-and-reveal-it.png"
+      },
+      "phone": {}
+    }
+  ]
 }
