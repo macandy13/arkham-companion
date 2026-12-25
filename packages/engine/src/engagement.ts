@@ -1,4 +1,4 @@
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import type { Command } from './commands';
 import type { DecisionRequested, EnemyEngaged, Event } from './events';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
@@ -6,7 +6,7 @@ import { enemiesAt } from './enemies';
 import { activeInvestigators } from './investigators';
 import { cardOptionLabels, requestDecision } from './decisions';
 import { cardHasKeyword } from './card_keywords';
-import { cardsAtLocation, cardsOfType } from './lookup';
+import { cardsAtLocation, cardsOfType, currentCardIds, requireCard } from './lookup';
 import { preferredByPrey, preyAllows, preyPrompt } from './prey';
 import { replay } from './reducer';
 import { isEnemyRestricted } from './restrictions';
@@ -81,6 +81,29 @@ export function engageEvents(
     preferred,
     (chosen) => ({ type: 'EngageEnemy', enemyId, investigatorId: chosen.id }),
   );
+}
+
+/**
+ * The engagements once `events` change which cards give or take keywords (`KeywordGrant`): a card
+ * with grants leaves play or moves (Hiding Spot taking its aloof along), or an agenda or act with
+ * grants becomes current or stops being so (Ends and Means' "loses aloof"). A ready enemy left
+ * unaloof next to an investigator then engages them (RR "Enemy Engagement"). `state` is the state
+ * before `events`.
+ */
+export function engagementsOnceGrantsChange(
+  ctx: EngineContext,
+  state: GameState,
+  events: readonly Event[],
+): Event[] {
+  const grants = (cardId: InstanceId | undefined) =>
+    cardId !== undefined &&
+    cardStats(ctx.cards, requireCard(state.cards, cardId).code).keywordGrants !== undefined;
+  const changed = events.some((event) => {
+    if (event.type === 'CardMoved') return grants(event.cardId);
+    if (event.type !== 'CurrentCardChanged') return false;
+    return grants(event.cardId) || currentCardIds(state, event.deck).some(grants);
+  });
+  return changed ? readyEnemyEngagements(ctx, replay(events, state)) : [];
 }
 
 /**
