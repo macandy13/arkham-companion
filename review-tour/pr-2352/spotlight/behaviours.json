@@ -1,5 +1,5 @@
 {
-  "head": "a442b12ec255e2a64bedb9d9c035e4f356f8f2cf",
+  "head": "ea6fa8cc8cdb5ae581d46bc210f9a72405aeb891",
   "behaviours": [
     {
       "texts": [
@@ -13,8 +13,8 @@
         "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png",
-        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png"
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
       }
     }
   ]
