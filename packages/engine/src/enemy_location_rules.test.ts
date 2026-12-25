@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   afterEntering,
   atLocation,
+  blankAct,
   blankAgenda,
+  blankAsset,
   blankEnemy,
   blankLocation,
   cardCode,
@@ -202,7 +204,7 @@ describe('an agenda that takes aloof from Cultist enemies in a Sanctum (loses)',
     expect(cardHasKeyword(context, state, state.cards[enemy]!, 'aloof')).toBe(aloof);
   });
 
-  it('has the cultist in the sanctum engage alice as the agenda before advances to it', () => {
+  it('has the cultist in the sanctum engage alice as the agenda advances to it', () => {
     const { context, state } = newGame()
       .withLocation(sanctum, blankLocation('sanctum', { traits: [trait('Sanctum')] }), {
         revealed: true,
@@ -216,6 +218,41 @@ describe('an agenda that takes aloof from Cultist enemies in a Sanctum (loses)',
     const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
 
     expect(after.agenda.current).toBe(agenda);
+    expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
+  });
+
+  it('takes aloof from the cultist in the sanctum although a card attached there gives it aloof', () => {
+    /** Like Hiding Spot: "Each non-Elite enemy at attached location gains aloof." */
+    const hidingSpotCard = blankAsset('hiding_spot', {
+      keywordGrants: [{ gains: 'aloof', of: 'enemiesAtHost' }],
+    });
+    const { context, state } = lodge
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(enemy, aloofCultistCard, atLocation(sanctum))
+      .withCard(instanceId('hiding_spot'), hidingSpotCard, { kind: 'attachedTo', hostId: sanctum })
+      .start();
+
+    expect(cardHasKeyword(context, state, state.cards[enemy]!, 'aloof')).toBe(false);
+  });
+
+  it('has the beast at the hall engage alice as the act that gave it aloof advances', () => {
+    /** "Each enemy gains aloof", on the act alice advances. */
+    const shelteringActCard = blankAct('sheltering_act', {
+      keywordGrants: [{ gains: 'aloof', of: 'eachEnemy' }],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withAct(instanceId('sheltering_act'), shelteringActCard)
+      .withCard(instanceId('next_act'), blankAct('next_act'), {
+        kind: 'actDeck',
+      })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(enemy, blankEnemy('beast'), atLocation(hall))
+      .start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+
+    expect(state.cards[enemy]?.zone).toEqual(atLocation(hall));
     expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
   });
 
