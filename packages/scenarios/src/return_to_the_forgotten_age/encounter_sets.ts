@@ -6,7 +6,7 @@ import {
   type EncounterSetCode,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
-import { FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
+import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
 import { MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
 
 /**
@@ -50,6 +50,18 @@ export function returnToSets(sets: readonly EncounterSetCode[]): EncounterSetCod
 }
 
 const sets = RETURN_TO_THE_FORGOTTEN_AGE_SETS;
+/**
+ * The Rainforest's [[Jungle]] locations that the new ones pair with in a Return to exploration
+ * deck, each with the new one of the same symbol, of which the setup takes 1 at random: moon,
+ * triangle, square and heart (Return to The Untamed Wilds and Heart of the Elders, Part 1).
+ */
+export const RAINFOREST_PAIRS = [
+  [FORGOTTEN_AGE_CODES.ropeBridge, RETURN_TO_THE_FORGOTTEN_AGE_CODES.waterfall],
+  [FORGOTTEN_AGE_CODES.serpentsHaven, RETURN_TO_THE_FORGOTTEN_AGE_CODES.trailOfTheDead],
+  [FORGOTTEN_AGE_CODES.pathOfThorns, RETURN_TO_THE_FORGOTTEN_AGE_CODES.riversideTemple],
+  [FORGOTTEN_AGE_CODES.circuitousTrail, RETURN_TO_THE_FORGOTTEN_AGE_CODES.cloudForest],
+] as const;
+
 const codes = RETURN_TO_THE_FORGOTTEN_AGE_CODES;
 const build = setBuilders(sets.returnToTheRainforest);
 const jungle = ['Jungle'];

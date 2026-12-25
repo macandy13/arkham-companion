@@ -296,6 +296,12 @@ export {
 } from './return_to_the_boundary_beyond/cards';
 export { returnToTheBoundaryBeyond } from './return_to_the_boundary_beyond/scenario';
 export {
+  RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES,
+  returnToHeartOfTheEldersPartOneCardDefs,
+  returnToHeartOfTheEldersPartOneCards,
+} from './return_to_heart_of_the_elders_part_one/cards';
+export { returnToHeartOfTheEldersPartOne } from './return_to_heart_of_the_elders_part_one/scenario';
+export {
   RETURN_TO_THREADS_OF_FATE_CODES,
   returnToThreadsOfFateCardDefs,
   returnToThreadsOfFateCards,
