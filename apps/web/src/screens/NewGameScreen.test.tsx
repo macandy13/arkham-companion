@@ -211,6 +211,23 @@ describe('NewGameScreen', () => {
     expect(state?.campaign?.campaignId).toBe(campaign?.campaignId);
   });
 
+  it('opens the campaign log for The Forgotten Age, whose prologue sells the supplies before The Untamed Wilds', async () => {
+    const { gameStore } = renderWizard('/new?mode=campaign');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'The Forgotten Age' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Setup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Investigators' }));
+    await screen.findByRole('list', { name: 'Investigators' });
+    selectInvestigator('Alder');
+    fireEvent.click(screen.getByRole('button', { name: 'Next: Summary' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start game' }));
+
+    await waitFor(async () => {
+      const [campaign] = await gameStore.listCampaigns();
+      expect(screen.getByRole('status').textContent).toBe(`/campaign/${campaign?.campaignId}`);
+    });
+  });
+
   it("offers only the prologue's missing persons in a quick game of Disappearance at the Twilight Estate", async () => {
     const { gameStore } = renderWizard('/new?mode=quick');
 
