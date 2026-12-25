@@ -57,6 +57,7 @@ import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
+import { returnToTheDoomOfEztliCardDefs } from './return_to_the_doom_of_eztli/cards';
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 
@@ -425,7 +426,14 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   {
     campaign: 'Return to The Forgotten Age',
     pack: 'rttfa',
-    cards: [...returnToTheForgottenAgeEncounterCardDefs, returnToTheUntamedWildsCard],
+    cards: [
+      ...returnToTheForgottenAgeEncounterCardDefs,
+      returnToTheUntamedWildsCard,
+      // The acts that name the new Chamber of Time are The Doom of Eztli's, held to its pack above.
+      ...returnToTheDoomOfEztliCardDefs.filter(
+        (card) => card.encounterCode !== DOOM_OF_EZTLI_SETS.eztli,
+      ),
+    ],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

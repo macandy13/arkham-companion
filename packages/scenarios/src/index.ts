@@ -284,6 +284,12 @@ export {
 } from './return_to_the_untamed_wilds/cards';
 export { returnToTheUntamedWilds } from './return_to_the_untamed_wilds/scenario';
 export {
+  RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
+  returnToTheDoomOfEztliCardDefs,
+  returnToTheDoomOfEztliCards,
+} from './return_to_the_doom_of_eztli/cards';
+export { returnToTheDoomOfEztli } from './return_to_the_doom_of_eztli/scenario';
+export {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,

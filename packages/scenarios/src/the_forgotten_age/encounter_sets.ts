@@ -31,6 +31,7 @@ export const FORGOTTEN_AGE_CODES = {
   templeOfTheFang: cardCode('04074'),
   overgrownRuins: cardCode('04075'),
   overgrowth: cardCode('04076'),
+  pitViper: cardCode('04078'),
   snakeBite: cardCode('04080'),
   lostInTheWilds: cardCode('04081'),
   lowOnSupplies: cardCode('04082'),
@@ -152,7 +153,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
   }),
   build.enemy({
-    code: '04078',
+    code: codes.pitViper,
     name: 'Pit Viper',
     set: sets.serpents,
     traits: ['Creature', 'Serpent'],

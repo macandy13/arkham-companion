@@ -1083,6 +1083,10 @@ describe('damage and defeat', () => {
   it.each([
     { what: 'victory 1', card: victoryGhoulCard },
     { what: 'vengeance 1 and no victory', card: blankEnemy('pit_viper', { vengeance: 1 }) },
+    {
+      what: 'vengeance 0, like Vengeful Serpent',
+      card: blankEnemy('vengeful_serpent', { vengeance: 0 }),
+    },
   ])('sends a defeated enemy with $what to the victory display', ({ card }) => {
     const { context, state } = aliceInHall.withCard(ghoul, card, engagedWith(alice)).start();
 
