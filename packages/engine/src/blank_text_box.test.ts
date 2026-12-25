@@ -295,12 +295,17 @@ describe('a card that blanks its location except for traits (blanksLocation)', (
     expect(table.board.investigator(alice).horror).toBe(1);
   });
 
-  it('gives the shrine its action back once the enforcer moves on to the hallway', () => {
+  it('gives the shrine its action back once an aloof enforcer moves on to the hallway', () => {
+    // Aloof, so it stays unengaged with alice in the shrine and can move on alone.
+    const aloofEnforcer = blankEnemy('aloof_enforcer', {
+      blanksLocation: 'exceptTraits',
+      keywords: [{ name: 'aloof' }],
+    });
     const table = PlayTable.start(
-      aliceInShrine().withCard(enforcer, enforcerCard, atLocation(shrine)),
+      aliceInShrine().withCard(enforcer, aloofEnforcer, atLocation(shrine)),
     );
 
-    table.play({ type: 'MoveCard', cardId: enforcer, to: atLocation(hallway) });
+    table.moveEnemy(enforcer, hallway);
     table.useCardAction(alice, shrine);
 
     expect(table.board.investigator(alice).horror).toBe(1);
