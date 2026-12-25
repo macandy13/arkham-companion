@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterSuccessfulExploration,
   blankLocation,
   blankTreachery,
   encounterDeck,
@@ -10,11 +11,13 @@ import {
   investigatorId,
   mapId,
   newGame,
+  nextToDeck,
   placeLocation,
   scenarioDeck,
   explore,
   explorationDeck,
   setAside,
+  shuffleEncounterTopInto,
   trait,
 } from './index';
 import { idsIn, rejectionFrom, stateAfter } from '../test/utils';
@@ -197,5 +200,56 @@ describe('PutLocationIntoPlay of an explored location', () => {
     );
 
     expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(camp);
+  });
+});
+
+describe('After a successful exploration ends', () => {
+  /** The Return to scenario card's rule, beside the agenda deck: it is in play, so its ability fires. */
+  const returnToCard = {
+    ...blankTreachery('return_to_the_untamed_wilds', {
+      abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+    }),
+    typeCode: 'scenario' as const,
+  };
+  const aliceFindsTheRiverCanyon = aliceAtCamp
+    .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
+    .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+    .withCard(instanceId('rope_bridge'), ropeBridge, exploration)
+    .withCard(instanceId('encounter_top'), overgrowth, encounterDeck)
+    .withCard(instanceId('encounter_second'), blankTreachery('snake_bite'), encounterDeck);
+
+  it('shuffles the top encounter card into the exploration deck with the Rope Bridge once the River Canyon is in play', () => {
+    const { context, state } = aliceFindsTheRiverCanyon.start();
+
+    const after = stateAfter(
+      context,
+      state,
+      aliceExplores,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
+
+    expect([...idsIn(after, exploration)].sort()).toEqual(['encounter_top', 'rope_bridge']);
+    expect(idsIn(after, encounterDeck)).toEqual(['encounter_second']);
+  });
+
+  it('waits while the found River Canyon is still set aside', () => {
+    const { context, state } = aliceFindsTheRiverCanyon.start();
+
+    const after = stateAfter(context, state, aliceExplores);
+
+    expect(idsIn(after, exploration)).toEqual(['rope_bridge']);
+    expect(idsIn(after, encounterDeck)).toEqual(['encounter_top', 'encounter_second']);
+  });
+
+  it('does nothing after a failed exploration that drew a treachery', () => {
+    const { context, state } = aliceAtCamp
+      .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
+      .withCard(instanceId('overgrowth'), overgrowth, exploration)
+      .withCard(instanceId('encounter_top'), blankTreachery('snake_bite'), encounterDeck)
+      .start();
+
+    const after = stateAfter(context, state, aliceExplores);
+
+    expect(idsIn(after, encounterDeck)).toEqual(['encounter_top']);
   });
 });

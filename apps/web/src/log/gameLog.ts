@@ -488,6 +488,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'LayoutCellSet':
     case 'MapLayoutShifted':
     case 'LocationCovered':
+    case 'ExplorationEnded':
     case 'LocationPutInFrontOf':
     case 'ConnectionChanged':
     case 'DecisionRequested':
