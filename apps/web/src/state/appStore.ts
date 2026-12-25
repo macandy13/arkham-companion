@@ -528,12 +528,19 @@ export function createAppStore(
     // Actions and undos sent but not finished; `current.busy` while any are.
     let unfinishedSteps = 0;
 
+    // The notices dismissed so far, in order, so an open that began before one of them doesn't
+    // bring it back: opening reads which notices were read while the dismissal is still storing.
+    const dismissals: { readonly gameId: GameId; readonly notice: StepNotice }[] = [];
+
     async function open(gameId: GameId): Promise<void> {
+      const dismissedBefore = dismissals.length;
       const loaded = await gameStore.loadGame(gameId);
       const state = loaded?.state ?? emptyState();
       const entry = loaded && scenarios(state.meta.scenarioId);
       const ctx = entry && contextFor(entry, await loadCatalogCards(catalogCards));
       session = ctx && (await GameSession.open(gameStore, gameId, ctx));
+      for (const dismissed of dismissals.slice(dismissedBefore))
+        if (dismissed.gameId === gameId) await session?.dismissNotice(dismissed.notice);
       const campaignId = loaded?.summary.campaignId;
       currentCampaignId = campaignId;
       const loadedCampaign = campaignId && (await gameStore.loadCampaign(campaignId));
@@ -834,6 +841,7 @@ export function createAppStore(
       dismissNotice(notice) {
         const open = get().current;
         if (!open || !noticeOf(open, notice)) return;
+        dismissals.push({ gameId: open.gameId, notice });
         set({ current: { ...open, notices: open.notices.filter(({ kind }) => kind !== notice) } });
         session?.dismissNotice(notice).catch((error: unknown) => {
           console.warn(`Could not store that a notice of game ${open.gameId} was read.`, error);

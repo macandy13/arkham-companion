@@ -49,7 +49,8 @@ export async function startGame(
  * names is not in the game exactly once (`AbilityEffectSkipped`), a card effect on an
  * investigator's own cards, which the game doesn't hold (`CommandDeferred` a card asked for), or
  * an investigator's part of the upkeep (the rules' deferred draw of step 4.4, around which the
- * dialog adds readying their cards and discarding down to their hand size).
+ * dialog adds readying their cards and discarding down to their hand size), or, as the scenario
+ * starts, an investigator's opening hand with its mulligan (setup step 7).
  */
 export type SkippedEffect =
   | {
@@ -68,6 +69,13 @@ export type SkippedEffect =
       /** The name of the investigator whose cards it is about. */
       readonly investigator: string;
       readonly command: PlayerCardCommand;
+    }
+  | {
+      readonly kind: 'openingHand';
+      /** The investigator who draws it. */
+      readonly investigatorId: InvestigatorId;
+      /** The name of that investigator. */
+      readonly investigator: string;
     }
   | {
       readonly kind: 'upkeep';
@@ -89,6 +97,12 @@ export function skippedEffects(
   const nameOf = (code: CardCode) => ctx.cards.get(code)?.name ?? code;
   return events.flatMap((event): SkippedEffect[] => {
     switch (event.type) {
+      case 'ScenarioStarted':
+        return event.investigators.map(({ id, name }) => ({
+          kind: 'openingHand',
+          investigatorId: id,
+          investigator: name,
+        }));
       case 'AbilityEffectSkipped': {
         const card = state.cards[event.cardId];
         return [
@@ -363,13 +377,15 @@ function stepNotices(
 
 /**
  * The notices of `table`'s last step, worked out again from its log: the board before that step is
- * the log without its undo group. The scenario start has none, as nobody took it. After an undo,
- * the step before is the last one, so its notices come back too, unless the players dismissed them.
+ * the log without its undo group. When that step is the scenario start, they are the start's
+ * (`startNotices`). After an undo, the step before is the last one, so its notices come back too,
+ * unless the players dismissed them.
  */
 function lastStepNotices(ctx: ScenarioContext, table: PlayTable): StepNotices {
-  if (!table.canUndo) return { skipped: [], drawn: [] };
   const { kept, removed } = undoLastGroup(table.entries);
   const [first] = removed;
+  if (!table.canUndo || removed.some(({ event }) => event.type === 'ScenarioStarted'))
+    return startNotices(ctx, table);
   if (first === undefined) return { skipped: [], drawn: [] };
   return stepNotices(
     first.commandId,
@@ -378,6 +394,21 @@ function lastStepNotices(ctx: ScenarioContext, table: PlayTable): StepNotices {
     table,
     removed.map((entry) => entry.event),
   );
+}
+
+/**
+ * The notices of the scenario start, `table`'s last step: the opening hands it asks for, under the
+ * start's step, so dismissing them once is for good. An imported game holds all its steps in one
+ * with the start, but past its setup its players drew their hands long ago.
+ */
+function startNotices(ctx: ScenarioContext, table: PlayTable): StepNotices {
+  const start = table.entries.find(({ event }) => event.type === 'ScenarioStarted');
+  if (start === undefined || table.state.meta.phase !== 'setup') return { skipped: [], drawn: [] };
+  return {
+    step: start.commandId,
+    skipped: skippedEffects(ctx, table.state, [start.event]),
+    drawn: [],
+  };
 }
 
 /**

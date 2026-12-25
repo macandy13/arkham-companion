@@ -99,7 +99,7 @@ export const theForgottenAgeTexts = {
         canteenClue:
           'Jeder Ermittler mit einer Feldflasche beginnt dieses Szenario mit 1 Hinweis aus dem Vorrat.',
         reachedActTwo:
-          'Ihr habt Akt 2 schon erreicht: Rückt Akt 1 sofort vor, sodass seine andere Seite, Die geflügelte Schlange, an der Mündung von K’n-yan im Spiel ist.',
+          'Ihr habt Akt 2 schon erreicht: Rückt Akt 1 sofort vor, sodass seine andere Seite, Die geflügelte Schlange, im Maul von K’n-yan im Spiel ist.',
       },
       resolution: {
         poisoned:

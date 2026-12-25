@@ -95,6 +95,30 @@ describe('InvestigatorBar', () => {
     expect(within(panel('alder')).getByTitle('Resources').textContent).toBe('Res.');
   });
 
+  it('shows the skull key alder controls beside where they are, and no key on brook', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, { locationId: study })
+        .withInvestigator(brook, { locationId: study })
+        .withSetAsideKeys(['skull']),
+    );
+    table.play({
+      type: 'MoveKey',
+      key: 'skull',
+      to: { kind: 'investigator', investigatorId: alder },
+    });
+
+    render(
+      <PlayingOn table={table}>
+        <InvestigatorBar board={table.board} />
+      </PlayingOn>,
+    );
+
+    expect(within(panel('alder')).getByRole('img', { name: 'Skull key' })).toBeTruthy();
+    expect(within(panel('brook')).queryByRole('img', { name: 'Skull key' })).toBeNull();
+  });
+
   it.each([
     { stat: 'Health', name: '4/7', left: '4', pips: 7, greyed: 3 },
     { stat: 'Sanity', name: '5/6', left: '5', pips: 6, greyed: 1 },

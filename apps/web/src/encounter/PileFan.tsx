@@ -21,7 +21,8 @@ export function PileFan({
   label,
   onOpen,
 }: {
-  pile: HeaderPileKind;
+  /** Names the pile for the styles; `secondDiscard` is the second encounter deck's discard pile. */
+  pile: HeaderPileKind | 'secondDiscard';
   cards: readonly EncounterCardView[];
   value: number;
   label: string;
