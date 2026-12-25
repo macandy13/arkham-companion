@@ -32,6 +32,7 @@ export const DEFAULT_PACKS = [
   'sha',
   'rttfa',
   'dwl',
+  'tmm',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */

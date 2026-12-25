@@ -37,4 +37,10 @@ export const DUNWICH_STORY = {
   rescuedFrancisMorgan: 'rescuedFrancisMorgan',
   /** "Naomi has the investigators' back." (The House Always Wins, R3). */
   naomiHasTheInvestigatorsBack: 'naomiHasTheInvestigatorsBack',
+  /** "The investigators failed to recover the Necronomicon." (The Miskatonic Museum, no resolution). */
+  failedToRecoverTheNecronomicon: 'failedToRecoverTheNecronomicon',
+  /** "The investigators destroyed the Necronomicon." (The Miskatonic Museum, R1). */
+  destroyedTheNecronomicon: 'destroyedTheNecronomicon',
+  /** "The investigators took custody of the Necronomicon." (The Miskatonic Museum, R2). */
+  tookCustodyOfTheNecronomicon: 'tookCustodyOfTheNecronomicon',
 } as const;

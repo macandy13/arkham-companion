@@ -469,3 +469,15 @@ export {
 } from './the_house_always_wins/cards';
 export { theHouseAlwaysWins } from './the_house_always_wins/scenario';
 export { theHouseAlwaysWinsResolutions } from './the_house_always_wins/resolutions';
+export {
+  EXHIBIT_DECK,
+  EXHIBIT_HALLS,
+  MISKATONIC_MUSEUM_CODES,
+  MISKATONIC_MUSEUM_RESOLUTIONS,
+  MISKATONIC_MUSEUM_SETS,
+  MUSEUM,
+  theMiskatonicMuseumCardDefs,
+  theMiskatonicMuseumCards,
+} from './the_miskatonic_museum/cards';
+export { theMiskatonicMuseum } from './the_miskatonic_museum/scenario';
+export { theMiskatonicMuseumResolutions } from './the_miskatonic_museum/resolutions';
