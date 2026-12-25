@@ -888,6 +888,14 @@ function measureOf(
       const to = card === undefined ? undefined : locationOfCard(state, card);
       return to === undefined ? Infinity : distance(ctx, state, from, to);
     }
+    case 'column': {
+      const zone = card?.zone;
+      const at =
+        zone?.kind === 'location'
+          ? state.board.maps[zone.mapId]?.layout[id as InstanceId]
+          : undefined;
+      return at?.column ?? Infinity;
+    }
     case 'stat':
       return investigatorMeasure(
         ctx,
