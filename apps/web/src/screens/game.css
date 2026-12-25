@@ -471,6 +471,18 @@
   visibility: hidden;
 }
 
+/*
+ * A dialog that shows its card whole (`data-whole`: the agenda's or act's details) shows the
+ * picture over the drawing in every theme, once it has loaded, as the card pictures theme does.
+ */
+#board > header [data-whole] [data-card][data-picture] > img {
+  visibility: visible;
+}
+
+#board > header [data-whole] [data-picture] > :is([data-part='name'], [data-part='text']) {
+  visibility: hidden;
+}
+
 /* The name is the keyboard's way into the full card, so its focus ring shows over the picture. */
 :root[data-card-theme='pictures'] #board > header [data-picture] > h2:has(:focus-visible) {
   opacity: 1;

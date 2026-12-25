@@ -196,6 +196,7 @@ export function BookDetails({
       hosted={hosted}
       name="book"
       card={card}
+      whole
       drawn={
         <CardFace kind={kind} image={card.image} set={card.encounterSet} threshold={threshold}>
           {/* Inside the card's button, so its name is no second heading; the page's title is. */}

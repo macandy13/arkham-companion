@@ -81,6 +81,7 @@ export function DetailsDialog({
   name,
   card,
   drawn,
+  whole,
   actor,
   kicker,
   title,
@@ -93,7 +94,10 @@ export function DetailsDialog({
   card?: CardFaceView;
   onClose: () => void;
   children: ReactNode;
-} & Pick<ComponentProps<typeof CardDialog>, 'name' | 'drawn' | 'actor' | 'kicker' | 'title'>) {
+} & Pick<
+  ComponentProps<typeof CardDialog>,
+  'name' | 'drawn' | 'whole' | 'actor' | 'kicker' | 'title'
+>) {
   const { t } = useTranslation();
   // Lowered belongs to one decision, so the next opens raised, as the screen's dialog does.
   const [loweredFor, setLoweredFor] = useState<DecisionId>();
@@ -105,6 +109,7 @@ export function DetailsDialog({
         name={name}
         {...(card ? { card } : {})}
         drawn={drawn}
+        whole={whole}
         {...(actor ? { actor } : {})}
         kicker={kicker}
         title={title}
@@ -122,6 +127,7 @@ export function DetailsDialog({
       name="decision"
       {...(shown ? { card: shown } : {})}
       drawn={own ? drawn : undefined}
+      whole={own && whole}
       {...decisionHeading(t, board, view)}
       onCancel={(event) => event.preventDefault()}
       lowered={loweredFor === id}
