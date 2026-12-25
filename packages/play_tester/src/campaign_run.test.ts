@@ -10,6 +10,7 @@ import {
 } from '@arkham/engine';
 import {
   childrenOfBlood,
+  heartOfTheEldersPartOne,
   nightOfTheZealot,
   returnToTheDevourerBelow,
   returnToTheGathering,
@@ -17,11 +18,18 @@ import {
   returnToTheNightOfTheZealot,
   rolandBanks,
   theDevourerBelow,
+  theForgottenAge,
   theGathering,
   theMidnightMasks,
   wendyAdams,
 } from '@arkham/scenarios';
-import { campaignRunsFrom, playCampaign, replaceTheFallen, type CampaignRun } from './campaign_run';
+import {
+  campaignRunsFrom,
+  MAX_REPLAYS,
+  playCampaign,
+  replaceTheFallen,
+  type CampaignRun,
+} from './campaign_run';
 import { scenarioContext, seatedInvestigator, SeededRandom, type Run } from './run';
 
 const roland = cardName('Roland Banks');
@@ -143,6 +151,33 @@ describe('playing the Return to the Night of the Zealot campaign', () => {
     expect(played.games.map(({ finding }) => finding)).toEqual([undefined, undefined, undefined]);
     expect(played.result).toBeDefined();
     expect(played.logFinding).toBeUndefined();
+  });
+});
+
+describe('a scenario the team keeps replaying', () => {
+  /**
+   * The Forgotten Age on Standard for Roland Banks alone, wild play: the seed is one where he never
+   * gets through Heart of the Elders, Part 1 (CI's smoke run hung on it). Should the bot get through
+   * one day, pick another seed that keeps it stuck.
+   */
+  const run: CampaignRun = {
+    campaign: theForgottenAge.id,
+    difficulty: 'standard',
+    seats: [roland],
+    style: 'wild',
+    seed: 1515984730,
+  };
+  const played = playCampaign(run);
+
+  it('stops the campaign with no finding once Heart of the Elders, Part 1 is due a fourth time', () => {
+    expect(played.stoppedReplaying).toBe(heartOfTheEldersPartOne.id);
+    expect(played.games.slice(-MAX_REPLAYS).map(({ run: game }) => game.scenario)).toEqual([
+      heartOfTheEldersPartOne.id,
+      heartOfTheEldersPartOne.id,
+      heartOfTheEldersPartOne.id,
+    ]);
+    expect(played.logFinding).toBeUndefined();
+    expect(played.result).toBeUndefined();
   });
 });
 
