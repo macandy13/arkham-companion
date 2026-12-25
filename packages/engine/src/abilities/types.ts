@@ -161,6 +161,14 @@ export type WindowEvent =
    */
   | { on: 'enteredPlay' }
   /**
+   * The card, not itself a location, came to a location it was not at before, heard by the card
+   * and naming that location: it moved there (`CardMoved`, a hunter's step), was put into play
+   * there (a spawn: our reading of "enters"), or was engaged with an investigator who moved there
+   * (`InvestigatorMoved`), as an engaged enemy is at its investigator's location. "Forced – After
+   * Witness of Chaos enters a location: Place 1 breach on that location."
+   */
+  | { on: 'enteredLocation' }
+  /**
    * Tokens of `token` were placed on the card (`TokensChanged` with a positive delta): for an
    * objective on the card's own tokens ("If there are 2 clues per investigator on this Act,
    * advance", `whenTokensOnSelf`), which checks the count with a `valueOf` condition on the card's `tokens`. Names
