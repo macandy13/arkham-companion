@@ -330,3 +330,23 @@ export {
 } from './the_depths_of_yoth/cards';
 export { depthsOfYothResolutions } from './the_depths_of_yoth/resolutions';
 export { YOTH, theDepthsOfYoth } from './the_depths_of_yoth/scenario';
+export {
+  SHATTERED_AEONS_CODES,
+  SHATTERED_AEONS_RESOLUTIONS,
+  SHATTERED_AEONS_SETS,
+  shatteredAeonsCardDefs,
+  shatteredAeonsCards,
+  shatteredAeonsOwnCardDefs,
+} from './shattered_aeons/cards';
+export { shatteredAeonsResolutions } from './shattered_aeons/resolutions';
+export { NKAI, shatteredAeons } from './shattered_aeons/scenario';
+export {
+  TURN_BACK_TIME_CODES,
+  TURN_BACK_TIME_RESOLUTIONS,
+  TURN_BACK_TIME_SETS,
+  turnBackTimeCardDefs,
+  turnBackTimeCards,
+  turnBackTimeOwnCardDefs,
+} from './turn_back_time/cards';
+export { turnBackTimeResolutions } from './turn_back_time/resolutions';
+export { turnBackTime } from './turn_back_time/scenario';

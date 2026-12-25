@@ -1,13 +1,15 @@
 import { stripTrailingDot } from '@arkham/util';
 import type { Ability } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
+import type { PlaceBreachesAtRandom } from './commands';
+import type { CosmosInstruction } from './cosmos';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
 import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } from './ids';
 import type { Keyword, KeywordGrant } from './keywords';
 import type { CardFilter } from './lookup';
 import type { ScenarioDefinition } from './scenario';
-import type { SkillName, SkillTest, SkillValues, TestedAction } from './state';
+import type { SkillName, SkillTest, SkillValues, TestedAction, TokenKind } from './state';
 import { CommandRejected } from './rejection';
 import { parsePrey, type PreyInstruction } from './prey_instruction';
 import { parseSpawn, type SpawnInstruction } from './spawn_instruction';
@@ -73,6 +75,9 @@ export interface ScaledValue {
   readonly fixed: number;
   readonly perInvestigator: number;
 }
+
+/** What an agenda does instead of taking doom (`CardStats.doomInstead`). */
+export type DoomReplacement = PlaceBreachesAtRandom;
 
 /** The total of a `ScaledValue` for `playerCount` investigators. */
 export function resolveValue(value: ScaledValue, playerCount: number): number {
@@ -194,6 +199,34 @@ export interface CardStats {
    * doom on every other card still goes (`doomRemoval`).
    */
   keepsLocationDoom?: true;
+  /**
+   * An agenda that leaves the doom on enemies as it advances: "Do not remove doom from enemies when
+   * this agenda advances" (Before the Black Throne's agendas, so the doom on Azathoth grows towards
+   * its end of the world). The doom on every other card still goes (`doomRemoval`).
+   */
+  keepsEnemyDoom?: true;
+  /**
+   * A last agenda after which the scenario goes on: "There is no longer an agenda deck, but the
+   * scenario is not over. Until the end of the scenario, doom that would be placed on the current
+   * agenda is instead placed on Azathoth" (Before the Black Throne's The Final Countdown). Its
+   * advance needs no resolution (`completeAdvance`), and doom for "the current agenda" then goes
+   * on the copy of `doomOn` in play (`handleMoveTokens`).
+   */
+  goesOnWithoutAgenda?: { doomOn: CardCode };
+  /**
+   * An agenda that takes no doom: "Forced – When doom would be placed on this agenda: Instead, …"
+   * (In the Clutches of Chaos: breaches on random locations). Any doom moved onto it stays where it
+   * was and this command resolves in its place (`MoveTokens`); a correction by hand still puts doom
+   * on it. A field rather than an ability because the engine has no "would" window to trigger in.
+   */
+  doomInstead?: DoomReplacement;
+  /**
+   * Only on acts: the tokens it hands on as it advances ("When this act advances, move
+   * all of the breaches on it to the next act", In the Clutches of Chaos's acts 1). They go onto
+   * the card that becomes current in its place (`completeAdvance`), once its reverse side has
+   * resolved, as the next card is not in play before that; none when no card follows.
+   */
+  passesTokensOn?: readonly TokenKind[];
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */
@@ -267,6 +300,12 @@ export interface CardStats {
    * it connects nothing.
    */
   connectsAdjacent?: true;
+  /**
+   * The "Cosmos –" instruction of a location of Before the Black Throne's Cosmos: where it enters
+   * play when drawn from there (`DrawFromCosmos`, `cosmosPositions`). Read only then: a Cosmos
+   * location put into play any other way goes where the players or the card say.
+   */
+  cosmos?: CosmosInstruction;
   /** The card's forced abilities as data (architecture "Triggers and card effects"); none when absent. */
   abilities?: readonly Ability[];
   /** The card's action abilities ("[action]: …"), taken with `UseCardAction`; none when absent. */

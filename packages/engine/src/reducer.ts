@@ -3,7 +3,7 @@ import { withoutModifiersEndingAt, withoutModifiersOn } from './lasting_modifier
 import { currentUse } from './usage_limits';
 import { takenNow } from './action_costs';
 import { attackPrompt } from './forced_attacks';
-import { withoutFirst, withoutKey } from '@arkham/util';
+import { mapValues, withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
 import {
   withoutRemindersEndingAt,
@@ -30,6 +30,7 @@ import type {
   Event,
   LayoutCellSet,
   EmptySpacePlaced,
+  MapLayoutShifted,
   EmptySpaceRemoved,
   LocationPutInFrontOf,
   LocationExplored,
@@ -42,7 +43,7 @@ import type {
   CurrentCardChanged,
 } from './events';
 import type { CardCode, InstanceId } from './ids';
-import { sameCell, type GameMap } from './map';
+import { sameCell, type GameMap, type GridCell } from './map';
 import { seedRng } from './rng';
 import { withTokenDelta } from './tokens';
 import {
@@ -119,6 +120,13 @@ export function apply(state: GameState, event: Event): GameState {
             sequence: (state.meta.lastRandomPick?.sequence ?? 0) + 1,
           },
         },
+      };
+    case 'LocationsPickedAtRandom':
+      return { ...state, meta: { ...state.meta, rngState: event.rngState } };
+    case 'IncursionResolved':
+      return {
+        ...state,
+        meta: { ...state.meta, incursions: [...(state.meta.incursions ?? []), event.locationId] },
       };
     case 'ScenarioCounterChanged': {
       const others = (state.counters ?? []).filter(({ name }) => name !== event.name);
@@ -198,6 +206,8 @@ export function apply(state: GameState, event: Event): GameState {
     case 'EmptySpacePlaced':
     case 'EmptySpaceRemoved':
       return applyEmptySpace(state, event);
+    case 'MapLayoutShifted':
+      return applyMapLayoutShifted(state, event);
     case 'LocationPutInFrontOf':
       return applyLocationPutInFrontOf(state, event);
     case 'LocationExplored':
@@ -264,7 +274,10 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         meta: {
-          ...withoutRemindersEndingAt(withoutKey(state.meta, 'agendaAdvanceHeld'), 'phase'),
+          ...withoutRemindersEndingAt(
+            withoutKey(withoutKey(state.meta, 'agendaAdvanceHeld'), 'incursions'),
+            'phase',
+          ),
           phase: event.phase,
           round: event.round,
           steps: event.steps,
@@ -613,6 +626,30 @@ function applyEmptySpace(state: GameState, e: EmptySpacePlaced | EmptySpaceRemov
   return {
     ...state,
     board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, emptySpace } } },
+  };
+}
+
+function applyMapLayoutShifted(state: GameState, e: MapLayoutShifted): GameState {
+  const map = state.board.maps[e.mapId];
+  if (!map) return state;
+  const shifted = (cell: GridCell): GridCell => ({
+    column: cell.column + e.by.column,
+    row: cell.row + e.by.row,
+  });
+  const layout = mapValues(map.layout, shifted);
+  return {
+    ...state,
+    board: {
+      ...state.board,
+      maps: {
+        ...state.board.maps,
+        [e.mapId]: {
+          ...map,
+          layout,
+          ...(map.emptySpace === undefined ? {} : { emptySpace: map.emptySpace.map(shifted) }),
+        },
+      },
+    },
   };
 }
 

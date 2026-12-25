@@ -1,3 +1,4 @@
+import { handlePlaceBreachesAtRandom, handleResolveIncursion } from './breaches';
 import { handleGiveKeys, handleMoveKey, handlePlaceRandomKey, handleTakeKeys } from './handle_keys';
 import { handleModify } from './lasting_modifiers';
 import type { EngineContext } from './cards';
@@ -22,6 +23,7 @@ import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './remi
 import { readyEnemyEngagements } from './engagement';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import { handlePickAtRandom } from './handle_random';
+import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
 import { handleRecordCampaignStory } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
@@ -343,6 +345,8 @@ const COMMAND_SPECS: CommandSpecs = {
   ShuffleScenarioDeck: { handle: (_ctx, state, cmd) => handleShuffleScenarioDeck(state, cmd) },
   MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd) },
   PlaceRandomKey: { handle: (_ctx, state, cmd) => handlePlaceRandomKey(state, cmd) },
+  PlaceBreachesAtRandom: { handle: handlePlaceBreachesAtRandom },
+  ResolveIncursion: { handle: handleResolveIncursion },
   TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd) },
   GiveKeys: { handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd), provokes: asAction },
   EngageReadyEnemies: { handle: readyEnemyEngagements },
@@ -353,6 +357,8 @@ const COMMAND_SPECS: CommandSpecs = {
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
   // A treachery an exploration draws is placed like any drawn card once its revelation resolved.
   Explore: { handle: handleExplore, continueWith: placeDrawnCard },
+  DrawFromCosmos: { handle: handleDrawFromCosmos },
+  ConnectFromCosmos: { handle: handleConnectFromCosmos },
   CoverLocation: { handle: handleCoverLocation },
   UncoverLocation: { handle: handleUncoverLocation },
   DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },

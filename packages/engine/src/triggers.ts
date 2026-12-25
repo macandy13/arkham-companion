@@ -52,7 +52,7 @@ export function triggeredSteps(
     if (next.meta.ended) break;
     if (leadLeft(state, event)) pending.push(() => [{ kind: 'newLeadInvestigator' }]);
     pending.push(
-      ...windowsOpenedBy(next, event, events).map(
+      ...windowsOpenedBy(ctx, next, event, events).map(
         (opened) => (after: GameState) => abilitySteps(ctx, after, opened),
       ),
     );

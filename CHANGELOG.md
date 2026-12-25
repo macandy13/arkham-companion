@@ -2,6 +2,53 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.79](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.78...arkham-companion-v0.1.79) (2026-12-25)
+
+
+### Features
+
+* **engine:** adjacent connections and empty space for the Cosmos (MC8.3a) ([#2325](https://github.com/macandy13/arkham-companion/issues/2325)) ([07f59dd](https://github.com/macandy13/arkham-companion/commit/07f59dd6747f30d61c29fd22dd74ecf2ea721520))
+* **engine:** agendas that keep the doom on enemies (MC8.17d) ([#2334](https://github.com/macandy13/arkham-companion/issues/2334)) ([63c182d](https://github.com/macandy13/arkham-companion/commit/63c182ddc06da9a6fd8c53973678054cff81169f))
+* **engine:** all doom in play gathers on Azathoth and the grid stays connected after The Final Countdown (MC8.17f) ([#2339](https://github.com/macandy13/arkham-companion/issues/2339)) ([0b5ba6b](https://github.com/macandy13/arkham-companion/commit/0b5ba6bfd2b51c0204cc966529d81697b08b0afa))
+* **engine:** an act hands its breaches on to the next act (MC8.16e) ([#2314](https://github.com/macandy13/arkham-companion/issues/2314)) ([7a896f0](https://github.com/macandy13/arkham-companion/commit/7a896f0b8d3efbe8cc9c8dfb336c53b09bb1d061))
+* **engine:** an act its reverse side placed stays there (MC6.13c1) ([#2350](https://github.com/macandy13/arkham-companion/issues/2350)) ([0908ac9](https://github.com/macandy13/arkham-companion/commit/0908ac98c531a515e677594251688941fad50863))
+* **engine:** breach tokens (MC8.15) ([#2302](https://github.com/macandy13/arkham-companion/issues/2302)) ([512b495](https://github.com/macandy13/arkham-companion/commit/512b49592cf8763f6b611b8841979942bc19682d))
+* **engine:** breaches and incursions resolve themselves (MC8.16a) ([#2310](https://github.com/macandy13/arkham-companion/issues/2310)) ([58c4448](https://github.com/macandy13/arkham-companion/commit/58c4448336cf39da6cae7a7db692688572534d50))
+* **engine:** campaign log condition asking all of several (MC8.13e) ([#2276](https://github.com/macandy13/arkham-companion/issues/2276)) ([1b90771](https://github.com/macandy13/arkham-companion/commit/1b90771030f4b2e9b65222e0e1c335d3c954814a))
+* **engine:** count empty space in the distance between Cosmos locations (MC8.3d) ([#2328](https://github.com/macandy13/arkham-companion/issues/2328)) ([2c22526](https://github.com/macandy13/arkham-companion/commit/2c22526da3dfb4bdeae8a74a8715425d24c9943a))
+* **engine:** draw locations from the Cosmos (MC8.3b) ([#2326](https://github.com/macandy13/arkham-companion/issues/2326)) ([059bd53](https://github.com/macandy13/arkham-companion/commit/059bd531bb42d267e7606f5c0173878eb1921c52))
+* **engine:** flip an act back over as it advances (MC6.12c) ([#2292](https://github.com/macandy13/arkham-companion/issues/2292)) ([2821f4e](https://github.com/macandy13/arkham-companion/commit/2821f4eb080b0195acbeae051b6dee8ba252b54e))
+* **engine:** grant a keyword to the copies of one card (MC6.11a2) ([#2263](https://github.com/macandy13/arkham-companion/issues/2263)) ([a0cf402](https://github.com/macandy13/arkham-companion/commit/a0cf4026859e1f466b4d0240d7c7de296224e3b5))
+* **engine:** log condition comparing two chaos token counts (MC6.13a) ([#2347](https://github.com/macandy13/arkham-companion/issues/2347)) ([00224e3](https://github.com/macandy13/arkham-companion/commit/00224e3fc74c12d30d6cab48eb760acf391d25a0))
+* **engine:** play a scenario in another investigator body (MC6.11a) ([#2260](https://github.com/macandy13/arkham-companion/issues/2260)) ([8d8ff6b](https://github.com/macandy13/arkham-companion/commit/8d8ff6bbd958ca27025b4212ba6902fb4ef5fc67))
+* **engine:** play goes on after the last agenda (MC8.17e) ([#2336](https://github.com/macandy13/arkham-companion/issues/2336)) ([f82904f](https://github.com/macandy13/arkham-companion/commit/f82904fbd550526e632caa0fe48df22da4137f2f))
+* **engine:** scenario counters in setup and card effects (MC6.12a) ([#2286](https://github.com/macandy13/arkham-companion/issues/2286)) ([ab62232](https://github.com/macandy13/arkham-companion/commit/ab62232d0da498c84429fedb97d59cf1b496377a))
+* **engine:** set aside an enemy whose spawn text the app can't read (MC6.12g) ([#2308](https://github.com/macandy13/arkham-companion/issues/2308)) ([89ffa26](https://github.com/macandy13/arkham-companion/commit/89ffa26be2d17fb01ff5d2113beb69f5eaebf75b))
+* **engine:** set aside the random locations not picked (MC8.14e) ([#2290](https://github.com/macandy13/arkham-companion/issues/2290)) ([6deb1ff](https://github.com/macandy13/arkham-companion/commit/6deb1ff2d624b0a8787352f968095f92b0f964da))
+* **engine:** setup condition for a standalone game (MC6.12f) ([#2301](https://github.com/macandy13/arkham-companion/issues/2301)) ([c5b50b0](https://github.com/macandy13/arkham-companion/commit/c5b50b0c3a74c2b79c408315e515b8fc7e13f8ec))
+* **engine:** setup keeps a random part of a deck and sets the rest aside (MC6.12d) ([#2294](https://github.com/macandy13/arkham-companion/issues/2294)) ([50ac6e2](https://github.com/macandy13/arkham-companion/commit/50ac6e2e705c4afb30a50f83b260d5b56cbba37a))
+* **engine:** setup step removeFromGame (MC6.12b) ([#2289](https://github.com/macandy13/arkham-companion/issues/2289)) ([dc5df15](https://github.com/macandy13/arkham-companion/commit/dc5df15208d7302bd0421dbeef0023fe26f7dc78))
+* **engine:** setup steps for the Cosmos grid (MC8.17a) ([#2332](https://github.com/macandy13/arkham-companion/issues/2332)) ([af9e3eb](https://github.com/macandy13/arkham-companion/commit/af9e3eb98ddfb1049cb4a542db22510613d43d3d))
+* **scenarios:** add The Darkness interlude (MC6.12h) ([#2313](https://github.com/macandy13/arkham-companion/issues/2313)) ([a710c7f](https://github.com/macandy13/arkham-companion/commit/a710c7f342b5605828de0767e09a159fe0a85523))
+* **scenarios:** import For the Greater Good (MC8.13a) ([#2273](https://github.com/macandy13/arkham-companion/issues/2273)) ([e5a9d67](https://github.com/macandy13/arkham-companion/commit/e5a9d67fa638456afa4295c81503e1f505e05ed2))
+* **scenarios:** import Shattered Aeons (MC6.13b) ([#2348](https://github.com/macandy13/arkham-companion/issues/2348)) ([36c7d2d](https://github.com/macandy13/arkham-companion/commit/36c7d2dbd6a12aa10e7e4761efd1e1fed7c080c8))
+* **scenarios:** import The City of Archives (MC6.11b) ([#2270](https://github.com/macandy13/arkham-companion/issues/2270)) ([7a86145](https://github.com/macandy13/arkham-companion/commit/7a8614582e5878782b765da6c10ceb801d19b964))
+* **scenarios:** import The Depths of Yoth (MC6.12e) ([#2309](https://github.com/macandy13/arkham-companion/issues/2309)) ([3426768](https://github.com/macandy13/arkham-companion/commit/34267687d8c6ca51a0636772666d1a8e29fcd7a7))
+* **scenarios:** import Turn Back Time (MC6.13c) ([#2351](https://github.com/macandy13/arkham-companion/issues/2351)) ([ec12090](https://github.com/macandy13/arkham-companion/commit/ec1209051137f3dc4f6e19714b77b4ece394df60))
+* **scenarios:** The Inner Circle interlude (MC8.13b) ([#2278](https://github.com/macandy13/arkham-companion/issues/2278)) ([d49c1cb](https://github.com/macandy13/arkham-companion/commit/d49c1cb4e1419bae4a60f4c1a887b3308a6dd084))
+* **scenarios:** the point of no return before Union and Disillusion (MC8.14c) ([#2285](https://github.com/macandy13/arkham-companion/issues/2285)) ([d3129fb](https://github.com/macandy13/arkham-companion/commit/d3129fbbaec917c941e5a813ee5ff65137c59e4a))
+* **scenarios:** the Those Held Captive interlude (MC6.11c) ([#2274](https://github.com/macandy13/arkham-companion/issues/2274)) ([fa334e1](https://github.com/macandy13/arkham-companion/commit/fa334e1681ea15503477908706ad0f4310b0d313))
+
+
+### Bug fixes
+
+* **play_tester:** a game whose agenda prints no doom threshold has no round deadline (MC8.17g) ([#2342](https://github.com/macandy13/arkham-companion/issues/2342)) ([4742920](https://github.com/macandy13/arkham-companion/commit/47429202749b74c452c03b1bb8524ba2b0e4f9b3))
+
+
+### Documentation
+
+* For the Greater Good playtest checklist (MC8.13c) ([#2279](https://github.com/macandy13/arkham-companion/issues/2279)) ([2ed5c4a](https://github.com/macandy13/arkham-companion/commit/2ed5c4a33b2638247eff90f1e77ff8afe3474cc6))
+
 ## [0.1.78](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.77...arkham-companion-v0.1.78) (2026-12-24)
 
 

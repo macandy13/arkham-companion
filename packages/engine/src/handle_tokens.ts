@@ -1,7 +1,9 @@
 import { isPositiveInteger } from '@arkham/util';
+import { isLocationInPlay } from './board';
+import { handlePlaceBreachesAtRandom, placeBreachEvents } from './breaches';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, TokenHolder } from './commands';
-import { isInPlay } from './doom';
+import { doomGatheredOn, isInPlay } from './doom';
 import { defeatedByDamage } from './enemies';
 import { woundEvents } from './elimination';
 import type { DecisionRequested, Event } from './events';
@@ -33,7 +35,11 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   if ((cmd.to === 'currentAgenda' || cmd.from === 'currentAgenda') && agendas.length > 1)
     return whichAgenda(ctx, state, cmd, agendas);
   const from = resolveHolder(state, cmd.from, cmd.token);
-  const to = resolveHolder(state, cmd.to, cmd.token);
+  const to = resolveHolder(
+    state,
+    doomHolderWithoutAgenda(ctx, state, cmd.to, cmd.token),
+    cmd.token,
+  );
   const wanted = wantedAmount(state, cmd, to);
   if (wanted !== 'all') {
     const upTo = typeof cmd.amount === 'object' && 'upTo' in cmd.amount;
@@ -43,6 +49,16 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   const held = heldBy(state, from, cmd.token);
   const moved = wanted === 'all' ? held : Math.min(wanted, held);
   if (moved === 0 || to.kind === 'absent' || sameHolder(from, to)) return [];
+  const doomInstead =
+    to.kind === 'card' && cmd.token === 'doom'
+      ? cardStats(ctx.cards, to.card.code).doomInstead
+      : undefined;
+  if (doomInstead !== undefined) return handlePlaceBreachesAtRandom(ctx, state, doomInstead);
+  if (cmd.token === 'breach' && to.kind === 'card' && isLocationInPlay(state, to.card.id))
+    return [
+      ...changed(from, 'breach', -moved),
+      ...placeBreachEvents(ctx, state, to.card.id, moved),
+    ];
   if (to.kind === 'card' && !canHold(ctx, state, to.card, cmd.token, from.kind === 'pool'))
     return [];
   if (to.kind === 'investigator' && (cmd.token === 'damage' || cmd.token === 'horror')) {
@@ -87,6 +103,23 @@ function whichAgenda(
       commands: [{ ...cmd, from: named(cmd.from, id), to: named(cmd.to, id) }],
     })),
   });
+}
+
+/**
+ * Where doom for "the current agenda" goes once the agenda deck has run out and the scenario goes
+ * on: onto the card its last agenda names ("doom that would be placed on the current agenda is
+ * instead placed on Azathoth", `CardStats.goesOnWithoutAgenda`). Every other holder, and doom
+ * while an agenda is current, stays as it is.
+ */
+function doomHolderWithoutAgenda(
+  ctx: EngineContext,
+  state: GameState,
+  holder: TokenHolder,
+  token: TokenKind,
+): TokenHolder {
+  if (holder !== 'currentAgenda' || token !== 'doom') return holder;
+  const instead = doomGatheredOn(ctx, state);
+  return instead ? { card: instead.id } : holder;
 }
 
 function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind): ResolvedHolder {

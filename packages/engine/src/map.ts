@@ -93,6 +93,8 @@ export interface MapSpec {
   visible?: boolean;
   connections?: readonly Edge[];
   layout?: Readonly<Record<InstanceId, GridCell>>;
+  /** The cells holding empty space from the start (`GameMap.emptySpace`). */
+  emptySpace?: readonly GridCell[];
 }
 
 /** A location placed on a map, in its layout cell when it has one. */
@@ -113,12 +115,26 @@ export function createMap(spec: MapSpec): GameMap {
     visible: spec.visible ?? true,
     connections: [...(spec.connections ?? [])],
     layout: { ...spec.layout },
+    ...(spec.emptySpace && { emptySpace: [...spec.emptySpace] }),
   };
 }
 
 /** IDs of the locations on map `mapId`, in zone order (empty for an unknown map). */
 export function mapLocations(state: GameState, mapId: MapId): readonly InstanceId[] {
   return state.order[zoneKey({ kind: 'location', mapId })] ?? [];
+}
+
+/** The location of map `mapId` drawn in cell `at`, if one is. */
+export function locationAtCell(
+  state: GameState,
+  mapId: MapId,
+  at: GridCell,
+): InstanceId | undefined {
+  const layout = state.board.maps[mapId]?.layout ?? {};
+  return mapLocations(state, mapId).find((id) => {
+    const cell = layout[id];
+    return cell !== undefined && sameCell(cell, at);
+  });
 }
 
 /** The locations on every map, the maps in the order the scenario declared them, each in map order. */

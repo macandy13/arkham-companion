@@ -2,7 +2,7 @@ import type { ScenarioResolutions } from './campaign/resolution';
 import type { Trait } from './cards';
 import type { CardCode, InvestigatorCode, ScenarioId } from './ids';
 import type { SetupStep } from './setup';
-import type { ChaosToken, Difficulty } from './state';
+import type { ChaosToken, Difficulty, ScenarioTokenKind } from './state';
 import type { EncounterDeckName, ScenarioDeck } from './zone';
 import type { AbilityCondition, AbilityEffect, CountedToken } from './abilities/types';
 
@@ -58,6 +58,12 @@ export interface ScenarioDefinition {
   scenarioDecks?: readonly ScenarioDeck[];
   /** A second encounter deck beside the standard one (The Wages of Sin's spectral deck). */
   secondEncounterDeck?: SecondEncounterDeck;
+  /**
+   * The token kinds of the scenario's own (In the Clutches of Chaos's breaches, on locations and
+   * the current act), which the screen offers to place on locations and acts beside their usual
+   * tokens (`BoardView.scenarioTokens`). Absent for a scenario without any.
+   */
+  scenarioTokens?: readonly ScenarioTokenKind[];
   setup: readonly SetupStep[];
   /**
    * What each resolution writes to the campaign log, which

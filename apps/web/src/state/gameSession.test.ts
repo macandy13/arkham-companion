@@ -11,6 +11,7 @@ import {
   investigatorId,
   instanceId,
   newGame,
+  PlayTable,
   scenario,
   type InvestigatorCard,
   type ScenarioDefinition,
@@ -283,12 +284,24 @@ describe('GameSession on The Gathering', () => {
     expect(reopened.drawnCards.map(({ card }) => card.name)).toEqual(['Dissonant Voices']);
   });
 
-  it('opens a game with no step played yet without notices', async () => {
+  it("opens a game with no step played yet with alder's opening hand and no drawn card", async () => {
     const { store, gameId } = await storedGame('session-no-step-notices-test');
 
     const session = await GameSession.open(store, gameId, ctx);
 
-    expect([session.drawnCards, session.skippedEffects]).toEqual([[], []]);
+    expect([session.drawnCards, session.skippedEffects]).toEqual([
+      [],
+      [{ kind: 'openingHand', investigatorId: investigatorId('alder'), investigator: 'Alder' }],
+    ]);
+  });
+
+  it('opens a game whose opening hands the players dismissed without notices', async () => {
+    const { store, gameId } = await storedGame('session-opening-hands-read-test');
+    await (await GameSession.open(store, gameId, ctx)).dismissNotice('skippedEffects');
+
+    const reopened = await GameSession.open(store, gameId, ctx);
+
+    expect(reopened.skippedEffects).toEqual([]);
   });
 
   it("opens a game whose last step drew nothing without the earlier step's notices", async () => {
@@ -318,6 +331,29 @@ describe('GameSession on The Gathering', () => {
 });
 
 describe('skippedEffects', () => {
+  it('asks alder and daisy for their opening hands as the scenario starts', () => {
+    const southside = instanceId('southside');
+    const alder = investigatorId('alder');
+    const daisy = investigatorId('daisy');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(southside, blankLocation('southside'), { revealed: true })
+        .withInvestigator(alder, { locationId: southside, name: 'Alder Ashcroft' })
+        .withInvestigator(daisy, { locationId: southside, name: 'Daisy Walker' }),
+    );
+
+    const notices = skippedEffects(
+      { cards: cardDbWith(theGatheringCards, []), scenario: theGathering },
+      table.state,
+      table.entries.map(({ event }) => event),
+    );
+
+    expect(notices).toEqual([
+      { kind: 'openingHand', investigatorId: alder, investigator: 'Alder Ashcroft' },
+      { kind: 'openingHand', investigatorId: daisy, investigator: 'Daisy Walker' },
+    ]);
+  });
+
   it('turns the upkeep draw no card asked for into alder’s upkeep at the table', () => {
     const southside = instanceId('southside');
     const alder = investigatorId('alder');

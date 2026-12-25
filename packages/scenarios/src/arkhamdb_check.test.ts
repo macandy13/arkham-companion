@@ -50,6 +50,8 @@ import {
 import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_two_cards';
 import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
+import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
+import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
 // typo can't hide. It needs the cards `pnpm carddata:fetch` caches (never committed), so it runs
@@ -106,6 +108,16 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   [UNION_AND_DISILLUSION_CODES.jeromesGeist]: ['hunter'],
   [UNION_AND_DISILLUSION_CODES.pennysGeist]: ['hunter'],
   [UNION_AND_DISILLUSION_CODES.valentinosGeist]: ['hunter', 'retaliate'],
+  // ArkhamDB has Ichtaca's and Alejandro's text as HTML paragraphs, so their keywords come through
+  // as none.
+  [SHATTERED_AEONS_CODES.ichtaca]: ['hunter', 'retaliate'],
+  [SHATTERED_AEONS_CODES.alejandroVela]: ['alert', 'hunter'],
+  // "Massive." follows the spawn line, which `parseKeywords` reads to the end of the text.
+  [SHATTERED_AEONS_CODES.formlessSpawn]: ['massive'],
+  // A spawn instruction of two sentences, which `parseKeywords` drops.
+  [SHATTERED_AEONS_CODES.temporalDevourer]: [
+    'spawn: farthest [[shattered]] or [[extradimensional]] location. if there are no such locations in play, temporal devourer gains surge',
+  ],
 };
 
 /** `stats` without the keywords the check leaves out for its card (`UNCHECKED_KEYWORDS`). */
@@ -211,7 +223,8 @@ type CheckedPack =
   | 'tbb'
   | 'hote'
   | 'tcoa'
-  | 'tdoy';
+  | 'tdoy'
+  | 'sha';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -383,6 +396,16 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     campaign: 'The Depths of Yoth',
     pack: 'tdoy',
     cards: depthsOfYothOwnCardDefs,
+  },
+  {
+    campaign: 'Shattered Aeons',
+    pack: 'sha',
+    cards: shatteredAeonsOwnCardDefs,
+  },
+  {
+    campaign: 'Turn Back Time',
+    pack: 'sha',
+    cards: turnBackTimeOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
