@@ -76,6 +76,30 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    inTheClutchesOfChaos: {
+      resolution: {
+        anettesFate: {
+          question:
+            'Anette Mason is free of the spirit that possessed her. The investigators must decide:',
+          alone: '“You’ve done enough harm. We’ll handle this from here.”',
+          askForHelp: '“We will need your help to fix this.”',
+          underArrest:
+            '“You are under arrest.” (Only if an investigator has the Detective, Police or Agency trait.)',
+          learnSpells:
+            '“Then teach me how to be stronger.” (Only if an investigator has the Sorcerer, Miskatonic or Scholar trait.)',
+        },
+        sanfordsFate: {
+          question: 'Carl Sanford is defeated. The investigators must decide:',
+          alone: '“You’ve done enough harm. We’ll handle this from here.”',
+          askForHelp: '“We will need your help to fix this.”',
+          underArrest:
+            '“You are under arrest.” (Only if an investigator has the Detective, Police or Agency trait.)',
+          seizeControl:
+            '“You don’t deserve to lead us.” (Only if an investigator has the Sorcerer, Silver Twilight or Cultist trait.)',
+        },
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
@@ -85,6 +109,7 @@ export const theCircleUndoneTexts = {
     theWagesOfSin: 'The Wages of Sin',
     forTheGreaterGood: 'For the Greater Good',
     unionAndDisillusion: 'Union and Disillusion',
+    inTheClutchesOfChaos: 'In the Clutches of Chaos',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -175,6 +200,16 @@ export const theCircleUndoneTexts = {
         yes: 'Carl Sanford possesses the secrets of the universe.',
       },
       anetteMasonIsPossessedByEvil: { yes: 'Anette Mason is possessed by evil.' },
+      continuedAlone: { yes: 'The investigators continued alone.' },
+      askedAnetteForAssistance: { yes: 'The investigators asked Anette for assistance.' },
+      arrestedAnette: { yes: 'The investigators arrested Anette.' },
+      anetteTaughtYouTheSpellsOfOld: { yes: 'Anette taught you the spells of old.' },
+      askedSanfordForAssistance: { yes: 'The investigators asked Sanford for assistance.' },
+      arrestedSanford: { yes: 'The investigators arrested Sanford.' },
+      assumedControlOfTheSilverTwilightLodge: {
+        yes: 'The investigators assumed control of the Silver Twilight Lodge.',
+      },
+      doomDrawsEverCloser: { yes: 'Doom draws ever closer.' },
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
     },

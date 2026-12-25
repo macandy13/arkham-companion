@@ -13,6 +13,7 @@ import { theSecretName } from '../the_secret_name/scenario';
 import { theWagesOfSin } from '../the_wages_of_sin/scenario';
 import { forTheGreaterGood } from '../for_the_greater_good/scenario';
 import { unionAndDisillusion } from '../union_and_disillusion/scenario';
+import { inTheClutchesOfChaos } from '../in_the_clutches_of_chaos/scenario';
 import { theInnerCircle } from './inner_circle';
 import { thePointOfNoReturn } from './point_of_no_return';
 import { thePriceOfProgress } from './price_of_progress';
@@ -73,7 +74,8 @@ const chooseYourFate: InterludeDefinition = {
  * The Circle Undone, so far its prologue, Disappearance at the Twilight Estate, The Witching Hour
  * with the choice of fate before it, At Death's Doorstep with Interlude II after it, The Secret
  * Name with its intro for members of the Lodge, The Wages of Sin, For the Greater Good with
- * Interlude III after it, and Union and Disillusion with its point of no return before it; the
+ * Interlude III after it, Union and Disillusion with its point of no return before it, and In the
+ * Clutches of Chaos; the
  * next scenarios join as they are entered (MC8). The campaign bag is the one its guide lists,
  * which the prologue plays with too. The prologue's evidence and the missing persons' fates are
  * written by hand (`twilightEstateResolutions`).
@@ -88,6 +90,7 @@ export const theCircleUndone: CampaignDefinition = {
     theWagesOfSin.id,
     forTheGreaterGood.id,
     unionAndDisillusion.id,
+    inTheClutchesOfChaos.id,
   ],
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
   interludes: [
@@ -124,6 +127,14 @@ export const theCircleUndone: CampaignDefinition = {
       CIRCLE_STORY.trueWorkOfTheLodgeHasBegun,
       CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse,
       CIRCLE_STORY.anetteMasonIsPossessedByEvil,
+      CIRCLE_STORY.continuedAlone,
+      CIRCLE_STORY.askedAnetteForAssistance,
+      CIRCLE_STORY.arrestedAnette,
+      CIRCLE_STORY.anetteTaughtYouTheSpellsOfOld,
+      CIRCLE_STORY.askedSanfordForAssistance,
+      CIRCLE_STORY.arrestedSanford,
+      CIRCLE_STORY.assumedControlOfTheSilverTwilightLodge,
+      CIRCLE_STORY.doomDrawsEverCloser,
     ],
     sheets: [
       { kind: 'nameList', record: CIRCLE_STORY.mementosDiscovered },

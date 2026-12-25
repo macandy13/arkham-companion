@@ -21,6 +21,7 @@ export const DEFAULT_PACKS = [
   'wos',
   'fgg',
   'uad',
+  'icc',
   'tfa',
   'tof',
   'tbb',
