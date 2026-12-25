@@ -156,6 +156,7 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
       case 'markInsane':
       case 'markDevoured':
       case 'replay':
+      case 'playNext':
       case 'byHand':
       case 'supplyShop':
       case 'addVengeance':

@@ -41,6 +41,7 @@ export type CampaignCommand =
   | LeaveCampaign
   | JoinCampaign
   | AdvanceScenario
+  | PlayNextScenario
   | ReplayScenario
   | CompleteInterlude
   | EndCampaign
@@ -226,6 +227,18 @@ export interface LeaveCampaign {
 export interface JoinCampaign {
   readonly type: 'JoinCampaign';
   readonly code: InvestigatorCode;
+}
+
+/**
+ * "Choose which scenario to play first" (The Dunwich Legacy's prologue): `scenarioId`, one of the
+ * scenarios not yet reached, becomes the next one, and the others keep their order after it. A
+ * `playNext` campaign step proposes it. Rejected for a scenario the campaign has reached already
+ * or doesn't hold (`scenarioNotAhead`). Produces `ScenarioOrderChanged`, or nothing when it is
+ * next already.
+ */
+export interface PlayNextScenario {
+  readonly type: 'PlayNextScenario';
+  readonly scenarioId: ScenarioId;
 }
 
 /**

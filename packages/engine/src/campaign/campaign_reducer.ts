@@ -83,6 +83,8 @@ export function applyEvent(log: CampaignLog, event: CampaignEvent): CampaignLog 
       };
     case 'ScenarioPositionChanged':
       return { ...log, position: event.position };
+    case 'ScenarioOrderChanged':
+      return { ...log, scenarioIds: event.scenarioIds };
     case 'InterludePlayed':
       return { ...log, playedInterludes: [...log.playedInterludes, event.interludeId] };
     case 'CampaignEnded':
