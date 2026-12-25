@@ -46,7 +46,7 @@ const ancientCave = ['Ancient', 'Cave'];
  * K'n-yan's compass, Subterranean Swamp's canteen and pocketknife, Chthonian Depths' torches,
  * Treacherous Descent's pickaxe).
  */
-const returnToHeartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
+export const returnToHeartOfTheEldersPartTwoCardDefs: readonly CardStats[] = [
   scenarioCard({
     code: codes.scenarioCard,
     name: 'Return to Heart of the Elders, Part 2',
@@ -99,19 +99,18 @@ const returnToHeartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
   }),
 ];
 
-/** Every card the set adds: its own cards and the new Harbinger of Valusia, which it sets aside. */
-export const returnToHeartOfTheEldersPartTwoCardDefs: readonly CardStats[] = [
-  ...returnToHeartOfTheEldersPartTwoOwnCardDefs,
-  ...returnToTheDoomOfEztliCardDefs.filter(
-    (card) => card.code === RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia,
-  ),
-];
-
 /**
- * Card data for Return to Heart of the Elders, Part 2: Part 2's cards, the shared Return to sets
- * and the set's own cards. Put it in the `EngineContext` to play it.
+ * Card data for Return to Heart of the Elders, Part 2: Part 2's cards, the shared Return to sets,
+ * the set's own cards and Return to The Doom of Eztli's Harbinger of Valusia, which it sets aside.
+ * Put it in the `EngineContext` to play it.
  */
 export const returnToHeartOfTheEldersPartTwoCards: CardDb = cardDbWith(
   heartOfTheEldersPartTwoCards,
-  [...returnToTheForgottenAgeEncounterCardDefs, ...returnToHeartOfTheEldersPartTwoCardDefs],
+  [
+    ...returnToTheForgottenAgeEncounterCardDefs,
+    ...returnToHeartOfTheEldersPartTwoCardDefs,
+    ...returnToTheDoomOfEztliCardDefs.filter(
+      (card) => card.code === RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia,
+    ),
+  ],
 );
