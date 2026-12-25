@@ -1,9 +1,8 @@
 {
-  "head": "91756a8d77e81cd194defdfb085e2a6288bc2b4d",
+  "head": "a442b12ec255e2a64bedb9d9c035e4f356f8f2cf",
   "behaviours": [
     {
       "texts": [
-        "The City of Archives",
         "The Depths of Yoth",
         "Shattered Aeons",
         "Turn Back Time"
@@ -14,8 +13,8 @@
         "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
-        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-4.png"
       }
     }
   ]
