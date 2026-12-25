@@ -1905,10 +1905,11 @@ export function drawFromEncounterDiscard(
 }
 
 /**
- * "Resolve the revelation ability on [card]" for a card nobody is drawing (`ResolveRevelationOf`),
- * as if the investigator the window names had drawn it. "The topmost [[Power]] treachery in the
- * encounter discard pile" (Toil and Trouble) is `forEachCard(eachInZone(encounterDiscard,
- * { typeCode: 'treachery', trait: trait('Power'), first: 1 }), resolveRevelationOf(thatCard()))`.
+ * "Resolve the revelation ability on [card]" for a card nobody is drawing
+ * (`ResolveRevelationOf`), as if the investigator the window names had drawn it. "The topmost
+ * [[Power]] treachery in the encounter discard pile" (Toil and Trouble) is
+ * `forEachCard(eachInZone(encounterDiscard, { typeCode: 'treachery', trait: trait('Power'),
+ * first: fixed(1) }), resolveRevelationOf(thatCard()))`.
  */
 export function resolveRevelationOf(card: RelativeCard): AbilityEffect {
   return {

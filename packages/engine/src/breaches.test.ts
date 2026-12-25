@@ -449,6 +449,39 @@ describe('the topmost Power treachery in the discard resolving its revelation ag
     expect(after.pending).toEqual([]);
   });
 
+  it('asks bob, who drew it, not alice, the lead', () => {
+    const { context, state } = withPowersInDiscard();
+
+    const asked = stateAfter(context, state, encounterDraw(bob), resolveRevelation('toil'));
+
+    expect(asked.pending.map((decision) => [decision.id, decision.decider])).toEqual([
+      ['toil', { kind: 'investigator', investigatorId: bob }],
+    ]);
+  });
+
+  it('opens the by-hand page of a Power treachery the game runs no rules of, which stays in the discard once done', () => {
+    const byHandOnTop = instanceId('by_hand_on_top');
+    const { context, state } = arkham()
+      .withCard(toil, toilTreachery, { kind: 'encounterDeck' })
+      .withCard(nextInDeck, blankTreachery('next_in_deck'), { kind: 'encounterDeck' })
+      .withCard(
+        byHandOnTop,
+        blankTreachery('by_hand_power', { ...power, byHand: true }),
+        encounterDiscard,
+      )
+      .start();
+    const asked = stateAfter(context, state, encounterDraw(alice), resolveRevelation('toil'));
+
+    const byHandPage = stateAfter(context, asked, answer('toil', 'revelation'));
+    const done = stateAfter(context, byHandPage, answer('byHand:by_hand_on_top', 'done'));
+
+    expect(byHandPage.pending.map((decision) => [decision.id, decision.kind])).toEqual([
+      ['byHand:by_hand_on_top', 'byHand'],
+    ]);
+    expect(done.pending).toEqual([]);
+    expect(done.cards[byHandOnTop]!.zone).toEqual(encounterDiscard);
+  });
+
   it('refuses to resolve again the revelation of a drawn card that is resolving', () => {
     const { context, state } = arkham()
       .withCard(toil, toilTreachery, { kind: 'resolving' })

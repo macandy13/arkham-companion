@@ -1420,8 +1420,9 @@ export interface ResolveRevelation {
 /**
  * "Resolve the revelation ability on the topmost [[Power]] treachery in the encounter discard
  * pile" (Toil and Trouble): opens the `revealed` window of a card nobody is drawing, for
- * `investigatorId` as if they had drawn it, wherever the card lies. The card is not placed
- * afterwards: it stays where it is unless its revelation moves it (Primordial Gateway attaches).
+ * `investigatorId` as if they had drawn it, wherever the card lies, or for a card the game runs no
+ * rules of (`CardStats.byHand`) asks the players to do it by hand. The card is not placed
+ * afterwards: it stays where it is unless its revelation moves it.
  * Rejected for a card that is resolving (`resolvingRevelation`), whose own revelation
  * `ResolveRevelation` answers. Produces `RevelationResolved`.
  */

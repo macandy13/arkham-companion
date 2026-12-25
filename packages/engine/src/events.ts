@@ -647,7 +647,8 @@ export interface EnemySpawnBlocked {
 
 /**
  * The players answered whether the drawn treachery `cardId` resolves its
- * revelation (`ResolveRevelation`): its `revealed` window opens for
+ * revelation (`ResolveRevelation`), or an effect resolves the revelation of a card nobody is
+ * drawing (`ResolveRevelationOf`, Toil and Trouble): its `revealed` window opens for
  * `investigatorId` unless it was `cancelled`. Only a record; the reducer
  * ignores it.
  */

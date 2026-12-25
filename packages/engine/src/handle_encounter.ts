@@ -324,13 +324,23 @@ export function handleResolveRevelation(
   ];
 }
 
-/** `ResolveRevelationOf`: the revealed window of a card that is not being drawn opens. */
+/**
+ * `ResolveRevelationOf`: the revealed window of a card that is not being drawn opens. A card the
+ * game runs no rules of (`CardStats.byHand`) has no window to open, so it gets the by-hand page a
+ * drawn one gets instead (`byHandDecision`), and the players do its revelation on the board.
+ */
 export function handleResolveRevelationOf(
+  ctx: EngineContext,
   state: GameState,
   cmd: ResolveRevelationOf,
-): RevelationResolved[] {
-  if (requireCard(state.cards, cmd.cardId).zone.kind === 'resolving')
+): Event[] {
+  const card = requireCard(state.cards, cmd.cardId);
+  if (card.zone.kind === 'resolving')
     throw new CommandRejected({ code: 'resolvingRevelation', cardId: cmd.cardId });
+  if (cardStats(ctx.cards, card.code).byHand === true)
+    return [
+      { type: 'DecisionRequested', decision: byHandDecision(cmd.cardId, cmd.investigatorId) },
+    ];
   return [{ type: 'RevelationResolved', cardId: cmd.cardId, investigatorId: cmd.investigatorId }];
 }
 
