@@ -9,6 +9,7 @@ import {
   scenarioId,
   cardDbWith,
   instanceId,
+  interludeId,
   investigatorCode,
   investigatorCardStats,
   investigatorId,
@@ -286,6 +287,24 @@ describe('appStore', () => {
         expect(store.getState().current?.state.campaign?.campaignId).toBe(stored?.campaignId);
       });
 
+      it('stores a campaign that opens with a prologue without a game, and opens its log', async () => {
+        const store = createAppStore(new IndexedDbStore('appstore-prologue-campaign-test'));
+        const withPrologue = {
+          ...campaignStart,
+          definition: {
+            ...nightOfTheZealot,
+            interludes: [{ id: interludeId('a_prologue'), steps: [] }],
+          },
+        };
+
+        const gameId = await store.getState().startCampaign(withPrologue);
+
+        const [stored] = store.getState().campaigns;
+        expect(gameId).toBeUndefined();
+        expect(store.getState().games).toEqual([]);
+        expect(store.getState().campaign?.campaignId).toBe(stored?.campaignId);
+      });
+
       it('renames the campaign in the list and where it is open', async () => {
         const store = createAppStore(new IndexedDbStore('appstore-rename-campaign-test'));
         await store.getState().startCampaign(campaignStart);
@@ -528,7 +547,7 @@ describe('appStore', () => {
       it('writes the confirmed changes into the campaign log and proposes nothing more', async () => {
         const db = new IndexedDbStore('appstore-resolution-write-test');
         const store = createAppStore(db);
-        const gameId = await store.getState().startCampaign(campaignStart);
+        const gameId = (await store.getState().startCampaign(campaignStart))!;
         const campaignId = store.getState().campaigns[0]!.campaignId;
         await driveInsane(store, alderId);
         const trauma = { type: 'AddTrauma', code: alder.code, kind: 'mental', amount: 1 } as const;
@@ -548,7 +567,7 @@ describe('appStore', () => {
       it('proposes nothing more once the players wrote a replay of The Gathering, which stays next', async () => {
         const db = new IndexedDbStore('appstore-resolution-replay-test');
         const store = createAppStore(db);
-        const gameId = await store.getState().startCampaign(campaignStart);
+        const gameId = (await store.getState().startCampaign(campaignStart))!;
         const campaignId = store.getState().campaigns[0]!.campaignId;
         await driveInsane(store, alderId);
 
@@ -564,7 +583,7 @@ describe('appStore', () => {
 
       it('proposes the resolution again when the ended game is reopened before it is written', async () => {
         const store = createAppStore(new IndexedDbStore('appstore-resolution-reopen-test'));
-        const gameId = await store.getState().startCampaign(campaignStart);
+        const gameId = (await store.getState().startCampaign(campaignStart))!;
         await driveInsane(store, alderId);
         // The options' proposals are functions, so the test compares what they propose.
         const pending = () => {
