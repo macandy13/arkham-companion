@@ -72,7 +72,7 @@ describe('NewGameScreen', () => {
   });
 
   it('keeps Next closed while the owned packs hide the chosen scenario, and says where to change them', () => {
-    saveSettings({ ...loadSettings(), ownedPacks: ['dwl'] });
+    saveSettings({ ...loadSettings(), ownedPacks: ['ptc'] });
     renderWizard('/new?mode=campaign');
 
     expect(within(screen.getByRole('group', { name: 'Campaign' })).queryByRole('radio')).toBeNull();

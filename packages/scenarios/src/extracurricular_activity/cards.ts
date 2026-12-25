@@ -170,10 +170,11 @@ function putSetAsideIntoPlay(
  * and The Experiment's spawns. By hand, from the cards' details:
  * - agenda 1's horror by discard pile and, once The House Always Wins was played, its advance
  *   "directly to agenda 2b" (the players advance agenda 2 from its details: an advance can't
- *   start another while the advancing card is still current), agenda 2's hand size and its move of The Experiment toward
- *   the Dormitories, and agenda 3's forced ability: as it would advance by reaching its doom
- *   threshold the players answer the advance with No, remove all doom and move The Experiment
- *   instead (follow-up for an agenda whose threshold does something else); its reverse side's 3
+ *   start another while the advancing card is still current); agenda 2's hand size and its
+ *   reverse side's move of an Experiment already in play toward the Dormitories; agenda 3's
+ *   forced ability (as it would advance by reaching its doom threshold the players answer the
+ *   advance with No, remove all doom and move The Experiment toward the Dormitories instead) and
+ *   its objective (advance once The Experiment enters the Dormitories); its reverse side's 3
  *   horror before Resolution 4;
  * - act 2's action (discard the top 5 or 10 encounter cards, "Jazz" Mulligan's revelation from
  *   the discard), its objective (advance when you take control of "Jazz"), and the Alchemical

@@ -137,3 +137,9 @@ describe('Extracurricular Activity objectives', () => {
     expect(rejectionFrom(context, state, takeIt)).toMatchObject({ code: 'cardActionCostUnpaid' });
   });
 });
+
+describe('Extracurricular Activity story assets', () => {
+  it('marks "Jazz" Mulligan by hand, so drawn from the encounter deck he waits for the players', () => {
+    expect(cardOf(EXTRACURRICULAR_ACTIVITY_CODES.jazzMulligan).byHand).toBe(true);
+  });
+});
