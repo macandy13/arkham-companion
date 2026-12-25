@@ -593,12 +593,25 @@ describe('compileSetup addMap', () => {
     expect(command.maps?.[main]?.connections).toEqual([{ from: 'a#2', to: 'b#1', oneWay: false }]);
   });
 
-  it('rejects a connection to a location that is not on the map', () => {
+  it('connects a location of the map to a card an earlier step set aside, for when it joins the map', () => {
     const def = makeDefinition({
       setup: [
         { kind: 'setAside', codes: [cardCode('b')] },
         { ...mainMap('a'), connections: [{ from: cardCode('a'), to: cardCode('b') }] },
       ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.maps?.[main]?.connections).toEqual([{ from: 'a#1', to: 'b#1', oneWay: false }]);
+  });
+
+  it('rejects a connection to a card no step placed', () => {
+    const def = makeDefinition({
+      setup: [{ ...mainMap('a'), connections: [{ from: cardCode('a'), to: cardCode('b') }] }],
     });
 
     const rejection = rejectionOf(() =>
