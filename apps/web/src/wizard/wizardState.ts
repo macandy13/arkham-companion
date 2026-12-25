@@ -1,5 +1,5 @@
 import type { CardCode } from '@arkham/carddata';
-import { scenarioId, type Difficulty } from '@arkham/engine';
+import { campaign, scenarioId, type Difficulty } from '@arkham/engine';
 import {
   campaignCatalog,
   findCampaignOfScenario,
@@ -105,14 +105,12 @@ export function chosenScenario(choices: WizardChoices): ScenarioEntry | undefine
 /**
  * The scenario whose setup questions the wizard asks: the one it starts (`chosenScenario`), but
  * none for a campaign that opens with a prologue, as that campaign's first game is set up on the
- * campaign log after the prologue (`AppState.startCampaign`), which may change it (The Dunwich
+ * campaign log after the prologue (`campaign.opensWithPrologue`, `AppState.startCampaign`), which may change it (The Dunwich
  * Legacy's choice of opener).
  */
 export function setupAskedFor(choices: WizardChoices): ScenarioEntry | undefined {
-  const opensWithPrologue = chosenCampaign(choices)?.definition.interludes?.some(
-    (interlude) => interlude.afterScenario === undefined,
-  );
-  return opensWithPrologue ? undefined : chosenScenario(choices);
+  const definition = chosenCampaign(choices)?.definition;
+  return definition && campaign.opensWithPrologue(definition) ? undefined : chosenScenario(choices);
 }
 
 function isChoices(value: unknown): value is WizardChoices {

@@ -84,6 +84,14 @@ describe('findDueInterlude', () => {
     expect(campaign.findDueInterlude(withPrologue, log)?.id).toBe(due);
   });
 
+  it.each([
+    { interludes: [], opens: false },
+    { interludes: [{ id: theSurvivors, afterScenario: firstScenario, steps: [] }], opens: false },
+    { interludes: [{ id: thePrologue, steps: [] }], opens: true },
+  ])('opens with a prologue: $opens for interludes $interludes', ({ interludes, opens }) => {
+    expect(campaign.opensWithPrologue({ ...definition, interludes })).toBe(opens);
+  });
+
   it.each<{ escaped: boolean; due: InterludeId | undefined }>([
     { escaped: true, due: theSurvivors },
     { escaped: false, due: undefined },

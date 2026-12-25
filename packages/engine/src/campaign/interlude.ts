@@ -90,6 +90,17 @@ export function findDueInterlude(
 }
 
 /**
+ * Whether `definition` opens with a prologue, an interlude that follows no scenario. The app then
+ * sets no game up when the campaign starts and asks no setup questions for it, since the prologue
+ * comes first and may change which scenario that is (The Dunwich Legacy's choice of opener) and
+ * what the players carry into it (The Forgotten Age's supplies). A prologue whose `when` doesn't
+ * hold still counts: the campaign log then offers the first scenario's setup right away.
+ */
+export function opensWithPrologue(definition: CampaignDefinition): boolean {
+  return definition.interludes?.some((interlude) => follows(interlude, undefined)) ?? false;
+}
+
+/**
  * The campaign log changes of `interlude` read against `log`. `answers` are the players' picks
  * for its `decide` steps, in the order the guide asks them: a later question may depend on an
  * earlier answer, so the proposal stops at the first `decide` step without a valid answer and

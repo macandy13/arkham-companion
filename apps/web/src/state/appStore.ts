@@ -724,7 +724,7 @@ export function createAppStore(
         });
         const { log, events } = startCampaignLog(start, campaignId);
         await gameStore.appendCampaignEvents(campaignId, events);
-        if (campaign.findDueInterlude(start.definition, log)) {
+        if (campaign.opensWithPrologue(start.definition)) {
           await get().refresh();
           await loadCampaign(campaignId);
           return undefined;

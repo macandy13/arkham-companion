@@ -19,6 +19,7 @@ export const dunwichStoryCardDefs: readonly CardStats[] = [
     unique: true,
     traits: [trait('Ally'), trait('Miskatonic')],
     health: fixed(2),
+    // His printed sanity (2) isn't entered: no rule reads an ally's sanity yet.
     quantity: 1,
   },
 ];
