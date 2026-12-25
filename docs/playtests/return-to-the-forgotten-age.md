@@ -1,0 +1,38 @@
+# Playtest: Return to The Forgotten Age
+
+A checklist for playing the _Return to The Forgotten Age_ campaign at the table with the app, from the prologue to the end.
+The app runs the scenario side; the players play their own cards and tell the app what they did.
+Each scenario's own checklist holds for its Return to version too ([The Untamed Wilds](the-untamed-wilds.md), [The Doom of Eztli](the-doom-of-eztli.md), [Threads of Fate](threads-of-fate.md), [The Boundary Beyond](the-boundary-beyond.md), [Heart of the Elders](heart-of-the-elders.md), [The City of Archives](the-city-of-archives.md), [The Depths of Yoth](the-depths-of-yoth.md), [Shattered Aeons](shattered-aeons.md), [Turn Back Time](turn-back-time.md)), except where the new cards below replace it.
+
+## Before the game
+
+- Add _Return to The Forgotten Age_ to your collection in the settings, then pick _Return to The Forgotten Age_ as the campaign, or one of its scenarios as a standalone game.
+- After starting, the campaign log opens first: read the Prologue and buy the supplies there.
+
+## What to check, in campaign order
+
+**The campaign**
+
+- [ ] The scenario list on the campaign log names each Return to scenario, in The Forgotten Age's order.
+- [ ] Each interlude comes after the same scenario as in The Forgotten Age: Restless Nights after Return to The Untamed Wilds, Expedition's End after Return to The Doom of Eztli, Resupply Point and the drive south after Return to Threads of Fate, The Jungle Beckons after Return to The Boundary Beyond, Those Held Captive after Return to The City of Archives, The Darkness after Return to The Depths of Yoth, the epilogue after Return to Shattered Aeons.
+
+**Every scenario with a Return to scenario card**
+
+- [ ] The Return to scenario card lies next to the agenda deck in The Untamed Wilds, The Doom of Eztli, both parts of Heart of the Elders, Shattered Aeons and Turn Back Time; after each successful exploration the app shuffles the top encounter card into the exploration deck.
+- [ ] The encounter deck uses Doomed Expedition, Venomous Hate, Temporal Hunters and the Cult of Pnakotus instead of Expedition, Poisonous Venom, Temporal Flux and the Dark Cult.
+
+**Return to Threads of Fate**
+
+- [ ] The setup asks how the investigators follow the Advertiser's story and builds the fourth, "g/h" act deck from the answer.
+- [ ] Completing act 3h records that you recruited the help of another expedition, shown on the log, and offers Veda Whitsley.
+- [ ] The resolution reminds you that the act experience goes to the Resupply Point first, where up to 10 experience buy supply points.
+
+**Return to The Depths of Yoth**
+
+- [ ] The setup's Harbinger line names the new Harbinger of Valusia (The Sleeper Returns).
+- [ ] The resolution asks about the strange liquid at the table: with sticky goop, the Key of Eztli goes into one investigator's supplies.
+
+## Left to the players
+
+- Sticky goop (found in Return to Heart of the Elders, Part 2) and the Key of Eztli: keep them beside the campaign log, which can't take supplies by hand yet (#2440, #2458).
+- Everything each scenario's own checklist leaves to the players.

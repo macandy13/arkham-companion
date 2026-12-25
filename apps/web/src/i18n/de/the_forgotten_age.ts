@@ -213,6 +213,30 @@ export const theForgottenAgeTexts = {
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten heraus.',
       },
     },
+    returnToThreadsOfFate: {
+      setup: {
+        anotherExpedition:
+          'Die Ermittler wählen, wie sie dem heutigen Artikel im Arkham Advertiser über das Anwesen der Hastings in French Hill nachgehen:',
+        findTheSource: 'Findet die Quelle, die der Artikel nennt.',
+        findTheRoot: 'Findet die Wurzel des Problems.',
+      },
+      resolution: {
+        harbinger:
+          'Ist der Vorbote von Valusia in der Siegpunktezone, streicht im Kampagnenlogbuch „Der Vorbote lebt noch“. Ist er noch im Spiel oder beiseitegelegt, notiert den Schaden auf ihm in Klammern neben diesem Eintrag und ersetzt die Zahl, die dort steht.',
+        actExperience:
+          'Von der Erfahrung, die jeder Ermittler erhalten hat, ist 1 für jeden abgeschlossenen Akt für den Nachschub bestimmt und wird dort zuerst ausgegeben: Jeder Ermittler darf bis zu 10 Erfahrung in Vorratspunkte umwandeln, 1 Punkt für je 2 Erfahrung.',
+      },
+    },
+    returnToTheDepthsOfYoth: {
+      setup: {
+        harbinger:
+          'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt, nehmt den neuen Vorboten von Valusia (Der Schläfer kehrt zurück) aus der Sammlung und legt den in Klammern notierten Schaden auf ihn: Legt ihn beiseite, oder in den Verfolgungsbereich, wenn das Spiel mit Agenda 5 oder 6 beginnt. Er ersetzt den ursprünglichen, wann immer der Vorbote ins Spiel käme.',
+      },
+      resolution: {
+        strangeLiquid:
+          'Erinnert ihr euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt, und hat ein Ermittler klebrigen Schleim in seinen Vorräten, löst die Flüssigkeit den Schleim auf: Notiert den Schlüssel von Eztli in den Vorräten eines beliebigen Ermittlers.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'Die ungezähmte Wildnis',
@@ -225,8 +249,21 @@ export const theForgottenAgeTexts = {
     theDepthsOfYoth: 'Die Tiefen von Yoth',
     shatteredAeons: 'Zerstörte Zeitalter',
     turnBackTime: 'Die Zeit zurückdrehen',
+    returnToTheUntamedWilds: 'Rückkehr zu: Die ungezähmte Wildnis',
+    returnToTheDoomOfEztli: 'Rückkehr zu: Das Verderben von Eztli',
+    returnToThreadsOfFate: 'Rückkehr zu: Fäden des Schicksals',
+    returnToTheBoundaryBeyond: 'Rückkehr zu: Die jenseitige Grenze',
+    returnToHeartOfTheEldersPartOne: 'Rückkehr zu: Das Herz der Älteren, Teil 1',
+    returnToHeartOfTheEldersPartTwo: 'Rückkehr zu: Das Herz der Älteren, Teil 2',
+    returnToTheCityOfArchives: 'Rückkehr zu: Die Archivstadt',
+    returnToTheDepthsOfYoth: 'Rückkehr zu: Die Tiefen von Yoth',
+    returnToShatteredAeons: 'Rückkehr zu: Zerstörte Zeitalter',
+    returnToTurnBackTime: 'Rückkehr zu: Die Zeit zurückdrehen',
   },
-  campaigns: { theForgottenAge: 'Das vergessene Zeitalter' },
+  campaigns: {
+    theForgottenAge: 'Das vergessene Zeitalter',
+    returnToTheForgottenAge: 'Rückkehr zu: Das vergessene Zeitalter',
+  },
   story: {
     theForgottenAge: {
       interludes: {
@@ -308,6 +345,9 @@ export const theForgottenAgeTexts = {
       alejandroOnHisOwn: { yes: 'Alejandro forscht allein weiter.' },
       listenedToIchtaca: { yes: 'Ihr habt Ichtacas Geschichte angehört.' },
       ichtacaLeftWithoutYou: { yes: 'Ichtaca ist ohne euch gegangen.' },
+      recruitedHelpOfAnotherExpedition: {
+        yes: 'Ihr habt die Hilfe einer anderen Expedition gewonnen.',
+      },
       forgingOwnPath: { yes: 'Ihr geht euren eigenen Weg.' },
       foundTheMissingRelic: { yes: 'Ihr habt das verschwundene Relikt gefunden.' },
       relicIsMissing: { yes: 'Das Relikt ist verschwunden.' },

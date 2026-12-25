@@ -39,6 +39,7 @@ import {
   FORGOTTEN_AGE_EPILOGUE,
   THE_DRIVE_SOUTH,
   THOSE_HELD_CAPTIVE,
+  returnToTheForgottenAge,
   theForgottenAge,
 } from './campaign';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
@@ -146,6 +147,52 @@ describe('The Forgotten Age campaign definition', () => {
         })),
       ),
     });
+  });
+});
+
+describe('Return to The Forgotten Age campaign definition', () => {
+  it('plays the Return to version of each scenario in the same order', () => {
+    const start = campaign.compileStart(returnToTheForgottenAge, {
+      campaignId: campaignId('return_to_forgotten_age'),
+      difficulty: 'standard',
+      investigators: [roland.code],
+    });
+
+    expect(start.scenarioIds).toEqual([
+      'return-to-the-untamed-wilds',
+      'return-to-the-doom-of-eztli',
+      'return-to-threads-of-fate',
+      'return-to-the-boundary-beyond',
+      'return-to-heart-of-the-elders-part-1',
+      'return-to-heart-of-the-elders-part-2',
+      'return-to-the-city-of-archives',
+      'return-to-the-depths-of-yoth',
+      'return-to-shattered-aeons',
+      'return-to-turn-back-time',
+    ]);
+  });
+
+  it.each([
+    { interlude: 'the-forgotten-age-prologue', after: undefined },
+    { interlude: 'restless-nights', after: 'return-to-the-untamed-wilds' },
+    { interlude: 'expeditions-end', after: 'return-to-the-doom-of-eztli' },
+    { interlude: 'resupply-point', after: 'return-to-threads-of-fate' },
+    { interlude: 'the-drive-south', after: 'return-to-threads-of-fate' },
+    { interlude: 'the-jungle-beckons', after: 'return-to-the-boundary-beyond' },
+    { interlude: 'six-paths-known', after: 'return-to-the-boundary-beyond' },
+    { interlude: 'those-held-captive', after: 'return-to-the-city-of-archives' },
+    { interlude: 'the-darkness', after: 'return-to-the-depths-of-yoth' },
+    { interlude: 'the-forgotten-age-epilogue', after: 'return-to-shattered-aeons' },
+  ])('reads $interlude after $after', ({ interlude, after }) => {
+    const found = returnToTheForgottenAge.interludes?.find(({ id }) => id === interlude);
+
+    expect(found?.afterScenario).toBe(after);
+  });
+
+  it("shows the note of Return to Threads of Fate's fourth act deck on the log", () => {
+    expect(returnToTheForgottenAge.log.notes).toContain(
+      FORGOTTEN_AGE_STORY.recruitedHelpOfAnotherExpedition,
+    );
   });
 });
 

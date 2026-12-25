@@ -26,6 +26,26 @@ import { inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
 import { blackThroneCards } from './before_the_black_throne/cards';
 import { beforeTheBlackThrone } from './before_the_black_throne/scenario';
 import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
+import { returnToTheUntamedWildsCards } from './return_to_the_untamed_wilds/cards';
+import { returnToTheUntamedWilds } from './return_to_the_untamed_wilds/scenario';
+import { returnToTheDoomOfEztliCards } from './return_to_the_doom_of_eztli/cards';
+import { returnToTheDoomOfEztli } from './return_to_the_doom_of_eztli/scenario';
+import { returnToThreadsOfFateCards } from './return_to_threads_of_fate/cards';
+import { returnToThreadsOfFate } from './return_to_threads_of_fate/scenario';
+import { returnToTheBoundaryBeyondCards } from './return_to_the_boundary_beyond/cards';
+import { returnToTheBoundaryBeyond } from './return_to_the_boundary_beyond/scenario';
+import { returnToHeartOfTheEldersPartOneCards } from './return_to_heart_of_the_elders_part_one/cards';
+import { returnToHeartOfTheEldersPartOne } from './return_to_heart_of_the_elders_part_one/scenario';
+import { returnToHeartOfTheEldersPartTwoCards } from './return_to_heart_of_the_elders_part_two/cards';
+import { returnToHeartOfTheEldersPartTwo } from './return_to_heart_of_the_elders_part_two/scenario';
+import { returnToTheCityOfArchivesCards } from './return_to_the_city_of_archives/cards';
+import { returnToTheCityOfArchives } from './return_to_the_city_of_archives/scenario';
+import { returnToTheDepthsOfYothCards } from './return_to_the_depths_of_yoth/cards';
+import { returnToTheDepthsOfYoth } from './return_to_the_depths_of_yoth/scenario';
+import { returnToShatteredAeonsCards } from './return_to_shattered_aeons/cards';
+import { returnToShatteredAeons } from './return_to_shattered_aeons/scenario';
+import { returnToTurnBackTimeCards } from './return_to_turn_back_time/cards';
+import { returnToTurnBackTime } from './return_to_turn_back_time/scenario';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
 import { returnToTheMidnightMasksCards } from './return_to_the_midnight_masks/cards';
@@ -56,7 +76,7 @@ import { extracurricularActivityCards } from './extracurricular_activity/cards';
 import { extracurricularActivity } from './extracurricular_activity/scenario';
 import { theHouseAlwaysWinsCards } from './the_house_always_wins/cards';
 import { theHouseAlwaysWins } from './the_house_always_wins/scenario';
-import { theForgottenAge } from './the_forgotten_age/campaign';
+import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
 import { untamedWildsCards } from './the_untamed_wilds/cards';
@@ -176,6 +196,66 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: shatteredAeons, cards: shatteredAeonsCards, textKey: 'shatteredAeons' },
   { definition: turnBackTime, cards: turnBackTimeCards, textKey: 'turnBackTime' },
   {
+    definition: returnToTheUntamedWilds,
+    cards: returnToTheUntamedWildsCards,
+    textKey: 'returnToTheUntamedWilds',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToTheDoomOfEztli,
+    cards: returnToTheDoomOfEztliCards,
+    textKey: 'returnToTheDoomOfEztli',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToThreadsOfFate,
+    cards: returnToThreadsOfFateCards,
+    textKey: 'returnToThreadsOfFate',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToTheBoundaryBeyond,
+    cards: returnToTheBoundaryBeyondCards,
+    textKey: 'returnToTheBoundaryBeyond',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToHeartOfTheEldersPartOne,
+    cards: returnToHeartOfTheEldersPartOneCards,
+    textKey: 'returnToHeartOfTheEldersPartOne',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToHeartOfTheEldersPartTwo,
+    cards: returnToHeartOfTheEldersPartTwoCards,
+    textKey: 'returnToHeartOfTheEldersPartTwo',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToTheCityOfArchives,
+    cards: returnToTheCityOfArchivesCards,
+    textKey: 'returnToTheCityOfArchives',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToTheDepthsOfYoth,
+    cards: returnToTheDepthsOfYothCards,
+    textKey: 'returnToTheDepthsOfYoth',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToShatteredAeons,
+    cards: returnToShatteredAeonsCards,
+    textKey: 'returnToShatteredAeons',
+    packCodes: ['rttfa'],
+  },
+  {
+    definition: returnToTurnBackTime,
+    cards: returnToTurnBackTimeCards,
+    textKey: 'returnToTurnBackTime',
+    packCodes: ['rttfa'],
+  },
+  {
     definition: disappearanceAtTheTwilightEstate,
     // The missing persons are no player's investigators, so the scenario brings their cards.
     cards: cardDbWith(twilightEstateCards, missingPersonsCards),
@@ -229,7 +309,13 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
     definition: theForgottenAge,
     textKey: 'theForgottenAge',
     // The Forgotten Age's deluxe box and its six Mythos packs; its campaign expansion reprints them.
-    packCodes: ['tfa', 'tof', 'tbb', 'hote', 'tcoa', 'tdoy', 'sha', 'tfac'],
+    // The Return to box is listed too, as with Night of the Zealot.
+    packCodes: ['tfa', 'tof', 'tbb', 'hote', 'tcoa', 'tdoy', 'sha', 'tfac', 'rttfa'],
+    returnTo: {
+      definition: returnToTheForgottenAge,
+      textKey: 'returnToTheForgottenAge',
+      packCodes: ['rttfa'],
+    },
   },
   {
     definition: theCircleUndone,

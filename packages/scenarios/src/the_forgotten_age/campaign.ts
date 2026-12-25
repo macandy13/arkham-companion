@@ -19,6 +19,17 @@ import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
+import { returnToCampaign } from '../return_to';
+import { returnToTheUntamedWilds } from '../return_to_the_untamed_wilds/scenario';
+import { returnToTheDoomOfEztli } from '../return_to_the_doom_of_eztli/scenario';
+import { returnToThreadsOfFate } from '../return_to_threads_of_fate/scenario';
+import { returnToTheBoundaryBeyond } from '../return_to_the_boundary_beyond/scenario';
+import { returnToHeartOfTheEldersPartOne } from '../return_to_heart_of_the_elders_part_one/scenario';
+import { returnToHeartOfTheEldersPartTwo } from '../return_to_heart_of_the_elders_part_two/scenario';
+import { returnToTheCityOfArchives } from '../return_to_the_city_of_archives/scenario';
+import { returnToTheDepthsOfYoth } from '../return_to_the_depths_of_yoth/scenario';
+import { returnToShatteredAeons } from '../return_to_shattered_aeons/scenario';
+import { returnToTurnBackTime } from '../return_to_turn_back_time/scenario';
 import { FORGOTTEN_AGE_STORY } from './story';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
 
@@ -585,3 +596,32 @@ export const theForgottenAge: CampaignDefinition = {
     supplies: true,
   },
 };
+
+/**
+ * Return to The Forgotten Age: the campaign with each scenario's Return to version, its prologue,
+ * interludes, log and chaos bag unchanged (the Return to box's campaign guide reads the original
+ * interludes between its scenarios, Those Held Captive after Return to The City of Archives).
+ */
+export const returnToTheForgottenAge: CampaignDefinition = returnToCampaign(
+  {
+    ...theForgottenAge,
+    // Return to Threads of Fate's fourth act deck can end with this note of its own.
+    log: {
+      ...theForgottenAge.log,
+      notes: [...theForgottenAge.log.notes, story.recruitedHelpOfAnotherExpedition],
+    },
+  },
+  campaignDefinitionId('return-to-the-forgotten-age'),
+  new Map([
+    [theUntamedWilds.id, returnToTheUntamedWilds.id],
+    [theDoomOfEztli.id, returnToTheDoomOfEztli.id],
+    [threadsOfFate.id, returnToThreadsOfFate.id],
+    [theBoundaryBeyond.id, returnToTheBoundaryBeyond.id],
+    [heartOfTheEldersPartOne.id, returnToHeartOfTheEldersPartOne.id],
+    [heartOfTheEldersPartTwo.id, returnToHeartOfTheEldersPartTwo.id],
+    [theCityOfArchives.id, returnToTheCityOfArchives.id],
+    [theDepthsOfYoth.id, returnToTheDepthsOfYoth.id],
+    [shatteredAeons.id, returnToShatteredAeons.id],
+    [turnBackTime.id, returnToTurnBackTime.id],
+  ]),
+);

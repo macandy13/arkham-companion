@@ -207,6 +207,30 @@ export const theForgottenAgeTexts = {
           "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
       },
     },
+    returnToThreadsOfFate: {
+      setup: {
+        anotherExpedition:
+          'The investigators choose how they follow this morning’s Arkham Advertiser story about the Hastings estate in French Hill:',
+        findTheSource: 'Find the source named in the Advertiser’s story.',
+        findTheRoot: 'Find the root of the problem.',
+      },
+      resolution: {
+        harbinger:
+          'If the Harbinger of Valusia is in the victory display, cross off “the Harbinger is still alive” in the campaign log. If it is still in play or set aside, record the damage on it in parentheses next to that entry, replacing the number recorded there.',
+        actExperience:
+          'Of the experience each investigator earned, 1 for each act completed is set aside for the Resupply Point and spent there first: each investigator may convert up to 10 experience into supply points, 1 point for every 2 experience.',
+      },
+    },
+    returnToTheDepthsOfYoth: {
+      setup: {
+        harbinger:
+          'If the campaign log says the Harbinger is still alive, search the collection for the new Harbinger of Valusia (The Sleeper Returns) and place on it the damage recorded in parentheses: set it aside, or in the pursuit area if the game starts with agenda 5 or 6. It replaces the original whenever the Harbinger would enter play.',
+      },
+      resolution: {
+        strangeLiquid:
+          'If you remember that you “collected a strange liquid” and an investigator has sticky goop in their supplies, the liquid dissolves the goop: record the Key of Eztli in any one investigator’s supplies.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'The Untamed Wilds',
@@ -219,8 +243,21 @@ export const theForgottenAgeTexts = {
     theDepthsOfYoth: 'The Depths of Yoth',
     shatteredAeons: 'Shattered Aeons',
     turnBackTime: 'Turn Back Time',
+    returnToTheUntamedWilds: 'Return to The Untamed Wilds',
+    returnToTheDoomOfEztli: 'Return to The Doom of Eztli',
+    returnToThreadsOfFate: 'Return to Threads of Fate',
+    returnToTheBoundaryBeyond: 'Return to The Boundary Beyond',
+    returnToHeartOfTheEldersPartOne: 'Return to Heart of the Elders, Part 1',
+    returnToHeartOfTheEldersPartTwo: 'Return to Heart of the Elders, Part 2',
+    returnToTheCityOfArchives: 'Return to The City of Archives',
+    returnToTheDepthsOfYoth: 'Return to The Depths of Yoth',
+    returnToShatteredAeons: 'Return to Shattered Aeons',
+    returnToTurnBackTime: 'Return to Turn Back Time',
   },
-  campaigns: { theForgottenAge: 'The Forgotten Age' },
+  campaigns: {
+    theForgottenAge: 'The Forgotten Age',
+    returnToTheForgottenAge: 'Return to The Forgotten Age',
+  },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     theForgottenAge: {
@@ -301,6 +338,7 @@ export const theForgottenAgeTexts = {
       alejandroOnHisOwn: { yes: 'Alejandro carries on his research alone.' },
       listenedToIchtaca: { yes: "You listened to Ichtaca's story." },
       ichtacaLeftWithoutYou: { yes: 'Ichtaca left without you.' },
+      recruitedHelpOfAnotherExpedition: { yes: 'You recruited the help of another expedition.' },
       forgingOwnPath: { yes: 'You are forging your own path.' },
       foundTheMissingRelic: { yes: 'You found the missing relic.' },
       relicIsMissing: { yes: 'The relic is missing.' },
