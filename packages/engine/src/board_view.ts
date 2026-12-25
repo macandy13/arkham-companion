@@ -818,6 +818,13 @@ export interface ReferenceView {
 /** One symbol token's row on the reference card: its printed modifier, if any, and its effect text's key. */
 export interface ReferenceRowView extends SymbolTokenEffect {
   token: SymbolToken;
+  /**
+   * The token's effect reads how much the test failed by ("For each point you fail by", the
+   * tablet of In the Clutches of Chaos), so an answer of fail after a draw of it in the app needs
+   * the margin, even where the draw suggested a pass (`DecisionView.asksMargin` only knows the
+   * options' own effects).
+   */
+  failMarginMatters?: true;
 }
 
 /**
@@ -1368,7 +1375,10 @@ export class BoardView {
       side,
       rows: SYMBOL_TOKENS.flatMap((token) => {
         const effect = effects[token];
-        return effect ? [{ token, ...effect }] : [];
+        if (!effect) return [];
+        return [
+          { token, ...effect, ...(failMarginMatters(effect) ? { failMarginMatters: true } : {}) },
+        ];
       }),
     };
   }
@@ -2345,6 +2355,13 @@ function dueAttacks(ctx: EngineContext, state: GameState): DueAttackView[] {
     enemy: cardNameOf(ctx, requireCard(state.cards, attack.enemyId)),
     investigator: attack.investigatorId,
   }));
+}
+
+/** Whether a symbol token's effect reads the test's margin (`ReferenceRowView.failMarginMatters`). */
+function failMarginMatters(effect: SymbolTokenEffect): boolean {
+  return (effect.effects ?? []).some(({ effects }) =>
+    effects.some((entry) => entry.type === 'ForEachPoint' || entry.type === 'ByMargin'),
+  );
 }
 
 /**

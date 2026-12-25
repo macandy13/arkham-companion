@@ -32,6 +32,7 @@ import {
   engagedWith,
   enemyMatching,
   fixed,
+  forEachPoint,
   instanceId,
   investigatorCode,
   investigatorId,
@@ -478,6 +479,30 @@ describe('the scenario reference card', () => {
       });
     },
   );
+
+  it('marks the tablet that deals 1 damage per point failed as reading the margin, the skull not', () => {
+    const { context: marginContext, state: marginState } = newGame()
+      .withReferenceCard({
+        easyStandard: {
+          skull: { modifier: -1, effectKey: 'skull' },
+          tablet: {
+            modifier: -2,
+            effectKey: 'tablet',
+            effects: [{ timing: 'failed', effects: [forEachPoint(takeDamage(1))] }],
+          },
+        },
+        hardExpert: {},
+      })
+      .withDifficulty('standard')
+      .start();
+
+    const rows = boardView(marginContext, marginState).reference?.rows;
+
+    expect(rows?.map(({ token, failMarginMatters }) => [token, failMarginMatters])).toEqual([
+      ['skull', undefined],
+      ['tablet', true],
+    ]);
+  });
 
   it('has none on a board without a scenario', () => {
     const { context: bareContext, state: bareState } = newGame().start();
