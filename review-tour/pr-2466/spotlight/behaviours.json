@@ -1,4 +1,15 @@
 {
-  "head": "3c3c60382f17b67bfa9a950423a9700bd1cc4879",
-  "behaviours": []
+  "head": "8bbccd1726e96cd57ded959c50fd94f3d186e2a5",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › read Arkham at the far level on a phone and zoom in to its symbols",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_read-Arkham-at-the-far-level-on-a-phone-and-zoom-in-to-its-symbols.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_read-Arkham-at-the-far-level-on-a-phone-and-zoom-in-to-its-symbols.png"
+      },
+      "phone": {}
+    }
+  ]
 }
