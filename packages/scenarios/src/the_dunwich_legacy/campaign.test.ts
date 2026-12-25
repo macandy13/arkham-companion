@@ -4,14 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { theDunwichLegacy } from './campaign';
 
 describe('The Dunwich Legacy campaign definition', () => {
-  it('begins with Extracurricular Activity', () => {
+  it('plays Extracurricular Activity, then The House Always Wins', () => {
     const start = campaign.compileStart(theDunwichLegacy, {
       campaignId: campaignId('dunwich_legacy'),
       difficulty: 'standard',
       investigators: [roland.code],
     });
 
-    expect(start.scenarioIds).toEqual(['extracurricular-activity']);
+    expect(start.scenarioIds).toEqual(['extracurricular-activity', 'the-house-always-wins']);
   });
 
   // prettier-ignore
