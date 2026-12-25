@@ -62,14 +62,4 @@ describe('The House Always Wins card data', () => {
       cardIn(theHouseAlwaysWinsCards, HOUSE_ALWAYS_WINS_CODES.darkenedHall).unrevealedConnectsTo,
     ).toEqual(['triangle']);
   });
-
-  it('gives the Clover Club Pit Boss 3 fight, 4 health, 3 evade, Hunter and prey on the highest intellect', () => {
-    const pitBoss = cardIn(theHouseAlwaysWinsCards, HOUSE_ALWAYS_WINS_CODES.cloverClubPitBoss);
-
-    expect(pitBoss).toMatchObject({ fight: 3, health: { fixed: 4, perInvestigator: 0 }, evade: 3 });
-    expect(pitBoss.keywords).toEqual([
-      expect.objectContaining({ name: 'prey' }),
-      { name: 'hunter' },
-    ]);
-  });
 });

@@ -21,7 +21,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] At agenda 1 the Pit Boss and every other Criminal enemy are Aloof: they don't engage anyone on their own. After agenda 1 advances, they do.
 - [ ] Agenda 1 advancing as soon as an investigator damages a Criminal enemy is done by hand (Advance from its details); so is its "advance directly to agenda 2b" after _Extracurricular Activity_.
-- [ ] Agenda 2's back (the random Abomination in the Lounge, the shuffle, everyone moving from La Bella Luna to the Lounge, La Bella Luna out of the game) is done by hand.
+- [ ] Agenda 2's back (the random Abomination in the Lounge, the shuffle, everyone and every unengaged enemy moving from La Bella Luna to the Lounge, La Bella Luna out of the game) is done by hand.
 - [ ] Agenda 3 advancing ends the game with Resolution 4.
 
 **Act 1, Beginner's Luck; act 2, Skin Game; act 3, All In or Fold**
@@ -34,7 +34,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Enemies and treacheries**
 
-- [ ] The Clover Club Pit Boss: 3 fight, 4 health, 3 evade, Hunter, prey highest intellect; its forced ability is done by hand.
+- [ ] The Clover Club Pit Boss's forced ability is done by hand.
 - [ ] Each treachery waits on the "do this by hand" page.
 
 **The end**

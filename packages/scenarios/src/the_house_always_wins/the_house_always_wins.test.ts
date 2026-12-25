@@ -176,15 +176,18 @@ describe('The House Always Wins reference card', () => {
   it.each<{ side: 'easyStandard' | 'hardExpert'; skull: number; cultist: number; tablet: number }>([
     { side: 'easyStandard', skull: -2, cultist: -3, tablet: -2 },
     { side: 'hardExpert', skull: -3, cultist: -3, tablet: -2 },
-  ])('modifies skull $skull, cultist $cultist, tablet $tablet on $side', (side) => {
-    const tokens = theHouseAlwaysWins.reference?.[side.side];
+  ])(
+    'modifies skull $skull, cultist $cultist, tablet $tablet on $side',
+    ({ side, skull, cultist, tablet }) => {
+      const tokens = theHouseAlwaysWins.reference?.[side];
 
-    expect([tokens?.skull, tokens?.cultist, tokens?.tablet].map((t) => t?.modifier)).toEqual([
-      side.skull,
-      side.cultist,
-      side.tablet,
-    ]);
-  });
+      expect([tokens?.skull, tokens?.cultist, tokens?.tablet].map((t) => t?.modifier)).toEqual([
+        skull,
+        cultist,
+        tablet,
+      ]);
+    },
+  );
 });
 
 describe('The House Always Wins back rooms', () => {
