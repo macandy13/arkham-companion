@@ -3,6 +3,7 @@ import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
 import { THREADS_OF_FATE_CODES } from '../threads_of_fate/cards';
 import { threadsOfFate } from '../threads_of_fate/scenario';
+import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
 import { RETURN_TO_THREADS_OF_FATE_CODES } from './cards';
 import { returnToThreadsOfFateResolutions } from './resolutions';
 
@@ -21,8 +22,16 @@ function replace(code: CardCode, replacement: CardCode): SetupStep {
  * random. Each act 2 leads to its own act 3 (its reverse side says "Advance to Act 3g – …"):
  * Impossible Pursuit after the one whose reverse side is the act's own, Discover the Truth after
  * the one whose reverse side is a card of its own. So the deck holds that act 3 only and advances
- * in order, and the cards an act's reverse side brings into play wait set aside.
+ * in order, and the cards an act's reverse side brings into play wait set aside. The Harbinger of
+ * Valusia (The Sleeper Returns), which the Impossible Pursuit versions' act 2 searches the
+ * collection for, waits set aside too, so the players can put it into play from there.
  */
+const harbinger: SetupStep = {
+  kind: 'setAside',
+  codes: [RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia],
+};
+
+/** The fourth act deck, as described above. */
 const ghActDeck: SetupStep = {
   kind: 'choose',
   key: `${setupKey}.anotherExpedition`,
@@ -34,7 +43,7 @@ const ghActDeck: SetupStep = {
         {
           kind: 'oneAtRandom',
           options: [
-            [],
+            [harbinger],
             [
               replace(codes.seekingTroubleHarbinger, codes.seekingTroubleDocks),
               replace(codes.impossiblePursuit, codes.discoverTheTruth),
@@ -52,7 +61,7 @@ const ghActDeck: SetupStep = {
         {
           kind: 'oneAtRandom',
           options: [
-            [replace(codes.seekingTroubleHarbinger, codes.theOvergrownEstateHarbinger)],
+            [replace(codes.seekingTroubleHarbinger, codes.theOvergrownEstateHarbinger), harbinger],
             [
               replace(codes.seekingTroubleHarbinger, codes.theOvergrownEstateFreeman),
               replace(codes.impossiblePursuit, codes.discoverTheTruth),

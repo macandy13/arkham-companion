@@ -22,6 +22,7 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_STORY,
+  RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   RETURN_TO_THREADS_OF_FATE_CODES,
   returnToThreadsOfFate,
   returnToThreadsOfFateCards,
@@ -37,6 +38,7 @@ const ctx: ScenarioContext = {
 const codes = RETURN_TO_THREADS_OF_FATE_CODES;
 const original = THREADS_OF_FATE_CODES;
 const story = FORGOTTEN_AGE_STORY;
+const harbingerOfValusia = RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia;
 const roland = investigatorId('roland');
 const daisy = investigatorId('daisy');
 const setAside = { kind: 'setAside' } as const;
@@ -118,10 +120,22 @@ describe('Return to Threads of Fate setup', () => {
       waiting: [codes.merleGarvin, codes.loadingDocks],
     },
     {
+      expedition: 'scenario.returnToThreadsOfFate.setup.findTheSource',
+      seed: 1,
+      act2: codes.seekingTroubleHarbinger,
+      waiting: [codes.merleGarvin, harbingerOfValusia],
+    },
+    {
       expedition: 'scenario.returnToThreadsOfFate.setup.findTheRoot',
       seed: 6,
       act2: codes.theOvergrownEstateFreeman,
       waiting: [codes.theHastingsEstate, codes.clintonFreeman],
+    },
+    {
+      expedition: 'scenario.returnToThreadsOfFate.setup.findTheRoot',
+      seed: 1,
+      act2: codes.theOvergrownEstateHarbinger,
+      waiting: [codes.theHastingsEstate, harbingerOfValusia],
     },
   ])(
     'sets aside the cards the "g/h" acts bring into play: with $act2 (seed $seed), $waiting',
@@ -222,9 +236,24 @@ describe('Return to Threads of Fate resolution', () => {
     );
   });
 
-  it('records nothing for the "g/h" deck still in play', () => {
-    expect(proposed(endedHaving([]))).not.toContain(
-      `${story.recruitedHelpOfAnotherExpedition}: true`,
+  it('records nothing and offers no Veda Whitsley for the "g/h" deck still in play', () => {
+    const summary = proposed(endedHaving([]));
+
+    expect(summary).not.toContain(`${story.recruitedHelpOfAnotherExpedition}: true`);
+    expect(summary).not.toContain('choice of EarnCard');
+  });
+
+  it('adds the Harbinger of Valusia’s Vengeance 5 to Yig’s Fury once it is in the victory display', () => {
+    const begun = started();
+    const harbinger = Object.values(begun.cards).find((card) => card.code === harbingerOfValusia);
+    const defeated = stateAfter(ctx, begun, {
+      type: 'MoveCard',
+      cardId: harbinger!.id,
+      to: { kind: 'victoryDisplay' },
+    });
+
+    expect(proposed({ ...defeated, meta: { ...defeated.meta, ended: true } })).toContain(
+      `${story.yigsFury}: 5`,
     );
   });
 });

@@ -8,6 +8,10 @@ import {
 } from '@arkham/engine';
 import { setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
+import {
+  RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
+  returnToTheDoomOfEztliCardDefs,
+} from '../return_to_the_doom_of_eztli/cards';
 import { MIDNIGHT_MASKS_CODES } from '../the_midnight_masks/cards';
 import { lastActOfAll, storyAsset, threadsOfFateCards } from '../threads_of_fate/cards';
 
@@ -16,8 +20,8 @@ const RETURN_TO_THREADS_OF_FATE_SET = encounterSetCode('return_to_threads_of_fat
 
 /**
  * ArkhamDB card codes of Return to Threads of Fate's own cards: the fourth "g/h" act deck and
- * Veda Whitsley. Two acts have a reverse side of their own (the `b` cards, a
- * location or a Bystander), set aside until the act advances, as in Threads of Fate.
+ * Veda Whitsley. Four acts have a reverse side of their own (the `b` cards, a location or a
+ * Bystander), set aside until the act advances, as in Threads of Fate.
  */
 export const RETURN_TO_THREADS_OF_FATE_CODES = {
   searchForTheMeaning: cardCode('53029'),
@@ -46,7 +50,7 @@ const build = setBuilders(set);
  * cards' details, as in Threads of Fate: the reverse sides that put their set-aside card into
  * play (The Hastings Estate, Merle Garvin at Miskatonic University, Clinton Freeman at Velma's
  * Diner, Loading Docks with 4 resources) and "Advance to Act 3g", the Harbinger of Valusia (The
- * Sleeper Returns) searched from the collection and spawned with the damage the log records, the
+ * Sleeper Returns, set aside) spawned with the damage the log records, the
  * acts that advance with clues on Merle Garvin or Clinton Freeman, Loading Docks' resources, the
  * Harbinger leaving play, Veda Whitsley passing to the nearest investigator, the Bystanders'
  * Parleys, The Hastings Estate's medicine and Veda Whitsley's ability. The scenario card (53028)
@@ -130,10 +134,14 @@ const returnToThreadsOfFateOwnCardDefs: readonly CardStats[] = [
 export const returnToThreadsOfFateCardDefs: readonly CardStats[] = returnToThreadsOfFateOwnCardDefs;
 
 /**
- * Card data for Return to Threads of Fate: Threads of Fate's cards, the shared Return to sets and
- * the set's own cards. Put it in the `EngineContext` to play it.
+ * Card data for Return to Threads of Fate: Threads of Fate's cards, the shared Return to sets, the
+ * set's own cards and Return to The Doom of Eztli's Harbinger of Valusia, which two of the "g/h"
+ * acts bring into play. Put it in the `EngineContext` to play it.
  */
 export const returnToThreadsOfFateCards: CardDb = cardDbWith(threadsOfFateCards, [
   ...returnToTheForgottenAgeEncounterCardDefs,
   ...returnToThreadsOfFateCardDefs,
+  ...returnToTheDoomOfEztliCardDefs.filter(
+    (card) => card.code === RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia,
+  ),
 ]);
