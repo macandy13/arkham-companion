@@ -5,6 +5,7 @@ import { theDevourerBelow } from '../the_devourer_below/scenario';
 import { returnToTheGathering } from '../return_to_the_gathering/scenario';
 import { returnToTheMidnightMasks } from '../return_to_the_midnight_masks/scenario';
 import { returnToTheDevourerBelow } from '../return_to_the_devourer_below/scenario';
+import { returnToCampaign } from '../return_to';
 import { ZEALOT_STORY } from './story';
 
 /**
@@ -41,8 +42,12 @@ export const nightOfTheZealot: CampaignDefinition = {
  * the same campaign, log and chaos bag, played through Return to The Gathering, The Midnight Masks
  * and The Devourer Below, whose setups read the same story records.
  */
-export const returnToTheNightOfTheZealot: CampaignDefinition = {
-  ...nightOfTheZealot,
-  id: campaignDefinitionId('return-to-the-night-of-the-zealot'),
-  scenarios: [returnToTheGathering.id, returnToTheMidnightMasks.id, returnToTheDevourerBelow.id],
-};
+export const returnToTheNightOfTheZealot: CampaignDefinition = returnToCampaign(
+  nightOfTheZealot,
+  campaignDefinitionId('return-to-the-night-of-the-zealot'),
+  new Map([
+    [theGathering.id, returnToTheGathering.id],
+    [theMidnightMasks.id, returnToTheMidnightMasks.id],
+    [theDevourerBelow.id, returnToTheDevourerBelow.id],
+  ]),
+);
