@@ -278,8 +278,8 @@ function withMargin(entry: Command, margin: number): Command[] {
 
 /**
  * `command` with its amount multiplied by `margin`, for an effect that is an amount (damage,
- * horror, clues, doom, breaches on random locations), also when deferred as a card's effect (`ResolveEffect`); undefined for
- * any other.
+ * horror, clues, doom, breaches on random locations), also when deferred as a card's effect
+ * (`ResolveEffect`); undefined for any other.
  */
 function timesMargin(command: Command, margin: number): Command | undefined {
   if (command.type === 'ResolveEffect') {
