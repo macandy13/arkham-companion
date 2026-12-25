@@ -127,6 +127,12 @@ export type WindowEvent =
   /** "At the end of the round", upkeep step 4.6, for every card in play; names no investigator. */
   | { on: 'roundEnds' }
   /**
+   * "After a successful exploration ends" (`ExplorationEnded`): the location an Explore found is in
+   * play and its explorer, whom the window names, has moved to it. Every card in play hears it, as
+   * the Return to The Forgotten Age scenario cards next to the agenda deck do.
+   */
+  | { on: 'explored' }
+  /**
    * The agenda or act advanced: its reverse side, opened by `AgendaAdvanced`
    * or `ActAdvanced` for that card while it is still current (`completeAdvance`
    * replaces it afterwards); names no investigator.
@@ -214,6 +220,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
       return 'yours';
     case 'phaseEnds':
     case 'roundEnds':
+    case 'explored':
     case 'spawnBlocked':
       return 'inPlay';
     case 'addedToVictoryDisplay':

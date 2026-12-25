@@ -28,6 +28,7 @@ import type {
   EncounterCardDrawn,
   DecisionRequested,
   Event,
+  ExplorationEnded,
   RevelationResolved,
   SurgeGained,
   WeaknessDrawn,
@@ -494,7 +495,13 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
       const here = explorer.locationId && state.cards[explorer.locationId];
       if (here && matchesSymbolOf(ctx, here, stats)) {
         const covered = coverEvents(ctx, state, here.id, id, explorer.id);
-        return [...covered, ...(passed ? shuffleZone(replay(covered, state), zone) : [])];
+        const ended: ExplorationEnded = {
+          type: 'ExplorationEnded',
+          cardId: here.id,
+          investigatorId: explorer.id,
+        };
+        const shuffled = passed ? shuffleZone(replay(covered, state), zone) : [];
+        return [...covered, ...shuffled, ended];
       }
     } else if (isSought(ctx, state, explorer, stats, seeking)) {
       const found: Event[] = [
