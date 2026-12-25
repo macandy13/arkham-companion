@@ -35,6 +35,8 @@ import { useCountChange } from '../screens/countChange';
 import { signed } from '../tokens/tokenValue';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
+import { keyName } from '../tokens/keyName';
+import { SvgChaosToken } from '../tokens/SvgChaosToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { HostChanges, TriggerChip } from './HostChanges';
 import { connectionGlyph } from './connectionSymbol';
@@ -87,7 +89,7 @@ export type TilePiece =
  * lower left corner and a clue token with the clues left in the lower right one (`CountCircle`),
  * and its doom and any other token a
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
- * medallion; over the face its actions, forced effects and reminders as pills under the name
+ * medallion, then its keys as the chaos tokens they are (`LocationView.keys`, MC8.12b); over the face its actions, forced effects and reminders as pills under the name
  * plate (`LocationPills`, ML.3); a strip per attached card tucked under its foot (`AttachedStrips`,
  * ML.4), or, where the tile shows the location whole (`sheet`, ML.6a), under its card's text sheet
  * (`TextSheet`); then a pawn per investigator there down the left edge, each with the enemies
@@ -248,6 +250,14 @@ export function LocationTile({
                     radius={LOCATION_FACE.disc.radius}
                   />
                 </Grip>
+              </g>
+            );
+          })}
+          {(location.keys ?? []).map((key, i) => {
+            const centre = footTokenCentre(footTokens.length + i);
+            return (
+              <g key={key} role="img" aria-label={keyName(key, t)} transform={grown(centre)}>
+                <SvgChaosToken token={key} centre={centre} radius={LOCATION_FACE.disc.radius} />
               </g>
             );
           })}

@@ -6,17 +6,26 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  encounterDeckName,
   encounterSetCode,
   instanceId,
   investigatorId,
+  namedEncounterDeck,
+  namedEncounterDiscard,
   newGame,
   PlayTable,
   scenarioDeck,
   scenarioDeckName,
   explorationDeck,
+  trait,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
-import { EncounterPiles, HeaderPile, ScenarioDeckPile } from './EncounterPiles';
+import {
+  EncounterPiles,
+  HeaderPile,
+  ScenarioDeckPile,
+  SecondEncounterPiles,
+} from './EncounterPiles';
 import { PlayingOn } from '../state/gameActions.test_support';
 
 const study = instanceId('study');
@@ -346,6 +355,159 @@ describe('EncounterPiles', () => {
       await waitFor(() => expect(table.board.placeOf(frozenInFear)).toEqual(place));
     },
   );
+});
+
+describe('SecondEncounterPiles', () => {
+  const spectral = encounterDeckName('spectral');
+  const brook = instanceId('brook');
+  /**
+   * Alder at the Spectral brook. The Spectral deck holds Spectral Mist on top of Grave Light, its
+   * discard pile Ghostly Presence; the standard encounter deck holds Ancient Evils. Ghostly
+   * Presence belongs to an encounter set because Move to… offers the deck ends only for such cards.
+   */
+  const spectralTable = () =>
+    PlayTable.start(
+      newGame()
+        .withSecondEncounterDeck({ name: spectral, trait: trait('Spectral') })
+        .withLocation(brook, blankLocation('brook', { traits: [trait('Spectral')] }), {
+          revealed: true,
+        })
+        .withInvestigator(alder, { locationId: brook, name: 'Alder' })
+        .withCard(instanceId('ancient_evils'), blankTreachery('Ancient Evils'), {
+          kind: 'encounterDeck',
+        })
+        .withCard(
+          instanceId('spectral_mist'),
+          blankTreachery('Spectral Mist'),
+          namedEncounterDeck(spectral),
+        )
+        .withCard(
+          instanceId('grave_light'),
+          blankTreachery('Grave Light'),
+          namedEncounterDeck(spectral),
+        )
+        .withCard(
+          instanceId('ghostly_presence'),
+          blankTreachery('Ghostly Presence', { encounterCode: encounterSetCode('wages_of_sin') }),
+          namedEncounterDiscard(spectral),
+        ),
+    );
+  const secondView = (table: PlayTable) => {
+    const second = table.board.encounter.secondDeck;
+    if (second === undefined) throw new Error('The table has no second encounter deck');
+    return second;
+  };
+  const showPiles = (table: PlayTable) =>
+    render(
+      <PlayingOn table={table}>
+        <SecondEncounterPiles
+          second={secondView(table)}
+          board={table.board}
+          onPutIntoPlay={() => {}}
+        />
+      </PlayingOn>,
+    );
+
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  it('counts the cards left in the Spectral deck and shows its discard pile with its top card', () => {
+    showPiles(spectralTable());
+
+    expect(
+      screen.getByRole('button', { name: '2 cards left in the Spectral encounter deck' })
+        .textContent,
+    ).toBe('2');
+    expect(
+      screen.getByRole('button', {
+        name: 'Spectral discard pile, 1 card, Ghostly Presence on top',
+      }).textContent,
+    ).toBe('1');
+  });
+
+  it('draws Spectral Mist for Alder off the Spectral deck, leaving the encounter deck alone', async () => {
+    const table = spectralTable();
+    showPiles(table);
+    fireEvent.click(
+      screen.getByRole('button', { name: '2 cards left in the Spectral encounter deck' }),
+    );
+    const dialog = within(screen.getByRole('dialog', { name: 'Spectral encounter deck' }));
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Draw for Alder' }));
+    await act(async () => {});
+
+    expect(secondView(table).deck.map((card) => card.name)).toEqual(['Grave Light']);
+    expect(table.board.encounter.deck.map((card) => card.name)).toEqual(['Ancient Evils']);
+  });
+
+  it('searches the Spectral deck top first and shuffles only it when the search ends', async () => {
+    const table = spectralTable();
+    showPiles(table);
+    fireEvent.click(
+      screen.getByRole('button', { name: '2 cards left in the Spectral encounter deck' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Search the deck' }));
+    const search = within(
+      screen.getByRole('dialog', { name: 'Searching the Spectral encounter deck (2)' }),
+    );
+    expect(
+      within(search.getByRole('list', { name: 'Spectral encounter deck' }))
+        .getAllByRole('button')
+        .map((card) => card.ariaLabel),
+    ).toEqual(['Spectral Mist', 'Grave Light']);
+
+    fireEvent.click(search.getByRole('button', { name: 'Shuffle the deck' }));
+    await act(async () => {});
+
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: namedEncounterDeck(spectral) }),
+    );
+  });
+
+  it('draws Ghostly Presence for Alder off the Spectral discard pile', async () => {
+    const table = spectralTable();
+    showPiles(table);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Spectral discard pile, 1 card, Ghostly Presence on top',
+      }),
+    );
+    const dialog = within(screen.getByRole('dialog', { name: 'Spectral discard pile (1)' }));
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Draw for Alder' }));
+    await act(async () => {});
+
+    expect(table.events).toContainEqual(
+      expect.objectContaining({
+        type: 'EncounterCardDrawn',
+        investigatorId: alder,
+        cardId: instanceId('ghostly_presence'),
+      }),
+    );
+    expect(secondView(table).discard).toEqual([]);
+  });
+
+  it('puts Ghostly Presence from the Spectral discard pile on top of the Spectral encounter deck', async () => {
+    const table = spectralTable();
+    showPiles(table);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Spectral discard pile, 1 card, Ghostly Presence on top',
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Move Ghostly Presence to…' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'On top of the Spectral encounter deck' }));
+
+    await waitFor(() =>
+      expect(table.board.placeOf(instanceId('ghostly_presence'))).toEqual({
+        kind: 'encounterDeck',
+        deck: spectral,
+      }),
+    );
+  });
 });
 
 describe('ScenarioDeckPile', () => {

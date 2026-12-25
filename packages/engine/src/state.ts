@@ -37,7 +37,7 @@ import {
   type CounterName,
 } from './ids';
 import type { Defeat, EncounterCardDrawn } from './events';
-import type { GameMap } from './map';
+import type { GameMap, GridCell } from './map';
 import type { RngState } from './rng';
 import type { Zone, ZoneKey } from './zone';
 
@@ -627,6 +627,24 @@ export interface DecisionOption {
    * the option's `AnsweredAmount` of that name.
    */
   amounts?: Readonly<Partial<Record<NamedAmount, AmountRange>>>;
+  /**
+   * Where on a map the option puts a card, when it does (where a location drawn from the Cosmos
+   * connects), so the players can answer by tapping that cell on the map
+   * (`DecisionView.places`).
+   */
+  place?: DecisionPlace;
+}
+
+/**
+ * A cell an option puts a card in (`DecisionOption.place`): cell `at` of map `mapId`, which may lie
+ * left of the first column or above the first row, since the map shifts to make room as the card
+ * enters; `priced` when the option takes the card's priced alternative ("or lose 2 resources and
+ * connect in a direction of your choice"), which the players pay at the table.
+ */
+export interface DecisionPlace {
+  readonly mapId: MapId;
+  readonly at: GridCell;
+  readonly priced?: true;
 }
 
 /**

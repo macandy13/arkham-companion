@@ -91,7 +91,11 @@ export const DEFAULT_SETTINGS: Settings = {
   reliance: DEFAULT_RELIANCE,
 };
 
-const STORAGE_KEY = 'arkham-companion.settings';
+/**
+ * Where the settings live in localStorage; exported so the end-to-end tests can store a
+ * collection before the page loads (`e2e/fixtures/settings.ts`).
+ */
+export const SETTINGS_STORAGE_KEY = 'arkham-companion.settings';
 
 function oneOf<T extends string>(options: readonly T[], value: unknown): T | undefined {
   return options.find((option) => option === value);
@@ -132,7 +136,7 @@ function parseSettings(value: unknown): Settings {
  */
 export function loadSettings(): Settings {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
     return stored === null ? DEFAULT_SETTINGS : parseSettings(JSON.parse(stored));
   } catch (error) {
     console.warn('Could not load settings; using the defaults.', error);
@@ -143,7 +147,7 @@ export function loadSettings(): Settings {
 /** Persists the settings; failures are logged but not thrown because losing a preference beats crashing. */
 export function saveSettings(settings: Settings): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
   } catch (error) {
     // Quota exceeded or storage unavailable: the in-memory settings still apply this session.
     console.warn('Could not save settings; they apply for this session only.', error);

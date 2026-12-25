@@ -40,6 +40,11 @@ test('the Ghoul Priest in the Cellar with doom beside its damage, and doom on th
 
 test('map tabs for the Study and the house, the house chosen', async ({ page }) => {
   await resumeImportedGame(page, 'Two maps', twoMapsExport('Two maps'));
+  // The game is still in its setup, so it opens asking for the opening hands first.
+  await page
+    .getByRole('dialog', { name: 'At the table' })
+    .getByRole('button', { name: 'Done' })
+    .click();
 
   await page.getByRole('tab', { name: 'House' }).click();
 
