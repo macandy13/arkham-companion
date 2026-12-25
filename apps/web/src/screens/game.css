@@ -441,7 +441,8 @@
 
 /*
  * A card's picture fills it behind the name band and plate, and shows only once it has loaded
- * (`data-picture`); the name band then gives way to the name the picture prints.
+ * (`data-picture`); the name band then gives way to the name the picture prints, and the full
+ * card's text to its text.
  */
 #board > header [data-card] > img {
   position: absolute;
@@ -463,6 +464,23 @@
 
 :root[data-card-theme='pictures'] #board > header [data-picture] > :is(h2, [data-part='name']) {
   opacity: 0;
+}
+
+/* The full card's text gives way to the text the picture prints. */
+:root[data-card-theme='pictures'] #board > header [data-picture] > [data-part='text'] {
+  visibility: hidden;
+}
+
+/*
+ * A dialog that shows its card whole (`data-whole`: the agenda's or act's details) shows the
+ * picture over the drawing in every theme, once it has loaded, as the card pictures theme does.
+ */
+#board > header [data-whole] [data-card][data-picture] > img {
+  visibility: visible;
+}
+
+#board > header [data-whole] [data-picture] > :is([data-part='name'], [data-part='text']) {
+  visibility: hidden;
 }
 
 /* The name is the keyboard's way into the full card, so its focus ring shows over the picture. */
@@ -692,9 +710,38 @@
  * fills the shell's card over the page, in place of the header's height, also while the shell
  * hosts a decision in its place.
  */
-#board > header dialog[data-shell] > figure > button[data-part='subject'] > [data-card] {
+#board > header dialog[data-shell] > figure > [data-part='subject'] > [data-card] {
   width: 100%;
   height: 100%;
+}
+
+/*
+ * What its front prints (BookDetails): on the page between the name and the threshold disc, at
+ * the location card's text size, a long text at its smaller size, scrolling should a story still
+ * outgrow the page. An act's page lies on the other side, as its name's does.
+ */
+#board > header dialog[data-shell] [data-card] > [data-part='text'] {
+  position: absolute;
+  inset-block: var(--book-text-top) var(--book-text-bottom);
+  inset-inline: var(--book-page-inset) var(--book-edge-inset);
+  padding: 0 var(--space-2);
+  overflow-y: auto;
+  color: var(--color-face-ink);
+  font-size: var(--face-text-size);
+  line-height: var(--face-text-line-height);
+  text-align: start;
+}
+
+#board > header dialog[data-shell] [data-card='act'] > [data-part='text'] {
+  inset-inline: var(--book-edge-inset) var(--book-page-inset);
+}
+
+#board > header dialog[data-shell] [data-card] > [data-part='text'][data-length='long'] {
+  font-size: var(--face-traits-size);
+}
+
+#board > header dialog[data-shell] [data-card] > [data-part='text'] > p {
+  margin: 0 0 var(--space-1);
 }
 
 /* Its footer: the card actions, then the act's Advance, centred like an action row. */

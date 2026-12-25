@@ -11,7 +11,8 @@ import type { CardInstance, GameState } from './state';
  * (`KeywordGrant`, Hiding Spot's aloof) that it lacks, each once, without those a card in play
  * takes from it (Ends and Means' "loses aloof"), which a gain doesn't bring back. The rules and the
  * board read every keyword of a card in play through this, so a gained keyword counts wherever a
- * printed one does, and a lost one nowhere (RR "Gains", "Loses").
+ * printed one does, and a lost one nowhere (RR "Gains"; how we read "loses" is on
+ * docs/rules/spawn-and-engagement.md).
  */
 export function cardKeywords(
   ctx: EngineContext,

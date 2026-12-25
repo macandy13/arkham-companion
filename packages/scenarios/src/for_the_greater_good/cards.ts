@@ -193,8 +193,8 @@ function lodgeLocation(
 /**
  * For the Greater Good's own cards as printed, entered by hand from ArkhamDB, with the connection
  * symbols read from the card pictures. Rules are the printed values and keywords, the agendas'
- * doom and act 1's clue threshold, the Lodge Gates' resign action, each "place 1 random set-aside
- * key" (the Lobby and Lodge Cellar that print it, the Vault, the Inner Sanctum, August Lindquist,
+ * doom and act 1's clue threshold, the Lodge Gates' resign action and "Enemies cannot spawn at the
+ * Lodge Gates", each "place 1 random set-aside key" (the Lobby and Lodge Cellar that print it, the Vault, the Inner Sanctum, August Lindquist,
  * Lodge Jailor and Cell Keeper, with their 2 doom), the locations the Lounge and the Lodge
  * Catacombs bring into play, act 1's back (Nathan Wick and the Puzzle Box), act 3's back (R1 for
  * members of the Lodge, else R2), agenda 2's back replacing both decks, spawning the Summoned
@@ -202,9 +202,9 @@ function lodgeLocation(
  * location, and the Summoned Beast's objective (R3). By hand, from the cards' texts: the locked
  * and hidden doors (Lobby, Lodge Cellar, Vault, Lodge Catacombs, Inner Sanctum) and the Lodge
  * Gates' actions that open them, the Library's shroud with the tablet key, the Ceremony Room's
- * horror and the Holding Cells' search, the Lodge Gates' "Enemies cannot spawn at the Lodge
- * Gates", the agendas' forced abilities, agenda 1's back, Infiltrating the Lodge's reaction, act
- * 2's and act 3's objectives, the Summoned Beast's boosts, the enemies' other abilities and
+ * horror and the Holding Cells' search, the agendas' forced abilities, agenda 1's back,
+ * Infiltrating the Lodge's reaction, act 2's and act 3's objectives, the Summoned Beast's boosts,
+ * the enemies' other abilities and
  * Parleys, August Lindquist's Parley, the Puzzle Box and every treachery.
  */
 export const greaterGoodOwnCardDefs: readonly CardStats[] = [
@@ -286,6 +286,7 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
       symbol: 'diamond',
       connectsTo: ['circle'],
     }),
+    restrictions: [{ cannot: 'enemiesSpawn', of: 'self' }],
     actions: [resignAction()],
   },
   {
@@ -297,6 +298,7 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
       symbol: 'diamond',
       connectsTo: ['t'],
     }),
+    restrictions: [{ cannot: 'enemiesSpawn', of: 'self' }],
     actions: [resignAction()],
   },
   lodgeLocation({

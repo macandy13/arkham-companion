@@ -1707,3 +1707,127 @@ describe('enemiesMatching with ready', () => {
     },
   );
 });
+
+describe('SpawnEnemy with a location enemies cannot spawn at', () => {
+  /** Like the Lodge Gates: "Enemies cannot spawn at the Lodge Gates." */
+  const gatesCard = blankLocation('gates', {
+    restrictions: [{ cannot: 'enemiesSpawn', of: 'self' }],
+  });
+  const gates = instanceId('gates');
+  /** The hall, the revealed gates and the attic, all without enemies; alice at `where`. */
+  const aliceAt = (where: InstanceId) =>
+    newGame()
+      .withLocation(hall, hallCard)
+      .withLocation(gates, gatesCard, { revealed: true })
+      .withLocation(attic, atticCard)
+      .withInvestigator(alice, { locationId: where });
+
+  it('discards the ghoul alice draws at the gates, where it would spawn', () => {
+    const { context, state } = aliceAt(gates).withCard(ghoul, ghoulCard, setAside).start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, ghoul)).toEqual(encounterDiscard);
+  });
+
+  it('discards the ghoul a card effect spawns at the gates', () => {
+    const { context, state } = aliceAt(gates).withCard(ghoul, ghoulCard, setAside).start();
+
+    const after = stateAfter(context, state, { type: 'SpawnEnemy', enemyId: ghoul, at: gates });
+
+    expect(zoneOf(after, ghoul)).toEqual(encounterDiscard);
+  });
+
+  it('spawns an acolyte with "Spawn - Any empty location" in the attic, passing over the empty gates', () => {
+    const emptySpawnAcolyteCard = blankEnemy('empty_spawn_acolyte', {
+      keywords: [{ name: 'spawn', detail: 'Any empty location' }],
+    });
+    const acolyte = instanceId('acolyte');
+    const { context, state } = aliceAt(hall)
+      .withCard(acolyte, emptySpawnAcolyteCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: acolyte,
+      investigatorId: alice,
+    });
+
+    expect(after.pending).toEqual([]);
+    expect(zoneOf(after, acolyte)).toEqual(atLocation(attic));
+  });
+
+  it('spawns a hunter engaged with prey "Most clues" with bob in the hall, as alice with more clues stands at the gates', () => {
+    const preySpawnHunterCard = blankEnemy('prey_spawn_hunter', {
+      keywords: [
+        { name: 'spawn', detail: 'Engaged with prey' },
+        { name: 'prey', detail: 'Most clues' },
+      ],
+    });
+    const hunter = instanceId('hunter');
+    const { context, state } = newGame()
+      .withLocation(hall, hallCard)
+      .withLocation(gates, gatesCard, { revealed: true })
+      .withInvestigator(alice, { locationId: gates, tokens: { clue: 3 } })
+      .withInvestigator(bob, { locationId: hall, tokens: { clue: 1 } })
+      .withCard(hunter, preySpawnHunterCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: hunter,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, hunter)).toEqual(engagedWith(bob));
+  });
+
+  it('spawns a ghoul with "Spawn - Gates. Otherwise, Attic" in the attic', () => {
+    const gatesSpawnGhoulCard = blankEnemy('gates_spawn_ghoul', {
+      keywords: [{ name: 'spawn', detail: 'Gates. Otherwise, Attic' }],
+    });
+    const { context, state } = aliceAt(hall).withCard(ghoul, gatesSpawnGhoulCard, setAside).start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, ghoul)).toEqual(atLocation(attic));
+  });
+
+  it('offers the hall and the attic, not the gates, for a spawn text the engine cannot read', () => {
+    const { context, state } = aliceAt(hall)
+      .withCard(ghoul, unreadableSpawnGhoulCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(after.pending[0]?.options.map((option) => option.id)).toEqual([
+      'hall',
+      'attic',
+      'byHand',
+    ]);
+  });
+
+  it('spawns a ghoul alice draws in the hall as usual, engaged with her', () => {
+    const { context, state } = aliceAt(hall).withCard(ghoul, ghoulCard, setAside).start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: ghoul,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, ghoul)).toEqual(engagedWith(alice));
+  });
+});
