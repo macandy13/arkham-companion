@@ -29,6 +29,15 @@ import { secretNameOwnCardDefs } from './the_secret_name/cards';
 import { wagesOfSinOwnCardDefs } from './the_wages_of_sin/cards';
 import { GREATER_GOOD_CODES, greaterGoodOwnCardDefs } from './for_the_greater_good/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from './the_gathering/cards';
+import {
+  UNION_AND_DISILLUSION_CODES,
+  unionAndDisillusionOwnCardDefs,
+} from './union_and_disillusion/cards';
+import {
+  CLUTCHES_OF_CHAOS_CODES,
+  clutchesOfChaosOwnCardDefs,
+} from './in_the_clutches_of_chaos/cards';
+import { blackThroneOwnCardDefs } from './before_the_black_throne/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
@@ -99,6 +108,11 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   [MIDNIGHT_MASKS_CODES.ruthTurner]: ["spawn: st. mary's hospital"],
   // "<p>Alert.</p>" on Nathan Wick's back: `parseKeywords` doesn't read keywords in a paragraph.
   [GREATER_GOOD_CODES.nathanWickIndoctrination]: ['alert'],
+  // The same paragraphs on the missing persons' Geist sides, the backs of their Fate cards.
+  [UNION_AND_DISILLUSION_CODES.gavriellasGeist]: ['alert', 'hunter'],
+  [UNION_AND_DISILLUSION_CODES.jeromesGeist]: ['hunter'],
+  [UNION_AND_DISILLUSION_CODES.pennysGeist]: ['hunter'],
+  [UNION_AND_DISILLUSION_CODES.valentinosGeist]: ['hunter', 'retaliate'],
   // ArkhamDB has Ichtaca's and Alejandro's text as HTML paragraphs, so their keywords come through
   // as none.
   [SHATTERED_AEONS_CODES.ichtaca]: ['hunter', 'retaliate'],
@@ -109,6 +123,9 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   [SHATTERED_AEONS_CODES.temporalDevourer]: [
     'spawn: farthest [[shattered]] or [[extradimensional]] location. if there are no such locations in play, temporal devourer gains surge',
   ],
+  // And on Anette Mason and Carl Sanford, the backs of In the Clutches of Chaos's acts 1.
+  [CLUTCHES_OF_CHAOS_CODES.anetteMason]: ['alert', 'hunter'],
+  [CLUTCHES_OF_CHAOS_CODES.carlSanford]: ['hunter', 'retaliate'],
 };
 
 /** `stats` without the keywords the check leaves out for its card (`UNCHECKED_KEYWORDS`). */
@@ -207,6 +224,9 @@ type CheckedPack =
   | 'tsn'
   | 'wos'
   | 'fgg'
+  | 'uad'
+  | 'icc'
+  | 'bbt'
   | 'cob'
   | 'tfa'
   | 'tof'
@@ -310,6 +330,9 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   { campaign: 'The Circle Undone', pack: 'tsn', cards: secretNameOwnCardDefs },
   { campaign: 'The Circle Undone', pack: 'wos', cards: wagesOfSinOwnCardDefs },
   { campaign: 'The Circle Undone', pack: 'fgg', cards: greaterGoodOwnCardDefs },
+  { campaign: 'The Circle Undone', pack: 'uad', cards: unionAndDisillusionOwnCardDefs },
+  { campaign: 'The Circle Undone', pack: 'icc', cards: clutchesOfChaosOwnCardDefs },
+  { campaign: 'The Circle Undone', pack: 'bbt', cards: blackThroneOwnCardDefs },
   {
     campaign: 'Children of Blood',
     pack: 'cob',

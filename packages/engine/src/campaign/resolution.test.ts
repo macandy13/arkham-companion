@@ -38,6 +38,7 @@ import {
   supplyId,
   trait,
   whenAdvanced,
+  type CampaignCommand,
   type Command,
   type ProposedChange,
   type InvestigatorId,
@@ -1129,6 +1130,98 @@ describe('proposeResolution for a resolution the players picked', () => {
     );
 
     expect(proposal).toBeUndefined();
+  });
+});
+
+describe('askResolution for a resolution that asks whether the leader is good', () => {
+  const r1Outcome = { kind: 'resolution', id: r1 } as const;
+  /** R1 asks a question: yes ends the campaign, no records that the leader lied. */
+  const resolutions: ScenarioResolutions = {
+    byId: {
+      [r1]: [
+        { kind: 'addChaosToken', token: 'cultist' },
+        {
+          kind: 'decide',
+          questionKey: 'resolution.isTheLeaderGood',
+          options: [
+            { labelKey: 'resolution.yes', steps: [{ kind: 'endCampaign', result: 'won' }] },
+            {
+              labelKey: 'resolution.no',
+              steps: [
+                { kind: 'record', key: 'theLeaderLied', value: { kind: 'flag', value: true } },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    none: [],
+  };
+
+  it('asks the question before any answer', () => {
+    const { context, state } = table.start();
+
+    const proposal = campaign.askResolution(
+      context,
+      stateAfter(context, state, endWith(r1)),
+      resolutions,
+      r1Outcome,
+      [],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'question',
+      question: {
+        questionKey: 'resolution.isTheLeaderGood',
+        options: ['resolution.yes', 'resolution.no'],
+      },
+    });
+  });
+
+  it.each<{ answer: number; then: CampaignCommand }>([
+    { answer: 0, then: { type: 'EndCampaign', result: 'won' } },
+    {
+      answer: 1,
+      then: { type: 'RecordStory', key: 'theLeaderLied', value: { kind: 'flag', value: true } },
+    },
+  ])('proposes the steps before the question and those of answer $answer', ({ answer, then }) => {
+    const { context, state } = table.start();
+
+    const proposal = campaign.askResolution(
+      context,
+      stateAfter(context, state, endWith(r1)),
+      resolutions,
+      r1Outcome,
+      [answer],
+    );
+
+    expect(proposal).toEqual({
+      kind: 'changes',
+      changes: [
+        { kind: 'command', command: { type: 'AddChaosToken', token: 'cultist' } },
+        { kind: 'command', command: then },
+      ],
+    });
+  });
+
+  it('adds the trauma of the game’s defeats after the answer’s steps', () => {
+    const { context, state } = table.withTurnOf(alice).start();
+    const ended = stateAfter(context, state, takeDamage(8, alice), startTurn(bob), endWith(r1));
+
+    const proposal = campaign.askResolution(context, ended, resolutions, r1Outcome, [1]);
+
+    expect(proposal?.kind === 'changes' && proposal.changes.at(-1)).toEqual({
+      kind: 'command',
+      command: { type: 'AddTrauma', code: aliceCode, kind: 'physical', amount: 1 },
+    });
+  });
+
+  it('has proposeResolution refuse it, since it cannot ask', () => {
+    const { context, state } = table.start();
+
+    expect(() =>
+      campaign.proposeResolution(context, stateAfter(context, state, endWith(r1)), resolutions),
+    ).toThrow('Resolution R1 asks resolution.isTheLeaderGood: use askResolution');
   });
 });
 

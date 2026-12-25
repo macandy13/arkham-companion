@@ -102,6 +102,7 @@ export {
   keyPlace,
   keysControlledBy,
   keysOnCard,
+  sameKeyPlace,
   setAsideKey,
   setAsideKeys,
   type Key,
@@ -125,6 +126,7 @@ export * from './investigators';
 export * from './tokens';
 export { enemyAttackList, type EnemyAttack } from './enemies';
 export { describeDecision, optionName, optionNamed } from './describe_decision';
+export { isSetupByHandStep } from './handle_start_scenario';
 export { ATTACK_SKIP_OPTION, isEnemyAttackDecision } from './forced_attacks';
 export { confirmOptions, skillTestDecision, type SkillTestOutcomes } from './decisions';
 export {

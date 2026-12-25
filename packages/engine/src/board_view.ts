@@ -143,6 +143,7 @@ import type {
   SealedToken,
   Decision,
   DecisionOption,
+  DecisionPlace,
   Difficulty,
   GameState,
   HeldAction,
@@ -406,6 +407,11 @@ export interface MapView {
    * `EnemyView.at`, since two copies of a location share a name.
    */
   enemies: Readonly<Record<InstanceId, readonly MapEnemyView[]>>;
+  /**
+   * The cells holding empty space (`GameMap.emptySpace`, Before the Black Throne's Cosmos), in the
+   * order they were placed: no location stands there, but the grid counts them for distance.
+   */
+  emptySpace: readonly GridCell[];
 }
 
 /**
@@ -563,6 +569,11 @@ export interface AgendaView {
    */
   doomCounted: number;
   threshold?: number;
+  /**
+   * Set when something else takes its doom (`CardStats.doomInstead`): the mythos phase places
+   * breaches, not doom, on The Chariot · VII.
+   */
+  doomInstead?: true;
   /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */
   number?: DeckNumber;
 }
@@ -667,6 +678,12 @@ export interface DecisionView extends ChoiceView {
    * spawns or moves), so the players can answer by tapping it on the map.
    */
   locations?: Record<string, InstanceId>;
+  /**
+   * By option name, the map cell an option puts a card in (`DecisionOption.place`: where a location
+   * drawn from the Cosmos connects), so the players can answer by tapping it on the map. Such an
+   * option is not in `locations`, although its target is the location it connects to.
+   */
+  places?: Record<string, DecisionPlace>;
   /** For an attack of opportunity, the action that provoked it and waits until the attacks are answered. */
   provokedBy?: ProvokingActionView;
 }
@@ -2005,6 +2022,7 @@ function mapView(ctx: EngineContext, state: GameState, id: MapId, map: GameMap):
       (edge) => isOnMap(edge.from) && isOnMap(edge.to),
     ),
     enemies: enemiesByLocation(ctx, state, onMap),
+    emptySpace: map.emptySpace ?? [],
   };
 }
 
@@ -2038,7 +2056,7 @@ function agendaView(
   agenda: CardInstance,
   number: DeckNumber | undefined,
 ): AgendaView {
-  const { imageSrc, encounterCode } = cardStats(ctx.cards, agenda.code);
+  const { imageSrc, encounterCode, doomInstead } = cardStats(ctx.cards, agenda.code);
   const threshold = agendaThreshold(ctx, state, agenda);
   return {
     id: agenda.id,
@@ -2048,6 +2066,7 @@ function agendaView(
     doom: agenda.tokens.doom ?? 0,
     doomCounted: doomTowards(state, agenda.id),
     ...(threshold === undefined ? {} : { threshold }),
+    ...(doomInstead === undefined ? {} : { doomInstead: true }),
     ...(number === undefined ? {} : { number }),
   };
 }
@@ -2117,10 +2136,15 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
   const locations = Object.fromEntries(
     decision.options.flatMap((option) => {
       const { target } = option;
-      return target !== undefined && isLocationTarget(state, target)
+      return option.place === undefined && target !== undefined && isLocationTarget(state, target)
         ? [[optionName(option), target]]
         : [];
     }),
+  );
+  const places = Object.fromEntries(
+    decision.options.flatMap((option) =>
+      option.place ? [[optionName(option), option.place]] : [],
+    ),
   );
   const provokedBy =
     decision.prompt === attackPrompt('attackOfOpportunity')
@@ -2139,6 +2163,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...choiceView(decision),
     ...(Object.keys(followUps).length > 0 ? { followUps } : {}),
     ...recordIfAny('locations', locations),
+    ...recordIfAny('places', places),
     ...(provokedBy ? { provokedBy } : {}),
   };
 }

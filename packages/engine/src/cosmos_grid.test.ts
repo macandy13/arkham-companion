@@ -4,6 +4,7 @@ import {
   blankAgenda,
   blankEnemy,
   blankLocation,
+  boardView,
   cardCode,
   checkInvariants,
   instanceId,
@@ -127,6 +128,18 @@ describe('empty space', () => {
     expect(state.board.maps[main]?.emptySpace).toEqual([at(0, 0), at(1, 0)]);
     expect(checkInvariants(state)).toEqual([]);
     expect(replay(events, initial)).toEqual(state);
+  });
+
+  it('shows in its cells on the map the screen draws', () => {
+    const { context, state: initial } = cosmos().start();
+
+    const { state } = runFrom(context, initial, [
+      { type: 'PlaceEmptySpace', mapId: main, at: at(0, 0) },
+      { type: 'PlaceEmptySpace', mapId: main, at: at(2, 1) },
+    ]);
+
+    const [map] = boardView(context, state).maps;
+    expect(map?.emptySpace).toEqual([at(0, 0), at(2, 1)]);
   });
 
   it('is taken away again', () => {
