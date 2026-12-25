@@ -1,0 +1,34 @@
+{
+  "head": "32240bb99400ca3696d1be1673e079b4b5ed99c7",
+  "behaviours": [
+    {
+      "texts": [
+        "Before the Black Throne",
+        "Cosmos",
+        "Can connect"
+      ],
+      "test": "game_screen.spec.ts › the two cards drawn from the Cosmos as a tray, each with its instruction and whether it can connect",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-1ee4b3872ada9226d361-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-488ca565d2089950260f-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "In the Clutches of Chaos",
+        "Before the Black Throne"
+      ],
+      "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
+      "tablet": {
+        "before": "before-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png",
+        "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+      }
+    }
+  ]
+}
