@@ -537,6 +537,7 @@ export type AbilityCommand =
           | 'PlaceBreachesAtRandom'
           | 'AttachAtRandom'
           | 'ResolveIncursion'
+          | 'ResolveRevelationOf'
           | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'

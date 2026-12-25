@@ -1,5 +1,14 @@
 import {
   cardCode,
+  decisionId,
+  eachInZone,
+  encounterDiscard,
+  forEachCard,
+  resolveIncursion,
+  resolveRevelationOf,
+  thatCard,
+  thereAre,
+  youMustEither,
   cardDbFrom,
   encounterSetCode,
   endScenario,
@@ -35,12 +44,11 @@ import {
   type LocationSymbol,
   type TokenX,
   attachAtRandom,
-  decisionId,
   discardSelf,
   skillTestOfEither,
   thisLocation,
 } from '@arkham/engine';
-import { setBuilders } from '../card_builders';
+import { decisionTextKey, setBuilders } from '../card_builders';
 import { DEATHS_DOORSTEP_SETS, deathsDoorstepOwnCardDefs } from '../at_deaths_doorstep/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_masks/cards';
@@ -154,6 +162,20 @@ export const DOOM_AND_BREACHES_HERE: TokenX = {
   ],
 };
 
+/**
+ * "The topmost [[Power]] treachery in the encounter discard pile" (Toil and Trouble): its first
+ * one, top down, so none while the discard holds no such card.
+ */
+const TOPMOST_POWER_TREACHERY = eachInZone(encounterDiscard, {
+  typeCode: 'treachery',
+  trait: trait('Power'),
+  first: fixed(1),
+});
+
+/** Toil and Trouble's "You must either": its drawer picks the revelation or the incursion. */
+const TOIL_AND_TROUBLE_DECISION = decisionId('inTheClutchesOfChaos.toilAndTrouble');
+const toilAndTrouble = decisionTextKey(TOIL_AND_TROUBLE_DECISION);
+
 /** One Arkham neighbourhood; the two versions of each print the same name and symbols. */
 function neighbourhood(
   code: CardCode,
@@ -209,11 +231,11 @@ function darkKnowledge(
  * its back (R3 or R4 by the log), acts 1's clue thresholds, hand-on of breaches and boss spawn,
  * acts 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as
  * the investigators have them, the spawns on the most or fewest breaches, Chaos Manifest,
- * Secrets of the Beyond, Terror Unleashed, Primordial Gateway's breaches and action and South
- * Church's resign action. By hand, from the cards' texts: every fast ability and action that
- * removes breaches or places a clue on a random location, Anette's and Carl's health loss and
- * forced abilities, Witness of Chaos's breach, Lodge Enforcer's and Primordial Gateway's blank
- * text box and every other treachery.
+ * Secrets of the Beyond, Terror Unleashed, Primordial Gateway's breaches and action, Toil and
+ * Trouble and South Church's resign action. By hand, from the cards' texts: every fast ability
+ * and action that removes breaches or places a clue on a random location, Anette's and Carl's
+ * health loss and forced abilities, Witness of Chaos's breach, Lodge Enforcer's and Primordial
+ * Gateway's blank text box and every other treachery.
  */
 export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
   {
@@ -440,7 +462,24 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     keywords: [{ name: 'peril' }],
-    byHand: true,
+    abilities: [
+      whenRevealed(
+        youMustEither(TOIL_AND_TROUBLE_DECISION, `${toilAndTrouble}.prompt`, [
+          {
+            id: 'revelation',
+            label: `${toilAndTrouble}.revelation`,
+            // "You must either": an option that cannot change the game is not offered (RR "Must").
+            when: thereAre(TOPMOST_POWER_TREACHERY, { min: 1 }),
+            effects: [forEachCard(TOPMOST_POWER_TREACHERY, resolveRevelationOf(thatCard()))],
+          },
+          {
+            id: 'incursion',
+            label: `${toilAndTrouble}.incursion`,
+            effects: [resolveIncursion(yourLocation())],
+          },
+        ]),
+      ),
+    ],
   }),
 ];
 

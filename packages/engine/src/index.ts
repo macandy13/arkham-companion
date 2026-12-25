@@ -280,6 +280,7 @@ export {
   placeBreachesAtRandom,
   removeBreachesFromCurrentAct,
   resolveIncursion,
+  resolveRevelationOf,
   disengageFromEachEnemy,
   engageReadyEnemies,
   locationWith,

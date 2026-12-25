@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply,
+  decisionId,
+  encounterDiscard,
+  forEachCard,
+  eachInZone,
+  resolveIncursion,
+  resolveRevelationOf,
+  thatCard,
+  thereAre,
+  youMustEither,
   attachAtRandom,
   attachedTo,
   thisLocation,
@@ -36,7 +45,14 @@ import {
   type ScaledValue,
 } from './index';
 import { encounterDraw } from './handle_encounter';
-import { answer, drawnCards, resolveRevelation, runFrom, stateAfter } from '../test/utils';
+import {
+  answer,
+  drawnCards,
+  rejectionFrom,
+  resolveRevelation,
+  runFrom,
+  stateAfter,
+} from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -344,6 +360,166 @@ describe('a breach on your location if it has none, then damage or horror by its
       ]);
     },
   );
+});
+
+describe('the topmost Power treachery in the discard resolving its revelation again, or an incursion at your location', () => {
+  const toil = instanceId('toil');
+  const hexOnTop = instanceId('hex_on_top');
+  const topPower = instanceId('top_power');
+  const lowerPower = instanceId('lower_power');
+  const nextInDeck = instanceId('next_in_deck');
+  const toilDecision = decisionId('toil');
+  const topmostPower = eachInZone(encounterDiscard, {
+    typeCode: 'treachery',
+    trait: trait('Power'),
+    first: fixed(1),
+  });
+  /** "You must either: resolve the topmost Power treachery's revelation in the discard, or an incursion here." */
+  const toilTreachery = blankTreachery('toil_treachery', {
+    abilities: [
+      whenRevealed(
+        youMustEither(toilDecision, 'toil.prompt', [
+          {
+            id: 'revelation',
+            label: 'toil.revelation',
+            when: thereAre(topmostPower, { min: 1 }),
+            effects: [forEachCard(topmostPower, resolveRevelationOf(thatCard()))],
+          },
+          { id: 'incursion', label: 'toil.incursion', effects: [resolveIncursion(yourLocation())] },
+        ]),
+      ),
+    ],
+  });
+  const power = { traits: [trait('Power')] };
+  const oneBreachHere = blankTreachery('one_breach_here', {
+    ...power,
+    abilities: [whenRevealed(placeBreachesOn(yourLocation(), 1))],
+  });
+  const twoBreachesHere = blankTreachery('two_breaches_here', {
+    ...power,
+    abilities: [whenRevealed(placeBreachesOn(yourLocation(), 2))],
+  });
+  const hexTwoBreachesHere = blankTreachery('hex_two_breaches_here', {
+    traits: [trait('Hex')],
+    abilities: [whenRevealed(placeBreachesOn(yourLocation(), 2))],
+  });
+
+  /**
+   * Toil and Trouble on top of the encounter deck, a plain treachery below it so the discard is not
+   * shuffled back as the deck runs out. The discard holds, top down, a Hex treachery and
+   * two Power treacheries; the top one places 1 breach on its drawer's location, the others 2.
+   */
+  const withPowersInDiscard = () =>
+    arkham()
+      .withCard(toil, toilTreachery, { kind: 'encounterDeck' })
+      .withCard(nextInDeck, blankTreachery('next_in_deck'), { kind: 'encounterDeck' })
+      .withCard(hexOnTop, hexTwoBreachesHere, encounterDiscard)
+      .withCard(topPower, oneBreachHere, encounterDiscard)
+      .withCard(lowerPower, twoBreachesHere, encounterDiscard)
+      .start();
+
+  it('resolves only the top Power treachery in the discard, 1 breach in Rivertown where alice is, and leaves it there', () => {
+    const { context, state } = withPowersInDiscard();
+    const asked = stateAfter(context, state, encounterDraw(alice), resolveRevelation('toil'));
+
+    const after = stateAfter(context, asked, answer('toil', 'revelation'));
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 1 });
+    expect(after.cards[topPower]!.zone).toEqual(encounterDiscard);
+  });
+
+  it('resolves an incursion at Rivertown, where alice is, when she picks that', () => {
+    const { context, state } = withPowersInDiscard();
+    const asked = stateAfter(context, state, encounterDraw(alice), resolveRevelation('toil'));
+
+    const after = stateAfter(context, asked, answer('toil', 'incursion'));
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[southside]!.tokens).toEqual({ breach: 1 });
+    expect(after.cards[frenchHill]!.tokens).toEqual({ breach: 1 });
+  });
+
+  it('resolves the incursion at Rivertown without asking when only a Hex treachery lies in the discard', () => {
+    const { context, state } = arkham()
+      .withCard(toil, toilTreachery, { kind: 'encounterDeck' })
+      .withCard(nextInDeck, blankTreachery('next_in_deck'), { kind: 'encounterDeck' })
+      .withCard(hexOnTop, hexTwoBreachesHere, encounterDiscard)
+      .start();
+
+    const after = stateAfter(context, state, encounterDraw(alice), resolveRevelation('toil'));
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
+    expect(after.pending).toEqual([]);
+  });
+
+  it('asks bob, who drew it, not alice, the lead', () => {
+    const { context, state } = withPowersInDiscard();
+
+    const asked = stateAfter(context, state, encounterDraw(bob), resolveRevelation('toil'));
+
+    expect(asked.pending.map((decision) => [decision.id, decision.decider])).toEqual([
+      ['toil', { kind: 'investigator', investigatorId: bob }],
+    ]);
+  });
+
+  it('opens the by-hand page of a Power treachery the game runs no rules of, which stays in the discard once done', () => {
+    const byHandOnTop = instanceId('by_hand_on_top');
+    const { context, state } = arkham()
+      .withCard(toil, toilTreachery, { kind: 'encounterDeck' })
+      .withCard(nextInDeck, blankTreachery('next_in_deck'), { kind: 'encounterDeck' })
+      .withCard(
+        byHandOnTop,
+        blankTreachery('by_hand_power', { ...power, byHand: true }),
+        encounterDiscard,
+      )
+      .start();
+    const asked = stateAfter(context, state, encounterDraw(alice), resolveRevelation('toil'));
+
+    const byHandPage = stateAfter(context, asked, answer('toil', 'revelation'));
+    const done = stateAfter(context, byHandPage, answer('byHand:by_hand_on_top', 'done'));
+
+    expect(byHandPage.pending.map((decision) => [decision.id, decision.kind])).toEqual([
+      ['byHand:by_hand_on_top', 'byHand'],
+    ]);
+    expect(done.pending).toEqual([]);
+    expect(done.cards[byHandOnTop]!.zone).toEqual(encounterDiscard);
+  });
+
+  it('takes a Power treachery whose revelation attaches it out of the discard, onto Rivertown filled to 3 breaches', () => {
+    const gatewayOnTop = instanceId('gateway_on_top');
+    const gatewayTreachery = blankTreachery('gateway_treachery', {
+      ...power,
+      abilities: [whenRevealed(attachAtRandom(), placeBreachesOn(thisLocation(), { upTo: 3 }))],
+    });
+    const { context, state } = newGame()
+      .withScenarioTokens(['breach'])
+      .withLocation(rivertown, blankLocation('rivertown'), { breaches: 1 })
+      .withInvestigator(alice, { locationId: rivertown })
+      .withCard(toil, toilTreachery, { kind: 'encounterDeck' })
+      .withCard(nextInDeck, blankTreachery('next_in_deck'), { kind: 'encounterDeck' })
+      .withCard(gatewayOnTop, gatewayTreachery, encounterDiscard)
+      .start();
+    const asked = stateAfter(context, state, encounterDraw(alice), resolveRevelation('toil'));
+
+    const after = stateAfter(context, asked, answer('toil', 'revelation'));
+
+    expect(after.cards[gatewayOnTop]!.zone).toEqual(attachedTo(rivertown));
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 3 });
+  });
+
+  it('refuses to resolve again the revelation of a drawn card that is resolving', () => {
+    const { context, state } = arkham()
+      .withCard(toil, toilTreachery, { kind: 'resolving' })
+      .start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'ResolveRevelationOf',
+        cardId: toil,
+        investigatorId: alice,
+      }),
+    ).toEqual({ code: 'resolvingRevelation', cardId: toil });
+  });
 });
 
 describe('a treachery attached to a random location, which it fills up to 3 breaches', () => {
