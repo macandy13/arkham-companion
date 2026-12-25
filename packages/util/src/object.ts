@@ -82,3 +82,14 @@ export function addCount<K extends string>(
 ): void {
   counts[key] = (counts[key] ?? 0) + times;
 }
+
+/** A copy of `record` with each value replaced by `change(value)`, keys and their order kept. */
+export function mapValues<K extends string, T, U>(
+  record: Readonly<Record<K, T>>,
+  change: (value: T) => U,
+): Record<K, U> {
+  // `Object.entries` widens the keys to string; they are `record`'s own keys, so still K.
+  return Object.fromEntries(
+    Object.entries<T>(record).map(([key, value]) => [key, change(value)]),
+  ) as Record<K, U>;
+}

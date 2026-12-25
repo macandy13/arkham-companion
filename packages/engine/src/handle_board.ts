@@ -43,9 +43,9 @@ import type {
 import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
-import { createMap, layoutOf, mapLocations, sameCell, type Edge, type GridCell } from './map';
+import { createMap, layoutOf, locationAtCell, sameCell, type Edge, type GridCell } from './map';
 import { CommandRejected } from './rejection';
-import type { InstanceId, MapId } from './ids';
+import type { MapId } from './ids';
 import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame } from './zone';
 
@@ -132,15 +132,6 @@ export function handlePutLocationIntoPlay(
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
   return [...placed, ...revealed, ...explorerMoves(ctx, replay(revealed, inPlay), card)];
-}
-
-/** The location of map `mapId` drawn in cell `at`, if one is. */
-function locationAtCell(state: GameState, mapId: MapId, at: GridCell): InstanceId | undefined {
-  const layout = state.board.maps[mapId]?.layout ?? {};
-  return mapLocations(state, mapId).find((id) => {
-    const cell = layout[id];
-    return cell !== undefined && sameCell(cell, at);
-  });
 }
 
 /** True when cell `at` of map `mapId` holds empty space (`GameMap.emptySpace`). */

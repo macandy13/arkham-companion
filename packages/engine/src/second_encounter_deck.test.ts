@@ -10,9 +10,11 @@ import {
   execute,
   instanceId,
   investigatorId,
+  move,
   namedEncounterDeck,
   namedEncounterDiscard,
   newGame,
+  threatAreaOf,
   trait,
   direct,
   takeDamage,
@@ -249,6 +251,17 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
   });
 
   it.each([
+    { card: 'spectral_mist', code: spectralTreachery, pile: spectralDiscard },
+    { card: 'rotting_remains', code: plainTreachery, pile: encounterDiscard },
+  ])('discards $card by hand onto the discard pile of its trait', ({ card, code, pile }) => {
+    const table = PlayTable.start(twoDecks.withCard(instanceId(card), code, threatAreaOf(alice)));
+
+    table.play(move(instanceId(card), encounterDiscard));
+
+    expect(idsIn(table.state, pile)).toEqual([card]);
+  });
+
+  it.each([
     { who: 'alice, the spectral deck and discard empty', drawer: alice, canDraw: false },
     { who: 'bob, the standard deck holding a card', drawer: bob, canDraw: true },
   ])('lets $who draw in the mythos phase: $canDraw', ({ drawer, canDraw }) => {
@@ -257,6 +270,51 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
       .start();
 
     expect(canDrawEncounter(context, state, drawer)).toBe(canDraw);
+  });
+});
+
+describe('the second encounter deck on the board', () => {
+  it('shows the spectral deck and its discard pile beside the standard ones', () => {
+    const table = PlayTable.start(
+      twoDecks
+        .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+        .withCard(instanceId('spectral_top'), spectralTreachery, spectralDeck)
+        .withCard(instanceId('old_spectral'), spectralTreachery, spectralDiscard),
+    );
+
+    expect(table.board.encounter.secondDeck).toMatchObject({
+      name: 'spectral',
+      deck: [{ id: 'spectral_top' }],
+      discard: [{ id: 'old_spectral' }],
+    });
+    expect(table.board.encounter.deck).toMatchObject([{ id: 'standard_top' }]);
+  });
+
+  it('names the spectral discard pile as the place of a card in it', () => {
+    const table = PlayTable.start(
+      twoDecks.withCard(instanceId('old_spectral'), spectralTreachery, spectralDiscard),
+    );
+
+    expect(table.board.placeOf(instanceId('old_spectral'))).toEqual({
+      kind: 'encounterDiscard',
+      deck: 'spectral',
+    });
+  });
+
+  it('shuffles only the spectral deck when the players shuffle it', () => {
+    const table = PlayTable.start(
+      twoDecks
+        .withCard(instanceId('standard_top'), plainTreachery, encounterDeck)
+        .withCard(instanceId('spectral_top'), spectralTreachery, spectralDeck)
+        .withCard(instanceId('spectral_next'), spectralTreachery, spectralDeck),
+    );
+    const before = table.events.length;
+
+    table.play(shuffleEncounterDeck(encounterDeckName('spectral')));
+
+    expect(table.events.slice(before)).toMatchObject([
+      { type: 'DeckShuffled', zone: spectralDeck },
+    ]);
   });
 });
 
