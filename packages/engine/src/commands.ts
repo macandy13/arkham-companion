@@ -1100,7 +1100,8 @@ export interface DrawFromCosmos {
  * instruction allows (`CardStats.cosmos`, `cosmosPositions`): in cell `at` beside, above or below
  * the location `nextTo` on the map of `investigatorId`'s location, and the investigator moves to
  * it; then the deck is shuffled. Without `at` the players are asked: for `nextTo` when several
- * locations are allowed, then for the side. An instruction that can't be followed shuffles the
+ * locations are allowed, then for the side; a cell only the priced alternative allows is asked
+ * about too, so its answer charges the price first (`pricePaid`). An instruction that can't be followed shuffles the
  * card back and cancels the move. Rejected for a card not in that deck (`notInCosmos`) and a
  * `nextTo` or cell the instruction doesn't allow (`cosmosPositionRefused`). Produces
  * `MapLayoutShifted` when the cell lies left of the first column or above the first row, the
@@ -1116,6 +1117,12 @@ export interface ConnectFromCosmos {
   cardId: InstanceId;
   nextTo?: InstanceId;
   at?: GridCell;
+  /**
+   * The drawer has paid the price of the card's priced alternative. Set only by the side
+   * question's own option for a priced position, which charges the price first; a caller setting
+   * it takes the cell for free. Without it a priced position is only ever asked about, never taken.
+   */
+  pricePaid?: true;
 }
 
 /**

@@ -393,6 +393,7 @@ export {
   cosmosPositions,
   type CosmosDirection,
   type CosmosInstruction,
+  type CosmosPrice,
   type CosmosPlacement,
   type CosmosPosition,
 } from './cosmos';
