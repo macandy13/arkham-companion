@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   afterEntering,
   atLocation,
+  blankAct,
+  blankAgenda,
+  blankAsset,
   blankEnemy,
   blankLocation,
   cardCode,
@@ -155,5 +158,121 @@ describe('an enemy that cannot be engaged but is not aloof', () => {
     });
 
     expect(after.cards[wardedGhoul]?.zone).toEqual(atLocation(hall));
+  });
+});
+
+describe('an agenda that takes aloof from Cultist enemies in a Sanctum (loses)', () => {
+  const sanctum = instanceId('sanctum');
+  const hall = instanceId('hall');
+  const agenda = instanceId('ends_and_means');
+  const enemy = instanceId('enemy');
+  const cultist = trait('Cultist');
+  /** Like Ends and Means: "Each Silver Twilight enemy in a Sanctum location loses aloof." */
+  const endsAndMeansCard = blankAgenda('ends_and_means', fixed(10), {
+    keywordGrants: [
+      { loses: 'aloof', of: 'eachEnemy', traits: [cultist], whileAt: { trait: trait('Sanctum') } },
+    ],
+  });
+  const aloofCultistCard = blankEnemy('aloof_cultist', {
+    traits: [cultist],
+    keywords: [{ name: 'aloof' }],
+  });
+  const aloofBeastCard = blankEnemy('aloof_beast', { keywords: [{ name: 'aloof' }] });
+  const lodge = newGame()
+    .withLocation(sanctum, blankLocation('sanctum', { traits: [trait('Sanctum')] }), {
+      revealed: true,
+    })
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withConnection(hall, sanctum)
+    .withAgenda(agenda, endsAndMeansCard);
+
+  it.each([
+    {
+      enemy: 'the aloof cultist in the sanctum',
+      card: aloofCultistCard,
+      at: sanctum,
+      aloof: false,
+    },
+    { enemy: 'the aloof cultist in the hall', card: aloofCultistCard, at: hall, aloof: true },
+    { enemy: 'the aloof beast in the sanctum', card: aloofBeastCard, at: sanctum, aloof: true },
+  ])('leaves $enemy aloof: $aloof', ({ card, at, aloof }) => {
+    const { context, state } = lodge
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(enemy, card, atLocation(at))
+      .start();
+
+    expect(cardHasKeyword(context, state, state.cards[enemy]!, 'aloof')).toBe(aloof);
+  });
+
+  it('has the cultist in the sanctum engage alice as the agenda advances to it', () => {
+    const { context, state } = newGame()
+      .withLocation(sanctum, blankLocation('sanctum', { traits: [trait('Sanctum')] }), {
+        revealed: true,
+      })
+      .withAgenda(instanceId('the_hierophant'), blankAgenda('the_hierophant', fixed(8)))
+      .withCard(agenda, endsAndMeansCard, { kind: 'agendaDeck' })
+      .withInvestigator(alice, { locationId: sanctum })
+      .withCard(enemy, aloofCultistCard, atLocation(sanctum))
+      .start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(after.agenda.current).toBe(agenda);
+    expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
+  });
+
+  it('takes aloof from the cultist in the sanctum although a card attached there gives it aloof', () => {
+    /** Like Hiding Spot: "Each non-Elite enemy at attached location gains aloof." */
+    const hidingSpotCard = blankAsset('hiding_spot', {
+      keywordGrants: [{ gains: 'aloof', of: 'enemiesAtHost' }],
+    });
+    const { context, state } = lodge
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(enemy, aloofCultistCard, atLocation(sanctum))
+      .withCard(instanceId('hiding_spot'), hidingSpotCard, { kind: 'attachedTo', hostId: sanctum })
+      .start();
+
+    expect(cardHasKeyword(context, state, state.cards[enemy]!, 'aloof')).toBe(false);
+  });
+
+  it('has the cultist in the sanctum engage alice as she moves in', () => {
+    const { context, state } = lodge
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(enemy, aloofCultistCard, atLocation(sanctum))
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: sanctum,
+    });
+
+    expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
+  });
+});
+
+describe('a card whose keyword grant stops being current', () => {
+  const hall = instanceId('hall');
+  const enemy = instanceId('enemy');
+
+  it('has the beast at the hall engage alice as the act that gave it aloof advances', () => {
+    /** "Each enemy gains aloof", on the act alice advances. */
+    const shelteringActCard = blankAct('sheltering_act', {
+      keywordGrants: [{ gains: 'aloof', of: 'eachEnemy' }],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withAct(instanceId('sheltering_act'), shelteringActCard)
+      .withCard(instanceId('next_act'), blankAct('next_act'), {
+        kind: 'actDeck',
+      })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(enemy, blankEnemy('beast'), atLocation(hall))
+      .start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+
+    expect(state.cards[enemy]?.zone).toEqual(atLocation(hall));
+    expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
   });
 });

@@ -35,6 +35,9 @@ import {
   trait,
   victoryDisplay,
   whenRevealed,
+  campaign,
+  resolutionId,
+  scenarioId,
   you,
   yourLocation,
   type Command,
@@ -261,6 +264,43 @@ describe('a condition on the current agenda', () => {
 
     expect(advanced.agenda.current).toBe(secondAgenda);
     expect(tokensOf(after, alice).horror).toBe(1);
+  });
+});
+
+describe('a condition on the scenarios the campaign has completed', () => {
+  const houseAlwaysWins = scenarioId('the-house-always-wins');
+  /** "Revelation – If the players have completed The House Always Wins, take 1 horror." */
+  const omenCard = blankTreachery('omen', {
+    abilities: [
+      ifCondition(
+        { kind: 'played', scenario: houseAlwaysWins },
+        whenRevealed(direct(takeHorror(1))),
+      ),
+    ],
+  });
+  const atTheHall = newGame()
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .withCard(omen, omenCard, encounterDeck);
+
+  it.each([
+    { game: 'a standalone game', builder: atTheHall, horror: 0 },
+    {
+      game: 'a campaign that has completed The House Always Wins',
+      builder: atTheHall.withCampaign({
+        ...campaign.createEmptyLog(),
+        playedScenarios: [
+          { scenarioId: houseAlwaysWins, outcome: { kind: 'resolution', id: resolutionId('R1') } },
+        ],
+      }),
+      horror: 1,
+    },
+  ])('gives alice $horror horror in $game', ({ builder, horror }) => {
+    const { context, state } = builder.start();
+
+    const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
+
+    expect(tokensOf(after, alice).horror).toBe(horror);
   });
 });
 

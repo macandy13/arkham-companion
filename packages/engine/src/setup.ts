@@ -870,6 +870,7 @@ export function storyReadsOfSetup(
             difficulty: log.difficulty,
             chaosBag: log.chaosBag,
             investigators: log.investigators,
+            playedScenarios: log.playedScenarios,
           },
           condition,
         );
@@ -1120,6 +1121,7 @@ export function setupFacts(
     difficulty,
     chaosBag: log ? log.chaosBag : def.chaosBag[difficulty],
     investigators: log?.investigators ?? [],
+    playedScenarios: log?.playedScenarios ?? [],
   };
 }
 

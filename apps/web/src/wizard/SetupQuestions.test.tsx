@@ -29,6 +29,7 @@ const noLog: LogFacts = {
   difficulty: 'standard',
   chaosBag: [],
   investigators: [],
+  playedScenarios: [],
 };
 
 describe('setupAnswers', () => {

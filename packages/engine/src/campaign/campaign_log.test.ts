@@ -1,4 +1,4 @@
-import { cardCode, scenarioId, supplyId } from '../ids';
+import { cardCode, resolutionId, scenarioId, supplyId } from '../ids';
 import { describe, expect, it } from 'vitest';
 import {
   daisyMember,
@@ -195,6 +195,7 @@ describe('logConditionHolds', () => {
       { ...rolandMember, supplies: { [supplyId('map')]: 1 } },
       { ...daisyMember, earnedCards: [litaChantler] },
     ],
+    playedScenarios: [],
   };
 
   it.each([
@@ -298,9 +299,55 @@ describe('logConditionHolds', () => {
       difficulty: 'standard',
       chaosBag: [],
       investigators: team,
+      playedScenarios: [],
     };
 
     expect(logConditionHolds(facts, { kind: 'standalone' })).toBe(standalone);
+  });
+
+  it.each<{ case: string; played: LogFacts['playedScenarios']; holds: boolean }>([
+    {
+      case: 'a campaign that completed The House Always Wins',
+      played: [
+        { scenarioId: scenarioId('the-house-always-wins'), outcome: { kind: 'noResolution' } },
+      ],
+      holds: true,
+    },
+    {
+      case: 'a campaign that completed only Extracurricular Activity',
+      played: [
+        {
+          scenarioId: scenarioId('extracurricular-activity'),
+          outcome: { kind: 'resolution', id: resolutionId('R1') },
+        },
+      ],
+      holds: false,
+    },
+    {
+      case: 'a campaign whose House Always Wins ended in "replay this scenario"',
+      played: [
+        {
+          scenarioId: scenarioId('the-house-always-wins'),
+          outcome: { kind: 'noResolution' },
+          replayed: true,
+        },
+      ],
+      holds: false,
+    },
+    { case: 'a standalone game', played: [], holds: false },
+  ])('answers "completed The House Always Wins" with $holds for $case', ({ played, holds }) => {
+    const facts: LogFacts = {
+      story: {},
+      playerCount: 1,
+      difficulty: 'standard',
+      chaosBag: [],
+      investigators: [rolandMember],
+      playedScenarios: played,
+    };
+
+    expect(
+      logConditionHolds(facts, { kind: 'played', scenario: scenarioId('the-house-always-wins') }),
+    ).toBe(holds);
   });
 
   it('counts no map a killed investigator carried', () => {
@@ -310,6 +357,7 @@ describe('logConditionHolds', () => {
       difficulty: 'standard',
       chaosBag: [],
       investigators: [{ ...rolandMember, fate: 'killed', supplies: { [supplyId('map')]: 1 } }],
+      playedScenarios: [],
     };
 
     expect(logConditionHolds(killedWithMap, { kind: 'supply', supply: supplyId('map') })).toBe(
@@ -326,6 +374,7 @@ describe('logConditionHolds', () => {
         difficulty: 'standard',
         chaosBag: [],
         investigators: [{ ...rolandMember, fate, earnedCards: [litaChantler] }],
+        playedScenarios: [],
       };
 
       expect(logConditionHolds(goneWithLita, { kind: 'earnedCard', card: litaChantler })).toBe(

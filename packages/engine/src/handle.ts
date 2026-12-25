@@ -20,6 +20,7 @@ import {
 } from './handle_encounter';
 import { completeAdvance, releasedFromCardsOutOfPlay } from './handle_scenario';
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
+import { engagementsOnceGrantsChange } from './engagement';
 import { healthDefeatEvents } from './enemies';
 import { exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
@@ -340,7 +341,10 @@ function resolveQueuedStep(
       return resolveCommand(resolution, step.command, step.origin, budget);
     case 'finishAdvance': {
       const events = completeAdvance(ctx, state, step.command, step.cardId, step.asked === true);
-      return emitWithEffects(resolution, events);
+      return emitWithEffects(resolution, [
+        ...events,
+        ...engagementsOnceGrantsChange(ctx, state, events),
+      ]);
     }
     case 'placeDrawnCard': {
       const { drawn } = step;
