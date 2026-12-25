@@ -45,8 +45,10 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   );
   const wanted = wantedAmount(state, cmd, to);
   if (wanted !== 'all') {
-    const upTo = typeof cmd.amount === 'object' && 'upTo' in cmd.amount;
-    if (upTo && !isPositiveInteger(wanted)) return [];
+    // Topping up a full holder, or counting a token nobody holds, moves nothing.
+    const counted =
+      typeof cmd.amount === 'object' && ('upTo' in cmd.amount || 'countOf' in cmd.amount);
+    if (counted && !isPositiveInteger(wanted)) return [];
     requirePositiveAmount(wanted);
   }
   const held = heldBy(state, from, cmd.token);
@@ -176,6 +178,8 @@ function wantedAmount(state: GameState, cmd: MoveTokens, to: ResolvedHolder): nu
   if (cmd.amount === 'all') return 'all';
   if (typeof cmd.amount === 'object' && 'upTo' in cmd.amount)
     return resolveAmount(cmd.amount.upTo, playerCount) - heldBy(state, to, cmd.token);
+  if (typeof cmd.amount === 'object' && 'countOf' in cmd.amount)
+    return state.cards[cmd.amount.on]?.tokens[cmd.amount.countOf] ?? 0;
   return resolveAmount(cmd.amount, playerCount);
 }
 

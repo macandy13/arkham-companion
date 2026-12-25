@@ -34,7 +34,7 @@ import {
   type InvestigatorId,
 } from './index';
 import { canDrawEncounter, encounterDraw } from './handle_encounter';
-import { idsIn, stateAfter } from '../test/utils';
+import { drawnCards, idsIn, stateAfter } from '../test/utils';
 
 const spectral = trait('Spectral');
 const spectralDeck = namedEncounterDeck(encounterDeckName('spectral'));
@@ -84,7 +84,7 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
 
     const { events } = execute(context, state, drawBy(drawer));
 
-    const drawnIds = events.flatMap((e) => (e.type === 'EncounterCardDrawn' ? [e.cardId] : []));
+    const drawnIds = drawnCards(events);
     expect(drawnIds).toEqual([drawn]);
   });
 
@@ -142,7 +142,7 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
       from: spectralDeck,
     });
 
-    const drawnIds = events.flatMap((e) => (e.type === 'EncounterCardDrawn' ? [e.cardId] : []));
+    const drawnIds = drawnCards(events);
     expect(drawnIds).toEqual(['spectral_top']);
   });
 
@@ -187,7 +187,7 @@ describe('a second encounter deck told apart by the Spectral trait', () => {
 
     const { state: after, events } = execute(context, state, drawBy(alice));
 
-    const drawnIds = events.flatMap((e) => (e.type === 'EncounterCardDrawn' ? [e.cardId] : []));
+    const drawnIds = drawnCards(events);
     expect(drawnIds).toEqual(['surging_spectral', 'after_surge']);
     expect(idsIn(after, encounterDeck)).toEqual(['standard_top']);
   });
