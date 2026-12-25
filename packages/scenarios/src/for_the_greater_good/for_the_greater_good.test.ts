@@ -296,11 +296,11 @@ describe("For the Greater Good's enemies and agenda 2", () => {
   });
 
   it.each([
-    { agenda: 'The Hierophant, where it stays aloof', advanced: false, engages: false },
-    { agenda: 'Ends and Means, where it loses aloof', advanced: true, engages: true },
+    { agenda: 'The Hierophant, where it stays aloof', engages: false },
+    { agenda: 'Ends and Means, where it loses aloof', engages: true },
   ])(
     'has the Lodge Jailor in the Lodge Catacombs, a Sanctum, engage the tank moving in under $agenda: $engages',
-    ({ advanced, engages }) => {
+    ({ engages }) => {
       const initial = started({ story: membersLog });
       const jailor = onlyCopyOf(initial, codes.lodgeJailor);
       const catacombs = onlyCopyOf(initial, codes.lodgeCatacombs);
@@ -311,7 +311,7 @@ describe("For the Greater Good's enemies and agenda 2", () => {
       };
       const state = runFrom(ctx, initial, [
         { type: 'MoveCard', cardId: jailor, to: { kind: 'atLocation', locationId: catacombs } },
-        ...(advanced ? [toEndsAndMeans] : []),
+        ...(engages ? [toEndsAndMeans] : []),
         { type: 'MoveInvestigator', investigatorId: tank, to: catacombs, ignoreConnections: true },
       ]).state;
 

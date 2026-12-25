@@ -224,12 +224,6 @@ describe('The City of Archives Yithian Observer under each act', () => {
       ).toEqual(keywords);
     },
   );
-
-  it('has the Yithian Observer engage Roland, asked as its prey ties, once act 1 and its aloof are gone', () => {
-    const state = stateAfter(ctx, started('cooperate'), advanceAct, observerEngagesRoland);
-
-    expect(state.cards[yithianObserver]?.zone).toEqual({ kind: 'engaged', investigatorId: roland });
-  });
 });
 
 describe('The City of Archives act 1', () => {

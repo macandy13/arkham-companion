@@ -235,6 +235,26 @@ describe('an agenda that takes aloof from Cultist enemies in a Sanctum (loses)',
     expect(cardHasKeyword(context, state, state.cards[enemy]!, 'aloof')).toBe(false);
   });
 
+  it('has the cultist in the sanctum engage alice as she moves in', () => {
+    const { context, state } = lodge
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(enemy, aloofCultistCard, atLocation(sanctum))
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: sanctum,
+    });
+
+    expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
+  });
+});
+
+describe('a card whose keyword grant stops being current', () => {
+  const hall = instanceId('hall');
+  const enemy = instanceId('enemy');
+
   it('has the beast at the hall engage alice as the act that gave it aloof advances', () => {
     /** "Each enemy gains aloof", on the act alice advances. */
     const shelteringActCard = blankAct('sheltering_act', {
@@ -253,21 +273,6 @@ describe('an agenda that takes aloof from Cultist enemies in a Sanctum (loses)',
     const after = stateAfter(context, state, { type: 'Advance', deck: 'act' });
 
     expect(state.cards[enemy]?.zone).toEqual(atLocation(hall));
-    expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
-  });
-
-  it('has the cultist in the sanctum engage alice as she moves in', () => {
-    const { context, state } = lodge
-      .withInvestigator(alice, { locationId: hall })
-      .withCard(enemy, aloofCultistCard, atLocation(sanctum))
-      .start();
-
-    const after = stateAfter(context, state, {
-      type: 'MoveInvestigator',
-      investigatorId: alice,
-      to: sanctum,
-    });
-
     expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
   });
 });
