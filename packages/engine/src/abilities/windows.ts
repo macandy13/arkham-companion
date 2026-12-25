@@ -119,6 +119,35 @@ function enteredPlay(ctx: EngineContext, state: GameState, moved: CardMoved): Op
 }
 
 /**
+ * The `enteredLocation` window of a card `moved` to a location it was not at, from another one or
+ * from out of play; nothing for a location card or a move that keeps it where it was.
+ */
+function movedToLocation(ctx: EngineContext, state: GameState, moved: CardMoved): OpenedWindow[] {
+  const card = state.cards[moved.cardId];
+  if (card === undefined || card.zone.kind === 'location' || !isInPlay(state, card)) return [];
+  const to = locationOfCard(state, card);
+  if (to === undefined) return [];
+  const before = { ...card, zone: moved.from };
+  const from = isInPlay(state, before) ? locationOfCard(state, before) : undefined;
+  return from === to ? [] : enteredLocation(ctx, state, card.id, to);
+}
+
+/** The `enteredLocation` window of the card `cardId`, which came to `locationId`. */
+function enteredLocation(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+  locationId: InstanceId,
+): OpenedWindow[] {
+  return openFor(
+    ctx,
+    state,
+    { window: { on: 'enteredLocation' }, subjectId: cardId, locationId },
+    'self',
+  );
+}
+
+/**
  * The `revealed` window of the card turned face up, naming who drew it when it was drawn, or who
  * entered it when a location was revealed by their move.
  */
@@ -190,7 +219,11 @@ export function windowsOpenedBy(
       if (event.from === undefined) return [];
       const { investigatorId } = event;
       const entered = { window: { on: 'entered' }, subjectId: event.to, investigatorId } as const;
-      return openFor(ctx, state, entered, 'self', 'currentActOrAgenda');
+      // An engaged enemy is at its investigator's location, so it enters the new one with them.
+      const engaged = cardsInZone(state, { kind: 'engaged', investigatorId }).flatMap((cardId) =>
+        enteredLocation(ctx, state, cardId, event.to),
+      );
+      return [...openFor(ctx, state, entered, 'self', 'currentActOrAgenda'), ...engaged];
     }
     case 'TurnEnded': {
       const { investigatorId } = event;
@@ -279,7 +312,7 @@ export function windowsOpenedBy(
     case 'CardMoved':
       if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
         return addedToVictoryDisplay(ctx, state, event.cardId);
-      return enteredPlay(ctx, state, event);
+      return [...enteredPlay(ctx, state, event), ...movedToLocation(ctx, state, event)];
     case 'CurrentCardChanged': {
       // The doom gathers on Azathoth as the last agenda goes on: its "10 or more doom" is checked
       // then, not only at the next doom placed.

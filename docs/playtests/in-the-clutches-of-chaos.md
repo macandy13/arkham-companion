@@ -41,7 +41,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - [ ] Anette Mason (alert, hunter), Carl Sanford (hunter, retaliate), the Lodge Enforcer and the Witness of Chaos show their printed values and keywords.
 - [ ] While the Lodge Enforcer is at a location, that location's actions and abilities are off (its traits stay).
-- [ ] The Lodge Enforcer spawns on the location with the most breaches (the Silver Twilight Lodge when no location has any), the Witness of Chaos on the one with the fewest: the app places them, and asks only between tied locations. The Witness of Chaos's breach is placed by hand.
+- [ ] The Witness of Chaos places 1 breach on each location it enters: as it spawns, as it hunts, and as the investigator it is engaged with moves.
+- [ ] The Lodge Enforcer spawns on the location with the most breaches (the Silver Twilight Lodge when no location has any), the Witness of Chaos on the one with the fewest: the app places them, and asks only between tied locations.
 - [ ] Striking Fear's Rotting Remains, Frozen in Fear and Dissonant Voices resolve in the app.
 - [ ] Chaos Manifest tests willpower (3) and on a fail places 1 breach on as many different random locations as the test failed by.
 - [ ] Terror Unleashed places 1 breach on your location if it has none, then asks you to divide damage and horror adding up to the doom and breaches there (less what your assets take).
