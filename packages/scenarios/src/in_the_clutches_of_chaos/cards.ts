@@ -35,6 +35,7 @@ import {
   spawnEnemyAt,
   whenAdvanced,
   whenEnemyDefeated,
+  whenEntersLocation,
   whenRevealed,
   advanceAct,
   type AbilityCondition,
@@ -232,10 +233,11 @@ function darkKnowledge(
  * acts 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as
  * the investigators have them, the spawns on the most or fewest breaches, Chaos Manifest,
  * Secrets of the Beyond, Terror Unleashed, Primordial Gateway's breaches and action, Toil and
- * Trouble and South Church's resign action. By hand, from the cards' texts: every fast ability
- * and action that removes breaches or places a clue on a random location, Anette's and Carl's
- * health loss and forced abilities, Witness of Chaos's breach, Lodge Enforcer's and Primordial
- * Gateway's blank text box and every other treachery.
+ * Trouble, South Church's resign action and the breach Witness of Chaos places on each location
+ * it enters. By hand, from the cards' texts: every fast ability and action that removes
+ * breaches or places a clue on a random location, Anette's and Carl's health loss and forced
+ * abilities, Lodge Enforcer's and Primordial Gateway's blank text box and every other
+ * treachery.
  */
 export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
   {
@@ -455,6 +457,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 1,
     keywords: [{ name: 'spawn', detail: 'Fewest breaches' }, { name: 'hunter' }],
+    abilities: [whenEntersLocation(placeBreachesOn(thisLocation(), 1))],
   }),
   music.treachery({
     code: '05312',
