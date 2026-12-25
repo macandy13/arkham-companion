@@ -82,3 +82,34 @@
 #board dialog[data-dialog='card-zoom'] > article[data-picture] > :is(h2, p, [data-part='text']) {
   opacity: 0;
 }
+
+/*
+ * On a phone held upright a wide card (agenda, act) lies sideways, its long side along the
+ * screen's, so it fills the screen at about one and a half times the size it has across it; the
+ * players turn the phone to read it. Its short side takes the screen's width, or less where the
+ * screen is too short for its long side and the turn button under it. A rotation leaves the
+ * layout box as it was, so the margins trade its width for its height: the dialog lays it out at
+ * the size it shows.
+ */
+@media (orientation: portrait) and (max-width: 40rem) {
+  #board dialog[data-dialog='card-zoom'] > article:is([data-card='agenda'], [data-card='act']) {
+    --zoom-short: min(
+      calc(100vw - 2 * var(--space-3) - var(--safe-left) - var(--safe-right)),
+      calc(
+        (
+            100dvh - 2 * var(--touch-target) - var(--space-2) - 3 * var(--space-3) -
+              var(--safe-top) - var(--safe-bottom)
+          ) *
+          5 / 7
+      )
+    );
+    --zoom-long: calc(var(--zoom-short) * 7 / 5);
+
+    flex: none;
+    width: var(--zoom-long);
+    max-width: none;
+    margin-block: calc((var(--zoom-long) - var(--zoom-short)) / 2);
+    margin-inline: calc((var(--zoom-short) - var(--zoom-long)) / 2);
+    rotate: 90deg;
+  }
+}

@@ -148,6 +148,20 @@ describe('LocationFocus', () => {
     });
   });
 
+  it('opens the Hallway full screen to read from a single tap on its card', async () => {
+    renderHallway();
+    const card = within(screen.getByRole('group', { name: 'The card of hallway' })).getByRole(
+      'group',
+      { name: 'hallway' },
+    );
+
+    fireEvent.click(card);
+
+    expect((await screen.findByRole('dialog', { name: 'hallway' })).dataset.dialog).toBe(
+      'card-zoom',
+    );
+  });
+
   it('places a clue on the location from the bubble a double tap on its card opens', async () => {
     const lonelyHall = PlayTable.start(
       newGame()

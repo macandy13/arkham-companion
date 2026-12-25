@@ -699,7 +699,7 @@
 /* The + after the last strip: no card, so no bar, just a small round button at the stack's end. */
 #map svg [data-part='attached'] > li[data-part='attach'] {
   display: flex;
-  height: calc(2 * var(--card-strip-height));
+  height: var(--card-strip-height);
   justify-content: flex-end;
   padding: 0;
   border: none;
@@ -708,7 +708,7 @@
 
 /* With no card attached the + is the first strip, so it tucks under the foot as the first card would. */
 #map svg [data-part='attached'] > li[data-part='attach']:first-child {
-  height: calc(2 * var(--card-strip-height) + var(--card-strip-tuck));
+  height: calc(var(--card-strip-height) + var(--card-strip-tuck));
   padding-top: var(--card-strip-tuck);
 }
 

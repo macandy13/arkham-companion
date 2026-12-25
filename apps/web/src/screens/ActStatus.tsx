@@ -8,6 +8,7 @@ import { useCluePayment } from './CluePaymentDialog';
 import { Token } from './Token';
 import type { HeaderCardKind } from './useDetailView';
 import { usePlay } from './PlayContext';
+import { CardZoom } from './CardZoom';
 import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
 
 /**
@@ -21,7 +22,8 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
  * token a card puts there. Once cards lie beneath it, they are fanned at its corner
  * like the discard pile at the deck's (`HeaderPile`), and a tap opens them in the encounter dialog. Its full card also offers Advance in its Adjust group
  * (`useAdvanceByHand`): to the next act, another one or back, for an objective the engine leaves
- * to the players. `act` is the current act of one act deck; a further deck (Threads of Fate) names
+ * to the players. Shown `full` (the phone's expanded header), a tap on the card opens it full
+ * screen to read (`CardZoom`, MF.5d); otherwise it opens its details. `act` is the current act of one act deck; a further deck (Threads of Fate) names
  * its number in the label, and the cards beneath and next to the act lie by the first deck's act.
  */
 export function ActStatus({
@@ -97,7 +99,8 @@ export function ActStatus({
         image={act.image}
         set={act.encounterSet}
         threshold={advance?.threshold}
-        onOpen={full ? undefined : () => setZoomed(true)}
+        whole={full}
+        onOpen={() => setZoomed(true)}
         tokens={{
           card: act.id,
           held: board.tokensOn(act.id),
@@ -120,6 +123,7 @@ export function ActStatus({
           {byHand.group()}
         </footer>
       )}
+      {zoomed && full && <CardZoom card={board.cardFace(act.id)} onClose={close} />}
       {zoomed && !full && (
         <BookDetails
           kind="act"
