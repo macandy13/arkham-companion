@@ -19,6 +19,10 @@ import { wagesOfSinCards } from './the_wages_of_sin/cards';
 import { theWagesOfSin } from './the_wages_of_sin/scenario';
 import { greaterGoodCards } from './for_the_greater_good/cards';
 import { forTheGreaterGood } from './for_the_greater_good/scenario';
+import { unionAndDisillusionCards } from './union_and_disillusion/cards';
+import { unionAndDisillusion } from './union_and_disillusion/scenario';
+import { clutchesOfChaosCards } from './in_the_clutches_of_chaos/cards';
+import { inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
 import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
@@ -153,6 +157,16 @@ export const SCENARIOS: readonly PlayableScenario[] = [
   { definition: theSecretName, cards: secretNameCards, textKey: 'theSecretName' },
   { definition: theWagesOfSin, cards: wagesOfSinCards, textKey: 'theWagesOfSin' },
   { definition: forTheGreaterGood, cards: greaterGoodCards, textKey: 'forTheGreaterGood' },
+  {
+    definition: unionAndDisillusion,
+    cards: unionAndDisillusionCards,
+    textKey: 'unionAndDisillusion',
+  },
+  {
+    definition: inTheClutchesOfChaos,
+    cards: clutchesOfChaosCards,
+    textKey: 'inTheClutchesOfChaos',
+  },
 ];
 
 /** Every playable campaign, in play order. */

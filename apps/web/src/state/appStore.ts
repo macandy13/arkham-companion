@@ -20,7 +20,7 @@ import type {
   InvestigatorId,
   InvestigatorSeat,
   LoggedEvent,
-  ProposedChange,
+  StepProposal,
   ReplaceInvestigator,
   Rejection,
   ScenarioOutcome,
@@ -134,12 +134,18 @@ interface OpenCampaign {
 
 /**
  * One resolution of the ended game's scenario and what it would write into the campaign log
- * (`campaign.proposeResolution` for that outcome): the log changes in the order the resolution
- * lists them, then the trauma of the game's defeats.
+ * (`campaign.askResolution` for that outcome): the log changes in the order the resolution lists
+ * them, then the trauma of the game's defeats.
  */
 export interface ResolutionOption {
   outcome: ScenarioOutcome;
-  changes: readonly ProposedChange[];
+  /**
+   * The resolution's proposal for the players' `answers` to its questions so far: its next
+   * question, or its changes once every question it asks has an answer. A function because the
+   * changes can hang on the answers (Union and Disillusion's "Is Carl Sanford good?" leads to
+   * Resolution 2's steps or Resolution 3's), so they can't be worked out ahead.
+   */
+  propose: (answers: readonly number[]) => StepProposal;
 }
 
 /**
@@ -488,9 +494,25 @@ function pendingResolution(
     })),
     { kind: 'noResolution' },
   ];
-  const options = outcomes.flatMap((outcome) => {
-    const changes = campaign.proposeResolution(ctx, state, resolutions, outcome);
-    return changes ? [{ outcome, changes }] : [];
+  const options = outcomes.flatMap((outcome): ResolutionOption[] => {
+    const propose = (answers: readonly number[]) =>
+      campaign.askResolution(ctx, state, resolutions, outcome, answers);
+    const first = propose([]);
+    if (first === undefined) return [];
+    return [
+      {
+        outcome,
+        // Only the game and the outcome decide whether there is a proposal, never the answers.
+        propose: (answers) => {
+          const proposal = propose(answers);
+          if (proposal === undefined)
+            throw new Error(
+              `The resolution proposed nothing for the answers ${answers.join(', ')}`,
+            );
+          return proposal;
+        },
+      },
+    ];
   });
   // Only a game that ended with a resolution its scenario defines has anything to propose.
   if (!options.some((option) => campaign.sameOutcome(option.outcome, reached))) return undefined;
@@ -528,12 +550,19 @@ export function createAppStore(
     // Actions and undos sent but not finished; `current.busy` while any are.
     let unfinishedSteps = 0;
 
+    // The notices dismissed so far, in order, so an open that began before one of them doesn't
+    // bring it back: opening reads which notices were read while the dismissal is still storing.
+    const dismissals: { readonly gameId: GameId; readonly notice: StepNotice }[] = [];
+
     async function open(gameId: GameId): Promise<void> {
+      const dismissedBefore = dismissals.length;
       const loaded = await gameStore.loadGame(gameId);
       const state = loaded?.state ?? emptyState();
       const entry = loaded && scenarios(state.meta.scenarioId);
       const ctx = entry && contextFor(entry, await loadCatalogCards(catalogCards));
       session = ctx && (await GameSession.open(gameStore, gameId, ctx));
+      for (const dismissed of dismissals.slice(dismissedBefore))
+        if (dismissed.gameId === gameId) await session?.dismissNotice(dismissed.notice);
       const campaignId = loaded?.summary.campaignId;
       currentCampaignId = campaignId;
       const loadedCampaign = campaignId && (await gameStore.loadCampaign(campaignId));
@@ -834,6 +863,7 @@ export function createAppStore(
       dismissNotice(notice) {
         const open = get().current;
         if (!open || !noticeOf(open, notice)) return;
+        dismissals.push({ gameId: open.gameId, notice });
         set({ current: { ...open, notices: open.notices.filter(({ kind }) => kind !== notice) } });
         session?.dismissNotice(notice).catch((error: unknown) => {
           console.warn(`Could not store that a notice of game ${open.gameId} was read.`, error);

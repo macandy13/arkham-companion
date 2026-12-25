@@ -83,6 +83,8 @@ describe('offeredTargets', () => {
         'the-secret-name',
         'the-wages-of-sin',
         'for-the-greater-good',
+        'union-and-disillusion',
+        'in-the-clutches-of-chaos',
       ],
     },
     {
@@ -137,6 +139,8 @@ describe('offeredTargets', () => {
         'the-secret-name',
         'the-wages-of-sin',
         'for-the-greater-good',
+        'union-and-disillusion',
+        'in-the-clutches-of-chaos',
       ],
     },
     { owned: ['dwl'], scenarios: [] },

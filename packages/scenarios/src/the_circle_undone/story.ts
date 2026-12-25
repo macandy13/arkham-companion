@@ -51,6 +51,28 @@ export const CIRCLE_STORY = {
   sidedWithTheLodge: 'sidedWithTheLodge',
   /** "The investigators sided with the coven." (Union and Disillusion's intro, stopping the ritual). */
   sidedWithTheCoven: 'sidedWithTheCoven',
+  /** "The true work of the Silver Twilight Lodge has begun." (Union and Disillusion's R2). */
+  trueWorkOfTheLodgeHasBegun: 'trueWorkOfTheLodgeHasBegun',
+  /** "Carl Sanford possesses the secrets of the universe." (Union and Disillusion's R3 and R6). */
+  carlSanfordPossessesTheSecretsOfTheUniverse: 'carlSanfordPossessesTheSecretsOfTheUniverse',
+  /** "Anette Mason is possessed by evil." (Union and Disillusion's R4 and R7). */
+  anetteMasonIsPossessedByEvil: 'anetteMasonIsPossessedByEvil',
+  /** "The investigators continued alone." (In the Clutches of Chaos's R1 and R2). */
+  continuedAlone: 'continuedAlone',
+  /** "The investigators asked Anette for assistance." (In the Clutches of Chaos's R1). */
+  askedAnetteForAssistance: 'askedAnetteForAssistance',
+  /** "The investigators arrested Anette." (In the Clutches of Chaos's R1). */
+  arrestedAnette: 'arrestedAnette',
+  /** "Anette taught you the spells of old." (In the Clutches of Chaos's R1). */
+  anetteTaughtYouTheSpellsOfOld: 'anetteTaughtYouTheSpellsOfOld',
+  /** "The investigators asked Sanford for assistance." (In the Clutches of Chaos's R2). */
+  askedSanfordForAssistance: 'askedSanfordForAssistance',
+  /** "The investigators arrested Sanford." (In the Clutches of Chaos's R2). */
+  arrestedSanford: 'arrestedSanford',
+  /** "The investigators assumed control of the Silver Twilight Lodge." (In the Clutches of Chaos's R2). */
+  assumedControlOfTheSilverTwilightLodge: 'assumedControlOfTheSilverTwilightLodge',
+  /** "Doom draws ever closer." (In the Clutches of Chaos's R3 and R4). */
+  doomDrawsEverCloser: 'doomDrawsEverCloser',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;

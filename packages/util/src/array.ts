@@ -179,6 +179,17 @@ export function drawWithoutReplacement<T>(
   return { drawn, left };
 }
 
+/**
+ * Every way to choose `count` different items of `items`, each in the items' order ("choose 2
+ * different locations"): none when there are fewer than `count`, one empty choice for 0.
+ */
+export function combinations<T>(items: readonly T[], count: number): T[][] {
+  if (count === 0) return [[]];
+  return items.flatMap((item, index) =>
+    combinations(items.slice(index + 1), count - 1).map((rest) => [item, ...rest]),
+  );
+}
+
 /** `value` as a list: itself when it is one, else a list of just it ("a zone or several zones"). */
 export function asArray<T>(value: T | readonly T[]): readonly T[] {
   return isList(value) ? value : [value];

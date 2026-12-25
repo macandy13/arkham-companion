@@ -42,6 +42,8 @@ import {
   theGatheringHouse,
   theMidnightMasks,
   theMidnightMasksCards,
+  theWagesOfSin,
+  wagesOfSinCards,
 } from '@arkham/scenarios';
 import { serialiseGameExport } from '../../src/storage/gameExport';
 import { ROLAND_PICTURE } from './mock_card_art';
@@ -329,6 +331,30 @@ export function pilesFilledExport(title: string): Buffer {
   for (const card of deck.slice(0, 7)) move(card, { kind: 'encounterDiscard' });
   move(cardIn(table, GATHERING_CODES.ghoulPriest), { kind: 'victoryDisplay' });
   return exportOf(title, table, 'piles_filled');
+}
+
+/**
+ * An export file of a two-player game of The Gathering titled `title`, just set up for Roland Banks
+ * and Daisy Walker: nobody has played a step, so it opens asking for their opening hands.
+ */
+export function gatheringStartedForTwoExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(daisy),
+      ]),
+      scenario: theGathering,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: daisyId, code: daisy.code },
+      ],
+      seed: 3,
+    },
+  );
+  return exportOf(title, table, 'gathering_started_for_two');
 }
 
 /**
@@ -717,6 +743,23 @@ export function midnightMasksStartedExport(title: string): Buffer {
   );
   table.nextPhase();
   return exportOf(title, table, 'midnight_masks_started');
+}
+
+/**
+ * An export file of a solo game of The Wages of Sin titled `title`, set up from the hand-entered
+ * scenario cards with seed 3: Roland Banks at Hangman's Brook, the Spectral encounter deck beside
+ * the standard one with its 20 cards, Trapped Spirits on top, and both discard piles empty.
+ */
+export function wagesOfSinStartedExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(wagesOfSinCards, [investigatorCardStats(roland)]),
+      scenario: theWagesOfSin,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  table.nextPhase();
+  return exportOf(title, table, 'wages_of_sin_started');
 }
 
 /** The invented catalog's Fake Seeker (`cards.json`), a seeker, with the stats it lists. */

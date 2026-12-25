@@ -22,6 +22,7 @@ import {
   proposeSteps,
   type CampaignStep,
   type ProposedChange,
+  type StepProposal,
   type StepReader,
   type LeftCondition,
   type StepTarget,
@@ -64,7 +65,8 @@ export function resolutionIds(resolutions: ScenarioResolutions): ResolutionId[] 
  * is the resolution the players read: the one the game ended with
  * (`gameOutcome`) unless the table played it differently and picked another;
  * the defeats are the game's either way. Undefined while the game is still
- * running, or for a resolution id the scenario doesn't define.
+ * running, or for a resolution id the scenario doesn't define. Throws for a resolution that asks
+ * the players something (a `decide` step): read that one with `askResolution`.
  */
 export function proposeResolution(
   ctx: EngineContext,
@@ -72,12 +74,35 @@ export function proposeResolution(
   resolutions: ScenarioResolutions,
   outcome: ScenarioOutcome = gameOutcome(game),
 ): ProposedChange[] | undefined {
+  const proposal = askResolution(ctx, game, resolutions, outcome, []);
+  if (proposal?.kind === 'question')
+    throw new Error(
+      `Resolution ${outcomeLabel(outcome)} asks ${proposal.question.questionKey}: use askResolution`,
+    );
+  return proposal && [...proposal.changes];
+}
+
+/**
+ * `proposeResolution` for a resolution that may ask the players something: `answers` are their
+ * picks for its `decide` steps so far, in the guide's order, and the proposal stops at the first
+ * one without an answer and asks it, as an interlude does (`proposeInterlude`), since a later
+ * question or the changes can hang on an earlier answer. Union and Disillusion's Resolution 1 asks
+ * whether Carl Sanford is good, and the answer decides the end of the campaign. Undefined in the
+ * same cases as `proposeResolution`.
+ */
+export function askResolution(
+  ctx: EngineContext,
+  game: GameState,
+  resolutions: ScenarioResolutions,
+  outcome: ScenarioOutcome,
+  answers: readonly number[],
+): StepProposal | undefined {
   if (game.meta.ended !== true) return undefined;
   const steps = outcome.kind === 'noResolution' ? resolutions.none : resolutions.byId[outcome.id];
   if (steps === undefined) return undefined;
-  const proposal = proposeSteps(gameReader(ctx, game, outcome), steps);
-  // A resolution's steps have no `decide`, so they never ask a question.
-  const changes = proposal.kind === 'changes' ? proposal.changes : [];
+  const proposal = proposeSteps(gameReader(ctx, game, outcome), steps, answers);
+  if (proposal.kind === 'question') return proposal;
+  const { changes } = proposal;
   // "Do not record anything else in your Campaign Log except for any trauma suffered": a replay
   // keeps nothing the game wrote, only the resolution's own steps and the defeats' trauma.
   const replays = changes.some(
@@ -91,13 +116,21 @@ export function proposeResolution(
     ...changes,
     ...game.investigators.flatMap(defeatConsequences),
   ];
-  return withoutChangesForEliminated(
-    game.campaign,
-    withoutChangesForStandIns(
-      ctx.scenario?.standIns,
-      game.campaign ? withoutRemovalsOfMissingTokens(game.campaign.chaosBag, all) : all,
+  return {
+    kind: 'changes',
+    changes: withoutChangesForEliminated(
+      game.campaign,
+      withoutChangesForStandIns(
+        ctx.scenario?.standIns,
+        game.campaign ? withoutRemovalsOfMissingTokens(game.campaign.chaosBag, all) : all,
+      ),
     ),
-  );
+  };
+}
+
+/** `R1`, or `none` for no resolution, naming `outcome` in an error. */
+function outcomeLabel(outcome: ScenarioOutcome): string {
+  return outcome.kind === 'noResolution' ? 'none' : outcome.id;
 }
 
 /**

@@ -6,11 +6,13 @@ import {
   extraplanarVisionsExport,
   breachesOnHallwayExport,
   fogOnHallwayExport,
+  gatheringStartedForTwoExport,
   ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
   lockedDoorOnRivertownExport,
   midnightMasksForTwoExport,
   midnightMasksStartedExport,
+  wagesOfSinStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
   houseOpenedExport,
@@ -492,6 +494,26 @@ test("the upkeep's jobs at the table for Roland Banks: ready his cards, draw 1, 
   ]);
 });
 
+test('the opening hands at the table as The Gathering starts for Roland Banks and Daisy Walker', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'At the table' }));
+  await resumeImportedGame(page, 'Just set up', gatheringStartedForTwoExport('Just set up'));
+
+  const atTheTable = page.getByRole('dialog', { name: 'At the table' });
+  const openingHand = [
+    'Draw your opening hand of 5 cards set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
+    'Take a mulligan if you like set aside any of them, draw as many again, then shuffle them back',
+  ];
+  await expect(atTheTable.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText(
+    openingHand,
+  );
+  await expect(atTheTable.getByRole('group', { name: 'Daisy Walker' }).locator('label')).toHaveText(
+    openingHand,
+  );
+});
+
 test('Roland Banks’ willpower test before a token is drawn, the draw button in its place', async ({
   page,
 }) => {
@@ -923,6 +945,26 @@ test('The Midnight Masks’ Cultist deck beside the encounter deck in the header
       .getByRole('region', { name: 'Cultist deck' })
       .getByRole('button', { name: '5 cards left in the Cultist deck' }),
   ).toBeVisible();
+});
+
+test('The Wages of Sin’s Spectral encounter deck beside the encounter deck in the header, its discard pile empty', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone’s compact header leaves a second encounter deck out.');
+  pictureOf(headerSlots(page));
+  await resumeImportedGame(
+    page,
+    'The Wages of Sin started',
+    wagesOfSinStartedExport('The Wages of Sin started'),
+  );
+
+  const spectral = page.getByRole('region', { name: 'Spectral' });
+  await expect(
+    spectral.getByRole('button', { name: '20 cards left in the Spectral encounter deck' }),
+  ).toBeVisible();
+  await expect(spectral.getByRole('button', { name: 'Spectral discard pile' })).toBeDisabled();
 });
 
 test('The Gathering’s reference card opened to read', async ({ page, isMobile }) => {
