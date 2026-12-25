@@ -605,7 +605,8 @@ export const theForgottenAge: CampaignDefinition = {
 export const returnToTheForgottenAge: CampaignDefinition = returnToCampaign(
   {
     ...theForgottenAge,
-    // Return to Threads of Fate's fourth act deck can end with this note of its own.
+    // The log shows only the records its notes name, and Return to Threads of Fate's fourth act
+    // deck writes one the original campaign never does.
     log: {
       ...theForgottenAge.log,
       notes: [...theForgottenAge.log.notes, story.recruitedHelpOfAnotherExpedition],

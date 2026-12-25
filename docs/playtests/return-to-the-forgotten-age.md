@@ -25,7 +25,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 - [ ] The setup asks how the investigators follow the Advertiser's story and builds the fourth, "g/h" act deck from the answer.
 - [ ] Completing act 3h records that you recruited the help of another expedition, shown on the log, and offers Veda Whitsley.
-- [ ] The resolution reminds you that the act experience goes to the Resupply Point first, where up to 10 experience buy supply points.
+- [ ] The resolution reminds you that the act experience can't buy cards and goes to the Resupply Point first, where up to 10 experience buy supply points.
 
 **Return to The Depths of Yoth**
 
@@ -34,5 +34,6 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 ## Left to the players
 
+- Turning act experience into supply points at the Resupply Point: the shop offers its usual points only, so add the bought points by hand (#2459).
 - Sticky goop (found in Return to Heart of the Elders, Part 2) and the Key of Eztli: keep them beside the campaign log, which can't take supplies by hand yet (#2440, #2458).
 - Everything each scenario's own checklist leaves to the players.

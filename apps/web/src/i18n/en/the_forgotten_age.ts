@@ -218,7 +218,7 @@ export const theForgottenAgeTexts = {
         harbinger:
           'If the Harbinger of Valusia is in the victory display, cross off “the Harbinger is still alive” in the campaign log. If it is still in play or set aside, record the damage on it in parentheses next to that entry, replacing the number recorded there.',
         actExperience:
-          'Of the experience each investigator earned, 1 for each act completed is set aside for the Resupply Point and spent there first: each investigator may convert up to 10 experience into supply points, 1 point for every 2 experience.',
+          'The 1 experience each investigator earned for every act completed can’t buy cards: it may only remove poison or cure trauma, or become supply points at the Resupply Point, where it is spent first. There each investigator may convert up to 10 experience into supply points, 1 point for every 2 experience: add those points to the shop by hand.',
       },
     },
     returnToTheDepthsOfYoth: {

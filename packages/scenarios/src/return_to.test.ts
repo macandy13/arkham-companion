@@ -41,6 +41,18 @@ describe('returnToCampaign', () => {
     expect(returnTo.scenarios).toEqual([returnToFirst, returnToSecond, third]);
   });
 
+  it("keeps the campaign's chaos bag and log", () => {
+    const returnTo = returnToCampaign(original, campaignDefinitionId('return_to'), versions);
+
+    expect(returnTo.chaosBag).toEqual({
+      easy: ['0'],
+      standard: ['0'],
+      hard: ['0'],
+      expert: ['0'],
+    });
+    expect(returnTo.log).toEqual({ notes: [], sheets: [] });
+  });
+
   it('reads each interlude after the Return to version of the scenario it followed', () => {
     const returnTo = returnToCampaign(original, campaignDefinitionId('return_to'), versions);
 

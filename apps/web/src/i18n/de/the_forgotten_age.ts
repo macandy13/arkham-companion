@@ -224,7 +224,7 @@ export const theForgottenAgeTexts = {
         harbinger:
           'Ist der Vorbote von Valusia in der Siegpunktezone, streicht im Kampagnenlogbuch „Der Vorbote lebt noch“. Ist er noch im Spiel oder beiseitegelegt, notiert den Schaden auf ihm in Klammern neben diesem Eintrag und ersetzt die Zahl, die dort steht.',
         actExperience:
-          'Von der Erfahrung, die jeder Ermittler erhalten hat, ist 1 für jeden abgeschlossenen Akt für den Nachschub bestimmt und wird dort zuerst ausgegeben: Jeder Ermittler darf bis zu 10 Erfahrung in Vorratspunkte umwandeln, 1 Punkt für je 2 Erfahrung.',
+          'Die 1 Erfahrung, die jeder Ermittler für jeden abgeschlossenen Akt erhalten hat, kann keine Karten kaufen: Sie darf nur Gift entfernen oder Trauma heilen oder beim Nachschub zu Vorratspunkten werden, wo sie zuerst ausgegeben wird. Dort darf jeder Ermittler bis zu 10 Erfahrung in Vorratspunkte umwandeln, 1 Punkt für je 2 Erfahrung: Zählt diese Punkte im Laden von Hand dazu.',
       },
     },
     returnToTheDepthsOfYoth: {

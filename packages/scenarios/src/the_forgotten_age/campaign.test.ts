@@ -172,6 +172,17 @@ describe('Return to The Forgotten Age campaign definition', () => {
     ]);
   });
 
+  it("fills The Forgotten Age's chaos bag of standard", () => {
+    const start = campaign.compileStart(returnToTheForgottenAge, {
+      campaignId: campaignId('return_to_forgotten_age'),
+      difficulty: 'standard',
+      investigators: [roland.code],
+    });
+
+    // prettier-ignore
+    expect(start.chaosBag).toEqual(['+1', '0', '0', '0', '-1', '-2', '-2', '-3', '-5', 'skull', 'skull', 'elderThing', 'autoFail', 'elderSign']);
+  });
+
   it.each([
     { interlude: 'the-forgotten-age-prologue', after: undefined },
     { interlude: 'restless-nights', after: 'return-to-the-untamed-wilds' },
