@@ -43,9 +43,13 @@ describe('The House Always Wins card data', () => {
     },
   );
 
-  it.each(['02075', '02076', '02077'])(
-    'gives %s the unrevealed side of a Back Hall Doorway: symbol t, connecting to the Darkened Hall',
-    (code) => {
+  it.each([
+    { code: '02075', name: 'Art Gallery' },
+    { code: '02076', name: 'VIP Area' },
+    { code: '02077', name: 'Back Alley' },
+  ])(
+    'gives the $name the unrevealed side of a Back Hall Doorway: symbol t, connecting to the Darkened Hall',
+    ({ code }) => {
       const card = cardIn(theHouseAlwaysWinsCards, code);
 
       expect(card).toMatchObject({ unrevealedName: 'Back Hall Doorway', unrevealedSymbol: 't' });

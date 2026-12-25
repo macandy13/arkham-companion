@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   cardDbWith,
+  gainClues,
   emptyState,
   execute,
   investigatorCode,
@@ -9,9 +10,9 @@ import {
   resolutionId,
   scenario,
   scenarioId,
-  instanceId,
   playAreaOf,
   type CampaignLog,
+  type CardCode,
   type ScenarioOutcome,
   type GameState,
   type InvestigatorSeat,
@@ -23,6 +24,7 @@ import {
   namesIn,
   onlyCopyOf,
   rolandMember,
+  runFrom,
   standardInvestigatorCards,
   stateAfter,
 } from '@arkham/engine/test/utils';
@@ -253,21 +255,63 @@ describe('The House Always Wins acts', () => {
   });
 });
 
+describe('The House Always Wins act 1 objective', () => {
+  it.each([
+    { seekerGains: 4, current: codes.skinGame },
+    { seekerGains: 3, current: codes.beginnersLuck },
+  ])(
+    'makes $current the current act as the seeker gains $seekerGains clues beside the tank’s 4, the 8 they must spend at once',
+    ({ seekerGains, current }) => {
+      const after = runFrom(ctx, started(), [
+        gainClues(4, tank),
+        gainClues(seekerGains, seeker),
+      ]).state;
+
+      expect(after.cards[after.act.current!]?.code).toBe(current);
+    },
+  );
+});
+
+describe('The House Always Wins agenda 1', () => {
+  it.each([
+    { agenda: 'agenda 1, where Criminal enemies are aloof', toAgenda2: false, engaged: false },
+    { agenda: 'agenda 2', toAgenda2: true, engaged: true },
+  ])(
+    'has the Clover Club Pit Boss engage the tank moving into the Lounge at $agenda: $engaged',
+    ({ toAgenda2, engaged }) => {
+      const initial = started();
+      const pitBoss = onlyCopyOf(initial, codes.cloverClubPitBoss);
+      const lounge = onlyCopyOf(initial, codes.cloverClubLounge);
+
+      const after = runFrom(ctx, initial, [
+        ...(toAgenda2 ? [{ type: 'Advance', deck: 'agenda' } as const] : []),
+        { type: 'MoveInvestigator', investigatorId: tank, to: lounge, ignoreConnections: true },
+      ]).state;
+
+      expect(after.cards[pitBoss]?.zone).toEqual(
+        engaged
+          ? { kind: 'engaged', investigatorId: tank }
+          : { kind: 'atLocation', locationId: lounge },
+      );
+    },
+  );
+});
+
 describe('The House Always Wins resolutions', () => {
   const story = DUNWICH_STORY;
 
   /**
-   * The game at act 3 (`act3` is the act deck's last act), ended as the tank and the seeker
+   * The game `start` at act 3 (All In standalone, Fold after Extracurricular Activity), ended as the tank and the seeker
    * resigned; with `allyWithTheTank` that ally was in the tank's play area as they resigned, and
    * with `seekerDefeated` the seeker was defeated instead of resigning.
    */
   function endedAtAct3({
-    start = started,
+    start,
     allyWithTheTank,
     seekerDefeated = false,
   }: {
-    start?: () => GameState;
-    allyWithTheTank?: string;
+    start: () => GameState;
+    allyWithTheTank?: CardCode;
     seekerDefeated?: boolean;
   }): GameState {
     let state = stateAfter(
@@ -279,7 +323,7 @@ describe('The House Always Wins resolutions', () => {
     if (allyWithTheTank)
       state = stateAfter(ctx, state, {
         type: 'MoveCard',
-        cardId: instanceId(`${allyWithTheTank}#1`),
+        cardId: onlyCopyOf(state, allyWithTheTank),
         to: playAreaOf(tank),
       });
     if (seekerDefeated)
@@ -317,7 +361,7 @@ describe('The House Always Wins resolutions', () => {
   it.each([
     {
       ending: 'the tank resigned with Dr. Morgan at All In',
-      game: () => endedAtAct3({ allyWithTheTank: codes.drFrancisMorgan }),
+      game: () => endedAtAct3({ start: started, allyWithTheTank: codes.drFrancisMorgan }),
       changes: [story.oBannionGangHasABoneToPick, story.rescuedFrancisMorgan],
     },
     {
@@ -331,12 +375,17 @@ describe('The House Always Wins resolutions', () => {
     },
     {
       ending: 'both resigned without Dr. Morgan',
-      game: () => endedAtAct3({}),
+      game: () => endedAtAct3({ start: started }),
       changes: [story.oBannionGangHasABoneToPick, story.francisMorganKidnapped],
     },
     {
       ending: 'the tank resigned with Dr. Morgan after the seeker was defeated',
-      game: () => endedAtAct3({ allyWithTheTank: codes.drFrancisMorgan, seekerDefeated: true }),
+      game: () =>
+        endedAtAct3({
+          start: started,
+          allyWithTheTank: codes.drFrancisMorgan,
+          seekerDefeated: true,
+        }),
       changes: ['scenario.theHouseAlwaysWins.resolution.allyHolder'],
     },
   ])('proposes $changes without a resolution once $ending', ({ game, changes }) => {
@@ -359,17 +408,62 @@ describe('The House Always Wins resolutions', () => {
   });
 
   it('adds an elder thing token once the players say someone cheated', () => {
-    expect(changesOf(endedAtAct3({}), { kind: 'noResolution' }, true)).toEqual([
+    expect(changesOf(endedAtAct3({ start: started }), { kind: 'noResolution' }, true)).toEqual([
       story.oBannionGangHasABoneToPick,
       story.francisMorganKidnapped,
       '+elderThing',
     ]);
   });
 
+  it.each([
+    { resolution: 'Resolution 1', id: HOUSE_ALWAYS_WINS_RESOLUTIONS.leftEmptyHanded, xp: 1 },
+    { resolution: 'Resolution 2', id: HOUSE_ALWAYS_WINS_RESOLUTIONS.rescuedMorgan, xp: 0 },
+    { resolution: 'Resolution 3', id: HOUSE_ALWAYS_WINS_RESOLUTIONS.leftWithPeter, xp: 0 },
+    { resolution: 'Resolution 4', id: HOUSE_ALWAYS_WINS_RESOLUTIONS.buildingCollapsed, xp: 1 },
+  ])(
+    'gives each investigator $xp experience beyond an empty victory display after $resolution',
+    ({ id, xp }) => {
+      const proposal = campaign.askResolution(
+        ctx,
+        endedAtAct3({ start: started }),
+        theHouseAlwaysWinsResolutions,
+        { kind: 'resolution', id },
+        [1],
+      );
+
+      const awards = (proposal?.kind === 'changes' ? proposal.changes : []).flatMap((change) =>
+        change.kind === 'command' && change.command.type === 'AwardXp'
+          ? [change.command.amount]
+          : [],
+      );
+      expect(awards).toEqual(xp === 0 ? [] : [xp, xp]);
+    },
+  );
+
+  it('lets any one investigator add Dr. Francis Morgan to their deck after Resolution 2', () => {
+    const proposal = campaign.askResolution(
+      ctx,
+      endedAtAct3({ start: started }),
+      theHouseAlwaysWinsResolutions,
+      { kind: 'resolution', id: HOUSE_ALWAYS_WINS_RESOLUTIONS.rescuedMorgan },
+      [1],
+    );
+
+    const offered = (proposal?.kind === 'changes' ? proposal.changes : []).flatMap((change) =>
+      change.kind === 'choice'
+        ? change.options.flatMap((option) => (option.type === 'EarnCard' ? [option] : []))
+        : [],
+    );
+    expect(offered).toEqual([
+      { type: 'EarnCard', code: investigatorCode(tank), card: codes.drFrancisMorgan },
+      { type: 'EarnCard', code: investigatorCode(seeker), card: codes.drFrancisMorgan },
+    ]);
+  });
+
   it('asks whether any player cheated', () => {
     const proposal = campaign.askResolution(
       ctx,
-      endedAtAct3({}),
+      endedAtAct3({ start: started }),
       theHouseAlwaysWinsResolutions,
       { kind: 'noResolution' },
       [],

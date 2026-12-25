@@ -144,12 +144,13 @@ const backHallDoorway = {
 
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
- * from the card pictures. Rules are printed values, keywords, the two Resigns, the Darkened Hall
- * putting the back rooms into play, act 1 putting the Darkened Hall into play (and at agenda 1
+ * from the card pictures. Rules are printed values, keywords, agenda 1's Aloof for each Criminal
+ * enemy, the two Resigns, the Darkened Hall putting the back rooms into play, act 1 spent as soon
+ * as its clues are held and putting the Darkened Hall into play (and at agenda 1
  * spawning the first Criminal enemy discarded from the encounter deck there), act 2's clues spent
  * in the VIP Area and its reverse side putting Dr. Morgan or Peter Clover into play, and agenda 3
  * ending the game with Resolution 4. By hand, from the cards' details:
- * - agenda 1's Aloof for each Criminal enemy and its advance when an investigator damages one; its
+ * - agenda 1's advance when an investigator damages a Criminal enemy; its
  *   reverse side's shuffle and, once Extracurricular Activity was played, its advance "directly to
  *   agenda 2b" (the players advance agenda 2 from its details);
  * - agenda 2's reverse side: a random Hideous Abominations enemy spawned in the Lounge, the rest
@@ -166,7 +167,10 @@ const backHallDoorway = {
  * - the Pit Boss's forced ability, Peter Clover's and Dr. Morgan's texts, and every treachery.
  */
 const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
-  build.agenda({ code: codes.theCloverClub, name: 'The Clover Club', stage: 1, doom: 4 }),
+  {
+    ...build.agenda({ code: codes.theCloverClub, name: 'The Clover Club', stage: 1, doom: 4 }),
+    keywordGrants: [{ gains: 'aloof', of: 'eachEnemy', traits: [trait('Criminal')] }],
+  },
   build.agenda({ code: codes.undergroundMuscle, name: 'Underground Muscle', stage: 2, doom: 3 }),
   build.agenda({
     code: codes.chaosInTheCloverClub,
@@ -180,6 +184,7 @@ const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
     name: "Beginner's Luck",
     stage: 1,
     cluesPerInvestigator: 4,
+    atOnce: true,
     abilities: [
       whenAdvanced(
         ...putLocationIntoPlay(codes.darkenedHall, CLOVER_CLUB, {
