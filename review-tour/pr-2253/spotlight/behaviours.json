@@ -1,4 +1,18 @@
 {
-  "head": "2db63568c01fce7890d1cf5b8eb96c35577bcff3",
-  "behaviours": []
+  "head": "3e9a152b9950f455df873240d974894b6af4c497",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "campaign_past_midnight.spec.ts › the by hand discard of a game set up past midnight",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_campaign_past_midnight.spec.ts_the-by-hand-discard-of-a-game-set-up-past-midnight.png",
+        "after": "after-golden-screenshot_shots_campaign_past_midnight.spec.ts_the-by-hand-discard-of-a-game-set-up-past-midnight.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_campaign_past_midnight.spec.ts_the-by-hand-discard-of-a-game-set-up-past-midnight.png",
+        "after": "after-golden-screenshot-phone_shots_campaign_past_midnight.spec.ts_the-by-hand-discard-of-a-game-set-up-past-midnight.png"
+      }
+    }
+  ]
 }
