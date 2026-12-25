@@ -547,7 +547,7 @@ export interface StripActions {
 /**
  * How many strips the cards attached to a location take (`AttachedStrips`): one per card in the
  * phone's location mode (with `actions`), where the card has room below it, and one more for the +,
- * as tall as a card's strip, which a finger taps as well (two made it loom over the card); on the map at most `MAP_STRIPS`, so they fit the gap above the next row,
+ * since a finger finds a + as tall as the strips it already taps; on the map at most `MAP_STRIPS`, so they fit the gap above the next row,
  * the cards past the first folding into the second.
  */
 export function attachedStripCount(cards: number, actions?: StripActions): number {

@@ -19,8 +19,8 @@ import { ModalDialog } from './ModalDialog';
  * our own frame: its name, type and traits, and the game and flavour text that side prints, from
  * the card catalog (`useCardTexts`). A card with a back turns over with a button. It
  * opens from the card shell's card (`CardDialog`), from the cards attached to a location or an
- * enemy, and on a phone from the expanded agenda and act, the location mode's card and a pile's
- * chosen card (MF.5d); reading it changes nothing in the game, so the only actions it offers are the caller's
+ * enemy, from a pile's chosen card, and on a phone from the expanded agenda and act and the
+ * location mode's card (MF.5d); reading it changes nothing in the game, so the only actions it offers are the caller's
  * (`children`: an attached card's Discard). A native modal
  * `<dialog>` brings focus trapping and Escape. On a phone it fills the screen and the back
  * gesture closes it too (`useBackCloses`). It is drawn straight on the board (`#board`), not
