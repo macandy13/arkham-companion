@@ -1687,6 +1687,30 @@ describe('MapBoard', () => {
     });
   });
 
+  describe('empty space in the Cosmos', () => {
+    it('draws a facedown card in each cell of empty space beside the study', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), {
+            name: 'Cosmos',
+            emptySpace: [
+              { column: 3, row: 0 },
+              { column: 0, row: 3 },
+            ],
+          })
+          .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(screen.getAllByRole('img', { name: 'Empty space' })).toHaveLength(2);
+      expect(tile('study')).toBeTruthy();
+    });
+  });
+
   describe('the lanes of locations in front of each investigator (The Witching Hour)', () => {
     const circle = instanceId('witches_circle');
     const mine = instanceId('abandoned_mine');

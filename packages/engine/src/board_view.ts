@@ -407,6 +407,11 @@ export interface MapView {
    * `EnemyView.at`, since two copies of a location share a name.
    */
   enemies: Readonly<Record<InstanceId, readonly MapEnemyView[]>>;
+  /**
+   * The cells holding empty space (`GameMap.emptySpace`, Before the Black Throne's Cosmos), in the
+   * order they were placed: no location stands there, but the grid counts them for distance.
+   */
+  emptySpace: readonly GridCell[];
 }
 
 /**
@@ -2017,6 +2022,7 @@ function mapView(ctx: EngineContext, state: GameState, id: MapId, map: GameMap):
       (edge) => isOnMap(edge.from) && isOnMap(edge.to),
     ),
     enemies: enemiesByLocation(ctx, state, onMap),
+    emptySpace: map.emptySpace ?? [],
   };
 }
 

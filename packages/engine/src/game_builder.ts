@@ -103,6 +103,8 @@ export interface MapOptions {
   name?: string;
   /** Default true; a hidden map is an area the players cannot see yet. */
   visible?: boolean;
+  /** The cells holding empty space from the start (`MapSpec.emptySpace`, the Cosmos). */
+  emptySpace?: readonly GridCell[];
 }
 
 interface GameSpec {
@@ -432,7 +434,7 @@ export class GameBuilder {
     ]);
     const maps: Record<MapId, MapSpec> = {};
     for (const map of ids) {
-      const { name = map, visible } = this.spec.maps[map] ?? {};
+      const { name = map, visible, emptySpace } = this.spec.maps[map] ?? {};
       const connections = this.spec.connections
         .filter((entry) => ownerOf(entry) === map)
         .map(({ edge }) => edge);
@@ -441,7 +443,13 @@ export class GameBuilder {
           options.at && mapOf.get(id) === map ? [[id, options.at]] : [],
         ),
       );
-      maps[map] = { name, connections, layout, ...(visible === undefined ? {} : { visible }) };
+      maps[map] = {
+        name,
+        connections,
+        layout,
+        ...(visible === undefined ? {} : { visible }),
+        ...(emptySpace === undefined ? {} : { emptySpace }),
+      };
     }
     return maps;
   }

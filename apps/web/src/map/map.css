@@ -985,6 +985,31 @@
 }
 
 /*
+ * Empty space in the Cosmos (`EmptySpaceTile`): a facedown card in the tile's place, dark under
+ * the revealed tiles' hatch, its caption faint, so it reads as a card back and not a location.
+ */
+#map svg g[data-empty-space] > rect:first-child {
+  fill: var(--color-card-face);
+  stroke: var(--color-border);
+  stroke-width: var(--border-width);
+  rx: var(--empty-space-radius);
+}
+
+#map svg g[data-empty-space] > rect + rect {
+  fill: url(#card-art-revealed);
+  stroke: none;
+  rx: var(--empty-space-radius);
+}
+
+#map svg g[data-empty-space] > text {
+  fill: var(--color-text-muted);
+  font-size: var(--empty-space-caption);
+  font-style: italic;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/*
  * A free place where the players put a location into play (`FreePlaceTile`): the dashed outline
  * of an empty tile, lit like a pickable tile, as an empty card slot on the table.
  */
