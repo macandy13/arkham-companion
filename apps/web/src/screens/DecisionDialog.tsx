@@ -228,7 +228,7 @@ function AnswerPage({
                   onClick={() => (withCounts ? setPicked(option) : answer(option))}
                 >
                   <span aria-hidden="true">{optionKey(option, index)}</span>
-                  <span>{t(decision.labels?.[option] ?? option, { defaultValue: option })}</span>
+                  <span>{optionLabel(t, decision, option)}</span>
                 </button>
                 {fromTheGame && <p>{t('decision.fromTheGame')}</p>}
                 {marginHere && (
@@ -270,7 +270,7 @@ function AnswerPage({
                           aria-pressed={next === nextPicked(option)}
                           onClick={() => setNextPicks({ ...nextPicks, [option]: next })}
                         >
-                          {t(followUp.labels?.[next] ?? next, { defaultValue: next })}
+                          {optionLabel(t, followUp, next)}
                         </button>
                         <CountSteppers
                           choice={followUp}
@@ -311,6 +311,14 @@ function AnswerPage({
 }
 
 /** The investigator who answers `decision`, when it is for one. */
+/**
+ * The option `option` of `choice` in the players' words: its label translated when the engine
+ * gave one (`ChoiceView.labels`), else its readable name, which a missing string also falls back to.
+ */
+export function optionLabel(t: TFunction, choice: ChoiceView, option: string): string {
+  return t(choice.labels?.[option] ?? option, { defaultValue: option });
+}
+
 function actorOf(board: BoardView, decision: DecisionView) {
   return decision.for === undefined ? undefined : board.investigator(decision.for);
 }

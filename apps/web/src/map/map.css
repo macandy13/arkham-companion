@@ -1030,10 +1030,12 @@
 /*
  * A cell a decision's option puts a card in (`FreePlaceTile` with a chip, MC8.3c3): "Connect here"
  * over a pill naming the option, the slot's outline and the pill in brass for the card's free
- * placement and plain for its priced one, as a cost the players pay at the table.
+ * placement and plain for its priced one, as a cost the players pay at the table (the approved
+ * Cosmos mockup: the instruction's own placement stands out from the paid ones).
  */
 #map svg g[data-free-place] > g > text {
   fill: var(--color-text);
+  /* The size of the empty space's caption, which such a slot often lies over. */
   font-size: var(--empty-space-caption);
   text-anchor: middle;
   dominant-baseline: central;
@@ -1052,7 +1054,7 @@
   text-align: center;
 }
 
-#map svg g[data-free-place]:has(> g) > rect {
+#map svg g[data-free-place][data-answer] > rect {
   stroke: var(--color-accent);
 }
 

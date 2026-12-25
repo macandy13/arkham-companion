@@ -44,6 +44,7 @@ export function FreePlaceTile({
       role="button"
       tabIndex={0}
       data-free-place
+      {...(chip === undefined ? {} : { 'data-answer': '' })}
       {...(priced ? { 'data-priced': '' } : {})}
       aria-label={label}
       transform={`translate(${x} ${y})`}

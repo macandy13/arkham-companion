@@ -30,7 +30,7 @@ import { InvestigatorBar } from '../investigators/InvestigatorBar';
 import { TurnDock } from '../investigators/TurnDock';
 import { LocationFocus } from '../map/LocationFocus';
 import { MapBoard, type PlacePick } from '../map/MapBoard';
-import { DecisionDialog } from './DecisionDialog';
+import { DecisionDialog, optionLabel } from './DecisionDialog';
 import { DecisionHostContext } from './DetailsDialog';
 import { DetailControls } from './DetailControls';
 import { GameHeader } from './GameHeader';
@@ -303,13 +303,11 @@ export function GameScreen({
                         : undefined
                     }
                     answerPlaces={
-                      pickingPlaces
+                      pickingPlaces && decision
                         ? {
                             places: Object.entries(placesToPick).map(([option, place]) => ({
                               option,
-                              label: t(decision?.labels?.[option] ?? option, {
-                                defaultValue: option,
-                              }),
+                              label: optionLabel(t, decision, option),
                               mapId: place.mapId,
                               at: place.at,
                               priced: place.priced === true,
