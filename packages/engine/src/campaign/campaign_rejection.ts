@@ -58,6 +58,8 @@ export type CampaignRejection =
   | { code: 'chaosTokenNotInBag'; token: ChaosToken }
   /** `AdvanceScenario` after the last scenario. */
   | { code: 'campaignComplete' }
+  /** `PlayNextScenario` for a scenario the campaign doesn't hold or has reached already. */
+  | { code: 'scenarioNotAhead'; scenarioId: ScenarioId }
   /** `applyResolution` for a game that is still running. */
   | { code: 'scenarioNotEnded' }
   /** `applyResolution` for a game of another scenario than the campaign's current one. */
@@ -148,6 +150,8 @@ function describeCampaignRejection(r: CampaignRejection): string {
       return `no ${r.token} token in the chaos bag`;
     case 'campaignComplete':
       return 'the campaign has no further scenario';
+    case 'scenarioNotAhead':
+      return `scenario ${r.scenarioId} is not among the campaign's scenarios still to come`;
     case 'scenarioNotEnded':
       return 'the scenario has not ended yet';
     case 'notCurrentScenario':

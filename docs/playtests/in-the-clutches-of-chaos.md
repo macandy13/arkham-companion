@@ -44,7 +44,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] Striking Fear's Rotting Remains, Frozen in Fear and Dissonant Voices resolve in the app.
 - [ ] Chaos Manifest tests willpower (3) and on a fail places 1 breach on as many different random locations as the test failed by.
 - [ ] Terror Unleashed places 1 breach on your location if it has none, then asks you to divide damage and horror adding up to the doom and breaches there (less what your assets take).
-- [ ] Primordial Gateway, Secrets of the Beyond, Toil and Trouble and the other sets' treacheries the game doesn't run wait on the "do this by hand" page.
+- [ ] Secrets of the Beyond places 1 breach on the location of the Cultist with the most doom for each doom on it (the lead picks between Cultists with as much), and draws another encounter card when no Cultist has doom.
+- [ ] Primordial Gateway, Toil and Trouble and the other sets' treacheries the game doesn't run wait on the "do this by hand" page.
 
 **Chaos tokens**
 

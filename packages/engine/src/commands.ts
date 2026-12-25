@@ -844,10 +844,13 @@ export type TokenHolder =
 
 /**
  * How many tokens `MoveTokens` moves: a number or one per investigator, `'all'` that `from`
- * holds, or as many as bring `to` up to `upTo` ("add clues to it until it has 2 clues per
- * investigator on it", Ritual Site), none when it holds that many already.
+ * holds, as many as bring `to` up to `upTo` ("add clues to it until it has 2 clues per
+ * investigator on it", Ritual Site), none when it holds that many already, or as many as there
+ * are `countOf` tokens on the card `on` ("for each doom on that enemy, place 1 breach on that
+ * enemy's location", Secrets of the Beyond), none when it holds none.
  */
-export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
+export type TokenMoveAmount =
+  TokenAmount | 'all' | { upTo: TokenAmount } | { countOf: TokenKind; on: InstanceId };
 
 /**
  * The one command for tokens changing holder by a card's effect: "place 1 doom on the current

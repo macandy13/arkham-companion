@@ -10,7 +10,7 @@ import {
   type StoryValue,
   type SupplyPicks,
 } from '@arkham/engine';
-import { scenarioCardName } from '../scenarios/scenarioCatalog';
+import { findScenario, scenarioCardName } from '../scenarios/scenarioCatalog';
 import { ChoiceRows } from '../screens/ChoiceRows';
 import { TaskRows } from '../screens/TaskRows';
 import { flagNoteKey } from './CampaignSheets';
@@ -147,6 +147,7 @@ function commandGroup(command: CampaignCommand): ChangeGroup {
     case 'StartCampaign':
     case 'AdvanceScenario':
     case 'ReplayScenario':
+    case 'PlayNextScenario':
     case 'CompleteInterlude':
     case 'AdjustCampaign':
       return 'notes';
@@ -256,6 +257,12 @@ export function useDescribeCommand(
         return t(`resolution.campaignEnds.${command.result}`);
       case 'ReplayScenario':
         return t('resolution.replay');
+      case 'PlayNextScenario': {
+        const scenario = findScenario(command.scenarioId);
+        return t('resolution.playNext', {
+          scenario: scenario ? t(scenario.nameKey) : command.scenarioId,
+        });
+      }
       case 'StartCampaign':
       case 'SpendXp':
       case 'ReplaceInvestigator':

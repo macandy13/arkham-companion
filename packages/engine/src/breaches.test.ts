@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply,
+  atLocation,
+  blankEnemy,
+  enemyWithMost,
+  gainSurge,
+  ifNoCandidate,
+  placeBreachesForEach,
+  trait,
   ifValue,
   takeDividedWounds,
   tokensOn,
@@ -26,7 +33,7 @@ import {
   type ScaledValue,
 } from './index';
 import { encounterDraw } from './handle_encounter';
-import { answer, resolveRevelation, stateAfter } from '../test/utils';
+import { answer, drawnCards, resolveRevelation, runFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -174,6 +181,116 @@ describe('breaches placed at random for each point a test fails by', () => {
     expect(picks.map(({ locationIds }) => new Set(locationIds).size)).toEqual([3]);
     for (const id of picks[0]!.locationIds)
       expect(result.state.cards[id]!.tokens).toEqual({ breach: 1 });
+  });
+});
+
+describe('breaches placed for each doom on the Cultist enemy with the most doom', () => {
+  const secrets = instanceId('secrets');
+  const afterSurge = instanceId('after_surge');
+  const cultistInFrenchHill = instanceId('cultist_in_french_hill');
+  const cultistInSouthside = instanceId('cultist_in_southside');
+  const ghoulInMerchantDistrict = instanceId('ghoul_in_merchant_district');
+  const cultist = blankEnemy('cultist', { traits: [trait('Cultist')] });
+  /** "Find the Cultist enemy with the most doom; 1 breach on its location per doom; else surge." */
+  const mostDoomCultist = enemyWithMost('doom', { trait: trait('Cultist') });
+  const secretsTreachery = blankTreachery('secrets_treachery', {
+    abilities: [
+      whenRevealed(placeBreachesForEach('doom', mostDoomCultist)),
+      ifNoCandidate(mostDoomCultist, whenRevealed(gainSurge())),
+    ],
+  });
+  const drawSecrets = encounterDraw(alice);
+
+  /**
+   * Secrets of the Beyond on top of the encounter deck, a plain treachery below it; a Cultist in
+   * French Hill with `doom.frenchHill` doom, one in Southside with `doom.southside` and a non-Cultist
+   * Ghoul in the Merchant District with 5 doom; French Hill holds `frenchHillBreaches`.
+   */
+  function withCultists(doom: { frenchHill: number; southside: number }, frenchHillBreaches = 0) {
+    return arkham({ frenchHill: frenchHillBreaches })
+      .withCard(secrets, secretsTreachery, { kind: 'encounterDeck' })
+      .withCard(afterSurge, blankTreachery('after_surge'), { kind: 'encounterDeck' })
+      .withCard(cultistInFrenchHill, cultist, atLocation(frenchHill), {
+        tokens: { doom: doom.frenchHill },
+      })
+      .withCard(cultistInSouthside, cultist, atLocation(southside), {
+        tokens: { doom: doom.southside },
+      })
+      .withCard(ghoulInMerchantDistrict, blankEnemy('ghoul'), atLocation(merchantDistrict), {
+        tokens: { doom: 5 },
+      })
+      .start();
+  }
+
+  it.each([
+    {
+      what: 'the Southside Cultist has more',
+      frenchHillDoom: 1,
+      southsideDoom: 2,
+      frenchHillBreaches: 0,
+      southsideBreaches: 2,
+    },
+    {
+      what: 'the French Hill Cultist has more',
+      frenchHillDoom: 2,
+      southsideDoom: 0,
+      frenchHillBreaches: 2,
+      southsideBreaches: 0,
+    },
+  ])(
+    'places $frenchHillBreaches breaches in French Hill and $southsideBreaches in Southside when $what, none by the Ghoul',
+    ({ frenchHillDoom, southsideDoom, frenchHillBreaches, southsideBreaches }) => {
+      const { context, state } = withCultists({
+        frenchHill: frenchHillDoom,
+        southside: southsideDoom,
+      });
+
+      const { events, state: after } = runFrom(context, state, [
+        drawSecrets,
+        resolveRevelation('secrets'),
+      ]);
+
+      expect(after.cards[frenchHill]!.tokens.breach ?? 0).toBe(frenchHillBreaches);
+      expect(after.cards[southside]!.tokens.breach ?? 0).toBe(southsideBreaches);
+      expect(after.cards[merchantDistrict]!.tokens.breach ?? 0).toBe(0);
+      expect(drawnCards(events)).toEqual([secrets]);
+    },
+  );
+
+  it('asks the lead which of two Cultists with as much doom, and places its doom in breaches', () => {
+    const { context, state } = withCultists({ frenchHill: 2, southside: 2 });
+    const asked = stateAfter(context, state, drawSecrets, resolveRevelation('secrets'));
+
+    const after = stateAfter(context, asked, answer('pick:secrets', cultistInSouthside));
+
+    expect(after.cards[southside]!.tokens).toEqual({ breach: 2 });
+    expect(after.cards[frenchHill]!.tokens).toEqual({});
+  });
+
+  it('resolves an incursion at French Hill, already holding 3 breaches, and does not surge', () => {
+    const { context, state } = withCultists({ frenchHill: 1, southside: 0 }, 3);
+
+    const { events, state: after } = runFrom(context, state, [
+      drawSecrets,
+      resolveRevelation('secrets'),
+    ]);
+
+    expect(after.cards[frenchHill]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 1 });
+    expect(drawnCards(events)).toEqual([secrets]);
+  });
+
+  it('places no breach and draws again (surge) when no Cultist has doom', () => {
+    const { context, state } = withCultists({ frenchHill: 0, southside: 0 });
+
+    const { events, state: after } = runFrom(context, state, [
+      drawSecrets,
+      resolveRevelation('secrets'),
+    ]);
+
+    expect(after.cards[frenchHill]!.tokens).toEqual({});
+    expect(after.cards[southside]!.tokens).toEqual({});
+    expect(drawnCards(events)).toEqual([secrets, afterSurge]);
   });
 });
 

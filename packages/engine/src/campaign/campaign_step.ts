@@ -1,6 +1,6 @@
 import { assertNever } from '@arkham/util';
 import type { AbilityCondition, RepeatedRef } from '../abilities';
-import type { CardCode, InvestigatorCode, SupplyId } from '../ids';
+import type { CardCode, InvestigatorCode, ScenarioId, SupplyId } from '../ids';
 import type { ChaosToken, InvestigatorStatus } from '../state';
 import type { CampaignCommand } from './campaign_commands';
 import type {
@@ -161,6 +161,12 @@ export type CampaignStep<S extends StepSource> =
   | { readonly kind: 'markDevoured'; readonly to: StepTarget<S> }
   /** "The investigators win!": the campaign ends with `result` (`EndCampaign`). */
   | { readonly kind: 'endCampaign'; readonly result: CampaignResult }
+  /**
+   * "Choose which scenario to play first": `scenario` becomes the next scenario, the rest keep
+   * their order (`PlayNextScenario`). A `decide` step offers one per option (The Dunwich Legacy's
+   * prologue: Extracurricular Activity or The House Always Wins).
+   */
+  | { readonly kind: 'playNext'; readonly scenario: ScenarioId }
   /**
    * "The investigators must replay this scenario. Do not record anything else in your Campaign
    * Log except for any trauma suffered" (Heart of the Elders, Part 1): proposes `ReplayScenario`,
@@ -529,6 +535,8 @@ function proposeStep<S extends StepSource>(
       return changesPerTarget(reader, { to: step.to }, (code) => ({ type: 'MarkDevoured', code }));
     case 'endCampaign':
       return [command({ type: 'EndCampaign', result: step.result })];
+    case 'playNext':
+      return [command({ type: 'PlayNextScenario', scenarioId: step.scenario })];
     case 'replay': {
       const outcome = reader.outcome();
       return outcome ? [command({ type: 'ReplayScenario', outcome })] : [];

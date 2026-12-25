@@ -99,6 +99,7 @@ export function campaignNoticeKindOf(event: CampaignEvent): CampaignNoticeKind |
       return 'team';
     case 'ScenarioPlayed':
     case 'ScenarioPositionChanged':
+    case 'ScenarioOrderChanged':
     case 'InterludePlayed':
     case 'CampaignEnded':
       return 'scenario';
