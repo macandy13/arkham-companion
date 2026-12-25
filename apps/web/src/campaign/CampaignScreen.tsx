@@ -41,8 +41,9 @@ import { Spinner } from '../brand/AppMark';
  * (docs/product.md "Campaign screen"): an index card with a column per investigator, a napkin
  * with the scenarios, each played one ticked with its resolution, then the campaign notes and the
  * campaign's own sheets (`CampaignSheets`); once the campaign is over, the card says how it ended
- * (`CampaignOver`). Below them, a link continues the scenario in play, opens the interlude due
- * before the next scenario (`InterludeDialog`) or sets the next one up (`NextScenarioDialog`), and
+ * (`CampaignOver`). Below them, a button opens the interlude due before the next scenario
+ * (`InterludeDialog`), or a link continues the scenario in play, or a button sets the next one up
+ * (`NextScenarioDialog`), and
  * after a resolution or an interlude was written a toast offers to take it back (`ResolutionUndo`).
  */
 export function CampaignScreen({
@@ -284,9 +285,10 @@ function outcomeLabel(t: ReturnType<typeof useTranslation>['t'], played: PlayedS
 }
 
 /**
- * Back to the game of the scenario in play, if the campaign has one that is not over yet;
- * otherwise, once the log has moved on to a scenario without a game, the `interlude` due before
- * it, then the way to set it up.
+ * The `interlude` due before the next scenario, first; then back to the game of the scenario in
+ * play, if the campaign has one that is not over yet; otherwise the way to set the next scenario
+ * up. A prologue is due before the first scenario, whose game the wizard has already set up, so
+ * the interlude comes before that game's link: The Forgotten Age's supplies are bought there.
  */
 function NextStep({
   store,
@@ -313,6 +315,8 @@ function NextStep({
   const scenario = scenarioId && findScenario(scenarioId);
   if (!scenario || log.result) return null;
   const name = t(scenario.nameKey);
+  if (interlude)
+    return <InterludeStep store={store} log={log} interlude={interlude} storyKey={storyKey} />;
   if (game) {
     return (
       <footer>
@@ -320,8 +324,6 @@ function NextStep({
       </footer>
     );
   }
-  if (interlude)
-    return <InterludeStep store={store} log={log} interlude={interlude} storyKey={storyKey} />;
   return (
     <footer>
       <button type="button" data-primary onClick={() => setSettingUp(true)}>

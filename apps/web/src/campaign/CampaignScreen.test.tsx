@@ -539,6 +539,42 @@ describe('CampaignScreen', () => {
     expect(await screen.findByText('killed')).toBeTruthy();
   });
 
+  it('offers a prologue due before The Gathering ahead of the game the wizard already set up', async () => {
+    const nightOfTheZealot = findCampaign(campaignDefinitionId('night-of-the-zealot'))!;
+    const withAPrologue = () => ({
+      ...nightOfTheZealot,
+      definition: {
+        ...nightOfTheZealot.definition,
+        interludes: [
+          {
+            id: interludeId('the_letter'),
+            steps: [{ kind: 'awardXp' as const, to: 'each' as const, amount: 1 }],
+          },
+        ],
+      },
+    });
+    i18next.addResourceBundle(
+      'en',
+      'translation',
+      { story: { nightOfTheZealot: { interludes: { the_letter: 'The Letter' } } } },
+      true,
+      false,
+    );
+    const { gameStore, campaignId } = await storeCampaign(() => []);
+    await gameStore.createGame({ title: 'The Gathering – Roland', campaignId });
+
+    renderLog(
+      gameStore,
+      `/campaign/${campaignId}`,
+      createAppStore(gameStore, undefined, withAPrologue),
+    );
+
+    expect(
+      await screen.findByRole('button', { name: 'Read the interlude The Letter' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Continue The Gathering' })).toBeNull();
+  });
+
   it('continues the game of the scenario in play', async () => {
     const { gameStore, campaignId } = await storeCampaign(() => []);
     const gameId = await gameStore.createGame({ title: 'The Gathering – Roland', campaignId });
