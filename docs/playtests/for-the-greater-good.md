@@ -37,7 +37,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 **Acts 2 and 3, agenda 2, Ends and Means**
 
 - [ ] Act 2's and act 3's objectives (the Puzzle Box, the four keys) are checked by hand, then advance them.
-- [ ] Agenda 2's "Silver Twilight enemies in a Sanctum location lose aloof" is done by hand.
+- [ ] Under agenda 2, Ends and Means, a Silver Twilight enemy in a Sanctum location is no longer aloof: it engages an investigator there and can be fought.
 - [ ] If agenda 2 advances at 10 doom, The Greater Good becomes act and agenda; the Summoned Beast spawns at the Puzzle Box's location (or at a Sanctum location the lead picks when the box isn't in play) and the box leaves the game.
 - [ ] Act 3's back ends the game with R1 for members of the Lodge, R2 otherwise.
 - [ ] Defeating the Summoned Beast (6 health per investigator) ends the game with R3.

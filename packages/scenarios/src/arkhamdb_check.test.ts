@@ -59,6 +59,10 @@ import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_ae
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
 import { returnToTheDoomOfEztliCardDefs } from './return_to_the_doom_of_eztli/cards';
 import { returnToTheBoundaryBeyondCardDefs } from './return_to_the_boundary_beyond/cards';
+import {
+  RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES,
+  returnToHeartOfTheEldersPartOneCardDefs,
+} from './return_to_heart_of_the_elders_part_one/cards';
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import {
   RETURN_TO_THREADS_OF_FATE_CODES,
@@ -202,7 +206,9 @@ function arkhamDbStats(def: CardDef): PrintedStats {
     shroud: def.shroud === -2 ? 0 : def.shroud,
     // An act's clue threshold is its spend-clues ability, not a stat (`act` in card_builders).
     clues: def.typeCode === 'act' ? undefined : scaled(def.clues, !def.cluesFixed),
-    fight: def.fight,
+    // An X fight (Feathered Serpent: "X is the number of pillar tokens on Mouth of K'n-yan") is -2
+    // there too.
+    fight: def.fight === -2 ? 0 : def.fight,
     // An X evade (Eater of the Depths: "X is the current depth level") is -2 there too.
     evade: def.evade === -2 ? 0 : def.evade,
     health: scaled(def.health, def.healthPerInvestigator === true),
@@ -290,6 +296,7 @@ const reverseSides: readonly string[] = [
     RETURN_TO_THREADS_OF_FATE_CODES.merleGarvin,
     RETURN_TO_THREADS_OF_FATE_CODES.clintonFreeman,
     RETURN_TO_THREADS_OF_FATE_CODES.loadingDocks,
+    RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES.theWingedSerpent,
   ],
 ];
 
@@ -445,6 +452,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ),
       ...returnToThreadsOfFateCardDefs,
       ...returnToTheBoundaryBeyondCardDefs,
+      ...returnToHeartOfTheEldersPartOneCardDefs,
     ],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

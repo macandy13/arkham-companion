@@ -361,6 +361,7 @@ export function conditionHolds(
     case 'story':
     case 'difficulty':
     case 'earnedCard':
+    case 'played':
       return logConditionAnswer(
         {
           story: state.campaign?.story ?? {},
@@ -368,6 +369,7 @@ export function conditionHolds(
           difficulty: state.meta.difficulty,
           chaosBag: state.chaosBag,
           investigators: state.campaign?.investigators ?? [],
+          playedScenarios: state.campaign?.playedScenarios ?? [],
         },
         condition,
       );
