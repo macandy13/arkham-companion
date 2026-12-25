@@ -236,6 +236,27 @@ describe('Extracurricular Activity agendas', () => {
     });
   });
 
+  it('leaves The Experiment in the Alchemy Labs as agenda 2 advances after act 2 spawned it there', () => {
+    const afterAct2 = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'act' },
+      { type: 'Advance', deck: 'act' },
+    );
+
+    const after = stateAfter(
+      ctx,
+      afterAct2,
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+
+    expect(after.cards[onlyCopyOf(after, codes.theExperiment)]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: onlyCopyOf(after, codes.alchemyLabs),
+    });
+  });
+
   it('ends the game with Resolution 4 as agenda 3 advances', () => {
     const ended = stateAfter(
       ctx,
@@ -269,6 +290,49 @@ describe('Extracurricular Activity acts', () => {
     expect(after.cards[onlyCopyOf(after, codes.theExperiment)]?.zone).toEqual({
       kind: 'atLocation',
       locationId: labs,
+    });
+  });
+
+  it('puts no second Alchemy Labs into play as act 2 advances after the Science Building was revealed', () => {
+    const initial = started();
+    const revealed = stateAfter(ctx, initial, {
+      type: 'RevealLocation',
+      locationId: onlyCopyOf(initial, codes.scienceBuilding),
+    });
+
+    const after = stateAfter(
+      ctx,
+      revealed,
+      { type: 'Advance', deck: 'act' },
+      { type: 'Advance', deck: 'act' },
+    );
+
+    expect(
+      codesIn(after, { kind: 'location', mapId: UNIVERSITY }).filter(
+        (code) => code === codes.alchemyLabs,
+      ),
+    ).toEqual([codes.alchemyLabs]);
+  });
+
+  it('leaves The Experiment in the Science Building as act 2 advances at agenda 3', () => {
+    const atAgenda3 = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'agenda' },
+    );
+    const science = onlyCopyOf(atAgenda3, codes.scienceBuilding);
+
+    const after = stateAfter(
+      ctx,
+      atAgenda3,
+      { type: 'Advance', deck: 'act' },
+      { type: 'Advance', deck: 'act' },
+    );
+
+    expect(after.cards[onlyCopyOf(after, codes.theExperiment)]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: science,
     });
   });
 
@@ -384,6 +448,14 @@ describe('Extracurricular Activity resolutions', () => {
       id: EXTRACURRICULAR_ACTIVITY_RESOLUTIONS.foundRice,
     });
 
-    expect(JSON.stringify(proposal)).toContain(codes.professorWarrenRice);
+    const offered = (proposal ?? []).flatMap((change) =>
+      change.kind === 'choice'
+        ? change.options.flatMap((option) => (option.type === 'EarnCard' ? [option] : []))
+        : [],
+    );
+    expect(offered).toEqual([
+      { type: 'EarnCard', code: investigatorCode(tank), card: codes.professorWarrenRice },
+      { type: 'EarnCard', code: investigatorCode(seeker), card: codes.professorWarrenRice },
+    ]);
   });
 });

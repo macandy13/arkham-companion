@@ -34,7 +34,6 @@ import {
   type CardStats,
   type GridCell,
   type LogCondition,
-  type CardRestriction,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -139,8 +138,10 @@ const resolutions = EXTRACURRICULAR_ACTIVITY_RESOLUTIONS;
 const build = setBuilders(sets.extracurricularActivity);
 const miskatonic = ['Miskatonic'];
 
-/** The locked door on a locked building's unrevealed side: "You cannot move into …". */
-const lockedDoor: CardRestriction = { cannot: 'moveInto', of: 'self', unrevealed: true };
+/** The set-aside `code` hasn't come into play yet, for a card that brings it in more than one way. */
+function stillSetAside(code: CardCode): AbilityCondition {
+  return thereAre(eachInZone(setAside, { code }), { min: 1 });
+}
 
 /**
  * "Put the set-aside `code` into play" in its campus cell, only while it is still set aside (the
@@ -153,9 +154,9 @@ function putSetAsideIntoPlay(
   when: (...effects: AbilityEffect[]) => Ability,
   also?: AbilityCondition,
 ): Ability {
-  const stillSetAside = thereAre(eachInZone(setAside, { code }), { min: 1 });
+  const aside = stillSetAside(code);
   return ifCondition(
-    also ? { kind: 'allOf', conditions: [stillSetAside, also] } : stillSetAside,
+    also ? { kind: 'allOf', conditions: [aside, also] } : aside,
     when(...putLocationIntoPlay(code, UNIVERSITY, { at })),
   );
 }
@@ -163,7 +164,7 @@ function putSetAsideIntoPlay(
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures (both sides print the same). Rules are printed values, keywords, the
- * Miskatonic Quad's Resign, the locked buildings' doors, their coming into play, the objectives
+ * Miskatonic Quad's Resign, the locked buildings' coming into play, the objectives
  * that end the scenario (the clues spent in the Dormitories and in the Faculty Offices, The
  * Experiment defeated during act 3), act 1's shuffle of "Jazz" Mulligan into the encounter deck,
  * and The Experiment's spawns. By hand, from the cards' details:
@@ -179,6 +180,12 @@ function putSetAsideIntoPlay(
  *   Concoction beneath the Alchemy Labs or out of the game;
  * - The Experiment's ready in the enemy phase and its objective before act 3 ("advance to act
  *   3b");
+ * - the locked doors on the Dormitories', Faculty Offices' and Alchemy Labs' unrevealed sides ("You
+ *   cannot move into …"), which "Jazz" Mulligan's controller ignores: a restriction can't yet lapse
+ *   for whoever controls a card, so the players keep to the lock and turn the building over
+ *   to enter it with him;
+ * - "Jazz" Mulligan's revelation (drawn, he waits on his by-hand page to be put into play at the
+ *   drawer's location), his Parley and the text he lets his controller ignore;
  * - the Humanities and Administration Buildings' discards, Orne Library's extra action, the
  *   Student Union's heal, the Science Building's damage, the Faculty Offices' Humanoid spawn and
  *   the Alchemy Labs' investigate, and the allies' texts.
@@ -199,7 +206,7 @@ const extracurricularActivityOwnCardDefs: readonly CardStats[] = [
       putSetAsideIntoPlay(codes.dormitories, UNIVERSITY_CELLS.dormitories, whenAdvanced),
       // "If The Experiment is not in play, spawn it in the Science Building."
       ifCondition(
-        thereAre(eachInZone(setAside, { code: codes.theExperiment }), { min: 1 }),
+        stillSetAside(codes.theExperiment),
         whenAdvanced(spawnEnemyAt(onlyCopy(codes.theExperiment), onlyCopy(codes.scienceBuilding))),
       ),
     ],
@@ -299,7 +306,6 @@ const extracurricularActivityOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'double_slash',
     connectsTo: ['diamond'],
-    restrictions: [lockedDoor],
     actions: [
       {
         free: true,
@@ -341,7 +347,6 @@ const extracurricularActivityOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 't',
     connectsTo: ['circle'],
-    restrictions: [lockedDoor],
     actions: [
       {
         free: true,
@@ -362,7 +367,6 @@ const extracurricularActivityOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 't',
     connectsTo: ['circle'],
-    restrictions: [lockedDoor],
   }),
   build.location({
     code: codes.scienceBuilding,
@@ -382,7 +386,6 @@ const extracurricularActivityOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'tilde',
     connectsTo: ['hourglass'],
-    restrictions: [lockedDoor],
   }),
   build.enemy({
     code: codes.theExperiment,
@@ -417,6 +420,9 @@ const extracurricularActivityOwnCardDefs: readonly CardStats[] = [
     health: fixed(2),
     encounterCode: sets.extracurricularActivity,
     quantity: 1,
+    // Drawn from the encounter deck, he waits on his by-hand page: "Revelation – Put "Jazz"
+    // Mulligan into play at your location" (Move to).
+    byHand: true,
     ...picturesOf(codes.jazzMulligan, 'front'),
   },
   {

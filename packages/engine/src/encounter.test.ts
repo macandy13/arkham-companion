@@ -1587,6 +1587,26 @@ describe('a drawn card the game runs no rules of, done by hand', () => {
     expect(idsIn(after, encounterDiscard)).toEqual([]);
   });
 
+  it('waits on a by-hand page for a story asset drawn from the encounter deck, which alice puts into play at the hall', () => {
+    /** "Jazz" Mulligan: "Revelation – Put him into play at your location", by hand. */
+    const janitor = blankAsset('janitor', { byHand: true });
+    const { context, state } = aliceInHall
+      .withCard(instanceId('janitor_card'), janitor, encounterDeck)
+      .start();
+
+    const waiting = stateAfter(context, state, draw);
+    const after = stateAfter(
+      context,
+      waiting,
+      { type: 'MoveCard', cardId: instanceId('janitor_card'), to: atLocation(hall) },
+      answer('byHand:janitor_card', 'done'),
+    );
+
+    expect(waiting.pending).toEqual([expect.objectContaining({ id: 'byHand:janitor_card' })]);
+    expect(idsIn(after, atLocation(hall))).toContain('janitor_card');
+    expect(idsIn(after, encounterDiscard)).toEqual([]);
+  });
+
   describe('with a by-hand treachery with vengeance (Ancestral Fear)', () => {
     const fearByHand = blankTreachery('fear_by_hand', { byHand: true, vengeance: 1 });
     const fear = instanceId('fear_card');
