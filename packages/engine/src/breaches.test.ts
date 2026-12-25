@@ -609,6 +609,17 @@ describe('an enemy that places 1 breach on each location it enters', () => {
     expect(table.state.cards[southside]!.tokens).toEqual({ breach: 1 });
     expect(table.state.cards[rivertown]!.tokens).toEqual({});
   });
+
+  it('places no breach on Southside as it engages alice who moves in there', () => {
+    const table = PlayTable.start(
+      arkham().withCard(witness, witnessEnemy, atLocation(southside)).withTurnOf(alice),
+    );
+
+    table.moveTo(alice, southside);
+
+    expect(table.state.cards[witness]!.zone).toEqual(engagedWith(alice));
+    expect(table.state.cards[southside]!.tokens).toEqual({});
+  });
 });
 
 describe('PlaceBreachesAtRandom', () => {

@@ -163,8 +163,9 @@ export type WindowEvent =
   /**
    * The card, not itself a location, came to a location it was not at before, heard by the card
    * and naming that location: it moved there (`CardMoved`, a hunter's step), was put into play
-   * there (a spawn: our reading of "enters"), or was engaged with an investigator who moved there
-   * (`InvestigatorMoved`), as an engaged enemy is at its investigator's location. "Forced – After
+   * there (a spawn, which the Core Set Rulebook counts as entering), or was engaged with an
+   * investigator who moved there (`InvestigatorMoved`), as an engaged enemy moves with its
+   * investigator. "Forced – After
    * Witness of Chaos enters a location: Place 1 breach on that location."
    */
   | { on: 'enteredLocation' }
