@@ -48,7 +48,6 @@ const TOKENS_BY_PLURAL: Readonly<Record<string, TokenKind | undefined>> = {
   breaches: 'breach',
 };
 const MOST_OR_FEWEST = /^(most|fewest) (\w+)$/;
-const UNLESS_NONE_HOLD = /^(.+) \(or (.+) if there are no locations in play with (\w+) on them\)$/;
 
 const OTHERWISE = /\.\s*otherwise,\s*/i;
 const WHICHEVER_NEAREST = ' (whichever is nearest to you)';
@@ -76,12 +75,14 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
   const lower = plain.toLowerCase().replace(/^the /, '');
   const filtered = FILTERS[lower];
   if (filtered !== undefined) return filtered;
-  const unlessNoneHold = UNLESS_NONE_HOLD.exec(plain);
-  const held = unlessNoneHold && TOKENS_BY_PLURAL[unlessNoneHold[3]!.toLowerCase()];
+  const unlessNoneHold = splitUnlessNoneHold(plain);
+  const held = unlessNoneHold && TOKENS_BY_PLURAL[unlessNoneHold.tokens.toLowerCase()];
   if (unlessNoneHold && held)
     return [
-      ...parseAlternative(unlessNoneHold[1]!).map((alternative) => holdingSome(alternative, held)),
-      ...parseAlternative(unlessNoneHold[2]!),
+      ...parseAlternative(unlessNoneHold.first).map((alternative) =>
+        holdingSome(alternative, held),
+      ),
+      ...parseAlternative(unlessNoneHold.otherwise),
     ];
   const mostOrFewest = MOST_OR_FEWEST.exec(lower);
   const counted = mostOrFewest && TOKENS_BY_PLURAL[mostOrFewest[2]!];
@@ -110,6 +111,30 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
       }),
     ];
   return [locations({ name: plain })];
+}
+
+const UNLESS_OPENS = ' (or ';
+const UNLESS_NONE_IN_PLAY = ' if there are no locations in play with ';
+const UNLESS_CLOSES = ' on them)';
+
+/**
+ * "A (or B if there are no locations in play with breaches on them)" split into A, B and the
+ * tokens it names; undefined for any other text. Plain string searches, not a regular
+ * expression, so a long card text can't make the match backtrack.
+ */
+function splitUnlessNoneHold(
+  text: string,
+): { first: string; otherwise: string; tokens: string } | undefined {
+  const opens = text.indexOf(UNLESS_OPENS);
+  if (opens < 0 || !text.endsWith(UNLESS_CLOSES)) return undefined;
+  const inside = text.slice(opens + UNLESS_OPENS.length, -UNLESS_CLOSES.length);
+  const condition = inside.lastIndexOf(UNLESS_NONE_IN_PLAY);
+  if (condition < 0) return undefined;
+  return {
+    first: text.slice(0, opens),
+    otherwise: inside.slice(0, condition),
+    tokens: inside.slice(condition + UNLESS_NONE_IN_PLAY.length),
+  };
 }
 
 /** `alternative` only among the locations holding at least one `token`. */
