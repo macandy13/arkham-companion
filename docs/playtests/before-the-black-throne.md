@@ -32,8 +32,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Acts 1 and 2, The Cosmos Beckons and In Azathoth's Domain**
 
-- [ ] The act's action spends X clues and draws X cards from the Cosmos; choose one to put into play by its "Cosmos –" text and move there, paying its cost to enter; the rest go back.
-- [ ] A drawn card whose position is taken goes back into the Cosmos and you stay where you are.
+- [ ] The act's action spends X clues and draws X cards from the Cosmos; choose one to put into play by its "Cosmos –" text and move there, paying its cost to enter; the rest go back. A priced alternative ("or lose 2 resources and connect …", Dancer's Mist) is paid by hand.
+- [ ] A drawn card whose "Cosmos –" text can't be followed (no free position it allows) goes back into the Cosmos and you stay where you are.
 - [ ] Only the investigators at the Hideous Palace (act 1) or the Court of the Great Old Ones (act 2) can spend the act's 1 or 2 clues per investigator to advance it.
 - [ ] The acts' backs (leaving the old grid behind, laying the next one, killing the investigators left behind) are done by hand; record a killed investigator in the log yourself.
 
