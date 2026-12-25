@@ -338,7 +338,7 @@
   gap: var(--space-1);
 }
 
-/* The scenario page heads its token rows (once keys follow), its keys and its log the same way. */
+/* Each card page's section headings (location, enemy, the scenario page's token rows, keys and log): small muted capitals. */
 #board :is(dialog[data-dialog='location'], dialog[data-dialog='enemy']) > article > section > h3,
 #board > header > section dialog[data-dialog='scenario'] > article > h3,
 #board > header > section dialog[data-dialog='scenario'] > article > section > h3,
