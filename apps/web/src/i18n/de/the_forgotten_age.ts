@@ -189,7 +189,8 @@ export const theForgottenAgeTexts = {
       },
       itIsDone: {
         prompt: 'Szene 4b, It Is Done: Welches Relikt der Zeitalter kontrollieren die Ermittler?',
-        repossessThePast: 'Relikt der Zeitalter (Lasse die Vergangenheit wiederaufleben): Auflösung 5.',
+        repossessThePast:
+          'Relikt der Zeitalter (Lasse die Vergangenheit wiederaufleben): Auflösung 5.',
         otherRelic: 'Eine andere Version des Relikts der Zeitalter: Auflösung 1.',
         acceptedAnOffer:
           'Keines: Wir haben Ichtacas oder Alejandros Angebot angenommen und rücken zu „Das verlorene Paradies“ oder „Die Zeit ist angehalten“ vor.',
