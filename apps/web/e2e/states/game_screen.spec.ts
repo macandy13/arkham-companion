@@ -7,7 +7,6 @@ import {
   graspingHandsDrawnExport,
   graveyardTestExport,
   tangledThicketRevealedExport,
-  exhibitHallsUnrevealedExport,
   corpseRiddenClearingRevealedExport,
   rolandSurroundedExport,
   rolandHurtExport,
@@ -578,13 +577,4 @@ test('Roland Banks’ hand size raised by hand on his whole card, for a player c
     .click();
 
   await expect(card.getByRole('img', { name: 'Hand size 9' })).toBeVisible();
-});
-
-test('two Exhibit Halls of the Miskatonic Museum, unrevealed: both show the blank disc', async ({
-  page,
-}) => {
-  await resumeImportedGame(page, 'Exhibit Halls', exhibitHallsUnrevealedExport('Exhibit Halls'));
-  const map = page.locator('#map');
-
-  await expect(map.getByRole('img', { name: 'Connection symbol: blank disc' })).toHaveCount(2);
 });

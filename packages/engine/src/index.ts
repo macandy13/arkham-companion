@@ -28,7 +28,6 @@ export { DEFAULT_RELIANCE, RELIANCES, showsNotice, type Reliance } from './relia
 export { changeNotices, noticeKindOf, type ChangeNotice, type NoticeKind } from './change_notices';
 export { locationsMatching, neighbours, openConnections, shortestPaths } from './board';
 export {
-  cardsInZone,
   cardsInZones,
   currentCard,
   locationOfCard,
