@@ -18,6 +18,7 @@ import {
   victoryDisplay,
   whenAdvanced,
   whenEnemyDefeated,
+  type CardCode,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -75,56 +76,62 @@ const toTheVictoryDisplay = move(self(), victoryDisplay);
  * Yig there; both acts going to the victory display with Vengeance 2; act 3's objective, Yig
  * defeated, and its reverse side, Resolution 1. By hand: the action act 3 gives the relic (a test,
  * then a clue flipped to doom and 3 damage to Yig), which the players resolve at the table and mark
- * on Yig.
+ * on Yig. Return to Turn Back Time plays the same acts with the new Chamber of Time of Return to
+ * The Doom of Eztli, which `chamberOfTime` names.
  */
-export const turnBackTimeOwnCardDefs: readonly CardStats[] = [
-  build.act({
-    code: codes.intoTheRuinsOnceAgain,
-    name: 'Into the Ruins Once Again',
-    stage: 1,
-    cluesPerInvestigator: 3,
-    vengeance: 2,
-    actions: [exploreAction()],
-    abilities: [
-      whenAdvanced(
-        move(setAsideCopy(codes.chamberOfTime), scenarioDeck(explorationDeck), 'shuffled'),
-        toTheVictoryDisplay,
-      ),
-    ],
-  }),
-  build.act({
-    code: codes.theChamberOfStillRemains,
-    name: 'The Chamber of Still Remains',
-    stage: 2,
-    cluesPerInvestigator: 2,
-    spentAt: codes.chamberOfTime,
-    vengeance: 2,
-    actions: [exploreAction()],
-    abilities: [
-      whenAdvanced(
-        move(
-          onlyCopy(codes.relicOfAgesRepossessThePast),
-          playAreaOf({
-            ref: 'pick',
-            among: eachInvestigator({ at: onlyCopy(codes.chamberOfTime) }),
-            chooser: 'lead',
-          }),
+export function turnBackTimeActs(chamberOfTime: CardCode): CardStats[] {
+  return [
+    build.act({
+      code: codes.intoTheRuinsOnceAgain,
+      name: 'Into the Ruins Once Again',
+      stage: 1,
+      cluesPerInvestigator: 3,
+      vengeance: 2,
+      actions: [exploreAction()],
+      abilities: [
+        whenAdvanced(
+          move(setAsideCopy(chamberOfTime), scenarioDeck(explorationDeck), 'shuffled'),
+          toTheVictoryDisplay,
         ),
-        spawnEnemyAt(setAsideCopy(codes.yig), onlyCopy(codes.chamberOfTime)),
-        toTheVictoryDisplay,
-      ),
-    ],
-  }),
-  build.act({
-    code: codes.momentOfDoom,
-    name: 'Moment of Doom',
-    stage: 3,
-    abilities: [
-      whenEnemyDefeated(codes.yig, advanceAct()),
-      whenAdvanced(endScenario(TURN_BACK_TIME_RESOLUTIONS.sealedTheRelicOfAgesForever)),
-    ],
-  }),
-];
+      ],
+    }),
+    build.act({
+      code: codes.theChamberOfStillRemains,
+      name: 'The Chamber of Still Remains',
+      stage: 2,
+      cluesPerInvestigator: 2,
+      spentAt: chamberOfTime,
+      vengeance: 2,
+      actions: [exploreAction()],
+      abilities: [
+        whenAdvanced(
+          move(
+            onlyCopy(codes.relicOfAgesRepossessThePast),
+            playAreaOf({
+              ref: 'pick',
+              among: eachInvestigator({ at: onlyCopy(chamberOfTime) }),
+              chooser: 'lead',
+            }),
+          ),
+          spawnEnemyAt(setAsideCopy(codes.yig), onlyCopy(chamberOfTime)),
+          toTheVictoryDisplay,
+        ),
+      ],
+    }),
+    build.act({
+      code: codes.momentOfDoom,
+      name: 'Moment of Doom',
+      stage: 3,
+      abilities: [
+        whenEnemyDefeated(codes.yig, advanceAct()),
+        whenAdvanced(endScenario(TURN_BACK_TIME_RESOLUTIONS.sealedTheRelicOfAgesForever)),
+      ],
+    }),
+  ];
+}
+
+/** Turn Back Time's own cards: its three acts, naming The Doom of Eztli's Chamber of Time. */
+export const turnBackTimeOwnCardDefs: readonly CardStats[] = turnBackTimeActs(codes.chamberOfTime);
 
 /**
  * Every card the scenario plays with: its own acts, The Doom of Eztli's cards and sets, and Yig and

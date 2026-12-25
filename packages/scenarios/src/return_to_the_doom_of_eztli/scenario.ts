@@ -23,8 +23,12 @@ const pitVipers = [
   FORGOTTEN_AGE_CODES.pitViper,
 ];
 
-/** One of The Doom of Eztli's setup steps as the Return to scenario card changes it. */
-function returnToStep(step: SetupStep): SetupStep[] {
+/**
+ * One of The Doom of Eztli's setup steps as the Return to scenario card changes it. Return to Turn
+ * Back Time's scenario card makes the same changes to Turn Back Time's steps, which reuse The Doom
+ * of Eztli's ruins.
+ */
+export function returnToTheDoomOfEztliStep(step: SetupStep): SetupStep[] {
   switch (step.kind) {
     case 'addMap':
       return [
@@ -94,7 +98,7 @@ export const returnToTheDoomOfEztli: ScenarioDefinition = {
   ...theDoomOfEztli,
   id: scenarioId('return-to-the-doom-of-eztli'),
   setup: [
-    ...returnToSetup(theDoomOfEztli.setup, returnToStep),
+    ...returnToSetup(theDoomOfEztli.setup, returnToTheDoomOfEztliStep),
     { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
   ],
 };

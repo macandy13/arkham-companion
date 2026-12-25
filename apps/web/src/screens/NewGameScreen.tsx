@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
 import { toCardCode } from '@arkham/carddata';
-import { cardDbWith, investigatorCardStats } from '@arkham/engine';
+import { cardDbWith, investigatorCardStats, type GameId } from '@arkham/engine';
 import { CatalogFailed } from '../catalog/CatalogFailed';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { InvestigatorPicker } from '../picker/InvestigatorPicker';
@@ -157,7 +157,7 @@ function Wizard({ store, catalogSource, mode, step }: WizardProps) {
           })
         : store.getState().startScenario(start));
       clearChoices();
-      await navigate(`/game/${gameId}`);
+      await navigate(await firstPage(store, gameId));
     } catch (error) {
       console.warn('Could not start the game.', error);
       setStartFailed(true);
@@ -261,4 +261,16 @@ function Wizard({ store, catalogSource, mode, step }: WizardProps) {
 function ownedPacks(): ReadonlySet<string> | undefined {
   const owned = loadSettings().ownedPacks;
   return owned.length > 0 ? new Set(owned) : undefined;
+}
+
+/**
+ * Where a new game opens: the campaign log when the game's campaign has an interlude due before its
+ * first scenario (The Forgotten Age's prologue, whose supply shop comes before The Untamed Wilds),
+ * otherwise the game itself. The campaign log then offers the game once the interlude is written.
+ */
+async function firstPage(store: StoreApi<AppState>, gameId: GameId): Promise<string> {
+  const campaignId = store.getState().games.find((game) => game.gameId === gameId)?.campaignId;
+  if (campaignId === undefined) return `/game/${gameId}`;
+  await store.getState().openCampaign(campaignId);
+  return store.getState().campaign?.interlude ? `/campaign/${campaignId}` : `/game/${gameId}`;
 }

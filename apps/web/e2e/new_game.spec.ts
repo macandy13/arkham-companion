@@ -163,3 +163,37 @@ test('start The Circle Undone: the team picks the missing persons who play the p
     );
   });
 });
+
+// Journey: The Forgotten Age opens with a prologue whose supply shop comes before The Untamed
+// Wilds, so starting it lands on its campaign log, which offers the prologue before the game.
+test('start The Forgotten Age: its log offers the prologue with the supplies first', async ({
+  page,
+}) => {
+  await test.step('Choose The Forgotten Age and its team, then start it', async () => {
+    await page.goto('/#/new');
+    await page.getByRole('link', { name: 'New campaign' }).click();
+    await page.getByRole('radio', { name: 'The Forgotten Age' }).click();
+    await page.getByRole('button', { name: 'Next: Setup' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('list', { name: 'Investigators' })
+      .getByRole('button', { name: /Fake Seeker/ })
+      .click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Start game' }).click();
+  });
+
+  await test.step('The campaign log offers the prologue, not The Untamed Wilds', async () => {
+    await expect(page).toHaveURL(/#\/campaign\/.+/);
+    await expect(page.getByRole('link', { name: 'Continue The Untamed Wilds' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Read the interlude Prologue' }).click();
+  });
+
+  await test.step('The prologue sells Fake Seeker the supplies', async () => {
+    const shop = page.getByRole('dialog', { name: 'Into the campaign log' });
+    await expect(
+      shop.getByRole('group', { name: /Fake Seeker: 10 of 10 supply points left/ }),
+    ).toBeVisible();
+  });
+});
