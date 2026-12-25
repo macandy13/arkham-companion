@@ -325,6 +325,23 @@
   mask-image: url('../tokens/glyphs/clue.svg');
 }
 
+/* Taking and giving keys (MC8.12b), the move of a key by hand. */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='key']::before {
+  mask-image: url('./icons/key.svg');
+}
+
 #board
   :is(
     :is(

@@ -662,10 +662,17 @@ export const appTexts = {
     moveFree_one: 'Move here without an action · {{count}} extra action',
     moveFree_other: 'Move here without an action · {{count}} extra actions',
     takeClue: 'Take a clue, no test',
+    takeKeys: 'Take the keys here, no action',
+    giveKeys_one: 'Give your keys to {{investigator}} · {{count}} action',
+    giveKeys_other: 'Give your keys to {{investigator}} · {{count}} actions',
+    giveKey_one: 'Give the {{key}} to {{investigator}} · {{count}} action',
+    giveKey_other: 'Give the {{key}} to {{investigator}} · {{count}} actions',
     caption: {
       investigate: '$t(terms.investigate)',
       move: 'Move here',
       clue: 'Clue',
+      key: 'Keys',
+      giveKeys: 'Give keys',
     },
     connections: {
       title: 'Connected to',
@@ -878,11 +885,14 @@ export const appTexts = {
   },
   keys: {
     title: 'Keys',
-    row: '{{key}}: {{place}}',
     name: '{{key}} key',
     setAside: 'set aside',
     on: 'on {{card}}',
     controlledBy: 'controlled by {{investigator}}',
+    moveWays: 'Move the {{key}} to',
+    toSetAside: 'Set aside',
+    toCard: 'On {{card}}',
+    toInvestigator: 'To {{investigator}}',
   },
   reminders: {
     open: 'Reminders',
@@ -1002,6 +1012,7 @@ export const appTexts = {
     investigate: 'Ways to investigate',
     move: 'Ways to move here',
     swap: 'Ways to swap places',
+    giveKeys: 'Ways to give keys',
   },
 
   moveByCard: {
@@ -1289,7 +1300,7 @@ export const appTexts = {
     chooseHunterTarget: 'Whom does {{card}} hunt?',
     chooseEnemyDestination: 'Where does {{card}} move?',
     chooseLeadInvestigator: 'Who becomes the lead investigator?',
-    chooseKeyTaker: 'Who defeated {{card}} and takes its keys?',
+    chooseKeyTaker: 'Who caused {{card}} to leave play and takes its keys?',
     keysToLocation: 'Nobody: the keys stay at its location',
     chooseLocationToMove: 'Where do you move for {{card}}?',
     chooseLocationToAttach: 'Where does {{card}} attach?',
