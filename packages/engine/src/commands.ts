@@ -1236,8 +1236,9 @@ export interface PlaceBreachesAtRandom {
  * "Resolve an incursion at your location" (Toil and Trouble): all breaches on `locationId` come off,
  * 1 doom goes on it, then 1 breach on each connecting location, which may cause further incursions
  * (`breaches.ts`). An incursion of its own resolves even where one already did this phase; only
- * breaches from other incursions stay off such a location. Produces `TokensChanged`,
- * `IncursionResolved` and the breaches it places; nothing for a location out of play.
+ * breaches from other incursions stay off such a location. Produces `IncursionResolved`, then
+ * `TokensChanged` for the breaches off and the doom on, then the breaches it places; nothing for a
+ * location out of play.
  */
 export interface ResolveIncursion {
   type: 'ResolveIncursion';
