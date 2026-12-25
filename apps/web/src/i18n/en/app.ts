@@ -628,6 +628,7 @@ export const appTexts = {
       spade: 'spade',
       clover: 'clover',
       comma: 'comma',
+      blank: 'blank disc',
     },
     shroud: 'Shroud {{shroud}}',
     shroudChanged: 'Shroud {{shroud}}, printed {{printed}}',

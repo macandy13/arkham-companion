@@ -359,9 +359,11 @@ export interface CardStats {
 }
 
 /**
- * A location's connection symbol (`CardStats.symbol`). The game prints fifteen
+ * A location's connection symbol (`CardStats.symbol`). The game prints fifteen glyphs
  * (`docs/location-symbols.md`); each joins this union with the first location that needs it,
- * together with its glyph in the web app (the Core Set (2026)'s four joined together).
+ * together with its glyph in the web app (the Core Set (2026)'s four joined together). `blank` is
+ * no glyph but the empty disc some unrevealed sides print instead (The Miskatonic Museum's Exhibit
+ * Halls), so the players can't tell those cards apart; no card prints it as a connection.
  */
 export type LocationSymbol =
   | 'circle'
@@ -378,7 +380,8 @@ export type LocationSymbol =
   | 'star'
   | 'spade'
   | 'clover'
-  | 'comma';
+  | 'comma'
+  | 'blank';
 
 /**
  * "Limit 1 per location" (Obscuring Fog, attached to a location) or "Limit 1 per investigator"
