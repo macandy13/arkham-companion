@@ -68,6 +68,7 @@ import {
   RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES,
   returnToHeartOfTheEldersPartOneCardDefs,
 } from './return_to_heart_of_the_elders_part_one/cards';
+import { returnToHeartOfTheEldersPartTwoCardDefs } from './return_to_heart_of_the_elders_part_two/cards';
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import {
   RETURN_TO_THREADS_OF_FATE_CODES,
@@ -459,6 +460,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToThreadsOfFateCardDefs,
       ...returnToTheBoundaryBeyondCardDefs,
       ...returnToHeartOfTheEldersPartOneCardDefs,
+      ...returnToHeartOfTheEldersPartTwoCardDefs,
     ],
   },
   {
