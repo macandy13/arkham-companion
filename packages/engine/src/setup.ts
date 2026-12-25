@@ -84,9 +84,9 @@ export interface MapLocation {
  * A connection an `AddMapStep` declares by card code, for one no card prints (the cards' own come
  * from their symbols, `printedConnections`). One-way connections only allow movement from `from`
  * to `to`. Each end is one of the step's own locations or, failing that, any card an earlier step
- * placed, such as one set aside or in a scenario deck that joins the map later: "Museum Halls is connected to each copy of
- * Exhibit Hall", the Exhibit Halls waiting in a scenario deck (The Miskatonic Museum). The edge
- * counts once both ends are in play.
+ * placed, such as one set aside or in a scenario deck that joins the map later: "Museum Halls is
+ * connected to each copy of Exhibit Hall", the Exhibit Halls waiting in a scenario deck (The
+ * Miskatonic Museum). The edge counts once both ends are in play.
  */
 export interface MapConnection {
   from: CardCode;
