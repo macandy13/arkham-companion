@@ -86,16 +86,16 @@ export interface CosmosPosition {
  * enter play in a position already occupied by a location"); empty space there gives way. The
  * Cosmos grows every way, so a cell may lie left of the first column or above the first row: the
  * connection shifts the map to make room (`MapLayoutShifted`). A position the free instruction
- * allows is never offered at a cost too, and the priced ones only to a drawer who can pay their
- * price (`canPay`), unless `pricePaid` says they already have. Empty when the instruction can't be
- * followed, or the card has none.
+ * allows is never offered at a cost too. A priced one is offered even to a drawer who can't pay all
+ * of its price: "must" (Rules Reference, "Must") allows any option that changes the game state,
+ * and connecting does, so they lose what they hold. Empty when the instruction can't be followed,
+ * or the card has none.
  */
 export function cosmosPositions(
   ctx: EngineContext,
   state: GameState,
   investigator: Investigator,
   cardId: InstanceId,
-  { pricePaid = false }: { pricePaid?: boolean } = {},
 ): CosmosPosition[] {
   const instruction = cardStats(ctx.cards, requireCard(state.cards, cardId).code).cosmos;
   const here = investigator.locationId && state.cards[investigator.locationId];
@@ -144,10 +144,7 @@ export function cosmosPositions(
     });
   const free = positions(instruction.connect, false);
   const { otherwise } = instruction;
-  const priced =
-    otherwise === undefined || !(pricePaid || canPay(investigator, otherwise.price))
-      ? []
-      : positions(otherwise.connect, true);
+  const priced = otherwise === undefined ? [] : positions(otherwise.connect, true);
   return [
     ...free,
     ...priced.filter(
@@ -160,17 +157,9 @@ export function cosmosPositions(
 }
 
 /**
- * Whether `investigator` can pay `price`: resources only when they hold that many, as "must"
- * (Rules Reference, "Must") offers a choice only between what can be done. Damage and horror can
- * always be taken, even when they defeat the investigator.
- */
-function canPay(investigator: Investigator, price: CosmosPrice): boolean {
-  return price.pay !== 'resource' || heldTokens(investigator, 'resource') >= price.amount;
-}
-
-/**
  * The command that charges `price` to `investigator` for the priced placement of `cardId`:
- * resources back to the pool, or damage or horror the card deals, which they may assign to their
+ * resources back to the pool, as many as they hold up to the price (`MoveTokens` moves no more),
+ * or damage or horror the card deals, which they may assign to their
  * assets as any card's (`TakeDamageAndHorror` asks them).
  */
 function priceCommand(investigator: Investigator, cardId: InstanceId, price: CosmosPrice): Command {
@@ -299,7 +288,7 @@ export function handleConnectFromCosmos(
     return shuffled(state);
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const pricePaid = cmd.pricePaid === true;
-  const positions = cosmosPositions(ctx, state, investigator, cmd.cardId, { pricePaid }).filter(
+  const positions = cosmosPositions(ctx, state, investigator, cmd.cardId).filter(
     (position) =>
       (cmd.nextTo === undefined || position.nextTo === cmd.nextTo) &&
       (cmd.at === undefined || sameCell(position.at, cmd.at)),

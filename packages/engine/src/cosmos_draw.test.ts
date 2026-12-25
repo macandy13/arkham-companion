@@ -54,11 +54,22 @@ const flightIntoOblivion = cosmosLocation('flight_into_oblivion', {
   otherwise: { connect: 'topmostRevealed', price: { pay: 'horror', amount: 2 } },
 });
 
-/** Alice at the Cosmic Ingress in cell `ingressAt` of the main map, holding `clues` clues. */
-const aliceAtIngress = ({ clues, ingressAt }: { clues: number; ingressAt: GridCell }) =>
+/**
+ * Alice at the Cosmic Ingress in cell `ingressAt` of the main map, holding `clues` clues and
+ * `resources` resources (5 unless named).
+ */
+const aliceAtIngress = ({
+  clues,
+  ingressAt,
+  resources = 5,
+}: {
+  clues: number;
+  ingressAt: GridCell;
+  resources?: number;
+}) =>
   newGame()
     .withLocation(ingress, blankLocation('cosmic_ingress'), { revealed: true, at: ingressAt })
-    .withInvestigator(alice, { locationId: ingress, tokens: { clue: clues } })
+    .withInvestigator(alice, { locationId: ingress, tokens: { clue: clues, resource: resources } })
     .withScenarioDecks([cosmosDeck]);
 
 describe('drawing from the Cosmos (DrawFromCosmos)', () => {
@@ -179,7 +190,7 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
   });
 
   it("makes alice lose 2 of her 5 resources before Dancer's Mist enters above, its priced side", () => {
-    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1), resources: 5 })
       .withCard(mist, dancersMist, cosmos)
       .start();
     const asked = stateAfter(context, state, {
@@ -196,7 +207,7 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
   });
 
   it("charges nothing when alice takes Dancer's Mist's free side, to the right", () => {
-    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1), resources: 5 })
       .withCard(mist, dancersMist, cosmos)
       .start();
     const asked = stateAfter(context, state, {
@@ -212,28 +223,26 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     expect(connected.board.maps[main]?.layout[mist]).toEqual(at(2, 1));
   });
 
-  it("offers alice, holding 1 resource, no priced side: Dancer's Mist connects to the right at once", () => {
-    const { context, state } = newGame()
-      .withLocation(ingress, blankLocation('cosmic_ingress'), { revealed: true, at: at(1, 1) })
-      .withInvestigator(alice, { locationId: ingress, tokens: { clue: 1, resource: 1 } })
-      .withScenarioDecks([cosmosDeck])
+  it("offers alice, holding 1 resource, Dancer's Mist's priced sides too, and takes the 1 she has", () => {
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1), resources: 1 })
       .withCard(mist, dancersMist, cosmos)
       .start();
-
-    const after = stateAfter(context, state, {
+    const asked = stateAfter(context, state, {
       type: 'DrawFromCosmos',
       investigatorId: alice,
       deck: cosmosDeck,
       count: 1,
     });
 
-    expect(after.pending).toEqual([]);
-    expect(after.board.maps[main]?.layout[mist]).toEqual(at(2, 1));
-    expect(tokensOf(after, alice).resource).toBe(1);
+    const connected = stateAfter(context, asked, answer('cosmosSide:dancers_mist', 'left'));
+
+    expect(tokensOf(connected, alice).resource ?? 0).toBe(0);
+    expect(connected.board.maps[main]?.layout[mist]).toEqual(at(0, 1));
+    expect(investigatorOf(connected, alice).locationId).toBe(mist);
   });
 
   it("asks alice to confirm Dancer's Mist's one priced side, to the left, before it costs her 2 resources", () => {
-    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1), resources: 5 })
       .withLocation(instanceId('right_neighbour'), blankLocation('right_neighbour'), {
         revealed: true,
         at: at(2, 1),
@@ -288,6 +297,41 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     expect(tokensOf(connected, alice).horror).toBe(2);
     expect(connected.board.maps[main]?.layout[flight]).toEqual(at(1, 0));
     expect(investigatorOf(connected, alice).locationId).toBe(flight);
+  });
+
+  it('asks alice who takes the 2 damage of Infinity of Darkness before it enters right of the Court, the bottommost location', () => {
+    const court = instanceId('court_of_the_great_old_ones');
+    const infinity = instanceId('infinity_of_darkness');
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+      .withLocation(court, blankLocation('court_of_the_great_old_ones'), {
+        revealed: true,
+        at: at(1, 2),
+      })
+      .withCard(
+        infinity,
+        cosmosLocation('infinity_of_darkness', {
+          connect: 'below',
+          otherwise: { connect: 'bottommostRevealed', price: { pay: 'damage', amount: 2 } },
+        }),
+        cosmos,
+      )
+      .start();
+    const asked = stateAfter(context, state, {
+      type: 'DrawFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      count: 1,
+    });
+
+    const priced = stateAfter(context, asked, answer('cosmosSide:infinity_of_darkness', 'right'));
+
+    expect(priced.pending[0]?.id).toBe('wounds:infinity_of_darkness:alice');
+    const connected = stateAfter(context, priced, {
+      ...answer('wounds:infinity_of_darkness:alice', 'take'),
+      amounts: { damage: 2 },
+    });
+    expect(tokensOf(connected, alice).damage).toBe(2);
+    expect(connected.board.maps[main]?.layout[infinity]).toEqual(at(2, 2));
   });
 
   it('shuffles Flight into Oblivion back when its 2 horror defeat alice, who had 1 sanity left', () => {

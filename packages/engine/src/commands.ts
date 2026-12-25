@@ -1113,9 +1113,9 @@ export interface ConnectFromCosmos {
   nextTo?: InstanceId;
   at?: GridCell;
   /**
-   * The drawer has paid the price of the card's priced alternative: the side question's option
-   * for a priced position charges it first and then connects with this set. Without it a priced
-   * position is only ever asked about, never taken.
+   * The drawer has paid the price of the card's priced alternative. Set only by the side
+   * question's own option for a priced position, which charges the price first; a caller setting
+   * it takes the cell for free. Without it a priced position is only ever asked about, never taken.
    */
   pricePaid?: true;
 }
