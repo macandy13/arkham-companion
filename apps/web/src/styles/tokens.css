@@ -856,9 +856,12 @@
   --turn-piece-glow: drop-shadow(0 0 var(--space-2) var(--color-accent));
   /* A free place for a location put into play: a tile's outline, dashed like an empty card slot. */
   --free-place-stroke: 3px;
+  --free-place-dash: 12 8;
+
+  /* Empty space in the Cosmos: a facedown card in a tile's place. */
   --empty-space-radius: 10px;
   --empty-space-caption: 18px;
-  --free-place-dash: 12 8;
+
   /*
    * A lane of locations in front of one investigator (The Witching Hour): a faint table-coloured
    * frame, dashed while the investigator whose turn it is can't enter it, its tiles then greyed.

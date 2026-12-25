@@ -3,7 +3,7 @@ import { TILE, tileOrigin } from './mapLayout';
 
 /**
  * A cell of empty space on the map (`MapView.emptySpace`, Before the Black Throne's Cosmos): a
- * facedown card in the tile's place, as the box lays a player card back there, so the grid reads
+ * facedown card in the tile's place, as the table lays a facedown player card there, so the grid reads
  * as it does on the table. No location stands there, so it takes no tap; `label` names it for
  * assistive technology, and the caption on it is the same words for the eye.
  */
