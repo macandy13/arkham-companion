@@ -1,25 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import {
   cardDbWith,
-  cardStats,
   emptyState,
   encounterDeck,
   execute,
+  explore,
   explorationDeck,
   investigatorCode,
   investigatorId,
   nextToDeck,
+  placeLocation,
   scenario,
   scenarioDeck,
   setAside,
-  zoneKey,
-  type CardCode,
   type GameState,
   type InvestigatorSeat,
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
-import { answer, stateAfter, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import {
+  answer,
+  codesIn,
+  namesIn,
+  stateAfter,
+  standardInvestigatorCards,
+} from '@arkham/engine/test/utils';
 import {
   DOOM_OF_EZTLI_CODES,
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
@@ -57,19 +62,9 @@ function started(): GameState {
   );
 }
 
-/** Card codes in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
-}
-
-/** Card names in `zone`, top first. */
-function namesIn(state: GameState, zone: Zone): string[] {
-  return codesIn(state, zone).map((code) => cardStats(ctx.cards, code).name);
-}
-
 /** How many cards named `name` are in `zone`. */
 function copiesIn(state: GameState, zone: Zone, name: string): number {
-  return namesIn(state, zone).filter((each) => each === name).length;
+  return namesIn(ctx.cards, state, zone).filter((each) => each === name).length;
 }
 
 describe('Return to The Doom of Eztli setup', () => {
@@ -135,7 +130,9 @@ describe('Return to The Doom of Eztli setup', () => {
   });
 
   it('keeps the Return to scenario card next to the agenda deck in place of the reference card', () => {
-    expect(namesIn(started(), nextToDeck('agenda'))).toEqual(['Return to The Doom of Eztli']);
+    expect(namesIn(ctx.cards, started(), nextToDeck('agenda'))).toEqual([
+      'Return to The Doom of Eztli',
+    ]);
   });
 });
 
@@ -145,5 +142,24 @@ describe('Return to The Doom of Eztli act 1, Into the Ruins', () => {
 
     expect(codesIn(advanced, exploration)).toContain(returnTo.chamberOfTime);
     expect(codesIn(advanced, setAside)).not.toContain(returnTo.chamberOfTime);
+  });
+});
+
+describe('Return to The Doom of Eztli after a successful exploration', () => {
+  it('shuffles the top encounter card into the exploration deck once the found location is in play', () => {
+    const state = started();
+    const encounterBefore = codesIn(state, encounterDeck);
+
+    const explored = stateAfter(ctx, state, explore(tank, explorationDeck));
+    const [found] = Object.values(explored.cards).filter(({ exploredBy }) => exploredBy === tank);
+    const after = stateAfter(
+      ctx,
+      explored,
+      placeLocation(found!.id, TEMPLE_RUINS, { column: 0, row: 4 }),
+    );
+
+    expect(codesIn(after, exploration)).toHaveLength(7);
+    expect(codesIn(after, exploration)).toContain(encounterBefore[0]);
+    expect(codesIn(after, encounterDeck)).toEqual(encounterBefore.slice(1));
   });
 });
