@@ -61,6 +61,21 @@ describe('LocationCard', () => {
     },
   );
 
+  it('prints a side’s flavour text under its game text, as a quote', () => {
+    render(
+      <CardTextsContext value={() => ({ text: 'Front text.', flavor: 'Mock story.' })}>
+        <LocationCard
+          location={table.board.location(hallway)}
+          card={table.board.cardFace(hallway)}
+        />
+      </CardTextsContext>,
+    );
+    const card = screen.getByRole('img', { name: 'The card of hallway' });
+
+    expect(card.querySelector('[data-part="text"] > p')?.textContent).toBe('Front text.');
+    expect(card.querySelector('[data-part="text"] > blockquote')?.textContent).toBe('Mock story.');
+  });
+
   it.each([
     { side: 'revealed', location: hallway, type: 'Location', discs: ['Shroud 2', 'Clues 3'] },
     { side: 'unrevealed', location: attic, type: 'Unrevealed', discs: [] },

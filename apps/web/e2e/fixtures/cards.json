@@ -115,6 +115,15 @@
     "back_text": "Mock text for the screenshots, not the printed card's back."
   },
   {
+    "code": "01108",
+    "name": "Trapped",
+    "type_code": "act",
+    "pack_code": "core",
+    "encounter_code": "the_gathering",
+    "text": "<b>Objective</b> – Mock text for the screenshots, not the printed card.",
+    "flavor": "A mock story for the screenshots, not the printed card's, told above its objective."
+  },
+  {
     "code": "05336",
     "name": "Dancer's Mist",
     "type_code": "location",

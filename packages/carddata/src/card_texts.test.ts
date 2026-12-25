@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCardTexts } from './card_text_parsing';
-import { cardTextsOf } from './card_texts';
+import { cardTextsOf, sideTextOf } from './card_texts';
 import { toCardCode } from './card_code';
 
 describe('buildCardTexts', () => {
@@ -20,12 +20,29 @@ describe('buildCardTexts', () => {
       raw: { code: '9201', text: null, back_text: 'Back words.' },
       texts: { backText: 'Back words.' },
     },
+    {
+      prints: 'only flavour text, as the Study does',
+      raw: { code: '9201', text: null, flavor: 'A mock line of flavour.' },
+      texts: { flavor: 'A mock line of flavour.' },
+    },
+    {
+      prints: 'flavour on its front and game text on its back, as an agenda does',
+      raw: { code: '9201', flavor: 'A mock story.', back_text: 'Take 2 horror.' },
+      texts: { flavor: 'A mock story.', backText: 'Take 2 horror.' },
+    },
+    {
+      prints: 'flavour on its back',
+      raw: { code: '9201', back_text: 'Back words.', back_flavor: 'Back flavour.' },
+      texts: { backText: 'Back words.', backFlavor: 'Back flavour.' },
+    },
   ])('keeps the game text of a card that prints $prints, by its code', ({ raw, texts }) => {
     expect(buildCardTexts([raw])).toEqual({ '9201': texts });
   });
 
   it('leaves out a card that prints no text, and an entry without a code', () => {
-    expect(buildCardTexts([{ code: 'textless_card', text: '' }, { text: 'No code.' }])).toEqual({});
+    expect(
+      buildCardTexts([{ code: 'textless_card', text: '', flavor: '' }, { text: 'No code.' }]),
+    ).toEqual({});
   });
 
   it('rejects non-array input', () => {
@@ -55,5 +72,24 @@ describe('cardTextsOf', () => {
 
   it('finds nothing in a catalog cached before the app kept card texts', () => {
     expect(cardTextsOf({ investigators: [], packs: [] }, toCardCode('9201'))).toBeUndefined();
+  });
+});
+
+describe('sideTextOf', () => {
+  const agenda = {
+    flavor: 'A mock story.',
+    backText: 'Take 2 horror.',
+    backFlavor: 'You flee the house.',
+  };
+
+  it.each([
+    { side: 'front', prints: { flavor: 'A mock story.' } },
+    { side: 'back', prints: { text: 'Take 2 horror.', flavor: 'You flee the house.' } },
+  ] as const)('reads the game and flavour text the $side prints', ({ side, prints }) => {
+    expect(sideTextOf(agenda, side)).toEqual(prints);
+  });
+
+  it('reads nothing for a card without texts', () => {
+    expect(sideTextOf(undefined, 'front')).toEqual({});
   });
 });

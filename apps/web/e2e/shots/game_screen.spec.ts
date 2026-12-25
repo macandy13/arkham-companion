@@ -193,6 +193,29 @@ test('the Hallway’s details on Roland Banks’ turn, its upright card beside t
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
 
+test('Trapped’s full card offline, its story printed on its page above its objective', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone opens the act in its detail view, which prints no text yet.');
+  // Without its picture the details show our drawing of the card, which prints the card's text.
+  await page.route('**/bundles/cards/**', (route) => route.abort());
+  await resumeImportedGame(page, 'Trapped', studyCluesTakenExport('Trapped'));
+
+  await page.getByRole('region', { name: 'Act' }).getByRole('button', { name: 'Trapped' }).click();
+
+  // The card is the button that turns it over, so its text is no part of the button's name.
+  const card = page
+    .getByRole('dialog', { name: 'Trapped' })
+    .getByRole('button', { name: 'Turn it over' });
+  pictureOf(card);
+  await expect(card.locator('blockquote')).toHaveText(
+    "A mock story for the screenshots, not the printed card's, told above its objective.",
+  );
+  await expect(card.getByText('Objective', { exact: true })).toBeVisible();
+});
+
 test.describe('each table with its own playmat', () => {
   test.use({ realPlaymats: true });
 
@@ -926,8 +949,9 @@ test('The Barrier opened as a full card', async ({ page, isMobile }) => {
   await expect(card.getByRole('img', { name: 'Clues 0 / 3' })).toBeInViewport();
 });
 
-test('The Barrier read from its dialog: its picture, on its long side', async ({
+test('The Barrier’s details show its picture whole, and a tap turns it over in place', async ({
   page,
+  pictureOf,
   isMobile,
 }) => {
   test.skip(
@@ -939,14 +963,16 @@ test('The Barrier read from its dialog: its picture, on its long side', async ({
     .getByRole('region', { name: 'Act' })
     .getByRole('button', { name: 'The Barrier' })
     .click();
+  const details = page.getByRole('dialog', { name: 'The Barrier' });
+  await expect(details.locator('[data-card="act"][data-picture]')).toBeVisible();
 
-  await page
-    .getByRole('dialog', { name: 'The Barrier' })
-    .getByRole('button', { name: 'Read The Barrier' })
-    .click();
+  await details.getByRole('button', { name: 'Turn it over' }).click();
 
-  // Opened from the header, the header's own card styles once hid this picture.
-  await expect(page.getByRole('img', { name: 'The front of The Barrier' })).toBeVisible();
+  const back = details.getByRole('button', { name: 'Turn it back' });
+  pictureOf(back);
+  await expect(back).toHaveAttribute('data-picture', 'shown');
+  // The details stay the one dialog: no card zoom opens over them.
+  await expect(page.getByRole('dialog')).toHaveCount(1);
 });
 
 test('two agenda decks and two act decks side by side in the header', async ({
