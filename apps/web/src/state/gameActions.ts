@@ -96,6 +96,8 @@ export interface DecisionAmounts {
   margin?: number;
   /** For a skill test: the tokens the app drew, so the bless and curse among them go back to their pool. */
   revealed?: readonly ChaosToken[];
+  /** For an option that spends clues as a group (`DecisionView.splitsClues`): who pays how many. */
+  spend?: readonly ClueSpend[];
 }
 
 /** The answer to the choice an option asks next (`DecisionView.followUps`): its option and counts. */
@@ -308,12 +310,21 @@ function resolve(
   option: string,
   counts: DecisionAmounts = {},
 ): void {
+  const { spend, ...amounts } = counts;
   table.play({
     type: 'ResolveDecision',
     decisionId: decision.id,
     // A name no option has goes on as an id, so the engine refuses it as `unknownOption`.
     optionId: optionNamed(decision, option)?.id ?? option,
-    ...counts,
+    ...amounts,
+    ...(spend === undefined
+      ? {}
+      : {
+          spend: spend.map(({ investigator, clues }) => ({
+            investigatorId: investigator,
+            amount: clues,
+          })),
+        }),
   });
 }
 

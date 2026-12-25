@@ -158,6 +158,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   invalidWounds: 'never',
   amountNotAdjustable: 'never',
   marginNotApplicable: 'never',
+  clueSplitNotAsked: 'never',
   invalidMargin: 'never',
   marginOutsideTest: 'never',
   amountOutOfRange: 'never',

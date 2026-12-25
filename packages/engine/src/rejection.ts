@@ -348,6 +348,8 @@ export type Rejection =
   | { code: 'amountNotAdjustable'; decisionId: DecisionId; optionId: string; name?: NamedAmount }
   /** `ResolveDecision` with a `margin` for a decision that is not a skill test. */
   | { code: 'marginNotApplicable'; decisionId: DecisionId }
+  /** `ResolveDecision.spend` for an option whose clues are not split (`DecisionOption.splitsClues`). */
+  | { code: 'clueSplitNotAsked'; decisionId: DecisionId; optionId: string }
   /** `ResolveDecision` with a `margin` that is not a whole number of 0 or more. */
   | { code: 'invalidMargin'; decisionId: DecisionId; margin: number }
   /** `ForEachPoint` or `ByMargin` outside a skill test's outcome, where no answer gives a margin. */
@@ -699,6 +701,8 @@ function describe(r: Rejection): string {
       return `damage and horror to divide must be a whole number of 0 or more, got ${r.total}`;
     case 'amountsAboveTotal':
       return `the counts of option ${r.optionId} of decision ${r.decisionId} add up to ${r.total}, more than ${r.max}`;
+    case 'clueSplitNotAsked':
+      return `option ${r.optionId} of decision ${r.decisionId} spends no clues as a group and takes no split`;
     case 'marginNotApplicable':
       return `decision ${r.decisionId} is not a skill test and takes no margin`;
     case 'invalidMargin':

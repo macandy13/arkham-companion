@@ -1826,6 +1826,13 @@ export interface ResolveDecision {
    */
   resolved?: readonly ChaosToken[];
   /**
+   * The players' split of an option's group clue spend (`DecisionOption.splitsClues`): who pays
+   * how many, filled into its `SpendCluesAsGroup` commands, which reject a split that doesn't pay
+   * exactly their clues. Rejected for an option that spends no clues as a group
+   * (`clueSplitNotAsked`).
+   */
+  spend?: readonly ClueSpend[];
+  /**
    * The investigator giving the answer, when the app knows who it is (one
    * device per player). The answer is then rejected unless they may give it
    * (`Decision.decider`). Omitted when the table shares one device, which is

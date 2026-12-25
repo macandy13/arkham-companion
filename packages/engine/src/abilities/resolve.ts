@@ -81,6 +81,7 @@ import {
   you,
 } from './dsl';
 import { heldTokens } from '../tokens';
+import { isRestrictedFor } from '../restrictions';
 
 /**
  * The effects of the abilities the card `opened` names has in its window, as
@@ -709,7 +710,7 @@ function withOfferedOptions(
     .map((option) => withoutKey(option, 'when'));
   const [only, ...others] = options;
   if (only === undefined) return [];
-  if (others.length === 0 && only.amounts === undefined)
+  if (others.length === 0 && only.amounts === undefined && !only.splitsClues)
     return only.commands as unknown as AbilityEffect[];
   return { ...choice, decision: { ...choice.decision, options } } as unknown as AbilityEffect;
 }
@@ -1078,6 +1079,7 @@ function eachId(
               inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
             (engagedId === undefined || inv.id === engagedId) &&
             (controllerId === undefined || inv.id === controllerId) &&
+            (!each.maySpendClues || !isRestrictedFor(ctx, state, inv.id, 'spend', 'clues')) &&
             (measuring === undefined ||
               inRange(
                 investigatorMeasure(ctx, state, inv, measuring.stat),

@@ -19,9 +19,10 @@ import {
   Stepper,
   useSkillTest,
 } from '../investigators/TestCalculation';
-import type { DecisionAmounts } from '../state/gameActions';
+import type { ClueSpend, DecisionAmounts } from '../state/gameActions';
 import { CardDialog } from './CardDialog';
 import { CosmosCardNote } from './CosmosCardNote';
+import { useCluePayment } from './CluePaymentDialog';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
 import { usePlay } from './PlayContext';
@@ -166,7 +167,8 @@ function AnswerPage({
   );
   const nextPicked = (option: string) =>
     nextPicks[option] ?? decision.followUps?.[option]?.options[0];
-  const answer = (option: string) => {
+  const cluePayment = useCluePayment(board);
+  const send = (option: string, spend?: readonly ClueSpend[]) => {
     const next = nextPicked(option);
     void actions.answer(
       option,
@@ -175,9 +177,18 @@ function AnswerPage({
         ...(option === suggested?.outcome ? { margin: suggested.margin } : {}),
         ...(asksMarginOf(option) ? { margin: margins[option] } : {}),
         ...(run?.finished ? answeredTokens(run.drawn) : {}),
+        ...(spend === undefined ? {} : { spend }),
       },
       ...(next === undefined ? [] : [{ option: next, counts: countsOf(nextCounts[next]) }]),
     );
+  };
+  // An option that spends clues as a group asks who pays first, where the players have a split to
+  // choose (In the Clutches of Chaos's acts 1, spent the moment the clues are held).
+  const answer = (option: string) => {
+    const required = decision.splitsClues?.[option];
+    const act = board.act;
+    if (required === undefined || act === undefined) send(option);
+    else cluePayment.pay(required, act.id, (spend) => send(option, spend));
   };
 
   const actor = actorOf(board, decision);
@@ -190,6 +201,7 @@ function AnswerPage({
   const needsDone = decision.options.some(picksFirst);
   return (
     <>
+      {cluePayment.dialog}
       {board.resolving && (
         <ResolvingCard board={board} card={board.resolving} decider={decision.for} />
       )}

@@ -482,6 +482,31 @@ describe('skill test outcome record', () => {
 
     expect(rejection).toEqual({ code: 'marginNotApplicable', decisionId: 'open_the_door' });
   });
+
+  it('refuses a clue split for an option that spends no clues as a group', () => {
+    const question: Decision = {
+      id: decisionId('open_the_door'),
+      kind: 'chooseOption',
+      prompt: 'Open the door?',
+      decider: { kind: 'lead' },
+      options: [{ id: 'yes', label: 'decision.yes', commands: [] }],
+    };
+    const doorAsked = stateAfter(context, aliceInHall, {
+      type: 'RequestDecision',
+      decision: question,
+    });
+
+    const rejection = rejectionFrom(context, doorAsked, {
+      ...answer('open_the_door', 'yes'),
+      spend: [{ investigatorId: alice, amount: 1 }],
+    });
+
+    expect(rejection).toEqual({
+      code: 'clueSplitNotAsked',
+      decisionId: 'open_the_door',
+      optionId: 'yes',
+    });
+  });
 });
 
 describe('decisions raised by card abilities', () => {

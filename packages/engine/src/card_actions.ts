@@ -292,44 +292,53 @@ function advanceBySpendingClues(clues: ScaledValue, location: CardCode | undefin
 
 /**
  * "When the investigators have collected the requisite number of clues, they must immediately
- * spend them and advance": as soon as a clue placed on an investigator brings the clues they hold
- * between them to `clues`, they spend them as a group and the act advances. The players split a
- * group spend as they choose, so the app spends on its own only while there is nothing to choose
- * (they hold exactly `clues`, or one of them holds them all); when one gain takes them past it
- * with clues on several investigators, they spend with the act's own action, which asks who pays.
- * Clues placed on several investigators at once open the window once each, so this is read again
- * as each resolves (an option offered only while it holds, `ChoiceOption.when`, applies without
- * asking): the first spends and advances, and the next finds the act gone.
+ * spend them and advance": as soon as a clue placed on an investigator brings the clues those who
+ * may spend them hold between them to `clues`, they spend them as a group and the act advances.
+ * The players split a group spend as they choose ("Any or all investigators may contribute any
+ * number of clues", RR "Act Deck"), so the app spends on its own only while there is nothing to
+ * choose (they hold exactly `clues`, or one of them holds them all); when one gain takes them past
+ * it with clues on several investigators, the lead is asked at once who pays how many
+ * (`splitsClues`). Clues placed on several investigators at once open the window once each, so
+ * this is read again as each resolves (an option offered only while it holds,
+ * `ChoiceOption.when`): the first spends and advances, and the next finds the act gone.
  */
 function advanceAsSoonAsHeld(act: CardCode, clues: ScaledValue): Ability {
-  const heldWithoutSplit: AbilityCondition = {
+  const held: AbilityCondition = {
     kind: 'allOf',
     conditions: [
       { kind: 'currentCard', deck: 'act', codes: [act] },
       { kind: 'valueOf', value: { kind: 'groupClues' }, min: clues },
+    ],
+  };
+  const withoutSplit: AbilityCondition = {
+    kind: 'anyOf',
+    conditions: [
+      { kind: 'valueOf', value: { kind: 'groupClues' }, max: clues },
       {
-        kind: 'anyOf',
-        conditions: [
-          { kind: 'valueOf', value: { kind: 'groupClues' }, max: clues },
-          {
-            kind: 'countOf',
-            of: eachInvestigator({ holding: { token: 'clue', min: 1 } }),
-            max: 1,
-          },
-        ],
+        kind: 'countOf',
+        of: eachInvestigator({ holding: { token: 'clue', min: 1 }, maySpendClues: true }),
+        max: 1,
       },
     ],
   };
+  const spendAndAdvance = [{ type: 'SpendCluesAsGroup', amount: clues } as const, advanceAct()];
   return {
     window: { on: 'tokensPlaced', token: 'clue', of: 'currentActOrAgenda' },
-    condition: heldWithoutSplit,
+    condition: held,
     effects: [
       leadDecides(decisionId('advanceAtOnce'), 'decision.advanceAtOnce', [
         {
           id: 'advance',
           label: 'decision.advanceAtOnce',
-          when: heldWithoutSplit,
-          effects: [{ type: 'SpendCluesAsGroup', amount: clues }, advanceAct()],
+          when: { kind: 'allOf', conditions: [held, withoutSplit] },
+          effects: spendAndAdvance,
+        },
+        {
+          id: 'split',
+          label: 'decision.advanceAtOnce',
+          when: { kind: 'allOf', conditions: [held, { kind: 'not', condition: withoutSplit }] },
+          splitsClues: true,
+          effects: spendAndAdvance,
         },
       ]),
     ],

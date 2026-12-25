@@ -669,6 +669,12 @@ export interface DecisionView extends ChoiceView {
    */
   asksMargin?: readonly SkillTestOutcome[];
   /**
+   * By option name, the clues an option spends as a group whose split the players choose
+   * (`DecisionOption.splitsClues`; In the Clutches of Chaos's acts 1, spent as soon as held): the
+   * screen asks who pays (`BoardView.cluePayers`) and answers with that `spend`.
+   */
+  splitsClues?: Readonly<Record<string, number>>;
+  /**
    * By option name, the choice that option asks right after it is picked (`followUpChoice`: a
    * failed test's "you must either …"), so the dialog offers it under the option.
    */
@@ -2182,6 +2188,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...(decision.skillTest?.action && decision.subject ? { testSubject: decision.subject } : {}),
     ...(decision.skillTest?.action === undefined ? {} : { action: decision.skillTest.action }),
     ...withAsksMargin(ctx, state, decision),
+    ...withClueSplits(state, decision),
     ...choiceView(decision),
     ...(Object.keys(followUps).length > 0 ? { followUps } : {}),
     ...recordIfAny('locations', locations),
@@ -2345,6 +2352,23 @@ function dueAttacks(ctx: EngineContext, state: GameState): DueAttackView[] {
     enemy: cardNameOf(ctx, requireCard(state.cards, attack.enemyId)),
     investigator: attack.investigatorId,
   }));
+}
+
+/**
+ * `DecisionView.splitsClues` of `decision`: each option that splits a group clue spend, with the
+ * clues it spends; left out when none does.
+ */
+function withClueSplits(
+  state: GameState,
+  decision: Decision,
+): { splitsClues?: Readonly<Record<string, number>> } {
+  const splits = decision.options.flatMap((option) => {
+    const spend = option.commands.find((command) => command.type === 'SpendCluesAsGroup');
+    return option.splitsClues && spend?.type === 'SpendCluesAsGroup'
+      ? [[optionName(option), resolveValue(spend.amount, state.meta.playerCount)] as const]
+      : [];
+  });
+  return splits.length > 0 ? { splitsClues: Object.fromEntries(splits) } : {};
 }
 
 /**
