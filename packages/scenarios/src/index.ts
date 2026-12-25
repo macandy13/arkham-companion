@@ -430,6 +430,12 @@ export {
 export { turnBackTimeResolutions } from './turn_back_time/resolutions';
 export { turnBackTime } from './turn_back_time/scenario';
 export {
+  RETURN_TO_TURN_BACK_TIME_CODES,
+  returnToTurnBackTimeCardDefs,
+  returnToTurnBackTimeCards,
+} from './return_to_turn_back_time/cards';
+export { returnToTurnBackTime } from './return_to_turn_back_time/scenario';
+export {
   DUNWICH_CODES,
   DUNWICH_SETS,
   dunwichEncounterCardDefs,
