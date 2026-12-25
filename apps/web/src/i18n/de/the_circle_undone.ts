@@ -98,7 +98,6 @@ export const theCircleUndoneTexts = {
           seizeControl:
             '„Ihr verdient es nicht, uns zu führen.“ (Nur wenn ein Ermittler das Merkmal Zauberer, Silberloge der Dämmerung oder Kultist hat.)',
         },
-        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
   },
@@ -120,6 +119,7 @@ export const theCircleUndoneTexts = {
         'the-price-of-progress': 'Der Preis des Fortschritts',
         'tell-the-lodge': 'Die Loge fragt nach den Hexen',
         'the-inner-circle': 'Der Innere Kreis',
+        'twist-of-fate': 'Schicksalswende',
         'the-point-of-no-return': 'Kein Zurück',
       },
       yourFate: {
@@ -157,6 +157,9 @@ export const theCircleUndoneTexts = {
           'Carl Sanford will die Beweise sehen, die ihr gefunden habt. Die Ermittler müssen entscheiden:',
         give: 'Gebt Mr. Sanford alles, was ihr gefunden habt.',
         lie: 'Sagt ihm, dass ihr nichts vorzuweisen habt. (Ihr lügt.)',
+      },
+      twistOfFate: {
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
       pointOfNoReturn: {
         question:
@@ -224,6 +227,7 @@ export const theCircleUndoneTexts = {
       doomDrawsEverCloser: { yes: 'Das Verderben rückt immer näher.' },
       mementosDiscovered: 'Entdeckte Andenken',
       hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
+      pathWindsBeforeYou: 'Der Weg windet sich vor euch',
     },
   },
 } satisfies CampaignTexts;

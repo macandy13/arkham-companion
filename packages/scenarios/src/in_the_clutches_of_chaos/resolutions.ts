@@ -2,13 +2,12 @@ import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/en
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { CLUTCHES_OF_CHAOS_RESOLUTIONS } from './cards';
 
-/** Translation key prefix of the resolutions' questions and of the steps done by hand. */
+/** Translation key prefix of the resolutions' questions. */
 const keyPrefix = 'scenario.inTheClutchesOfChaos.resolution';
 const yes: StoryValue = { kind: 'flag', value: true };
 
 const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
 const earnXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
-const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${keyPrefix}.upgradeDecks` };
 
 /** One answer to the defeated leader: its words (`label`, a text key under the question's) and its record. */
 interface Answer {
@@ -32,7 +31,6 @@ function decideFate(question: string, answers: readonly Answer[]): readonly Reso
       })),
     },
     earnXp,
-    upgradeDecks,
   ];
 }
 
@@ -56,13 +54,13 @@ const sanfordDefeated = decideFate('sanfordsFate', [
 const doomDrawsCloser: readonly ResolutionStep[] = [
   record(CIRCLE_STORY.doomDrawsEverCloser),
   earnXp,
-  upgradeDecks,
 ];
 
 /**
  * In the Clutches of Chaos's resolutions: R1 and R2 from acts 2 (the boss defeated), R3 and R4
  * from the agenda's back by the log. With no resolution the guide goes to R3 or R4 by the same
- * log entry; both write the same, so the game takes their steps directly.
+ * log entry; both write the same, so the game takes their steps directly. No resolution upgrades
+ * the decks: Interlude IV, which always follows, does so at its end.
  */
 export const clutchesOfChaosResolutions: ScenarioResolutions = {
   byId: {

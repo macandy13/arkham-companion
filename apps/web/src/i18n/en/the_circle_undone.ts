@@ -97,7 +97,6 @@ export const theCircleUndoneTexts = {
           seizeControl:
             '“You don’t deserve to lead us.” (Only if an investigator has the Sorcerer, Silver Twilight or Cultist trait.)',
         },
-        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
   },
@@ -119,6 +118,7 @@ export const theCircleUndoneTexts = {
         'the-price-of-progress': 'The Price of Progress',
         'tell-the-lodge': 'The Lodge Asks About the Witches',
         'the-inner-circle': 'The Inner Circle',
+        'twist-of-fate': 'Twist of Fate',
         'the-point-of-no-return': 'The Point of No Return',
       },
       yourFate: {
@@ -156,6 +156,7 @@ export const theCircleUndoneTexts = {
         give: 'Give Mr. Sanford everything you have found.',
         lie: 'Tell him you have nothing to show. (You are lying.)',
       },
+      twistOfFate: { upgradeDecks: 'Each investigator spends experience on deck upgrades.' },
       pointOfNoReturn: {
         question:
           'This is a point of no return: you will not get the chance to change your mind later. The investigators must decide:',
@@ -212,6 +213,7 @@ export const theCircleUndoneTexts = {
       doomDrawsEverCloser: { yes: 'Doom draws ever closer.' },
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
+      pathWindsBeforeYou: 'The Path Winds Before You',
     },
   },
 } satisfies CampaignTexts;
