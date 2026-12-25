@@ -8,8 +8,8 @@ import {
   type PrintedSymbols,
 } from './cards';
 import type { CardFlipped, TokensChanged } from './events';
-import type { InstanceId, MapId } from './ids';
-import { cardsInPlay } from './doom';
+import type { Brand, InstanceId, MapId } from './ids';
+import { agendaGoneOn, cardsInPlay } from './doom';
 import type { InvestigatorId } from './ids';
 import {
   cardsNamed,
@@ -110,16 +110,29 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
 }
 
 /**
- * The connections a card such as Before the Black Throne's agendas makes between adjacent
- * locations (`CardStats.connectsAdjacent`): one two-way edge for each pair of locations of one map
- * one card step apart in its layout, none while no such card is in play. Derived from the layout,
- * so a location entering play next to another needs nothing kept in sync.
+ * Whether adjacent locations connect (`CardStats.connectsAdjacent`): a card in play, not blank,
+ * says so, or the last agenda that said so has gone on (`agendaGoneOn`).
  */
-function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const connecting = cardsInPlay(state).some(
+function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolean {
+  const goneOn = agendaGoneOn(ctx, state);
+  // Our reading: "the scenario is not over" keeps the last agenda's adjacency, as the Cosmos's
+  // locations print no symbols and would otherwise leave the investigators stranded.
+  if (goneOn !== undefined && cardStats(ctx.cards, goneOn.code).connectsAdjacent === true)
+    return true;
+  return cardsInPlay(state).some(
     (card) => cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(state, card),
   );
-  if (!connecting) return [];
+}
+
+/**
+ * The connections a card such as Before the Black Throne's agendas makes between adjacent
+ * locations (`CardStats.connectsAdjacent`): one two-way edge for each pair of locations of one map
+ * one card step apart in its layout, none while no such card is in play or has gone on as the
+ * last agenda (`agendaGoneOn`). Derived from the layout, so a location entering play next to
+ * another needs nothing kept in sync.
+ */
+function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
+  if (!connectsAdjacentLocations(ctx, state)) return [];
   return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
     const placed = mapLocations(state, mapId).flatMap((id) => {
       const at = map.layout[id];
@@ -290,7 +303,11 @@ export function locationsNamed(
 /**
  * The number of connections on a shortest path from `from` to `to` (Rules Reference, "Nearest"),
  * Infinity when there is none: the FAQ on Mysterious Chanting treats such a location as an
- * infinite number of locations away.
+ * infinite number of locations away. While a card connects adjacent locations (Before the Black
+ * Throne), empty space "counts as a location for the purposes of determining the distance between
+ * two locations": a path may step through the empty space adjacent to a location or to other
+ * empty space, though nothing can move there. Movement itself (`shortestPaths`, hunters) still
+ * goes from location to location.
  */
 export function distance(
   ctx: EngineContext,
@@ -298,8 +315,72 @@ export function distance(
   from: InstanceId,
   to: InstanceId,
 ): number {
-  const [path] = shortestPaths(ctx, state, from, to);
-  return path === undefined ? Infinity : path.length - 1;
+  if (!isLocationInPlay(state, from) || !isLocationInPlay(state, to)) return Infinity;
+  const edges = openConnections(ctx, state);
+  const across = connectsAdjacentLocations(ctx, state)
+    ? emptySpaceSteps(state)
+    : new Map<DistanceNode, DistanceNode[]>();
+  const steps = (node: DistanceNode): readonly DistanceNode[] => [
+    ...(isEmptySpaceNode(node) ? [] : neighboursOver(edges, node)),
+    ...(across.get(node) ?? []),
+  ];
+  const seen = new Set<DistanceNode>([from]);
+  let frontier: DistanceNode[] = [from];
+  for (let length = 0; frontier.length > 0; length++) {
+    if (frontier.includes(to)) return length;
+    const next: DistanceNode[] = [];
+    for (const node of frontier.flatMap(steps)) {
+      if (seen.has(node)) continue;
+      seen.add(node);
+      next.push(node);
+    }
+    frontier = next;
+  }
+  return Infinity;
+}
+
+/**
+ * The steps empty space adds to a distance (`distance`): from each empty space cell to every
+ * location and empty space one card step from it on its map, and back. Keys are location ids and
+ * `emptySpaceNode`s.
+ */
+function emptySpaceSteps(state: GameState): Map<DistanceNode, DistanceNode[]> {
+  const steps = new Map<DistanceNode, DistanceNode[]>();
+  const link = (a: DistanceNode, b: DistanceNode) => {
+    steps.set(a, [...(steps.get(a) ?? []), b]);
+    steps.set(b, [...(steps.get(b) ?? []), a]);
+  };
+  for (const [mapId, map] of Object.entries(state.board.maps) as [MapId, GameMap][]) {
+    const spaces = map.emptySpace ?? [];
+    const placed = mapLocations(state, mapId).flatMap((id) => {
+      const at = map.layout[id];
+      return at ? [{ node: id, at }] : [];
+    });
+    spaces.forEach((at, i) => {
+      const node = emptySpaceNode(mapId, at);
+      for (const location of placed) if (adjacentCells(at, location.at)) link(node, location.node);
+      for (const other of spaces.slice(i + 1))
+        if (adjacentCells(at, other)) link(node, emptySpaceNode(mapId, other));
+    });
+  }
+  return steps;
+}
+
+/** A cell of empty space as a step of a distance (`distance`), told apart from location ids. */
+type EmptySpaceNode = Brand<string, 'EmptySpaceNode'>;
+
+/** A step of a distance: a location, or empty space, which counts as one there. */
+type DistanceNode = InstanceId | EmptySpaceNode;
+
+const EMPTY_SPACE_PREFIX = 'emptySpace:';
+
+/** The node of the empty space in cell `at` of map `mapId`. */
+function emptySpaceNode(mapId: MapId, { column, row }: GridCell): EmptySpaceNode {
+  return `${EMPTY_SPACE_PREFIX}${mapId}:${column},${row}` as EmptySpaceNode;
+}
+
+function isEmptySpaceNode(node: DistanceNode): node is EmptySpaceNode {
+  return node.startsWith(EMPTY_SPACE_PREFIX);
 }
 
 /**

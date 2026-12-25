@@ -16,7 +16,9 @@ export async function startQuickGame(
 /**
  * Runs the wizard from its first step (where the home screen's "One scenario" leads, or New
  * campaign), seating the named investigators of the invented catalog in order, and ends on the
- * game route. Both wizards take the same steps: past the scenario or campaign, past the setup.
+ * game route with the opening hands drawn: the game opens asking for them at the table, and Done
+ * puts that dialog away. Both wizards take the same steps: past the scenario or campaign, past the
+ * setup.
  */
 export async function seatQuickGame(page: Page, investigators: readonly string[]): Promise<void> {
   // Past the scenario, then past the setup.
@@ -29,6 +31,10 @@ export async function seatQuickGame(page: Page, investigators: readonly string[]
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Start game' }).click();
   await expect(page).toHaveURL(/#\/game\/.+/);
+  await page
+    .getByRole('dialog', { name: 'At the table' })
+    .getByRole('button', { name: 'Done' })
+    .click();
 }
 
 /**

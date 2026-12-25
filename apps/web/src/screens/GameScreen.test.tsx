@@ -73,6 +73,13 @@ async function renderTheGathering(
   return store;
 }
 
+/** Closes the "At the table" dialog asking for the opening hands, which a new game opens with. */
+const doneWithOpeningHands = async () => {
+  const atTheTable = await screen.findByRole('dialog', { name: 'At the table' });
+  fireEvent.click(within(atTheTable).getByRole('button', { name: 'Done' }));
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'At the table' })).toBeNull());
+};
+
 /** The Study, where Alder starts, with Trapped's 2 clues for one investigator. */
 const study = instanceId('01111#1');
 
@@ -309,6 +316,7 @@ describe('GameScreen header', () => {
 
   it('opens the agenda as a full card from its name, with its doom, and closes it again', async () => {
     await renderTheGathering('game-screen-agenda-details-test');
+    await doneWithOpeningHands();
 
     fireEvent.click(button("What's Going On?!"));
     const card = await screen.findByRole('dialog', { name: "What's Going On?!" });
@@ -1115,6 +1123,7 @@ describe('GameScreen on a phone held upright', () => {
     { way: 'the back gesture', db: 'phone-close-back-test', close: () => window.history.back() },
   ])('goes back to the overview with $way, through the history', async ({ db, close }) => {
     await renderTheGathering(db);
+    await doneWithOpeningHands();
     fireEvent.click(screen.getByRole('button', { name: 'Trapped' }));
 
     close();

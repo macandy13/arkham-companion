@@ -122,4 +122,16 @@ export const FORGOTTEN_AGE_STORY = {
   braziersAreLit: 'braziersAreLit',
   /** "The braziers remain unlit." (The Darkness, The Abyss: nobody had torches). */
   braziersRemainUnlit: 'braziersRemainUnlit',
+  /** "The investigators mended the tear in time." (Shattered Aeons, Resolution 1). */
+  mendedTheTearInTime: 'mendedTheTearInTime',
+  /** "The investigators saved the civilization of the Serpents." (Shattered Aeons, Resolution 2). */
+  savedTheSerpents: 'savedTheSerpents',
+  /** "The investigators saved the civilization of the Yithians." (Shattered Aeons, Resolution 3). */
+  savedTheYithians: 'savedTheYithians',
+  /** "The fabric of time is unwoven." (Shattered Aeons, Resolution 4, and Turn Back Time's loss). */
+  fabricOfTimeUnwoven: 'fabricOfTimeUnwoven',
+  /** "The investigators turned back time." (Shattered Aeons, Resolution 5: the epilogue leads to Turn Back Time). */
+  turnedBackTime: 'turnedBackTime',
+  /** "The investigators sealed the Relic of Ages forever." (Turn Back Time, Resolution 1). */
+  sealedTheRelicOfAgesForever: 'sealedTheRelicOfAgesForever',
 } as const;
