@@ -15,6 +15,7 @@ import {
   rolandThreatenedExport,
   houseOpenedExport,
   investigationOpenExport,
+  keysPlacedExport,
   labAssistantControlledExport,
   mythosDrawnExport,
   mythosDrawnStepsExport,
@@ -937,6 +938,37 @@ test('The Gathering’s reference card opened to read', async ({ page, isMobile 
       .getByRole('dialog', { name: 'The Gathering' })
       .getByRole('list', { name: 'Chaos tokens' })
       .getByText('-1. On a failure, take 1 horror.'),
+  ).toBeInViewport();
+});
+
+test('the skull key on the Hallway’s foot, the cultist key beside the Ghoul Priest, the tablet key with Roland Banks', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Keys placed', keysPlacedExport('Keys placed'));
+  const house = page.getByRole('figure', { name: 'House' });
+
+  await expect(
+    house.getByRole('group', { name: 'Hallway' }).getByRole('img', { name: 'Skull key' }),
+  ).toBeVisible();
+  await expect(house.getByRole('img', { name: /^Ghoul Priest.*Cultist key/ })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Roland Banks' }).getByRole('img', { name: 'Tablet key' }),
+  ).toBeVisible();
+});
+
+test('the scenario page listing where each key is: set aside, on a card or with Roland Banks', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(page, 'Keys placed', keysPlacedExport('Keys placed'));
+  const scenario = page.getByRole('region', { name: 'Scenario' });
+  // On a phone the first tap expands the header on the card, too narrow there for its rows.
+  if (isMobile) await scenario.locator('[data-card]').click();
+  await scenario.getByRole('button', { name: 'The Gathering' }).click();
+
+  const card = page.getByRole('dialog', { name: 'The Gathering' });
+  await expect(
+    card.getByRole('list', { name: 'Keys' }).getByText('Tablet key: controlled by Roland Banks'),
   ).toBeInViewport();
 });
 

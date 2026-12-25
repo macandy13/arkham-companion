@@ -857,6 +857,14 @@ export const appTexts = {
     readyCaption: 'Ready',
     exhausted: 'It is exhausted until it is readied, at the latest in the upkeep phase.',
   },
+  keys: {
+    title: 'Keys',
+    row: '{{key}}: {{place}}',
+    name: '{{key}} key',
+    setAside: 'set aside',
+    on: 'on {{card}}',
+    controlledBy: 'controlled by {{investigator}}',
+  },
   reminders: {
     open: 'Reminders',
     openCount_one: 'Reminders, {{count}} reminder',

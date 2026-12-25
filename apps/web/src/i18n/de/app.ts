@@ -870,6 +870,14 @@ export const appTexts = {
     exhausted:
       'Sie ist erschöpft, bis sie spielbereit gemacht wird, spätestens in der Unterhaltsphase.',
   },
+  keys: {
+    title: 'Schlüssel',
+    row: '{{key}}: {{place}}',
+    name: 'Schlüssel {{key}}',
+    setAside: 'beiseitegelegt',
+    on: 'auf {{card}}',
+    controlledBy: 'bei {{investigator}}',
+  },
   reminders: {
     open: 'Erinnerungen',
     openCount_one: 'Erinnerungen, {{count}} Erinnerung',

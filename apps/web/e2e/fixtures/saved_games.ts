@@ -520,6 +520,37 @@ export function ghoulPriestInCellarExport(title: string): Buffer {
 }
 
 /**
+ * Like `ghoulPriestInCellarExport`, with four keys the players set aside and placed by hand, as
+ * For the Greater Good's setup and cards do (The Gathering has none): the skull key on the Hallway,
+ * the cultist key on the Ghoul Priest, the tablet key controlled by Roland Banks and the elder thing
+ * key still set aside.
+ */
+export function keysPlacedExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const ghoulPriest = cardIn(table, GATHERING_CODES.ghoulPriest);
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: ghoulPriest,
+    at: cardIn(table, GATHERING_CODES.cellar),
+  });
+  for (const key of ['skull', 'cultist', 'tablet', 'elderThing'] as const) {
+    table.play({ type: 'MoveKey', key, to: { kind: 'setAside' } });
+  }
+  table.play({
+    type: 'MoveKey',
+    key: 'skull',
+    to: { kind: 'card', cardId: cardIn(table, GATHERING_CODES.hallway) },
+  });
+  table.play({ type: 'MoveKey', key: 'cultist', to: { kind: 'card', cardId: ghoulPriest } });
+  table.play({
+    type: 'MoveKey',
+    key: 'tablet',
+    to: { kind: 'investigator', investigatorId: rolandId },
+  });
+  return exportOf(title, table, 'keys_placed');
+}
+
+/**
  * Like `ghoulPriestInCellarExport`, with the Ghoul Priest exhausted, given by hand, so its token
  * lies on its side in a grey ring.
  */
