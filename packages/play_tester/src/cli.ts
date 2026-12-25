@@ -97,6 +97,10 @@ function playGames(): number {
   const brokenLogs = campaigns.filter(({ logFinding }) => logFinding !== undefined);
   for (const { run, logFinding } of brokenLogs)
     console.log(`Campaign ${run.campaign}, seed ${run.seed}: ${logFinding}`);
+  for (const { run, stoppedReplaying } of campaigns.filter((played) => played.stoppedReplaying))
+    console.log(
+      `Campaign ${run.campaign}, seed ${run.seed}: stopped replaying ${stoppedReplaying}`,
+    );
   const results = [
     ...runsFrom(seed, games, styles(values.style)).map((run) => checkRun(run)),
     ...campaigns.flatMap(({ games: played }) => played),
