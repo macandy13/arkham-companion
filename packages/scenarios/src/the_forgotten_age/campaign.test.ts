@@ -718,6 +718,11 @@ describe('Those Held Captive (Roland and Daisy after The City of Archives)', () 
 
   it.each([
     {
+      tasks: 8,
+      outcome: 'perfected, 4 bonus experience each (Return to The City of Archives’ eight tasks)',
+      process: [record('processWasPerfected'), xp(roland.code, 4), xp(daisy.code, 4)],
+    },
+    {
       tasks: 6,
       outcome: 'perfected, 4 bonus experience each',
       process: [record('processWasPerfected'), xp(roland.code, 4), xp(daisy.code, 4)],
