@@ -20,6 +20,7 @@ import type {
   ExploreTarget,
   GainSurge,
   ResolveRevelation,
+  ResolveRevelationOf,
   UncoverLocation,
 } from './commands';
 import type {
@@ -321,6 +322,16 @@ export function handleResolveRevelation(
       ...(cmd.cancelled && { cancelled: true }),
     },
   ];
+}
+
+/** `ResolveRevelationOf`: the revealed window of a card that is not being drawn opens. */
+export function handleResolveRevelationOf(
+  state: GameState,
+  cmd: ResolveRevelationOf,
+): RevelationResolved[] {
+  if (requireCard(state.cards, cmd.cardId).zone.kind === 'resolving')
+    throw new CommandRejected({ code: 'resolvingRevelation', cardId: cmd.cardId });
+  return [{ type: 'RevelationResolved', cardId: cmd.cardId, investigatorId: cmd.investigatorId }];
 }
 
 /** What every `revelationDecision`'s id starts with, before the card's instance id. */

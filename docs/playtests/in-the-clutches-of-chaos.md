@@ -45,7 +45,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] Chaos Manifest tests willpower (3) and on a fail places 1 breach on as many different random locations as the test failed by.
 - [ ] Terror Unleashed places 1 breach on your location if it has none, then asks you to divide damage and horror adding up to the doom and breaches there (less what your assets take).
 - [ ] Secrets of the Beyond places 1 breach on the location of the Cultist with the most doom for each doom on it (the lead picks between Cultists with as much), and draws another encounter card when no Cultist has doom.
-- [ ] Primordial Gateway, Toil and Trouble and the other sets' treacheries the game doesn't run wait on the "do this by hand" page.
+- [ ] Toil and Trouble asks you to resolve the topmost Power treachery's revelation in the encounter discard again or an incursion at your location, and resolves the incursion without asking when no Power treachery is in the discard.
+- [ ] Primordial Gateway and the other sets' treacheries the game doesn't run wait on the "do this by hand" page.
 
 **Chaos tokens**
 

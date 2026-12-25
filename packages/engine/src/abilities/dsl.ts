@@ -1905,6 +1905,20 @@ export function drawFromEncounterDiscard(
 }
 
 /**
+ * "Resolve the revelation ability on [card]" for a card nobody is drawing (`ResolveRevelationOf`),
+ * as if the investigator the window names had drawn it. "The topmost [[Power]] treachery in the
+ * encounter discard pile" (Toil and Trouble) is `forEachCard(eachInZone(encounterDiscard,
+ * { typeCode: 'treachery', trait: trait('Power'), first: 1 }), resolveRevelationOf(thatCard()))`.
+ */
+export function resolveRevelationOf(card: RelativeCard): AbilityEffect {
+  return {
+    type: 'ResolveRevelationOf',
+    cardId: card,
+    investigatorId: { ref: 'windowInvestigator' },
+  };
+}
+
+/**
  * "The lead investigator must search the encounter deck and discard pile for 1 [per_investigator]
  * copies of Fire! and draw them" (Searching for Dr. Armitage): one search finds up to `copies`
  * cards with `code`, deck first, and `who` draws each of them in turn (`DrawCard` with a `card`

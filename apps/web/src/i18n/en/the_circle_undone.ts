@@ -100,6 +100,12 @@ export const theCircleUndoneTexts = {
       },
     },
     inTheClutchesOfChaos: {
+      toilAndTrouble: {
+        prompt: '{{card}}: you must either',
+        revelation:
+          'Resolve the revelation ability on the topmost Power treachery in the encounter discard pile',
+        incursion: 'Resolve an incursion at your location',
+      },
       resolution: {
         anettesFate: {
           question:
