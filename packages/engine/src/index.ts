@@ -262,6 +262,8 @@ export {
   ifThereAre,
   thereAre,
   ifNoCandidate,
+  enemyWithMost,
+  placeBreachesForEach,
   forEachEnemy,
   forEachInvestigator,
   searchAndDraw,
