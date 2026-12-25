@@ -499,6 +499,7 @@ function MapDrawing({
         <LocationBubble
           location={bubbleLocation}
           tokens={board.tokensOn(bubbleLocation.id)}
+          scenarioTokens={board.scenarioTokens}
           anchor={bubble.anchor}
           onClose={() => setBubble(undefined)}
         />
