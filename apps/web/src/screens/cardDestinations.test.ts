@@ -7,12 +7,15 @@ import {
   blankLocation,
   blankTreachery,
   encounterDeck,
+  encounterDeckName,
   encounterDiscard,
   encounterSetCode,
   fixed,
   instanceId,
   investigatorId,
   move,
+  namedEncounterDeck,
+  namedEncounterDiscard,
   newGame,
   nextToDeck,
   outOfGame,
@@ -23,7 +26,9 @@ import {
   setAside,
   shuffleIntoEncounterDeck,
   threatAreaOf,
+  trait,
   victoryDisplay,
+  type Zone,
 } from '@arkham/engine';
 import {
   cardDestinations,
@@ -153,6 +158,37 @@ describe('cardDestinations', () => {
     ]);
   });
 
+  describe('with a Spectral second encounter deck', () => {
+    const spectral = encounterDeckName('spectral');
+    const spectralDeckEnds: CardDestination[] = [
+      { to: 'secondDeck', deck: spectral, end: 'top' },
+      { to: 'secondDeck', deck: spectral, end: 'bottom' },
+      { to: 'secondDeck', deck: spectral, end: 'shuffled' },
+    ];
+    /** dissonant_voices of the masks set lies in `pile`. */
+    const boardWithVoicesIn = (pile: Zone) =>
+      PlayTable.start(
+        newGame()
+          .withSecondEncounterDeck({ name: spectral, trait: trait('Spectral') })
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withCard(voices, blankTreachery('dissonant_voices', { encounterCode: masks }), pile),
+      ).board;
+    const pilesFor = (pile: Zone) =>
+      cardDestinations(boardWithVoicesIn(pile), {
+        id: voices,
+        type: 'treachery',
+        encounterSet: masks,
+      }).filter(({ to }) => to === 'discard' || to === 'encounterDeck' || to === 'secondDeck');
+
+    it('offers one discard, which follows the card’s trait, and the Spectral deck after the encounter deck', () => {
+      expect(pilesFor(setAside)).toEqual([{ to: 'discard' }, ...deckEnds, ...spectralDeckEnds]);
+    });
+
+    it('leaves out the discard for a card already in the Spectral discard pile', () => {
+      expect(pilesFor(namedEncounterDiscard(spectral))).toEqual([...deckEnds, ...spectralDeckEnds]);
+    });
+  });
+
   it('leaves out the agenda deck for a card already next to it', () => {
     const board = table();
     board.play(move(voices, nextToDeck('agenda')));
@@ -191,6 +227,10 @@ describe('destinationEffects', () => {
     {
       destination: { to: 'scenarioDeck', deck: scenarioDeckName('cultist'), end: 'shuffled' },
       effects: [move(voices, scenarioDeck(scenarioDeckName('cultist')), 'shuffled')],
+    },
+    {
+      destination: { to: 'secondDeck', deck: encounterDeckName('spectral'), end: 'shuffled' },
+      effects: [move(voices, namedEncounterDeck(encounterDeckName('spectral')), 'shuffled')],
     },
     { destination: { to: 'setAside' }, effects: [move(voices, setAside)] },
     { destination: { to: 'outOfGame' }, effects: [move(voices, outOfGame)] },

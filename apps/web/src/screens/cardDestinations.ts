@@ -3,6 +3,7 @@ import {
   encounterDeck,
   encounterDiscard,
   move,
+  namedEncounterDeck,
   nextToDeck,
   outOfGame,
   playAreaOf,
@@ -14,6 +15,7 @@ import {
   type BoardView,
   type CardPlaceView,
   type CardType,
+  type EncounterDeckName,
   type EncounterSetCode,
   type InstanceId,
   type InvestigatorId,
@@ -25,7 +27,8 @@ import type { PlayerEffect } from '../state/gameActions';
 
 /**
  * A place the players put a card by hand as a card tells them to (MH.2, `cardDestinations`): the
- * encounter discard, the encounter deck or a scenario deck (on top, at the bottom or shuffled in), set aside, out of
+ * encounter discard, the encounter deck or a scenario deck (on top, at the bottom or shuffled in), the
+ * second encounter deck (The Wages of Sin's spectral one), set aside, out of
  * the game, the victory display, beneath the current act or agenda, in play next to the act or
  * agenda deck (Tough Crowd), an investigator's threat area
  * or play area, attached to a location the players then tap on the map (MH.3b), or for a player
@@ -35,6 +38,7 @@ export type CardDestination =
   | { to: 'discard' }
   | { to: 'encounterDeck'; end: 'top' | 'bottom' | 'shuffled' }
   | { to: 'scenarioDeck'; deck: ScenarioDeck; end: 'top' | 'bottom' | 'shuffled' }
+  | { to: 'secondDeck'; deck: EncounterDeckName; end: 'top' | 'bottom' | 'shuffled' }
   | { to: 'setAside' }
   | { to: 'outOfGame' }
   | { to: 'victoryDisplay' }
@@ -69,7 +73,9 @@ const ONTO_LOCATION: CardDestination = { to: 'location' };
  * Where `card` can go from where it is now on `board`, in the order the menu lists them, the
  * discard first since it is the usual one. A player card goes only to the discard, a weakness
  * also back into its owner's deck or into a threat area, since the app keeps no player deck. An encounter card goes to
- * every pile and display, the encounter deck and each scenario deck only if it belongs to an encounter set; a treachery also to each active investigator's threat area and
+ * every pile and display (the discard pile its trait sends it to, with a second encounter deck),
+ * the encounter deck, a second
+ * encounter deck and each scenario deck only if it belongs to an encounter set; a treachery also to each active investigator's threat area and
  * onto a location, and an asset to their play area (the turn investigator's first). The place the
  * card already is is left out, except a location: the players may attach it to another one.
  */
@@ -88,6 +94,7 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
     return [{ to: 'discard' }, ...(card.type === 'treachery' ? [PLAYER_DECK] : []), ...threatAreas];
   const unless = (kind: CardPlaceView['kind'], destination: CardDestination): CardDestination[] =>
     place.kind === kind ? [] : [destination];
+  const second = board.encounter.secondDeck?.name;
   const beneathOf = (host: StageDeck): CardDestination[] => {
     const deck = board[host];
     const there = place.kind === 'beneath' && place.card === deck?.name;
@@ -98,6 +105,8 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
     return board[deck] && !there ? [{ to: 'nextToDeck', deck }] : [];
   };
   return [
+    // A discard lands on the pile of the card's printed trait (`discardPileOf`), so a card in
+    // either discard pile already lies where a discard would put it.
     ...unless('encounterDiscard', { to: 'discard' }),
     ...threatAreas,
     ...(card.type === 'treachery' ? [ONTO_LOCATION] : []),
@@ -106,6 +115,9 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
       ? []
       : [
           ...ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'encounterDeck', end }) as const),
+          ...(second === undefined
+            ? []
+            : ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'secondDeck', deck: second, end }) as const)),
           ...board.encounter.scenarioDecks.flatMap(({ deck }) =>
             ENCOUNTER_DECK_ENDS.map((end) => ({ to: 'scenarioDeck', deck, end }) as const),
           ),
@@ -142,6 +154,8 @@ export function destinationEffects(
       return [move(card, encounterDeck, destination.end)];
     case 'scenarioDeck':
       return [move(card, scenarioDeck(destination.deck), destination.end)];
+    case 'secondDeck':
+      return [move(card, namedEncounterDeck(destination.deck), destination.end)];
     case 'setAside':
       return [move(card, setAside)];
     case 'outOfGame':

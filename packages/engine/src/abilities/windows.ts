@@ -1,6 +1,6 @@
 import { assertNever, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
-import { cardsWithActiveAbilities, isInPlay } from '../doom';
+import { cardsWithActiveAbilities, doomGatheredOn, isInPlay } from '../doom';
 import type { CardMoved, Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
@@ -126,6 +126,7 @@ function revealed(state: GameState, cardId: InstanceId, investigatorId?: Investi
  * drew it.
  */
 export function windowsOpenedBy(
+  ctx: EngineContext,
   state: GameState,
   event: Event,
   events: readonly Event[],
@@ -243,11 +244,24 @@ export function windowsOpenedBy(
       if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
         return addedToVictoryDisplay(state, event.cardId);
       return enteredPlay(state, event);
+    case 'CurrentCardChanged': {
+      // The doom gathers on Azathoth as the last agenda goes on: its "10 or more doom" is checked
+      // then, not only at the next doom placed.
+      const gatheredOn = event.deck === 'agenda' ? doomGatheredOn(ctx, state) : undefined;
+      if (gatheredOn === undefined) return [];
+      const window = { on: 'tokensPlaced', token: 'doom' } as const;
+      return openFor(state, { window, subjectId: gatheredOn.id }, 'self');
+    }
     case 'TokensChanged': {
-      // Investigators have no abilities of their own; a card counts the tokens placed on it.
-      if (event.delta <= 0 || !('cardId' in event)) return [];
+      if (event.delta <= 0) return [];
       const window = { on: 'tokensPlaced', token: event.token } as const;
-      return openFor(state, { window, subjectId: event.cardId }, 'self');
+      // Investigators have no abilities of their own; a card counts the tokens placed on it.
+      const onCard = 'cardId' in event ? event.cardId : undefined;
+      const placed = onCard ? openFor(state, { window, subjectId: onCard }, 'self') : [];
+      // "All doom in play is considered to be on Azathoth": doom placed anywhere is placed on it.
+      const gatheredOn = event.token === 'doom' ? doomGatheredOn(ctx, state) : undefined;
+      if (gatheredOn === undefined || gatheredOn.id === onCard) return placed;
+      return [...placed, ...openFor(state, { window, subjectId: gatheredOn.id }, 'self')];
     }
     case 'EnemySpawnBlocked': {
       const { enemyId, locationId, investigatorId } = event;

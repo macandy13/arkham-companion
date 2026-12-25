@@ -1,0 +1,562 @@
+import { describe, expect, it } from 'vitest';
+import {
+  atLocation,
+  campaign,
+  cardCode,
+  cardDbWith,
+  cardStats,
+  currentCard,
+  emptyState,
+  execute,
+  explorationDeck,
+  instanceId,
+  investigatorId,
+  neighbours,
+  scenario,
+  scenarioDeck,
+  skillTestSuggestion,
+  type CampaignLog,
+  type CardCode,
+  type ChaosToken,
+  type Command,
+  type Difficulty,
+  type GameState,
+  type ResolutionId,
+  type ScenarioContext,
+  type ScenarioOutcome,
+  type Zone,
+} from '@arkham/engine';
+import {
+  answer,
+  codesIn,
+  daisyMember,
+  makeCampaignLog,
+  resolutionSummary,
+  rolandMember,
+  stateAfter,
+} from '@arkham/engine/test/utils';
+import {
+  FORGOTTEN_AGE_STORY,
+  NKAI,
+  SHATTERED_AEONS_CODES,
+  SHATTERED_AEONS_RESOLUTIONS,
+  shatteredAeons,
+  shatteredAeonsCards,
+  shatteredAeonsResolutions,
+  theUntamedWilds,
+} from '../index';
+import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+
+const ctx: ScenarioContext = {
+  cards: cardDbWith(shatteredAeonsCards, zealotInvestigatorCards),
+  scenario: shatteredAeons,
+};
+const codes = SHATTERED_AEONS_CODES;
+const story = FORGOTTEN_AGE_STORY;
+const roland = investigatorId('roland');
+const daisy = investigatorId('daisy');
+const investigators = [
+  { id: roland, code: rolandBanks.code },
+  { id: daisy, code: daisyWalker.code },
+];
+const nexus = instanceId(`${codes.nexusOfNKai}#1`);
+const pocketInTime = instanceId(`${codes.aPocketInTime}#1`);
+const relic = instanceId(`${codes.relicOfAgesUnleashTheTimestream}#1`);
+const yes = { kind: 'flag', value: true } as const;
+const exploration = scenarioDeck(explorationDeck);
+const setupKey = 'scenario.shatteredAeons.setup';
+const advanceAct: Command = { type: 'Advance', deck: 'act' };
+const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+/** The campaign's bag after The Depths of Yoth, as these tests set it: 1 cultist and 1 tablet token. */
+const evenBag: readonly ChaosToken[] = ['0', '-1', 'skull', 'cultist', 'tablet', 'elderThing'];
+
+/** A campaign log before Shattered Aeons with `records` and the bag `chaosBag`, Roland and Daisy in the team. */
+function logWith(records: CampaignLog['story'], chaosBag = evenBag): CampaignLog {
+  return makeCampaignLog({
+    investigators: [rolandMember, daisyMember],
+    story: records,
+    chaosBag: [...chaosBag],
+    scenarioIds: [shatteredAeons.id],
+  });
+}
+
+/** The by-hand lines setup leaves the players with a campaign log of `log`. */
+function byHandLines(log: CampaignLog): readonly string[] {
+  return scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log }).byHand ?? [];
+}
+
+/** Roland's and Daisy's game once setup has run with seed 1 in a campaign whose log is `log`. */
+function started(log: CampaignLog): GameState {
+  const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+  return stateAfter(
+    ctx,
+    execute(ctx, emptyState(), setup).state,
+    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+  );
+}
+
+/** Card names in `zone`, sorted. */
+function namesIn(state: GameState, zone: Zone): string[] {
+  return codesIn(state, zone)
+    .map((code) => cardStats(ctx.cards, cardCode(code)).name)
+    .sort();
+}
+
+/** The name of the current card of `deck`. */
+function currentName(state: GameState, deck: 'agenda' | 'act'): string | undefined {
+  const card = currentCard(state, deck);
+  return card && cardStats(ctx.cards, card.code).name;
+}
+
+describe('Shattered Aeons setup', () => {
+  it('puts the Nexus of N’kai into play, Roland and Daisy there', () => {
+    const state = started(logWith({}));
+
+    expect(namesIn(state, { kind: 'location', mapId: NKAI })).toEqual(["Nexus of N'kai"]);
+    expect(state.investigators.map(({ locationId }) => locationId)).toEqual([nexus, nexus]);
+  });
+
+  it('sets aside Ichtaca, Alejandro, Formless Spawn, the relic, A Pocket in Time, the other act 4 cards and the six Shattered locations', () => {
+    expect(namesIn(started(logWith({})), { kind: 'setAside' })).toEqual([
+      'A Pocket in Time',
+      'Alejandro Vela',
+      'Atlantis',
+      'Formless Spawn',
+      'Ichtaca',
+      'Mu',
+      'Paradise Lost',
+      'Plateau of Leng',
+      'Pnakotus',
+      'Relic of Ages',
+      'Ruins of New York',
+      'Timelock',
+      'Valusia',
+    ]);
+  });
+
+  it('shuffles the three Otherworld locations, Wracked by Time, Between Worlds and Ancient Evils into the exploration deck', () => {
+    expect(namesIn(started(logWith({})), exploration)).toEqual([
+      'Ancient Evils',
+      'Between Worlds',
+      'City of the Unseen',
+      "Shores of R'lyeh",
+      'Wracked by Time',
+      'Yuggoth',
+    ]);
+  });
+
+  it('starts at agenda 1, Threads of Time, and act 1, Worlds Beyond', () => {
+    const state = started(logWith({}));
+
+    expect(currentName(state, 'agenda')).toBe('Threads of Time');
+    expect(currentName(state, 'act')).toBe('Worlds Beyond');
+  });
+
+  it('starts a standalone game with The Forgotten Age’s campaign setup bag, as The Untamed Wilds does', () => {
+    const setup = scenario.compileSetup(ctx, { seed: 1, difficulty: 'hard', investigators });
+
+    expect(execute(ctx, emptyState(), setup).state.chaosBag).toEqual(theUntamedWilds.chaosBag.hard);
+  });
+});
+
+describe('Shattered Aeons encounter deck by the chaos bag', () => {
+  const darkCultCard = 'Acolyte';
+  const agentsOfYigCard = 'Serpent from Yoth';
+
+  it.each<{
+    bag: string;
+    chaosBag: readonly ChaosToken[];
+    darkCult: boolean;
+    agentsOfYig: boolean;
+  }>([
+    {
+      bag: '2 cultist and 1 tablet token',
+      chaosBag: ['0', 'cultist', 'cultist', 'tablet'],
+      darkCult: true,
+      agentsOfYig: false,
+    },
+    {
+      bag: '1 cultist and 2 tablet tokens',
+      chaosBag: ['0', 'cultist', 'tablet', 'tablet'],
+      darkCult: false,
+      agentsOfYig: true,
+    },
+    {
+      bag: '1 cultist and 1 tablet token',
+      chaosBag: ['0', 'cultist', 'tablet'],
+      darkCult: true,
+      agentsOfYig: true,
+    },
+    { bag: 'neither token', chaosBag: ['0', '-1'], darkCult: true, agentsOfYig: true },
+  ])(
+    'gathers the Dark Cult: $darkCult, Agents of Yig: $agentsOfYig with $bag in the bag',
+    ({ chaosBag, darkCult, agentsOfYig }) => {
+      const deck = namesIn(started(logWith({}, chaosBag)), { kind: 'encounterDeck' });
+
+      expect(deck.includes(darkCultCard)).toBe(darkCult);
+      expect(deck.includes(agentsOfYigCard)).toBe(agentsOfYig);
+    },
+  );
+
+  it('keeps the copies the exploration deck took out of the encounter deck: 2 Wracked by Time, 1 Between Worlds, 2 Ancient Evils', () => {
+    const deck = namesIn(started(logWith({})), { kind: 'encounterDeck' });
+
+    expect(deck.filter((name) => name === 'Wracked by Time')).toHaveLength(2);
+    expect(deck.filter((name) => name === 'Between Worlds')).toHaveLength(1);
+    expect(deck.filter((name) => name === 'Ancient Evils')).toHaveLength(2);
+  });
+});
+
+describe('Shattered Aeons setup from the campaign log', () => {
+  it('has each investigator begin with 2 fewer cards by hand when the braziers remain unlit', () => {
+    expect(byHandLines(logWith({ [story.braziersRemainUnlit]: yes }))).toContain(
+      `${setupKey}.twoFewerCards`,
+    );
+  });
+
+  it('leaves the opening hands as they are when the braziers are lit', () => {
+    expect(byHandLines(logWith({ [story.braziersAreLit]: yes }))).not.toContain(
+      `${setupKey}.twoFewerCards`,
+    );
+  });
+
+  it.each<{ tally: number; vengeance: boolean }>([
+    { tally: 9, vengeance: false },
+    { tally: 10, vengeance: true },
+    { tally: 25, vengeance: true },
+  ])(
+    'leaves the lead’s cards with vengeance to the players: $vengeance, with $tally marks under Yig’s Fury',
+    ({ tally, vengeance }) => {
+      const lines = byHandLines(logWith({ [story.yigsFury]: { kind: 'count', value: tally } }));
+
+      expect(lines.includes(`${setupKey}.vengeance`)).toBe(vengeance);
+    },
+  );
+});
+
+describe('Shattered Aeons skull token in Roland’s test at the Nexus of N’kai', () => {
+  /** The change the skull makes to Roland's willpower test in `state`. */
+  function skullChange(state: GameState): number {
+    const suggestion = skillTestSuggestion(
+      ctx,
+      state,
+      { investigatorId: roland, skill: 'willpower', difficulty: 3, locationId: nexus },
+      { tokens: ['skull'] },
+    );
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+  const relicAtTheNexus: Command = { type: 'MoveCard', cardId: relic, to: atLocation(nexus) };
+
+  it.each<{ difficulty: Difficulty; relicHere: boolean; change: number }>([
+    { difficulty: 'standard', relicHere: false, change: -2 },
+    { difficulty: 'standard', relicHere: true, change: -4 },
+    { difficulty: 'hard', relicHere: false, change: -3 },
+    { difficulty: 'hard', relicHere: true, change: -5 },
+  ])(
+    'reads $change on $difficulty with the Relic of Ages at the Nexus: $relicHere',
+    ({ difficulty, relicHere, change }) => {
+      const state = started(makeCampaignLog({ ...logWith({}), difficulty }));
+
+      expect(skullChange(relicHere ? stateAfter(ctx, state, relicAtTheNexus) : state)).toBe(change);
+    },
+  );
+});
+
+describe('Shattered Aeons agendas', () => {
+  const creepingDarkness = instanceId(`${codes.creepingDarkness}#1`);
+
+  it.each([1, 2])(
+    'shuffles the encounter discard pile, Creeping Darkness in it, into the encounter deck as agenda %i advances',
+    (stage) => {
+      const atStage =
+        stage === 1 ? started(logWith({})) : stateAfter(ctx, started(logWith({})), advanceAgenda);
+      const discarded = stateAfter(ctx, atStage, {
+        type: 'MoveCard',
+        cardId: creepingDarkness,
+        to: { kind: 'encounterDiscard' },
+      });
+
+      const advanced = stateAfter(ctx, discarded, advanceAgenda);
+
+      expect(codesIn(advanced, { kind: 'encounterDiscard' })).toEqual([]);
+      expect(advanced.cards[creepingDarkness]?.zone).toEqual({ kind: 'encounterDeck' });
+    },
+  );
+
+  it('spawns the set-aside Formless Spawn in the Nexus of N’kai as agenda 1 advances', () => {
+    const state = stateAfter(ctx, started(logWith({})), advanceAgenda);
+
+    expect(namesIn(state, atLocation(nexus))).toContain('Formless Spawn');
+    expect(currentName(state, 'agenda')).toBe('Pendulous Threads');
+  });
+
+  it('ends the game with Resolution 4 as agenda 3 advances', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({})),
+      advanceAgenda,
+      advanceAgenda,
+      advanceAgenda,
+    );
+
+    expect(state.meta).toMatchObject({
+      ended: true,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven,
+    });
+  });
+});
+
+describe('Shattered Aeons acts 1 to 3', () => {
+  /** The game at act 2 with A Pocket in Time drawn and put into play beside the Nexus. */
+  function pocketInPlay(log: CampaignLog): GameState {
+    return stateAfter(ctx, started(log), advanceAct, {
+      type: 'PutLocationIntoPlay',
+      locationId: pocketInTime,
+      mapId: NKAI,
+    });
+  }
+
+  it('shuffles the set-aside A Pocket in Time into the exploration deck as act 1 advances', () => {
+    const state = stateAfter(ctx, started(logWith({})), advanceAct);
+
+    expect(namesIn(state, exploration)).toContain('A Pocket in Time');
+    expect(currentName(state, 'act')).toBe('Search for the Brotherhood');
+  });
+
+  it('advances act 2 as Roland enters A Pocket in Time, shuffling the six Shattered locations into the exploration deck', () => {
+    const state = stateAfter(ctx, pocketInPlay(logWith({})), {
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: pocketInTime,
+    });
+
+    expect(currentName(state, 'act')).toBe('The Yithian Relic');
+    expect(namesIn(state, exploration)).toEqual(
+      expect.arrayContaining([
+        'Atlantis',
+        'Mu',
+        'Plateau of Leng',
+        'Pnakotus',
+        'Ruins of New York',
+        'Valusia',
+      ]),
+    );
+  });
+
+  it('attaches the set-aside Relic of Ages to A Pocket in Time as act 2 advances when the relic is missing', () => {
+    const state = stateAfter(
+      ctx,
+      pocketInPlay(logWith({ [story.relicIsMissing]: yes })),
+      advanceAct,
+    );
+
+    expect(state.cards[relic]?.zone).toEqual({ kind: 'attachedTo', hostId: pocketInTime });
+  });
+
+  it('leaves the Relic of Ages set aside as act 2 advances when the investigators found it', () => {
+    const state = stateAfter(
+      ctx,
+      pocketInPlay(logWith({ [story.foundTheMissingRelic]: yes })),
+      advanceAct,
+    );
+
+    expect(namesIn(state, { kind: 'setAside' })).toContain('Relic of Ages');
+  });
+
+  it('spawns Ichtaca in the Nexus of N’kai as act 3 advances when she is set against the investigators', () => {
+    const ichtaca = instanceId(`${codes.ichtaca}#1`);
+    const state = stateAfter(
+      ctx,
+      pocketInPlay(logWith({ [story.ichtacaIsSetAgainstYou]: yes })),
+      advanceAct,
+      advanceAct,
+      answer(`engage:${ichtaca}`, 'roland'),
+    );
+
+    expect(state.cards[ichtaca]?.zone).toEqual({ kind: 'engaged', investigatorId: roland });
+    expect(currentName(state, 'act')).toBe('Mend the Shatter');
+  });
+
+  it('spawns Alejandro Vela in A Pocket in Time as act 3 advances when he is set against the investigators', () => {
+    const state = stateAfter(
+      ctx,
+      pocketInPlay(logWith({ [story.alejandroIsSetAgainstYou]: yes })),
+      advanceAct,
+      advanceAct,
+    );
+
+    expect(namesIn(state, atLocation(pocketInTime))).toContain('Alejandro Vela');
+    expect(currentName(state, 'act')).toBe('Mend the Shatter');
+  });
+
+  it('spawns neither Ichtaca nor Alejandro as act 3 advances when neither is set against the investigators', () => {
+    const state = stateAfter(ctx, pocketInPlay(logWith({})), advanceAct, advanceAct);
+
+    expect(namesIn(state, { kind: 'setAside' })).toEqual(
+      expect.arrayContaining(['Alejandro Vela', 'Ichtaca']),
+    );
+  });
+});
+
+describe('Shattered Aeons act 4', () => {
+  /** The game at act 4, Mend the Shatter. */
+  function atMendTheShatter(): GameState {
+    return stateAfter(ctx, started(logWith({})), advanceAct, advanceAct, advanceAct);
+  }
+
+  it.each<{ relic: string; answer: string; resolution: string }>([
+    {
+      relic: 'Repossess the Past',
+      answer: 'repossessThePast',
+      resolution: SHATTERED_AEONS_RESOLUTIONS.turnedBackTime,
+    },
+    {
+      relic: 'another version',
+      answer: 'otherRelic',
+      resolution: SHATTERED_AEONS_RESOLUTIONS.mendedTheTearInTime,
+    },
+  ])(
+    'ends the game with $resolution as Mend the Shatter advances, the investigators controlling $relic',
+    ({ answer: option, resolution }) => {
+      const asked = stateAfter(ctx, atMendTheShatter(), advanceAct);
+      const state = stateAfter(ctx, asked, answer('itIsDone', option));
+
+      expect(state.meta).toMatchObject({ ended: true, resolution });
+    },
+  );
+
+  it.each<{ act: string; code: CardCode; resolution: string }>([
+    {
+      act: 'Paradise Lost',
+      code: codes.paradiseLost,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents,
+    },
+    {
+      act: 'Timelock',
+      code: codes.timelock,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheYithians,
+    },
+  ])(
+    'ends the game with $resolution as $act advances, the players having advanced to it from Mend the Shatter after accepting the offer',
+    ({ code, resolution }) => {
+      const state = stateAfter(
+        ctx,
+        atMendTheShatter(),
+        { type: 'Advance', deck: 'act', to: instanceId(`${code}#1`) },
+        answer('itIsDone', 'acceptedAnOffer'),
+        advanceAct,
+      );
+
+      expect(state.meta).toMatchObject({ ended: true, resolution });
+    },
+  );
+});
+
+describe('Shattered Aeons connections', () => {
+  it('connects the Nexus to Yuggoth and A Pocket in Time, and A Pocket in Time to Mu', () => {
+    const yuggoth = instanceId(`${codes.yuggoth}#1`);
+    const mu = instanceId(`${codes.mu}#1`);
+    const state = stateAfter(
+      ctx,
+      started(logWith({})),
+      { type: 'PutLocationIntoPlay', locationId: yuggoth, mapId: NKAI },
+      { type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI },
+      { type: 'PutLocationIntoPlay', locationId: mu, mapId: NKAI },
+    );
+
+    expect([...neighbours(ctx, state, nexus)].sort()).toEqual([pocketInTime, yuggoth].sort());
+    expect(neighbours(ctx, state, yuggoth)).toEqual([nexus]);
+    expect([...neighbours(ctx, state, pocketInTime)].sort()).toEqual([mu, nexus].sort());
+    expect(neighbours(ctx, state, mu)).toEqual([pocketInTime]);
+  });
+});
+
+describe('Shattered Aeons Shores of R’lyeh', () => {
+  it('places 1 doom on itself as it enters play', () => {
+    const shores = instanceId(`${codes.shoresOfRLyeh}#1`);
+    const state = stateAfter(ctx, started(logWith({})), {
+      type: 'PutLocationIntoPlay',
+      locationId: shores,
+      mapId: NKAI,
+    });
+
+    expect(state.cards[shores]?.tokens.doom).toBe(1);
+  });
+});
+
+describe('Shattered Aeons resolutions', () => {
+  /** Roland's and Daisy's campaign game, ended with Mu (Victory 1) in the victory display. */
+  function ended(): GameState {
+    const state = stateAfter(ctx, started(logWith({})), {
+      type: 'MoveCard',
+      cardId: instanceId(`${codes.mu}#1`),
+      to: { kind: 'victoryDisplay' },
+    });
+    return { ...state, meta: { ...state.meta, ended: true } };
+  }
+  const outcome = (id: ResolutionId): ScenarioOutcome => ({ kind: 'resolution', id });
+  const resolutionKey = 'scenario.shatteredAeons.resolution';
+
+  it('mends the tear in time with Resolution 1: 2 physical and 2 mental trauma, Mu’s victory point plus 5 experience, and wins the campaign', () => {
+    expect(
+      resolutionSummary(
+        campaign.proposeResolution(
+          ctx,
+          ended(),
+          shatteredAeonsResolutions,
+          outcome(SHATTERED_AEONS_RESOLUTIONS.mendedTheTearInTime),
+        ),
+      ),
+    ).toEqual([
+      `${story.mendedTheTearInTime}: true`,
+      'AddTrauma physical 2',
+      'AddTrauma physical 2',
+      'AddTrauma mental 2',
+      'AddTrauma mental 2',
+      `${resolutionKey}.relicLocations`,
+      'AwardXp 1',
+      'AwardXp 1',
+      'AwardXp 5',
+      'AwardXp 5',
+      'EndCampaign',
+    ]);
+  });
+
+  it.each<{ resolution: ResolutionId; key: string }>([
+    { resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents, key: story.savedTheSerpents },
+    { resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheYithians, key: story.savedTheYithians },
+  ])('records $key and wins the campaign with $resolution', ({ resolution, key }) => {
+    expect(
+      resolutionSummary(
+        campaign.proposeResolution(ctx, ended(), shatteredAeonsResolutions, outcome(resolution)),
+      ),
+    ).toEqual([`${key}: true`, `${resolutionKey}.anotherTime`, 'EndCampaign']);
+  });
+
+  it.each<{ ending: string; outcome: ScenarioOutcome }>([
+    { ending: 'Resolution 4', outcome: outcome(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven) },
+    { ending: 'no resolution', outcome: { kind: 'noResolution' } },
+  ])('drives Roland and Daisy insane and loses the campaign with $ending', ({ outcome: end }) => {
+    expect(
+      resolutionSummary(campaign.proposeResolution(ctx, ended(), shatteredAeonsResolutions, end)),
+    ).toEqual([`${story.fabricOfTimeUnwoven}: true`, 'MarkInsane', 'MarkInsane', 'EndCampaign']);
+  });
+
+  it('records that the investigators turned back time with Resolution 5 and earns Mu’s victory point, the campaign going on', () => {
+    expect(
+      resolutionSummary(
+        campaign.proposeResolution(
+          ctx,
+          ended(),
+          shatteredAeonsResolutions,
+          outcome(SHATTERED_AEONS_RESOLUTIONS.turnedBackTime),
+        ),
+      ),
+    ).toEqual([
+      `${story.turnedBackTime}: true`,
+      `${resolutionKey}.relicLocations`,
+      'AwardXp 1',
+      'AwardXp 1',
+    ]);
+  });
+});

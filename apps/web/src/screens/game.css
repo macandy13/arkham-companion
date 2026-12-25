@@ -306,7 +306,7 @@
 
 /*
  * The piles beside a card lie fanned on its lower right corner, as players leave them on the table:
- * the encounter discard pile on the deck, the set-aside cards on the scenario card, the cards
+ * the encounter discard pile on the deck (a second encounter deck's on its own), the set-aside cards on the scenario card, the cards
  * beneath the act (Smoke and Mirrors' interrogated suspects) on the act. The victory
  * display lies on its own. Up to three of a pile's top cards fan out, the top one in
  * front, with the pile's count (the victory points for the victory display) on a disc at its foot.
@@ -330,6 +330,7 @@
   > header
   :is(
     [data-pile='discard'],
+    [data-pile='secondDiscard'],
     [data-pile='setAside'],
     [data-pile='beneathAct'],
     [data-pile='nextToAct'],
@@ -1050,7 +1051,7 @@
 
 /*
  * A phone held upright, in the compact view: the four header cards without their piles or plates
- * and without the scenario's own decks, the chaos bag and the token pool small at either end.
+ * and without the scenario's own decks or a second encounter deck, the chaos bag and the token pool small at either end.
  * A tap on a card opens the detail view on it, where they come back. The status row keeps to one
  * line.
  */
@@ -1063,6 +1064,7 @@
   #board:not([data-view='cards']) > header [data-pile],
   #board:not([data-view='cards']) > header > section:has([data-pile='victoryDisplay']),
   #board:not([data-view='cards']) > header > section:has([data-scenario-deck]),
+  #board:not([data-view='cards']) > header > section:has([data-encounter-deck]),
   #board:not([data-view='cards']) > header > section > [data-card] > footer {
     display: none;
   }

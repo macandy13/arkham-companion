@@ -117,7 +117,7 @@ describe('ResolutionDialog', () => {
   });
   afterEach(cleanup);
 
-  it('names the resolution to read aloud and lists its changes like the log page', () => {
+  it('names the resolution to read aloud and lists its changes like the log page, the jobs at the table to tick off', () => {
     renderChanges(gatheringEndedWith('R1'), [
       { kind: 'command', command: houseBurned },
       { kind: 'command', command: rolandXp },
@@ -145,9 +145,11 @@ describe('ResolutionDialog', () => {
       'Roland Banks uses 2 Provisions',
     ]);
     expect(group('Chaos Bag')).toEqual(['No change.']);
-    expect(group('At the table')).toEqual([
-      'Each investigator spends experience on deck upgrades.',
-    ]);
+    expect(
+      within(within(dialog).getByRole('group', { name: 'At the table' }))
+        .getAllByRole('checkbox')
+        .map((job) => job.closest('label')?.textContent),
+    ).toEqual(['Each investigator spends experience on deck upgrades.']);
   });
 
   it('points at the "No resolution" text when the game ended without one', () => {
