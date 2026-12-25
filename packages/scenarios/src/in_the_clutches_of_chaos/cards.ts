@@ -3,6 +3,12 @@ import {
   cardDbFrom,
   encounterSetCode,
   endScenario,
+  enemyWithMost,
+  gainSurge,
+  ifNoCandidate,
+  locationOf,
+  placeBreachesPer,
+  trait,
   fixed,
   forEachPoint,
   ifCondition,
@@ -119,6 +125,9 @@ const ANETTE_POSSESSED: AbilityCondition = {
 /** The opposite of `ANETTE_POSSESSED`: Carl Sanford's version. */
 const notAnettePossessed: AbilityCondition = { kind: 'not', condition: ANETTE_POSSESSED };
 
+/** "The [[Cultist]] enemy in play with the most doom on it" (Secrets of the Beyond). */
+const mostDoomCultist = enemyWithMost('doom', { trait: trait('Cultist') });
+
 /** One Arkham neighbourhood; the two versions of each print the same name and symbols. */
 function neighbourhood(
   code: CardCode,
@@ -173,8 +182,8 @@ function darkKnowledge(
  * agenda's breaches instead of doom (incursions come with every breach, `breaches.ts`) and its
  * back (R3 or R4 by the log), acts 1's clue thresholds, hand-on of breaches and boss spawn, acts
  * 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as the
- * investigators have them, the spawns on the most or fewest breaches, Chaos Manifest and South
- * Church's resign action. By hand, from the cards' texts: every fast ability and action that
+ * investigators have them, the spawns on the most or fewest breaches, Chaos Manifest, Secrets of
+ * the Beyond and South Church's resign action. By hand, from the cards' texts: every fast ability and action that
  * removes breaches or places a clue on a random location, Anette's and Carl's health loss and
  * forced abilities, Witness of Chaos's breach, Lodge Enforcer's and Primordial Gateway's blank
  * text box and every other treachery.
@@ -364,7 +373,10 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     name: 'Secrets of the Beyond',
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
+    abilities: [
+      whenRevealed(placeBreachesPer(locationOf(mostDoomCultist), 'doom', mostDoomCultist)),
+      ifNoCandidate(mostDoomCultist, whenRevealed(gainSurge())),
+    ],
   }),
   music.enemy({
     code: '05311',
