@@ -249,6 +249,7 @@ export {
   host,
   nearestLocation,
   leftmostLocation,
+  removeLocationOutright,
   nearestToIt,
   thisLocation,
   healSelf,

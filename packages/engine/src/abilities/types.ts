@@ -542,6 +542,7 @@ export type AbilityCommand =
           | 'PutLocationIntoPlay'
           | 'AddConnection'
           | 'RemoveConnection'
+          | 'RemoveLocation'
           | 'Advance'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
