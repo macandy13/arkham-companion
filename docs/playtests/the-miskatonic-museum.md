@@ -15,7 +15,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **The reference card**
 
 - [ ] The skull reads -1 (Easy, Standard) or -2 (Hard, Expert), and -3 or -4 while Hunting Horror is at your location.
-- [ ] The cultist, tablet and elder thing read -1, -2, -3 (Easy, Standard) or -3, -4, -5 (Hard, Expert); their extra effects (spawning Hunting Horror, returning a clue, discarding an asset) are done by hand.
+- [ ] The cultist, tablet and elder thing read -1, -2, -3 (Easy, Standard) or -3, -4, -5 (Hard, Expert); their extra effects (spawning Hunting Horror, returning a clue, or on Hard and Expert Hunting Horror at your location attacking you, discarding an asset) are done by hand.
 
 **Act 1, Finding a Way Inside**
 

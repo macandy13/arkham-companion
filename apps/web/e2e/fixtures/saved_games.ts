@@ -4,10 +4,12 @@ import {
   byName,
   cardCode,
   cardDbWith,
+  cardsInZone,
   cosmosDeck,
   decisionId,
   encounterDeck,
   gameId,
+  GRID_CELLS_PER_CARD,
   investigatorCardStats,
   investigatorCode,
   investigatorId,
@@ -15,7 +17,6 @@ import {
   PlayTable,
   placeDoomOn,
   placeLocationInFrontOf,
-  zoneKey,
   zoneOf,
   type CardCode,
   type CardStats,
@@ -1062,14 +1063,14 @@ export function exhibitHallsUnrevealedExport(title: string): Buffer {
   );
   table.nextPhase();
   table.play({ type: 'Advance', deck: 'act' });
-  const exhibitDeck =
-    table.state.order[zoneKey({ kind: 'scenarioDeck', deck: EXHIBIT_DECK })] ?? [];
+  const exhibitDeck = cardsInZone(table.state, { kind: 'scenarioDeck', deck: EXHIBIT_DECK });
+  // One card right of the Museum Halls' column, one card apart.
   exhibitDeck.slice(0, 2).forEach((locationId, row) =>
     table.play({
       type: 'PutLocationIntoPlay',
       locationId,
       mapId: MUSEUM,
-      at: { column: 6, row: row * 3 },
+      at: { column: 2 * GRID_CELLS_PER_CARD, row: row * GRID_CELLS_PER_CARD },
     }),
   );
   return exportOf(title, table, 'exhibit_halls_unrevealed');

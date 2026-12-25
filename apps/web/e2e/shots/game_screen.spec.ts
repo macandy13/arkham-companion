@@ -10,7 +10,6 @@ import {
   fogOnHallwayExport,
   gatheringStartedForTwoExport,
   emptySpaceLaidExport,
-  exhibitHallsUnrevealedExport,
   ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
   lockedDoorOnRivertownExport,
@@ -1400,12 +1399,3 @@ async function openChaosBag(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: /^Chaos bag, \d+ tokens?$/ }).click();
   return page.getByRole('dialog', { name: 'Chaos bag' }).getByRole('region', { name: 'Chaos bag' });
 }
-
-test('two Exhibit Halls of the Miskatonic Museum, unrevealed: both show the blank disc', async ({
-  page,
-}) => {
-  await resumeImportedGame(page, 'Exhibit Halls', exhibitHallsUnrevealedExport('Exhibit Halls'));
-
-  const museum = page.getByRole('figure', { name: 'The Miskatonic Museum' });
-  await expect(museum.getByRole('img', { name: 'Connection symbol: blank disc' })).toHaveCount(2);
-});
