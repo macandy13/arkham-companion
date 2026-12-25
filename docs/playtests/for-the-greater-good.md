@@ -32,7 +32,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] Revealing the Lounge puts the Vault, the Library and August Lindquist into play; revealing the Lodge Catacombs puts the three Sanctum doorways into play.
 - [ ] With 3 (members) or 2 (intruders) clues per investigator, the app offers act 1's advance.
 - [ ] Act 1's back spawns Nathan Wick with the Puzzle Box at the Library (members) or the Inner Sanctum (intruders), putting that location into play first if needed. Infiltrating the Lodge turns him to his other side; its reaction is done by hand.
-- [ ] An enemy drawn at the Lodge Gates, or spawned there by a card, is discarded: "Enemies cannot spawn at the Lodge Gates"; a spawn instruction picks another location.
+- [ ] An enemy drawn at the Lodge Gates, or spawned there by a card, is discarded: "Enemies cannot spawn at the Lodge Gates"; a spawn instruction picks another location. If the Puzzle Box is at the Gates when Ends and Means advances, the Summoned Beast is discarded too: check this reading at the table.
 
 **Acts 2 and 3, agenda 2, Ends and Means**
 

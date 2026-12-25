@@ -146,9 +146,10 @@ type Discard = { kind: 'discard'; notInPlay?: InstanceId };
 
 /**
  * Where the enemy spawns (`plannedSpawn`), without the locations a card closes to its spawn
- * (`isClosedToSpawn`, the Lodge Gates): a choice loses them, and an enemy that could only spawn
- * at one, or engaged with an investigator at one, is discarded (Rules Reference, "Spawn": with no
- * location that qualifies, the enemy is discarded).
+ * (`isClosedToSpawn`, the Lodge Gates): a choice loses them, and an enemy that must spawn at one,
+ * or engaged with an investigator at one (its drawer, or the one a card names), is discarded
+ * (Rules Reference, "Spawn": with no location that qualifies, the enemy is discarded). Prey picks
+ * only among investigators elsewhere (`preySpawn`).
  */
 function spawnPlan(
   ctx: EngineContext,
@@ -165,16 +166,13 @@ function spawnPlan(
     case 'at':
       return closed(plan.locationId) ? { kind: 'discard' } : plan;
     case 'choose': {
+      // An instruction's own candidates are already open (`alternativeSpawn`); the fallback to every
+      // location in play, for a spawn text the engine can't read, is not.
       const open = plan.candidates.filter((id) => !closed(id));
       if (plan.unreadable) return { ...plan, candidates: open };
       return locationAmong(open);
     }
-    case 'chooseInvestigator': {
-      const open = plan.candidates.filter((inv) => !closed(inv.locationId));
-      const [only] = open;
-      if (only === undefined) return { kind: 'discard' };
-      return open.length === 1 ? engagedSpawn(state, only.id) : { ...plan, candidates: open };
-    }
+    case 'chooseInvestigator':
     case 'discard':
       return plan;
   }
@@ -331,15 +329,20 @@ function locationAmong(candidates: readonly InstanceId[]): SpawnPlan {
 
 /**
  * "Spawn - Engaged with prey": engaged with the investigator its prey picks among every active
- * investigator, wherever they are. A tie, or prey the engine can't read, goes to the lead
- * investigator; with nobody left the enemy is discarded.
+ * investigator, wherever they are, except at a location closed to spawns. A tie, or prey the
+ * engine can't read, goes to the lead investigator; with nobody left the enemy is discarded.
  */
 function preySpawn(ctx: EngineContext, state: GameState, enemy: CardInstance): SpawnPlan {
+  // Prey picks among the investigators the enemy may spawn engaged with: none at a closed location.
   const candidates = preferredByPrey(
     ctx,
     state,
     enemy,
-    activeInvestigators(state).filter((inv) => inv.locationId !== undefined),
+    activeInvestigators(state).filter(
+      (inv) =>
+        inv.locationId !== undefined &&
+        !isClosedToSpawn(ctx, state, enemy, requireCard(state.cards, inv.locationId)),
+    ),
   );
   const [only] = candidates;
   if (only === undefined) return { kind: 'discard' };
