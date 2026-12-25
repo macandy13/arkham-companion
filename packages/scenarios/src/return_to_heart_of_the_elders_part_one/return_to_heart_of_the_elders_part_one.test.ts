@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  boardView,
   cardDbWith,
   dealDamageTo,
   emptyState,
@@ -11,6 +12,7 @@ import {
   investigatorId,
   nextToDeck,
   placeLocation,
+  placeResourcesOn,
   scenario,
   scenarioDeck,
   type GameState,
@@ -154,6 +156,24 @@ describe('Return to Heart of the Elders, Part 1 act 1, A Familiar Pattern', () =
 
     expect(state.cards[theWingedSerpent]?.zone).toEqual(atLocation(mouth));
   });
+});
+
+describe('Return to Heart of the Elders, Part 1 Feathered Serpent', () => {
+  it.each([0, 2, 5])(
+    'has a fight of %i with that many pillar tokens on the Mouth of K’n-yan',
+    (pillars) => {
+      const featheredSerpent = instanceId(`${returnTo.featheredSerpent}#1`);
+      const state = stateAfter(
+        ctx,
+        started(),
+        ...(pillars === 0 ? [] : [placeResourcesOn(mouth, pillars)]),
+        { type: 'SpawnEnemy', enemyId: featheredSerpent, at: mouth },
+        answer(`engage:${featheredSerpent}`, roland),
+      );
+
+      expect(boardView(ctx, state).enemyStats(featheredSerpent).fight).toBe(pillars);
+    },
+  );
 });
 
 describe('Return to Heart of the Elders, Part 1 after a successful exploration', () => {

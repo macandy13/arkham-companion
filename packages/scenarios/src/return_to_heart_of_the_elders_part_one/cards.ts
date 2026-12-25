@@ -9,6 +9,7 @@ import {
   setAsideCopy,
   shuffleEncounterTopInto,
   spawnEnemyAt,
+  tokensOn,
   whenAdvanced,
   type CardDb,
   type CardStats,
@@ -36,13 +37,13 @@ const build = setBuilders(RETURN_TO_PILLARS_OF_JUDGMENT_SET);
  * to the scenario reference card as a reminder; the setup keeps it next to the agenda deck
  * instead, as the board has no place on the reference card, for its rule "Forced - After a
  * successful exploration ends: Shuffle the top card of the encounter deck into the exploration
- * deck." Rules are printed values, keywords, the new act 1 turning over into the new Winged
- * Serpent at the Mouth of K'n-yan, and that Serpent's "cannot make attacks of opportunity"; with
+ * deck." Rules are printed values, keywords, the Feathered Serpent's X fight (the pillar tokens
+ * on the Mouth), the new act 1 turning over into the new Winged Serpent at the Mouth of K'n-yan,
+ * and that Serpent's "cannot make attacks of opportunity"; with
  * no health it cannot be defeated, as the original. By hand, from the cards' details: the scenario
  * card's other rule (the Mouth's "check your supplies" from any location, an ability the players
  * already play from its details), the new Winged Serpent's heal and exhaustion after 5 damage or a
- * pillar token, and the Feathered Serpent's X fight (the pillar tokens on the Mouth, entered as 0),
- * its alert and hunter from 3 pillar tokens and its Mysterious Scepter evade.
+ * pillar token, and the Feathered Serpent's alert and hunter from 3 pillar tokens and its Mysterious Scepter evade.
  */
 export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -81,7 +82,15 @@ export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
     name: 'Feathered Serpent',
     traits: ['Creature', 'Serpent'],
     quantity: 2,
+    // "X is the number of pillar tokens on Mouth of K'n-yan", which are resources there.
     fight: 0,
+    modifiers: [
+      {
+        value: 'fight',
+        of: 'self',
+        by: { per: tokensOn(onlyCopy(HEART_OF_THE_ELDERS_CODES.mouthOfKnYan), 'resource'), by: 1 },
+      },
+    ],
     evade: 3,
     health: fixed(3),
     damage: 1,
