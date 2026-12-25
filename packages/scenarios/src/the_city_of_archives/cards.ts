@@ -15,6 +15,7 @@ import {
   trait,
   whenAdvanced,
   GRID_CELLS_PER_CARD,
+  type CardCode,
   type CardDb,
   type CardStats,
   type GridCell,
@@ -99,6 +100,30 @@ export const SET_ASIDE_LOCATION_CELLS = {
 } as const;
 
 /**
+ * Act 1, Exploring Pnakotus: 2 clues per investigator, each Yithian Observer aloof, and as it
+ * advances each set-aside location of `cells` goes into play at its cell. Return to The City of
+ * Archives plays it with two more locations and its own layout.
+ */
+export function exploringPnakotus(cells: Readonly<Record<CardCode, GridCell>>): CardStats {
+  return {
+    ...build.act({
+      code: codes.exploringPnakotus,
+      name: 'Exploring Pnakotus',
+      stage: 1,
+      cluesPerInvestigator: 2,
+      abilities: [
+        whenAdvanced(
+          ...Object.entries(cells).flatMap(([code, at]) =>
+            putLocationIntoPlay(cardCode(code), PNAKOTUS, { at }),
+          ),
+        ),
+      ],
+    }),
+    keywordGrants: [{ gains: 'aloof', of: 'eachEnemy', codes: [codes.yithianObserver] }],
+  };
+}
+
+/**
  * Body of a Yithian (04244), which every investigator plays the scenario in
  * (`ScenarioDefinition.investigatorBody`): health 7, sanity 7, 2 in every skill, hand-entered
  * from ArkhamDB as the app's investigator catalog lists no encounter cards.
@@ -152,22 +177,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     // "Each surviving investigator is defeated", so the game ends without a resolution.
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
-  {
-    ...build.act({
-      code: codes.exploringPnakotus,
-      name: 'Exploring Pnakotus',
-      stage: 1,
-      cluesPerInvestigator: 2,
-      abilities: [
-        whenAdvanced(
-          ...Object.entries(SET_ASIDE_LOCATION_CELLS).flatMap(([code, at]) =>
-            putLocationIntoPlay(cardCode(code), PNAKOTUS, { at }),
-          ),
-        ),
-      ],
-    }),
-    keywordGrants: [{ gains: 'aloof', of: 'eachEnemy', codes: [codes.yithianObserver] }],
-  },
+  exploringPnakotus(SET_ASIDE_LOCATION_CELLS),
   build.act({ code: codes.restrictedAccess, name: 'Restricted Access', stage: 2 }),
   {
     ...build.act({
