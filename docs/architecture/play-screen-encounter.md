@@ -19,7 +19,7 @@ In the card pictures theme the whole picture lies over the drawing, and the coun
 The header's top right corner holds the token pool ([`TokenPool`](../../apps/web/src/screens/TokenPool.tsx)), the chaos bag's counterpart at the left (ME.32c), a doom, a clue, a damage, a horror and a resource token drawn like the cardboard ones, each of which lands on any card in play it is dropped on, the agenda and act included ([map](play-screen-map.md), [investigators](play-screen-investigators.md)).
 A tap on the agenda or act (or its name, a button for the keyboard) opens it on the card shell ([`BookDetails`](../../apps/web/src/screens/HeaderSlot.tsx), `DetailsDialog`, MD.6b2):
 
-- the same face over the page as a landscape card, with its name and token, tapped to read it whole;
+- the same face over the page as a landscape card, with its name and token, tapped to read it whole; on its page under the name what its front prints from the card catalog (`useCardTexts`), the story first and then its game text, as the printed card sets them (the header's small card prints neither);
 - "Agenda" or "Act" as the kicker;
 - its count on the page (the doom in play; the clues the investigators hold, or the clues on the act);
 - the card actions it offers the investigator whose turn it is (`CardActions`);

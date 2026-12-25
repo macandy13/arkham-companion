@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { SideText } from '@arkham/carddata';
 import './card_text.css';
 
 /** The symbols card text names in brackets (`[combat]`) that the cards draw as icons. */
@@ -85,6 +86,36 @@ export function plainCardText(text: string): string {
  */
 export function cardParagraphs(text: string): ReactNode[] {
   return printedLines(text).map((line, index) => <p key={index}>{cardText(line)}</p>);
+}
+
+/**
+ * What one side of a card prints in its text box (`sideTextOf`): its game text as paragraphs
+ * (`cardParagraphs`) and its flavour text as a quote of its own, as the investigator card sets
+ * it, so each surface sets it in italics. The flavour comes last, as a location or treachery
+ * prints it under its abilities; an agenda or act prints its story above them (`flavorFirst`).
+ */
+export function printedText(
+  { text, flavor }: SideText,
+  { flavorFirst = false }: { flavorFirst?: boolean } = {},
+): ReactNode {
+  const game = text && cardParagraphs(text);
+  const story = flavor && <blockquote>{cardParagraphs(flavor)}</blockquote>;
+  return flavorFirst ? (
+    <>
+      {story}
+      {game}
+    </>
+  ) : (
+    <>
+      {game}
+      {story}
+    </>
+  );
+}
+
+/** How many characters one side of a card prints, to set a long text smaller (`SideText`). */
+export function printedLength({ text, flavor }: SideText): number {
+  return (text?.length ?? 0) + (flavor?.length ?? 0);
 }
 
 /**

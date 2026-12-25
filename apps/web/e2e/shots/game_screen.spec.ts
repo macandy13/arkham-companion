@@ -191,6 +191,27 @@ test('the Hallway’s details on Roland Banks’ turn, its upright card beside t
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
 
+test('Trapped’s full card, its story printed on its page above its objective', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone opens the act in its detail view, which prints no text yet.');
+  await resumeImportedGame(page, 'Trapped', studyCluesTakenExport('Trapped'));
+
+  await page.getByRole('region', { name: 'Act' }).getByRole('button', { name: 'Trapped' }).click();
+
+  // The card is the button that reads it whole, so its text is no part of the button's name.
+  const card = page
+    .getByRole('dialog', { name: 'Trapped' })
+    .getByRole('button', { name: 'Read Trapped' });
+  pictureOf(card);
+  await expect(card.locator('blockquote')).toHaveText(
+    "A mock story for the screenshots, not the printed card's, told above its objective.",
+  );
+  await expect(card.getByText('Objective', { exact: true })).toBeVisible();
+});
+
 test.describe('each table with its own playmat', () => {
   test.use({ realPlaymats: true });
 

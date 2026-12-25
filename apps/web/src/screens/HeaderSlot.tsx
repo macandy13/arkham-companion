@@ -11,7 +11,10 @@ import {
   type ScenarioTokenKind,
   type TokenKind,
 } from '@arkham/engine';
+import { sideTextOf } from '@arkham/carddata';
 import { useCardPicture } from '../catalog/cardImages';
+import { printedLength, printedText } from '../catalog/cardText';
+import { useCardTexts } from '../catalog/cardTexts';
 import { CardActions, cardActionsOn } from './ActionRow';
 import { HeldTokens } from '../tokens/HeldTokens';
 import { TokenBubble } from '../tokens/TokenBubble';
@@ -20,6 +23,12 @@ import { DetailsDialog, useDecisionHost } from './DetailsDialog';
 import type { HeaderCardKind } from './useDetailView';
 import { useDoubleTap } from './useDoubleTap';
 import { CardStats } from './CardStats';
+
+/**
+ * How many characters of story and game text fit an agenda's or act's page at the text's size; a
+ * longer one is set smaller, as a location card does (`LocationCard`).
+ */
+const LONG_BOOK_TEXT = 320;
 
 /**
  * One place of the header: the playmat's `label` over the card or cards (`children`) that lie
@@ -146,16 +155,17 @@ export function HeaderCard({
 
 /**
  * The agenda or act (`kind`) opened from the header, on the card shell (`DetailsDialog`, MD.6b2):
- * - the landscape card over the page, the same face as in the header with its `token`, tapped to
- *   read it whole (`CardZoom`);
+ * - the landscape card over the page, the same face as in the header with its `token`, and on
+ *   its page under the name what its front prints from the card catalog (`useCardTexts`): the
+ *   story first, as an agenda or act prints it, then its game text; tapped to read it whole
+ *   (`CardZoom`);
  * - what it is as the kicker, its name as the title;
  * - its count on the page (`value`: the doom in play, the clues that count towards advancing);
  * - the card actions it offers the investigator whose turn it is;
  * - the advances (`advances`): the act's Advance as the dialog's one primary, and the Adjust
  *   group's Advance pill (`useAdvanceByHand`) on both.
  * A card action keeps it open and shows the decision it raises in place of its page
- * (`useDecisionHost`); Advance closes it first, since the act it was about is gone. The card text
- * joins it once the card data has text.
+ * (`useDecisionHost`); Advance closes it first, since the act it was about is gone.
  */
 export function BookDetails({
   kind,
@@ -179,6 +189,7 @@ export function BookDetails({
   const { t } = useTranslation();
   const hosted = useDecisionHost();
   const offered = cardActionsOn(board, card.id);
+  const text = sideTextOf(useCardTexts(card.code), 'front');
   return (
     <DetailsDialog
       board={board}
@@ -189,6 +200,14 @@ export function BookDetails({
         <CardFace kind={kind} image={card.image} set={card.encounterSet} threshold={threshold}>
           {/* Inside the card's button, so its name is no second heading; the page's title is. */}
           <span data-part="name">{card.name}</span>
+          {printedLength(text) > 0 && (
+            <div
+              data-part="text"
+              data-length={printedLength(text) > LONG_BOOK_TEXT ? 'long' : undefined}
+            >
+              {printedText(text, { flavorFirst: true })}
+            </div>
+          )}
           {token}
         </CardFace>
       }
