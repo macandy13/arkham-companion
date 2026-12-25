@@ -51,6 +51,12 @@ export const CIRCLE_STORY = {
   sidedWithTheLodge: 'sidedWithTheLodge',
   /** "The investigators sided with the coven." (Union and Disillusion's intro, stopping the ritual). */
   sidedWithTheCoven: 'sidedWithTheCoven',
+  /** "The true work of the Silver Twilight Lodge has begun." (Union and Disillusion's R2). */
+  trueWorkOfTheLodgeHasBegun: 'trueWorkOfTheLodgeHasBegun',
+  /** "Carl Sanford possesses the secrets of the universe." (Union and Disillusion's R3 and R6). */
+  carlSanfordPossessesTheSecretsOfTheUniverse: 'carlSanfordPossessesTheSecretsOfTheUniverse',
+  /** "Anette Mason is possessed by evil." (Union and Disillusion's R4 and R7). */
+  anetteMasonIsPossessedByEvil: 'anetteMasonIsPossessedByEvil',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;

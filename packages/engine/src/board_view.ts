@@ -143,6 +143,7 @@ import type {
   SealedToken,
   Decision,
   DecisionOption,
+  DecisionPlace,
   Difficulty,
   GameState,
   HeldAction,
@@ -672,6 +673,12 @@ export interface DecisionView extends ChoiceView {
    * spawns or moves), so the players can answer by tapping it on the map.
    */
   locations?: Record<string, InstanceId>;
+  /**
+   * By option name, the map cell an option puts a card in (`DecisionOption.place`: where a location
+   * drawn from the Cosmos connects), so the players can answer by tapping it on the map. Such an
+   * option is not in `locations`, although its target is the location it connects to.
+   */
+  places?: Record<string, DecisionPlace>;
   /** For an attack of opportunity, the action that provoked it and waits until the attacks are answered. */
   provokedBy?: ProvokingActionView;
 }
@@ -2123,10 +2130,15 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
   const locations = Object.fromEntries(
     decision.options.flatMap((option) => {
       const { target } = option;
-      return target !== undefined && isLocationTarget(state, target)
+      return option.place === undefined && target !== undefined && isLocationTarget(state, target)
         ? [[optionName(option), target]]
         : [];
     }),
+  );
+  const places = Object.fromEntries(
+    decision.options.flatMap((option) =>
+      option.place ? [[optionName(option), option.place]] : [],
+    ),
   );
   const provokedBy =
     decision.prompt === attackPrompt('attackOfOpportunity')
@@ -2145,6 +2157,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...choiceView(decision),
     ...(Object.keys(followUps).length > 0 ? { followUps } : {}),
     ...recordIfAny('locations', locations),
+    ...recordIfAny('places', places),
     ...(provokedBy ? { provokedBy } : {}),
   };
 }
