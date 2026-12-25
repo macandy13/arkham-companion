@@ -28,8 +28,9 @@ import {
   ArtWindow,
 } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
-import { cardParagraphs, plainCardText } from '../catalog/cardText';
+import { plainCardText, printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
+import { sideTextOf } from '@arkham/carddata';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
 import { signed } from '../tokens/tokenValue';
@@ -639,7 +640,7 @@ function AttachedStrips({
  * (`SHEET`, a paper sheet as wide as the tile), or on the page in the tile's lower part on the map
  * at the near level (`near`, `NEAR_TILE`, ML.6b), under the risen foot plate. On it the card's
  * traits, then the game text that side prints from the card catalog (`useCardTexts`: the front's
- * once revealed, the back's before) with its abilities as paragraphs, and a revealed location's
+ * once revealed, the back's before) with its abilities as paragraphs and its flavour under them, and a revealed location's
  * Victory, as the printed card ends its text. Named for assistive technology, since its text is
  * the card's.
  */
@@ -660,7 +661,7 @@ function TextSheet({
   const box = near ? NEAR_TILE.text : SHEET_BELOW;
   const { t } = useTranslation();
   const texts = useCardTexts(card.code);
-  const text = location.revealed ? texts?.text : texts?.backText;
+  const text = sideTextOf(texts, location.revealed ? 'front' : 'back');
   const victory = location.revealed ? location.victory : undefined;
   return (
     <g data-part={near ? 'page' : 'sheet'}>
@@ -668,9 +669,12 @@ function TextSheet({
       <foreignObject {...box}>
         <section aria-label={t('map.cardText')}>
           {card.traits.length > 0 && <p data-part="traits">{sentences(card.traits)}</p>}
-          {text && (
-            <div data-part="text" data-length={text.length > LONG_SHEET_TEXT ? 'long' : undefined}>
-              {cardParagraphs(text)}
+          {printedLength(text) > 0 && (
+            <div
+              data-part="text"
+              data-length={printedLength(text) > LONG_SHEET_TEXT ? 'long' : undefined}
+            >
+              {printedText(text)}
             </div>
           )}
           {victory !== undefined && (

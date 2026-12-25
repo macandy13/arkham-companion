@@ -1079,6 +1079,7 @@ export const appTexts = {
         discoverClues: 'No clues can be discovered here',
         enemiesMoveInto: 'Enemies can’t move in',
         enemiesMoveIntoExcept: 'Enemies can’t move in, except {{traits}} ones',
+        enemiesSpawn: 'Enemies can’t spawn here',
         engaged: 'Can’t be engaged',
         ready: 'Can’t ready',
         placeDoom: 'No doom can be placed on it',

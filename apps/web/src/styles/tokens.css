@@ -637,11 +637,14 @@
   --header-count-size: 1rem;
   /*
    * Where the HTML on an agenda's face sits, in fractions of the card (BookFace `BOOK_FACE`): the
-   * name's top and its insets from the page's art side and outer edge, the count's centre on the
-   * disc's lower right (further right on the act, whose disc is the agenda's mirrored), the plate's
-   * distance from the foot and the edge, and its width.
+   * name's top and its insets from the page's art side and outer edge, the full card's text
+   * between the name and the disc, the count's centre on the disc's lower right (further right on
+   * the act, whose disc is the agenda's mirrored), the plate's distance from the foot and the
+   * edge, and its width.
    */
   --book-name-top: 13%;
+  --book-text-top: 26%;
+  --book-text-bottom: 24%;
   --book-page-inset: 43%;
   --book-edge-inset: 2%;
   --book-count-x: 56%;
