@@ -87,6 +87,7 @@ import type {
   RepeatedRef,
   StatRange,
   Templated,
+  TokenX,
 } from './types';
 
 /**
@@ -571,6 +572,20 @@ export function locationWithMost(token: TokenKind): PickedCard {
 }
 
 /**
+ * "The [[Cultist]] enemy in play with the most doom on it": of the enemies `filter` matches, those
+ * holding the most `token`, the lead investigator picking among equally many (`Selector`). Only
+ * enemies holding any count, so with none an effect on it is left out and `ifNoCandidate` holds.
+ */
+export function enemyWithMost(token: TokenKind, filter: EnemyFilter = {}): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachEnemy({ ...filter, withToken: token }),
+    best: { measure: { kind: 'tokens', token }, extreme: 'most' },
+    chooser: 'lead',
+  };
+}
+
+/**
  * "Any [[Sanctum]] location": the lead investigator picks one of the locations in play `filter`
  * matches (`Selector`), none when none is in play, so the effect is left out. Written
  * `spawnEnemyAt(setAsideCopy(codes.summonedBeast), anyLocation({ trait: trait('Sanctum') }))`.
@@ -646,6 +661,19 @@ export function takeDamage(
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
 ): Wounds {
   return wounds({ damage: amount, horror: 0 }, who);
+}
+
+/**
+ * "You must take X damage or horror, divided as you wish" (`TakeDividedWounds`): X a number or
+ * read from the table as the ability resolves (`TokenX`), written `takeDividedWounds({ kind:
+ * 'total', of: [{ kind: 'sum', of: tokensOn(yourLocation(), 'doom') }, { kind: 'sum', of:
+ * tokensOn(yourLocation(), 'breach') }] })` (Terror Unleashed).
+ */
+export function takeDividedWounds(
+  total: number | TokenX,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'TakeDividedWounds', investigatorId: who, total };
 }
 
 /**
@@ -1235,7 +1263,7 @@ type AnyTokenHolder =
 
 function tokenMove(
   token: TokenKind,
-  amount: TokenMoveAmount,
+  amount: TokenMoveAmount | Templated<TokenMoveAmount>,
   from: AnyTokenHolder,
   to: AnyTokenHolder,
 ): TokenMove {
@@ -1979,6 +2007,15 @@ export function placeBreachesOn(
   amount: TokenAmount,
 ): TokenMove {
   return tokenMove('breach', amount, 'pool', { card: location });
+}
+
+/**
+ * "For each doom on that enemy, place 1 breach on that enemy's location": as many breaches from
+ * the token pool as there are `token`s on `card`, on its location, placed as `placeBreachesOn`
+ * places them. A picked `card` is picked once for both (Secrets of the Beyond).
+ */
+export function placeBreachesForEach(token: TokenKind, card: RelativeCard): AbilityEffect {
+  return tokenMove('breach', { countOf: token, on: card }, 'pool', { card: locationOf(card) });
 }
 
 /**

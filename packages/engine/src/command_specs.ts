@@ -77,6 +77,7 @@ import {
   handleRestrictInvestigator,
   handleSetLeadInvestigator,
   handleTakeDamageAndHorror,
+  handleTakeDividedWounds,
 } from './handle_investigator';
 import { handleManualAdjust, handleMoveCard } from './handle_manual_adjust';
 import {
@@ -295,6 +296,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: handleAdjustInvestigator,
   },
   TakeDamageAndHorror: { handle: handleTakeDamageAndHorror },
+  TakeDividedWounds: { handle: (_ctx, state, command) => handleTakeDividedWounds(state, command) },
   DefeatInvestigator: {
     handle: handleDefeatInvestigator,
   },

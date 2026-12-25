@@ -1456,6 +1456,46 @@ describe('SpawnEnemy with "Spawn - Engaged with prey" and prey "Most clues"', ()
   });
 });
 
+describe('SpawnEnemy at the location with the most or fewest breaches', () => {
+  const lodge = instanceId('lodge');
+  const spawner = instanceId('spawner');
+  const lodgeUnlessBreaches =
+    'Most breaches (or Lodge if there are no locations in play with breaches on them)';
+  /** Alice draws in the hall; the lodge is in play too, each with the breaches given. */
+  const withBreaches = (
+    detail: string,
+    breaches: { hall: number; cellar: number; attic: number },
+  ) =>
+    newGame()
+      .withLocation(hall, hallCard, { breaches: breaches.hall })
+      .withLocation(cellar, cellarCard, { breaches: breaches.cellar })
+      .withLocation(attic, blankLocation('attic'), { breaches: breaches.attic })
+      .withLocation(lodge, blankLocation('lodge'))
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(spawner, blankEnemy('spawner', { keywords: [{ name: 'spawn', detail }] }), setAside)
+      .start();
+
+  it.each([
+    { spawn: 'Most breaches', breaches: { hall: 0, cellar: 1, attic: 2 }, spawnsIn: attic },
+    { spawn: 'Fewest breaches', breaches: { hall: 1, cellar: 2, attic: 2 }, spawnsIn: lodge },
+    { spawn: lodgeUnlessBreaches, breaches: { hall: 0, cellar: 1, attic: 0 }, spawnsIn: cellar },
+    { spawn: lodgeUnlessBreaches, breaches: { hall: 0, cellar: 0, attic: 0 }, spawnsIn: lodge },
+  ])(
+    'spawns "$spawn" in the $spawnsIn with $breaches.hall, $breaches.cellar and $breaches.attic breaches on the hall, cellar and attic and none on the lodge',
+    ({ spawn, breaches, spawnsIn }) => {
+      const { context, state } = withBreaches(spawn, breaches);
+
+      const after = stateAfter(context, state, {
+        type: 'SpawnEnemy',
+        enemyId: spawner,
+        investigatorId: alice,
+      });
+
+      expect(zoneOf(after, spawner)).toEqual(atLocation(spawnsIn));
+    },
+  );
+});
+
 describe('SpawnEnemy with a filtered spawn instruction', () => {
   const library = instanceId('library');
   const den = instanceId('den');

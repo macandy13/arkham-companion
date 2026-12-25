@@ -45,6 +45,7 @@ import {
   EXTRACURRICULAR_ACTIVITY_SETS,
   extracurricularActivityCardDefs,
 } from './extracurricular_activity/cards';
+import { HOUSE_ALWAYS_WINS_SETS, theHouseAlwaysWinsCardDefs } from './the_house_always_wins/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -70,6 +71,8 @@ import {
 } from './return_to_heart_of_the_elders_part_one/cards';
 import { returnToHeartOfTheEldersPartTwoCardDefs } from './return_to_heart_of_the_elders_part_two/cards';
 import { returnToTheCityOfArchivesCardDefs } from './return_to_the_city_of_archives/cards';
+import { returnToTurnBackTimeCardDefs } from './return_to_turn_back_time/cards';
+import { returnToTheDepthsOfYothCardDefs } from './return_to_the_depths_of_yoth/cards';
 import { returnToShatteredAeonsCardDefs } from './return_to_shattered_aeons/cards';
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import {
@@ -464,6 +467,8 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToHeartOfTheEldersPartOneCardDefs,
       ...returnToHeartOfTheEldersPartTwoCardDefs,
       ...returnToTheCityOfArchivesCardDefs,
+      ...returnToTurnBackTimeCardDefs,
+      ...returnToTheDepthsOfYothCardDefs,
       ...returnToShatteredAeonsCardDefs,
     ],
   },
@@ -477,6 +482,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'dwl',
     cards: extracurricularActivityCardDefs.filter(
       (card) => card.encounterCode === EXTRACURRICULAR_ACTIVITY_SETS.extracurricularActivity,
+    ),
+  },
+  {
+    campaign: 'The House Always Wins',
+    pack: 'dwl',
+    cards: theHouseAlwaysWinsCardDefs.filter(
+      (card) => card.encounterCode === HOUSE_ALWAYS_WINS_SETS.theHouseAlwaysWins,
     ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

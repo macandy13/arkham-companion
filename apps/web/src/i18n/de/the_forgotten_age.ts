@@ -91,7 +91,7 @@ export const theForgottenAgeTexts = {
     heartOfTheEldersPartOne: {
       setup: {
         consult:
-          'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Expeditionstagebuch (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
+          'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Tagebuch der Expedition (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
         fromTheLog:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger.',
         noMulligan:
@@ -180,6 +180,39 @@ export const theForgottenAgeTexts = {
           'Jeder Ermittler nimmt eine zufällige Basis-Schwäche mit dem Merkmal Verletzung aus der Sammlung in sein Deck.',
       },
     },
+    shatteredAeons: {
+      setup: {
+        twoFewerCards:
+          'Die Kohlebecken bleiben dunkel: Jeder Ermittler zieht 2 Karten weniger für seine Starthand.',
+        vengeance:
+          'Legt für je 10 Striche unter Yigs Zorn die oberste Karte des Decks des Ermittlungsleiters verdeckt in die Siegpunktezone. Jede dieser Karten hat Rache 1.',
+      },
+      itIsDone: {
+        prompt:
+          'Szene 4b, Es ist vollbracht: Welches Relikt der Zeitalter kontrollieren die Ermittler?',
+        repossessThePast:
+          'Relikt der Zeitalter (Lasse die Vergangenheit wiederaufleben): Auflösung 5.',
+        otherRelic: 'Eine andere Version des Relikts der Zeitalter: Auflösung 1.',
+        acceptedAnOffer:
+          'Keines: Wir haben Ichtacas oder Alejandros Angebot angenommen und rücken zu „Das verlorene Paradies“ oder „Die Zeit ist angehalten“ vor.',
+      },
+      resolution: {
+        relicLocations:
+          'Legt jeden an das Relikt der Zeitalter angehängten Ort mit Sieg X in die Siegpunktezone und zählt seine Punkte zu der Erfahrung, die jeder Ermittler erhält.',
+        anotherTime:
+          'Diese Ermittler leben nun in einer anderen Zeit: Sie können in keiner weiteren Kampagne gespielt werden.',
+      },
+    },
+    turnBackTime: {
+      setup: {
+        crossOff:
+          'Streicht im Kampagnenlogbuch jeden Eintrag nach den ersten drei: Eure Taten haben sie ungeschehen gemacht.',
+        relics:
+          'Nehmt das Relikt der Zeitalter (Lasse die Vergangenheit wiederaufleben) aus dem Deck seines Besitzers: Die App hat es beiseitegelegt. Entfernt das Relikt der Zeitalter (… ein Gerät irgendeiner Art) aus dem Spiel.',
+        poisoned:
+          'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten heraus.',
+      },
+    },
   },
   scenarios: {
     theUntamedWilds: 'Die ungezähmte Wildnis',
@@ -190,6 +223,8 @@ export const theForgottenAgeTexts = {
     heartOfTheEldersPartTwo: 'Das Herz der Älteren, Teil 2',
     theCityOfArchives: 'Die Archivstadt',
     theDepthsOfYoth: 'Die Tiefen von Yoth',
+    shatteredAeons: 'Zerstörte Zeitalter',
+    turnBackTime: 'Die Zeit zurückdrehen',
   },
   campaigns: { theForgottenAge: 'Das vergessene Zeitalter' },
   story: {
@@ -204,7 +239,10 @@ export const theForgottenAgeTexts = {
         'six-paths-known': 'Sechs bekannte Pfade',
         'those-held-captive': 'Die Gefangenen',
         'the-darkness': 'Die Dunkelheit',
+        'the-forgotten-age-epilogue': 'Epilog',
       },
+      epilogue:
+        'Lest den Epilog im Kampagnenbuch: Die Ermittler haben die Zeit zurückgedreht, und „Die Zeit zurückdrehen“ folgt.',
       theDarkness: {
         swapRelic:
           'Letzte Dämmerung: Der Ermittler mit dem Relikt der Zeitalter (Es kommt der Zukunft zuvor) im Deck tauscht es gegen das Relikt der Zeitalter (Lasse die Vergangenheit wiederaufleben).',
@@ -293,6 +331,14 @@ export const theForgottenAgeTexts = {
       theNexusIsNear: { yes: 'Der Nexus ist nah.' },
       braziersAreLit: { yes: 'Die Kohlebecken brennen.' },
       braziersRemainUnlit: { yes: 'Die Kohlebecken bleiben dunkel.' },
+      mendedTheTearInTime: { yes: 'Ihr habt den Riss in der Zeit geflickt.' },
+      savedTheSerpents: { yes: 'Ihr habt die Schlangenmenschen in einer anderen Zeit gerettet.' },
+      savedTheYithians: { yes: 'Ihr habt die Yithianer in einer anderen Zeit gerettet.' },
+      fabricOfTimeUnwoven: { yes: 'Das Gewebe der Zeit ist aufgelöst.' },
+      turnedBackTime: { yes: 'Ihr habt die Zeit zurückgedreht.' },
+      sealedTheRelicOfAgesForever: {
+        yes: 'Ihr habt das Relikt der Zeitalter für immer versiegelt.',
+      },
     },
   },
 } satisfies CampaignTexts;

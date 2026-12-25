@@ -408,6 +408,15 @@ export {
 export { depthsOfYothResolutions } from './the_depths_of_yoth/resolutions';
 export { YOTH, theDepthsOfYoth } from './the_depths_of_yoth/scenario';
 export {
+  RETURN_TO_THE_DEPTHS_OF_YOTH_CODES,
+  returnToTheDepthsOfYothCardDefs,
+  returnToTheDepthsOfYothCards,
+} from './return_to_the_depths_of_yoth/cards';
+export {
+  returnToTheDepthsOfYoth,
+  returnToTheDepthsOfYothResolutions,
+} from './return_to_the_depths_of_yoth/scenario';
+export {
   SHATTERED_AEONS_CODES,
   SHATTERED_AEONS_RESOLUTIONS,
   SHATTERED_AEONS_SETS,
@@ -428,6 +437,12 @@ export {
 export { turnBackTimeResolutions } from './turn_back_time/resolutions';
 export { turnBackTime } from './turn_back_time/scenario';
 export {
+  RETURN_TO_TURN_BACK_TIME_CODES,
+  returnToTurnBackTimeCardDefs,
+  returnToTurnBackTimeCards,
+} from './return_to_turn_back_time/cards';
+export { returnToTurnBackTime } from './return_to_turn_back_time/scenario';
+export {
   DUNWICH_CODES,
   DUNWICH_SETS,
   dunwichEncounterCardDefs,
@@ -443,3 +458,13 @@ export {
 } from './extracurricular_activity/cards';
 export { extracurricularActivity } from './extracurricular_activity/scenario';
 export { extracurricularActivityResolutions } from './extracurricular_activity/resolutions';
+export {
+  CLOVER_CLUB,
+  HOUSE_ALWAYS_WINS_CODES,
+  HOUSE_ALWAYS_WINS_RESOLUTIONS,
+  HOUSE_ALWAYS_WINS_SETS,
+  theHouseAlwaysWinsCardDefs,
+  theHouseAlwaysWinsCards,
+} from './the_house_always_wins/cards';
+export { theHouseAlwaysWins } from './the_house_always_wins/scenario';
+export { theHouseAlwaysWinsResolutions } from './the_house_always_wins/resolutions';

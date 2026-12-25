@@ -5,6 +5,7 @@ import { brethrenOfAshTexts as brethrenOfAshDe } from './de/brethren_of_ash';
 import { childrenOfBloodTexts as childrenOfBloodDe } from './de/children_of_blood';
 import { nightOfTheZealotTexts as nightOfTheZealotDe } from './de/night_of_the_zealot';
 import { theCircleUndoneTexts as theCircleUndoneDe } from './de/the_circle_undone';
+import { theDunwichLegacyTexts as theDunwichLegacyDe } from './de/the_dunwich_legacy';
 import { theForgottenAgeTexts as theForgottenAgeDe } from './de/the_forgotten_age';
 import { appTexts as appEn } from './en/app';
 import { brethrenOfAshTexts as brethrenOfAshEn } from './en/brethren_of_ash';
@@ -12,6 +13,7 @@ import { childrenOfBloodTexts as childrenOfBloodEn } from './en/children_of_bloo
 import { interludeTestTexts } from './en/interlude_test';
 import { nightOfTheZealotTexts as nightOfTheZealotEn } from './en/night_of_the_zealot';
 import { theCircleUndoneTexts as theCircleUndoneEn } from './en/the_circle_undone';
+import { theDunwichLegacyTexts as theDunwichLegacyEn } from './en/the_dunwich_legacy';
 import { theForgottenAgeTexts as theForgottenAgeEn } from './en/the_forgotten_age';
 
 /**
@@ -51,6 +53,7 @@ export const campaignTexts: Record<'en' | 'de', readonly CampaignTexts[]> = {
     nightOfTheZealotEn,
     brethrenOfAshEn,
     childrenOfBloodEn,
+    theDunwichLegacyEn,
     theCircleUndoneEn,
     theForgottenAgeEn,
     ...(import.meta.env.MODE === 'e2e' ? [interludeTestTexts] : []),
@@ -59,6 +62,7 @@ export const campaignTexts: Record<'en' | 'de', readonly CampaignTexts[]> = {
     nightOfTheZealotDe,
     brethrenOfAshDe,
     childrenOfBloodDe,
+    theDunwichLegacyDe,
     theCircleUndoneDe,
     theForgottenAgeDe,
   ],

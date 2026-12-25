@@ -1,4 +1,11 @@
-import { assertNever, duplicates, numberedDuplicates, range, withoutFirst } from '@arkham/util';
+import {
+  assertNever,
+  duplicates,
+  numberedDuplicates,
+  range,
+  sum,
+  withoutFirst,
+} from '@arkham/util';
 import type { EngineContext } from './cards';
 import { isEnemyOnTable, locationOf } from './enemies';
 import type { Command, MarginTier, RequestDecision, ResolveDecision } from './commands';
@@ -278,8 +285,8 @@ function withMargin(entry: Command, margin: number): Command[] {
 
 /**
  * `command` with its amount multiplied by `margin`, for an effect that is an amount (damage,
- * horror, clues, doom), also when deferred as a card's effect (`ResolveEffect`); undefined for
- * any other.
+ * horror, clues, doom, breaches on random locations), also when deferred as a card's effect
+ * (`ResolveEffect`); undefined for any other.
  */
 function timesMargin(command: Command, margin: number): Command | undefined {
   if (command.type === 'ResolveEffect') {
@@ -296,6 +303,12 @@ function timesMargin(command: Command, margin: number): Command | undefined {
     case 'MoveTokens':
       return typeof command.amount === 'number'
         ? { ...command, amount: command.amount * margin }
+        : undefined;
+    // "Place 1 breach on X different random locations": one pick of X, never X picks of one,
+    // which could land on the same location twice.
+    case 'PlaceBreachesAtRandom':
+      return typeof command.count === 'number'
+        ? { ...command, count: command.count * margin }
         : undefined;
     default:
       return undefined;
@@ -321,6 +334,7 @@ function optionCommands(state: GameState, command: ResolveDecision): Command[] {
     const amount = command.amounts?.[name];
     if (amount !== undefined) checkAmount(command, option.amounts?.[name], amount, name);
   }
+  if (option.amountsAtMost !== undefined) checkTotal(command, option, option.amountsAtMost);
   return option.commands.map((cmd) => withAnsweredAmounts(cmd, option, command));
 }
 
@@ -422,6 +436,21 @@ function checkAmount(
       amount,
       min: range.min,
       ...(range.max === undefined ? {} : { max: range.max }),
+    });
+}
+
+/** Rejects an answer whose named counts, each answered or at its default, add up past `max`. */
+function checkTotal(command: ResolveDecision, option: DecisionOption, max: number): void {
+  const total = sum(
+    NAMED_AMOUNTS.map((name) => command.amounts?.[name] ?? option.amounts?.[name]?.default ?? 0),
+  );
+  if (total > max)
+    throw new CommandRejected({
+      code: 'amountsAboveTotal',
+      decisionId: command.decisionId,
+      optionId: option.id,
+      total,
+      max,
     });
 }
 

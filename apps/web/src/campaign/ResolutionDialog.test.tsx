@@ -260,6 +260,18 @@ describe('ResolutionDialog', () => {
     ).toBeTruthy();
   });
 
+  it('lists the scenario to play next, by its name, under the campaign notes', () => {
+    renderChanges(gatheringEndedWith('R1'), [
+      {
+        kind: 'command',
+        command: { type: 'PlayNextScenario', scenarioId: scenarioId('the-devourer-below') },
+      },
+    ]);
+
+    const notes = within(screen.getByRole('region', { name: 'Campaign Notes' }));
+    expect(notes.getByText('Play The Devourer Below next.')).toBeTruthy();
+  });
+
   it('lists a choice between two records under the campaign notes', () => {
     const houseStanding: CampaignCommand = {
       ...houseBurned,

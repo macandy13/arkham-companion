@@ -37,9 +37,11 @@ export interface InterludeDefinition {
   readonly id: InterludeId;
   /**
    * `ScenarioDefinition.id` of the scenario the interlude follows; absent for a prologue, read
-   * before the first scenario (The Forgotten Age's supplies).
+   * before the first scenario (The Forgotten Age's supplies). Several when it follows whichever of
+   * them was played last, for scenarios the players put in their own order (The Dunwich Legacy's
+   * Armitage's Fate follows the second of its two openers; its `when` asks that both were played).
    */
-  readonly afterScenario?: ScenarioId;
+  readonly afterScenario?: ScenarioId | readonly ScenarioId[];
   /**
    * Plays the interlude only when the log answers it with yes ("If the investigators escaped the
    * spectral realm…"); otherwise the campaign goes on to the next scenario without it, as when a
@@ -81,7 +83,7 @@ export function findDueInterlude(
   const last = lastPlayed?.scenarioId;
   return definition.interludes?.find(
     (interlude) =>
-      interlude.afterScenario === last &&
+      follows(interlude, last) &&
       !log.playedInterludes.includes(interlude.id) &&
       conditionHolds(interlude, log),
   );
@@ -123,7 +125,7 @@ export function applyInterlude(
   if (
     log.result !== undefined ||
     log.playedScenarios.at(-1)?.replayed === true ||
-    log.playedScenarios.at(-1)?.scenarioId !== interlude.afterScenario ||
+    !follows(interlude, log.playedScenarios.at(-1)?.scenarioId) ||
     !conditionHolds(interlude, log)
   )
     throw new CampaignCommandRejected({ code: 'interludeNotDue', interludeId: interlude.id });
@@ -134,6 +136,13 @@ export function applyInterlude(
       : [{ type: 'AdvanceScenario', outcome: { kind: 'resolution', id: interlude.skipsTo } }];
   const cause = { kind: 'interlude', interludeId: interlude.id } as const;
   return executeCommands(ctx, log, [...confirmed, complete, ...skip], cause);
+}
+
+/** Whether `interlude` comes right after `last`, the last played scenario (none: a prologue). */
+function follows(interlude: InterludeDefinition, last: ScenarioId | undefined): boolean {
+  const { afterScenario } = interlude;
+  if (afterScenario === undefined || last === undefined) return afterScenario === last;
+  return typeof afterScenario === 'string' ? afterScenario === last : afterScenario.includes(last);
 }
 
 /** Whether the log meets `interlude`'s `when`, as both the due check and the write ask. */

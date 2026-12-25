@@ -23,6 +23,7 @@ import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
 import { theCityOfArchives } from '../the_city_of_archives/scenario';
 import { theDepthsOfYoth } from '../the_depths_of_yoth/scenario';
+import { shatteredAeons } from '../shattered_aeons/scenario';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { threadsOfFate } from '../threads_of_fate/scenario';
 import { UNTAMED_WILDS_CODES } from '../the_untamed_wilds/cards';
@@ -35,11 +36,13 @@ import {
   RESUPPLY_POINT,
   SIX_PATHS_KNOWN,
   THE_DARKNESS,
+  FORGOTTEN_AGE_EPILOGUE,
   THE_DRIVE_SOUTH,
   THOSE_HELD_CAPTIVE,
   theForgottenAge,
 } from './campaign';
 import { FORGOTTEN_AGE_SUPPLIES, PROLOGUE_SHOP, RESUPPLY_SHOP } from './supplies';
+import { FORGOTTEN_AGE_STORY } from './story';
 
 const supplies = FORGOTTEN_AGE_SUPPLIES;
 
@@ -57,7 +60,7 @@ function newCampaign() {
 }
 
 describe('The Forgotten Age campaign definition', () => {
-  it('plays The Untamed Wilds, The Doom of Eztli, Threads of Fate, The Boundary Beyond, both parts of Heart of the Elders, The City of Archives, then The Depths of Yoth', () => {
+  it('plays The Untamed Wilds, The Doom of Eztli, Threads of Fate, The Boundary Beyond, both parts of Heart of the Elders, The City of Archives, The Depths of Yoth, Shattered Aeons, then Turn Back Time', () => {
     const start = campaign.compileStart(theForgottenAge, {
       campaignId: campaignId('forgotten_age'),
       difficulty: 'standard',
@@ -73,6 +76,8 @@ describe('The Forgotten Age campaign definition', () => {
       'heart-of-the-elders-part-2',
       'the-city-of-archives',
       'the-depths-of-yoth',
+      'shattered-aeons',
+      'turn-back-time',
     ]);
   });
 
@@ -981,5 +986,44 @@ describe('The Darkness (Roland and Daisy after The Depths of Yoth)', () => {
       kind: 'changes',
       changes: [unlit],
     });
+  });
+});
+
+describe('The epilogue (Roland and Daisy after Shattered Aeons)', () => {
+  /** The log once Shattered Aeons ended with `resolution`, holding `records`. */
+  function afterShatteredAeons(resolution: string, records: CampaignLog['story']): CampaignLog {
+    return makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      story: records,
+      playedScenarios: [
+        {
+          scenarioId: shatteredAeons.id,
+          outcome: { kind: 'resolution', id: resolutionId(resolution) },
+        },
+      ],
+    });
+  }
+  const story = FORGOTTEN_AGE_STORY;
+  const yes = { kind: 'flag', value: true } as const;
+
+  it('is read after Resolution 5, where the investigators turned back time', () => {
+    const log = afterShatteredAeons('R5', { [story.turnedBackTime]: yes });
+
+    expect(campaign.findDueInterlude(theForgottenAge, log)).toBe(FORGOTTEN_AGE_EPILOGUE);
+  });
+
+  it('points the players to the epilogue in the campaign guide', () => {
+    const log = afterShatteredAeons('R5', { [story.turnedBackTime]: yes });
+
+    expect(campaign.proposeInterlude(log, FORGOTTEN_AGE_EPILOGUE, [])).toEqual({
+      kind: 'changes',
+      changes: [{ kind: 'byHand', textKey: 'story.theForgottenAge.epilogue' }],
+    });
+  });
+
+  it('is not read when the investigators did not turn back time', () => {
+    const log = afterShatteredAeons('R2', { [story.savedTheSerpents]: yes });
+
+    expect(campaign.findDueInterlude(theForgottenAge, log)).toBeUndefined();
   });
 });

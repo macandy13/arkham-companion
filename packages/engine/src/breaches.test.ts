@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply,
+  atLocation,
+  blankEnemy,
+  enemyWithMost,
+  gainSurge,
+  ifNoCandidate,
+  placeBreachesForEach,
+  trait,
+  ifValue,
+  takeDividedWounds,
+  tokensOn,
+  yourLocation,
   blankAct,
   blankAgenda,
   blankLocation,
+  blankTreachery,
   execute,
   fixed,
+  forEachPoint,
   instanceId,
   investigatorId,
   newGame,
@@ -13,11 +26,14 @@ import {
   placeBreachesOn,
   placeDoomOnAgenda,
   placeTokens,
+  skillTest,
   whenAdvanced,
+  whenRevealed,
   type LocationsPickedAtRandom,
   type ScaledValue,
 } from './index';
-import { answer, stateAfter } from '../test/utils';
+import { encounterDraw } from './handle_encounter';
+import { answer, drawnCards, resolveRevelation, runFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -132,6 +148,199 @@ describe('ResolveIncursion', () => {
     expect(incursion.meta.incursions).toEqual([rivertown]);
     expect(nextPhase.meta.incursions).toBeUndefined();
   });
+});
+
+describe('breaches placed at random for each point a test fails by', () => {
+  const manifest = instanceId('manifest');
+  /** A treachery testing willpower (3); each point failed by places 1 breach at random. */
+  const manifestTreachery = blankTreachery('manifest_treachery', {
+    abilities: [
+      whenRevealed(skillTest('willpower', 3, { onFail: [forEachPoint(placeBreachesAtRandom(1))] })),
+    ],
+  });
+
+  it('places 1 breach on each of 3 different random locations as alice fails by 3', () => {
+    const { context, state } = arkham()
+      .withCard(manifest, manifestTreachery, { kind: 'encounterDeck' })
+      .start();
+
+    const result = execute(
+      context,
+      stateAfter(
+        context,
+        state,
+        { type: 'DrawCard', investigatorId: alice, from: { kind: 'encounterDeck' } },
+        resolveRevelation('manifest'),
+      ),
+      { ...answer('test:manifest', 'fail'), margin: 3 },
+    );
+
+    const picks = result.events.filter(
+      (event): event is LocationsPickedAtRandom => event.type === 'LocationsPickedAtRandom',
+    );
+    expect(picks.map(({ locationIds }) => new Set(locationIds).size)).toEqual([3]);
+    for (const id of picks[0]!.locationIds)
+      expect(result.state.cards[id]!.tokens).toEqual({ breach: 1 });
+  });
+});
+
+describe('breaches placed for each doom on the Cultist enemy with the most doom', () => {
+  const secrets = instanceId('secrets');
+  const afterSurge = instanceId('after_surge');
+  const cultistInFrenchHill = instanceId('cultist_in_french_hill');
+  const cultistInSouthside = instanceId('cultist_in_southside');
+  const ghoulInMerchantDistrict = instanceId('ghoul_in_merchant_district');
+  const cultist = blankEnemy('cultist', { traits: [trait('Cultist')] });
+  /** "Find the Cultist enemy with the most doom; 1 breach on its location per doom; else surge." */
+  const mostDoomCultist = enemyWithMost('doom', { trait: trait('Cultist') });
+  const secretsTreachery = blankTreachery('secrets_treachery', {
+    abilities: [
+      whenRevealed(placeBreachesForEach('doom', mostDoomCultist)),
+      ifNoCandidate(mostDoomCultist, whenRevealed(gainSurge())),
+    ],
+  });
+  const drawSecrets = encounterDraw(alice);
+
+  /**
+   * Secrets of the Beyond on top of the encounter deck, a plain treachery below it; a Cultist in
+   * French Hill with `doom.frenchHill` doom, one in Southside with `doom.southside` and a non-Cultist
+   * Ghoul in the Merchant District with 5 doom; French Hill holds `frenchHillBreaches`.
+   */
+  function withCultists(doom: { frenchHill: number; southside: number }, frenchHillBreaches = 0) {
+    return arkham({ frenchHill: frenchHillBreaches })
+      .withCard(secrets, secretsTreachery, { kind: 'encounterDeck' })
+      .withCard(afterSurge, blankTreachery('after_surge'), { kind: 'encounterDeck' })
+      .withCard(cultistInFrenchHill, cultist, atLocation(frenchHill), {
+        tokens: { doom: doom.frenchHill },
+      })
+      .withCard(cultistInSouthside, cultist, atLocation(southside), {
+        tokens: { doom: doom.southside },
+      })
+      .withCard(ghoulInMerchantDistrict, blankEnemy('ghoul'), atLocation(merchantDistrict), {
+        tokens: { doom: 5 },
+      })
+      .start();
+  }
+
+  it.each([
+    {
+      what: 'the Southside Cultist has more',
+      frenchHillDoom: 1,
+      southsideDoom: 2,
+      frenchHillBreaches: 0,
+      southsideBreaches: 2,
+    },
+    {
+      what: 'the French Hill Cultist has more',
+      frenchHillDoom: 2,
+      southsideDoom: 0,
+      frenchHillBreaches: 2,
+      southsideBreaches: 0,
+    },
+  ])(
+    'places $frenchHillBreaches breaches in French Hill and $southsideBreaches in Southside when $what, none by the Ghoul',
+    ({ frenchHillDoom, southsideDoom, frenchHillBreaches, southsideBreaches }) => {
+      const { context, state } = withCultists({
+        frenchHill: frenchHillDoom,
+        southside: southsideDoom,
+      });
+
+      const { events, state: after } = runFrom(context, state, [
+        drawSecrets,
+        resolveRevelation('secrets'),
+      ]);
+
+      expect(after.cards[frenchHill]!.tokens.breach ?? 0).toBe(frenchHillBreaches);
+      expect(after.cards[southside]!.tokens.breach ?? 0).toBe(southsideBreaches);
+      expect(after.cards[merchantDistrict]!.tokens.breach ?? 0).toBe(0);
+      expect(drawnCards(events)).toEqual([secrets]);
+    },
+  );
+
+  it('asks the lead which of two Cultists with as much doom, and places its doom in breaches', () => {
+    const { context, state } = withCultists({ frenchHill: 2, southside: 2 });
+    const asked = stateAfter(context, state, drawSecrets, resolveRevelation('secrets'));
+
+    const after = stateAfter(context, asked, answer('pick:secrets', cultistInSouthside));
+
+    expect(after.cards[southside]!.tokens).toEqual({ breach: 2 });
+    expect(after.cards[frenchHill]!.tokens).toEqual({});
+  });
+
+  it('resolves an incursion at French Hill, already holding 3 breaches, and does not surge', () => {
+    const { context, state } = withCultists({ frenchHill: 1, southside: 0 }, 3);
+
+    const { events, state: after } = runFrom(context, state, [
+      drawSecrets,
+      resolveRevelation('secrets'),
+    ]);
+
+    expect(after.cards[frenchHill]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 1 });
+    expect(drawnCards(events)).toEqual([secrets]);
+  });
+
+  it('places no breach and draws again (surge) when no Cultist has doom', () => {
+    const { context, state } = withCultists({ frenchHill: 0, southside: 0 });
+
+    const { events, state: after } = runFrom(context, state, [
+      drawSecrets,
+      resolveRevelation('secrets'),
+    ]);
+
+    expect(after.cards[frenchHill]!.tokens).toEqual({});
+    expect(after.cards[southside]!.tokens).toEqual({});
+    expect(drawnCards(events)).toEqual([secrets, afterSurge]);
+  });
+});
+
+describe('a breach on your location if it has none, then damage or horror by its doom and breaches', () => {
+  const terror = instanceId('terror');
+  /**
+   * "If there are no breaches on your location, place 1 breach on your location. You must take X
+   * damage or horror, divided as you wish. X is the total amount of doom and breaches on your
+   * location."
+   */
+  const terrorTreachery = blankTreachery('terror_treachery', {
+    abilities: [
+      ifValue(
+        tokensOn(yourLocation(), 'breach'),
+        { max: 0 },
+        whenRevealed(placeBreachesOn(yourLocation(), 1)),
+      ),
+      whenRevealed(
+        takeDividedWounds({
+          kind: 'total',
+          of: [
+            { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
+            { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
+          ],
+        }),
+      ),
+    ],
+  });
+
+  it.each([
+    { what: 'no breach, so 1 is placed', breaches: 0, after: 1, total: 3 },
+    { what: '2 breaches, so none is placed', breaches: 2, after: 2, total: 4 },
+  ])(
+    'asks alice to divide $total with $what on Rivertown and its 2 doom',
+    ({ breaches, after: breachesAfter, total }) => {
+      const { context, state } = newGame()
+        .withScenarioTokens(['breach'])
+        .withLocation(rivertown, blankLocation('rivertown'), { breaches, doom: 2 })
+        .withInvestigator(alice, { locationId: rivertown })
+        .withCard(terror, terrorTreachery, { kind: 'encounterDeck' })
+        .start();
+
+      const asked = stateAfter(context, state, encounterDraw(alice), resolveRevelation('terror'));
+
+      expect(asked.cards[rivertown]!.tokens).toEqual({ doom: 2, breach: breachesAfter });
+      expect(asked.pending).toMatchObject([
+        { id: 'dividedWounds:terror:alice', options: [{ amountsAtMost: total }] },
+      ]);
+    },
+  );
 });
 
 describe('PlaceBreachesAtRandom', () => {

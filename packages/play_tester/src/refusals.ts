@@ -160,6 +160,8 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   invalidMargin: 'never',
   marginOutsideTest: 'never',
   amountOutOfRange: 'never',
+  amountsAboveTotal: 'never',
+  invalidWoundsTotal: 'never',
 };
 
 /** How the tester judges a step the engine refused with `code`. */

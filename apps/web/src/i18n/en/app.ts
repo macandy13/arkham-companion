@@ -1344,6 +1344,7 @@ export const appTexts = {
     alert: '{{card}} attacks after the failed evasion',
     cardAttack: '{{card}} attacks',
     wounds: 'Damage and horror from {{card}}',
+    dividedWounds: '{{card}}: damage and horror, divided as you wish',
     pass: 'Passed',
     fail: 'Failed',
     yes: 'Yes',
@@ -1480,6 +1481,7 @@ export const appTexts = {
       lost: 'The campaign ends: the investigators lost.',
       survived: 'The campaign ends.',
     },
+    playNext: 'Play {{scenario}} next.',
     replay:
       'Play this scenario again from its setup: nothing else from this game goes into the log, and no one earns experience.',
     failed:

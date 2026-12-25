@@ -74,6 +74,7 @@ export type Command = AskedByCard &
     | PlayCard
     | SpendCluesAsGroup
     | TakeDamageAndHorror
+    | TakeDividedWounds
     | DefeatInvestigator
     | DiscoverClues
     | MoveTokens
@@ -717,6 +718,21 @@ export interface TakeDamageAndHorror extends AskedByCard {
 }
 
 /**
+ * "You must take X damage or horror, divided as you wish" (Terror Unleashed): an active
+ * investigator takes `total` damage and horror between them, split as they choose. It asks them
+ * once (`dividedWoundsDecision`) for the damage and horror they keep, which add up to at most
+ * `total`: any split, less what their assets take (Rules Reference, "Damage/Horror"), leaves
+ * them such a pair, so one question covers both. Then a direct `TakeDamageAndHorror` places
+ * them. A `total` of 0 takes nothing. Card data may write the total as an X read from the table
+ * as the ability resolves (`AbilityDividedWounds`).
+ */
+export interface TakeDividedWounds extends AskedByCard {
+  type: 'TakeDividedWounds';
+  investigatorId: InvestigatorId;
+  total: number;
+}
+
+/**
  * A card effect defeats an active investigator outright ("each investigator
  * that has not resigned is defeated"), without damage or horror. Produces
  * `InvestigatorDefeated` with cause `cardEffect` and the same clean-up as any
@@ -828,10 +844,13 @@ export type TokenHolder =
 
 /**
  * How many tokens `MoveTokens` moves: a number or one per investigator, `'all'` that `from`
- * holds, or as many as bring `to` up to `upTo` ("add clues to it until it has 2 clues per
- * investigator on it", Ritual Site), none when it holds that many already.
+ * holds, as many as bring `to` up to `upTo` ("add clues to it until it has 2 clues per
+ * investigator on it", Ritual Site), none when it holds that many already, or as many as there
+ * are `countOf` tokens on the card `on` ("for each doom on that enemy, place 1 breach on that
+ * enemy's location", Secrets of the Beyond), none when it holds none.
  */
-export type TokenMoveAmount = TokenAmount | 'all' | { upTo: TokenAmount };
+export type TokenMoveAmount =
+  TokenAmount | 'all' | { upTo: TokenAmount } | { countOf: TokenKind; on: InstanceId };
 
 /**
  * The one command for tokens changing holder by a card's effect: "place 1 doom on the current

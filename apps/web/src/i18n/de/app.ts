@@ -1356,6 +1356,7 @@ export const appTexts = {
     alert: '{{card}} greift nach dem misslungenen Entkommen an',
     cardAttack: '{{card}} greift an',
     wounds: 'Schaden und Horror durch {{card}}',
+    dividedWounds: '{{card}}: Schaden und Horror, beliebig aufgeteilt',
     pass: 'Bestanden',
     fail: 'Misslungen',
     yes: 'Ja',
@@ -1492,6 +1493,7 @@ export const appTexts = {
       lost: 'Die Kampagne endet: Die Ermittler haben verloren.',
       survived: 'Die Kampagne endet.',
     },
+    playNext: 'Spielt als Nächstes {{scenario}}.',
     replay:
       'Spielt dieses Szenario noch einmal ab seinem Aufbau: Sonst kommt nichts aus diesem Spiel ins Kampagnenlogbuch, und niemand erhält Erfahrung.',
     failed:

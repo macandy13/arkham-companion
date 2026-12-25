@@ -40,6 +40,7 @@ export type CampaignEvent =
   | InvestigatorJoined
   | ScenarioPlayed
   | ScenarioPositionChanged
+  | ScenarioOrderChanged
   | InterludePlayed
   | CampaignEnded;
 
@@ -172,6 +173,15 @@ export interface InterludePlayed {
 export interface CampaignEnded {
   readonly type: 'CampaignEnded';
   readonly result: CampaignResult;
+}
+
+/**
+ * The scenarios ahead were put in a new order (`CampaignLog.scenarioIds`, the played ones and the
+ * position unchanged). Produced by `PlayNextScenario`.
+ */
+export interface ScenarioOrderChanged {
+  readonly type: 'ScenarioOrderChanged';
+  readonly scenarioIds: readonly ScenarioId[];
 }
 
 /** The scenario position moved. Produced by `AdvanceScenario` and `AdjustCampaign` `position`. */

@@ -350,10 +350,10 @@ export interface CardStats {
   /**
    * Set for a card the game runs none of the rules of (an imported card without written abilities,
    * MH.8b): drawn, it waits on a by-hand page (`byHandDecision`) while the players do its text on
-   * the board, and the game goes on once they say they are done. Read for treacheries and for a
-   * story asset drawn from the encounter deck ("Jazz" Mulligan, whose revelation puts him into
-   * play at the drawer's location); an enemy spawns as any other and its abilities are played by
-   * hand.
+   * the board, and the game goes on once they say they are done. Read for any drawn card but an
+   * enemy: a treachery, a location (Strange Geometry) or a story asset shuffled into the encounter
+   * deck ("Jazz" Mulligan, whose revelation puts him into play at the drawer's location); an enemy
+   * spawns as any other and its abilities are played by hand.
    */
   byHand?: true;
 }
