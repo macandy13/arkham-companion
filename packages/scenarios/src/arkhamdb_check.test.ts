@@ -59,6 +59,10 @@ import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_ae
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
 import { returnToTheDoomOfEztliCardDefs } from './return_to_the_doom_of_eztli/cards';
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
+import {
+  RETURN_TO_THREADS_OF_FATE_CODES,
+  returnToThreadsOfFateCardDefs,
+} from './return_to_threads_of_fate/cards';
 import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
@@ -258,7 +262,8 @@ function cachedPack(pack: CheckedPack): readonly CardDef[] {
  * Return to the Devourer Below's scenario card (50032a) and the Witches' Circle that of The Witching
  * Hour's act 3 (05055), which the pack data only links to. Josef Meiger (05085) is the other way
  * round: the pack lists only his story side, Josef's Plan (05085b). Threads of Fate's acts whose
- * reverse side is a location, a Bystander or an Elite enemy (04117a and the like) only link to it.
+ * reverse side is a location, a Bystander or an Elite enemy (04117a and the like), and Return to
+ * Threads of Fate's (53029 and the like), only link to it.
  * The Winged Serpent (04209b), act 1's reverse side in Heart of the Elders, is listed, but with its
  * text as HTML, so its keywords come through as none.
  */
@@ -280,6 +285,10 @@ const reverseSides: readonly string[] = [
     THREADS_OF_FATE_CODES.blackCave,
     THREADS_OF_FATE_CODES.mariaDeSilva,
     THREADS_OF_FATE_CODES.conspiratorMariaDeSilva,
+    RETURN_TO_THREADS_OF_FATE_CODES.theHastingsEstate,
+    RETURN_TO_THREADS_OF_FATE_CODES.merleGarvin,
+    RETURN_TO_THREADS_OF_FATE_CODES.clintonFreeman,
+    RETURN_TO_THREADS_OF_FATE_CODES.loadingDocks,
   ],
 ];
 
@@ -433,6 +442,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheDoomOfEztliCardDefs.filter(
         (card) => card.encounterCode !== DOOM_OF_EZTLI_SETS.eztli,
       ),
+      ...returnToThreadsOfFateCardDefs,
     ],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
