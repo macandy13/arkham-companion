@@ -1997,17 +1997,11 @@ export function placeBreachesOn(
 
 /**
  * "For each doom on that enemy, place 1 breach on that enemy's location": as many breaches from
- * the token pool as there are `countOf` tokens on `on`, placed as `placeBreachesOn` places them.
- * Written with one picked card for both, the players pick it once (Secrets of the Beyond).
+ * the token pool as there are `token`s on `card`, on its location, placed as `placeBreachesOn`
+ * places them. A picked `card` is picked once for both (Secrets of the Beyond).
  */
-export function placeBreachesPer(
-  location: RelativeCard,
-  countOf: TokenKind,
-  on: RelativeCard,
-): AbilityEffect {
-  return tokenMove('breach', { countOf, on }, 'pool', {
-    card: location,
-  });
+export function placeBreachesForEach(token: TokenKind, card: RelativeCard): AbilityEffect {
+  return tokenMove('breach', { countOf: token, on: card }, 'pool', { card: locationOf(card) });
 }
 
 /**

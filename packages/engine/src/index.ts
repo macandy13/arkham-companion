@@ -263,7 +263,7 @@ export {
   thereAre,
   ifNoCandidate,
   enemyWithMost,
-  placeBreachesPer,
+  placeBreachesForEach,
   forEachEnemy,
   forEachInvestigator,
   searchAndDraw,

@@ -6,8 +6,7 @@ import {
   enemyWithMost,
   gainSurge,
   ifNoCandidate,
-  locationOf,
-  placeBreachesPer,
+  placeBreachesForEach,
   trait,
   fixed,
   forEachPoint,
@@ -374,7 +373,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     abilities: [
-      whenRevealed(placeBreachesPer(locationOf(mostDoomCultist), 'doom', mostDoomCultist)),
+      whenRevealed(placeBreachesForEach('doom', mostDoomCultist)),
       ifNoCandidate(mostDoomCultist, whenRevealed(gainSurge())),
     ],
   }),
