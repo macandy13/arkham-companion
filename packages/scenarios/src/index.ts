@@ -401,6 +401,15 @@ export {
 export { depthsOfYothResolutions } from './the_depths_of_yoth/resolutions';
 export { YOTH, theDepthsOfYoth } from './the_depths_of_yoth/scenario';
 export {
+  RETURN_TO_THE_DEPTHS_OF_YOTH_CODES,
+  returnToTheDepthsOfYothCardDefs,
+  returnToTheDepthsOfYothCards,
+} from './return_to_the_depths_of_yoth/cards';
+export {
+  returnToTheDepthsOfYoth,
+  returnToTheDepthsOfYothResolutions,
+} from './return_to_the_depths_of_yoth/scenario';
+export {
   SHATTERED_AEONS_CODES,
   SHATTERED_AEONS_RESOLUTIONS,
   SHATTERED_AEONS_SETS,
