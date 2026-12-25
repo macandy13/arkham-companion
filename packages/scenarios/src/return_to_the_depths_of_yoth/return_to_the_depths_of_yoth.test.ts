@@ -75,8 +75,12 @@ describe('Return to The Depths of Yoth setup', () => {
   it('builds the encounter deck with Venomous Hate and the Doomed Expedition, without Perils of Yoth', () => {
     const deck = namesIn(ctx.cards, started(), { kind: 'encounterDeck' });
 
+    // Vengeful Serpent is Venomous Hate's, Fang of Yig Yig's Venom's; Resentful Wilds is the
+    // Doomed Expedition's, Lost in the Wilds the Expedition's.
     expect(deck).toContain('Vengeful Serpent');
     expect(deck).not.toContain('Fang of Yig');
+    expect(deck).toContain('Resentful Wilds');
+    expect(deck).not.toContain('Lost in the Wilds');
     expect(deck).not.toContain('Perils of Yoth');
   });
 
@@ -105,14 +109,18 @@ describe('Return to The Depths of Yoth resolutions', () => {
       ending: 'Resolution 1',
       steps: returnToTheDepthsOfYothResolutions.byId[resolutionId('R1')],
     },
-    {
-      ending: 'Resolution 2',
-      steps: returnToTheDepthsOfYothResolutions.byId[resolutionId('R2')],
-    },
   ])('asks about the strange liquid before the Harbinger’s fate after $ending', ({ steps }) => {
     expect(byHandLines(steps)).toEqual([
       'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid',
       'scenario.theDepthsOfYoth.resolution.harbinger',
+      'scenario.theDepthsOfYoth.resolution.poisoned',
+    ]);
+  });
+
+  it('asks about the strange liquid after the Harbinger’s fate after Resolution 2', () => {
+    expect(byHandLines(returnToTheDepthsOfYothResolutions.byId[resolutionId('R2')])).toEqual([
+      'scenario.theDepthsOfYoth.resolution.harbinger',
+      'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid',
       'scenario.theDepthsOfYoth.resolution.poisoned',
     ]);
   });

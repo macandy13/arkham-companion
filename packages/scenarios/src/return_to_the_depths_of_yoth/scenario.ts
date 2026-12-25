@@ -7,7 +7,7 @@ import {
 } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
-import { DEPTHS_OF_YOTH_CODES } from '../the_depths_of_yoth/cards';
+import { DEPTHS_OF_YOTH_CODES, DEPTHS_OF_YOTH_RESOLUTIONS } from '../the_depths_of_yoth/cards';
 import { depthsOfYothResolutions } from '../the_depths_of_yoth/resolutions';
 import { theDepthsOfYoth } from '../the_depths_of_yoth/scenario';
 import { RETURN_TO_THE_DEPTHS_OF_YOTH_CODES, RETURN_TO_THE_DEPTHS_OF_YOTH_SET } from './cards';
@@ -39,27 +39,40 @@ function returnToStep(step: SetupStep): SetupStep[] {
 }
 
 /**
- * `steps` with the Return to question about the strange liquid before the Harbinger's fate: "Do
- * you remember that you 'collected a strange liquid'?" and, if an investigator has sticky goop,
- * the Key of Eztli in one investigator's supplies, by hand.
+ * `steps` with the Return to campaign guide's question "Do you remember that you 'collected a
+ * strange liquid'?" (if an investigator has sticky goop, the Key of Eztli goes into one
+ * investigator's supplies), by hand, `where` the guide reads it relative to the Harbinger's fate:
+ * before it in Resolution 1, after it in Resolution 2.
  */
-function withStrangeLiquid(steps: readonly ResolutionStep[]): ResolutionStep[] {
-  return steps.flatMap((step) =>
-    step.kind === 'byHand' && step.textKey.endsWith('.harbinger')
-      ? [{ kind: 'byHand', textKey: `${resolutionKey}.strangeLiquid` } as const, step]
-      : [step],
-  );
+function withStrangeLiquid(
+  steps: readonly ResolutionStep[],
+  where: 'beforeHarbinger' | 'afterHarbinger',
+): ResolutionStep[] {
+  const question: ResolutionStep = { kind: 'byHand', textKey: `${resolutionKey}.strangeLiquid` };
+  return steps.flatMap((step) => {
+    if (step.kind !== 'byHand' || !step.textKey.endsWith('.harbinger')) return [step];
+    return where === 'beforeHarbinger' ? [question, step] : [step, question];
+  });
 }
 
-/** The Depths of Yoth's endings with the strange liquid's question in both. */
+const resolutions = DEPTHS_OF_YOTH_RESOLUTIONS;
+
+/**
+ * The Depths of Yoth's endings with the strange liquid's question: no resolution reads as
+ * Resolution 1.
+ */
 export const returnToTheDepthsOfYothResolutions: ScenarioResolutions = {
-  none: withStrangeLiquid(depthsOfYothResolutions.none),
-  byId: Object.fromEntries(
-    Object.entries(depthsOfYothResolutions.byId).map(([id, steps]) => [
-      id,
-      withStrangeLiquid(steps ?? []),
-    ]),
-  ),
+  none: withStrangeLiquid(depthsOfYothResolutions.none, 'beforeHarbinger'),
+  byId: {
+    [resolutions.fellIntoTheDepths]: withStrangeLiquid(
+      depthsOfYothResolutions.byId[resolutions.fellIntoTheDepths] ?? [],
+      'beforeHarbinger',
+    ),
+    [resolutions.theNexusIsNear]: withStrangeLiquid(
+      depthsOfYothResolutions.byId[resolutions.theNexusIsNear] ?? [],
+      'afterHarbinger',
+    ),
+  },
 };
 
 /**
@@ -68,7 +81,7 @@ export const returnToTheDepthsOfYothResolutions: ScenarioResolutions = {
  * exploration deck with Steps of Yoth; the Harbinger of Valusia is its new version, still by hand;
  * Venomous Hate and the Doomed Expedition replace Yig's Venom and the Expedition; the scenario card
  * waits next to the agenda deck as the reminder of its rule for each new depth's exploration deck,
- * which the players build by hand. Both resolutions ask about the strange liquid by hand. Chaos
+ * which the players build by hand. Both resolutions ask about the strange liquid by hand, as the Return to campaign guide adds. Chaos
  * bags, reference card, agendas, act and the rest of the resolutions are The Depths of Yoth's.
  */
 export const returnToTheDepthsOfYoth: ScenarioDefinition = {
