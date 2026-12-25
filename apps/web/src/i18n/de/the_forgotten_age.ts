@@ -91,7 +91,7 @@ export const theForgottenAgeTexts = {
     heartOfTheEldersPartOne: {
       setup: {
         consult:
-          'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Expeditionstagebuch (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
+          'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das das Tagebuch der Expedition (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
         fromTheLog:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger.',
         noMulligan:
@@ -188,7 +188,8 @@ export const theForgottenAgeTexts = {
           'Legt für je 10 Striche unter Yigs Zorn die oberste Karte des Decks des Ermittlungsleiters verdeckt in die Siegpunktezone. Jede dieser Karten hat Rache 1.',
       },
       itIsDone: {
-        prompt: 'Szene 4b, It Is Done: Welches Relikt der Zeitalter kontrollieren die Ermittler?',
+        prompt:
+          'Szene 4b, Es ist vollbracht: Welches Relikt der Zeitalter kontrollieren die Ermittler?',
         repossessThePast:
           'Relikt der Zeitalter (Lasse die Vergangenheit wiederaufleben): Auflösung 5.',
         otherRelic: 'Eine andere Version des Relikts der Zeitalter: Auflösung 1.',
