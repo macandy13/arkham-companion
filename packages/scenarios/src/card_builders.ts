@@ -103,11 +103,17 @@ export type ActOptions = ActPrintedValues &
          * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
          */
         spentAt?: CardCode;
+        /**
+         * "When the investigators have collected the requisite number of clues, they must
+         * immediately spend them and advance" (In the Clutches of Chaos's acts 1).
+         */
+        atOnce?: true;
         advance?: never;
       }
     | {
         cluesPerInvestigator?: never;
         spentAt?: never;
+        atOnce?: never;
         /** An objective that advances it instead of a clue threshold (The Barrier, Disrupting the Ritual). */
         advance: Exclude<ActAdvanceRule, { kind: 'spendClues' }>;
       }
@@ -141,6 +147,7 @@ function act({
   stage,
   cluesPerInvestigator,
   spentAt,
+  atOnce,
   advance,
   abilities,
   actions,
@@ -155,6 +162,7 @@ function act({
           kind: 'spendClues',
           clues: perInvestigator(cluesPerInvestigator),
           ...(spentAt === undefined ? {} : { location: spentAt }),
+          ...(atOnce && { atOnce }),
         });
   return withAdvance({
     ...singleCard(code, name, set, pictures),

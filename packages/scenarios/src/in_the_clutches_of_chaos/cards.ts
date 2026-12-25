@@ -147,15 +147,20 @@ function darkKnowledge(
   boss: CardCode,
   spawnAt: CardCode,
 ): CardStats {
+  const act = builders.act({
+    code,
+    name: `Dark Knowledge (v. ${version})`,
+    stage: 1,
+    cluesPerInvestigator: 3,
+    atOnce: true,
+  });
   return {
-    ...builders.act({
-      code,
-      name: `Dark Knowledge (v. ${version})`,
-      stage: 1,
-      cluesPerInvestigator: 3,
-    }),
+    ...act,
     passesTokensOn: ['breach'],
-    abilities: [whenAdvanced(spawnEnemyAt(setAsideCopy(boss), onlyCopy(spawnAt)))],
+    abilities: [
+      ...(act.abilities ?? []),
+      whenAdvanced(spawnEnemyAt(setAsideCopy(boss), onlyCopy(spawnAt))),
+    ],
   };
 }
 
@@ -164,10 +169,10 @@ function darkKnowledge(
  * connection symbols read from the card pictures. Rules are the printed values and keywords, the
  * agenda's breaches instead of doom (incursions come with every breach, `breaches.ts`) and its
  * back (R3 or R4 by the log), acts 1's clue thresholds, hand-on of breaches and boss spawn, acts
- * 2's objectives (R1, R2), the spawns on the most or fewest breaches and South Church's resign
- * action. By hand, from the cards' texts: acts 1's
- * objective to spend the clues and advance as soon as the investigators have them, every fast ability and action that removes breaches or places a clue on a random location, Anette's
- * and Carl's health loss and forced abilities, Witness
+ * 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as the
+ * investigators have them, the spawns on the most or fewest breaches and South Church's resign
+ * action. By hand, from the cards' texts: every fast ability and action that removes breaches or
+ * places a clue on a random location, Anette's and Carl's health loss and forced abilities, Witness
  * of Chaos's breach, Lodge Enforcer's and Primordial Gateway's blank text box and every treachery.
  */
 export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
