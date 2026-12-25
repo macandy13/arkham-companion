@@ -71,6 +71,7 @@ import {
 } from './return_to_heart_of_the_elders_part_one/cards';
 import { returnToHeartOfTheEldersPartTwoCardDefs } from './return_to_heart_of_the_elders_part_two/cards';
 import { returnToTheCityOfArchivesCardDefs } from './return_to_the_city_of_archives/cards';
+import { returnToTurnBackTimeCardDefs } from './return_to_turn_back_time/cards';
 import { returnToTheDepthsOfYothCardDefs } from './return_to_the_depths_of_yoth/cards';
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import {
@@ -465,6 +466,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToHeartOfTheEldersPartOneCardDefs,
       ...returnToHeartOfTheEldersPartTwoCardDefs,
       ...returnToTheCityOfArchivesCardDefs,
+      ...returnToTurnBackTimeCardDefs,
       ...returnToTheDepthsOfYothCardDefs,
     ],
   },

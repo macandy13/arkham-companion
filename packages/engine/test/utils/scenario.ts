@@ -140,6 +140,11 @@ export function namesIn(cards: CardDb, state: GameState, zone: Zone): string[] {
   return codesIn(state, zone).map((code) => cardStats(cards, cardCode(code)).name);
 }
 
+/** How many of `names` (as `namesIn` lists a zone) are `name`: the copies of one card in a zone. */
+export function copiesOf(names: readonly string[], name: string): number {
+  return names.filter((each) => each === name).length;
+}
+
 /** The structured rejection `fn` throws (fails the test if it does not throw one). */
 export function rejectionOf(fn: () => unknown): Rejection {
   try {
