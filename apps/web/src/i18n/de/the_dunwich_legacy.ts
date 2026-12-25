@@ -7,7 +7,7 @@ export const theDunwichLegacyTexts = {
       resolution: {
         cheated: {
           question: 'Hat ein Spieler während des Spiels „geschummelt“?',
-          yes: 'Ja: für den Rest der Kampagne 1 Älteres-Zeichen-Marker in den Chaosbeutel legen',
+          yes: 'Ja: für den Rest der Kampagne 1 Älteres-Wesen-Marker in den Chaosbeutel legen',
           no: 'Nein',
         },
         allyHolder:

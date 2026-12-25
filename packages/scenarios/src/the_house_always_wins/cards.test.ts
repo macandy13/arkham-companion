@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LocationSymbol } from '@arkham/engine';
 import { cardIn } from '@arkham/engine/test/utils';
-import { theHouseAlwaysWinsCards } from './cards';
+import { HOUSE_ALWAYS_WINS_CODES, theHouseAlwaysWinsCards } from './cards';
 
 describe('The House Always Wins card data', () => {
   it.each<{ code: string; name: string; symbol: LocationSymbol; connectsTo: LocationSymbol[] }>([
@@ -58,6 +58,18 @@ describe('The House Always Wins card data', () => {
   );
 
   it('connects the unrevealed Darkened Hall only to the Cardroom', () => {
-    expect(cardIn(theHouseAlwaysWinsCards, '02074').unrevealedConnectsTo).toEqual(['triangle']);
+    expect(
+      cardIn(theHouseAlwaysWinsCards, HOUSE_ALWAYS_WINS_CODES.darkenedHall).unrevealedConnectsTo,
+    ).toEqual(['triangle']);
+  });
+
+  it('gives the Clover Club Pit Boss 3 fight, 4 health, 3 evade, Hunter and prey on the highest intellect', () => {
+    const pitBoss = cardIn(theHouseAlwaysWinsCards, HOUSE_ALWAYS_WINS_CODES.cloverClubPitBoss);
+
+    expect(pitBoss).toMatchObject({ fight: 3, health: { fixed: 4, perInvestigator: 0 }, evade: 3 });
+    expect(pitBoss.keywords).toEqual([
+      expect.objectContaining({ name: 'prey' }),
+      { name: 'hunter' },
+    ]);
   });
 });
