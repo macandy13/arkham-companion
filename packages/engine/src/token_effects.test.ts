@@ -6,6 +6,7 @@ import {
   blankTreachery,
   direct,
   eachEnemy,
+  forEachPoint,
   instanceId,
   investigatorId,
   newGame,
@@ -232,4 +233,37 @@ describe('symbol token effects in a skill test', () => {
       horror: 0,
     });
   });
+});
+
+describe('a symbol token effect for each point the test fails by', () => {
+  /** A reference card whose elder thing makes the tester take 1 horror for each point they fail by. */
+  const perPoint: ScenarioReference = {
+    easyStandard: {
+      elderThing: {
+        modifier: -3,
+        effectKey: 'elderThing',
+        effects: [{ timing: 'failed', effects: [forEachPoint(takeHorror(1))] }],
+      },
+    },
+    hardExpert: {},
+  };
+
+  it.each<{ answer: string; outcome: SkillTestOutcome; margin?: number; horror: number }>([
+    { answer: 'a fail by 3', outcome: 'fail', margin: 3, horror: 3 },
+    { answer: 'a fail without a margin, counted as by 1', outcome: 'fail', horror: 1 },
+    { answer: 'a pass by 2', outcome: 'pass', margin: 2, horror: 0 },
+  ])(
+    'makes alice take $horror horror for the elder thing on $answer',
+    ({ outcome, margin, horror }) => {
+      const after = afterAnsweredTest(aliceTested.withReferenceCard(perPoint), {
+        investigator: alice,
+        card: dread,
+        outcome,
+        revealed: ['elderThing'],
+        ...(margin === undefined ? {} : { margin }),
+      });
+
+      expect(tokensOf(after, alice).horror).toBe(horror);
+    },
+  );
 });

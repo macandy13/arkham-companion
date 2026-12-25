@@ -9,17 +9,18 @@ import {
   neighbours,
   placeDoomOnAgenda,
   placeTokens,
+  removeTokens,
   scenario,
   PlayTable,
   skillTestSuggestion,
   type CampaignLog,
   type CardCode,
-  type TokenHolder,
   type Difficulty,
   type GameState,
   type InstanceId,
   type ResolutionId,
   type ScenarioContext,
+  type SkillTestResult,
 } from '@arkham/engine';
 import {
   campaignMember,
@@ -494,17 +495,10 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
     });
     const southside = table.state.investigators[0]!.locationId!;
     // A move of no tokens is refused, and the setup may have left Southside without breaches.
-    const place = (
-      token: 'breach' | 'doom',
-      amount: number,
-      from: TokenHolder,
-      to: TokenHolder,
-    ) => {
-      if (amount > 0) table.play({ type: 'MoveTokens', token, amount, from, to });
-    };
-    place('breach', table.state.cards[southside]?.tokens.breach ?? 0, { card: southside }, 'pool');
-    place('breach', breaches, 'pool', { card: southside });
-    place('doom', doom, 'pool', { card: southside });
+    const setAside = table.state.cards[southside]?.tokens.breach ?? 0;
+    if (setAside > 0) table.play(removeTokens(southside, 'breach', setAside));
+    if (breaches > 0) table.play(placeTokens(southside, 'breach', breaches));
+    if (doom > 0) table.play(placeTokens(southside, 'doom', doom));
     return { table, southside };
   }
 
@@ -516,7 +510,7 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
     ({ difficulty, value }) => {
       const { table, southside } = tankInSouthside({ difficulty, breaches: 2, doom: 1 });
       const test = {
-        investigatorId: table.state.investigators[0]!.id,
+        investigatorId: investigatorId('tank'),
         skill: 'intellect',
         difficulty: 2,
         locationId: southside,
@@ -549,6 +543,41 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
       expect(table.state.cards[southside]?.tokens.breach).toBe(after);
     },
   );
+
+  it.each<{ answer: string; result: SkillTestResult; left: number }>([
+    { answer: 'fails by 1', result: { failedBy: 1 }, left: 2 },
+    { answer: 'fails by 3', result: { failedBy: 3 }, left: 0 },
+    { answer: 'fails by 5, more than the act holds', result: { failedBy: 5 }, left: 0 },
+    { answer: 'passes', result: 'pass', left: 3 },
+  ])(
+    'leaves $left of the 3 breaches on act 1 as the tablet comes out of an investigation that $answer',
+    ({ result, left }) => {
+      const { table } = tankInSouthside({ difficulty: 'standard', breaches: 0, doom: 0 });
+      const act = table.state.act.current!;
+      table.play(placeTokens(act, 'breach', 3));
+
+      table.investigate(investigatorId('tank'), { result: 'open' });
+      table.resolveTest(result, { revealed: ['tablet'] });
+
+      expect(table.state.cards[act]?.tokens.breach ?? 0).toBe(left);
+    },
+  );
+
+  it('takes the breaches off act 1 in one removal of 3 as the tablet comes out of an investigation that fails by 3', () => {
+    const { table } = tankInSouthside({ difficulty: 'standard', breaches: 0, doom: 0 });
+    const act = table.state.act.current!;
+    table.play(placeTokens(act, 'breach', 3));
+    const before = table.events.length;
+
+    table.investigate(investigatorId('tank'), { result: 'open' });
+    table.resolveTest({ failedBy: 3 }, { revealed: ['tablet'] });
+
+    expect(
+      table.events
+        .slice(before)
+        .filter((event) => event.type === 'TokensChanged' && event.token === 'breach'),
+    ).toEqual([expect.objectContaining({ delta: -3 })]);
+  });
 
   it.each<{ result: 'pass' | 'fail'; placed: number }>([
     { result: 'fail', placed: 1 },

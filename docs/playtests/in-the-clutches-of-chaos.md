@@ -1,7 +1,7 @@
 # Playtest: In the Clutches of Chaos
 
 A checklist for playing _In the Clutches of Chaos_ (scenario VII of _The Circle Undone_) and Interlude IV, _Twist of Fate_, at the table with the app, from the setup in Southside to the tally marks of "the path winds before you".
-It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app picks Anette Mason's or Carl Sanford's version from the log, one of the two versions of each of six neighbourhoods at random and the setup's breaches by the player count, and runs the agenda's breaches instead of doom with every incursion, act 1's hand-on of its breaches and its boss's spawn, act 2's objective, the enemies' printed values and keywords, the rounds, the resolutions with their question, the reference card's skull, cultist and elder thing, and the interlude. Act 1's forced spend-and-advance, the tablet's breach removal, the locations' fast abilities and actions (South Church's resign runs in the app), the bosses' abilities, the spawns on the most or fewest breaches and every treachery of the scenario's own sets are done by hand (follow-up #2317). Note what felt fiddly, so the automation picks the right cards first.
+It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app picks Anette Mason's or Carl Sanford's version from the log, one of the two versions of each of six neighbourhoods at random and the setup's breaches by the player count, and runs the agenda's breaches instead of doom with every incursion, act 1's hand-on of its breaches and its boss's spawn, act 2's objective, the enemies' printed values and keywords, the rounds, the resolutions with their question, the reference card's tokens, and the interlude. Act 1's forced spend-and-advance, the locations' fast abilities and actions (South Church's resign runs in the app), the bosses' abilities, the spawns on the most or fewest breaches and every treachery of the scenario's own sets are done by hand (follow-up #2317). Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -47,7 +47,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 **Chaos tokens**
 
 - [ ] The tablet and elder thing show -2/-3 on Easy and Standard, -3/-4 on Hard and Expert; the skull counts the doom and breaches on your location (1 more on Hard and Expert).
-- [ ] The cultist reveals another token and places 1 breach on your location while it holds fewer than 3; a failed test with the elder thing places 1 breach on a random location. The tablet's removal of breaches from the act is done by hand.
+- [ ] The cultist reveals another token and places 1 breach on your location while it holds fewer than 3; a failed test with the elder thing places 1 breach on a random location. A failed test with the tablet removes 1 breach from the act for each point it failed by.
 
 **The end**
 

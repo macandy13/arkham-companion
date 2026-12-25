@@ -274,6 +274,7 @@ export {
   placeRandomKey,
   placeBreachesOn,
   placeBreachesAtRandom,
+  removeBreachesFromCurrentAct,
   resolveIncursion,
   disengageFromEachEnemy,
   engageReadyEnemies,

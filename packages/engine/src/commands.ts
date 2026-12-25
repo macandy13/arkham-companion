@@ -821,6 +821,7 @@ export type ReleaseChaosToken = { type: 'ReleaseChaosToken'; token: ChaosToken }
 export type TokenHolder =
   | 'pool'
   | 'currentAgenda'
+  | 'currentAct'
   | { card: InstanceId }
   | { investigator: InvestigatorId }
   | { locationOf: InvestigatorId };
