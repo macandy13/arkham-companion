@@ -1,3 +1,4 @@
+import { handlePlaceBreachesAtRandom, handleResolveIncursion } from './breaches';
 import { handleGiveKeys, handleMoveKey, handlePlaceRandomKey, handleTakeKeys } from './handle_keys';
 import { handleModify } from './lasting_modifiers';
 import type { EngineContext } from './cards';
@@ -344,6 +345,8 @@ const COMMAND_SPECS: CommandSpecs = {
   ShuffleScenarioDeck: { handle: (_ctx, state, cmd) => handleShuffleScenarioDeck(state, cmd) },
   MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd) },
   PlaceRandomKey: { handle: (_ctx, state, cmd) => handlePlaceRandomKey(state, cmd) },
+  PlaceBreachesAtRandom: { handle: handlePlaceBreachesAtRandom },
+  ResolveIncursion: { handle: handleResolveIncursion },
   TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd) },
   GiveKeys: { handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd), provokes: asAction },
   EngageReadyEnemies: { handle: readyEnemyEngagements },

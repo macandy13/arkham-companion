@@ -12,6 +12,8 @@ import { tellTheLodge } from '../the_secret_name/intro';
 import { theSecretName } from '../the_secret_name/scenario';
 import { theWagesOfSin } from '../the_wages_of_sin/scenario';
 import { forTheGreaterGood } from '../for_the_greater_good/scenario';
+import { theInnerCircle } from './inner_circle';
+import { thePointOfNoReturn } from './point_of_no_return';
 import { thePriceOfProgress } from './price_of_progress';
 import { CIRCLE_STORY } from './story';
 
@@ -84,7 +86,13 @@ export const theCircleUndone: CampaignDefinition = {
     forTheGreaterGood.id,
   ],
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
-  interludes: [chooseYourFate, thePriceOfProgress, tellTheLodge],
+  interludes: [
+    chooseYourFate,
+    thePriceOfProgress,
+    tellTheLodge,
+    theInnerCircle,
+    thePointOfNoReturn,
+  ],
   log: {
     notes: [
       CIRCLE_STORY.acceptedYourFate,
@@ -105,6 +113,10 @@ export const theCircleUndone: CampaignDefinition = {
       CIRCLE_STORY.guardianOfTheTrapEmerged,
       CIRCLE_STORY.guardianOfTheTrapEmergedAndWasDefeated,
       CIRCLE_STORY.discoveredHowToOpenThePuzzleBox,
+      CIRCLE_STORY.inductedIntoTheInnerCircle,
+      CIRCLE_STORY.keptTheirMementosHidden,
+      CIRCLE_STORY.sidedWithTheLodge,
+      CIRCLE_STORY.sidedWithTheCoven,
     ],
     sheets: [
       { kind: 'nameList', record: CIRCLE_STORY.mementosDiscovered },

@@ -23,6 +23,22 @@ test('the resolution of a game its only investigator lost to horror', async ({ p
   await expect(page.getByRole('dialog', { name: 'The scenario is over' })).toBeVisible();
 });
 
+test('what the resolution writes into the log, the jobs at the table to tick off', async ({
+  page,
+  pictureOf,
+}) => {
+  const dialog = page.locator('#resolution');
+  pictureOf(dialog);
+  await startCampaign(page, 'Fake Seeker');
+  await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
+  await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
+  await dialog.getByRole('button', { name: 'Next' }).click();
+
+  await expect(
+    dialog.getByRole('group', { name: 'At the table' }).getByRole('checkbox'),
+  ).not.toHaveCount(0);
+});
+
 test('the setup preview of The Midnight Masks', async ({ page }) => {
   await startCampaign(page, 'Fake Seeker');
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();

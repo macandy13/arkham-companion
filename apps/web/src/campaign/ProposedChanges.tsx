@@ -12,6 +12,7 @@ import {
 } from '@arkham/engine';
 import { scenarioCardName } from '../scenarios/scenarioCatalog';
 import { ChoiceRows } from '../screens/ChoiceRows';
+import { TaskRows } from '../screens/TaskRows';
 import { flagNoteKey } from './CampaignSheets';
 import { SupplyShopPicker } from './SupplyShopPicker';
 
@@ -22,7 +23,7 @@ const GROUPS: readonly ChangeGroup[] = ['notes', 'investigators', 'chaosBag', 'a
 
 /**
  * What a resolution or an interlude would write into the campaign log, grouped like the log page,
- * with the steps the players do at the table. A `choice` (a defeat by damage and horror at once,
+ * with the steps the players do at the table as rows to tick off (`TaskRows`, MF.4e). A `choice` (a defeat by damage and horror at once,
  * a story card one of several investigators earns) asks the players to pick: `picks` holds the
  * option picked for each, by the change's index, the first until they pick (`confirmedCommands`).
  * An investigator's supply shop (an interlude's `supplyShop`) asks what they buy: `shopPicks`
@@ -57,36 +58,46 @@ export function ProposedChanges({
     return (
       <section key={group} aria-labelledby={`${idPrefix}-${group}`}>
         <h3 id={`${idPrefix}-${group}`}>{t(`resolution.groups.${group}`)}</h3>
-        <ul>
-          {inGroup.length === 0 && <li>{t('resolution.noChange')}</li>}
-          {inGroup.map(({ change, index }) => (
-            <li key={index}>
-              {change.kind === 'byHand' && t(change.textKey)}
-              {change.kind === 'command' && describe(change.command)}
-              {change.kind === 'supplyShop' && (
-                <SupplyShopPicker
-                  name={nameOf(change.code)}
-                  shop={change.shop}
-                  points={change.points}
-                  picks={shopPicks.get(index) ?? {}}
-                  onPicks={(next) => onShopPicks(index, next)}
-                />
-              )}
-              {change.kind === 'choice' && (
-                <ChoiceRows
-                  legend={t('resolution.pickOne')}
-                  name={`${idPrefix}-choice-${index}`}
-                  rows={change.options.map((option, optionIndex) => ({
-                    key: optionIndex,
-                    label: describe(option),
-                  }))}
-                  picked={picks.get(index) ?? 0}
-                  onPick={(optionIndex) => onPick(index, optionIndex)}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
+        {group === 'atTheTable' ? (
+          // The steps the players do at the table are jobs there, in the look of every other.
+          <TaskRows
+            label={t(`resolution.groups.${group}`)}
+            tasks={inGroup.flatMap(({ change }) =>
+              change.kind === 'byHand' ? [{ kind: 'effect', text: t(change.textKey) }] : [],
+            )}
+          />
+        ) : (
+          <ul>
+            {inGroup.length === 0 && <li>{t('resolution.noChange')}</li>}
+            {inGroup.map(({ change, index }) => (
+              <li key={index}>
+                {change.kind === 'byHand' && t(change.textKey)}
+                {change.kind === 'command' && describe(change.command)}
+                {change.kind === 'supplyShop' && (
+                  <SupplyShopPicker
+                    name={nameOf(change.code)}
+                    shop={change.shop}
+                    points={change.points}
+                    picks={shopPicks.get(index) ?? {}}
+                    onPicks={(next) => onShopPicks(index, next)}
+                  />
+                )}
+                {change.kind === 'choice' && (
+                  <ChoiceRows
+                    legend={t('resolution.pickOne')}
+                    name={`${idPrefix}-choice-${index}`}
+                    rows={change.options.map((option, optionIndex) => ({
+                      key: optionIndex,
+                      label: describe(option),
+                    }))}
+                    picked={picks.get(index) ?? 0}
+                    onPick={(optionIndex) => onPick(index, optionIndex)}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     );
   });

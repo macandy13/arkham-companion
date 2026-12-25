@@ -16,6 +16,7 @@ import { CardDialog } from './CardDialog';
 import { ScenarioFace } from './ScenarioFace';
 import { ScenarioActions } from './ScenarioActions';
 import { ScenarioCounterRows } from './ScenarioCounters';
+import { ScenarioKeys } from './ScenarioKeys';
 import { HandWrittenLog } from './HandWrittenLog';
 import { CardStats } from './CardStats';
 
@@ -99,7 +100,8 @@ export function ScenarioStatus({
  * - "Scenario" and the side the game's difficulty plays with as the kicker, its name as the title;
  * - on the page the cards set aside and the victory points so far (`BoardView.victoryPoints`);
  * - one row per symbol token at the page's print size, the token beside its printed text, since
- *   on the card they stay too small to read on a tablet.
+ *   on the card they stay too small to read on a tablet, then a row per key with where it is
+ *   (`ScenarioKeys`, MC8.12b);
  * - the scenario's named counters among those values, each changed in its − / + bubble
  *   (`ScenarioCounterRows`, MH.7d);
  * - in a campaign game, the lines and tallies the players write in the campaign log
@@ -158,6 +160,7 @@ function ScenarioDetails({
         <ScenarioCounterRows board={board} />
       </CardStats>
       {reference && <ReferenceRows reference={reference} printed={printed} />}
+      <ScenarioKeys board={board} />
       <HandWrittenLog board={board} />
       <ScenarioActions board={board} />
     </CardDialog>
