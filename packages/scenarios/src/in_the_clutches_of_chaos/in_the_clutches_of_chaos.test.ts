@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachedTo,
   campaign,
   cardDbWith,
   emptyState,
@@ -9,6 +10,7 @@ import {
   instanceId,
   investigatorId,
   neighbours,
+  newGame,
   placeDoomOnAgenda,
   placeTokens,
   removeTokens,
@@ -25,7 +27,9 @@ import {
   type SkillTestResult,
 } from '@arkham/engine';
 import {
+  answer,
   campaignMember,
+  cardIn,
   codesIn,
   investigators,
   investigatorSeats,
@@ -44,6 +48,7 @@ import {
   clutchesOfChaosResolutions,
   CLUTCHES_OF_CHAOS_SETS,
   inTheClutchesOfChaos,
+  PRIMORDIAL_GATEWAY_DECISION,
   theCircleUndone,
   unionAndDisillusion,
 } from '../index';
@@ -482,6 +487,37 @@ describe('In the Clutches of Chaos resolutions', () => {
 
     expect(recordedBy(proposal)).toEqual([CIRCLE_STORY.doomDrawsEverCloser]);
   });
+});
+
+describe('Primordial Gateway', () => {
+  const alice = investigatorId('alice');
+  const southside = instanceId('southside');
+  const gateway = instanceId('gateway');
+
+  const skillTests = [
+    { skill: 'intellect', outcome: 'pass', zone: { kind: 'encounterDiscard' } },
+    { skill: 'willpower', outcome: 'fail', zone: attachedTo(southside) },
+  ] as const;
+
+  it.each([...skillTests])(
+    'tests $skill (4) for alice at the gateway in Southside and is $zone.kind after a $outcome',
+    ({ skill, outcome, zone }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(southside, cardIn(ctx.cards, codes.southside), { revealed: true })
+          .withInvestigator(alice, { locationId: southside })
+          .withCard(gateway, cardIn(ctx.cards, codes.primordialGateway), attachedTo(southside))
+          .withTurnOf(alice),
+      );
+      table.useCardAction(alice, gateway);
+      table.play(answer(PRIMORDIAL_GATEWAY_DECISION, skill));
+      expect(table.state.pending).toMatchObject([{ skillTest: { skill, difficulty: 4 } }]);
+
+      table.resolveTest(outcome);
+
+      expect(table.state.cards[gateway]?.zone).toEqual(zone);
+    },
+  );
 });
 
 describe('In the Clutches of Chaos reference card', () => {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachedTo,
   blankLocation,
+  blankTreachery,
   execute,
   instanceId,
   investigatorId,
@@ -8,7 +10,7 @@ import {
   setAside,
   type PickedAtRandom,
 } from './index';
-import { rejectionFrom } from '../test/utils';
+import { rejectionFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -85,5 +87,43 @@ describe('PickAtRandom', () => {
     const { context, state } = threeSetAside.start();
 
     expect(rejectionFrom(context, state, { type: 'PickAtRandom', among })).toEqual(rejection);
+  });
+});
+
+describe('AttachAtRandom', () => {
+  const study = instanceId('study');
+  const gate = instanceId('gate');
+  const gateInHall = instanceId('gate_in_hall');
+  const gateInStudy = instanceId('gate_in_study');
+  /** A treachery that attaches to a random location, at most one copy per location. */
+  const gateCard = blankTreachery('gate', { limit: 'onePerLocation' });
+
+  it('attaches only to the location without a copy of the card yet', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'))
+      .withLocation(study, blankLocation('study'))
+      .withLocation(attic, blankLocation('attic'))
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(gateInHall, gateCard, attachedTo(hall))
+      .withCard(gateInStudy, gateCard, attachedTo(study))
+      .withCard(gate, gateCard, { kind: 'encounterDeck' })
+      .start();
+
+    const after = stateAfter(context, state, { type: 'AttachAtRandom', cardId: gate });
+
+    expect(after.cards[gate]!.zone).toEqual(attachedTo(attic));
+  });
+
+  it('does nothing when every location already holds a copy', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'))
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(gateInHall, gateCard, attachedTo(hall))
+      .withCard(gate, gateCard, { kind: 'encounterDeck' })
+      .start();
+
+    const after = stateAfter(context, state, { type: 'AttachAtRandom', cardId: gate });
+
+    expect(after.cards[gate]!.zone).toEqual({ kind: 'encounterDeck' });
   });
 });

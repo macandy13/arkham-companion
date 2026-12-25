@@ -74,7 +74,7 @@ export const CLUTCHES_OF_CHAOS_SETS = {
 } as const;
 
 /** Id of the question which skill Primordial Gateway's action tests: intellect or willpower. */
-const PRIMORDIAL_GATEWAY_DECISION = decisionId('inTheClutchesOfChaos.primordialGateway');
+export const PRIMORDIAL_GATEWAY_DECISION = decisionId('inTheClutchesOfChaos.primordialGateway');
 
 /** ArkhamDB card codes of the cards In the Clutches of Chaos's definition refers to by name. */
 export const CLUTCHES_OF_CHAOS_CODES = {
@@ -90,6 +90,7 @@ export const CLUTCHES_OF_CHAOS_CODES = {
   frenchHillTwo: cardCode('05291'),
   rivertown: cardCode('05292'),
   rivertownTwo: cardCode('05293'),
+  primordialGateway: cardCode('05307'),
   southside: cardCode('05294'),
   southsideTwo: cardCode('05295'),
   uptown: cardCode('05296'),
@@ -361,7 +362,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '05307',
+    code: codes.primordialGateway,
     name: 'Primordial Gateway',
     traits: ['Power'],
     quantity: 2,

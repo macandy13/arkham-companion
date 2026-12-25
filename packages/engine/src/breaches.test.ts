@@ -353,8 +353,8 @@ describe('a treachery attached to a random location, which it fills up to 3 brea
     abilities: [whenRevealed(attachAtRandom(), placeBreachesOn(thisLocation(), { upTo: 3 }))],
   });
 
-  it('attaches to the location picked at random and brings it from 1 breach to 3', () => {
-    const { context, state } = arkham({ rivertown: 1, southside: 1, frenchHill: 1 })
+  it('attaches to the one of the 4 locations picked at random and fills it up to 3 breaches', () => {
+    const { context, state } = arkham()
       .withCard(gateway, gatewayTreachery, { kind: 'encounterDeck' })
       .start();
 
@@ -367,7 +367,7 @@ describe('a treachery attached to a random location, which it fills up to 3 brea
       event.type === 'PickedAtRandom' && 'card' in event.picked ? [event.picked.card] : [],
     );
     expect(after.cards[gateway]!.zone).toEqual(attachedTo(host!));
-    expect(after.cards[host!]!.tokens.breach).toBe(3);
+    expect(after.cards[host!]!.tokens).toEqual({ breach: 3 });
   });
 
   it.each([
