@@ -1035,6 +1035,21 @@ test('the skull key on the Hallway’s foot, the cultist key beside the Ghoul Pr
   ).toBeVisible();
 });
 
+test('the Hallway’s details on Roland Banks’ turn, the skull key on it to take without an action', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Keys placed', keysPlacedExport('Keys placed'));
+
+  await page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Hallway' }).click();
+
+  const details = page
+    .getByRole('dialog', { name: 'Hallway' })
+    .or(page.getByRole('region', { name: 'Hallway' }));
+  await expect(
+    details.getByRole('button', { name: 'Take the keys here, no action' }),
+  ).toBeEnabled();
+});
+
 test('the scenario page listing where each key is: set aside, on a card or with Roland Banks', async ({
   page,
   isMobile,
@@ -1047,8 +1062,9 @@ test('the scenario page listing where each key is: set aside, on a card or with 
 
   const card = page.getByRole('dialog', { name: 'The Gathering' });
   await expect(
-    card.getByRole('list', { name: 'Keys' }).getByText('Tablet key: controlled by Roland Banks'),
+    card.getByRole('region', { name: 'Keys' }).getByText('controlled by Roland Banks'),
   ).toBeInViewport();
+  await expect(card.getByRole('button', { name: 'Move the Elder Thing key to' })).toBeVisible();
 });
 
 test(

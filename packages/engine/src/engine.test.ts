@@ -15,6 +15,8 @@ import {
   investigatorId,
   mapId,
   mapLocations,
+  isSetupByHandStep,
+  PlayTable,
   newGame,
   emptyState,
   zoneKey,
@@ -261,6 +263,19 @@ describe('StartScenario', () => {
       expect(done.pending).toEqual([]);
       expect(done.cards).toEqual(asked.cards);
       expect(done.investigators).toEqual(asked.investigators);
+    });
+
+    it('is told apart from other decisions on the board, as a setup step done at the table', () => {
+      const [asked] = PlayTable.start(aliceInStudy.withSetupByHand([pastMidnight])).board.decisions;
+
+      expect(asked && isSetupByHandStep(asked)).toBe(true);
+    });
+
+    it.each([
+      { choice: 'a question with Done and Cancel', options: ['Done', 'Cancel'] },
+      { choice: 'a question whose one option is its own label', options: ['Resolve'] },
+    ])('takes $choice for no setup step done at the table', ({ options }) => {
+      expect(isSetupByHandStep({ options })).toBe(false);
     });
   });
 });

@@ -21,6 +21,7 @@ import {
   investigatorCode,
   investigatorId,
   mapId,
+  moveKey,
   newGame,
   placeLocationInFrontOf,
   placeTokens,
@@ -28,6 +29,7 @@ import {
   resignAction,
   setAside,
   takeDamage,
+  type Key,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import type { InvestigatorClass } from '@arkham/carddata';
@@ -2446,6 +2448,104 @@ describe('MapBoard', () => {
 
       expect(table.board.investigator(alder)).toMatchObject({ clues: 1, actions: 3 });
       expect(details('study')).toBeTruthy();
+    });
+
+    describe('the keys on a location and in alder’s hands', () => {
+      const bea = investigatorId('bea');
+      /** Alder's turn at the hallway, which has no clues, with bea there too and `keys` set aside. */
+      const aldersTurnWithKeys = (keys: readonly Key[]) =>
+        PlayTable.start(
+          house
+            .withInvestigator(alder, { locationId: hallway })
+            .withInvestigator(bea, { locationId: hallway })
+            .withSetAsideKeys(keys)
+            .withTurnOf(alder),
+        );
+
+      it('gives alder the skull key on the hallway, without an action', async () => {
+        const table = aldersTurnWithKeys(['skull']);
+        table.play(moveKey('skull', { kind: 'card', cardId: hallway }));
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        tapOnce(tile('hallway'));
+
+        tap('Take the keys here, no action');
+        await act(async () => {});
+
+        expect(table.board.investigator(alder)).toMatchObject({ keys: ['skull'], actions: 3 });
+      });
+
+      it('offers the skull key on the study, which still has 2 clues, but turns it off', () => {
+        const table = PlayTable.start(
+          house
+            .withInvestigator(alder, { locationId: study })
+            .withSetAsideKeys(['skull'])
+            .withTurnOf(alder),
+        );
+        table.play(moveKey('skull', { kind: 'card', cardId: study }));
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        tapOnce(tile('study'));
+
+        expect(
+          screen.getByRole('button', { name: 'Take the keys here, no action' }),
+        ).toHaveProperty('disabled', true);
+      });
+
+      it('lets alder give the skull key to bea for an action', async () => {
+        const table = aldersTurnWithKeys(['skull']);
+        table.play(moveKey('skull', { kind: 'investigator', investigatorId: alder }));
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        tapOnce(tile('hallway'));
+
+        tap('Give your keys to bea · 1 action');
+        await act(async () => {});
+
+        expect(table.board.investigator(bea).keys).toEqual(['skull']);
+        expect(table.board.investigator(alder).actions).toBe(2);
+      });
+
+      it('lets alder give bea the skull and tablet keys of the three he holds, for one action', async () => {
+        const table = aldersTurnWithKeys(['skull', 'cultist', 'tablet']);
+        for (const key of ['skull', 'cultist', 'tablet'] as const)
+          table.play(moveKey(key, { kind: 'investigator', investigatorId: alder }));
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        tapOnce(tile('hallway'));
+
+        tap('Ways to give keys');
+        tap('Give the Skull key and Tablet key to bea · 1 action');
+        await act(async () => {});
+
+        expect(table.board.investigator(bea).keys).toEqual(['skull', 'tablet']);
+        expect(table.board.investigator(alder)).toMatchObject({ keys: ['cultist'], actions: 2 });
+      });
+
+      it('offers bea no giving of her skull key on alder’s turn', () => {
+        const table = aldersTurnWithKeys(['skull']);
+        table.play(moveKey('skull', { kind: 'investigator', investigatorId: bea }));
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        tapOnce(tile('hallway'));
+
+        expect(screen.queryByRole('button', { name: /^Give/ })).toBeNull();
+      });
     });
   });
 

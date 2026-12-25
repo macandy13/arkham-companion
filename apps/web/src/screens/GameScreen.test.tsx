@@ -869,7 +869,12 @@ describe('GameScreen on the Cosmos', () => {
       </MemoryRouter>,
     );
     await screen.findByRole('heading', { name: 'Setup' });
-    await doneWithOpeningHands();
+    // The opening hands share the "At the table" title with the setup the players lay out by hand.
+    const openingHands = (await screen.findAllByRole('dialog', { name: 'At the table' })).find(
+      (dialog) => dialog.textContent?.includes('opening hand'),
+    );
+    if (!openingHands) throw new Error('no dialog asks for the opening hands');
+    fireEvent.click(within(openingHands).getByRole('button', { name: 'Done' }));
     const { actions } = store.getState();
     // The empty space and the path's winding are laid out at the table before play.
     await actions.answer('setup by hand done');
