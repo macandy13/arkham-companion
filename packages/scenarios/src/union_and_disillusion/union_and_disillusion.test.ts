@@ -9,6 +9,7 @@ import {
   type CampaignLog,
   type CardCode,
   type GameState,
+  type ProposedChange,
   type ResolutionId,
   type ScenarioOutcome,
   type ScenarioContext,
@@ -511,7 +512,7 @@ describe("Union and Disillusion's agendas advancing", () => {
 });
 
 describe('Union and Disillusion resolutions', () => {
-  type Changes = ReturnType<typeof campaign.proposeResolution>;
+  type Changes = readonly ProposedChange[] | undefined;
   /** The story keys the changes record. */
   const recordedIn = (changes: Changes) =>
     (changes ?? []).flatMap((change) =>
@@ -547,12 +548,6 @@ describe('Union and Disillusion resolutions', () => {
     byHand: string[];
   }>([
     {
-      ending: UNION_AND_DISILLUSION_RESOLUTIONS.bindingRite,
-      records: [],
-      endsCampaign: false,
-      byHand: ['isSanfordGood'],
-    },
-    {
       ending: UNION_AND_DISILLUSION_RESOLUTIONS.lodgeWins,
       records: [CIRCLE_STORY.trueWorkOfTheLodgeHasBegun],
       endsCampaign: true,
@@ -580,6 +575,80 @@ describe('Union and Disillusion resolutions', () => {
         endsCampaign,
         byHand,
       ]);
+    },
+  );
+
+  /** What Resolution 1 proposes for a game whose log holds `story`, with `answers` given. */
+  function bindingRiteWith(story: CampaignLog['story'], answers: readonly number[]) {
+    const ended = runFrom(ctx, started({ story }), [
+      { type: 'EndScenario', resolution: UNION_AND_DISILLUSION_RESOLUTIONS.bindingRite },
+    ]).state;
+    return campaign.askResolution(
+      ctx,
+      ended,
+      unionAndDisillusionResolutions,
+      resolution(UNION_AND_DISILLUSION_RESOLUTIONS.bindingRite),
+      answers,
+    );
+  }
+
+  it('asks investigators inducted into the Inner Circle and not deceiving the Lodge whether Carl Sanford is good', () => {
+    const story = logWith([CIRCLE_STORY.inductedIntoTheInnerCircle]);
+
+    expect(bindingRiteWith(story, [])).toEqual({
+      kind: 'question',
+      question: {
+        questionKey: 'scenario.unionAndDisillusion.resolution.isSanfordGood.question',
+        options: [
+          'scenario.unionAndDisillusion.resolution.isSanfordGood.yes',
+          'scenario.unionAndDisillusion.resolution.isSanfordGood.no',
+        ],
+      },
+    });
+  });
+
+  it.each<{
+    log: string;
+    story: CampaignLog['story'];
+    answers: number[];
+    records: string[];
+    endsCampaign: boolean;
+  }>([
+    {
+      log: 'inducted, not deceiving, answering "Yes"',
+      story: logWith([CIRCLE_STORY.inductedIntoTheInnerCircle]),
+      answers: [0],
+      records: [CIRCLE_STORY.trueWorkOfTheLodgeHasBegun],
+      endsCampaign: true,
+    },
+    {
+      log: 'inducted, not deceiving, answering "No"',
+      story: logWith([CIRCLE_STORY.inductedIntoTheInnerCircle]),
+      answers: [1],
+      records: [CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse],
+      endsCampaign: false,
+    },
+    {
+      log: 'inducted and deceiving the Lodge, not asked',
+      story: logWith([CIRCLE_STORY.inductedIntoTheInnerCircle, CIRCLE_STORY.deceivingTheLodge]),
+      answers: [],
+      records: [CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse],
+      endsCampaign: false,
+    },
+    {
+      log: 'not inducted, not asked',
+      story: logWith([CIRCLE_STORY.sidedWithTheLodge]),
+      answers: [],
+      records: [CIRCLE_STORY.carlSanfordPossessesTheSecretsOfTheUniverse],
+      endsCampaign: false,
+    },
+  ])(
+    'Resolution 1 records $records, ending the campaign: $endsCampaign, $log',
+    ({ story, answers, records, endsCampaign }) => {
+      const proposal = bindingRiteWith(story, answers);
+      const changes = proposal?.kind === 'changes' ? proposal.changes : undefined;
+
+      expect([recordedIn(changes), endsTheCampaign(changes)]).toEqual([records, endsCampaign]);
     },
   );
 

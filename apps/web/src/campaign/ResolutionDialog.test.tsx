@@ -86,11 +86,16 @@ function renderDialog(
 
 /** The dialog with only the resolution `game` reached, whose `changes` it shows after "Next". */
 function renderChanges(game: GameState, changes: readonly ProposedChange[], failed = false) {
-  const rendered = renderDialog(game, [{ outcome: campaign.gameOutcome(game), changes }], {
+  const rendered = renderDialog(game, [writing(campaign.gameOutcome(game), changes)], {
     failed,
   });
   fireEvent.click(screen.getByRole('button', { name: 'Next' }));
   return rendered;
+}
+
+/** A resolution that asks nothing and writes `changes`. */
+function writing(outcome: ScenarioOutcome, changes: readonly ProposedChange[]): ResolutionOption {
+  return { outcome, propose: () => ({ kind: 'changes', changes }) };
 }
 
 const r1 = { kind: 'resolution', id: resolutionId('R1') } as const;
@@ -271,8 +276,8 @@ describe('ResolutionDialog', () => {
 
   describe('when The Gathering ended with resolution 1', () => {
     const options: readonly ResolutionOption[] = [
-      { outcome: r1, changes: [{ kind: 'command', command: houseBurned }] },
-      { outcome: r2, changes: [{ kind: 'command', command: rolandXp }] },
+      writing(r1, [{ kind: 'command', command: houseBurned }]),
+      writing(r2, [{ kind: 'command', command: rolandXp }]),
     ];
 
     it('offers its resolutions, resolution 1 tagged as the one from the game', () => {
@@ -301,10 +306,59 @@ describe('ResolutionDialog', () => {
     });
   });
 
+  describe('when resolution 1 asks whether Carl Sanford is good, "Yes" burning the house and "No" giving Roland experience', () => {
+    const question = 'scenario.unionAndDisillusion.resolution.isSanfordGood';
+    const asking: ResolutionOption = {
+      outcome: r1,
+      propose: (answers) => {
+        if (answers.length === 0)
+          return {
+            kind: 'question',
+            question: {
+              questionKey: `${question}.question`,
+              options: [`${question}.yes`, `${question}.no`],
+            },
+          };
+        const command = answers[0] === 0 ? houseBurned : rolandXp;
+        return { kind: 'changes', changes: [{ kind: 'command', command }] };
+      },
+    };
+    const isSanfordGood = () =>
+      screen.getByRole('group', {
+        name: 'Anette asks whether you believe Carl Sanford will use this power for good.',
+      });
+
+    it('asks the question after the resolution is picked and writes the changes of the answer', () => {
+      const { onWrite } = renderDialog(gatheringEndedWith('R1'), [asking]);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+      expect(screen.getByRole('dialog', { name: 'The investigators must decide' })).toBeTruthy();
+      fireEvent.click(within(isSanfordGood()).getByRole('radio', { name: '“No.” (Resolution 3)' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Write into the log' }));
+
+      expect(onWrite).toHaveBeenCalledWith(r1, [rolandXp]);
+    });
+
+    it('takes the answer back on "Back", still picked, then goes back to the resolutions', () => {
+      renderDialog(gatheringEndedWith('R1'), [asking]);
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+      fireEvent.click(within(isSanfordGood()).getByRole('radio', { name: '“No.” (Resolution 3)' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(
+        within(isSanfordGood()).getByRole('radio', { name: '“No.” (Resolution 3)' }),
+      ).toHaveProperty('checked', true);
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(screen.getByRole('dialog', { name: 'The scenario is over' })).toBeTruthy();
+    });
+  });
+
   it('lists the steps of a standalone game and closes on "Done" without writing', () => {
     const { onWrite, onLater } = renderDialog(
       gatheringEndedWith('R1'),
-      [{ outcome: r1, changes: [upgradeDecks] }],
+      [writing(r1, [upgradeDecks])],
       { inCampaign: false },
     );
 
@@ -318,7 +372,7 @@ describe('ResolutionDialog', () => {
 
   it('leaves the game as it is on "Not yet"', () => {
     const { onWrite, onLater } = renderDialog(gatheringEndedWith('R1'), [
-      { outcome: r1, changes: [upgradeDecks] },
+      writing(r1, [upgradeDecks]),
     ]);
 
     fireEvent.click(screen.getByRole('button', { name: 'Not yet' }));

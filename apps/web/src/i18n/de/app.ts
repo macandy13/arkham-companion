@@ -1425,6 +1425,7 @@ export const appTexts = {
       },
     },
     over: 'Das Szenario ist vorbei',
+    decide: 'Die Ermittler müssen sich entscheiden',
     pickResolution:
       'Bestätigt die Auflösung oder wählt eine andere, wenn ihr das Ende anders gespielt habt.',
     standaloneTitle: 'Schritte der Auflösung',
