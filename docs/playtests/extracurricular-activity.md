@@ -23,10 +23,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Agenda 1, Quiet Halls; agenda 2, Dead of Night; agenda 3, The Beast Unleashed**
 
-- [ ] Agenda 1's back (advance straight to agenda 2b if The House Always Wins was completed) is done by hand: "Advance to…" agenda 2.
+- [ ] Agenda 1's back (1 horror for 5 or more cards in your discard pile, 2 for 10 or more; advance straight to agenda 2b if The House Always Wins was completed) is done by hand: "Advance to…" agenda 2.
 - [ ] Agenda 2's smaller hand size during the upkeep phase is done by hand.
-- [ ] Agenda 2 advancing puts the Dormitories into play (unless they are already) and spawns The Experiment in the Science Building, unless it is in play already.
-- [ ] Agenda 3's "instead" (doom on The Experiment and its move towards the Dormitories) and its objective (advance when The Experiment enters the Dormitories) are done by hand; advancing it ends the game with Resolution 4.
+- [ ] Agenda 2 advancing puts the Dormitories into play (unless they are already) and spawns The Experiment in the Science Building, unless it is in play already. An Experiment already in play moves 1 location toward the Dormitories by hand.
+- [ ] Agenda 3's "instead" (doom on The Experiment and its move towards the Dormitories) and its objective (advance when The Experiment enters the Dormitories) are done by hand; advancing it deals each investigator 3 horror (by hand) and ends the game with Resolution 4.
 
 **Act 1, After Hours; act 2, Rice's Whereabouts; act 3, Campus Safety**
 
@@ -42,7 +42,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Enemies and treacheries**
 
-- [ ] The Experiment has 7 + 3 per investigator health and Massive; its forced abilities are done by hand.
+- [ ] The Experiment has 7 + 3 per investigator health and Massive; its forced ability (ready in the enemy phase) is done by hand, and so is its objective before act 3 (advance to act 3b).
 - [ ] Each treachery waits on the "do this by hand" page.
 
 **The end**
