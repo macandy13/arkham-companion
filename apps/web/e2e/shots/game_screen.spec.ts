@@ -6,6 +6,7 @@ import {
   extraplanarVisionsExport,
   breachesOnHallwayExport,
   fogOnHallwayExport,
+  gatheringStartedForTwoExport,
   ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
   lockedDoorOnRivertownExport,
@@ -491,6 +492,26 @@ test("the upkeep's jobs at the table for Roland Banks: ready his cards, draw 1, 
     'Draw 1 card',
     'Discard down to your hand size of 8 cards',
   ]);
+});
+
+test('the opening hands at the table as The Gathering starts for Roland Banks and Daisy Walker', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'At the table' }));
+  await resumeImportedGame(page, 'Just set up', gatheringStartedForTwoExport('Just set up'));
+
+  const atTheTable = page.getByRole('dialog', { name: 'At the table' });
+  const openingHand = [
+    'Draw your opening hand of 5 cards set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
+    'Take a mulligan if you like set aside any of them, draw as many again, then shuffle them back',
+  ];
+  await expect(atTheTable.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText(
+    openingHand,
+  );
+  await expect(atTheTable.getByRole('group', { name: 'Daisy Walker' }).locator('label')).toHaveText(
+    openingHand,
+  );
 });
 
 test('Roland Banks’ willpower test before a token is drawn, the draw button in its place', async ({
