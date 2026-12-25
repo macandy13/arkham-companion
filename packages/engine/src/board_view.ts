@@ -684,6 +684,12 @@ export interface DecisionView extends ChoiceView {
    * option is not in `locations`, although its target is the location it connects to.
    */
   places?: Record<string, DecisionPlace>;
+  /**
+   * By option name, the card drawn from the Cosmos an option puts into play and whether its
+   * instruction can be followed now (`DecisionOption.cosmos`), so the screen lays the drawn cards
+   * out in a tray, each marked whether it connects or goes back.
+   */
+  cosmos?: Record<string, CosmosCardView>;
   /** For an attack of opportunity, the action that provoked it and waits until the attacks are answered. */
   provokedBy?: ProvokingActionView;
 }
@@ -2146,6 +2152,22 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
       option.place ? [[optionName(option), option.place]] : [],
     ),
   );
+  const cosmos = Object.fromEntries(
+    decision.options.flatMap((option) => {
+      const { target } = option;
+      return option.cosmos && target !== undefined && isCardTarget(state, target)
+        ? [
+            [
+              optionName(option),
+              {
+                card: cardFaceOf(ctx, state, requireCard(state.cards, target)),
+                connects: option.cosmos.connects,
+              },
+            ],
+          ]
+        : [];
+    }),
+  );
   const provokedBy =
     decision.prompt === attackPrompt('attackOfOpportunity')
       ? provokingAction(ctx, state)
@@ -2164,8 +2186,21 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...(Object.keys(followUps).length > 0 ? { followUps } : {}),
     ...recordIfAny('locations', locations),
     ...recordIfAny('places', places),
+    ...recordIfAny('cosmos', cosmos),
     ...(provokedBy ? { provokedBy } : {}),
   };
+}
+
+/** Whether an option's target names a card rather than an investigator. */
+function isCardTarget(state: GameState, target: InstanceId | InvestigatorId): target is InstanceId {
+  return target in state.cards;
+}
+
+/** A card drawn from the Cosmos that a decision offers (`DecisionView.cosmos`). */
+export interface CosmosCardView {
+  card: CardFaceView;
+  /** Whether its "Cosmos –" instruction can be followed now; one that can't goes back if chosen. */
+  connects: boolean;
 }
 
 /** Whether an option's target is a location in play rather than another card or an investigator. */
