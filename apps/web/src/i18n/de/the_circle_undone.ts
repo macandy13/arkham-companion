@@ -63,7 +63,7 @@ export const theCircleUndoneTexts = {
       },
       resolution: {
         isSanfordGood:
-          'Carl Sanford fragt: „Seht ihr es jetzt? Nur ich kann die Menschheit beschützen.“ Wenn die Ermittler in den Inneren Zirkel aufgenommen wurden und die Loge nicht täuschen, dürfen sie „Ja“ antworten: Wählt Auflösung 2. Sonst, oder wenn sie „Nein“ antworten, wählt Auflösung 3.',
+          'Carl Sanford fragt: „Seht ihr es jetzt? Nur ich kann die Menschheit beschützen.“ Wenn die Ermittler in den Inneren Kreis aufgenommen wurden und die Loge nicht täuschen, dürfen sie „Ja“ antworten: Wählt Auflösung 2. Sonst, oder wenn sie „Nein“ antworten, wählt Auflösung 3.',
         removeCultistTokens:
           'Falls Akt 3, Jenseits des Nebels (v. II), vorgerückt ist: Entfernt jeden [cultist]-Marker für den Rest der Kampagne aus dem Chaosbeutel.',
         removePuzzleBox:
@@ -90,7 +90,7 @@ export const theCircleUndoneTexts = {
         'your-fate': 'Die Tarot-Lesung',
         'the-price-of-progress': 'Der Preis des Fortschritts',
         'tell-the-lodge': 'Die Loge fragt nach den Hexen',
-        'the-inner-circle': 'Der Innere Zirkel',
+        'the-inner-circle': 'Der Innere Kreis',
         'the-point-of-no-return': 'Kein Zurück',
       },
       yourFate: {
@@ -169,7 +169,7 @@ export const theCircleUndoneTexts = {
         yes: 'Die Ermittler haben herausgefunden, wie man die Rätselkiste öffnet.',
       },
       inductedIntoTheInnerCircle: {
-        yes: 'Die Ermittler wurden in den Inneren Zirkel aufgenommen.',
+        yes: 'Die Ermittler wurden in den Inneren Kreis aufgenommen.',
       },
       keptTheirMementosHidden: { yes: 'Die Ermittler haben ihre Andenken versteckt gehalten.' },
       sidedWithTheLodge: { yes: 'Die Ermittler haben sich auf die Seite der Loge gestellt.' },
