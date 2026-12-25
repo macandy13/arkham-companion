@@ -208,6 +208,7 @@ export {
   clutchesOfChaosCardDefs,
   clutchesOfChaosCards,
   clutchesOfChaosOwnCardDefs,
+  PRIMORDIAL_GATEWAY_DECISION,
 } from './in_the_clutches_of_chaos/cards';
 export { ARKHAM_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
 export { clutchesOfChaosResolutions } from './in_the_clutches_of_chaos/resolutions';

@@ -535,6 +535,7 @@ export type AbilityCommand =
           | 'DiscardEncounterCardsUntil'
           | 'PlaceRandomKey'
           | 'PlaceBreachesAtRandom'
+          | 'AttachAtRandom'
           | 'ResolveIncursion'
           | 'ChangeScenarioCounter'
           | 'DrawCard'

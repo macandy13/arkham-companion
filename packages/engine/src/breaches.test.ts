@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply,
+  attachAtRandom,
+  attachedTo,
+  thisLocation,
   atLocation,
   blankEnemy,
   enemyWithMost,
@@ -341,6 +344,50 @@ describe('a breach on your location if it has none, then damage or horror by its
       ]);
     },
   );
+});
+
+describe('a treachery attached to a random location, which it fills up to 3 breaches', () => {
+  const gateway = instanceId('gateway');
+  /** "Attach to a random location. Place breaches on attached location until there are exactly 3." */
+  const gatewayTreachery = blankTreachery('gateway_treachery', {
+    abilities: [whenRevealed(attachAtRandom(), placeBreachesOn(thisLocation(), { upTo: 3 }))],
+  });
+
+  it('attaches to the one of the 4 locations picked at random and fills it up to 3 breaches', () => {
+    const { context, state } = arkham()
+      .withCard(gateway, gatewayTreachery, { kind: 'encounterDeck' })
+      .start();
+
+    const { events, state: after } = runFrom(context, state, [
+      encounterDraw(alice),
+      resolveRevelation('gateway'),
+    ]);
+
+    const [host] = events.flatMap((event) =>
+      event.type === 'PickedAtRandom' && 'card' in event.picked ? [event.picked.card] : [],
+    );
+    expect(after.cards[gateway]!.zone).toEqual(attachedTo(host!));
+    expect(after.cards[host!]!.tokens).toEqual({ breach: 3 });
+  });
+
+  it.each([
+    { held: 0, what: 'places 3' },
+    { held: 2, what: 'places 1' },
+    { held: 3, what: 'places none, so no incursion' },
+  ])('$what on the only location, holding $held breaches', ({ held }) => {
+    const { context, state } = newGame()
+      .withScenarioTokens(['breach'])
+      .withLocation(rivertown, blankLocation('rivertown'), { breaches: held })
+      .withInvestigator(alice, { locationId: rivertown })
+      .withCard(gateway, gatewayTreachery, { kind: 'encounterDeck' })
+      .start();
+
+    const after = stateAfter(context, state, encounterDraw(alice), resolveRevelation('gateway'));
+
+    expect(after.cards[gateway]!.zone).toEqual(attachedTo(rivertown));
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 3 });
+    expect(after.meta.incursions).toBeUndefined();
+  });
 });
 
 describe('PlaceBreachesAtRandom', () => {
