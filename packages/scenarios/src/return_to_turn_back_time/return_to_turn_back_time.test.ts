@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  boardView,
   cardDbWith,
   emptyState,
   encounterDeck,
@@ -11,11 +12,13 @@ import {
   investigatorId,
   nextToDeck,
   placeLocation,
+  playAreaOf,
   scenario,
   scenarioDeck,
   setAside,
   type Command,
   type GameState,
+  type InvestigatorId,
   type ScenarioContext,
 } from '@arkham/engine';
 import { answer, codesIn, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
@@ -25,6 +28,7 @@ import {
   returnToTurnBackTime,
   returnToTurnBackTimeCards,
   TEMPLE_RUINS,
+  TURN_BACK_TIME_CODES,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
@@ -107,7 +111,7 @@ describe('Return to Turn Back Time setup', () => {
     }
   });
 
-  it('shuffles Venomous Hate and the Temporal Hunters in instead of the Venom and Temporal Flux', () => {
+  it('shuffles Venomous Hate and the Temporal Hunters in instead of the Venom and Temporal Flux, and the treacheries the original exploration deck took', () => {
     const deck = namesIn(ctx.cards, started(), encounterDeck);
 
     expect(copiesOf(deck, 'Vengeful Serpent')).toBe(3);
@@ -115,6 +119,8 @@ describe('Return to Turn Back Time setup', () => {
     expect(copiesOf(deck, 'Tindalos Alpha')).toBe(2);
     expect(copiesOf(deck, 'Fang of Yig')).toBe(0);
     expect(copiesOf(deck, 'A Tear in Time')).toBe(0);
+    expect(copiesOf(deck, 'Ill Omen')).toBe(2);
+    expect(copiesOf(deck, 'Deep Dark')).toBe(3);
   });
 
   it('keeps the Return to scenario card next to the agenda deck', () => {
@@ -134,8 +140,11 @@ describe('Return to Turn Back Time acts with the new Chamber of Time', () => {
     expect(codesIn(state, setAside)).not.toContain(newVersion.chamberOfTime);
   });
 
-  it('spawns Yig in the new Chamber of Time as act 2 advances with Roland there', () => {
-    const state = stateAfter(
+  const relic = instanceId(`${TURN_BACK_TIME_CODES.relicOfAgesRepossessThePast}#1`);
+
+  /** The game at act 2, the new Chamber of Time in play and Roland in it. */
+  function rolandInTheChamber(): GameState {
+    return stateAfter(
       ctx,
       started(),
       advanceAct,
@@ -146,9 +155,27 @@ describe('Return to Turn Back Time acts with the new Chamber of Time', () => {
         to: chamberOfTime,
         ignoreConnections: true,
       },
-      advanceAct,
     );
+  }
 
+  it.each<{ cluesOf: string; holder: InvestigatorId; held: number }>([
+    { cluesOf: 'Roland, in the new Chamber', holder: roland, held: 4 },
+    { cluesOf: 'Daisy, at the Entryway', holder: daisy, held: 0 },
+  ])('counts $held clues towards act 2’s 4 when $cluesOf holds 4', ({ holder, held }) => {
+    const state = stateAfter(ctx, rolandInTheChamber(), {
+      type: 'AdjustInvestigator',
+      investigatorId: holder,
+      token: 'clue',
+      delta: 4,
+    });
+
+    expect(boardView(ctx, state).act?.advance).toMatchObject({ held, threshold: 4 });
+  });
+
+  it('gives the Relic of Ages to Roland and spawns Yig in the new Chamber of Time as act 2 advances', () => {
+    const state = stateAfter(ctx, rolandInTheChamber(), advanceAct);
+
+    expect(state.cards[relic]?.zone).toEqual(playAreaOf(roland));
     expect(namesIn(ctx.cards, state, atLocation(chamberOfTime))).toContain('Yig');
   });
 });
