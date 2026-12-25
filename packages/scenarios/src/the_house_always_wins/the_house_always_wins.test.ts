@@ -172,6 +172,24 @@ describe('The House Always Wins setup', () => {
   });
 });
 
+describe('The House Always Wins reference card', () => {
+  it.each<{ side: 'easyStandard' | 'hardExpert'; skull: number; cultist: number; tablet: number }>([
+    { side: 'easyStandard', skull: -2, cultist: -3, tablet: -2 },
+    { side: 'hardExpert', skull: -3, cultist: -3, tablet: -2 },
+  ])(
+    'modifies skull $skull, cultist $cultist, tablet $tablet on $side',
+    ({ side, skull, cultist, tablet }) => {
+      const tokens = theHouseAlwaysWins.reference?.[side];
+
+      expect([tokens?.skull, tokens?.cultist, tokens?.tablet].map((t) => t?.modifier)).toEqual([
+        skull,
+        cultist,
+        tablet,
+      ]);
+    },
+  );
+});
+
 describe('The House Always Wins back rooms', () => {
   it('puts the Art Gallery, the VIP Area and the Back Alley into play as the Darkened Hall is revealed', () => {
     const withHall = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });

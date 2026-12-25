@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LocationSymbol } from '@arkham/engine';
 import { cardIn } from '@arkham/engine/test/utils';
-import { theHouseAlwaysWinsCards } from './cards';
+import { HOUSE_ALWAYS_WINS_CODES, theHouseAlwaysWinsCards } from './cards';
 
 describe('The House Always Wins card data', () => {
   it.each<{ code: string; name: string; symbol: LocationSymbol; connectsTo: LocationSymbol[] }>([
@@ -58,6 +58,8 @@ describe('The House Always Wins card data', () => {
   );
 
   it('connects the unrevealed Darkened Hall only to the Cardroom', () => {
-    expect(cardIn(theHouseAlwaysWinsCards, '02074').unrevealedConnectsTo).toEqual(['triangle']);
+    expect(
+      cardIn(theHouseAlwaysWinsCards, HOUSE_ALWAYS_WINS_CODES.darkenedHall).unrevealedConnectsTo,
+    ).toEqual(['triangle']);
   });
 });
