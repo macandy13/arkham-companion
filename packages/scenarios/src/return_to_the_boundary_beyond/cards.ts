@@ -9,7 +9,10 @@ import {
   reaction,
   afterSucceedingHere,
   skillTest,
+  statOf,
   takeHorror,
+  you,
+  type AbilityCondition,
   type CardAction,
   type CardDb,
   type CardStats,
@@ -42,6 +45,28 @@ const presentDay = ['Mexico City', 'Present-Day'];
 /** "Explore. Draw the top card … If it is a location with a matching location symbol …, place it on top of this location." */
 const exploresOnTop = explores(explorationDeck, 'matchingSymbol');
 
+/** "If you have 10 or more resources" (the Cathedral's Explore). */
+const tenOrMoreResources: AbilityCondition = {
+  kind: 'valueOf',
+  value: statOf(you(), 'resource'),
+  min: 10,
+};
+
+/**
+ * "If you have 5 or more total damage and/or horror on your investigator" (Coyoacán's Explore):
+ * no quantity sums two stats, so it is each split of the 5 between damage and horror.
+ */
+const fiveOrMoreDamageAndHorror: AbilityCondition = {
+  kind: 'anyOf',
+  conditions: [0, 1, 2, 3, 4, 5].map((damage): AbilityCondition => ({
+    kind: 'allOf',
+    conditions: [
+      { kind: 'valueOf', value: statOf(you(), 'damage'), min: damage },
+      { kind: 'valueOf', value: statOf(you(), 'horror'), min: 5 - damage },
+    ],
+  })),
+};
+
 /** The same Explore as an action of the location. */
 const exploreOnTop = (): CardAction => exploreAction(explorationDeck, 'matchingSymbol');
 
@@ -50,9 +75,9 @@ const exploreOnTop = (): CardAction => exploreAction(explorationDeck, 'matchingS
  * symbols read from the card pictures: each prints the symbol and connections of the original
  * location of its name. Rules are printed values, the Explores (Temple Ruins' after a successful
  * investigation, Xochimilco's after a successful fight or evade there, the others' actions,
- * Chapultepec Park's after a passed [agility] (3) test) and the Cathedral's "take 1 horror: gain 2
- * resources". By hand: the conditions the players check (10 or more resources at the Cathedral, 5
- * or more damage and horror at Coyoacán), the Zócalo's discard of 4 skill icons, Chapultepec
+ * Chapultepec Park's after a passed [agility] (3) test, the Cathedral's with 10 or more resources,
+ * Coyoacán's with 5 or more damage and horror) and the Cathedral's "take 1 horror: gain 2
+ * resources". By hand: the Zócalo's discard of 4 skill icons, Chapultepec
  * Park's forced damage after a failed [agility] test, and Coyoacán's ban on healing from your
  * cards. The scenario card only changes the setup and stays out of play.
  */
@@ -77,8 +102,7 @@ const returnToTheBoundaryBeyondOwnCardDefs: readonly CardStats[] = [
     connectsTo: ['diamond'],
     actions: [
       { effects: [takeHorror(1), gainResources(2)] },
-      // "If you have 10 or more resources": the players check.
-      exploreOnTop(),
+      { ...exploreOnTop(), condition: tenOrMoreResources },
     ],
   }),
   build.location({
@@ -123,8 +147,7 @@ const returnToTheBoundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'star',
     connectsTo: ['diamond', 'triangle', 'circle', 'heart'],
-    // "If you have 5 or more total damage and/or horror on your investigator": the players check.
-    actions: [exploreOnTop()],
+    actions: [{ ...exploreOnTop(), condition: fiveOrMoreDamageAndHorror }],
   }),
 ];
 

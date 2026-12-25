@@ -173,6 +173,14 @@ describe('Return to The Boundary Beyond setup', () => {
 });
 
 describe('Return to The Boundary Beyond Explore abilities', () => {
+  // The setup table above shows which new versions these seeds put into play.
+  const seedWithNewTempleRuins = 3;
+  const seedWithNewChapultepecPark = 3;
+  const seedWithNewXochimilco = 1;
+  const seedWithNewZocalo = 1;
+  const seedWithNewCathedral = 1;
+  const seedWithNewCoyoacan = 1;
+
   /** Roland's turn in the game with `seed`, at `location`, `top` on the exploration deck. */
   function rolandsTurnAt(seed: number, location: InstanceId, top: InstanceId): PlayTable {
     const table = PlayTable.setUp(ctx, { seed, difficulty: 'standard', investigators });
@@ -193,7 +201,11 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
 
   it('places the circle Templo Mayor on the new Temple Ruins after Roland investigates it successfully', () => {
     const templeRuins = instanceId(`${returnTo.templeRuins}#1`);
-    const table = rolandsTurnAt(3, templeRuins, instanceId(`${original.temploMayorSerpents}#1`));
+    const table = rolandsTurnAt(
+      seedWithNewTempleRuins,
+      templeRuins,
+      instanceId(`${original.temploMayorSerpents}#1`),
+    );
 
     table.investigate(roland);
     table.play(answer(`reaction:${templeRuins}:0`, 'use'));
@@ -219,7 +231,11 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
     'places the heart Lake Xochimilco on the new Xochimilco after Roland successfully $how an enemy there',
     ({ reaction, act }) => {
       const xochimilco = instanceId(`${returnTo.xochimilco}#1`);
-      const table = rolandsTurnAt(1, xochimilco, instanceId(`${original.lakeXochimilcoActions}#1`));
+      const table = rolandsTurnAt(
+        seedWithNewXochimilco,
+        xochimilco,
+        instanceId(`${original.lakeXochimilcoActions}#1`),
+      );
       const padma = instanceId(`${original.padmaAmrita}#1`);
       table.play({ type: 'MoveCard', cardId: padma, to: atLocation(xochimilco) });
 
@@ -232,7 +248,11 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
 
   it('lets Roland explore from the new Chapultepec Park once he passes an agility test', () => {
     const park = instanceId(`${returnTo.chapultepecPark}#1`);
-    const table = rolandsTurnAt(3, park, instanceId(`${original.chapultepecHillDiscard}#1`));
+    const table = rolandsTurnAt(
+      seedWithNewChapultepecPark,
+      park,
+      instanceId(`${original.chapultepecHillDiscard}#1`),
+    );
 
     table.useCardAction(roland, park);
     table.resolveTest('pass');
@@ -242,31 +262,67 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
 
   it('gives Roland 2 resources for 1 horror in the new Cathedral', () => {
     const cathedral = instanceId(`${returnTo.metropolitanCathedral}#1`);
-    const table = rolandsTurnAt(1, cathedral, instanceId(`${original.sacredWoodsDeck}#1`));
+    const table = rolandsTurnAt(
+      seedWithNewCathedral,
+      cathedral,
+      instanceId(`${original.sacredWoodsDeck}#1`),
+    );
 
-    table.useCardAction(roland, cathedral, 0);
+    const horrorForResources = 0;
+    table.useCardAction(roland, cathedral, horrorForResources);
     table.takeWounds(roland);
 
     expect(table.state.investigators[0]?.tokens).toMatchObject({ horror: 1, resource: 7 });
   });
 
+  it('lets Roland explore from the new Zócalo with its action, the players discarding the skill icons', () => {
+    const zocalo = instanceId(`${returnTo.zocalo}#1`);
+    const canals = original.canalsOfTenochtitlanResources;
+    const table = rolandsTurnAt(seedWithNewZocalo, zocalo, instanceId(`${canals}#1`));
+
+    table.useCardAction(roland, zocalo);
+
+    expect(table.state.cards[zocalo]?.code).toBe(canals);
+  });
+
   it.each([
-    { name: 'Zócalo', code: returnTo.zocalo, top: original.canalsOfTenochtitlanResources },
-    { name: 'Coyoacán', code: returnTo.coyoacan, top: original.sacredWoodsAssets },
-    {
-      name: 'Metropolitan Cathedral',
-      code: returnTo.metropolitanCathedral,
-      top: original.templesOfTenochtitlanDoom,
-    },
+    { resources: 9, explores: false },
+    { resources: 10, explores: true },
   ])(
-    'lets Roland explore from the new $name with its action, the players checking its condition',
-    ({ code, top }) => {
-      const location = instanceId(`${code}#1`);
-      const table = rolandsTurnAt(1, location, instanceId(`${top}#1`));
+    'lets Roland explore from the new Cathedral with $resources resources: $explores',
+    ({ resources, explores }) => {
+      const cathedral = instanceId(`${returnTo.metropolitanCathedral}#1`);
+      const temples = original.templesOfTenochtitlanDoom;
+      const table = rolandsTurnAt(seedWithNewCathedral, cathedral, instanceId(`${temples}#1`));
+      table.gainResources(roland, resources - 5);
 
-      table.useCardAction(roland, location, code === returnTo.metropolitanCathedral ? 1 : 0);
+      const exploreAction = 1;
+      if (explores) table.useCardAction(roland, cathedral, exploreAction);
+      else expect(() => table.useCardAction(roland, cathedral, exploreAction)).toThrow();
 
-      expect(table.state.cards[location]?.code).toBe(top);
+      expect(table.state.cards[cathedral]?.code).toBe(
+        explores ? temples : returnTo.metropolitanCathedral,
+      );
+    },
+  );
+
+  it.each([
+    { damage: 2, horror: 2, explores: false },
+    { damage: 3, horror: 2, explores: true },
+    { damage: 1, horror: 4, explores: true },
+  ])(
+    'lets Roland explore from the new Coyoacán with $damage damage and $horror horror: $explores',
+    ({ damage, horror, explores }) => {
+      const coyoacan = instanceId(`${returnTo.coyoacan}#1`);
+      const woods = original.sacredWoodsAssets;
+      const table = rolandsTurnAt(seedWithNewCoyoacan, coyoacan, instanceId(`${woods}#1`));
+      table.takeDamage(roland, damage);
+      table.takeHorror(roland, horror);
+
+      if (explores) table.useCardAction(roland, coyoacan);
+      else expect(() => table.useCardAction(roland, coyoacan)).toThrow();
+
+      expect(table.state.cards[coyoacan]?.code).toBe(explores ? woods : returnTo.coyoacan);
     },
   );
 });
