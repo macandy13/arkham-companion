@@ -56,6 +56,23 @@ export const theCircleUndoneTexts = {
           'Any one investigator may add the Puzzle Box to their deck; it does not count toward deck size. Pick them, or take the Puzzle Box out of the list if nobody wants it.',
       },
     },
+    unionAndDisillusion: {
+      setup: {
+        missingPersons:
+          'Check "Missing Persons" in the campaign log. For each missing person whose profile is crossed off, remove their story asset and their Fate card from the game. Place the Fate card of each other one beneath the scenario reference card.',
+      },
+      resolution: {
+        isSanfordGood:
+          'Carl Sanford asks: "Do you see now? I am the only one who can protect humanity." If the investigators were inducted into the Inner Circle and are not deceiving the Lodge, they may answer "Yes": pick Resolution 2. Otherwise, or if they answer "No", pick Resolution 3.',
+        removeCultistTokens:
+          'If act 3, Beyond the Mist (v. II), advanced: remove every [cultist] token from the chaos bag for the rest of the campaign.',
+        removePuzzleBox:
+          "If an investigator's deck contains the Puzzle Box, remove it from that deck.",
+        missingPersons:
+          'Check "Missing Persons" in the campaign log. For each missing person who disappeared into the mist, whose trail you are on, and who left the island alive, record next to their profile that they are alive; any one investigator may add their story asset to their deck (it does not count toward deck size). Record each other one who was in the game as dead.',
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
@@ -64,6 +81,7 @@ export const theCircleUndoneTexts = {
     theSecretName: 'The Secret Name',
     theWagesOfSin: 'The Wages of Sin',
     forTheGreaterGood: 'For the Greater Good',
+    unionAndDisillusion: 'Union and Disillusion',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -147,6 +165,13 @@ export const theCircleUndoneTexts = {
       keptTheirMementosHidden: { yes: 'The investigators kept their mementos hidden.' },
       sidedWithTheLodge: { yes: 'The investigators sided with the Lodge.' },
       sidedWithTheCoven: { yes: 'The investigators sided with the coven.' },
+      trueWorkOfTheLodgeHasBegun: {
+        yes: 'The true work of the Silver Twilight Lodge has begun.',
+      },
+      carlSanfordPossessesTheSecretsOfTheUniverse: {
+        yes: 'Carl Sanford possesses the secrets of the universe.',
+      },
+      anetteMasonIsPossessedByEvil: { yes: 'Anette Mason is possessed by evil.' },
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
     },

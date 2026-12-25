@@ -56,6 +56,23 @@ export const theCircleUndoneTexts = {
           'Ein beliebiger Ermittler darf die Rätselbox in sein Deck aufnehmen; sie zählt nicht zur Deckgröße. Wählt ihn aus, oder nehmt die Rätselbox aus der Liste, wenn sie niemand will.',
       },
     },
+    unionAndDisillusion: {
+      setup: {
+        missingPersons:
+          'Prüft „Vermisste Personen“ im Kampagnenlogbuch. Entfernt für jede vermisste Person, deren Profil durchgestrichen ist, ihre Story-Unterstützung und ihre Schicksalskarte aus dem Spiel. Legt die Schicksalskarte jeder anderen unter die Szenario-Übersichtskarte.',
+      },
+      resolution: {
+        isSanfordGood:
+          'Carl Sanford fragt: „Seht ihr es jetzt? Nur ich kann die Menschheit beschützen.“ Wenn die Ermittler in den Inneren Zirkel aufgenommen wurden und die Loge nicht täuschen, dürfen sie „Ja“ antworten: Wählt Auflösung 2. Sonst, oder wenn sie „Nein“ antworten, wählt Auflösung 3.',
+        removeCultistTokens:
+          'Falls Akt 3, Beyond the Mist (v. II), vorgerückt ist: Entfernt jeden [cultist]-Marker für den Rest der Kampagne aus dem Chaosbeutel.',
+        removePuzzleBox:
+          'Enthält das Deck eines Ermittlers die Rätselbox, entfernt sie aus diesem Deck.',
+        missingPersons:
+          'Prüft „Vermisste Personen“ im Kampagnenlogbuch. Notiert für jede vermisste Person, die im Nebel verschwunden ist, deren Spur ihr folgt und die die Insel lebend verlassen hat, neben ihrem Profil, dass sie lebt; ein beliebiger Ermittler darf ihre Story-Unterstützung in sein Deck aufnehmen (sie zählt nicht zur Deckgröße). Notiert jede andere, die im Spiel war, als tot.',
+        upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
   },
   scenarios: {
     disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
@@ -64,6 +81,7 @@ export const theCircleUndoneTexts = {
     theSecretName: 'The Secret Name',
     theWagesOfSin: 'The Wages of Sin',
     forTheGreaterGood: 'For the Greater Good',
+    unionAndDisillusion: 'Union and Disillusion',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -158,6 +176,13 @@ export const theCircleUndoneTexts = {
       sidedWithTheCoven: {
         yes: 'Die Ermittler haben sich auf die Seite des Hexenzirkels gestellt.',
       },
+      trueWorkOfTheLodgeHasBegun: {
+        yes: 'Das wahre Werk der Silver Twilight Lodge hat begonnen.',
+      },
+      carlSanfordPossessesTheSecretsOfTheUniverse: {
+        yes: 'Carl Sanford besitzt die Geheimnisse des Universums.',
+      },
+      anetteMasonIsPossessedByEvil: { yes: 'Anette Mason ist vom Bösen besessen.' },
       mementosDiscovered: 'Entdeckte Andenken',
       hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
     },
