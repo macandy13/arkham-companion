@@ -27,7 +27,7 @@ import { describeStep, playStep, type Step } from './steps';
  * after it does not take back exactly, `determinism` a run whose second play logs other events
  * than its first, `resume` a run that logs other events when resumed from its log partway, and
  * `liveness` a game that gets stuck: an offered answer refused, a "Next" that changes nothing, a
- * game past the round cap (`pastDeadline`).
+ * game past the round cap (`pastRoundCap`).
  */
 export type CheckId =
   | 'crash'
@@ -56,8 +56,11 @@ export interface Finding {
   readonly boardAfter?: string;
 }
 
-/** How a game ended: at a resolution, with every investigator out, or cut off at the step cap. */
-type GameEnd = 'resolution' | 'eliminated' | 'stepCap';
+/**
+ * How a game ended: at a resolution, with every investigator out, or cut off at the step cap or,
+ * when its agenda sets no deadline, past the round cap (`roundCap`).
+ */
+type GameEnd = 'resolution' | 'eliminated' | 'stepCap' | 'roundCap';
 
 /**
  * One played run: the steps the table accepted, in order (they replay the game on a fresh table),
@@ -93,21 +96,26 @@ export const STEP_CAP = 5000;
 export const ROUND_CAP = 30;
 
 /**
- * Whether `board`'s game should have ended by now: past `roundCap` while its agenda still counts
- * doom towards a threshold. An agenda that prints none (For the Greater Good's The Greater Good,
- * The Devourer Below's Vengeance Awaits) sets no deadline: such a game ends only by its objective,
- * resigning or defeat, so a bot too weak for that plays on to the step cap rather than being stuck.
+ * What going past `roundCap` means for `board`'s game, or `undefined` while it is not past it.
+ * `stuck` while its agenda still counts doom towards a threshold: the game should have ended, a
+ * `liveness` finding. `cutOff` when the agenda prints none (For the Greater Good's The Greater
+ * Good, The Devourer Below's Vengeance Awaits, The Depths of Yoth's VENGEANCE): such a game ends
+ * only by its objective, resigning or defeat, so a bot too weak for that is not stuck, and the
+ * tester stops it there rather than at the step cap, since The Depths of Yoth, unwinnable in
+ * Standalone Mode, lets blank investigators play on for 200 rounds, minutes of the smoke run.
  */
-export function pastDeadline(
+export function pastRoundCap(
   board: Pick<BoardView, 'round'> & { readonly agenda?: Pick<AgendaView, 'threshold'> },
   roundCap: number,
-): boolean {
-  return board.round > roundCap && board.agenda?.threshold !== undefined;
+): 'stuck' | 'cutOff' | undefined {
+  if (board.round <= roundCap) return undefined;
+  return board.agenda?.threshold === undefined ? 'cutOff' : 'stuck';
 }
 
 /**
- * Plays `run` with its bot until the game ends, a check fails (`pastDeadline` is one) or
- * `stepCap` steps were tried, checking after every step.
+ * Plays `run` with its bot until the game ends, a check fails (a game stuck past `roundCap` is
+ * one), it is cut off past `roundCap` (`pastRoundCap`) or `stepCap` steps were tried, checking
+ * after every step.
  */
 export function playRun(run: Run, { stepCap = STEP_CAP, roundCap = ROUND_CAP } = {}): RunResult {
   const table = setUpTable(run);
@@ -129,7 +137,9 @@ export function playRun(run: Run, { stepCap = STEP_CAP, roundCap = ROUND_CAP } =
   for (let tried = 0; tried < stepCap; tried++) {
     const end = gameEnd(table);
     if (end) return result(end);
-    if (pastDeadline(table.board, roundCap))
+    const past = pastRoundCap(table.board, roundCap);
+    if (past === 'cutOff') return result('roundCap');
+    if (past === 'stuck')
       return result('finding', {
         check: 'liveness',
         step: steps.length,
