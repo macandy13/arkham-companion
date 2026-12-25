@@ -58,6 +58,7 @@ import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
 import { returnToTheDoomOfEztliCardDefs } from './return_to_the_doom_of_eztli/cards';
+import { returnToTheBoundaryBeyondCardDefs } from './return_to_the_boundary_beyond/cards';
 import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import {
   RETURN_TO_THREADS_OF_FATE_CODES,
@@ -443,6 +444,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
         (card) => card.encounterCode !== DOOM_OF_EZTLI_SETS.eztli,
       ),
       ...returnToThreadsOfFateCardDefs,
+      ...returnToTheBoundaryBeyondCardDefs,
     ],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

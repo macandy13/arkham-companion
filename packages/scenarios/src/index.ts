@@ -290,6 +290,12 @@ export {
 } from './return_to_the_doom_of_eztli/cards';
 export { returnToTheDoomOfEztli } from './return_to_the_doom_of_eztli/scenario';
 export {
+  RETURN_TO_THE_BOUNDARY_BEYOND_CODES,
+  returnToTheBoundaryBeyondCardDefs,
+  returnToTheBoundaryBeyondCards,
+} from './return_to_the_boundary_beyond/cards';
+export { returnToTheBoundaryBeyond } from './return_to_the_boundary_beyond/scenario';
+export {
   RETURN_TO_THREADS_OF_FATE_CODES,
   returnToThreadsOfFateCardDefs,
   returnToThreadsOfFateCards,
