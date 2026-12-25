@@ -749,15 +749,6 @@ function withDifficultyChanges(
   return fold(effect) as AbilityEffect;
 }
 
-/**
- * `effect` with a test's outcomes as `ResolveEffect` commands, so each
- * outcome effect resolves after the answer against the state then, in turn:
- * a drawer the fail's damage defeated names nobody for the rest. The walks
- * over references (`findRef`, `resolveRefs`) leave them as they are. A
- * choice's option effect on each of several (`eachInvestigator`, "each
- * investigator discards 1 card at random") is deferred the same way, so it
- * repeats itself after the answer instead of repeating the whole choice.
- */
 /** `effects`, each to resolve later against the state then, in its own `ResolveEffect`. */
 function deferred(effects: readonly AbilityEffect[], opened: OpenedWindow): ResolveEffect[] {
   return effects.map((outcome) => ({
@@ -792,6 +783,15 @@ export function deferredOutcomes(
   });
 }
 
+/**
+ * `effect` with a test's outcomes as `ResolveEffect` commands, so each
+ * outcome effect resolves after the answer against the state then, in turn:
+ * a drawer the fail's damage defeated names nobody for the rest. The walks
+ * over references (`findRef`, `resolveRefs`) leave them as they are. A
+ * choice's option effect on each of several (`eachInvestigator`, "each
+ * investigator discards 1 card at random") is deferred the same way, so it
+ * repeats itself after the answer instead of repeating the whole choice.
+ */
 function withDeferredOutcomes(effect: AbilityEffect, opened: OpenedWindow): unknown {
   if (effect.type === 'RequestDecision') {
     const options = effect.decision.options.map((option) => ({

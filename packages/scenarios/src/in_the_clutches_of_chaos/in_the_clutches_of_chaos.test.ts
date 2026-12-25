@@ -547,6 +547,7 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
   it.each<{ answer: string; result: SkillTestResult; left: number }>([
     { answer: 'fails by 1', result: { failedBy: 1 }, left: 2 },
     { answer: 'fails by 3', result: { failedBy: 3 }, left: 0 },
+    { answer: 'fails by 5, more than the act holds', result: { failedBy: 5 }, left: 0 },
     { answer: 'passes', result: 'pass', left: 3 },
   ])(
     'leaves $left of the 3 breaches on act 1 as the tablet comes out of an investigation that $answer',

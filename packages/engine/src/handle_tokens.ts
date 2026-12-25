@@ -2,7 +2,7 @@ import { isPositiveInteger } from '@arkham/util';
 import { isLocationInPlay } from './board';
 import { handlePlaceBreachesAtRandom, placeBreachEvents } from './breaches';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
-import type { MoveTokens, TokenHolder } from './commands';
+import type { MoveTokens, StageDeck, TokenHolder } from './commands';
 import { doomGatheredOn, isInPlay } from './doom';
 import { defeatedByDamage } from './enemies';
 import { woundEvents } from './elimination';
@@ -31,9 +31,12 @@ type ResolvedHolder =
 export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: MoveTokens): Event[] {
   if (cmd.from === 'pool' && (cmd.to === 'pool' || cmd.amount === 'all'))
     throw new CommandRejected({ code: 'invalidTokenMove' });
-  const agendas = currentCardIds(state, 'agenda');
-  if ((cmd.to === 'currentAgenda' || cmd.from === 'currentAgenda') && agendas.length > 1)
-    return whichAgenda(ctx, state, cmd, agendas);
+  for (const deck of STAGE_DECKS) {
+    const current = currentCardIds(state, deck);
+    const holder = CURRENT_HOLDER[deck];
+    if ((cmd.to === holder || cmd.from === holder) && current.length > 1)
+      return whichCurrent(ctx, state, cmd, deck, current);
+  }
   const from = resolveHolder(state, cmd.from, cmd.token);
   const to = resolveHolder(
     state,
@@ -76,28 +79,39 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   ];
 }
 
+/** The holder that names the current card of each deck ("the current agenda", "the current act"). */
+const CURRENT_HOLDER = { agenda: 'currentAgenda', act: 'currentAct' } as const satisfies Record<
+  StageDeck,
+  TokenHolder
+>;
+
+const STAGE_DECKS: readonly StageDeck[] = ['agenda', 'act'];
+
 /**
- * "The current agenda" while several agenda decks are in play: the players decide which agenda
- * (Black Stars Rise: "Whenever 1 or more doom is placed on 'the current agenda,' the players may
- * decide which of the two agendas to place this doom on"), each option the same move with that
- * agenda named. Numbered past the open questions of its kind, so a second placement asks again.
+ * "The current agenda" or "the current act" while several decks of `deck` are in play: the players
+ * decide which card (Black Stars Rise: "Whenever 1 or more doom is placed on 'the current agenda,'
+ * the players may decide which of the two agendas to place this doom on"), each option the same
+ * move with that card named. Numbered past the open questions of its kind, so a second placement
+ * asks again.
  */
-function whichAgenda(
+function whichCurrent(
   ctx: EngineContext,
   state: GameState,
   cmd: MoveTokens,
-  agendas: readonly InstanceId[],
+  deck: StageDeck,
+  cards: readonly InstanceId[],
 ): DecisionRequested[] {
-  const labels = cardOptionLabels(ctx, state, agendas);
+  const labels = cardOptionLabels(ctx, state, cards);
   const named = (holder: TokenHolder, id: InstanceId): TokenHolder =>
-    holder === 'currentAgenda' ? { card: id } : holder;
+    holder === CURRENT_HOLDER[deck] ? { card: id } : holder;
+  const kind = deck === 'agenda' ? 'whichAgenda' : 'whichAct';
   return requestDecision(state, {
-    id: decisionId(`whichAgenda:${nextQuestionNumber(state, 'whichAgenda')}`),
+    id: decisionId(`${kind}:${nextQuestionNumber(state, kind)}`),
     kind: 'chooseOption',
-    prompt: 'decision.whichAgenda',
+    prompt: `decision.${kind}`,
     decider: { kind: 'group' },
-    options: agendas.map((id, index) => ({
-      id: `agenda:${id}`,
+    options: cards.map((id, index) => ({
+      id: `${deck}:${id}`,
       label: labels[index] ?? id,
       target: id,
       commands: [{ ...cmd, from: named(cmd.from, id), to: named(cmd.to, id) }],
@@ -124,9 +138,14 @@ function doomHolderWithoutAgenda(
 
 function resolveHolder(state: GameState, holder: TokenHolder, token: TokenKind): ResolvedHolder {
   if (holder === 'pool') return { kind: 'pool' };
-  if (holder === 'currentAgenda' || 'card' in holder) {
-    // Once the first agenda deck has run out, "the current agenda" is the one left in another deck.
-    const id = holder === 'currentAgenda' ? currentCardIds(state, 'agenda')[0] : holder.card;
+  if (holder === 'currentAgenda' || holder === 'currentAct' || 'card' in holder) {
+    // Once the first deck has run out, "the current agenda" is the one left in another deck.
+    const id =
+      holder === 'currentAgenda'
+        ? currentCardIds(state, 'agenda')[0]
+        : holder === 'currentAct'
+          ? currentCardIds(state, 'act')[0]
+          : holder.card;
     if (id === undefined) return { kind: 'absent' };
     const card = requireCard(state.cards, id);
     return isInPlay(state, card) ? { kind: 'card', card } : { kind: 'absent' };

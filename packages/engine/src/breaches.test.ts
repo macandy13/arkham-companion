@@ -17,7 +17,7 @@ import {
   type LocationsPickedAtRandom,
   type ScaledValue,
 } from './index';
-import { stateAfter } from '../test/utils';
+import { answer, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -229,5 +229,44 @@ describe('an act that hands its breaches on to the next act (passesTokensOn)', (
     const after = stateAfter(context, breached, { type: 'Advance', deck: 'act' });
 
     expect(after.cards[nextAct]!.tokens).toEqual({ breach: 3 });
+  });
+});
+
+describe('removing breaches from the current act (currentAct)', () => {
+  const actOne = instanceId('act_one');
+  const otherDeckAct = instanceId('other_deck_act');
+  const removeThree = {
+    type: 'MoveTokens',
+    token: 'breach',
+    amount: 3,
+    from: 'currentAct',
+    to: 'pool',
+  } as const;
+
+  it('takes 3 of the 4 breaches off the one act in play in one move', () => {
+    const { context, state } = arkham().withAct(actOne, blankAct('act_one')).start();
+    const placed = stateAfter(context, state, placeTokens(actOne, 'breach', 4));
+
+    const result = execute(context, placed, removeThree);
+
+    expect([
+      result.state.cards[actOne]!.tokens.breach,
+      result.events.filter((event) => event.type === 'TokensChanged'),
+    ]).toEqual([1, [expect.objectContaining({ delta: -3 })]]);
+  });
+
+  it('asks which act counts as the current one with a second act deck, and takes them off the one picked', () => {
+    const { context, state } = arkham()
+      .withAct(actOne, blankAct('act_one'))
+      .withAct(otherDeckAct, blankAct('other_deck_act'), 2)
+      .start();
+    const placed = stateAfter(context, state, placeTokens(otherDeckAct, 'breach', 3));
+
+    const asked = stateAfter(context, placed, removeThree);
+    const removed = stateAfter(context, asked, answer('whichAct:1', 'act:other_deck_act'));
+
+    expect([asked.pending.map(({ id }) => id), removed.cards[otherDeckAct]!.tokens.breach]).toEqual(
+      [['whichAct:1'], undefined],
+    );
   });
 });
