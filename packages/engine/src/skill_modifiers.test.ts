@@ -439,7 +439,7 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
   const ritualSite = instanceId('ritual_site');
   /**
    * Alice in the study with 2 clues, engaged with a Ghoul; a Cultist with 3 doom in the ritual
-   * site, which holds 2 doom itself; the current agenda is agenda 1 with 1 doom and the current
+   * site, which holds 2 doom and 1 breach itself; the current agenda is agenda 1 with 1 doom and the current
    * act is act 2; a Pit Viper worth 2 vengeance in the victory display. Alice's intellect is 4.
    */
   const table = newGame()
@@ -451,6 +451,7 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
     })
     .withLocation(ritualSite, blankLocation('ritual_site', { traits: [trait('Ritual Site')] }), {
       doom: 2,
+      breaches: 1,
     })
     .withCard(ghoul, ghoulCard, engagedWith(alice))
     .withCard(
@@ -574,6 +575,21 @@ describe('skillTestSuggestion: a symbol token the table decides', () => {
         x: { kind: 'sum', of: tokensOn(eachInPlay({ typeCode: 'location' }), 'doom') },
       },
       value: -2,
+    },
+    {
+      effect: '-X, X the total doom and breaches on your location, at the ritual site',
+      counted: {
+        kind: 'minusX',
+        x: {
+          kind: 'total',
+          of: [
+            { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
+            { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
+          ],
+        },
+      },
+      value: -3,
+      test: testAt(ritualSite),
     },
     {
       effect: '-1, -3 instead with doom on your location, in the study',

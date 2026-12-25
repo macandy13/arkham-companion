@@ -1,8 +1,14 @@
 import {
   GRID_CELLS_PER_CARD,
   mapId,
+  placeBreachesAtRandom,
+  placeBreachesOn,
   scenarioId,
+  tokensOn,
+  yourLocation,
+  type AbilityCondition,
   type CardCode,
+  type CountedToken,
   type EncounterSetCode,
   type ScenarioDefinition,
   type SetupCondition,
@@ -10,7 +16,7 @@ import {
 } from '@arkham/engine';
 import { combinations } from '@arkham/util';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
-import { referenceCard, revealAnother } from '../reference_card';
+import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { CLUTCHES_OF_CHAOS_CODES, CLUTCHES_OF_CHAOS_SETS } from './cards';
 import { clutchesOfChaosResolutions } from './resolutions';
@@ -145,6 +151,42 @@ function version(
 }
 
 /**
+ * The skull's "-X. X is (1 higher than) the total amount of doom and breaches on your location":
+ * the location card's own tokens, not those of the enemies there.
+ */
+function doomAndBreachesHere(plus: number): CountedToken {
+  return {
+    kind: 'minusX',
+    x: {
+      kind: 'total',
+      of: [
+        { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
+        { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
+      ],
+    },
+    plus,
+  };
+}
+
+/** "If there are fewer than 3 breaches on your location". */
+const fewerThanThreeBreachesHere: AbilityCondition = {
+  kind: 'valueOf',
+  value: tokensOn(yourLocation(), 'breach'),
+  max: 2,
+};
+
+/**
+ * The cultist on both sides: "Reveal another token. If there are fewer than 3 breaches on your
+ * location, place 1 breach on your location." The condition keeps the breach from setting off an
+ * incursion.
+ */
+const cultistBreach = {
+  value: null,
+  revealsAnother: revealAnother(),
+  effects: [asRevealed([placeBreachesOn(yourLocation(), 1)], fewerThanThreeBreachesHere)],
+};
+
+/**
  * In the Clutches of Chaos, The Circle Undone's seventh scenario, set up as the campaign guide
  * describes: Arkham's eight neighbourhoods, one of the two versions of six of them at random and
  * the Hangman's Hill and Silver Twilight Lodge of the version the log picks (Anette Mason's if she
@@ -157,21 +199,20 @@ export const inTheClutchesOfChaos: ScenarioDefinition = {
   chaosBag: disappearanceAtTheTwilightEstate.chaosBag,
   scenarioTokens: ['breach'],
   referenceCode: codes.reference,
-  // The cultist draws another token; the rest is by hand from the card's text, since the engine
-  // can't sum two token kinds for the skull's X (doom and breaches on your location) or place the
-  // cultist's breach, the tablet's removal and the elder thing's random breach yet (#2317).
+  // The tablet's "for each point you fail by" stays by hand: a token effect can't read the
+  // margin yet (#2317).
   reference: referenceCard('inTheClutchesOfChaos', {
     easyStandard: {
-      skull: null,
-      cultist: { value: null, revealsAnother: revealAnother() },
+      skull: doomAndBreachesHere(0),
+      cultist: cultistBreach,
       tablet: -2,
-      elderThing: -3,
+      elderThing: { value: -3, effects: [ifYouFail(placeBreachesAtRandom(1))] },
     },
     hardExpert: {
-      skull: null,
-      cultist: { value: null, revealsAnother: revealAnother() },
+      skull: doomAndBreachesHere(1),
+      cultist: cultistBreach,
       tablet: -3,
-      elderThing: -4,
+      elderThing: { value: -4, effects: [ifYouFail(placeBreachesAtRandom(1))] },
     },
   }),
   agendaDeck: [codes.theChariot],
