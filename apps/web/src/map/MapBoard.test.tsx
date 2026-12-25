@@ -1711,6 +1711,54 @@ describe('MapBoard', () => {
     });
   });
 
+  describe('lit cells a decision puts a card in (the Cosmos)', () => {
+    /** The study alone at the origin: right of it is free, left of it lies off the map. */
+    const studyAlone = () =>
+      PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'Cosmos' })
+          .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+      );
+
+    it('lights the right of the study in brass and its left as priced, and answers the tapped one', () => {
+      const table = studyAlone();
+      const answered: string[] = [];
+      render(
+        <PlayingOn table={table}>
+          <MapBoard
+            board={table.board}
+            answerPlaces={{
+              places: [
+                {
+                  option: 'right',
+                  label: 'To the right',
+                  mapId: mapId('main'),
+                  at: { column: 3, row: 0 },
+                  priced: false,
+                },
+                {
+                  option: 'left at cost',
+                  label: 'To the left, paying the card’s cost',
+                  mapId: mapId('main'),
+                  at: { column: -3, row: 0 },
+                  priced: true,
+                },
+              ],
+              onPick: (option) => answered.push(option),
+            }}
+          />
+        </PlayingOn>,
+      );
+
+      const right = screen.getByRole('button', { name: 'To the right' });
+      const left = screen.getByRole('button', { name: 'To the left, paying the card’s cost' });
+      expect(right.hasAttribute('data-priced')).toBe(false);
+      expect(left.hasAttribute('data-priced')).toBe(true);
+      fireEvent.click(left);
+      expect(answered).toEqual(['left at cost']);
+    });
+  });
+
   describe('the lanes of locations in front of each investigator (The Witching Hour)', () => {
     const circle = instanceId('witches_circle');
     const mine = instanceId('abandoned_mine');
