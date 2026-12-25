@@ -1,6 +1,6 @@
 import type { CampaignTexts } from '../index';
 
-/** The Circle Undone's German strings: its name, its scenarios and the steps done by hand. The names stay English until the German printing's titles are checked. */
+/** The Circle Undone's German strings: its name, its scenarios and the steps done by hand, with the card names of the German printing (ArkhamDB's German card data). */
 export const theCircleUndoneTexts = {
   scenario: {
     disappearanceAtTheTwilightEstate: {
@@ -20,18 +20,18 @@ export const theCircleUndoneTexts = {
     theWitchingHour: {
       resolution: {
         nightHowls:
-          'Falls „The Night Howls“ vorgerückt ist: Jeder dadurch besiegte Ermittler fügt seinem Deck eine zufällige Basis-Schwäche mit Omen oder Fluch hinzu oder erleidet 1 mentales Trauma, falls er das nicht kann.',
+          'Falls „Heulen in der Nacht“ vorgerückt ist: Jeder dadurch besiegte Ermittler fügt seinem Deck eine zufällige Basis-Schwäche mit Omen oder Fluch hinzu oder erleidet 1 mentales Trauma, falls er das nicht kann.',
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
     atDeathsDoorstep: {
       setup: {
         missingPersons:
-          'Sieh im Kampagnenlogbuch unter „Vermisste Personen“ nach. Lege 6 Hinweise auf die Entry Hall, falls Gavriella Mizrahs Profil nicht durchgestrichen ist, auf das Office für Jerome Davids, auf den Billiards Room für Valentino Rivas und auf den Balcony für Penny White. Entferne dann so gleichmäßig wie möglich so viele dieser Hinweise, wie Beweisstücke zurückgelassen wurden.',
+          'Sieh im Kampagnenlogbuch unter „Vermisste Personen“ nach. Lege 6 Hinweise auf die Eingangshalle, falls Gavriella Mizrahs Profil nicht durchgestrichen ist, auf das Arbeitszimmer für Jerome Davids, auf das Billardzimmer für Valentino Rivas und auf den Balkon für Penny White. Entferne dann so gleichmäßig wie möglich so viele dieser Hinweise, wie Beweisstücke zurückgelassen wurden.',
       },
       resolution: {
         overTheThreshold:
-          'Falls „Over the Threshold“ vorgerückt ist: Jeder Ermittler, der nicht aufgegeben hatte, erleidet 1 körperliches Trauma.',
+          'Falls „Über die Schwelle“ vorgerückt ist: Jeder Ermittler, der nicht aufgegeben hatte, erleidet 1 körperliches Trauma.',
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
@@ -53,7 +53,7 @@ export const theCircleUndoneTexts = {
       resolution: {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
         thePuzzleBox:
-          'Ein beliebiger Ermittler darf die Rätselbox in sein Deck aufnehmen; sie zählt nicht zur Deckgröße. Wählt ihn aus, oder nehmt die Rätselbox aus der Liste, wenn sie niemand will.',
+          'Ein beliebiger Ermittler darf die Rätselkiste in sein Deck aufnehmen; sie zählt nicht zur Deckgröße. Wählt ihn aus, oder nehmt die Rätselkiste aus der Liste, wenn sie niemand will.',
       },
     },
     unionAndDisillusion: {
@@ -63,11 +63,11 @@ export const theCircleUndoneTexts = {
       },
       resolution: {
         isSanfordGood:
-          'Carl Sanford fragt: „Seht ihr es jetzt? Nur ich kann die Menschheit beschützen.“ Wenn die Ermittler in den Inneren Zirkel aufgenommen wurden und die Loge nicht täuschen, dürfen sie „Ja“ antworten: Wählt Auflösung 2. Sonst, oder wenn sie „Nein“ antworten, wählt Auflösung 3.',
+          'Carl Sanford fragt: „Seht ihr es jetzt? Nur ich kann die Menschheit beschützen.“ Wenn die Ermittler in den Inneren Kreis aufgenommen wurden und die Loge nicht täuschen, dürfen sie „Ja“ antworten: Wählt Auflösung 2. Sonst, oder wenn sie „Nein“ antworten, wählt Auflösung 3.',
         removeCultistTokens:
-          'Falls Akt 3, Beyond the Mist (v. II), vorgerückt ist: Entfernt jeden [cultist]-Marker für den Rest der Kampagne aus dem Chaosbeutel.',
+          'Falls Akt 3, Jenseits des Nebels (v. II), vorgerückt ist: Entfernt jeden [cultist]-Marker für den Rest der Kampagne aus dem Chaosbeutel.',
         removePuzzleBox:
-          'Enthält das Deck eines Ermittlers die Rätselbox, entfernt sie aus diesem Deck.',
+          'Enthält das Deck eines Ermittlers die Rätselkiste, entfernt sie aus diesem Deck.',
         missingPersons:
           'Prüft „Vermisste Personen“ im Kampagnenlogbuch. Notiert für jede vermisste Person, die im Nebel verschwunden ist, deren Spur ihr folgt und die die Insel lebend verlassen hat, neben ihrem Profil, dass sie lebt; ein beliebiger Ermittler darf ihre Story-Unterstützung in sein Deck aufnehmen (sie zählt nicht zur Deckgröße). Notiert jede andere, die im Spiel war, als tot.',
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
@@ -75,22 +75,22 @@ export const theCircleUndoneTexts = {
     },
   },
   scenarios: {
-    disappearanceAtTheTwilightEstate: 'Disappearance at the Twilight Estate',
-    theWitchingHour: 'The Witching Hour',
-    atDeathsDoorstep: "At Death's Doorstep",
-    theSecretName: 'The Secret Name',
-    theWagesOfSin: 'The Wages of Sin',
-    forTheGreaterGood: 'For the Greater Good',
-    unionAndDisillusion: 'Union and Disillusion',
+    disappearanceAtTheTwilightEstate: 'Die Vermissten vom Anwesen der Dämmerung',
+    theWitchingHour: 'Hexenstunde',
+    atDeathsDoorstep: 'Auf der Schwelle des Todes',
+    theSecretName: 'Der geheime Name',
+    theWagesOfSin: 'Der Sünde Lohn',
+    forTheGreaterGood: 'Für das große Ganze',
+    unionAndDisillusion: 'Einheit und Ernüchterung',
   },
-  campaigns: { theCircleUndone: 'The Circle Undone' },
+  campaigns: { theCircleUndone: 'Der gebrochene Kreis' },
   story: {
     theCircleUndone: {
       interludes: {
         'your-fate': 'Die Tarot-Lesung',
         'the-price-of-progress': 'Der Preis des Fortschritts',
         'tell-the-lodge': 'Die Loge fragt nach den Hexen',
-        'the-inner-circle': 'Der Innere Zirkel',
+        'the-inner-circle': 'Der Innere Kreis',
         'the-point-of-no-return': 'Kein Zurück',
       },
       yourFate: {
@@ -99,7 +99,7 @@ export const theCircleUndoneTexts = {
         accept: '„Was kann ich tun, um diesem Schicksal zu entgehen?“ (Schicksal annehmen)',
         reject: '„Das ist Unsinn.“ (Schicksal ablehnen)',
         addTarot:
-          'Beide Karten bekommt der Ermittlungsleiter: Wähle ihn für beide. Bevor er seine Starthand für The Witching Hour zieht, fügt er Der Turm · XVI und As der Stäbe seinem Deck hinzu, falls er sie hat. Sie zählen nicht zur Deckgröße.',
+          'Beide Karten bekommt der Ermittlungsleiter: Wähle ihn für beide. Bevor er seine Starthand für Hexenstunde zieht, fügt er Der Turm • XVI und Ass der Stäbe seinem Deck hinzu, falls er sie hat. Sie zählen nicht zur Deckgröße.',
       },
       priceOfProgress: {
         whereIsJosef: 'Wo ist Josef Meiger?',
@@ -107,12 +107,12 @@ export const theCircleUndoneTexts = {
         beneathEntryHall: 'Unter der Eingangshalle.',
         neither: 'Weder noch.',
         compareSilverTwilight:
-          'Vergleicht die Anzahl der Gegner mit dem Merkmal Silbernes Zwielicht in der Siegpunktzone und unter der Eingangshalle:',
+          'Vergleicht die Anzahl der Gegner mit dem Merkmal Silberloge der Dämmerung in der Siegpunktzone und unter der Eingangshalle:',
         moreInVictoryDisplay: 'Mehr in der Siegpunktzone.',
         equal: 'Gleich viele an beiden Orten.',
         moreBeneathEntryHall: 'Mehr unter der Eingangshalle.',
         lodge:
-          'Carl Sanford bietet euch einen Platz in der Loge des Silbernen Zwielichts an. Die Ermittler müssen entscheiden:',
+          'Carl Sanford bietet euch einen Platz in der Silberloge der Dämmerung an. Die Ermittler müssen entscheiden:',
         refuse: '„Ich weigere mich, Teil davon zu sein.“',
         agree: '„Einverstanden.“',
         lie: '„Einverstanden.“ (Ihr lügt.)',
@@ -166,10 +166,10 @@ export const theCircleUndoneTexts = {
         yes: 'Der Wächter der Falle ist hervorgekommen und wurde besiegt.',
       },
       discoveredHowToOpenThePuzzleBox: {
-        yes: 'Die Ermittler haben herausgefunden, wie man die Rätselbox öffnet.',
+        yes: 'Die Ermittler haben herausgefunden, wie man die Rätselkiste öffnet.',
       },
       inductedIntoTheInnerCircle: {
-        yes: 'Die Ermittler wurden in den Inneren Zirkel aufgenommen.',
+        yes: 'Die Ermittler wurden in den Inneren Kreis aufgenommen.',
       },
       keptTheirMementosHidden: { yes: 'Die Ermittler haben ihre Andenken versteckt gehalten.' },
       sidedWithTheLodge: { yes: 'Die Ermittler haben sich auf die Seite der Loge gestellt.' },
@@ -177,7 +177,7 @@ export const theCircleUndoneTexts = {
         yes: 'Die Ermittler haben sich auf die Seite des Hexenzirkels gestellt.',
       },
       trueWorkOfTheLodgeHasBegun: {
-        yes: 'Das wahre Werk der Silver Twilight Lodge hat begonnen.',
+        yes: 'Das wahre Werk der Silberloge der Dämmerung hat begonnen.',
       },
       carlSanfordPossessesTheSecretsOfTheUniverse: {
         yes: 'Carl Sanford besitzt die Geheimnisse des Universums.',

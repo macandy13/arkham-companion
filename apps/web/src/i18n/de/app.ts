@@ -452,9 +452,9 @@ export const appTexts = {
   /** A scenario's second encounter deck (`EncounterDeckName`): deck, discard pile, header label. */
   encounterDecks: {
     spectral: {
-      deck: 'Spektral-Begegnungsdeck',
-      discard: 'Spektral-Ablagestapel',
-      label: 'Spektral',
+      deck: 'Geisterhaftes Begegnungsdeck',
+      discard: 'Geisterhafter Ablagestapel',
+      label: 'Geisterhaft',
     },
   },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
