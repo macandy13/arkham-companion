@@ -5,6 +5,7 @@ import {
   emptyState,
   execute,
   gainClues,
+  requireInvestigator,
   instanceId,
   investigatorId,
   neighbours,
@@ -320,9 +321,9 @@ describe('In the Clutches of Chaos agenda and acts', () => {
 });
 
 describe('In the Clutches of Chaos act 1 objective', () => {
-  it.each<{ gained: number; actOne: boolean; clues: number[] }>([
-    { gained: 1, actOne: true, clues: [4, 1] },
-    { gained: 2, actOne: false, clues: [0, 0] },
+  it.each<{ gained: number; actOne: boolean; clues: { tank: number; seeker: number } }>([
+    { gained: 1, actOne: true, clues: { tank: 4, seeker: 1 } },
+    { gained: 2, actOne: false, clues: { tank: 0, seeker: 0 } },
   ])(
     'leaves act 1 current: $actOne as the seeker gains $gained clues beside the tank’s 4, the 6 they need spent at once',
     ({ gained, actOne, clues }) => {
@@ -336,7 +337,10 @@ describe('In the Clutches of Chaos act 1 objective', () => {
 
       expect([
         after.act.current === firstAct,
-        after.investigators.map(({ tokens }) => tokens.clue ?? 0),
+        {
+          tank: requireInvestigator(after, investigatorId('tank')).tokens.clue ?? 0,
+          seeker: requireInvestigator(after, investigatorId('seeker')).tokens.clue ?? 0,
+        },
       ]).toEqual([actOne, clues]);
     },
   );

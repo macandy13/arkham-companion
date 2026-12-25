@@ -871,16 +871,18 @@ describe('an act the investigators must advance as soon as they hold its clues (
   const firstAct = instanceId('first_act');
   const secondAct = instanceId('second_act');
   /**
-   * The first act "must immediately" be advanced for 1 clue per investigator, 2 in all; alice and
-   * bob in the hall, whose action gives each investigator 1 clue; alice's turn.
+   * The first act "must immediately" be advanced for 1 clue per investigator, 2 in all; alice in
+   * the hall, whose action gives each investigator 1 clue, bob in the hall or the cellar; alice's
+   * turn.
    */
-  function firstActAtOnce(clues: { alice: number; bob: number }) {
+  function firstActAtOnce(clues: { alice: number; bob: number }, bobIn = hall) {
     return newGame()
       .withLocation(
         hall,
         blankLocation('hall', { actions: [{ effects: [gainClues(1, eachInvestigator())] }] }),
         { revealed: true },
       )
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
       .withAct(
         firstAct,
         blankAct('first_act', {
@@ -889,25 +891,82 @@ describe('an act the investigators must advance as soon as they hold its clues (
       )
       .withAct(secondAct, blankAct('second_act'))
       .withInvestigator(alice, { locationId: hall, tokens: { clue: clues.alice } })
-      .withInvestigator(bob, { locationId: hall, tokens: { clue: clues.bob } })
+      .withInvestigator(bob, { locationId: bobIn, tokens: { clue: clues.bob } })
       .withTurnOf(alice);
   }
 
-  it.each<{ held: string; clues: { alice: number; bob: number }; act: string; left: number[] }>([
-    { held: 'nobody holds any', clues: { alice: 0, bob: 0 }, act: 'second_act', left: [0, 0] },
-    { held: 'bob holds 2', clues: { alice: 0, bob: 2 }, act: 'second_act', left: [0, 2] },
-  ])(
-    "spends 2 clues, alice's first, and advances once to $act as each gains 1 where $held",
-    ({ clues, act, left }) => {
-      const table = PlayTable.start(firstActAtOnce(clues));
+  it.each<{
+    held: string;
+    clues: { alice: number; bob: number };
+    act: string;
+    left: { alice: number; bob: number };
+  }>([
+    {
+      held: 'nobody holds any',
+      clues: { alice: 0, bob: 0 },
+      act: 'second_act',
+      left: { alice: 0, bob: 0 },
+    },
+    {
+      held: 'alice holds 1, so the players split the 2 of 3 themselves',
+      clues: { alice: 1, bob: 0 },
+      act: 'first_act',
+      left: { alice: 2, bob: 1 },
+    },
+  ])('leaves $act current as each gains 1 where $held', ({ clues, act, left }) => {
+    const table = PlayTable.start(firstActAtOnce(clues));
 
-      table.play(useCardAction(alice, hall));
+    table.play(useCardAction(alice, hall));
+
+    expect([
+      table.board.act?.name,
+      { alice: tokensOf(table.state, alice).clue, bob: tokensOf(table.state, bob).clue },
+    ]).toEqual([act, left]);
+  });
+
+  it.each<{
+    case: string;
+    bob: number;
+    bobIn: InstanceId;
+    gained: number;
+    act: string;
+    left: { alice: number; bob: number };
+  }>([
+    {
+      case: 'alone holds 3',
+      bob: 0,
+      bobIn: hall,
+      gained: 3,
+      act: 'second_act',
+      left: { alice: 1, bob: 0 },
+    },
+    {
+      case: 'holds 1 beside bob’s 1 in the cellar',
+      bob: 1,
+      bobIn: cellar,
+      gained: 1,
+      act: 'second_act',
+      left: { alice: 0, bob: 0 },
+    },
+    {
+      case: 'holds 2 beside bob’s 1, a split for the players',
+      bob: 1,
+      bobIn: hall,
+      gained: 2,
+      act: 'first_act',
+      left: { alice: 2, bob: 1 },
+    },
+  ])(
+    'leaves $act current as alice gains $gained and $case',
+    ({ bob: bobClues, bobIn, gained, act, left }) => {
+      const table = PlayTable.start(firstActAtOnce({ alice: 0, bob: bobClues }, bobIn));
+
+      table.play(gainClues(gained, alice));
 
       expect([
         table.board.act?.name,
-        tokensOf(table.state, alice).clue,
-        tokensOf(table.state, bob).clue,
-      ]).toEqual([act, ...left]);
+        { alice: tokensOf(table.state, alice).clue, bob: tokensOf(table.state, bob).clue },
+      ]).toEqual([act, left]);
     },
   );
 
