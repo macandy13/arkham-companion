@@ -1,6 +1,7 @@
 import { stripTrailingDot } from '@arkham/util';
 import type { EachInPlayRef, PickMeasure, RelativeCard } from './abilities/types';
 import { trait } from './cards';
+import type { TokenKind } from './state';
 
 /**
  * Where an enemy's spawn instruction lets it spawn (Rules Reference, "Spawn"), read from the text
@@ -29,12 +30,25 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  * - "Nearest / Farthest [empty] location", "Location nearest to / farthest from you".
  * - "Any [[Trait]] location", "Any empty [[Trait]] location", "Location with the most clues", "Any location connected to yours".
  * - "A or B (whichever is nearest to you)".
+ * - "Most breaches" / "Fewest breaches" (and clues or doom): the locations holding the most or the
+ *   fewest of those tokens, none counting as fewest.
+ * - "A (or B if there are no locations in play with breaches on them)": A among the locations
+ *   holding at least one of those tokens, otherwise B (Lodge Enforcer).
  * - Anything else names a location ("Cellar"); `spawnPlan` lets the players choose when no location
  *   in the game has that name, as the text is then no instruction the engine can read.
  */
 export function parseSpawn(detail: string): SpawnInstruction {
   return detail.split(OTHERWISE).flatMap((alternative) => parseAlternative(alternative.trim()));
 }
+
+/** The tokens a spawn instruction counts, by the plural it prints. */
+const TOKENS_BY_PLURAL: Readonly<Record<string, TokenKind | undefined>> = {
+  clues: 'clue',
+  doom: 'doom',
+  breaches: 'breach',
+};
+const MOST_OR_FEWEST = /^(most|fewest) (\w+)$/;
+const UNLESS_NONE_HOLD = /^(.+) \(or (.+) if there are no locations in play with (\w+) on them\)$/;
 
 const OTHERWISE = /\.\s*otherwise,\s*/i;
 const WHICHEVER_NEAREST = ' (whichever is nearest to you)';
@@ -62,6 +76,25 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
   const lower = plain.toLowerCase().replace(/^the /, '');
   const filtered = FILTERS[lower];
   if (filtered !== undefined) return filtered;
+  const unlessNoneHold = UNLESS_NONE_HOLD.exec(plain);
+  const held = unlessNoneHold && TOKENS_BY_PLURAL[unlessNoneHold[3]!.toLowerCase()];
+  if (unlessNoneHold && held)
+    return [
+      ...parseAlternative(unlessNoneHold[1]!).map((alternative) => holdingSome(alternative, held)),
+      ...parseAlternative(unlessNoneHold[2]!),
+    ];
+  const mostOrFewest = MOST_OR_FEWEST.exec(lower);
+  const counted = mostOrFewest && TOKENS_BY_PLURAL[mostOrFewest[2]!];
+  if (mostOrFewest && counted)
+    return [
+      locations(
+        {},
+        {
+          measure: { kind: 'tokens', token: counted },
+          extreme: mostOrFewest[1] === 'most' ? 'most' : 'fewest',
+        },
+      ),
+    ];
   if (lower.endsWith(WHICHEVER_NEAREST)) {
     const names = plain.slice(0, -WHICHEVER_NEAREST.length).split(' or ');
     return [locations({ name: names }, NEAREST)];
@@ -77,6 +110,16 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
       }),
     ];
   return [locations({ name: plain })];
+}
+
+/** `alternative` only among the locations holding at least one `token`. */
+function holdingSome(alternative: SpawnAlternative, token: TokenKind): SpawnAlternative {
+  if (alternative.kind !== 'location') return alternative;
+  const { select } = alternative;
+  return {
+    ...alternative,
+    select: { ...select, among: { ...select.among, holding: { token, min: 1 } } },
+  };
 }
 
 /** The locations in play `filter` matches, with `best` only those that measure the most or fewest. */

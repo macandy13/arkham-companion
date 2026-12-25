@@ -35,6 +35,29 @@ describe('parseSpawn', () => {
       ],
     },
     {
+      text: 'Fewest breaches',
+      reads: [
+        {
+          select: {
+            among: location,
+            best: { measure: { kind: 'tokens', token: 'breach' }, extreme: 'fewest' },
+          },
+        },
+      ],
+    },
+    {
+      text: 'Most breaches (or Silver Twilight Lodge if there are no locations in play with breaches on them)',
+      reads: [
+        {
+          select: {
+            among: { ...location, holding: { token: 'breach', min: 1 } },
+            best: { measure: { kind: 'tokens', token: 'breach' }, extreme: 'most' },
+          },
+        },
+        { select: { among: { ...location, name: 'Silver Twilight Lodge' } } },
+      ],
+    },
+    {
       text: 'Any location connected to yours',
       reads: [{ select: { among: { ...location, connectedTo: { ref: 'windowLocation' } } } }],
     },
