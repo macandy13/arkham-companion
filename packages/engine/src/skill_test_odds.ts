@@ -8,6 +8,8 @@ import {
   type SkillTestInput,
 } from './skill_modifiers';
 import type { ChaosToken, GameState } from './state';
+import { boardAsRevealed } from './revealed_board';
+import { isSymbolToken } from './scenario';
 import { revealRules } from './token_effects';
 
 /**
@@ -27,7 +29,7 @@ export interface SkillTestOdds {
  * draw from `bag`: every way the draw can go, one token and another while the last one says so
  * (bless, curse, frost, blood, a symbol token the reference card makes reveal another, and an
  * extra reveal a location adds: `revealRules`; not after a second frost), each weighed by its chance and valued as `skillTestSuggestion`
- * values the revealed tokens. An empty bag reveals nothing, so the test is decided by its values
+ * values the revealed tokens on the board as their effects leave it (`boardAsRevealed`). An empty bag reveals nothing, so the test is decided by its values
  * alone. Pure, so the skill test dialog can ask again for every extra committed icon.
  */
 export function skillTestOdds(
@@ -38,8 +40,18 @@ export function skillTestOdds(
   input: Omit<SkillTestInput, 'tokens'> = {},
 ): SkillTestOdds {
   const rules = revealRules(ctx, state, test);
+  // Only the symbol tokens change the board as they come out, so the draws that revealed the same
+  // ones share it.
+  const boards = new Map<string, GameState>();
+  const boardFor = (tokens: readonly ChaosToken[]): GameState => {
+    const key = tokens.filter(isSymbolToken).sort().join(' ');
+    const board = boards.get(key) ?? boardAsRevealed(ctx, state, test, tokens);
+    boards.set(key, board);
+    return board;
+  };
   const outcome = (tokens: readonly ChaosToken[]): SkillTestOdds => {
-    const suggestion = skillTestSuggestion(ctx, state, test, { ...input, tokens });
+    const board = boardFor(tokens);
+    const suggestion = skillTestSuggestion(ctx, board, test, { ...input, tokens });
     if (suggestion.unknownTokens.length > 0) return { pass: 0, fail: 0, unknown: 1 };
     return suggestion.outcome === 'pass'
       ? { pass: 1, fail: 0, unknown: 0 }
