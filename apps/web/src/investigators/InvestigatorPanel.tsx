@@ -16,6 +16,8 @@ import { ThreatArea } from './ThreatArea';
 import { TurnControls } from './TurnControls';
 import { DrawWeakness, DrawWeaknessDialog, WeaknessPicks } from './DrawWeakness';
 import { InvestigatorCard, WholeCard } from './InvestigatorCard';
+import { CardZoom } from '../screens/CardZoom';
+import type { ShownCard } from '../catalog/cardFace';
 import { usePlay } from '../screens/PlayContext';
 import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
 import { keyName } from '../tokens/keyName';
@@ -77,7 +79,10 @@ export function InvestigatorPanel({
   onOpen: ((investigator: InvestigatorId) => void) | undefined;
   /** The card's shape: the phone's compact view has room for the slim strip only. */
   shape: InvestigatorFaceShape;
-  /** The whole card shows in place of the compact one, with nothing left to open from its art. */
+  /**
+   * The whole card shows in place of the compact one (the phone's expanded bar); a tap on its art
+   * opens its picture full screen to read (`CardZoom`, MF.5d), since the art is what the page leaves small.
+   */
   whole: boolean;
   onTurn: boolean;
   /** They are the lead investigator (`BoardView.lead`). */
@@ -94,6 +99,7 @@ export function InvestigatorPanel({
   const nameId = useId();
   const picture = useCardPicture(investigator.image, 'landscape');
   const [zoomed, setZoomed] = useState(false);
+  const [read, setRead] = useState(false);
   // Picking a weakness: the zoomed card turns its page to the list; the phone's whole card, no
   // dialog itself, opens one.
   const [drawing, setDrawing] = useState(false);
@@ -156,8 +162,15 @@ export function InvestigatorPanel({
             picture={picture}
             nameId={nameId}
           >
+            <button
+              type="button"
+              data-full-card=""
+              aria-label={t('cardZoom.open', { name: investigator.name })}
+              onClick={() => setRead(true)}
+            />
             {stats}
           </WholeCard>
+          {read && <CardZoom card={shownCardOf(investigator)} onClose={() => setRead(false)} />}
           {cardEffects}
           {drawing && weaknesses && (
             <DrawWeaknessDialog
@@ -306,3 +319,14 @@ function useSwipedTo(focused: boolean, onShown: (() => void) | undefined) {
 
 /** How much of a panel must be in view on the phone's row for it to take the focus. */
 const SHOWN_SHARE = 0.6;
+
+/** The investigator's card as the card zoom shows it: their name and the picture of its front. */
+function shownCardOf(investigator: InvestigatorView): ShownCard {
+  return {
+    name: investigator.name,
+    code: investigator.code,
+    type: 'investigator',
+    traits: [],
+    ...(investigator.image === undefined ? {} : { image: investigator.image }),
+  };
+}

@@ -486,6 +486,23 @@ describe('InvestigatorBar', () => {
     expect(within(panel('alder')).queryByRole('button', { name: "Show alder's card" })).toBeNull();
   });
 
+  it("opens the picture of alder's card full screen from its art on the phone's expanded bar", () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, { locationId: study }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <InvestigatorBar board={table.board} whole printed={() => undefined} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(within(panel('alder')).getByRole('button', { name: 'Read alder' }));
+
+    expect(screen.getByRole('dialog', { name: 'alder' }).dataset.dialog).toBe('card-zoom');
+  });
+
   describe('the lead marker', () => {
     const alderAndBrook = () =>
       PlayTable.start(

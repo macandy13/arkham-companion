@@ -38,8 +38,13 @@
   filter: var(--piece-shadow);
 }
 
-/* The agenda and act are landscape cards, both sides: the same card turned, its long side across. */
-#board dialog[data-dialog='card-zoom'] > article:is([data-card='agenda'], [data-card='act']) {
+/*
+ * The agenda and act are landscape cards, both sides, and so is an investigator's front: the same
+ * card turned, its long side across.
+ */
+#board
+  dialog[data-dialog='card-zoom']
+  > article:is([data-card='agenda'], [data-card='act'], [data-card='investigator']) {
   width: calc(var(--layout-zoom-card-width) * 7 / 5);
   aspect-ratio: 7 / 5;
 }
@@ -84,15 +89,17 @@
 }
 
 /*
- * On a phone held upright a wide card (agenda, act) lies sideways, its long side along the
- * screen's, so it fills the screen at about one and a half times the size it has across it; the
- * players turn the phone to read it. Its short side takes the screen's width, or less where the
+ * On a phone held upright a wide card (agenda, act, investigator) lies sideways, its long side
+ * along the screen's, so it fills the screen at about one and a half times the size it has across
+ * it; the players turn the phone to read it. Its short side takes the screen's width, or less where the
  * screen is too short for its long side and the turn button under it. A rotation leaves the
  * layout box as it was, so the margins trade its width for its height: the dialog lays it out at
  * the size it shows.
  */
 @media (orientation: portrait) and (max-width: 40rem) {
-  #board dialog[data-dialog='card-zoom'] > article:is([data-card='agenda'], [data-card='act']) {
+  #board
+    dialog[data-dialog='card-zoom']
+    > article:is([data-card='agenda'], [data-card='act'], [data-card='investigator']) {
     --zoom-short: min(
       calc(100vw - 2 * var(--space-3) - var(--safe-left) - var(--safe-right)),
       calc(
