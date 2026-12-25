@@ -355,8 +355,7 @@ const mindRecoveredOrForeverLost: CampaignStep<'log'> = {
 
 /**
  * Interlude IV, Those Held Captive, after The City of Archives' Resolution 1 (its no resolution
- * ends the campaign). It joins `theForgottenAge.interludes` with the scenario, in the app slice
- * (#2271). In the guide's order:
+ * ends the campaign), in the guide's order:
  * - the process's outcome from the tasks completed, its bonus experience and, when it backfired,
  *   the tokens revealed (`processOfTheTasks`);
  * - A Mind Recovered or Forever Lost (`mindRecoveredOrForeverLost`);
@@ -479,7 +478,8 @@ export const THE_DARKNESS: InterludeDefinition = {
 /**
  * The Forgotten Age, so far its prologue, The Untamed Wilds, Restless Nights, The Doom of Eztli,
  * Expedition's End, Threads of Fate, Resupply Point, the drive south, The Boundary Beyond, The
- * Jungle Beckons and both parts of Heart of the Elders (Part 1 skipped with six paths known); the next scenarios join as they are entered (MC6). The campaign bag is the one
+ * Jungle Beckons, both parts of Heart of the Elders (Part 1 skipped with six paths known), The
+ * City of Archives and Those Held Captive; the next scenarios join as they are entered (MC6). The campaign bag is the one
  * its guide lists, which the scenario plays with too. The log shows each investigator's supplies,
  * Yig's Fury and the paths known as tally marks, and the cards the jungle watches as a list of
  * names.
@@ -493,6 +493,7 @@ export const theForgottenAge: CampaignDefinition = {
     theBoundaryBeyond.id,
     heartOfTheEldersPartOne.id,
     heartOfTheEldersPartTwo.id,
+    theCityOfArchives.id,
   ],
   chaosBag: theUntamedWilds.chaosBag,
   interludes: [
@@ -503,6 +504,7 @@ export const theForgottenAge: CampaignDefinition = {
     THE_DRIVE_SOUTH,
     JUNGLE_BECKONS,
     SIX_PATHS_KNOWN,
+    THOSE_HELD_CAPTIVE,
   ],
   log: {
     notes: [
@@ -530,6 +532,16 @@ export const theForgottenAge: CampaignDefinition = {
       story.outOfGasInTheJungle,
       story.mappedOutTheWayForward,
       story.ichtacasFaithRestored,
+      story.cooperatedWithYithians,
+      story.resistedCaptivity,
+      story.hadMemoriesExpunged,
+      story.processWasPerfected,
+      story.processWasSuccessful,
+      story.processBackfired,
+      story.processBackfiredSpectacularly,
+      story.alejandroRemembersEverything,
+      story.alejandroIsSetAgainstYou,
+      story.theWayIsShut,
     ],
     sheets: [
       { kind: 'tally', record: story.yigsFury },

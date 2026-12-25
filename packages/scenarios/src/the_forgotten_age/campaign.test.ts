@@ -57,7 +57,7 @@ function newCampaign() {
 }
 
 describe('The Forgotten Age campaign definition', () => {
-  it('plays The Untamed Wilds, The Doom of Eztli, Threads of Fate, The Boundary Beyond, then both parts of Heart of the Elders', () => {
+  it('plays The Untamed Wilds, The Doom of Eztli, Threads of Fate, The Boundary Beyond, both parts of Heart of the Elders, then The City of Archives', () => {
     const start = campaign.compileStart(theForgottenAge, {
       campaignId: campaignId('forgotten_age'),
       difficulty: 'standard',
@@ -71,6 +71,7 @@ describe('The Forgotten Age campaign definition', () => {
       'the-boundary-beyond',
       'heart-of-the-elders-part-1',
       'heart-of-the-elders-part-2',
+      'the-city-of-archives',
     ]);
   });
 
@@ -692,6 +693,12 @@ describe('Those Held Captive (Roland and Daisy after The City of Archives)', () 
     record('alejandroIsSetAgainstYou'),
     { kind: 'byHand', textKey: 'story.theForgottenAge.thoseHeldCaptive.removeAlejandro' },
   ];
+
+  it('is read after The City of Archives', () => {
+    expect(campaign.findDueInterlude(theForgottenAge, afterTheCityOfArchives({}))).toBe(
+      THOSE_HELD_CAPTIVE,
+    );
+  });
 
   /** Chalk, 2 provisions and a blanket for Roland, a blanket for Daisy: nothing to fear after the process. */
   const wellSupplied = {
