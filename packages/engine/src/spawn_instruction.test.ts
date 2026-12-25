@@ -35,6 +35,17 @@ describe('parseSpawn', () => {
       ],
     },
     {
+      text: 'Most clues',
+      reads: [
+        {
+          select: {
+            among: location,
+            best: { measure: { kind: 'tokens', token: 'clue' }, extreme: 'most' },
+          },
+        },
+      ],
+    },
+    {
       text: 'Fewest breaches',
       reads: [
         {

@@ -1481,7 +1481,7 @@ describe('SpawnEnemy at the location with the most or fewest breaches', () => {
     { spawn: lodgeUnlessBreaches, breaches: { hall: 0, cellar: 1, attic: 0 }, spawnsIn: cellar },
     { spawn: lodgeUnlessBreaches, breaches: { hall: 0, cellar: 0, attic: 0 }, spawnsIn: lodge },
   ])(
-    'spawns "$spawn" in the $spawnsIn with $breaches.attic breaches on the attic, $breaches.cellar on the cellar',
+    'spawns "$spawn" in the $spawnsIn with $breaches.hall, $breaches.cellar and $breaches.attic breaches on the hall, cellar and attic and none on the lodge',
     ({ spawn, breaches, spawnsIn }) => {
       const { context, state } = withBreaches(spawn, breaches);
 
