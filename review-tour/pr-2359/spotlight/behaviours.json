@@ -1,0 +1,17 @@
+{
+  "head": "a20df059e854d5a9d7c09ad1297feb479aa6f602",
+  "behaviours": [
+    {
+      "texts": [
+        "Empty space"
+      ],
+      "test": "game_screen.spec.ts › empty space right of the Attic and the Cellar, as facedown cards in the Cosmos",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-b0f9499109afe8f4ed0f-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-a3b1056bcbe4b00b2976-0-end.png"
+      }
+    }
+  ]
+}
