@@ -21,7 +21,7 @@ const byHandKeyPrefix = 'scenario.threadsOfFate.resolution';
  * Whether an act deck's last act was completed: whichever act 3 setup put in the deck (the other
  * version stays out of the game unplayed) left the game as it advanced.
  */
-function actDeckCompleted(...lastActs: readonly CardCode[]): AbilityCondition {
+export function actDeckCompleted(...lastActs: readonly CardCode[]): AbilityCondition {
   return {
     kind: 'anyOf',
     conditions: lastActs.map((code) =>
@@ -54,7 +54,7 @@ function earnUnlessForgingOwnPath(card: CardCode): ResolutionStep {
  * play, the relic is missing and leaves the deck it is in (by hand until removing an earned card
  * is a step, #2169).
  */
-const relicThread: ResolutionStep = {
+export const relicThread: ResolutionStep = {
   kind: 'when',
   condition: actDeckCompleted(codes.findTheRelic, codes.recoverTheRelic),
   then: [
@@ -77,7 +77,7 @@ const relicThread: ResolutionStep = {
 };
 
 /** The "c/d" deck: Alejandro rescued (and earned, unless someone has him) or missing. */
-const alejandroThread: ResolutionStep = {
+export const alejandroThread: ResolutionStep = {
   kind: 'when',
   condition: actDeckCompleted(codes.alejandrosPrison, codes.alejandrosPlight),
   then: [
@@ -100,7 +100,7 @@ const alejandroThread: ResolutionStep = {
 };
 
 /** The "e/f" deck: a bond forged with Ichtaca, who may join a deck, or Ichtaca in the dark. */
-const ichtacaThread: ResolutionStep = {
+export const ichtacaThread: ResolutionStep = {
   kind: 'when',
   condition: actDeckCompleted(codes.strangeOccurrences, codes.theBrotherhoodIsRevealed),
   then: [

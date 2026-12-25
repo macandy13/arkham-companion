@@ -13,6 +13,7 @@ import {
   setAsideCopy,
   trait,
   whenAdvanced,
+  type CardCode,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -70,6 +71,35 @@ const build = setBuilders(sets.eztli);
 const ancientRuins = ['Ancient', 'Ruins'];
 
 /**
+ * Acts 1 and 2, whose rules name the Chamber of Time: act 1's reverse side shuffles the set-aside
+ * chamber into the exploration deck, and act 2's clues are spent there. Return to The Doom of
+ * Eztli plays the same acts with its new Chamber of Time.
+ */
+export function templeActs(chamberOfTime: CardCode): CardStats[] {
+  return [
+    build.act({
+      code: codes.intoTheRuins,
+      name: 'Into the Ruins',
+      stage: 1,
+      cluesPerInvestigator: 3,
+      vengeance: 1,
+      actions: [exploreAction()],
+      abilities: [
+        whenAdvanced(move(setAsideCopy(chamberOfTime), scenarioDeck(explorationDeck), 'shuffled')),
+      ],
+    }),
+    build.act({
+      code: codes.magicAndScience,
+      name: 'Magic and Science',
+      stage: 2,
+      cluesPerInvestigator: 2,
+      spentAt: chamberOfTime,
+      actions: [exploreAction()],
+    }),
+  ];
+}
+
+/**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the acts' Explore action, the
  * Entryway's Resign, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
@@ -99,27 +129,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     // "Each investigator who has not resigned is defeated", so the game ends without a resolution.
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
-  build.act({
-    code: codes.intoTheRuins,
-    name: 'Into the Ruins',
-    stage: 1,
-    cluesPerInvestigator: 3,
-    vengeance: 1,
-    actions: [exploreAction()],
-    abilities: [
-      whenAdvanced(
-        move(setAsideCopy(codes.chamberOfTime), scenarioDeck(explorationDeck), 'shuffled'),
-      ),
-    ],
-  }),
-  build.act({
-    code: codes.magicAndScience,
-    name: 'Magic and Science',
-    stage: 2,
-    cluesPerInvestigator: 2,
-    spentAt: codes.chamberOfTime,
-    actions: [exploreAction()],
-  }),
+  ...templeActs(codes.chamberOfTime),
   build.act({ code: codes.escapeTheRuins, name: 'Escape the Ruins', stage: 3 }),
   build.location({
     code: codes.entryway,

@@ -350,8 +350,10 @@ export interface CardStats {
   /**
    * Set for a card the game runs none of the rules of (an imported card without written abilities,
    * MH.8b): drawn, it waits on a by-hand page (`byHandDecision`) while the players do its text on
-   * the board, and the game goes on once they say they are done. Only read for treacheries; an
-   * enemy spawns as any other and its abilities are played by hand.
+   * the board, and the game goes on once they say they are done. Read for treacheries and for a
+   * story asset drawn from the encounter deck ("Jazz" Mulligan, whose revelation puts him into
+   * play at the drawer's location); an enemy spawns as any other and its abilities are played by
+   * hand.
    */
   byHand?: true;
 }
@@ -550,8 +552,9 @@ export function printsConnectionTo(from: PrintedSymbols, to: PrintedSymbols): bo
 /**
  * Whether the card goes to the victory display instead of a discard pile as it is defeated, as its
  * revelation completes or, for a location, as the scenario ends cleared: it has victory points
- * or vengeance points (Rules Reference, "Victory Display" and "Vengeance X").
+ * or the vengeance keyword (Rules Reference, "Victory Display" and "Vengeance X"). Vengeance 0
+ * counts too: Vengeful Serpent waits in the display for its copies (our reading of a printed 0).
  */
 export function goesToVictoryDisplay(stats: CardStats): boolean {
-  return (stats.victory ?? 0) > 0 || (stats.vengeance ?? 0) > 0;
+  return (stats.victory ?? 0) > 0 || stats.vengeance !== undefined;
 }

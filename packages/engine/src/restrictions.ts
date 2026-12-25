@@ -77,10 +77,12 @@ export type RestrictedLocation = Extract<CardScope, 'self' | 'host'>;
 /**
  * A "cannot" about which enemies may enter a location: `{ cannot: 'enemiesMoveInto', of: 'host',
  * exceptTraits: [trait('Elite')] }` is Barricade ("Non-Elite enemies cannot move into attached
- * location"). Enemies with one of `exceptTraits` are not held back. Read by `isClosedToEnemy`.
+ * location"), `{ cannot: 'enemiesSpawn', of: 'self' }` the Lodge Gates ("Enemies cannot spawn at
+ * the Lodge Gates"). Enemies with one of `exceptTraits` are not held back. Read by
+ * `isClosedToEnemy` and `isClosedToSpawn`.
  */
 export interface EnemyLocationRestriction {
-  cannot: 'enemiesMoveInto';
+  cannot: 'enemiesMoveInto' | 'enemiesSpawn';
   of: RestrictedLocation;
   exceptTraits?: readonly Trait[];
 }
@@ -287,6 +289,28 @@ export function isClosedToEnemy(
     activeRestrictions(ctx, state, source).some(
       (restriction) =>
         restriction.cannot === 'enemiesMoveInto' &&
+        !includesAny(traits, restriction.exceptTraits) &&
+        namesCard(ctx, state, source, restriction.of, location),
+    ),
+  );
+}
+
+/**
+ * Whether a card in play keeps `enemy` from spawning at `location` ("Enemies cannot spawn at the
+ * Lodge Gates"): the spawn passes it over for another location its instruction allows, and an
+ * enemy left with none is discarded (Rules Reference, "Spawn").
+ */
+export function isClosedToSpawn(
+  ctx: EngineContext,
+  state: GameState,
+  enemy: CardInstance,
+  location: CardInstance,
+): boolean {
+  const traits = traitsOf(ctx, state, enemy);
+  return cardsInPlay(state).some((source) =>
+    activeRestrictions(ctx, state, source).some(
+      (restriction) =>
+        restriction.cannot === 'enemiesSpawn' &&
         !includesAny(traits, restriction.exceptTraits) &&
         namesCard(ctx, state, source, restriction.of, location),
     ),

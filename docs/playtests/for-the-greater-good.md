@@ -32,12 +32,12 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] Revealing the Lounge puts the Vault, the Library and August Lindquist into play; revealing the Lodge Catacombs puts the three Sanctum doorways into play.
 - [ ] With 3 (members) or 2 (intruders) clues per investigator, the app offers act 1's advance.
 - [ ] Act 1's back spawns Nathan Wick with the Puzzle Box at the Library (members) or the Inner Sanctum (intruders), putting that location into play first if needed. Infiltrating the Lodge turns him to his other side; its reaction is done by hand.
-- [ ] The Lodge Gates' "Enemies cannot spawn at the Lodge Gates" is done by hand.
+- [ ] An enemy drawn at the Lodge Gates, or spawned there by a card, is discarded: "Enemies cannot spawn at the Lodge Gates"; a spawn instruction picks another location. If the Puzzle Box is at the Gates when Ends and Means advances, the Summoned Beast is discarded too: check this reading at the table.
 
 **Acts 2 and 3, agenda 2, Ends and Means**
 
 - [ ] Act 2's and act 3's objectives (the Puzzle Box, the four keys) are checked by hand, then advance them.
-- [ ] Agenda 2's "Silver Twilight enemies in a Sanctum location lose aloof" is done by hand.
+- [ ] Under agenda 2, Ends and Means, a Silver Twilight enemy in a Sanctum location is no longer aloof: it engages an investigator there and can be fought.
 - [ ] If agenda 2 advances at 10 doom, The Greater Good becomes act and agenda; the Summoned Beast spawns at the Puzzle Box's location (or at a Sanctum location the lead picks when the box isn't in play) and the box leaves the game.
 - [ ] Act 3's back ends the game with R1 for members of the Lodge, R2 otherwise.
 - [ ] Defeating the Summoned Beast (6 health per investigator) ends the game with R3.

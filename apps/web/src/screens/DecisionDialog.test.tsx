@@ -319,7 +319,10 @@ describe('DecisionDialog', () => {
           instanceId('dancers_mist'),
           blankLocation('dancers_mist', {
             name: 'Dancer’s Mist',
-            cosmos: { connect: 'right', otherwise: 'anyDirection' },
+            cosmos: {
+              connect: 'right',
+              otherwise: { connect: 'anyDirection', price: { pay: 'resource', amount: 2 } },
+            },
           }),
           scenarioDeck(cosmosDeck),
         ),
@@ -342,6 +345,49 @@ describe('DecisionDialog', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pick on the map' }));
 
     expect(onPicking).toHaveBeenCalledWith(true);
+  });
+
+  it('lays the cards drawn from the Cosmos out as a tray, the one blocked by the Palace going back', () => {
+    const ingress = instanceId('cosmic_ingress');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(ingress, blankLocation('cosmic_ingress'), {
+          revealed: true,
+          at: { column: 3, row: 3 },
+        })
+        .withLocation(instanceId('hideous_palace'), blankLocation('hideous_palace'), {
+          revealed: true,
+          at: { column: 3, row: 0 },
+        })
+        .withInvestigator(alder, { name: 'Alder', locationId: ingress, tokens: { clue: 2 } })
+        .withScenarioDecks([cosmosDeck])
+        .withCard(
+          instanceId('dancers_mist'),
+          blankLocation('dancers_mist', { name: 'Dancer’s Mist', cosmos: { connect: 'right' } }),
+          scenarioDeck(cosmosDeck),
+        )
+        .withCard(
+          instanceId('flight_into_oblivion'),
+          blankLocation('flight_into_oblivion', {
+            name: 'Flight into Oblivion',
+            cosmos: { connect: 'above' },
+          }),
+          scenarioDeck(cosmosDeck),
+        ),
+    );
+    table.play({ type: 'DrawFromCosmos', investigatorId: alder, deck: cosmosDeck, count: 2 });
+    const [decision] = table.board.decisions;
+    if (!decision) throw new Error('the drawn card is asked');
+    render(
+      <PlayingOn table={table}>
+        <DecisionDialog board={table.board} decision={decision} picking={false} />
+      </PlayingOn>,
+    );
+
+    const mist = screen.getByRole('button', { name: /Dancer’s Mist/ }).closest('li');
+    const flight = screen.getByRole('button', { name: /Flight into Oblivion/ }).closest('li');
+    expect(mist?.textContent).toContain('Can connect');
+    expect(flight?.textContent).toContain("Can't connect: it goes back and Alder stays");
   });
 
   it('offers no map for a decision whose options are no locations', () => {

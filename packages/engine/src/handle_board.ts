@@ -35,6 +35,7 @@ import type {
   CardMoved,
   ConnectionChanged,
   EmptySpaceRemoved,
+  ExplorationEnded,
   LayoutCellSet,
   LocationPutInFrontOf,
   MapAdded,
@@ -131,7 +132,13 @@ export function handlePutLocationIntoPlay(
   if (card.exploredBy === undefined) return placed;
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
-  return [...placed, ...revealed, ...explorerMoves(ctx, replay(revealed, inPlay), card)];
+  const moves = explorerMoves(ctx, replay(revealed, inPlay), card);
+  const ended: ExplorationEnded = {
+    type: 'ExplorationEnded',
+    cardId: card.id,
+    investigatorId: card.exploredBy,
+  };
+  return [...placed, ...revealed, ...moves, ended];
 }
 
 /** True when cell `at` of map `mapId` holds empty space (`GameMap.emptySpace`). */

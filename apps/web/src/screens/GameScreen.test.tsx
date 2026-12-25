@@ -18,7 +18,12 @@ import {
   placeDoomOnAgenda,
   takeOneClue,
 } from '@arkham/engine';
-import { theGathering, theGatheringCards } from '@arkham/scenarios';
+import {
+  beforeTheBlackThrone,
+  blackThroneCards,
+  theGathering,
+  theGatheringCards,
+} from '@arkham/scenarios';
 import { initI18n } from '../i18n';
 import { findScenario } from '../scenarios/scenarioCatalog';
 import { createAppStore } from '../state/appStore';
@@ -829,6 +834,89 @@ describe('GameScreen map', () => {
     expect(cardDuringTest).not.toBeNull();
     expect(afterTest).toBe(details);
     expect(screen.getAllByRole('dialog')).toEqual([details]);
+  });
+});
+
+describe('GameScreen on the Cosmos', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  /**
+   * Starts Before the Black Throne for Alder alone with seed 3, which puts Dancer's Mist and the
+   * Cosmic Gate on top of the Cosmos, gives Alder 2 clues and, in his turn, spends them on the act's
+   * action from the act's dialog: the tray of the two drawn cards is up in that dialog.
+   */
+  async function drawTwoFromTheCosmos(db: string) {
+    const cards = cardDbWith(blackThroneCards, [investigatorCardStats(alder)]);
+    const store = createAppStore(new IndexedDbStore(db), (id) => {
+      const entry = findScenario(id);
+      return entry && { ...entry, cards };
+    });
+    const id = await store.getState().startScenario({
+      title: 'Into the void',
+      ctx: { cards, scenario: beforeTheBlackThrone },
+      difficulty: 'easy',
+      seed: 3,
+      investigators: [{ id: investigatorId('alder'), code: alder.code }],
+    });
+    render(
+      <MemoryRouter initialEntries={[`/game/${id}`]}>
+        <Routes>
+          <Route path="game/:id" element={<GameScreen store={store} catalog={loadingCatalog} />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { name: 'Setup' });
+    // The opening hands share the "At the table" title with the setup the players lay out by hand.
+    const openingHands = (await screen.findAllByRole('dialog', { name: 'At the table' })).find(
+      (dialog) => dialog.textContent?.includes('opening hand'),
+    );
+    if (!openingHands) throw new Error('no dialog asks for the opening hands');
+    fireEvent.click(within(openingHands).getByRole('button', { name: 'Done' }));
+    const { actions } = store.getState();
+    // The empty space and the path's winding are laid out at the table before play.
+    await actions.answer('setup by hand done');
+    await actions.answer('setup by hand done');
+    await actions.perform({
+      type: 'AdjustInvestigator',
+      investigatorId: investigatorId('alder'),
+      token: 'clue',
+      delta: 2,
+    });
+    await actions.nextPhase();
+    await actions.startTurn(investigatorId('alder'));
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Act' })).getByRole('button', {
+        name: 'The Cosmos Beckons',
+      }),
+    );
+    const act = await screen.findByRole('dialog', { name: 'The Cosmos Beckons' });
+    fireEvent.click(within(act).getByRole('button', { name: 'Action · The Cosmos Beckons' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Raise the Count' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    return store;
+  }
+
+  /** The slots the map lights for the open question's places. */
+  const litSlots = () =>
+    [...document.querySelectorAll('[data-answer]')].map((slot) => slot.getAttribute('aria-label'));
+
+  it("opens the Cosmic Gate's side question on the map, keeps it up once raised, and lights the slots again from Pick on the map", async () => {
+    await drawTwoFromTheCosmos('screen-cosmos-side');
+    fireEvent.click(await screen.findByRole('button', { name: 'Cosmic Gate' }));
+    // The Ingress is the one revealed location, with free cells on all four sides of it.
+    const everySide = ['To the right', 'To the left', 'Above', 'Below'];
+    await waitFor(() => expect(litSlots()).toEqual(everySide));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Raise the dialog' }));
+    const pickOnMap = await screen.findByRole('button', { name: 'Pick on the map' });
+    const slotsWhileRaised = litSlots();
+    fireEvent.click(pickOnMap);
+
+    expect(slotsWhileRaised).toEqual([]);
+    await waitFor(() => expect(litSlots()).toEqual(everySide));
   });
 });
 

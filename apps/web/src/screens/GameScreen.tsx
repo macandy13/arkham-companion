@@ -208,6 +208,8 @@ export function GameScreen({
   const host = {
     decision: decision && pending !== undefined ? { view: decision, id: pending } : undefined,
     setHosted,
+    picking,
+    onPicking,
   };
 
   return (

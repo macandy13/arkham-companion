@@ -361,6 +361,7 @@ export function conditionHolds(
     case 'story':
     case 'difficulty':
     case 'earnedCard':
+    case 'played':
       return logConditionAnswer(
         {
           story: state.campaign?.story ?? {},
@@ -368,6 +369,7 @@ export function conditionHolds(
           difficulty: state.meta.difficulty,
           chaosBag: state.chaosBag,
           investigators: state.campaign?.investigators ?? [],
+          playedScenarios: state.campaign?.playedScenarios ?? [],
         },
         condition,
       );
@@ -436,6 +438,8 @@ function tokenX(ctx: EngineContext, state: GameState, x: TokenX, opened: WindowV
     }
     case 'vengeance':
       return vengeanceInDisplay(ctx, state);
+    case 'total':
+      return sum(x.of.map((each) => tokenX(ctx, state, each, opened)));
     default:
       return assertNever(x);
   }

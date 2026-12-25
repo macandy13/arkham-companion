@@ -117,6 +117,8 @@ function outcome({ end, log }: RunResult): string {
       return 'no resolution';
     case 'stepCap':
       return 'step cap';
+    case 'roundCap':
+      return 'round cap';
     case 'finding':
       return 'finding';
     case 'resolution': {

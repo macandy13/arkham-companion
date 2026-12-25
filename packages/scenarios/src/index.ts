@@ -275,6 +275,40 @@ export {
 export { RAINFOREST, theUntamedWilds } from './the_untamed_wilds/scenario';
 export { untamedWildsResolutions } from './the_untamed_wilds/resolutions';
 export {
+  RETURN_TO_THE_FORGOTTEN_AGE_CODES,
+  RETURN_TO_THE_FORGOTTEN_AGE_SETS,
+} from './return_to_the_forgotten_age/encounter_sets';
+export {
+  RETURN_TO_THE_UNTAMED_WILDS_CODE,
+  returnToTheUntamedWildsCards,
+} from './return_to_the_untamed_wilds/cards';
+export { returnToTheUntamedWilds } from './return_to_the_untamed_wilds/scenario';
+export {
+  RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
+  returnToTheDoomOfEztliCardDefs,
+  returnToTheDoomOfEztliCards,
+} from './return_to_the_doom_of_eztli/cards';
+export { returnToTheDoomOfEztli } from './return_to_the_doom_of_eztli/scenario';
+export {
+  RETURN_TO_THE_BOUNDARY_BEYOND_CODES,
+  returnToTheBoundaryBeyondCardDefs,
+  returnToTheBoundaryBeyondCards,
+} from './return_to_the_boundary_beyond/cards';
+export { returnToTheBoundaryBeyond } from './return_to_the_boundary_beyond/scenario';
+export {
+  RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES,
+  returnToHeartOfTheEldersPartOneCardDefs,
+  returnToHeartOfTheEldersPartOneCards,
+} from './return_to_heart_of_the_elders_part_one/cards';
+export { returnToHeartOfTheEldersPartOne } from './return_to_heart_of_the_elders_part_one/scenario';
+export {
+  RETURN_TO_THREADS_OF_FATE_CODES,
+  returnToThreadsOfFateCardDefs,
+  returnToThreadsOfFateCards,
+} from './return_to_threads_of_fate/cards';
+export { returnToThreadsOfFate } from './return_to_threads_of_fate/scenario';
+export { returnToThreadsOfFateResolutions } from './return_to_threads_of_fate/resolutions';
+export {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
@@ -371,3 +405,19 @@ export {
 } from './turn_back_time/cards';
 export { turnBackTimeResolutions } from './turn_back_time/resolutions';
 export { turnBackTime } from './turn_back_time/scenario';
+export {
+  DUNWICH_CODES,
+  DUNWICH_SETS,
+  dunwichEncounterCardDefs,
+} from './the_dunwich_legacy/encounter_sets';
+export { DUNWICH_STORY } from './the_dunwich_legacy/story';
+export {
+  UNIVERSITY,
+  EXTRACURRICULAR_ACTIVITY_CODES,
+  EXTRACURRICULAR_ACTIVITY_RESOLUTIONS,
+  EXTRACURRICULAR_ACTIVITY_SETS,
+  extracurricularActivityCardDefs,
+  extracurricularActivityCards,
+} from './extracurricular_activity/cards';
+export { extracurricularActivity } from './extracurricular_activity/scenario';
+export { extracurricularActivityResolutions } from './extracurricular_activity/resolutions';

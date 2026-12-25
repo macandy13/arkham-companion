@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { initI18n } from '../i18n';
-import { cardParagraphs, cardText, plainCardText } from './cardText';
+import { cardParagraphs, cardText, plainCardText, printedLength, printedText } from './cardText';
 
 /** `text` rendered by `cardText`: what it reads, with each icon as `{its name}`, and its emphasised runs. */
 function rendered(text: string) {
@@ -96,6 +96,46 @@ describe('cardText', () => {
       'First ability.',
       'Second ability.',
     ]);
+  });
+});
+
+describe('printedText', () => {
+  afterEach(cleanup);
+
+  /** What `printedText` prints, as `p` for a game text paragraph and `quote` for the flavour. */
+  function printed(...args: Parameters<typeof printedText>) {
+    const { container } = render(<div>{printedText(...args)}</div>);
+    return Array.from(container.firstElementChild?.children ?? [], (part) =>
+      part.tagName === 'BLOCKQUOTE' ? `quote: ${part.textContent}` : `p: ${part.textContent}`,
+    );
+  }
+
+  it.each([
+    {
+      side: 'game and flavour text',
+      text: { text: 'First ability.\nSecond ability.', flavor: 'Mock story.' },
+      order: {},
+      parts: ['p: First ability.', 'p: Second ability.', 'quote: Mock story.'],
+    },
+    {
+      side: 'only flavour, as the Study',
+      text: { flavor: 'Mock story.' },
+      order: {},
+      parts: ['quote: Mock story.'],
+    },
+    {
+      side: 'a story above its game text, as an agenda',
+      text: { text: 'Forced ability.', flavor: 'Mock story.' },
+      order: { flavorFirst: true },
+      parts: ['quote: Mock story.', 'p: Forced ability.'],
+    },
+    { side: 'nothing', text: {}, order: {}, parts: [] },
+  ])('prints a side with $side: $parts', ({ text, order, parts }) => {
+    expect(printed(text, order)).toEqual(parts);
+  });
+
+  it('counts the characters of both texts', () => {
+    expect(printedLength({ text: 'Four', flavor: 'Three' })).toBe(9);
   });
 });
 

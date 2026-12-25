@@ -12,8 +12,9 @@ import {
   SetMedallion,
 } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
-import { cardParagraphs } from '../catalog/cardText';
+import { printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
+import { sideTextOf } from '@arkham/carddata';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens } from '../tokens/GameToken';
 import { CardPatterns } from './CardPatterns';
@@ -23,7 +24,7 @@ import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
 import './location_card.css';
 
 /**
- * How many characters of game text fit the page at the text's size; a longer one is set smaller,
+ * How many characters of game and flavour text fit the page at the text's size; a longer one is set smaller,
  * since plain HTML cannot measure ahead whether it fits, as the printed cards do by tighter setting.
  */
 const LONG_TEXT = 200;
@@ -37,8 +38,8 @@ const LONG_TEXT = 200;
  * pendant, the page arching up into the art with the set medallion and its type ("Location", or
  * "Unrevealed") on its edge, and, once revealed, the shroud (with what attachments add, `Shroud`)
  * and the clues left as a clue token (`CountCircle`) at the edge's ends. On the page lie its card's
- * (`card`) traits, the game text that side prints from the card catalog (`useCardTexts`: the
- * front's once revealed, the back's before) and a revealed location's Victory; the tokens on it
+ * (`card`) traits, the game and flavour text that side prints from the card catalog
+ * (`useCardTexts`: the front's once revealed, the back's before) and a revealed location's Victory; the tokens on it
  * (doom, then `otherTokens`) lie in a row on the art. In the card pictures theme the whole picture
  * lies over the face once loaded, under the counts alone. With `onDoubleTap` a double tap on it
  * calls it with the card (the bubble of its tokens, as on its tile).
@@ -58,7 +59,7 @@ export function LocationCard({
   const texts = useCardTexts(card.code);
   const tap = useDoubleTap<SVGSVGElement>((element) => onDoubleTap?.(element));
   const { width, height } = PORTRAIT_SCAN;
-  const text = location.revealed ? texts?.text : texts?.backText;
+  const text = sideTextOf(texts, location.revealed ? 'front' : 'back');
   const victory = location.revealed ? location.victory : undefined;
   const face = LOCATION_CARD_FACE;
 
@@ -125,10 +126,10 @@ export function LocationCard({
           <p data-part="traits">{sentences(card.traits)}</p>
         </foreignObject>
       )}
-      {text && (
+      {printedLength(text) > 0 && (
         <foreignObject {...face.text}>
-          <div data-part="text" data-length={text.length > LONG_TEXT ? 'long' : undefined}>
-            {cardParagraphs(text)}
+          <div data-part="text" data-length={printedLength(text) > LONG_TEXT ? 'long' : undefined}>
+            {printedText(text)}
           </div>
         </foreignObject>
       )}

@@ -51,6 +51,14 @@ export function blankEnemy(code: string, stats: BlankCardStats = {}): CardStats 
   );
 }
 
+/**
+ * A scenario card with nothing on it but the abilities `stats` gives it: a Return to scenario card
+ * whose rules for the whole scenario a test puts next to the agenda deck.
+ */
+export function blankScenarioCard(code: string, stats: BlankCardStats = {}): CardStats {
+  return blankCard('scenario', code, {}, stats);
+}
+
 /** A treachery without a revelation test that is discarded after its revelation. */
 export function blankTreachery(code: string, stats: BlankCardStats = {}): CardStats {
   return blankCard('treachery', code, {}, stats);

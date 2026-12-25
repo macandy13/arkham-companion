@@ -81,3 +81,25 @@
 :where([data-page]) em {
   font-weight: bold;
 }
+
+/*
+ * A card face's flavour text (`printedText`), set apart from its game text in italics and centred,
+ * as the printed cards set it; each surface sets its size with the rest of its text.
+ */
+:where([data-part='text']) > blockquote {
+  margin: var(--space-1) 0;
+  font-style: italic;
+  text-align: center;
+}
+
+:where([data-part='text']) > blockquote:first-child {
+  margin-block-start: 0;
+}
+
+:where([data-part='text']) > blockquote:last-child {
+  margin-block-end: 0;
+}
+
+:where([data-part='text']) > blockquote > p {
+  margin: 0;
+}

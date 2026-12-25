@@ -15,6 +15,7 @@ import {
   whenAdvanced,
   type CardDb,
   type CardStats,
+  type EncounterSetCode,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import {
@@ -109,10 +110,16 @@ const arkham = ['Arkham'];
 /**
  * An act 3's reverse side: "If another act card is in play, continue playing. Otherwise, proceed
  * to (→R1)." As it advances it is the last card of its deck, so it is the only act card left in
- * the three act decks when no other deck is in play.
+ * the act decks when no other deck is in play. Return to Threads of Fate adds a fourth deck,
+ * which the count takes in (empty here).
  */
-const lastActOfAll = ifThereAre(
-  eachInZone([{ kind: 'actDeck' }, { kind: 'actDeck', number: 2 }, { kind: 'actDeck', number: 3 }]),
+export const lastActOfAll = ifThereAre(
+  eachInZone([
+    { kind: 'actDeck' },
+    { kind: 'actDeck', number: 2 },
+    { kind: 'actDeck', number: 3 },
+    { kind: 'actDeck', number: 4 },
+  ]),
   { max: 1 },
   whenAdvanced(endScenario(THREADS_OF_FATE_RESOLUTIONS.backAtYourHouse)),
 );
@@ -468,14 +475,19 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
 ];
 
 /** A unique story asset of the scenario's set, which setup sets aside. */
-function storyAsset(code: string, name: string, traits: readonly string[]): CardStats {
+export function storyAsset(
+  code: string,
+  name: string,
+  traits: readonly string[],
+  set: EncounterSetCode = sets.threadsOfFate,
+): CardStats {
   return {
     code: cardCode(code),
     name,
     typeCode: 'asset',
     unique: true,
     traits: traits.map(trait),
-    encounterCode: sets.threadsOfFate,
+    encounterCode: set,
     quantity: 1,
     ...picturesOf(code, 'front'),
   };

@@ -463,6 +463,7 @@ export const appTexts = {
     exploration: 'Exploration deck',
     unknownPlaces: 'Unknown Places',
     heretics: 'Heretics',
+    cosmos: 'Cosmos',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1078,6 +1079,7 @@ export const appTexts = {
         discoverClues: 'No clues can be discovered here',
         enemiesMoveInto: 'Enemies can’t move in',
         enemiesMoveIntoExcept: 'Enemies can’t move in, except {{traits}} ones',
+        enemiesSpawn: 'Enemies can’t spawn here',
         engaged: 'Can’t be engaged',
         ready: 'Can’t ready',
         placeDoom: 'No doom can be placed on it',
@@ -1285,6 +1287,11 @@ export const appTexts = {
     drawFromCosmos: 'How many clues do you spend to draw from the Cosmos?',
     spendCluesToDraw: 'Spend clues and draw that many cards',
     chooseCosmosLocation: 'Which drawn location do you put into play?',
+    cosmosCard: {
+      connects: 'Can connect',
+      goesBack: "Can't connect: it goes back and {{investigator}} stays",
+      goesBackUnnamed: "Can't connect: it goes back and no one moves",
+    },
     chooseCosmosNeighbour: 'Next to which location does {{card}} connect?',
     chooseCosmosSide: 'Where does {{card}} connect?',
     cosmosSide: {

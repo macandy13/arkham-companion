@@ -5,6 +5,8 @@ import {
   cluesToShareExport,
   extraplanarVisionsExport,
   breachesOnHallwayExport,
+  cosmicGatePickedExport,
+  cosmosDrawnExport,
   fogOnHallwayExport,
   gatheringStartedForTwoExport,
   emptySpaceLaidExport,
@@ -191,6 +193,29 @@ test('the Hallway’s details on Roland Banks’ turn, its upright card beside t
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
 });
 
+test('Trapped’s full card offline, its story printed on its page above its objective', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'A phone opens the act in its detail view, which prints no text yet.');
+  // Without its picture the details show our drawing of the card, which prints the card's text.
+  await page.route('**/bundles/cards/**', (route) => route.abort());
+  await resumeImportedGame(page, 'Trapped', studyCluesTakenExport('Trapped'));
+
+  await page.getByRole('region', { name: 'Act' }).getByRole('button', { name: 'Trapped' }).click();
+
+  // The card is the button that turns it over, so its text is no part of the button's name.
+  const card = page
+    .getByRole('dialog', { name: 'Trapped' })
+    .getByRole('button', { name: 'Turn it over' });
+  pictureOf(card);
+  await expect(card.locator('blockquote')).toHaveText(
+    "A mock story for the screenshots, not the printed card's, told above its objective.",
+  );
+  await expect(card.getByText('Objective', { exact: true })).toBeVisible();
+});
+
 test.describe('each table with its own playmat', () => {
   test.use({ realPlaymats: true });
 
@@ -301,6 +326,29 @@ test('empty space right of the Attic and the Cellar, as facedown cards in the Co
 
   const house = page.getByRole('figure', { name: 'House' });
   await expect(house.getByRole('img', { name: 'Empty space' })).toHaveCount(2);
+});
+
+test('the two cards drawn from the Cosmos as a tray, each with its instruction and whether it can connect', async ({
+  page,
+  pictureOf,
+}) => {
+  const tray = page.getByRole('dialog', { name: 'Which drawn location do you put into play?' });
+  pictureOf(tray);
+  await resumeImportedGame(page, 'Cosmos drawn', cosmosDrawnExport('Cosmos drawn'));
+
+  await expect(tray.getByRole('listitem')).toHaveCount(2);
+  await expect(tray.getByText('Can connect')).toHaveCount(2);
+});
+
+test('the free sides of the Cosmic Ingress lit on the map for the Cosmic Gate to connect', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(page, 'Cosmic Gate', cosmicGatePickedExport('Cosmic Gate'));
+
+  const cosmos = page.getByRole('figure', { name: 'The Cosmos' });
+  await expect(cosmos.locator('[data-answer]')).toHaveCount(4);
 });
 
 test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills under its name', async ({
@@ -890,7 +938,11 @@ test('Roland Banks’s whole card turned to Draw a weakness, the basic weaknesse
   ).toBeVisible();
 });
 
-test('The Barrier opened as a full card', async ({ page, isMobile }) => {
+test('The Barrier opened as a full card, its picture over our drawing', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const act = page.getByRole('region', { name: 'Act' });
 
@@ -898,11 +950,17 @@ test('The Barrier opened as a full card', async ({ page, isMobile }) => {
 
   // A dialog on a tablet; on a phone the expanded header, which shows the act in full in its place.
   const card = isMobile ? act : page.getByRole('dialog', { name: 'The Barrier' });
+  const face = card.locator('[data-card="act"]');
+  pictureOf(face);
   await expect(card.getByRole('img', { name: 'Clues 0 / 3' })).toBeInViewport();
+  // Shown whole, the card shows its picture in the Exact card theme too.
+  await expect(face).toHaveAttribute('data-picture', 'shown');
+  await expect(face.locator('img')).toBeVisible();
 });
 
-test('The Barrier read from its dialog: its picture, on its long side', async ({
+test('The Barrier’s details show its picture whole, and a tap turns it over in place', async ({
   page,
+  pictureOf,
   isMobile,
 }) => {
   test.skip(
@@ -914,14 +972,16 @@ test('The Barrier read from its dialog: its picture, on its long side', async ({
     .getByRole('region', { name: 'Act' })
     .getByRole('button', { name: 'The Barrier' })
     .click();
+  const details = page.getByRole('dialog', { name: 'The Barrier' });
+  await expect(details.locator('[data-card="act"][data-picture]')).toBeVisible();
 
-  await page
-    .getByRole('dialog', { name: 'The Barrier' })
-    .getByRole('button', { name: 'Read The Barrier' })
-    .click();
+  await details.getByRole('button', { name: 'Turn it over' }).click();
 
-  // Opened from the header, the header's own card styles once hid this picture.
-  await expect(page.getByRole('img', { name: 'The front of The Barrier' })).toBeVisible();
+  const back = details.getByRole('button', { name: 'Turn it back' });
+  pictureOf(back);
+  await expect(back).toHaveAttribute('data-picture', 'shown');
+  // The details stay the one dialog: no card zoom opens over them.
+  await expect(page.getByRole('dialog')).toHaveCount(1);
 });
 
 test('two agenda decks and two act decks side by side in the header', async ({

@@ -66,6 +66,7 @@ export function LocationDetails({
       name="location"
       card={board.cardFace(location.id)}
       drawn={<LocationDetailsCard board={board} location={location} />}
+      whole
       title={location.name}
       onClose={onClose}
     >

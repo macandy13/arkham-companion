@@ -1041,6 +1041,36 @@ describe('compileSetup when on the campaign log', () => {
   });
 
   it.each([
+    { campaign: 'has completed The House Always Wins', completed: true, start: 'your_house#1' },
+    { campaign: 'has completed no scenario', completed: false, start: 'rivertown#1' },
+  ])(
+    'places the investigators by the scenarios played when the campaign $campaign',
+    ({ completed, start }) => {
+      const houseAlwaysWins = scenarioId('the-house-always-wins');
+      const startAtHouseAfterTheClub: SetupStep[] = [
+        mainMap('your_house', 'rivertown'),
+        {
+          kind: 'when',
+          condition: { kind: 'played', scenario: houseAlwaysWins },
+          then: [{ kind: 'moveInvestigators', to: cardCode('your_house') }],
+          otherwise: [{ kind: 'moveInvestigators', to: cardCode('rivertown') }],
+        },
+      ];
+      const played = completed
+        ? [{ scenarioId: houseAlwaysWins, outcome: { kind: 'noResolution' } } as const]
+        : [];
+
+      const command = scenario.compileSetup(masksWith(startAtHouseAfterTheClub), {
+        seed: 1,
+        investigators: [rolandSeat],
+        campaign: { ...logWith({}), playedScenarios: played },
+      });
+
+      expect(command.investigators[0]?.locationId).toBe(start);
+    },
+  );
+
+  it.each([
     ['still alive', true, ['ghoul_priest', 'ghoul']],
     ['defeated', false, ['ghoul']],
   ] as const)(
@@ -2698,6 +2728,7 @@ describe('setupChoicesOf with the players’ answers', () => {
     difficulty: 'standard',
     chaosBag: [],
     investigators: [],
+    playedScenarios: [],
   } as const;
 
   it.each<{ choices: Readonly<Record<string, string>>; asked: readonly string[] }>([

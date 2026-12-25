@@ -135,6 +135,8 @@ export type StoryCondition =
  *   `token`s than `moreThan`s ("Because there are more [cultist] tokens in the chaos bag than
  *   [tablet] tokens", Shattered Aeons: neither way round holds when the two are equal);
  * - `standalone`: the game is played outside a campaign (a standalone setup's own question);
+ * - `played`: the campaign has completed a scenario (a campaign whose scenarios may come in
+ *   either order);
  * - `allOf`: each of `conditions` holds ("if the investigators rescued Josef and the investigators
  *   told the Lodge about the coven", The Inner Circle); also an interlude's `when` that needs
  *   two records.
@@ -162,6 +164,13 @@ export type LogCondition =
    * log, so it would read that scenario as standalone: only a later scenario can ask it.
    */
   | { readonly kind: 'standalone' }
+  /**
+   * The campaign has completed `scenario`: it is among the played scenarios and wasn't ended by
+   * "replay this scenario" ("If the players have completed The House Always Wins", Extracurricular
+   * Activity, which The Dunwich Legacy lets the players play in either order). A standalone game
+   * has completed nothing.
+   */
+  | { readonly kind: 'played'; readonly scenario: ScenarioId }
   | { readonly kind: 'allOf'; readonly conditions: readonly LogCondition[] };
 
 /**
@@ -178,6 +187,8 @@ export interface LogFacts {
   readonly chaosBag: readonly ChaosToken[];
   /** The campaign's team, whose supplies and earned cards `supply` and `earnedCard` read; none for a standalone game. */
   readonly investigators: CampaignLog['investigators'];
+  /** The scenarios the campaign has played so far, which `played` reads; none for a standalone game. */
+  readonly playedScenarios: CampaignLog['playedScenarios'];
 }
 
 /**
@@ -446,6 +457,10 @@ export function logConditionHolds(facts: LogFacts, condition: LogCondition): boo
       );
     case 'standalone':
       return facts.investigators.length === 0;
+    case 'played':
+      return facts.playedScenarios.some(
+        (played) => played.scenarioId === condition.scenario && played.replayed !== true,
+      );
     case 'allOf': {
       const answers = condition.conditions.map((part) => logConditionHolds(facts, part));
       return answers.includes(undefined) ? undefined : answers.every((answer) => answer === true);

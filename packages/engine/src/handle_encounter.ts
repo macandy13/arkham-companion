@@ -28,6 +28,7 @@ import type {
   EncounterCardDrawn,
   DecisionRequested,
   Event,
+  ExplorationEnded,
   RevelationResolved,
   SurgeGained,
   WeaknessDrawn,
@@ -494,7 +495,13 @@ export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore
       const here = explorer.locationId && state.cards[explorer.locationId];
       if (here && matchesSymbolOf(ctx, here, stats)) {
         const covered = coverEvents(ctx, state, here.id, id, explorer.id);
-        return [...covered, ...(passed ? shuffleZone(replay(covered, state), zone) : [])];
+        const ended: ExplorationEnded = {
+          type: 'ExplorationEnded',
+          cardId: here.id,
+          investigatorId: explorer.id,
+        };
+        const shuffled = passed ? shuffleZone(replay(covered, state), zone) : [];
+        return [...covered, ...shuffled, ended];
       }
     } else if (isSought(ctx, state, explorer, stats, seeking)) {
       const found: Event[] = [
@@ -706,8 +713,10 @@ function revealDrawn(
 ): Event[] {
   const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
   // A revelation the app resolves asks, and a card it runs no rules of waits on its by-hand page;
-  // a treachery without a revealed ability asks nothing, its text being left to the players.
-  const byHand = stats.typeCode === 'treachery' && stats.byHand === true;
+  // a treachery without a revealed ability asks nothing, its text being left to the players. An
+  // enemy spawns whatever its rules; a story asset shuffled into the encounter deck ("Jazz"
+  // Mulligan: "Revelation – Put him into play at your location") waits like a treachery.
+  const byHand = stats.typeCode !== 'enemy' && stats.byHand === true;
   const asksRevelation =
     byHand ||
     (stats.typeCode === 'treachery' &&

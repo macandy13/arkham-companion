@@ -633,6 +633,12 @@ export interface DecisionOption {
    * (`DecisionView.places`).
    */
   place?: DecisionPlace;
+  /**
+   * For a card drawn from the Cosmos that the option puts into play, whether its "Cosmos –"
+   * instruction can be followed now (`cosmosPositions`): one that can't may still be chosen, and
+   * then goes back while its drawer stays, so the screen marks it (`DecisionView.cosmos`).
+   */
+  cosmos?: { readonly connects: boolean };
 }
 
 /**
