@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply,
+  attachAtRandom,
+  attachedTo,
+  thisLocation,
   atLocation,
   blankEnemy,
   enemyWithMost,
@@ -8,6 +11,10 @@ import {
   ifNoCandidate,
   placeBreachesForEach,
   trait,
+  ifValue,
+  takeDividedWounds,
+  tokensOn,
+  yourLocation,
   blankAct,
   blankAgenda,
   blankLocation,
@@ -287,6 +294,99 @@ describe('breaches placed for each doom on the Cultist enemy with the most doom'
     expect(after.cards[frenchHill]!.tokens).toEqual({});
     expect(after.cards[southside]!.tokens).toEqual({});
     expect(drawnCards(events)).toEqual([secrets, afterSurge]);
+  });
+});
+
+describe('a breach on your location if it has none, then damage or horror by its doom and breaches', () => {
+  const terror = instanceId('terror');
+  /**
+   * "If there are no breaches on your location, place 1 breach on your location. You must take X
+   * damage or horror, divided as you wish. X is the total amount of doom and breaches on your
+   * location."
+   */
+  const terrorTreachery = blankTreachery('terror_treachery', {
+    abilities: [
+      ifValue(
+        tokensOn(yourLocation(), 'breach'),
+        { max: 0 },
+        whenRevealed(placeBreachesOn(yourLocation(), 1)),
+      ),
+      whenRevealed(
+        takeDividedWounds({
+          kind: 'total',
+          of: [
+            { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
+            { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
+          ],
+        }),
+      ),
+    ],
+  });
+
+  it.each([
+    { what: 'no breach, so 1 is placed', breaches: 0, after: 1, total: 3 },
+    { what: '2 breaches, so none is placed', breaches: 2, after: 2, total: 4 },
+  ])(
+    'asks alice to divide $total with $what on Rivertown and its 2 doom',
+    ({ breaches, after: breachesAfter, total }) => {
+      const { context, state } = newGame()
+        .withScenarioTokens(['breach'])
+        .withLocation(rivertown, blankLocation('rivertown'), { breaches, doom: 2 })
+        .withInvestigator(alice, { locationId: rivertown })
+        .withCard(terror, terrorTreachery, { kind: 'encounterDeck' })
+        .start();
+
+      const asked = stateAfter(context, state, encounterDraw(alice), resolveRevelation('terror'));
+
+      expect(asked.cards[rivertown]!.tokens).toEqual({ doom: 2, breach: breachesAfter });
+      expect(asked.pending).toMatchObject([
+        { id: 'dividedWounds:terror:alice', options: [{ amountsAtMost: total }] },
+      ]);
+    },
+  );
+});
+
+describe('a treachery attached to a random location, which it fills up to 3 breaches', () => {
+  const gateway = instanceId('gateway');
+  /** "Attach to a random location. Place breaches on attached location until there are exactly 3." */
+  const gatewayTreachery = blankTreachery('gateway_treachery', {
+    abilities: [whenRevealed(attachAtRandom(), placeBreachesOn(thisLocation(), { upTo: 3 }))],
+  });
+
+  it('attaches to the one of the 4 locations picked at random and fills it up to 3 breaches', () => {
+    const { context, state } = arkham()
+      .withCard(gateway, gatewayTreachery, { kind: 'encounterDeck' })
+      .start();
+
+    const { events, state: after } = runFrom(context, state, [
+      encounterDraw(alice),
+      resolveRevelation('gateway'),
+    ]);
+
+    const [host] = events.flatMap((event) =>
+      event.type === 'PickedAtRandom' && 'card' in event.picked ? [event.picked.card] : [],
+    );
+    expect(after.cards[gateway]!.zone).toEqual(attachedTo(host!));
+    expect(after.cards[host!]!.tokens).toEqual({ breach: 3 });
+  });
+
+  it.each([
+    { held: 0, what: 'places 3' },
+    { held: 2, what: 'places 1' },
+    { held: 3, what: 'places none, so no incursion' },
+  ])('$what on the only location, holding $held breaches', ({ held }) => {
+    const { context, state } = newGame()
+      .withScenarioTokens(['breach'])
+      .withLocation(rivertown, blankLocation('rivertown'), { breaches: held })
+      .withInvestigator(alice, { locationId: rivertown })
+      .withCard(gateway, gatewayTreachery, { kind: 'encounterDeck' })
+      .start();
+
+    const after = stateAfter(context, state, encounterDraw(alice), resolveRevelation('gateway'));
+
+    expect(after.cards[gateway]!.zone).toEqual(attachedTo(rivertown));
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 3 });
+    expect(after.meta.incursions).toBeUndefined();
   });
 });
 

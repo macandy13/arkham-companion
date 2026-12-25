@@ -172,7 +172,7 @@ test('start The Forgotten Age: its log offers the prologue with the supplies fir
   await test.step('Choose The Forgotten Age and its team, then start it', async () => {
     await page.goto('/#/new');
     await page.getByRole('link', { name: 'New campaign' }).click();
-    await page.getByRole('radio', { name: 'The Forgotten Age' }).click();
+    await page.getByRole('radio', { name: 'The Forgotten Age', exact: true }).click();
     await page.getByRole('button', { name: 'Next: Setup' }).click();
     await page.getByRole('button', { name: 'Next' }).click();
     await page

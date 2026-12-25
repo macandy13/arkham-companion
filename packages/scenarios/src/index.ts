@@ -208,6 +208,7 @@ export {
   clutchesOfChaosCardDefs,
   clutchesOfChaosCards,
   clutchesOfChaosOwnCardDefs,
+  PRIMORDIAL_GATEWAY_DECISION,
 } from './in_the_clutches_of_chaos/cards';
 export { ARKHAM_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
 export { clutchesOfChaosResolutions } from './in_the_clutches_of_chaos/resolutions';
@@ -316,6 +317,13 @@ export {
   returnToTheCityOfArchives,
   returnToTheCityOfArchivesResolutions,
 } from './return_to_the_city_of_archives/scenario';
+export {
+  RETURN_TO_SHATTERED_AEONS_CODES,
+  RETURN_TO_SHATTERED_LOCATIONS,
+  returnToShatteredAeonsCardDefs,
+  returnToShatteredAeonsCards,
+} from './return_to_shattered_aeons/cards';
+export { returnToShatteredAeons } from './return_to_shattered_aeons/scenario';
 export {
   RETURN_TO_THREADS_OF_FATE_CODES,
   returnToThreadsOfFateCardDefs,

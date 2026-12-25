@@ -562,6 +562,13 @@ export function resolveEffect(
   effect: AbilityEffect,
   opened: OpenedWindow,
 ): Command[] {
+  if (effect.type === 'TakeDividedWounds' && typeof effect.total !== 'number')
+    return resolveEffect(
+      ctx,
+      state,
+      { ...effect, total: tokenX(ctx, state, effect.total, opened) },
+      opened,
+    );
   if (effect.type === 'Repeat')
     return repeatsOf(ctx, state, effect.repeatCount, opened).flatMap((each) =>
       effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, each)),

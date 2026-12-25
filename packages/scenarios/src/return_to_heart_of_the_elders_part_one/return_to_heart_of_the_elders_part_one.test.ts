@@ -17,7 +17,7 @@ import {
   scenarioDeck,
   type GameState,
 } from '@arkham/engine';
-import { answer, namesIn, stateAfter } from '@arkham/engine/test/utils';
+import { answer, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
 import {
   HEART_OF_THE_ELDERS_CODES,
   PILLARS_OF_JUDGMENT,
@@ -52,10 +52,6 @@ function started(seed = 1): GameState {
     ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
   );
 }
-
-/** How many cards named `name` `names` holds. */
-const copies = (names: readonly string[], name: string) =>
-  names.filter((each) => each === name).length;
 
 const pairs = [
   ['Rope Bridge', 'Waterfall'],
@@ -117,11 +113,11 @@ describe('Return to Heart of the Elders, Part 1 setup', () => {
   it('shuffles the two Feathered Serpents, the Doomed Expedition and every copy of the treacheries the original exploration deck took into the encounter deck', () => {
     const deck = namesIn(ctx.cards, started(), encounterDeck);
 
-    expect(copies(deck, 'Feathered Serpent')).toBe(2);
-    expect(copies(deck, 'Best-Laid Plans')).toBe(3);
-    expect(copies(deck, 'Pitfall')).toBe(3);
-    expect(copies(deck, 'Ants!')).toBe(3);
-    expect(copies(deck, 'The Winged Serpent')).toBe(0);
+    expect(copiesOf(deck, 'Feathered Serpent')).toBe(2);
+    expect(copiesOf(deck, 'Best-Laid Plans')).toBe(3);
+    expect(copiesOf(deck, 'Pitfall')).toBe(3);
+    expect(copiesOf(deck, 'Ants!')).toBe(3);
+    expect(copiesOf(deck, 'The Winged Serpent')).toBe(0);
   });
 
   it('keeps the Return to scenario card next to the agenda deck, everyone at the Mouth of K’n-yan', () => {

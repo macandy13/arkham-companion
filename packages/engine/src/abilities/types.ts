@@ -1,5 +1,12 @@
 import { resolveAmount, type ScaledValue, type TokenAmount } from '../cards';
-import type { ByMargin, Command, ForEachPoint, MarginTier, TestSkill } from '../commands';
+import type {
+  ByMargin,
+  Command,
+  ForEachPoint,
+  MarginTier,
+  TakeDividedWounds,
+  TestSkill,
+} from '../commands';
 import type { CardCode, CounterName, InstanceId, InvestigatorId } from '../ids';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
@@ -457,14 +464,15 @@ export interface EachEnemyFilter extends EnemyFilter {
  * so card data may name one. Lists are templated item by item (the
  * outcomes of a `skillTest`). A command's `source` stays as it is: `resolveEffect` stamps it with
  * the card whose ability resolves, so the card data never names it, and an `AbilityRepeat`'s
- * `repeatCount` is read as it is when the ability resolves.
+ * `repeatCount` and an `AbilityDividedWounds`' `total` are read as they are when the ability
+ * resolves.
  */
 export type Templated<T> = T extends InstanceId
   ? RelativeCard
   : T extends InvestigatorId
     ? RelativeInvestigator
     : T extends object
-      ? { [K in keyof T]: K extends 'source' | 'repeatCount' ? T[K] : Templated<T[K]> }
+      ? { [K in keyof T]: K extends 'source' | 'repeatCount' | 'total' ? T[K] : Templated<T[K]> }
       : T;
 
 /**
@@ -527,6 +535,7 @@ export type AbilityCommand =
           | 'DiscardEncounterCardsUntil'
           | 'PlaceRandomKey'
           | 'PlaceBreachesAtRandom'
+          | 'AttachAtRandom'
           | 'ResolveIncursion'
           | 'ChangeScenarioCounter'
           | 'DrawCard'
@@ -544,7 +553,15 @@ export type AbilityCommand =
   | AbilityForEachPoint
   | AbilityByMargin
   | AbilityChoice
-  | AbilityRepeat;
+  | AbilityRepeat
+  | AbilityDividedWounds;
+
+/**
+ * `TakeDividedWounds` as card data writes it (`takeDividedWounds`): its total may be an X read
+ * from the table as the ability resolves ("X is the total amount of doom and breaches on your
+ * location"), after the effects before it, as an `AbilityRepeat`'s count is.
+ */
+type AbilityDividedWounds = Omit<TakeDividedWounds, 'total'> & { total: number | TokenX };
 
 /**
  * "Place 1 resource on this card for each act remaining in the act deck" (Vault of Earthly

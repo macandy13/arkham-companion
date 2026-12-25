@@ -360,6 +360,19 @@ export type Rejection =
       min: number;
       max?: number;
     }
+  /** `TakeDividedWounds` with a total that is not a whole number of 0 or more. */
+  | { code: 'invalidWoundsTotal'; total: number }
+  /**
+   * `ResolveDecision` whose named counts add up to more than the option allows
+   * (`DecisionOption.amountsAtMost`): damage and horror divided from a total.
+   */
+  | {
+      code: 'amountsAboveTotal';
+      decisionId: DecisionId;
+      optionId: string;
+      total: number;
+      max: number;
+    }
   | { code: 'triggerLoop'; limit: number }
   /** A follow-up command (a card effect, an answer's command) was rejected for `reason`. */
   | { code: 'triggeredCommandRejected'; command: CommandType; reason: Rejection }
@@ -678,6 +691,10 @@ function describe(r: Rejection): string {
       return `option ${r.optionId} of decision ${r.decisionId} has no adjustable ${r.name ?? 'amount'}`;
     case 'amountOutOfRange':
       return `${r.name ?? 'amount'} of option ${r.optionId} of decision ${r.decisionId} takes ${r.min}${r.max === undefined ? ' or more' : `–${r.max}`}, got ${r.amount}`;
+    case 'invalidWoundsTotal':
+      return `damage and horror to divide must be a whole number of 0 or more, got ${r.total}`;
+    case 'amountsAboveTotal':
+      return `the counts of option ${r.optionId} of decision ${r.decisionId} add up to ${r.total}, more than ${r.max}`;
     case 'marginNotApplicable':
       return `decision ${r.decisionId} is not a skill test and takes no margin`;
     case 'invalidMargin':

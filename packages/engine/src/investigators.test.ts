@@ -618,6 +618,78 @@ describe('damage and horror a card deals', () => {
   });
 });
 
+describe('damage and horror divided as the investigator wishes (TakeDividedWounds)', () => {
+  const terror = instanceId('terror');
+  /** Alice in the hall, unhurt: health 5, sanity 5. */
+  const { context, state } = hallCellarAttic
+    .withInvestigator(alice, { locationId: hall, health: 5, sanity: 5 })
+    .start();
+  /** The terror's revelation: alice takes 3 damage or horror, divided as she wishes. */
+  const terrorDeals3: Command = {
+    type: 'TakeDividedWounds',
+    investigatorId: alice,
+    total: 3,
+    source: { cardId: terror, window: 'revealed' },
+  };
+
+  it('asks alice for damage and horror of 0 to 3 each, at most 3 together, starting from 1 and 2', () => {
+    const asked = stateAfter(context, state, terrorDeals3);
+
+    expect(asked.pending).toMatchObject([
+      {
+        id: 'dividedWounds:terror:alice',
+        subject: terror,
+        decider: { kind: 'investigator', investigatorId: alice },
+        options: [
+          {
+            id: 'take',
+            amounts: {
+              damage: { default: 1, min: 0, max: 3 },
+              horror: { default: 2, min: 0, max: 3 },
+            },
+            amountsAtMost: 3,
+          },
+        ],
+      },
+    ]);
+    expect(tokensOf(asked, alice)).toMatchObject({ damage: 0, horror: 0 });
+  });
+
+  it.each([
+    { split: 'all 3 as damage', amounts: { damage: 3, horror: 0 } },
+    { split: 'all 3 as horror', amounts: { damage: 0, horror: 3 } },
+    { split: '1 and 1, as an ally takes the third', amounts: { damage: 1, horror: 1 } },
+  ])('places on alice what she keeps: $split', ({ amounts }) => {
+    const asked = stateAfter(context, state, terrorDeals3);
+
+    const after = stateAfter(context, asked, {
+      ...answer('dividedWounds:terror:alice', 'take'),
+      amounts,
+    });
+
+    expect(after.pending).toEqual([]);
+    expect(tokensOf(after, alice)).toMatchObject(amounts);
+  });
+
+  it('refuses 2 damage and 2 horror, more than the 3 to divide', () => {
+    const asked = stateAfter(context, state, terrorDeals3);
+
+    const rejection = rejectionFrom(context, asked, {
+      ...answer('dividedWounds:terror:alice', 'take'),
+      amounts: { damage: 2, horror: 2 },
+    });
+
+    expect(rejection).toMatchObject({ code: 'amountsAboveTotal', total: 4, max: 3 });
+  });
+
+  it('asks nothing and places nothing when there is nothing to divide', () => {
+    const after = stateAfter(context, state, { ...terrorDeals3, total: 0 });
+
+    expect(after.pending).toEqual([]);
+    expect(tokensOf(after, alice)).toMatchObject({ damage: 0, horror: 0 });
+  });
+});
+
 describe('DiscoverClues', () => {
   const { context, state } = aliceInHallBobNowhere.start();
 

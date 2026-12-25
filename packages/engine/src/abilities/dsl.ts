@@ -87,6 +87,7 @@ import type {
   RepeatedRef,
   StatRange,
   Templated,
+  TokenX,
 } from './types';
 
 /**
@@ -534,6 +535,14 @@ export function attachTo(location: RelativeCard): AbilityEffect {
   return move(self(), attachedTo(location));
 }
 
+/**
+ * "Attach to a random location": the card with the ability attaches to one of the locations in
+ * play it may attach to, picked with the seeded RNG (`AttachAtRandom`, Primordial Gateway).
+ */
+export function attachAtRandom(): AbilityEffect {
+  return { type: 'AttachAtRandom', cardId: self() };
+}
+
 /** A card a `Selector` picks, as card effects name one. */
 type PickedCard = Extract<RelativeCard, { ref: 'pick' }>;
 
@@ -660,6 +669,19 @@ export function takeDamage(
   who: InvestigatorId | RelativeInvestigator = { ref: 'windowInvestigator' },
 ): Wounds {
   return wounds({ damage: amount, horror: 0 }, who);
+}
+
+/**
+ * "You must take X damage or horror, divided as you wish" (`TakeDividedWounds`): X a number or
+ * read from the table as the ability resolves (`TokenX`), written `takeDividedWounds({ kind:
+ * 'total', of: [{ kind: 'sum', of: tokensOn(yourLocation(), 'doom') }, { kind: 'sum', of:
+ * tokensOn(yourLocation(), 'breach') }] })` (Terror Unleashed).
+ */
+export function takeDividedWounds(
+  total: number | TokenX,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'TakeDividedWounds', investigatorId: who, total };
 }
 
 /**
@@ -1984,13 +2006,20 @@ export function placeRandomKey(card: RelativeCard = self()): AbilityEffect {
 
 /**
  * "Place N breaches on [location]": breaches from the token pool, one at a time, an incursion
- * instead of any 4th (`MoveTokens`, `breaches.ts`).
+ * instead of any 4th (`MoveTokens`, `breaches.ts`); with `{ upTo }`, as many as bring it to that
+ * count ("place breaches on attached location until there are exactly 3", Primordial Gateway).
  */
-export function placeBreachesOn(location: InstanceId, amount: TokenAmount): MoveTokens;
-export function placeBreachesOn(location: RelativeCard, amount: TokenAmount): AbilityEffect;
+export function placeBreachesOn(
+  location: InstanceId,
+  amount: TokenAmount | { upTo: TokenAmount },
+): MoveTokens;
+export function placeBreachesOn(
+  location: RelativeCard,
+  amount: TokenAmount | { upTo: TokenAmount },
+): AbilityEffect;
 export function placeBreachesOn(
   location: InstanceId | RelativeCard,
-  amount: TokenAmount,
+  amount: TokenAmount | { upTo: TokenAmount },
 ): TokenMove {
   return tokenMove('breach', amount, 'pool', { card: location });
 }

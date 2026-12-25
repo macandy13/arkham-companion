@@ -10,6 +10,11 @@ import {
   trait,
   fixed,
   forEachPoint,
+  ifValue,
+  placeBreachesOn,
+  takeDividedWounds,
+  tokensOn,
+  yourLocation,
   ifCondition,
   onlyCopy,
   perInvestigator,
@@ -28,6 +33,12 @@ import {
   type CardDb,
   type CardStats,
   type LocationSymbol,
+  type TokenX,
+  attachAtRandom,
+  decisionId,
+  discardSelf,
+  skillTestOfEither,
+  thisLocation,
 } from '@arkham/engine';
 import { setBuilders } from '../card_builders';
 import { DEATHS_DOORSTEP_SETS, deathsDoorstepOwnCardDefs } from '../at_deaths_doorstep/cards';
@@ -62,6 +73,9 @@ export const CLUTCHES_OF_CHAOS_SETS = {
   theMidnightMasks: MIDNIGHT_MASKS_SETS.theMidnightMasks,
 } as const;
 
+/** Id of the question which skill Primordial Gateway's action tests: intellect or willpower. */
+export const PRIMORDIAL_GATEWAY_DECISION = decisionId('inTheClutchesOfChaos.primordialGateway');
+
 /** ArkhamDB card codes of the cards In the Clutches of Chaos's definition refers to by name. */
 export const CLUTCHES_OF_CHAOS_CODES = {
   reference: cardCode('05284'),
@@ -76,6 +90,7 @@ export const CLUTCHES_OF_CHAOS_CODES = {
   frenchHillTwo: cardCode('05291'),
   rivertown: cardCode('05292'),
   rivertownTwo: cardCode('05293'),
+  primordialGateway: cardCode('05307'),
   southside: cardCode('05294'),
   southsideTwo: cardCode('05295'),
   uptown: cardCode('05296'),
@@ -127,6 +142,18 @@ const notAnettePossessed: AbilityCondition = { kind: 'not', condition: ANETTE_PO
 /** "The [[Cultist]] enemy in play with the most doom on it" (Secrets of the Beyond). */
 const mostDoomCultist = enemyWithMost('doom', { trait: trait('Cultist') });
 
+/**
+ * "The total amount of doom and breaches on your location" (the scenario reference card's skull,
+ * Terror Unleashed's X).
+ */
+export const DOOM_AND_BREACHES_HERE: TokenX = {
+  kind: 'total',
+  of: [
+    { kind: 'sum', of: tokensOn(yourLocation(), 'doom') },
+    { kind: 'sum', of: tokensOn(yourLocation(), 'breach') },
+  ],
+};
+
 /** One Arkham neighbourhood; the two versions of each print the same name and symbols. */
 function neighbourhood(
   code: CardCode,
@@ -177,12 +204,13 @@ function darkKnowledge(
 
 /**
  * In the Clutches of Chaos's own cards as printed, entered by hand from ArkhamDB, with the
- * connection symbols read from the card pictures. Rules are the printed values and keywords, the
- * agenda's breaches instead of doom (incursions come with every breach, `breaches.ts`) and its
- * back (R3 or R4 by the log), acts 1's clue thresholds, hand-on of breaches and boss spawn, acts
- * 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as the
- * investigators have them, the spawns on the most or fewest breaches, Chaos Manifest, Secrets of
- * the Beyond and South Church's resign action. By hand, from the cards' texts: every fast ability and action that
+ * connection symbols read from the card pictures. Rules are the printed values and keywords,
+ * the agenda's breaches instead of doom (incursions come with every breach, `breaches.ts`) and
+ * its back (R3 or R4 by the log), acts 1's clue thresholds, hand-on of breaches and boss spawn,
+ * acts 2's objectives (R1, R2), acts 1's objective to spend the clues and advance as soon as
+ * the investigators have them, the spawns on the most or fewest breaches, Chaos Manifest,
+ * Secrets of the Beyond, Terror Unleashed, Primordial Gateway's breaches and action and South
+ * Church's resign action. By hand, from the cards' texts: every fast ability and action that
  * removes breaches or places a clue on a random location, Anette's and Carl's health loss and
  * forced abilities, Witness of Chaos's breach, Lodge Enforcer's and Primordial Gateway's blank
  * text box and every other treachery.
@@ -334,18 +362,34 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '05307',
+    code: codes.primordialGateway,
     name: 'Primordial Gateway',
     traits: ['Power'],
     quantity: 2,
-    byHand: true,
+    abilities: [whenRevealed(attachAtRandom(), placeBreachesOn(thisLocation(), { upTo: 3 }))],
+    actions: [
+      {
+        effects: [
+          skillTestOfEither(PRIMORDIAL_GATEWAY_DECISION, ['intellect', 'willpower'], 4, {
+            onPass: [discardSelf()],
+          }),
+        ],
+      },
+    ],
   }),
   build.treachery({
     code: '05308',
     name: 'Terror Unleashed',
     traits: ['Curse'],
     quantity: 3,
-    byHand: true,
+    abilities: [
+      ifValue(
+        tokensOn(yourLocation(), 'breach'),
+        { max: 0 },
+        whenRevealed(placeBreachesOn(yourLocation(), 1)),
+      ),
+      whenRevealed(takeDividedWounds(DOOM_AND_BREACHES_HERE)),
+    ],
   }),
   secrets.enemy({
     code: '05309',
