@@ -1,4 +1,15 @@
 {
-  "head": "cea8b25e6d6efdeb4e8dfdc6597cd5fe2b6da00c",
-  "behaviours": []
+  "head": "1d5054c194417eaf3957d5e3462c97b39f8e659d",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › open the map on a phone and go on from its strips",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_open-the-map-on-a-phone-and-go-on-from-its-strips.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_open-the-map-on-a-phone-and-go-on-from-its-strips.png"
+      },
+      "phone": {}
+    }
+  ]
 }
