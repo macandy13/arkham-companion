@@ -90,6 +90,7 @@ describe('offeredTargets', () => {
         'blood-money',
         'extracurricular-activity',
         'the-house-always-wins',
+        'the-miskatonic-museum',
         'the-untamed-wilds',
         'the-doom-of-eztli',
         'threads-of-fate',
@@ -208,7 +209,10 @@ describe('offeredTargets', () => {
         'before-the-black-throne',
       ],
     },
-    { owned: ['dwl'], scenarios: ['extracurricular-activity', 'the-house-always-wins'] },
+    {
+      owned: ['dwl'],
+      scenarios: ['extracurricular-activity', 'the-house-always-wins', 'the-miskatonic-museum'],
+    },
     { owned: ['ptc'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);

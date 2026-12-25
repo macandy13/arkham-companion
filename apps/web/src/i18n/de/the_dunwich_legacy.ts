@@ -14,10 +14,26 @@ export const theDunwichLegacyTexts = {
           'Jemand wurde besiegt, daher weiß die App nicht, wer mit wem gegangen ist. Hat ein Ermittler mit Dr. Francis Morgan unter seiner Kontrolle aufgegeben, wählt Auflösung 2; mit Peter Clover Auflösung 3; sonst Auflösung 1.',
       },
     },
+    theMiskatonicMuseum: {
+      theNecronomicon: {
+        prompt: 'Ihr habt das Necronomicon gefunden. Was macht ihr damit?',
+        destroy: 'Zerstören: es darf nie in falsche Hände geraten (Auflösung 1)',
+        keep: 'Sicher verwahren und gegen die Mächte nutzen, die es beschreibt (Auflösung 2)',
+      },
+      resolution: {
+        allyLeftPlay: {
+          question:
+            'Hat Harold Walsted oder Adam Lynch das Spiel verlassen? (Im Spiel seinen Steintafel-Marker nur für dieses Szenario hinzufügen: die Antwort hier behält ihn für die Kampagne.)',
+          yes: 'Ja: für den Rest der Kampagne 1 Steintafel-Marker in den Chaosbeutel legen',
+          no: 'Nein',
+        },
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Aktivitäten außerhalb des Lehrplans',
     theHouseAlwaysWins: 'Das Haus gewinnt immer',
+    theMiskatonicMuseum: 'Das Miskatonic-Museum',
   },
   campaigns: { theDunwichLegacy: 'Das Vermächtnis von Dunwich' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -45,6 +61,9 @@ export const theDunwichLegacyTexts = {
       rescuedFrancisMorgan: { yes: 'Ihr habt Dr. Francis Morgan gerettet.' },
       henryArmitageKidnapped: { yes: 'Dr. Henry Armitage wurde entführt.' },
       rescuedHenryArmitage: { yes: 'Ihr habt Dr. Henry Armitage gerettet.' },
+      failedToRecoverTheNecronomicon: { yes: 'Ihr konntet das Necronomicon nicht zurückholen.' },
+      destroyedTheNecronomicon: { yes: 'Ihr habt das Necronomicon zerstört.' },
+      tookCustodyOfTheNecronomicon: { yes: 'Ihr habt das Necronomicon an euch genommen.' },
       naomiHasTheInvestigatorsBack: { yes: 'Naomi steht hinter euch.' },
     },
   },

@@ -15,6 +15,7 @@ import {
   PlayTable,
   placeDoomOn,
   placeLocationInFrontOf,
+  zoneKey,
   zoneOf,
   type CardCode,
   type CardStats,
@@ -28,9 +29,11 @@ import {
   beforeTheBlackThrone,
   blackThroneCards,
   DEVOURER_BELOW_CODES,
+  EXHIBIT_DECK,
   GATHERING_CODES,
   laboratoryAssistant,
   MIDNIGHT_MASKS_CODES,
+  MUSEUM,
   RETURN_TO_THE_DEVOURER_BELOW_CODES,
   returnToTheDevourerBelow,
   returnToTheDevourerBelowCards,
@@ -46,6 +49,8 @@ import {
   theGatheringHouse,
   theMidnightMasks,
   theMidnightMasksCards,
+  theMiskatonicMuseum,
+  theMiskatonicMuseumCards,
   theWagesOfSin,
   wagesOfSinCards,
 } from '@arkham/scenarios';
@@ -1039,4 +1044,33 @@ export function extraplanarVisionsExport(title: string): Buffer {
   });
   table.resolveRevelation(byName('Extraplanar Visions'));
   return exportOf(title, table, 'extraplanar_visions');
+}
+
+/**
+ * An export file of a solo game of The Miskatonic Museum titled `title`: act 1 has revealed the
+ * Museum Halls, and the players have put the top two cards of the Exhibit deck into play right of
+ * them, as the Halls' action does. Both still show their unrevealed side, the blank disc every
+ * Exhibit Hall shares.
+ */
+export function exhibitHallsUnrevealedExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theMiskatonicMuseumCards, [investigatorCardStats(roland)]),
+      scenario: theMiskatonicMuseum,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  table.nextPhase();
+  table.play({ type: 'Advance', deck: 'act' });
+  const exhibitDeck =
+    table.state.order[zoneKey({ kind: 'scenarioDeck', deck: EXHIBIT_DECK })] ?? [];
+  exhibitDeck.slice(0, 2).forEach((locationId, row) =>
+    table.play({
+      type: 'PutLocationIntoPlay',
+      locationId,
+      mapId: MUSEUM,
+      at: { column: 6, row: row * 3 },
+    }),
+  );
+  return exportOf(title, table, 'exhibit_halls_unrevealed');
 }

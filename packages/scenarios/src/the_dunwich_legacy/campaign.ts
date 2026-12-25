@@ -6,6 +6,7 @@ import {
 } from '@arkham/engine';
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
 import { theHouseAlwaysWins } from '../the_house_always_wins/scenario';
+import { theMiskatonicMuseum } from '../the_miskatonic_museum/scenario';
 import { DUNWICH_STORY } from './story';
 import { DUNWICH_STORY_CARD_CODES } from './story_cards';
 
@@ -81,13 +82,13 @@ export const ARMITAGES_FATE: InterludeDefinition = {
 
 /**
  * The Dunwich Legacy, as far as it is imported: the prologue, where the players choose which of
- * Extracurricular Activity and The House Always Wins to play first, both scenarios, and
- * Interlude I. The fixed order lists Extracurricular Activity first; the prologue's choice moves
- * The House Always Wins ahead of it. Its bag is the campaign guide's, the same in every scenario.
+ * Extracurricular Activity and The House Always Wins to play first, both scenarios, Interlude I and
+ * The Miskatonic Museum. The fixed order lists Extracurricular Activity first; the prologue's choice
+ * moves The House Always Wins ahead of it. Its bag is the campaign guide's, the same in every scenario.
  */
 export const theDunwichLegacy: CampaignDefinition = {
   id: campaignDefinitionId('the-dunwich-legacy'),
-  scenarios: [extracurricularActivity.id, theHouseAlwaysWins.id],
+  scenarios: [extracurricularActivity.id, theHouseAlwaysWins.id, theMiskatonicMuseum.id],
   chaosBag: extracurricularActivity.chaosBag,
   interludes: [DUNWICH_PROLOGUE, ARMITAGES_FATE],
   log: {
@@ -104,6 +105,9 @@ export const theDunwichLegacy: CampaignDefinition = {
       story.naomiHasTheInvestigatorsBack,
       story.henryArmitageKidnapped,
       story.rescuedHenryArmitage,
+      story.failedToRecoverTheNecronomicon,
+      story.destroyedTheNecronomicon,
+      story.tookCustodyOfTheNecronomicon,
     ],
     // "Sacrificed to Yog-Sothoth" joins as a name list with the scenario that first writes it.
     sheets: [],
