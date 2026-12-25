@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   blankAct,
   blankLocation,
+  boardView,
   cosmosDeck,
   cosmosPositions,
   drawFromCosmosAction,
@@ -172,6 +173,28 @@ describe('drawing from the Cosmos (DrawFromCosmos)', () => {
     const connected = stateAfter(context, asked, answer('cosmosSide:dancers_mist', 'above'));
     expect(connected.board.maps[main]?.layout[mist]).toEqual(at(1, 0));
     expect(investigatorOf(connected, alice).locationId).toBe(mist);
+  });
+
+  it('hands the screen the cell each side puts the card in, the priced ones marked', () => {
+    const { context, state } = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
+      .withCard(mist, dancersMist, cosmos)
+      .start();
+
+    const asked = stateAfter(context, state, {
+      type: 'DrawFromCosmos',
+      investigatorId: alice,
+      deck: cosmosDeck,
+      count: 1,
+    });
+
+    const [decision] = boardView(context, asked).decisions;
+    expect(decision?.places).toEqual({
+      'cosmos side.right': { mapId: main, at: at(2, 1) },
+      'cosmos side.left at cost': { mapId: main, at: at(0, 1), priced: true },
+      'cosmos side.above at cost': { mapId: main, at: at(1, 0), priced: true },
+      'cosmos side.below at cost': { mapId: main, at: at(1, 2), priced: true },
+    });
+    expect(decision?.locations).toBeUndefined();
   });
 
   it('asks next to which revealed location a card connects when several are allowed', () => {

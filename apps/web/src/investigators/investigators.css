@@ -187,6 +187,13 @@
   mask: var(--marker-icon) center / contain no-repeat;
 }
 
+/* The keys they control (MC8.12b), each its chaos token at the markers' size. */
+#investigators p[data-whereabouts] > [data-key] {
+  --chaos-token-size: var(--stat-icon-size);
+
+  display: inline-flex;
+}
+
 #investigators [data-marker='lead'] {
   --marker-icon: url('./icons/lead.svg');
 }

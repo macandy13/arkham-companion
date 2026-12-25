@@ -350,6 +350,8 @@ export const appTexts = {
     scenarioDeckCount_other: '{{count}} cards left in the {{deck}}',
     encounterDiscardTop_one: 'Encounter discard pile, {{count}} card, {{card}} on top',
     encounterDiscardTop_other: 'Encounter discard pile, {{count}} cards, {{card}} on top',
+    pileTop_one: '{{pile}}, {{count}} card, {{card}} on top',
+    pileTop_other: '{{pile}}, {{count}} cards, {{card}} on top',
     doom: 'Doom {{doom}}',
     doomOf: 'Doom {{doom}} / {{threshold}}',
     cluesOf: 'Clues {{clues}} / {{threshold}}',
@@ -444,6 +446,17 @@ export const appTexts = {
   },
   toast: { label: 'Not possible', dismiss: 'OK', fallback: 'That is not possible right now.' },
   notice: { dismiss: 'OK' },
+  /**
+   * A scenario's second encounter deck (`EncounterDeckName`) by its name: the deck and its discard
+   * pile, as the dialogs and the Move to… menu say them, and the header's short label over them.
+   */
+  encounterDecks: {
+    spectral: {
+      deck: 'Spectral encounter deck',
+      discard: 'Spectral discard pile',
+      label: 'Spectral',
+    },
+  },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: {
     cultist: 'Cultist deck',
@@ -532,6 +545,12 @@ export const appTexts = {
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',
     doIt: 'Do it at the table',
+    setup: 'Setup',
+    openingHand: 'Draw your opening hand of {{count}} cards',
+    openingHandNote:
+      'set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
+    mulligan: 'Take a mulligan if you like',
+    mulliganNote: 'set aside any of them, draw as many again, then shuffle them back',
     done: 'Done',
   },
   rejections: {
@@ -856,6 +875,14 @@ export const appTexts = {
     ready: 'Ready',
     readyCaption: 'Ready',
     exhausted: 'It is exhausted until it is readied, at the latest in the upkeep phase.',
+  },
+  keys: {
+    title: 'Keys',
+    row: '{{key}}: {{place}}',
+    name: '{{key}} key',
+    setAside: 'set aside',
+    on: 'on {{card}}',
+    controlledBy: 'controlled by {{investigator}}',
   },
   reminders: {
     open: 'Reminders',

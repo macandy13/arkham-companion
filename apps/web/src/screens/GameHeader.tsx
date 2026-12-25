@@ -4,6 +4,7 @@ import {
   EncounterPiles,
   HeaderPile,
   ScenarioDeckPile,
+  SecondEncounterPiles,
   type PileProps,
 } from '../encounter/EncounterPiles';
 import type { OpenGame } from '../state/appStore';
@@ -18,7 +19,8 @@ import { ActStatus } from './ActStatus';
 /**
  * The play screen's header, laid out like the scenario's cards on the table, centred and each under
  * its label like the playmat's: the chaos bag at the left end (`ChaosBagButton`), the encounter deck
- * and its discard pile, each deck of the scenario's own (`ScenarioDeckPile`), the agenda, the act (each deck's, where a scenario runs several side by
+ * and its discard pile, a second encounter deck with its own discard pile
+ * (`SecondEncounterPiles`), each deck of the scenario's own (`ScenarioDeckPile`), the agenda, the act (each deck's, where a scenario runs several side by
  * side) and the scenario card, the victory display, and the
  * token pool at the right end (`TokenPool`), the bag and the pool on either side of the cards. The scenario's name is the screen's heading. The cards' buttons wait while a
  * step is queued (`OpenGame.busy`), since a second tap would act on whatever the first one leaves
@@ -63,6 +65,11 @@ export function GameHeader({
       <HeaderSlot label={t('header.encounterDeck')} card="encounter" onOpen={onOpenCard}>
         <EncounterPiles {...piles} />
       </HeaderSlot>
+      {board.encounter.secondDeck && (
+        <HeaderSlot label={t(`encounterDecks.${board.encounter.secondDeck.name}.label`)}>
+          <SecondEncounterPiles second={board.encounter.secondDeck} {...piles} />
+        </HeaderSlot>
+      )}
       {board.encounter.scenarioDecks.map((deck) => (
         <HeaderSlot key={deck.deck} label={t(`scenarioDecks.${deck.deck}`)}>
           <ScenarioDeckPile deck={deck} {...piles} />
