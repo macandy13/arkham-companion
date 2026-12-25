@@ -1,0 +1,20 @@
+{
+  "head": "3d18c51338a2d5a3387d074b0d623331498f0f70",
+  "behaviours": [
+    {
+      "texts": [
+        "The Dunwich Legacy",
+        "Extracurricular Activity"
+      ],
+      "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
+      "tablet": {
+        "before": "before-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png",
+        "after": "after-spotlight-1f1785dee40219527314-0837d9c7ce10f3ac7d5a-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+      }
+    }
+  ]
+}
