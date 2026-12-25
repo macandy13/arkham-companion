@@ -485,6 +485,28 @@ describe('the topmost Power treachery in the discard resolving its revelation ag
     expect(done.cards[byHandOnTop]!.zone).toEqual(encounterDiscard);
   });
 
+  it('takes a Power treachery whose revelation attaches it out of the discard, onto Rivertown filled to 3 breaches', () => {
+    const gatewayOnTop = instanceId('gateway_on_top');
+    const gatewayTreachery = blankTreachery('gateway_treachery', {
+      ...power,
+      abilities: [whenRevealed(attachAtRandom(), placeBreachesOn(thisLocation(), { upTo: 3 }))],
+    });
+    const { context, state } = newGame()
+      .withScenarioTokens(['breach'])
+      .withLocation(rivertown, blankLocation('rivertown'), { breaches: 1 })
+      .withInvestigator(alice, { locationId: rivertown })
+      .withCard(toil, toilTreachery, { kind: 'encounterDeck' })
+      .withCard(nextInDeck, blankTreachery('next_in_deck'), { kind: 'encounterDeck' })
+      .withCard(gatewayOnTop, gatewayTreachery, encounterDiscard)
+      .start();
+    const asked = stateAfter(context, state, encounterDraw(alice), resolveRevelation('toil'));
+
+    const after = stateAfter(context, asked, answer('toil', 'revelation'));
+
+    expect(after.cards[gatewayOnTop]!.zone).toEqual(attachedTo(rivertown));
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 3 });
+  });
+
   it('refuses to resolve again the revelation of a drawn card that is resolving', () => {
     const { context, state } = arkham()
       .withCard(toil, toilTreachery, { kind: 'resolving' })
