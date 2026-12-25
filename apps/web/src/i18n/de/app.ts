@@ -1090,6 +1090,7 @@ export const appTexts = {
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
         enemiesMoveInto: 'Gegner können sich nicht hineinbewegen',
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
+        enemiesSpawn: 'Gegner können hier nicht erscheinen',
         engaged: 'Kann nicht in einen Kampf verwickelt werden',
         ready: 'Kann nicht spielbereit gemacht werden',
         placeDoom: 'Kein Verderben kann darauf platziert werden',
