@@ -301,6 +301,14 @@ export interface CardStats {
    */
   connectsAdjacent?: true;
   /**
+   * "Treat the attached location as if its printed text box were blank (except for Traits)"
+   * (Primordial Gateway), "Treat Lodge Enforcer's location as …" (Lodge Enforcer): while the card is
+   * in play, the location it is at or attached to (`locationOfCard`) has a blank text box
+   * (`isBlank`) but keeps its printed traits (`traitsOf`). Its value names that exception, the one
+   * blanking cards print so far.
+   */
+  blanksLocation?: 'exceptTraits';
+  /**
    * The "Cosmos –" instruction of a location of Before the Black Throne's Cosmos: where it enters
    * play when drawn from there (`DrawFromCosmos`, `cosmosPositions`). Read only then: a Cosmos
    * location put into play any other way goes where the players or the card say.

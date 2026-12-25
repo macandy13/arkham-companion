@@ -186,7 +186,7 @@ export function modifiersOn(
   subject: ModifiedSubject,
 ): readonly ActiveModifier[] {
   return cardsInPlay(state)
-    .filter((source) => hasActiveAbilities(state, source))
+    .filter((source) => hasActiveAbilities(ctx, state, source))
     .flatMap((source) =>
       (cardStats(ctx.cards, source.code).modifiers ?? [])
         .filter((modifier) => names(ctx, state, source, modifier, subject))

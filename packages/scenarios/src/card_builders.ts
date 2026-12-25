@@ -310,6 +310,8 @@ export interface EnemyOptions {
   negativeTokensDoubledWhile?: TestedAction;
   /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */
   attackDiscard?: AttackDiscard;
+  /** "Treat Lodge Enforcer's location as if its printed text box were blank (except for Traits)" (`CardStats.blanksLocation`). */
+  blanksLocation?: CardStats['blanksLocation'];
 }
 
 /** Card stats for a hand-entered enemy, with its front picture (its back is the encounter back). */
@@ -363,6 +365,8 @@ export interface TreacheryOptions {
   restrictions?: readonly CardRestriction[];
   /** Keywords it gives other cards (Mask of Umôrdhoth: its enemy gains aloof or retaliate). */
   keywordGrants?: readonly KeywordGrant[];
+  /** "Treat the attached location as if its printed text box were blank (except for Traits)" (Primordial Gateway, `CardStats.blanksLocation`). */
+  blanksLocation?: CardStats['blanksLocation'];
   /**
    * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
    * for the players to do it by hand. Dropped once its abilities are written.
@@ -385,6 +389,7 @@ function treachery({
   actions,
   restrictions,
   keywordGrants,
+  blanksLocation,
   byHand,
   pictures,
 }: TreacheryOptions): CardStats {
@@ -404,6 +409,7 @@ function treachery({
     ...(actions ? { actions } : {}),
     ...(restrictions ? { restrictions } : {}),
     ...(keywordGrants ? { keywordGrants } : {}),
+    ...(blanksLocation ? { blanksLocation } : {}),
     ...(byHand ? { byHand } : {}),
   };
 }
