@@ -1,0 +1,31 @@
+# Playtest: Shattered Aeons
+
+A checklist for playing _Shattered Aeons_ (the eighth scenario of _The Forgotten Age_) at the table with the app, and the epilogue after it.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question and the resolutions; the relic's attachments, the other act 4 objectives, Formless Spawn's doom and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+
+## Before the game
+
+- Play on from _The Depths of Yoth_ and _The Darkness_ in a campaign of _The Forgotten Age_, or start a standalone game (the campaign's starting bag).
+
+## What to check, in game order
+
+**Setup**
+
+- [ ] The Nexus of N'kai is in play with everyone there; the exploration deck holds the three Otherworld locations, one Wracked by Time, Between Worlds and Ancient Evils.
+- [ ] The encounter deck takes the Dark Cult with more cultist than tablet tokens in the bag, Agents of Yig with more tablet tokens, both with as many of each.
+- [ ] With the braziers unlit, a by-hand line says each investigator draws 2 fewer cards; with 10 or more marks under Yig's Fury, one says to put cards of the lead's deck into the victory display.
+
+**Play**
+
+- [ ] Agenda 1 shuffles the encounter discard pile back and spawns Formless Spawn in the Nexus; agenda 2 shuffles the discard back; agenda 3 ends the game with Resolution 4.
+- [ ] Act 1 shuffles A Pocket in Time into the exploration deck; entering it advances act 2, which shuffles in the six Shattered locations and, with the relic missing, puts the Relic of Ages at A Pocket in Time.
+- [ ] Act 3 spawns Ichtaca in the Nexus or Alejandro in A Pocket in Time when the log sets them against you.
+- [ ] The skull reads -4 (-5) with the encounter relic at your location; with a relic from your deck there, adjust it when you confirm the test.
+- [ ] Act 4 asks which relic you control: Repossess the Past leads to Resolution 5, another version to Resolution 1. Accepting an offer: advance to Paradise Lost or Timelock by hand and answer "Neither".
+
+**End**
+
+- [ ] Resolution 1: 2 physical and 2 mental trauma each, victory points plus 5 experience, the campaign won.
+- [ ] Resolutions 2 and 3: the campaign won; these investigators can't join another campaign.
+- [ ] Resolution 4 or no resolution: everyone insane, the campaign lost.
+- [ ] Resolution 5: the log notes that you turned back time, then the epilogue points to the campaign guide, and Turn Back Time comes next.
