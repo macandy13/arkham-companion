@@ -275,6 +275,15 @@ export {
 export { RAINFOREST, theUntamedWilds } from './the_untamed_wilds/scenario';
 export { untamedWildsResolutions } from './the_untamed_wilds/resolutions';
 export {
+  RETURN_TO_THE_FORGOTTEN_AGE_CODES,
+  RETURN_TO_THE_FORGOTTEN_AGE_SETS,
+} from './return_to_the_forgotten_age/encounter_sets';
+export {
+  RETURN_TO_THE_UNTAMED_WILDS_CODE,
+  returnToTheUntamedWildsCards,
+} from './return_to_the_untamed_wilds/cards';
+export { returnToTheUntamedWilds } from './return_to_the_untamed_wilds/scenario';
+export {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,

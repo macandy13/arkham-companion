@@ -56,6 +56,8 @@ import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_t
 import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
+import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
+import { returnToTheUntamedWildsCard } from './return_to_the_untamed_wilds/cards';
 import { turnBackTimeOwnCardDefs } from './turn_back_time/cards';
 
 // The scenarios' card stats are entered by hand; this check holds them to ArkhamDB's data so a
@@ -234,7 +236,8 @@ type CheckedPack =
   | 'hote'
   | 'tcoa'
   | 'tdoy'
-  | 'sha';
+  | 'sha'
+  | 'rttfa';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -418,6 +421,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     campaign: 'Turn Back Time',
     pack: 'sha',
     cards: turnBackTimeOwnCardDefs,
+  },
+  {
+    campaign: 'Return to The Forgotten Age',
+    pack: 'rttfa',
+    cards: [...returnToTheForgottenAgeEncounterCardDefs, returnToTheUntamedWildsCard],
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
