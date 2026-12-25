@@ -73,6 +73,7 @@ export const theCircleUndoneTexts = {
         'the-price-of-progress': 'Der Preis des Fortschritts',
         'tell-the-lodge': 'Die Loge fragt nach den Hexen',
         'the-inner-circle': 'Der Innere Zirkel',
+        'the-point-of-no-return': 'Kein Zurück',
       },
       yourFate: {
         question:
@@ -109,6 +110,12 @@ export const theCircleUndoneTexts = {
           'Carl Sanford will die Beweise sehen, die ihr gefunden habt. Die Ermittler müssen entscheiden:',
         give: 'Gebt Mr. Sanford alles, was ihr gefunden habt.',
         lie: 'Sagt ihm, dass ihr nichts vorzuweisen habt. (Ihr lügt.)',
+      },
+      pointOfNoReturn: {
+        question:
+          'Es gibt kein Zurück: Ihr werdet eure Meinung später nicht mehr ändern können. Die Ermittler müssen entscheiden:',
+        help: '„Wir müssen helfen, das Ritual der Loge zu vollenden.“',
+        stop: '„Wir müssen das Ritual der Loge aufhalten.“',
       },
       acceptedYourFate: { yes: 'Ihr habt euer Schicksal angenommen.' },
       rejectedYourFate: { yes: 'Ihr habt euer Schicksal abgelehnt.' },
@@ -147,6 +154,10 @@ export const theCircleUndoneTexts = {
         yes: 'Die Ermittler wurden in den Inneren Zirkel aufgenommen.',
       },
       keptTheirMementosHidden: { yes: 'Die Ermittler haben ihre Andenken versteckt gehalten.' },
+      sidedWithTheLodge: { yes: 'Die Ermittler haben sich auf die Seite der Loge gestellt.' },
+      sidedWithTheCoven: {
+        yes: 'Die Ermittler haben sich auf die Seite des Hexenzirkels gestellt.',
+      },
       mementosDiscovered: 'Entdeckte Andenken',
       hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
     },

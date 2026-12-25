@@ -9,7 +9,7 @@ import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } fro
 import type { Keyword, KeywordGrant } from './keywords';
 import type { CardFilter } from './lookup';
 import type { ScenarioDefinition } from './scenario';
-import type { SkillName, SkillTest, SkillValues, TestedAction } from './state';
+import type { SkillName, SkillTest, SkillValues, TestedAction, TokenKind } from './state';
 import { CommandRejected } from './rejection';
 import { parsePrey, type PreyInstruction } from './prey_instruction';
 import { parseSpawn, type SpawnInstruction } from './spawn_instruction';
@@ -220,6 +220,13 @@ export interface CardStats {
    * on it. A field rather than an ability because the engine has no "would" window to trigger in.
    */
   doomInstead?: DoomReplacement;
+  /**
+   * Only on acts: the tokens it hands on as it advances ("When this act advances, move
+   * all of the breaches on it to the next act", In the Clutches of Chaos's acts 1). They go onto
+   * the card that becomes current in its place (`completeAdvance`), once its reverse side has
+   * resolved, as the next card is not in play before that; none when no card follows.
+   */
+  passesTokensOn?: readonly TokenKind[];
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */
