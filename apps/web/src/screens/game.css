@@ -472,14 +472,16 @@
 }
 
 /*
- * A dialog that shows its card whole (`data-whole`: the agenda's or act's details) shows the
- * picture over the drawing in every theme, once it has loaded, as the card pictures theme does.
+ * A card shown whole (`data-whole`: the agenda's or act's details, and the phone's expanded
+ * header card) shows the picture over the drawing in every theme, once it has loaded, as the
+ * card pictures theme does.
  */
-#board > header [data-whole] [data-card][data-picture] > img {
+#board > header :is([data-whole] [data-card], [data-card][data-whole])[data-picture] > img {
   visibility: visible;
 }
 
-#board > header [data-whole] [data-picture] > :is([data-part='name'], [data-part='text']) {
+#board > header [data-whole] [data-picture] > :is([data-part='name'], [data-part='text']),
+#board > header [data-card][data-whole][data-picture] > h2 {
   visibility: hidden;
 }
 

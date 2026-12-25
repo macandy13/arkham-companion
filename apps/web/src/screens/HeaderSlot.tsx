@@ -76,7 +76,8 @@ export function HeaderSlot({
  * The landscape card of the agenda or act (`kind`) in the header: its face printing `threshold`,
  * its name and, as `children`, its token and plate. A tap on the card, or on its name, which is a button for the
  * keyboard, calls `onOpen`; a tap on the plate's buttons only does what the button says. Without
- * `onOpen` (the card shown full) the name is plain text and a tap does nothing. With `tokens` the
+ * `onOpen` (the card shown full, the phone's expanded header) the name is plain text, a tap does
+ * nothing, and the card shows its picture over the drawing once loaded, in every theme (MF.5c). With `tokens` the
  * card shows the tokens on it besides its own counts (`HeldTokens`, leaving out `usual`), and a
  * double tap on it opens their bubble (`TokenBubble`, M6.10, MH.1b), so a single tap opens the
  * card only once no second one came (`useDoubleTap`); each of them can be dragged off it (MH.1d).
@@ -119,6 +120,7 @@ export function HeaderCard({
         image={image}
         set={set}
         threshold={threshold}
+        whole={onOpen === undefined}
         onClick={
           onCard &&
           ((event) => {
@@ -255,6 +257,7 @@ function CardFace({
   image,
   set,
   threshold,
+  whole = false,
   onClick,
   children,
 }: {
@@ -262,12 +265,19 @@ function CardFace({
   image: CardImagePath | undefined;
   set: EncounterSetCode | undefined;
   threshold: number | undefined;
+  /** Whether the card is shown whole (the phone's expanded header), its picture in every theme. */
+  whole?: boolean;
   onClick?: (event: MouseEvent<HTMLDivElement>) => void;
   children: ReactNode;
 }) {
   const picture = useCardPicture(image, 'landscape');
   return (
-    <div data-card={kind} data-picture={picture?.shown ? 'shown' : undefined} onClick={onClick}>
+    <div
+      data-card={kind}
+      data-picture={picture?.shown ? 'shown' : undefined}
+      data-whole={whole || undefined}
+      onClick={onClick}
+    >
       <BookFace kind={kind} picture={picture} threshold={threshold} set={set} />
       {picture && (
         <img src={picture.url} alt="" onLoad={picture.onLoad} onError={picture.onError} />
