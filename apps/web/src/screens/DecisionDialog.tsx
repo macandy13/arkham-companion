@@ -294,7 +294,7 @@ function AnswerPage({
           <button type="button" disabled={busy} onClick={() => void actions.undo()}>
             {t('header.undo')}
           </button>
-          {decision.locations && onPicking && (
+          {(decision.locations || decision.places) && onPicking && (
             <button type="button" disabled={busy} onClick={() => onPicking(true)}>
               {t('decision.pickOnMap')}
             </button>

@@ -318,6 +318,13 @@ describe('tile geometry', () => {
       ],
       box: { x: -21, y: 0, width: 21 + 368 + 240 + 21, height: 420 + 150 + 40 },
     },
+    {
+      cells: [
+        { column: 0, row: 0 },
+        { column: -3, row: -3 },
+      ],
+      box: { x: -276 - 21, y: -210, width: 21 + 276 + 240 + 21, height: 210 + 150 + 40 },
+    },
   ])(
     'fits the drawing around $cells.length tiles, 21 for pieces on either side and 40 for two strips below',
     ({ cells, box }) => {

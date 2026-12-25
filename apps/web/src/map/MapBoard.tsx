@@ -71,6 +71,7 @@ export function MapBoard({
   onPick,
   pickable,
   onPickPlace,
+  answerPlaces,
   onOpenLocation,
   follow,
 }: {
@@ -88,6 +89,12 @@ export function MapBoard({
    * (`MapLane`); a tap on one picks it, with the map it is on.
    */
   onPickPlace?: (mapId: MapId, place: PlacePick) => void;
+  /**
+   * While the players answer a decision whose options put a card in a map cell (`DecisionView.places`:
+   * where a location drawn from the Cosmos connects), those cells show lit, each with what it
+   * costs; a tap on one answers its option (`AnswerPlaces.onPick`).
+   */
+  answerPlaces?: AnswerPlaces | undefined;
   /** Where a tap on a tile shows its location instead of its details dialog (the phone). */
   onOpenLocation?: (location: InstanceId) => void;
   /**
@@ -111,6 +118,7 @@ export function MapBoard({
         onPick={onPick}
         pickable={pickable}
         onPickPlace={onPickPlace}
+        answerPlaces={answerPlaces}
         onOpenLocation={onOpenLocation}
         follow={follow}
       />
@@ -162,6 +170,7 @@ export function MapBoard({
           onPick={onPick}
           pickable={pickable}
           onPickPlace={onPickPlace}
+          answerPlaces={answerPlaces}
           onOpenLocation={onOpenLocation}
           follow={follow}
         />
@@ -176,6 +185,22 @@ export function MapBoard({
  */
 export type PlacePick =
   { kind: 'cell'; at: GridCell } | { kind: 'lane'; inFrontOf: InvestigatorId };
+
+/**
+ * The cells the open decision's options put a card in (`MapBoard.answerPlaces`, from
+ * `DecisionView.places`), each with its option's name, its label in the players' words and
+ * whether it takes the card's priced alternative, and what a tap on one does.
+ */
+export interface AnswerPlaces {
+  readonly places: readonly {
+    readonly option: string;
+    readonly label: string;
+    readonly mapId: MapId;
+    readonly at: GridCell;
+    readonly priced: boolean;
+  }[];
+  readonly onPick: (option: string) => void;
+}
 
 /** Furthest the players can zoom into a map, as a multiple of the drawing fitted to the area. */
 const MAX_ZOOM = 4;
@@ -225,6 +250,7 @@ function MapDrawing({
   onPick,
   pickable,
   onPickPlace,
+  answerPlaces,
   onOpenLocation,
   follow,
 }: {
@@ -233,6 +259,7 @@ function MapDrawing({
   onPick?: (location: InstanceId) => void;
   pickable?: readonly InstanceId[] | undefined;
   onPickPlace?: ((mapId: MapId, place: PlacePick) => void) | undefined;
+  answerPlaces?: AnswerPlaces | undefined;
   onOpenLocation?: (location: InstanceId) => void;
   follow?: InvestigatorId | undefined;
 }) {
@@ -271,7 +298,8 @@ function MapDrawing({
     setEnemyFor,
   );
   // A step of play, so not while one is queued or while picking a location or a place.
-  const stepping = !busy && !onPick && !onPickPlace;
+  const stepping = !busy && !onPick && !onPickPlace && !answerPlaces;
+  const lit = answerPlaces?.places.filter(({ mapId }) => mapId === map.id) ?? [];
   const free = onPickPlace
     ? freePlaces(
         map,
@@ -363,6 +391,7 @@ function MapDrawing({
       ...Object.values(cells),
       ...map.emptySpace,
       ...free.map(({ cell }) => cell),
+      ...lit.map(({ at }) => at),
       ...lanes.flatMap(({ head, slot }) => (onPickPlace ? [head, slot] : [head])),
     ]),
     lanes,
@@ -481,6 +510,16 @@ function MapDrawing({
                   cell={place.cell}
                   label={t(`map.freePlace.${place.side}`, { location: place.beside })}
                   onPick={() => onPickPlace?.(map.id, { kind: 'cell', at: place.cell })}
+                />
+              ))}
+              {lit.map((place) => (
+                <FreePlaceTile
+                  key={place.option}
+                  cell={place.at}
+                  label={place.label}
+                  chip={place.label}
+                  priced={place.priced}
+                  onPick={() => answerPlaces?.onPick(place.option)}
                 />
               ))}
               {lanes.filter(blockedFor).map((lane) => (

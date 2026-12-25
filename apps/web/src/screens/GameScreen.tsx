@@ -101,6 +101,8 @@ export function GameScreen({
   const phone = usePhone();
   const detail = useDetailView();
   const [pickingFor, setPickingFor] = useState<DecisionId>();
+  // A decision that puts a card in a map cell starts on the map; raising its dialog keeps it up.
+  const [raisedFor, setRaisedFor] = useState<DecisionId>();
   const [hosted, setHosted] = useState(false);
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   const boardElement = useRef<HTMLDivElement>(null);
@@ -167,8 +169,18 @@ export function GameScreen({
       );
   const mover =
     open.picking?.kind === 'moveByCard' ? board.investigator(open.picking.investigator) : undefined;
+  const placesToPick = decision?.places;
+  const pickingPlaces =
+    placesToPick !== undefined &&
+    pending !== undefined &&
+    (pickingFor === pending || raisedFor !== pending);
   const picking =
-    decision?.locations !== undefined && pending !== undefined && pickingFor === pending;
+    pickingPlaces ||
+    (decision?.locations !== undefined && pending !== undefined && pickingFor === pending);
+  const onPicking = (to: boolean) => {
+    setPickingFor(to ? pending : undefined);
+    setRaisedFor(to ? undefined : pending);
+  };
   const pickable = mover
     ? moveByCardTargets(board, mover.id)
     : attaching
@@ -275,7 +287,7 @@ export function GameScreen({
                                 store.getState().cancelPick();
                                 void store.getState().actions.move(location, { byCard: mover.id });
                               }
-                            : picking
+                            : picking && !pickingPlaces
                               ? pickAnswer
                               : undefined
                     }
@@ -287,6 +299,26 @@ export function GameScreen({
                             void store
                               .getState()
                               .actions.perform(placementOf(placing.id, mapId, place));
+                          }
+                        : undefined
+                    }
+                    answerPlaces={
+                      pickingPlaces
+                        ? {
+                            places: Object.entries(placesToPick).map(([option, place]) => ({
+                              option,
+                              label: t(decision?.labels?.[option] ?? option, {
+                                defaultValue: option,
+                              }),
+                              mapId: place.mapId,
+                              at: place.at,
+                              priced: place.priced === true,
+                            })),
+                            onPick: (option) => {
+                              setPickingFor(undefined);
+                              // A place's option carries no counts or follow-up choice, so its name alone answers it.
+                              void store.getState().actions.answer(option);
+                            },
                           }
                         : undefined
                     }
@@ -340,7 +372,7 @@ export function GameScreen({
                   decision={decision}
                   justDrawn={justDrawn && decision.card?.id === board.resolving?.id}
                   picking={picking}
-                  onPicking={(to) => setPickingFor(to ? pending : undefined)}
+                  onPicking={onPicking}
                 />
               )}
               {skipped && (
