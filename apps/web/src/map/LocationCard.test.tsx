@@ -70,10 +70,10 @@ describe('LocationCard', () => {
         />
       </CardTextsContext>,
     );
-    const text = screen.getByRole('img', { name: 'The card of hallway' });
+    const card = screen.getByRole('img', { name: 'The card of hallway' });
 
-    expect(text.querySelector('[data-part="text"] > p')?.textContent).toBe('Front text.');
-    expect(text.querySelector('[data-part="text"] > blockquote')?.textContent).toBe('Mock story.');
+    expect(card.querySelector('[data-part="text"] > p')?.textContent).toBe('Front text.');
+    expect(card.querySelector('[data-part="text"] > blockquote')?.textContent).toBe('Mock story.');
   });
 
   it.each([

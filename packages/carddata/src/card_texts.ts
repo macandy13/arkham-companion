@@ -4,7 +4,7 @@ import type { CardCatalog } from './catalog';
 
 /**
  * The words a card prints in its text box (`buildCardTexts`): its game text in ArkhamDB markup
- * (`[[Ghoul]]`, `[action]`, `<b>Forced</b>`) and its flavour text in italics under it, front and
+ * (`[[Ghoul]]`, `[action]`, `<b>Forced</b>`) and its flavour text, front and
  * back each absent when that side prints none. Many cards print only flavour on a side (the
  * Study, the front of most agendas and acts), so a drawing without it shows an empty box. A game names
  * its cards by code and the screen looks these up in the catalog (`cardTextsOf`), in the language

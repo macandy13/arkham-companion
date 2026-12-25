@@ -63,7 +63,11 @@ export function CardZoom({
           <h2 id={titleId}>{card.name}</h2>
           <p>{t(`cardZoom.type.${card.type}`)}</p>
           {card.traits.length > 0 && <p>{sentences(card.traits)}</p>}
-          {printedLength(text) > 0 && <div data-part="text">{printedText(text)}</div>}
+          {printedLength(text) > 0 && (
+            <div data-part="text">
+              {printedText(text, { flavorFirst: card.type === 'agenda' || card.type === 'act' })}
+            </div>
+          )}
         </article>
       )}
       {card.backImage !== undefined && (
