@@ -1,0 +1,100 @@
+import {
+  afterSuccessfulExploration,
+  cardCode,
+  cardDbWith,
+  encounterSetCode,
+  explorationDeck,
+  fixed,
+  onlyCopy,
+  setAsideCopy,
+  shuffleEncounterTopInto,
+  spawnEnemyAt,
+  whenAdvanced,
+  type CardDb,
+  type CardStats,
+} from '@arkham/engine';
+import { scenarioCard, setBuilders } from '../card_builders';
+import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
+import { HEART_OF_THE_ELDERS_CODES, heartOfTheEldersCards } from '../heart_of_the_elders/cards';
+
+/** ArkhamDB encounter set code of Return to Heart of the Elders, Part 1's own set. */
+export const RETURN_TO_PILLARS_OF_JUDGMENT_SET = encounterSetCode('return_to_pillars_of_judgment');
+
+/** ArkhamDB card codes of Return to Heart of the Elders, Part 1's own cards. */
+export const RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES = {
+  scenarioCard: cardCode('53045'),
+  aFamiliarPattern: cardCode('53046'),
+  theWingedSerpent: cardCode('53046b'),
+  featheredSerpent: cardCode('53047'),
+} as const;
+
+const codes = RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES;
+const build = setBuilders(RETURN_TO_PILLARS_OF_JUDGMENT_SET);
+
+/**
+ * The set's cards as printed, entered by hand from ArkhamDB. The scenario card asks to be attached
+ * to the scenario reference card as a reminder; the setup keeps it next to the agenda deck
+ * instead, as the board has no place on the reference card, for its rule "Forced - After a
+ * successful exploration ends: Shuffle the top card of the encounter deck into the exploration
+ * deck." Rules are printed values, keywords, the new act 1 turning over into the new Winged
+ * Serpent at the Mouth of K'n-yan, and that Serpent's "cannot make attacks of opportunity"; with
+ * no health it cannot be defeated, as the original. By hand, from the cards' details: the scenario
+ * card's other rule (the Mouth's "check your supplies" from any location, an ability the players
+ * already play from its details), the new Winged Serpent's heal and exhaustion after 5 damage or a
+ * pillar token, and the Feathered Serpent's X fight (the pillar tokens on the Mouth, entered as 0),
+ * its alert and hunter from 3 pillar tokens and its Mysterious Scepter evade.
+ */
+export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
+  scenarioCard({
+    code: codes.scenarioCard,
+    name: 'Return to Heart of the Elders, Part 1',
+    set: RETURN_TO_PILLARS_OF_JUDGMENT_SET,
+    abilities: [afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))],
+  }),
+  build.act({
+    code: codes.aFamiliarPattern,
+    name: 'A Familiar Pattern',
+    stage: 1,
+    cluesPerInvestigator: 2,
+    abilities: [
+      whenAdvanced(
+        spawnEnemyAt(
+          setAsideCopy(codes.theWingedSerpent),
+          onlyCopy(HEART_OF_THE_ELDERS_CODES.mouthOfKnYan),
+        ),
+      ),
+    ],
+  }),
+  build.enemy({
+    code: codes.theWingedSerpent,
+    name: 'The Winged Serpent',
+    traits: ['Monster', 'Serpent', 'Elite'],
+    fight: 4,
+    evade: 4,
+    damage: 1,
+    horror: 1,
+    keywords: [{ name: 'hunter' }, { name: 'massive' }],
+    restrictions: [{ cannot: 'attackOfOpportunity', of: 'self' }],
+  }),
+  build.enemy({
+    code: codes.featheredSerpent,
+    name: 'Feathered Serpent',
+    traits: ['Creature', 'Serpent'],
+    quantity: 2,
+    fight: 0,
+    evade: 3,
+    health: fixed(3),
+    damage: 1,
+    horror: 0,
+    vengeance: 1,
+  }),
+];
+
+/**
+ * Card data for Return to Heart of the Elders, Part 1: Part 1's cards, the shared Return to sets
+ * and the set's own cards. Put it in the `EngineContext` to play it.
+ */
+export const returnToHeartOfTheEldersPartOneCards: CardDb = cardDbWith(heartOfTheEldersCards, [
+  ...returnToTheForgottenAgeEncounterCardDefs,
+  ...returnToHeartOfTheEldersPartOneCardDefs,
+]);

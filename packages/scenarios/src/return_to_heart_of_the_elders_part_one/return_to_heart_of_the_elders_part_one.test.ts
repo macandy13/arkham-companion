@@ -1,0 +1,176 @@
+import { describe, expect, it } from 'vitest';
+import {
+  atLocation,
+  cardDbWith,
+  dealDamageTo,
+  emptyState,
+  execute,
+  explore,
+  explorationDeck,
+  instanceId,
+  investigatorId,
+  nextToDeck,
+  placeLocation,
+  scenario,
+  scenarioDeck,
+  type GameState,
+} from '@arkham/engine';
+import { answer, namesIn, stateAfter } from '@arkham/engine/test/utils';
+import {
+  HEART_OF_THE_ELDERS_CODES,
+  PILLARS_OF_JUDGMENT,
+  RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES,
+  returnToHeartOfTheEldersPartOne,
+  returnToHeartOfTheEldersPartOneCards,
+} from '../index';
+import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+
+const ctx = {
+  cards: cardDbWith(returnToHeartOfTheEldersPartOneCards, zealotInvestigatorCards),
+  scenario: returnToHeartOfTheEldersPartOne,
+};
+const original = HEART_OF_THE_ELDERS_CODES;
+const returnTo = RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES;
+const roland = investigatorId('roland');
+const daisy = investigatorId('daisy');
+const investigators = [
+  { id: roland, code: rolandBanks.code },
+  { id: daisy, code: daisyWalker.code },
+];
+const exploration = scenarioDeck(explorationDeck);
+const encounterDeck = { kind: 'encounterDeck' } as const;
+const mouth = instanceId(`${original.mouthOfKnYan}#1`);
+
+/** Roland's and Daisy's standalone game with `seed`, each by-hand setup line marked done. */
+function started(seed = 1): GameState {
+  const setup = scenario.compileSetup(ctx, { seed, difficulty: 'standard', investigators });
+  return stateAfter(
+    ctx,
+    execute(ctx, emptyState(), setup).state,
+    ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
+  );
+}
+
+/** How many cards named `name` `names` holds. */
+const copies = (names: readonly string[], name: string) =>
+  names.filter((each) => each === name).length;
+
+const pairs = [
+  ['Rope Bridge', 'Waterfall'],
+  ["Serpent's Haven", 'Trail of the Dead'],
+  ['Path of Thorns', 'Riverside Temple'],
+  ['Circuitous Trail', 'Cloud Forest'],
+];
+const ruins = ['Overgrown Ruins', 'Stone Altar', 'Temple of the Fang'];
+
+describe('Return to Heart of the Elders, Part 1 setup', () => {
+  it.each([1, 2, 3])(
+    'builds the exploration deck of River Canyon, Time-Wracked Woods, one location of each pair and one Ruins, no treachery (seed %i)',
+    (seed) => {
+      const deck = namesIn(ctx.cards, started(seed), exploration);
+
+      expect(deck).toHaveLength(7);
+      expect(deck).toContain('River Canyon');
+      expect(deck).toContain('Time-Wracked Woods');
+      for (const pair of pairs)
+        expect(
+          deck.filter((name) => pair.includes(name)),
+          pair.join(' or '),
+        ).toHaveLength(1);
+      expect(deck.filter((name) => ruins.includes(name))).toHaveLength(1);
+    },
+  );
+
+  it('picks the new Jungle location of a pair in some games and the original in others', () => {
+    const decks = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) =>
+      namesIn(ctx.cards, started(seed), exploration),
+    );
+
+    expect(decks.some((deck) => deck.includes('Waterfall'))).toBe(true);
+    expect(decks.some((deck) => deck.includes('Rope Bridge'))).toBe(true);
+  });
+
+  it('starts the act deck with the new act 1, A Familiar Pattern, before act 2', () => {
+    expect(namesIn(ctx.cards, started(), { kind: 'actDeck' })).toEqual([
+      'A Familiar Pattern',
+      'Opening the Maw',
+    ]);
+  });
+
+  it('sets aside the new Winged Serpent in place of the original, with the four Poisoned weaknesses', () => {
+    const state = started();
+
+    expect(namesIn(ctx.cards, state, { kind: 'setAside' }).sort()).toEqual([
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+      'Poisoned',
+      'The Winged Serpent',
+    ]);
+    expect(state.cards[instanceId(`${returnTo.theWingedSerpent}#1`)]?.zone).toEqual({
+      kind: 'setAside',
+    });
+  });
+
+  it('shuffles the two Feathered Serpents, the Doomed Expedition and every copy of the treacheries the original exploration deck took into the encounter deck', () => {
+    const deck = namesIn(ctx.cards, started(), encounterDeck);
+
+    expect(copies(deck, 'Feathered Serpent')).toBe(2);
+    expect(copies(deck, 'Best-Laid Plans')).toBe(3);
+    expect(copies(deck, 'Pitfall')).toBe(3);
+    expect(copies(deck, 'Ants!')).toBe(3);
+    expect(copies(deck, 'The Winged Serpent')).toBe(0);
+  });
+
+  it('keeps the Return to scenario card next to the agenda deck, everyone at the Mouth of K’n-yan', () => {
+    const state = started();
+
+    expect(namesIn(ctx.cards, state, nextToDeck('agenda'))).toEqual([
+      'Return to Heart of the Elders, Part 1',
+    ]);
+    expect(state.investigators.map(({ locationId }) => locationId)).toEqual([mouth, mouth]);
+  });
+});
+
+describe('Return to Heart of the Elders, Part 1 act 1, A Familiar Pattern', () => {
+  const theWingedSerpent = instanceId(`${returnTo.theWingedSerpent}#1`);
+
+  it('turns over into the new Winged Serpent at the Mouth of K’n-yan', () => {
+    const state = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
+
+    expect(state.cards[theWingedSerpent]?.zone).toEqual(atLocation(mouth));
+    expect(state.cards[instanceId(`${returnTo.aFamiliarPattern}#1`)]?.zone).toEqual({
+      kind: 'outOfGame',
+    });
+  });
+
+  it('leaves the new Winged Serpent at the Mouth after 8 damage, as it cannot be defeated', () => {
+    const state = stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'act' },
+      dealDamageTo(theWingedSerpent, 8),
+    );
+
+    expect(state.cards[theWingedSerpent]?.zone).toEqual(atLocation(mouth));
+  });
+});
+
+describe('Return to Heart of the Elders, Part 1 after a successful exploration', () => {
+  it('shuffles the top encounter card into the exploration deck once the found location is in play', () => {
+    const state = started();
+    const encounterBefore = namesIn(ctx.cards, state, encounterDeck);
+
+    const explored = stateAfter(ctx, state, explore(roland, explorationDeck));
+    const [found] = Object.values(explored.cards).filter(({ exploredBy }) => exploredBy === roland);
+    const after = stateAfter(
+      ctx,
+      explored,
+      placeLocation(found!.id, PILLARS_OF_JUDGMENT, { column: 0, row: 4 }),
+    );
+
+    expect(namesIn(ctx.cards, after, exploration)).toHaveLength(7);
+    expect(namesIn(ctx.cards, after, exploration)).toContain(encounterBefore[0]);
+    expect(namesIn(ctx.cards, after, encounterDeck)).toEqual(encounterBefore.slice(1));
+  });
+});
