@@ -938,7 +938,11 @@ test('Roland Banks’s whole card turned to Draw a weakness, the basic weaknesse
   ).toBeVisible();
 });
 
-test('The Barrier opened as a full card', async ({ page, isMobile }) => {
+test('The Barrier opened as a full card, its picture over our drawing', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const act = page.getByRole('region', { name: 'Act' });
 
@@ -946,7 +950,12 @@ test('The Barrier opened as a full card', async ({ page, isMobile }) => {
 
   // A dialog on a tablet; on a phone the expanded header, which shows the act in full in its place.
   const card = isMobile ? act : page.getByRole('dialog', { name: 'The Barrier' });
+  const face = card.locator('[data-card="act"]');
+  pictureOf(face);
   await expect(card.getByRole('img', { name: 'Clues 0 / 3' })).toBeInViewport();
+  // Shown whole, the card shows its picture in the Exact card theme too.
+  await expect(face).toHaveAttribute('data-picture', 'shown');
+  await expect(face.locator('img')).toBeVisible();
 });
 
 test('The Barrier’s details show its picture whole, and a tap turns it over in place', async ({
