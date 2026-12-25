@@ -37,6 +37,7 @@ import {
   CLUTCHES_OF_CHAOS_CODES,
   clutchesOfChaosOwnCardDefs,
 } from './in_the_clutches_of_chaos/cards';
+import { blackThroneOwnCardDefs } from './before_the_black_throne/cards';
 import { MIDNIGHT_MASKS_CODES, theMidnightMasksCardDefs } from './the_midnight_masks/cards';
 import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/cards';
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
@@ -225,6 +226,7 @@ type CheckedPack =
   | 'fgg'
   | 'uad'
   | 'icc'
+  | 'bbt'
   | 'cob'
   | 'tfa'
   | 'tof'
@@ -330,6 +332,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
   { campaign: 'The Circle Undone', pack: 'fgg', cards: greaterGoodOwnCardDefs },
   { campaign: 'The Circle Undone', pack: 'uad', cards: unionAndDisillusionOwnCardDefs },
   { campaign: 'The Circle Undone', pack: 'icc', cards: clutchesOfChaosOwnCardDefs },
+  { campaign: 'The Circle Undone', pack: 'bbt', cards: blackThroneOwnCardDefs },
   {
     campaign: 'Children of Blood',
     pack: 'cob',

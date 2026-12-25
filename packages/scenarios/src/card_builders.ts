@@ -275,8 +275,10 @@ export interface EnemyOptions {
   /** The file type of its pictures on ArkhamDB; PNG by default. */
   pictures?: PictureFormat;
   traits: readonly string[];
-  fight: number;
-  evade: number;
+  /** Absent for an enemy that prints none, immune to investigator actions (Azathoth). */
+  fight?: number;
+  /** Absent for an enemy that prints none, immune to investigator actions (Azathoth). */
+  evade?: number;
   /** Absent for an enemy that prints none and "cannot be defeated" (The Winged Serpent). */
   health?: ScaledValue;
   damage: number;

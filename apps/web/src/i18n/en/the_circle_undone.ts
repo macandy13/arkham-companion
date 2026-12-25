@@ -76,6 +76,29 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    beforeTheBlackThrone: {
+      whatMustBeDone: {
+        prompt: 'What Must Be Done: the investigators may choose',
+        pipers: 'Join the pipers in their dance (Resolution 2)',
+        barrier: 'Weave a barrier against Azathoth (Resolution 3)',
+        blackBook: 'Neither: turn to the Black Book (Resolution 4)',
+      },
+      setup: {
+        emptySpace:
+          'Lay a facedown card from the top of the lead investigator’s deck on each empty space of the map.',
+        pathWinds:
+          'Place 1 resource on the scenario reference card for each tally mark next to “the path winds before you” in the campaign log.',
+      },
+      resolution: {
+        finalChoice: {
+          question:
+            'Keziah’s Black Book offers a way out: sign it with your blood and take a new secret name. The investigators must decide:',
+          sign: '“It must be done.” (This will doom you.)',
+          refuse: '“I refuse!” (This will doom the universe.)',
+        },
+        upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
     inTheClutchesOfChaos: {
       resolution: {
         anettesFate: {
@@ -109,6 +132,7 @@ export const theCircleUndoneTexts = {
     forTheGreaterGood: 'For the Greater Good',
     unionAndDisillusion: 'Union and Disillusion',
     inTheClutchesOfChaos: 'In the Clutches of Chaos',
+    beforeTheBlackThrone: 'Before the Black Throne',
   },
   campaigns: { theCircleUndone: 'The Circle Undone' },
   story: {
@@ -211,6 +235,12 @@ export const theCircleUndoneTexts = {
         yes: 'The investigators assumed control of the Silver Twilight Lodge.',
       },
       doomDrawsEverCloser: { yes: 'Doom draws ever closer.' },
+      azathothDevouredTheUniverse: { yes: 'Azathoth devoured the universe.' },
+      azathothSlumbers: { yes: 'Azathoth slumbers… for now.' },
+      leadInvestigatorJoinedThePipers: {
+        yes: 'The lead investigator has joined the pipers of Azathoth.',
+      },
+      signedTheBlackBook: { yes: 'The investigators signed the Black Book of Azathoth.' },
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
       pathWindsBeforeYou: 'The Path Winds Before You',

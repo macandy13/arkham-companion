@@ -212,6 +212,17 @@ export {
 export { ARKHAM_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
 export { clutchesOfChaosResolutions } from './in_the_clutches_of_chaos/resolutions';
 export {
+  BLACK_THRONE_CODES,
+  WHAT_MUST_BE_DONE_DECISION,
+  BLACK_THRONE_RESOLUTIONS,
+  BLACK_THRONE_SETS,
+  blackThroneCardDefs,
+  blackThroneCards,
+  blackThroneOwnCardDefs,
+} from './before_the_black_throne/cards';
+export { COSMOS_MAP, beforeTheBlackThrone } from './before_the_black_throne/scenario';
+export { blackThroneResolutions } from './before_the_black_throne/resolutions';
+export {
   RIVER_OF_BLOOD_CODES,
   RIVER_OF_BLOOD_RESOLUTIONS,
   RIVER_OF_BLOOD_SETS,

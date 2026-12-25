@@ -470,9 +470,8 @@ describe('In the Clutches of Chaos reference card', () => {
 
 describe('In the Clutches of Chaos in The Circle Undone', () => {
   it('follows Union and Disillusion', () => {
-    expect(theCircleUndone.scenarios.slice(-2)).toEqual([
-      unionAndDisillusion.id,
-      inTheClutchesOfChaos.id,
-    ]);
+    const at = theCircleUndone.scenarios.indexOf(inTheClutchesOfChaos.id);
+
+    expect(theCircleUndone.scenarios[at - 1]).toBe(unionAndDisillusion.id);
   });
 });

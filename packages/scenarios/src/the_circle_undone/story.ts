@@ -73,6 +73,14 @@ export const CIRCLE_STORY = {
   assumedControlOfTheSilverTwilightLodge: 'assumedControlOfTheSilverTwilightLodge',
   /** "Doom draws ever closer." (In the Clutches of Chaos's R3 and R4). */
   doomDrawsEverCloser: 'doomDrawsEverCloser',
+  /** "Azathoth devoured the universe." (Before the Black Throne, R1: the investigators lose). */
+  azathothDevouredTheUniverse: 'azathothDevouredTheUniverse',
+  /** "Azathoth slumbers… for now." (Before the Black Throne, R2, R3 and R5). */
+  azathothSlumbers: 'azathothSlumbers',
+  /** "The lead investigator has joined the pipers of Azathoth." (Before the Black Throne, R2). */
+  leadInvestigatorJoinedThePipers: 'leadInvestigatorJoinedThePipers',
+  /** "The investigators signed the Black Book of Azathoth." (Before the Black Throne, R5). */
+  signedTheBlackBook: 'signedTheBlackBook',
   /** "The path winds before you." with its tally marks (a count, Interlude IV: Twist of Fate). */
   pathWindsBeforeYou: 'pathWindsBeforeYou',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
