@@ -290,6 +290,13 @@ export {
 } from './return_to_the_doom_of_eztli/cards';
 export { returnToTheDoomOfEztli } from './return_to_the_doom_of_eztli/scenario';
 export {
+  RETURN_TO_THREADS_OF_FATE_CODES,
+  returnToThreadsOfFateCardDefs,
+  returnToThreadsOfFateCards,
+} from './return_to_threads_of_fate/cards';
+export { returnToThreadsOfFate } from './return_to_threads_of_fate/scenario';
+export { returnToThreadsOfFateResolutions } from './return_to_threads_of_fate/resolutions';
+export {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,

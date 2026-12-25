@@ -7,18 +7,20 @@ import {
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import { FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
+import { MIDNIGHT_MASKS_SETS } from '../the_midnight_masks/cards';
 
 /**
  * ArkhamDB encounter set codes of the Return to The Forgotten Age box's sets that several of its
  * scenarios gather: the Return to the Rainforest's four [[Jungle]] locations, and the Doomed
- * Expedition, the Temporal Hunters and Venomous Hate, which replace the Expedition, Temporal Flux
- * and Yig's Venom.
+ * Expedition, the Temporal Hunters, Venomous Hate and the Cult of Pnakotus, which replace the
+ * Expedition, Temporal Flux, Yig's Venom and the Core Set's Dark Cult.
  */
 export const RETURN_TO_THE_FORGOTTEN_AGE_SETS = {
   returnToTheRainforest: encounterSetCode('return_to_the_rainforest'),
   doomedExpedition: encounterSetCode('doomed_expedition'),
   temporalHunters: encounterSetCode('temporal_hunters'),
   venomousHate: encounterSetCode('venomous_hate'),
+  cultOfPnakotus: encounterSetCode('cult_of_pnakotus'),
 } as const;
 
 /** ArkhamDB card codes of the shared Return to cards that setups name. */
@@ -32,12 +34,14 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
 /**
  * The Forgotten Age's sets each Return to scenario gathers a new set for instead, as the Return
  * to scenario cards and the ArkhamCards guides list them: the Doomed Expedition for the Expedition,
- * the Temporal Hunters for Temporal Flux and Venomous Hate for Yig's Venom.
+ * the Temporal Hunters for Temporal Flux, Venomous Hate for Yig's Venom and the Cult of Pnakotus for
+ * the Dark Cult.
  */
 const SET_SWAPS: ReadonlyMap<EncounterSetCode, EncounterSetCode> = new Map([
   [FORGOTTEN_AGE_SETS.expedition, RETURN_TO_THE_FORGOTTEN_AGE_SETS.doomedExpedition],
   [FORGOTTEN_AGE_SETS.flux, RETURN_TO_THE_FORGOTTEN_AGE_SETS.temporalHunters],
   [FORGOTTEN_AGE_SETS.venom, RETURN_TO_THE_FORGOTTEN_AGE_SETS.venomousHate],
+  [MIDNIGHT_MASKS_SETS.darkCult, RETURN_TO_THE_FORGOTTEN_AGE_SETS.cultOfPnakotus],
 ]);
 
 /** A base scenario's encounter sets with each one the Return to box replaces swapped for its new set. */
@@ -59,7 +63,8 @@ const jungle = ['Jungle'];
  * treacheries are marked `byHand` (`docs/tasks/README.md`, the recipe's first pass), and so are the
  * enemies' forced abilities: Tindalos Alpha shuffling an asset away and being discarded, Vengeful
  * Serpent drawing its copies from the victory display, Serpent Guardian's +2 shroud and its hunter
- * once Yig's Fury has 3 vengeance points in the display.
+ * once Yig's Fury has 3 vengeance points in the display, Brotherhood Acolyte's doom on the other
+ * Cultists, Stolen Mind's doom each mythos phase and its +1 fight per doom.
  */
 export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -176,6 +181,39 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.venomousHate,
     traits: ['Power'],
     quantity: 1,
+    byHand: true,
+  }),
+  build.enemy({
+    code: '53071',
+    name: 'Brotherhood Acolyte',
+    set: sets.cultOfPnakotus,
+    traits: ['Humanoid', 'Cultist'],
+    fight: 3,
+    evade: 1,
+    health: fixed(1),
+    damage: 0,
+    horror: 1,
+    quantity: 3,
+    keywords: [spawn('Location with the most Cultist enemies'), { name: 'aloof' }],
+  }),
+  build.enemy({
+    code: '53072',
+    name: 'Stolen Mind',
+    set: sets.cultOfPnakotus,
+    traits: ['Humanoid', 'Cultist'],
+    fight: 1,
+    evade: 3,
+    health: fixed(4),
+    damage: 2,
+    horror: 0,
+    keywords: [spawn('Any empty location'), { name: 'retaliate' }],
+  }),
+  build.treachery({
+    code: '53073',
+    name: 'From Another Time',
+    set: sets.cultOfPnakotus,
+    traits: ['Scheme'],
+    quantity: 2,
     byHand: true,
   }),
 ];
