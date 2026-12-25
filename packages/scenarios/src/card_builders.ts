@@ -77,7 +77,7 @@ function agenda({
   keepsEnemyDoom,
 }: AgendaOptions): CardStats {
   return {
-    ...scenarioCard(code, name, set, pictures),
+    ...singleCard(code, name, set, pictures),
     typeCode: 'agenda',
     stage: { number: stage },
     ...(doom === undefined ? {} : { doom: typeof doom === 'number' ? fixed(doom) : doom }),
@@ -157,7 +157,7 @@ function act({
           ...(spentAt === undefined ? {} : { location: spentAt }),
         });
   return withAdvance({
-    ...scenarioCard(code, name, set, pictures),
+    ...singleCard(code, name, set, pictures),
     typeCode: 'act',
     stage: { number: stage },
     ...(abilities ? { abilities } : {}),
@@ -243,7 +243,7 @@ function location({
   singleSided,
 }: LocationOptions): CardStats {
   return {
-    ...scenarioCard(code, name, set, pictures, singleSided ? 'front' : 'both'),
+    ...singleCard(code, name, set, pictures, singleSided ? 'front' : 'both'),
     ...(unrevealedName === undefined ? {} : { unrevealedName }),
     typeCode: 'location',
     traits: traitsOf(traits),
@@ -400,11 +400,40 @@ function treachery({
   };
 }
 
+/** The printed values of a Return to scenario card whose rules for the scenario the game runs. */
+export interface ScenarioCardOptions {
+  code: string;
+  name: string;
+  set: EncounterSetCode;
+  /** The file type of its pictures on ArkhamDB; PNG by default. */
+  pictures?: PictureFormat;
+  /**
+   * The rules it adds "for the duration of this scenario" (Return to The Untamed Wilds' forced
+   * shuffle after a successful exploration), which fire while the setup keeps it next to the
+   * agenda deck as the reminder the card asks for.
+   */
+  abilities: readonly Ability[];
+}
+
+/**
+ * A Return to scenario card (`typeCode` 'scenario'): its setup exceptions on the front are the
+ * scenario's setup steps, its rules on the back are `abilities`.
+ */
+export function scenarioCard({
+  code,
+  name,
+  set,
+  pictures,
+  abilities,
+}: ScenarioCardOptions): CardStats {
+  return { ...singleCard(code, name, set, pictures), typeCode: 'scenario', abilities };
+}
+
 /**
  * A single-copy, trait-less card of a scenario's own encounter set, with both printed sides
  * unless it has only its `front`.
  */
-function scenarioCard(
+function singleCard(
   code: string,
   name: string,
   set: EncounterSetCode,
