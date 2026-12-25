@@ -16,7 +16,7 @@ import {
   type Command,
   type GameState,
 } from '@arkham/engine';
-import { answer, cardIn, namesIn, stateAfter } from '@arkham/engine/test/utils';
+import { answer, cardIn, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
 import {
   NKAI,
   RETURN_TO_SHATTERED_AEONS_CODES,
@@ -53,10 +53,6 @@ function started(): GameState {
   );
 }
 
-/** How many cards named `name` `names` holds. */
-const copies = (names: readonly string[], name: string) =>
-  names.filter((each) => each === name).length;
-
 describe('Return to Shattered Aeons setup', () => {
   it('builds the exploration deck of only the four Otherworld locations, with Great Hall of Celeano', () => {
     expect(namesIn(ctx.cards, started(), exploration).sort()).toEqual([
@@ -87,14 +83,25 @@ describe('Return to Shattered Aeons setup', () => {
     ]);
   });
 
-  it('shuffles every copy of the treacheries the original exploration deck took and both Unknowable Pasts into the encounter deck, with Temporal Hunters for the Flux', () => {
+  it('shuffles every copy of the treacheries the original exploration deck took and both Unknowable Pasts into the encounter deck', () => {
     const deck = namesIn(ctx.cards, started(), encounterDeck);
 
-    expect(copies(deck, 'Wracked by Time')).toBe(3);
-    expect(copies(deck, 'Between Worlds')).toBe(2);
-    expect(copies(deck, 'Ancient Evils')).toBe(3);
-    expect(copies(deck, 'Unknowable Past')).toBe(2);
-    expect(copies(deck, 'Great Hall of Celeano')).toBe(0);
+    expect(copiesOf(deck, 'Wracked by Time')).toBe(3);
+    expect(copiesOf(deck, 'Between Worlds')).toBe(2);
+    expect(copiesOf(deck, 'Ancient Evils')).toBe(3);
+    expect(copiesOf(deck, 'Unknowable Past')).toBe(2);
+    expect(copiesOf(deck, 'Great Hall of Celeano')).toBe(0);
+  });
+
+  it('gathers the Temporal Hunters for Temporal Flux and, with as many cultist as tablet tokens in the standalone bag, the Cult of Pnakotus for the Dark Cult beside Agents of Yig', () => {
+    const deck = namesIn(ctx.cards, started(), encounterDeck);
+
+    expect(copiesOf(deck, 'Merging Timelines')).toBe(3);
+    expect(copiesOf(deck, 'Tindalos Alpha')).toBe(2);
+    expect(copiesOf(deck, 'A Tear in Time')).toBe(0);
+    expect(copiesOf(deck, 'Brotherhood Acolyte')).toBe(3);
+    expect(copiesOf(deck, 'Acolyte')).toBe(0);
+    expect(copiesOf(deck, 'Serpent from Yoth')).toBe(1);
   });
 
   it('keeps the Return to scenario card next to the agenda deck', () => {
@@ -165,6 +172,7 @@ describe('Return to Shattered Aeons Buenos Aires', () => {
     { doom: 0, shroud: 5 },
     { doom: 1, shroud: 3 },
     { doom: 2, shroud: 1 },
+    { doom: 3, shroud: 0 },
   ])('has a shroud of $shroud with $doom doom on it', ({ doom, shroud }) => {
     expect(aliceInBuenosAires(doom).board.location(buenosAires)).toMatchObject({ shroud });
   });

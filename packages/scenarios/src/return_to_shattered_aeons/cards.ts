@@ -50,7 +50,7 @@ function shattered(options: {
   name: string;
   shroud: number;
   clues: number;
-  rules: Pick<CardStats, 'abilities' | 'modifiers'>;
+  rules?: Pick<CardStats, 'abilities' | 'modifiers'>;
 }): CardStats {
   return {
     ...build.location({
@@ -79,7 +79,7 @@ function shattered(options: {
  * keywords, Buenos Aires' -2 shroud for each doom on it and its doom at the end of each mythos
  * phase. By hand, from the cards' details: Great Hall of Celeano's look at a deck's top card,
  * Ultima Thule's sealing of the elder sign token on itself (the engine seals tokens on
- * investigators only) and Unknowable Past's revelation.
+ * investigators only, #2435) and Unknowable Past's revelation.
  */
 const returnToShatteredAeonsOwnCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -111,7 +111,7 @@ const returnToShatteredAeonsOwnCardDefs: readonly CardStats[] = [
       modifiers: [{ value: 'shroud', of: 'self', by: { per: tokensOn(self(), 'doom'), by: -2 } }],
     },
   }),
-  shattered({ code: codes.ultimaThule, name: 'Ultima Thule', shroud: 4, clues: 2, rules: {} }),
+  shattered({ code: codes.ultimaThule, name: 'Ultima Thule', shroud: 4, clues: 2 }),
   build.treachery({
     code: codes.unknowablePast,
     name: 'Unknowable Past',
