@@ -260,9 +260,16 @@ export function windowsOpenedBy(
     case 'TokensChanged': {
       if (event.delta <= 0) return [];
       const window = { on: 'tokensPlaced', token: event.token } as const;
-      // Investigators have no abilities of their own; a card counts the tokens placed on it.
       const onCard = 'cardId' in event ? event.cardId : undefined;
-      const placed = onCard ? openFor(state, { window, subjectId: onCard }, 'self') : [];
+      // A card counts the tokens placed on it. Investigators have no abilities of their own, but
+      // the clues they gain count towards an act they must advance as soon as they hold its clues
+      // ("they must immediately spend them and advance"). The `in` test narrows the event.
+      const placed =
+        'cardId' in event
+          ? openFor(state, { window, subjectId: event.cardId }, 'self')
+          : event.token === 'clue'
+            ? openFor(state, { window, investigatorId: event.investigatorId }, 'currentActOrAgenda')
+            : [];
       // "All doom in play is considered to be on Azathoth": doom placed anywhere is placed on it.
       const gatheredOn = event.token === 'doom' ? doomGatheredOn(ctx, state) : undefined;
       if (gatheredOn === undefined || gatheredOn.id === onCard) return placed;

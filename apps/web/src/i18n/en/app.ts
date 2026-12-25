@@ -1282,6 +1282,7 @@ export const appTexts = {
     advanceWhichAgenda: 'Both agendas reach their doom threshold: which advances first?',
     whichAgenda: 'Which agenda counts as the current one here?',
     whichAct: 'Which act counts as the current one here?',
+    advanceAtOnce: 'Spend the clues and advance the act',
     chooseEngagement: 'Whom does {{card}} engage?',
     choosePrey: 'Whom does the prey of {{card}} pick? Check its card.',
     chooseHunterOrder: 'Which hunter moves first?',
