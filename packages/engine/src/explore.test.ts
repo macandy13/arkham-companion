@@ -232,6 +232,23 @@ describe('After a successful exploration ends', () => {
     expect(idsIn(after, encounterDeck)).toEqual(['encounter_second']);
   });
 
+  it('shuffles the top encounter card into the exploration deck that finding the last location emptied', () => {
+    const { context, state } = aliceAtCamp
+      .withCard(instanceId('return_to_card'), returnToCard, nextToDeck('agenda'))
+      .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+      .withCard(instanceId('encounter_top'), overgrowth, encounterDeck)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      aliceExplores,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
+
+    expect(idsIn(after, exploration)).toEqual(['encounter_top']);
+  });
+
   it('waits while the found River Canyon is still set aside', () => {
     const { context, state } = aliceFindsTheRiverCanyon.start();
 

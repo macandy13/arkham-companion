@@ -1661,7 +1661,8 @@ export function discardEncounterTop(count: number): AbilityEffect {
 /**
  * "Shuffle the top `count` cards of the encounter deck into the exploration deck": each moves into
  * the scenario deck `deck` and that deck is shuffled, fewer when the encounter deck holds fewer.
- * A single card shuffled by a card effect into an empty deck stays where it is (`MoveCard.shuffled`).
+ * An empty exploration deck takes the card too: the rule against shuffling a single card into an
+ * empty deck names only the player and encounter decks (`MoveCard.shuffled`).
  */
 export function shuffleEncounterTopInto(deck: ScenarioDeck, count: number): AbilityEffect {
   return forEachCard(

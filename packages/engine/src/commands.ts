@@ -245,8 +245,9 @@ export interface MoveCard {
   index?: number;
   /**
    * "Shuffle it into the encounter deck": the destination, a deck, is shuffled once the card is in.
-   * Asked by a card (`source`), a single card is not shuffled into an empty deck: it stays where it
-   * is (Rules Reference, "Discard Piles").
+   * Asked by a card (`source`), a single card is not shuffled into an empty encounter deck: it stays
+   * where it is (Rules Reference, "Discard Piles", which names only the player and encounter decks,
+   * so an empty scenario deck such as the exploration deck takes it).
    */
   shuffled?: true;
 }
@@ -290,6 +291,8 @@ export type Adjustment =
  * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`. A cell
  * another location of the map holds is refused ("a new location cannot enter play in a position
  * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
+ * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it,
+ * and `ExplorationEnded` comes last.
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
