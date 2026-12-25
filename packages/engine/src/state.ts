@@ -743,6 +743,12 @@ export interface GameMeta {
    */
   agendaAdvanceHeld?: 'phase';
   /**
+   * The locations an incursion was resolved at this phase (`IncursionResolved`), in order: breaches
+   * from other incursions are not placed on them for the rest of the phase (`breaches.ts`). Cleared
+   * as the phase changes. None when absent.
+   */
+  incursions?: InstanceId[];
+  /**
    * The agenda or act whose reverse side, resolving as it advances, said to flip it back over
    * (`StageCardFlippedBack`): the advance then keeps it current (`completeAdvance`), and its
    * `CurrentCardChanged` clears this. An advance that begins clears it too, so a flip ordered
