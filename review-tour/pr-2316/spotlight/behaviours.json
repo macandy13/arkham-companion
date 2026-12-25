@@ -1,9 +1,8 @@
 {
-  "head": "2951ee1ec9d96b8136971b0ea348cef2f806ae58",
+  "head": "80913037ddad79bd6408ca0a41b86ed8e8f4c0f7",
   "behaviours": [
     {
       "texts": [
-        "The City of Archives",
         "The Depths of Yoth"
       ],
       "test": "lifecycle.spec.ts › a game is started, resumed, managed and backed up",
