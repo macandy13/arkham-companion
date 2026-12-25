@@ -1,5 +1,5 @@
 {
-  "head": "f6a72ef56cb8640a06cf940d6d7f6444e947e95e",
+  "head": "853e47d3d0e20b3d8297c5c461e6278942bf5851",
   "behaviours": [
     {
       "texts": [
@@ -25,6 +25,19 @@
       "phone": {
         "before": "before-spotlight-phone-5270e11b7df01d3e6458-df35c1ec02efa73b544a-0-end.png",
         "after": "after-spotlight-phone-5270e11b7df01d3e6458-df35c1ec02efa73b544a-0-end.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "campaign_screen.spec.ts › the campaign log on the scenario card with a recorded line and a Supplies tally",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
+        "after": "after-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png",
+        "after": "after-golden-screenshot-phone_shots_campaign_screen.spec.ts_the-campaign-log-on-the-scenario-card-with-a-recorded-line-and-a-Supplies-tally.png"
       }
     }
   ]
