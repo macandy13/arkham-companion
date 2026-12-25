@@ -1415,6 +1415,7 @@ export const appTexts = {
       },
     },
     over: 'The scenario is over',
+    decide: 'The investigators must decide',
     pickResolution:
       'Confirm the resolution, or pick another one if the table played it differently.',
     standaloneTitle: 'Resolution steps',

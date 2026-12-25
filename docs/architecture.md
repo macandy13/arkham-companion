@@ -31,6 +31,7 @@ flowchart LR
   WEB --> SCN --> ENG --> UTIL
   WEB --> ENG
   WEB --> UTIL
+  SCN --> UTIL
   WEB --> CD
   WEB --> IDB
   CD --> UTIL

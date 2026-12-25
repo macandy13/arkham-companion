@@ -57,6 +57,40 @@ export const CIRCLE_STORY = {
   carlSanfordPossessesTheSecretsOfTheUniverse: 'carlSanfordPossessesTheSecretsOfTheUniverse',
   /** "Anette Mason is possessed by evil." (Union and Disillusion's R4 and R7). */
   anetteMasonIsPossessedByEvil: 'anetteMasonIsPossessedByEvil',
+  /** "The investigators continued alone." (In the Clutches of Chaos's R1 and R2). */
+  continuedAlone: 'continuedAlone',
+  /** "The investigators asked Anette for assistance." (In the Clutches of Chaos's R1). */
+  askedAnetteForAssistance: 'askedAnetteForAssistance',
+  /** "The investigators arrested Anette." (In the Clutches of Chaos's R1). */
+  arrestedAnette: 'arrestedAnette',
+  /** "Anette taught you the spells of old." (In the Clutches of Chaos's R1). */
+  anetteTaughtYouTheSpellsOfOld: 'anetteTaughtYouTheSpellsOfOld',
+  /** "The investigators asked Sanford for assistance." (In the Clutches of Chaos's R2). */
+  askedSanfordForAssistance: 'askedSanfordForAssistance',
+  /** "The investigators arrested Sanford." (In the Clutches of Chaos's R2). */
+  arrestedSanford: 'arrestedSanford',
+  /** "The investigators assumed control of the Silver Twilight Lodge." (In the Clutches of Chaos's R2). */
+  assumedControlOfTheSilverTwilightLodge: 'assumedControlOfTheSilverTwilightLodge',
+  /** "Doom draws ever closer." (In the Clutches of Chaos's R3 and R4). */
+  doomDrawsEverCloser: 'doomDrawsEverCloser',
+  /** "Azathoth devoured the universe." (Before the Black Throne, R1: the investigators lose). */
+  azathothDevouredTheUniverse: 'azathothDevouredTheUniverse',
+  /** "Azathoth slumbers… for now." (Before the Black Throne, R2, R3 and R5). */
+  azathothSlumbers: 'azathothSlumbers',
+  /** "The lead investigator has joined the pipers of Azathoth." (Before the Black Throne, R2). */
+  leadInvestigatorJoinedThePipers: 'leadInvestigatorJoinedThePipers',
+  /** "The investigators signed the Black Book of Azathoth." (Before the Black Throne, R5). */
+  signedTheBlackBook: 'signedTheBlackBook',
+  /** "The path winds before you." with its tally marks (a count, Interlude IV: Twist of Fate). */
+  pathWindsBeforeYou: 'pathWindsBeforeYou',
   /** The "Mementos Discovered" list, the names of the mementos found so far. */
   mementosDiscovered: 'mementosDiscovered',
 } as const;
+
+/**
+ * "If `key` is recorded in your Campaign Log": the log condition that the flag record `key` is
+ * set, as the interludes ask it.
+ */
+export function recorded(key: string) {
+  return { kind: 'story' as const, story: { kind: 'flag' as const, key, value: true } };
+}

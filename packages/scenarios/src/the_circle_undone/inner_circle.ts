@@ -1,6 +1,6 @@
 import { interludeId, type InterludeDefinition, type InterludeStep } from '@arkham/engine';
 import { forTheGreaterGood } from '../for_the_greater_good/scenario';
-import { CIRCLE_STORY } from './story';
+import { CIRCLE_STORY, recorded } from './story';
 
 /** Translation key prefix of the interlude's question and answers. */
 const keyPrefix = 'story.theCircleUndone.innerCircle';
@@ -9,11 +9,6 @@ const keyPrefix = 'story.theCircleUndone.innerCircle';
 function record(key: string): InterludeStep {
   return { kind: 'record', key, value: { kind: 'flag', value: true } };
 }
-
-const yes = (key: string) => ({
-  kind: 'story' as const,
-  story: { kind: 'flag' as const, key, value: true },
-});
 
 /**
  * "Cross off each memento listed under 'Mementos Discovered'": the list is written empty, so later
@@ -37,7 +32,10 @@ const giveSanfordEverything: readonly InterludeStep[] = [
     kind: 'when',
     condition: {
       kind: 'allOf',
-      conditions: [yes(CIRCLE_STORY.rescuedJosef), yes(CIRCLE_STORY.toldTheLodgeAboutTheCoven)],
+      conditions: [
+        recorded(CIRCLE_STORY.rescuedJosef),
+        recorded(CIRCLE_STORY.toldTheLodgeAboutTheCoven),
+      ],
     },
     then: [record(CIRCLE_STORY.inductedIntoTheInnerCircle)],
   },
@@ -55,8 +53,8 @@ export const theInnerCircle: InterludeDefinition = {
   when: {
     kind: 'allOf',
     conditions: [
-      yes(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox),
-      yes(CIRCLE_STORY.membersOfTheLodge),
+      recorded(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox),
+      recorded(CIRCLE_STORY.membersOfTheLodge),
     ],
   },
   steps: [

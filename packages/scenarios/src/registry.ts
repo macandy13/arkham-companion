@@ -21,6 +21,10 @@ import { greaterGoodCards } from './for_the_greater_good/cards';
 import { forTheGreaterGood } from './for_the_greater_good/scenario';
 import { unionAndDisillusionCards } from './union_and_disillusion/cards';
 import { unionAndDisillusion } from './union_and_disillusion/scenario';
+import { clutchesOfChaosCards } from './in_the_clutches_of_chaos/cards';
+import { inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
+import { blackThroneCards } from './before_the_black_throne/cards';
+import { beforeTheBlackThrone } from './before_the_black_throne/scenario';
 import { nightOfTheZealot, returnToTheNightOfTheZealot } from './night_of_the_zealot/campaign';
 import { returnToTheGatheringCards } from './return_to_the_gathering/cards';
 import { returnToTheGathering } from './return_to_the_gathering/scenario';
@@ -159,6 +163,16 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     definition: unionAndDisillusion,
     cards: unionAndDisillusionCards,
     textKey: 'unionAndDisillusion',
+  },
+  {
+    definition: inTheClutchesOfChaos,
+    cards: clutchesOfChaosCards,
+    textKey: 'inTheClutchesOfChaos',
+  },
+  {
+    definition: beforeTheBlackThrone,
+    cards: blackThroneCards,
+    textKey: 'beforeTheBlackThrone',
   },
 ];
 

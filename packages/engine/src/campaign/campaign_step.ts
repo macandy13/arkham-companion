@@ -227,12 +227,13 @@ export type CampaignStep<S extends StepSource> =
   | { readonly kind: 'supplyShop'; readonly shop: LogOnly<S, SupplyShop> }
   /**
    * "The investigators must decide (choose one)": the steps of the option the players pick.
-   * `questionKey` and each `labelKey` are translation keys naming the choice, not its text. Only
-   * an interlude asks: a resolution's proposal has no questions yet.
+   * `questionKey` and each `labelKey` are translation keys naming the choice, not its text. An
+   * interlude asks it (`proposeInterlude`) and so does a resolution (`askResolution`), after the
+   * players picked it: Union and Disillusion's Resolution 1 asks whether Carl Sanford is good.
    */
   | {
       readonly kind: 'decide';
-      readonly questionKey: LogOnly<S, string>;
+      readonly questionKey: string;
       readonly options: readonly {
         readonly labelKey: string;
         readonly steps: readonly CampaignStep<S>[];

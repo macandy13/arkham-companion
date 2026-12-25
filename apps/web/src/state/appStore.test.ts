@@ -511,9 +511,10 @@ describe('appStore', () => {
         const resolution = store.getState().current?.resolution;
         expect(resolution?.campaignId).toBe(campaignId);
         expect(resolution?.reached).toEqual(noResolution);
-        const changes = resolution?.options.find(
-          (option) => option.outcome.kind === 'noResolution',
-        )?.changes;
+        const proposal = resolution?.options
+          .find((option) => option.outcome.kind === 'noResolution')
+          ?.propose([]);
+        const changes = proposal?.kind === 'changes' ? proposal.changes : undefined;
         expect(changes).toContainEqual({
           kind: 'command',
           command: { type: 'RecordStory', key: 'houseStillStanding', value: houseStillStanding },
@@ -565,11 +566,20 @@ describe('appStore', () => {
         const store = createAppStore(new IndexedDbStore('appstore-resolution-reopen-test'));
         const gameId = await store.getState().startCampaign(campaignStart);
         await driveInsane(store, alderId);
-        const proposed = store.getState().current?.resolution;
+        // The options' proposals are functions, so the test compares what they propose.
+        const pending = () => {
+          const resolution = store.getState().current?.resolution;
+          return {
+            reached: resolution?.reached,
+            campaignId: resolution?.campaignId,
+            options: resolution?.options.map(({ outcome, propose }) => [outcome, propose([])]),
+          };
+        };
+        const proposed = pending();
 
         await store.getState().openGame(gameId);
 
-        expect(store.getState().current?.resolution).toEqual(proposed);
+        expect(pending()).toEqual(proposed);
       });
 
       it("offers each of The Gathering's resolutions in the guide's order, then no resolution", async () => {

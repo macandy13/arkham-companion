@@ -84,6 +84,8 @@ describe('offeredTargets', () => {
         'the-wages-of-sin',
         'for-the-greater-good',
         'union-and-disillusion',
+        'in-the-clutches-of-chaos',
+        'before-the-black-throne',
       ],
     },
     {
@@ -139,6 +141,8 @@ describe('offeredTargets', () => {
         'the-wages-of-sin',
         'for-the-greater-good',
         'union-and-disillusion',
+        'in-the-clutches-of-chaos',
+        'before-the-black-throne',
       ],
     },
     { owned: ['dwl'], scenarios: [] },
