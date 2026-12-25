@@ -10,6 +10,8 @@ import {
   fixed,
   attachedTo,
   blankLocation,
+  cosmosDeck,
+  scenarioDeck,
   engagedWith,
   instanceId,
   investigatorId,
@@ -301,6 +303,45 @@ describe('DecisionDialog', () => {
 
       expect(onPicking).toHaveBeenCalledWith(false);
     });
+  });
+
+  it('offers the map for the side a location drawn from the Cosmos connects on', () => {
+    const ingress = instanceId('cosmic_ingress');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(ingress, blankLocation('cosmic_ingress'), {
+          revealed: true,
+          at: { column: 3, row: 3 },
+        })
+        .withInvestigator(alder, { locationId: ingress, tokens: { clue: 1 } })
+        .withScenarioDecks([cosmosDeck])
+        .withCard(
+          instanceId('dancers_mist'),
+          blankLocation('dancers_mist', {
+            name: 'Dancer’s Mist',
+            cosmos: { connect: 'right', otherwise: 'anyDirection' },
+          }),
+          scenarioDeck(cosmosDeck),
+        ),
+    );
+    table.play({ type: 'DrawFromCosmos', investigatorId: alder, deck: cosmosDeck, count: 1 });
+    const [decision] = table.board.decisions;
+    if (!decision) throw new Error('the side is asked');
+    const onPicking = vi.fn();
+    render(
+      <PlayingOn table={table}>
+        <DecisionDialog
+          board={table.board}
+          decision={decision}
+          picking={false}
+          onPicking={onPicking}
+        />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pick on the map' }));
+
+    expect(onPicking).toHaveBeenCalledWith(true);
   });
 
   it('offers no map for a decision whose options are no locations', () => {
