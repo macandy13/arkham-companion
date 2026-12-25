@@ -998,6 +998,41 @@
   font-style: italic;
 }
 
+/*
+ * The cards drawn from the Cosmos as a tray (MC8.3c4): a card each, side by side, its name, then
+ * the text it prints, then a chip saying whether it connects; one that goes back reads muted.
+ */
+#board dialog[data-dialog='decision'] form > ul[data-tray] {
+  grid-template-columns: repeat(auto-fill, minmax(var(--cosmos-tray-card), 1fr));
+}
+
+#board dialog[data-dialog='decision'] form > ul[data-tray] > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: stretch;
+  padding: var(--space-3);
+}
+
+#board dialog[data-dialog='decision'] form > ul[data-tray] > li > div {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+  font-style: italic;
+}
+
+#board dialog[data-dialog='decision'] form > ul[data-tray] > li > p[data-connects] {
+  align-self: flex-start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-card-encounter);
+  color: var(--color-token-text);
+  font-style: normal;
+}
+
+#board dialog[data-dialog='decision'] form > ul[data-tray] > li > p[data-connects='false'] {
+  background: var(--color-doom-token);
+}
+
 /* Each count on its own line in the right column, its label before its stepper. */
 #board dialog[data-dialog='decision'] form > ul > li > section[data-part='stepper'] {
   grid-column: 3;

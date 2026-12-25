@@ -5,6 +5,8 @@ import {
   cluesToShareExport,
   extraplanarVisionsExport,
   breachesOnHallwayExport,
+  cosmicGatePickedExport,
+  cosmosDrawnExport,
   fogOnHallwayExport,
   gatheringStartedForTwoExport,
   emptySpaceLaidExport,
@@ -324,6 +326,29 @@ test('empty space right of the Attic and the Cellar, as facedown cards in the Co
 
   const house = page.getByRole('figure', { name: 'House' });
   await expect(house.getByRole('img', { name: 'Empty space' })).toHaveCount(2);
+});
+
+test('the two cards drawn from the Cosmos as a tray, each with its instruction and whether it can connect', async ({
+  page,
+  pictureOf,
+}) => {
+  const tray = page.getByRole('dialog', { name: 'Which drawn location do you put into play?' });
+  pictureOf(tray);
+  await resumeImportedGame(page, 'Cosmos drawn', cosmosDrawnExport('Cosmos drawn'));
+
+  await expect(tray.getByRole('listitem')).toHaveCount(2);
+  await expect(tray.getByText('Can connect')).toHaveCount(2);
+});
+
+test('the free sides of the Cosmic Ingress lit on the map for the Cosmic Gate to connect', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(page, 'Cosmic Gate', cosmicGatePickedExport('Cosmic Gate'));
+
+  const cosmos = page.getByRole('figure', { name: 'The Cosmos' });
+  await expect(cosmos.locator('[data-answer]')).toHaveCount(4);
 });
 
 test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills under its name', async ({

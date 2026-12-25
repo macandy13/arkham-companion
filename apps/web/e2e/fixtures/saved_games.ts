@@ -4,6 +4,8 @@ import {
   byName,
   cardCode,
   cardDbWith,
+  cosmosDeck,
+  decisionId,
   encounterDeck,
   gameId,
   investigatorCardStats,
@@ -23,6 +25,8 @@ import {
   type Zone,
 } from '@arkham/engine';
 import {
+  beforeTheBlackThrone,
+  blackThroneCards,
   DEVOURER_BELOW_CODES,
   GATHERING_CODES,
   laboratoryAssistant,
@@ -772,6 +776,53 @@ export function wagesOfSinStartedExport(title: string): Buffer {
   );
   table.nextPhase();
   return exportOf(title, table, 'wages_of_sin_started');
+}
+
+/**
+ * Before the Black Throne on Roland Banks' turn, with seed 3, which puts Dancer's Mist and the
+ * Cosmic Gate on top of the Cosmos, and the setup's empty space and path laid out by hand. He
+ * holds 2 clues, enough for the act's action to draw both.
+ */
+function blackThroneOnRolandsTurn(): PlayTable {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(blackThroneCards, [investigatorCardStats(roland)]),
+      scenario: beforeTheBlackThrone,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  for (const step of ['emptySpace', 'pathWinds'])
+    table.answerDecision(
+      decisionId(`setupByHand:scenario.beforeTheBlackThrone.setup.${step}`),
+      'setup by hand done',
+    );
+  table.nextPhase();
+  table.play({ type: 'AdjustInvestigator', investigatorId: rolandId, token: 'clue', delta: 2 });
+  table.startTurn(rolandId);
+  return table;
+}
+
+/** `blackThroneOnRolandsTurn`: the act's action to draw from the Cosmos is Roland Banks' to take. */
+export function blackThroneOnRolandsTurnExport(title: string): Buffer {
+  return exportOf(title, blackThroneOnRolandsTurn(), 'black_throne_turn');
+}
+
+/** Like `blackThroneOnRolandsTurnExport`, with Dancer's Mist and the Cosmic Gate drawn for 2 clues. */
+export function cosmosDrawnExport(title: string): Buffer {
+  const table = blackThroneOnRolandsTurn();
+  table.play({ type: 'DrawFromCosmos', investigatorId: rolandId, deck: cosmosDeck, count: 2 });
+  return exportOf(title, table, 'cosmos_drawn');
+}
+
+/**
+ * Like `cosmosDrawnExport`, with the Cosmic Gate picked: it connects next to the Cosmic Ingress, the
+ * one revealed location, and the players pick the side on the map.
+ */
+export function cosmicGatePickedExport(title: string): Buffer {
+  const table = blackThroneOnRolandsTurn();
+  table.play({ type: 'DrawFromCosmos', investigatorId: rolandId, deck: cosmosDeck, count: 2 });
+  table.answerDecision(decisionId(`cosmosCard:${rolandId}`), 'Cosmic Gate');
+  return exportOf(title, table, 'cosmic_gate_picked');
 }
 
 /** The invented catalog's Fake Seeker (`cards.json`), a seeker, with the stats it lists. */

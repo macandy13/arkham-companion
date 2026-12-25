@@ -46,7 +46,9 @@ function assertNotCurrentStage(state: GameState, cardId: InstanceId): void {
  * the Servant of Flame aside healed); a correction moves the card alone. A card whose limit is
  * reached there (`limitReached`) does not move: the limit keeps it out, so a revelation leaves it
  * in `resolving`, to be discarded. `shuffled` shuffles the deck it went into; a card's effect
- * shuffles no single card into an empty deck (RR "Discard Piles"), so that card stays too.
+ * shuffles no single card into an empty encounter deck (RR "Discard Piles"), so that card stays too.
+ * The rule names only the player and encounter decks, so a scenario deck of the scenario's own (the
+ * exploration deck) takes a single card while empty.
  */
 export function handleMoveCard(
   ctx: EngineContext,
@@ -57,7 +59,8 @@ export function handleMoveCard(
   // A player card discarded from the table goes back to its owner, out of the scenario's game.
   const to: Zone = cmd.to.kind === 'encounterDiscard' ? discardPileOf(ctx, card) : cmd.to;
   if (limitReached(ctx, state, card.id, to) || strandsAnInvestigator(state, card, to)) return [];
-  if (cmd.shuffled && cmd.source !== undefined && cardsInZone(state, to).length === 0) return [];
+  const intoEmptyEncounterDeck = to.kind === 'encounterDeck' && cardsInZone(state, to).length === 0;
+  if (cmd.shuffled && cmd.source !== undefined && intoEmptyEncounterDeck) return [];
   const moved = cardMoved(state, card, to, cmd.index);
   const placed: Event[] = cmd.shuffled ? [moved, shuffledWith(state, to, card.id)] : [moved];
   if (!leavesPlay(state, card, to)) return placed;

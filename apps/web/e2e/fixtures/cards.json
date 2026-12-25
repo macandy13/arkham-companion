@@ -122,5 +122,19 @@
     "encounter_code": "the_gathering",
     "text": "<b>Objective</b> – Mock text for the screenshots, not the printed card.",
     "flavor": "A mock story for the screenshots, not the printed card's, told above its objective."
+  },
+  {
+    "code": "05336",
+    "name": "Dancer's Mist",
+    "type_code": "location",
+    "pack_code": "bbt",
+    "text": "Mock text for the screenshots, not the printed card.\n<b>Cosmos</b> – A mock instruction: connect to the right of your location."
+  },
+  {
+    "code": "05339",
+    "name": "Cosmic Gate",
+    "type_code": "location",
+    "pack_code": "bbt",
+    "text": "Mock text for the screenshots, not the printed card.\n<b>Cosmos</b> – A mock instruction: connect next to any revealed location."
   }
 ]

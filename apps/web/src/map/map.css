@@ -1054,7 +1054,9 @@
   text-align: center;
 }
 
+/* A slot over empty space covers its card back, so "Connect here" never reads over its caption. */
 #map svg g[data-free-place][data-answer] > rect {
+  fill: var(--color-card-face);
   stroke: var(--color-accent);
 }
 

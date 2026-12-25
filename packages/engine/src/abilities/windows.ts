@@ -177,6 +177,11 @@ export function windowsOpenedBy(
       const { investigatorId } = event;
       return openFor(state, { window: { on: 'turnEnds' }, investigatorId }, 'yours', 'inPlay');
     }
+    case 'ExplorationEnded': {
+      const explored = { on: 'explored' } as const;
+      const { cardId, investigatorId } = event;
+      return openFor(state, { window: explored, subjectId: cardId, investigatorId }, 'inPlay');
+    }
     case 'TurnStarted':
       return openFor(
         state,

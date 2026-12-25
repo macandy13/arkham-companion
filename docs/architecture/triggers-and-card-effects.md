@@ -22,7 +22,7 @@ An `Ability` is:
     - `inPlay`, every card in play with active abilities;
     - `currentActOrAgenda`, the current agenda, then act, for objectives;
     - `here`, every card at the location the window names (`cardsWhoseLocationIs`), for "at [this card]'s location".
-  - A window without `of` takes the event's usual listeners (`defaultScope`): `yours` for `turnBegins` and `turnEnds`, `inPlay` for `phaseEnds` and `roundEnds`, `currentActOrAgenda` for `addedToVictoryDisplay` and `eliminated`, `here` for `succeeded`, otherwise `self`.
+  - A window without `of` takes the event's usual listeners (`defaultScope`): `yours` for `turnBegins` and `turnEnds`, `inPlay` for `phaseEnds`, `roundEnds` and `explored`, `currentActOrAgenda` for `addedToVictoryDisplay` and `eliminated`, `here` for `succeeded`, otherwise `self`.
   - One matcher (`hears`) fires an ability when the event matches (with its phase, action, outcome or token), the scope matches, and the filter matches the event's card (`OpenedWindow.subjectId`).
   - The objectives are scoped windows: `whenEnemyDefeated(code)` is `{ on: 'defeated', of: 'currentActOrAgenda', filter: { code } }`, `whenAnInvestigatorEnters(code)` the same on `entered`, `whenEachInvestigatorIsAt(code)` the pair of `entered` there and `eliminated`, both on the condition that someone is still in the scenario and nobody is elsewhere (`eachInvestigator({ notAt })`), so an elimination that leaves nobody ends the scenario instead, and `atEndOfEachTurn` is `{ on: 'turnEnds', of: 'inPlay' }` (Umôrdhoth).
   - The events:
@@ -32,6 +32,7 @@ An `Ability` is:
     - `turnEnds`,
     - `phaseEnds`,
     - `roundEnds`,
+    - `explored` (`afterSuccessfulExploration`) once a successful exploration has ended (`ExplorationEnded`: the last event of `PutLocationIntoPlay` for an explored card, after the explorer moved, or of an `Explore` that placed what it found on top of the explorer's location), heard by every card in play and naming the explorer: a Return to The Forgotten Age scenario card, put next to the agenda deck, shuffles the top encounter card into the exploration deck (`shuffleEncounterTopInto`); while the found location waits set aside the exploration has not ended yet,
     - `advanced`,
     - `enteredPlay` (`whenEntersPlay`) when a card moves from out of play into play (a set-aside enemy spawning; `CardMoved` whose `from` was out of play by `isInPlay`), heard by the card and by each card attached to it, which enters play with it (the Vault of Earthly Demise on Umôrdhoth), naming the investigator who put it there (`CardMoved.by`: the drawer of a spawning enemy, kept through a spawn choice, for "after you spawn", Disciple of the Devourer); a move within play opens nothing,
     - `addedToVictoryDisplay` (`whenVictoryDisplayHolds`), which also opens for a card placed beneath the current act, which counts when the reference names that zone too (Augurs of Flame),

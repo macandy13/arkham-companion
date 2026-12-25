@@ -212,6 +212,9 @@ export function apply(state: GameState, event: Event): GameState {
       return applyLocationPutInFrontOf(state, event);
     case 'LocationExplored':
       return applyLocationExplored(state, event);
+    case 'ExplorationEnded':
+      // The location's move and its explorer's already changed the state; the event is a timing point.
+      return state;
     case 'LocationCovered':
       // The codes, the move beneath and the clues before it already changed the state.
       return state;

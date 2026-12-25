@@ -476,6 +476,8 @@
   /* A decision's choice row (MD.2c), at least this tall, its key in a column this wide. */
   --decision-row-height: 3.25rem;
   --decision-key-width: 1.375rem;
+  /* A card of the tray of cards drawn from the Cosmos: wide enough for its "Cosmos –" line. */
+  --cosmos-tray-card: 15rem;
   /* The room the × keeps free in a dialog's top corner, and how far it sits from the edge. */
   --dialog-close-inset: var(--space-3);
   /* A clue token to tap in the clue payment dialog. */

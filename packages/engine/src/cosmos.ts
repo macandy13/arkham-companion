@@ -220,6 +220,7 @@ export function handleDrawFromCosmos(
         label: labels[i] ?? id,
         target: id,
         commands: [connect(id)],
+        cosmos: { connects: cosmosPositions(ctx, paid, investigator, id).length > 0 },
       })),
     }),
   ];

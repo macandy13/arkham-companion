@@ -21,6 +21,7 @@ import {
 } from '../investigators/TestCalculation';
 import type { DecisionAmounts } from '../state/gameActions';
 import { CardDialog } from './CardDialog';
+import { CosmosCardNote } from './CosmosCardNote';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
 import { usePlay } from './PlayContext';
@@ -216,7 +217,7 @@ function AnswerPage({
           if (picked !== undefined) answer(picked);
         }}
       >
-        <ul aria-label={t('decision.options')}>
+        <ul aria-label={t('decision.options')} data-tray={decision.cosmos ? '' : undefined}>
           {/* Two options can share a name (two enemies of one card), so the position is the key. */}
           {decision.options.map((option, index) => {
             const followUp = decision.followUps?.[option];
@@ -238,6 +239,12 @@ function AnswerPage({
                   <span aria-hidden="true">{optionKey(option, index)}</span>
                   <span>{optionLabel(t, decision, option)}</span>
                 </button>
+                {decision.cosmos?.[option] && (
+                  <CosmosCardNote
+                    view={decision.cosmos[option]}
+                    drawer={actorOf(board, decision)?.name}
+                  />
+                )}
                 {fromTheGame && <p>{t('decision.fromTheGame')}</p>}
                 {marginHere && (
                   <Stepper
@@ -318,7 +325,6 @@ function AnswerPage({
   );
 }
 
-/** The investigator who answers `decision`, when it is for one. */
 /**
  * The option `option` of `choice` in the players' words: its label translated when the engine
  * gave one (`ChoiceView.labels`), else its readable name, which a missing string also falls back to.
@@ -327,6 +333,7 @@ export function optionLabel(t: TFunction, choice: ChoiceView, option: string): s
   return t(choice.labels?.[option] ?? option, { defaultValue: option });
 }
 
+/** The investigator who answers `decision`, when it is for one. */
 function actorOf(board: BoardView, decision: DecisionView) {
   return decision.for === undefined ? undefined : board.investigator(decision.for);
 }

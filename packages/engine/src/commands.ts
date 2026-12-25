@@ -245,8 +245,9 @@ export interface MoveCard {
   index?: number;
   /**
    * "Shuffle it into the encounter deck": the destination, a deck, is shuffled once the card is in.
-   * Asked by a card (`source`), a single card is not shuffled into an empty deck: it stays where it
-   * is (Rules Reference, "Discard Piles").
+   * Asked by a card (`source`), a single card is not shuffled into an empty encounter deck: it stays
+   * where it is (Rules Reference, "Discard Piles", which names only the player and encounter decks,
+   * so an empty scenario deck such as the exploration deck takes it).
    */
   shuffled?: true;
 }
@@ -290,6 +291,8 @@ export type Adjustment =
  * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`. A cell
  * another location of the map holds is refused ("a new location cannot enter play in a position
  * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
+ * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it,
+ * and `ExplorationEnded` comes last.
  */
 export interface PutLocationIntoPlay {
   type: 'PutLocationIntoPlay';
@@ -1062,7 +1065,9 @@ export interface ShuffleEncounterDeck {
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the
  * found location's `CardMoved` and `LocationExplored`, or the treachery's
- * draw events, then a `DeckShuffled` when locations were passed over.
+ * draw events, then a `DeckShuffled` when locations were passed over. Seeking a matching symbol, the
+ * found location covers the explorer's at once (`LocationCovered`), and `ExplorationEnded` follows
+ * the shuffle.
  */
 export interface Explore {
   type: 'Explore';

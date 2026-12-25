@@ -258,6 +258,15 @@ export function afterDiscoveringClues(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'cluesDiscovered' }, effects };
 }
 
+/**
+ * A forced ability "after a successful exploration ends" (`ExplorationEnded`), written
+ * `afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))` on a Return to The
+ * Forgotten Age scenario card.
+ */
+export function afterSuccessfulExploration(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'explored' }, effects };
+}
+
 /** A forced ability "at the end of the round", written `atEndOfRound(discardSelf())`. */
 export function atEndOfRound(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'roundEnds' }, effects };
@@ -1647,6 +1656,19 @@ export function nextAgendaBecomesActAndAgenda(): AbilityEffect {
  */
 export function discardEncounterTop(count: number): AbilityEffect {
   return discard(eachInZone(encounterDeck, { top: count }));
+}
+
+/**
+ * "Shuffle the top `count` cards of the encounter deck into the exploration deck": each moves into
+ * the scenario deck `deck` and that deck is shuffled, fewer when the encounter deck holds fewer.
+ * An empty exploration deck takes the card too: the rule against shuffling a single card into an
+ * empty deck names only the player and encounter decks (`MoveCard.shuffled`).
+ */
+export function shuffleEncounterTopInto(deck: ScenarioDeck, count: number): AbilityEffect {
+  return forEachCard(
+    eachInZone(encounterDeck, { top: count }),
+    move(thatCard(), scenarioDeck(deck), 'shuffled'),
+  );
 }
 
 /** "Shuffle the encounter discard pile into the encounter deck". */
