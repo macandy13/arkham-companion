@@ -103,7 +103,20 @@ export interface CampaignRunResult {
   readonly events: readonly CampaignEvent[];
   readonly result?: CampaignLog['result'];
   readonly logFinding?: string;
+  /**
+   * The scenario the team kept replaying until the tester stopped the campaign (`MAX_REPLAYS`), no
+   * finding: a scenario the guide replays until it is won (Heart of the Elders, Part 1) is one a
+   * weak team can lose forever.
+   */
+  readonly stoppedReplaying?: Run['scenario'];
 }
+
+/**
+ * How often in a row the tester plays one scenario before it stops the campaign: the guide
+ * replays Heart of the Elders, Part 1 without a resolution until the team gets through, which a
+ * bot team may never do, so the run would never end.
+ */
+export const MAX_REPLAYS = 3;
 
 /**
  * Whether a resolution of the campaign's last scenario ends it (`endCampaign`, maybe inside a
@@ -162,7 +175,8 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
  * resolution it ends with into the log as the players confirm it unchanged
  * (`campaign.proposeResolution`, `campaign.applyResolution`), replacing the killed and insane
  * (`replaceTheFallen`), until the campaign ends. Each game is checked like any run; the log is
- * checked after each resolution: its invariants hold and its events replay to it.
+ * checked after each resolution: its invariants hold and its events replay to it. A scenario
+ * played `MAX_REPLAYS` times in a row and due again stops the campaign (`stoppedReplaying`).
  */
 export function playCampaign(
   run: CampaignRun,
@@ -221,6 +235,12 @@ export function playCampaign(
     const broken = logError(log, events);
     if (broken) return stopped(broken);
     const scenario = campaign.findCurrentScenarioId(log);
+    const lastGames = games.slice(-MAX_REPLAYS);
+    const keptReplaying =
+      lastGames.length === MAX_REPLAYS &&
+      lastGames.every(({ run: { scenario: id } }) => id === scenario);
+    if (log.result === undefined && scenario && keptReplaying)
+      return { ...stopped(), stoppedReplaying: scenario };
     next =
       log.result === undefined && scenario
         ? {

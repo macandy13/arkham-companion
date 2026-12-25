@@ -522,7 +522,8 @@ export function tileOrigin({ column, row }: GridCell): Point {
  * sides and `strips` attached cards' strips under the last row (`stripsReach`; the map's
  * `MAP_STRIPS` by default), below a text sheet `sheet` high where the tile shows one (`SHEET`, a
  * location shown whole). It starts left of the origin, where the first column's pieces stand
- * half off their tiles.
+ * half off their tiles, and further left or up for a cell left of the first column or above the
+ * first row.
  */
 export function drawingBox(
   cells: readonly GridCell[],
@@ -531,11 +532,16 @@ export function drawingBox(
 ): Box {
   const origins = cells.map(tileOrigin);
   if (origins.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
+  // A cell left of the first column or above the first row (where a Cosmos location may connect,
+  // the map shifting as it enters) widens the box that way.
+  const left = Math.min(0, ...origins.map(({ x }) => x));
+  const top = Math.min(0, ...origins.map(({ y }) => y));
   return {
-    x: -PIECE_OVERHANG,
-    y: 0,
-    width: Math.max(...origins.map(({ x }) => x)) + TILE.width + 2 * PIECE_OVERHANG,
-    height: Math.max(...origins.map(({ y }) => y)) + TILE.height + sheet + stripsReach(strips),
+    x: left - PIECE_OVERHANG,
+    y: top,
+    width: Math.max(...origins.map(({ x }) => x)) - left + TILE.width + 2 * PIECE_OVERHANG,
+    height:
+      Math.max(...origins.map(({ y }) => y)) - top + TILE.height + sheet + stripsReach(strips),
   };
 }
 

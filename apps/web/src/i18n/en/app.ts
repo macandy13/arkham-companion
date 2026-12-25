@@ -598,6 +598,7 @@ export const appTexts = {
     zoomOut: 'Zoom out',
     fit: 'Fit map',
     connectionSymbol: 'Connection symbol: {{symbol}}',
+    connectHere: 'Connect here',
     emptySpace: 'Empty space',
     freePlace: {
       right: 'Free place right of {{location}}',

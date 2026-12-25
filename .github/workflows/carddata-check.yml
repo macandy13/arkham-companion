@@ -21,7 +21,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm carddata:fetch --lang en,de
+      # The check below reads only the English cards. The German fetch only shows that German data
+      # still parses; de.arkhamdb.com is down for days at a time (since 2026-12-23 it answers with
+      # another site's certificate), so it warns instead of failing every scenario PR.
+      - run: pnpm carddata:fetch --lang en
+      - run: pnpm carddata:fetch --lang de
+        continue-on-error: true
       # Skipped in CI's unit tests, which have no fetched cards: holds the hand-entered
       # scenario cards to ArkhamDB's data.
       - run: pnpm vitest run packages/scenarios/src/arkhamdb_check.test.ts
