@@ -102,9 +102,9 @@ Not modelled yet: an effect naming several set-aside cards of which only one cop
 ## A second encounter deck
 
 The Wages of Sin builds a spectral encounter deck beside the standard one (campaign guide, "The Spectral Encounter Deck"): each encounter card with the Spectral trait goes into it, the others into the standard deck.
-Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the Spectral cards into the spectral deck, shuffled-in ones too`](../../packages/engine/src/setup.test.ts#L737)
-Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the other cards into the standard deck`](../../packages/engine/src/setup.test.ts#L746)
-Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › shuffles both decks as the scenario starts`](../../packages/engine/src/setup.test.ts#L750)
+Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the Spectral cards into the spectral deck, shuffled-in ones too`](../../packages/engine/src/setup.test.ts#L788)
+Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the other cards into the standard deck`](../../packages/engine/src/setup.test.ts#L797)
+Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › shuffles both decks as the scenario starts`](../../packages/engine/src/setup.test.ts#L801)
 Test: [`packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts › The Wages of Sin setup › puts every Spectral encounter card into the spectral deck and the rest into the standard one`](../../packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts#L165)
 
 - An investigator at a location with the Spectral trait uses the spectral deck instead of the standard one "for all purposes, unless otherwise noted" (an effect that names one of the decks uses that one, wherever the investigator is): the mythos draw, a surge and several cards drawn together come from it, and with it and its discard both empty they draw nothing.

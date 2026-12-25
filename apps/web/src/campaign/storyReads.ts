@@ -77,7 +77,10 @@ function entryWords(
 function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
   switch (step.kind) {
     case 'moveInvestigators':
-      return [t('nextScenario.steps.start', { location: scenarioCardName(step.to) })];
+      // A map cell holds a location drawn at random, which the preview can't name yet.
+      return typeof step.to === 'string'
+        ? [t('nextScenario.steps.start', { location: scenarioCardName(step.to) })]
+        : [];
     case 'shuffleIntoEncounterDeck':
       return [
         t('nextScenario.steps.shuffleIn', {

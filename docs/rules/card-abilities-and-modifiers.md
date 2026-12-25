@@ -103,7 +103,7 @@
   Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › refuses $what, with Time at 1`](../../packages/engine/src/handle_counters.test.ts#L109)
   Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › raises and lowers Time, logging where it came from`](../../packages/engine/src/handle_counters.test.ts#L34)
   - A scenario's setup can start such a count at a value: The Depths of Yoth puts 1 resource under "Current Depth". Card text then reads it ("X is the current depth level", 0 while there is no count) and changes it (act 1b adds 1 as it advances).
-    Test: [`packages/engine/src/setup.test.ts › compileSetup startCounter (Current Depth, The Depths of Yoth) › starts the game with the counter Current Depth at 1`](../../packages/engine/src/setup.test.ts#L2099)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup startCounter (Current Depth, The Depths of Yoth) › starts the game with the counter Current Depth at 1`](../../packages/engine/src/setup.test.ts#L2150)
     Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › gives the Abandoned Site shroud 3 with Current Depth at 3`](../../packages/engine/src/handle_counters.test.ts#L142)
     Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › gives the Abandoned Site shroud 0 while the game keeps no Current Depth`](../../packages/engine/src/handle_counters.test.ts#L136)
     Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › adds 1 to Current Depth as act 1 advances`](../../packages/engine/src/handle_counters.test.ts#L150)

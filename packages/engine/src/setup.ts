@@ -292,10 +292,21 @@ export interface NextToDeckStep {
   deck: StageDeck;
 }
 
-/** Places every investigator at the location with code `to`, revealing it. */
+/**
+ * Places every investigator at a location, revealing it: the one with code `to`, or the one an
+ * earlier `addMap` step drew in a cell of its map, for a location setup picked at random ("Reveal
+ * the leftmost Train Car. Each investigator begins play in that location", The Essex County
+ * Express).
+ */
 export interface MoveInvestigatorsStep {
   kind: 'moveInvestigators';
-  to: CardCode;
+  to: CardCode | MapCell;
+}
+
+/** A cell of a map's book layout, naming the location an `addMap` step drew there. */
+export interface MapCell {
+  mapId: MapId;
+  at: GridCell;
 }
 
 /**
@@ -1223,7 +1234,7 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'spawn':
       return { ...step, at: picked(step.at) };
     case 'moveInvestigators':
-      return { ...step, to: picked(step.to) };
+      return typeof step.to === 'string' ? { ...step, to: picked(step.to) } : step;
     case 'dealBeneath':
       return { ...step, beneath: step.beneath.map(picked) };
     case 'setAside':
@@ -1303,7 +1314,11 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
     case 'nextToDeck':
       return withCard(draft, step.code, nextToDeck(step.deck), true);
     case 'moveInvestigators':
-      return moveInvestigators(draft, targetId(draft.cards, step.to), env.investigators);
+      return moveInvestigators(
+        draft,
+        typeof step.to === 'string' ? targetId(draft.cards, step.to) : cellTargetId(draft, step.to),
+        env.investigators,
+      );
     case 'dealInFront':
       return dealtInFront(draft, step, env);
     case 'investigatorsStartWith':
@@ -1576,6 +1591,14 @@ function targetId(cards: readonly CodedCard[], code: CardCode): InstanceId {
   if (matches.length > 1)
     throw new CommandRejected({ code: 'setupTargetAmbiguous', cardCode: code });
   return match.id;
+}
+
+/** The location an earlier `addMap` step drew in `cell`. */
+function cellTargetId(draft: SetupDraft, cell: MapCell): InstanceId {
+  const layout = draft.maps[cell.mapId]?.layout ?? {};
+  const [id] = Object.entries(layout).find(([, at]) => sameCell(at, cell.at)) ?? [];
+  if (id === undefined) throw new CommandRejected({ code: 'setupCellEmpty', ...cell });
+  return id as InstanceId;
 }
 
 /** The draft with the step's tokens added to its target card. */
