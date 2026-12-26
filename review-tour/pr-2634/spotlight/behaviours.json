@@ -1,0 +1,33 @@
+{
+  "head": "95bb8cec8ae94f636153309cfa85bcd0f2d9d493",
+  "behaviours": [
+    {
+      "texts": [
+        "Page {{page}} of {{of}}",
+        "Done by the app",
+        "Done"
+      ],
+      "test": "game_screen.spec.ts › the upkeep's second page, the jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-96bcb94ae28cedc8da5d-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-d6de74cb744bd296646f-0-7.png"
+      }
+    },
+    {
+      "texts": [
+        "Continue"
+      ],
+      "test": "campaign_adjust.spec.ts › correct an investigator's column on the campaign log page",
+      "tablet": {
+        "before": "before-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-11.png",
+        "after": "after-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-11.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-11.png",
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-11.png"
+      }
+    }
+  ]
+}
