@@ -986,7 +986,7 @@ describe('GameScreen on a phone held upright', () => {
     expect(board()?.hasAttribute('data-view')).toBe(false);
   });
 
-  it('shows the act in full in the expanded header, where a tap on it opens no second card', async () => {
+  it('shows the act in full in the expanded header, where a tap on it opens it full screen to read', async () => {
     await renderTheGathering('phone-act-full-test');
     fireEvent.click(screen.getByRole('button', { name: 'Trapped' }));
     const face = screen.getByRole('region', { name: 'Act' }).querySelector('[data-card]');
@@ -995,8 +995,9 @@ describe('GameScreen on a phone held upright', () => {
     fireEvent.click(face);
 
     expect(board()?.getAttribute('data-view')).toBe('cards');
-    expect(screen.queryByRole('button', { name: 'Trapped' })).toBeNull();
-    expect(screen.queryByRole('dialog', { name: 'Trapped' })).toBeNull();
+    expect((await screen.findByRole('dialog', { name: 'Trapped' })).dataset.dialog).toBe(
+      'card-zoom',
+    );
   });
 
   it('opens the reference card from the name of the scenario in the expanded header', async () => {

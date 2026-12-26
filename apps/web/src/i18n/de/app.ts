@@ -1110,6 +1110,7 @@ export const appTexts = {
     close: 'Schließen',
     showBack: 'Umdrehen',
     showFront: 'Zurückdrehen',
+    arkhamDb: 'Auf ArkhamDB öffnen',
     picture: { front: 'Die Vorderseite von {{name}}', back: 'Die Rückseite von {{name}}' },
     type: {
       investigator: '$t(terms.investigator)',

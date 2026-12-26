@@ -696,6 +696,48 @@ describe('HeaderPile', () => {
     expect(chosen.querySelector('data')?.value).toBe('2');
   });
 
+  it('opens the chosen card full screen to read when it is tapped again', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withCard(instanceId('lita'), blankAsset('Lita Chantler'), { kind: 'setAside' })
+        .withCard(instanceId('ghoul_priest'), blankEnemy('Ghoul Priest'), { kind: 'setAside' }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="setAside" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Set aside, 2 cards' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Set aside (2)' }));
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Ghoul Priest' }));
+    expect(screen.queryByRole('dialog', { name: 'Ghoul Priest' })).toBeNull();
+    fireEvent.click(dialog.getByRole('button', { name: 'Ghoul Priest' }));
+
+    expect(screen.getByRole('dialog', { name: 'Ghoul Priest' }).dataset.dialog).toBe('card-zoom');
+  });
+
+  it('only chooses the top card, Lita, on a first tap, though it is chosen already', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withCard(instanceId('lita'), blankAsset('Lita Chantler'), { kind: 'setAside' })
+        .withCard(instanceId('ghoul_priest'), blankEnemy('Ghoul Priest'), { kind: 'setAside' }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="setAside" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Set aside, 2 cards' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Set aside (2)' }));
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Lita Chantler' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Lita Chantler' })).toBeNull();
+  });
+
   it.each([
     ['five cards fit, without arrows', 5, false],
     ['six cards scroll, with arrows', 6, true],

@@ -75,9 +75,9 @@ export function HeaderSlot({
 /**
  * The landscape card of the agenda or act (`kind`) in the header: its face printing `threshold`,
  * its name and, as `children`, its token and plate. A tap on the card, or on its name, which is a button for the
- * keyboard, calls `onOpen`; a tap on the plate's buttons only does what the button says. Without
- * `onOpen` (the card shown full, the phone's expanded header) the name is plain text, a tap does
- * nothing, and the card shows its picture over the drawing once loaded, in every theme (MF.5c). With `tokens` the
+ * keyboard, calls `onOpen`; a tap on the plate's buttons only does what the button says. Shown
+ * `whole` (the phone's expanded header) the card shows its picture over the drawing once loaded,
+ * in every theme (MF.5c), and `onOpen` opens it full screen to read (`CardZoom`). With `tokens` the
  * card shows the tokens on it besides its own counts (`HeldTokens`, leaving out `usual`), and a
  * double tap on it opens their bubble (`TokenBubble`, M6.10, MH.1b), so a single tap opens the
  * card only once no second one came (`useDoubleTap`); each of them can be dragged off it (MH.1d).
@@ -88,6 +88,7 @@ export function HeaderCard({
   image,
   set,
   threshold,
+  whole = false,
   onOpen,
   tokens,
   children,
@@ -97,6 +98,8 @@ export function HeaderCard({
   image: CardImagePath | undefined;
   set: EncounterSetCode | undefined;
   threshold: number | undefined;
+  /** Whether the card is shown whole, the phone's expanded header card. */
+  whole?: boolean;
   onOpen: (() => void) | undefined;
   tokens?:
     | {
@@ -120,7 +123,7 @@ export function HeaderCard({
         image={image}
         set={set}
         threshold={threshold}
-        whole={onOpen === undefined}
+        whole={whole}
         onClick={
           onCard &&
           ((event) => {
