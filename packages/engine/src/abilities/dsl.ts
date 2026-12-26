@@ -2301,6 +2301,21 @@ export function putLocationIntoPlay(
 }
 
 /**
+ * "Revelation – Put The Hidden Chamber into play. The Hidden Chamber and the location from which
+ * it was drawn are connected to one another" (Blood on the Altar): the drawn location joins map
+ * `mapId` face up, as it was drawn, connected both ways to the drawer's location. That is the
+ * location it was drawn from beneath, as only a location's own ability draws the card beneath it,
+ * and that only for an investigator there. Spread it into the ability:
+ * `whenRevealed(...putIntoPlayConnectedToYourLocation(village))`.
+ */
+export function putIntoPlayConnectedToYourLocation(mapId: MapId): AbilityEffect[] {
+  return [
+    { type: 'PutLocationIntoPlay', locationId: self(), mapId },
+    { type: 'AddConnection', mapId, from: yourLocation(), to: self() },
+  ];
+}
+
+/**
  * "Spawn each set-aside [[Cultist]] enemy at the Main Path": each set-aside
  * card with `trait` spawns at `location` (`SpawnEnemy`); nothing when none is
  * set aside.
