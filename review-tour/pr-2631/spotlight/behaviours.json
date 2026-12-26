@@ -1,22 +1,22 @@
 {
-  "head": "2852ddfc68e782e63554862478559ee2c086d080",
+  "head": "5a6503ae762c6e70b4452a1dd7c7033bbb02c113",
   "behaviours": [
     {
       "texts": [
-        "Views of the deck",
         "Draw",
+        "Views of the deck",
         "Search · {{count}}",
         "Discard pile · {{count}}",
         "Shuffle the deck"
       ],
-      "test": "play_encounter.spec.ts › discard Trapped Spirits off the Spectral encounter deck onto the Spectral discard pile",
+      "test": "game_screen.spec.ts › Crypt Chill drawn for Roland Banks, its willpower test waiting",
       "tablet": {
-        "before": "before-spotlight-3020df8183d7c3eed251-7a4cc8036c6b44226109-0-5.png",
-        "after": "after-spotlight-3020df8183d7c3eed251-7a4cc8036c6b44226109-0-5.png"
+        "before": "before-spotlight-a67bb132fb446797a059-c572ba25434146c4e925-0-6.png",
+        "after": "after-spotlight-a67bb132fb446797a059-c572ba25434146c4e925-0-6.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-5270e11b7df01d3e6458-91a073dc14410306f3b5-0-7.png",
-        "after": "after-spotlight-phone-5270e11b7df01d3e6458-91a073dc14410306f3b5-0-7.png"
+        "before": "before-spotlight-phone-a67bb132fb446797a059-c0ac2603c63111c65b5e-0-5.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-c0ac2603c63111c65b5e-0-5.png"
       }
     }
   ]
