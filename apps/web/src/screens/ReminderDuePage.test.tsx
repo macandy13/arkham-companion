@@ -95,7 +95,30 @@ describe('ReminderDuePage', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     });
 
+    expect(table.board.decisions).toEqual([]);
     expect(table.board.placeOf(dread)).toMatchObject({ kind: 'encounterDiscard' });
-    expect(table.board.remindersOn({ card: dread })).toEqual([]);
+  });
+
+  it('only offers Done on the reminder’s last time, as Gnawing Dread leaves at the turn’s end', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withInvestigator(alice, { name: 'Alice', locationId: study })
+        .withCard(dread, blankTreachery('Gnawing Dread'), threatAreaOf(alice))
+        .withTurnOf(alice),
+    );
+    table.play(
+      addReminder({
+        on: { card: dread },
+        text: 'Test willpower (3)',
+        ends: 'turn',
+        trigger: { on: 'turnEnds' },
+      }),
+    );
+    table.endTurn(alice);
+    renderFirstDecision(table);
+
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDefined();
   });
 });

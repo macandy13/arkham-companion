@@ -732,15 +732,15 @@ function rolandThreatened(): PlayTable {
 }
 
 /**
- * Roland Banks threatened (`rolandThreatenedExport`), on his turn, with a reminder on Dissonant Voices
- * (Frozen in Fear discarded)
- * in his threat area that comes back as his turn ends (MF.20): ending it shows its page.
+ * Roland Banks threatened (`rolandThreatenedExport`) with Frozen in Fear discarded, on his turn,
+ * with a reminder on Dissonant Voices in his threat area that comes back as his turn ends (MF.20):
+ * ending it shows its page.
  */
 export function dissonantVoicesReminderExport(title: string): Buffer {
   const table = rolandThreatened();
   // Frozen in Fear's own test would come first as the turn ends; this scene shows only the reminder.
   for (const frozen of Object.values(table.state.cards).filter(
-    ({ code }) => code === cardCode('01164'),
+    ({ code }) => code === FROZEN_IN_FEAR,
   ))
     table.play({
       type: 'ManualAdjust',
@@ -748,7 +748,7 @@ export function dissonantVoicesReminderExport(title: string): Buffer {
     });
   table.play(
     addReminder({
-      on: { card: cardIn(table, cardCode('01165')) },
+      on: { card: cardIn(table, DISSONANT_VOICES) },
       text: 'Test willpower (3), then decide',
       ends: 'scenario',
       trigger: { on: 'turnEnds' },
@@ -828,7 +828,9 @@ export function ghoulMinionToSpawnExport(title: string): Buffer {
 }
 
 /** The Gathering's Dissonant Voices and Frozen in Fear, treacheries that go into the threat area; two copies each. */
-const THREAT_AREA_TREACHERIES: readonly CardCode[] = [cardCode('01165'), cardCode('01164')];
+const DISSONANT_VOICES = cardCode('01165');
+const FROZEN_IN_FEAR = cardCode('01164');
+const THREAT_AREA_TREACHERIES: readonly CardCode[] = [DISSONANT_VOICES, FROZEN_IN_FEAR];
 
 /** The card of `table`'s game with `code`; only for cards the game has one copy of. */
 /**

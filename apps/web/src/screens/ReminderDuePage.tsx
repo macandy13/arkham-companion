@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DecisionView } from '@arkham/engine';
 import { cardText } from '../catalog/cardText';
+import { optionLabel } from './DecisionDialog';
 import { usePlay } from './PlayContext';
 import { TaskRows } from './TaskRows';
 
@@ -18,10 +19,6 @@ export function ReminderDuePage({ decision }: { decision: DecisionView }) {
   const { actions, busy } = usePlay();
   const [first] = decision.options;
   const [picked, setPicked] = useState(first);
-  const label = (option: string) => {
-    const key = decision.labels?.[option] ?? option;
-    return t(key, { defaultValue: key });
-  };
   return (
     <>
       <TaskRows
@@ -45,7 +42,7 @@ export function ReminderDuePage({ decision }: { decision: DecisionView }) {
                 checked={option === picked}
                 onChange={() => setPicked(option)}
               />
-              {label(option)}
+              {optionLabel(t, decision, option)}
             </label>
           ))}
         </fieldset>
