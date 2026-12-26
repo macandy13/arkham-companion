@@ -5,6 +5,7 @@ import {
   blankAgenda,
   blankEnemy,
   blankLocation,
+  blankPlayerAsset,
   blankTreachery,
   blankUntilTurnEnds,
   byName,
@@ -27,8 +28,11 @@ import {
   onlyCopy,
   type Phase,
   placeDoomOnAgenda,
+  placeTokens,
+  playAreaOf,
   placeEmptySpace,
   PlayTable,
+  putAssetIntoPlay,
   removeEmptySpace,
   removeReminder,
   revealLocation,
@@ -41,6 +45,7 @@ import {
   trait,
   whenAdvanced,
   whenRevealed,
+  zoneKey,
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
 import { initI18n } from '../i18n';
@@ -151,6 +156,23 @@ describe('gameLog', () => {
       'Roland Banks moves to Hallway',
       'Hallway is revealed',
       '1 clue on Hallway',
+    ]);
+  });
+
+  it('says that a Guard Dog came into play under Roland Banks and fell to the horror placed on it', () => {
+    const guardDog = blankPlayerAsset('Guard Dog', { health: fixed(3), sanity: 1 });
+    const table = PlayTable.start(rolandsTurn.withCardData(guardDog));
+    table.play(putAssetIntoPlay(roland, guardDog.code));
+    const [dog] = table.state.order[zoneKey(playAreaOf(roland))] ?? [];
+    if (dog === undefined) throw new Error('the Guard Dog is in play');
+
+    const putInPlay = lastStepOf(t, table);
+    table.play(placeTokens(dog, 'horror', 1));
+
+    expect(putInPlay).toEqual(['Guard Dog comes into play under Roland Banks']);
+    expect(lastStepOf(t, table)).toEqual([
+      '1 horror on Guard Dog',
+      'Guard Dog is defeated by horror',
     ]);
   });
 

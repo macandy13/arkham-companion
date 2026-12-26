@@ -352,6 +352,13 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         card: names.card(event.cardId),
         host: names.card(event.hostId),
       });
+    case 'AssetPutIntoPlay':
+      return t('log.assetPutIntoPlay', {
+        card: names.card(event.cardId),
+        investigator: names.investigator(event.investigatorId),
+      });
+    case 'AssetDefeated':
+      return t(`log.assetDefeated.${event.by}`, { card: names.card(event.cardId) });
     case 'ChaosTokenReleased':
       return t('log.chaosBag.released', {
         token: t(`chaosToken.${event.token}`),

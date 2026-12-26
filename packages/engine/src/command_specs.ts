@@ -33,6 +33,7 @@ import { handleRecordCampaignStory } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
+import { handlePutAssetIntoPlay } from './assets';
 import {
   handleAddConnection,
   handleAddMap,
@@ -325,6 +326,7 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
   },
   AttachPlayerCard: { handle: handleAttachPlayerCard, byHand: true },
+  PutAssetIntoPlay: { handle: handlePutAssetIntoPlay, byHand: true },
   DrawWeakness: {
     handle: handleDrawWeakness,
     // As for an encounter draw, the revelation resolves before the card is placed.

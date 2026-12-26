@@ -1,3 +1,4 @@
+import { assetDefeatEvents } from './assets';
 import { keysLeavingPlay, keysLeftPlayEvents, type KeysLeavingPlay } from './handle_keys';
 import { actionPayment } from './action_costs';
 import { findInvestigator, isActiveInvestigator } from './investigators';
@@ -525,7 +526,8 @@ function emitWithEffects(resolution: Resolution, events: readonly Event[]): Step
 
 /**
  * `events`, then the defeats they cause by changing an investigator's health or sanity
- * (`limitDefeatEvents`) or an enemy's health (`healthDefeatEvents`), as defeat is checked
+ * (`limitDefeatEvents`), an enemy's health (`healthDefeatEvents`) or an asset's wounds
+ * (`assetDefeatEvents`), as defeat is checked
  * constantly, then the tokens sealed on cards that have left play back into the bag
  * (`releasedFromCardsOutOfPlay`), then the keys of the cards that have left play (`keysLeftPlayEvents`):
  * an enemy's to the investigator the group names as its cause, or to its location, another card's
@@ -537,12 +539,14 @@ function emitWithDefeatChecks(resolution: Resolution, events: readonly Event[]):
   emit(resolution, defeats);
   const enemyDefeats = healthDefeatEvents(resolution.ctx, resolution.state);
   emit(resolution, enemyDefeats);
+  const assetDefeats = assetDefeatEvents(resolution.ctx, resolution.state);
+  emit(resolution, assetDefeats);
   const released = releasedFromCardsOutOfPlay(resolution.state);
   emit(resolution, released);
   const left = resolution.keysLeavingPlay.splice(0);
   const keyTakers = left.flatMap((card) => keysLeftPlayEvents(resolution.state, card));
   emit(resolution, keyTakers);
-  return [...events, ...defeats, ...enemyDefeats, ...released, ...keyTakers];
+  return [...events, ...defeats, ...enemyDefeats, ...assetDefeats, ...released, ...keyTakers];
 }
 
 /** Continuation steps of a follow-up belong to it, so a rejection names it. */

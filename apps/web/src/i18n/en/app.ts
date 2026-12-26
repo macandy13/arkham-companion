@@ -173,6 +173,11 @@ export const appTexts = {
     reminderRemoved: 'Reminder removed: {{text}}',
     blankReminder: 'blank text box',
     playerCardAttached: '{{card}} attached to {{host}}',
+    assetPutIntoPlay: '{{card}} comes into play under {{investigator}}',
+    assetDefeated: {
+      damage: '{{card}} is defeated by damage',
+      horror: '{{card}} is defeated by horror',
+    },
     revelationCancelled: '{{investigator}} cancels the revelation of {{card}}',
     cardAction: '{{investigator}} uses {{card}}',
     reaction: '{{investigator}} uses the reaction of {{card}}',
