@@ -293,7 +293,7 @@ describe("The Dunwich Legacy's Interlude II, The Survivors", () => {
     ]);
   });
 
-  it("records Professor Rice surviving but offers no second copy while he is already in roland's deck", () => {
+  it("records Professor Rice surviving but offers no second copy while he and the Powder of Ibn-Ghazi are already in roland's deck", () => {
     const log = afterBloodOnTheAltar(
       [sacrificed('Dr. Henry Armitage', 'Dr. Francis Morgan', 'Zebulon Whateley', 'Earl Sawyer')],
       [codes.professorWarrenRice, codes.powderOfIbnGhazi],

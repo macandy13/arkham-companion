@@ -671,6 +671,35 @@ describe('Blood on the Altar resolutions', () => {
     },
   );
 
+  it.each([
+    {
+      ending: 'Resolution 1',
+      outcome: { kind: 'resolution', id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.killedSilas } as const,
+    },
+    {
+      ending: 'Resolution 2',
+      outcome: { kind: 'resolution', id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.restoredSilas } as const,
+    },
+    {
+      ending: 'Resolution 3',
+      outcome: { kind: 'resolution', id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.banishedSilas } as const,
+    },
+    { ending: 'no resolution', outcome: { kind: 'noResolution' } as const },
+  ])(
+    'tells the players to take the sacrificed out of every deck for good after $ending',
+    ({ outcome }) => {
+      const ended: GameState = { ...started(), meta: { ...started().meta, ended: true } };
+
+      const proposal = campaign.askResolution(ctx, ended, bloodOnTheAltarResolutions, outcome, []);
+
+      const byHand = proposal?.kind === 'changes' ? proposal.changes : [];
+      expect(byHand).toContainEqual({
+        kind: 'byHand',
+        textKey: 'scenario.bloodOnTheAltar.resolution.removeTheSacrificed',
+      });
+    },
+  );
+
   it('records that the Necronomicon was stolen once the players say the defeated seeker had it', () => {
     const defeated = stateAfter(ctx, started(), {
       type: 'DefeatInvestigator',
