@@ -31,6 +31,7 @@ export const DEFAULT_PACKS = [
   'tdoy',
   'sha',
   'rttfa',
+  'rttcu',
   'dwl',
   'tmm',
 ];
