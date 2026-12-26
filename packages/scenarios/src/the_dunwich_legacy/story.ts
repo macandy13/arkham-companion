@@ -43,4 +43,11 @@ export const DUNWICH_STORY = {
   destroyedTheNecronomicon: 'destroyedTheNecronomicon',
   /** "The investigators took custody of the Necronomicon." (The Miskatonic Museum, R2). */
   tookCustodyOfTheNecronomicon: 'tookCustodyOfTheNecronomicon',
+  /**
+   * "The Necronomicon was stolen." (The Essex County Express, when a defeated investigator had
+   * it in their deck).
+   */
+  necronomiconWasStolen: 'necronomiconWasStolen',
+  /** "The investigators were delayed on their way to Dunwich." (The Essex County Express, R2). */
+  investigatorsWereDelayed: 'investigatorsWereDelayed',
 } as const;
