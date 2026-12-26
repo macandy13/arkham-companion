@@ -82,6 +82,7 @@ export type Command = AskedByCard &
     | ChangeChaosBag
     | SealChaosToken
     | AttachPlayerCard
+    | PutAssetIntoPlay
     | DrawWeakness
     | ReleaseChaosToken
     | Advance
@@ -792,6 +793,20 @@ export interface ChangeChaosBag {
   token: ChaosToken;
   change: ChaosBagChangeKind;
   lasts: ChaosBagChangeLasts;
+}
+
+/**
+ * The players put the player asset `code` into `investigatorId`'s play area (an ally such as the
+ * Guard Dog, an armor such as the Bulletproof Vest), so the game tracks the damage and horror it
+ * soaks. The game holds no player decks, so this is only how the card reaches the table, never a
+ * play: no cost, no action. Produces `AssetPutIntoPlay`, a new card owned by the investigator;
+ * rejects an investigator out of the scenario and a card that is no player asset (`notAPlayerCard`).
+ * Its damage reaching its health or its horror its sanity defeats it (`AssetDefeated`).
+ */
+export interface PutAssetIntoPlay {
+  type: 'PutAssetIntoPlay';
+  investigatorId: InvestigatorId;
+  code: CardCode;
 }
 
 /**

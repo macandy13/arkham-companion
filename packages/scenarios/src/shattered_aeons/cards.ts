@@ -433,6 +433,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.betweenWorlds,
@@ -440,6 +441,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.wrackedByTime,
@@ -447,6 +449,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.creepingDarkness,
@@ -454,6 +457,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   {
     code: codes.relicOfAgesUnleashTheTimestream,

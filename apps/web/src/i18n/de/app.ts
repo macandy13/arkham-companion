@@ -177,6 +177,11 @@ export const appTexts = {
     reminderRemoved: 'Erinnerung entfernt: {{text}}',
     blankReminder: 'leerer Textkasten',
     playerCardAttached: '{{card}} an {{host}} angehängt',
+    assetPutIntoPlay: '{{card}} kommt bei {{investigator}} ins Spiel',
+    assetDefeated: {
+      damage: '{{card}} ist durch Schaden besiegt',
+      horror: '{{card}} ist durch Horror besiegt',
+    },
     revelationCancelled: '{{investigator}} verhindert die Enthüllung von {{card}}',
     cardAction: '{{investigator}} nutzt {{card}}',
     reaction: '{{investigator}} nutzt die Reaktion von {{card}}',
@@ -473,6 +478,8 @@ export const appTexts = {
     unknownPlaces: 'Unbekannte Orte',
     heretics: 'Häretiker',
     cosmos: 'Kosmos',
+    potentialSacrifices: 'Mögliche Opfer',
+    sacrificed: 'Unter dem Agendadeck',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1015,6 +1022,8 @@ export const appTexts = {
   moveTo: {
     caption: 'Bewegen',
     discardCaption: 'Ablegen',
+    threatAreaCaption: 'Bedrohung',
+    locationCaption: 'Anlegen',
     ways: '{{card}} legen nach …',
     discard: '{{card}} ablegen',
     deck: {
@@ -1419,6 +1428,19 @@ export const appTexts = {
       cardsInHand: 'Handkarten nach dem Einsetzen',
     },
   },
+  /** The log page's Adjust dialog for one team member (`AdjustInvestigatorDialog`). */
+  adjustLog: {
+    open: '{{name}} anpassen',
+    kicker: 'Kampagnenlogbuch anpassen',
+    xpEarned: 'Erhaltene EP',
+    xpSpent: 'Ausgegebene EP',
+    physical: 'Körperliches Trauma',
+    mental: 'Seelisches Trauma',
+    supplies: 'Vorräte',
+    cancel: 'Abbrechen',
+    done: 'Fertig',
+    failed: 'Das Kampagnenlogbuch hat diese Änderung abgelehnt, es wurde nichts eingetragen.',
+  },
   campaignLog: {
     over: 'Kampagne beendet',
     result: {
@@ -1451,6 +1473,11 @@ export const appTexts = {
     continue: '{{scenario}} fortsetzen',
     notes: 'Kampagnennotizen',
     tally: '{{text}}: {{count}}',
+    newEntry: 'Neuer Eintrag',
+    newEntryHint: 'Einen Eintrag schreiben…',
+    write: 'Schreiben',
+    startTally: 'Strichliste',
+    writeIn: 'Eintragen in',
     fallen: 'Getötete und wahnsinnige Ermittler',
     fallenAs: '{{name}} – {{fate}}',
     chaosBag: 'Chaosbeutel',
@@ -1468,12 +1495,14 @@ export const appTexts = {
       text: {
         resolution: 'Die Auflösung steht im Kampagnenlogbuch.',
         interlude: 'Das Zwischenspiel steht im Kampagnenlogbuch.',
+        correction: 'Die Änderungen stehen im Kampagnenlogbuch.',
       },
       undo: 'Rückgängig',
       dismiss: 'OK',
       undoFailed: {
         resolution: 'Die Auflösung ließ sich nicht aus dem Logbuch zurücknehmen.',
         interlude: 'Das Zwischenspiel ließ sich nicht aus dem Logbuch zurücknehmen.',
+        correction: 'Die Änderungen ließen sich nicht aus dem Logbuch zurücknehmen.',
       },
     },
     over: 'Das Szenario ist vorbei',

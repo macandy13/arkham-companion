@@ -6,6 +6,7 @@ import type {
   Adjustment,
   Advance,
   AttachPlayerCard,
+  PutAssetIntoPlay,
   BlankCard,
   ChangeScenarioCounter,
   DeckNumber,
@@ -202,6 +203,11 @@ export function releaseChaosToken(sealed: SealedToken): ReleaseChaosToken {
 /** A player card attached to the card `host` in play, such as a Barricade (`AttachPlayerCard`). */
 export function attachPlayerCard(host: InstanceId, code: CardCode): AttachPlayerCard {
   return { type: 'AttachPlayerCard', hostId: host, code };
+}
+
+/** The player asset `code` goes into the investigator's play area (`PutAssetIntoPlay`). */
+export function putAssetIntoPlay(investigator: InvestigatorId, code: CardCode): PutAssetIntoPlay {
+  return { type: 'PutAssetIntoPlay', investigatorId: investigator, code };
 }
 
 /** The investigator draws the weakness `code` into their threat area (`DrawWeakness`). */

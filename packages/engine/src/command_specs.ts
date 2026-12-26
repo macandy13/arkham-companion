@@ -33,6 +33,7 @@ import { handleRecordCampaignStory, handleWriteNote } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
+import { handlePutAssetIntoPlay } from './assets';
 import {
   handleAddConnection,
   handleAddMap,
@@ -315,6 +316,7 @@ const COMMAND_SPECS: CommandSpecs = {
   ChangeChaosBag: { handle: (_ctx, state, command) => handleChangeChaosBag(state, command) },
   SealChaosToken: { handle: (_ctx, state, command) => handleSealChaosToken(state, command) },
   AttachPlayerCard: { handle: handleAttachPlayerCard },
+  PutAssetIntoPlay: { handle: handlePutAssetIntoPlay },
   DrawWeakness: {
     handle: handleDrawWeakness,
     // As for an encounter draw, the revelation resolves before the card is placed.

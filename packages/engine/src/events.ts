@@ -60,6 +60,8 @@ export type Event =
   | ChaosBagChanged
   | ChaosTokenSealed
   | PlayerCardAttached
+  | AssetPutIntoPlay
+  | AssetDefeated
   | WeaknessDrawn
   | ChaosTokenReleased
   | CardFlipped
@@ -247,6 +249,30 @@ export interface PlayerCardAttached {
   cardId: InstanceId;
   code: CardCode;
   hostId: InstanceId;
+}
+
+/**
+ * The player asset `code` came into `investigatorId`'s play area as the new card `cardId`, faceup,
+ * owned by them (`CardInstance.owner`). Produced by `PutAssetIntoPlay`.
+ */
+export interface AssetPutIntoPlay {
+  type: 'AssetPutIntoPlay';
+  cardId: InstanceId;
+  code: CardCode;
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * The asset `cardId` in a play area was defeated: its damage reached its health or its horror its
+ * sanity (`by`, damage when both did). It moves to `to` (its owner's discard, out of the scenario
+ * for a player card, `discardPileOf`); the reducer also removes its tokens and exhaustion.
+ * Produced after any event that leaves it so (`assetDefeatEvents`), as defeat is checked constantly.
+ */
+export interface AssetDefeated {
+  type: 'AssetDefeated';
+  cardId: InstanceId;
+  to: Zone;
+  by: 'damage' | 'horror';
 }
 
 /**
