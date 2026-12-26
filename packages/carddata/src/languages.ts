@@ -27,3 +27,11 @@ export function isCardLanguage(value: string): value is CardLanguage {
 export function arkhamDbHost(lang: CardLanguage): string {
   return lang === 'en' ? 'https://arkhamdb.com' : `https://${lang}.arkhamdb.com`;
 }
+
+/**
+ * The page of the card `code` on the ArkhamDB site in `lang`: its text, FAQ entries and reviews,
+ * which the app's card view links to for more than the card prints.
+ */
+export function arkhamDbCardPage(code: string, lang: CardLanguage): string {
+  return `${arkhamDbHost(lang)}/card/${code}`;
+}

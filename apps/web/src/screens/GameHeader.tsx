@@ -30,8 +30,8 @@ import { ActStatus } from './ActStatus';
  * cards or on the token pool calls `onOpenCard` instead (the detail view opens on it), so the
  * card's own buttons and dialogs, and the pool's dragging, wait for the detail view; the bag opens
  * its dialog there as anywhere. There the cards show `full`: the agenda and act are already
- * as large as the screen allows, so their action rows sit under them and a tap opens no second,
- * full-card dialog; the upright scenario card is too narrow there for its rows, so it still opens
+ * as large as the screen allows, so their action rows sit under them and a tap opens them full
+ * screen to read in the card zoom (`CardZoom`, MF.5d) rather than their details; the upright scenario card is too narrow there for its rows, so it still opens
  * its own. `printedReference` is what the card catalog prints on the scenario card's
  * side in play; until it has loaded the card shows its rows without texts. A pile's Spawn or Put
  * into play hands the card to `onPutIntoPlay`, so the players pick where it goes on the map.

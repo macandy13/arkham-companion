@@ -11,6 +11,7 @@ import {
   type CardType,
   type EncounterCardView,
   type EncounterDeckName,
+  type InstanceId,
   type ScenarioDeck,
   type Zone,
   drawPickedCard,
@@ -28,6 +29,7 @@ import { PileCardActions, type RandomPick } from './PileCardActions';
 import { ActionButton, ActionGroup } from '../screens/ActionRow';
 import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
+import { CardZoom } from '../screens/CardZoom';
 import type { PlayerEffect } from '../state/gameActions';
 
 /**
@@ -328,7 +330,8 @@ const STRIP_CARDS_SHOWN = 5;
  * One pile as a row of its cards, top card first, like the threat area's: past
  * `STRIP_CARDS_SHOWN` cards the row scrolls by whole cards, with a swipe or its arrows
  * (`CardStrip`). The card tapped (the top card at first) shows its name, victory points and the
- * actions on it (`moves`) under the row. Empty, it says so instead.
+ * actions on it (`moves`) under the row; a card the players tapped opens full screen to read on their next tap on it (`CardZoom`),
+ * since the row's cards are too small for their text, above all on a phone. Empty, it says so instead.
  * When the pile holds more than one card of the chosen card's type, `moves` gets a pick of one of
  * those at random ("a set-aside location at random", MH.7b, `useRandomPick`); the row then
  * chooses the picked card and says so, so the players put it where the card says.
@@ -347,6 +350,10 @@ function PileStrip({
   const { t } = useTranslation();
   const random = useRandomPick(board);
   const [chosenId, setChosenId] = useState(cards[0]?.id);
+  const [zoomed, setZoomed] = useState(false);
+  // Only a card the players tapped opens on the next tap: the top card is chosen without one, and a
+  // first tap on it should only choose it, as on any other card.
+  const [tappedId, setTappedId] = useState<InstanceId>();
   const picked = random.picked && 'card' in random.picked ? random.picked.card : undefined;
   const chosen =
     cards.find((card) => card.id === picked) ??
@@ -368,6 +375,11 @@ function PileStrip({
             card={card}
             chosen={card.id === chosen.id}
             onChoose={() => {
+              if (card.id === chosen.id && card.id === tappedId) {
+                setZoomed(true);
+                return;
+              }
+              setTappedId(card.id);
               setChosenId(card.id);
               random.reset();
             }}
@@ -394,6 +406,7 @@ function PileStrip({
             }
           : undefined,
       )}
+      {zoomed && <CardZoom card={board.cardFace(chosen.id)} onClose={() => setZoomed(false)} />}
     </>
   );
 }

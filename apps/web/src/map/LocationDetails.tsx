@@ -18,6 +18,7 @@ import {
 } from '@arkham/engine';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
 import { AttachedCards, AttachedCardZoom, useAttachCard } from '../screens/AttachedCards';
+import { CardZoom } from '../screens/CardZoom';
 import {
   ActionButton,
   ActionGroup,
@@ -605,8 +606,9 @@ function useTokenBubble(board: BoardView, location: LocationView) {
 /**
  * The location's card in the phone's location mode, where the page has little room: its strips
  * name the attached cards and open them, and a + after the last attaches one (`StripActions`), in
- * place of the fan the details dialog shows, so the card keeps the room. A group, since its strips
- * are buttons.
+ * place of the fan the details dialog shows, so the card keeps the room. A tap on the card opens
+ * it full screen to read (`CardZoom`), since on a phone its printed text is too small; a double
+ * tap still opens the bubble of its tokens. A group, since its strips are buttons.
  */
 function InteractiveLocationCard({
   board,
@@ -618,6 +620,7 @@ function InteractiveLocationCard({
   const { t } = useTranslation();
   const { busy } = usePlay();
   const [zoomed, setZoomed] = useState<CardFaceView>();
+  const [read, setRead] = useState(false);
   const attach = useAttachCard(board, location.id);
   const bubble = useTokenBubble(board, location);
   const stripActions: StripActions = {
@@ -641,9 +644,11 @@ function InteractiveLocationCard({
           board={board}
           location={location}
           stripActions={stripActions}
+          onRead={() => setRead(true)}
           onDoubleTap={bubble.onDoubleTap}
         />
       </svg>
+      {read && <CardZoom card={board.cardFace(location.id)} onClose={() => setRead(false)} />}
       {bubble.view}
       {zoomed && (
         <AttachedCardZoom board={board} card={zoomed} onClose={() => setZoomed(undefined)} />
@@ -661,11 +666,14 @@ function LocationDrawing({
   board,
   location,
   stripActions,
+  onRead,
   onDoubleTap,
 }: {
   board: BoardView;
   location: LocationView;
   stripActions?: StripActions;
+  /** Opens the card full screen to read, on a single tap (`LocationTile`'s `onRead`). */
+  onRead: () => void;
   onDoubleTap: ((tile: Element) => void) | undefined;
 }) {
   return (
@@ -683,6 +691,7 @@ function LocationDrawing({
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}
         dragOf={() => undefined}
+        onRead={onRead}
         {...(onDoubleTap ? { onDoubleTap } : {})}
         x={0}
         y={0}
