@@ -38,116 +38,134 @@ function actionOf(words: string): 'investigate' | 'fight' | 'evade' | undefined 
   return named.length === 1 ? named[0]?.[0] : undefined;
 }
 
-/**
- * The timings a reminder can wait for, in the order they are tried: the first whose words open the
- * timing clause wins. A fixed moment first ("at the end of the round"), then the events the engine
- * opens a window for (an investigator entering a location, a failed test, an enemy attacking). A
- * timing whose words match but that the engine can't hear gives none rather than a wrong one.
- */
-const TIMINGS: readonly {
-  words: RegExp;
-  trigger: (clause: string) => CardTrigger | undefined;
-}[] = [
-  {
-    words: /^(?:at the end of the round|when the round ends)/,
-    trigger: () => ({ on: 'roundEnds' }),
-  },
-  {
-    words: new RegExp(
-      String.raw`^(?:at the end of ${WHOSE} turn|when ${WHOSE} turn ends|(?:when|after) you end your turn)`,
-    ),
-    trigger: () => ({ on: 'turnEnds' }),
-  },
-  {
-    words: new RegExp(
-      String.raw`^(?:at the (?:start|beginning) of ${WHOSE} turn|when ${WHOSE} turn begins)`,
-    ),
-    trigger: () => ({ on: 'turnBegins' }),
-  },
-  {
-    words:
-      /^(?:at the end of the (?:mythos|investigation|enemy) phase|when the (?:mythos|investigation|enemy) phase ends)/,
-    trigger: (clause) => ({
-      on: 'phaseEnds',
-      phase: /mythos/.test(clause) ? 'mythos' : /enemy/.test(clause) ? 'enemy' : 'investigation',
-    }),
-  },
-  {
-    // The engine hears only a successful exploration once it ended (`ExplorationEnded`), not "when".
-    words:
-      /^after (?:you|an investigator) (?:successfully )?explores?\b|^after you put .* into play by (?:exploring successfully|successfully exploring)/,
-    trigger: (clause) =>
-      /not successful|unsuccessful/.test(clause) ? undefined : { on: 'explored' },
-  },
-  {
-    words: /\bfails? (?:a|the|any)\b.*\btest\b|\bfails? to (?:investigate|attack|evade)/,
-    // A failed test merely at a location opens no window of the location's own.
-    trigger: (clause) =>
-      atLocation(clause) ? undefined : { on: 'tested', outcome: 'fail', ...withAction(clause) },
-  },
-  {
-    words: /\bsucceeds? at (?:a|the|any)\b.*\btest\b|\bsuccessfully (?:investigate|attack|evade)/,
-    trigger: (clause) =>
-      atLocation(clause)
-        ? { on: 'succeeded', ...withAction(clause) }
-        : { on: 'tested', outcome: 'pass', ...withAction(clause) },
-  },
-  {
-    words: /\bdiscovers? (?:a |any |\d+ (?:or more )?)?clues?/,
-    trigger: () => ({ on: 'cluesDiscovered' }),
-  },
-  {
-    words:
-      /^(?:when|after) (?:you|an investigator|each investigator) (?:enters?|moves? (?:in)?to) (?!play)/,
-    trigger: () => ({ on: 'entered' }),
-  },
-  {
-    words: /\bis defeated\b|\bdefeats? (?:this|that|attached)/,
-    trigger: () => ({ on: 'defeated' }),
-  },
-  {
-    words: /^(?!(?:when|after) (?:you|an investigator|each investigator) attacks?\b).*\battacks\b/,
-    trigger: () => ({ on: 'attacked' }),
-  },
-  { words: /\bengages?\b/, trigger: () => ({ on: 'engaged' }) },
-  { words: /\b(?:is evaded|evades? (?:this|that|attached))/, trigger: () => ({ on: 'evaded' }) },
-  {
-    words: /\bdoom is placed|\bplaces? (?:\d+ )?doom/,
-    trigger: () => ({ on: 'tokensPlaced', token: 'doom' }),
-  },
-  { words: /\b(?:agenda|act) (?:advances|would advance)/, trigger: () => ({ on: 'advanced' }) },
-];
-
-/**
- * Whether a test's clause names the investigator's place rather than what was tested ("an
- * investigator at this location succeeds at a skill test"): a test of anything there, which only
- * `succeeded` hears, not the location's own `tested`.
- */
-function atLocation(clause: string): boolean {
-  return (
-    /\bat (?:this|attached|its|your|that) location\b/.test(clause) && actionOf(clause) === undefined
-  );
-}
-
 /** `{ action }` when the clause names a basic action, else nothing. */
 function withAction(clause: string): { action?: 'investigate' | 'fight' | 'evade' } {
   const action = actionOf(clause);
   return action === undefined ? {} : { action };
 }
 
+/** A pattern from parts, `SELF` standing for the words that name the card itself. */
+function pattern(source: string, self: string): RegExp {
+  return new RegExp(source.replaceAll('SELF', self));
+}
+
+/** One timing a reminder can wait for: the words of its clause and the trigger they give. */
+interface Timing {
+  readonly words: string;
+  readonly trigger: (clause: string) => CardTrigger | undefined;
+}
+
+/**
+ * The timings a reminder can wait for, in the order they are tried: the first whose words match
+ * the timing clause wins. A fixed moment first ("at the end of the round"), then the events the
+ * engine opens a window for. An event counts only when its subject is the card itself (`SELF`:
+ * "this location", "attached enemy", "it", the card's name), as a reminder on a card hears only
+ * that card's windows (`hears` in the engine): "after you enter this location", "after Lupine
+ * Hybrid attacks", but not "after an enemy engages you" on a treachery, which only the enemy
+ * hears. A timing whose words match but that the engine can't hear gives none rather than a wrong
+ * one.
+ */
+const TIMINGS: readonly Timing[] = [
+  {
+    words: String.raw`^(?:at the end of the round|when the round ends)`,
+    trigger: () => ({ on: 'roundEnds' }),
+  },
+  {
+    words: String.raw`^(?:at the end of ${WHOSE} turn|when ${WHOSE} turn ends|(?:when|after) you end your turn)`,
+    trigger: () => ({ on: 'turnEnds' }),
+  },
+  {
+    words: String.raw`^(?:at the (?:start|beginning) of ${WHOSE} turn|when ${WHOSE} turn begins)`,
+    trigger: () => ({ on: 'turnBegins' }),
+  },
+  {
+    words: String.raw`^(?:at the end of the (?:mythos|investigation|enemy) phase|when the (?:mythos|investigation|enemy) phase ends)`,
+    trigger: (clause) => ({
+      on: 'phaseEnds',
+      phase: /mythos/.test(clause) ? 'mythos' : /enemy/.test(clause) ? 'enemy' : 'investigation',
+    }),
+  },
+  // Every successful exploration opens `explored`, once it ended (`ExplorationEnded`).
+  {
+    words: String.raw`^after (?:you|an investigator) successfully explores?$`,
+    trigger: () => ({ on: 'explored' }),
+  },
+  {
+    words: String.raw`^(?:when|after) (?:you|an investigator) fails? (?:a skill test (?:while|by \d+ or more while) (?:investigating|attacking|fighting|evading) SELF|to (?:investigate|attack|evade) SELF)`,
+    trigger: (clause) => ({ on: 'tested', outcome: 'fail', ...withAction(clause) }),
+  },
+  {
+    words: String.raw`^(?:when|after) (?:you|an investigator) (?:succeeds? at a skill test (?:while|by \d+ or more while) (?:investigating|attacking|fighting|evading) SELF|successfully (?:investigates?|attacks?|fights?|evades?)(?: or (?:investigates?|attacks?|fights?|evades?))? SELF)`,
+    trigger: (clause) => ({ on: 'tested', outcome: 'pass', ...withAction(clause) }),
+  },
+  // "At this location" names the tester's place, a test of anything there: only `succeeded` hears it.
+  {
+    words: String.raw`^(?:when|after) (?:you|an investigator) at this location succeeds? at a skill test`,
+    trigger: () => ({ on: 'succeeded' }),
+  },
+  {
+    words: String.raw`^(?:when|after) (?:you|an investigator) discovers? (?:a |any |\d+ (?:or more )?)?clues? (?:at|from) SELF`,
+    trigger: () => ({ on: 'cluesDiscovered' }),
+  },
+  {
+    words: String.raw`^(?:when|after) (?:you|an investigator|each investigator) (?:enters?|moves? (?:in)?to) SELF`,
+    trigger: () => ({ on: 'entered' }),
+  },
+  {
+    words: String.raw`^(?:when|after) (?:SELF is defeated|(?:you|an investigator) defeats? SELF)`,
+    trigger: () => ({ on: 'defeated' }),
+  },
+  {
+    words: String.raw`^(?:when|after) SELF attacks(?: you)?$`,
+    trigger: () => ({ on: 'attacked' }),
+  },
+  {
+    words: String.raw`^(?:when|after) (?:SELF engages (?:you|an investigator)|(?:you|an investigator) engages? SELF)`,
+    trigger: () => ({ on: 'engaged' }),
+  },
+  {
+    words: String.raw`^(?:when|after) (?:SELF is evaded|(?:you|an investigator) (?:successfully )?evades? SELF$)`,
+    trigger: () => ({ on: 'evaded' }),
+  },
+  {
+    words: String.raw`^(?:when|after) (?:(?:any amount of |\d+ )?doom is placed on SELF|SELF (?:gains|has) doom)`,
+    trigger: () => ({ on: 'tokensPlaced', token: 'doom' }),
+  },
+  { words: String.raw`^(?:when|after) SELF advances`, trigger: () => ({ on: 'advanced' }) },
+];
+
+/**
+ * The words that name the card itself in its own text: "this location", "attached enemy", "it",
+ * and its name when given.
+ */
+function selfWords(name: string | undefined): string {
+  const own = String.raw`(?:this|attached) (?:location|enemy|agenda|act|card|story card)|it`;
+  if (name === undefined) return `(?:${own})`;
+  const escaped = name
+    .toLowerCase()
+    .replaceAll('’', "'")
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return `(?:${own}|(?:the )?${escaped})`;
+}
+
 /**
  * The trigger a reminder of a line of card text should wait for, read off its timing clause, the
  * words before the colon of "Forced – At the end of your turn: …" or "After you fail a skill test
- * while investigating this location: …" (MF.20). `undefined` when the line has no timing clause
- * ("Attached location gets +2 shroud", a lasting effect that `lastingEndOf` ends instead) or one
- * the engine can't see yet (a card played, a card drawn, a resource spent: #2593–#2595). With
- * several timings in one line the first clause counts. English card text only; like
- * `lastingEndOf`, it only presets the Remind dialog, where the players change it.
+ * while investigating this location: …" (MF.20), for a reminder on the card that prints it (its
+ * `name` recognises "After Lupine Hybrid attacks"). `undefined` when the line has no timing clause
+ * ("Attached location gets +2 shroud", a lasting effect that `lastingEndOf` ends instead), a
+ * "would" (the engine's windows open after the event), an event of another card ("after an enemy
+ * engages you"), or one the engine can't see yet (a card played, a card drawn, a resource spent:
+ * #2593–#2595). "At the end of each investigator's turn" reaches a card only at its own
+ * investigator's turn: a reminder of it belongs on the table. With several timings in one
+ * line the first clause counts. English card text only; like `lastingEndOf`, it only presets the
+ * Remind dialog, where the players change it.
  */
-export function reminderTriggerOf(text: string): CardTrigger | undefined {
+export function reminderTriggerOf(text: string, name?: string): CardTrigger | undefined {
   const clause = timingClause(text);
-  if (clause === undefined) return undefined;
-  return TIMINGS.find(({ words }) => words.test(clause))?.trigger(clause);
+  if (clause === undefined || /\bwould\b/.test(clause)) return undefined;
+  const self = selfWords(name);
+  return TIMINGS.find(({ words }) => pattern(words, self).test(clause))?.trigger(clause);
 }
 
 /**
