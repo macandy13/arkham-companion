@@ -502,7 +502,7 @@ export {
   DUNWICH_SETS,
   dunwichEncounterCardDefs,
 } from './the_dunwich_legacy/encounter_sets';
-export { DUNWICH_STORY } from './the_dunwich_legacy/story';
+export { DUNWICH_STORY, type DunwichStoryKey } from './the_dunwich_legacy/story';
 export {
   UNIVERSITY,
   EXTRACURRICULAR_ACTIVITY_CODES,

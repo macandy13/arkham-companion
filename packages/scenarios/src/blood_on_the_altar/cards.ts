@@ -328,7 +328,8 @@ const lastClueAdvancesTheAct = ifCondition(
  *   discovering them, or when it holds none as act 2 begins; act 1's move of clues that lie on
  *   other cards than the locations and investigators;
  * - every treachery (Kidnapped! adds the players' own ally to the potential sacrifices, which the
- *   game doesn't hold, so agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue after its defeat, and Powder of Ibn-Ghazi.
+ *   game doesn't hold, so agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue
+ *   after its defeat, and Powder of Ibn-Ghazi.
  */
 const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
   build.agenda({

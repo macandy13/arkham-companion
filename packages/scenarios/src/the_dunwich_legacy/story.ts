@@ -73,7 +73,7 @@ export const DUNWICH_STORY = {
 } as const;
 
 /** A flag of The Dunwich Legacy's story. */
-type DunwichStoryKey = (typeof DUNWICH_STORY)[keyof typeof DUNWICH_STORY];
+export type DunwichStoryKey = (typeof DUNWICH_STORY)[keyof typeof DUNWICH_STORY];
 
 /** "If the Campaign Log says <sentence>": the flag `key` of The Dunwich Legacy's story is set. */
 export function logSays(key: DunwichStoryKey): Extract<LogCondition, { kind: 'story' }> {

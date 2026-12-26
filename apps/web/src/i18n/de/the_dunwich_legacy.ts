@@ -60,12 +60,40 @@ export const theDunwichLegacyTexts = {
         },
       },
     },
+    bloodOnTheAltar: {
+      necronomicon: {
+        prompt: 'Ist Das Necronomicon (Übersetzung von Olaus Wormius) im Spiel?',
+        inPlay: 'Ja: Silas Bishop wird wiederhergestellt (Auflösung 2)',
+        notInPlay: 'Nein: Silas Bishop wird gebannt (Auflösung 3)',
+      },
+      kidnappedAlly: {
+        prompt:
+          'Ist ein Verbündeter von euch unter den möglichen Opfern (durch „Kidnapped!“), oder ist ein „Kidnapped!“ an diese Agenda angehängt?',
+        noAlly: 'Nein: die App legt ein mögliches Opfer zufällig unter das Agendadeck',
+        noAllyTooFew: 'Nein: es gibt zu wenige mögliche Opfer, also wird keines daruntergelegt',
+        byHand:
+          'Ja: den erzwungenen Effekt von „Kidnapped!“ abhandeln, eure Verbündeten unter den möglichen Opfern mitzählen und von Hand zufällig wählen. Ein gewähltes Opfer aus der App (Zebulon, Earl oder ein entführter Verbündeter) in der App vom Stapel „Mögliche Opfer“ nach „Unter dem Agendadeck“ verschieben, damit die Auflösung es notiert',
+      },
+      resolution: {
+        removeTheSacrificed:
+          'Jede Karte, die unter „An Yog-Sothoth geopfert“ notiert ist, aus den Decks aller Ermittler entfernen, und einen eigenen Verbündeten, der unter dem Agendadeck lag, ebenfalls notieren.',
+        necronomicon: {
+          question:
+            'Hatte ein besiegter Ermittler Das Necronomicon (Übersetzung von Olaus Wormius) in seinem Deck?',
+          yes: 'Ja: Das Necronomicon wurde gestohlen',
+          no: 'Nein',
+          removeFromDeck:
+            'Das Necronomicon (Übersetzung von Olaus Wormius) muss aus dem Deck dieses Ermittlers entfernt werden.',
+        },
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Aktivitäten außerhalb des Lehrplans',
     theHouseAlwaysWins: 'Das Haus gewinnt immer',
     theMiskatonicMuseum: 'Das Miskatonic-Museum',
     theEssexCountyExpress: 'Der Essex-County-Express',
+    bloodOnTheAltar: 'Blut auf dem Altar',
   },
   campaigns: { theDunwichLegacy: 'Das Vermächtnis von Dunwich' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -99,6 +127,13 @@ export const theDunwichLegacyTexts = {
       necronomiconWasStolen: { yes: 'Das Necronomicon wurde gestohlen.' },
       investigatorsWereDelayed: { yes: 'Ihr wurdet auf dem Weg nach Dunwich aufgehalten.' },
       naomiHasTheInvestigatorsBack: { yes: 'Naomi steht hinter euch.' },
+      ritualWasCompleted: { yes: 'Das Ritual wurde vollzogen.' },
+      putSilasBishopOutOfHisMisery: { yes: 'Ihr habt Silas Bishop von seinem Elend erlöst.' },
+      restoredSilasBishop: { yes: 'Ihr habt Silas Bishop wiederhergestellt.' },
+      banishedSilasBishop: { yes: 'Ihr habt Silas Bishop gebannt.' },
+      henryArmitageSurvived: {
+        yes: 'Dr. Henry Armitage hat Das Vermächtnis von Dunwich überlebt.',
+      },
     },
   },
 } satisfies CampaignTexts;

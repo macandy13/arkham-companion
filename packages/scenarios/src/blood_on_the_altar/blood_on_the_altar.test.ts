@@ -36,6 +36,7 @@ import {
   BLOOD_ON_THE_ALTAR_RESOLUTIONS,
   BLOOD_ON_THE_ALTAR_SETS,
   DUNWICH_STORY,
+  type DunwichStoryKey,
   KIDNAPPED_ALLY_DECISION,
   NECRONOMICON_DECISION,
   POTENTIAL_SACRIFICES,
@@ -69,7 +70,7 @@ function started(seed = 1, difficulty: Difficulty = 'standard'): GameState {
 }
 
 /** A campaign game of Blood on the Altar whose log holds the story flags `flags`. */
-function startedFromLog(...flags: string[]): GameState {
+function startedFromLog(...flags: DunwichStoryKey[]): GameState {
   const log: CampaignLog = makeCampaignLog({
     investigators: [
       { ...rolandMember, code: investigatorCode(tank), name: 'Tank' },

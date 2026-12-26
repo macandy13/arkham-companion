@@ -59,12 +59,40 @@ export const theDunwichLegacyTexts = {
         },
       },
     },
+    bloodOnTheAltar: {
+      necronomicon: {
+        prompt: 'Is The Necronomicon (Olaus Wormius Translation) in play?',
+        inPlay: 'Yes: Silas Bishop is restored (Resolution 2)',
+        notInPlay: 'No: Silas Bishop is banished (Resolution 3)',
+      },
+      kidnappedAlly: {
+        prompt:
+          'Is an ally of yours among the potential sacrifices (added by Kidnapped!), or is a Kidnapped! attached to this agenda?',
+        noAlly: 'No: the app places one potential sacrifice at random underneath the agenda deck',
+        noAllyTooFew: 'No: there are too few potential sacrifices, so none is placed',
+        byHand:
+          "Yes: resolve Kidnapped!'s forced effect, count your allies among the potential sacrifices, and pick at random by hand. Move a picked Zebulon, Earl or kidnapped ally from the Potential sacrifices pile to Underneath the agenda deck in the app, so the resolution records it",
+      },
+      resolution: {
+        removeTheSacrificed:
+          "Remove each card recorded under Sacrificed to Yog-Sothoth from every investigator's deck, and record any ally of yours that was underneath the agenda deck too.",
+        necronomicon: {
+          question:
+            'Did a defeated investigator have The Necronomicon (Olaus Wormius Translation) in their deck?',
+          yes: 'Yes: the Necronomicon was stolen',
+          no: 'No',
+          removeFromDeck:
+            "Remove The Necronomicon (Olaus Wormius Translation) from that investigator's deck.",
+        },
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Extracurricular Activity',
     theHouseAlwaysWins: 'The House Always Wins',
     theMiskatonicMuseum: 'The Miskatonic Museum',
     theEssexCountyExpress: 'The Essex County Express',
+    bloodOnTheAltar: 'Blood on the Altar',
   },
   campaigns: { theDunwichLegacy: 'The Dunwich Legacy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -96,6 +124,11 @@ export const theDunwichLegacyTexts = {
       tookCustodyOfTheNecronomicon: { yes: 'You took custody of the Necronomicon.' },
       necronomiconWasStolen: { yes: 'The Necronomicon was stolen.' },
       investigatorsWereDelayed: { yes: 'You were delayed on your way to Dunwich.' },
+      ritualWasCompleted: { yes: 'The ritual was completed.' },
+      putSilasBishopOutOfHisMisery: { yes: 'You put Silas Bishop out of his misery.' },
+      restoredSilasBishop: { yes: 'You restored Silas Bishop.' },
+      banishedSilasBishop: { yes: 'You banished Silas Bishop.' },
+      henryArmitageSurvived: { yes: 'Dr. Henry Armitage survived The Dunwich Legacy.' },
     },
   },
 } satisfies CampaignTexts;
