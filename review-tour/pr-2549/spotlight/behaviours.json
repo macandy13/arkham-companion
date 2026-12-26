@@ -1,0 +1,49 @@
+{
+  "head": "05afb44d7a1e9667e0a00b6abcfb306e44372e00",
+  "behaviours": [
+    {
+      "texts": [
+        "Tokens"
+      ],
+      "test": "game_screen.spec.ts › each table with its own playmat › the house map on the parchment table",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-e961337f8eb75833905b-0-3.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-e961337f8eb75833905b-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-fef3319976302c7d19a2-54c9c8dd9ee672863f22-0-end.png",
+        "after": "after-spotlight-phone-fef3319976302c7d19a2-54c9c8dd9ee672863f22-0-end.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "play_tablet.spec.ts › the play screen fits a 1024 × 768 tablet",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_tablet.spec.ts_the-play-screen-fits-a-1024-_-768-tablet.png",
+        "after": "after-golden-flow-picture_play_tablet.spec.ts_the-play-screen-fits-a-1024-_-768-tablet.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_tablet.spec.ts › the play screen fits a 1180 × 820 tablet",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_tablet.spec.ts_the-play-screen-fits-a-1180-_-820-tablet.png",
+        "after": "after-golden-flow-picture_play_tablet.spec.ts_the-play-screen-fits-a-1180-_-820-tablet.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the header with its piles fanned seven cards … n the victory display the token pool beside it",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-header-with-its-piles-fanned-seven-cards--2e1b0-n-the-victory-display-the-token-pool-beside-it.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-header-with-its-piles-fanned-seven-cards--2e1b0-n-the-victory-display-the-token-pool-beside-it.png"
+      },
+      "phone": {}
+    }
+  ]
+}
