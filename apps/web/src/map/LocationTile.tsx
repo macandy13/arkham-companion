@@ -462,7 +462,7 @@ function LocationPills({
         actions: location.printedActions ?? [],
         triggers: location.triggers ?? [],
         victory: location.victory,
-        cleared: location.cleared === true,
+        cleared: location.cleared ?? false,
       }
     : { actions: [], triggers: [], victory: undefined, cleared: false };
   if (actions.length + triggers.length + reminders.length === 0 && victory === undefined) {
