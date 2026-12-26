@@ -760,6 +760,15 @@ export interface EncounterCardView {
 }
 
 /**
+ * A location an Explore found that waits set aside (`EncounterPilesView.explored`): the card and
+ * the investigator whose Explore found it, who moves to it once the players place it.
+ */
+export interface ExploredLocationView {
+  card: EncounterCardView;
+  explorer: InvestigatorId;
+}
+
+/**
  * The encounter piles as the screen shows them (`BoardView.encounter`): how many cards are left in
  * the deck (face down, so only the count), the discard pile top first, the set-aside cards and the
  * victory display in card order.
@@ -773,6 +782,12 @@ export interface EncounterPilesView {
   deck: readonly EncounterCardView[];
   discard: readonly EncounterCardView[];
   setAside: readonly EncounterCardView[];
+  /**
+   * The set-aside locations an Explore found (`CardInstance.exploredBy`), each with its explorer,
+   * in card order: they wait for the players to put them into play, so the screen keeps asking
+   * for them until they are placed.
+   */
+  explored: readonly ExploredLocationView[];
   victoryDisplay: readonly EncounterCardView[];
   /** The cards beneath the current act (Smoke and Mirrors' interrogated suspects), top first. */
   beneathAct: readonly EncounterCardView[];
@@ -1245,6 +1260,12 @@ export class BoardView {
       deck: cardsIn(encounterDeck),
       discard: cardsIn(encounterDiscard),
       setAside: cardsIn(setAside),
+      explored: cardsInZone(this.state, setAside).flatMap((id) => {
+        const card = requireCard(this.state.cards, id);
+        return card.exploredBy === undefined
+          ? []
+          : [{ card: encounterCardView(this.ctx, card), explorer: card.exploredBy }];
+      }),
       victoryDisplay: cardsIn(victoryDisplay),
       beneathAct:
         this.state.act.current === undefined

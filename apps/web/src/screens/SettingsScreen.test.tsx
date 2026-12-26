@@ -55,14 +55,6 @@ describe('SettingsScreen', () => {
     ).toBeTruthy();
   });
 
-  it('says the app is an unofficial fan project and credits the publisher', () => {
-    renderSettings();
-
-    const about = screen.getByRole('region', { name: 'About' });
-    expect(about.textContent).toContain('unofficial fan project');
-    expect(about.textContent).toContain('© Fantasy Flight Games');
-  });
-
   it('saves the card language', () => {
     renderSettings();
 
@@ -155,5 +147,15 @@ describe('SettingsScreen', () => {
     fireEvent.click(within(reliance).getByRole('radio', { name: 'Only what you do by hand' }));
 
     expect(loadSettings().reliance).toBe('auto');
+  });
+
+  it('keeps the screen on by default and saves letting it dim', () => {
+    renderSettings();
+    const idle = screen.getByRole('group', { name: 'When nobody touches it' });
+    expect(within(idle).getByRole('radio', { name: 'Stays on' })).toHaveProperty('checked', true);
+
+    fireEvent.click(within(idle).getByRole('radio', { name: 'Dims as the device sets' }));
+
+    expect(loadSettings().screen).toBe('deviceTimeout');
   });
 });

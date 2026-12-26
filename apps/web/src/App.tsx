@@ -1,6 +1,8 @@
 import { useLayoutEffect } from 'react';
 import { HashRouter, Outlet, Route, Routes, useLocation, useMatch } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
+import { AboutScreen } from './about/AboutScreen';
+import { currentBuild } from './about/buildInfo';
 import { CampaignScreen } from './campaign/CampaignScreen';
 import { useCatalog, type CatalogSource } from './catalog/useCatalog';
 import { AppBarFrame } from './screens/AppBar';
@@ -9,6 +11,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { NewGameScreen } from './screens/NewGameScreen';
 import { CollectionScreen } from './screens/CollectionScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { useKeepScreenOn } from './settings/screenWakeLock';
 import { Startup, type StartupTasks } from './screens/Startup';
 import type { AppState } from './state/appStore';
 // The app's fonts, self-hosted so the PWA has them offline: only the Latin subsets and the
@@ -45,6 +48,7 @@ export function AppRoutes({ store, catalog }: AppProps) {
         <Route path="campaign/:id" element={<CampaignScreen store={store} catalog={catalog} />} />
         <Route path="settings" element={<SettingsRoute catalog={catalog} />} />
         <Route path="settings/collection" element={<CollectionRoute catalog={catalog} />} />
+        <Route path="about" element={<AboutScreen build={currentBuild()} />} />
       </Route>
     </Routes>
   );
@@ -75,10 +79,12 @@ export function App({ store, catalog, startup }: Partial<RootProps>) {
  * The play screen leaves the bar out, so the table keeps its height; its status row's menu
  * (`GameStatus`) holds the same links and the game's export. Each screen opens at its top: the
  * page is one document, so without that a screen would open as far down as the last one was
- * scrolled.
+ * scrolled. The board and a campaign keep the screen on (`useKeepScreenOn`).
  */
 function Layout() {
   const playing = useMatch('/game/:id') !== null;
+  const inCampaign = useMatch('/campaign/:id') !== null;
+  useKeepScreenOn(playing || inCampaign);
   const { pathname } = useLocation();
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;

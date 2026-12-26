@@ -35,7 +35,7 @@ export function WelcomePage({ onLoad }: WelcomePageProps) {
           <LoadGameLabel onLoad={onLoad} />
         </nav>
         <footer>
-          <p>{t('settings.unofficial')}</p>
+          <p>{t('about.unofficial')}</p>
         </footer>
       </article>
     </>
