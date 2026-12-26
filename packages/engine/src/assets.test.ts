@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   blankAsset,
+  blankEnemy,
   blankLocation,
   blankPlayerAsset,
   boardView,
   cardCode,
   correctTokens,
+  engagedWith,
   encounterDiscard,
   execute,
   fixed,
@@ -18,11 +20,19 @@ import {
   putAssetIntoPlay,
   removeTokens,
   type AssetLimits,
+  type Command,
   type GameState,
   type InstanceId,
   type TokenKind,
 } from './index';
-import { idsIn, rejectionFrom, stateAfter } from '../test/utils';
+import {
+  answer,
+  idsIn,
+  investigatorOf,
+  rejectionFrom,
+  stateAfter,
+  takeWounds,
+} from '../test/utils';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -164,5 +174,196 @@ describe('CardFaceView.limits', () => {
     const [face] = boardView(context, after).cardsIn(playAreaOf(alice));
 
     expect(face?.limits).toEqual(limits);
+  });
+});
+
+describe('wounds assigned to assets (ResolveDecision.assets)', () => {
+  /** A card's 2 damage and 1 horror to alice, asked as a card's wounds are (`woundsDecision`). */
+  const twoDamageOneHorror: Command = {
+    type: 'TakeDamageAndHorror',
+    investigatorId: alice,
+    damage: 2,
+    horror: 1,
+    source: { cardId: hall, window: 'revealed' },
+  };
+
+  /**
+   * Alice with the Guard Dog (holding `dogDamage`) and the Bulletproof Vest in play, asked to take
+   * the card's wounds.
+   */
+  function aliceAskedWithDogAndVest({ dogDamage }: { dogDamage: number }) {
+    const { context, state } = newTable().start();
+    const withDog = stateAfter(context, state, putAssetIntoPlay(alice, guardDog.code));
+    const dog = onlyAssetOfAlice(withDog);
+    const withVest = stateAfter(context, withDog, putAssetIntoPlay(alice, bulletproofVest.code));
+    const [vest] = idsIn(withVest, playAreaOf(alice)).filter((id) => id !== dog);
+    const hurt =
+      dogDamage === 0
+        ? withVest
+        : stateAfter(context, withVest, placeTokens(dog, 'damage', dogDamage));
+    const asked = stateAfter(context, hurt, twoDamageOneHorror);
+    return { context, asked, dog, vest: instanceId(vest!) };
+  }
+
+  it('puts the damage the players gave the Vest on it and the rest on alice', () => {
+    const { context, asked, vest } = aliceAskedWithDogAndVest({ dogDamage: 0 });
+
+    const after = stateAfter(context, asked, {
+      ...takeWounds('hall', 'alice', { damage: 0, horror: 1 }),
+      assets: [{ cardId: vest, damage: 2, horror: 0 }],
+    });
+
+    expect(after.cards[vest]?.tokens.damage).toBe(2);
+    expect(investigatorOf(after, alice).tokens).toMatchObject({ horror: 1 });
+    expect(investigatorOf(after, alice).tokens.damage ?? 0).toBe(0);
+  });
+
+  it('defeats the Guard Dog given the horror that reaches its sanity', () => {
+    const { context, asked, dog } = aliceAskedWithDogAndVest({ dogDamage: 0 });
+
+    const after = stateAfter(context, asked, {
+      ...takeWounds('hall', 'alice', { damage: 2, horror: 0 }),
+      assets: [{ cardId: dog, damage: 0, horror: 1 }],
+    });
+
+    expect(after.cards[dog]?.zone).toEqual(outOfGame);
+  });
+
+  it('refuses more damage in all than the card deals: 2 to the Guard Dog with 1 kept', () => {
+    const { context, asked, dog } = aliceAskedWithDogAndVest({ dogDamage: 0 });
+
+    const rejection = rejectionFrom(context, asked, {
+      ...takeWounds('hall', 'alice', { damage: 1, horror: 1 }),
+      assets: [{ cardId: dog, damage: 2, horror: 0 }],
+    });
+
+    expect(rejection).toMatchObject({ code: 'amountsAboveTotal', total: 3, max: 2 });
+  });
+
+  it.each<{
+    assigned: string;
+    asset: 'dog' | 'vest';
+    kept: { damage: number; horror: number };
+    damage: number;
+    horror: number;
+  }>([
+    {
+      assigned: 'horror to the Vest, which has no sanity',
+      asset: 'vest',
+      kept: { damage: 2, horror: 0 },
+      damage: 0,
+      horror: 1,
+    },
+    {
+      assigned: 'damage to the Guard Dog past its health once it holds 2',
+      asset: 'dog',
+      kept: { damage: 0, horror: 1 },
+      damage: 2,
+      horror: 0,
+    },
+    {
+      assigned: 'half a damage to the Vest',
+      asset: 'vest',
+      kept: { damage: 1, horror: 1 },
+      damage: 0.5,
+      horror: 0,
+    },
+  ])('refuses giving $assigned', ({ asset, kept, damage, horror }) => {
+    const { context, asked, dog, vest } = aliceAskedWithDogAndVest({ dogDamage: 2 });
+    const cardId = asset === 'dog' ? dog : vest;
+
+    const rejection = rejectionFrom(context, asked, {
+      ...takeWounds('hall', 'alice', kept),
+      assets: [{ cardId, damage, horror }],
+    });
+
+    expect(rejection).toEqual({
+      code: 'triggeredCommandRejected',
+      command: 'TakeDamageAndHorror',
+      reason: { code: 'invalidAssetWounds', cardId, damage, horror },
+    });
+  });
+
+  it('refuses the Vest named twice, each time with 1 damage', () => {
+    const { context, asked, vest } = aliceAskedWithDogAndVest({ dogDamage: 0 });
+
+    const rejection = rejectionFrom(context, asked, {
+      ...takeWounds('hall', 'alice', { damage: 0, horror: 1 }),
+      assets: [
+        { cardId: vest, damage: 1, horror: 0 },
+        { cardId: vest, damage: 1, horror: 0 },
+      ],
+    });
+
+    expect(rejection).toEqual({
+      code: 'triggeredCommandRejected',
+      command: 'TakeDamageAndHorror',
+      reason: { code: 'invalidAssetWounds', cardId: vest, damage: 1, horror: 0 },
+    });
+  });
+
+  it('refuses wounds given to a card in nobody’s play area', () => {
+    const { context, asked } = aliceAskedWithDogAndVest({ dogDamage: 0 });
+
+    const rejection = rejectionFrom(context, asked, {
+      ...takeWounds('hall', 'alice', { damage: 1, horror: 1 }),
+      assets: [{ cardId: hall, damage: 1, horror: 0 }],
+    });
+
+    expect(rejection).toEqual({
+      code: 'triggeredCommandRejected',
+      command: 'TakeDamageAndHorror',
+      reason: { code: 'invalidAssetWounds', cardId: hall, damage: 1, horror: 0 },
+    });
+  });
+
+  describe('an enemy attack', () => {
+    const ghoul = instanceId('ghoul');
+    /** A ghoul attacking for 1 damage and 2 horror, engaged with alice. */
+    const ghoulCard = blankEnemy('ghoul', { damage: 1, horror: 2 });
+
+    /** Alice with the Guard Dog in play, the ghoul engaged with her, asked about its attack of opportunity. */
+    function ghoulAttackingAliceWithDog() {
+      const { context, state } = newTable()
+        .withCard(ghoul, ghoulCard, engagedWith(alice))
+        .withTurnOf(alice)
+        .start();
+      const withDog = stateAfter(context, state, putAssetIntoPlay(alice, guardDog.code));
+      const dog = onlyAssetOfAlice(withDog);
+      const attacked = stateAfter(context, withDog, {
+        type: 'Investigate',
+        investigatorId: alice,
+        asAction: true,
+      });
+      return { context, attacked, dog };
+    }
+
+    it('puts the horror the players gave the Guard Dog on it and the rest of the attack on alice', () => {
+      const { context, attacked, dog } = ghoulAttackingAliceWithDog();
+
+      const after = stateAfter(context, attacked, {
+        ...answer(`attackOfOpportunity:${ghoul}`, 'attack'),
+        amounts: { damage: 1, horror: 1 },
+        assets: [{ cardId: dog, damage: 0, horror: 1 }],
+      });
+
+      expect(after.cards[dog]?.zone).toEqual(outOfGame);
+      expect(investigatorOf(after, alice).tokens).toMatchObject({ damage: 1, horror: 1 });
+    });
+
+    it('refuses wounds given to assets when the players say the action does not provoke', () => {
+      const { context, attacked, dog } = ghoulAttackingAliceWithDog();
+
+      const rejection = rejectionFrom(context, attacked, {
+        ...answer(`attackOfOpportunity:${ghoul}`, 'skip'),
+        assets: [{ cardId: dog, damage: 1, horror: 0 }],
+      });
+
+      expect(rejection).toEqual({
+        code: 'woundsNotAssigned',
+        decisionId: `attackOfOpportunity:${ghoul}`,
+        optionId: 'skip',
+      });
+    });
   });
 });

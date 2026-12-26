@@ -6,6 +6,8 @@ import {
   type Trait,
 } from './cards';
 import { woundEvents } from './elimination';
+import { assetWoundEvents } from './assets';
+import type { AssetWounds } from './commands';
 import { effectiveValue } from './modifiers';
 import type { EnemyAttacked, EnemyDefeated, Event } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
@@ -88,6 +90,7 @@ export function enemyAttackEvents(
   investigator: Investigator,
   damage: number,
   horror: number,
+  assets: readonly AssetWounds[] = [],
 ): Event[] {
   const attacked: EnemyAttacked = {
     type: 'EnemyAttacked',
@@ -95,7 +98,10 @@ export function enemyAttackEvents(
     investigatorId: investigator.id,
   };
   const amounts = { damage: attackAmount(damage), horror: attackAmount(horror) };
-  return woundEvents(ctx, state, investigator, amounts, [attacked]);
+  return [
+    ...assetWoundEvents(ctx, state, investigator.id, assets),
+    ...woundEvents(ctx, state, investigator, amounts, [attacked]),
+  ];
 }
 
 function attackAmount(amount: number): number {

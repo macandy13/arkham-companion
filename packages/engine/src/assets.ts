@@ -1,12 +1,13 @@
 import { cardStats, type EngineContext } from './cards';
-import type { PutAssetIntoPlay } from './commands';
-import type { AssetDefeated, AssetPutIntoPlay } from './events';
+import type { AssetWounds, PutAssetIntoPlay } from './commands';
+import type { AssetDefeated, AssetPutIntoPlay, TokensChanged } from './events';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { newCardId } from './lookup';
 import { effectiveValue } from './modifiers';
 import { discardPileOf, isPlayerCardStats } from './player_cards';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
+import type { InstanceId, InvestigatorId } from './ids';
 
 /**
  * `PutAssetIntoPlay`: a new card in the investigator's play area. Its ID counts up per
@@ -90,4 +91,50 @@ export function assetLimits(
     ...(stats.health === undefined ? {} : { health: effectiveValue(ctx, state, card, 'health') }),
     ...(stats.sanity === undefined ? {} : { sanity: stats.sanity }),
   };
+}
+
+/**
+ * The wounds the players assigned to `investigator`'s assets (`AssetWounds`), each kind placed on
+ * its card (Rules Reference, "Dealing Damage/Horror": assigned, then applied at once with the
+ * investigator's part); the defeat check after the batch removes an asset brought to its limit
+ * (`assetDefeatEvents`). Rejects a card that isn't an asset in their play area, a kind it has no
+ * limit for, more than defeats it ("no more than would defeat each asset"), a card named twice,
+ * or a count that is not a whole number of 0 or more (`invalidAssetWounds`).
+ */
+export function assetWoundEvents(
+  ctx: EngineContext,
+  state: GameState,
+  investigatorId: InvestigatorId,
+  assets: readonly AssetWounds[],
+): TokensChanged[] {
+  const named = new Set<InstanceId>();
+  return assets.flatMap((wounds) => {
+    const { cardId, damage, horror } = wounds;
+    const card = state.cards[cardId];
+    const limits = card && assetLimits(ctx, state, card);
+    const fits =
+      card !== undefined &&
+      !named.has(cardId) &&
+      card.zone.kind === 'playArea' &&
+      card.zone.investigatorId === investigatorId &&
+      takes(damage, limits?.health, card.tokens.damage) &&
+      takes(horror, limits?.sanity, card.tokens.horror);
+    if (!fits) throw new CommandRejected({ code: 'invalidAssetWounds', ...wounds });
+    named.add(cardId);
+    return (['damage', 'horror'] as const)
+      .filter((token) => wounds[token] > 0)
+      .map((token): TokensChanged => ({
+        type: 'TokensChanged',
+        cardId,
+        token,
+        delta: wounds[token],
+      }));
+  });
+}
+
+/** Whether a card at `limit` holding `held` can take `amount` more: none without a limit, at most what defeats it. */
+function takes(amount: number, limit: number | undefined, held: number | undefined): boolean {
+  if (!Number.isInteger(amount) || amount < 0) return false;
+  if (amount === 0) return true;
+  return limit !== undefined && amount <= limit - (held ?? 0);
 }
