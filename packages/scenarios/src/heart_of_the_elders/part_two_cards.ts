@@ -208,6 +208,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: true },
   }),
 ];
 

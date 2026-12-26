@@ -10,12 +10,12 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  type UsualPlaces,
 } from '@arkham/engine';
 import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
 import type { MapPick } from '../state/appStore';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { namesAttachOnly } from './ByHandPage';
 import { DecisionDialog } from './DecisionDialog';
 
 const study = instanceId('study');
@@ -24,13 +24,20 @@ const alder = investigatorId('alder');
 const fogCode = cardCode('Whispering Fog');
 const fogText = 'Attached location gets +2 shroud.';
 
-/** Alder in the study has drawn Whispering Fog, a treachery the game runs no rules of. */
-const fogDrawn = () => {
+/**
+ * Alder in the study has drawn Whispering Fog, a treachery the game runs no rules of, marked with
+ * the places it usually goes (`usualPlaces`, none by default).
+ */
+const fogDrawn = (usualPlaces?: UsualPlaces) => {
   const table = PlayTable.start(
     newGame()
       .withLocation(study, blankLocation('Study'), { revealed: true })
       .withInvestigator(alder, { name: 'Alder', locationId: study })
-      .withCard(fog, blankTreachery('Whispering Fog', { byHand: true }), encounterDeck),
+      .withCard(
+        fog,
+        blankTreachery('Whispering Fog', { byHand: true, ...(usualPlaces ? { usualPlaces } : {}) }),
+        encounterDeck,
+      ),
   );
   table.drawEncounterCard(alder);
   return table;
@@ -154,34 +161,19 @@ describe('ByHandPage', () => {
   });
 
   it.each([
-    {
-      printed: 'Revelation – Attach to your location.',
-      first: 'Attach to a location',
-    },
-    {
-      printed: 'Revelation – Put Whispering Fog into play in your threat area.',
-      first: "Into Alder's threat area",
-    },
-    { printed: null, first: "Into Alder's threat area" },
-  ])('offers "$first" first when Whispering Fog prints "$printed"', ({ printed, first }) => {
-    renderFirstDecision(fogDrawn(), printed);
+    { marked: undefined, taps: ["Into Alder's threat area", 'Attach to a location'] },
+    { marked: { threatArea: true, location: false }, taps: ["Into Alder's threat area"] },
+    { marked: { threatArea: false, location: true }, taps: ['Attach to a location'] },
+    { marked: { location: true }, taps: ['Attach to a location', "Into Alder's threat area"] },
+    { marked: { threatArea: false, location: false }, taps: [] },
+  ])('offers $taps for Whispering Fog marked $marked', ({ marked, taps }) => {
+    renderFirstDecision(fogDrawn(marked));
 
     const adjust = screen.getByRole('region', { name: 'Adjust' });
-    expect(within(adjust).getAllByRole('button')[0]?.getAttribute('aria-label')).toBe(first);
-  });
-});
-
-describe('namesAttachOnly', () => {
-  it.each([
-    { text: 'Revelation – Attach to your location.', attach: true },
-    { text: 'Enthüllung – Lege Verdeckender Nebel an deinen Ort an.', attach: true },
-    { text: 'Der angehängte Ort erhält +2 Verhüllung.', attach: true },
-    { text: 'Revelation – Put Dissonant Voices into play in your threat area.', attach: false },
-    { text: 'Enthüllung – Lege Dissonante Stimmen in deinen Bedrohungsbereich.', attach: false },
-    { text: 'Enthüllung – Lege Dissonante Stimmen in deine Bedrohungszone.', attach: false },
-    { text: 'Revelation – Take 2 horror.', attach: false },
-    { text: 'Enthüllung – Nimm 2 Horror.', attach: false },
-  ])('reads "$text" as attach only: $attach', ({ text, attach }) => {
-    expect(namesAttachOnly(text)).toBe(attach);
+    const offered = within(adjust)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'))
+      .filter((name) => name === 'Attach to a location' || name?.includes('threat area'));
+    expect(offered).toEqual(taps);
   });
 });

@@ -119,6 +119,7 @@ const returnToShatteredAeonsOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'peril' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
 ];
 

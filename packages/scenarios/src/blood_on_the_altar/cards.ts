@@ -529,6 +529,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     traits: [],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.psychopompsSong,
@@ -537,6 +538,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'surge' }, { name: 'peril' }],
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: codes.strangeSigns,
@@ -544,6 +546,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     traits: ['Omen'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.rottingRemains,

@@ -426,6 +426,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     traits: ['Power'],
     quantity: 1,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.stalkedInTheDark,
@@ -433,6 +434,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     traits: ['Tactic'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.passageIntoTheVeil,
@@ -440,6 +442,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     traits: ['Power'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.ephemeralExhibits,
@@ -447,6 +450,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     traits: ['Terror'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.slitheringBehindYou,
@@ -454,6 +458,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     traits: [],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
 ];
 

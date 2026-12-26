@@ -299,6 +299,7 @@ export const riverOfBloodCardDefs: readonly CardStats[] = [
     traits: ['Scheme'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   ...childrenOfBloodCardDefs,
   ...smokeAndMirrorsCardDefs.filter(

@@ -355,6 +355,7 @@ const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'surge' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.arousingSuspicions,
@@ -362,6 +363,7 @@ const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
     traits: [],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
 ];
 

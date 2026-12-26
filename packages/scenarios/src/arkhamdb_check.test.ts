@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { CardDef } from '@arkham/carddata';
 // The cache's path lives with the Node-side fetch, not in the package index, which the browser loads.
 import { CACHE_DIR } from '@arkham/carddata/src/fetch';
-import type { CardStats, ScaledValue } from '@arkham/engine';
+import type { CardStats, ScaledValue, UsualPlaces } from '@arkham/engine';
 import { describe, expect, it } from 'vitest';
 import { coreSet2026PlayerCardDefs, coreSetPlayerCardDefs } from './player_cards';
 import { queenOfAshCardDefs } from './queen_of_ash/cards';
@@ -129,6 +129,11 @@ interface PrintedStats {
   doom?: string;
   /** Keywords by name, each with its detail, one line each (`keywordLine`: "spawn: Attic"). */
   keywords: string[];
+  /**
+   * Where a treachery done by hand usually goes (`CardStats.usualPlaces`), entered on every one and
+   * read from ArkhamDB's text by `entersThreatArea` and `attachesToLocation`.
+   */
+  usualPlaces?: UsualPlaces;
   /** The pictures' paths on arkhamdb.com, which the app fetches at runtime (`CardStats.imageSrc`). */
   imageSrc?: string;
   backImageSrc?: string;
@@ -208,13 +213,14 @@ function enteredStats(stats: CardStats): PrintedStats {
     vengeance: stats.typeCode === 'act' ? undefined : stats.vengeance,
     doom: stats.doom && printedValue(stats.doom),
     keywords: (stats.keywords ?? []).map(keywordLine).sort(),
+    usualPlaces: stats.usualPlaces,
     imageSrc: stats.imageSrc,
     backImageSrc: stats.backImageSrc,
   };
 }
 
-/** What the card prints, from ArkhamDB. */
-function arkhamDbStats(def: CardDef): PrintedStats {
+/** What the card prints, from ArkhamDB; `byHand` for a treachery the game runs no rules of. */
+function arkhamDbStats(def: CardDef, byHand: boolean): PrintedStats {
   const scaled = (value: number | undefined, perInvestigator: boolean) =>
     value === undefined
       ? undefined
@@ -255,6 +261,10 @@ function arkhamDbStats(def: CardDef): PrintedStats {
       .filter(({ name }) => name !== 'elite')
       .map(keywordLine)
       .sort(),
+    usualPlaces:
+      byHand && def.typeCode === 'treachery'
+        ? { threatArea: def.entersThreatArea, location: def.attachesToLocation }
+        : undefined,
     imageSrc: def.imageSrc,
     backImageSrc: def.backImageSrc,
   };
@@ -564,7 +574,9 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       const def = fetched.find((card) => card.code === stats.code);
       const entered = withoutUnchecked(stats.code, enteredStats(stats));
 
-      expect(def && withoutUnchecked(stats.code, arkhamDbStats(def))).toEqual({
+      expect(
+        def && withoutUnchecked(stats.code, arkhamDbStats(def, stats.byHand === true)),
+      ).toEqual({
         ...entered,
         // ArkhamDB names no back picture for many double-sided cards (Core Set (2026)
         // locations, an agenda whose back is a linked card); the hand-entered path follows

@@ -44,7 +44,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
       <footer>
         {card && (
           <ActionGroup title={t('cardActions.adjust')}>
-            <UsualMoves board={board} card={card} drawer={drawer} text={text} />
+            <UsualMoves board={board} card={card} drawer={drawer} />
             <MoveToAction board={board} card={card} />
             <RemindAction board={board} card={card} holders={byHandHolders(t, board, drawer)} />
           </ActionGroup>
@@ -70,31 +70,31 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
 /**
  * The places a drawn treachery usually goes, one tap each instead of a pick in Move to…'s menu:
  * the drawer's threat area and onto a location, which starts the map pick and so lowers the
- * dialog (`GameScreen`). The one the card's text names comes first ("Attach to your location"
- * before the threat area when the text says nothing of one).
+ * dialog (`GameScreen`). The card says which (`CardFaceView.usualPlaces`, read from its printed
+ * text when it was entered): a place it marks `false` is left out, one it leaves unmarked is
+ * offered, and one it marks `true` comes first.
  */
 function UsualMoves({
   board,
   card,
   drawer,
-  text,
 }: {
   board: BoardView;
   card: NonNullable<DecisionView['card']>;
   drawer: InvestigatorView | undefined;
-  text: string | undefined;
 }) {
   const { t } = useTranslation();
   const { busy } = usePlay();
   const nameOf = useDestinationName(board, card);
   const moveTo = useMoveTo(card);
+  const marked = (to: 'threatArea' | 'location') => card.usualPlaces?.[to];
   const usual = cardDestinations(board, card).filter(
     (destination) =>
-      destination.to === 'location' ||
-      (destination.to === 'threatArea' && destination.investigator === drawer?.id),
+      (destination.to === 'location' ||
+        (destination.to === 'threatArea' && destination.investigator === drawer?.id)) &&
+      marked(destination.to) !== false,
   );
-  const attachFirst = text !== undefined && namesAttachOnly(text);
-  return matchingFirst(usual, ({ to }) => (to === 'location') === attachFirst).map(
+  return matchingFirst(usual, ({ to }) => to === 'location' && marked(to) === true).map(
     (destination) => (
       <ActionButton
         key={destination.to}
@@ -108,20 +108,6 @@ function UsualMoves({
       />
     ),
   );
-}
-
-// The card data comes in English or German (`CardLanguage`). German cards attach with the verb
-// "anlegen", split around the card's name ("Lege Verdeckender Nebel an deinen Ort an."), so its
-// particle before a full stop counts too.
-const ATTACH_WORDS = /attach|anleg|angelegt|anhäng|angehängt|\ban\s*[.,;]/i;
-const THREAT_AREA_WORDS = /threat area|bedrohungs(bereich|zone)/i;
-
-/**
- * Whether a card's printed text, in English or German, tells the players to attach it and says
- * nothing of a threat area, so Attach is its usual move rather than the threat area.
- */
-export function namesAttachOnly(text: string): boolean {
-  return ATTACH_WORDS.test(text) && !THREAT_AREA_WORDS.test(text);
 }
 
 /**
