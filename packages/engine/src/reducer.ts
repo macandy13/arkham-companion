@@ -160,6 +160,9 @@ export function apply(state: GameState, event: Event): GameState {
         storyRecordedInGame: written.includes(event.key) ? written : [...written, event.key],
       };
     }
+    case 'NoteWritten':
+      // A note only speaks in the game log, which reads it from the stored events.
+      return state;
     case 'CardMoved':
       return applyCardMoved(state, event);
     case 'SurgeGained':

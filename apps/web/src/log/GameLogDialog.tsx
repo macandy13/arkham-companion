@@ -10,6 +10,18 @@ import { gameLog, logSections, type LogSection, type LogStep } from './gameLog';
 import './game_log.css';
 
 /**
+ * How the players write their own entry from the game log: where the entry goes (`into`: a
+ * campaign game's campaign log or, in a standalone game, the game log as a note), whether the
+ * screen takes steps now (`busy`), and what writes the typed words (`onWrite`).
+ */
+export interface LogEntryWriting {
+  readonly into: 'campaignLog' | 'gameLog';
+  readonly busy: boolean;
+  /** Whether the words were written: a campaign log line already held writes nothing. */
+  readonly onWrite: (text: string) => boolean;
+}
+
+/**
  * The game log (M3.8): every step of the open game (`gameLog`) in the order played,
  * under a heading per round and phase that stays at the top while its steps scroll by. It opens
  * scrolled to the end, so the newest step shows first under its own heading. Each step is one
@@ -19,7 +31,10 @@ import './game_log.css';
  * a tablet at the wide dialog width, the whole screen of a phone held upright, its steps scrolling
  * inside under the scenario's name (`scenario`) and the title (game_log.css). Above the steps the
  * players choose how much they rely on the helpers (`reliance`), as the log is where they see what
- * the app did. The back gesture closes it too (`useBackCloses`).
+ * the app did. Under the steps the players write an entry of their own (`writing`, `EntryForm`):
+ * what happened at the table that the app doesn't track, or a card's "record in your campaign
+ * log". The steps scroll to the end again whenever a new one comes in, so the entry shows. The back
+ * gesture closes it too (`useBackCloses`).
  */
 export function GameLogDialog({
   log,
@@ -27,6 +42,7 @@ export function GameLogDialog({
   reliance,
   onRelianceChange,
   onGoBack,
+  writing,
   onClose,
 }: {
   log: GameLogSource;
@@ -39,15 +55,18 @@ export function GameLogDialog({
   reliance?: Reliance;
   onRelianceChange?: (reliance: Reliance) => void;
   onGoBack?: (stepId: string) => void;
+  /** Without it the log only reads, as for a game that has ended. */
+  writing?: LogEntryWriting;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const steps = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    if (steps.current) steps.current.scrollTop = steps.current.scrollHeight;
-  }, []);
   const close = useBackCloses(onClose);
   const sections = logSections(gameLog(t, log.ctx, log.state, log));
+  const newest = sections.at(-1)?.steps.at(-1)?.id;
+  useEffect(() => {
+    if (steps.current) steps.current.scrollTop = steps.current.scrollHeight;
+  }, [newest]);
   const [goingBack, setGoingBack] = useState<LogStep>();
   const goBack = onGoBack && setGoingBack;
 
@@ -86,6 +105,7 @@ export function GameLogDialog({
           <Section key={section.steps[0]?.id} section={section} onGoBack={goBack} />
         ))}
       </ol>
+      {writing && <EntryForm writing={writing} />}
       {onGoBack && goingBack && (
         <ConfirmDialog
           kicker={t('terms.gameLog')}
@@ -101,6 +121,39 @@ export function GameLogDialog({
         </ConfirmDialog>
       )}
     </CardDialog>
+  );
+}
+
+/**
+ * The line the players write their own entry on, and Write, which hands the words over and clears
+ * the line once they are written; words the log already holds stay on the line. A blank line
+ * writes nothing.
+ */
+function EntryForm({ writing }: { writing: LogEntryWriting }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState('');
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (text.trim() === '') return;
+        if (writing.onWrite(text.trim())) setText('');
+      }}
+    >
+      <label>
+        {t(writing.into === 'campaignLog' ? 'log.writeInCampaignLog' : 'log.writeNote')}
+        <input
+          type="text"
+          value={text}
+          required
+          pattern=".*\S.*"
+          onChange={(event) => setText(event.target.value)}
+        />
+      </label>
+      <button type="submit" disabled={writing.busy}>
+        {t('log.write')}
+      </button>
+    </form>
   );
 }
 

@@ -28,6 +28,7 @@ import type {
   RemoveEmptySpace,
   RandomPickSet,
   RecordCampaignStory,
+  WriteNote,
   ReleaseChaosToken,
   RemoveConnection,
   RemoveLocation,
@@ -353,6 +354,11 @@ export function removeScenarioCounter(name: CounterName): RemoveScenarioCounter 
 /** The players write `value` under `key` into the game's campaign log by hand (`RecordCampaignStory`). */
 export function recordStory(key: string, value: StoryValue): RecordCampaignStory {
   return { type: 'RecordCampaignStory', key, value };
+}
+
+/** The players write `text` into the game log as a note of their own (`WriteNote`). */
+export function writeNote(text: string): WriteNote {
+  return { type: 'WriteNote', text };
 }
 
 /**

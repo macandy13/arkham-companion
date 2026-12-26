@@ -444,6 +444,14 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
+  it('words a note the players wrote', () => {
+    const table = PlayTable.start(rolandsTurn);
+
+    table.play({ type: 'WriteNote', text: 'Leo found the relic' });
+
+    expect(lastStepOf(t, table)).toEqual(['Note: Leo found the relic']);
+  });
+
   it.each([
     {
       what: "the Study's shroud until the end of the round",

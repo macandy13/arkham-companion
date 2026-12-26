@@ -54,6 +54,7 @@ export type Event =
   | ScenarioCounterChanged
   | KeyMoved
   | CampaignStoryRecorded
+  | NoteWritten
   | CardMoved
   | TokensChanged
   | ChaosBagChanged
@@ -205,6 +206,12 @@ export interface CampaignStoryRecorded {
   type: 'CampaignStoryRecorded';
   key: string;
   value: StoryValue;
+}
+
+/** The players' own note in the game log, trimmed. Produced by `WriteNote`; changes no state. */
+export interface NoteWritten {
+  type: 'NoteWritten';
+  text: string;
 }
 
 /** A card instance changed zone or position within its zone. */

@@ -104,6 +104,24 @@
 }
 
 /*
+ * The players' own entry under the steps: the shared ruled line to write on (base.css), with what
+ * it is for above it and Write at its end.
+ */
+#board dialog[data-dialog='log'] > article > form {
+  display: flex;
+  gap: var(--space-2);
+  align-items: end;
+  padding-block-start: var(--space-2);
+  border-block-start: var(--border-width) solid var(--color-accent);
+}
+
+#board dialog[data-dialog='log'] > article > form > label {
+  display: grid;
+  flex: 1;
+  color: var(--color-text-muted);
+}
+
+/*
  * A phone held upright: the page is the whole screen, square at its edges and clear of the
  * notch and the home indicator, without the grab handle of a sheet. The extra attribute outranks
  * the shell's sheet rules (card_dialog.css).

@@ -14,6 +14,7 @@ import { RemindersButton } from './RemindersDialog';
 import { SavePicturesButton } from './SavePicturesButton';
 import { usePlay } from './PlayContext';
 import { turnIsTheStep } from '../investigators/turnSteps';
+import { logEntry } from './writeInLog';
 
 /**
  * The play screen's status row under the header, as in the prototype: the round as its heading,
@@ -27,7 +28,9 @@ import { turnIsTheStep } from '../investigators/turnSteps';
  * Next is the row's primary (`data-primary`, the brass pill) unless an investigator's turn is the
  * step at hand (`turnIsTheStep`, MI.13): then their panel's Start turn or End is the one brass step
  * and Next an outlined pill. Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
- * on whatever the first one leaves open; the log opens meanwhile, only its going back waits.
+ * on whatever the first one leaves open; the log opens meanwhile, only its going back and writing
+ * wait. Until the game ends, the log takes the players' own entries (`logEntry`): a campaign log
+ * line in a campaign game, a note in a standalone one.
  * `board` is the open game's `OpenGame.board`.
  */
 export function GameStatus({
@@ -83,6 +86,19 @@ export function GameStatus({
           reliance={open.reliance}
           onRelianceChange={(reliance) => void store.getState().setReliance(reliance)}
           onGoBack={busy ? undefined : (step) => void actions.undoTo(step)}
+          writing={
+            board.ended
+              ? undefined
+              : {
+                  into: board.handWrittenRecords === undefined ? 'gameLog' : 'campaignLog',
+                  busy,
+                  onWrite: (text) => {
+                    const entry = logEntry(board, text);
+                    if (entry) void actions.perform(entry);
+                    return entry !== undefined;
+                  },
+                }
+          }
           onClose={() => setLogOpen(false)}
         />
       )}

@@ -1,7 +1,7 @@
 import { storyRecordProblem } from './campaign/campaign_invariants';
 import { handWrittenText, sameStoryValue } from './campaign/campaign_log';
-import type { RecordCampaignStory } from './commands';
-import type { CampaignStoryRecorded } from './events';
+import type { RecordCampaignStory, WriteNote } from './commands';
+import type { CampaignStoryRecorded, NoteWritten } from './events';
 import { CommandRejected } from './rejection';
 import type { GameState } from './state';
 
@@ -26,4 +26,11 @@ export function handleRecordCampaignStory(
     throw new CommandRejected({ code: 'changesNothing', command: cmd.type });
   }
   return [{ type: 'CampaignStoryRecorded', key, value }];
+}
+
+/** `WriteNote`: the players' words, trimmed; a blank note is refused, as it would show nothing. */
+export function handleWriteNote(cmd: WriteNote): NoteWritten[] {
+  const text = cmd.text.trim();
+  if (text === '') throw new CommandRejected({ code: 'blankNote' });
+  return [{ type: 'NoteWritten', text }];
 }
