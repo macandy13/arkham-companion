@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { campaign, interludeId } from '@arkham/engine';
-import { makeCampaignLog } from '@arkham/engine/test/utils';
+import { campaign, campaignId, interludeId } from '@arkham/engine';
+import { makeCampaignLog, roland } from '@arkham/engine/test/utils';
 import {
   atDeathsDoorstep,
   CIRCLE_STORY,
@@ -11,6 +11,8 @@ import {
   theWagesOfSin,
   theWitchingHour,
 } from '../index';
+import { returnToDisappearanceAtTheTwilightEstate } from '../return_to_disappearance_at_the_twilight_estate/scenario';
+import { returnToTheCircleUndone } from './campaign';
 
 describe('The Circle Undone: the tarot reading before The Witching Hour', () => {
   /** The team's log once the prologue is played. */
@@ -434,4 +436,72 @@ describe('The Circle Undone: the point of no return before Union and Disillusion
       ]);
     },
   );
+});
+
+describe('Return to The Circle Undone campaign definition', () => {
+  const start = campaign.compileStart(returnToTheCircleUndone, {
+    campaignId: campaignId('return_to_circle_undone'),
+    difficulty: 'standard',
+    investigators: [roland.code],
+  });
+
+  it('plays the Return to version of each scenario in the same order', () => {
+    expect(start.scenarioIds).toEqual([
+      'return-to-disappearance-at-the-twilight-estate',
+      'return-to-the-witching-hour',
+      'return-to-at-deaths-doorstep',
+      'return-to-the-secret-name',
+      'return-to-the-wages-of-sin',
+      'return-to-for-the-greater-good',
+      'return-to-union-and-disillusion',
+      'return-to-in-the-clutches-of-chaos',
+      'return-to-before-the-black-throne',
+    ]);
+  });
+
+  it("fills The Circle Undone's chaos bag of standard", () => {
+    // prettier-ignore
+    expect(start.chaosBag).toEqual(['+1', '0', '0', '-1', '-1', '-2', '-2', '-3', '-4', 'skull', 'skull', 'autoFail', 'elderSign']);
+  });
+
+  it.each([
+    { interlude: 'your-fate', after: 'return-to-disappearance-at-the-twilight-estate' },
+    { interlude: 'the-price-of-progress', after: 'return-to-at-deaths-doorstep' },
+    { interlude: 'tell-the-lodge', after: 'return-to-at-deaths-doorstep' },
+    { interlude: 'the-inner-circle', after: 'return-to-for-the-greater-good' },
+    { interlude: 'the-point-of-no-return', after: 'return-to-for-the-greater-good' },
+    { interlude: 'twist-of-fate', after: 'return-to-in-the-clutches-of-chaos' },
+  ])('reads $interlude after $after', ({ interlude, after }) => {
+    const found = returnToTheCircleUndone.interludes?.find(({ id }) => id === interlude);
+
+    expect(found?.afterScenario).toBe(after);
+  });
+
+  it('asks the tarot reading once the Return to prologue is played', () => {
+    const afterPrologue = makeCampaignLog({
+      scenarioIds: returnToTheCircleUndone.scenarios,
+      playedScenarios: [
+        {
+          scenarioId: returnToDisappearanceAtTheTwilightEstate.id,
+          outcome: { kind: 'noResolution' },
+        },
+      ],
+      position: 1,
+    });
+
+    expect(campaign.findDueInterlude(returnToTheCircleUndone, afterPrologue)?.id).toBe(
+      interludeId('your-fate'),
+    );
+  });
+
+  it.each([
+    { note: CIRCLE_STORY.erynnWantsToMeet, writtenBy: 'Return to The Witching Hour' },
+    { note: CIRCLE_STORY.erynnJoinedTheInvestigators, writtenBy: 'Return to The Wages of Sin' },
+    {
+      note: CIRCLE_STORY.covenOfKeziahHoldsTheWorldInItsGrasp,
+      writtenBy: 'Return to Union and Disillusion',
+    },
+  ])('shows $note, written by $writtenBy, on the log', ({ note }) => {
+    expect(returnToTheCircleUndone.log.notes).toContain(note);
+  });
 });

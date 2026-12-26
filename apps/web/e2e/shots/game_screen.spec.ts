@@ -18,6 +18,7 @@ import {
   wagesOfSinStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
+  rolandWithAlliesExport,
   houseOpenedExport,
   investigationOpenExport,
   keysPlacedExport,
@@ -26,6 +27,7 @@ import {
   mythosDrawnStepsExport,
   pilesFilledExport,
   twoDecksExport,
+  victoryEarnedExport,
   studyCluesTakenExport,
   resumeImportedGame,
   roomsInFrontExport,
@@ -115,6 +117,38 @@ test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a c
 
   const roland = page.getByRole('region', { name: 'Roland Banks' });
   await expect(roland.getByRole('img', { name: 'Hand size 10' })).toBeVisible();
+});
+
+test('Roland Banks with two allies in slim rows side by side, the Fake Hound one wound from defeat', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'Two allies', rolandWithAlliesExport('Two allies'));
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  pictureOf(roland);
+  const allies = roland.getByRole('list', { name: 'Allies and assets' });
+  await expect(allies.getByRole('img', { name: '1 of 3 health left' })).toBeVisible();
+  await expect(allies.getByRole('img', { name: '1 of 2 sanity left' })).toBeVisible();
+  await expect(
+    allies.getByRole('button', { name: 'Put an ally or asset into play' }),
+  ).toBeVisible();
+});
+
+test('the allies to put into play, opened from the + after Roland Banks’ allies', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'Two allies', rolandWithAlliesExport('Two allies'));
+
+  await page
+    .getByRole('region', { name: 'Roland Banks' })
+    .getByRole('button', { name: 'Put an ally or asset into play' })
+    .click();
+
+  const dialog = page.getByRole('dialog', { name: 'Into play for Roland Banks' });
+  pictureOf(dialog);
+  await expect(dialog.getByRole('button', { name: 'Fake Constable' })).toBeVisible();
 });
 
 test('the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them', async ({
@@ -860,6 +894,26 @@ test('the header with its piles fanned: seven cards discarded, the set-aside car
   ).toBeVisible();
 });
 
+test('the victory display opened on its total, the Ghoul Priest in it and the Attic without clues listed under it', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
+  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
+  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
+  const pile = page
+    .getByRole('region', { name: 'Victory' })
+    .getByRole('button', { name: 'Victory display, 3 victory points' });
+  await pile.scrollIntoViewIfNeeded();
+
+  await pile.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Victory display: 3 victory points' });
+  await expect(dialog.getByRole('button', { name: 'Ghoul Priest', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Locations without clues' })).toBeVisible();
+  await expect(dialog.getByText('Attic')).toBeVisible();
+});
+
 test(
   'Crypt Chill drawn for Roland Banks, asking whether its revelation resolves',
   { tag: '@shot' },
@@ -956,6 +1010,31 @@ test('The Barrier opened as a full card, its picture over our drawing', async ({
   // Shown whole, the card shows its picture in the Exact card theme too.
   await expect(face).toHaveAttribute('data-picture', 'shown');
   await expect(face.locator('img')).toBeVisible();
+});
+
+test('Trapped’s back as it advances, with Done and Keep this card', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Reverse side',
+    studyCluesTakenExport('Reverse side', { readsReverseSides: true }),
+  );
+  // A phone's compact header hides the act's plate; its detail view shows the act in full.
+  if (isMobile) await page.getByRole('region', { name: 'Act' }).click();
+
+  await page
+    .getByRole('region', { name: 'Act' })
+    .getByRole('button', { name: 'Advance', exact: true })
+    .click();
+
+  const back = page.getByRole('dialog', { name: 'The act Trapped advances' });
+  pictureOf(back);
+  // The back's picture, which the players read the story and instructions from.
+  await expect(back.locator('[data-part="subject"][data-picture="shown"]')).toBeVisible();
+  await expect(back.getByRole('button', { name: 'Done' })).toBeVisible();
 });
 
 test('On a phone the expanded Barrier opens full screen to read from a tap', async ({

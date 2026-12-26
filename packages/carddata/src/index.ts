@@ -11,6 +11,7 @@ export * from './investigators';
 export * from './catalog';
 export * from './references';
 export * from './weaknesses';
+export * from './soak_assets';
 export * from './card_texts';
 export * from './lasting_end';
 export * from './keywords';

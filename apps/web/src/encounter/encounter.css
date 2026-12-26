@@ -1,11 +1,11 @@
 /*
  * The encounter dialog (EncounterDialog), a page of the card shell without a card: the deck's count
  * and a draw button per investigator, or a pile's cards as a row with the chosen card's moves
- * under it. The page of a pile with cards is as wide as a dialog with a row of cards gets; the
- * shell keeps it a sheet on a phone.
+ * under it. The page of a pile with cards is as wide as the screen allows, up to
+ * `--encounter-dialog-width`, so its cards show large; the shell keeps it a sheet on a phone.
  */
 #board dialog[data-dialog='encounter']:has(> article > div[data-strip]) {
-  --dialog-width: var(--dialog-width-wide);
+  --dialog-width: var(--encounter-dialog-width);
 }
 
 #board dialog[data-dialog='encounter'] > article > p {
@@ -22,21 +22,25 @@
 
 /*
  * A pile's cards as a row, top card first, like the threat area: past `--encounter-strip-cards-shown` cards
- * the row scrolls sideways and snaps to whole cards, with arrows on both sides. The chosen card is
- * ringed in the accent colour; its name and moves sit under the row.
+ * the row scrolls sideways and snaps to whole cards, with arrows on both sides. The row takes the
+ * page's whole width between its arrows and its cards share it, up to
+ * `--encounter-strip-card-max-width` each. The chosen card is ringed in the accent colour; its
+ * name and moves sit under the row.
  */
 #board dialog[data-dialog='encounter'] > article > div {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-1);
 }
 
 #board dialog[data-dialog='encounter'] > article > div > ul {
   display: flex;
-  flex: none;
+  flex: 1 1 0;
   gap: var(--space-2);
-  inline-size: calc(
-    var(--encounter-strip-cards-shown) * var(--encounter-strip-card-width) +
+  min-inline-size: 0;
+  max-inline-size: calc(
+    var(--encounter-strip-cards-shown) * var(--encounter-strip-card-max-width) +
       (var(--encounter-strip-cards-shown) - 1) * var(--space-2)
   );
   margin: 0;
@@ -56,13 +60,17 @@
 
 #board dialog[data-dialog='encounter'] > article > div > ul > li {
   flex: none;
+  inline-size: calc(
+    (100% - (var(--encounter-strip-cards-shown) - 1) * var(--space-2)) /
+      var(--encounter-strip-cards-shown)
+  );
   scroll-snap-align: start;
 }
 
 #board dialog[data-dialog='encounter'] > article > div > ul > li > button {
   display: block;
   box-sizing: border-box;
-  inline-size: var(--encounter-strip-card-width);
+  inline-size: 100%;
   aspect-ratio: 5 / 7;
   min-width: 0;
   min-height: 0;
@@ -110,6 +118,33 @@
 }
 
 #board dialog[data-dialog='encounter'] > article > section > h3 > data {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+/*
+ * The victory display's locations without clues, which join it at the scenario's end: a note, then
+ * one line per location, its victory points muted after its name like the chosen card's.
+ */
+#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] > p {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] li > data {
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }

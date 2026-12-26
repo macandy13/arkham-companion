@@ -792,9 +792,13 @@
   --pile-fan-turn-top: 8deg;
   --pile-fan-turn-second: -4deg;
   --pile-fan-turn-third: -16deg;
-  /* The encounter dialog's row of a pile's cards: this many side by side, each this wide. */
+  /*
+   * The encounter dialog's row of a pile's cards: this many side by side, sharing the row's width
+   * up to this wide each, in a page this wide at most, so the cards are large enough to tell apart.
+   */
   --encounter-strip-cards-shown: 5;
-  --encounter-strip-card-width: 7.5rem;
+  --encounter-strip-card-max-width: 15rem;
+  --encounter-dialog-width: 85rem;
   /* A dragged map piece's copy, see-through so the tile under it stays readable. */
   --map-ghost-opacity: 0.6;
   /* A loose token (the token pool's, a dragged one, `TokenGhost`): finger-sized, so a finger picks it up and it shows beside the finger that carries it. */
@@ -820,6 +824,9 @@
   --stat-icon-size: 0.875rem;
   /* An icon on an icon button (`button[data-icon]` in base.css). */
   --icon-size: 1.25rem;
+  /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
+  --ally-row-height: 2.25rem;
+  --ally-token-size: 1.375rem;
   /* What is left of a name kept only for screen readers: a dot, clipped away. */
   --hidden-size: 1px;
   /* Controls floating over the map, above its panned drawing. */

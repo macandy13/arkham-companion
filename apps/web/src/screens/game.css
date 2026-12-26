@@ -189,6 +189,11 @@
   gap: var(--space-2);
 }
 
+/* A dialog lowered for a pick on the map lies along the foot of the screen: its prompt stands above it. */
+#board:has(dialog[data-lowered][open]) > #notices {
+  margin-block-end: var(--card-dialog-lowered-height);
+}
+
 /* Without a notice the empty stack would still draw its frame over the map. */
 #notices:empty {
   display: none;
@@ -949,6 +954,11 @@
   )
   p {
   margin: 0;
+}
+
+/* An advancing card's reverse side (`ReverseSidePage`): its story and instructions as paragraphs. */
+#board dialog[data-dialog='decision'] > article > [data-part='text'] > :is(p, blockquote) {
+  margin: 0 0 var(--space-1);
 }
 
 #board dialog[data-dialog='decision'] ul {

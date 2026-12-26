@@ -21,6 +21,7 @@ import type {
 } from './ids';
 import type { GridCell, MapPlacement, MapSpec } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
+import type { ReminderTrigger } from './reminders_due';
 import type { InvestigatorRestriction } from './restrictions';
 import type {
   Decision,
@@ -82,6 +83,7 @@ export type Command = AskedByCard &
     | ChangeChaosBag
     | SealChaosToken
     | AttachPlayerCard
+    | PutAssetIntoPlay
     | DrawWeakness
     | ReleaseChaosToken
     | Advance
@@ -227,6 +229,8 @@ export interface StartScenario {
   keys?: readonly Key[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
+  /** Whether the players read each reverse side before the deck goes on (`SetupOptions.readsReverseSides`). */
+  readsReverseSides?: true;
 }
 
 /** Manual correction by the players ("assistant, not referee"). */
@@ -791,6 +795,20 @@ export interface ChangeChaosBag {
   token: ChaosToken;
   change: ChaosBagChangeKind;
   lasts: ChaosBagChangeLasts;
+}
+
+/**
+ * The players put the player asset `code` into `investigatorId`'s play area (an ally such as the
+ * Guard Dog, an armor such as the Bulletproof Vest), so the game tracks the damage and horror it
+ * soaks. The game holds no player decks, so this is only how the card reaches the table, never a
+ * play: no cost, no action. Produces `AssetPutIntoPlay`, a new card owned by the investigator;
+ * rejects an investigator out of the scenario and a card that is no player asset (`notAPlayerCard`).
+ * Its damage reaching its health or its horror its sanity defeats it (`AssetDefeated`).
+ */
+export interface PutAssetIntoPlay {
+  type: 'PutAssetIntoPlay';
+  investigatorId: InvestigatorId;
+  code: CardCode;
 }
 
 /**
@@ -1895,7 +1913,8 @@ export interface HoldAgendaAdvance {
 /**
  * Puts a reminder of a lasting effect on a card in play, an investigator or the table, for the
  * players to apply ("until the end of the round", "this location gains …"): a line of
- * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`). Produces
+ * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`), and with a `trigger`
+ * asked about each time it comes (`reminderDueDecision`). Produces
  * `ReminderAdded`.
  */
 export interface AddReminder {
@@ -1904,6 +1923,8 @@ export interface AddReminder {
   cause?: InstanceId;
   text: string;
   ends: ReminderEnd;
+  /** When it comes back to the players (`Reminder.trigger`); absent to only keep it in view. */
+  trigger?: ReminderTrigger;
 }
 
 /** Takes a reminder away before it ends on its own. Produces `ReminderRemoved`. */

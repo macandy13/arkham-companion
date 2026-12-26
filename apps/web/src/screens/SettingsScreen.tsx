@@ -9,6 +9,7 @@ import {
   CARD_THEMES,
   CHAOS_DRAWS,
   ENEMY_TOKEN_FACES,
+  SCREEN_MODES,
   TABLE_SKINS,
   TOKEN_SETS,
   UI_LANGUAGES,
@@ -29,8 +30,8 @@ interface SettingsScreenProps {
  * label in a column of spaced capitals and its fields as written lines. The collection is one line
  * that opens its own page (`CollectionScreen`); the table is picked by its playmat, the token set
  * by a row of its tokens, who draws the chaos tokens is a segmented choice, and what the app tells
- * the players (`Settings.reliance`, the level new games start with) is a ruled list. Every change is
- * saved at once (`useSettings`).
+ * the players (`Settings.reliance`, the level new games start with) is a ruled list; whether the screen stays on while nobody touches it
+ * is another segmented choice. Every change is saved at once (`useSettings`).
  */
 export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const { t, i18n } = useTranslation();
@@ -193,6 +194,23 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
             ))}
           </select>
         </label>
+      </section>
+      <section aria-labelledby="settings-screen">
+        <h2 id="settings-screen">{t('settings.screen')}</h2>
+        <fieldset aria-label={t('settings.screenIdle')} data-segmented>
+          {SCREEN_MODES.map((mode) => (
+            <label key={mode}>
+              <input
+                type="radio"
+                name="screen"
+                checked={settings.screen === mode}
+                onChange={() => update({ screen: mode })}
+              />
+              {t(`settings.screenModes.${mode}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.screenNote')}</p>
       </section>
     </form>
   );

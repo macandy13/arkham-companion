@@ -3,8 +3,8 @@ import { seatQuickGame } from './fixtures/wizard';
 
 // Journey: in The Untamed Wilds, the Fake Seeker explores the jungle from the Expedition Camp –
 // open the exploration deck from the header and explore for him; the two treacheries he finds
-// first are done by hand, then he finds the Path of Thorns, which the players put on a free place
-// below the camp, and he stands there, the path connected to the camp.
+// first are done by hand, then he finds the Path of Thorns, which waits in its own notice until the
+// players put it on a free place below the camp, and he stands there, the path connected to the camp.
 test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ page }) => {
   await test.step('Start The Untamed Wilds with the Fake Seeker', async () => {
     await page.goto('/#/new');
@@ -48,9 +48,12 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       .click();
   });
 
-  await test.step('He finds the Path of Thorns: put it into play from the slip', async () => {
-    await page.getByText('Fake Seeker found Path of Thorns, to put into play').click();
-    await page.getByRole('button', { name: 'Put into play' }).click();
+  await test.step('He finds the Path of Thorns: put it into play from its notice', async () => {
+    const found = page.getByRole('status', { name: 'Location found' });
+    await expect(found).toHaveText(
+      /Fake Seeker found Path of Thorns: put it into play on the map, then Fake Seeker moves there/,
+    );
+    await found.getByRole('button', { name: 'Put into play' }).click();
     await expect(page.getByRole('status', { name: 'Choose a place on the map' })).toHaveText(
       /Tap the free place where Path of Thorns goes/,
     );
@@ -63,5 +66,6 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
     await expect(page.getByRole('img', { name: 'Expedition Camp – Path of Thorns' })).toHaveCount(
       1,
     );
+    await expect(page.getByRole('status', { name: 'Location found' })).toHaveCount(0);
   });
 });

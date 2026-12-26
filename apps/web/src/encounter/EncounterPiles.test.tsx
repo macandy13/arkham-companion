@@ -293,6 +293,48 @@ describe('EncounterPiles', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('shuffles Rotting Remains and Swarm of Rats from the discard pile into the deck with Ancient Evils and closes the dialog', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withCard(instanceId('ancient_evils'), blankTreachery('Ancient Evils'), {
+          kind: 'encounterDeck',
+        })
+        .withCard(instanceId('rotting_remains'), blankTreachery('Rotting Remains'), {
+          kind: 'encounterDiscard',
+        })
+        .withCard(instanceId('swarm_of_rats'), blankEnemy('Swarm of Rats'), {
+          kind: 'encounterDiscard',
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Encounter discard pile, 2 cards, Rotting Remains on top',
+      }),
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Shuffle the discard pile into the encounter deck' }),
+    );
+    await act(async () => {});
+
+    expect(table.board.encounter.discard).toEqual([]);
+    expect(table.board.encounter.deck.map((card) => card.name).sort()).toEqual([
+      'Ancient Evils',
+      'Rotting Remains',
+      'Swarm of Rats',
+    ]);
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: { kind: 'encounterDeck' } }),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('puts a card from the discard pile into a threat area as one step', async () => {
     const table = PlayTable.start(
       newGame()
@@ -489,6 +531,31 @@ describe('SecondEncounterPiles', () => {
     expect(secondView(table).discard).toEqual([]);
   });
 
+  it('shuffles Ghostly Presence from the Spectral discard pile into the Spectral deck only', async () => {
+    const table = spectralTable();
+    showPiles(table);
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Spectral discard pile, 1 card, Ghostly Presence on top',
+      }),
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Shuffle the Spectral discard pile into the Spectral encounter deck',
+      }),
+    );
+    await act(async () => {});
+
+    expect(secondView(table).discard).toEqual([]);
+    expect(
+      secondView(table)
+        .deck.map((card) => card.name)
+        .sort(),
+    ).toEqual(['Ghostly Presence', 'Grave Light', 'Spectral Mist']);
+    expect(table.board.encounter.deck.map((card) => card.name)).toEqual(['Ancient Evils']);
+  });
+
   it('puts Ghostly Presence from the Spectral discard pile on top of the Spectral encounter deck', async () => {
     const table = spectralTable();
     showPiles(table);
@@ -649,6 +716,60 @@ describe('HeaderPile', () => {
 
     const pile = screen.getByRole('button', { name: 'Victory display, 3 victory points' });
     expect(pile.querySelector('data')?.value).toBe('3');
+  });
+
+  it('opens the victory display on its total, listing the locations without clues it counts', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withLocation(instanceId('parlor'), blankLocation('Parlor', { victory: 1 }), {
+          revealed: true,
+          clues: 0,
+        })
+        .withCard(instanceId('ghoul_priest'), blankEnemy('Ghoul Priest', { victory: 2 }), {
+          kind: 'victoryDisplay',
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Victory display, 3 victory points' }));
+
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Victory display: 3 victory points' }),
+    );
+    expect(
+      within(dialog.getByRole('list', { name: 'Victory display' })).getByRole('button').ariaLabel,
+    ).toBe('Ghoul Priest');
+    const cleared = within(dialog.getByRole('region', { name: 'Locations without clues' }));
+    const parlor = cleared.getByRole('listitem');
+    expect(parlor.textContent).toMatch(/^Parlor/);
+    expect(parlor.querySelector('data')?.value).toBe('1');
+  });
+
+  it('opens the victory display while only a location without clues earns its points', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withLocation(instanceId('parlor'), blankLocation('Parlor', { victory: 1 }), {
+          revealed: true,
+          clues: 0,
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Victory display, 1 victory point' }));
+
+    const dialog = within(screen.getByRole('dialog', { name: 'Victory display: 1 victory point' }));
+    expect(dialog.getByText('No cards')).toBeTruthy();
+    expect(dialog.getByRole('region', { name: 'Locations without clues' })).toBeTruthy();
   });
 
   it('opens the tapped pile in the encounter dialog', () => {

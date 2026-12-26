@@ -6,6 +6,7 @@ import { reminderId, type InstanceId, type InvestigatorId, type ReminderId } fro
 import { activeInvestigator } from './investigators';
 import { isBlankedByReminder, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
+import type { ReminderTrigger } from './reminders_due';
 import type { GameMeta, GameState } from './state';
 
 /** What a reminder sits on: a card in play, an investigator, or the table as a whole. */
@@ -39,6 +40,12 @@ export interface Reminder {
    */
   blank?: true;
   ends: ReminderEnd;
+  /**
+   * When it comes back to the players, who then keep it for the next time, remove it or discard
+   * its card (`reminderDueDecision`, MF.20): "at the end of your turn", "after this enemy
+   * attacks". Absent on a reminder that is only kept in view.
+   */
+  trigger?: ReminderTrigger;
 }
 
 /** A reminder with words, as the players read it (`remindersOn`): every reminder but a blank one. */
@@ -156,7 +163,7 @@ export function withReminderRemoved(meta: GameMeta, id: ReminderId): GameMeta {
  * during it (RR "Lasting Effects").
  */
 export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderAdded[] {
-  const { on, cause, ends } = cmd;
+  const { on, cause, ends, trigger } = cmd;
   const cardId = heldByCard(on);
   if (cardId !== undefined && !isInPlay(state, requireCard(state.cards, cardId)))
     throw new CommandRejected({ code: 'cardNotInPlay', cardId });
@@ -170,7 +177,14 @@ export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderA
   return [
     {
       type: 'ReminderAdded',
-      reminder: { id, on, ...(cause !== undefined && { cause }), text, ends },
+      reminder: {
+        id,
+        on,
+        ...(cause !== undefined && { cause }),
+        text,
+        ends,
+        ...(trigger !== undefined && { trigger }),
+      },
     },
   ];
 }

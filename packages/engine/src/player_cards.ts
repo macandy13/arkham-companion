@@ -55,6 +55,7 @@ export function handleAttachPlayerCard(
   ];
 }
 
-function isPlayerCardStats({ typeCode, encounterCode }: CardStats): boolean {
+/** Whether `card` is a player asset or event: no encounter set (a story asset has one). */
+export function isPlayerCardStats({ typeCode, encounterCode }: CardStats): boolean {
   return (typeCode === 'asset' || typeCode === 'event') && encounterCode === undefined;
 }

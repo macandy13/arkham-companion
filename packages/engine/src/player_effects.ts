@@ -6,6 +6,7 @@ import type {
   Adjustment,
   Advance,
   AttachPlayerCard,
+  PutAssetIntoPlay,
   BlankCard,
   ChangeScenarioCounter,
   DeckNumber,
@@ -46,6 +47,7 @@ import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, Reminder
 import type { Key, KeyPlace } from './keys';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
+import type { ReminderTrigger } from './reminders_due';
 import {
   sealHolderOf,
   type ChaosToken,
@@ -100,20 +102,29 @@ export function blankUntilTurnEnds(card: InstanceId): BlankCard {
 
 /**
  * A reminder the players put on a card, an investigator or the table: `text` (a line of `cause`,
- * or typed words) until it `ends` (`AddReminder`).
+ * or typed words) until it `ends`, coming back at its `trigger` if given (`AddReminder`).
  */
 export function addReminder({
   on,
   text,
   ends,
   cause,
+  trigger,
 }: {
   on: ReminderHolder;
   text: string;
   ends: ReminderEnd;
   cause?: InstanceId;
+  trigger?: ReminderTrigger;
 }): AddReminder {
-  return { type: 'AddReminder', on, text, ends, ...(cause !== undefined && { cause }) };
+  return {
+    type: 'AddReminder',
+    on,
+    text,
+    ends,
+    ...(cause !== undefined && { cause }),
+    ...(trigger !== undefined && { trigger }),
+  };
 }
 
 /** Takes the reminder `id` away (`RemoveReminder`). */
@@ -201,6 +212,11 @@ export function releaseChaosToken(sealed: SealedToken): ReleaseChaosToken {
 /** A player card attached to the card `host` in play, such as a Barricade (`AttachPlayerCard`). */
 export function attachPlayerCard(host: InstanceId, code: CardCode): AttachPlayerCard {
   return { type: 'AttachPlayerCard', hostId: host, code };
+}
+
+/** The player asset `code` goes into the investigator's play area (`PutAssetIntoPlay`). */
+export function putAssetIntoPlay(investigator: InvestigatorId, code: CardCode): PutAssetIntoPlay {
+  return { type: 'PutAssetIntoPlay', investigatorId: investigator, code };
 }
 
 /** The investigator draws the weakness `code` into their threat area (`DrawWeakness`). */

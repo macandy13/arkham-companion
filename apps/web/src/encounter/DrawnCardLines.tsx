@@ -56,9 +56,7 @@ export function DrawnCardLines({
     }
   };
 
-  const lineText = ({ card, drawnFor, exploredBy, place }: DrawnCard): string => {
-    if (exploredBy !== undefined)
-      return t('encounter.explored', { card: card.name, name: nameOf(exploredBy) });
+  const lineText = ({ card, drawnFor, place }: DrawnCard): string => {
     if (drawnFor === undefined)
       return t('encounter.went', { card: card.name, place: describePlace(place) });
     return t('encounter.wentFor', {

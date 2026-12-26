@@ -11,8 +11,10 @@ import {
   type CampaignLog,
   type GameSummary,
   type InterludeDefinition,
+  type InvestigatorCode,
   type PlayedScenario,
   type ScenarioOutcome,
+  type SupplyId,
 } from '@arkham/engine';
 import type { CatalogSource } from '../catalog/useCatalog';
 import type { AppState } from '../state/appStore';
@@ -24,6 +26,7 @@ import {
 } from '../scenarios/scenarioCatalog';
 import { assertNever, range } from '@arkham/util';
 import { useAppBar } from '../screens/AppBar';
+import { AdjustInvestigatorDialog } from './AdjustInvestigatorDialog';
 import { CampaignSheets } from './CampaignSheets';
 import { InterludeDialog } from './InterludeDialog';
 import { NextScenarioDialog } from './NextScenarioDialog';
@@ -58,6 +61,14 @@ export function CampaignScreen({
   const campaignId = toCampaignId(useParams().id ?? '');
   const opened = useStore(store, (s) => s.campaign);
   const written = useStore(store, (s) => s.writtenResolution);
+  // The team member whose column the Adjust dialog corrects, while it is open.
+  const [adjusting, setAdjusting] = useState<InvestigatorCode>();
+  const [correcting, setCorrecting] = useState(false);
+  const [correctionFailed, setCorrectionFailed] = useState(false);
+  const closeAdjust = () => {
+    setAdjusting(undefined);
+    setCorrectionFailed(false);
+  };
   const shown = opened?.campaignId === campaignId ? opened : undefined;
   const entry = shown && findCampaign(shown.log.definitionId);
   const name = shown && (entry ? t(entry.nameKey) : shown.title);
@@ -80,7 +91,8 @@ export function CampaignScreen({
       </p>
     );
   const { log, games } = shown;
-  const supplies = entry?.definition.log.supplies === true;
+  const supplies = entry?.definition.log.supplies ?? [];
+  const adjusted = log.investigators.find((member) => member.code === adjusting);
 
   return (
     <article id="campaign-log" aria-labelledby="campaign-name">
@@ -93,7 +105,12 @@ export function CampaignScreen({
         <h2 id="campaign-investigators-title">{t('campaignLog.investigators')}</h2>
         <ol>
           {log.investigators.map((member) => (
-            <InvestigatorColumn key={member.code} member={member} supplies={supplies} />
+            <InvestigatorColumn
+              key={member.code}
+              member={member}
+              supplies={supplies}
+              onAdjust={() => setAdjusting(member.code)}
+            />
           ))}
           {range(campaign.MAX_TEAM_SIZE - log.investigators.length).map((blank) => (
             <InvestigatorColumn key={blank} supplies={supplies} />
@@ -101,7 +118,20 @@ export function CampaignScreen({
         </ol>
       </section>
       <ScenarioList log={log} />
-      {entry && <CampaignSheets log={log} entry={entry} />}
+      {entry && (
+        <CampaignSheets
+          log={log}
+          entry={entry}
+          busy={correcting}
+          onWrite={(key, value) => {
+            setCorrecting(true);
+            return store
+              .getState()
+              .correctCampaign([campaign.writeStory(key, value)])
+              .finally(() => setCorrecting(false));
+          }}
+        />
+      )}
       <NextStep
         store={store}
         catalog={catalog}
@@ -111,6 +141,28 @@ export function CampaignScreen({
         interlude={shown.interlude}
         storyKey={shown.storyKey}
       />
+      {adjusted && (
+        <AdjustInvestigatorDialog
+          member={adjusted}
+          supplies={supplies}
+          busy={correcting}
+          failed={correctionFailed}
+          onCancel={closeAdjust}
+          onDone={(commands) => {
+            setCorrecting(true);
+            setCorrectionFailed(false);
+            store
+              .getState()
+              .correctCampaign(commands)
+              .then(closeAdjust)
+              .catch((error: unknown) => {
+                console.warn('The corrections could not be written into the log.', error);
+                setCorrectionFailed(true);
+              })
+              .finally(() => setCorrecting(false));
+          }}
+        />
+      )}
       {written?.campaignId === campaignId && (
         <ResolutionUndo
           kind={written.kind}
@@ -180,14 +232,18 @@ function CampaignOver({
  * `member` only the printed labels show, like a seat on the sheet no one has taken yet; such a
  * seat is marked `data-seat="empty"`, so the phone, which stacks the columns, can leave it out.
  * A campaign with `supplies` adds the Supplies field: what the investigator still carries, a
- * supply taken more than once with its count.
+ * supply taken more than once with its count. A pen beside the name opens the Adjust dialog
+ * (`onAdjust`, `AdjustInvestigatorDialog`).
  */
 export function InvestigatorColumn({
   member,
   supplies,
+  onAdjust,
 }: {
   readonly member?: CampaignInvestigator;
-  readonly supplies: boolean;
+  /** The campaign's supplies (`CampaignLogLayout.supplies`); none leaves the field out. */
+  readonly supplies: readonly SupplyId[];
+  readonly onAdjust?: () => void;
 }) {
   const { t } = useTranslation();
   const carried = Object.entries(member?.supplies ?? {}).flatMap(([supply, count = 0]) =>
@@ -200,6 +256,15 @@ export function InvestigatorColumn({
         <dt>{t('campaignLog.investigator')}</dt>
         <dd>
           {member?.name}
+          {member && onAdjust && (
+            <button
+              type="button"
+              data-icon="rename"
+              aria-label={t('adjustLog.open', { name: member.name })}
+              title={t('adjustLog.open', { name: member.name })}
+              onClick={onAdjust}
+            />
+          )}
           {member && member.fate !== 'alive' && <em>{t(`campaignLog.fate.${member.fate}`)}</em>}
         </dd>
         <dt>{t('campaignLog.unspentXp')}</dt>
@@ -238,7 +303,7 @@ export function InvestigatorColumn({
         </dd>
         <dt>{t('campaignLog.earnedCards')}</dt>
         <dd>{member?.earnedCards.map(scenarioCardName).join(', ')}</dd>
-        {supplies && (
+        {supplies.length > 0 && (
           <>
             <dt>{t('campaignLog.supplies')}</dt>
             <dd>{carried.join(', ')}</dd>

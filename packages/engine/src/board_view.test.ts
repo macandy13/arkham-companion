@@ -65,6 +65,9 @@ import {
   type ChaosToken,
   scenarioDeck,
   scenarioDeckName,
+  explore,
+  explorationDeck,
+  placeLocation,
   placeTokens,
   type ScenarioTokenKind,
 } from './index';
@@ -1513,6 +1516,7 @@ describe('encounter piles', () => {
         { id: 'lower_discard', code: 'lower_discard', name: 'lower_discard', type: 'enemy' },
       ],
       setAside: [{ id: 'lita', code: 'lita', name: 'lita', type: 'asset' }],
+      explored: [],
       victoryDisplay: [
         {
           id: 'ghoul_priest',
@@ -1522,6 +1526,7 @@ describe('encounter piles', () => {
           victory: 2,
         },
       ],
+      clearedLocations: [],
       beneathAct: [],
       nextToAct: [],
       nextToAgenda: [
@@ -1539,12 +1544,49 @@ describe('encounter piles', () => {
       deck: [],
       discard: [],
       setAside: [],
+      explored: [],
       victoryDisplay: [],
+      clearedLocations: [],
       beneathAct: [],
       nextToAct: [],
       nextToAgenda: [],
       scenarioDecks: [],
     });
+  });
+
+  it('lists a location an Explore set aside with its explorer, until the players place it', () => {
+    const camp = instanceId('expedition_camp');
+    const alice = investigatorId('alice');
+    const { context, state } = newGame()
+      .withLocation(
+        camp,
+        blankLocation('expedition_camp', { symbol: 'square', connectsTo: ['circle'] }),
+        { revealed: true },
+      )
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withCard(instanceId('lita'), blankAsset('lita'), { kind: 'setAside' })
+      .withCard(
+        instanceId('river_canyon'),
+        blankLocation('river_canyon', { symbol: 'circle' }),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const found = stateAfter(context, state, explore(alice, explorationDeck));
+    const placed = stateAfter(
+      context,
+      found,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
+
+    expect(boardView(context, found).encounter.explored).toEqual([
+      {
+        card: { id: 'river_canyon', code: 'river_canyon', name: 'river_canyon', type: 'location' },
+        explorer: 'alice',
+      },
+    ]);
+    expect(boardView(context, placed).encounter.explored).toEqual([]);
   });
 
   it('lists the decks the scenario declares in its order, an empty one too, then any other deck holding cards', () => {
@@ -1590,6 +1632,20 @@ describe('victoryPoints', () => {
       .start();
 
     expect(boardView(context, state).victoryPoints).toBe(3);
+  });
+
+  it('lists the cleared locations beside the victory display, which they join at the end', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study', { victory: 1 }), { revealed: true, clues: 2 })
+      .withLocation(instanceId('parlor'), blankLocation('parlor', { victory: 1 }), {
+        revealed: true,
+        clues: 0,
+      })
+      .start();
+
+    expect(boardView(context, state).encounter.clearedLocations).toEqual([
+      { id: 'parlor', code: 'parlor', name: 'parlor', type: 'location', victory: 1 },
+    ]);
   });
 });
 

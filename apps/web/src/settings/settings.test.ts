@@ -25,6 +25,7 @@ describe('settings storage', () => {
       enemyTokens: 'initials',
       chaosDraw: 'table',
       reliance: 'auto',
+      screen: 'deviceTimeout',
     } as const;
 
     saveSettings(settings);
@@ -62,6 +63,7 @@ describe('settings storage', () => {
         enemyTokens: 'initials',
         chaosDraw: 'nobody',
         reliance: 'telepathy',
+        screen: 'blank',
       }),
     );
 

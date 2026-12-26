@@ -15,6 +15,7 @@ import type {
   StageDeck,
   SpawnEnemy,
   ShuffleEncounterDeck,
+  ShuffleEncounterDiscard,
   RequestDecision,
   MoveTokens,
   PlaceBreachesAtRandom,
@@ -1754,9 +1755,17 @@ export function shuffleEncounterTopInto(deck: ScenarioDeck, count: number): Abil
   );
 }
 
-/** "Shuffle the encounter discard pile into the encounter deck". */
-export function shuffleEncounterDiscard(): AbilityEffect {
-  return { type: 'ShuffleEncounterDiscard' };
+/**
+ * "Shuffle the encounter discard pile into the encounter deck": the standard pair, or with `deck`
+ * a scenario's second encounter deck and its own discard pile. The players also do it by hand from
+ * the discard pile's dialog, for a card effect the engine leaves to them.
+ */
+export function shuffleEncounterDiscard(
+  deck?: EncounterDeckName,
+): ShuffleEncounterDiscard & AbilityEffect {
+  return deck === undefined
+    ? { type: 'ShuffleEncounterDiscard' }
+    : { type: 'ShuffleEncounterDiscard', deck };
 }
 
 /**
@@ -2297,6 +2306,21 @@ export function putLocationIntoPlay(
       from: onlyCopy(other),
       to: location,
     })),
+  ];
+}
+
+/**
+ * "Revelation – Put The Hidden Chamber into play. The Hidden Chamber and the location from which
+ * it was drawn are connected to one another" (Blood on the Altar): the drawn location joins map
+ * `mapId` face up, as it was drawn, connected both ways to the drawer's location. That is the
+ * location it was drawn from beneath, as only a location's own ability draws the card beneath it,
+ * and that only for an investigator there. Spread it into the ability:
+ * `whenRevealed(...putIntoPlayConnectedToYourLocation(village))`.
+ */
+export function putIntoPlayConnectedToYourLocation(mapId: MapId): AbilityEffect[] {
+  return [
+    { type: 'PutLocationIntoPlay', locationId: self(), mapId },
+    { type: 'AddConnection', mapId, from: yourLocation(), to: self() },
   ];
 }
 
