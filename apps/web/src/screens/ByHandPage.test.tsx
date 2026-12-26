@@ -3,14 +3,15 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { toCardCode } from '@arkham/carddata';
 import {
+  blankAgenda,
   blankLocation,
   blankPlayerAsset,
   blankTreachery,
   cardCode,
   encounterDeck,
+  fixed,
   instanceId,
   investigatorId,
-  fixed,
   newGame,
   PlayTable,
   putAssetIntoPlay,
@@ -23,6 +24,7 @@ import type { MapPick } from '../state/appStore';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { DecisionDialog } from './DecisionDialog';
 
+const midnight = instanceId('midnight');
 const study = instanceId('study');
 const fog = instanceId('fog');
 const alder = investigatorId('alder');
@@ -33,19 +35,23 @@ const fogText = 'Attached location gets +2 shroud.';
  * Alder in the study has drawn Whispering Fog, a treachery the game runs no rules of, marked with
  * the places it usually goes (`usualPlaces`, none by default), the tests its revelation asks
  * for (`revelationTests`, none by default) and the damage and horror it deals
- * (`revelationWounds`, none by default).
+ * (`revelationWounds`, none by default) and the doom it places (`revelationDoom`, none by default).
+ * The agenda in play is Midnight.
  */
 const fogDrawn = ({
   usualPlaces,
   revelationTests,
   revelationWounds,
+  revelationDoom,
 }: {
   usualPlaces?: UsualPlaces;
   revelationTests?: CardStats['revelationTests'];
   revelationWounds?: CardStats['revelationWounds'];
+  revelationDoom?: CardStats['revelationDoom'];
 } = {}) => {
   const table = PlayTable.start(
     newGame()
+      .withAgenda(midnight, blankAgenda('Midnight', fixed(5)))
       .withLocation(study, blankLocation('Study'), { revealed: true })
       .withInvestigator(alder, { name: 'Alder', locationId: study })
       .withCard(
@@ -55,6 +61,7 @@ const fogDrawn = ({
           ...(usualPlaces ? { usualPlaces } : {}),
           ...(revelationTests ? { revelationTests } : {}),
           ...(revelationWounds ? { revelationWounds } : {}),
+          ...(revelationDoom ? { revelationDoom } : {}),
         }),
         encounterDeck,
       ),
@@ -258,6 +265,31 @@ describe('ByHandPage', () => {
       .getAllByRole('button')
       .map((button) => button.getAttribute('aria-label'))
       .filter((name) => name?.startsWith('Alder takes'));
+    expect(offered).toEqual(taps);
+  });
+
+  it('places the 1 doom Whispering Fog puts on the agenda Midnight on one tap', async () => {
+    const table = fogDrawn({ revelationDoom: [{ doom: 1, on: 'agenda' }] });
+    renderFirstDecision(table);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Place 1 doom on Midnight' }));
+
+    await waitFor(() => expect(table.board.agenda?.doom).toBe(1));
+    expect(table.board.decisions).toHaveLength(1);
+  });
+
+  it.each<{ doom: CardStats['revelationDoom']; taps: string[] }>([
+    { doom: undefined, taps: ['Place 1 doom on Midnight'] },
+    { doom: [], taps: [] },
+    { doom: [{ doom: 2, on: 'location' }], taps: ['Place 2 doom on Study'] },
+  ])('offers $taps for Whispering Fog placing $doom', ({ doom, taps }) => {
+    renderFirstDecision(fogDrawn(doom === undefined ? {} : { revelationDoom: doom }));
+
+    const adjust = screen.getByRole('region', { name: 'Adjust' });
+    const offered = within(adjust)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'))
+      .filter((name) => name?.startsWith('Place '));
     expect(offered).toEqual(taps);
   });
 

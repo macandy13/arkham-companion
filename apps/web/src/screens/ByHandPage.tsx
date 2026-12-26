@@ -4,9 +4,11 @@ import type { TFunction } from 'i18next';
 import { matchingFirst } from '@arkham/util';
 import {
   woundsByHand,
+  placeTokens,
   type BoardView,
   type DecisionView,
   type InvestigatorView,
+  type RevelationDoom,
   type RevelationTest,
   type RevelationWounds,
 } from '@arkham/engine';
@@ -29,8 +31,9 @@ import { usePlay } from './PlayContext';
  * investigator who drew it named in the kicker above, and the by-hand steps the engine accepts
  * while it waits, in the Adjust group: first the skill tests its revelation asks for, each one tap
  * into the drawer's skill test calculator (`UsualTests`), the damage and horror it deals, each one
- * tap onto the drawer (`UsualWounds`), then a treachery's usual moves, each one tap
- * (`UsualMoves`), then Move to… (every place, these too; a tap discards it) and Remind, which asks
+ * tap onto the drawer (`UsualWounds`), the doom it places on the agenda or the drawer's location,
+ * each one tap (`UsualDoom`), then a treachery's usual moves, each one tap (`UsualMoves`), then
+ * Move to… (every place, these too; a tap discards it) and Remind, which asks
  * where the reminder goes, since the card itself leaves play once done (`byHandHolders`). Done,
  * the brass primary, answers the decision: the game places a card still where it was drawn
  * (discarded) and goes on. Undo takes back the last step, as on every decision page.
@@ -58,6 +61,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
           <ActionGroup title={t('cardActions.adjust')}>
             {drawer && <UsualTests board={board} card={card} drawer={drawer} />}
             {drawer && <UsualWounds board={board} card={card} drawer={drawer} />}
+            <UsualDoom board={board} card={card} drawer={drawer} />
             <UsualMoves board={board} card={card} drawer={drawer} />
             <MoveToAction board={board} card={card} />
             <RemindAction board={board} card={card} holders={byHandHolders(t, board, drawer)} />
@@ -248,6 +252,48 @@ const UNREAD_CARD_WOUNDS: readonly RevelationWounds[] = [
   { damage: 1, horror: 0 },
   { damage: 0, horror: 1 },
 ];
+
+/**
+ * The doom the drawn card's revelation places, one tap each: on the first agenda deck's current
+ * agenda, or on the drawer's location (`placeTokens`, as a card effect places it). The card says
+ * which (`CardFaceView.revelationDoom`, read from its printed text when it was entered): none for
+ * a card that places none there, and 1 doom on the agenda for one nobody read. A place the board
+ * lacks (no agenda, a drawer at no location) offers nothing.
+ */
+function UsualDoom({
+  board,
+  card,
+  drawer,
+}: {
+  board: BoardView;
+  card: NonNullable<DecisionView['card']>;
+  drawer: InvestigatorView | undefined;
+}) {
+  const { t } = useTranslation();
+  const { actions, busy } = usePlay();
+  const targetOf = (on: RevelationDoom['on']) => {
+    if (on === 'agenda') return board.agenda && { id: board.agenda.id, name: board.agenda.name };
+    const location = drawer && board.locationOf(drawer.id);
+    return location && { id: location, name: board.cardFace(location).name };
+  };
+  return (card.revelationDoom ?? UNREAD_CARD_DOOM).flatMap(({ doom, on }) => {
+    const target = targetOf(on);
+    if (!target) return [];
+    return [
+      <ActionButton
+        key={`${doom}:${on}`}
+        icon="doom"
+        caption={t('decision.doomCaption', { count: doom })}
+        name={t('decision.doomName', { count: doom, target: target.name })}
+        disabled={busy}
+        onClick={() => void actions.perform(placeTokens(target.id, 'doom', doom))}
+      />,
+    ];
+  });
+}
+
+/** The doom offered for a card nobody read (`CardStats.revelationDoom` absent): 1 on the agenda. */
+const UNREAD_CARD_DOOM: readonly RevelationDoom[] = [{ doom: 1, on: 'agenda' }];
 
 /** "1 damage", "2 direct horror", "1 damage and 1 horror": the wounds as the card words them. */
 function woundsText(t: TFunction, { damage, horror, direct }: RevelationWounds): string {

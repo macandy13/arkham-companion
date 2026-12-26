@@ -1522,6 +1522,8 @@ export const appTexts = {
     woundsBoth: '{{damage}} und {{horror}}',
     woundsBothCaption: '{{damage}} + {{horror}}',
     woundsName: '{{investigator}} nimmt {{wounds}}',
+    doomCaption: '{{count}} Verderben',
+    doomName: '{{count}} Verderben auf {{target}} legen',
     byHandHint: 'Die App führt diese Karte nicht aus.',
     agendaReverseSide: 'Die Agenda {{card}} rückt vor',
     actReverseSide: 'Der Akt {{card}} rückt vor',

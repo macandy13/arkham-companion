@@ -1508,6 +1508,8 @@ export const appTexts = {
     woundsBoth: '{{damage}} and {{horror}}',
     woundsBothCaption: '{{damage}} + {{horror}}',
     woundsName: '{{investigator}} takes {{wounds}}',
+    doomCaption: '{{count}} doom',
+    doomName: 'Place {{count}} doom on {{target}}',
     byHandHint: 'The app doesn’t run this card.',
     agendaReverseSide: 'The agenda {{card}} advances',
     actReverseSide: 'The act {{card}} advances',

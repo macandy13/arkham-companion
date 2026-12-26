@@ -58,6 +58,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   afflicted.treachery({
     code: '13095',
@@ -68,6 +69,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [{ damage: 1, horror: 1 }],
+    revelationDoom: [],
   }),
   afflicted.treachery({
     code: '13096',
@@ -78,6 +80,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
     revelationWounds: [{ damage: 0, horror: 1 }],
+    revelationDoom: [],
   }),
   agents.enemy({
     code: codes.spawnOfZburamoarte,
@@ -101,6 +104,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   bloodBlight.treachery({
     code: '13099',
@@ -111,6 +115,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   bloodBlight.treachery({
     code: '13100',
@@ -121,6 +126,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 2 }],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   setBuilders(sets.bloodMoon).treachery({
     code: '13101',
@@ -132,6 +138,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [{ damage: 0, horror: 2 }],
+    revelationDoom: [],
   }),
   childrenOfBlood.enemy({
     code: '13103',
@@ -154,6 +161,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 3 }],
     revelationWounds: [{ damage: 1, horror: 0 }],
+    revelationDoom: [],
   }),
   hunted.treachery({
     code: '13106',
@@ -164,6 +172,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 4 }],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   hunted.treachery({
     code: '13107',
@@ -174,6 +183,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 4 }],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   setBuilders(sets.misinformation).treachery({
     code: '13108',
@@ -184,6 +194,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'intellect', difficulty: 3 }],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   setBuilders(sets.mongrels).enemy({
     code: '13109',
@@ -218,6 +229,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
     revelationWounds: [{ damage: 0, horror: 2 }],
+    revelationDoom: [],
   }),
   setBuilders(sets.vermin).enemy({
     code: '13117',
@@ -240,6 +252,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
 ];
 

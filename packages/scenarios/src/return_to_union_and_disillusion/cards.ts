@@ -84,6 +84,7 @@ export const returnToUnionAndDisillusionCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
     traits: ['Curse', 'Hex'],
     quantity: 2,
   }),
