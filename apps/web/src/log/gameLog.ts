@@ -3,6 +3,7 @@ import type {
   CardCode,
   CardMoved,
   ChangeCause,
+  DecisionId,
   EngineContext,
   Event,
   GameState,
@@ -244,6 +245,30 @@ export function automaticChanges(
     (line) => !TOLD_ELSEWHERE.has(line.event),
   );
   return lines.length === 0 ? undefined : { step: last.key, lines };
+}
+
+/**
+ * What the game did by itself in the step that asked the decision `decision` (an advancing card's
+ * reverse side, `ReverseSidePage`), however many by-hand steps the players took since while it
+ * waits: `automaticChanges` of the log up to the event that requested it, every kind of change
+ * whatever the players' `reliance`, as the page tells the players what is left for them to do, not
+ * which notices they want. `undefined` when the step changed nothing by itself, or the log holds no
+ * such request.
+ */
+export function changesAsking(
+  t: TFunction,
+  ctx: EngineContext,
+  state: GameState,
+  entries: readonly LoggedEvent[],
+  decision: DecisionId,
+): AutomaticChanges | undefined {
+  for (let index = entries.length - 1; index >= 0; index--) {
+    const event = entries[index]?.event;
+    if (event?.type === 'DecisionRequested' && event.decision.id === decision) {
+      return automaticChanges(t, ctx, state, entries.slice(0, index + 1), 'display');
+    }
+  }
+  return undefined;
 }
 
 /** Who did what `event` tells: the enemy that engaged or attacked, else the investigator it names. */

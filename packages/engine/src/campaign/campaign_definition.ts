@@ -1,5 +1,11 @@
 import type { ChaosToken, Difficulty } from '../state';
-import type { CampaignDefinitionId, CampaignId, InvestigatorCode, ScenarioId } from '../ids';
+import type {
+  CampaignDefinitionId,
+  CampaignId,
+  InvestigatorCode,
+  ScenarioId,
+  SupplyId,
+} from '../ids';
 import type { StartCampaign } from './campaign_commands';
 import type { InterludeDefinition } from './interlude';
 
@@ -45,10 +51,11 @@ export interface CampaignLogLayout {
   /** The campaign's own sheets, in reading order. */
   readonly sheets: readonly LogSheet[];
   /**
-   * Each investigator's column has a Supplies field (The Forgotten Age), listing what they carry
-   * (`CampaignInvestigator.supplies`); a campaign without supplies leaves it out.
+   * The campaign's supplies (The Forgotten Age), in the guide's order: each investigator's column
+   * has a Supplies field listing what they carry (`CampaignInvestigator.supplies`), and the log
+   * page's Adjust dialog offers each of them. A campaign without supplies leaves it out.
    */
-  readonly supplies?: true;
+  readonly supplies?: readonly SupplyId[];
 }
 
 /**

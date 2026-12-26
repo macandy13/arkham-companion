@@ -54,30 +54,38 @@
 
 /*
  * A stepper: its label (with what it stands for under it), then − its number +; also the supply
- * shop's in an interlude (SupplyShopPicker).
+ * shop's in an interlude (SupplyShopPicker) and the campaign log's Adjust dialog
+ * (AdjustInvestigatorDialog).
  */
-:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] {
+:is(#board dialog[data-shell], #interlude, #adjust-investigator) section[data-part='stepper'] {
   display: flex;
   gap: var(--space-2);
   align-items: center;
 }
 
-:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > p {
+:is(#board dialog[data-shell], #interlude, #adjust-investigator) section[data-part='stepper'] > p {
   display: grid;
   flex: 1;
   margin: 0;
 }
 
-:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > p > span {
+:is(#board dialog[data-shell], #interlude, #adjust-investigator)
+  section[data-part='stepper']
+  > p
+  > span {
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
 
-:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > button {
+:is(#board dialog[data-shell], #interlude, #adjust-investigator)
+  section[data-part='stepper']
+  > button {
   border-radius: var(--radius-round);
 }
 
-:is(#board dialog[data-shell], #interlude) section[data-part='stepper'] > data {
+:is(#board dialog[data-shell], #interlude, #adjust-investigator)
+  section[data-part='stepper']
+  > data {
   min-width: var(--button-compact);
   font-family: var(--font-family-print);
   font-size: var(--font-size-title);
