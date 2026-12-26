@@ -49,10 +49,17 @@ import {
   trait,
   type Trait,
 } from './cards';
-import { dependsOnMargin, sameDecider } from './decisions';
+import { dependsOnMargin, readsMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
 import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './commands';
-import { agendaThreshold, doomInPlay, doomTowards, hasActiveAbilities, isInPlay } from './doom';
+import {
+  agendaThreshold,
+  doomInPlay,
+  doomTowards,
+  hasActiveAbilities,
+  isBlank,
+  isInPlay,
+} from './doom';
 import { changesGameState, handle } from './handle';
 import { advanceTargets, resetTargets } from './handle_scenario';
 import { isInvestigatorScope } from './scopes';
@@ -97,7 +104,6 @@ import {
   currentCard,
   currentCards,
   locationOfCard,
-  isBlank,
   requireCard,
   scenarioDecksOf,
   traitsOf,
@@ -133,6 +139,7 @@ import {
   type SkillTestInput,
 } from './skill_modifiers';
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
+import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
 import { victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
@@ -570,8 +577,8 @@ export interface AgendaView {
   doomCounted: number;
   threshold?: number;
   /**
-   * Set when something else takes its doom (`CardStats.doomInstead`): the mythos phase places
-   * breaches, not doom, on The Chariot · VII.
+   * Set when something else takes its doom (`CardStats.doomInstead`): The Chariot · VII
+   * (In the Clutches of Chaos), where the mythos phase places breaches on random locations instead.
    */
   doomInstead?: true;
   /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */
@@ -669,6 +676,12 @@ export interface DecisionView extends ChoiceView {
    */
   asksMargin?: readonly SkillTestOutcome[];
   /**
+   * By option name, the clues an option spends as a group whose split the players choose
+   * (`DecisionOption.splitsClues`; In the Clutches of Chaos's acts 1, spent as soon as held): the
+   * screen asks who pays (`BoardView.cluePayers`) and answers with that `spend`.
+   */
+  splitsClues?: Readonly<Record<string, number>>;
+  /**
    * By option name, the choice that option asks right after it is picked (`followUpChoice`: a
    * failed test's "you must either …"), so the dialog offers it under the option.
    */
@@ -711,6 +724,12 @@ export interface ChoiceView {
    * carries them as `ResolveDecision.amount` and `amounts`.
    */
   counts?: Record<string, DecisionCounts>;
+  /**
+   * The most an option's named counts may add up to, by option name (`DecisionOption.amountsAtMost`:
+   * damage and horror divided from one total), so the screen stops raising one where the others
+   * leave nothing more.
+   */
+  countsAtMost?: Record<string, number>;
 }
 
 /**
@@ -818,6 +837,13 @@ export interface ReferenceView {
 /** One symbol token's row on the reference card: its printed modifier, if any, and its effect text's key. */
 export interface ReferenceRowView extends SymbolTokenEffect {
   token: SymbolToken;
+  /**
+   * The token's effect reads how much the test failed by ("For each point you fail by", the
+   * tablet of In the Clutches of Chaos), so an answer of fail after a draw of it in the app needs
+   * the margin, even where the draw suggested a pass (`DecisionView.asksMargin` only knows the
+   * options' own effects).
+   */
+  failMarginMatters?: true;
 }
 
 /**
@@ -1368,7 +1394,10 @@ export class BoardView {
       side,
       rows: SYMBOL_TOKENS.flatMap((token) => {
         const effect = effects[token];
-        return effect ? [{ token, ...effect }] : [];
+        if (!effect) return [];
+        return [
+          { token, ...effect, ...(failMarginMatters(effect) ? { failMarginMatters: true } : {}) },
+        ];
       }),
     };
   }
@@ -1411,7 +1440,7 @@ export class BoardView {
    * A skill test the players take at the table outside any decision, such as one a player card
    * asks for: the investigator's skill against the `test`'s difficulty, with the players'
    * `input` (their modifier and the tokens they drew), as `skillTestSuggestion` computes it at
-   * their location, about `subject` for a basic action's test (`DecisionView.testSubject`: the
+   * their location on the board as the drawn tokens' effects leave it (`boardAsRevealed`), about `subject` for a basic action's test (`DecisionView.testSubject`: the
    * Hunting Nightgaunt evaded). Nothing is played: the game does not change.
    */
   skillTest(
@@ -1420,12 +1449,9 @@ export class BoardView {
     input: SkillTestInput = {},
     subject?: InstanceId,
   ): SkillTestSuggestion {
-    return skillTestSuggestion(
-      this.ctx,
-      this.state,
-      this.testContext(investigator, test, subject),
-      input,
-    );
+    const context = this.testContext(investigator, test, subject);
+    const board = boardAsRevealed(this.ctx, this.state, context, input.tokens ?? []);
+    return skillTestSuggestion(this.ctx, board, context, input);
   }
 
   /**
@@ -1730,7 +1756,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(backImageSrc === undefined ? {} : { backImage: backImageSrc }),
     ...(encounterCode === undefined ? {} : { encounterSet: encounterCode }),
-    ...(isBlank(state, card) ? { blank: true as const } : {}),
+    ...(isBlank(ctx, state, card) ? { blank: true as const } : {}),
     ...(card.exhausted ? { exhausted: true as const } : {}),
     ...(card.owner === undefined ? {} : { owner: card.owner }),
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
@@ -1787,7 +1813,7 @@ function hostChangesOf(
       }
     },
   );
-  const triggers = hasActiveAbilities(state, card)
+  const triggers = hasActiveAbilities(ctx, state, card)
     ? (cardStats(ctx.cards, card.code).abilities ?? []).flatMap((ability): HostChange[] => {
         const summary = triggerSummary(ability, 'attachment');
         return summary ? [{ kind: 'trigger', ...summary }] : [];
@@ -1943,11 +1969,12 @@ function otherTokens(
 
 /** The pills for a location's own triggered abilities (`LocationView.triggers`). */
 function locationTriggers(
+  ctx: EngineContext,
   state: GameState,
   location: CardInstance,
   stats: CardStats,
 ): TriggerSummary[] {
-  return hasActiveAbilities(state, location)
+  return hasActiveAbilities(ctx, state, location)
     ? (stats.abilities ?? []).flatMap((ability) => triggerSummary(ability, 'location') ?? [])
     : [];
 }
@@ -1979,7 +2006,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
           printedClues: clues ?? NO_CLUES,
           clueValue: resolveValue(clues ?? NO_CLUES, state.meta.playerCount),
           ...listIfAny('printedActions', printedActions(actions ?? [])),
-          ...listIfAny('triggers', locationTriggers(state, location, stats)),
+          ...listIfAny('triggers', locationTriggers(ctx, state, location, stats)),
           ...(victory === undefined ? {} : { victory }),
         }
       : { revealed: false as const }),
@@ -2182,6 +2209,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...(decision.skillTest?.action && decision.subject ? { testSubject: decision.subject } : {}),
     ...(decision.skillTest?.action === undefined ? {} : { action: decision.skillTest.action }),
     ...withAsksMargin(ctx, state, decision),
+    ...withClueSplits(state, decision),
     ...choiceView(decision),
     ...(Object.keys(followUps).length > 0 ? { followUps } : {}),
     ...recordIfAny('locations', locations),
@@ -2251,6 +2279,11 @@ function choiceView(decision: Decision): ChoiceView {
       return Object.keys(ranges).length > 0 ? [[optionName(option), ranges]] : [];
     }),
   );
+  const countsAtMost = Object.fromEntries(
+    decision.options.flatMap((option) =>
+      option.amountsAtMost === undefined ? [] : [[optionName(option), option.amountsAtMost]],
+    ),
+  );
   const labels = Object.fromEntries(
     decision.options.flatMap((option) => {
       const name = optionName(option);
@@ -2262,6 +2295,7 @@ function choiceView(decision: Decision): ChoiceView {
     options: decision.options.map(optionName),
     ...(Object.keys(labels).length > 0 ? { labels } : {}),
     ...(Object.keys(counts).length > 0 ? { counts } : {}),
+    ...(Object.keys(countsAtMost).length > 0 ? { countsAtMost } : {}),
   };
 }
 
@@ -2345,6 +2379,28 @@ function dueAttacks(ctx: EngineContext, state: GameState): DueAttackView[] {
     enemy: cardNameOf(ctx, requireCard(state.cards, attack.enemyId)),
     investigator: attack.investigatorId,
   }));
+}
+
+/** Whether a symbol token's effect reads the test's margin (`ReferenceRowView.failMarginMatters`). */
+function failMarginMatters(effect: SymbolTokenEffect): boolean {
+  return (effect.effects ?? []).some(({ effects }) => readsMargin(effects));
+}
+
+/**
+ * `DecisionView.splitsClues` of `decision`: each option that splits a group clue spend, with the
+ * clues it spends; left out when none does.
+ */
+function withClueSplits(
+  state: GameState,
+  decision: Decision,
+): { splitsClues?: Readonly<Record<string, number>> } {
+  const splits = decision.options.flatMap((option) => {
+    const spend = option.commands.find((command) => command.type === 'SpendCluesAsGroup');
+    return option.splitsClues && spend?.type === 'SpendCluesAsGroup'
+      ? [[optionName(option), resolveValue(spend.amount, state.meta.playerCount)] as const]
+      : [];
+  });
+  return splits.length > 0 ? { splitsClues: Object.fromEntries(splits) } : {};
 }
 
 /**

@@ -77,6 +77,8 @@ export type Rejection =
   | { code: 'cosmosPositionRefused'; cardId: InstanceId; nextTo?: InstanceId; at?: GridCell }
   /** A setup step refers to `cardCode`, but no earlier step created an instance of it. */
   | { code: 'setupTargetNotFound'; cardCode: CardCode }
+  /** A setup step names cell `at` of map `mapId`, but no earlier step drew a location there. */
+  | { code: 'setupCellEmpty'; mapId: MapId; at: GridCell }
   /** A setup step refers to `cardCode`, but several instances of it exist. */
   | { code: 'setupTargetAmbiguous'; cardCode: CardCode }
   /** A `dealBeneath` setup step deals `cards` cards beneath `locations` locations, one each. */
@@ -218,6 +220,8 @@ export type Rejection =
   | { code: 'notEngaged'; cardId: InstanceId }
   /** `GainSurge` for a card that is not a drawn card resolving. */
   | { code: 'notResolving'; cardId: InstanceId }
+  /** `ResolveRevelationOf` for a drawn card resolving, whose revelation `ResolveRevelation` answers. */
+  | { code: 'resolvingRevelation'; cardId: InstanceId }
   /**
    * `BlankCard` for a card that is not in play, whose text box has nothing to blank, or
    * `ExhaustCard`/`ReadyCard` for one out of play, or `AddReminder` on one, where the reminder
@@ -346,6 +350,8 @@ export type Rejection =
   | { code: 'amountNotAdjustable'; decisionId: DecisionId; optionId: string; name?: NamedAmount }
   /** `ResolveDecision` with a `margin` for a decision that is not a skill test. */
   | { code: 'marginNotApplicable'; decisionId: DecisionId }
+  /** `ResolveDecision.spend` for an option whose clues are not split (`DecisionOption.splitsClues`). */
+  | { code: 'clueSplitNotAsked'; decisionId: DecisionId; optionId: string }
   /** `ResolveDecision` with a `margin` that is not a whole number of 0 or more. */
   | { code: 'invalidMargin'; decisionId: DecisionId; margin: number }
   /** `ForEachPoint` or `ByMargin` outside a skill test's outcome, where no answer gives a margin. */
@@ -484,6 +490,8 @@ function describe(r: Rejection): string {
       }`;
     case 'setupTargetNotFound':
       return `setup refers to ${r.cardCode}, but no such card is available`;
+    case 'setupCellEmpty':
+      return `setup names cell ${r.at.column}, ${r.at.row} of map ${r.mapId}, where no location is`;
     case 'setupTargetAmbiguous':
       return `setup refers to ${r.cardCode}, which exists more than once`;
     case 'setupDeckTooSmall':
@@ -621,6 +629,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} is not engaged`;
     case 'notResolving':
       return `${r.cardId} is not a drawn card resolving`;
+    case 'resolvingRevelation':
+      return `${r.cardId} is a drawn card resolving; answer its own revelation`;
     case 'aloofNotEngaged':
       return `${r.cardId} is aloof and must be engaged before it can be attacked`;
     case 'locationUnrevealed':
@@ -695,6 +705,8 @@ function describe(r: Rejection): string {
       return `damage and horror to divide must be a whole number of 0 or more, got ${r.total}`;
     case 'amountsAboveTotal':
       return `the counts of option ${r.optionId} of decision ${r.decisionId} add up to ${r.total}, more than ${r.max}`;
+    case 'clueSplitNotAsked':
+      return `option ${r.optionId} of decision ${r.decisionId} spends no clues as a group and takes no split`;
     case 'marginNotApplicable':
       return `decision ${r.decisionId} is not a skill test and takes no margin`;
     case 'invalidMargin':

@@ -40,6 +40,7 @@ import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_masks/cards';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
 import { DUNWICH_SETS, dunwichEncounterCardDefs } from '../the_dunwich_legacy/encounter_sets';
+import { dunwichStoryCardDefs } from '../the_dunwich_legacy/story_cards';
 
 /**
  * ArkhamDB encounter set codes of Extracurricular Activity, The Dunwich Legacy's Scenario I-A:
@@ -441,12 +442,14 @@ const extracurricularActivityOwnCardDefs: readonly CardStats[] = [
 ];
 
 /**
- * Every card the scenario plays with: its own, the shared Dunwich sets, and Ancient Evils, Locked
+ * Every card the scenario plays with: its own, the shared Dunwich sets, the campaign's story
+ * assets (so the log can name them), and Ancient Evils, Locked
  * Doors and Agents of Yog-Sothoth as the Core Set's scenarios play them.
  */
 export const extracurricularActivityCardDefs: readonly CardStats[] = [
   ...extracurricularActivityOwnCardDefs,
   ...dunwichEncounterCardDefs,
+  ...dunwichStoryCardDefs,
   ...theGatheringCardDefs.filter((card) => card.encounterCode === sets.ancientEvils),
   ...theMidnightMasksCardDefs.filter((card) => card.encounterCode === sets.lockedDoors),
   ...theDevourerBelowCardDefs.filter((card) => card.encounterCode === sets.agentsOfYogSothoth),

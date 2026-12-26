@@ -455,12 +455,15 @@ export const appTexts = {
       deck: 'Geisterhaftes Begegnungsdeck',
       discard: 'Geisterhafter Ablagestapel',
       label: 'Geisterhaft',
+      back: 'zurück im geisterhaften Begegnungsdeck',
+      shuffled: 'Das geisterhafte Begegnungsdeck wird gemischt',
     },
   },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
   scenarioDecks: {
     cultist: 'Kultistendeck',
     exploration: 'Erkundungsdeck',
+    exhibits: 'Ausstellungsdeck',
     unknownPlaces: 'Unbekannte Orte',
     heretics: 'Häretiker',
     cosmos: 'Kosmos',
@@ -632,6 +635,7 @@ export const appTexts = {
       spade: 'Pik',
       clover: 'Kleeblatt',
       comma: 'Komma',
+      blank: 'leere Scheibe',
     },
     shroud: 'Schleier {{shroud}}',
     shroudChanged: 'Schleier {{shroud}}, aufgedruckt {{printed}}',

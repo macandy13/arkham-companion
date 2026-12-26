@@ -197,3 +197,45 @@ test('start The Forgotten Age: its log offers the prologue with the supplies fir
     ).toBeVisible();
   });
 });
+
+// Journey: The Dunwich Legacy's prologue lets the players choose which missing professor to look
+// for first, so starting it lands on its campaign log, and the scenario they chose is set up next.
+test('start The Dunwich Legacy: its prologue picks The House Always Wins to play first', async ({
+  page,
+  pictureOf,
+}) => {
+  // Only the next scenario's button: the log's Scenarios sheet grows with every scenario the
+  // campaign gains, and a new scenario shouldn't redraw this flow's picture.
+  pictureOf(page.getByRole('button', { name: 'Set up The House Always Wins' }));
+  await test.step('Choose The Dunwich Legacy and its team, then start it', async () => {
+    await page.goto('/#/new');
+    await page.getByRole('link', { name: 'New campaign' }).click();
+    await page.getByRole('radio', { name: 'The Dunwich Legacy' }).click();
+    await page.getByRole('button', { name: 'Next: Setup' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('list', { name: 'Investigators' })
+      .getByRole('button', { name: /Fake Seeker/ })
+      .click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Start game' }).click();
+  });
+
+  await test.step('The prologue asks which professor to look for first', async () => {
+    await expect(page).toHaveURL(/#\/campaign\/.+/);
+    await page.getByRole('button', { name: 'Read the interlude Prologue' }).click();
+    await page.getByRole('radio', { name: /^Dr\. Francis Morgan/ }).check();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Into the campaign log' })
+        .getByText('Play The House Always Wins next.'),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Write into the log' }).click();
+  });
+
+  await test.step('The campaign log sets The House Always Wins up next', async () => {
+    await expect(page.getByRole('button', { name: 'Set up The House Always Wins' })).toBeVisible();
+  });
+});

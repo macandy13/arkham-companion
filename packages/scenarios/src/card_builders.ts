@@ -91,13 +91,24 @@ function agenda({
 }
 
 /**
- * Printed values of an act: its clue threshold (`cluesPerInvestigator`, spent as a group), or the
- * objective that replaces it (`advance`); `withAdvance` adds what does it.
+ * An act's clue threshold, spent as a group: per investigator as most acts print it, or a fixed
+ * number for one printed without the per-investigator icon.
+ */
+type ClueThreshold =
+  | { cluesPerInvestigator?: number; clues?: never }
+  | {
+      cluesPerInvestigator?: never;
+      /** "2" without the per-investigator icon (Finding a Way Inside): the same for any team. */
+      clues: number;
+    };
+
+/**
+ * Printed values of an act: its clue threshold (`ClueThreshold`), or the objective that replaces
+ * it (`advance`); `withAdvance` adds what does it.
  */
 export type ActOptions = ActPrintedValues &
   (
-    | {
-        cluesPerInvestigator?: number;
+    | (ClueThreshold & {
         /**
          * The location whose investigators alone may spend the clues ("Only investigators in the
          * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
@@ -109,9 +120,10 @@ export type ActOptions = ActPrintedValues &
          */
         atOnce?: true;
         advance?: never;
-      }
+      })
     | {
         cluesPerInvestigator?: never;
+        clues?: never;
         spentAt?: never;
         atOnce?: never;
         /** An objective that advances it instead of a clue threshold (The Barrier, Disrupting the Ritual). */
@@ -146,6 +158,7 @@ function act({
   set,
   stage,
   cluesPerInvestigator,
+  clues,
   spentAt,
   atOnce,
   advance,
@@ -154,13 +167,19 @@ function act({
   pictures,
   vengeance,
 }: ActOptions): CardStats {
+  const threshold =
+    clues === undefined
+      ? cluesPerInvestigator === undefined
+        ? undefined
+        : perInvestigator(cluesPerInvestigator)
+      : fixed(clues);
   const rule: ActAdvanceRule | undefined =
     advance ??
-    (cluesPerInvestigator === undefined
+    (threshold === undefined
       ? undefined
       : {
           kind: 'spendClues',
-          clues: perInvestigator(cluesPerInvestigator),
+          clues: threshold,
           ...(spentAt === undefined ? {} : { location: spentAt }),
           ...(atOnce && { atOnce }),
         });
@@ -310,6 +329,8 @@ export interface EnemyOptions {
   negativeTokensDoubledWhile?: TestedAction;
   /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */
   attackDiscard?: AttackDiscard;
+  /** "Treat Lodge Enforcer's location as if its printed text box were blank (except for Traits)" (`CardStats.blanksLocation`). */
+  blanksLocation?: CardStats['blanksLocation'];
 }
 
 /** Card stats for a hand-entered enemy, with its front picture (its back is the encounter back). */
@@ -363,6 +384,8 @@ export interface TreacheryOptions {
   restrictions?: readonly CardRestriction[];
   /** Keywords it gives other cards (Mask of Umôrdhoth: its enemy gains aloof or retaliate). */
   keywordGrants?: readonly KeywordGrant[];
+  /** "Treat the attached location as if its printed text box were blank (except for Traits)" (Primordial Gateway, `CardStats.blanksLocation`). */
+  blanksLocation?: CardStats['blanksLocation'];
   /**
    * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
    * for the players to do it by hand. Dropped once its abilities are written.
@@ -385,6 +408,7 @@ function treachery({
   actions,
   restrictions,
   keywordGrants,
+  blanksLocation,
   byHand,
   pictures,
 }: TreacheryOptions): CardStats {
@@ -404,6 +428,7 @@ function treachery({
     ...(actions ? { actions } : {}),
     ...(restrictions ? { restrictions } : {}),
     ...(keywordGrants ? { keywordGrants } : {}),
+    ...(blanksLocation ? { blanksLocation } : {}),
     ...(byHand ? { byHand } : {}),
   };
 }

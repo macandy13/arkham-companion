@@ -164,6 +164,27 @@ describe('MapBoard', () => {
     ).toBeTruthy();
   });
 
+  it('shows the blank disc on the unrevealed side of an Exhibit Hall, not its revealed symbol', () => {
+    const exhibitHall = instanceId('exhibit_hall');
+    const table = PlayTable.start(
+      newGame().withLocation(
+        exhibitHall,
+        blankLocation('exhibit_hall', { symbol: 'moon', unrevealedSymbol: 'blank' }),
+        { revealed: false },
+      ),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    expect(
+      within(tile('exhibit_hall')).getByRole('img', { name: 'Connection symbol: blank disc' }),
+    ).toBeTruthy();
+  });
+
   it("hangs the parlor's Resign and free action as pills on its tile, though alder is not there", () => {
     const parlor = instanceId('parlor');
     const table = PlayTable.start(

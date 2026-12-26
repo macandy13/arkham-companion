@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import '../investigators/investigators.css';
 import { newGameFacts, setupQuestions } from './setupQuestions';
-import { chosenCampaign, chosenScenario, type WizardChoices } from './wizardState';
+import { chosenCampaign, chosenScenario, setupAskedFor, type WizardChoices } from './wizardState';
 
 interface SummaryStepProps {
   readonly choices: WizardChoices;
@@ -39,6 +39,7 @@ export function SummaryStep({
   const { t } = useTranslation();
   const scenario = chosenScenario(choices);
   const target = chosenCampaign(choices) ?? scenario;
+  const asked = setupAskedFor(choices);
 
   return (
     <dl aria-label={t('wizard.steps.summary')}>
@@ -46,10 +47,10 @@ export function SummaryStep({
       <dd>{target && t(target.nameKey)}</dd>
       <dt>{t('wizard.difficulty')}</dt>
       <dd>{t(`wizard.difficulties.${choices.difficulty}`)}</dd>
-      {scenario &&
+      {asked &&
         setupQuestions(
-          scenario.definition.setup,
-          newGameFacts(scenario.definition, choices.difficulty, choices.seats.length),
+          asked.definition.setup,
+          newGameFacts(asked.definition, choices.difficulty, choices.seats.length),
           choices.setupChoices,
         ).map(({ question, answer }) => [
           <dt key={`${question.key}:question`}>{t(question.key)}</dt>,

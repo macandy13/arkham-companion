@@ -9,16 +9,9 @@ import {
 } from './cards';
 import type { CardFlipped, TokensChanged } from './events';
 import type { Brand, InstanceId, MapId } from './ids';
-import { agendaGoneOn, cardsInPlay } from './doom';
+import { agendaGoneOn, cardsInPlay, isBlank } from './doom';
 import type { InvestigatorId } from './ids';
-import {
-  cardsNamed,
-  cardsOfType,
-  isBlank,
-  matchesCard,
-  requireCard,
-  type CardFilter,
-} from './lookup';
+import { cardsNamed, cardsOfType, matchesCard, requireCard, type CardFilter } from './lookup';
 import { adjacentCells, mapLocations, type Edge, type GameMap, type GridCell } from './map';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
@@ -97,7 +90,8 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
  */
 function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
   const connecting = cardsInPlay(state).some(
-    (card) => cardStats(ctx.cards, card.code).connectsInFront === true && !isBlank(state, card),
+    (card) =>
+      cardStats(ctx.cards, card.code).connectsInFront === true && !isBlank(ctx, state, card),
   );
   if (!connecting) return [];
   const lanes = new Map<InvestigatorId, InstanceId[]>();
@@ -120,7 +114,8 @@ function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolea
   if (goneOn !== undefined && cardStats(ctx.cards, goneOn.code).connectsAdjacent === true)
     return true;
   return cardsInPlay(state).some(
-    (card) => cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(state, card),
+    (card) =>
+      cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(ctx, state, card),
   );
 }
 

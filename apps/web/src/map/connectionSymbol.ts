@@ -4,7 +4,8 @@ import { assertNever } from '@arkham/util';
 /**
  * The outline of a connection symbol (`LocationSymbol`) as SVG path data, centred on the origin
  * and `s` units from its centre to its edge: simple shapes of our own, which the stylesheet
- * strokes in the light colour of the printed corner disc, rather than the printed glyphs.
+ * strokes in the light colour of the printed corner disc, rather than the printed glyphs. The
+ * blank disc has none.
  */
 export function connectionGlyph(symbol: LocationSymbol, s: number): string {
   switch (symbol) {
@@ -38,6 +39,8 @@ export function connectionGlyph(symbol: LocationSymbol, s: number): string {
       return clover(s);
     case 'comma':
       return comma(s);
+    case 'blank':
+      return '';
     default:
       return assertNever(symbol);
   }

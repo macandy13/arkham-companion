@@ -32,7 +32,7 @@ Fifteen glyphs, each always in the same colour. The hex values are the ones the 
 
 Two more cases are not glyphs:
 
-- **Blank disc:** 14 unrevealed sides print an empty disc: the Exhibit Halls of The Miskatonic Museum and the altered paths of Where Doom Awaits ([#640]).
+- **Blank disc:** 14 unrevealed sides print an empty disc: the Exhibit Halls of The Miskatonic Museum and the altered paths of Where Doom Awaits ([#640]). The app draws it as a disc in parchment `#e3d8bd` with no glyph (`blank`), so those cards look alike until revealed.
 - **No symbol:** 671 sides print none. Most are locations that connect by position instead, like the Essex County Express train cars, In Too Deep's rows, and many locations of the Edge of the Earth, Scarlet Keys, Hemlock Vale and Drowned City boxes. Their tiles draw no disc.
 
 ## Symbols per campaign

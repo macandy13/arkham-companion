@@ -46,6 +46,7 @@ import {
   extracurricularActivityCardDefs,
 } from './extracurricular_activity/cards';
 import { HOUSE_ALWAYS_WINS_SETS, theHouseAlwaysWinsCardDefs } from './the_house_always_wins/cards';
+import { MISKATONIC_MUSEUM_SETS, theMiskatonicMuseumCardDefs } from './the_miskatonic_museum/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -63,6 +64,8 @@ import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
+import { returnToTheCircleUndoneEncounterCardDefs } from './return_to_the_circle_undone/encounter_sets';
+import { returnToTwilightEstateCard } from './return_to_disappearance_at_the_twilight_estate/cards';
 import { returnToTheDoomOfEztliCardDefs } from './return_to_the_doom_of_eztli/cards';
 import { returnToTheBoundaryBeyondCardDefs } from './return_to_the_boundary_beyond/cards';
 import {
@@ -261,7 +264,9 @@ type CheckedPack =
   | 'tdoy'
   | 'sha'
   | 'rttfa'
-  | 'dwl';
+  | 'rttcu'
+  | 'dwl'
+  | 'tmm';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -473,6 +478,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     ],
   },
   {
+    campaign: 'Return to The Circle Undone',
+    pack: 'rttcu',
+    cards: [...returnToTheCircleUndoneEncounterCardDefs, returnToTwilightEstateCard],
+  },
+  {
     campaign: 'The Dunwich Legacy, its shared sets',
     pack: 'dwl',
     cards: dunwichEncounterCardDefs,
@@ -489,6 +499,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'dwl',
     cards: theHouseAlwaysWinsCardDefs.filter(
       (card) => card.encounterCode === HOUSE_ALWAYS_WINS_SETS.theHouseAlwaysWins,
+    ),
+  },
+  {
+    campaign: 'The Miskatonic Museum',
+    pack: 'tmm',
+    cards: theMiskatonicMuseumCardDefs.filter(
+      (card) => card.encounterCode === MISKATONIC_MUSEUM_SETS.theMiskatonicMuseum,
     ),
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {

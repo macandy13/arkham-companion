@@ -131,9 +131,12 @@ export function clueSpendersAt(
 
 /** The active investigators no card forbids to spend clues, in seat order. */
 export function clueSpenders(ctx: EngineContext, state: GameState): Investigator[] {
-  return activeInvestigators(state).filter(
-    (inv) => !isRestrictedFor(ctx, state, inv.id, 'spend', 'clues'),
-  );
+  return activeInvestigators(state).filter((inv) => maySpendClues(ctx, state, inv.id));
+}
+
+/** Whether no card forbids investigator `id` to spend clues (`clueSpenders`). */
+export function maySpendClues(ctx: EngineContext, state: GameState, id: InvestigatorId): boolean {
+  return !isRestrictedFor(ctx, state, id, 'spend', 'clues');
 }
 
 /** Whether `id` names an investigator still in the scenario (not defeated or resigned). */

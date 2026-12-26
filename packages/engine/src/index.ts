@@ -154,10 +154,10 @@ export {
   type TokenCount,
 } from './chaos_bag';
 export { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
+export { suggestSkillTest } from './revealed_board';
 export {
   revealsAnotherToken,
   skillTestSuggestion,
-  suggestSkillTest,
   tokenModifier,
   type RevealRules,
   type SkillTestContext,
@@ -248,6 +248,7 @@ export {
   farthestEnemy,
   host,
   nearestLocation,
+  leftmostLocation,
   nearestToIt,
   thisLocation,
   healSelf,
@@ -280,6 +281,7 @@ export {
   placeBreachesAtRandom,
   removeBreachesFromCurrentAct,
   resolveIncursion,
+  resolveRevelationOf,
   disengageFromEachEnemy,
   engageReadyEnemies,
   locationWith,
@@ -360,6 +362,7 @@ export {
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
+  whenEntersLocation,
   whenEntersPlay,
   forEachCard,
   placeResourcesOn,

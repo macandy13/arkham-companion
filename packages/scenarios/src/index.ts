@@ -210,7 +210,7 @@ export {
   clutchesOfChaosOwnCardDefs,
   PRIMORDIAL_GATEWAY_DECISION,
 } from './in_the_clutches_of_chaos/cards';
-export { ARKHAM_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
+export { CLUTCHES_OF_CHAOS_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
 export { clutchesOfChaosResolutions } from './in_the_clutches_of_chaos/resolutions';
 export {
   BLACK_THRONE_CODES,
@@ -284,6 +284,15 @@ export {
   returnToTheUntamedWildsCards,
 } from './return_to_the_untamed_wilds/cards';
 export { returnToTheUntamedWilds } from './return_to_the_untamed_wilds/scenario';
+export {
+  RETURN_TO_THE_CIRCLE_UNDONE_CODES,
+  RETURN_TO_THE_CIRCLE_UNDONE_SETS,
+} from './return_to_the_circle_undone/encounter_sets';
+export {
+  RETURN_TO_TWILIGHT_ESTATE_CODE,
+  returnToTwilightEstateCards,
+} from './return_to_disappearance_at_the_twilight_estate/cards';
+export { returnToDisappearanceAtTheTwilightEstate } from './return_to_disappearance_at_the_twilight_estate/scenario';
 export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
@@ -469,3 +478,15 @@ export {
 } from './the_house_always_wins/cards';
 export { theHouseAlwaysWins } from './the_house_always_wins/scenario';
 export { theHouseAlwaysWinsResolutions } from './the_house_always_wins/resolutions';
+export {
+  EXHIBIT_DECK,
+  EXHIBIT_HALLS,
+  MISKATONIC_MUSEUM_CODES,
+  MISKATONIC_MUSEUM_RESOLUTIONS,
+  MISKATONIC_MUSEUM_SETS,
+  MUSEUM,
+  theMiskatonicMuseumCardDefs,
+  theMiskatonicMuseumCards,
+} from './the_miskatonic_museum/cards';
+export { theMiskatonicMuseum } from './the_miskatonic_museum/scenario';
+export { theMiskatonicMuseumResolutions } from './the_miskatonic_museum/resolutions';

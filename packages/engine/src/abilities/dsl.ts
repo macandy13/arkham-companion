@@ -126,6 +126,15 @@ export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A forced ability "after [this card] enters a location" (`enteredLocation`): Witness of Chaos's
+ * `whenEntersLocation(placeBreachesOn(thisLocation(), 1))`, where `thisLocation()` is the location
+ * it entered.
+ */
+export function whenEntersLocation(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'enteredLocation' }, effects };
+}
+
+/**
  * "… for each act remaining in the act deck": `effects` once for each card `of` names, counted as
  * the ability resolves (`AbilityRepeat`), written
  * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`; each repetition names
@@ -561,6 +570,20 @@ export function nearestToIt(filter: CardFilter): PickedCard {
     ref: 'pick',
     among: eachInPlay({ ...filter, typeCode: 'location' }),
     best: { measure: { kind: 'distance', from: 'self' }, extreme: 'fewest' },
+    chooser: 'lead',
+  };
+}
+
+/**
+ * "The leftmost location" (`PickMeasure` `column`): of the locations in play, the one farthest
+ * left in its map's book layout; the lead investigator picks between locations in one column.
+ * Written `removeLocation(leftmostLocation(), …)` (The Essex County Express agendas).
+ */
+export function leftmostLocation(): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location' }),
+    best: { measure: { kind: 'column' }, extreme: 'fewest' },
     chooser: 'lead',
   };
 }
@@ -1144,12 +1167,13 @@ export function loseResources(
  * "Each investigator [at a location]" (`eachInvestigator`), which repeats the effect for each, in
  * player order: `takeHorror(1, eachInvestigator({ at: itsLocation() }))`; with `notAt`, each one
  * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
- * holding: { token: 'clue', min: 2 } }))` (Masked Horrors).
+ * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
+ * group clue spend.
  */
 export function eachInvestigator(
   filter: Pick<
     EachInvestigatorRef,
-    'at' | 'notAt' | 'holding' | 'engagedWith' | 'measuring' | 'controlling'
+    'at' | 'notAt' | 'holding' | 'engagedWith' | 'measuring' | 'controlling' | 'maySpendClues'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -1913,6 +1937,21 @@ export function drawFromEncounterDiscard(
 }
 
 /**
+ * "Resolve the revelation ability on [card]" for a card nobody is drawing
+ * (`ResolveRevelationOf`), as if the investigator the window names had drawn it. "The topmost
+ * [[Power]] treachery in the encounter discard pile" (Toil and Trouble) is
+ * `forEachCard(eachInZone(encounterDiscard, { typeCode: 'treachery', trait: trait('Power'),
+ * first: fixed(1) }), resolveRevelationOf(thatCard()))`.
+ */
+export function resolveRevelationOf(card: RelativeCard): AbilityEffect {
+  return {
+    type: 'ResolveRevelationOf',
+    cardId: card,
+    investigatorId: { ref: 'windowInvestigator' },
+  };
+}
+
+/**
  * "The lead investigator must search the encounter deck and discard pile for 1 [per_investigator]
  * copies of Fire! and draw them" (Searching for Dr. Armitage): one search finds up to `copies`
  * cards with `code`, deck first, and `who` draws each of them in turn (`DrawCard` with a `card`
@@ -2118,6 +2157,8 @@ export interface ChoiceOption {
    * is raised (after the test it follows). An option left alone applies without asking.
    */
   when?: AbilityCondition;
+  /** The players split its group clue spend (`DecisionOption.splitsClues`), so it is asked even alone. */
+  splitsClues?: true;
   effects: AbilityEffect[];
 }
 
@@ -2172,6 +2213,7 @@ function choice(
         label: option.label,
         ...(option.amounts ? { amounts: option.amounts } : {}),
         ...(option.when ? { when: option.when } : {}),
+        ...(option.splitsClues ? { splitsClues: true } : {}),
         commands: option.effects,
       })),
     },

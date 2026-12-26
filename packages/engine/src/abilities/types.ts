@@ -161,6 +161,15 @@ export type WindowEvent =
    */
   | { on: 'enteredPlay' }
   /**
+   * The card, not itself a location, came to a location it was not at before, heard by the card
+   * and naming that location: it moved there (`CardMoved`, a hunter's step), was put into play
+   * there (a spawn, which the Core Set Rulebook counts as entering), or was engaged with an
+   * investigator who moved there (`InvestigatorMoved`), as an engaged enemy moves with its
+   * investigator. "Forced – After
+   * Witness of Chaos enters a location: Place 1 breach on that location."
+   */
+  | { on: 'enteredLocation' }
+  /**
    * Tokens of `token` were placed on the card (`TokensChanged` with a positive delta): for an
    * objective on the card's own tokens ("If there are 2 clues per investigator on this Act,
    * advance", `whenTokensOnSelf`), which checks the count with a `valueOf` condition on the card's `tokens`. Names
@@ -375,6 +384,8 @@ export type EachInvestigatorRef = {
   measuring?: { stat: InvestigatorMeasure } & StatRange;
   /** Only the one in whose play area the card it names is ("while you control Lita Chantler"). */
   controlling?: RelativeCard;
+  /** Only those no card forbids to spend clues (`clueSpenders`), who pay a group clue spend. */
+  maySpendClues?: true;
 };
 
 /**
@@ -424,9 +435,14 @@ interface Selector<Among> {
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
  *   names other than the card with the ability, infinite with none or no path: "Nearest to
  *   another [[Cultist]] enemy".
+ * - `column`: the column of the candidate location's cell in its map's book layout
+ *   (`GridCell`), for a card that goes by where a location lies on the table: "the leftmost
+ *   location" is the one with the fewest (The Essex County Express). One without a cell counts as
+ *   farthest right (our reading: no rule covers a location off the table's layout).
  */
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
+  | { kind: 'column' }
   | { kind: 'distance'; from?: 'self' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
   | { kind: 'distanceToOther'; of: EachEnemyRef };
@@ -537,6 +553,7 @@ export type AbilityCommand =
           | 'PlaceBreachesAtRandom'
           | 'AttachAtRandom'
           | 'ResolveIncursion'
+          | 'ResolveRevelationOf'
           | 'ChangeScenarioCounter'
           | 'DrawCard'
           | 'Explore'
@@ -657,7 +674,7 @@ export interface AbilityChoice {
  * One answer of an `AbilityChoice`: an option whose commands are ability commands, with the counts
  * the decider enters as they pick it (`AskedCount`).
  */
-export type AbilityOption = Pick<DecisionOption, 'id' | 'label' | 'amounts'> & {
+export type AbilityOption = Pick<DecisionOption, 'id' | 'label' | 'amounts' | 'splitsClues'> & {
   commands: AbilityCommand[];
   /** The option is offered only while this holds as the choice is raised (`ChoiceOption.when`). */
   when?: AbilityCondition;

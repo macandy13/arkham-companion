@@ -10,6 +10,7 @@ import {
   parseMode,
   parseStep,
   saveChoices,
+  setupAskedFor,
 } from './wizardState';
 
 afterEach(() => {
@@ -30,6 +31,22 @@ describe('parseMode and parseStep', () => {
     expect(parseStep('nonsense')).toBe('scenario');
     expect(parseStep(null)).toBe('scenario');
   });
+});
+
+describe('setupAskedFor', () => {
+  it.each([
+    { mode: 'quick' as const, target: 'the-gathering', asked: 'the-gathering' },
+    { mode: 'campaign' as const, target: 'night-of-the-zealot', asked: 'the-gathering' },
+    { mode: 'campaign' as const, target: 'the-dunwich-legacy', asked: undefined },
+    { mode: 'campaign' as const, target: 'the-forgotten-age', asked: undefined },
+  ])(
+    'asks the setup questions of $asked when $target starts (none before a prologue)',
+    ({ mode, target, asked }) => {
+      const choices = { ...defaultChoices(mode), targetId: target };
+
+      expect(setupAskedFor(choices)?.id).toBe(asked);
+    },
+  );
 });
 
 describe('chosenScenario', () => {
@@ -73,6 +90,7 @@ describe('offeredTargets', () => {
         'blood-money',
         'extracurricular-activity',
         'the-house-always-wins',
+        'the-miskatonic-museum',
         'the-untamed-wilds',
         'the-doom-of-eztli',
         'threads-of-fate',
@@ -191,7 +209,10 @@ describe('offeredTargets', () => {
         'before-the-black-throne',
       ],
     },
-    { owned: ['dwl'], scenarios: ['extracurricular-activity', 'the-house-always-wins'] },
+    {
+      owned: ['dwl'],
+      scenarios: ['extracurricular-activity', 'the-house-always-wins', 'the-miskatonic-museum'],
+    },
     { owned: ['ptc'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);

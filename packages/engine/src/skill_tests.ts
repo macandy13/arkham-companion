@@ -55,7 +55,7 @@ function investigationSkill(
   state: GameState,
   location: CardInstance,
 ): SkillName {
-  const instead = hasActiveAbilities(state, location)
+  const instead = hasActiveAbilities(ctx, state, location)
     ? cardStats(ctx.cards, location.code).investigatedWith
     : undefined;
   return instead ?? 'intellect';

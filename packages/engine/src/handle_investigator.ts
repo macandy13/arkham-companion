@@ -73,7 +73,7 @@ export function handleMoveInvestigator(
   const location =
     from === undefined || cmd.leaveTested ? undefined : requireCard(state.cards, from);
   const leaveTest =
-    location === undefined || !hasActiveAbilities(state, location)
+    location === undefined || !hasActiveAbilities(ctx, state, location)
       ? undefined
       : cardStats(ctx.cards, location.code).leaveTest;
   if (from === undefined || leaveTest === undefined) return investigatorMoveEvents(ctx, state, cmd);

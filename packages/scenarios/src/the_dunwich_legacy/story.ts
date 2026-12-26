@@ -27,10 +27,20 @@ export const DUNWICH_STORY = {
    * and R4).
    */
   oBannionGangHasABoneToPick: 'oBannionGangHasABoneToPick',
+  /** "Dr. Henry Armitage was kidnapped." (Interlude I, Armitage's Fate, after an R4). */
+  henryArmitageKidnapped: 'henryArmitageKidnapped',
+  /** "The investigators rescued Dr. Henry Armitage." (Interlude I, Armitage's Fate, otherwise). */
+  rescuedHenryArmitage: 'rescuedHenryArmitage',
   /** "Dr. Francis Morgan was kidnapped." (The House Always Wins, every ending but R2). */
   francisMorganKidnapped: 'francisMorganKidnapped',
   /** "The investigators rescued Dr. Francis Morgan." (The House Always Wins, R2). */
   rescuedFrancisMorgan: 'rescuedFrancisMorgan',
   /** "Naomi has the investigators' back." (The House Always Wins, R3). */
   naomiHasTheInvestigatorsBack: 'naomiHasTheInvestigatorsBack',
+  /** "The investigators failed to recover the Necronomicon." (The Miskatonic Museum, no resolution). */
+  failedToRecoverTheNecronomicon: 'failedToRecoverTheNecronomicon',
+  /** "The investigators destroyed the Necronomicon." (The Miskatonic Museum, R1). */
+  destroyedTheNecronomicon: 'destroyedTheNecronomicon',
+  /** "The investigators took custody of the Necronomicon." (The Miskatonic Museum, R2). */
+  tookCustodyOfTheNecronomicon: 'tookCustodyOfTheNecronomicon',
 } as const;

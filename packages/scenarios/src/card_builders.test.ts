@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { cardImagePath, decisionId, encounterSetCode } from '@arkham/engine';
+import {
+  cardImagePath,
+  decisionId,
+  encounterSetCode,
+  fixed,
+  perInvestigator,
+} from '@arkham/engine';
 import { decisionTextKey, setBuilders } from './card_builders';
 
 describe('treachery', () => {
@@ -67,6 +73,23 @@ describe('setBuilders', () => {
     });
 
     expect(stats.backImageSrc).toBe(back && cardImagePath(`/bundles/cards/${back}`));
+  });
+});
+
+describe('act', () => {
+  const build = setBuilders(encounterSetCode('own_set'));
+
+  it.each([
+    {
+      printed: '2 per investigator',
+      threshold: { cluesPerInvestigator: 2 },
+      clues: perInvestigator(2),
+    },
+    { printed: 'a plain 2', threshold: { clues: 2 }, clues: fixed(2) },
+  ] as const)('spends $printed clues as a group to advance', ({ threshold, clues }) => {
+    const stats = build.act({ code: '90005', name: 'Plain Act', stage: 1, ...threshold });
+
+    expect(stats.advance).toEqual({ kind: 'spendClues', clues });
   });
 });
 

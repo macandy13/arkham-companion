@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   atLocation,
+  blankAct,
   blankEnemy,
   blankTreachery,
   byName,
@@ -21,8 +22,10 @@ import {
   byMargin,
   forEachPoint,
   gainClues,
+  perInvestigator,
   skillTest,
   skillTestOfEither,
+  takeDividedWounds,
   cardsInYourHand,
   whenRevealed,
   zoneOf,
@@ -409,6 +412,48 @@ describe('DecisionDialog', () => {
     expect(screen.queryByRole('button', { name: 'Pick on the map' })).toBeNull();
   });
 
+  describe('an act the investigators must advance as soon as they hold its clues', () => {
+    const bea = investigatorId('bea');
+    /**
+     * An act advanced at once for 1 clue per investigator, 2 in all; alder and bea in the study,
+     * bea holding 1 clue; alder gains 2, so they hold 3 and choose who pays.
+     */
+    const alderGainsTwoBesideBeasOne = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study', { name: 'Study' }), { revealed: true })
+          .withAct(
+            instanceId('first_act'),
+            blankAct('first_act', {
+              advance: { kind: 'spendClues', clues: perInvestigator(1), atOnce: true },
+            }),
+          )
+          .withAct(instanceId('second_act'), blankAct('second_act'))
+          .withInvestigator(alder, { name: 'Alder', locationId: study })
+          .withInvestigator(bea, { name: 'Bea', locationId: study, tokens: { clue: 1 } })
+          .withTurnOf(alder),
+      );
+      table.play(gainClues(2, alder));
+      return table;
+    };
+
+    it('asks who pays, then spends 1 of each and advances when the players split evenly', async () => {
+      const table = alderGainsTwoBesideBeasOne();
+      renderFirstDecision(table);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spend the clues and advance the act' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Split evenly' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Pay' }));
+      await Promise.resolve();
+
+      expect([
+        table.board.act?.name,
+        table.board.investigator(alder).clues,
+        table.board.investigator(bea).clues,
+      ]).toEqual(['second_act', 1, 0]);
+    });
+  });
+
   describe('with the chaos draw', () => {
     /** Alder (intellect 3) investigating the Study (shroud 2) with a bag of one -2 token. */
     const aldersInvestigationWithAMinusTwo = () => {
@@ -492,6 +537,43 @@ describe('DecisionDialog', () => {
       for (const tap of taps) fireEvent.click(screen.getByRole('button', { name: tap }));
 
       expect(answered).toHaveBeenCalledWith(...sends);
+    });
+
+    it('asks how much the test failed by when the players answer Failed after a drawn tablet that deals 1 damage per point, though the draw suggested a pass', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withReferenceCard({
+            easyStandard: {
+              tablet: {
+                modifier: 0,
+                effectKey: 'tablet',
+                effects: [{ timing: 'failed', effects: [forEachPoint(takeDamage(1))] }],
+              },
+            },
+            hardExpert: {},
+          })
+          .withLocation(study, blankLocation('study', { name: 'Study', shroud: 2 }), {
+            revealed: true,
+            clues: 1,
+          })
+          .withInvestigator(alder, {
+            name: 'Alder',
+            locationId: study,
+            skills: { willpower: 1, intellect: 3, combat: 1, agility: 1 },
+          })
+          .withChaosBag(['tablet'])
+          .withTurnOf(alder),
+      );
+      table.investigate(alder, { result: 'open' });
+      const answered = vi.fn(async () => {});
+      renderFirstDecision(table, { ...actionsOn(table), answer: answered });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
+      expect(suggestedOptions()).toEqual(['Passed']);
+      for (const tap of ['Failed', 'Raise the Margin of failure', 'Done'])
+        fireEvent.click(screen.getByRole('button', { name: tap }));
+
+      expect(answered).toHaveBeenCalledWith('fail', { margin: 2, revealed: ['tablet'] });
     });
 
     it('returns a bless token drawn to its pool once the test is answered', async () => {
@@ -663,6 +745,36 @@ describe('DecisionDialog', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Done' }));
 
       expect(table.board.investigator(alder)).toMatchObject({ damage: 0, horror: 1 });
+    });
+
+    it('keeps the damage at 1 while the horror takes the other 2 of the 3, then raises it once the horror is lowered', () => {
+      const terror = instanceId('terror');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study, health: 5, sanity: 5 })
+          .withCard(
+            terror,
+            blankTreachery('terror', {
+              name: 'Terror',
+              abilities: [whenRevealed(takeDividedWounds(3))],
+            }),
+            { kind: 'encounterDeck' },
+          )
+          .withTurnOf(alder),
+      );
+      table.drawEncounterCard(alder);
+      table.resolveRevelation(terror);
+      renderFirstDecision(table);
+      const raiseDamage = () =>
+        screen.getByRole<HTMLButtonElement>('button', { name: 'Raise the Damage' });
+      expect(raiseDamage().disabled).toBe(true);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Lower the Horror' }));
+      fireEvent.click(raiseDamage());
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(table.board.investigator(alder)).toMatchObject({ damage: 2, horror: 1 });
     });
   });
 

@@ -157,7 +157,7 @@ function Wizard({ store, catalogSource, mode, step }: WizardProps) {
           })
         : store.getState().startScenario(start));
       clearChoices();
-      await navigate(await firstPage(store, gameId));
+      await navigate(firstPage(store, gameId));
     } catch (error) {
       console.warn('Could not start the game.', error);
       setStartFailed(true);
@@ -264,13 +264,12 @@ function ownedPacks(): ReadonlySet<string> | undefined {
 }
 
 /**
- * Where a new game opens: the campaign log when the game's campaign has an interlude due before its
- * first scenario (The Forgotten Age's prologue, whose supply shop comes before The Untamed Wilds),
- * otherwise the game itself. The campaign log then offers the game once the interlude is written.
+ * Where a new game opens: the game itself, or the campaign log of a campaign that opens with a
+ * prologue, which `startCampaign` leaves without a game (The Dunwich Legacy's choice of opener,
+ * The Forgotten Age's supplies): the log reads the prologue and then sets the first scenario up.
  */
-async function firstPage(store: StoreApi<AppState>, gameId: GameId): Promise<string> {
-  const campaignId = store.getState().games.find((game) => game.gameId === gameId)?.campaignId;
-  if (campaignId === undefined) return `/game/${gameId}`;
-  await store.getState().openCampaign(campaignId);
-  return store.getState().campaign?.interlude ? `/campaign/${campaignId}` : `/game/${gameId}`;
+function firstPage(store: StoreApi<AppState>, gameId: GameId | undefined): string {
+  if (gameId !== undefined) return `/game/${gameId}`;
+  const campaignId = store.getState().campaign?.campaignId;
+  return campaignId === undefined ? '/' : `/campaign/${campaignId}`;
 }

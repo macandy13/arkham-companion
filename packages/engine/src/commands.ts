@@ -119,6 +119,7 @@ export type Command = AskedByCard &
     | RemoveScenarioCounter
     | UseAbility
     | ResolveRevelation
+    | ResolveRevelationOf
     | DefeatEnemy
     | ExhaustCard
     | RetreatEnemy
@@ -1235,8 +1236,9 @@ export interface PlaceBreachesAtRandom {
  * "Resolve an incursion at your location" (Toil and Trouble): all breaches on `locationId` come off,
  * 1 doom goes on it, then 1 breach on each connecting location, which may cause further incursions
  * (`breaches.ts`). An incursion of its own resolves even where one already did this phase; only
- * breaches from other incursions stay off such a location. Produces `TokensChanged`,
- * `IncursionResolved` and the breaches it places; nothing for a location out of play.
+ * breaches from other incursions stay off such a location. Produces `IncursionResolved`, then
+ * `TokensChanged` for the breaches off and the doom on, then the breaches it places; nothing for a
+ * location out of play.
  */
 export interface ResolveIncursion {
   type: 'ResolveIncursion';
@@ -1415,6 +1417,21 @@ export interface ResolveRevelation {
   investigatorId: InvestigatorId;
   cancelled?: true;
   byHand?: true;
+}
+
+/**
+ * "Resolve the revelation ability on the topmost [[Power]] treachery in the encounter discard
+ * pile" (Toil and Trouble): opens the `revealed` window of a card nobody is drawing, for
+ * `investigatorId` as if they had drawn it, wherever the card lies, or for a card the game runs no
+ * rules of (`CardStats.byHand`) asks the players to do it by hand. The card is not placed
+ * afterwards: it stays where it is unless its revelation moves it.
+ * Rejected for a card that is resolving (`resolvingRevelation`), whose own revelation
+ * `ResolveRevelation` answers. Produces `RevelationResolved`.
+ */
+export interface ResolveRevelationOf {
+  type: 'ResolveRevelationOf';
+  cardId: InstanceId;
+  investigatorId: InvestigatorId;
 }
 
 /**
@@ -1808,6 +1825,13 @@ export interface ResolveDecision {
    * resolves as itself.
    */
   resolved?: readonly ChaosToken[];
+  /**
+   * The players' split of an option's group clue spend (`DecisionOption.splitsClues`): who pays
+   * how many, filled into its `SpendCluesAsGroup` commands, which reject a split that doesn't pay
+   * exactly their clues. Rejected for an option that spends no clues as a group
+   * (`clueSplitNotAsked`).
+   */
+  spend?: readonly ClueSpend[];
   /**
    * The investigator giving the answer, when the app knows who it is (one
    * device per player). The answer is then rejected unless they may give it

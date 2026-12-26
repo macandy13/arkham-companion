@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   direct,
+  attachedTo,
+  engagedWith,
+  encounterDiscard,
+  locationsMatching,
   atEndOfTurn,
   atLocation,
   blankEnemy,
@@ -218,5 +222,101 @@ describe('BlankCard on an Elite enemy', () => {
 
     expect(table.state.meta.reminders).toBeUndefined();
     expect(table.board.cardFace(ghoul).traits).toEqual([trait('Elite')]);
+  });
+});
+
+describe('a card that blanks its location except for traits (blanksLocation)', () => {
+  const shrine = instanceId('shrine');
+  const gateway = instanceId('gateway');
+  const enforcer = instanceId('enforcer');
+  const hallway = instanceId('hallway');
+  /** A revealed Arkham location, shroud 3, with an action that gives its investigator 1 horror. */
+  const shrineCard = blankLocation('shrine', {
+    traits: [trait('Arkham')],
+    shroud: 3,
+    actions: [scareAction],
+  });
+  const gatewayCard = blankTreachery('gateway', { blanksLocation: 'exceptTraits' });
+  const enforcerCard = blankEnemy('enforcer', { blanksLocation: 'exceptTraits' });
+  /** Alice in the shrine on her turn; the hallway lies elsewhere. */
+  const aliceInShrine = () =>
+    newGame()
+      .withLocation(shrine, shrineCard, { revealed: true })
+      .withLocation(hallway, blankLocation('hallway'), { revealed: true })
+      .withInvestigator(alice, { locationId: shrine })
+      .withTurnOf(alice);
+  /** The shrine with the gateway attached to it. */
+  const gatewayOnShrine = () =>
+    PlayTable.start(aliceInShrine().withCard(gateway, gatewayCard, attachedTo(shrine)));
+
+  it.each([
+    {
+      what: 'a treachery attached to it',
+      blanker: gateway,
+      card: gatewayCard,
+      zone: attachedTo(shrine),
+    },
+    { what: 'an enemy at it', blanker: enforcer, card: enforcerCard, zone: atLocation(shrine) },
+    {
+      what: 'an enemy engaged with alice there',
+      blanker: enforcer,
+      card: enforcerCard,
+      zone: engagedWith(alice),
+    },
+  ])('offers alice no action of the shrine while $what blanks it', ({ blanker, card, zone }) => {
+    const table = PlayTable.start(aliceInShrine().withCard(blanker, card, zone));
+
+    expect(rejectionOf(() => table.useCardAction(alice, shrine))).toEqual({
+      code: 'cardActionUnavailable',
+      cardId: shrine,
+      investigatorId: alice,
+    });
+  });
+
+  it('keeps the shrine’s Arkham trait and shroud 3 while the gateway blanks it', () => {
+    const table = gatewayOnShrine();
+
+    expect(table.board.location(shrine)).toMatchObject({ shroud: 3 });
+
+    expect(table.board.cardFace(shrine).blank).toBe(true);
+    expect(table.board.cardFace(shrine).traits).toEqual([trait('Arkham')]);
+    expect(
+      locationsMatching(table.ctx, table.state, { trait: trait('Arkham') }).map(({ id }) => id),
+    ).toEqual([shrine]);
+  });
+
+  it('gives the shrine its action back once the gateway is discarded', () => {
+    const table = gatewayOnShrine();
+
+    table.play({ type: 'MoveCard', cardId: gateway, to: encounterDiscard });
+    table.useCardAction(alice, shrine);
+
+    expect(table.board.cardFace(shrine).blank).toBeUndefined();
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('gives the shrine its action back once an aloof enforcer moves on to the hallway', () => {
+    // Aloof, so it stays unengaged with alice in the shrine and can move on alone.
+    const aloofEnforcer = blankEnemy('aloof_enforcer', {
+      blanksLocation: 'exceptTraits',
+      keywords: [{ name: 'aloof' }],
+    });
+    const table = PlayTable.start(
+      aliceInShrine().withCard(enforcer, aloofEnforcer, atLocation(shrine)),
+    );
+
+    table.moveEnemy(enforcer, hallway);
+    table.useCardAction(alice, shrine);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('gives the shrine its action back while the gateway’s own text box is blank (Roald Ellsworth)', () => {
+    const table = gatewayOnShrine();
+
+    table.play(blankUntilTurnEnds(gateway));
+    table.useCardAction(alice, shrine);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
   });
 });

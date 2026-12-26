@@ -101,6 +101,12 @@ export const theCircleUndoneTexts = {
       },
     },
     inTheClutchesOfChaos: {
+      toilAndTrouble: {
+        prompt: '{{card}}: Du musst entweder',
+        revelation:
+          'Die Enthüllungsfähigkeit der obersten Macht-Verratskarte im Begegnungs-Ablagestapel abhandeln',
+        incursion: 'Einen Durchbruch an deinem Ort abhandeln',
+      },
       resolution: {
         anettesFate: {
           question:

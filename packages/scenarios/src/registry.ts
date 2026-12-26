@@ -76,6 +76,8 @@ import { extracurricularActivityCards } from './extracurricular_activity/cards';
 import { extracurricularActivity } from './extracurricular_activity/scenario';
 import { theHouseAlwaysWinsCards } from './the_house_always_wins/cards';
 import { theHouseAlwaysWins } from './the_house_always_wins/scenario';
+import { theMiskatonicMuseumCards } from './the_miskatonic_museum/cards';
+import { theMiskatonicMuseum } from './the_miskatonic_museum/scenario';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -176,6 +178,11 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     definition: theHouseAlwaysWins,
     cards: theHouseAlwaysWinsCards,
     textKey: 'theHouseAlwaysWins',
+  },
+  {
+    definition: theMiskatonicMuseum,
+    cards: theMiskatonicMuseumCards,
+    textKey: 'theMiskatonicMuseum',
   },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },

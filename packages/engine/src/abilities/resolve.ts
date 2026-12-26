@@ -7,7 +7,7 @@ import { cardStats, comparableName, resolveAmount, type EngineContext } from '..
 import type { Command, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
 import { cardsInPlay, doomGatheredOn, doomInPlay } from '../doom';
-import { isBlank } from '../lookup';
+import { isBlank } from '../doom';
 import { cardOptionLabels } from '../decisions';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
 import { distance, neighbours } from '../board';
@@ -21,6 +21,7 @@ import {
   isActiveInvestigator,
   playerOrder,
   requireInvestigator,
+  maySpendClues,
 } from '../investigators';
 import {
   cardsInZones,
@@ -93,7 +94,7 @@ export function abilitySteps(
   opened: OpenedWindow,
 ): AbilityStep[] {
   const card = state.cards[opened.cardId];
-  if (!card || isBlank(state, card)) return [];
+  if (!card || isBlank(ctx, state, card)) return [];
   const stats = cardStats(ctx.cards, card.code);
   return [...(stats.abilities ?? []), ...keywordAbilities(ctx, state, card)]
     .map((ability, index) => ({ ability, index }))
@@ -709,7 +710,7 @@ function withOfferedOptions(
     .map((option) => withoutKey(option, 'when'));
   const [only, ...others] = options;
   if (only === undefined) return [];
-  if (others.length === 0 && only.amounts === undefined)
+  if (others.length === 0 && only.amounts === undefined && !only.splitsClues)
     return only.commands as unknown as AbilityEffect[];
   return { ...choice, decision: { ...choice.decision, options } } as unknown as AbilityEffect;
 }
@@ -886,6 +887,14 @@ function measureOf(
       if (from === undefined) return 0;
       const to = card === undefined ? undefined : locationOfCard(state, card);
       return to === undefined ? Infinity : distance(ctx, state, from, to);
+    }
+    case 'column': {
+      const zone = card?.zone;
+      const at =
+        zone?.kind === 'location'
+          ? state.board.maps[zone.mapId]?.layout[id as InstanceId]
+          : undefined;
+      return at?.column ?? Infinity;
     }
     case 'stat':
       return investigatorMeasure(
@@ -1078,6 +1087,7 @@ function eachId(
               inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
             (engagedId === undefined || inv.id === engagedId) &&
             (controllerId === undefined || inv.id === controllerId) &&
+            (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
             (measuring === undefined ||
               inRange(
                 investigatorMeasure(ctx, state, inv, measuring.stat),

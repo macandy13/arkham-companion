@@ -301,6 +301,14 @@ export interface CardStats {
    */
   connectsAdjacent?: true;
   /**
+   * "Treat the attached location as if its printed text box were blank (except for Traits)"
+   * (Primordial Gateway), "Treat Lodge Enforcer's location as …" (Lodge Enforcer): while the card is
+   * in play, the location it is at or attached to (`locationOfCard`) has a blank text box
+   * (`isBlank`) but keeps its printed traits (`traitsOf`). Its value names that exception, the one
+   * blanking cards print so far.
+   */
+  blanksLocation?: 'exceptTraits';
+  /**
    * The "Cosmos –" instruction of a location of Before the Black Throne's Cosmos: where it enters
    * play when drawn from there (`DrawFromCosmos`, `cosmosPositions`). Read only then: a Cosmos
    * location put into play any other way goes where the players or the card say.
@@ -359,9 +367,11 @@ export interface CardStats {
 }
 
 /**
- * A location's connection symbol (`CardStats.symbol`). The game prints fifteen
+ * A location's connection symbol (`CardStats.symbol`). The game prints fifteen glyphs
  * (`docs/location-symbols.md`); each joins this union with the first location that needs it,
- * together with its glyph in the web app (the Core Set (2026)'s four joined together).
+ * together with its glyph in the web app (the Core Set (2026)'s four joined together). `blank` is
+ * no glyph but the empty disc some unrevealed sides print instead (The Miskatonic Museum's Exhibit
+ * Halls), so the players can't tell those cards apart; no card prints it as a connection.
  */
 export type LocationSymbol =
   | 'circle'
@@ -378,7 +388,8 @@ export type LocationSymbol =
   | 'star'
   | 'spade'
   | 'clover'
-  | 'comma';
+  | 'comma'
+  | 'blank';
 
 /**
  * "Limit 1 per location" (Obscuring Fog, attached to a location) or "Limit 1 per investigator"

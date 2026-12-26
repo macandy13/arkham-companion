@@ -44,8 +44,8 @@ For each draw:
      Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › places $drawn.code without the drawer it defeated: $placed`](../../packages/engine/src/encounter.test.ts#L1433)
    - A treachery the app runs none of the rules of waits face up while it resolves, and the drawer does its text by hand: the players can move it or keep its effect in view as a reminder meanwhile, and no other draw happens until they say they are done.
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › waits on a by-hand page for alice, the card face up in the resolving zone`](../../packages/engine/src/encounter.test.ts#L1548)
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › takes a reminder on the hall while it waits`](../../packages/engine/src/encounter.test.ts#L1610)
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › refuses another draw while it waits`](../../packages/engine/src/encounter.test.ts#L1662)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › takes a reminder on the hall while it waits`](../../packages/engine/src/encounter.test.ts#L1630)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › refuses another draw while it waits`](../../packages/engine/src/encounter.test.ts#L1682)
 4. An enemy [spawns](spawn-and-engagement.md).
 5. A treachery goes to the encounter discard pile unless its text says otherwise.
    - One whose revelation attaches it somewhere stays there; if there is nothing to attach it to, or a [limit](https://arkhamdb.com/rules#Limits_and_Maximums) ("Limit 1 per location", counted by title) keeps it from attaching, it is discarded ([Attach To](https://arkhamdb.com/rules#Attach_To)).
@@ -55,7 +55,7 @@ For each draw:
      Test: [`packages/engine/src/encounter.test.ts › DrawCard › a treachery in the threat area, limit 1 per investigator › is discarded while the drawer already has a copy in their threat area`](../../packages/engine/src/encounter.test.ts#L201)
      Test: [`packages/engine/src/encounter.test.ts › DrawCard › a treachery in the threat area, limit 1 per investigator › comes into play beside a card of another title`](../../packages/engine/src/encounter.test.ts#L215)
    - An attached card's action ("[action]: Test [combat] (4) or [agility] (4). If you succeed, discard Locked Door") can be taken by an investigator at the location it is attached to ([Abilities](https://arkhamdb.com/rules#Abilities): a card's actions are available to investigators at its location).
-     Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L217)
+     Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L218)
    - One done by hand is discarded when the players are done if they left it where it was drawn, and stays where they put it otherwise.
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › discards the card once alice is done, as she left it where it was drawn`](../../packages/engine/src/encounter.test.ts#L1566)
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › keeps the card on the hall where alice attached it by hand before she was done`](../../packages/engine/src/encounter.test.ts#L1575)
@@ -64,7 +64,7 @@ For each draw:
    Test: [`packages/engine/src/encounter.test.ts › DrawCard › draws again after a surge card`](../../packages/engine/src/encounter.test.ts#L253)
    Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › draws the surge card once the test is answered and the card discarded`](../../packages/engine/src/encounter.test.ts#L1187)
    - A surge card done by hand draws again only once the players are done with it.
-     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › draws again for a surge card only after alice is done`](../../packages/engine/src/encounter.test.ts#L1629)
+     Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › draws again for a surge card only after alice is done`](../../packages/engine/src/encounter.test.ts#L1649)
    - A card that gains surge while it resolves (False Lead: "if you have no clues, False Lead gains surge") surges like one with printed surge; one with both surges once (our reading, no explicit ruling exists).
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws $drawn for alice with $clues clues`](../../packages/engine/src/triggers.test.ts#L4061)
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws only once more for a card with printed surge that also gains it`](../../packages/engine/src/triggers.test.ts#L4220)
@@ -102,9 +102,9 @@ Not modelled yet: an effect naming several set-aside cards of which only one cop
 ## A second encounter deck
 
 The Wages of Sin builds a spectral encounter deck beside the standard one (campaign guide, "The Spectral Encounter Deck"): each encounter card with the Spectral trait goes into it, the others into the standard deck.
-Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the Spectral cards into the spectral deck, shuffled-in ones too`](../../packages/engine/src/setup.test.ts#L724)
-Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the other cards into the standard deck`](../../packages/engine/src/setup.test.ts#L733)
-Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › shuffles both decks as the scenario starts`](../../packages/engine/src/setup.test.ts#L737)
+Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the Spectral cards into the spectral deck, shuffled-in ones too`](../../packages/engine/src/setup.test.ts#L788)
+Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the other cards into the standard deck`](../../packages/engine/src/setup.test.ts#L797)
+Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › shuffles both decks as the scenario starts`](../../packages/engine/src/setup.test.ts#L801)
 Test: [`packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts › The Wages of Sin setup › puts every Spectral encounter card into the spectral deck and the rest into the standard one`](../../packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts#L165)
 
 - An investigator at a location with the Spectral trait uses the spectral deck instead of the standard one "for all purposes, unless otherwise noted" (an effect that names one of the decks uses that one, wherever the investigator is): the mythos draw, a surge and several cards drawn together come from it, and with it and its discard both empty they draw nothing.

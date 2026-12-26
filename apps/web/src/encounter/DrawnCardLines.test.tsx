@@ -6,15 +6,19 @@ import {
   blankLocation,
   blankTreachery,
   cardName,
+  encounterDeckName,
   engagedWith,
   type Zone,
   instanceId,
   investigatorId,
+  namedEncounterDeck,
+  namedEncounterDiscard,
   newGame,
   PlayTable,
   scenarioDeck,
   scenarioDeckName,
   setAside,
+  trait,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DrawnCardLines } from './DrawnCardLines';
@@ -88,6 +92,57 @@ describe('DrawnCardLines', () => {
       'Ghoul Minion: at Study',
       '"Wolf-Man" Drew: in the Cultist deck',
       'Alder found River Canyon, to put into play',
+    ]);
+  });
+
+  it('names the Spectral deck and discard pile a card went to', () => {
+    const spectral = encounterDeckName('spectral');
+    const table = PlayTable.start(
+      newGame()
+        .withSecondEncounterDeck({ name: spectral, trait: trait('Spectral') })
+        .withLocation(study, blankLocation('Study'))
+        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withCard(
+          instanceId('spectral_mist'),
+          blankTreachery('Spectral Mist'),
+          namedEncounterDeck(spectral),
+        )
+        .withCard(
+          instanceId('grave_light'),
+          blankTreachery('Grave Light'),
+          namedEncounterDiscard(spectral),
+        ),
+    );
+    const { board } = table;
+
+    render(
+      <PlayingOn table={table}>
+        <DrawnCardLines
+          board={board}
+          drawn={[
+            {
+              card: board.encounterCard(instanceId('spectral_mist')),
+              drawnFor: alder,
+              place: { kind: 'encounterDeck', deck: spectral },
+            },
+            {
+              card: board.encounterCard(instanceId('grave_light')),
+              drawnFor: alder,
+              place: { kind: 'encounterDiscard', deck: spectral },
+            },
+          ]}
+          onPutIntoPlay={() => {}}
+        />
+      </PlayingOn>,
+    );
+
+    expect(
+      within(screen.getByRole('list'))
+        .getAllByRole('listitem')
+        .map((line) => line.textContent),
+    ).toEqual([
+      'Spectral Mist for Alder: back in the Spectral encounter deck',
+      'Grave Light for Alder: Spectral discard pile',
     ]);
   });
 

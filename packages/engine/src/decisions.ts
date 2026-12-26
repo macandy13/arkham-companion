@@ -9,6 +9,7 @@ import {
 import type { EngineContext } from './cards';
 import { isEnemyOnTable, locationOf } from './enemies';
 import type { Command, MarginTier, RequestDecision, ResolveDecision } from './commands';
+import type { AbilityEffect } from './abilities/types';
 import { isPoolToken } from './chaos_bag';
 import type {
   ChaosBagChanged,
@@ -233,9 +234,15 @@ export function applyMargin(entries: readonly Command[], margin: number): Comman
  * `ForEachPoint` or `ByMargin`, so the answer says the margin (`DecisionView.asksMargin`).
  */
 export function dependsOnMargin(option: DecisionOption): boolean {
-  return option.commands.some(
-    (entry) => entry.type === 'ForEachPoint' || entry.type === 'ByMargin',
-  );
+  return readsMargin(option.commands);
+}
+
+/**
+ * Whether `entries` (an option's commands, a token's effects) read the test's margin: one is a
+ * `ForEachPoint` or `ByMargin`, which `applyMargin` fills in.
+ */
+export function readsMargin(entries: readonly (AnswerableCommand | AbilityEffect)[]): boolean {
+  return entries.some((entry) => entry.type === 'ForEachPoint' || entry.type === 'ByMargin');
 }
 
 /**
@@ -335,7 +342,22 @@ function optionCommands(state: GameState, command: ResolveDecision): Command[] {
     if (amount !== undefined) checkAmount(command, option.amounts?.[name], amount, name);
   }
   if (option.amountsAtMost !== undefined) checkTotal(command, option, option.amountsAtMost);
-  return option.commands.map((cmd) => withAnsweredAmounts(cmd, option, command));
+  if (command.spend !== undefined && !option.splitsClues)
+    throw new CommandRejected({
+      code: 'clueSplitNotAsked',
+      decisionId: command.decisionId,
+      optionId: option.id,
+    });
+  return option.commands
+    .map((cmd) => withAnsweredAmounts(cmd, option, command))
+    .map((cmd) => withClueSplit(cmd, command.spend));
+}
+
+/** `cmd` with the answer's clue split when it spends clues as a group (`DecisionOption.splitsClues`). */
+function withClueSplit(cmd: Command, spend: ResolveDecision['spend']): Command {
+  return cmd.type === 'SpendCluesAsGroup' && spend !== undefined
+    ? { ...cmd, spend: [...spend] }
+    : cmd;
 }
 
 /**
