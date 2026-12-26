@@ -4,7 +4,7 @@ import { stepsChangeState } from '../handle';
 import { vengeanceInDisplay } from '../victory';
 import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util';
 import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
-import type { Command, ResolveEffect, TestSkill } from '../commands';
+import type { Command, ResolveAtRandom, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
 import { cardsInPlay, doomGatheredOn, doomInPlay } from '../doom';
 import { isBlank } from '../doom';
@@ -609,6 +609,7 @@ export function resolveEffect(
   const [first, ...others] = candidates;
   if (first === undefined) return [];
   if (others.length === 0) return commandsFor(first);
+  if (picked.chooser === 'random') return [randomPick(picked, candidates, commandsFor)];
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
 }
 
@@ -956,6 +957,22 @@ function pickDecision(
         commands: commandsFor(id),
       })),
     },
+  };
+}
+
+/** Several candidates for `picked` that nobody chooses: the game picks one (`ResolveAtRandom`). */
+function randomPick(
+  picked: PickedRef,
+  candidates: readonly (InstanceId | InvestigatorId)[],
+  commandsFor: (pickedId: InstanceId | InvestigatorId) => Command[],
+): ResolveAtRandom {
+  const investigators = picked.among.ref === 'eachInvestigator';
+  return {
+    type: 'ResolveAtRandom',
+    options: candidates.map((id) => ({
+      pick: investigators ? { investigator: id as InvestigatorId } : { card: id as InstanceId },
+      commands: commandsFor(id),
+    })),
   };
 }
 
