@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { range, sentences } from '@arkham/util';
+import { range } from '@arkham/util';
 import type {
   CardFaceView,
   InstanceId,
@@ -28,9 +28,7 @@ import {
   ArtWindow,
 } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
-import { plainCardText, printedLength, printedText } from '../catalog/cardText';
-import { useCardTexts } from '../catalog/cardTexts';
-import { sideTextOf } from '@arkham/carddata';
+import { plainCardText } from '../catalog/cardText';
 import { cardActionCaption } from '../screens/ActionRow';
 import { useCountChange } from '../screens/countChange';
 import { signed } from '../tokens/tokenValue';
@@ -50,15 +48,14 @@ import {
   MAP_STRIPS,
   stripsBox,
   PILLS_BOX,
-  SHEET,
   NEAR_TILE,
   TILE,
-  type Box,
   type Point,
 } from './mapLayout';
 import type { DragHandlers } from './usePieceDrag';
 import { shrinkAround, useShrinkToFit } from './useShrinkToFit';
 import { EnemyToken } from './EnemyToken';
+import { LocationCardText } from './LocationCardText';
 import { type TurnOrder, Pawn } from './Pawn';
 import { TileLevelContext } from './tile_level';
 
@@ -92,8 +89,7 @@ export type TilePiece =
  * card placed on it (horror from Curtain Call: `otherTokens`, MH.1a) on either side of the
  * medallion, then its keys as the chaos tokens they are (`LocationView.keys`, MC8.12b); over the face its actions, forced effects and reminders as pills under the name
  * plate (`LocationPills`, ML.3); a strip per attached card tucked under its foot (`AttachedStrips`,
- * ML.4), or, where the tile shows the location whole (`sheet`, ML.6a), under its card's text sheet
- * (`TextSheet`); then a pawn per investigator there down the left edge, each with the enemies
+ * ML.4); then a pawn per investigator there down the left edge, each with the enemies
  * engaged with them beside it, and a round token per other enemy at it down the right edge, clear
  * of the shroud and clue discs (`piecesOnTile`).
  * `enemies` and `investigators` are the open game's pieces at this location, and `turnOrder`
@@ -105,7 +101,7 @@ export type TilePiece =
  * (`useDoubleTap`, the bubble of its tokens), so a single tap opens the details only once no second
  * one came. `onRead`, in place of `onOpen` where the tile is the location's card (the phone's
  * location mode), is what a single tap does there: it opens the card full screen to read. It has
- * no button, since the text sheet under the art already prints the card's text for the keyboard.
+ * no button, since the sheet under the card already prints the card's text for the keyboard.
  */
 export function LocationTile({
   location,
@@ -115,7 +111,6 @@ export function LocationTile({
   attached,
   remindersOn,
   stripActions,
-  sheet,
   page,
   dragOf,
   onOpen,
@@ -135,12 +130,6 @@ export function LocationTile({
   remindersOn: (holder: { card: InstanceId }) => readonly WordedReminder[];
   /** What a tap on a strip does where the tile is the location's card (`AttachedStrips`). */
   stripActions?: StripActions;
-  /**
-   * The location's card (`BoardView.cardFace`), whose lower half slides out under the art as a
-   * text sheet where the tile shows the location whole (the phone's location mode); none on the
-   * map, and the details draw the upright card instead (`LocationCard`).
-   */
-  sheet?: CardFaceView;
   /**
    * The location's card on the map, whose text the page in the tile's lower part prints at the
    * near level, where the tile lays itself out like the card (`NEAR_TILE`). The tile draws the
@@ -204,16 +193,11 @@ export function LocationTile({
       onPointerDown={onTap || onDoubleTap ? onPointerDown : undefined}
       onClick={onTap || onDoubleTap ? onClick : undefined}
     >
-      <AttachedStrips
-        cards={attached}
-        top={TILE.height + (sheet ? SHEET.height : 0)}
-        {...(stripActions ? { actions: stripActions } : {})}
-      />
-      {sheet && <TextSheet card={sheet} location={location} />}
+      <AttachedStrips cards={attached} {...(stripActions ? { actions: stripActions } : {})} />
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
-      {page && <TextSheet card={page} location={location} near />}
+      {page && <NearPage card={page} location={location} />}
       <g data-face="" transform={SCAN_TO_TILE} clipPath="url(#location-face-corners)">
         <LocationOrnament footLift={near ? NEAR_TILE.footLift : 0} />
         <NameBand location={location} raised={raised} />
@@ -569,12 +553,9 @@ export function attachedStripCount(cards: number, actions?: StripActions): numbe
  */
 function AttachedStrips({
   cards,
-  top,
   actions,
 }: {
   cards: readonly CardFaceView[];
-  /** Where the strips tuck under: the tile's bottom edge, or its text sheet's (`stripsBox`). */
-  top: number;
   actions?: StripActions;
 }) {
   const { t } = useTranslation();
@@ -585,7 +566,7 @@ function AttachedStrips({
   const shown = folded > 0 ? cards.slice(0, count - 1) : cards;
   // A strip's tap is its own, never half of the tile's double tap that opens the token bubble.
   return (
-    <foreignObject {...stripsBox(count, top)}>
+    <foreignObject {...stripsBox(count)}>
       <ul data-part="attached" aria-label={t('attached.title')}>
         {shown.map((card) => {
           const strip = (
@@ -641,61 +622,19 @@ function AttachedStrips({
 }
 
 /**
- * The location card's lower half (ML.6a): under the tile's art where the location is shown whole
- * (`SHEET`, a paper sheet as wide as the tile), or on the page in the tile's lower part on the map
- * at the near level (`near`, `NEAR_TILE`, ML.6b), under the risen foot plate. On it the card's
- * traits, then the game text that side prints from the card catalog (`useCardTexts`: the front's
- * once revealed, the back's before) with its abilities as paragraphs and its flavour under them, and a revealed location's
- * Victory, as the printed card ends its text. Named for assistive technology, since its text is
- * the card's.
+ * The page in the tile's lower part on the map at the near level (`NEAR_TILE`, ML.6b), under the
+ * risen foot plate, as the printed card's lower half: what the card prints (`LocationCardText`).
  */
-function TextSheet({
-  card,
-  location,
-  near = false,
-}: {
-  card: CardFaceView;
-  location: LocationView;
-  /**
-   * On the page in the tile's lower part on the map (`NEAR_TILE`, `data-part` page) rather than
-   * under the tile (`data-part` sheet).
-   */
-  near?: boolean;
-}) {
-  const page = near ? NEAR_TILE.page : SHEET_BELOW;
-  const box = near ? NEAR_TILE.text : SHEET_BELOW;
-  const { t } = useTranslation();
-  const texts = useCardTexts(card.code);
-  const text = sideTextOf(texts, location.revealed ? 'front' : 'back');
-  const victory = location.revealed ? location.victory : undefined;
+function NearPage({ card, location }: { card: CardFaceView; location: LocationView }) {
   return (
-    <g data-part={near ? 'page' : 'sheet'}>
-      <rect {...page} />
-      <foreignObject {...box}>
-        <section aria-label={t('map.cardText')}>
-          {card.traits.length > 0 && <p data-part="traits">{sentences(card.traits)}</p>}
-          {printedLength(text) > 0 && (
-            <div
-              data-part="text"
-              data-length={printedLength(text) > LONG_SHEET_TEXT ? 'long' : undefined}
-            >
-              {printedText(text)}
-            </div>
-          )}
-          {victory !== undefined && (
-            <p data-part="victory">{t('map.victoryText', { points: victory })}</p>
-          )}
-        </section>
+    <g data-part="page">
+      <rect {...NEAR_TILE.page} />
+      <foreignObject {...NEAR_TILE.text}>
+        <LocationCardText card={card} location={location} />
       </foreignObject>
     </g>
   );
 }
-
-/** The text sheet under the tile's art, as wide as the tile (`SHEET`). */
-const SHEET_BELOW: Box = { x: 0, y: TILE.height, width: TILE.width, height: SHEET.height };
-
-/** How long a text may get before the sheet sets it smaller, so it stays on the sheet. */
-const LONG_SHEET_TEXT = 220;
 
 /**
  * The location's connection symbol (`LocationView.symbol`) in the tile's top left corner, as on the

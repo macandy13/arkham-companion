@@ -601,7 +601,7 @@
   --location-pill-height: 15px;
   --location-pill-padding: 5px;
   --location-pill-gap: 2px;
-  /* The text sheet under a location's art where it is shown whole (ML.6a), in tile units. */
+  /* The page in a map tile's lower part at the near level (ML.6b, `NearPage`), in tile units. */
   --location-sheet-text-size: 8px;
   --location-sheet-long-text-size: 7px;
   --location-sheet-padding: 8px;

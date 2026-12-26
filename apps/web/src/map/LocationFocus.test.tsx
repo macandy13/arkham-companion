@@ -201,7 +201,7 @@ describe('LocationFocus', () => {
     { name: 'hallway', location: hallway, side: 'revealed', text: 'Front text.' },
     { name: 'study', location: study, side: 'unrevealed', text: 'Back text.' },
   ])(
-    'prints the $side $name’s card text on the sheet under its art: $text',
+    'prints the $side $name’s card text as plain text in the sheet, not on its small card: $text',
     ({ name, location, text }) => {
       render(
         <PlayingOn table={table}>
@@ -217,7 +217,8 @@ describe('LocationFocus', () => {
       );
 
       const card = screen.getByRole('group', { name: `The card of ${name}` });
-      expect(within(card).getByRole('region', { name: 'Card text' }).textContent).toBe(text);
+      expect(screen.getByRole('region', { name: 'Card text' }).textContent).toBe(text);
+      expect(within(card).queryByRole('region', { name: 'Card text' })).toBeNull();
     },
   );
 });
