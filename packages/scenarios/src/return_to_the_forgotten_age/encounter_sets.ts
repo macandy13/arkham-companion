@@ -129,6 +129,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     vengeance: 1,
     byHand: true,
+    usualPlaces: { threatArea: false, location: true },
   }),
   build.treachery({
     code: '53075',
@@ -138,6 +139,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [{ name: 'peril' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '53076',
@@ -146,6 +148,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.enemy({
     code: '53077',
@@ -194,6 +197,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Power'],
     quantity: 1,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.enemy({
     code: '53071',
@@ -227,5 +231,6 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Scheme'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
 ];

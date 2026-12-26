@@ -469,6 +469,8 @@ export const appTexts = {
     unknownPlaces: 'Unknown Places',
     heretics: 'Heretics',
     cosmos: 'Cosmos',
+    potentialSacrifices: 'Potential sacrifices',
+    sacrificed: 'Underneath the agenda deck',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1001,6 +1003,8 @@ export const appTexts = {
   moveTo: {
     caption: 'Move',
     discardCaption: 'Discard',
+    threatAreaCaption: 'Threat area',
+    locationCaption: 'Attach',
     ways: 'Move {{card}} to…',
     discard: 'Discard {{card}}',
     deck: {

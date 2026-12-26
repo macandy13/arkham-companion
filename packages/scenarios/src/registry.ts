@@ -80,6 +80,8 @@ import { theMiskatonicMuseumCards } from './the_miskatonic_museum/cards';
 import { theMiskatonicMuseum } from './the_miskatonic_museum/scenario';
 import { theEssexCountyExpressCards } from './the_essex_county_express/cards';
 import { theEssexCountyExpress } from './the_essex_county_express/scenario';
+import { bloodOnTheAltarCards } from './blood_on_the_altar/cards';
+import { bloodOnTheAltar } from './blood_on_the_altar/scenario';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -191,6 +193,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     cards: theEssexCountyExpressCards,
     textKey: 'theEssexCountyExpress',
   },
+  { definition: bloodOnTheAltar, cards: bloodOnTheAltarCards, textKey: 'bloodOnTheAltar' },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },

@@ -138,6 +138,8 @@ const schemes = {
   traits: ['Scheme'],
   quantity: 2,
   byHand: true,
+  // No Scheme's text attaches it or puts it into a threat area.
+  usualPlaces: { threatArea: false, location: false },
 } as const;
 const silverTwilight = ['Humanoid', 'Cultist', 'Silver Twilight'];
 
