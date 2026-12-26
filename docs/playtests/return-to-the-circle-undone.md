@@ -14,6 +14,7 @@ Each scenario's own checklist holds for its Return to version too ([Disappearanc
 
 - [ ] The scenario list on the campaign log names each Return to scenario, in The Circle Undone's order.
 - [ ] Each interlude comes after the same scenario as in The Circle Undone: the tarot reading after the Return to prologue, The Price of Progress and the Lodge's question after Return to At Death's Doorstep, The Inner Circle and the point of no return after Return to For the Greater Good, Twist of Fate after Return to In the Clutches of Chaos.
+- [ ] Twist of Fate adds the Return to bullets: an arrest erases a tally mark and removes a skull (Anette) or adds a -1 (Sanford); taking over the Lodge adds 2 cultist tokens; the weakness for 4 experience and the Lodge's extra resources and cards are reminders at the table.
 - [ ] The encounter decks use the new sets (Unspeakable Fate, Unstable Realm, Bloodthirsty Spirits, Chilling Mists, City of the Damned, Hexcraft, Impending Evils) instead of the ones they replace.
 
 **Return to Disappearance at the Twilight Estate and Return to At Death's Doorstep**
@@ -23,7 +24,7 @@ Each scenario's own checklist holds for its Return to version too ([Disappearanc
 
 **Return to The Witching Hour**
 
-- [ ] Nine woods are dealt, with the new Arkham Woods set aside; the setup asks whether to mix in the woods of Return to The Devourer Below.
+- [ ] Five Witch-Haunted Woods are dealt from nine, the two new ones among them; Quiet Glade stays out and the new Arkham Woods are set aside. The setup asks whether to set aside the woods of Return to The Devourer Below too.
 - [ ] Resolution 5 records that Erynn wants to meet you, shown on the log.
 
 **Return to The Secret Name**
@@ -36,7 +37,7 @@ Each scenario's own checklist holds for its Return to version too ([Disappearanc
 
 **Return to For the Greater Good**
 
-- [ ] The new Lounge reveals the Vault and the Library, and the new Relic Storage and Sanctum Doorway come into play as the acts say.
+- [ ] When the new Lounge is the one picked, revealing it brings the Vault and the Library, and its action puts the Hidden Passageway (Relic Storage) into play; revealing the Lodge Catacombs brings the new Sanctum Doorway with the other Sanctum locations.
 
 **Return to Union and Disillusion**
 

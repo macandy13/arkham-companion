@@ -18,7 +18,7 @@ import { beforeTheBlackThrone } from '../before_the_black_throne/scenario';
 import { theInnerCircle } from './inner_circle';
 import { thePointOfNoReturn } from './point_of_no_return';
 import { thePriceOfProgress } from './price_of_progress';
-import { twistOfFate } from './twist_of_fate';
+import { returnToTwistOfFate, twistOfFate } from './twist_of_fate';
 import { CIRCLE_STORY } from './story';
 import { returnToCampaign } from '../return_to';
 import { returnToDisappearanceAtTheTwilightEstate } from '../return_to_disappearance_at_the_twilight_estate/scenario';
@@ -164,13 +164,17 @@ export const theCircleUndone: CampaignDefinition = {
 
 /**
  * Return to The Circle Undone (2021): The Circle Undone with each scenario swapped for its Return
- * to version, so the interludes, the chaos bag and the log stay the campaign's own. Its log shows
- * three more notes, the ones only the Return to scenarios write: Erynn's meeting and joining (The
- * Witching Hour, The Wages of Sin) and Keziah's offer accepted (Union and Disillusion).
+ * to version, so the interludes, the chaos bag and the log stay the campaign's own, except that
+ * Twist of Fate reads four more bullets (`returnToTwistOfFate`). Its log shows three more notes,
+ * the ones only the Return to scenarios write: Erynn's meeting and joining (The Witching Hour, The
+ * Wages of Sin) and Keziah's offer accepted (Union and Disillusion).
  */
 export const returnToTheCircleUndone: CampaignDefinition = returnToCampaign(
   {
     ...theCircleUndone,
+    interludes: theCircleUndone.interludes?.map((interlude) =>
+      interlude === twistOfFate ? returnToTwistOfFate : interlude,
+    ),
     log: {
       ...theCircleUndone.log,
       notes: [

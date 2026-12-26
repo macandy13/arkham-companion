@@ -298,5 +298,13 @@ export const theCircleUndoneTexts = {
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
       pathWindsBeforeYou: 'The Path Winds Before You',
     },
+    returnToTheCircleUndone: {
+      twistOfFate: {
+        spellsOfOld:
+          'Each investigator may add a basic Pact, Curse, Omen or Silver Twilight weakness of their choice to their deck. Each who does earns 4 bonus experience, to spend only on Spell, Ritual, Sorcerer or Witch cards.',
+        controlOfTheLodge:
+          'Each investigator begins the next scenario with 2 more resources and 2 more cards in their opening hand.',
+      },
+    },
   },
 } satisfies CampaignTexts;

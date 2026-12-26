@@ -14,6 +14,7 @@ import {
   theWitchingHour,
   unionAndDisillusion,
 } from '../index';
+import { returnToTwistOfFate } from './twist_of_fate';
 
 /** A flag record set to true. */
 const flag = { kind: 'flag', value: true } as const;
@@ -208,4 +209,70 @@ describe('The Circle Undone: Interlude IV, Twist of Fate, after In the Clutches 
       textKey: 'story.theCircleUndone.twistOfFate.upgradeDecks',
     });
   });
+});
+
+describe("Return to The Circle Undone's Twist of Fate, with the Return to bullets", () => {
+  /** What Return to The Circle Undone's Twist of Fate proposes for a standard log with `story`. */
+  const proposedFor = (story: CampaignLog['story']) => {
+    const log = afterClutchesOfChaos({ story, difficulty: 'standard', earnedCards: [] });
+    const proposal = campaign.proposeInterlude(log, returnToTwistOfFate, []);
+    return proposal.kind === 'changes' ? proposal.changes : [];
+  };
+  /** The tally marks and chaos bag changes proposed for `story`. */
+  const marksAndTokens = (story: CampaignLog['story']) =>
+    proposedFor(story).flatMap((change) => {
+      if (change.kind !== 'command') return [];
+      const { command } = change;
+      if (command.type === 'AddChaosToken') return [`add ${command.token}`];
+      if (command.type === 'RemoveChaosToken') return [`remove ${command.token}`];
+      if (command.type === 'RecordStory' && command.value.kind === 'count')
+        return [`${command.value.value} marks`];
+      return [];
+    });
+
+  it.each<{ log: string; story: CampaignLog['story']; written: string[] }>([
+    {
+      log: 'Anette arrested, the fate accepted',
+      story: { [CIRCLE_STORY.arrestedAnette]: flag, [CIRCLE_STORY.acceptedYourFate]: flag },
+      written: ['0 marks', '1 marks', '0 marks', 'remove skull'],
+    },
+    {
+      log: 'Anette arrested, no tally mark',
+      story: { [CIRCLE_STORY.arrestedAnette]: flag },
+      written: ['0 marks', 'remove skull'],
+    },
+    {
+      log: 'Sanford arrested, doom drawing ever closer',
+      story: { [CIRCLE_STORY.arrestedSanford]: flag, [CIRCLE_STORY.doomDrawsEverCloser]: flag },
+      written: ['0 marks', '2 marks', '1 marks', 'add -1'],
+    },
+    {
+      log: 'the Lodge taken over',
+      story: { [CIRCLE_STORY.assumedControlOfTheSilverTwilightLodge]: flag },
+      written: ['0 marks', 'add cultist', 'add cultist'],
+    },
+  ])('writes $written with $log', ({ story, written: expected }) => {
+    expect(marksAndTokens(story)).toEqual(expected);
+  });
+
+  it.each([
+    {
+      log: 'Anette taught the spells of old',
+      record: CIRCLE_STORY.anetteTaughtYouTheSpellsOfOld,
+      textKey: 'story.returnToTheCircleUndone.twistOfFate.spellsOfOld',
+    },
+    {
+      log: 'the Lodge taken over',
+      record: CIRCLE_STORY.assumedControlOfTheSilverTwilightLodge,
+      textKey: 'story.returnToTheCircleUndone.twistOfFate.controlOfTheLodge',
+    },
+  ])(
+    'leaves $textKey to the players, before the deck upgrade, with $log',
+    ({ record, textKey }) => {
+      expect(proposedFor({ [record]: flag }).slice(-2)).toEqual([
+        { kind: 'byHand', textKey },
+        { kind: 'byHand', textKey: 'story.theCircleUndone.twistOfFate.upgradeDecks' },
+      ]);
+    },
+  );
 });

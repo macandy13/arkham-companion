@@ -313,5 +313,13 @@ export const theCircleUndoneTexts = {
       hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
       pathWindsBeforeYou: 'Der Weg windet sich vor euch',
     },
+    returnToTheCircleUndone: {
+      twistOfFate: {
+        spellsOfOld:
+          'Jeder Ermittler darf eine grundlegende Schwäche mit dem Merkmal Pakt, Fluch, Omen oder Silberloge der Dämmerung seiner Wahl in sein Deck aufnehmen. Wer das tut, erhält 4 Bonuserfahrung, die er nur für Zauber-, Ritual-, Zauberer- oder Hexe-Karten ausgeben darf.',
+        controlOfTheLodge:
+          'Jeder Ermittler beginnt das nächste Szenario mit 2 zusätzlichen Ressourcen und 2 zusätzlichen Karten auf der Starthand.',
+      },
+    },
   },
 } satisfies CampaignTexts;
