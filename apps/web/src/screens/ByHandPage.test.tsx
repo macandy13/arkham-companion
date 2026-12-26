@@ -15,6 +15,7 @@ import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
 import type { MapPick } from '../state/appStore';
 import { PlayingOn } from '../state/gameActions.test_support';
+import { namesAttachOnly } from './ByHandPage';
 import { DecisionDialog } from './DecisionDialog';
 
 const study = instanceId('study');
@@ -167,5 +168,20 @@ describe('ByHandPage', () => {
 
     const adjust = screen.getByRole('region', { name: 'Adjust' });
     expect(within(adjust).getAllByRole('button')[0]?.getAttribute('aria-label')).toBe(first);
+  });
+});
+
+describe('namesAttachOnly', () => {
+  it.each([
+    { text: 'Revelation – Attach to your location.', attach: true },
+    { text: 'Enthüllung – Lege Verdeckender Nebel an deinen Ort an.', attach: true },
+    { text: 'Der angehängte Ort erhält +2 Verhüllung.', attach: true },
+    { text: 'Revelation – Put Dissonant Voices into play in your threat area.', attach: false },
+    { text: 'Enthüllung – Lege Dissonante Stimmen in deinen Bedrohungsbereich.', attach: false },
+    { text: 'Enthüllung – Lege Dissonante Stimmen in deine Bedrohungszone.', attach: false },
+    { text: 'Revelation – Take 2 horror.', attach: false },
+    { text: 'Enthüllung – Nimm 2 Horror.', attach: false },
+  ])('reads "$text" as attach only: $attach', ({ text, attach }) => {
+    expect(namesAttachOnly(text)).toBe(attach);
   });
 });

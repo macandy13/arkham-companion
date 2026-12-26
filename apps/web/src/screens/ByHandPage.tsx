@@ -93,7 +93,7 @@ function UsualMoves({
       destination.to === 'location' ||
       (destination.to === 'threatArea' && destination.investigator === drawer?.id),
   );
-  const attachFirst = text !== undefined && /attach/i.test(text) && !/threat area/i.test(text);
+  const attachFirst = text !== undefined && namesAttachOnly(text);
   return matchingFirst(usual, ({ to }) => (to === 'location') === attachFirst).map(
     (destination) => (
       <ActionButton
@@ -108,6 +108,20 @@ function UsualMoves({
       />
     ),
   );
+}
+
+// The card data comes in English or German (`CardLanguage`). German cards attach with the verb
+// "anlegen", split around the card's name ("Lege Verdeckender Nebel an deinen Ort an."), so its
+// particle before a full stop counts too.
+const ATTACH_WORDS = /attach|anleg|angelegt|anhäng|angehängt|\ban\s*[.,;]/i;
+const THREAT_AREA_WORDS = /threat area|bedrohungs(bereich|zone)/i;
+
+/**
+ * Whether a card's printed text, in English or German, tells the players to attach it and says
+ * nothing of a threat area, so Attach is its usual move rather than the threat area.
+ */
+export function namesAttachOnly(text: string): boolean {
+  return ATTACH_WORDS.test(text) && !THREAT_AREA_WORDS.test(text);
 }
 
 /**
