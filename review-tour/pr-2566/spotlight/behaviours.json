@@ -1,0 +1,84 @@
+{
+  "head": "f3eba765d094957911efb22291bb7fa52d6a770e",
+  "behaviours": [
+    {
+      "texts": [
+        "Adjust {{name}}",
+        "New entry",
+        "Write an entry…",
+        "Write",
+        "Tally",
+        "Adjust the campaign log",
+        "Experience earned",
+        "Experience spent",
+        "Physical trauma",
+        "Mental trauma",
+        "Cancel"
+      ],
+      "test": "campaign_screen.spec.ts › the Adjust dialog of an investigator's column, with 1 experience earned",
+      "tablet": {
+        "after": "after-spotlight-49bb6ba9b4750975e822-d283d2305f3ab0295672-0-14.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-49bb6ba9b4750975e822-015963db5cbfefbf40e8-0-13.png"
+      }
+    },
+    {
+      "texts": [
+        "The changes are in the campaign log.",
+        "Strike out “{{line}}”"
+      ],
+      "test": "campaign_adjust.spec.ts › write, count and strike out notes on the campaign log page",
+      "tablet": {
+        "after": "after-spotlight-a719d8e2a552c8d94601-0445f541a1ea9ccd7736-0-15.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-b36e54a456fda296b2c4-0-15.png"
+      }
+    },
+    {
+      "texts": [
+        "Lower {{name}} by 1",
+        "Raise {{name}} by 1"
+      ],
+      "test": "campaign_adjust.spec.ts › write, count and strike out notes on the campaign log page",
+      "tablet": {
+        "after": "after-spotlight-a719d8e2a552c8d94601-0445f541a1ea9ccd7736-0-17.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-b36e54a456fda296b2c4-0-17.png"
+      }
+    },
+    {
+      "texts": [
+        "Done"
+      ],
+      "test": "campaign_adjust.spec.ts › adjust an investigator on the campaign log page",
+      "tablet": {
+        "after": "after-spotlight-a719d8e2a552c8d94601-3cef23a34102c5c9eadc-0-9.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-6b053ed8398504858161-0-10.png"
+      }
+    },
+    {
+      "texts": [
+        "Adjust {{name}}",
+        "Supplies",
+        "New entry",
+        "Write an entry…",
+        "Write",
+        "Tally"
+      ],
+      "test": "new_game.spec.ts › start The Forgotten Age: its log offers the prologue with the supplies first",
+      "tablet": {
+        "before": "before-spotlight-6c9a2c83a0c320942c96-6b0629ec1de99816b3e4-0-10.png",
+        "after": "after-spotlight-6c9a2c83a0c320942c96-6b0629ec1de99816b3e4-0-10.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-6c9a2c83a0c320942c96-1fb44c140749b59d25b2-0-10.png",
+        "after": "after-spotlight-phone-6c9a2c83a0c320942c96-1fb44c140749b59d25b2-0-10.png"
+      }
+    }
+  ]
+}
