@@ -116,6 +116,20 @@ describe('CardZoom', () => {
       expect(zoom.queryByText('Front words.')).toBeNull();
     });
 
+    it('opens on the back of the Lost Road, with its text, when asked to', () => {
+      render(
+        <CardTextsContext.Provider
+          value={(code) => (code === lostRoad.code ? lostRoadTexts : undefined)}
+        >
+          <CardZoom card={lostRoad} side="back" onClose={() => {}} />
+        </CardTextsContext.Provider>,
+      );
+      const zoom = within(screen.getByRole('dialog', { name: 'lost_road' }));
+
+      expect(zoom.getByText('Back words.')).toBeTruthy();
+      expect(zoom.getByRole('button', { name: 'Turn it back' })).toBeTruthy();
+    });
+
     it("prints a treachery's game text as plain text under its type and traits", () => {
       const fogOfWords: CardFaceView = {
         id: instanceId('fog_of_words'),
