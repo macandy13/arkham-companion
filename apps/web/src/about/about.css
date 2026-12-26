@@ -1,0 +1,40 @@
+/*
+ * About (`AboutScreen`), written like the Settings form (base.css): the build's facts as a list of
+ * small muted terms, each before its value in the guide's type, then the fan project notice in
+ * the note's size. Every fact's row is a finger high, so the rows with a link (the commit, a
+ * preview's pull request) stand as tall as the others.
+ */
+#about dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0 var(--space-4);
+  align-items: center;
+  margin: 0;
+}
+
+#about dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+#about dd {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  margin: 0;
+  font-family: var(--font-family-label);
+  font-size: var(--font-size-field);
+}
+
+#about dd > a {
+  padding: 0;
+}
+
+#about > section[aria-labelledby='about-fan-project'] {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+#about > section > p {
+  margin: 0;
+}

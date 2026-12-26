@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CATALOG_FORMAT } from '@arkham/carddata';
+import { isPreviewBuild } from './about/buildInfo';
 import { App } from './App';
 import { loadCatalog } from './catalog/loadCatalog';
 import { sharedCatalog } from './catalog/useCatalog';
@@ -11,7 +12,6 @@ import { applySettings } from './settings/applySettings';
 import { loadSettings } from './settings/settings';
 import type { StartupTasks } from './screens/Startup';
 import { IndexedDbStore } from './storage/IndexedDbStore';
-import { isPreviewBuild } from './storage/previewBuild';
 import { createAppStore } from './state/appStore';
 
 const root = document.getElementById('root');

@@ -181,6 +181,8 @@ jobs:
         run: pnpm build
         env:
           VITE_BASE: /arkham-companion/pr-preview/pr-${{ github.event.number }}/
+          # The About page names the PR's head; the checkout is its merge with main (vite.config.ts).
+          BUILD_COMMIT: ${{ github.event.pull_request.head.sha }}
       - if: hashFiles('apps/web/screencasts/out/section.md') != ''
         run: cp -r apps/web/screencasts/out apps/web/dist/screencasts
       - uses: rossjrw/pr-preview-action@v1

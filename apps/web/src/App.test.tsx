@@ -31,6 +31,7 @@ describe('AppRoutes', () => {
     ['/new', 'New game'],
     ['/game/some-id', 'Arkham Companion'],
     ['/settings', 'Settings'],
+    ['/about', 'About'],
   ])('shows the screen heading for %s', (path, heading) => {
     renderAt(path);
 
@@ -65,6 +66,7 @@ describe('AppRoutes', () => {
   it.each([
     { path: '/', bar: [], heading: undefined, up: false },
     { path: '/settings', bar: ['Settings', 'For this device'], heading: 'Settings', up: true },
+    { path: '/about', bar: ['About', 'Which version this is'], heading: 'About', up: true },
     { path: '/new', bar: ['New game', 'A campaign or one scenario'], heading: undefined, up: true },
     {
       path: '/new?mode=quick',
@@ -121,17 +123,20 @@ describe('AppRoutes', () => {
     expect(document.querySelector('#app > header')).toBeNull();
   });
 
-  it("opens a place from the app bar's menu and closes the menu on the way", () => {
-    renderAt('/');
+  it.each(['Settings', 'About'])(
+    "opens %s from the app bar's menu and closes the menu on the way",
+    (place) => {
+      renderAt('/');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
-    fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+      fireEvent.click(screen.getByRole('link', { name: place }));
 
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Settings');
-    expect(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded')).toBe(
-      'false',
-    );
-  });
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(place);
+      expect(screen.getByRole('button', { name: 'Menu' }).getAttribute('aria-expanded')).toBe(
+        'false',
+      );
+    },
+  );
 
   it("offers the open game's export in the play screen's menu, under the game's title", async () => {
     Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:test'), revokeObjectURL: vi.fn() });

@@ -1,6 +1,8 @@
 import { useLayoutEffect } from 'react';
 import { HashRouter, Outlet, Route, Routes, useLocation, useMatch } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
+import { AboutScreen } from './about/AboutScreen';
+import { currentBuild } from './about/buildInfo';
 import { CampaignScreen } from './campaign/CampaignScreen';
 import { useCatalog, type CatalogSource } from './catalog/useCatalog';
 import { AppBarFrame } from './screens/AppBar';
@@ -45,6 +47,7 @@ export function AppRoutes({ store, catalog }: AppProps) {
         <Route path="campaign/:id" element={<CampaignScreen store={store} catalog={catalog} />} />
         <Route path="settings" element={<SettingsRoute catalog={catalog} />} />
         <Route path="settings/collection" element={<CollectionRoute catalog={catalog} />} />
+        <Route path="about" element={<AboutScreen build={currentBuild()} />} />
       </Route>
     </Routes>
   );
