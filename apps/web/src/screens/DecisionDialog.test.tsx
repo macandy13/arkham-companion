@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   atLocation,
+  blankAct,
   blankEnemy,
   blankTreachery,
   byName,
@@ -21,6 +22,7 @@ import {
   byMargin,
   forEachPoint,
   gainClues,
+  perInvestigator,
   skillTest,
   skillTestOfEither,
   takeDividedWounds,
@@ -408,6 +410,48 @@ describe('DecisionDialog', () => {
     );
 
     expect(screen.queryByRole('button', { name: 'Pick on the map' })).toBeNull();
+  });
+
+  describe('an act the investigators must advance as soon as they hold its clues', () => {
+    const bea = investigatorId('bea');
+    /**
+     * An act advanced at once for 1 clue per investigator, 2 in all; alder and bea in the study,
+     * bea holding 1 clue; alder gains 2, so they hold 3 and choose who pays.
+     */
+    const alderGainsTwoBesideBeasOne = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study', { name: 'Study' }), { revealed: true })
+          .withAct(
+            instanceId('first_act'),
+            blankAct('first_act', {
+              advance: { kind: 'spendClues', clues: perInvestigator(1), atOnce: true },
+            }),
+          )
+          .withAct(instanceId('second_act'), blankAct('second_act'))
+          .withInvestigator(alder, { name: 'Alder', locationId: study })
+          .withInvestigator(bea, { name: 'Bea', locationId: study, tokens: { clue: 1 } })
+          .withTurnOf(alder),
+      );
+      table.play(gainClues(2, alder));
+      return table;
+    };
+
+    it('asks who pays, then spends 1 of each and advances when the players split evenly', async () => {
+      const table = alderGainsTwoBesideBeasOne();
+      renderFirstDecision(table);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Spend the clues and advance the act' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Split evenly' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Pay' }));
+      await Promise.resolve();
+
+      expect([
+        table.board.act?.name,
+        table.board.investigator(alder).clues,
+        table.board.investigator(bea).clues,
+      ]).toEqual(['second_act', 1, 0]);
+    });
   });
 
   describe('with the chaos draw', () => {

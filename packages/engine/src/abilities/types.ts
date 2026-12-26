@@ -384,6 +384,8 @@ export type EachInvestigatorRef = {
   measuring?: { stat: InvestigatorMeasure } & StatRange;
   /** Only the one in whose play area the card it names is ("while you control Lita Chantler"). */
   controlling?: RelativeCard;
+  /** Only those no card forbids to spend clues (`clueSpenders`), who pay a group clue spend. */
+  maySpendClues?: true;
 };
 
 /**
@@ -667,7 +669,7 @@ export interface AbilityChoice {
  * One answer of an `AbilityChoice`: an option whose commands are ability commands, with the counts
  * the decider enters as they pick it (`AskedCount`).
  */
-export type AbilityOption = Pick<DecisionOption, 'id' | 'label' | 'amounts'> & {
+export type AbilityOption = Pick<DecisionOption, 'id' | 'label' | 'amounts' | 'splitsClues'> & {
   commands: AbilityCommand[];
   /** The option is offered only while this holds as the choice is raised (`ChoiceOption.when`). */
   when?: AbilityCondition;

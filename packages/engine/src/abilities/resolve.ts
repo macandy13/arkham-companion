@@ -21,6 +21,7 @@ import {
   isActiveInvestigator,
   playerOrder,
   requireInvestigator,
+  maySpendClues,
 } from '../investigators';
 import {
   cardsInZones,
@@ -709,7 +710,7 @@ function withOfferedOptions(
     .map((option) => withoutKey(option, 'when'));
   const [only, ...others] = options;
   if (only === undefined) return [];
-  if (others.length === 0 && only.amounts === undefined)
+  if (others.length === 0 && only.amounts === undefined && !only.splitsClues)
     return only.commands as unknown as AbilityEffect[];
   return { ...choice, decision: { ...choice.decision, options } } as unknown as AbilityEffect;
 }
@@ -1078,6 +1079,7 @@ function eachId(
               inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
             (engagedId === undefined || inv.id === engagedId) &&
             (controllerId === undefined || inv.id === controllerId) &&
+            (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
             (measuring === undefined ||
               inRange(
                 investigatorMeasure(ctx, state, inv, measuring.stat),
