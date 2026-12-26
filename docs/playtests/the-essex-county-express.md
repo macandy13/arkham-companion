@@ -35,13 +35,13 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Enemies and treacheries**
 
-- [ ] Emergent Monstrosity spawns where the players pick, and enters play exhausted (by hand).
+- [ ] Emergent Monstrosity spawns in the car to the right of whoever drew it (or in their car if there is none to the right): the app asks the players for that location. It enters play exhausted (by hand).
 - [ ] An investigator engaged with Grappling Horror can't move (by hand).
 - [ ] Helpless Passenger, Across Space and Time and each treachery wait on the "do this by hand" page.
 
 **The end**
 
 - [ ] Each defeated investigator earns Across Space and Time and 1 bonus experience.
-- [ ] The resolution asks whether a defeated investigator had the Necronomicon, Dr. Henry Armitage, Dr. Francis Morgan or Professor Warren Rice in their deck. Each yes records that it was stolen or that they were kidnapped, and asks you to remove the card from that deck.
+- [ ] The resolution asks whether a defeated investigator had The Necronomicon (Olaus Wormius Translation, not Daisy Walker's John Dee weakness), Dr. Henry Armitage, Dr. Francis Morgan or Professor Warren Rice in their deck. Each yes records that it was stolen or that they were kidnapped, and asks you to remove the card from that deck.
 - [ ] Resolution 2 and no resolution record that you were delayed on your way to Dunwich.
 - [ ] Each investigator earns the victory display's experience.

@@ -32,10 +32,12 @@ export const theDunwichLegacyTexts = {
     theEssexCountyExpress: {
       resolution: {
         necronomicon: {
-          question: 'Did a defeated investigator have the Necronomicon in their deck?',
+          question:
+            'Did a defeated investigator have The Necronomicon (Olaus Wormius Translation) in their deck?',
           yes: 'Yes: the Necronomicon was stolen',
           no: 'No',
-          removeFromDeck: "Remove the Necronomicon from that investigator's deck.",
+          removeFromDeck:
+            "Remove The Necronomicon (Olaus Wormius Translation) from that investigator's deck.",
         },
         henryArmitage: {
           question: 'Did a defeated investigator have Dr. Henry Armitage in their deck?',
