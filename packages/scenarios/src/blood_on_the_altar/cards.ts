@@ -7,6 +7,7 @@ import {
   decisionId,
   drawBeneathYourLocation,
   eachInPlay,
+  ifThereAre,
   eachInvestigator,
   eachInvestigatorResigns,
   eachInZone,
@@ -359,23 +360,29 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     abilities: [
       whenAnInvestigatorEnters(codes.theHiddenChamber, advanceAct()),
-      whenAdvanced(
-        forEachCard(eachInPlay({ typeCode: 'location' }), revealLocation(thatCard())),
-        {
-          type: 'MoveTokens',
-          token: 'clue',
-          amount: 'all',
-          from: { card: eachInPlay({ typeCode: 'location' }) },
-          to: { card: onlyCopy(codes.theHiddenChamber) },
-        },
-        {
-          type: 'MoveTokens',
-          token: 'clue',
-          amount: 'all',
-          from: { investigator: eachInvestigator() },
-          to: { card: onlyCopy(codes.theHiddenChamber) },
-        },
-        spawnEnemyAt(setAsideCopy(codes.silasBishop), onlyCopy(codes.theHiddenChamber)),
+      // The players may advance the act by hand while the app has no Chamber on the map; its back
+      // then has nowhere to put the clues or Silas, so the players resolve it at the table.
+      ifThereAre(
+        eachInPlay({ code: codes.theHiddenChamber }),
+        { min: 1 },
+        whenAdvanced(
+          forEachCard(eachInPlay({ typeCode: 'location' }), revealLocation(thatCard())),
+          {
+            type: 'MoveTokens',
+            token: 'clue',
+            amount: 'all',
+            from: { card: eachInPlay({ typeCode: 'location' }) },
+            to: { card: onlyCopy(codes.theHiddenChamber) },
+          },
+          {
+            type: 'MoveTokens',
+            token: 'clue',
+            amount: 'all',
+            from: { investigator: eachInvestigator() },
+            to: { card: onlyCopy(codes.theHiddenChamber) },
+          },
+          spawnEnemyAt(setAsideCopy(codes.silasBishop), onlyCopy(codes.theHiddenChamber)),
+        ),
       ),
     ],
   }),

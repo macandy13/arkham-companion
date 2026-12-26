@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advanceAct,
   beneath,
   campaign,
   cardDbWith,
@@ -418,6 +419,15 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
       kind: 'atLocation',
       locationId: chamber,
     });
+  });
+
+  it('only advances act 1 when the players advance it by hand before The Hidden Chamber is in play', () => {
+    const state = started();
+
+    const after = stateAfter(ctx, state, advanceAct());
+
+    expect(after.cards[after.act.current!]?.code).toBe(codes.theChamberOfTheBeast);
+    expect(after.cards[onlyCopyOf(after, codes.silasBishop)]?.zone.kind).toBe('setAside');
   });
 
   it('moves the 2 clues the seeker holds to The Hidden Chamber too as act 1 advances', () => {
