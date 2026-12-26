@@ -7,12 +7,16 @@ import {
   blankLocation,
   blankTreachery,
   direct,
+  explore,
+  explorationDeck,
   encounterDiscard,
   instanceId,
   investigatorId,
+  mapId,
   newGame,
   PlayTable,
   reminderId,
+  scenarioDeck,
   takeHorror,
   threatAreaOf,
   type ReminderTrigger,
@@ -313,6 +317,41 @@ describe('a reminder on an investigator or the table', () => {
 
     expect(table.state.pending).toMatchObject([
       { prompt: 'Time 3', decider: { kind: 'lead' }, options: [{ id: 'again' }, { id: 'remove' }] },
+    ]);
+  });
+  it('asks alice, not bob as the lead, about the table’s reminder as she explores and moves into the cave she found', () => {
+    const camp = instanceId('camp');
+    const cave = instanceId('cave');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(camp, blankLocation('camp', { symbol: 'square', connectsTo: ['circle'] }), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: camp })
+        .withInvestigator(bob, { locationId: camp })
+        .withTurnOf(alice)
+        .withScenarioDecks([explorationDeck])
+        .withCard(cave, blankLocation('cave', { symbol: 'circle' }), scenarioDeck(explorationDeck)),
+    );
+    table.play({ type: 'SetLeadInvestigator', investigatorId: bob });
+    table.play(
+      addReminder({
+        on: 'table',
+        text: 'Poisoned air',
+        ends: 'scenario',
+        trigger: { on: 'explored' },
+      }),
+    );
+
+    table.play(explore(alice, explorationDeck));
+    table.play({
+      type: 'PutLocationIntoPlay',
+      locationId: instanceId('cave'),
+      mapId: mapId('main'),
+    });
+
+    expect(table.state.pending).toMatchObject([
+      { prompt: 'Poisoned air', decider: { kind: 'investigator', investigatorId: alice } },
     ]);
   });
 });

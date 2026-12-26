@@ -139,7 +139,8 @@ function dueDecisionId(reminder: Reminder) {
 
 /**
  * The question a reminder that came back asks (MF.20): the reminder's words, answered by the
- * investigator the window names or else the lead, with what happens to it next. Ask again keeps
+ * investigator the window names, else the one it belongs to (`holderInvestigator`), else the
+ * lead, with what happens to it next. Ask again keeps
  * it for the next time, Remove takes it away, and for a card other than a location Discard puts
  * the card on its discard pile (`discardPileOf`), which takes the reminder with it. On its last
  * time (`DueReminder.lastTime`) the reminder is gone already, so it only says Done. `undefined`
