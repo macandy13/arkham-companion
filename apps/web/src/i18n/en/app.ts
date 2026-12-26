@@ -575,10 +575,28 @@ export const appTexts = {
     alreadyRevealed: 'That location is already revealed.',
     notEnoughClues: 'There are not enough clues there.',
   },
+  about: {
+    title: 'About',
+    thisBuild: 'This version',
+    version: 'Version',
+    commit: 'Build',
+    builtAt: 'Built',
+    deployment: 'Deployment',
+    live: 'Live app',
+    preview: 'Preview of pull request #{{number}}',
+    local: 'Local build',
+    unknownCommit: 'Unknown',
+    fanProject: 'Fan project',
+    unofficial:
+      'Arkham Companion is an unofficial fan project. It is not produced, endorsed or supported by Fantasy Flight Games.',
+    copyright:
+      'Arkham Horror: The Card Game, its cards, card texts, card art and game symbols are © Fantasy Flight Games. Card pictures are loaded from ArkhamDB on your device and are not part of this app.',
+  },
   appBar: {
     up: 'Back',
     games: '$t(terms.yourGames)',
     settings: 'For this device',
+    about: 'Which version this is',
     newGame: 'A campaign or one scenario',
     campaign: 'A campaign log through every scenario',
     quick: 'One scenario, no campaign log',
@@ -1258,11 +1276,11 @@ export const appTexts = {
       art: 'Card art',
       initials: 'Initials',
     },
-    about: 'About',
-    unofficial:
-      'Arkham Companion is an unofficial fan project. It is not produced, endorsed or supported by Fantasy Flight Games.',
-    copyright:
-      'Arkham Horror: The Card Game, its cards, card texts, card art and game symbols are © Fantasy Flight Games. Card pictures are loaded from ArkhamDB on your device and are not part of this app.',
+    screen: 'Screen',
+    screenIdle: 'When nobody touches it',
+    screenModes: { stayOn: 'Stays on', deviceTimeout: 'Dims as the device sets' },
+    screenNote:
+      'Keeps the screen from dimming and locking on the game board and the campaign, so they stay in sight between turns.',
     languages: {
       en: 'English',
       de: 'Deutsch',

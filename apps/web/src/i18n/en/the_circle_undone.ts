@@ -96,6 +96,7 @@ export const theCircleUndoneTexts = {
         pipers: 'Join the pipers in their dance (Resolution 2)',
         barrier: 'Weave a barrier against Azathoth (Resolution 3)',
         blackBook: 'Neither: turn to the Black Book (Resolution 4)',
+        incantation: 'Bind Azathoth with the incantation and the carvings (Resolution 6)',
       },
       setup: {
         emptySpace:
@@ -111,6 +112,12 @@ export const theCircleUndoneTexts = {
           refuse: '“I refuse!” (This will doom the universe.)',
         },
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
+      },
+    },
+    returnToBeforeTheBlackThrone: {
+      setup: {
+        nightgauntSteeds:
+          'The investigators may remove 2 resources from the scenario reference card to have each investigator begin the game with a Nightgaunt Steed in play. Remove each remaining Nightgaunt Steed from the game.',
       },
     },
     returnToUnionAndDisillusion: {

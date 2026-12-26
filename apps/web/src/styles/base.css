@@ -292,6 +292,10 @@ p[data-offline]::before {
   mask-image: url('../screens/icons/settings.svg');
 }
 
+:is(a, button)[data-icon='about']::before {
+  mask-image: url('../screens/icons/about.svg');
+}
+
 :is(a, button)[data-icon='export']::before {
   mask-image: url('../screens/icons/export.svg');
 }
@@ -601,7 +605,7 @@ fieldset[data-choices] > label > em {
 #settings h2,
 form[data-rows] > section > h3,
 #board dialog[data-dialog='reminders'] > article > section > h3,
-#app > main > section[aria-labelledby='settings-about'] > h2,
+#about h2,
 #wizard > fieldset > legend,
 #wizard > dl > dt {
   font-family: var(--font-family-label);
@@ -612,13 +616,13 @@ form[data-rows] > section > h3,
 }
 
 /*
- * Forms written like a form of the campaign guide (MD.3c): Settings, and a dialog's form that
- * takes the look (`data-rows`, the Remind dialog): one row per subject, its label in a column of
- * spaced capitals, its fields as lines to write on.
+ * Forms written like a form of the campaign guide (MD.3c): Settings, About, and a dialog's form
+ * that takes the look (`data-rows`, the Remind dialog): one row per subject, its label in a column
+ * of spaced capitals, its fields as lines to write on.
  */
 #settings > section,
-form[data-rows] > section,
-#app > main > section[aria-labelledby='settings-about'] {
+#about > section,
+form[data-rows] > section {
   display: grid;
   grid-template-columns: var(--form-label-width) 1fr;
   gap: var(--space-2) var(--space-4);
@@ -628,18 +632,19 @@ form[data-rows] > section,
 }
 
 #settings > section > :not(h2),
+#about > section > :not(h2),
 form[data-rows] > section > :not(h3) {
   grid-column: 2;
 }
 
-/* Settings' About closes the page, below the last rule. */
-#app > main > section[aria-labelledby='settings-about'] {
+/* About's fan project notice closes the page, below the last rule. */
+#about > section:last-child {
   border-bottom: 0;
 }
 
 #settings > section > h2,
-form[data-rows] > section > h3,
-#app > main > section[aria-labelledby='settings-about'] > h2 {
+#about > section > h2,
+form[data-rows] > section > h3 {
   grid-row: 1 / span 2;
   align-self: start;
   margin: 0;
@@ -717,21 +722,21 @@ form[data-rows] > section:last-of-type {
 /* On a phone the label stands over its fields. */
 @media (max-width: 40rem) {
   #settings > section,
-  form[data-rows] > section,
-  #app > main > section[aria-labelledby='settings-about'] {
+  #about > section,
+  form[data-rows] > section {
     grid-template-columns: 1fr;
   }
 
   #settings > section > :not(h2),
-  form[data-rows] > section > :not(h3),
-  #app > main > section[aria-labelledby='settings-about'] > p {
+  #about > section > :not(h2),
+  form[data-rows] > section > :not(h3) {
     grid-column: 1;
     grid-row: auto;
   }
 
   #settings > section > h2,
-  form[data-rows] > section > h3,
-  #app > main > section[aria-labelledby='settings-about'] > h2 {
+  #about > section > h2,
+  form[data-rows] > section > h3 {
     grid-row: auto;
     padding-top: 0;
   }

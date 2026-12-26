@@ -16,16 +16,6 @@
   grid-row: 1;
 }
 
-#app > main > section[aria-labelledby='settings-about'] {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-note);
-}
-
-#app > main > section[aria-labelledby='settings-about'] > p {
-  grid-column: 2;
-  margin: 0;
-}
-
 /* A field is its small label over a line to write on, the choice written in the guide's type. */
 #settings > section > label {
   display: grid;

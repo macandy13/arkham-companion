@@ -576,10 +576,28 @@ export const appTexts = {
     alreadyRevealed: 'Dieser Ort ist bereits aufgedeckt.',
     notEnoughClues: 'Dort liegen nicht genug Hinweise.',
   },
+  about: {
+    title: 'Über die App',
+    thisBuild: 'Diese Version',
+    version: 'Version',
+    commit: 'Build',
+    builtAt: 'Erstellt',
+    deployment: 'Bereitstellung',
+    live: 'Live-App',
+    preview: 'Vorschau von Pull Request #{{number}}',
+    local: 'Lokaler Build',
+    unknownCommit: 'Unbekannt',
+    fanProject: 'Fanprojekt',
+    unofficial:
+      'Arkham Companion ist ein inoffizielles Fanprojekt. Es wird nicht von Fantasy Flight Games hergestellt, unterstützt oder befürwortet.',
+    copyright:
+      'Arkham Horror: Das Kartenspiel, seine Karten, Kartentexte, Kartenbilder und Spielsymbole sind © Fantasy Flight Games. Kartenbilder werden auf dem Gerät von ArkhamDB geladen und sind nicht Teil dieser App.',
+  },
   appBar: {
     up: 'Zurück',
     games: '$t(terms.yourGames)',
     settings: 'Für dieses Gerät',
+    about: 'Welche Version das ist',
     newGame: 'Eine Kampagne oder ein Szenario',
     campaign: 'Ein Kampagnenlogbuch durch alle Szenarien',
     quick: 'Ein Szenario, ohne Kampagnenlogbuch',
@@ -1268,11 +1286,11 @@ export const appTexts = {
       art: 'Kartenbild',
       initials: 'Anfangsbuchstabe',
     },
-    about: 'Über die App',
-    unofficial:
-      'Arkham Companion ist ein inoffizielles Fanprojekt. Es wird nicht von Fantasy Flight Games hergestellt, unterstützt oder befürwortet.',
-    copyright:
-      'Arkham Horror: Das Kartenspiel, seine Karten, Kartentexte, Kartenbilder und Spielsymbole sind © Fantasy Flight Games. Kartenbilder werden auf dem Gerät von ArkhamDB geladen und sind nicht Teil dieser App.',
+    screen: 'Bildschirm',
+    screenIdle: 'Wenn niemand ihn berührt',
+    screenModes: { stayOn: 'Bleibt an', deviceTimeout: 'Dunkelt ab wie eingestellt' },
+    screenNote:
+      'Hält den Bildschirm auf dem Spielplan und in der Kampagne an, damit sie zwischen den Zügen sichtbar bleiben.',
     languages: {
       en: 'English',
       de: 'Deutsch',

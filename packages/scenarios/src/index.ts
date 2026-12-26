@@ -333,6 +333,12 @@ export {
 } from './return_to_in_the_clutches_of_chaos/cards';
 export { returnToInTheClutchesOfChaos } from './return_to_in_the_clutches_of_chaos/scenario';
 export {
+  RETURN_TO_BEFORE_THE_BLACK_THRONE_CODES,
+  RETURN_TO_BEFORE_THE_BLACK_THRONE_RESOLUTIONS,
+  returnToBeforeTheBlackThroneCards,
+} from './return_to_before_the_black_throne/cards';
+export { returnToBeforeTheBlackThrone } from './return_to_before_the_black_throne/scenario';
+export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
   returnToTheDoomOfEztliCards,
