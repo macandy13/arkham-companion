@@ -12,7 +12,6 @@ import {
   type MapEnemyView,
   type MapId,
   type MapView,
-  moveAlong,
   moveEnemyTo,
   takeOneClue,
 } from '@arkham/engine';
@@ -54,6 +53,7 @@ import { TokenGhost } from '../screens/TokenGhost';
 import type { GameTokenKind } from '../tokens/GameToken';
 import './map.css';
 import { usePlay } from '../screens/PlayContext';
+import { useCluePayment } from '../screens/CluePaymentDialog';
 
 /**
  * The visible maps of the open game, each drawn as an SVG of its location tiles at their book
@@ -213,9 +213,11 @@ type DraggedPiece = TilePiece & { from: InstanceId };
  * drag, zoom with the wheel or a pinch, and fit back with "Fit map". The drawing starts fitted to
  * the map area, and zooming out never goes below that, so the whole map is always one tap away.
  * Pieces are dragged to play what the players do on the table:
- * - The pawn of the investigator whose turn it is, dropped on a connected location, moves them
- *   there (a performed `MoveInvestigator`): no action, since the drag catches the screen up with a
- *   move made at the table; the other pawns stay put, as only that investigator acts.
+ * - The pawn of the investigator whose turn it is, dropped on a connected location, takes the move
+ *   action there (`GameActions.move`), which the engine counts off and refuses when too few
+ *   actions are left, after the players say who pays a group cost to enter (`useCluePayment`);
+ *   a move a card grants is the location details' free move. The other pawns
+ *   stay put, as only that investigator acts.
  * - An enemy dropped on that pawn is an engage action (`GameActions.engage`).
  * - An enemy dropped on another location moves there as a card instruction says
  *   (`MoveEnemy` with `forced`, performed); the players drag it only when a card tells them to, so the map
@@ -317,6 +319,9 @@ function MapDrawing({
         )
       : false;
   const glideFromDrop = useGlides(svg, board, places);
+  // A drop on a location whose cost to enter the investigators pay as a group asks who pays, as
+  // the location details' move does.
+  const { dialog: enterPayment, pay: payToEnter } = useCluePayment(board);
   const onPawnOf = (investigator: InvestigatorId, point: Point) => {
     const centre = pawnCentre(places, investigator);
     return centre !== undefined && onPawn(centre, point);
@@ -363,9 +368,8 @@ function MapDrawing({
         at: point,
         to,
       });
-      void ('enemy' in piece
-        ? actions.perform(moveEnemyTo(piece.enemy.id, to))
-        : actions.perform(moveAlong(piece.investigator.id, to)));
+      if ('enemy' in piece) void actions.perform(moveEnemyTo(piece.enemy.id, to));
+      else payToEnter(board.enterCost(to), to, (spend) => void actions.move(to, 'action', spend));
     },
     (piece, event) => {
       const enemy = enemyOf(piece);
@@ -563,6 +567,7 @@ function MapDrawing({
       {tappedEnemy && (
         <EnemyDetails board={board} enemy={tappedEnemy} onClose={() => setEnemyFor(undefined)} />
       )}
+      {enterPayment}
     </figure>
   );
 }

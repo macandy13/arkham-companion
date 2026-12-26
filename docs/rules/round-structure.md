@@ -2,20 +2,20 @@
 
 [Phase sequence](https://arkhamdb.com/rules#Phase_Sequence_Timing), [framework details](https://arkhamdb.com/rules#Framework_Event_Details).
 A round is mythos → investigation → enemy → upkeep.
-Test: [`packages/engine/src/phases.test.ts › NextPhase › walks investigation, enemy and upkeep within a round, then starts the next with mythos`](../../packages/engine/src/phases.test.ts#L123)
+Test: [`packages/engine/src/phases.test.ts › NextPhase › walks investigation, enemy and upkeep within a round, then starts the next with mythos`](../../packages/engine/src/phases.test.ts#L125)
 **The mythos phase is skipped in round 1.**
-Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with the investigation phase, skipping its mythos phase`](../../packages/engine/src/phases.test.ts#L111)
+Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with the investigation phase, skipping its mythos phase`](../../packages/engine/src/phases.test.ts#L113)
 
 ## Mythos
 
 1. The round begins.
 2. Put 1 doom on the current agenda.
-   Test: [`packages/engine/src/phases.test.ts › mythos phase › places 1 doom on the agenda (1.2) and lets each investigator draw in player order (1.4)`](../../packages/engine/src/phases.test.ts#L203)
+   Test: [`packages/engine/src/phases.test.ts › mythos phase › places 1 doom on the agenda (1.2) and lets each investigator draw in player order (1.4)`](../../packages/engine/src/phases.test.ts#L205)
 3. Check the doom threshold (see [Agenda](agenda-and-doom.md)).
-   Test: [`packages/engine/src/phases.test.ts › mythos phase › asks to advance the agenda at the threshold check (1.3) and draws only after the answer`](../../packages/engine/src/phases.test.ts#L253)
+   Test: [`packages/engine/src/phases.test.ts › mythos phase › asks to advance the agenda at the threshold check (1.3) and draws only after the answer`](../../packages/engine/src/phases.test.ts#L283)
 4. In player order, each investigator draws and resolves one encounter card (see [Encounter draws](encounter-draws.md)).
-   Test: [`packages/engine/src/phases.test.ts › mythos phase › starts the draws with the lead investigator, then follows the seats`](../../packages/engine/src/phases.test.ts#L217)
-   Test: [`packages/engine/src/phases.test.ts › mythos phase › skips the draw of an investigator defeated before their turn to draw`](../../packages/engine/src/phases.test.ts#L308)
+   Test: [`packages/engine/src/phases.test.ts › mythos phase › starts the draws with the lead investigator, then follows the seats`](../../packages/engine/src/phases.test.ts#L247)
+   Test: [`packages/engine/src/phases.test.ts › mythos phase › skips the draw of an investigator defeated before their turn to draw`](../../packages/engine/src/phases.test.ts#L338)
 5. Player window, then the phase ends (framework step 1.5): "at the end of the mythos phase" forced abilities resolve (Wizard of the Order).
    Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on Wizard of the Order as the mythos phase ends`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L560)
    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L458)
@@ -33,6 +33,9 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
     Test: [`packages/engine/src/investigators.test.ts › PlayCard › spends a cost of $cost of her 3 resources, leaving $left`](../../packages/engine/src/investigators.test.ts#L333)
     Test: [`packages/engine/src/investigators.test.ts › PlayCard › rejects a cost of 4, more than her 3 resources`](../../packages/engine/src/investigators.test.ts#L348)
   - [Basic actions](https://arkhamdb.com/rules#Basic_Action_Types) are draw, resource, move, investigate, fight, engage and evade.
+  - Move: a move action costs the investigator whose turn it is one action ([Move Action](https://arkhamdb.com/rules#Move_Action)), the map's pawn drag included; a move a card effect makes costs none ([Activate Action](https://arkhamdb.com/rules#Activate_Action): only the [action] icons of a cost use actions).
+    Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › counts the move off as one of their three actions`](../../apps/web/src/map/MapBoard.test.tsx#L871)
+    Test: [`apps/web/src/state/gameActions.test.ts › gameActions › a move by card › moves brook to the unconnected attic on alder's turn, with no action and no attack, her lurker along`](../../apps/web/src/state/gameActions.test.ts#L121)
 - An investigator may end the turn early.
   Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L104)
   - A card's "end your turn" resolved outside that investigator's turn (mythos phase) does nothing ([Rite of Seeking FAQ](https://arkhamdb.com/card/02028)).
@@ -47,22 +50,22 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
   - A turn cut short by defeat or resignation triggers none: elimination has already discarded the threat area.
   - "When your turn begins" forced abilities resolve as the turn starts (2.2).
 - The phase ends once every investigator has taken a turn (2.3): "at the end of the investigation phase" forced abilities resolve.
-  Test: [`packages/engine/src/phases.test.ts › NextPhase › does not leave the investigation phase before every active investigator had a turn`](../../packages/engine/src/phases.test.ts#L157)
+  Test: [`packages/engine/src/phases.test.ts › NextPhase › does not leave the investigation phase before every active investigator had a turn`](../../packages/engine/src/phases.test.ts#L159)
   Test: [`packages/engine/src/elimination.test.ts › an investigator who leaves › is not waited for at the end of the investigation phase`](../../packages/engine/src/elimination.test.ts#L142)
 
 ## Enemy
 
 1. [Hunter](hunter.md) enemies move (also [patrol](https://arkhamdb.com/rules#Patrol) enemies).
-   Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L328)
+   Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L358)
 2. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
-   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1217)
+   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1242)
    - An attack deals its damage and horror at the same time.
-     Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L426)
+     Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L456)
    - The enemy exhausts after its attack and any triggered abilities resolve.
-     Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L386)
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1096)
+     Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L416)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1097)
    - A cancelled attack (Dodge) has no further consequences, but the enemy still exhausts ([Dodge FAQ](https://arkhamdb.com/card/01023)).
-     Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L412)
+     Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L442)
    - The app asks about all of the step's attacks at once and leaves their order, across investigators too, to the players at the table.
    - An attack a card makes outside this step ("it attacks you") deals the enemy's printed damage and horror the same way, can go to assets and be cancelled, and counts as an enemy attack for "after it attacks you". It needs no engagement and doesn't exhaust the enemy unless the text says "as if it were the enemy phase" ([As if…](https://arkhamdb.com/rules#As_if) FAQ). It needs no ready enemy either unless the text says so (our reading). "Attacks each investigator at its location" attacks them one at a time; the lead investigator picks the order, which the app leaves to the table and asks in player order.
      Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks alice to take the printed attack, lowered by what her assets soak`](../../packages/engine/src/enemy_effects.test.ts#L152)
@@ -73,14 +76,14 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
 ## Upkeep
 
 1. Reset actions.
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › resets the remaining actions of each active investigator to 3 (4.2)`](../../packages/engine/src/phases.test.ts#L529)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › resets the remaining actions of each active investigator to 3 (4.2)`](../../packages/engine/src/phases.test.ts#L559)
 2. Ready every exhausted card simultaneously.
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L548)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L578)
    The app tracks only the encounter side's cards, so it readies the enemies and assets in play it holds (a story asset an investigator controls, a player card attached to an enemy); the players ready the cards they keep at the table.
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies an exhausted story asset an investigator controls (4.3)`](../../packages/engine/src/phases.test.ts#L567)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies an exhausted story asset an investigator controls (4.3)`](../../packages/engine/src/phases.test.ts#L597)
 3. In player order each investigator draws 1 card, then each gains 1 resource.
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › has each investigator draw 1 card at the table, then each gain 1 resource (4.4)`](../../packages/engine/src/phases.test.ts#L593)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › has each investigator draw 1 card at the table, then each gain 1 resource (4.4)`](../../packages/engine/src/phases.test.ts#L623)
 4. In player order, anyone holding more than 8 cards discards down to 8. A card can change that hand size ([modified values](card-abilities-and-modifiers.md)); the players discard themselves, and an investigator's panel shows the changed size.
 5. The upkeep phase and the round end together (framework step 4.6): "until the end of the round" effects expire and "at the end of the round" forced abilities resolve (Dissonant Voices is discarded), then a round-end objective that is not forced, such as The Barrier's clue spend ([objectives](cards/objectives.md)).
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L637)
-   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L987)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L667)
+   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L1165)

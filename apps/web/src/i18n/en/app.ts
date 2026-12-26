@@ -378,6 +378,8 @@ export const appTexts = {
   encounter: {
     drawFor: 'Draw for {{name}}',
     exploreFor: 'Explore for {{name}}',
+    exploreWith: 'Explore for {{name}} · {{card}}',
+    exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',

@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
+  blankAgenda,
   blankAsset,
   blankEnemy,
   blankLocation,
@@ -17,6 +18,7 @@ import {
   scenarioDeck,
   scenarioDeckName,
   explorationDeck,
+  exploreAction,
   trait,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
@@ -598,6 +600,71 @@ describe('ScenarioDeckPile', () => {
     await act(async () => {});
 
     expect(table.board.placeOf(instanceId('river_canyon'))).toEqual({ kind: 'setAside' });
+  });
+
+  describe("with the agenda's Explore action on Alder's turn, Brook beside him", () => {
+    const brook = investigatorId('brook');
+    /**
+     * Alder and Brook at the study (square, connecting to circle) on Alder's turn, the agenda
+     * printing "[action]: Explore.", and the River Canyon (circle) alone in the exploration deck.
+     */
+    const aldersTurn = newGame()
+      .withLocation(study, blankLocation('study', { symbol: 'square', connectsTo: ['circle'] }), {
+        revealed: true,
+      })
+      .withInvestigator(alder, { locationId: study, name: 'Alder' })
+      .withInvestigator(brook, { locationId: study, name: 'Brook' })
+      .withScenarioDecks([explorationDeck])
+      .withAgenda(
+        instanceId('expedition'),
+        blankAgenda('Expedition into the Wild', null, { actions: [exploreAction()] }),
+      )
+      .withCard(
+        instanceId('river_canyon'),
+        blankLocation('River Canyon', { symbol: 'circle' }),
+        scenarioDeck(explorationDeck),
+      )
+      .withTurnOf(alder);
+
+    /** Opens the exploration deck's dialog over `table`. */
+    function openExplorationDeck(table: PlayTable) {
+      render(
+        <PlayingOn table={table}>
+          <ScenarioDeckPile deck={deckView(table)} board={table.board} onPutIntoPlay={() => {}} />
+        </PlayingOn>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: '1 card left in the Exploration deck' }));
+      return within(screen.getByRole('dialog', { name: 'Exploration deck' }));
+    }
+
+    it('takes the action for Alder, counting off one of his three actions', async () => {
+      const table = PlayTable.start(aldersTurn);
+      const dialog = openExplorationDeck(table);
+      expect(table.board.investigator(alder).actions).toBe(3);
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Explore for Alder' }));
+      await act(async () => {});
+
+      expect(table.board.placeOf(instanceId('river_canyon'))).toEqual({ kind: 'setAside' });
+      expect(table.board.investigator(alder).actions).toBe(2);
+    });
+
+    it.each([
+      { button: 'Explore by a card effect for Alder', explorer: 'alder' },
+      { button: 'Explore for Brook', explorer: 'brook' },
+    ])(
+      'explores with "$button" as a card effect, leaving Alder his three actions',
+      async ({ button, explorer }) => {
+        const table = PlayTable.start(aldersTurn);
+        const dialog = openExplorationDeck(table);
+
+        fireEvent.click(dialog.getByRole('button', { name: button }));
+        await act(async () => {});
+
+        expect(table.state.cards[instanceId('river_canyon')]?.exploredBy).toBe(explorer);
+        expect(table.board.investigator(alder).actions).toBe(3);
+      },
+    );
   });
 });
 

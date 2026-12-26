@@ -76,7 +76,7 @@ test('read the map', async ({ page, pictureOf }) => {
 });
 
 // Journey: move by dragging the pawn of the investigator whose turn it is, to a connected
-// location and then to one that is not, which the game refuses.
+// location, which costs one of his actions, and then to one that is not, which the game refuses.
 test('move on the map', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
@@ -87,11 +87,13 @@ test('move on the map', async ({ page, pictureOf }) => {
     await expect(room('Hallway').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
   });
 
-  await test.step('Drag Roland Banks to the Attic, which connects to the Hallway', async () => {
+  await test.step('Drag Roland Banks to the Attic, which connects to the Hallway: his move action', async () => {
+    await expect(page.getByRole('list', { name: '3 actions left' })).toBeVisible();
     await dragTo(page, room('Hallway').getByRole('img', { name: 'Roland Banks' }), room('Attic'));
     await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(room('Hallway').getByRole('img', { name: 'Roland Banks' })).toBeHidden();
+    await expect(page.getByRole('list', { name: '2 actions left' })).toBeVisible();
   });
 
   await test.step('Drag Roland Banks to the Cellar, which does not: Roland Banks stays in the Attic', async () => {

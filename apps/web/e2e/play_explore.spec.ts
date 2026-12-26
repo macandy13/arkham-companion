@@ -69,3 +69,29 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
     await expect(page.getByRole('status', { name: 'Location found' })).toHaveCount(0);
   });
 });
+
+// Journey: in The Untamed Wilds, the Fake Seeker explores in his own turn – the exploration deck's
+// Explore is the agenda's Explore action, so it costs him one of his three actions.
+test('explore in his turn for one of his actions', { tag: '@flow' }, async ({ page }) => {
+  await test.step('Start The Untamed Wilds with the Fake Seeker and start his turn', async () => {
+    await page.goto('/#/new');
+    await page.getByRole('link', { name: 'One scenario', exact: true }).click();
+    await page.getByRole('radio', { name: 'The Untamed Wilds', exact: true }).check();
+    await seatQuickGame(page, ['Fake Seeker']);
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('region', { name: 'Next turn' })
+      .getByRole('button', { name: /^Start turn · / })
+      .click();
+    await expect(page.getByRole('list', { name: '3 actions left' })).toBeVisible();
+  });
+
+  await test.step('Explore for him from the exploration deck: two actions are left', async () => {
+    await page.getByRole('button', { name: '10 cards left in the Exploration deck' }).click();
+    await page
+      .getByRole('dialog', { name: 'Exploration deck' })
+      .getByRole('button', { name: 'Explore for Fake Seeker' })
+      .click();
+    await expect(page.getByRole('list', { name: '2 actions left' })).toBeVisible();
+  });
+});
