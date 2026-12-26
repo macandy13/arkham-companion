@@ -43,6 +43,7 @@ import { RejectionToast } from './RejectionToast';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
 import { StepSlip } from './StepSlip';
+import { ExploredLocationPrompts } from '../encounter/ExploredLocationPrompts';
 import { TableTasksDialog } from './TableTasksDialog';
 import { useDetailView } from './useDetailView';
 import { usePhone } from './usePhone';
@@ -398,6 +399,9 @@ export function GameScreen({
                   held={decision !== undefined || skipped !== undefined}
                   onDismiss={() => store.getState().dismissNotice('drawnCards')}
                 />
+                {open.picking === undefined && (
+                  <ExploredLocationPrompts board={board} onPutIntoPlay={putIntoPlay} />
+                )}
                 {spawning && (
                   <MapPickPrompt
                     label={t('encounter.spawnLabel')}

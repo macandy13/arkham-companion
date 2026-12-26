@@ -74,7 +74,7 @@ describe('drawnCards', () => {
     expect(drawnCards(answering.before, answering.after, answering.events)).toEqual([]);
   });
 
-  it('lists the location alder found exploring, set aside for the players to place', () => {
+  it('leaves out the location alder found exploring, which waits set aside to be placed', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study', { symbol: 'square', connectsTo: ['circle'] }), {
@@ -93,12 +93,6 @@ describe('drawnCards', () => {
       table.play(explore(alder, explorationDeck)),
     );
 
-    expect(drawnCards(before, after, events)).toEqual([
-      {
-        card: expect.objectContaining({ name: 'river_canyon' }),
-        exploredBy: alder,
-        place: { kind: 'setAside' },
-      },
-    ]);
+    expect(drawnCards(before, after, events)).toEqual([]);
   });
 });

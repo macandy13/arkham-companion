@@ -388,7 +388,8 @@ export const appTexts = {
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} for {{name}}: {{place}}',
-    explored: '{{name}} found {{card}}, to put into play',
+    foundLabel: 'Location found',
+    foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
     place: {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',
