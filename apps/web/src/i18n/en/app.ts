@@ -448,13 +448,16 @@ export const appTexts = {
   notice: { dismiss: 'OK' },
   /**
    * A scenario's second encounter deck (`EncounterDeckName`) by its name: the deck and its discard
-   * pile, as the dialogs and the Move to… menu say them, and the header's short label over them.
+   * pile, as the dialogs and the Move to… menu say them, the header's short label over them, a card
+   * put back into the deck (`back`) and the log's line for its shuffle (`shuffled`).
    */
   encounterDecks: {
     spectral: {
       deck: 'Spectral encounter deck',
       discard: 'Spectral discard pile',
       label: 'Spectral',
+      back: 'back in the Spectral encounter deck',
+      shuffled: 'The Spectral encounter deck is shuffled',
     },
   },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */

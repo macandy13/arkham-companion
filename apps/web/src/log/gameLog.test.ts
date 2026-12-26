@@ -1,35 +1,38 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
+  addReminder,
+  atLocation,
   blankAgenda,
   blankEnemy,
   blankLocation,
   blankTreachery,
-  atLocation,
   blankUntilTurnEnds,
   byName,
-  codexEntry,
-  engagedWith,
-  explore,
-  explorationDeck,
-  fixed,
   campaign,
+  codexEntry,
   counterName,
+  encounterDeckName,
+  engagedWith,
+  explorationDeck,
+  explore,
+  fixed,
   instanceId,
   investigatorId,
+  type KeyPlace,
   mapId,
-  placeEmptySpace,
-  removeEmptySpace,
+  namedEncounterDeck,
   newGame,
+  type Phase,
   placeDoomOnAgenda,
+  placeEmptySpace,
   PlayTable,
-  addReminder,
+  removeEmptySpace,
+  removeReminder,
   scenarioDeck,
   scenarioDeckName,
-  shuffleScenarioDeck,
-  removeReminder,
-  type KeyPlace,
-  type Phase,
   setAside,
+  shuffleEncounterDeck,
+  shuffleScenarioDeck,
   skillTest,
   trait,
   whenRevealed,
@@ -513,6 +516,28 @@ describe('gameLog', () => {
     table.play(shuffleScenarioDeck(cultist));
 
     expect(lastStepOf(t, table)).toEqual(['The Cultist deck is shuffled']);
+  });
+
+  it('names the Spectral encounter deck it shuffles', () => {
+    const spectral = encounterDeckName('spectral');
+    const table = PlayTable.start(
+      rolandsTurn
+        .withSecondEncounterDeck({ name: spectral, trait: trait('Spectral') })
+        .withCard(
+          instanceId('spectral_mist'),
+          blankTreachery('Spectral Mist'),
+          namedEncounterDeck(spectral),
+        )
+        .withCard(
+          instanceId('grave_light'),
+          blankTreachery('Grave Light'),
+          namedEncounterDeck(spectral),
+        ),
+    );
+
+    table.play(shuffleEncounterDeck(spectral));
+
+    expect(lastStepOf(t, table)).toEqual(['The Spectral encounter deck is shuffled']);
   });
 
   it('tells an incursion at the Study and the breach it opens in the connecting Hallway', () => {
