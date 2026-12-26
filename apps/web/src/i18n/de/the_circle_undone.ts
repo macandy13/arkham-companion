@@ -170,8 +170,21 @@ export const theCircleUndoneTexts = {
     unionAndDisillusion: 'Einheit und Ernüchterung',
     inTheClutchesOfChaos: 'In den Fängen des Chaos',
     beforeTheBlackThrone: 'Vor dem Schwarzen Thron',
+    returnToDisappearanceAtTheTwilightEstate:
+      'Rückkehr zu: Die Vermissten vom Anwesen der Dämmerung',
+    returnToTheWitchingHour: 'Rückkehr zu: Hexenstunde',
+    returnToAtDeathsDoorstep: 'Rückkehr zu: Auf der Schwelle des Todes',
+    returnToTheSecretName: 'Rückkehr zu: Der geheime Name',
+    returnToTheWagesOfSin: 'Rückkehr zu: Der Sünde Lohn',
+    returnToForTheGreaterGood: 'Rückkehr zu: Für das große Ganze',
+    returnToUnionAndDisillusion: 'Rückkehr zu: Einheit und Ernüchterung',
+    returnToInTheClutchesOfChaos: 'Rückkehr zu: In den Fängen des Chaos',
+    returnToBeforeTheBlackThrone: 'Rückkehr zu: Vor dem Schwarzen Thron',
   },
-  campaigns: { theCircleUndone: 'Der gebrochene Kreis' },
+  campaigns: {
+    theCircleUndone: 'Der gebrochene Kreis',
+    returnToTheCircleUndone: 'Rückkehr zu: Der gebrochene Kreis',
+  },
   story: {
     theCircleUndone: {
       interludes: {

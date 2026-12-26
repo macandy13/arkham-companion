@@ -20,6 +20,16 @@ import { thePointOfNoReturn } from './point_of_no_return';
 import { thePriceOfProgress } from './price_of_progress';
 import { twistOfFate } from './twist_of_fate';
 import { CIRCLE_STORY } from './story';
+import { returnToCampaign } from '../return_to';
+import { returnToDisappearanceAtTheTwilightEstate } from '../return_to_disappearance_at_the_twilight_estate/scenario';
+import { returnToTheWitchingHour } from '../return_to_the_witching_hour/scenario';
+import { returnToAtDeathsDoorstep } from '../return_to_at_deaths_doorstep/scenario';
+import { returnToTheSecretName } from '../return_to_the_secret_name/scenario';
+import { returnToTheWagesOfSin } from '../return_to_the_wages_of_sin/scenario';
+import { returnToForTheGreaterGood } from '../return_to_for_the_greater_good/scenario';
+import { returnToUnionAndDisillusion } from '../return_to_union_and_disillusion/scenario';
+import { returnToInTheClutchesOfChaos } from '../return_to_in_the_clutches_of_chaos/scenario';
+import { returnToBeforeTheBlackThrone } from '../return_to_before_the_black_throne/scenario';
 
 /** Translation key prefix of the fate choice's words. */
 const fateKeyPrefix = 'story.theCircleUndone.yourFate';
@@ -151,3 +161,36 @@ export const theCircleUndone: CampaignDefinition = {
     ],
   },
 };
+
+/**
+ * Return to The Circle Undone (2021): The Circle Undone with each scenario swapped for its Return
+ * to version, so the interludes, the chaos bag and the log stay the campaign's own. Its log shows
+ * three more notes, the ones only the Return to scenarios write: Erynn's meeting and joining (The
+ * Witching Hour, The Wages of Sin) and Keziah's offer accepted (Union and Disillusion).
+ */
+export const returnToTheCircleUndone: CampaignDefinition = returnToCampaign(
+  {
+    ...theCircleUndone,
+    log: {
+      ...theCircleUndone.log,
+      notes: [
+        ...theCircleUndone.log.notes,
+        CIRCLE_STORY.erynnWantsToMeet,
+        CIRCLE_STORY.erynnJoinedTheInvestigators,
+        CIRCLE_STORY.covenOfKeziahHoldsTheWorldInItsGrasp,
+      ],
+    },
+  },
+  campaignDefinitionId('return-to-the-circle-undone'),
+  new Map([
+    [disappearanceAtTheTwilightEstate.id, returnToDisappearanceAtTheTwilightEstate.id],
+    [theWitchingHour.id, returnToTheWitchingHour.id],
+    [atDeathsDoorstep.id, returnToAtDeathsDoorstep.id],
+    [theSecretName.id, returnToTheSecretName.id],
+    [theWagesOfSin.id, returnToTheWagesOfSin.id],
+    [forTheGreaterGood.id, returnToForTheGreaterGood.id],
+    [unionAndDisillusion.id, returnToUnionAndDisillusion.id],
+    [inTheClutchesOfChaos.id, returnToInTheClutchesOfChaos.id],
+    [beforeTheBlackThrone.id, returnToBeforeTheBlackThrone.id],
+  ]),
+);
