@@ -937,7 +937,13 @@ describe('skillTestSuggestion: a skull that counts the locations with no card be
     );
   });
 
-  it('reads at most -4 with five bare locations', () => {
+  /** The skull without its cap, as Blood on the Altar prints it on Hard/Expert. */
+  const uncappedSkull: CountedToken = { kind: 'minusX', x: skull.x };
+
+  it.each([
+    { side: 'Easy/Standard skull (max -4)', token: skull, change: -4 },
+    { side: 'Hard/Expert skull (no max)', token: uncappedSkull, change: -5 },
+  ])('reads $change for the $side with five bare locations', ({ token, change }) => {
     const bare = ['hallway', 'attic', 'cellar', 'parlor'] as const;
     const table = bare.reduce(
       (game, name) => game.withLocation(instanceId(name), blankLocation(name)),
@@ -948,13 +954,16 @@ describe('skillTestSuggestion: a skull that counts the locations with no card be
         locationId: study,
         skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
       })
-      .withReferenceCard(reference)
+      .withReferenceCard({
+        easyStandard: { skull: { counted: token, effectKey: 'test.skull' } },
+        hardExpert: {},
+      })
       .start();
 
     const suggestion = skillTestSuggestion(context, state, investigateStudy, { tokens: ['skull'] });
 
     expect(suggestion.trace).toContainEqual(
-      expect.objectContaining({ source: expect.objectContaining({ token: 'skull' }), change: -4 }),
+      expect.objectContaining({ source: expect.objectContaining({ token: 'skull' }), change }),
     );
   });
 });
