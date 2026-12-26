@@ -1,16 +1,6 @@
 {
-  "head": "9f374ed91b7cf6091cfe35ad96a01ecc9b196f31",
+  "head": "e91c93d1cf071af063302aeea167db0c5083cd61",
   "behaviours": [
-    {
-      "texts": [],
-      "test": "new_game.spec.ts › start The Dunwich Legacy its prologue picks The House Always Wins to play first",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_new_game.spec.ts_start-The-Dunwich-Legacy-its-prologue-picks-The-House-Always-Wins-to-play-first.png",
-        "after": "after-golden-flow-picture_new_game.spec.ts_start-The-Dunwich-Legacy-its-prologue-picks-The-House-Always-Wins-to-play-first.png"
-      },
-      "phone": {}
-    },
     {
       "texts": [],
       "test": "game_screen.spec.ts › The Wages of Sin’s Spectral encounter deck bes 4d5b8 nter deck in the header its discard pile empty",
