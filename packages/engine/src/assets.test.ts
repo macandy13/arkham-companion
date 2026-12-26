@@ -243,7 +243,7 @@ describe('wounds assigned to assets (ResolveDecision.assets)', () => {
   it.each<{
     assigned: string;
     asset: 'dog' | 'vest';
-    kept: object;
+    kept: { damage: number; horror: number };
     damage: number;
     horror: number;
   }>([
