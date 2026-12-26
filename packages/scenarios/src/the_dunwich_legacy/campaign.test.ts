@@ -78,6 +78,12 @@ describe('The Dunwich Legacy campaign definition', () => {
     ]);
   });
 
+  it('shows the names sacrificed to Yog-Sothoth as a list on the campaign log', () => {
+    expect(theDunwichLegacy.sheets).toEqual([
+      { kind: 'nameList', record: 'sacrificedToYogSothoth' },
+    ]);
+  });
+
   // prettier-ignore
   it.each<{ difficulty: Difficulty; bag: ChaosToken[] }>([
     { difficulty: 'easy', bag: ['+1', '+1', '0', '0', '0', '-1', '-1', '-1', '-2', '-2', 'skull', 'skull', 'cultist', 'autoFail', 'elderSign'] },

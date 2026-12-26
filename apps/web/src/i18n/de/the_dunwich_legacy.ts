@@ -76,7 +76,7 @@ export const theDunwichLegacyTexts = {
       },
       resolution: {
         removeTheSacrificed:
-          'Jede Karte, die unter „An Yog-Sothoth geopfert“ notiert ist, aus den Decks aller Ermittler entfernen, und einen eigenen Verbündeten, der unter dem Agendadeck lag, ebenfalls notieren.',
+          'Jede Karte, die unter „An Yog-Sothoth geopfert“ notiert ist, aus den Decks aller Ermittler entfernen, und einen eigenen einzigartigen Verbündeten, der unter dem Agendadeck lag, ebenfalls notieren.',
         necronomicon: {
           question:
             'Hatte ein besiegter Ermittler Das Necronomicon (Übersetzung von Olaus Wormius) in seinem Deck?',
@@ -134,6 +134,7 @@ export const theDunwichLegacyTexts = {
       henryArmitageSurvived: {
         yes: 'Dr. Henry Armitage hat Das Vermächtnis von Dunwich überlebt.',
       },
+      sacrificedToYogSothoth: 'An Yog-Sothoth geopfert',
     },
   },
 } satisfies CampaignTexts;
