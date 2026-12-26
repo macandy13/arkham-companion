@@ -76,7 +76,7 @@ export const theDunwichLegacyTexts = {
       },
       resolution: {
         removeTheSacrificed:
-          'Jede Karte, die unter „An Yog-Sothoth geopfert“ notiert ist, aus den Decks aller Ermittler entfernen, und einen eigenen einzigartigen Verbündeten, der unter dem Agendadeck lag, ebenfalls notieren.',
+          'Jede Karte, die unter „An Yog-Sothoth geopfert“ notiert ist, aus den Decks aller Ermittler entfernen: Sie dürfen für den Rest der Kampagne in kein Deck mehr aufgenommen werden. Einen eigenen einzigartigen Verbündeten, der unter dem Agendadeck lag, ebenfalls notieren.',
         necronomicon: {
           question:
             'Hatte ein besiegter Ermittler Das Necronomicon (Übersetzung von Olaus Wormius) in seinem Deck?',
@@ -101,6 +101,7 @@ export const theDunwichLegacyTexts = {
     theDunwichLegacy: {
       interludes: {
         'dunwich-prologue': 'Prolog',
+        'the-survivors': 'Die Überlebenden',
         'armitages-fate': 'Armitages Schicksal',
       },
       prologue: {
@@ -134,6 +135,16 @@ export const theDunwichLegacyTexts = {
       henryArmitageSurvived: {
         yes: 'Dr. Henry Armitage hat Das Vermächtnis von Dunwich überlebt.',
       },
+      warrenRiceSurvived: {
+        yes: 'Professor Warren Rice hat Das Vermächtnis von Dunwich überlebt.',
+      },
+      francisMorganSurvived: {
+        yes: 'Dr. Francis Morgan hat Das Vermächtnis von Dunwich überlebt.',
+      },
+      zebulonWhateleySurvived: {
+        yes: 'Zebulon Whateley hat Das Vermächtnis von Dunwich überlebt.',
+      },
+      earlSawyerSurvived: { yes: 'Earl Sawyer hat Das Vermächtnis von Dunwich überlebt.' },
       sacrificedToYogSothoth: 'An Yog-Sothoth geopfert',
     },
   },

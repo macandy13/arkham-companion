@@ -428,6 +428,9 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
 
     expect(after.cards[after.act.current!]?.code).toBe(codes.theChamberOfTheBeast);
     expect(after.cards[onlyCopyOf(after, codes.silasBishop)]?.zone.kind).toBe('setAside');
+    expect(locationsInPlay(after).map((id) => after.cards[id]?.faceUp)).toEqual(
+      locationsInPlay(state).map((id) => state.cards[id]?.faceUp),
+    );
   });
 
   it('moves the 2 clues the seeker holds to The Hidden Chamber too as act 1 advances', () => {

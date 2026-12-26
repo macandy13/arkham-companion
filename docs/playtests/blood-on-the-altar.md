@@ -1,6 +1,6 @@
 # Playtest: Blood on the Altar
 
-A checklist for playing _Blood on the Altar_ (Scenario IV of _The Dunwich Legacy_) at the table with the app, from the setup to the resolution.
+A checklist for playing _Blood on the Altar_ (Scenario IV of _The Dunwich Legacy_) and Interlude II, _The Survivors_, at the table with the app, from the setup to the interlude.
 The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the village, the cards beneath the locations, the potential sacrifices and the pile underneath the agenda deck, both acts, the skull and the rounds. Done by hand: the locations' own texts, The Hidden Chamber's locked door and Key to the Chamber, Kidnapped! and every other treachery, Servant of Many Mouths' clue and the Powder of Ibn-Ghazi. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
@@ -39,3 +39,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The log records what became of Silas Bishop, and under Sacrificed to Yog-Sothoth the names of the potential sacrifices underneath the agenda deck. With no resolution, the ritual was completed, the remaining potential sacrifices are sacrificed too, and Dr. Henry Armitage survived if he was not among them.
 - [ ] After Resolution 1, 3 or no resolution, the app asks whether a defeated investigator had The Necronomicon in their deck.
 - [ ] Each investigator earns 2 bonus experience and the victory display's.
+
+**Interlude II, The Survivors**
+
+- [ ] It is read after Blood on the Altar unless the ritual was completed.
+- [ ] Each of Dr. Armitage, Professor Rice, Dr. Morgan, Zebulon Whateley and Earl Sawyer not sacrificed is recorded as surviving, and any one investigator may add their card unless someone already has it.
+- [ ] With one of Dr. Armitage, Professor Rice and Dr. Morgan alive, any one investigator may add the Powder of Ibn-Ghazi, once.

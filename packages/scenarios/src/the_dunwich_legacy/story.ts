@@ -65,6 +65,14 @@ export const DUNWICH_STORY = {
    * isn't sacrificed; The Survivors for the others).
    */
   henryArmitageSurvived: 'henryArmitageSurvived',
+  /** "Professor Warren Rice survived The Dunwich Legacy." (The Survivors). */
+  warrenRiceSurvived: 'warrenRiceSurvived',
+  /** "Dr. Francis Morgan survived The Dunwich Legacy." (The Survivors). */
+  francisMorganSurvived: 'francisMorganSurvived',
+  /** "Zebulon Whateley survived The Dunwich Legacy." (The Survivors). */
+  zebulonWhateleySurvived: 'zebulonWhateleySurvived',
+  /** "Earl Sawyer survived The Dunwich Legacy." (The Survivors). */
+  earlSawyerSurvived: 'earlSawyerSurvived',
   /**
    * The list "Sacrificed to Yog-Sothoth" (Blood on the Altar, every ending): the unique cards
    * beneath the agenda deck. They leave every deck for the rest of the campaign.

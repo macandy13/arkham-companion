@@ -2,8 +2,12 @@ import {
   campaignDefinitionId,
   interludeId,
   type CampaignDefinition,
+  type CardCode,
   type InterludeDefinition,
+  type InterludeStep,
+  type LogCondition,
 } from '@arkham/engine';
+import { BLOOD_ON_THE_ALTAR_CODES } from '../blood_on_the_altar/cards';
 import { bloodOnTheAltar } from '../blood_on_the_altar/scenario';
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
 import { theHouseAlwaysWins } from '../the_house_always_wins/scenario';
@@ -82,12 +86,117 @@ export const ARMITAGES_FATE: InterludeDefinition = {
   ],
 };
 
+/** One of the people Blood on the Altar may sacrifice, as The Survivors reads them. */
+interface PossibleSurvivor {
+  /** Their card, which any one investigator may add to their deck. */
+  code: CardCode;
+  /** Their card's name, as Blood on the Altar records it under "Sacrificed to Yog-Sothoth". */
+  name: string;
+  /** "<name> survived The Dunwich Legacy." */
+  survived: string;
+  /** Whether their survival also offers the Powder of Ibn-Ghazi (the three from Arkham). */
+  bringsThePowder: boolean;
+}
+
+const altarCodes = BLOOD_ON_THE_ALTAR_CODES;
+
+/** Everyone The Survivors asks about, in the campaign guide's order. */
+const POSSIBLE_SURVIVORS: readonly PossibleSurvivor[] = [
+  {
+    code: altarCodes.drHenryArmitage,
+    name: 'Dr. Henry Armitage',
+    survived: story.henryArmitageSurvived,
+    bringsThePowder: true,
+  },
+  {
+    code: altarCodes.professorWarrenRice,
+    name: 'Professor Warren Rice',
+    survived: story.warrenRiceSurvived,
+    bringsThePowder: true,
+  },
+  {
+    code: altarCodes.drFrancisMorgan,
+    name: 'Dr. Francis Morgan',
+    survived: story.francisMorganSurvived,
+    bringsThePowder: true,
+  },
+  {
+    code: altarCodes.zebulonWhateley,
+    name: 'Zebulon Whateley',
+    survived: story.zebulonWhateleySurvived,
+    bringsThePowder: false,
+  },
+  {
+    code: altarCodes.earlSawyer,
+    name: 'Earl Sawyer',
+    survived: story.earlSawyerSurvived,
+    bringsThePowder: false,
+  },
+];
+
+/** "<name> is recorded under 'Sacrificed to Yog-Sothoth'". */
+function sacrificed({ name }: PossibleSurvivor): LogCondition {
+  return { kind: 'story', story: { kind: 'listsName', key: story.sacrificedToYogSothoth, name } };
+}
+
+/** "Any one investigator may choose to add <card> to their deck", unless one already has it. */
+function mayEarn(card: CardCode): InterludeStep {
+  return {
+    kind: 'when',
+    condition: { kind: 'earnedCard', card },
+    then: [],
+    otherwise: [{ kind: 'earnCard', to: 'each', card, choose: true }],
+  };
+}
+
+/**
+ * The Powder of Ibn-Ghazi, offered once if any of Armitage, Rice and Morgan was not sacrificed:
+ * the guide offers it with each of them, but only while no investigator has it, so a second offer
+ * would only repeat the first. Nested `when`s, as the log conditions have no "any of".
+ */
+function powderUnlessAllSacrificed(arkham: readonly PossibleSurvivor[]): InterludeStep[] {
+  const [first, ...rest] = arkham;
+  if (first === undefined) return [];
+  return [
+    {
+      kind: 'when',
+      condition: sacrificed(first),
+      then: powderUnlessAllSacrificed(rest),
+      otherwise: [mayEarn(altarCodes.powderOfIbnGhazi)],
+    },
+  ];
+}
+
+/**
+ * Interlude II, The Survivors, after Blood on the Altar unless the ritual was completed (no
+ * resolution): each potential sacrifice not recorded under "Sacrificed to Yog-Sothoth" survived,
+ * and any one investigator may add their card to their deck unless one already has it; with one of
+ * the three from Arkham alive, any one may also add the Powder of Ibn-Ghazi.
+ */
+export const THE_SURVIVORS: InterludeDefinition = {
+  id: interludeId('the-survivors'),
+  afterScenario: bloodOnTheAltar.id,
+  when: { kind: 'story', story: { kind: 'flag', key: story.ritualWasCompleted, value: false } },
+  steps: [
+    ...POSSIBLE_SURVIVORS.map((survivor): InterludeStep => ({
+      kind: 'when',
+      condition: sacrificed(survivor),
+      then: [],
+      otherwise: [{ kind: 'record', key: survivor.survived, value: yes }, mayEarn(survivor.code)],
+    })),
+    ...powderUnlessAllSacrificed(
+      POSSIBLE_SURVIVORS.filter(({ bringsThePowder }) => bringsThePowder),
+    ),
+  ],
+};
+
 /**
  * The Dunwich Legacy, as far as it is imported: the prologue, where the players choose which of
  * Extracurricular Activity and The House Always Wins to play first, both scenarios, Interlude I,
- * The Miskatonic Museum, The Essex County Express and Blood on the Altar. The fixed order lists Extracurricular
- * Activity first; the prologue's choice moves The House Always Wins ahead of it. Its bag is the
- * campaign guide's, the same in every scenario.
+ * The Miskatonic Museum, The Essex County Express, Blood on the Altar and Interlude II. The fixed
+ * order lists Extracurricular Activity first; the prologue's choice moves The House Always Wins
+ * ahead of it. Its bag is the campaign guide's, the same in every scenario. The log shows who was
+ * sacrificed to Yog-Sothoth as a list of names.
  */
 export const theDunwichLegacy: CampaignDefinition = {
   id: campaignDefinitionId('the-dunwich-legacy'),
@@ -99,7 +208,7 @@ export const theDunwichLegacy: CampaignDefinition = {
     bloodOnTheAltar.id,
   ],
   chaosBag: extracurricularActivity.chaosBag,
-  interludes: [DUNWICH_PROLOGUE, ARMITAGES_FATE],
+  interludes: [DUNWICH_PROLOGUE, ARMITAGES_FATE, THE_SURVIVORS],
   log: {
     notes: [
       story.warrenRiceKidnapped,
@@ -124,6 +233,10 @@ export const theDunwichLegacy: CampaignDefinition = {
       story.restoredSilasBishop,
       story.banishedSilasBishop,
       story.henryArmitageSurvived,
+      story.warrenRiceSurvived,
+      story.francisMorganSurvived,
+      story.zebulonWhateleySurvived,
+      story.earlSawyerSurvived,
     ],
     sheets: [{ kind: 'nameList', record: story.sacrificedToYogSothoth }],
   },
