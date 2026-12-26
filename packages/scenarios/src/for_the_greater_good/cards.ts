@@ -154,7 +154,7 @@ export const MEMBERS_OF_THE_LODGE: Extract<LogCondition, { kind: 'story' }> = {
  * "If [location] is not in play, put it into play": the set-aside copy, if there is one, comes
  * into play at `at`; a location already in play is left where it is.
  */
-function unlessInPlay(code: CardCode, at: GridCell): AbilityEffect {
+export function unlessInPlay(code: CardCode, at: GridCell): AbilityEffect {
   return forEachCard(eachInZone(setAside, { code }), {
     type: 'PutLocationIntoPlay',
     locationId: thatCard(),
