@@ -158,8 +158,7 @@ export function GameScreen({
   const [decision] = board.decisions;
   const doneByApp =
     decision?.kind === 'reverseSide' && pending !== undefined && open.log
-      ? (changesAsking(t, open.log.ctx, open.log.state, open.log.entries, pending, open.reliance)
-          ?.lines ?? [])
+      ? (changesAsking(t, open.log.ctx, open.log.state, open.log.entries, pending)?.lines ?? [])
       : [];
   const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
   const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;

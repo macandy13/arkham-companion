@@ -43,7 +43,14 @@ export function ReverseSidePage({ decision }: { decision: DecisionView }) {
       {doneByApp.length > 0 ? (
         <TaskRows
           legend={t('decision.doneByApp')}
-          tasks={doneByApp.map((line) => ({ kind: 'effect', text: line.text, done: true }))}
+          tasks={doneByApp.map(({ text, cause }) => ({
+            kind: 'effect',
+            text,
+            // A rule or another card's ability can change the board in the same step (the mythos
+            // phase that advanced the agenda), so those name what did it; the back's own don't.
+            ...(cause !== undefined && cause !== decision.about && { from: cause }),
+            done: true,
+          }))}
         />
       ) : (
         <p>{t('decision.doneByAppNone')}</p>

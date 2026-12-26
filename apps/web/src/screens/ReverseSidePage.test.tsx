@@ -89,6 +89,19 @@ describe('ReverseSidePage', () => {
     expect(atTheTable.getByText('do what the app hasn’t done above')).toBeDefined();
   });
 
+  it('names what else made a change in the same step, but not the back itself', () => {
+    renderFirstDecision(lockedDoorsAdvanced(), [
+      { event: 'CardFlipped', text: 'Cellar is revealed', cause: 'Locked Doors' },
+      { event: 'TokensChanged', text: '1 doom on They Are Coming', cause: 'mythos phase' },
+    ]);
+    const done = within(screen.getByRole('group', { name: 'Done by the app' }));
+
+    expect(done.getByRole('checkbox', { name: 'Cellar is revealed' })).toBeDefined();
+    expect(
+      done.getByRole('checkbox', { name: '1 doom on They Are Coming mythos phase' }),
+    ).toBeDefined();
+  });
+
   it('says the app did none of the back when it did nothing', () => {
     renderFirstDecision(lockedDoorsAdvanced(), []);
 
