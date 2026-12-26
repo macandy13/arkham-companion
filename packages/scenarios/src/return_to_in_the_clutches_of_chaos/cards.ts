@@ -37,8 +37,8 @@ const set = RETURN_TO_IN_THE_CLUTCHES_OF_CHAOS_SET;
 const arkham = ['Arkham'];
 
 /**
- * Each new neighbourhood with the original whose place on the map it may take: the guide's
- * "one of the three copies" of each.
+ * Each original neighbourhood with the new copy added to its map `versions`: the guide's "one of
+ * the three copies" of each.
  */
 export const NEW_NEIGHBOURHOODS: ReadonlyMap<CardCode, CardCode> = new Map([
   [original.frenchHill, codes.frenchHill],
@@ -51,9 +51,9 @@ export const NEW_NEIGHBOURHOODS: ReadonlyMap<CardCode, CardCode> = new Map([
 
 /**
  * Return to In the Clutches of Chaos's own cards as printed, entered by hand from ArkhamDB. The
- * third copy of each neighbourhood prints the same name and symbols as the other two; its action
- * that moves breaches to the current act is played by hand like theirs, only South Church's
- * Resign is in the data. The scenario card only changes setup, so it never enters play.
+ * third copy of each neighbourhood prints the same name and symbols as the other two; its actions
+ * are played by hand like theirs, only South Church's Resign is in the data. The scenario card
+ * only changes setup, so it never enters play.
  */
 export const returnToInTheClutchesOfChaosCardDefs: readonly CardStats[] = [
   scenarioCard({

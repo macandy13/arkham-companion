@@ -5,10 +5,12 @@ import {
   cardStats,
   emptyState,
   execute,
+  resignAction,
   scenario,
   type CampaignLog,
   type CardCode,
   type GameState,
+  type LocationSymbol,
   type ScenarioContext,
 } from '@arkham/engine';
 import {
@@ -117,5 +119,76 @@ describe('Return to In the Clutches of Chaos setup', () => {
       ),
     ).toEqual([]);
     expect([sets.cityOfTheDamned, sets.hexcraft].filter((set) => !setsInDeck.has(set))).toEqual([]);
+  });
+});
+
+describe("Return to In the Clutches of Chaos's new neighbourhoods", () => {
+  it.each<{
+    name: string;
+    code: CardCode;
+    symbol: LocationSymbol;
+    connectsTo: readonly LocationSymbol[];
+  }>([
+    {
+      name: 'French Hill',
+      code: returnTo.frenchHill,
+      symbol: 't',
+      connectsTo: ['circle', 'square', 'star'],
+    },
+    {
+      name: 'Rivertown',
+      code: returnTo.rivertown,
+      symbol: 'circle',
+      connectsTo: ['square', 'triangle', 't'],
+    },
+    {
+      name: 'Southside',
+      code: returnTo.southside,
+      symbol: 'square',
+      connectsTo: ['circle', 'triangle', 'plus', 't', 'diamond'],
+    },
+    {
+      name: 'Uptown',
+      code: returnTo.uptown,
+      symbol: 'plus',
+      connectsTo: ['square', 'triangle', 'moon'],
+    },
+    { name: 'South Church', code: returnTo.southChurch, symbol: 'diamond', connectsTo: ['square'] },
+    {
+      name: 'Merchant District',
+      code: returnTo.merchantDistrict,
+      symbol: 'triangle',
+      connectsTo: ['circle', 'square', 'plus'],
+    },
+  ])(
+    'gives $name ($code) its symbol $symbol and connections to $connectsTo, as its picture prints them',
+    ({ code, symbol, connectsTo }) => {
+      const printed: { symbol?: LocationSymbol; connectsTo?: readonly LocationSymbol[] } =
+        cardStats(ctx.cards, code);
+
+      expect([printed.symbol, printed.connectsTo]).toEqual([symbol, connectsTo]);
+    },
+  );
+
+  it.each<{ name: string; code: CardCode; actions: ReturnType<typeof resignAction>[] }>([
+    { name: 'French Hill', code: returnTo.frenchHill, actions: [] },
+    { name: 'Rivertown', code: returnTo.rivertown, actions: [] },
+    { name: 'Southside', code: returnTo.southside, actions: [] },
+    { name: 'Uptown', code: returnTo.uptown, actions: [] },
+    { name: 'South Church', code: returnTo.southChurch, actions: [resignAction()] },
+    { name: 'Merchant District', code: returnTo.merchantDistrict, actions: [] },
+  ])(
+    'gives $name ($code) only the actions the app runs, Resign at South Church, the rest by hand',
+    ({ code, actions }) => {
+      expect(cardStats(ctx.cards, code).actions ?? []).toEqual(actions);
+    },
+  );
+
+  it('keeps the scenario card out of the game, as it only changes setup', () => {
+    const state = started({}, 1);
+
+    expect(
+      Object.values(state.cards).filter((card) => card.code === returnTo.scenarioCard),
+    ).toEqual([]);
   });
 });
