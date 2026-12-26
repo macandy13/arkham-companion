@@ -1,0 +1,23 @@
+{
+  "head": "108b3718f139530ab11b48cb99fd3fbd7bdb4620",
+  "behaviours": [
+    {
+      "texts": [
+        "Screen",
+        "When nobody touches it",
+        "Stays on",
+        "Dims as the device sets",
+        "Keeps the screen from dimming and locking while the app is open, so the board stays in sight between turns."
+      ],
+      "test": "game_screen.spec.ts › each table with its own playmat › the house map on the parchment table",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-e961337f8eb75833905b-0-3.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-e961337f8eb75833905b-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png"
+      }
+    }
+  ]
+}
