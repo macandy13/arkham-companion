@@ -67,7 +67,7 @@
       const SPEEDS = [0.125, 0.25, 0.5, 1];
       // Filled in by `playerPage` (screencasts.ts) with this push's flows. The page plays only
       // a flow named there, so a crafted link can never make it load or link another URL.
-      const RECORDED = {"version":"2dbe48d","flows":{}};
+      const RECORDED = {"version":"be7fd41","flows":{"start-the-dunwich-legacy-its-prologue-picks-the-house-always-wins-to-play-first":"start The Dunwich Legacy: its prologue picks The House Always Wins to play first","read-the-back-of-the-act-as-it-advances-then-turn-to-the-next-act":"read the back of the act as it advances, then turn to the next act","answer-a-decision-in-its-dialog":"answer a decision in its dialog","draw-an-encounter-card-for-roland-banks-on-his-turn":"draw an encounter card for Roland Banks on his turn","shuffle-the-encounter-discard-pile-back-into-the-encounter-deck":"shuffle the encounter discard pile back into the encounter deck"}};
       const params = new URLSearchParams(location.search);
       const flow = Object.keys(RECORDED.flows).find((slug) => slug === params.get('flow'));
       const requested = Number(params.get('speed'));
