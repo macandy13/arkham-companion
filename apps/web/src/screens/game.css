@@ -803,13 +803,19 @@
   white-space: nowrap;
 }
 
-/* The phase track: every phase of the round on one rule, the current one named in the accent. */
+/*
+ * The phase track, as in the UX prototype: the round's phases as one rule broken into segments
+ * by narrow gaps, like a progress bar. The current phase's segment stretches over the room the
+ * others leave and names it larger in the accent, so a glance finds it; the other phases keep
+ * short segments with their names small over them. The rules line up at the foot, whatever the
+ * size of the names over them.
+ */
 #status > ol {
   display: flex;
-  flex: 1;
-  justify-content: center;
-  gap: var(--space-3);
-  margin: 0;
+  flex: 0 1 var(--layout-phase-track-width);
+  align-items: end;
+  gap: var(--space-1);
+  margin: 0 auto;
   padding: 0;
   list-style: none;
   color: var(--color-text-muted);
@@ -817,13 +823,19 @@
 }
 
 #status > ol > li {
+  padding-inline: var(--space-1);
   padding-block-end: var(--space-1);
-  border-block-end: var(--border-width) solid var(--color-border);
+  border-block-end: var(--focus-ring-width) solid var(--color-border);
+  white-space: nowrap;
 }
 
 #status > ol > li[aria-current] {
+  flex: 1;
   color: var(--color-text);
-  border-block-end: var(--focus-ring-width) solid var(--color-accent);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-subtitle);
+  text-align: center;
+  border-block-end-color: var(--color-accent);
 }
 
 #status > button:not([data-icon]) {
@@ -1271,7 +1283,22 @@
     mask-image: url('../map/icons/expand.svg');
   }
 
-  /* The track names only the current phase, so the row keeps its buttons on one line. */
+  /*
+   * The track names only the current phase, so the row keeps its buttons on one line; with no
+   * other phase beside it to stand out from, it keeps the small print and its own width and
+   * leaves the room to them.
+   */
+  #board > #status > ol {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  #board > #status > ol > li[aria-current] {
+    flex: none;
+    font-family: inherit;
+    font-size: inherit;
+  }
+
   #board > #status > ol > li:not([aria-current]) {
     position: absolute;
     width: var(--hidden-size);

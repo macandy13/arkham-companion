@@ -342,6 +342,8 @@
   --layer-token-ghost: 5;
 
   --layout-content-width: 60rem;
+  /* The status row's phase track at most (game.css), the current phase's segment taking the rest. */
+  --layout-phase-track-width: 26rem;
   /* The app bar over the screens outside play (MD.3a): its height and its title's tight lines. */
   --app-bar-height: 3.5rem;
   --app-bar-title-line-height: 1.1;
