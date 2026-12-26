@@ -49,7 +49,7 @@ import {
   trait,
   type Trait,
 } from './cards';
-import { dependsOnMargin, sameDecider } from './decisions';
+import { dependsOnMargin, readsMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
 import { type Command, type DeckNumber, type DeckRef, type StageDeck } from './commands';
 import {
@@ -577,8 +577,8 @@ export interface AgendaView {
   doomCounted: number;
   threshold?: number;
   /**
-   * Set when something else takes its doom (`CardStats.doomInstead`): the mythos phase places
-   * breaches, not doom, on The Chariot · VII.
+   * Set when something else takes its doom (`CardStats.doomInstead`): The Chariot · VII
+   * (In the Clutches of Chaos), where the mythos phase places breaches on random locations instead.
    */
   doomInstead?: true;
   /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */
@@ -2383,9 +2383,7 @@ function dueAttacks(ctx: EngineContext, state: GameState): DueAttackView[] {
 
 /** Whether a symbol token's effect reads the test's margin (`ReferenceRowView.failMarginMatters`). */
 function failMarginMatters(effect: SymbolTokenEffect): boolean {
-  return (effect.effects ?? []).some(({ effects }) =>
-    effects.some((entry) => entry.type === 'ForEachPoint' || entry.type === 'ByMargin'),
-  );
+  return (effect.effects ?? []).some(({ effects }) => readsMargin(effects));
 }
 
 /**

@@ -210,7 +210,7 @@ export {
   clutchesOfChaosOwnCardDefs,
   PRIMORDIAL_GATEWAY_DECISION,
 } from './in_the_clutches_of_chaos/cards';
-export { ARKHAM_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
+export { CLUTCHES_OF_CHAOS_MAP, inTheClutchesOfChaos } from './in_the_clutches_of_chaos/scenario';
 export { clutchesOfChaosResolutions } from './in_the_clutches_of_chaos/resolutions';
 export {
   BLACK_THRONE_CODES,
