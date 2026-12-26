@@ -97,6 +97,34 @@ describe('ActStatus', () => {
     await expect.poll(() => table.board.tokensOn(ritual).breach).toBe(1);
   });
 
+  it('opens the expanded act full screen to read when its name is tapped, as on a phone', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withAct(ritual, blankAct('ritual_act'))
+        .withInvestigator(alder, { locationId: study }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <ActStatus
+          board={table.board}
+          act={table.board.act!}
+          full
+          piles={{ board: table.board, onPutIntoPlay: () => {} }}
+          onOpen={undefined}
+        />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(
+      within(screen.getByRole('region', { name: 'Act' })).getByRole('button', {
+        name: 'ritual_act',
+      }),
+    );
+
+    expect(screen.getByRole('dialog', { name: 'ritual_act' }).dataset.dialog).toBe('card-zoom');
+  });
+
   it('advances the second act deck by hand from its full card, leaving first_act current', async () => {
     const table = PlayTable.start(
       newGame()

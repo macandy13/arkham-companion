@@ -5,11 +5,18 @@ import { cardOptionLabels, requestDecision } from './decisions';
 import type { Event, MapLayoutShifted, TokensChanged } from './events';
 import { handlePutLocationIntoPlay } from './handle_board';
 import { handleShuffleScenarioDeck } from './handle_encounter';
-import { decisionId, type InstanceId, type MapId } from './ids';
+import { decisionId, type CardCode, type InstanceId, type MapId } from './ids';
 import { investigatorMoveEvents } from './investigator_moves';
 import { activeInvestigator, isActiveInvestigator } from './investigators';
 import { cardsInZone, requireCard } from './lookup';
-import { GRID_CELLS_PER_CARD, locationAtCell, mapLocations, sameCell, type GridCell } from './map';
+import {
+  GRID_CELLS_PER_CARD,
+  hasEmptySpace,
+  locationAtCell,
+  mapLocations,
+  sameCell,
+  type GridCell,
+} from './map';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import type { GameState, Investigator, TokenKind } from './state';
@@ -19,19 +26,26 @@ import { scenarioDeck } from './zone';
 /**
  * Where a location drawn from the Cosmos may enter play (Before the Black Throne's "Cosmos –"
  * instructions): `right`, `above` or `below` the drawer's location ("connect to the right");
- * beside, above or below it (`anyDirection`, "connect in a direction of your choice"); beside,
- * above or below any revealed location (`anyRevealed`, Cosmic Gate), or the topmost or bottommost
- * revealed one (`topmostRevealed`, `bottommostRevealed`, Flight into Oblivion and Infinity of
- * Darkness), several when they tie.
+ * beside, above or below it (`anyDirection`, "connect in a direction of your choice"), there only
+ * onto a cell holding empty space (`anyDirectionOntoEmptySpace`, Nightmare Breach); beside, above
+ * or below any revealed location (`anyRevealed`, Cosmic Gate), or the topmost, bottommost or
+ * leftmost revealed one (`topmostRevealed`, `bottommostRevealed`, `leftmostRevealed`, Flight into
+ * Oblivion, Infinity of Darkness and Winding Gulf), several when they tie; or beside, above or
+ * below the drawer's location on the side nearest the location printed `nearestTo` (Interstellar
+ * Abyss's "in the direction nearest to The Black Throne"), any side while that one isn't on the
+ * map.
  */
 export type CosmosPlacement =
   | 'right'
   | 'above'
   | 'below'
   | 'anyDirection'
+  | 'anyDirectionOntoEmptySpace'
   | 'anyRevealed'
   | 'topmostRevealed'
-  | 'bottommostRevealed';
+  | 'bottommostRevealed'
+  | 'leftmostRevealed'
+  | { readonly nearestTo: CardCode };
 
 /**
  * What a Cosmos location's priced alternative costs its drawer: `amount` resources lost to the
@@ -105,41 +119,69 @@ export function cosmosPositions(
   const revealed = mapLocations(state, mapId).filter(
     (id) => state.cards[id]?.faceUp === true && layout[id] !== undefined,
   );
-  const rows = revealed.map((id) => layout[id]?.row ?? 0);
+  const cellOf = (id: InstanceId) => layout[id];
+  const revealedCells = revealed.flatMap((id) => {
+    const cell = cellOf(id);
+    return cell === undefined ? [] : [{ id, cell }];
+  });
+  /** The revealed locations whose `pick` of their cell is the `most` of all. */
+  const extreme = (pick: (cell: GridCell) => number, most: (...values: number[]) => number) => {
+    const best = most(...revealedCells.map(({ cell }) => pick(cell)));
+    return revealedCells.filter(({ cell }) => pick(cell) === best).map(({ id }) => id);
+  };
+  const stepFrom = (from: GridCell, direction: CosmosDirection): GridCell => ({
+    column: from.column + STEPS[direction].column,
+    row: from.row + STEPS[direction].row,
+  });
+  /**
+   * The sides of the drawer's location nearest to the location printed `code` on this map, by
+   * the straight distance from the cell each side would take to that location's cell; both sides
+   * when it lies diagonally between them. Every side while it isn't on the map.
+   */
+  const sidesNearest = (code: CardCode): readonly CosmosDirection[] => {
+    const from = cellOf(here.id);
+    const target = mapLocations(state, mapId).find((id) => state.cards[id]?.code === code);
+    const goal = target === undefined ? undefined : cellOf(target);
+    if (from === undefined || goal === undefined) return DIRECTIONS;
+    const distance = (direction: CosmosDirection) => {
+      const cell = stepFrom(from, direction);
+      return (cell.column - goal.column) ** 2 + (cell.row - goal.row) ** 2;
+    };
+    const nearest = Math.min(...DIRECTIONS.map(distance));
+    return DIRECTIONS.filter((direction) => distance(direction) === nearest);
+  };
   const references = (placement: CosmosPlacement): [InstanceId, readonly CosmosDirection[]][] => {
+    if (typeof placement === 'object') return [[here.id, sidesNearest(placement.nearestTo)]];
     switch (placement) {
       case 'right':
       case 'above':
       case 'below':
         return [[here.id, [placement]]];
       case 'anyDirection':
+      case 'anyDirectionOntoEmptySpace':
         return [[here.id, DIRECTIONS]];
       case 'anyRevealed':
         return revealed.map((id) => [id, DIRECTIONS]);
       case 'topmostRevealed':
-        return revealed
-          .filter((id) => layout[id]?.row === Math.min(...rows))
-          .map((id) => [id, DIRECTIONS]);
+        return extreme((cell) => cell.row, Math.min).map((id) => [id, DIRECTIONS]);
       case 'bottommostRevealed':
-        return revealed
-          .filter((id) => layout[id]?.row === Math.max(...rows))
-          .map((id) => [id, DIRECTIONS]);
+        return extreme((cell) => cell.row, Math.max).map((id) => [id, DIRECTIONS]);
+      case 'leftmostRevealed':
+        return extreme((cell) => cell.column, Math.min).map((id) => [id, DIRECTIONS]);
       default:
         return assertNever(placement);
     }
   };
+  const allows = (placement: CosmosPlacement, at: GridCell) =>
+    locationAtCell(state, mapId, at) === undefined &&
+    (placement !== 'anyDirectionOntoEmptySpace' || hasEmptySpace(state, mapId, at));
   const positions = (placement: CosmosPlacement, atCost: boolean): CosmosPosition[] =>
     references(placement).flatMap(([nextTo, directions]) => {
-      const from = layout[nextTo];
+      const from = cellOf(nextTo);
       if (from === undefined) return [];
       return directions.flatMap((direction) => {
-        const at = {
-          column: from.column + STEPS[direction].column,
-          row: from.row + STEPS[direction].row,
-        };
-        return locationAtCell(state, mapId, at) === undefined
-          ? [{ mapId, nextTo, direction, at, atCost }]
-          : [];
+        const at = stepFrom(from, direction);
+        return allows(placement, at) ? [{ mapId, nextTo, direction, at, atCost }] : [];
       });
     });
   const free = positions(instruction.connect, false);

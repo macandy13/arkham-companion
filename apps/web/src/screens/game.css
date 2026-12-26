@@ -1291,7 +1291,8 @@
 @media (orientation: portrait) and (max-width: 40rem) {
   #board dialog:is([data-dialog='card-zoom'], [data-dialog='investigator-card'])[open] {
     box-sizing: border-box;
-    justify-content: center;
+    /* Safe: the card zoom's text can run past the screen, and its top must stay in reach. */
+    justify-content: safe center;
     width: 100%;
     max-width: none;
     height: 100%;

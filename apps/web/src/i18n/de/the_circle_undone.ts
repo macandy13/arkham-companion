@@ -114,6 +114,15 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
+    returnToUnionAndDisillusion: {
+      resolution: {
+        keziahsOffer: {
+          question: 'Keziah bietet euch Macht und Unsterblichkeit an. Was tut ihr?',
+          accept: 'Tretet vor und nehmt Keziahs Angebot an. (Auflösung 9)',
+          escape: 'Flieht mit Sanford und der Loge. (Auflösung 10)',
+        },
+      },
+    },
     inTheClutchesOfChaos: {
       toilAndTrouble: {
         prompt: '{{card}}: Du musst entweder',
@@ -261,6 +270,9 @@ export const theCircleUndoneTexts = {
         yes: 'Carl Sanford besitzt die Geheimnisse des Universums.',
       },
       anetteMasonIsPossessedByEvil: { yes: 'Anette Mason ist vom Bösen besessen.' },
+      covenOfKeziahHoldsTheWorldInItsGrasp: {
+        yes: 'Der Hexenzirkel von Keziah hält die Welt in seinem Griff.',
+      },
       continuedAlone: { yes: 'Die Ermittler haben allein weitergemacht.' },
       askedAnetteForAssistance: { yes: 'Die Ermittler haben Anette um Hilfe gebeten.' },
       arrestedAnette: { yes: 'Die Ermittler haben Anette verhaftet.' },
