@@ -251,7 +251,11 @@ const josefSpawns: Ability = ifCondition(
 );
 
 /** An act 3 version: its own front name and the abilities its back adds after `toTheGeistTrap`. */
-function beyondTheMist(code: CardCode, version: string, back: readonly Ability[]): CardStats {
+export function beyondTheMist(
+  code: CardCode,
+  version: string,
+  back: readonly Ability[],
+): CardStats {
   return {
     ...build.act({ code, name: `Beyond the Mist (v. ${version})`, stage: 3 }),
     abilities: [toTheGeistTrap, ...back],

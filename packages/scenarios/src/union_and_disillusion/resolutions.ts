@@ -61,7 +61,7 @@ const sanfordPossessesTheSecrets: readonly ResolutionStep[] = [
 ];
 
 /** R4 and R7: the broken ritual let the revenant take Anette Mason. */
-const anettePossessed: readonly ResolutionStep[] = [
+export const anettePossessed: readonly ResolutionStep[] = [
   record(CIRCLE_STORY.anetteMasonIsPossessedByEvil),
   ...returnToTheRiverbank,
 ];

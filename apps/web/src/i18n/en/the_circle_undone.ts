@@ -113,6 +113,15 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    returnToUnionAndDisillusion: {
+      resolution: {
+        keziahsOffer: {
+          question: 'Keziah offers you power and immortality. What do you do?',
+          accept: "Step forward and accept Keziah's offer. (Resolution 9)",
+          escape: 'Escape with Sanford and the Lodge. (Resolution 10)',
+        },
+      },
+    },
     inTheClutchesOfChaos: {
       toilAndTrouble: {
         prompt: '{{card}}: you must either',
@@ -247,6 +256,9 @@ export const theCircleUndoneTexts = {
         yes: 'Carl Sanford possesses the secrets of the universe.',
       },
       anetteMasonIsPossessedByEvil: { yes: 'Anette Mason is possessed by evil.' },
+      covenOfKeziahHoldsTheWorldInItsGrasp: {
+        yes: 'The coven of Keziah holds the world in its grasp.',
+      },
       continuedAlone: { yes: 'The investigators continued alone.' },
       askedAnetteForAssistance: { yes: 'The investigators asked Anette for assistance.' },
       arrestedAnette: { yes: 'The investigators arrested Anette.' },

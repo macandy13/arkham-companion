@@ -61,6 +61,8 @@ export const CIRCLE_STORY = {
   carlSanfordPossessesTheSecretsOfTheUniverse: 'carlSanfordPossessesTheSecretsOfTheUniverse',
   /** "Anette Mason is possessed by evil." (Union and Disillusion's R4 and R7). */
   anetteMasonIsPossessedByEvil: 'anetteMasonIsPossessedByEvil',
+  /** "The coven of Keziah holds the world in its grasp." (Return to Union and Disillusion's R9). */
+  covenOfKeziahHoldsTheWorldInItsGrasp: 'covenOfKeziahHoldsTheWorldInItsGrasp',
   /** "The investigators continued alone." (In the Clutches of Chaos's R1 and R2). */
   continuedAlone: 'continuedAlone',
   /** "The investigators asked Anette for assistance." (In the Clutches of Chaos's R1). */
