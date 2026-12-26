@@ -249,6 +249,7 @@ export {
   host,
   nearestLocation,
   leftmostLocation,
+  putIntoPlayConnectedToYourLocation,
   randomCard,
   removeLocationOutright,
   nearestToIt,

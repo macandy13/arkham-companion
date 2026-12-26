@@ -21,9 +21,12 @@ import {
   execute,
   instanceId,
   investigatorId,
+  mapId,
   move,
+  neighbours,
   newGame,
   outOfGame,
+  putIntoPlayConnectedToYourLocation,
   putIntoThreatArea,
   replay,
   scenarioDeck,
@@ -724,6 +727,36 @@ describe('DrawCard', () => {
     expect(rejectionFrom(context, state, drawCultist)).toEqual({
       code: 'nothingToDraw',
       zone: cultistDeck,
+    });
+  });
+
+  describe('a location drawn from beneath a location (The Hidden Chamber)', () => {
+    const chamber = instanceId('chamber');
+    const cellar = instanceId('cellar');
+    /** "Revelation – Put [this] into play. [It] and the location from which it was drawn are connected." */
+    const chamberCard = blankLocation('chamber', {
+      abilities: [whenRevealed(...putIntoPlayConnectedToYourLocation(mapId('main')))],
+    });
+
+    it('puts the chamber into play face up, connected both ways to the hall, not the cellar', () => {
+      const { context, state } = aliceInHall
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withCard(chamber, chamberCard, beneath(hall), { faceUp: false })
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'DrawCard',
+        investigatorId: alice,
+        from: beneath(hall),
+      });
+
+      expect(after.cards[chamber]).toMatchObject({
+        zone: { kind: 'location', mapId: 'main' },
+        faceUp: true,
+      });
+      expect(neighbours(context, after, hall)).toEqual([chamber]);
+      expect(neighbours(context, after, chamber)).toEqual([hall]);
+      expect(after.pending).toEqual([]);
     });
   });
 

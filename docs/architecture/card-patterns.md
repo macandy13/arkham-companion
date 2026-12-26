@@ -46,7 +46,7 @@ An objective is an ability of its act or agenda, with a window that opens only w
 - "If there are 6 unique Cultist enemies in the victory display, advance":
   `whenVictoryDisplayHolds({ trait: trait('Cultist'), unique: true }, 6, advanceAct())`.
 - "If there are 6 Elite enemies beneath this act and/or in the victory display, advance" (Augurs of Flame):
-  `whenVictoryDisplayHolds(eachInZone([victoryDisplay, beneath(self())], { trait: trait('Elite') }), 6, advanceAct())`; its action that draws the facedown card beneath your location is `drawBeneathYourLocation()`, a `DrawCard` from `beneath(yourLocation())`.
+  `whenVictoryDisplayHolds(eachInZone([victoryDisplay, beneath(self())], { trait: trait('Elite') }), 6, advanceAct())`; its action that draws the facedown card beneath your location is `drawBeneathYourLocation()`, a `DrawCard` from `beneath(yourLocation())`. A location dealt beneath another that puts itself into play when drawn (Blood on the Altar's The Hidden Chamber) has `whenRevealed(...putIntoPlayConnectedToYourLocation(map))`: a drawn card that has left the resolving zone is not placed again, so it stays on the map, face up as drawn, connected to the drawer's location.
 - An act that advances on the clues on it (Disrupting the Ritual): `whenTokensOnSelf('clue', perInvestigator(2), advanceAct())`, and its action places them with `placeCluesOnSelf(1)`.
 - A location topping up its clues at round end (Ritual Site): `atEndOfRound(placeCluesOnSelfUpTo(perInvestigator(2)))`.
 - Doom per enemy (They're Getting Out!): `forEachEnemy({ trait: trait('Ghoul'), at: [onlyCopy(codes.hallway), onlyCopy(codes.parlor)] }, atEndOfRound(placeDoomOnSelf(1)))`.
