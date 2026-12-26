@@ -250,7 +250,7 @@ test('move doom between the token pool and the map', async ({ page, pictureOf })
   pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
-  const pool = page.getByRole('region', { name: 'Token pool' });
+  const pool = page.getByRole('region', { name: 'Tokens' });
   const agendaDoom = page
     .getByRole('region', { name: 'Agenda' })
     .getByRole('img', { name: /^Doom/ });
@@ -287,7 +287,7 @@ test('move doom onto and off an enemy', async ({ page, pictureOf }) => {
   const house = page.getByRole('figure', { name: 'House' });
   const room = (name: string) => house.getByRole('group', { name });
   const priest = room('Cellar').getByRole('img', { name: /^Ghoul Priest/ });
-  const pool = page.getByRole('region', { name: 'Token pool' });
+  const pool = page.getByRole('region', { name: 'Tokens' });
 
   await test.step('Import a game in which the Ghoul Priest lurks in the Cellar', async () => {
     await resumeImportedGame(

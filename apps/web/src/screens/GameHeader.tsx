@@ -18,11 +18,11 @@ import { ActStatus } from './ActStatus';
 
 /**
  * The play screen's header, laid out like the scenario's cards on the table, centred and each under
- * its label like the playmat's: the chaos bag at the left end (`ChaosBagButton`), the encounter deck
- * and its discard pile, a second encounter deck with its own discard pile
+ * its label like the playmat's: the encounter deck and its discard pile, a second encounter deck with its own discard pile
  * (`SecondEncounterPiles`), each deck of the scenario's own (`ScenarioDeckPile`), the agenda, the act (each deck's, where a scenario runs several side by
  * side) and the scenario card, the victory display, and the
- * token pool at the right end (`TokenPool`), the bag and the pool on either side of the cards. The scenario's name is the screen's heading. The cards' buttons wait while a
+ * token pool at the right end (`TokenPool`), whose tokens end on the chaos bag (`ChaosBagButton`,
+ * MF.7). The scenario's name is the screen's heading. The cards' buttons wait while a
  * step is queued (`OpenGame.busy`), since a second tap would act on whatever the first one leaves
  * open; the agenda's doom and the act's clues change in place through their − / + bubbles. The round, the phase and the buttons that run the game sit in the status
  * row below (`GameStatus`). A tap on the agenda or act opens it on the card shell (`BookDetails`).
@@ -59,9 +59,6 @@ export function GameHeader({
 
   return (
     <header>
-      <HeaderSlot label={t('chaosBag.title')}>
-        <ChaosBagButton board={board} />
-      </HeaderSlot>
       <HeaderSlot label={t('header.encounterDeck')} card="encounter" onOpen={onOpenCard}>
         <EncounterPiles {...piles} />
       </HeaderSlot>
@@ -103,7 +100,10 @@ export function GameHeader({
       <HeaderSlot label={t('header.victory')}>
         <HeaderPile pile="victoryDisplay" {...piles} />
       </HeaderSlot>
-      <TokenPool onOpen={poolUnderMap ? undefined : onOpenCard} />
+      <TokenPool
+        onOpen={poolUnderMap ? undefined : onOpenCard}
+        bag={<ChaosBagButton board={board} />}
+      />
     </header>
   );
 }

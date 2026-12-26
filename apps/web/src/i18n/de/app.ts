@@ -335,7 +335,7 @@ export const appTexts = {
     reference: 'Chaosmarker',
     referenceSide: { easyStandard: 'Leicht / Standard', hardExpert: 'Schwer / Experte' },
     victory: 'Sieg',
-    pool: 'Vorrat',
+    pool: 'Marker',
     poolDoom: 'Verderben aus dem Vorrat',
     poolClue: 'Hinweis aus dem Vorrat',
     poolDamage: 'Schaden aus dem Vorrat',

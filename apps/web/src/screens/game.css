@@ -105,19 +105,6 @@
 }
 
 /*
- * The chaos bag (ChaosBagButton) at the header's left end, the token pool's counterpart at its
- * right: on a header as wide as a landscape tablet in the top left corner, apart from the cards in
- * the row; a narrower header starts its row with it.
- */
-@media (min-width: 64rem) {
-  #board > header > section:has(> [data-part='chaos-bag-button']) {
-    position: absolute;
-    inset-inline-start: var(--space-2);
-    inset-block-start: var(--space-2);
-  }
-}
-
-/*
  * Over a card with a pile beside it, the cards alone set the place's width, so a label wider than
  * them (the encounter deck's) neither widens the columns nor pushes the pile off the card's corner;
  * it runs over the place's sides instead, centred over the cards.
@@ -131,9 +118,9 @@
 
 /*
  * Three encounter decks side by side (The Wages of Sin's encounter, Spectral and Heretics decks)
- * leave no room for a label to run over its place's sides: on a header wide enough to hold the
- * chaos bag apart, the label over a place with a pile (the encounter deck's) wraps over its cards
- * instead of running into the chaos bag's and its neighbour's.
+ * leave no room for a label to run over its place's sides: on a header as wide as a landscape
+ * tablet, the label over a place with a pile (the encounter deck's) wraps over its cards instead of
+ * running into its neighbour's.
  */
 @media (min-width: 64rem) {
   #board:has(> header [data-encounter-deck]):has(> header [data-scenario-deck])
@@ -580,7 +567,7 @@
 }
 
 /*
- * The token pool: its five tokens in rows of three under its label, like the supply beside the
+ * The token pool: its five tokens and the chaos bag in rows of three under its label, like the supply beside the
  * playmat, narrow enough to stay clear of the cards beside it. On a screen as wide as a landscape
  * tablet it sits in the header's top right corner, apart from the cards in its row; a narrower
  * header wraps, so it ends the row instead of covering a card.
@@ -1178,8 +1165,8 @@
   }
 
   /*
-   * The chaos bag and the token pool, small at either end of the row, the pool's tokens in two
-   * columns: placeholders that say where they are. The bag opens its dialog; a tap on the pool
+   * The token pool small at the row's end, its tokens and the chaos bag in two columns:
+   * placeholders that say where they are. The bag opens its dialog; a tap anywhere else on the pool
    * expands the header on it, where its tokens are large enough to drag.
    */
   #board:not([data-view='cards']) > header > section[data-pool] {
@@ -1193,13 +1180,13 @@
     height: var(--compact-pool-token-size);
   }
 
-  #board:not([data-view='cards']) > header [data-part='chaos-bag-button'] > svg {
-    height: var(--compact-bag-height);
+  #board:not([data-view='cards']) > header [data-part='chaos-bag-button'] {
+    --bag-size: var(--compact-pool-token-size);
   }
 
+  /* Too small for a count there: the bag's dialog shows it. */
   #board:not([data-view='cards']) > header [data-part='chaos-bag-button'] > data {
-    margin-block-start: calc(var(--compact-bag-height) / 4);
-    font-size: var(--font-size-note);
+    display: none;
   }
 
   #board > #status {
@@ -1338,8 +1325,8 @@
   }
 
   /*
-   * Of the header only the token pool stays (MH.1e): its tokens in one row at full size under the
-   * map, so a token drags straight onto a location, an enemy or a pawn.
+   * Of the header only the token pool stays (MH.1e): its tokens and the chaos bag in one row at
+   * full size under the map, so a token drags straight onto a location, an enemy or a pawn.
    */
   #board[data-view='map'] > header {
     display: contents;
@@ -1351,7 +1338,7 @@
 
   #board[data-view='map'] > header > section[data-pool] {
     order: 1;
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(6, auto);
     justify-content: center;
     gap: var(--space-3);
     padding: var(--space-2) var(--space-2) calc(var(--space-2) + var(--safe-bottom));

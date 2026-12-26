@@ -292,41 +292,61 @@
 }
 
 /*
- * The chaos bag in the header (ChaosBagButton): our drawing of a cloth bag, brass-lined like the
- * header's frames, with the number of tokens in it on the cloth. No pill: the drawing is the
+ * The chaos bag in the header's token pool (ChaosBagButton): a pile of three overlapping chaos
+ * tokens as big as a pool token, so it reads as one more of the pool's places, with the number of
+ * tokens in the bag on a badge at its corner like the reminders' count. No pill: the pile is the
  * button, as a card in the header is.
  */
+#board > header [data-part='pool-bag'] {
+  display: contents;
+}
+
 #board > header [data-part='chaos-bag-button'] {
-  display: grid;
-  place-items: center;
-  justify-self: center;
+  --bag-size: var(--loose-token-size);
+  position: relative;
+  display: block;
+  width: var(--bag-size);
+  min-width: 0;
+  height: var(--bag-size);
   padding: 0;
   border: none;
   background: none;
-  color: var(--color-text);
+  cursor: pointer;
 }
 
-#board > header [data-part='chaos-bag-button'] > * {
-  grid-area: 1 / 1;
+#board > header [data-part='bag-stack'] > [data-chaos-face] {
+  --chaos-token-size: calc(var(--bag-size) * var(--pool-bag-token-share));
+  position: absolute;
+  border-radius: var(--radius-round);
+  box-shadow: var(--header-token-shadow);
 }
 
-#board > header [data-part='chaos-bag-button'] > svg {
-  height: var(--header-bag-height);
-  fill: var(--color-bag-cloth);
-  stroke: var(--color-accent);
-  stroke-width: var(--bag-cord-width);
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* Fanned like tokens dropped on the table: two above, the third in front of them below. */
+#board > header [data-part='bag-stack'] > :nth-child(1) {
+  inset-inline-start: 0;
+  inset-block-start: 0;
 }
 
-#board > header [data-part='chaos-bag-button'] > svg > [data-part='cord'] {
-  fill: none;
+#board > header [data-part='bag-stack'] > :nth-child(2) {
+  inset-inline-end: 0;
+  inset-block-start: calc(var(--bag-size) / 12);
 }
 
-/* The count sits on the bag's belly, below its neck. */
+#board > header [data-part='bag-stack'] > :nth-child(3) {
+  inset-inline-start: calc(var(--bag-size) / 6);
+  inset-block-end: 0;
+}
+
 #board > header [data-part='chaos-bag-button'] > data {
-  margin-block-start: calc(var(--header-bag-height) / 4);
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-subtitle);
+  position: absolute;
+  inset-block-end: calc(-1 * var(--space-1));
+  inset-inline-end: calc(-1 * var(--space-1));
+  min-width: var(--space-3);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-note);
   font-variant-numeric: tabular-nums;
+  line-height: var(--space-3);
 }

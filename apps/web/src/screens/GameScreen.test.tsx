@@ -739,7 +739,7 @@ describe('GameScreen header', () => {
     await waitFor(() => expect(store.getState().current?.state.meta.resolution).toBe('R2'));
   });
 
-  it('lays the chaos bag, the encounter deck with its discard pile, agenda, act, scenario with the set-aside cards, the victory display and the token pool out under their labels', async () => {
+  it('lays the encounter deck with its discard pile, agenda, act, scenario with the set-aside cards, the victory display and the token pool with the chaos bag out under their labels', async () => {
     await renderTheGathering('game-screen-encounter-test');
 
     // The investigator cards have headers too, so the board's header is the one holding the deck.
@@ -751,25 +751,17 @@ describe('GameScreen header', () => {
       .map((place) => place.firstChild?.textContent);
     const deck = within(deckPlace);
 
-    expect(labels).toEqual([
-      'Chaos bag',
-      'Encounter deck',
-      'Agenda',
-      'Act',
-      'Scenario',
-      'Victory',
-      'Token pool',
-    ]);
+    expect(labels).toEqual(['Encounter deck', 'Agenda', 'Act', 'Scenario', 'Victory', 'Tokens']);
     expect(deck.getByRole('button', { name: 'Encounter discard pile' })).toBeTruthy();
     const scenario = within(within(boardHeader).getByRole('region', { name: 'Scenario' }));
     expect(scenario.getByRole('button', { name: /^Set aside, \d+ cards?$/ })).toBeTruthy();
     const victory = within(within(boardHeader).getByRole('region', { name: 'Victory' }));
     expect(victory.getByRole('button', { name: 'Victory display, 0 victory points' })).toBeTruthy();
-    const bag = within(within(boardHeader).getByRole('region', { name: 'Chaos bag' }));
-    expect(bag.getByRole('button', { name: 'Chaos bag, 16 tokens' })).toBeTruthy();
+    const pool = within(within(boardHeader).getByRole('region', { name: 'Tokens' }));
+    expect(pool.getByRole('button', { name: 'Chaos bag, 16 tokens' })).toBeTruthy();
   });
 
-  it("opens the chaos bag in a dialog of its own from the bag at the header's left end", async () => {
+  it('opens the chaos bag in a dialog of its own from the bag at the end of the token pool', async () => {
     await renderTheGathering('game-screen-chaos-bag-test');
 
     fireEvent.click(screen.getByRole('button', { name: 'Chaos bag, 16 tokens' }));
@@ -975,7 +967,7 @@ describe('GameScreen on a phone held upright', () => {
     fireEvent.click(screen.getByRole('img', { name: 'Doom from the pool' }));
 
     expect(board()?.getAttribute('data-view')).toBe('cards');
-    expect(scrolledTo).toEqual([screen.getByRole('region', { name: 'Token pool' })]);
+    expect(scrolledTo).toEqual([screen.getByRole('region', { name: 'Tokens' })]);
   });
 
   it('opens the chaos bag from the compact header, which stays compact', async () => {
@@ -984,6 +976,21 @@ describe('GameScreen on a phone held upright', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Chaos bag, 16 tokens' }));
 
     expect(screen.getByRole('dialog', { name: 'Chaos bag' })).toBeTruthy();
+    expect(board()?.hasAttribute('data-view')).toBe(false);
+  });
+
+  it('keeps the compact header on a pull in the chaos bag, whose dialog lies in the token pool', async () => {
+    await renderTheGathering('phone-chaos-bag-pull-test');
+    fireEvent.click(screen.getByRole('button', { name: 'Chaos bag, 16 tokens' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Chaos bag' });
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Pull a token, 16 left in the bag' }),
+    );
+
+    expect(
+      within(dialog).getByRole('button', { name: 'Pull a token, 15 left in the bag' }),
+    ).toBeTruthy();
     expect(board()?.hasAttribute('data-view')).toBe(false);
   });
 
