@@ -3,12 +3,15 @@ import {
   campaignId,
   scenarioId,
   type CampaignLog,
+  type CardCode,
   type ChaosToken,
   type Difficulty,
+  type RecordStory,
 } from '@arkham/engine';
 import { campaignContext, daisy, roland } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
-import { ARMITAGES_FATE, DUNWICH_PROLOGUE, theDunwichLegacy } from './campaign';
+import { BLOOD_ON_THE_ALTAR_CODES } from '../blood_on_the_altar/cards';
+import { ARMITAGES_FATE, DUNWICH_PROLOGUE, THE_SURVIVORS, theDunwichLegacy } from './campaign';
 import { DUNWICH_STORY } from './story';
 import { DUNWICH_STORY_CARD_CODES } from './story_cards';
 
@@ -16,6 +19,7 @@ const extracurricularActivity = scenarioId('extracurricular-activity');
 const theHouseAlwaysWins = scenarioId('the-house-always-wins');
 const theMiskatonicMuseum = scenarioId('the-miskatonic-museum');
 const theEssexCountyExpress = scenarioId('the-essex-county-express');
+const bloodOnTheAltar = scenarioId('blood-on-the-altar');
 
 /** A new Dunwich campaign of roland and daisy, before the prologue. */
 function newCampaign(): CampaignLog {
@@ -61,7 +65,7 @@ function played(log: CampaignLog, ending: { unconsciousForSeveralHours: boolean 
 }
 
 describe('The Dunwich Legacy campaign definition', () => {
-  it('plays Extracurricular Activity, The House Always Wins, The Miskatonic Museum, then The Essex County Express', () => {
+  it('plays Extracurricular Activity, The House Always Wins, The Miskatonic Museum, The Essex County Express, then Blood on the Altar', () => {
     const start = campaign.compileStart(theDunwichLegacy, {
       campaignId: campaignId('dunwich_legacy'),
       difficulty: 'standard',
@@ -73,6 +77,13 @@ describe('The Dunwich Legacy campaign definition', () => {
       'the-house-always-wins',
       'the-miskatonic-museum',
       'the-essex-county-express',
+      'blood-on-the-altar',
+    ]);
+  });
+
+  it('shows the names sacrificed to Yog-Sothoth as a list on the campaign log', () => {
+    expect(theDunwichLegacy.log.sheets).toEqual([
+      { kind: 'nameList', record: 'sacrificedToYogSothoth' },
     ]);
   });
 
@@ -106,6 +117,7 @@ describe('The Dunwich Legacy prologue', () => {
         theHouseAlwaysWins,
         theMiskatonicMuseum,
         theEssexCountyExpress,
+        bloodOnTheAltar,
       ],
     },
     {
@@ -115,6 +127,7 @@ describe('The Dunwich Legacy prologue', () => {
         extracurricularActivity,
         theMiskatonicMuseum,
         theEssexCountyExpress,
+        bloodOnTheAltar,
       ],
     },
   ])(
@@ -191,5 +204,101 @@ describe("The Dunwich Legacy's Interlude I, Armitage's Fate", () => {
         },
       ],
     });
+  });
+});
+
+describe("The Dunwich Legacy's Interlude II, The Survivors", () => {
+  const story = DUNWICH_STORY;
+  const codes = BLOOD_ON_THE_ALTAR_CODES;
+
+  /**
+   * A campaign that has played through Blood on the Altar, its log holding `records` (and the
+   * cards in `earned` in roland's deck).
+   */
+  function afterBloodOnTheAltar(
+    records: readonly RecordStory[],
+    earned: readonly CardCode[] = [],
+  ): CampaignLog {
+    let log = afterPrologue(newCampaign(), 'Professor Rice');
+    for (let i = 0; i < 5; i++) log = played(log, { unconsciousForSeveralHours: false });
+    return campaign.executeCommands(campaignContext, log, [
+      ...records,
+      ...earned.map((card) => ({ type: 'EarnCard' as const, code: roland.code, card })),
+    ]).log;
+  }
+
+  /** The log records "Sacrificed to Yog-Sothoth": `names`. */
+  const sacrificed = (...names: string[]): RecordStory => ({
+    type: 'RecordStory',
+    key: story.sacrificedToYogSothoth,
+    value: { kind: 'list', entries: names },
+  });
+
+  /** What The Survivors proposes for `log`, each record by its key, each card offer by its card. */
+  function proposed(log: CampaignLog): string[] {
+    const proposal = campaign.proposeInterlude(log, THE_SURVIVORS, []);
+    if (proposal.kind !== 'changes') return [];
+    return proposal.changes.flatMap((change) => {
+      if (change.kind === 'choice') {
+        const [first] = change.options;
+        return first?.type === 'EarnCard' ? [`may earn ${first.card}`] : [];
+      }
+      return change.kind === 'command' && change.command.type === 'RecordStory'
+        ? [change.command.key]
+        : [];
+    });
+  }
+
+  it.each([
+    { ritual: 'not completed', records: [], due: THE_SURVIVORS },
+    {
+      ritual: 'completed',
+      records: [
+        {
+          type: 'RecordStory' as const,
+          key: story.ritualWasCompleted,
+          value: { kind: 'flag' as const, value: true },
+        },
+      ],
+      due: undefined,
+    },
+  ])('is due after Blood on the Altar with the ritual $ritual: $due.id', ({ records, due }) => {
+    expect(campaign.findDueInterlude(theDunwichLegacy, afterBloodOnTheAltar(records))).toBe(due);
+  });
+
+  it('records each one not sacrificed as surviving and offers their cards, then the Powder of Ibn-Ghazi once', () => {
+    const log = afterBloodOnTheAltar([sacrificed('Zebulon Whateley', 'Dr. Henry Armitage')]);
+
+    expect(proposed(log)).toEqual([
+      story.warrenRiceSurvived,
+      `may earn ${codes.professorWarrenRice}`,
+      story.francisMorganSurvived,
+      `may earn ${codes.drFrancisMorgan}`,
+      story.earlSawyerSurvived,
+      `may earn ${codes.earlSawyer}`,
+      `may earn ${codes.powderOfIbnGhazi}`,
+    ]);
+  });
+
+  it('offers no Powder of Ibn-Ghazi once Dr. Armitage, Professor Rice and Dr. Morgan were all sacrificed', () => {
+    const log = afterBloodOnTheAltar([
+      sacrificed('Dr. Henry Armitage', 'Professor Warren Rice', 'Dr. Francis Morgan'),
+    ]);
+
+    expect(proposed(log)).toEqual([
+      story.zebulonWhateleySurvived,
+      `may earn ${codes.zebulonWhateley}`,
+      story.earlSawyerSurvived,
+      `may earn ${codes.earlSawyer}`,
+    ]);
+  });
+
+  it("records Professor Rice surviving but offers no second copy while he and the Powder of Ibn-Ghazi are already in roland's deck", () => {
+    const log = afterBloodOnTheAltar(
+      [sacrificed('Dr. Henry Armitage', 'Dr. Francis Morgan', 'Zebulon Whateley', 'Earl Sawyer')],
+      [codes.professorWarrenRice, codes.powderOfIbnGhazi],
+    );
+
+    expect(proposed(log)).toEqual([story.warrenRiceSurvived]);
   });
 });
