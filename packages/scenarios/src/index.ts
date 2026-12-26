@@ -285,6 +285,15 @@ export {
 } from './return_to_the_untamed_wilds/cards';
 export { returnToTheUntamedWilds } from './return_to_the_untamed_wilds/scenario';
 export {
+  RETURN_TO_THE_CIRCLE_UNDONE_CODES,
+  RETURN_TO_THE_CIRCLE_UNDONE_SETS,
+} from './return_to_the_circle_undone/encounter_sets';
+export {
+  RETURN_TO_TWILIGHT_ESTATE_CODE,
+  returnToTwilightEstateCards,
+} from './return_to_disappearance_at_the_twilight_estate/cards';
+export { returnToDisappearanceAtTheTwilightEstate } from './return_to_disappearance_at_the_twilight_estate/scenario';
+export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
   returnToTheDoomOfEztliCards,
