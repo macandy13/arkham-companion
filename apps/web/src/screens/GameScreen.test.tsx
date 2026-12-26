@@ -310,6 +310,25 @@ describe('GameScreen header', () => {
     expect(store.getState().current?.board?.investigator(investigatorId('alder')).clues).toBe(0);
   });
 
+  it("says to start a turn when the act's Advance is tapped between turns, keeping Alder's clues", async () => {
+    const store = await renderTheGathering('game-screen-act-between-turns-test');
+    // Trapped needs 2 clues for one investigator.
+    const { actions } = store.getState();
+    await actions.nextPhase();
+    await actions.startTurn(investigatorId('alder'));
+    await actions.perform(takeOneClue(study, investigatorId('alder')));
+    await actions.perform(takeOneClue(study, investigatorId('alder')));
+    await actions.endTurn();
+    await screen.findByRole('img', { name: 'Clues 2 / 2' });
+
+    fireEvent.click(button('Advance'));
+
+    const toast = await screen.findByRole('alert', { name: 'Not possible' });
+    expect(toast.textContent).toContain('Start an investigator’s turn first.');
+    expect(screen.getByText('Trapped')).toBeTruthy();
+    expect(store.getState().current?.board?.investigator(investigatorId('alder')).clues).toBe(2);
+  });
+
   it('shows The Barrier against the clues Alder holds in the Hallway, without an Advance button', async () => {
     const store = await renderTheGathering('game-screen-act-round-end-test');
     // Trapped needs 2 clues for one investigator; The Barrier 3, spent as the round ends.
