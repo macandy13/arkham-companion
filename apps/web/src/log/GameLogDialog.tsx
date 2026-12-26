@@ -12,12 +12,11 @@ import './game_log.css';
 
 /**
  * How the players write a note of their own into the game log (`WriteNote`): `note` turns the
- * words into the step, or undefined for blank words, `onWrite` performs it, and `busy` holds Write
- * while a step is under way.
+ * words into the step, `onWrite` performs it, and `busy` holds Write while a step is under way.
  */
 export interface LogEntryWriting {
   readonly busy: boolean;
-  readonly note: (words: string) => PlayerEffect | undefined;
+  readonly note: (words: string) => PlayerEffect;
   readonly onWrite: (note: PlayerEffect) => void;
 }
 
@@ -130,7 +129,8 @@ export function GameLogDialog({
 function EntryForm({ writing }: { writing: LogEntryWriting }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const note = writing.busy ? undefined : writing.note(text);
+  // Blank words make no note; the engine would refuse it (`blankNote`).
+  const note = writing.busy || text.trim() === '' ? undefined : writing.note(text);
   const write = () => {
     if (!note) return;
     writing.onWrite(note);

@@ -366,7 +366,12 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
     handle: (_ctx, state, command) => handleRecordCampaignStory(state, command),
   },
-  WriteNote: { handle: (_ctx, _state, command) => handleWriteNote(command) },
+  WriteNote: {
+    handle: (_ctx, _state, command) => handleWriteNote(command),
+    // A note records what the players see, often a question on screen or the end of the game.
+    allowedWhilePending: true,
+    allowedAfterEnd: true,
+  },
   RemoveScenarioCounter: {
     byHand: true,
     handle: (_ctx, state, command) => handleRemoveScenarioCounter(state, command),

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { blankLocation, campaign, instanceId, newGame, PlayTable } from './index';
+import {
+  blankLocation,
+  campaign,
+  decisionId,
+  execute,
+  instanceId,
+  newGame,
+  PlayTable,
+} from './index';
 import { makeCampaignLog, rejectionFrom } from '../test/utils';
 
 const hall = instanceId('hall');
@@ -109,6 +117,36 @@ describe('WriteNote', () => {
 
     expect(table.events.at(-1)).toEqual({ type: 'NoteWritten', text: 'Leo found the relic' });
     expect(table.state).toEqual(before);
+  });
+
+  it('writes a note while the players are asked to pick a reward', () => {
+    const table = PlayTable.start(inHall);
+    table.play({
+      type: 'RequestDecision',
+      decision: {
+        id: decisionId('pick_reward'),
+        kind: 'chooseOption',
+        prompt: 'decision.pickReward',
+        decider: { kind: 'group' },
+        options: [{ id: 'nothing', label: 'Nothing', commands: [] }],
+      },
+    });
+
+    table.play({ type: 'WriteNote', text: 'The reward question came twice' });
+
+    expect(table.events.at(-1)).toEqual({
+      type: 'NoteWritten',
+      text: 'The reward question came twice',
+    });
+  });
+
+  it('writes a note after the scenario ended', () => {
+    const { context, state } = inHall.start();
+    const ended = { ...state, meta: { ...state.meta, ended: true as const } };
+
+    expect(
+      execute(context, ended, { type: 'WriteNote', text: 'It ended too early' }).events,
+    ).toEqual([{ type: 'NoteWritten', text: 'It ended too early' }]);
   });
 
   it('refuses a note with no words', () => {

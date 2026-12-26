@@ -28,7 +28,8 @@ import { turnIsTheStep } from '../investigators/turnSteps';
  * step at hand (`turnIsTheStep`, MI.13): then their panel's Start turn or End is the one brass step
  * and Next an outlined pill. Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
  * on whatever the first one leaves open; the log opens meanwhile, only its going back and writing
- * wait. Until the game ends, the log takes the players' own notes (`WriteNote`).
+ * wait. The log takes the players' own notes (`WriteNote`), also while a question is asked or
+ * after the game ended, as a note reports what the players see.
  * `board` is the open game's `OpenGame.board`.
  */
 export function GameStatus({
@@ -84,15 +85,7 @@ export function GameStatus({
           reliance={open.reliance}
           onRelianceChange={(reliance) => void store.getState().setReliance(reliance)}
           onGoBack={busy ? undefined : (step) => void actions.undoTo(step)}
-          writing={
-            board.ended
-              ? undefined
-              : {
-                  busy,
-                  note: (words) => (words.trim() === '' ? undefined : writeNote(words)),
-                  onWrite: (note) => void actions.perform(note),
-                }
-          }
+          writing={{ busy, note: writeNote, onWrite: (note) => void actions.perform(note) }}
           onClose={() => setLogOpen(false)}
         />
       )}

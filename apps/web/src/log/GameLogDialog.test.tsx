@@ -185,12 +185,7 @@ describe('GameLogDialog', () => {
       stepTimes: new Map(),
     });
     const leoFoundTheRelic = writeNote('Leo found the relic');
-    /** Writes "Leo found the relic" as a note, and nothing for other words. */
-    const writing = (onWrite: () => void) => ({
-      busy: false,
-      note: (words: string) => (words === 'Leo found the relic' ? leoFoundTheRelic : undefined),
-      onWrite,
-    });
+    const writing = (onWrite: () => void) => ({ busy: false, note: writeNote, onWrite });
 
     it('writes the typed note and clears the line', () => {
       const onWrite = vi.fn();
@@ -212,7 +207,7 @@ describe('GameLogDialog', () => {
       expect(line.value).toBe('');
     });
 
-    it('waits for words that make a note', () => {
+    it('holds Write for blank words', () => {
       render(
         <GameLogDialog
           log={logOf(PlayTable.start(rolandsTurn))}
