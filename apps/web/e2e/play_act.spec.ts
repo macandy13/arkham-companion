@@ -32,6 +32,10 @@ test('advance the act at the end of the round', async ({ page, pictureOf }) => {
   });
 
   await test.step('Do the upkeep at the table: the dialog lists Roland Banks’ draw', async () => {
+    await page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByRole('button', { name: 'Continue' })
+      .click();
     const atTheTable = page.getByRole('dialog', { name: 'At the table' });
     await expect(atTheTable).toContainText('Draw 1 card');
     await atTheTable.getByRole('button', { name: 'Done' }).click();
@@ -42,7 +46,12 @@ test('advance the act at the end of the round', async ({ page, pictureOf }) => {
     await expect(act.getByText('What Have You Done?')).toBeVisible();
   });
 
-  await test.step('Read which effect to do by hand at the table, then close it', async () => {
+  await test.step('Read what the act did, then which effect to do by hand at the table', async () => {
+    const changes = page.getByRole('dialog', { name: 'What the game did' });
+    await expect(
+      changes.getByRole('checkbox', { name: /^Lita Chantler spawns at Parlor \(The Barrier\)/ }),
+    ).toBeChecked();
+    await changes.getByRole('button', { name: 'Continue' }).click();
     const atTheTable = page.getByRole('dialog', { name: 'At the table' });
     await expect(atTheTable).toContainText(
       'The Barrier: spawning the enemy was skipped, as the game does not hold exactly one copy of Ghoul Priest.',
@@ -135,6 +144,14 @@ test('advance the act by hand and end the scenario with a resolution', async ({ 
     await expect(act.getByText('The Barrier')).toBeVisible();
   });
 
+  await test.step('Read what the act did: the Hallway and the Attic enter play', async () => {
+    const changes = page.getByRole('dialog', { name: 'What the game did' });
+    await expect(
+      changes.getByRole('checkbox', { name: /^Attic enters play \(Trapped\)/ }),
+    ).toBeChecked();
+    await changes.getByRole('button', { name: 'Done' }).click();
+  });
+
   await test.step('End the scenario from the menu with Resolution 2', async () => {
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.getByRole('button', { name: 'End the scenario' }).click();
@@ -171,6 +188,10 @@ test('advance the act to a chosen act, then reset the act deck', async ({ page, 
     });
     await confirm.getByRole('button', { name: 'Advance' }).click();
     await expect(act.getByText('What Have You Done?')).toBeVisible();
+    await page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByRole('button', { name: 'Done' })
+      .click();
   });
 
   await test.step('Reset the act deck to Trapped', async () => {

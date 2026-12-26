@@ -1,0 +1,246 @@
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import type { BoardView, EncounterCardView, Reliance } from '@arkham/engine';
+import type { GameLogSource } from '../state/appStore';
+import type { SkippedEffect } from '../state/gameSession';
+import { automaticChanges, type AutomaticChanges } from '../log/gameLog';
+import { LineText } from '../log/LineText';
+import { DrawnCardLines } from '../encounter/DrawnCardLines';
+import type { DrawnCard } from '../encounter/drawnCards';
+import { ModalDialog } from './ModalDialog';
+import { TaskRows } from './TaskRows';
+import { TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
+import './step_pages.css';
+
+/**
+ * One page of the step's dialog, in the order the step's events happened: what the game did by
+ * itself, the encounter cards it drew, then what the players do at the table with their own cards.
+ */
+type StepPage =
+  | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
+  | { readonly kind: 'drawn'; readonly cards: readonly DrawnCard[] }
+  | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] };
+
+/** How a page shows in the row of pips over the kicker: a card's outline for a card drawn, else a dot. */
+const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
+  changes: 'page',
+  drawn: 'card',
+  tasks: 'page',
+};
+
+/**
+ * The one dialog that tells the players what a step did (MO.1): every notice of the step is a page
+ * of it, in the guide's paper frame of the "At the table" dialog, so nothing the app did hides
+ * under another dialog or closes by itself. A row of pips over the kicker shows the page among the
+ * step's pages ("2 of 3"); Continue turns to the next one and Done on the last closes the dialog.
+ * Undo on every page takes back the whole step, as one undo group is one step.
+ *
+ * The pages are what the game did by itself (`automaticChanges`, ticked rows "Done by the app",
+ * worked out from the log, so only a step played while the screen is open shows them), the
+ * encounter cards drawn and the jobs at the table (the last step's notices, `OpenGame.notices`,
+ * which the store keeps across a reload until Done dismisses them). It opens over a decision the
+ * same step raised, as what happened came before the game stopped to ask.
+ */
+export function StepPages({
+  board,
+  log,
+  reliance,
+  drawn,
+  skipped,
+  onPutIntoPlay,
+  onDismissDrawn,
+  onDismissTasks,
+  onUndo,
+  canUndo = true,
+  busy = false,
+  held = false,
+  toldElsewhere = false,
+}: {
+  board: BoardView;
+  /** The game's log, whose last steps tell the changes; none for a game without one. */
+  log: GameLogSource | undefined;
+  /** How much the players rely on the helpers, which decides the changes told (`showsNotice`). */
+  reliance: Reliance;
+  drawn: readonly DrawnCard[];
+  skipped: readonly SkippedEffect[];
+  onPutIntoPlay: (card: EncounterCardView) => void;
+  /** Clears the drawn cards' notice in the store, so a reload doesn't show them again. */
+  onDismissDrawn: () => void;
+  /** Clears the jobs' notice in the store, so a reload doesn't ask again. */
+  onDismissTasks: () => void;
+  /** Takes back the last step, the one the pages tell. */
+  onUndo: () => void;
+  /** Whether there is a step to take back: the scenario start, never taken back, offers no Undo. */
+  canUndo?: boolean;
+  /** Whether a step is still being played, so Undo waits, as every Undo does. */
+  busy?: boolean;
+  /**
+   * Whether a decision the step raised waits: answering it changes nothing by itself, so the
+   * changes made before it still show once it is answered.
+   */
+  held?: boolean;
+  /**
+   * Whether the open decision's page tells the step's changes itself (an advancing card's back,
+   * `ReverseSidePage`): the pages leave them out, and drop them once it is answered, so no change
+   * is told twice.
+   */
+  toldElsewhere?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [shownChanges, clearChanges, told] = useShownChanges(log, reliance, held && !toldElsewhere);
+  const changes = toldElsewhere ? undefined : shownChanges;
+  const pages: StepPage[] = [
+    ...(changes ? [{ kind: 'changes', changes } as const] : []),
+    ...(drawn.length > 0 ? [{ kind: 'drawn', cards: drawn } as const] : []),
+    ...(skipped.length > 0 ? [{ kind: 'tasks', effects: skipped } as const] : []),
+  ];
+  const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
+    told,
+    page: 0,
+  });
+  // A new step told starts on its first page.
+  const index = Math.min(turned.told === told ? turned.page : 0, pages.length - 1);
+  const page = pages[index];
+  if (page === undefined) return null;
+
+  const done = () => {
+    clearChanges();
+    if (drawn.length > 0) onDismissDrawn();
+    if (skipped.length > 0) onDismissTasks();
+    setTurned({ told, page: 0 });
+  };
+  const last = index === pages.length - 1;
+  const next = () => (last ? done() : setTurned({ told, page: index + 1 }));
+  const kicker = page.kind === 'tasks' ? t(tableTasksKicker(page.effects)) : phaseOf(board, t);
+  const title = {
+    changes: t('changes.label'),
+    drawn: t('encounter.drawnLabel'),
+    tasks: t('tableTasks.title'),
+  }[page.kind];
+
+  return (
+    <ModalDialog
+      // A new dialog for each step told, so it opens again over a decision the step raised.
+      key={told}
+      aria-labelledby="step-page-title"
+      data-dialog="step"
+      data-page={page.kind}
+      onCancel={next}
+    >
+      {pages.length > 1 && (
+        <ol
+          data-part="pips"
+          aria-label={t('stepPages.position', { page: index + 1, of: pages.length })}
+        >
+          {pages.map(({ kind }, at) => (
+            <li
+              key={at}
+              data-pip={PIP_OF[kind]}
+              {...(at === index && { 'aria-current': 'step' })}
+              {...(at < index && { 'data-seen': true })}
+            />
+          ))}
+        </ol>
+      )}
+      <hgroup>
+        <p>{kicker}</p>
+        <h2 id="step-page-title">{title}</h2>
+      </hgroup>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          next();
+        }}
+      >
+        <PageBody page={page} board={board} onPutIntoPlay={onPutIntoPlay} />
+        <footer>
+          {canUndo && (
+            <button type="button" disabled={busy} onClick={onUndo}>
+              {t('header.undo')}
+            </button>
+          )}
+          <button type="submit">{t(last ? 'stepPages.done' : 'stepPages.continue')}</button>
+        </footer>
+      </form>
+    </ModalDialog>
+  );
+}
+
+/** What one page says: its rows of what the app did, its cards drawn or its jobs at the table. */
+function PageBody({
+  page,
+  board,
+  onPutIntoPlay,
+}: {
+  page: StepPage;
+  board: BoardView;
+  onPutIntoPlay: (card: EncounterCardView) => void;
+}): ReactNode {
+  const { t } = useTranslation();
+  switch (page.kind) {
+    case 'changes':
+      return (
+        <>
+          <TaskRows
+            label={t('stepPages.doneByTheApp')}
+            tasks={page.changes.lines.map((line) => ({
+              kind: 'effect',
+              text: <LineText line={line} />,
+              done: true,
+            }))}
+          />
+          <p data-part="correct">{t('changes.correct')}</p>
+        </>
+      );
+    case 'drawn':
+      return <DrawnCardLines board={board} drawn={page.cards} onPutIntoPlay={onPutIntoPlay} />;
+    case 'tasks':
+      return <TableTaskGroups board={board} effects={page.effects} />;
+  }
+}
+
+/** The round and phase the step ended in, as the pages' kicker: "Round 2, Mythos". */
+function phaseOf(board: BoardView, t: TFunction): string {
+  return board.phase === 'setup'
+    ? t('games.phases.setup')
+    : t('games.roundPhase', { round: board.round, phase: t(`games.phases.${board.phase}`) });
+}
+
+/**
+ * The changes the pages show for `log`, a way to clear them and how many times changes were told
+ * (which keys the dialog): those of the last step played while the screen showed it that changed
+ * something by itself, until cleared or undone. `held` tells whether a decision the step raised
+ * waits.
+ */
+function useShownChanges(
+  log: GameLogSource | undefined,
+  reliance: Reliance,
+  held: boolean,
+): [AutomaticChanges | undefined, () => void, number] {
+  const { t } = useTranslation();
+  const changes = useMemo(
+    () => log && automaticChanges(t, log.ctx, log.state, log.entries, reliance),
+    [t, log, reliance],
+  );
+  const length = log?.entries.length ?? 0;
+  const [seen, setSeen] = useState(length);
+  const [shown, setShown] = useState<AutomaticChanges>();
+  const [told, setTold] = useState(0);
+  const [answering, setAnswering] = useState(held);
+  // Worked out while rendering rather than in an effect, so the page shows with the step's board.
+  // Answering a decision the step raised changes nothing by itself yet keeps the changes, so those
+  // made before it are still there once it is answered. Any other step that changes nothing drops
+  // them, so the pages never tell two steps and Undo takes back the step they tell; Undo drops
+  // them too.
+  if (held !== answering) setAnswering(held);
+  if (length !== seen) {
+    setSeen(length);
+    if (changes !== undefined && length > seen) {
+      setShown(changes);
+      setTold(told + 1);
+    } else if (length < seen || !answering) setShown(undefined);
+  }
+  const clear = useCallback(() => setShown(undefined), []);
+  return [shown, clear, told];
+}

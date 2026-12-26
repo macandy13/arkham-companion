@@ -35,7 +35,7 @@ type TaskRowsProps = { readonly tasks: readonly TableTask[] } & (
 
 /**
  * The jobs one investigator, or nobody in particular, does at the table (MF.4), as every dialog
- * that leaves something to the players lists them (`TableTasksDialog`, `ByHandPage`): the guide's
+ * that leaves something to the players lists them (`TableTaskGroups`, `ByHandPage`, `StepPages`): the guide's
  * choice rows, each with its icon in the key column and a box to tick off at its end, under the
  * investigator's round portrait and name when the dialog names them nowhere else. The boxes are
  * only the players' own list: the game can't check the table, so ticking them answers nothing. A

@@ -546,28 +546,25 @@ test('the game log after two rounds, scrolled to the newest step under its round
   ).toBeVisible();
 });
 
-test("the upkeep's notice of what the game did, its cause and how to set it right", async ({
+test("the upkeep's first page, what the game did ticked with its cause and how to set it right", async ({
   page,
   pictureOf,
 }) => {
-  pictureOf(page.getByRole('status', { name: 'What the game did' }));
+  pictureOf(page.getByRole('dialog', { name: 'What the game did' }));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page
-    .getByRole('dialog', { name: 'At the table' })
-    .getByRole('button', { name: 'Done' })
-    .click();
 
-  const changes = page.getByRole('status', { name: 'What the game did' });
-  await expect(changes.getByRole('listitem')).toHaveText([
-    'Roland Banks gains 1 resource (upkeep phase)',
-  ]);
+  const changes = page.getByRole('dialog', { name: 'What the game did' });
+  await expect(changes.getByRole('list', { name: 'Page 1 of 2' })).toBeVisible();
+  await expect(
+    changes.getByRole('checkbox', { name: /^Roland Banks gains 1 resource \(upkeep phase\)/ }),
+  ).toBeChecked();
 });
 
-test("the upkeep's jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8", async ({
+test("the upkeep's second page, the jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8", async ({
   page,
   pictureOf,
 }) => {
@@ -577,6 +574,10 @@ test("the upkeep's jobs at the table for Roland Banks: ready his cards, draw 1, 
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
+  await page
+    .getByRole('dialog', { name: 'What the game did' })
+    .getByRole('button', { name: 'Continue' })
+    .click();
 
   const roland = page
     .getByRole('dialog', { name: 'At the table' })

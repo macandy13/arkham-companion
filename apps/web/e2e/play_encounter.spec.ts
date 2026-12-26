@@ -215,29 +215,21 @@ test('spawn the set-aside Ghoul Priest in the Attic', async ({ page, pictureOf }
   });
 });
 
-// Journey: the mythos phase places the agenda's third doom and asks at once whether it advances;
-// the notice of the doom waits under that question and is still there once it is answered.
-test('see what the mythos phase did once the dialog it opens is answered', async ({
-  page,
-  pictureOf,
-}) => {
-  pictureOf(page.getByRole('status', { name: 'What the game did' }));
+// Journey: the mythos phase places the agenda's third doom and asks whether it advances; the page
+// telling the doom comes first, over that question.
+test('see what the mythos phase did before the question it raises', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('dialog', { name: 'What the game did' }));
   await test.step('Resume a game in the upkeep of round 3 and go on to the mythos phase', async () => {
     await resumeImportedGame(page, 'Fourth mythos', beforeFourthMythosExport('Fourth mythos'));
     await page.getByRole('button', { name: 'Next' }).click();
   });
 
-  await test.step('Answer the agenda’s question; the doom notice is still there', async () => {
-    const question = page.getByRole('dialog', {
-      name: "Does the agenda What's Going On?! advance?",
-    });
-    await question
-      .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
-      .click();
-    await expect(question).toBeHidden();
-    await expect(page.getByRole('status', { name: 'What the game did' })).toContainText(
-      "1 doom on What's Going On?!",
-    );
+  await test.step('The doom is told before the agenda’s question', async () => {
+    await expect(
+      page
+        .getByRole('dialog', { name: 'What the game did' })
+        .getByRole('checkbox', { name: /^1 doom on What's Going On\?!/ }),
+    ).toBeChecked();
   });
 });
 
@@ -251,6 +243,10 @@ test('hold the agenda with a card as it would advance', async ({ page, pictureOf
   });
 
   await test.step('Answer that a card stops the agenda until the end of the phase', async () => {
+    await page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByRole('button', { name: 'Done' })
+      .click();
     const question = page.getByRole('dialog', {
       name: "Does the agenda What's Going On?! advance?",
     });
