@@ -1,0 +1,15 @@
+{
+  "head": "75ae2ab8dcf410b641087119a3088e9bea958599",
+  "behaviours": [
+    {
+      "texts": [
+        "Explore by a card effect for {{name}}"
+      ],
+      "test": "play_explore.spec.ts › explore in his turn for one of his actions",
+      "tablet": {
+        "after": "after-spotlight-b3b126661566acec5415-114efe394ce9e2755aeb-0-14.png"
+      },
+      "phone": {}
+    }
+  ]
+}
