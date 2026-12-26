@@ -144,6 +144,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     limit: 'onePerLocation',
     byHand: true,
+    usualPlaces: { threatArea: false, location: true },
   }),
   build.treachery({
     code: '04077',
@@ -151,6 +152,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Power'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.enemy({
     code: codes.pitViper,
@@ -185,6 +187,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hazard', 'Poison'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.lostInTheWilds,
@@ -193,6 +196,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Blunder'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: codes.lowOnSupplies,
@@ -202,6 +206,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'peril' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.enemy({
     code: codes.broodOfYig,
@@ -235,6 +240,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Curse'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.enemy({
     code: '04086',
@@ -260,6 +266,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Scheme'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '04101',
@@ -269,6 +276,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'surge' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.finalMistake,
@@ -277,6 +285,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Trap'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.entombed,
@@ -285,6 +294,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Trap'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: '04090',
@@ -293,6 +303,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '04091',
@@ -301,6 +312,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.illOmen,
@@ -310,6 +322,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     keywords: [{ name: 'peril' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '04093',
@@ -320,6 +333,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     vengeance: 1,
     keywords: [{ name: 'peril' }, { name: 'surge' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.deepDark,
@@ -328,6 +342,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.enemy({
     code: '04098',
@@ -349,6 +364,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Curse'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: '04100',
@@ -357,6 +373,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Power'],
     quantity: 1,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.enemy({
     code: codes.brotherhoodCultist,
@@ -378,6 +395,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Scheme'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '04097',
@@ -386,6 +404,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   // A weakness the scenarios put into a threat area from set aside, never drawn as an encounter
   // card: "You are poisoned" has no effect of its own, and other cards read it.

@@ -887,6 +887,42 @@ describe('InvestigatorBar', () => {
     });
 
     it.each([
+      { counter: '5/7', button: 'Take damage', after: '4' },
+      { counter: '4/6', button: 'Take horror', after: '3' },
+      { counter: '1', button: 'Take a clue from their location', after: '2' },
+      { counter: '3', button: 'Gain a resource', after: '4' },
+    ])(
+      'stays open on the whole card after "$button", showing $after for the next step',
+      async ({ counter, button, after }) => {
+        const table = PlayTable.start(alderInStudy);
+        const bar = () => (
+          <PlayingOn table={table}>
+            <InvestigatorBar board={table.board} />
+          </PlayingOn>
+        );
+        const { rerender } = render(bar());
+        fireEvent.click(within(panel('alder')).getByRole('button', { name: "Show alder's card" }));
+        const card = screen.getByRole('dialog', { name: 'alder' });
+        doubleTap(within(card).getByRole('img', { name: counter }));
+
+        fireEvent.click(within(bubble()).getByRole('button', { name: button }));
+        // The step plays asynchronously; each poll draws the bar from the table as it is then.
+        await expect
+          .poll(() => {
+            rerender(bar());
+            return within(bubble()).getByRole('status').textContent;
+          })
+          .toBe(after);
+
+        // Drawn once more, as the next change at the table draws it: a bubble left pointing at a
+        // counter drawn anew would fall out of the card's dialog, to the page's corner.
+        rerender(bar());
+
+        expect(card.contains(bubble())).toBe(true);
+      },
+    );
+
+    it.each([
       { how: 'a press beside it', close: () => fireEvent.pointerDown(document.body) },
       { how: 'Escape', close: () => fireEvent.keyDown(document, { key: 'Escape' }) },
     ])('closes on $how', ({ close }) => {

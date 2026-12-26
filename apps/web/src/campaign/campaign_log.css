@@ -214,6 +214,25 @@
   border-bottom: 0;
 }
 
+/*
+ * The log's small round buttons in its print ink: the pen beside a name that opens the Adjust
+ * dialog, a hand-written note's strike-out and a tally's − / +.
+ */
+#campaign-investigators dd > button[data-icon],
+#campaign-notes li > button {
+  min-width: var(--button-compact);
+  min-height: var(--button-compact);
+  padding: 0;
+  border: var(--sheet-rule-width) solid currentcolor;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--color-print);
+}
+
+#campaign-investigators dd > button[data-icon] {
+  float: inline-end;
+}
+
 /* A fallen investigator's name is struck through, their fate noted beside it in red. */
 #campaign-investigators dd:has(> em) {
   text-decoration: line-through;
@@ -400,6 +419,51 @@
   font-size: var(--font-size-hand);
   line-height: var(--notepad-line);
   color: var(--color-pen);
+}
+
+/* A hand-written note's strike-out and a tally's − / +, round like the column's pen. */
+#campaign-notes li > button {
+  margin-inline-start: var(--space-2);
+  font-family: var(--font-family);
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* The notepad's next ruled line to write a new note on, in pen; under it where it goes, Write and Tally. */
+#campaign-notes > form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#campaign-notes > form > input {
+  flex: 1 0 100%;
+  min-width: 0;
+  height: var(--notepad-line);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-pen);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-hand);
+}
+
+#campaign-notes > form > select {
+  min-height: var(--button-compact);
+  background: none;
+  color: var(--color-print);
+}
+
+#campaign-notes > form > input::placeholder {
+  color: var(--color-print);
+  font-style: italic;
+}
+
+#campaign-notes > form > button {
+  min-height: var(--button-compact);
+  background: none;
+  color: var(--color-print);
 }
 
 #campaign-log del {

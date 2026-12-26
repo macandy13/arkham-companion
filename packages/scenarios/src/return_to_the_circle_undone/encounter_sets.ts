@@ -88,6 +88,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Curse'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '54063',
@@ -96,6 +97,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: '54064',
@@ -104,6 +106,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: '54065',
@@ -113,6 +116,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [{ name: 'peril' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '54066',
@@ -121,6 +125,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hazard', 'Spectral'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '54067',
@@ -129,6 +134,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Omen', 'Spectral'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: RETURN_TO_THE_CIRCLE_UNDONE_CODES.unstableEnergies,
@@ -137,6 +143,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hazard', 'Spectral'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: true },
   }),
   build.treachery({
     code: RETURN_TO_THE_CIRCLE_UNDONE_CODES.fromTheOtherSide,
@@ -145,6 +152,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Terror', 'Spectral'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '54070',
@@ -153,6 +161,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Curse'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '54071',
@@ -161,6 +170,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Curse'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '54072',
@@ -169,6 +179,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '54073',
@@ -177,6 +188,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: true },
   }),
   build.enemy({
     code: '54074',
@@ -198,5 +210,6 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     traits: ['Terror', 'Spectral'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
 ];

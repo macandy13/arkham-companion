@@ -3,6 +3,7 @@ import { buildCardTexts } from './card_text_parsing';
 import { buildInvestigatorCatalog } from './investigator_parsing';
 import { normalisePacks } from './pack_parsing';
 import { buildReferencePictures, buildReferences } from './references';
+import { buildSoakAssets } from './soak_asset_parsing';
 import { buildWeaknesses } from './weakness_parsing';
 
 /**
@@ -31,6 +32,7 @@ export async function fetchCatalog(
   const references = buildReferences(rawCards);
   const referencePictures = buildReferencePictures(rawCards);
   const weaknesses = buildWeaknesses(rawCards);
+  const soakAssets = buildSoakAssets(rawCards);
   const cardTexts = buildCardTexts(rawCards);
   const lastModified = cardsResponse.headers.get('Last-Modified') ?? undefined;
   return {
@@ -42,6 +44,7 @@ export async function fetchCatalog(
       references,
       referencePictures,
       weaknesses,
+      soakAssets,
       cardTexts,
       lastModified,
     },
