@@ -305,6 +305,11 @@ export {
 } from './return_to_at_deaths_doorstep/cards';
 export { returnToAtDeathsDoorstep } from './return_to_at_deaths_doorstep/scenario';
 export {
+  RETURN_TO_THE_SECRET_NAME_CODES,
+  returnToTheSecretNameCards,
+} from './return_to_the_secret_name/cards';
+export { returnToTheSecretName } from './return_to_the_secret_name/scenario';
+export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
   returnToTheDoomOfEztliCards,
