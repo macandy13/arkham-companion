@@ -1,3 +1,5 @@
+import { stripMarkup, unwrapTraits } from './markup';
+
 /**
  * The moment or event a line of card text waits for, as a reminder of it comes back then
  * (`reminderTriggerOf`). The same shapes as the engine's `ReminderTrigger`, which carddata cannot
@@ -182,11 +184,7 @@ export function reminderTriggerOf(text: string, name?: string): CardTrigger | un
  * sentence start up to the colon, when it begins with when, after, at or each time.
  */
 function timingClause(text: string): string | undefined {
-  const words = text
-    .replace(/<[^>]+>/g, '')
-    .replace(/\[\[([^\]]+)\]\]/g, '$1')
-    .toLowerCase()
-    .replaceAll('’', "'");
+  const words = unwrapTraits(stripMarkup(text)).toLowerCase().replaceAll('’', "'");
   const match =
     /(?:^|[.\n]|[-–—]\s)\s*((?:when|after|at|each time|the first time)\b[^:]{0,160}):/.exec(words);
   return match?.[1]?.replace(/^(?:each time|the first time)\s*/, 'when ').trim();
