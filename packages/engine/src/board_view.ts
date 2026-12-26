@@ -145,6 +145,7 @@ import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
 import { clearedLocations, victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
+import { assetLimits, type AssetLimits } from './assets';
 import type {
   AmountRange,
   CardInstance,
@@ -481,6 +482,11 @@ export interface CardFaceView {
   usualPlaces?: UsualPlaces;
   /** The tests its revelation asks for when it is done by hand (`CardStats.revelationTests`); absent when nobody said. */
   revelationTests?: readonly RevelationTest[];
+  /**
+   * The damage and horror that defeat an asset with health or sanity (`assetLimits`), which the
+   * investigator panel shows as a row with what is left; absent for every other card.
+   */
+  limits?: AssetLimits;
 }
 
 /**
@@ -1784,6 +1790,7 @@ function ids(cards: readonly CardInstance[]): string {
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
   const { typeCode, imageSrc, backImageSrc, encounterCode, back, usualPlaces, revelationTests } =
     cardStats(ctx.cards, card.code);
+  const limits = assetLimits(ctx, state, card);
   return {
     id: card.id,
     code: card.code,
@@ -1800,6 +1807,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(back === undefined ? {} : { turnsOver: true as const }),
     ...(usualPlaces === undefined ? {} : { usualPlaces }),
     ...(revelationTests === undefined ? {} : { revelationTests }),
+    ...(limits === undefined ? {} : { limits }),
   };
 }
 

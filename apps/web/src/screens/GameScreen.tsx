@@ -362,6 +362,7 @@ export function GameScreen({
                         : undefined
                     }
                     weaknesses={cards.status === 'ready' ? cards.catalog.weaknesses : undefined}
+                    assets={cards.status === 'ready' ? cards.catalog.soakAssets : undefined}
                     onFocus={setShownInvestigator}
                     docked={!phone}
                     onMoveByCard={(investigator) => {

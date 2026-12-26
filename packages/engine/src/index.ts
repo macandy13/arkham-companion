@@ -100,6 +100,7 @@ export {
   type ReferenceView,
   type ResolvingCardView,
 } from './board_view';
+export type { AssetLimits } from './assets';
 export {
   keyPlace,
   keysControlledBy,

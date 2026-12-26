@@ -417,10 +417,11 @@ test('the Parlor tile printing its Resign', async ({ page }) => {
 test('Lita Chantler under Roland Banks’ card, in their control', async ({ page }) => {
   await resumeImportedGame(page, 'Lita in control', litaControlledExport('Lita in control'));
 
-  const cardsInPlay = page
+  const allies = page
     .getByRole('region', { name: 'Roland Banks' })
-    .getByRole('list', { name: 'Cards in play' });
-  await expect(cardsInPlay.getByRole('listitem')).toHaveText('Lita Chantler');
+    .getByRole('list', { name: 'Allies and assets' });
+  await expect(allies.getByRole('img', { name: '3 of 3 health left' })).toBeVisible();
+  await expect(allies.getByRole('button', { name: 'Read Lita Chantler' })).toBeVisible();
 });
 
 test('Lita Chantler exhausted by hand from her card, then readied', async ({ page }) => {

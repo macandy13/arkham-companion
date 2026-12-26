@@ -15,6 +15,8 @@ import {
   PlayTable,
   placeDoomOn,
   placeLocationInFrontOf,
+  placeTokens,
+  putAssetIntoPlay,
   zoneOf,
   type CardCode,
   type CardStats,
@@ -50,6 +52,7 @@ import {
   wagesOfSinCards,
 } from '@arkham/scenarios';
 import { serialiseGameExport } from '../../src/storage/gameExport';
+import { soakAssetCardStats } from '../../src/catalog/soakAssetCards';
 import { ROLAND_PICTURE } from './mock_card_art';
 import { waitUntilSettled } from './test';
 
@@ -721,6 +724,40 @@ export function rolandThreatenedExport(title: string): Buffer {
       },
     });
   return exportOf(title, table, 'roland_threatened');
+}
+
+/** The invented catalog's two allies (`cards.json`), as the app adds them to a game's card data. */
+const fakeHound = soakAssetCardStats({
+  code: cardCode('90201'),
+  name: 'Fake Hound',
+  traits: ['Ally', 'Creature'],
+  health: 3,
+  sanity: 1,
+  xp: 0,
+});
+const fakeConstable = soakAssetCardStats({
+  code: cardCode('90202'),
+  name: 'Fake Constable',
+  traits: ['Ally', 'Police'],
+  health: 2,
+  sanity: 2,
+  xp: 0,
+});
+
+/**
+ * Like `houseOpenedExport`, but Roland Banks controls the invented catalog's two allies: the Fake
+ * Hound with 2 damage, one from its health, and the Fake Constable with 1 horror.
+ */
+export function rolandWithAlliesExport(title: string): Buffer {
+  const table = houseOpened(theGathering, [fakeHound, fakeConstable]);
+  table.play(putAssetIntoPlay(rolandId, fakeHound.code));
+  table.play(putAssetIntoPlay(rolandId, fakeConstable.code));
+  const [hound, constable] = table.board.cardsIn({ kind: 'playArea', investigatorId: rolandId });
+  if (hound === undefined || constable === undefined)
+    throw new Error('Roland controls both allies');
+  table.play(placeTokens(hound.id, 'damage', 2));
+  table.play(placeTokens(constable.id, 'horror', 1));
+  return exportOf(title, table, 'roland_with_allies');
 }
 
 /**
