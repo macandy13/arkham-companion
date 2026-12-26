@@ -5,8 +5,8 @@ import { returnToSetup } from '../return_to';
 import {
   RETURN_TO_THE_CIRCLE_UNDONE_CODES,
   returnToSets,
-  withWineCellar,
 } from '../return_to_the_circle_undone/encounter_sets';
+import { withWineCellar } from '../return_to_the_circle_undone/meiger_manor';
 import { RETURN_TO_TWILIGHT_ESTATE_CODE } from './cards';
 
 const codes = TWILIGHT_ESTATE_CODES;

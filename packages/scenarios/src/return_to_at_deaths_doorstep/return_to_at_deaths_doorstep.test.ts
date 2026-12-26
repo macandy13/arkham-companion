@@ -84,13 +84,17 @@ describe("Return to At Death's Doorstep setup", () => {
   });
 
   it('sets aside the Spectral Wine Cellar and the Unstable Realm instead of the Realm of Death', () => {
-    const setAside = namesIn(started(), { kind: 'setAside' });
+    const setAside = codesIn(started(), { kind: 'setAside' });
 
     expect(setAside).toEqual(
-      expect.arrayContaining(['Unstable Energies', 'From the Other Side', 'Wine Cellar']),
+      expect.arrayContaining([
+        shared.spectralWineCellar,
+        shared.unstableEnergies,
+        shared.fromTheOtherSide,
+      ]),
     );
     expect(
-      setAside.filter((name) => ['Realm of Torment', 'Shapes in the Mist'].includes(name)),
+      setAside.filter((code) => [core.realmOfTorment, core.shapesInTheMist].includes(code)),
     ).toEqual([]);
   });
 

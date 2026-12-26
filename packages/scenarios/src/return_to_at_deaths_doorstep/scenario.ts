@@ -12,8 +12,8 @@ import {
   RETURN_TO_THE_CIRCLE_UNDONE_CODES,
   RETURN_TO_THE_CIRCLE_UNDONE_SETS,
   returnToSets,
-  withWineCellar,
 } from '../return_to_the_circle_undone/encounter_sets';
+import { withWineCellar } from '../return_to_the_circle_undone/meiger_manor';
 import { RETURN_TO_DEATHS_DOORSTEP_CODES } from './cards';
 
 const core = DEATHS_DOORSTEP_CODES;
