@@ -169,7 +169,7 @@ export interface CardStats {
   evade?: number;
   /** Enemy health, or the printed health of an investigator or an ally asset (always `fixed`). */
   health?: ScaledValue;
-  /** Only on investigators. */
+  /** The printed sanity of an investigator or an ally asset. */
   sanity?: number;
   /** Only on investigators: the printed willpower, intellect, combat and agility. */
   skills?: SkillValues;

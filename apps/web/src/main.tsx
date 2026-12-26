@@ -5,6 +5,7 @@ import { isPreviewBuild } from './about/buildInfo';
 import { App } from './App';
 import { loadCatalog } from './catalog/loadCatalog';
 import { sharedCatalog } from './catalog/useCatalog';
+import { catalogSoakAssetCards } from './catalog/soakAssetCards';
 import { catalogWeaknessCards } from './catalog/weaknessCards';
 import { findCampaign, findScenario } from './scenarios/scenarioCatalog';
 import { initI18n } from './i18n';
@@ -29,15 +30,17 @@ const catalog = sharedCatalog((language) => loadCatalog(database, language), car
 /**
  * The catalog for the start-up below and the card data a game adds from it: the cached copy
  * first, so either waits for the network only while nothing is cached, or the cached copy is of an
- * older shape (`CATALOG_FORMAT`), which lacks what the screens then offer (the weaknesses).
+ * older shape (`CATALOG_FORMAT`), which lacks what the screens then offer (the weaknesses, the
+ * assets with health or sanity).
  */
 const cachedCatalog = async () => {
   const cached = await database.getCatalog(cardLanguage());
   return cached?.format === CATALOG_FORMAT ? cached : catalog();
 };
-const store = createAppStore(database, findScenario, findCampaign, async () =>
-  catalogWeaknessCards(await cachedCatalog()),
-);
+const store = createAppStore(database, findScenario, findCampaign, async () => {
+  const catalog = await cachedCatalog();
+  return [...catalogWeaknessCards(catalog), ...catalogSoakAssetCards(catalog)];
+});
 
 /**
  * The start-up waits for the saved games and for card data to be at hand: the cached catalog
