@@ -393,7 +393,9 @@ export const appTexts = {
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} für {{name}}: {{place}}',
-    explored: '{{name}} hat {{card}} gefunden, zum Ins-Spiel-Bringen',
+    foundLabel: 'Ort gefunden',
+    foundPrompt:
+      '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
     place: {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
@@ -1288,6 +1290,11 @@ export const appTexts = {
       art: 'Kartenbild',
       initials: 'Anfangsbuchstabe',
     },
+    screen: 'Bildschirm',
+    screenIdle: 'Wenn niemand ihn berührt',
+    screenModes: { stayOn: 'Bleibt an', deviceTimeout: 'Dunkelt ab wie eingestellt' },
+    screenNote:
+      'Hält den Bildschirm auf dem Spielplan und in der Kampagne an, damit sie zwischen den Zügen sichtbar bleiben.',
     languages: {
       en: 'English',
       de: 'Deutsch',

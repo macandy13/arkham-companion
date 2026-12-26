@@ -390,7 +390,8 @@ export const appTexts = {
     },
     went: '{{card}}: {{place}}',
     wentFor: '{{card}} for {{name}}: {{place}}',
-    explored: '{{name}} found {{card}}, to put into play',
+    foundLabel: 'Location found',
+    foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
     place: {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',
@@ -1278,6 +1279,11 @@ export const appTexts = {
       art: 'Card art',
       initials: 'Initials',
     },
+    screen: 'Screen',
+    screenIdle: 'When nobody touches it',
+    screenModes: { stayOn: 'Stays on', deviceTimeout: 'Dims as the device sets' },
+    screenNote:
+      'Keeps the screen from dimming and locking on the game board and the campaign, so they stay in sight between turns.',
     languages: {
       en: 'English',
       de: 'Deutsch',

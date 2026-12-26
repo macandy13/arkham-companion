@@ -148,4 +148,14 @@ describe('SettingsScreen', () => {
 
     expect(loadSettings().reliance).toBe('auto');
   });
+
+  it('keeps the screen on by default and saves letting it dim', () => {
+    renderSettings();
+    const idle = screen.getByRole('group', { name: 'When nobody touches it' });
+    expect(within(idle).getByRole('radio', { name: 'Stays on' })).toHaveProperty('checked', true);
+
+    fireEvent.click(within(idle).getByRole('radio', { name: 'Dims as the device sets' }));
+
+    expect(loadSettings().screen).toBe('deviceTimeout');
+  });
 });

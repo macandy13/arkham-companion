@@ -1,3 +1,5 @@
+import type { LogCondition } from '@arkham/engine';
+
 /**
  * The story record keys of The Dunwich Legacy's campaign log, shared by the scenario that writes a
  * record (its resolutions) and the ones whose setup reads it. A flag is named after the sentence
@@ -50,4 +52,30 @@ export const DUNWICH_STORY = {
   necronomiconWasStolen: 'necronomiconWasStolen',
   /** "The investigators were delayed on their way to Dunwich." (The Essex County Express, R2). */
   investigatorsWereDelayed: 'investigatorsWereDelayed',
+  /** "The ritual was completed." (Blood on the Altar, no resolution), which skips The Survivors. */
+  ritualWasCompleted: 'ritualWasCompleted',
+  /** "The investigators put Silas Bishop out of his misery." (Blood on the Altar, R1). */
+  putSilasBishopOutOfHisMisery: 'putSilasBishopOutOfHisMisery',
+  /** "The investigators restored Silas Bishop." (Blood on the Altar, R2). */
+  restoredSilasBishop: 'restoredSilasBishop',
+  /** "The investigators banished Silas Bishop." (Blood on the Altar, R3). */
+  banishedSilasBishop: 'banishedSilasBishop',
+  /**
+   * "Dr. Henry Armitage survived The Dunwich Legacy." (Blood on the Altar's no resolution when he
+   * isn't sacrificed; The Survivors for the others).
+   */
+  henryArmitageSurvived: 'henryArmitageSurvived',
+  /**
+   * The list "Sacrificed to Yog-Sothoth" (Blood on the Altar, every ending): the unique cards
+   * beneath the agenda deck. They leave every deck for the rest of the campaign.
+   */
+  sacrificedToYogSothoth: 'sacrificedToYogSothoth',
 } as const;
+
+/** A flag of The Dunwich Legacy's story. */
+type DunwichStoryKey = (typeof DUNWICH_STORY)[keyof typeof DUNWICH_STORY];
+
+/** "If the Campaign Log says <sentence>": the flag `key` of The Dunwich Legacy's story is set. */
+export function logSays(key: DunwichStoryKey): Extract<LogCondition, { kind: 'story' }> {
+  return { kind: 'story', story: { kind: 'flag', key, value: true } };
+}
