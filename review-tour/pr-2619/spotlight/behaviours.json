@@ -1,0 +1,90 @@
+{
+  "head": "05c9d3f0545d97e1bf61bdd12d214c6264066c16",
+  "behaviours": [
+    {
+      "texts": [
+        "Evaded",
+        "Fight passed",
+        "Fight failed",
+        "Evasion passed",
+        "Evasion failed",
+        "Round end",
+        "Mythos phase end",
+        "Investigation phase end"
+      ],
+      "test": "game_screen.spec.ts › a reminder on the Ghoul Priest that comes back when it attacks, read from the words, more moments shown",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-f2d28d2afaa184c472fd-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-01aeeff685c6290047a8-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "Comes back",
+        "Attacks",
+        "Defeated",
+        "Engages",
+        "Enemy phase end",
+        "More moments"
+      ],
+      "test": "game_screen.spec.ts › a reminder on the Ghoul Priest that comes back when it attacks, read from the words, more moments shown",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-f2d28d2afaa184c472fd-0-7.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-01aeeff685c6290047a8-0-8.png"
+      }
+    },
+    {
+      "texts": [
+        "Comes back",
+        "Entered",
+        "Investigation failed",
+        "Turn end",
+        "Round end",
+        "More moments"
+      ],
+      "test": "play_investigators.spec.ts › do a drawn weakness treachery by hand",
+      "tablet": {
+        "before": "before-spotlight-cfb164258a84d005e9f8-9128a8809059271c6d8a-0-15.png",
+        "after": "after-spotlight-cfb164258a84d005e9f8-9128a8809059271c6d8a-0-15.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-15.png",
+        "after": "after-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-15.png"
+      }
+    },
+    {
+      "texts": [
+        "Comes back",
+        "Round end",
+        "Turn end",
+        "Turn start",
+        "Enemy phase end",
+        "More moments"
+      ],
+      "test": "game_screen.spec.ts › a new reminder for the table from the status row, its words typed, until removed",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-a4f4b298b0947506b805-0-6.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-a4f4b298b0947506b805-0-6.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-d91466f0086fb96d1a88-0-6.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-d91466f0086fb96d1a88-0-6.png"
+      }
+    },
+    {
+      "texts": [
+        "Clues discovered"
+      ],
+      "test": "play_investigators.spec.ts › take a turn from the turn dock",
+      "tablet": {
+        "before": "before-spotlight-cfb164258a84d005e9f8-b2f42ea78592bc5e0ce1-0-13.png",
+        "after": "after-spotlight-cfb164258a84d005e9f8-b2f42ea78592bc5e0ce1-0-13.png"
+      },
+      "phone": {}
+    }
+  ]
+}
