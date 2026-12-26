@@ -11,7 +11,6 @@ import {
   move,
   namedEncounterDeck,
   namedEncounterDiscard,
-  onlyCopy,
   perInvestigator,
   resolutionId,
   setAsideCopy,
@@ -23,6 +22,7 @@ import {
   type CardCode,
   type CardDb,
   type CardStats,
+  type EncounterSetCode,
   type LocationSymbol,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
@@ -126,13 +126,14 @@ interface HillSide {
  * setup puts into play, and a revealed Spectral side (`spectralSide`) on its back, a card of its
  * own that turning it over (`FlipCard`) swaps in. Both print the same symbol and connections.
  */
-function hillLocation({
+export function hillLocation({
   name,
   symbol,
   connectsTo,
   front,
   spectralSide,
   victory,
+  set = sets.theWagesOfSin,
 }: {
   name: string;
   symbol: LocationSymbol;
@@ -140,9 +141,11 @@ function hillLocation({
   front: HillSide;
   spectralSide: Omit<HillSide, 'cluesPerInvestigator'>;
   victory?: number;
+  /** The encounter set of a version from another box (Return to The Wages of Sin's brook). */
+  set?: EncounterSetCode;
 }): CardStats[] {
   const side = (printed: HillSide, traits: readonly string[]): CardStats =>
-    build.location({
+    setBuilders(set).location({
       ...printed,
       name,
       traits,
@@ -168,10 +171,13 @@ const NOT_SPECTRAL = { withoutTrait: trait('Spectral') };
  * game turns it over (`FlipCard`) when the players do; what each Unfinished Business asks is done
  * by hand from its text.
  */
-function heretic([code, back]: readonly [CardCode, CardCode]): CardStats[] {
+export function heretic(
+  [code, back]: readonly [CardCode, CardCode],
+  set: EncounterSetCode = sets.theWagesOfSin,
+): CardStats[] {
   return [
     {
-      ...build.enemy({
+      ...setBuilders(set).enemy({
         code,
         name: 'Heretic',
         traits: ['Monster', 'Geist', 'Witch', 'Spectral', 'Elite'],
@@ -193,7 +199,7 @@ function heretic([code, back]: readonly [CardCode, CardCode]): CardStats[] {
       name: 'Unfinished Business',
       typeCode: 'story',
       traits: [],
-      encounterCode: sets.theWagesOfSin,
+      encounterCode: set,
       quantity: 1,
       victory: 1,
     },
@@ -208,8 +214,12 @@ function heretic([code, back]: readonly [CardCode, CardCode]): CardStats[] {
  */
 const deathsDescent = whenAdvanced(
   forEachCard(eachInPlay({ typeCode: 'location', withoutTrait: spectral }), turnOver(thatCard())),
-  // The brook shows its Spectral side by now, a card of its own.
-  spawnEnemyAt(setAsideCopy(codes.theSpectralWatcher), onlyCopy(codes.hangmansBrookSpectral)),
+  // The brook shows its Spectral side by now, a card of its own, and named, not by code, as Return
+  // to The Wages of Sin may play another version of it.
+  forEachCard(
+    eachInPlay({ typeCode: 'location', name: ["Hangman's Brook"] }),
+    spawnEnemyAt(setAsideCopy(codes.theSpectralWatcher), thatCard()),
+  ),
   // Each Grasp is shuffled in, so the deck is shuffled even with an empty spectral discard.
   move(setAsideCopy(codes.watchersGrasp), namedEncounterDeck(SPECTRAL_DECK), 'shuffled'),
   move(setAsideCopy(codes.watchersGrasp), namedEncounterDeck(SPECTRAL_DECK), 'shuffled'),
@@ -370,7 +380,7 @@ export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
     quantity: 4,
     ...picturesOf(codes.spectralWeb, 'front'),
   },
-  ...HERETIC_SIDES.flatMap(heretic),
+  ...HERETIC_SIDES.flatMap((sides) => heretic(sides)),
   build.enemy({
     code: '05179',
     name: 'Vengeful Witch',
