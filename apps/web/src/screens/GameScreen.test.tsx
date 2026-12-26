@@ -757,8 +757,8 @@ describe('GameScreen header', () => {
     expect(scenario.getByRole('button', { name: /^Set aside, \d+ cards?$/ })).toBeTruthy();
     const victory = within(within(boardHeader).getByRole('region', { name: 'Victory' }));
     expect(victory.getByRole('button', { name: 'Victory display, 0 victory points' })).toBeTruthy();
-    const bag = within(within(boardHeader).getByRole('region', { name: 'Tokens' }));
-    expect(bag.getByRole('button', { name: 'Chaos bag, 16 tokens' })).toBeTruthy();
+    const pool = within(within(boardHeader).getByRole('region', { name: 'Tokens' }));
+    expect(pool.getByRole('button', { name: 'Chaos bag, 16 tokens' })).toBeTruthy();
   });
 
   it('opens the chaos bag in a dialog of its own from the bag at the end of the token pool', async () => {
