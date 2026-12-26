@@ -202,7 +202,11 @@ test('start The Forgotten Age: its log offers the prologue with the supplies fir
 // for first, so starting it lands on its campaign log, and the scenario they chose is set up next.
 test('start The Dunwich Legacy: its prologue picks The House Always Wins to play first', async ({
   page,
+  pictureOf,
 }) => {
+  // Only the next scenario's button: the log's Scenarios sheet grows with every scenario the
+  // campaign gains, and a new scenario shouldn't redraw this flow's picture.
+  pictureOf(page.getByRole('button', { name: 'Set up The House Always Wins' }));
   await test.step('Choose The Dunwich Legacy and its team, then start it', async () => {
     await page.goto('/#/new');
     await page.getByRole('link', { name: 'New campaign' }).click();

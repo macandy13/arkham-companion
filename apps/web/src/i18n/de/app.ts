@@ -463,6 +463,7 @@ export const appTexts = {
   scenarioDecks: {
     cultist: 'Kultistendeck',
     exploration: 'Erkundungsdeck',
+    exhibits: 'Ausstellungsdeck',
     unknownPlaces: 'Unbekannte Orte',
     heretics: 'Häretiker',
     cosmos: 'Kosmos',
