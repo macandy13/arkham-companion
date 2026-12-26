@@ -1287,7 +1287,7 @@
     --layout-header-card-height: var(--layout-detail-card-height);
   }
 
-  /* The compact header's four cards leave room for the chaos bag and the token pool at its ends. */
+  /* The compact header's four cards leave room for the token pool at the row's end. */
   #board:not([data-view='cards']) {
     --layout-header-card-height: 4.25rem;
   }

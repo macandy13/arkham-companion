@@ -1156,7 +1156,8 @@
 
 /*
  * A phone held upright, in the compact view: the four header cards without their piles or plates
- * and without the scenario's own decks or a second encounter deck, the chaos bag and the token pool small at either end.
+ * and without the scenario's own decks or a second encounter deck, the token pool small at the row's end with
+ * the chaos bag among its tokens.
  * A tap on a card opens the detail view on it, where they come back. The status row keeps to one
  * line.
  */
@@ -1380,7 +1381,7 @@
     scrollbar-width: none;
   }
 
-  /* Each place fills the row, the chaos bag and the token pool among them. */
+  /* Each place fills the row, the token pool among them. */
   #board[data-view='cards'] > header > section {
     display: flex;
     flex-wrap: wrap;
