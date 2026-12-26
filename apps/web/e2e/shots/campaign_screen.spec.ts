@@ -100,7 +100,7 @@ test('a line to write in the campaign log, asked from the scenario card', async 
   ).toBeVisible();
 });
 
-test("the Adjust dialog of an investigator's column, a mental trauma short of insane", async ({
+test("the Adjust dialog of an investigator's column, with 1 experience earned", async ({
   page,
   pictureOf,
 }) => {

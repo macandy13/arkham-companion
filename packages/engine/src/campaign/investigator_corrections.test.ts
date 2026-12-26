@@ -125,6 +125,22 @@ describe('correctionCommands (Roland: health 9, sanity 5; 4 XP earned, 1 spent; 
     expect(findInvestigator(corrected, roland.code)?.fate).toBe('insane');
   });
 
+  it('writes a rope, then kills Roland at his health of 9 and still adds 2 mental trauma', () => {
+    const wanted = {
+      ...unchanged,
+      physicalTrauma: 9,
+      mentalTrauma: 2,
+      supplies: { [rope]: 2 },
+    };
+    const corrected = executeCommands(campaignContext, log, correctionCommands(member, wanted)).log;
+    expect(findInvestigator(corrected, roland.code)).toMatchObject({
+      fate: 'killed',
+      physicalTrauma: 9,
+      mentalTrauma: 2,
+      supplies: { [rope]: 2 },
+    });
+  });
+
   it('corrects the trauma of a killed Roland without AddTrauma, which only a living one takes', () => {
     const killed = startedCampaign(
       { investigators: [roland.code] },

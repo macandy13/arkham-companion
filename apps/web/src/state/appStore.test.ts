@@ -498,7 +498,7 @@ describe('appStore', () => {
         });
       });
 
-      it("writes Alder's spent XP and trauma as one step that Undo takes back", async () => {
+      it("writes Alder's earned XP and trauma as one step that Undo takes back", async () => {
         const db = new IndexedDbStore('appstore-correct-campaign-test');
         const store = createAppStore(db);
         await store.getState().startCampaign(campaignStart);

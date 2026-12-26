@@ -23,7 +23,8 @@ export interface InvestigatorTotals {
  * it, so the spent XP never passes the earned in between. Trauma a living member gains is
  * `AddTrauma`, which kills them or drives them insane once it reaches their health or sanity, as
  * the Rules Reference makes automatic; any other trauma change is a correction. Supplies are
- * `GainSupplies` and `UseSupplies`, which only a living member has.
+ * `GainSupplies` and `UseSupplies`, which only a living member has, so they come before the
+ * trauma that may end them.
  */
 export function correctionCommands(
   member: CampaignInvestigator,
@@ -33,17 +34,27 @@ export function correctionCommands(
   const earned = xpCorrection(member, 'earned', wanted.xpEarned - member.xpEarned);
   const spent = xpCorrection(member, 'spent', wanted.xpSpent - member.xpSpent);
   const xp = wanted.xpEarned > member.xpEarned ? [...earned, ...spent] : [...spent, ...earned];
-  return [
-    ...xp,
-    ...traumaCorrection(member, 'physical', wanted.physicalTrauma - member.physicalTrauma),
-    ...traumaCorrection(member, 'mental', wanted.mentalTrauma - member.mentalTrauma),
-    ...Object.entries(wanted.supplies).flatMap(([key, count = 0]): CampaignCommand[] => {
+  const supplies = Object.entries(wanted.supplies).flatMap(
+    ([key, count = 0]): CampaignCommand[] => {
       const supply = key as SupplyId;
       const delta = count - suppliesOf(member, supply);
       if (delta > 0) return [{ type: 'GainSupplies', code, supply, count: delta }];
       if (delta < 0) return [{ type: 'UseSupplies', code, supply, count: -delta }];
       return [];
-    }),
+    },
+  );
+  // Physical trauma that reaches health kills: the mental trauma after it is then a fallen
+  // member's correction, which `AddTrauma` would refuse.
+  const killed = member.fate === 'alive' && wanted.physicalTrauma >= member.health;
+  return [
+    ...xp,
+    ...supplies,
+    ...traumaCorrection(member, 'physical', wanted.physicalTrauma - member.physicalTrauma),
+    ...traumaCorrection(
+      killed ? { ...member, fate: 'killed' } : member,
+      'mental',
+      wanted.mentalTrauma - member.mentalTrauma,
+    ),
   ];
 }
 
