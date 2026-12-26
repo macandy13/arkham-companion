@@ -23,6 +23,7 @@ import {
   gainClues,
   skillTest,
   skillTestOfEither,
+  takeDividedWounds,
   cardsInYourHand,
   whenRevealed,
   zoneOf,
@@ -700,6 +701,36 @@ describe('DecisionDialog', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Done' }));
 
       expect(table.board.investigator(alder)).toMatchObject({ damage: 0, horror: 1 });
+    });
+
+    it('keeps the damage at 1 while the horror takes the other 2 of the 3, then raises it once the horror is lowered', () => {
+      const terror = instanceId('terror');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study, health: 5, sanity: 5 })
+          .withCard(
+            terror,
+            blankTreachery('terror', {
+              name: 'Terror',
+              abilities: [whenRevealed(takeDividedWounds(3))],
+            }),
+            { kind: 'encounterDeck' },
+          )
+          .withTurnOf(alder),
+      );
+      table.drawEncounterCard(alder);
+      table.resolveRevelation(terror);
+      renderFirstDecision(table);
+      const raiseDamage = () =>
+        screen.getByRole<HTMLButtonElement>('button', { name: 'Raise the Damage' });
+      expect(raiseDamage().disabled).toBe(true);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Lower the Horror' }));
+      fireEvent.click(raiseDamage());
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(table.board.investigator(alder)).toMatchObject({ damage: 2, horror: 1 });
     });
   });
 
