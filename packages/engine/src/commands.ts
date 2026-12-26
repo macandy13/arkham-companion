@@ -30,6 +30,7 @@ import type {
   Difficulty,
   Investigator,
   NamedAmount,
+  RandomPick,
   ScenarioCounter,
   SealHolder,
   SkillName,
@@ -113,6 +114,7 @@ export type Command = AskedByCard &
     | GainSurge
     | BlankCard
     | PickAtRandom
+    | ResolveAtRandom
     | AttachAtRandom
     | ChangeScenarioCounter
     | RecordCampaignStory
@@ -1469,6 +1471,24 @@ export type RandomPickSet =
 export interface PickAtRandom {
   type: 'PickAtRandom';
   among: RandomPickSet;
+}
+
+/**
+ * "Choose one of them at random and place it underneath the agenda deck" (Blood on the Altar's
+ * agendas): a card's effect on one of several candidates that nobody chooses (`Selector` with
+ * `chooser: 'random'`). The game picks one of `options` with its seeded RNG, so the pick is logged,
+ * replayed and undone like any step, then the picked option's commands follow. Rejected without
+ * options (`nothingToPick`). Produces `PickedAtRandom`.
+ */
+export interface ResolveAtRandom extends AskedByCard {
+  type: 'ResolveAtRandom';
+  options: readonly RandomOutcome[];
+}
+
+/** One candidate of a `ResolveAtRandom`, and what the effect does to it once picked. */
+export interface RandomOutcome {
+  pick: RandomPick;
+  commands: readonly Command[];
 }
 
 /**
