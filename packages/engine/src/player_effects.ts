@@ -1,6 +1,7 @@
 import type { StoryValue } from './campaign/campaign_log';
 import type {
   AddConnection,
+  AssetWounds,
   AddReminder,
   AdjustInvestigator,
   Adjustment,
@@ -80,19 +81,23 @@ export function adjustStat(
 
 /**
  * The investigator takes a drawn card's damage and horror (`RevelationWounds`), as its by-hand page
- * places them with one tap (`TakeDamageAndHorror`): asked by no card, so it doesn't ask which assets
- * take a part; the players move that with the tokens.
+ * places them with one tap (`TakeDamageAndHorror`): asked by no card, so the engine asks nothing.
+ * With `assets`, the players already split the wounds with their allies (`PlaceWoundsDialog`):
+ * `damage` and `horror` are then what stays on the investigator, placed as direct wounds so that
+ * nothing is asked again, even when the allies took all of it.
  */
 export function takeWounds(
   investigator: InvestigatorId,
   { damage, horror, direct }: RevelationWounds,
+  assets?: readonly AssetWounds[],
 ): TakeDamageAndHorror {
   return {
     type: 'TakeDamageAndHorror',
     investigatorId: investigator,
     damage,
     horror,
-    ...(direct ? { direct } : {}),
+    ...(direct || assets !== undefined ? { direct: true } : {}),
+    ...(assets === undefined ? {} : { assets }),
   };
 }
 

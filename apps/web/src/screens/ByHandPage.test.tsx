@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { toCardCode } from '@arkham/carddata';
 import {
   blankLocation,
+  blankPlayerAsset,
   blankTreachery,
   cardCode,
   encounterDeck,
   instanceId,
   investigatorId,
+  fixed,
   newGame,
   PlayTable,
+  putAssetIntoPlay,
   type CardStats,
   type UsualPlaces,
 } from '@arkham/engine';
@@ -255,5 +259,46 @@ describe('ByHandPage', () => {
       .map((button) => button.getAttribute('aria-label'))
       .filter((name) => name?.startsWith('Alder takes'));
     expect(offered).toEqual(taps);
+  });
+
+  describe('with an ally', () => {
+    /** Whispering Fog, dealing 1 damage and 1 horror, drawn by Alder, who controls the fake hound (3 health, 1 sanity). */
+    const fogDrawnWithHound = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withInvestigator(alder, { name: 'Alder', locationId: study })
+          .withCardData(blankPlayerAsset('fake_hound', { health: fixed(3), sanity: 1 }))
+          .withCard(
+            fog,
+            blankTreachery('Whispering Fog', {
+              byHand: true,
+              revelationWounds: [{ damage: 1, horror: 1 }],
+            }),
+            encounterDeck,
+          )
+          .withTurnOf(alder),
+      );
+      table.play(putAssetIntoPlay(alder, toCardCode('fake_hound')));
+      table.drawEncounterCard(alder);
+      return table;
+    };
+
+    it('lets the players put the damage Whispering Fog deals Alder on the fake hound', async () => {
+      const table = fogDrawnWithHound();
+      renderFirstDecision(table);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Alder takes 1 damage and 1 horror' }));
+      const placement = screen.getByRole('dialog', { name: 'Place the damage and horror' });
+      fireEvent.click(within(placement).getByRole('button', { name: 'More damage on fake_hound' }));
+      fireEvent.click(within(placement).getByRole('button', { name: 'Done' }));
+
+      await waitFor(() =>
+        expect(table.board.investigator(alder)).toMatchObject({ damage: 0, horror: 1 }),
+      );
+      const [hound] = table.board.cardsIn({ kind: 'playArea', investigatorId: alder });
+      expect(hound && table.board.tokensOn(hound.id)).toEqual({ damage: 1 });
+      expect(table.board.decisions).toHaveLength(1);
+    });
   });
 });

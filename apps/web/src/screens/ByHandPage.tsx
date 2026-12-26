@@ -11,6 +11,7 @@ import {
   type RevelationWounds,
 } from '@arkham/engine';
 import { cardLines } from '../catalog/cardText';
+import { PlaceWoundsDialog, placesWounds } from '../investigators/PlaceWoundsDialog';
 import { SkillTestDialog } from '../investigators/SkillTestDialog';
 import { useCardTexts } from '../catalog/cardTexts';
 import { ActionButton, ActionGroup } from './ActionRow';
@@ -55,7 +56,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
         {card && (
           <ActionGroup title={t('cardActions.adjust')}>
             {drawer && <UsualTests board={board} card={card} drawer={drawer} />}
-            {drawer && <UsualWounds card={card} drawer={drawer} />}
+            {drawer && <UsualWounds board={board} card={card} drawer={drawer} />}
             <UsualMoves board={board} card={card} drawer={drawer} />
             <MoveToAction board={board} card={card} />
             <RemindAction board={board} card={card} holders={byHandHolders(t, board, drawer)} />
@@ -179,41 +180,66 @@ const UNREAD_CARD_TEST: RevelationTest = { skill: 'willpower' };
  * (`TakeDamageAndHorror`), so a failed test's "take 2 horror" or a choice's "take 1 damage and 1
  * horror" is one tap; a "for each point you fail by" amount is tapped once per point. The card
  * says which (`CardFaceView.revelationWounds`, read from its printed text when it was entered):
- * none for a card that deals none, and 1 damage and 1 horror apart for one nobody read. The
- * wounds go on the drawer, with no question about assets taking them: the players move what an
- * ally soaks with its tokens, until a dialog that splits them is built (MF.11d, #2572).
+ * none for a card that deals none, and 1 damage and 1 horror apart for one nobody read. A drawer
+ * with allies first splits wounds that aren't direct between them (`PlaceWoundsDialog`, as for an
+ * attack); otherwise they go on the drawer at once.
  */
 function UsualWounds({
+  board,
   card,
   drawer,
 }: {
+  board: BoardView;
   card: NonNullable<DecisionView['card']>;
   drawer: InvestigatorView;
 }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
-  return (card.revelationWounds ?? UNREAD_CARD_WOUNDS).map((wounds) => {
-    const { damage, horror, direct } = wounds;
-    return (
-      <ActionButton
-        key={`${damage}:${horror}:${direct ?? ''}`}
-        icon={damage > 0 ? 'damage' : 'horror'}
-        caption={
-          damage > 0 && horror > 0
-            ? t('decision.woundsBothCaption', { damage, horror })
-            : damage > 0
-              ? t('decision.woundsDamage', { count: damage })
-              : t('decision.woundsHorror', { count: horror })
-        }
-        name={t('decision.woundsName', {
-          investigator: drawer.name,
-          wounds: woundsText(t, wounds),
-        })}
-        disabled={busy}
-        onClick={() => void actions.perform(takeWounds(drawer.id, wounds))}
-      />
-    );
-  });
+  const [placing, setPlacing] = useState<RevelationWounds>();
+  const take = (wounds: RevelationWounds) =>
+    !wounds.direct && placesWounds(board, drawer.id, wounds.damage, wounds.horror)
+      ? setPlacing(wounds)
+      : void actions.perform(takeWounds(drawer.id, wounds));
+  return (
+    <>
+      {(card.revelationWounds ?? UNREAD_CARD_WOUNDS).map((wounds) => {
+        const { damage, horror, direct } = wounds;
+        return (
+          <ActionButton
+            key={`${damage}:${horror}:${direct ?? ''}`}
+            icon={damage > 0 ? 'damage' : 'horror'}
+            caption={
+              damage > 0 && horror > 0
+                ? t('decision.woundsBothCaption', { damage, horror })
+                : damage > 0
+                  ? t('decision.woundsDamage', { count: damage })
+                  : t('decision.woundsHorror', { count: horror })
+            }
+            name={t('decision.woundsName', {
+              investigator: drawer.name,
+              wounds: woundsText(t, wounds),
+            })}
+            disabled={busy}
+            onClick={() => take(wounds)}
+          />
+        );
+      })}
+      {placing && (
+        <PlaceWoundsDialog
+          board={board}
+          investigator={drawer.id}
+          damage={placing.damage}
+          horror={placing.horror}
+          card={card.id}
+          onPlaced={({ damage, horror, assets }) => {
+            setPlacing(undefined);
+            void actions.perform(takeWounds(drawer.id, { damage, horror }, assets));
+          }}
+          onClose={() => setPlacing(undefined)}
+        />
+      )}
+    </>
+  );
 }
 
 /** The wounds offered for a card nobody read (`CardStats.revelationWounds` absent): 1 of each, apart. */
