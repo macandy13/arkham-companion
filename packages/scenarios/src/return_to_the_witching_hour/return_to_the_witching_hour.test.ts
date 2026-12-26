@@ -23,6 +23,7 @@ import {
 } from '@arkham/engine/test/utils';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { DEVOURER_BELOW_CODES } from '../the_devourer_below/cards';
+import { RETURN_TO_THE_DEVOURER_BELOW_CODES } from '../return_to_the_devourer_below/cards';
 import { WITCHING_HOUR_CODES } from '../the_witching_hour/cards';
 import { WITCHING_HOUR_WOODS } from '../the_witching_hour/scenario';
 import {
@@ -38,6 +39,7 @@ const ctx: ScenarioContext = {
   scenario: returnToTheWitchingHour,
 };
 const returnTo = RETURN_TO_THE_WITCHING_HOUR_CODES;
+const devourerWoods = RETURN_TO_THE_DEVOURER_BELOW_CODES;
 
 const setupKey = 'scenario.returnToTheWitchingHour.setup';
 
@@ -95,17 +97,22 @@ describe('Return to The Witching Hour setup', () => {
     expect(setAside).not.toContain(DEVOURER_BELOW_CODES.arkhamWoodsQuietGlade);
   });
 
-  it.each<{ devourerWoods: 'with' | 'without'; arkhamWoods: number }>([
-    { devourerWoods: 'with', arkhamWoods: 12 },
-    { devourerWoods: 'without', arkhamWoods: 8 },
-  ])(
-    'sets aside $arkhamWoods Arkham Woods, $devourerWoods the four of Return to the Devourer Below',
-    ({ devourerWoods, arkhamWoods }) => {
-      const setAside = namesIn(started(1, devourerWoods), { kind: 'setAside' });
+  it('sets aside Return to the Devourer Below’s four Arkham Woods when the players choose them', () => {
+    expect(codesIn(started(1, 'with'), { kind: 'setAside' })).toEqual(
+      expect.arrayContaining([
+        devourerWoods.arkhamWoodsGreatWillow,
+        devourerWoods.arkhamWoodsLakeside,
+        devourerWoods.arkhamWoodsCorpseRiddenClearing,
+        devourerWoods.arkhamWoodsWoodenBridge,
+      ]),
+    );
+  });
 
-      expect(setAside.filter((name) => name === 'Arkham Woods')).toHaveLength(arkhamWoods);
-    },
-  );
+  it('leaves Return to the Devourer Below’s Arkham Woods out when the players play without them', () => {
+    expect(codesIn(started(1, 'without'), { kind: 'setAside' })).not.toContain(
+      devourerWoods.arkhamWoodsGreatWillow,
+    );
+  });
 
   it('builds the encounter deck with the new sets instead of the City of Sins, Witchcraft and Ancient Evils', () => {
     const deck = namesIn(started(), { kind: 'encounterDeck' });

@@ -7,6 +7,7 @@ import {
   onlyCopy,
   resolutionId,
   whenAdvanced,
+  type CardCode,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -101,7 +102,7 @@ export const returnToTheWitchingHourCardDefs: readonly CardStats[] = [
 ];
 
 /** Return to the Devourer Below's four Arkham Woods, which the players may set aside too. */
-const devourerWoodsCodes: readonly string[] = [
+export const DEVOURER_WOODS: readonly CardCode[] = [
   RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsGreatWillow,
   RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsLakeside,
   RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsCorpseRiddenClearing,
@@ -116,6 +117,8 @@ const devourerWoodsCodes: readonly string[] = [
 export const returnToTheWitchingHourCards: CardDb = cardDbWith(witchingHourCards, [
   ...returnToTheCircleUndoneEncounterCardDefs,
   ...returnToTheWitchingHourCardDefs,
-  ...returnToTheDevourerBelowCardDefs.filter((card) => devourerWoodsCodes.includes(card.code)),
+  ...returnToTheDevourerBelowCardDefs.filter((card) =>
+    DEVOURER_WOODS.includes(cardCode(card.code)),
+  ),
   pathsIntoTwilightToBothActs,
 ]);

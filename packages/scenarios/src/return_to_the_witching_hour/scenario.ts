@@ -2,20 +2,13 @@ import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/eng
 import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
 import { DEVOURER_BELOW_CODES } from '../the_devourer_below/cards';
-import { RETURN_TO_THE_DEVOURER_BELOW_CODES } from '../return_to_the_devourer_below/cards';
 import { theWitchingHour } from '../the_witching_hour/scenario';
-import { RETURN_TO_THE_WITCHING_HOUR_CODES } from './cards';
+import { DEVOURER_WOODS, RETURN_TO_THE_WITCHING_HOUR_CODES } from './cards';
 import { returnToTheWitchingHourResolutions } from './resolutions';
 
 const codes = RETURN_TO_THE_WITCHING_HOUR_CODES;
 const newWoods = [codes.witchTree, codes.unmarkedGraveyard];
 const newArkhamWoods = [codes.hiddenPath, codes.placeOfPower, codes.bootleggingOperation];
-const devourerWoods = [
-  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsGreatWillow,
-  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsLakeside,
-  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsCorpseRiddenClearing,
-  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsWoodenBridge,
-];
 const setupKey = 'scenario.returnToTheWitchingHour.setup';
 
 /** One of The Witching Hour's setup steps as the Return to scenario card changes it. */
@@ -45,7 +38,7 @@ function returnToStep(step: SetupStep): SetupStep[] {
           options: [
             {
               key: `${setupKey}.withDevourerWoods`,
-              steps: [{ kind: 'setAside', codes: devourerWoods }],
+              steps: [{ kind: 'setAside', codes: DEVOURER_WOODS }],
             },
             { key: `${setupKey}.withoutDevourerWoods`, steps: [] },
           ],
