@@ -160,13 +160,18 @@ function DeckDialog({
   const searching = tab === 'search';
   const shuffleIfSearched = (): PlayerEffect[] =>
     searching && deck.cards.length > 0 ? [deck.shuffle] : [];
+  // Only a search ends in a shuffle; any other tab change or close queues no step.
+  const endSearch = () => {
+    const shuffle = shuffleIfSearched();
+    if (shuffle.length > 0) void actions.perform(...shuffle);
+  };
   const choose = (next: DeckTab) => {
-    if (next !== 'search') void actions.perform(...shuffleIfSearched());
+    if (next !== 'search') endSearch();
     setTab(next);
   };
   const close = () => {
     onClose();
-    void actions.perform(...shuffleIfSearched());
+    endSearch();
   };
   const views = deck.discard ? DECK_TABS : DECK_TABS.filter((each) => each !== 'discard');
   const labels: Record<DeckTab, string> = {
@@ -201,7 +206,7 @@ function DeckDialog({
       onPickAtRandom={random}
       onPutIntoPlay={(picked) => {
         onClose();
-        void actions.perform(...shuffleIfSearched());
+        endSearch();
         onPutIntoPlay(picked);
       }}
     >
@@ -236,7 +241,7 @@ function DeckDialog({
                   <ActionButton
                     icon="shuffle"
                     caption={t('encounter.actions.shuffle')}
-                    name={t('encounter.shuffleAfterSearch')}
+                    name={t('encounter.shuffleDeck')}
                     disabled={busy}
                     onClick={() => choose('draw')}
                   />
@@ -349,7 +354,7 @@ function DrawTab({
           disabled={busy || deck.cards.length === 0}
           onClick={() => void actions.perform(deck.shuffle)}
         >
-          {t('encounter.shuffleAfterSearch')}
+          {t('encounter.shuffleDeck')}
         </button>
         {discard && (
           <button

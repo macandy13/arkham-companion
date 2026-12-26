@@ -443,7 +443,7 @@ export const appTexts = {
     },
     views: 'Views of the deck',
     tab: { draw: 'Draw', search: 'Search · {{count}}', discard: 'Discard pile · {{count}}' },
-    shuffleAfterSearch: 'Shuffle the deck',
+    shuffleDeck: 'Shuffle the deck',
     shuffleDiscardIntoDeck: 'Shuffle the discard pile into the encounter deck',
     draw: 'Draw {{card}}',
     empty: 'No cards',

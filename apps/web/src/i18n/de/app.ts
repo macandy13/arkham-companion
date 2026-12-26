@@ -447,7 +447,7 @@ export const appTexts = {
     },
     views: 'Ansichten des Decks',
     tab: { draw: 'Ziehen', search: 'Durchsuchen · {{count}}', discard: 'Ablagestapel · {{count}}' },
-    shuffleAfterSearch: 'Deck mischen',
+    shuffleDeck: 'Deck mischen',
     shuffleDiscardIntoDeck: 'Ablagestapel ins Begegnungsdeck mischen',
     draw: '{{card}} ziehen',
     empty: 'Keine Karten',
