@@ -145,7 +145,17 @@ describe('StepPages', () => {
       },
     );
 
-    it('stays through answering a decision the step raised, which tells nothing', () => {
+    it('waits while a question is open, the players answering it first', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('tells the step once its question is answered by a step that tells nothing', () => {
       const table = beforeUpkeep();
       const { rerender } = render(pagesFor(table, { reliance: 'assist' }));
       table.nextPhase();
@@ -156,6 +166,37 @@ describe('StepPages', () => {
       rerender(pagesFor(table, { reliance: 'assist' }));
 
       expect(doneRows()).toEqual(['Roland Banks gains 1 resource (upkeep phase)']);
+    });
+
+    it('tells what the answer did after what the step did, on one page', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true }));
+
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      expect(doneRows()).toEqual([
+        'Roland Banks gains 1 resource (upkeep phase)',
+        '1 doom on What Lurks Below (mythos phase)',
+      ]);
+    });
+
+    it("keeps the step's jobs at the table through answering its question", () => {
+      const table = beforeUpkeep();
+      const rolandsDraw: SkippedEffect[] = [
+        { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
+      ];
+      const { rerender } = render(pagesFor(table, { reliance: 'auto' }));
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'auto', held: true, skipped: rolandsDraw }));
+
+      // The answer is a step of its own, whose notices hold no jobs.
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'auto' }));
+
+      expect(screen.getByRole('dialog', { name: 'At the table' })).toBeTruthy();
     });
 
     it('goes with the next step played on the board, even one that tells nothing', () => {

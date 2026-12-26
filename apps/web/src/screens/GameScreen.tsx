@@ -417,7 +417,9 @@ export function GameScreen({
                     onUndo={() => void store.getState().actions.undo()}
                     canUndo={open.canUndo}
                     busy={open.busy}
-                    held={decision !== undefined}
+                    // The questions come first, but in the setup: the opening hands come before the
+                    // scenario's own setup (Rules Reference, Setup), which may discard from them.
+                    held={decision !== undefined && board.phase !== 'setup'}
                     toldElsewhere={decision?.kind === 'reverseSide'}
                     picking={open.picking !== undefined}
                     onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}

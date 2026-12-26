@@ -40,15 +40,16 @@ const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
  * The pages are what the game did by itself (`automaticChanges`, ticked rows "Done by the app",
  * worked out from the log, so only a step played while the screen is open shows them), the jobs
  * at the table and the encounter cards drawn (the last step's notices, `OpenGame.notices`,
- * which the store keeps across a reload until Done dismisses them). It opens over a decision the
- * same step raised, as what happened came before the game stopped to ask.
+ * which the store keeps across a reload until Done dismisses them). It waits while a decision is
+ * open, as the players answer the game's questions first, and then tells what the step did and
+ * what answering it did, together.
  */
 export function StepPages({
   board,
   log,
   reliance,
-  drawn,
-  skipped,
+  drawn: drawnNow,
+  skipped: skippedNow,
   onPutIntoPlay,
   onDismissDrawn,
   onDismissTasks,
@@ -78,14 +79,13 @@ export function StepPages({
   /** Whether a step is still being played, so Undo waits, as every Undo does. */
   busy?: boolean;
   /**
-   * Whether a decision the step raised waits: answering it changes nothing by itself, so the
-   * changes made before it still show once it is answered.
+   * Whether a decision waits: the pages wait for its answer, then tell the step that raised it
+   * together with the steps that answered it.
    */
   held?: boolean;
   /**
    * Whether the open decision's page tells the step's changes itself (an advancing card's back,
-   * `ReverseSidePage`): the pages leave them out, and drop them once it is answered, so no change
-   * is told twice.
+   * `ReverseSidePage`): the pages drop them once it is answered, so no change is told twice.
    */
   toldElsewhere?: boolean;
   /**
@@ -96,8 +96,13 @@ export function StepPages({
   picking?: boolean;
 }) {
   const { t } = useTranslation();
-  const [shownChanges, clearChanges, told] = useShownChanges(log, reliance, held && !toldElsewhere);
-  const changes = toldElsewhere ? undefined : shownChanges;
+  const [{ changes, skipped, drawn }, clearTold, told] = useToldStep(
+    log,
+    reliance,
+    { skipped: skippedNow, drawn: drawnNow },
+    held,
+    toldElsewhere,
+  );
   const pages: StepPage[] = [
     ...(changes ? [{ kind: 'changes', changes } as const] : []),
     // The drawn cards last: Put into play on one plays a step of its own, which replaces this
@@ -112,12 +117,13 @@ export function StepPages({
   // A new step told starts on its first page.
   const index = Math.min(turned.told === told ? turned.page : 0, pages.length - 1);
   const page = pages[index];
-  if (page === undefined || picking) return null;
+  // The questions come first: the players read what happened once the game stops asking.
+  if (page === undefined || picking || held) return null;
 
   const done = () => {
-    clearChanges();
-    if (drawn.length > 0) onDismissDrawn();
-    if (skipped.length > 0) onDismissTasks();
+    clearTold();
+    if (drawnNow.length > 0) onDismissDrawn();
+    if (skippedNow.length > 0) onDismissTasks();
     setTurned({ told, page: 0 });
   };
   const last = index === pages.length - 1;
@@ -131,7 +137,7 @@ export function StepPages({
 
   return (
     <ModalDialog
-      // A new dialog for each step told, so it opens again over a decision the step raised.
+      // A new dialog for each step told, so it opens afresh on the first page.
       key={told}
       aria-labelledby="step-page-title"
       data-dialog="step"
@@ -217,17 +223,27 @@ function phaseOf(board: BoardView, t: TFunction): string {
     : t('games.roundPhase', { round: board.round, phase: t(`games.phases.${board.phase}`) });
 }
 
+/** What the pages tell: the step's changes, the jobs it left and the cards it drew. */
+interface ToldStep {
+  readonly changes?: AutomaticChanges;
+  readonly skipped: readonly SkippedEffect[];
+  readonly drawn: readonly DrawnCard[];
+}
+
 /**
- * The changes the pages show for `log`, a way to clear them and how many times changes were told
- * (which keys the dialog): those of the last step played while the screen showed it that changed
- * something by itself, until cleared or undone. `held` tells whether a decision the step raised
- * waits.
+ * What the pages tell for `log` and the last step's notices, a way to clear it and how many times
+ * a step was told (which keys the dialog): the changes of the last step played while the screen
+ * showed it that changed something by itself, and the jobs and cards drawn the notices hold, until
+ * cleared or undone. `held` tells whether a decision waits, which the players answer before they
+ * read the pages; `changesTold` whether that decision's own page tells the changes.
  */
-function useShownChanges(
+function useToldStep(
   log: GameLogSource | undefined,
   reliance: Reliance,
+  notices: Omit<ToldStep, 'changes'>,
   held: boolean,
-): [AutomaticChanges | undefined, () => void, number] {
+  changesTold: boolean,
+): [ToldStep, () => void, number] {
   const { t } = useTranslation();
   const changes = useMemo(
     () => log && automaticChanges(t, log.ctx, log.state, log.entries, reliance),
@@ -236,21 +252,34 @@ function useShownChanges(
   const length = log?.entries.length ?? 0;
   const [seen, setSeen] = useState(length);
   const [shown, setShown] = useState<AutomaticChanges>();
+  const [kept, setKept] = useState(notices);
   const [told, setTold] = useState(0);
   const [answering, setAnswering] = useState(held);
+  const [answeringTold, setAnsweringTold] = useState(changesTold);
   // Worked out while rendering rather than in an effect, so the page shows with the step's board.
-  // Answering a decision the step raised changes nothing by itself yet keeps the changes, so those
-  // made before it are still there once it is answered. Any other step that changes nothing drops
-  // them, so the pages never tell two steps and Undo takes back the step they tell; Undo drops
-  // them too.
+  // A step that answers a decision keeps what the step before it told and adds its own, as the
+  // players read the pages only once the questions are answered; any other step starts afresh, so
+  // the pages never tell two steps and Undo takes back the step they tell. A decision whose page
+  // told the changes (a card's back) drops them once answered, so none is told twice.
   if (held !== answering) setAnswering(held);
+  if (changesTold !== answeringTold) setAnsweringTold(changesTold);
   if (length !== seen) {
     setSeen(length);
-    if (changes !== undefined && length > seen) {
-      setShown(changes);
-      setTold(told + 1);
-    } else if (length < seen || !answering) setShown(undefined);
+    const grew = length > seen;
+    const keepsChanges = grew && answering && !answeringTold;
+    const ownChanges = grew ? changes : undefined;
+    const lines = [...(keepsChanges ? (shown?.lines ?? []) : []), ...(ownChanges?.lines ?? [])];
+    setShown(ownChanges ? { step: ownChanges.step, lines } : keepsChanges ? shown : undefined);
+    if (grew) setTold(told + 1);
+    const keepsNotices = grew && answering;
+    setKept({
+      skipped: [...(keepsNotices ? kept.skipped : []), ...notices.skipped],
+      drawn: [...(keepsNotices ? kept.drawn : []), ...notices.drawn],
+    });
   }
-  const clear = useCallback(() => setShown(undefined), []);
-  return [shown, clear, told];
+  const clear = useCallback(() => {
+    setShown(undefined);
+    setKept({ skipped: [], drawn: [] });
+  }, []);
+  return [{ ...kept, ...(shown && { changes: shown }) }, clear, told];
 }

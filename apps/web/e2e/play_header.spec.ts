@@ -124,7 +124,7 @@ test(
     await test.step('The upkeep tells it gave Roland Banks 1 resource, then asks him to draw 1 card', async () => {
       const changes = page.getByRole('dialog', { name: 'What the game did' });
       await expect(
-        changes.getByRole('checkbox', { name: /^Roland Banks gains 1 resource \(upkeep phase\)/ }),
+        changes.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
       ).toBeChecked();
       await expect(changes).toContainText('Not right? Undo, or adjust it by hand.');
       await changes.getByRole('button', { name: 'Continue' }).click();
@@ -138,15 +138,15 @@ test(
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(page.getByRole('heading', { name: 'Round 2' })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Mythos');
-      const changes = page.getByRole('dialog', { name: 'What the game did' });
-      await expect(
-        changes.getByRole('checkbox', { name: /^1 doom on What's Going On\?! \(mythos phase\)/ }),
-      ).toBeChecked();
-      await changes.getByRole('button', { name: 'Done' }).click();
       await page
         .getByRole('dialog', { name: 'Revelation of Dissonant Voices' })
         .getByRole('button', { name: 'Resolve' })
         .click();
+      const changes = page.getByRole('dialog', { name: 'What the game did' });
+      await expect(
+        changes.getByRole('checkbox', { name: /1 doom on What's Going On\?! \(mythos phase\)/ }),
+      ).toBeChecked();
+      await changes.getByRole('button', { name: 'Done' }).click();
       await expect(
         page
           .getByRole('region', { name: 'Roland Banks' })

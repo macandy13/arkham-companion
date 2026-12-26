@@ -561,7 +561,7 @@ test("the upkeep's first page, what the game did ticked with its cause and how t
   const changes = page.getByRole('dialog', { name: 'What the game did' });
   await expect(changes.getByRole('list', { name: 'Page 1 of 2' })).toBeVisible();
   await expect(
-    changes.getByRole('checkbox', { name: /^Roland Banks gains 1 resource \(upkeep phase\)/ }),
+    changes.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
   ).toBeChecked();
 });
 
