@@ -391,16 +391,42 @@ describe('The Essex County Express resolutions', () => {
     ]);
   });
 
-  it('records that the Necronomicon was stolen once the players say the defeated seeker had it', () => {
-    const changes = changesOf(
-      { kind: 'resolution', id: ESSEX_COUNTY_EXPRESS_RESOLUTIONS.forwardMotion },
-      true,
-      [0, 1, 1, 1],
-    );
+  const yes = 0;
+  const no = 1;
 
-    expect(changes).toContain(story.necronomiconWasStolen);
-    expect(changes).not.toContain(story.henryArmitageKidnapped);
-  });
+  it.each([
+    { card: 'The Necronomicon', answers: [yes, no, no, no], recorded: story.necronomiconWasStolen },
+    {
+      card: 'Dr. Henry Armitage',
+      answers: [no, yes, no, no],
+      recorded: story.henryArmitageKidnapped,
+    },
+    {
+      card: 'Dr. Francis Morgan',
+      answers: [no, no, yes, no],
+      recorded: story.francisMorganKidnapped,
+    },
+    {
+      card: 'Professor Warren Rice',
+      answers: [no, no, no, yes],
+      recorded: story.warrenRiceKidnapped,
+    },
+  ])(
+    'records $recorded once the players say the defeated seeker had $card',
+    ({ answers, recorded }) => {
+      const changes = changesOf(
+        { kind: 'resolution', id: ESSEX_COUNTY_EXPRESS_RESOLUTIONS.forwardMotion },
+        true,
+        answers,
+      );
+
+      expect(changes).toEqual([
+        `${investigatorCode(seeker)} earns ${codes.acrossSpaceAndTime}`,
+        `${investigatorCode(seeker)} +1 xp`,
+        recorded,
+      ]);
+    },
+  );
 
   it('gives each investigator 1 experience for the Engine Car (Victory 1) in the victory display', () => {
     const state = started();

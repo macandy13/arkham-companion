@@ -199,8 +199,9 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
  * - the cars' forced abilities and actions (the Passenger Cars' discards, the Sleeping Car's
  *   luggage, the Dining Car's and an Engine Car's Grappling Horror, a leftmost Dining Car's at
  *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, every treachery,
- *   Emergent Monstrosity's spawn to the right (the players pick the location) and its entering
- *   play exhausted, and Grappling Horror keeping the investigator engaged with it from moving.
+ *   Emergent Monstrosity's spawn to the right (the players name the car right of the drawer) and
+ *   its entering play exhausted, and Grappling Horror keeping the investigator engaged with it
+ *   from moving.
  */
 const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
   build.agenda({
