@@ -2,6 +2,82 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.81](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.80...arkham-companion-v0.1.81) (2026-12-26)
+
+
+### Features
+
+* **carddata:** assets with health or sanity in each game's card data (MF.11b) ([#2577](https://github.com/macandy13/arkham-companion/issues/2577)) ([eab7b69](https://github.com/macandy13/arkham-companion/commit/eab7b69bcc4b8a5fded80c0c31a4d5ac14e5b5fc))
+* **carddata:** read the trigger a card's timing waits for (MF.20b) ([#2606](https://github.com/macandy13/arkham-companion/issues/2606)) ([2ecca52](https://github.com/macandy13/arkham-companion/commit/2ecca52ded5fc2210dff1b31c78e25236c2c1c4e))
+* **carddata:** read what a scenario's cards search the encounter deck for (MF.22a) ([#2630](https://github.com/macandy13/arkham-companion/issues/2630)) ([3ebf06e](https://github.com/macandy13/arkham-companion/commit/3ebf06e6834004711d13c5ca53b67b6bc22f6f0c))
+* **engine:** a drawn location puts itself into play connected to where it was drawn (MC4.10d) ([#2537](https://github.com/macandy13/arkham-companion/issues/2537)) ([df8fff3](https://github.com/macandy13/arkham-companion/commit/df8fff349080c2240bba53131fc9573c8bb5e90b))
+* **engine:** add Cosmos placements onto empty space, leftmost and nearest to a location (MC8.19i1) ([#2525](https://github.com/macandy13/arkham-companion/issues/2525)) ([52e3557](https://github.com/macandy13/arkham-companion/commit/52e3557a119bc5cfd2843f5dddd4ebabb3ae27ed))
+* **engine:** count the locations with no card beneath them (MC4.10c) ([#2533](https://github.com/macandy13/arkham-companion/issues/2533)) ([49b2cd5](https://github.com/macandy13/arkham-companion/commit/49b2cd54b14e0d8f355dde56d4aef6bdaadc4575))
+* **engine:** deal encounter cards beneath every location but one at setup (MC4.10a) ([#2519](https://github.com/macandy13/arkham-companion/issues/2519)) ([e7449ea](https://github.com/macandy13/arkham-companion/commit/e7449eaafdc4cd97dd1efe3b8bb7272cd59fce9c))
+* **engine:** let the game pick one of several at random for a card effect (MC4.10b) ([#2523](https://github.com/macandy13/arkham-companion/issues/2523)) ([864e197](https://github.com/macandy13/arkham-companion/commit/864e197aba90baf91d22f95fe17df5c97d2fde78))
+* **engine:** pick the leftmost location (MC4.9b) ([#2503](https://github.com/macandy13/arkham-companion/issues/2503)) ([58c044f](https://github.com/macandy13/arkham-companion/commit/58c044f4df29bc4dca316404edd386b5d285213a))
+* **engine:** put a player asset into play and defeat it by its wounds (MF.11a) ([#2576](https://github.com/macandy13/arkham-companion/issues/2576)) ([5a93699](https://github.com/macandy13/arkham-companion/commit/5a936990a23bf7d38b90fe9e46e1fcfc83de8568))
+* **engine:** reminders with a trigger ask when they come back (MF.20a) ([#2600](https://github.com/macandy13/arkham-companion/issues/2600)) ([89affe1](https://github.com/macandy13/arkham-companion/commit/89affe1ef5dc0522b5b874d458dc4ad51fecec36))
+* **engine:** remove a location and defeat whoever is there (MC4.9c) ([#2505](https://github.com/macandy13/arkham-companion/issues/2505)) ([54d27d5](https://github.com/macandy13/arkham-companion/commit/54d27d5bbb38accea90ed766f1503af1bd503a07))
+* **engine:** split an attack's or card's wounds onto the investigator's assets (MF.11d1) ([#2605](https://github.com/macandy13/arkham-companion/issues/2605)) ([53ff8ff](https://github.com/macandy13/arkham-companion/commit/53ff8ff5e3d576aeeac68113c824307cd08c96a5))
+* **engine:** start the investigators in a map cell (MC4.9a) ([#2501](https://github.com/macandy13/arkham-companion/issues/2501)) ([72d0bda](https://github.com/macandy13/arkham-companion/commit/72d0bda06c9da5ad695b600cd3a1e746cb88c378))
+* **scenarios:** add Interlude II, The Survivors, to The Dunwich Legacy (MC4.10f) ([#2567](https://github.com/macandy13/arkham-companion/issues/2567)) ([2659f4a](https://github.com/macandy13/arkham-companion/commit/2659f4acfa031a833bb373fb3a08b3f7c1d050cd))
+* **scenarios:** add Return to At Death's Doorstep (MC8.19c) ([#2506](https://github.com/macandy13/arkham-companion/issues/2506)) ([2e66727](https://github.com/macandy13/arkham-companion/commit/2e6672741641ec78082dea89aba2b2eb461db5c3))
+* **scenarios:** add Return to Before the Black Throne (MC8.19i) ([#2528](https://github.com/macandy13/arkham-companion/issues/2528)) ([c62be54](https://github.com/macandy13/arkham-companion/commit/c62be5428dbd84b35a1680b8d57d7674dced5f75))
+* **scenarios:** add Return to Disappearance at the Twilight Estate (MC8.19a) ([#2502](https://github.com/macandy13/arkham-companion/issues/2502)) ([8a2496b](https://github.com/macandy13/arkham-companion/commit/8a2496b2da285d9197350ce4fc29a7adf688cca9))
+* **scenarios:** add Return to For the Greater Good (MC8.19f) ([#2511](https://github.com/macandy13/arkham-companion/issues/2511)) ([c5066cc](https://github.com/macandy13/arkham-companion/commit/c5066cce96f732416d13ebbea2a09ca5626a3d96))
+* **scenarios:** add Return to In the Clutches of Chaos (MC8.19h) ([#2521](https://github.com/macandy13/arkham-companion/issues/2521)) ([4bc8a33](https://github.com/macandy13/arkham-companion/commit/4bc8a33550566742ac4559de02f06da897765442))
+* **scenarios:** add Return to The Secret Name (MC8.19d) ([#2508](https://github.com/macandy13/arkham-companion/issues/2508)) ([db64862](https://github.com/macandy13/arkham-companion/commit/db648628301f70ac05a93937b3b3af649894d6f8))
+* **scenarios:** add Return to The Wages of Sin (MC8.19e) ([#2509](https://github.com/macandy13/arkham-companion/issues/2509)) ([b118dd8](https://github.com/macandy13/arkham-companion/commit/b118dd8f527aeecbbef0318a3e9b46969fb67402))
+* **scenarios:** add Return to The Witching Hour (MC8.19b) ([#2504](https://github.com/macandy13/arkham-companion/issues/2504)) ([b559158](https://github.com/macandy13/arkham-companion/commit/b559158ec082aa62412953f1b9208b9ba4c8514a))
+* **scenarios:** add Return to Union and Disillusion (MC8.19g) ([#2520](https://github.com/macandy13/arkham-companion/issues/2520)) ([2cfcfee](https://github.com/macandy13/arkham-companion/commit/2cfcfee878f91f2ca12f034821f132185529ff18))
+* **scenarios:** import Blood on the Altar (MC4.10e) ([#2550](https://github.com/macandy13/arkham-companion/issues/2550)) ([4a08b51](https://github.com/macandy13/arkham-companion/commit/4a08b5137b547c6c1b19bad7b288cba6b9dc0456))
+* **scenarios:** import The Essex County Express (MC4.9d) ([#2507](https://github.com/macandy13/arkham-companion/issues/2507)) ([2552d76](https://github.com/macandy13/arkham-companion/commit/2552d76bda3e0f0e3c476e8bb4f9acaba3f4a0f7))
+* **scenarios:** offer the Return to The Circle Undone campaign (MC8.19j) ([#2536](https://github.com/macandy13/arkham-companion/issues/2536)) ([c8ccb17](https://github.com/macandy13/arkham-companion/commit/c8ccb1771e2687241971bf5b1725215ec1162462))
+* **web:** allies as slim rows with health and sanity left (MF.11c) ([#2589](https://github.com/macandy13/arkham-companion/issues/2589)) ([a53d40a](https://github.com/macandy13/arkham-companion/commit/a53d40af4a7c2dd2733871d09face961dfdd2dd7))
+* **web:** an About page names the running version and deployment ([6efb400](https://github.com/macandy13/arkham-companion/commit/6efb400570829306e19378ff46a8199e657de3bb))
+* **web:** an About page names the running version, build and deployment ([9a91ebb](https://github.com/macandy13/arkham-companion/commit/9a91ebb51ecf6e3929ab40feb04dcf65e1d6691d))
+* **web:** charge moves and explores as actions, with ways a card changes that ([#2554](https://github.com/macandy13/arkham-companion/issues/2554)) ([6015842](https://github.com/macandy13/arkham-companion/commit/6015842a829038da438842e9b425731cd684ee69))
+* **web:** correct each campaign log counter in the board's − / + bubble (MF.9c) ([#2590](https://github.com/macandy13/arkham-companion/issues/2590)) ([13b5824](https://github.com/macandy13/arkham-companion/commit/13b5824d1897b40c7593f69f12bc3b08527a72f0))
+* **web:** edit the campaign log by hand: adjust investigators and write entries (MF.9) ([#2566](https://github.com/macandy13/arkham-companion/issues/2566)) ([70dd311](https://github.com/macandy13/arkham-companion/commit/70dd311094e7451188825724b26dd4098d6beaba))
+* **web:** keep the screen on only on the board and the campaign ([5246875](https://github.com/macandy13/arkham-companion/commit/5246875ddc990f79ab17190dba13912ea6719580))
+* **web:** keep the screen on while the app is open ([fb0ca9e](https://github.com/macandy13/arkham-companion/commit/fb0ca9e5f7c4ed34544ea6ae4281c05cca0c503c))
+* **web:** keep the screen on while the app is open ([cfbf7f0](https://github.com/macandy13/arkham-companion/commit/cfbf7f0d095795cae80adb855f7e0bec6981f650))
+* **web:** name the current phase larger than the others in the status row ([#2598](https://github.com/macandy13/arkham-companion/issues/2598)) ([c33e0e7](https://github.com/macandy13/arkham-companion/commit/c33e0e7169ced268cb9742fb5fb8ea7d27a084a4))
+* **web:** one-tap threat area and attach for a drawn treachery (MF.10) ([#2564](https://github.com/macandy13/arkham-companion/issues/2564)) ([59604d1](https://github.com/macandy13/arkham-companion/commit/59604d19b0636996b200857ed4c6eb4d33c3a8aa))
+* **web:** open a drawn by-hand treachery's skill test with one tap (MF.11) ([#2596](https://github.com/macandy13/arkham-companion/issues/2596)) ([433a2ac](https://github.com/macandy13/arkham-companion/commit/433a2ac20f7482cea371f942f5d3d08fe47f64a3))
+* **web:** open any card full screen to read on a phone (MF.5d) ([#2466](https://github.com/macandy13/arkham-companion/issues/2466)) ([ec57dad](https://github.com/macandy13/arkham-companion/commit/ec57dadd0ebba094ffedbba8891b9b1c112b23e2))
+* **web:** place an attack's damage and horror on the investigator's allies (MF.11d2) ([#2607](https://github.com/macandy13/arkham-companion/issues/2607)) ([f3a2bac](https://github.com/macandy13/arkham-companion/commit/f3a2bac44916eeb0ba0a44e22c29f856031e121d))
+* **web:** play Blood on the Altar in The Dunwich Legacy (MC4.10g) ([#2555](https://github.com/macandy13/arkham-companion/issues/2555)) ([f52e7b3](https://github.com/macandy13/arkham-companion/commit/f52e7b3c02d6bbac750acb9c9fe8e28271d14245))
+* **web:** play The Essex County Express in The Dunwich Legacy (MC4.9e) ([#2510](https://github.com/macandy13/arkham-companion/issues/2510)) ([20f5478](https://github.com/macandy13/arkham-companion/commit/20f5478dcad23ba9a95fccf5e363d45e9927c4cb))
+* **web:** play The Miskatonic Museum in The Dunwich Legacy (MC4.8c) ([#2472](https://github.com/macandy13/arkham-companion/issues/2472)) ([a2a3a5a](https://github.com/macandy13/arkham-companion/commit/a2a3a5a28f75042ac4bc0b4aeb3f57722ffd282d))
+* **web:** read an agenda's or act's back before the next card comes ([#2559](https://github.com/macandy13/arkham-companion/issues/2559)) ([7dbae38](https://github.com/macandy13/arkham-companion/commit/7dbae3808eeba5df45c3db1a95d64fda23958053))
+* **web:** show the victory point total with its locations ([#2575](https://github.com/macandy13/arkham-companion/issues/2575)) ([6cb1865](https://github.com/macandy13/arkham-companion/commit/6cb18655f4d2810460000902345bca3e384e1a3a))
+* **web:** shuffle the encounter discard pile back into the deck by hand (MF.8) ([#2552](https://github.com/macandy13/arkham-companion/issues/2552)) ([a5dcf60](https://github.com/macandy13/arkham-companion/commit/a5dcf604ae302c912e2ba3ecd6351dde84e80831))
+* **web:** the phone's location mode prints the card text in its sheet (MF.5e) ([#2527](https://github.com/macandy13/arkham-companion/issues/2527)) ([7ba1255](https://github.com/macandy13/arkham-companion/commit/7ba1255ec0604d778636c837c6f50e4e0d909151))
+
+
+### Bug fixes
+
+* **web:** enlarge the encounter dialog's cards to fill the page ([#2573](https://github.com/macandy13/arkham-companion/issues/2573)) ([ca72a2a](https://github.com/macandy13/arkham-companion/commit/ca72a2ac7a9304579409efb5e07d046028b44da5))
+* **web:** keep a found location asking to be placed until it is (MC6.18) ([#2548](https://github.com/macandy13/arkham-companion/issues/2548)) ([60832aa](https://github.com/macandy13/arkham-companion/commit/60832aac123907af4a9912f71bcf89df0962a276))
+* **web:** keep the counter bubble open on clues and resources after a step ([#2565](https://github.com/macandy13/arkham-companion/issues/2565)) ([09bce09](https://github.com/macandy13/arkham-companion/commit/09bce09fed344510625dc00f509ce2851ee60702))
+* **web:** keep the exploration deck label clear of its neighbour while open ([#2532](https://github.com/macandy13/arkham-companion/issues/2532)) ([00887cb](https://github.com/macandy13/arkham-companion/commit/00887cb47caebce116a8f11a897c0b39607d8b45))
+* **web:** move anyway names any card effect that moves, a successful Explore too ([#2611](https://github.com/macandy13/arkham-companion/issues/2611)) ([6257548](https://github.com/macandy13/arkham-companion/commit/6257548086939649f23d0de462bec55e323bdad5))
+* **web:** say to start a turn when the act is advanced between turns ([#2599](https://github.com/macandy13/arkham-companion/issues/2599)) ([78a2125](https://github.com/macandy13/arkham-companion/commit/78a21257b8c4e5b84a1321e6b4ab198f07b5f4d8))
+* **web:** wrap the encounter deck label beside three decks on a tablet (MC8.10d) ([#2488](https://github.com/macandy13/arkham-companion/issues/2488)) ([a0cb9af](https://github.com/macandy13/arkham-companion/commit/a0cb9affad28c59127ab33dd77e50a7a9fd66916))
+
+
+### Refactoring
+
+* **web:** name the screen mode loop variable ([108b371](https://github.com/macandy13/arkham-companion/commit/108b3718f139530ab11b48cb99fd3fbd7bdb4620))
+
+
+### Documentation
+
+* plan story text, narration and music (MN) ([#2546](https://github.com/macandy13/arkham-companion/issues/2546)) ([2b772ab](https://github.com/macandy13/arkham-companion/commit/2b772ab9bb137f0dbe53378bab9b1d93ddce9d00))
+* **web:** say where the screen stays on ([fbcd924](https://github.com/macandy13/arkham-companion/commit/fbcd924047309e5d9c142c556c069eb0f05d2a44))
+
 ## [0.1.80](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.79...arkham-companion-v0.1.80) (2026-12-26)
 
 

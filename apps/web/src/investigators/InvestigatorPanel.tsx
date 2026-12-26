@@ -1,9 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  type AssetLimits,
   type BoardView,
-  type CardFaceView,
   type InvestigatorId,
   type InvestigatorView,
   type MapEnemyView,
@@ -19,7 +17,7 @@ import {
 } from '@arkham/carddata';
 import { InvestigatorFace, type InvestigatorFaceShape } from './InvestigatorFace';
 import { PlayArea } from './PlayArea';
-import { AllyRows } from './AllyRows';
+import { AllyRows, alliesOf } from './AllyRows';
 import { PutAssetDialog } from './PutAssetIntoPlay';
 import { ThreatArea } from './ThreatArea';
 import { TurnControls } from './TurnControls';
@@ -118,7 +116,7 @@ export function InvestigatorPanel({
   const [adding, setAdding] = useState(false);
   const section = useSwipedTo(focused, onShown);
   const inPlay = board.cardsIn({ kind: 'playArea', investigatorId: investigator.id });
-  const allies = inPlay.filter(hasLimits);
+  const allies = alliesOf(board, investigator.id);
   // The ally rows end in a + of their own; without an ally the whole card offers it.
   const canAddFirst =
     allies.length === 0 && (assets?.length ?? 0) > 0 && investigator.status === 'active';
@@ -292,7 +290,7 @@ export function InvestigatorPanel({
       <PlayArea
         board={board}
         investigator={investigator}
-        cards={inPlay.filter((card) => !hasLimits(card))}
+        cards={inPlay.filter((card) => card.limits === undefined)}
       />
       {adding && assets && (
         <PutAssetDialog
@@ -350,11 +348,6 @@ function useSwipedTo(focused: boolean, onShown: (() => void) | undefined) {
     return () => observer.disconnect();
   }, [carousel]);
   return section;
-}
-
-/** The card is an asset with health or sanity, which shows as an ally's row (`AllyRows`). */
-function hasLimits(card: CardFaceView): card is CardFaceView & { limits: AssetLimits } {
-  return card.limits !== undefined;
 }
 
 /** How much of a panel must be in view on the phone's row for it to take the focus. */
