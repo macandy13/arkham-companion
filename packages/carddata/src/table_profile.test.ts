@@ -30,6 +30,22 @@ describe('tableProfileOf', () => {
     ]);
   });
 
+  it('counts a card once when both its sides ask for the same target', () => {
+    const profile = tableProfileOf([
+      {
+        text: 'Search the encounter deck for a [[Cultist]] enemy.',
+        backText: 'Search the encounter deck for a [[Cultist]] enemy.',
+      },
+      { text: 'Search the encounter deck for Ghoul Priest.' },
+      { text: 'Search the encounter deck for Ghoul Priest.' },
+    ]);
+
+    expect(profile.searches).toEqual([
+      { kind: 'name', name: 'Ghoul Priest' },
+      { kind: 'trait', trait: 'Cultist', type: 'enemy' },
+    ]);
+  });
+
   it('asks for nothing when no card searches the encounter deck', () => {
     const profile = tableProfileOf([{ text: 'Investigate. You get +2 [intellect].' }, {}]);
 

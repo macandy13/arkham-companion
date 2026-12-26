@@ -17,15 +17,15 @@ import { TableProfileContext, useTableProfile, useTableProfileOf } from './table
 afterEach(cleanup);
 
 describe('useTableProfileOf', () => {
-  /** The catalog's texts: the study's front and the summoning ritual search for a Ghoul enemy. */
+  /** The catalog's texts: each card searches for something of its own. */
   const texts: Readonly<Record<string, CardTexts>> = {
     study: { text: 'Search the encounter deck for a [[Ghoul]] enemy and spawn it here.' },
-    summoning_ritual: { text: 'Search the encounter deck for a [[Ghoul]] enemy and draw it.' },
+    summoning_ritual: { text: 'Search the encounter deck for Ghoul Priest.' },
     whispering_cultist: { text: 'Search the encounter deck for a [[Cultist]] enemy.' },
   };
   const lookup = (code: CardCode) => texts[code];
 
-  it("reads the search targets from the texts of the game's cards, the most asked first", () => {
+  it("reads the search targets from the texts of the game's cards, in play and in the deck", () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(instanceId('study'), blankLocation('study'))
@@ -42,6 +42,7 @@ describe('useTableProfileOf', () => {
     expect(result.current.searches).toEqual([
       { kind: 'trait', trait: 'Ghoul', type: 'enemy' },
       { kind: 'trait', trait: 'Cultist', type: 'enemy' },
+      { kind: 'name', name: 'Ghoul Priest' },
     ]);
   });
 

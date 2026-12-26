@@ -1,4 +1,4 @@
-import { groupBy } from '@arkham/util';
+import { groupBy, uniqueBy } from '@arkham/util';
 import type { CardTexts } from './card_texts';
 import { searchFilterKey, searchFiltersOf, type SearchFilter } from './encounter_search';
 
@@ -19,11 +19,14 @@ export const EMPTY_TABLE_PROFILE: TableProfile = { searches: [] };
 /**
  * The table profile of a scenario from the texts of its cards (encounter cards, agendas, acts,
  * locations, both sides each): every search target its cards name, the one most cards ask for
- * first, ties in the order the cards come.
+ * first (a card counts once, whichever sides ask), ties in the order the cards come.
  */
 export function tableProfileOf(texts: readonly CardTexts[]): TableProfile {
   const found = texts.flatMap(({ text, backText }) =>
-    [text, backText].flatMap((side) => (side === undefined ? [] : searchFiltersOf(side))),
+    uniqueBy(
+      [text, backText].flatMap((side) => (side === undefined ? [] : searchFiltersOf(side))),
+      searchFilterKey,
+    ),
   );
   return {
     searches: groupBy(found, searchFilterKey)
