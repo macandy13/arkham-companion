@@ -1,8 +1,9 @@
-import { cardStats, resolveValue, type EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import type { PutAssetIntoPlay } from './commands';
 import type { AssetDefeated, AssetPutIntoPlay } from './events';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { newCardId } from './lookup';
+import { effectiveValue } from './modifiers';
 import { discardPileOf, isPlayerCardStats } from './player_cards';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
@@ -58,10 +59,9 @@ function defeatedBy(
   if (card.zone.kind !== 'playArea') return undefined;
   const stats = cardStats(ctx.cards, card.code);
   if (stats.typeCode !== 'asset') return undefined;
+  // The health the cards in play give it, per investigator for the scenario's player count, as an enemy's.
   const health =
-    stats.health === undefined
-      ? undefined
-      : resolveValue(stats.health, Object.keys(state.investigators).length);
+    stats.health === undefined ? undefined : effectiveValue(ctx, state, card, 'health');
   if (health !== undefined && (card.tokens.damage ?? 0) >= health) return 'damage';
   if (stats.sanity !== undefined && (card.tokens.horror ?? 0) >= stats.sanity) return 'horror';
   return undefined;
