@@ -469,6 +469,8 @@ export const appTexts = {
     unknownPlaces: 'Unknown Places',
     heretics: 'Heretics',
     cosmos: 'Cosmos',
+    potentialSacrifices: 'Potential sacrifices',
+    sacrificed: 'Underneath the agenda deck',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {

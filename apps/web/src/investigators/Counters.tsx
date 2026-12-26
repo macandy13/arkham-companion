@@ -279,7 +279,9 @@ function Stat({
 }) {
   const origin = { x: 0, y: 0 };
   const change = useCountChange(value);
-  const tap = useDoubleTap((counter) => onDoubleTap?.(counter));
+  // The bubble points at the counter's `<dd>`, not at the token tapped: a token is drawn anew on
+  // each change to replay its effect, which would leave the bubble pointing at nothing.
+  const tap = useDoubleTap((counter) => onDoubleTap?.(counter.closest('dd') ?? counter));
   const bubble = onDoubleTap ? { onClick: tap } : {};
   return (
     <div data-stat={kind}>

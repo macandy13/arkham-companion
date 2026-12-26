@@ -76,7 +76,8 @@ test('play a card and pay its cost', async ({ page, pictureOf }) => {
 });
 
 // Journey: change a counter on the investigator's card in place: a double tap on Roland Banks'
-// resources opens their − / + bubble, a step gains one, and a press beside it closes it.
+// resources opens their − / + bubble, a step gains one while the bubble stays on the counter for
+// the next step, and a press beside it closes it.
 test('gain a resource from the counter bubble', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Investigators' }));
   const roland = page.getByRole('region', { name: 'Roland Banks' });
@@ -93,6 +94,18 @@ test('gain a resource from the counter bubble', async ({ page, pictureOf }) => {
     await bubble.getByRole('button', { name: 'Gain a resource' }).click();
     await expect(bubble.getByRole('status')).toHaveText('6');
     await expect(resources).toHaveText('6');
+  });
+
+  await test.step('The bubble still stands over the resources, ready for the next step', async () => {
+    const bubble = await page
+      .getByRole('complementary', { name: 'Roland Banks · Resources' })
+      .boundingBox();
+    const token = await roland.getByRole('img', { name: '6', exact: true }).boundingBox();
+    if (!bubble || !token) throw new Error('the bubble or the resources are not on the screen');
+    const tokenCentre = token.x + token.width / 2;
+    expect(tokenCentre).toBeGreaterThanOrEqual(bubble.x);
+    expect(tokenCentre).toBeLessThanOrEqual(bubble.x + bubble.width);
+    expect(bubble.y + bubble.height).toBeLessThanOrEqual(token.y);
   });
 
   await test.step('Press beside the bubble to close it', async () => {

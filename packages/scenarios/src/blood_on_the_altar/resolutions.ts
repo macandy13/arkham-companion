@@ -4,6 +4,7 @@ import {
   thereAre,
   type CardCode,
   type ResolutionStep,
+  type ScenarioDeck,
   type ScenarioResolutions,
   type StoryValue,
 } from '@arkham/engine';
@@ -24,7 +25,7 @@ const yes: StoryValue = { kind: 'flag', value: true };
 const keyPrefix = 'scenario.bloodOnTheAltar.resolution';
 
 /** The cards that may end up underneath the agenda deck: every potential sacrifice. */
-const POSSIBLE_SACRIFICES: readonly CardCode[] = [
+const SACRIFICE_CANDIDATE_CODES: readonly CardCode[] = [
   ...KIDNAPPED_ALLIES.map(({ code }) => code),
   codes.zebulonWhateley,
   codes.earlSawyer,
@@ -36,13 +37,13 @@ const POSSIBLE_SACRIFICES: readonly CardCode[] = [
  * the potential sacrifices in `piles`. An ally of the players' own that Kidnapped! put there the
  * game doesn't hold, so the players record it and take the cards out of the decks by hand.
  */
-function recordTheSacrificed(piles: readonly (typeof SACRIFICED)[]): readonly ResolutionStep[] {
+function recordTheSacrificed(piles: readonly ScenarioDeck[]): readonly ResolutionStep[] {
   const zones = piles.map((pile) => scenarioDeck(pile));
   return [
     {
       kind: 'recordNames',
       key: story.sacrificedToYogSothoth,
-      names: POSSIBLE_SACRIFICES.map((code) => ({
+      names: SACRIFICE_CANDIDATE_CODES.map((code) => ({
         code,
         when: thereAre(eachInZone(zones, { code }), { min: 1 }),
       })),
