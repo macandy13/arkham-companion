@@ -74,6 +74,7 @@ import { returnToTheWitchingHourCardDefs } from './return_to_the_witching_hour/c
 import { returnToDeathsDoorstepCardDefs } from './return_to_at_deaths_doorstep/cards';
 import { returnToTheSecretNameCardDefs } from './return_to_the_secret_name/cards';
 import { returnToForTheGreaterGoodCardDefs } from './return_to_for_the_greater_good/cards';
+import { returnToInTheClutchesOfChaosCardDefs } from './return_to_in_the_clutches_of_chaos/cards';
 import { returnToUnionAndDisillusionCardDefs } from './return_to_union_and_disillusion/cards';
 import {
   NEW_HERETIC_SIDES,
@@ -507,6 +508,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheWagesOfSinCardDefs,
       ...returnToForTheGreaterGoodCardDefs,
       ...returnToUnionAndDisillusionCardDefs,
+      ...returnToInTheClutchesOfChaosCardDefs,
     ],
   },
   {
