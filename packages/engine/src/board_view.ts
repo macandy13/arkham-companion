@@ -577,8 +577,8 @@ export interface AgendaView {
   doomCounted: number;
   threshold?: number;
   /**
-   * Set when something else takes its doom (`CardStats.doomInstead`): In the Clutches of Chaos's
-   * agendas, where the mythos phase places breaches on random locations instead.
+   * Set when something else takes its doom (`CardStats.doomInstead`): The Chariot · VII
+   * (In the Clutches of Chaos), where the mythos phase places breaches on random locations instead.
    */
   doomInstead?: true;
   /** Which further agenda deck it tops (`DeckNumber`); absent for the first. */

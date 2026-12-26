@@ -9,6 +9,7 @@ import {
 import type { EngineContext } from './cards';
 import { isEnemyOnTable, locationOf } from './enemies';
 import type { Command, MarginTier, RequestDecision, ResolveDecision } from './commands';
+import type { AbilityEffect } from './abilities/types';
 import { isPoolToken } from './chaos_bag';
 import type {
   ChaosBagChanged,
@@ -240,7 +241,7 @@ export function dependsOnMargin(option: DecisionOption): boolean {
  * Whether `entries` (an option's commands, a token's effects) read the test's margin: one is a
  * `ForEachPoint` or `ByMargin`, which `applyMargin` fills in.
  */
-export function readsMargin(entries: readonly { readonly type: string }[]): boolean {
+export function readsMargin(entries: readonly (AnswerableCommand | AbilityEffect)[]): boolean {
   return entries.some((entry) => entry.type === 'ForEachPoint' || entry.type === 'ByMargin');
 }
 
