@@ -44,7 +44,14 @@ import type {
 import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
-import { createMap, layoutOf, locationAtCell, sameCell, type Edge, type GridCell } from './map';
+import {
+  createMap,
+  hasEmptySpace,
+  layoutOf,
+  locationAtCell,
+  type Edge,
+  type GridCell,
+} from './map';
 import { CommandRejected } from './rejection';
 import type { MapId } from './ids';
 import type { CardInstance, GameState } from './state';
@@ -141,11 +148,6 @@ export function handlePutLocationIntoPlay(
     investigatorId: card.exploredBy,
   };
   return [...placed, ...revealed, ...moves, ended];
-}
-
-/** True when cell `at` of map `mapId` holds empty space (`GameMap.emptySpace`). */
-function hasEmptySpace(state: GameState, mapId: MapId, at: GridCell): boolean {
-  return (state.board.maps[mapId]?.emptySpace ?? []).some((cell) => sameCell(cell, at));
 }
 
 function cellOccupied(mapId: MapId, { column, row }: GridCell): CommandRejected {
