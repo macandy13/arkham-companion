@@ -4,32 +4,32 @@ import { cardImagePath, fixed, trait } from '@arkham/engine';
 import { catalogSoakAssetCards, soakAssetCardStats } from './soakAssetCards';
 
 describe('soakAssetCardStats', () => {
-  it('gives the Guard Dog its health, sanity, traits and picture as a player asset', () => {
-    const guardDog = soakAssetCardStats({
-      code: toCardCode('01021'),
-      name: 'Guard Dog',
+  it('gives the Fake Hound ally its health, sanity, traits and picture as a player asset', () => {
+    const hound = soakAssetCardStats({
+      code: toCardCode('9021'),
+      name: 'Fake Hound',
       traits: ['Ally', 'Creature'],
       health: 3,
       sanity: 1,
       xp: 0,
-      imageSrc: '/bundles/cards/01021.png',
+      imageSrc: '/bundles/cards/9021.png',
     });
 
-    expect(guardDog).toEqual({
-      code: '01021',
-      name: 'Guard Dog',
+    expect(hound).toEqual({
+      code: '9021',
+      name: 'Fake Hound',
       typeCode: 'asset',
       traits: [trait('Ally'), trait('Creature')],
       health: fixed(3),
       sanity: 1,
-      imageSrc: cardImagePath('/bundles/cards/01021.png'),
+      imageSrc: cardImagePath('/bundles/cards/9021.png'),
     });
   });
 
-  it('gives the Bulletproof Vest health and no sanity', () => {
+  it('gives the Fake Vest health and no sanity', () => {
     const vest = soakAssetCardStats({
-      code: toCardCode('01094'),
-      name: 'Bulletproof Vest',
+      code: toCardCode('9094'),
+      name: 'Fake Vest',
       traits: ['Item', 'Armor'],
       health: 4,
       xp: 3,
