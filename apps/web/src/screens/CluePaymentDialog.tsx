@@ -145,7 +145,8 @@ function CluePaymentDialog({
  * without (`required` undefined) or with no split to choose (`offersClueSplit`) at once, with the
  * engine's split; else after the players split it in the `CluePaymentDialog` beside the card
  * `cardId` the cost is paid for, which `dialog` renders while it is open. `take` gets the
- * split (none for the engine's).
+ * split (none for the engine's). The split starts with `first` paying all they can: the
+ * investigator whose turn it is, or whoever a decision asks (the lead, for an act spent at once).
  */
 export function useCluePayment(board: BoardView): {
   dialog: ReactNode;
@@ -153,6 +154,7 @@ export function useCluePayment(board: BoardView): {
     required: number | undefined,
     cardId: InstanceId,
     take: (spend?: readonly ClueSpend[]) => void,
+    first?: InvestigatorId,
   ) => void;
 } {
   const [asked, setAsked] = useState<{
@@ -165,8 +167,8 @@ export function useCluePayment(board: BoardView): {
     required: number | undefined,
     cardId: InstanceId,
     take: (spend?: readonly ClueSpend[]) => void,
+    first = board.turn,
   ) => {
-    const first = board.turn;
     const payers =
       required === undefined || first === undefined
         ? []

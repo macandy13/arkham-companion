@@ -21,6 +21,7 @@ import {
   isActiveInvestigator,
   playerOrder,
   requireInvestigator,
+  maySpendClues,
 } from '../investigators';
 import {
   cardsInZones,
@@ -81,7 +82,6 @@ import {
   you,
 } from './dsl';
 import { heldTokens } from '../tokens';
-import { isRestrictedFor } from '../restrictions';
 
 /**
  * The effects of the abilities the card `opened` names has in its window, as
@@ -1079,7 +1079,7 @@ function eachId(
               inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
             (engagedId === undefined || inv.id === engagedId) &&
             (controllerId === undefined || inv.id === controllerId) &&
-            (!each.maySpendClues || !isRestrictedFor(ctx, state, inv.id, 'spend', 'clues')) &&
+            (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
             (measuring === undefined ||
               inRange(
                 investigatorMeasure(ctx, state, inv, measuring.stat),

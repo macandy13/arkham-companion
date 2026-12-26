@@ -1015,6 +1015,26 @@ describe('an act the investigators must advance as soon as they hold its clues (
     ]).toEqual(['second_act', { alice: 1, bob: 1 }]);
   });
 
+  it('waits as alice gains 1 while bob, beside her with 1, may not spend clues', () => {
+    const curse = instanceId('curse');
+    const table = PlayTable.start(
+      firstActAtOnce({ alice: 0, bob: 1 }).withCard(
+        curse,
+        blankTreachery('curse', {
+          restrictions: [{ cannot: ['spend'], what: 'clues', of: 'threatArea' }],
+        }),
+        threatAreaOf(bob),
+      ),
+    );
+
+    table.play(gainClues(1, alice));
+
+    expect([
+      table.board.act?.name,
+      { alice: tokensOf(table.state, alice).clue, bob: tokensOf(table.state, bob).clue },
+    ]).toEqual(['first_act', { alice: 1, bob: 1 }]);
+  });
+
   it('waits while alice and bob hold 1 of the 2 clues between them', () => {
     const table = PlayTable.start(firstActAtOnce({ alice: 0, bob: 0 }));
 

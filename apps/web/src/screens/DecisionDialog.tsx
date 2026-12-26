@@ -188,7 +188,8 @@ function AnswerPage({
     const required = decision.splitsClues?.[option];
     const act = board.act;
     if (required === undefined || act === undefined) send(option);
-    else cluePayment.pay(required, act.id, (spend) => send(option, spend));
+    else
+      cluePayment.pay(required, act.id, (spend) => send(option, spend), decision.for ?? board.lead);
   };
 
   const actor = actorOf(board, decision);
