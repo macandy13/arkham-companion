@@ -189,7 +189,10 @@ function AnswerPage({
     nextPicks[option] ?? decision.followUps?.[option]?.options[0];
   const cluePayment = useCluePayment(board);
   const [placing, setPlacing] = useState<string>();
-  const send = (option: string, spend?: readonly ClueSpend[], placed?: WoundPlacement) => {
+  const send = (
+    option: string,
+    { spend, placed }: { spend?: readonly ClueSpend[]; placed?: WoundPlacement } = {},
+  ) => {
     const next = nextPicked(option);
     const amounts = countsOf(counts[option]);
     void actions.answer(
@@ -226,7 +229,12 @@ function AnswerPage({
     const act = board.act;
     if (required === undefined || act === undefined) send(option);
     else
-      cluePayment.pay(required, act.id, (spend) => send(option, spend), decision.for ?? board.lead);
+      cluePayment.pay(
+        required,
+        act.id,
+        (spend) => send(option, spend === undefined ? {} : { spend }),
+        decision.for ?? board.lead,
+      );
   };
 
   const actor = actorOf(board, decision);
@@ -249,7 +257,7 @@ function AnswerPage({
           card={decision.card?.id}
           onPlaced={(placed) => {
             setPlacing(undefined);
-            send(placing, undefined, placed);
+            send(placing, { placed });
           }}
           onClose={() => setPlacing(undefined)}
         />

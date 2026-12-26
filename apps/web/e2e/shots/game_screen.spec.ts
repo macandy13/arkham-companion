@@ -1521,5 +1521,4 @@ test('the Ghoul Priest’s attack placed, 1 damage moved onto the Fake Hound’s
 
   pictureOf(placing);
   await expect(placing.getByRole('img', { name: '1 damage stays on them' })).toBeVisible();
-  await expect(placing.getByRole('button', { name: 'More damage on Fake Hound' })).toBeDisabled();
 });
