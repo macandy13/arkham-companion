@@ -28,7 +28,7 @@ const roland: CampaignInvestigator = {
   supplies: { [rope]: 1 },
 };
 
-describe('AdjustInvestigatorDialog', () => {
+describe('AdjustInvestigatorDialog (Roland: health 9, sanity 5, 4 mental trauma, 4 XP earned, 1 spent, carries a rope)', () => {
   beforeAll(async () => {
     await initI18n('en');
   });

@@ -141,6 +141,24 @@ describe('correctionCommands (Roland: health 9, sanity 5; 4 XP earned, 1 spent; 
     });
   });
 
+  it('leaves Roland killed when the trauma that killed him is lowered by hand', () => {
+    const killed = startedCampaign(
+      { investigators: [roland.code] },
+      { type: 'AddTrauma', code: roland.code, kind: 'physical', amount: 9 },
+    );
+    const fallen = findInvestigator(killed, roland.code)!;
+    const wanted = { xpEarned: 0, xpSpent: 0, physicalTrauma: 8, mentalTrauma: 0, supplies: {} };
+    const corrected = executeCommands(
+      campaignContext,
+      killed,
+      correctionCommands(fallen, wanted),
+    ).log;
+    expect(findInvestigator(corrected, roland.code)).toMatchObject({
+      fate: 'killed',
+      physicalTrauma: 8,
+    });
+  });
+
   it('corrects the trauma of a killed Roland without AddTrauma, which only a living one takes', () => {
     const killed = startedCampaign(
       { investigators: [roland.code] },
