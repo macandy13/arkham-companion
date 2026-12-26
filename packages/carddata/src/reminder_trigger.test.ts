@@ -241,4 +241,10 @@ describe('reminderTriggerOf', () => {
   ])('waits for nothing in $case', ({ name, text }) => {
     expect(reminderTriggerOf(text, name)).toBeUndefined();
   });
+
+  it('waits for nothing in the location of this enemy, another card, also without a name', () => {
+    expect(
+      reminderTriggerOf("<b>Forced</b> - After you enter this enemy's location: Take 1 horror."),
+    ).toBeUndefined();
+  });
 });

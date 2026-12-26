@@ -148,12 +148,13 @@ const TIMINGS: readonly Timing[] = [
  */
 function selfWords(name: string | undefined): string {
   const own = String.raw`this (?:location|enemy|agenda|act|card|story card)|it`;
-  if (name === undefined) return String.raw`(?:${own})\b`;
+  const whole = String.raw`(?![\w']| of\b)`;
+  if (name === undefined) return `(?:${own})${whole}`;
   const escaped = name
     .toLowerCase()
     .replaceAll('’', "'")
     .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return String.raw`(?:${own}|(?:the )?${escaped})(?![\w']| of\b)`;
+  return `(?:${own}|(?:the )?${escaped})${whole}`;
 }
 
 /**
