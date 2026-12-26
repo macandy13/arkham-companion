@@ -94,6 +94,7 @@ describe('attacks of opportunity', () => {
               },
             ],
             amounts: { damage: { default: 1, min: 0 }, horror: { default: 2, min: 0 } },
+            assignsWounds: true,
           },
           { id: 'skip', label: 'decision.doesNotProvoke', commands: [] },
         ],

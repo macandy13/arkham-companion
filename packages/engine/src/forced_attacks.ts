@@ -110,6 +110,7 @@ function attackOptions(
         label: 'decision.attack',
         commands: [deal],
         amounts: amounts(damage, horror),
+        assignsWounds: true,
       },
     ];
   return [
@@ -121,12 +122,14 @@ function attackOptions(
         deal,
       ],
       amounts: amounts(damage, horror),
+      assignsWounds: true,
     },
     {
       id: 'attackHandEmpty',
       label: 'decision.attackHandEmpty',
       commands: [deal],
       amounts: amounts(damage + discard.damage, horror + discard.horror),
+      assignsWounds: true,
     },
   ];
 }

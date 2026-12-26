@@ -80,6 +80,7 @@ function attackOnAlice(kind: 'retaliate' | 'alert', skipLabel: string) {
           },
         ],
         amounts: { damage: { default: 1, min: 0 }, horror: { default: 2, min: 0 } },
+        assignsWounds: true,
       },
       { id: 'skip', label: skipLabel, commands: [] },
     ],

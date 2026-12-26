@@ -691,6 +691,12 @@ export interface DecisionView extends ChoiceView {
    */
   splitsClues?: Readonly<Record<string, number>>;
   /**
+   * The options, by name, whose damage and horror the investigator may assign to their assets
+   * (`DecisionOption.assignsWounds`: an attack, a card's wounds): the screen asks where each goes
+   * once they control an asset with health or sanity, and answers with `ResolveDecision.assets`.
+   */
+  assignsWounds?: readonly string[];
+  /**
    * By option name, the choice that option asks right after it is picked (`followUpChoice`: a
    * failed test's "you must either …"), so the dialog offers it under the option.
    */
@@ -2255,6 +2261,10 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...(decision.skillTest?.action === undefined ? {} : { action: decision.skillTest.action }),
     ...withAsksMargin(ctx, state, decision),
     ...withClueSplits(state, decision),
+    ...listIfAny(
+      'assignsWounds',
+      decision.options.filter((option) => option.assignsWounds).map(optionName),
+    ),
     ...choiceView(decision),
     ...(Object.keys(followUps).length > 0 ? { followUps } : {}),
     ...recordIfAny('locations', locations),
