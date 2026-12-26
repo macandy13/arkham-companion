@@ -593,7 +593,7 @@ export const theForgottenAge: CampaignDefinition = {
       { kind: 'tally', record: story.pathsKnown },
       { kind: 'nameList', record: story.theJungleWatches },
     ],
-    supplies: true,
+    supplies: Object.values(supplies),
   },
 };
 

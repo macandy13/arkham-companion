@@ -1,15 +1,18 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   campaign,
   tokenCounts,
   type CampaignLog,
   type CrossableEntry,
+  type LogSection,
   type LogSheet,
   type StoryValue,
 } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import type { CampaignEntry } from '../scenarios/scenarioCatalog';
 import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
+import { LogSectionPicker } from './LogSectionPicker';
 import { Tally } from './Tally';
 
 /**
@@ -21,14 +24,27 @@ import { Tally } from './Tally';
 export function CampaignSheets({
   log,
   entry,
+  onWrite,
+  busy = false,
 }: {
   readonly log: CampaignLog;
   readonly entry: CampaignEntry;
+  /** Writes a story record of the log (`CampaignNotes`); without it the notes only read. */
+  readonly onWrite?: WriteNote;
+  /** A write is under way: the notes' buttons wait for it, so two taps never count the same total. */
+  readonly busy?: boolean;
 }) {
   const { notes, sheets } = entry.definition.log;
   return (
     <>
-      <CampaignNotes log={log} records={notes} storyKey={entry.storyKey} />
+      <CampaignNotes
+        log={log}
+        records={notes}
+        storyKey={entry.storyKey}
+        sheets={sheets}
+        onWrite={onWrite}
+        busy={busy}
+      />
       {sheets.map((sheet) => (
         <Sheet key={sheet.record} sheet={sheet} log={log} storyKey={entry.storyKey} />
       ))}
@@ -49,16 +65,27 @@ export function flagNoteKey(storyKey: string, record: string, value: boolean): s
 
 /**
  * The notes the log holds in `records`, each in the players' words, then the lines and tallies the
- * players wrote themselves during a game (`campaign.handWrittenRecords`, MH.7e).
+ * players wrote themselves (`campaign.handWrittenRecords`), during a game (MH.7e) or here. With
+ * `onWrite` the players keep their own entries on the page too (MF.9b): a ruled line under the
+ * notes writes a line or starts a tally at 1 (`campaign.handWrittenRecord`), as a card's "record
+ * in your campaign log" between scenarios asks; each hand-written line has a strike-out and each
+ * tally − / +. The players add to the campaign's sheets but never change what a resolution wrote.
  */
 function CampaignNotes({
   log,
   records,
   storyKey,
+  sheets,
+  onWrite,
+  busy,
 }: {
   readonly log: CampaignLog;
   readonly records: readonly string[];
   readonly storyKey: string;
+  /** The campaign's own sheets, which the note line can also write into. */
+  readonly sheets: readonly LogSheet[];
+  readonly onWrite?: WriteNote;
+  readonly busy: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const lines = records.flatMap((record) => {
@@ -67,28 +94,181 @@ function CampaignNotes({
     const key = flagNoteKey(storyKey, record, value.value);
     return i18n.exists(key) ? [{ record, text: t(key) }] : [];
   });
-  const handWritten = campaign.handWrittenRecords(log).flatMap(({ key, text, value }) => {
-    switch (value.kind) {
-      case 'count':
-        return [{ record: key, text: t('campaignLog.tally', { text, count: value.value }) }];
-      case 'flag':
-        return value.value ? [{ record: key, text }] : [];
-      case 'list':
-      case 'crossableList':
-        return [];
-      default:
-        return assertNever(value);
-    }
-  });
+  const handWritten = campaign.handWrittenRecords(log);
   return (
     <section id="campaign-notes" aria-labelledby="campaign-notes-title">
       <h2 id="campaign-notes-title">{t('campaignLog.notes')}</h2>
       <ul>
-        {[...lines, ...handWritten].map(({ record, text }) => (
+        {lines.map(({ record, text }) => (
           <li key={record}>{text}</li>
         ))}
+        {handWritten.map(({ key, text, value }) => (
+          <HandWrittenNote
+            key={key}
+            record={key}
+            text={text}
+            value={value}
+            onWrite={onWrite}
+            busy={busy}
+          />
+        ))}
       </ul>
+      {onWrite && (
+        <NewNote log={log} sheets={sheets} storyKey={storyKey} onWrite={onWrite} busy={busy} />
+      )}
     </section>
+  );
+}
+
+/**
+ * Writes `value` under the story record `key` of the log (a `RecordStory`, one undo step); settles
+ * once written, and rejects when the log refused it.
+ */
+type WriteNote = (key: string, value: StoryValue) => Promise<void>;
+
+/**
+ * One line or tally the players wrote themselves: a line while its flag is set, with a strike-out,
+ * and a tally with its count and − / +, both only with `onWrite`.
+ */
+function HandWrittenNote({
+  record,
+  text,
+  value,
+  onWrite,
+  busy,
+}: {
+  readonly record: string;
+  readonly text: string;
+  readonly value: StoryValue;
+  readonly onWrite: WriteNote | undefined;
+  readonly busy: boolean;
+}) {
+  const { t } = useTranslation();
+  switch (value.kind) {
+    case 'flag':
+      return value.value ? (
+        <li>
+          {text}
+          {onWrite && (
+            <button
+              type="button"
+              data-icon="delete"
+              aria-label={t('header.strikeOut', { line: text })}
+              disabled={busy}
+              onClick={() => onWrite(record, { kind: 'flag', value: false })}
+            />
+          )}
+        </li>
+      ) : null;
+    case 'count':
+      return (
+        <li>
+          {t('campaignLog.tally', { text, count: value.value })}
+          {onWrite && (
+            <>
+              <button
+                type="button"
+                aria-label={t('header.lowerCounter', { name: text })}
+                disabled={busy || value.value === 0}
+                onClick={() => onWrite(record, { kind: 'count', value: value.value - 1 })}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                aria-label={t('header.raiseCounter', { name: text })}
+                disabled={busy}
+                onClick={() => onWrite(record, { kind: 'count', value: value.value + 1 })}
+              >
+                +
+              </button>
+            </>
+          )}
+        </li>
+      );
+    case 'list':
+    case 'crossableList':
+      // The players write lines and tallies only; a list stays the campaign's own record.
+      return null;
+    default:
+      return assertNever(value);
+  }
+}
+
+/**
+ * The ruled line under the campaign notes: "Write in" picks the section (`LogSectionPicker`), the
+ * notes or one of the campaign's sheets, and Write puts the words there (`campaign.sectionEntry`:
+ * a line, a name on a list, a mark on a tally). In the notes, Tally starts a tally of that name at
+ * 1 instead. What the log already holds writes nothing; a struck-out line comes back.
+ */
+function NewNote({
+  log,
+  sheets,
+  storyKey,
+  onWrite,
+  busy,
+}: {
+  readonly log: CampaignLog;
+  readonly sheets: readonly LogSheet[];
+  readonly storyKey: string;
+  readonly onWrite: WriteNote;
+  readonly busy: boolean;
+}) {
+  const { t } = useTranslation();
+  const [words, setWords] = useState('');
+  const [section, setSection] = useState<LogSection>({ kind: 'notes' });
+  const entry = busy ? undefined : campaign.sectionEntry(log, section, words);
+  const tallyKey = campaign.handWrittenRecord(words);
+  const canTally =
+    !busy && section.kind === 'notes' && words.trim() !== '' && log.story[tallyKey] === undefined;
+  // The words stay on the line until the log took them, so a refused write loses nothing.
+  const write = (key: string, value: StoryValue) =>
+    void onWrite(key, value).then(
+      () => setWords(''),
+      (error: unknown) => console.warn('The entry could not be written into the log.', error),
+    );
+  return (
+    <form
+      aria-label={t('campaignLog.newEntry')}
+      onSubmit={(event) => {
+        // Enter on the line writes it, as Write does; Write is a plain button, since the log
+        // page's one brass action is setting the next scenario up.
+        event.preventDefault();
+        if (entry) write(entry.key, entry.value);
+      }}
+    >
+      <input
+        type="text"
+        aria-label={t('campaignLog.newEntry')}
+        placeholder={t('campaignLog.newEntryHint')}
+        value={words}
+        onChange={(event) => setWords(event.currentTarget.value)}
+      />
+      {sheets.length > 0 && (
+        <LogSectionPicker
+          sheets={sheets}
+          storyKey={storyKey}
+          section={section}
+          onSection={setSection}
+        />
+      )}
+      <button
+        type="button"
+        disabled={entry === undefined}
+        onClick={() => entry && write(entry.key, entry.value)}
+      >
+        {t('campaignLog.write')}
+      </button>
+      {section.kind === 'notes' && (
+        <button
+          type="button"
+          disabled={!canTally}
+          onClick={() => write(tallyKey, { kind: 'count', value: 1 })}
+        >
+          {t('campaignLog.startTally')}
+        </button>
+      )}
+    </form>
   );
 }
 
