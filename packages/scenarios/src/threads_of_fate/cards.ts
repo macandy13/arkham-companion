@@ -451,6 +451,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [{ name: 'peril' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '04145',
@@ -458,6 +459,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     traits: ['Mystery'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: true },
   }),
   build.treachery({
     code: '04146',
@@ -465,6 +467,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   {
     ...storyAsset(codes.ichtaca, 'Ichtaca', ['Ally', 'Eztli', 'Wayfarer']),

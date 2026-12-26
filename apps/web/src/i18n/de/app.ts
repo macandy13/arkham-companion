@@ -1013,6 +1013,8 @@ export const appTexts = {
   moveTo: {
     caption: 'Bewegen',
     discardCaption: 'Ablegen',
+    threatAreaCaption: 'Bedrohung',
+    locationCaption: 'Anlegen',
     ways: '{{card}} legen nach …',
     discard: '{{card}} ablegen',
     deck: {

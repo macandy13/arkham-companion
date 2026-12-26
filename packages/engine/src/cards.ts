@@ -364,6 +364,25 @@ export interface CardStats {
    * spawns as any other and its abilities are played by hand.
    */
   byHand?: true;
+  /**
+   * Where a drawn treachery the game runs no rules of (`byHand`) usually goes, read from its
+   * printed text when it is entered (carddata's `entersThreatArea`, `attachesToLocation`, held to
+   * ArkhamDB by the scenarios' check): its by-hand page offers each place as one tap.
+   */
+  usualPlaces?: UsualPlaces;
+}
+
+/**
+ * The places a drawn card's by-hand page offers as one tap each (`CardStats.usualPlaces`): `true`
+ * where its text puts it there, `false` where it doesn't, so the page hides that tap. A place left
+ * out, as on a card nobody read yet (a player weakness from the catalog), is offered, since a tap
+ * there costs nothing to undo while a missing one means a hunt through Move to….
+ */
+export interface UsualPlaces {
+  /** Into the drawer's threat area ("Put X into play in your threat area"). */
+  threatArea?: boolean;
+  /** Attached to a location, which the players then tap on the map ("Attach to your location"). */
+  location?: boolean;
 }
 
 /**

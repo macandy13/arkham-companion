@@ -1002,6 +1002,8 @@ export const appTexts = {
   moveTo: {
     caption: 'Move',
     discardCaption: 'Discard',
+    threatAreaCaption: 'Threat area',
+    locationCaption: 'Attach',
     ways: 'Move {{card}} to…',
     discard: 'Discard {{card}}',
     deck: {

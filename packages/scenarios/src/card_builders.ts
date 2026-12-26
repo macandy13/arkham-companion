@@ -25,6 +25,7 @@ import {
   type ScaledValue,
   type SkillName,
   type Trait,
+  type UsualPlaces,
 } from '@arkham/engine';
 
 /**
@@ -391,6 +392,11 @@ export interface TreacheryOptions {
    * for the players to do it by hand. Dropped once its abilities are written.
    */
   byHand?: true;
+  /**
+   * With `byHand`: where its text puts it (`CardStats.usualPlaces`), each place read from the
+   * printed text and held to ArkhamDB's (`arkhamdb_check.test.ts`).
+   */
+  usualPlaces?: UsualPlaces;
 }
 
 /** Card stats for a hand-entered treachery, with its front picture. */
@@ -410,6 +416,7 @@ function treachery({
   keywordGrants,
   blanksLocation,
   byHand,
+  usualPlaces,
   pictures,
 }: TreacheryOptions): CardStats {
   return {
@@ -430,6 +437,7 @@ function treachery({
     ...(keywordGrants ? { keywordGrants } : {}),
     ...(blanksLocation ? { blanksLocation } : {}),
     ...(byHand ? { byHand } : {}),
+    ...(usualPlaces ? { usualPlaces } : {}),
   };
 }
 

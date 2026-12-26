@@ -181,7 +181,11 @@ export function GameScreen({
   const onPicking = (to: boolean) => {
     setPickingFor(to ? pending : undefined);
     setRaisedFor(to ? undefined : pending);
+    // Raising the dialog gives up a pick its page started (a drawn treachery's Attach).
+    if (!to && open.picking !== undefined) store.getState().cancelPick();
   };
+  // Any pick on the map lowers the decision's dialog, so the map shows the locations to tap.
+  const dialogPicking = picking || open.picking !== undefined;
   const pickable = mover
     ? moveByCardTargets(board, mover.id)
     : attaching
@@ -209,7 +213,7 @@ export function GameScreen({
   const host = {
     decision: decision && pending !== undefined ? { view: decision, id: pending } : undefined,
     setHosted,
-    picking,
+    picking: dialogPicking,
     onPicking,
   };
 
@@ -372,7 +376,7 @@ export function GameScreen({
                   board={board}
                   decision={decision}
                   justDrawn={justDrawn && decision.card?.id === board.resolving?.id}
-                  picking={picking}
+                  picking={dialogPicking}
                   onPicking={onPicking}
                 />
               )}

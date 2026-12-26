@@ -238,7 +238,8 @@ test('draw a weakness enemy from the deck', async ({ page, pictureOf }) => {
 
 // Journey: an investigator draws a weakness treachery the app runs no rules of: it waits on its
 // by-hand page with its text, the players keep its lasting part in view as a reminder on Fake
-// Seeker, and the page stays open until they tap Done. It ends on that page.
+// Seeker, put it into his threat area with one tap, and the page stays open until they tap Done.
+// It ends on that page.
 test('do a drawn weakness treachery by hand', async ({ page }) => {
   const seeker = page.getByRole('region', { name: 'Fake Seeker' });
   const byHand = page.getByRole('dialog', { name: 'Do Fake Paranoia by hand' });
@@ -269,6 +270,13 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
   await test.step('The page waits for Done, Fake Seeker carries the reminder', async () => {
     await expect(byHand.getByRole('button', { name: 'Done' })).toBeVisible();
     await expect(seeker.getByRole('img', { name: /reminder/ })).toBeVisible();
+  });
+
+  await test.step('One tap puts it into Fake Seeker’s threat area', async () => {
+    await byHand.getByRole('button', { name: "Into Fake Seeker's threat area" }).click();
+    await expect(
+      seeker.getByRole('list', { name: 'Threat area' }).getByText('Fake Paranoia'),
+    ).toBeVisible();
   });
 });
 

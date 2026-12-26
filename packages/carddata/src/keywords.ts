@@ -48,10 +48,17 @@ const DETAIL_KEYWORD_NAME = /^(patrol|prey|spawn)/i;
 const DASHES = '-–—';
 const PUT_WORD = /\b(?:put|place)s?\b/i;
 const ADD_WORD = /\badds?\b/i;
+const INDEFINITE_OBJECT = /^\s+an?\s/i;
 // Global so that `lastIndex` makes the search start after the put/place word
 // while `\b` still sees the characters before it.
-const THREAT_AREA_PHRASE = /\bin your threat area\b/gi;
-const TO_THREAT_AREA_PHRASE = /\bto your threat area\b/gi;
+// "any investigator's" for a card that may go to another's threat area (Psychopomp's Song).
+const THREAT_AREA_PHRASE = /\bin (?:your|any investigator's) threat area\b/gi;
+const TO_THREAT_AREA_PHRASE = /\bto (?:your|any investigator's) threat area\b/gi;
+const ATTACH_WORD = /\battach(?:es)?\b/i;
+const TO_WORD = /\bto\b/gi;
+// Where the attach's target ends: "Attach X to your location and test [agility] (3)."
+const TARGET_END = /[,;(]|\band\b/i;
+const LOCATION_WORD = /\blocation\b/i;
 
 /**
  * The keywords of a card, read from the ArkhamDB rules text. ArkhamDB prints
@@ -85,6 +92,29 @@ export function entersThreatArea(text: string | undefined): boolean {
 }
 
 /**
+ * Whether the text attaches the card to a location ("Attach to your location", "attach X to the
+ * nearest location without …"): a sentence whose "attach … to" names a location, so a drawn
+ * treachery the game runs no rules of offers Attach (`CardStats.usualPlaces`). One naming an
+ * enemy, an asset or the agenda doesn't count, nor one naming a location by its title alone
+ * ("attach X to Oceiros Marsh"), which the players attach by Move to….
+ */
+export function attachesToLocation(text: string | undefined): boolean {
+  return plainLines(text ?? '')
+    .join(' ')
+    .split('.')
+    .some((sentence) => {
+      const attach = ATTACH_WORD.exec(sentence);
+      if (!attach) return false;
+      TO_WORD.lastIndex = attach.index + attach[0].length;
+      const to = TO_WORD.exec(sentence);
+      if (!to) return false;
+      const target = sentence.slice(to.index + to[0].length);
+      const end = TARGET_END.exec(target);
+      return LOCATION_WORD.test(end ? target.slice(0, end.index) : target);
+    });
+}
+
+/**
  * Whether one sentence has "in your threat area" after a put/place word, or
  * "to your threat area" after "add". Sentence-wise and by two plain searches instead of one regex with a gap
  * (`put … [^.]* … in your threat area`), which backtracks quadratically on
@@ -92,9 +122,18 @@ export function entersThreatArea(text: string | undefined): boolean {
  */
 function putsIntoThreatArea(sentence: string): boolean {
   return (
-    followedBy(sentence, PUT_WORD, THREAT_AREA_PHRASE) ||
+    (followedBy(sentence, PUT_WORD, THREAT_AREA_PHRASE) && !putsAnotherCard(sentence)) ||
     followedBy(sentence, ADD_WORD, TO_THREAT_AREA_PHRASE)
   );
+}
+
+/**
+ * Whether the put/place word's object is another card, named with "a" or "an" ("put a set-aside
+ * Poisoned weakness into play in your threat area", Snake Bite), not the card itself.
+ */
+function putsAnotherCard(sentence: string): boolean {
+  const found = PUT_WORD.exec(sentence);
+  return found !== null && INDEFINITE_OBJECT.test(sentence.slice(found.index + found[0].length));
 }
 
 /** Whether `sentence` has `phrase` (a global regex) somewhere after the first `word`. */

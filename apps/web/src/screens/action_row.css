@@ -406,6 +406,39 @@
   mask-image: url('./icons/delete.svg');
 }
 
+/* A drawn treachery's usual moves on its by-hand page (ByHandPage). */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='threatArea']::before {
+  mask-image: url('./icons/threat_area.svg');
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='attach']::before {
+  mask-image: url('./icons/attach.svg');
+}
+
 #board
   :is(
     :is(

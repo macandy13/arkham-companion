@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normaliseCard } from './schema';
-import { entersThreatArea, parseKeywords } from './keywords';
+import { attachesToLocation, entersThreatArea, parseKeywords } from './keywords';
 
 // Hand-written fake texts in ArkhamDB's markup – never real card text.
 describe('parseKeywords', () => {
@@ -230,5 +230,38 @@ describe('normaliseCard keywords', () => {
 
     expect(card.keywords).toEqual([]);
     expect(card.entersThreatArea).toBe(false);
+  });
+});
+
+describe('entersThreatArea for another card', () => {
+  it('is false when the text puts a set-aside card into the threat area', () => {
+    expect(
+      entersThreatArea('Revelation - Put a set-aside Fake weakness into play in your threat area.'),
+    ).toBe(false);
+  });
+});
+
+describe('entersThreatArea for any investigator', () => {
+  it("is true when the text adds the card to any investigator's threat area", () => {
+    expect(entersThreatArea("Revelation - Add Fake to any investigator's threat area.")).toBe(true);
+  });
+});
+
+describe('attachesToLocation', () => {
+  it.each([
+    ['Revelation - Attach to your location.', true],
+    [
+      'Revelation - Take 1 horror and attach Fake to the nearest location without a copy of Fake.',
+      true,
+    ],
+    ['Revelation - Attach Fake to your location and test [agility] (3).', true],
+    ['<b>Revelation</b> - Attach Fake to a [[Bayou]] location.', true],
+    ['Revelation - Attach Fake to the nearest [[Monster]] enemy.', false],
+    ['Revelation - Attach Fake to a non-permanent asset you control.', false],
+    ['Revelation - Attach Fake to the current agenda.', false],
+    ['Attached location gets +2 shroud.', false],
+    ['Revelation - Put Fake into play in your threat area. Its location is haunted.', false],
+  ])('reads %j as %s', (text, expected) => {
+    expect(attachesToLocation(text)).toBe(expected);
   });
 });
