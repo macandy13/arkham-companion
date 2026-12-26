@@ -31,15 +31,20 @@ const PLACED =
  * (ArkhamDB markup), like `searchFiltersOf`.
  */
 export function placedTokensOf(text: string): TokenPlacement[] {
-  return [...stripMarkup(text).matchAll(PLACED)].map(([, token = '', on = '']) => ({
-    token: tokenOf(token.toLowerCase()),
-    on: on.toLowerCase().startsWith('enem') ? 'enemy' : 'location',
-  }));
+  return [...stripMarkup(text).matchAll(PLACED)].flatMap(([, word = '', on = '']) => {
+    const token = TOKEN_WORDS[word.toLowerCase()];
+    if (token === undefined) return [];
+    return [{ token, on: on.toLowerCase().startsWith('enem') ? 'enemy' : 'location' }];
+  });
 }
 
-/** The token a word of the text names, singular or plural. */
-function tokenOf(word: string): PlacedToken {
-  if (word.startsWith('clue')) return 'clue';
-  if (word.startsWith('resource')) return 'resource';
-  return word === 'doom' ? 'doom' : word === 'damage' ? 'damage' : 'horror';
-}
+/** The token each word of `PLACED` names, singular or plural. */
+const TOKEN_WORDS: Readonly<Record<string, PlacedToken>> = {
+  clue: 'clue',
+  clues: 'clue',
+  doom: 'doom',
+  resource: 'resource',
+  resources: 'resource',
+  damage: 'damage',
+  horror: 'horror',
+};
