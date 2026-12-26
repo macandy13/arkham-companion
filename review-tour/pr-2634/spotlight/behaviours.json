@@ -1,32 +1,34 @@
 {
-  "head": "6d7133150fd0779784423cd3c9d6ab634039c00f",
+  "head": "e5e9d15aeb01984d325cc7c089adc4322d93fbcc",
   "behaviours": [
     {
       "texts": [
         "Page {{page}} of {{of}}",
         "Done by the app",
-        "Done"
+        "Continue"
       ],
-      "test": "game_screen.spec.ts › the upkeep's second page, the jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8",
+      "test": "play_header.spec.ts › play two rounds and reload in the middle of the mythos phase",
       "tablet": {
-        "after": "after-spotlight-5270e11b7df01d3e6458-96bcb94ae28cedc8da5d-0-end.png"
+        "before": "before-spotlight-61e7ecae7e410513c2ab-0f927ed4bf5833895a5c-0-17.png",
+        "after": "after-spotlight-61e7ecae7e410513c2ab-0f927ed4bf5833895a5c-0-17.png"
       },
       "phone": {
-        "after": "after-spotlight-phone-5270e11b7df01d3e6458-d6de74cb744bd296646f-0-end.png"
+        "before": "before-spotlight-phone-61e7ecae7e410513c2ab-ec700f25a52faefedf4b-0-4.png",
+        "after": "after-spotlight-phone-61e7ecae7e410513c2ab-ec700f25a52faefedf4b-0-4.png"
       }
     },
     {
       "texts": [
-        "Continue"
+        "Done"
       ],
       "test": "campaign_adjust.spec.ts › correct an investigator's column on the campaign log page",
       "tablet": {
-        "before": "before-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-11.png",
-        "after": "after-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-11.png"
+        "before": "before-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-10.png",
+        "after": "after-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-10.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-11.png",
-        "after": "after-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-11.png"
+        "before": "before-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-10.png",
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-10.png"
       }
     }
   ]
