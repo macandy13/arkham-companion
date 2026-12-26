@@ -1098,7 +1098,7 @@ export const appTexts = {
     playArea: 'In den Spielbereich von {{name}}',
     location: 'An einen Ort anlegen',
     playerDeck: 'Zurück in das Deck von {{name}} mischen',
-    more: 'Weitere Orte …',
+    more: 'Weitere Ziele …',
   },
   cardDialog: {
     lower: 'Absenken, um ans Spielfeld zu kommen',

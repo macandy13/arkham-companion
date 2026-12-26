@@ -22,14 +22,14 @@ const STAGE =
  */
 export function stageMovesOf(text: string): StageMove[] {
   return [...stripMarkup(text).matchAll(STAGE)].flatMap(([, place, first, second]) => {
-    const next = place?.toLowerCase() === 'next to';
+    const moves = place?.toLowerCase() === 'next to' ? NEXT_TO : BENEATH;
     return [first, second].flatMap((deck) =>
-      deck === undefined ? [] : [stageMove(next, deck.toLowerCase() === 'act')],
+      deck === undefined ? [] : [deck.toLowerCase() === 'act' ? moves.act : moves.agenda],
     );
   });
 }
 
-function stageMove(next: boolean, act: boolean): StageMove {
-  if (next) return act ? 'nextToAct' : 'nextToAgenda';
-  return act ? 'beneathAct' : 'beneathAgenda';
-}
+/** The move beneath each deck ("beneath", "underneath", "under" alike). */
+const BENEATH = { act: 'beneathAct', agenda: 'beneathAgenda' } as const;
+/** The move next to each deck. */
+const NEXT_TO = { act: 'nextToAct', agenda: 'nextToAgenda' } as const;
