@@ -254,6 +254,29 @@ describe('GameLogDialog', () => {
       expect(entry).toHaveBeenLastCalledWith('', { kind: 'tally', record: 'hereticsUnleashed' });
     });
 
+    it('writes a note for the game log only in a campaign game, past the campaign log', () => {
+      const onWrite = vi.fn();
+      render(
+        <GameLogDialog
+          log={logOf(PlayTable.start(rolandsTurn))}
+          writing={{
+            sections: { sheets: [], storyKey: 'story.circleUndone' },
+            busy: false,
+            entry: () => undefined,
+            onWrite,
+          }}
+          onClose={() => {}}
+        />,
+      );
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Write a line in the campaign log' }), {
+        target: { value: 'Leo found the relic' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Game log only' }));
+
+      expect(onWrite).toHaveBeenCalledWith(leoFoundTheRelic);
+    });
+
     it('offers no line to write on without a way to write', () => {
       render(<GameLogDialog log={logOf(PlayTable.start(rolandsTurn))} onClose={() => {}} />);
 

@@ -169,6 +169,7 @@ export const appTexts = {
     storyCount: 'Campaign log: {{text}} {{count}}',
     storyList: 'Campaign log: {{text}}: {{entries}}',
     note: 'Note: {{text}}',
+    noteOnly: 'Game log only',
     write: 'Write',
     writeInCampaignLog: 'Write a line in the campaign log',
     writeNote: 'Write a note in the game log',

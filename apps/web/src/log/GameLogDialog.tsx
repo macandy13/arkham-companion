@@ -5,6 +5,7 @@ import {
   type LogSection as CampaignLogSection,
   type LogSheet,
   type Reliance,
+  writeNote,
 } from '@arkham/engine';
 import { LogSectionPicker } from '../campaign/LogSectionPicker';
 import type { PlayerEffect } from '../state/gameActions';
@@ -137,24 +138,28 @@ export function GameLogDialog({
  * The line the players write their own entry on, in a campaign game the section it goes into
  * (`LogSectionPicker`, the campaign notes first), and Write, which performs the entry and clears
  * the line. Write waits while the entry would change nothing: blank words, or a line or name the
- * log already holds; a tally takes a mark whatever the words.
+ * log already holds; a tally takes a mark whatever the words. A campaign game also offers "Game log
+ * only": a note that stays at its moment of the game log (`WriteNote`) and goes into no campaign
+ * log, such as a remark for whoever replays an exported game, or a "remember that …", which the
+ * campaign log never keeps (RR glossary).
  */
 function EntryForm({ writing }: { writing: LogEntryWriting }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const [section, setSection] = useState<CampaignLogSection>({ kind: 'notes' });
   const entry = writing.busy ? undefined : writing.entry(text, section);
-  const write = () => {
-    if (!entry) return;
-    writing.onWrite(entry);
+  const write = (step: PlayerEffect | undefined) => {
+    if (!step) return;
+    writing.onWrite(step);
     setText('');
   };
+  const note = writing.busy || text.trim() === '' ? undefined : writeNote(text);
   const { sections } = writing;
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        write();
+        write(entry);
       }}
     >
       <label>
@@ -172,6 +177,11 @@ function EntryForm({ writing }: { writing: LogEntryWriting }) {
       <button type="submit" disabled={entry === undefined}>
         {t('log.write')}
       </button>
+      {sections && (
+        <button type="button" disabled={note === undefined} onClick={() => write(note)}>
+          {t('log.noteOnly')}
+        </button>
+      )}
     </form>
   );
 }
