@@ -717,6 +717,12 @@ export interface ChoiceView {
    * carries them as `ResolveDecision.amount` and `amounts`.
    */
   counts?: Record<string, DecisionCounts>;
+  /**
+   * The most an option's named counts may add up to, by option name (`DecisionOption.amountsAtMost`:
+   * damage and horror divided from one total), so the screen stops raising one where the others
+   * leave nothing more.
+   */
+  countsAtMost?: Record<string, number>;
 }
 
 /**
@@ -2268,6 +2274,11 @@ function choiceView(decision: Decision): ChoiceView {
       return Object.keys(ranges).length > 0 ? [[optionName(option), ranges]] : [];
     }),
   );
+  const countsAtMost = Object.fromEntries(
+    decision.options.flatMap((option) =>
+      option.amountsAtMost === undefined ? [] : [[optionName(option), option.amountsAtMost]],
+    ),
+  );
   const labels = Object.fromEntries(
     decision.options.flatMap((option) => {
       const name = optionName(option);
@@ -2279,6 +2290,7 @@ function choiceView(decision: Decision): ChoiceView {
     options: decision.options.map(optionName),
     ...(Object.keys(labels).length > 0 ? { labels } : {}),
     ...(Object.keys(counts).length > 0 ? { counts } : {}),
+    ...(Object.keys(countsAtMost).length > 0 ? { countsAtMost } : {}),
   };
 }
 

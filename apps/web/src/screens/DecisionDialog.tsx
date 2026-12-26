@@ -12,7 +12,7 @@ import {
   type SkillTestOutcome,
   type TestDraw,
 } from '@arkham/engine';
-import { assertNever } from '@arkham/util';
+import { assertNever, sum } from '@arkham/util';
 import { ResolvingCard } from '../encounter/ResolvingCard';
 import {
   DifficultyTerms,
@@ -443,10 +443,12 @@ function CountSteppers({
 }) {
   const { t } = useTranslation();
   const ranges = choice.counts?.[option] ?? {};
+  const atMost = choice.countsAtMost?.[option];
   return COUNT_NAMES.flatMap((name) => {
     const range = ranges[name];
     const value = counts[option]?.[name];
     if (!range || value === undefined) return [];
+    const max = maxWithin(range.max, atMost, counts[option] ?? {}, name);
     return [
       <Stepper
         key={name}
@@ -454,13 +456,29 @@ function CountSteppers({
         value={value}
         shown={String(value)}
         min={range.min}
-        {...(range.max === undefined ? {} : { max: range.max })}
+        {...(max === undefined ? {} : { max })}
         onChange={(changed) =>
           onChange({ ...counts, [option]: { ...counts[option], [name]: changed } })
         }
       />,
     ];
   });
+}
+
+/**
+ * The most count `name` may be raised to: its own limit, and where the counts share a total
+ * (`ChoiceView.countsAtMost`: damage and horror divided as the investigator wishes) what the
+ * other counts leave of it, so the dialog never offers an answer the engine refuses.
+ */
+function maxWithin(
+  own: number | undefined,
+  atMost: number | undefined,
+  counts: Counts[string],
+  name: CountName,
+): number | undefined {
+  if (atMost === undefined) return own;
+  const others = sum(COUNT_NAMES.map((other) => (other === name ? 0 : (counts[other] ?? 0))));
+  return Math.min(own ?? Infinity, atMost - others);
 }
 
 /**

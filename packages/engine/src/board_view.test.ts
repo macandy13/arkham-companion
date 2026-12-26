@@ -2019,6 +2019,25 @@ describe('a decision with one adjustable amount', () => {
   });
 });
 
+describe('damage and horror divided from one total', () => {
+  it('carries the 3 that the damage and horror alice takes may add up to', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study, health: 5, sanity: 5 })
+      .start();
+    const asked = stateAfter(context, state, {
+      type: 'TakeDividedWounds',
+      investigatorId: alice,
+      total: 3,
+    });
+
+    expect(boardView(context, asked).decisions[0]).toMatchObject({
+      counts: { 'take wounds': { damage: { max: 3 }, horror: { max: 3 } } },
+      countsAtMost: { 'take wounds': 3 },
+    });
+  });
+});
+
 describe('card actions', () => {
   it('lists the actions the cards offer the investigator, with the card and designator', () => {
     const parley: CardAction = { designator: 'parley', effects: [] };
