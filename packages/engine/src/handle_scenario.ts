@@ -29,7 +29,7 @@ import type {
   StageCardFlippedBack,
   TokensChanged,
 } from './events';
-import type { InstanceId } from './ids';
+import { decisionId, type InstanceId } from './ids';
 import { heldTokens } from './tokens';
 import {
   cardsInZone,
@@ -47,6 +47,7 @@ import {
   sealHolderOf,
   TOKEN_KINDS,
   type CardInstance,
+  type Decision,
   type GameState,
 } from './state';
 import { isInPlay } from './doom';
@@ -305,6 +306,47 @@ export function completeAdvance(
     return replaced;
   if (resolution === undefined) throw new CommandRejected({ code: 'resolutionRequired', deck });
   return [...replaced, { type: 'ScenarioEnded', resolution }];
+}
+
+/**
+ * The reverse side of an advancing agenda or act, shown to the players once the effects the game
+ * runs of it have resolved and before the next card becomes current (`QueuedStep` `finishAdvance`):
+ * its story and the instructions the game leaves to them are printed there, so they read it and do
+ * those on the board with the by-hand steps the decision accepts meanwhile (`CommandSpec.byHand`).
+ * Done lets the advance go on; Keep this card is "flip it back over" by hand (`FlipBackOver`), for a
+ * reverse side that keeps the card with its doom removed, offered while nothing has kept it already.
+ * None once the scenario has ended, as the resolution follows instead, and none in a game whose
+ * players don't read them (`GameMeta.readsReverseSides`).
+ */
+export function reverseSideDecision(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+): Decision | undefined {
+  if (state.meta.readsReverseSides !== true || state.meta.ended === true) return undefined;
+  const card = requireCard(state.cards, cardId);
+  const deck = cardStats(ctx.cards, card.code).typeCode === 'act' ? 'act' : 'agenda';
+  const bothDecks = state.agenda.current === cardId && state.act.current === cardId;
+  const kept = bothDecks || state.meta.flippingBack === cardId;
+  return {
+    id: decisionId(`reverseSide:${cardId}`),
+    kind: 'reverseSide',
+    subject: cardId,
+    prompt: deck === 'act' ? 'decision.actReverseSide' : 'decision.agendaReverseSide',
+    decider: { kind: 'lead' },
+    options: [
+      { id: 'done', label: 'decision.reverseSideDone', commands: [] },
+      ...(kept
+        ? []
+        : [
+            {
+              id: 'keep',
+              label: 'decision.keepStageCard',
+              commands: [{ type: 'FlipBackOver' as const, cardId }],
+            },
+          ]),
+    ],
+  };
 }
 
 /** The tokens `card` hands on to `nextId` as it advances (`CardStats.passesTokensOn`). */

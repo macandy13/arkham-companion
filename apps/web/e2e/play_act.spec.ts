@@ -72,6 +72,47 @@ test('advance the act by dragging a clue onto it', async ({ page, pictureOf }) =
   });
 });
 
+// Journey: Trapped advances in a game started in the app, so the players read its back first: the
+// dialog shows the reverse side while Trapped stays the act, the players put a doom on the agenda
+// by hand from the lowered dialog's board, and Done turns to The Barrier.
+test('read the back of the act as it advances, then turn to the next act', async ({ page }) => {
+  const act = page.getByRole('region', { name: 'Act' });
+  const back = page.getByRole('dialog', { name: 'The act Trapped advances' });
+
+  await test.step("Import a game on Roland Banks' first turn, holding the 2 clues Trapped needs", async () => {
+    await resumeImportedGame(
+      page,
+      'Reverse side',
+      studyCluesTakenExport('Reverse side', { readsReverseSides: true }),
+    );
+    await expect(act.getByRole('img', { name: 'Clues 2 / 2' })).toBeVisible();
+  });
+
+  await test.step('Advance Trapped: its back opens, Trapped still the act', async () => {
+    await act.getByRole('button', { name: 'Advance', exact: true }).click();
+    await expect(back).toBeVisible();
+    await expect(back.getByRole('button', { name: 'Keep this card' })).toBeVisible();
+    await expect(act.getByText('The Barrier')).toHaveCount(0);
+  });
+
+  await test.step('Lower its page and put a doom on the agenda by hand meanwhile', async () => {
+    await back.getByRole('button', { name: 'Lower to reach the board' }).click();
+    await page.getByRole('region', { name: 'Agenda' }).locator('[data-card="agenda"]').dblclick();
+    const bubble = page.getByRole('complementary', { name: "What's Going On?!" });
+    await bubble.getByRole('button', { name: 'Add doom' }).click();
+    await expect(page.getByRole('img', { name: 'Doom 1 / 3' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await back.getByRole('button', { name: 'Raise the dialog' }).click();
+  });
+
+  await test.step('Done turns to The Barrier', async () => {
+    await back.getByRole('button', { name: 'Done' }).click();
+    await expect(back).toBeHidden();
+    await expect(act.getByText('The Barrier')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Doom 1 / 3' })).toBeVisible();
+  });
+});
+
 // Journey: an objective the app leaves to the players. They advance Trapped by hand from its full
 // card, then end the scenario from the menu with the resolution they reached at the table, and the
 // resolution dialog opens on it as after any other ending.

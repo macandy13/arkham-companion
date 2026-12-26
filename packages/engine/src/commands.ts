@@ -227,6 +227,8 @@ export interface StartScenario {
   keys?: readonly Key[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
+  /** Whether the players read each reverse side before the deck goes on (`SetupOptions.readsReverseSides`). */
+  readsReverseSides?: true;
 }
 
 /** Manual correction by the players ("assistant, not referee"). */

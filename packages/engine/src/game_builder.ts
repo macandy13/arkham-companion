@@ -118,6 +118,7 @@ interface GameSpec {
   readonly difficulty: Difficulty;
   readonly seed: number;
   readonly shuffleEncounterDeck: boolean;
+  readonly readsReverseSides: boolean;
   readonly chaosBag: readonly ChaosToken[];
   /** The text keys of the setup instructions the players carry out by hand (`StartScenario.byHand`). */
   readonly byHand: readonly string[];
@@ -160,6 +161,7 @@ const EMPTY_SPEC: GameSpec = {
   difficulty: 'standard',
   seed: 1,
   shuffleEncounterDeck: false,
+  readsReverseSides: false,
   chaosBag: [],
   byHand: [],
   keys: [],
@@ -253,6 +255,11 @@ export class GameBuilder {
   /** The table with its encounter deck shuffled at the start instead of kept in the order added. */
   withShuffledEncounterDeck(): GameBuilder {
     return this.with({ shuffleEncounterDeck: true });
+  }
+
+  /** The table whose players read each reverse side as a deck advances (`GameMeta.readsReverseSides`). */
+  withReverseSidesRead(): GameBuilder {
+    return this.with({ readsReverseSides: true });
   }
 
   /** The table with an investigator (`blankInvestigator` stats unless `options` sets them). */
@@ -376,6 +383,7 @@ export class GameBuilder {
       ...(this.spec.campaign ? { campaign: this.spec.campaign } : {}),
       ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
       ...(this.spec.keys.length > 0 ? { keys: [...this.spec.keys] } : {}),
+      ...(this.spec.readsReverseSides && { readsReverseSides: true as const }),
     };
   }
 

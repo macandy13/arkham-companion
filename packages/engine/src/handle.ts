@@ -18,7 +18,11 @@ import {
   placeDrawnCard,
   surgeDraw,
 } from './handle_encounter';
-import { completeAdvance, releasedFromCardsOutOfPlay } from './handle_scenario';
+import {
+  completeAdvance,
+  releasedFromCardsOutOfPlay,
+  reverseSideDecision,
+} from './handle_scenario';
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
 import { engagementsOnceGrantsChange } from './engagement';
 import { healthDefeatEvents } from './enemies';
@@ -181,7 +185,7 @@ function assertAccepted<C extends Command>(
   if (state.meta.ended && !spec.allowedAfterEnd)
     throw new CommandRejected({ code: 'scenarioEnded', command: command.type });
   const [pending] = state.pending;
-  const byHandStep = pending?.kind === 'byHand' && spec.byHand;
+  const byHandStep = (pending?.kind === 'byHand' || pending?.kind === 'reverseSide') && spec.byHand;
   if (pending !== undefined && !spec.allowedWhilePending && !byHandStep)
     throw new CommandRejected({ code: 'decisionPending', decisionId: pending.id });
 }
@@ -246,7 +250,9 @@ function run(
 function suspend(resolution: Resolution, queue: readonly Step[]): void {
   const steps = queue.flatMap((step): QueuedStep[] => {
     if (step.kind === 'phaseStep') return [];
-    return step.kind === 'finishAdvance' ? [{ ...step, asked: true }] : [step];
+    return step.kind === 'finishAdvance' && step.shown === undefined
+      ? [{ ...step, asked: true }]
+      : [step];
   });
   if (steps.length > 0) emit(resolution, [{ type: 'StepsQueued', steps }]);
 }
@@ -340,6 +346,11 @@ function resolveQueuedStep(
       }
       return resolveCommand(resolution, step.command, step.origin, budget);
     case 'finishAdvance': {
+      const page = step.shown ? undefined : reverseSideDecision(ctx, state, step.cardId);
+      if (page !== undefined) {
+        emit(resolution, [{ type: 'DecisionRequested', decision: page }]);
+        return [{ ...step, shown: true }];
+      }
       const events = completeAdvance(ctx, state, step.command, step.cardId, step.asked === true);
       return emitWithEffects(resolution, [
         ...events,

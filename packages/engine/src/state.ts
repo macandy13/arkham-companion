@@ -444,7 +444,8 @@ export type DecisionKind =
   | 'chooseCard'
   | 'chooseOption'
   | 'skillTestResult'
-  | 'byHand';
+  | 'byHand'
+  | 'reverseSide';
 
 /**
  * Who answers a decision: the lead investigator (ties, "of your choice" rules
@@ -732,6 +733,12 @@ export interface GameMeta {
   /** Resolution id the scenario ended with (`ScenarioEnded`); absent while it is still running. */
   resolution?: ResolutionId;
   /**
+   * The players read each advancing agenda's and act's reverse side and do what it leaves to them
+   * before the next card becomes current (`reverseSideDecision`); set by `ScenarioStarted` from
+   * `SetupOptions.readsReverseSides`.
+   */
+  readsReverseSides?: true;
+  /**
    * Set by `ScenarioEnded`, with or without a resolution. Kept apart from
    * `resolution` because a scenario in which every investigator was
    * eliminated ends with no resolution, and `handle` must still refuse play
@@ -849,6 +856,11 @@ type QueuedStepKind =
       command: Advance;
       cardId: InstanceId;
       asked?: true;
+      /**
+       * Set once the players were shown the card's reverse side (`reverseSideDecision`): the
+       * advance waits for their Done, which is no question about its outcome, so it leaves `asked`.
+       */
+      shown?: true;
       origin?: CommandType;
     }
   /** The drawn card is placed once its revelation has resolved (`placeDrawnCard`). */

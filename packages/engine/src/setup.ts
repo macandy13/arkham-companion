@@ -581,6 +581,13 @@ interface SeatedSetupOptions {
    * setup asks (`setupChoicesOf`).
    */
   choices?: Readonly<Record<string, string>>;
+  /**
+   * The players read each advancing agenda's and act's reverse side before the next card becomes
+   * current (`reverseSideDecision`): the app's games do, so the story and the instructions it
+   * leaves to them are done on the board first. Left out, an advance runs through without waiting,
+   * as engine and scenario tests and the play tester expect.
+   */
+  readsReverseSides?: true;
 }
 
 /** A standalone scenario: the players pick the difficulty, and the bag is the scenario's for it. */
@@ -726,6 +733,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     cards: draft.cards.map((card) => withRevealClues(card, env)),
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
+    ...(options.readsReverseSides && { readsReverseSides: true }),
     ...(draft.campaignChaosTokens.length > 0 && { campaignChaosTokens: draft.campaignChaosTokens }),
     ...(draft.campaignChaosTokensRemoved.length > 0 && {
       campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,

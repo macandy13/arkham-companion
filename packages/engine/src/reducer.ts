@@ -425,6 +425,7 @@ function applyScenarioStarted(e: ScenarioStarted): GameState {
       seed: e.seed,
       rngState: seedRng(e.seed),
       leadInvestigator: e.investigators[0]?.id,
+      ...(e.readsReverseSides && { readsReverseSides: true }),
     },
     ...(e.campaign ? { campaign: e.campaign } : {}),
     investigators: e.investigators,

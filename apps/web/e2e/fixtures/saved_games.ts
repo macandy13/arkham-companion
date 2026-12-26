@@ -214,15 +214,24 @@ export function houseOpenedExport(title: string): Buffer {
 
 /**
  * An export file of a solo game of The Gathering titled `title`, on Roland Banks' first turn, once he
- * has taken the Study's two clues: the 2 act 1 (Trapped) needs, not spent yet.
+ * has taken the Study's two clues: the 2 act 1 (Trapped) needs, not spent yet. With
+ * `readsReverseSides`, the players read Trapped's back before The Barrier comes, as in a game
+ * started in the app (`SetupOptions.readsReverseSides`).
  */
-export function studyCluesTakenExport(title: string): Buffer {
+export function studyCluesTakenExport(
+  title: string,
+  { readsReverseSides = false }: { readsReverseSides?: boolean } = {},
+): Buffer {
   const table = PlayTable.setUp(
     {
       cards: cardDbWith(theGatheringCards, [investigatorCardStats(roland)]),
       scenario: theGathering,
     },
-    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+    {
+      investigators: [{ id: rolandId, code: roland.code }],
+      seed: 3,
+      ...(readsReverseSides && { readsReverseSides: true }),
+    },
   );
   table.nextPhase();
   table.startTurn(rolandId);
