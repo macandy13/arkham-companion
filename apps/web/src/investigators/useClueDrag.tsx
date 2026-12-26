@@ -29,10 +29,11 @@ export function useClueDrag(
   const dropOnAct = (actId: InstanceId) => {
     const act = board.acts.find(({ id }) => id === actId);
     const advance = act?.advance;
-    if (!act || !advance || board.turn === undefined) return;
+    if (!act || !advance) return;
     // The act asks for the clues itself when the round ends.
     if (advance.kind === 'spendCluesAtRoundEnd') return;
     if (advance.kind === 'spendClues') {
+      // Between turns the advance is refused with a reason rather than ignored.
       if (advance.held >= advance.threshold)
         pay(advance.threshold, act.id, (spend) => void actions.advanceAct(spend, act.id));
       return;
