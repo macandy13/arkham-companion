@@ -7,10 +7,10 @@ import {
   investigatorId,
   keysOnCard,
   nextToDeck,
+  PlayTable,
   scenario,
   zoneKey,
   type CardCode,
-  type Command,
   type GameState,
   type InstanceId,
   type LocationSymbol,
@@ -132,27 +132,37 @@ describe("Return to For the Greater Good's new Lounge", () => {
   });
 
   it('puts the Hidden Passageway into play, unrevealed, once tank and seeker at the Lounge spend 1 clue each as a group', () => {
-    const before = revealed();
-    const lounge = loungeIn(before);
-    const toTheLounge = (investigatorId: typeof tank): Command => ({
-      type: 'MoveInvestigator',
-      investigatorId,
-      to: lounge,
-      ignoreConnections: true,
+    const table = PlayTable.setUp(ctx, {
+      investigators: investigatorSeats(2),
+      seed: seedWithLounge(returnTo.lounge),
     });
-    const state = runFrom(ctx, before, [
-      { type: 'NextPhase' },
-      { type: 'StartTurn', investigatorId: tank },
-      toTheLounge(tank),
-      toTheLounge(seeker),
-      { type: 'MoveTokens', token: 'clue', amount: 1, from: 'pool', to: { investigator: tank } },
-      { type: 'MoveTokens', token: 'clue', amount: 1, from: 'pool', to: { investigator: seeker } },
-      { type: 'UseCardAction', investigatorId: tank, cardId: lounge, action: 0 },
-    ]).state;
-    const passageway = state.cards[onlyCopyOf(state, returnTo.relicStorage)]!;
+    const lounge = loungeIn(table.state);
+    table.play({ type: 'RevealLocation', locationId: lounge });
+    for (const investigator of [tank, seeker]) {
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: investigator,
+        to: lounge,
+        ignoreConnections: true,
+      });
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: 1,
+        from: 'pool',
+        to: { investigator },
+      });
+    }
+    table.nextPhase();
+    table.startTurn(tank);
+    table.useCardAction(tank, lounge, 0, [
+      [tank, 1],
+      [seeker, 1],
+    ]);
+    const passageway = table.state.cards[onlyCopyOf(table.state, returnTo.relicStorage)]!;
 
     expect([passageway.zone, passageway.faceUp]).toEqual([lodgeMap, false]);
-    expect(state.investigators.map((investigator) => investigator.tokens.clue ?? 0)).toEqual([
+    expect(table.state.investigators.map((investigator) => investigator.tokens.clue ?? 0)).toEqual([
       0, 0,
     ]);
   });

@@ -35,7 +35,7 @@ const oneCard = GRID_CELLS_PER_CARD;
 
 /**
  * Where the new locations go once the game puts them into play: the Hidden Passageway below the
- * Lodge Catacombs, beside the Vault and next to the Lounge's column it connects to, and the new
+ * Lodge Catacombs, which Relic Storage may connect to, beside the Vault; and the new
  * Sanctum Doorway above the column of the other Sanctum locations. The guide shows no layout for
  * them.
  */
