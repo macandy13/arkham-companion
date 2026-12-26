@@ -300,6 +300,11 @@ export {
 } from './return_to_the_witching_hour/cards';
 export { returnToTheWitchingHour } from './return_to_the_witching_hour/scenario';
 export {
+  RETURN_TO_DEATHS_DOORSTEP_CODES,
+  returnToDeathsDoorstepCards,
+} from './return_to_at_deaths_doorstep/cards';
+export { returnToAtDeathsDoorstep } from './return_to_at_deaths_doorstep/scenario';
+export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
   returnToTheDoomOfEztliCards,
