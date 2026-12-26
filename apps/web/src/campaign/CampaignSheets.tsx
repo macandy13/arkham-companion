@@ -221,12 +221,15 @@ function NewNote({
   const tallyKey = campaign.handWrittenRecord(words);
   const canTally =
     !busy && section.kind === 'notes' && words.trim() !== '' && log.story[tallyKey] === undefined;
-  // The words stay on the line until the log took them, so a refused write loses nothing.
-  const write = (key: string, value: StoryValue) =>
+  // The words stay on the line until the log took them, so a refused write loses nothing; words
+  // typed meanwhile stay too.
+  const write = (key: string, value: StoryValue) => {
+    const written = words;
     void onWrite(key, value).then(
-      () => setWords(''),
+      () => setWords((current) => (current === written ? '' : current)),
       (error: unknown) => console.warn('The entry could not be written into the log.', error),
     );
+  };
   return (
     <form
       aria-label={t('campaignLog.newEntry')}
