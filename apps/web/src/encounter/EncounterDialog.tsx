@@ -216,7 +216,7 @@ export function EncounterDialog({
             const disabled = busy || !deck.drawable;
             // Beside an Explore action, the explore that costs none is told apart as a card's.
             const exploresByCard = offers.length > 0 ? 'exploreByCardFor' : 'exploreFor';
-            const byHandLabel = `encounter.${deck.explores ? exploresByCard : 'drawFor'}` as const;
+            const costFreeLabel = `encounter.${deck.explores ? exploresByCard : 'drawFor'}` as const;
             return (
               <Fragment key={investigator.id}>
                 {offers.map((offer) => (
@@ -246,7 +246,7 @@ export function EncounterDialog({
                     );
                   }}
                 >
-                  {t(byHandLabel, { name })}
+                  {t(costFreeLabel, { name })}
                 </button>
               </Fragment>
             );
