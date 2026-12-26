@@ -92,6 +92,29 @@
   text-decoration: line-through;
 }
 
+/*
+ * What the app already did (an advancing card's back, ReverseSidePage) is a short ticked list, not
+ * jobs: unframed lines, close together, read rather than struck through, so the jobs left to the
+ * players stay in view under it.
+ */
+#app fieldset[data-tasks]:has(> label[data-done]) {
+  gap: 0;
+}
+
+#app fieldset[data-tasks] > label[data-done] {
+  min-height: 0;
+  padding-block: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  cursor: default;
+}
+
+#app fieldset[data-tasks] > label[data-done] > span:not([data-part]) {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
 /* A card's text as a job (ByHandPage) keeps its printed lines. */
 #app fieldset[data-tasks] [data-part='line'] {
   display: block;

@@ -352,6 +352,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     traits: ['Power', 'Terror'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: '04261',
@@ -359,6 +360,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     traits: ['Injury', 'Terror'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: true, location: false },
   }),
   build.treachery({
     code: '04262',
@@ -366,6 +368,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     traits: ['Terror'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '04263',
@@ -373,6 +376,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     traits: ['Hex'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: '04264',
@@ -380,6 +384,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     traits: ['Madness', 'Paradox'],
     quantity: 4,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
 ];
 

@@ -122,6 +122,7 @@ export const returnToTheWagesOfSinCardDefs: readonly CardStats[] = [
     byHand: true,
     code: codes.witchweed,
     name: 'Witchweed',
+    usualPlaces: { threatArea: false, location: false },
     traits: ['Curse'],
     quantity: 2,
     keywords: [{ name: 'peril' }],

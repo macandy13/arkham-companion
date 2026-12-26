@@ -100,6 +100,7 @@ export {
   type ReferenceView,
   type ResolvingCardView,
 } from './board_view';
+export type { AssetLimits } from './assets';
 export {
   keyPlace,
   keysControlledBy,
@@ -441,12 +442,14 @@ export type {
   HandWrittenRecord,
   InvestigatorFate,
   LogCondition,
+  LogSection,
   LogFacts,
   PlayedScenario,
   ScenarioOutcome,
   StoryCondition,
   StoryKind,
   StoryValue,
+  StoryWrite,
   TraumaKind,
   XpAccount,
 } from './campaign/campaign_log';
@@ -458,6 +461,7 @@ export type {
 } from './campaign/campaign_definition';
 export type { InterludeDefinition, InterludeStep } from './campaign/interlude';
 export type { SupplyOffer, SupplyPicks, SupplyShop } from './campaign/supply_shop';
+export type { InvestigatorTotals } from './campaign/investigator_corrections';
 export type {
   CampaignStep,
   LeftCondition,

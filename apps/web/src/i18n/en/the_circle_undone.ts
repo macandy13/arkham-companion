@@ -169,8 +169,20 @@ export const theCircleUndoneTexts = {
     unionAndDisillusion: 'Union and Disillusion',
     inTheClutchesOfChaos: 'In the Clutches of Chaos',
     beforeTheBlackThrone: 'Before the Black Throne',
+    returnToDisappearanceAtTheTwilightEstate: 'Return to Disappearance at the Twilight Estate',
+    returnToTheWitchingHour: 'Return to The Witching Hour',
+    returnToAtDeathsDoorstep: "Return to At Death's Doorstep",
+    returnToTheSecretName: 'Return to The Secret Name',
+    returnToTheWagesOfSin: 'Return to The Wages of Sin',
+    returnToForTheGreaterGood: 'Return to For the Greater Good',
+    returnToUnionAndDisillusion: 'Return to Union and Disillusion',
+    returnToInTheClutchesOfChaos: 'Return to In the Clutches of Chaos',
+    returnToBeforeTheBlackThrone: 'Return to Before the Black Throne',
   },
-  campaigns: { theCircleUndone: 'The Circle Undone' },
+  campaigns: {
+    theCircleUndone: 'The Circle Undone',
+    returnToTheCircleUndone: 'Return to The Circle Undone',
+  },
   story: {
     theCircleUndone: {
       interludes: {
@@ -285,6 +297,14 @@ export const theCircleUndoneTexts = {
       mementosDiscovered: 'Mementos Discovered',
       hereticsUnleashed: 'Heretics Unleashed unto Arkham',
       pathWindsBeforeYou: 'The Path Winds Before You',
+    },
+    returnToTheCircleUndone: {
+      twistOfFate: {
+        spellsOfOld:
+          'Each investigator may add a basic Pact, Curse, Omen or Silver Twilight weakness of their choice to their deck. Each who does earns 4 bonus experience, to spend only on Spell, Ritual, Sorcerer or Witch cards.',
+        controlOfTheLodge:
+          'Each investigator begins the next scenario with 2 more resources and 2 more cards in their opening hand.',
+      },
     },
   },
 } satisfies CampaignTexts;
