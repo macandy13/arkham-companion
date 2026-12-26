@@ -1005,6 +1005,15 @@ export class BoardView {
     );
   }
 
+  /**
+   * The code of every card in the game, in or out of play (the encounter deck and set-aside cards
+   * included), without repeats: the cards whose printed texts make up the scenario's table profile
+   * (`tableProfileOf`), which the screen reads from the card catalog, as the engine holds no text.
+   */
+  get cardCodes(): readonly CardCode[] {
+    return unique(Object.values(this.state.cards).map(({ code }) => code));
+  }
+
   /** Enemies in play, in card order. */
   get enemies(): readonly EnemyView[] {
     return enemiesInPlay(this.ctx, this.state).map((card) => enemyView(this.ctx, this.state, card));
