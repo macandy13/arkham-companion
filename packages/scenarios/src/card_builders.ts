@@ -25,6 +25,7 @@ import {
   type ScaledValue,
   type SkillName,
   type Trait,
+  type RevelationTest,
   type UsualPlaces,
 } from '@arkham/engine';
 
@@ -397,6 +398,12 @@ export interface TreacheryOptions {
    * printed text and held to ArkhamDB's (`arkhamdb_check.test.ts`).
    */
   usualPlaces?: UsualPlaces;
+  /**
+   * With `byHand`: the skill tests its revelation asks for (`CardStats.revelationTests`), read
+   * from the printed text and held to ArkhamDB's (`arkhamdb_check.test.ts`); empty when it tests
+   * nothing.
+   */
+  revelationTests?: readonly RevelationTest[];
 }
 
 /** Card stats for a hand-entered treachery, with its front picture. */
@@ -417,6 +424,7 @@ function treachery({
   blanksLocation,
   byHand,
   usualPlaces,
+  revelationTests,
   pictures,
 }: TreacheryOptions): CardStats {
   return {
@@ -438,6 +446,7 @@ function treachery({
     ...(blanksLocation ? { blanksLocation } : {}),
     ...(byHand ? { byHand } : {}),
     ...(usualPlaces ? { usualPlaces } : {}),
+    ...(revelationTests ? { revelationTests } : {}),
   };
 }
 

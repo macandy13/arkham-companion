@@ -12,6 +12,7 @@ export * from './modifiers';
 export * from './scopes';
 export * from './restrictions';
 export type { Reminder, ReminderEnd, ReminderHolder, WordedReminder } from './reminders';
+export type { ReminderTrigger } from './reminders_due';
 export * from './action_costs';
 export * from './enter_costs';
 export * from './blank_cards';
@@ -100,6 +101,7 @@ export {
   type ReferenceView,
   type ResolvingCardView,
 } from './board_view';
+export type { AssetLimits } from './assets';
 export {
   keyPlace,
   keysControlledBy,

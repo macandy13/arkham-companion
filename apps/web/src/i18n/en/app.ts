@@ -389,6 +389,8 @@ export const appTexts = {
   encounter: {
     drawFor: 'Draw for {{name}}',
     exploreFor: 'Explore for {{name}}',
+    exploreWith: 'Explore for {{name}} · {{card}}',
+    exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
@@ -424,6 +426,11 @@ export const appTexts = {
     nextToAct: 'Next to the act deck',
     nextToAgenda: 'Next to the agenda deck',
     pile: '{{pile}} ({{count}})',
+    victoryTotal_one: '{{pile}}: {{count}} victory point',
+    victoryTotal_other: '{{pile}}: {{count}} victory points',
+    clearedLocations: 'Locations without clues',
+    clearedLocationsNote:
+      'They go to the victory display when the scenario ends and already count.',
     pickedAtRandom: 'Picked at random.',
     pickAtRandom: {
       enemy: 'Pick one of the {{count}} enemies at random',
@@ -438,11 +445,13 @@ export const appTexts = {
       putIntoPlay: 'Play',
       search: 'Search',
       shuffle: 'Shuffle',
+      pile: 'Pile',
     },
     search: 'Search the deck',
     searching: 'Searching the encounter deck ({{count}})',
     searchingScenarioDeck: 'Searching the {{deck}} ({{count}})',
     shuffleAfterSearch: 'Shuffle the deck',
+    shuffleDiscardIntoDeck: 'Shuffle the discard pile into the encounter deck',
     draw: 'Draw {{card}}',
     empty: 'No cards',
     earlierCards: 'Earlier cards',
@@ -457,6 +466,27 @@ export const appTexts = {
     victory_other: '{{count}} victory points',
   },
   toast: { label: 'Not possible', dismiss: 'OK', fallback: 'That is not possible right now.' },
+  moveAnyway: {
+    kicker: 'Move',
+    title: 'Move {{name}} to {{location}} anyway?',
+    notConnected: '{{location}} is not connected to {{from}}, so the move action can’t go there.',
+    noActions: '{{name}} has too few actions left for the move action.',
+    byCard: {
+      notConnected:
+        'Only a card effect takes {{name}} there anyway: one that moves them to any revealed location (Astral Travel), or one that moves them as part of what it does, such as a successful Explore.',
+      noActions:
+        'Only a card effect takes {{name}} there anyway: one that moves them without an action (Shortcut), or one that moves them as part of what it does, such as a successful Explore.',
+    },
+    moveCosts:
+      'The move itself then costs no action and provokes no attack of opportunity. Whatever the card asked for first (playing it, its test) is a step of its own.',
+    confirm: 'Move by a card effect',
+  },
+  moveNotice: {
+    label: 'Move',
+    moved_one: '{{name}} moved to {{location}}, for {{count}} action.',
+    moved_other: '{{name}} moved to {{location}}, for {{count}} actions.',
+    makeFree: 'Make free',
+  },
   notice: { dismiss: 'OK' },
   /**
    * A scenario's second encounter deck (`EncounterDeckName`) by its name: the deck and its discard
@@ -470,6 +500,7 @@ export const appTexts = {
       label: 'Spectral',
       back: 'back in the Spectral encounter deck',
       shuffled: 'The Spectral encounter deck is shuffled',
+      shuffleDiscardIn: 'Shuffle the Spectral discard pile into the Spectral encounter deck',
     },
   },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
@@ -700,6 +731,7 @@ export const appTexts = {
     moveAction_one: 'Move here · {{count}} action',
     moveAction_other: 'Move here · {{count}} actions',
     moveFree_zero: 'Move here, no action',
+    moveAnyway: 'Move here anyway, as a card effect allows…',
     moveFree_one: 'Move here without an action · {{count}} extra action',
     moveFree_other: 'Move here without an action · {{count}} extra actions',
     takeClue: 'Take a clue, no test',
@@ -745,6 +777,8 @@ export const appTexts = {
     agility: '$t(terms.agility)',
   },
   skillTest: {
+    usualCaption: 'Test {{difficulty}}',
+    usualName: '{{skill}} test ({{difficulty}})',
     title: 'Skill test',
     difficulty: 'Difficulty',
     printed: 'Printed',
@@ -891,6 +925,27 @@ export const appTexts = {
     pays: 'Pays {{pays}} · {{left}} left',
     free: 'Play without paying',
     pay: 'Play · pay {{count}}',
+  },
+  placeWounds: {
+    title: 'Place the damage and horror',
+    kicker: '{{name}} takes {{damage}} damage · {{horror}} horror',
+    where: 'Where the damage and horror go',
+    kept: {
+      damage_one: '{{count}} damage stays on them',
+      damage_other: '{{count}} damage stays on them',
+      horror_one: '{{count}} horror stays on them',
+      horror_other: '{{count}} horror stays on them',
+    },
+    left: {
+      damage: '{{count}} health left',
+      horror: '{{count}} sanity left',
+    },
+    on: {
+      damage: 'damage on {{name}}',
+      horror: 'horror on {{name}}',
+    },
+    lower: 'Less {{what}}',
+    raise: 'More {{what}}',
   },
   cluePayment: {
     title: 'Who pays the clues?',
@@ -1076,6 +1131,22 @@ export const appTexts = {
       others: "Other investigators'",
     },
   },
+  allies: {
+    title: 'Allies and assets',
+    add: 'Put an ally or asset into play',
+    addCaption: 'Ally',
+    addFor: 'Into play for {{investigator}}',
+    search: 'Search allies and assets',
+    none: 'No ally or asset has that name.',
+    level: '{{name}} ({{xp}})',
+    of: '/{{max}}',
+    damageLeft: '{{left}} of {{max}} health left',
+    horrorLeft: '{{left}} of {{max}} sanity left',
+    group: {
+      allies: 'Allies',
+      others: 'Other assets',
+    },
+  },
   attached: {
     title: 'Attached',
     attach: 'Attach a card',
@@ -1217,6 +1288,9 @@ export const appTexts = {
     handSizeOf: 'Hand size {{count}}',
     lowerHandSize: 'Lower the hand size',
     raiseHandSize: 'Raise the hand size',
+    actions: 'Actions',
+    loseAction: 'Take an action away',
+    gainAction: 'Grant an action',
     offMap: 'Not at a location',
     lead: '$t(terms.leadInvestigator)',
     showCard: "Show {{name}}'s card",
@@ -1244,7 +1318,12 @@ export const appTexts = {
       drawCard: 'Draw',
       playCard: 'Play',
     },
-    cardAction: { resign: 'Resign', parley: 'Parley', plain: '$t(terms.action)' },
+    cardAction: {
+      resign: 'Resign',
+      parley: 'Parley',
+      explore: 'Explore',
+      plain: '$t(terms.action)',
+    },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
     endTurn: 'End turn',
@@ -1403,6 +1482,9 @@ export const appTexts = {
     byHand: 'Do {{card}} by hand',
     setupByHandDone: 'Done at the table',
     doneByHand: 'Done',
+    reminderAgain: 'Ask again next time',
+    reminderRemove: 'Remove the reminder',
+    reminderDiscard: 'Discard the card',
     byHandHint: 'The app doesn’t run this card.',
     agendaReverseSide: 'The agenda {{card}} advances',
     actReverseSide: 'The act {{card}} advances',
@@ -1427,18 +1509,15 @@ export const appTexts = {
       cardsInHand: 'Cards in hand after committing',
     },
   },
-  /** The log page's Adjust dialog for one team member (`AdjustInvestigatorDialog`). */
+  /** The log page's − / + bubbles of a team member's column (`ColumnBubble`). */
   adjustLog: {
-    open: 'Adjust {{name}}',
-    kicker: 'Adjust the campaign log',
+    title: '{{name}} · {{field}}',
+    xp: 'Experience',
     xpEarned: 'Experience earned',
     xpSpent: 'Experience spent',
     physical: 'Physical trauma',
     mental: 'Mental trauma',
     supplies: 'Supplies',
-    cancel: 'Cancel',
-    done: 'Done',
-    failed: 'The campaign log refused this change, so nothing was written.',
   },
   campaignLog: {
     over: 'Campaign over',
@@ -1456,6 +1535,7 @@ export const appTexts = {
     investigator: '$t(terms.investigator)',
     unspentXp: 'Unspent experience',
     xpTotals: '{{earned}} earned, {{spent}} spent',
+    noSupplies: 'none',
     trauma: 'Trauma',
     physical: 'Physical',
     mental: 'Mental',

@@ -392,6 +392,8 @@ export const appTexts = {
   encounter: {
     drawFor: 'Für {{name}} ziehen',
     exploreFor: 'Für {{name}} erkunden',
+    exploreWith: 'Für {{name}} erkunden · {{card}}',
+    exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
@@ -428,6 +430,11 @@ export const appTexts = {
     nextToAct: 'Neben dem Aktdeck',
     nextToAgenda: 'Neben dem Agendadeck',
     pile: '{{pile}} ({{count}})',
+    victoryTotal_one: '{{pile}}: {{count}} Siegpunkt',
+    victoryTotal_other: '{{pile}}: {{count}} Siegpunkte',
+    clearedLocations: 'Orte ohne Hinweise',
+    clearedLocationsNote:
+      'Sie kommen am Ende des Szenarios in die Siegpunktanzeige und zählen schon mit.',
     pickedAtRandom: 'Zufällig gewählt.',
     pickAtRandom: {
       enemy: 'Einen der {{count}} Gegner zufällig wählen',
@@ -442,11 +449,13 @@ export const appTexts = {
       putIntoPlay: 'Ins Spiel',
       search: 'Suche',
       shuffle: 'Mischen',
+      pile: 'Stapel',
     },
     search: 'Deck durchsuchen',
     searching: 'Begegnungsdeck durchsuchen ({{count}})',
     searchingScenarioDeck: '{{deck}} durchsuchen ({{count}})',
     shuffleAfterSearch: 'Deck mischen',
+    shuffleDiscardIntoDeck: 'Ablagestapel ins Begegnungsdeck mischen',
     draw: '{{card}} ziehen',
     empty: 'Keine Karten',
     earlierCards: 'Frühere Karten',
@@ -461,6 +470,28 @@ export const appTexts = {
     victory_other: '{{count}} Siegpunkte',
   },
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
+  moveAnyway: {
+    kicker: 'Bewegen',
+    title: '{{name}} trotzdem nach {{location}} bewegen?',
+    notConnected:
+      '{{location}} ist nicht mit {{from}} verbunden, also kann die Bewegungsaktion nicht dorthin führen.',
+    noActions: '{{name}} hat nicht mehr genug Aktionen für die Bewegungsaktion.',
+    byCard: {
+      notConnected:
+        'Nur ein Karteneffekt bringt {{name}} trotzdem dorthin: einer, der sie an einen beliebigen aufgedeckten Ort bewegt (Astral Travel), oder einer, der sie im Zuge dessen bewegt, was er tut, etwa ein erfolgreiches Erkunden.',
+      noActions:
+        'Nur ein Karteneffekt bringt {{name}} trotzdem dorthin: einer, der sie ohne Aktion bewegt (Shortcut), oder einer, der sie im Zuge dessen bewegt, was er tut, etwa ein erfolgreiches Erkunden.',
+    },
+    moveCosts:
+      'Die Bewegung selbst kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff. Was die Karte vorher verlangt (sie zu spielen, ihre Probe), ist ein eigener Schritt.',
+    confirm: 'Durch einen Karteneffekt bewegen',
+  },
+  moveNotice: {
+    label: 'Bewegen',
+    moved_one: '{{name}} hat sich nach {{location}} bewegt, für {{count}} Aktion.',
+    moved_other: '{{name}} hat sich nach {{location}} bewegt, für {{count}} Aktionen.',
+    makeFree: 'Kostenlos machen',
+  },
   notice: { dismiss: 'OK' },
   /** A scenario's second encounter deck (`EncounterDeckName`): deck, discard pile, header label. */
   encounterDecks: {
@@ -470,6 +501,7 @@ export const appTexts = {
       label: 'Geisterhaft',
       back: 'zurück im geisterhaften Begegnungsdeck',
       shuffled: 'Das geisterhafte Begegnungsdeck wird gemischt',
+      shuffleDiscardIn: 'Geisterhaften Ablagestapel ins geisterhafte Begegnungsdeck mischen',
     },
   },
   /** The scenario decks (`ScenarioDeck`) by their name, as the header and the log say them. */
@@ -704,6 +736,7 @@ export const appTexts = {
     moveAction_one: 'Hierher bewegen · {{count}} Aktion',
     moveAction_other: 'Hierher bewegen · {{count}} Aktionen',
     moveFree_zero: 'Hierher bewegen, ohne Aktion',
+    moveAnyway: 'Trotzdem hierher bewegen, wie ein Karteneffekt es erlaubt …',
     moveFree_one: 'Hierher bewegen ohne Aktion · {{count}} zusätzliche Aktion',
     moveFree_other: 'Hierher bewegen ohne Aktion · {{count}} zusätzliche Aktionen',
     takeClue: 'Einen Hinweis nehmen, ohne Probe',
@@ -749,6 +782,8 @@ export const appTexts = {
     agility: '$t(terms.agility)',
   },
   skillTest: {
+    usualCaption: 'Probe {{difficulty}}',
+    usualName: 'Probe auf {{skill}} ({{difficulty}})',
     title: 'Fertigkeitsprobe',
     difficulty: 'Schwierigkeit',
     printed: 'Aufgedruckt',
@@ -900,6 +935,27 @@ export const appTexts = {
     pays: 'Zahlt {{pays}} · {{left}} übrig',
     free: 'Ohne Bezahlen spielen',
     pay: 'Spielen · {{count}} zahlen',
+  },
+  placeWounds: {
+    title: 'Schaden und Horror verteilen',
+    kicker: '{{name}} nimmt {{damage}} Schaden · {{horror}} Horror',
+    where: 'Wohin Schaden und Horror gehen',
+    kept: {
+      damage_one: '{{count}} Schaden bleibt bei ihr oder ihm',
+      damage_other: '{{count}} Schaden bleiben bei ihr oder ihm',
+      horror_one: '{{count}} Horror bleibt bei ihr oder ihm',
+      horror_other: '{{count}} Horror bleiben bei ihr oder ihm',
+    },
+    left: {
+      damage: '{{count}} Ausdauer übrig',
+      horror: '{{count}} geistige Gesundheit übrig',
+    },
+    on: {
+      damage: 'Schaden auf {{name}}',
+      horror: 'Horror auf {{name}}',
+    },
+    lower: 'Weniger {{what}}',
+    raise: 'Mehr {{what}}',
   },
   cluePayment: {
     title: 'Wer zahlt die Hinweise?',
@@ -1087,6 +1143,22 @@ export const appTexts = {
       others: 'Anderer Ermittler',
     },
   },
+  allies: {
+    title: 'Verbündete und Vorteile',
+    add: 'Verbündeten oder Vorteil ins Spiel bringen',
+    addCaption: 'Verbündeter',
+    addFor: 'Ins Spiel bei {{investigator}}',
+    search: 'Verbündete und Vorteile suchen',
+    none: 'Kein Verbündeter oder Vorteil mit diesem Namen.',
+    level: '{{name}} ({{xp}})',
+    of: '/{{max}}',
+    damageLeft: '{{left}} von {{max}} Ausdauer übrig',
+    horrorLeft: '{{left}} von {{max}} geistiger Gesundheit übrig',
+    group: {
+      allies: 'Verbündete',
+      others: 'Andere Vorteile',
+    },
+  },
   attached: {
     title: 'Angehängt',
     attach: 'Karte anhängen',
@@ -1228,6 +1300,9 @@ export const appTexts = {
     handSizeOf: 'Handkartenlimit {{count}}',
     lowerHandSize: 'Handkartenlimit senken',
     raiseHandSize: 'Handkartenlimit erhöhen',
+    actions: 'Aktionen',
+    loseAction: 'Eine Aktion abziehen',
+    gainAction: 'Eine Aktion gewähren',
     offMap: 'An keinem Ort',
     lead: '$t(terms.leadInvestigator)',
     showCard: 'Karte von {{name}} zeigen',
@@ -1255,7 +1330,12 @@ export const appTexts = {
       drawCard: 'Ziehen',
       playCard: 'Spielen',
     },
-    cardAction: { resign: 'Aufgeben', parley: 'Verhandeln', plain: '$t(terms.action)' },
+    cardAction: {
+      resign: 'Aufgeben',
+      parley: 'Verhandeln',
+      explore: 'Erkunden',
+      plain: '$t(terms.action)',
+    },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
     endTurn: 'Zug beenden',
@@ -1415,6 +1495,9 @@ export const appTexts = {
     byHand: '{{card}} von Hand abhandeln',
     setupByHandDone: 'Am Tisch erledigt',
     doneByHand: 'Fertig',
+    reminderAgain: 'Beim nächsten Mal wieder fragen',
+    reminderRemove: 'Erinnerung entfernen',
+    reminderDiscard: 'Karte abwerfen',
     byHandHint: 'Die App führt diese Karte nicht aus.',
     agendaReverseSide: 'Die Agenda {{card}} rückt vor',
     actReverseSide: 'Der Akt {{card}} rückt vor',
@@ -1439,18 +1522,15 @@ export const appTexts = {
       cardsInHand: 'Handkarten nach dem Einsetzen',
     },
   },
-  /** The log page's Adjust dialog for one team member (`AdjustInvestigatorDialog`). */
+  /** The log page's − / + bubbles of a team member's column (`ColumnBubble`). */
   adjustLog: {
-    open: '{{name}} anpassen',
-    kicker: 'Kampagnenlogbuch anpassen',
+    title: '{{name}} · {{field}}',
+    xp: 'Erfahrung',
     xpEarned: 'Erhaltene EP',
     xpSpent: 'Ausgegebene EP',
     physical: 'Körperliches Trauma',
     mental: 'Seelisches Trauma',
     supplies: 'Vorräte',
-    cancel: 'Abbrechen',
-    done: 'Fertig',
-    failed: 'Das Kampagnenlogbuch hat diese Änderung abgelehnt, es wurde nichts eingetragen.',
   },
   campaignLog: {
     over: 'Kampagne beendet',
@@ -1468,6 +1548,7 @@ export const appTexts = {
     investigator: '$t(terms.investigator)',
     unspentXp: 'Nicht ausgegebene EP',
     xpTotals: '{{earned}} erhalten, {{spent}} ausgegeben',
+    noSupplies: 'keine',
     trauma: 'Trauma',
     physical: 'Körperlich',
     mental: 'Seelisch',

@@ -1532,6 +1532,14 @@ describe('the agenda’s explore action', () => {
     expect(after.cards[riverCanyon]).toMatchObject({ zone: setAside, exploredBy: alice });
   });
 
+  it('offers alice the action as one that explores the exploration deck', () => {
+    const table = PlayTable.start(aliceAtCampWithTheAgenda);
+
+    expect(table.board.cardActions(alice)).toEqual([
+      { cardId: agenda, action: 0, explores: explorationDeck, card: 'expedition_into_the_wild' },
+    ]);
+  });
+
   it('provokes an attack of opportunity from the ghoul engaged with alice before she explores', () => {
     const { context, state } = aliceAtCampWithTheAgenda
       .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))

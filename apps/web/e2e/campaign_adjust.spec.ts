@@ -2,9 +2,10 @@ import { expect, test } from './fixtures/test';
 import { startCampaign } from './fixtures/wizard';
 
 // Journey: between scenarios the players bring an investigator's column of the campaign log in
-// line with the table: the XP a card gave and they spent on an upgrade, and a mental trauma; the
-// column shows it, and Undo takes it back out.
-test('adjust an investigator on the campaign log page', async ({ page }) => {
+// line with the table, a counter at a time in the − / + bubble a tap on it opens, as on the board:
+// the XP a card gave and they spent on an upgrade, then a mental trauma; the column shows it, and
+// Undo takes the last step back out.
+test("correct an investigator's column on the campaign log page", async ({ page }) => {
   await test.step('Start a campaign with Fake Seeker alone and read its log', async () => {
     await startCampaign(page, 'Fake Seeker');
     await page.goto('/#/');
@@ -12,33 +13,36 @@ test('adjust an investigator on the campaign log page', async ({ page }) => {
     await page.getByRole('button', { name: 'Read the log' }).click();
   });
 
-  const dialog = page.getByRole('dialog', { name: 'Fake Seeker' });
-  await test.step('Adjust Fake Seeker: 3 XP earned, 2 of them spent, 1 mental trauma', async () => {
-    await page.getByRole('button', { name: 'Adjust Fake Seeker' }).click();
-    const raise = (label: string) =>
-      dialog
-        .getByRole('region', { name: label })
-        .getByRole('button', { name: /^Raise/ })
-        .click();
-    for (let i = 0; i < 3; i++) await raise('Experience earned');
-    for (let i = 0; i < 2; i++) await raise('Experience spent');
-    await raise('Mental trauma');
-    await dialog.getByRole('button', { name: 'Done' }).click();
-    await expect(dialog).toBeHidden();
-  });
-
   const column = page.getByRole('region', { name: 'Investigators' }).getByRole('listitem').first();
-  await test.step('The column shows 1 unspent XP of 3 earned and the trauma', async () => {
+  await test.step('Fake Seeker earns 3 XP and spends 2 of them in the experience bubble', async () => {
+    await column.getByRole('button', { name: /^Fake Seeker · Experience/ }).click();
+    const bubble = page.getByRole('complementary', { name: 'Fake Seeker · Experience' });
+    for (let i = 0; i < 3; i++)
+      await bubble.getByRole('button', { name: 'Raise Experience earned by 1' }).click();
+    for (let i = 0; i < 2; i++)
+      await bubble.getByRole('button', { name: 'Raise Experience spent by 1' }).click();
     await expect(column).toContainText('3 earned, 2 spent');
-    await expect(column.getByRole('img', { name: '1 trauma' })).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(bubble).toBeHidden();
   });
 
-  await test.step('Undo takes the changes back out of the log', async () => {
+  await test.step('Fake Seeker takes 1 mental trauma in its bubble', async () => {
+    await column.getByRole('button', { name: /^Fake Seeker · Mental trauma/ }).click();
+    await page
+      .getByRole('complementary', { name: 'Fake Seeker · Mental trauma' })
+      .getByRole('button', { name: 'Raise Mental trauma by 1' })
+      .click();
+    await expect(column.getByRole('img', { name: '1 trauma' })).toHaveCount(1);
+    await page.keyboard.press('Escape');
+  });
+
+  await test.step('Undo takes the mental trauma back out of the log', async () => {
     await page
       .getByRole('status', { name: 'Written into the log' })
       .getByRole('button', { name: 'Undo' })
       .click();
-    await expect(column).toContainText('0 earned, 0 spent');
+    await expect(column.getByRole('img', { name: '1 trauma' })).toHaveCount(0);
+    await expect(column).toContainText('3 earned, 2 spent');
   });
 });
 
@@ -61,12 +65,17 @@ test('write, count and strike out notes on the campaign log page', async ({ page
     await expect(notes.getByRole('listitem')).toHaveText(['We found the key']);
     await entry.fill('Doubt');
     await notes.getByRole('button', { name: 'Tally' }).click();
-    await expect(notes.getByRole('listitem').last()).toContainText('Doubt: 1');
+    await expect(notes.getByRole('button', { name: 'Doubt: 1, change' })).toBeVisible();
   });
 
-  await test.step('Count Doubt up to 2', async () => {
-    await notes.getByRole('button', { name: 'Raise Doubt by 1' }).click();
-    await expect(notes.getByRole('listitem').last()).toContainText('Doubt: 2');
+  await test.step('Count Doubt up to 2 in the bubble its count opens', async () => {
+    await notes.getByRole('button', { name: 'Doubt: 1, change' }).click();
+    await page
+      .getByRole('complementary', { name: 'Doubt' })
+      .getByRole('button', { name: 'Raise Doubt by 1' })
+      .click();
+    await expect(notes.getByRole('button', { name: 'Doubt: 2, change' })).toBeVisible();
+    await page.keyboard.press('Escape');
   });
 
   await test.step('Write "Herman Collins" under Cultists Who Got Away', async () => {

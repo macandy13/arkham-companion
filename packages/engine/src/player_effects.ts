@@ -20,7 +20,6 @@ import type {
   GiveKeys,
   MoveCard,
   MoveEnemy,
-  MoveInvestigator,
   MoveKey,
   MoveTokens,
   PickAtRandom,
@@ -48,6 +47,7 @@ import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, Reminder
 import type { Key, KeyPlace } from './keys';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
+import type { ReminderTrigger } from './reminders_due';
 import {
   sealHolderOf,
   type ChaosToken,
@@ -102,20 +102,29 @@ export function blankUntilTurnEnds(card: InstanceId): BlankCard {
 
 /**
  * A reminder the players put on a card, an investigator or the table: `text` (a line of `cause`,
- * or typed words) until it `ends` (`AddReminder`).
+ * or typed words) until it `ends`, coming back at its `trigger` if given (`AddReminder`).
  */
 export function addReminder({
   on,
   text,
   ends,
   cause,
+  trigger,
 }: {
   on: ReminderHolder;
   text: string;
   ends: ReminderEnd;
   cause?: InstanceId;
+  trigger?: ReminderTrigger;
 }): AddReminder {
-  return { type: 'AddReminder', on, text, ends, ...(cause !== undefined && { cause }) };
+  return {
+    type: 'AddReminder',
+    on,
+    text,
+    ends,
+    ...(cause !== undefined && { cause }),
+    ...(trigger !== undefined && { trigger }),
+  };
 }
 
 /** Takes the reminder `id` away (`RemoveReminder`). */
@@ -129,15 +138,6 @@ export function removeReminder(id: ReminderId): RemoveReminder {
  */
 export function shuffleIntoEncounterDeck(card: InstanceId): [MoveCard, ShuffleEncounterDeck] {
   return [{ type: 'MoveCard', cardId: card, to: encounterDeck }, { type: 'ShuffleEncounterDeck' }];
-}
-
-/**
- * The investigator moves to `to` along a connection without spending an action
- * (`MoveInvestigator`), as a pawn dragged there catches the screen up with a move made at the table;
- * so the players paid its cost to enter there too (`paidAtTable`).
- */
-export function moveAlong(investigator: InvestigatorId, to: InstanceId): MoveInvestigator {
-  return { type: 'MoveInvestigator', investigatorId: investigator, to, paidAtTable: true };
 }
 
 /** The investigator takes one clue from `location`, their own, without a test (`DiscoverClues`). */
@@ -237,6 +237,14 @@ export function correctTokens(card: InstanceId, token: TokenKind, delta: number)
 /** Corrects the investigator's hand size by `delta`, for a card the app doesn't know (`Investigator.handSizeChange`). */
 export function correctHandSize(investigator: InvestigatorId, delta: number): Adjustment {
   return { kind: 'handSize', investigatorId: investigator, delta };
+}
+
+/**
+ * Corrects the investigator's remaining actions by `delta` (`Investigator.actionsRemaining`), as a
+ * card grants or takes one: never the payment of an action, which the engine counts off itself.
+ */
+export function correctActions(investigator: InvestigatorId, delta: number): Adjustment {
+  return { kind: 'actions', investigatorId: investigator, delta };
 }
 
 /** Corrects the investigator's lasting boost of `skill` by `delta` (`Investigator.skillBoosts`). */

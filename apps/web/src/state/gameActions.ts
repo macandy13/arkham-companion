@@ -68,6 +68,7 @@ export type PlayerEffect = Extract<
       | 'RecordCampaignStory'
       | 'WriteNote'
       | 'RemoveScenarioCounter'
+      | 'PutAssetIntoPlay'
       | 'PutLocationIntoPlay'
       | 'ReadyCard'
       | 'RemoveConnection'
@@ -78,6 +79,7 @@ export type PlayerEffect = Extract<
       | 'RevealLocation'
       | 'SealChaosToken'
       | 'ShuffleEncounterDeck'
+      | 'ShuffleEncounterDiscard'
       | 'ShuffleScenarioDeck'
       | 'Explore'
       | 'SpawnEnemy'
@@ -99,6 +101,11 @@ export interface DecisionAmounts {
   revealed?: readonly ChaosToken[];
   /** For an option that spends clues as a group (`DecisionView.splitsClues`): who pays how many. */
   spend?: readonly ClueSpend[];
+  /**
+   * For an option whose wounds the players assign (`DecisionView.assignsWounds`): what the
+   * investigator's assets take, the rest of `amounts` staying on them (`PlaceWoundsDialog`).
+   */
+  assets?: ResolveDecision['assets'];
 }
 
 /** The answer to the choice an option asks next (`DecisionView.followUps`): its option and counts. */
@@ -140,8 +147,7 @@ export interface GameActions {
   /**
    * A move to `location`. As an action or a free one, along a connection; by a card, connected or
    * not (Astral Travel, Shortcut): as on any move, enemies engaged with them come along and ready
-   * enemies there engage. The pawn's drag is no action either but a performed `MoveInvestigator`
-   * along a connection, as it catches the screen up with a move made at the table. `spend` names
+   * enemies there engage. The pawn's drag on the map is a move action too. `spend` names
    * who pays the location's cost to enter (`BoardView.enterCost`), the engine's split without it.
    */
   move(location: InstanceId, how?: How, spend?: readonly ClueSpend[]): Promise<void>;
@@ -178,6 +184,7 @@ export interface GameActions {
    * The investigator whose turn it is takes the act's spend-clues action: the investigators spend
    * the clues listed with them (omitted, that investigator pays what they can and the others the
    * rest) and the act advances. `actId` names a further act deck's act; omitted, the first deck's.
+   * Between turns it is refused with `noTurnInProgress`.
    */
   advanceAct(spend?: readonly ClueSpend[], actId?: InstanceId): Promise<void>;
   /** The players carry out `effects` from card text, in order, as one step. */
@@ -278,12 +285,14 @@ export function gameActions(
         resolve(table, asked, then.option, then.counts);
       }),
     advanceAct: (spend, actId) =>
-      play((table) =>
+      play((table) => {
+        // The rules allow it only "during any investigator's turn" (RR "Clues").
+        turnInvestigator(table.state);
         table.spendCluesToAdvanceAct(
           spend?.map(({ investigator, clues }) => [investigator, clues]),
           actId,
-        ),
-      ),
+        );
+      }),
     perform: (...effects) =>
       play((table) => {
         for (const effect of effects) table.play(effect);

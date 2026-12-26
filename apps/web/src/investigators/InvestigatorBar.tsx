@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type BoardView, type InvestigatorCode, type InvestigatorId } from '@arkham/engine';
-import { type PrintedInvestigator, type WeaknessDef } from '@arkham/carddata';
+import { type PrintedInvestigator, type SoakAssetDef, type WeaknessDef } from '@arkham/carddata';
 import './investigators.css';
 import './card_effects.css';
 import { InvestigatorPanel } from './InvestigatorPanel';
@@ -31,6 +31,7 @@ export function InvestigatorBar({
   whole = false,
   printed,
   weaknesses,
+  assets,
   onMoveByCard,
   onFocus,
   docked = false,
@@ -43,6 +44,8 @@ export function InvestigatorBar({
   printed?: ((code: InvestigatorCode) => PrintedInvestigator | undefined) | undefined;
   /** The catalog's weaknesses an investigator can draw (`DrawWeakness`), once it has loaded. */
   weaknesses?: readonly WeaknessDef[] | undefined;
+  /** The catalog's assets with health or sanity the players can put into play (`AllyRows`), once it has loaded. */
+  assets?: readonly SoakAssetDef[] | undefined;
   /**
    * Starts picking on the map where a card effect moves an investigator, connected or not
    * (`AppState.startPick`); the whole card offers it when given.
@@ -75,6 +78,7 @@ export function InvestigatorBar({
           investigator={investigator}
           printed={printed?.(investigator.code)}
           weaknesses={weaknesses}
+          assets={assets}
           onMoveByCard={onMoveByCard}
           focused={focus === investigator.id}
           onShown={onOpen ? () => setFocus(investigator.id) : undefined}

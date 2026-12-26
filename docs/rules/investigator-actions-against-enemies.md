@@ -12,6 +12,7 @@
   - Abilities costing several actions provoke only once per enemy.
   - [free]/fast abilities don't provoke.
     Test: [`packages/engine/src/card_actions.test.ts › free actions › lets $who, provoking no attack`](../../packages/engine/src/card_actions.test.ts#L663)
+    Test: [`apps/web/src/state/gameActions.test.ts › gameActions › a move as $how provokes attacks of opportunity from $attacks`](../../apps/web/src/state/gameActions.test.ts#L99)
   - Only spending an action provokes: a card effect that moves an investigator, makes them investigate or engages an enemy without costing an action never provokes, while an ability that costs an action provokes like the basic action ([Action Designators](https://arkhamdb.com/rules#Action_Designators)).
     Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when a decision answer moves the investigator`](../../packages/engine/src/attacks_of_opportunity.test.ts#L371)
     Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes an attack of opportunity for a plain action`](../../packages/engine/src/card_actions.test.ts#L336)
@@ -49,12 +50,12 @@
   Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › rejects a location that is not connected`](../../packages/engine/src/investigators.test.ts#L86)
   Test: [`packages/engine/src/investigators.test.ts › MoveInvestigator › allows an unconnected destination when connections are ignored`](../../packages/engine/src/investigators.test.ts#L96)
   - The connections are read from the card of the location you leave, on its side that is up: a location connects to each one whose symbol it prints at its foot. So a connection only one of the two cards prints goes one way; the 2026 rulebook ("Move") notes that revealing a location can change its connections, into a one-way route among others.
-    Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › lead from the path to $fromPath and back to $fromWoods with $revealing revealed`](../../packages/engine/src/board.test.ts#L766)
+    Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › lead from the path to $fromPath and back to $fromWoods with $revealing revealed`](../../packages/engine/src/board.test.ts#L768)
   - Card text can add connections no symbol shows, as long as its side is up (the Main Path "is connected to each other Woods location").
-    Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › come with $declared, declared, unless they already allow its moves, joined into one edge with the way back ($revealing revealed)`](../../packages/engine/src/board.test.ts#L812)
+    Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › come with $declared, declared, unless they already allow its moves, joined into one edge with the way back ($revealing revealed)`](../../packages/engine/src/board.test.ts#L814)
   - Card text can also remove one ("X is no longer connected to Y"): no move over it remains, even where the symbols still show it, also after a location flips (it doesn't leave play). Removing it from X only, when Y still prints X, leaves the way back open (our reading; no rule says which way it applies). This is not blocking: a connection a card ability blocks still counts for hunters and "nearest" ([Nearest](https://arkhamdb.com/rules#Nearest)), so the hunter doesn't move ([Hunter](https://arkhamdb.com/rules#Hunter)).
-    Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › lead from the path to $fromPath and back to $fromWoods once an effect cuts $cut`](../../packages/engine/src/board.test.ts#L830)
-    Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › stay cut when a revealed side prints the connection again`](../../packages/engine/src/board.test.ts#L859)
+    Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › lead from the path to $fromPath and back to $fromWoods once an effect cuts $cut`](../../packages/engine/src/board.test.ts#L832)
+    Test: [`packages/engine/src/board.test.ts › neighbours along the printed connection symbols › stay cut when a revealed side prints the connection again`](../../packages/engine/src/board.test.ts#L861)
   - Hunters, patrols and "nearest" go by the same one-way connections ([Hunter](https://arkhamdb.com/rules#Hunter), [Nearest](https://arkhamdb.com/rules#Nearest)).
   - Leaving and entering happen together, and "moved to X" goes straight there.
   - A move to the current location, or one with no valid destination, can't happen.

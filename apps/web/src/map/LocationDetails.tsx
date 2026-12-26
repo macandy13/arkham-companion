@@ -27,6 +27,7 @@ import {
   type ActionIcon,
 } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
+import { MoveAnywayDialog, moveAnywayReason, type MoveAnywayReason } from './MoveAnywayDialog';
 import { SplitAction, type ActionWay } from '../screens/SplitAction';
 import { keyName } from '../tokens/keyName';
 import { CardAdjustments } from '../screens/CardAdjustments';
@@ -183,6 +184,7 @@ function LocationPage({
   const revealable = !location.revealed;
   const face = board.cardFace(location.id);
   const { dialog, pay } = useCluePayment(board);
+  const [anyway, setAnyway] = useState<MoveAnywayReason>();
   const leaveFor = (then: LocationAction['then']) => {
     switch (then) {
       case 'test':
@@ -267,6 +269,20 @@ function LocationPage({
   );
   const moveAction = offered.find(({ key }) => key === 'moveAction');
   const moveFree = offered.find(({ key }) => key === 'moveFree');
+  const turn = board.turn;
+  const refused =
+    turn !== undefined && board.locationOf(turn) !== undefined
+      ? moveAnywayReason(board, turn, location.id)
+      : undefined;
+  const moveWays = [
+    ...(moveFree?.play === undefined ? [] : [wayOf(moveFree)]),
+    ...(refused === undefined
+      ? []
+      : [{ key: 'moveAnyway', name: t('location.moveAnyway'), onPick: () => setAnyway(refused) }]),
+  ];
+  // A move the rules refuse (not connected, no actions left) loses its pill but keeps the ways a
+  // card may grant; one the players can't pay for yet (a clue cost to enter) stays, turned off.
+  const movePrimary = refused === undefined ? moveAction : undefined;
   const pills = [
     ...(investigateHere !== undefined || investigateWays.length > 0 ? [investigate] : []),
     ...offered.filter(({ key }) => key === 'takeClue' || key === 'takeKeys').map(button),
@@ -283,7 +299,7 @@ function LocationPage({
             disabled={busy}
           />,
         ]),
-    ...(moveAction === undefined
+    ...(movePrimary === undefined && moveWays.length === 0
       ? []
       : [
           <SplitAction
@@ -291,9 +307,9 @@ function LocationPage({
             icon="move"
             caption={t('location.caption.move')}
             waysName={t('ways.move')}
-            primary={wayOf(moveAction)}
-            ways={moveFree?.play === undefined ? [] : [wayOf(moveFree)]}
-            disabled={busy || moveAction.play === undefined}
+            {...(movePrimary === undefined ? {} : { primary: wayOf(movePrimary) })}
+            ways={moveWays}
+            disabled={busy || (movePrimary !== undefined && movePrimary.play === undefined)}
           />,
         ]),
   ];
@@ -305,6 +321,15 @@ function LocationPage({
       <footer>
         {pills.length > 0 && <ActionGroup title={t('location.actions')}>{pills}</ActionGroup>}
         {dialog}
+        {anyway && board.turn !== undefined && (
+          <MoveAnywayDialog
+            board={board}
+            investigator={board.turn}
+            to={location.id}
+            reason={anyway}
+            onClose={() => setAnyway(undefined)}
+          />
+        )}
         {printed.length > 0 && <CardActions board={board} offered={printed} onUse={onLeave} />}
         <ActionGroup title={t('cardActions.adjust')}>
           <CardAdjustments board={board} card={face} movable={false}>

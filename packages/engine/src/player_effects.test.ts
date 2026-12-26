@@ -8,6 +8,7 @@ import {
   blankLocation,
   blankTreachery,
   connectLocations,
+  correctActions,
   correctTokens,
   disconnectLocations,
   dealDamageTo,
@@ -18,7 +19,6 @@ import {
   investigatorId,
   mapId,
   move,
-  moveAlong,
   moveEnemyTo,
   newGame,
   PlayTable,
@@ -70,11 +70,6 @@ describe('what the play screen performs, built by name', () => {
       built: moveEnemyTo(ghoul, study),
       expected: { type: 'MoveEnemy', enemyId: ghoul, to: study, forced: true },
     },
-    // A dragged pawn keeps to the connections, and its cost to enter was paid at the table.
-    {
-      built: moveAlong(alice, study),
-      expected: { type: 'MoveInvestigator', investigatorId: alice, to: study, paidAtTable: true },
-    },
     {
       built: move(ghoul, encounterDiscard, 'top'),
       expected: { type: 'MoveCard', cardId: ghoul, to: encounterDiscard, index: 0 },
@@ -124,6 +119,14 @@ describe('what the play screen performs, built by name', () => {
       cardId: hall,
       token: 'doom',
       delta: -1,
+    });
+  });
+
+  it('builds a correction granting alice one more action', () => {
+    expect(correctActions(alice, 1)).toEqual<Adjustment>({
+      kind: 'actions',
+      investigatorId: alice,
+      delta: 1,
     });
   });
 });

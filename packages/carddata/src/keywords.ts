@@ -1,3 +1,6 @@
+import { uniqueBy } from '@arkham/util';
+import { stripMarkup, unwrapTraits } from './markup';
+
 /**
  * Keywords the engine reacts to. Mirrors `KeywordName` in `@arkham/engine`
  * (the engine declares its own copy so it never imports `carddata`).
@@ -61,6 +64,13 @@ const TO_WORD = /\bto\b/gi;
 // Where the attach's target ends: "Attach X to your location and test [agility] (3)."
 const TARGET_END = /[,;(]|\band\b/i;
 const LOCATION_WORD = /\blocation\b/i;
+const REVELATION_LINE = /^(?:\([^)]*\)\s*)?revelation\s*[-–—]/i;
+const BULLET_LINE = /^[-–—]/;
+const TEST_WORD = /\btests?\s+/gi;
+// Sticky, so each step reads exactly where the last one ended.
+const SKILL_ICON = /\s*(?:,\s*)?(?:or\s+)?\[(willpower|intellect|combat|agility)\]/iy;
+const DIFFICULTY = /\s*\((\d+|X)\)/iy;
+const OR_NEXT = /\s*or\s+(?=\[)/iy;
 
 /**
  * The keywords of a card, read from the ArkhamDB rules text. ArkhamDB prints
@@ -102,6 +112,73 @@ export function offersThreatArea(text: string | undefined): boolean {
   return sentencesOf(text).some((sentence) =>
     putsIntoThreatArea(sentence, ANY_THREAT_AREA_PHRASE, TO_ANY_THREAT_AREA_PHRASE),
   );
+}
+
+/** A skill a card tests, as ArkhamDB's text writes its icon (`[willpower]`). */
+export type TestedSkill = 'willpower' | 'intellect' | 'combat' | 'agility';
+
+const TESTED_SKILLS: readonly TestedSkill[] = ['willpower', 'intellect', 'combat', 'agility'];
+
+/**
+ * A skill test a treachery's revelation asks for ("Test [willpower] (3)"): the skill and the
+ * printed difficulty, absent for an X the text works out ("(X), where X is the number of …").
+ */
+export interface PrintedTest {
+  skill: TestedSkill;
+  difficulty?: number;
+}
+
+/**
+ * The skill tests the revelation of `text` asks for, in its order: one per skill named
+ * ("Test [willpower] (3)", "tests [agility] (2)"), each of "[willpower] or [intellect] (4)" and
+ * "[willpower] (4) or [agility] (4)" too, as the drawer picks one. A test in another ability ("[action]: Test [intellect] (3) to discard
+ * X") is the players' to start later, not part of the draw, so it doesn't count.
+ */
+export function revelationTests(text: string | undefined): PrintedTest[] {
+  const tests = revelationLines(text).flatMap((line) =>
+    [...line.matchAll(TEST_WORD)].flatMap((found) => testsAt(line, found.index + found[0].length)),
+  );
+  return uniqueBy(tests, ({ skill, difficulty }) => `${skill}:${difficulty ?? 'X'}`);
+}
+
+/**
+ * The lines of the text's revelation: the one it starts on ("Revelation - …", "(Day [day])
+ * Revelation - …") and the bulleted ones that follow it, its choices ("You must either (choose
+ * one): - Take 2 horror. - Test [willpower] (X) …").
+ */
+function revelationLines(text: string | undefined): string[] {
+  const lines: string[] = [];
+  let inRevelation = false;
+  for (const line of plainLines(text ?? '')) {
+    inRevelation = REVELATION_LINE.test(line) || (inRevelation && BULLET_LINE.test(line));
+    if (inRevelation) lines.push(line);
+  }
+  return lines;
+}
+
+/**
+ * The tests written from `at` on: skill icons joined by "or" or commas, then the difficulty in
+ * brackets, and again after an "or" (Kidnapped!: "[willpower] (4) or [agility] (4)"). Read step by step with sticky patterns instead of one regex with a repeated group,
+ * which would backtrack on a long run of icons.
+ */
+function testsAt(line: string, at: number): PrintedTest[] {
+  const skills: TestedSkill[] = [];
+  let from = at;
+  for (;;) {
+    SKILL_ICON.lastIndex = from;
+    const icon = SKILL_ICON.exec(line)?.[1]?.toLowerCase();
+    const skill = TESTED_SKILLS.find((name) => name === icon);
+    if (skill === undefined) break;
+    skills.push(skill);
+    from = SKILL_ICON.lastIndex;
+  }
+  DIFFICULTY.lastIndex = from;
+  const difficulty = DIFFICULTY.exec(line)?.[1];
+  if (skills.length === 0 || difficulty === undefined) return [];
+  const printed = difficulty.toUpperCase() === 'X' ? {} : { difficulty: Number(difficulty) };
+  const tests = skills.map((skill) => ({ skill, ...printed }));
+  OR_NEXT.lastIndex = DIFFICULTY.lastIndex;
+  return OR_NEXT.test(line) ? [...tests, ...testsAt(line, OR_NEXT.lastIndex)] : tests;
 }
 
 /** The text's sentences, without markup, across its lines. */
@@ -174,95 +251,6 @@ function plainLines(text: string): string[] {
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean);
-}
-
-/**
- * Drops `<i>…</i>` reminder text (case-insensitive) and every other `<…>` tag,
- * and any stray `<` or `>`, so the result never contains angle brackets.
- *
- * A `<i>` inside another tag still starts reminder text (as if reminder text
- * were removed first), so `<<i>x</i>` loses only the lone `<`. Once a search
- * for `</i>` or `>` has reached the end of the text (`hasClose`, `hasGt`) it
- * is not repeated, which keeps inputs such as thousands of unmatched `<i>` or
- * `<` linear. The text after an unterminated tag is kept.
- */
-function stripMarkup(text: string): string {
-  let out = '';
-  let hasClose = true;
-  let hasGt = true;
-  let i = 0;
-  while (i < text.length) {
-    const ch = text[i] as string;
-    if (ch === '>') {
-      i += 1;
-    } else if (ch !== '<') {
-      out += ch;
-      i += 1;
-    } else if (hasClose && startsWithIgnoreCase(text, i, '<i>')) {
-      const close = indexOfIgnoreCase(text, '</i>', i + 3);
-      hasClose = close !== -1;
-      i = hasClose ? close + 4 : i + 3;
-    } else {
-      let end = i + 1;
-      while (
-        hasGt &&
-        end < text.length &&
-        text[end] !== '>' &&
-        !(text[end] === '<' && startsWithIgnoreCase(text, end, '<i>'))
-      ) {
-        end++;
-      }
-      hasGt = hasGt && end < text.length;
-      if (hasGt && text[end] === '>') {
-        i = end + 1;
-      } else {
-        // The scan stopped at a `<i>` or the end: the chars before it hold no
-        // `>`, so each `<` among them would stop at the same place. Skipping
-        // them at once avoids rescanning them from every `<`.
-        out += text.slice(i + 1, end).replaceAll('<', '');
-        i = end;
-      }
-    }
-  }
-  return out;
-}
-
-/**
- * Replaces `[[Trait]]` with `Trait`; an unmatched `[[` stays as literal text.
- *
- * The position of the next `]` is cached because many `[[` can share one far
- * away `]`, and a search that found none is not repeated: both keep the scan
- * linear where a regex would backtrack.
- */
-function unwrapTraits(text: string): string {
-  let out = '';
-  let close = 0;
-  let i = 0;
-  while (i < text.length) {
-    if (text.startsWith('[[', i)) {
-      if (close !== -1 && close < i + 2) close = text.indexOf(']', i + 2);
-      if (close > i + 2 && text[close + 1] === ']') {
-        out += text.slice(i + 2, close);
-        i = close + 2;
-        continue;
-      }
-    }
-    out += text[i];
-    i += 1;
-  }
-  return out;
-}
-
-function startsWithIgnoreCase(text: string, at: number, needle: string): boolean {
-  return text.slice(at, at + needle.length).toLowerCase() === needle;
-}
-
-/** Index of the lower-case `needle` in `text` from `from`, ignoring case, or -1. */
-function indexOfIgnoreCase(text: string, needle: string, from: number): number {
-  for (let i = from; i + needle.length <= text.length; i++) {
-    if (startsWithIgnoreCase(text, i, needle)) return i;
-  }
-  return -1;
 }
 
 /** The keywords of a line, or none if any of its sentences is not a keyword. */

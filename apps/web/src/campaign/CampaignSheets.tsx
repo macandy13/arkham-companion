@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CounterBubble } from '../screens/CounterBubble';
 import {
   campaign,
   tokenCounts,
@@ -128,7 +129,7 @@ type WriteNote = (key: string, value: StoryValue) => Promise<void>;
 
 /**
  * One line or tally the players wrote themselves: a line while its flag is set, with a strike-out,
- * and a tally with its count and − / +, both only with `onWrite`.
+ * and a tally with its count (`HandWrittenTally`), both changed only with `onWrite`.
  */
 function HandWrittenNote({
   record,
@@ -161,30 +162,16 @@ function HandWrittenNote({
         </li>
       ) : null;
     case 'count':
-      return (
-        <li>
-          {t('campaignLog.tally', { text, count: value.value })}
-          {onWrite && (
-            <>
-              <button
-                type="button"
-                aria-label={t('header.lowerCounter', { name: text })}
-                disabled={busy || value.value === 0}
-                onClick={() => onWrite(record, { kind: 'count', value: value.value - 1 })}
-              >
-                −
-              </button>
-              <button
-                type="button"
-                aria-label={t('header.raiseCounter', { name: text })}
-                disabled={busy}
-                onClick={() => onWrite(record, { kind: 'count', value: value.value + 1 })}
-              >
-                +
-              </button>
-            </>
-          )}
-        </li>
+      return onWrite ? (
+        <HandWrittenTally
+          record={record}
+          text={text}
+          count={value.value}
+          onWrite={onWrite}
+          busy={busy}
+        />
+      ) : (
+        <li>{t('campaignLog.tally', { text, count: value.value })}</li>
       );
     case 'list':
     case 'crossableList':
@@ -193,6 +180,64 @@ function HandWrittenNote({
     default:
       return assertNever(value);
   }
+}
+
+/**
+ * A tally the players keep themselves, with `onWrite`: its count is a button that opens the
+ * board's − / + bubble (`CounterBubble`), as the game log's tallies do (`HandWrittenLog`); each tap
+ * writes one step.
+ */
+function HandWrittenTally({
+  record,
+  text,
+  count,
+  onWrite,
+  busy,
+}: {
+  readonly record: string;
+  readonly text: string;
+  readonly count: number;
+  readonly onWrite: WriteNote;
+  readonly busy: boolean;
+}) {
+  const { t } = useTranslation();
+  const [anchor, setAnchor] = useState<Element>();
+  const write = (next: number) => {
+    onWrite(record, { kind: 'count', value: next }).catch((error: unknown) => {
+      console.warn(`The tally ${text} could not be written into the log.`, error);
+    });
+  };
+  return (
+    <li>
+      {text}
+      <button
+        type="button"
+        aria-label={t('header.counterValue', { name: text, value: count })}
+        onClick={(event) => setAnchor(event.currentTarget)}
+      >
+        {count}
+      </button>
+      {anchor && (
+        <CounterBubble
+          anchor={anchor}
+          title={text}
+          counts={[
+            {
+              label: text,
+              value: String(count),
+              lower: {
+                label: t('header.lowerCounter', { name: text }),
+                disabled: busy || count === 0,
+              },
+              raise: { label: t('header.raiseCounter', { name: text }), disabled: busy },
+              onStep: (by) => write(count + by),
+            },
+          ]}
+          onClose={() => setAnchor(undefined)}
+        />
+      )}
+    </li>
+  );
 }
 
 /**

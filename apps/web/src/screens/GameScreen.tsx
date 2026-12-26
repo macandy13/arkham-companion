@@ -29,7 +29,7 @@ import {
 import { InvestigatorBar } from '../investigators/InvestigatorBar';
 import { TurnDock } from '../investigators/TurnDock';
 import { LocationFocus } from '../map/LocationFocus';
-import { MapBoard, type PlacePick } from '../map/MapBoard';
+import { MapBoard, type DraggedMove, type PlacePick } from '../map/MapBoard';
 import { DecisionDialog, optionLabel } from './DecisionDialog';
 import { DecisionHostContext } from './DetailsDialog';
 import { DetailControls } from './DetailControls';
@@ -43,6 +43,7 @@ import { RejectionToast } from './RejectionToast';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
 import { StepSlip } from './StepSlip';
+import { MoveNotice } from './MoveNotice';
 import { ExploredLocationPrompts } from '../encounter/ExploredLocationPrompts';
 import { TableTasksDialog } from './TableTasksDialog';
 import { useDetailView } from './useDetailView';
@@ -108,6 +109,8 @@ export function GameScreen({
   const [raisedFor, setRaisedFor] = useState<DecisionId>();
   const [hosted, setHosted] = useState(false);
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
+  // The pawn's last dragged move, with the log's length right after it (`MoveNotice`).
+  const [dragged, setDragged] = useState<{ move: DraggedMove; entries: number }>();
   const boardElement = useRef<HTMLDivElement>(null);
   const resolving = open?.board?.resolving?.id;
   const pending = open?.state.pending[0]?.id;
@@ -205,6 +208,9 @@ export function GameScreen({
     const option = keyOf(decision?.locations ?? {}, location);
     if (option !== undefined) void store.getState().actions.answer(option);
   };
+  // The drag's move notice shows only until the next step: the log has grown or shrunk since.
+  const draggedNow =
+    dragged && dragged.entries === (open.log?.entries.length ?? 0) ? dragged.move : undefined;
   const drawn = noticeOf(open, 'drawnCards');
   const skipped = noticeOf(open, 'skippedEffects');
   const focusId = detailTarget?.row === 'map' ? detailTarget.location : undefined;
@@ -308,6 +314,12 @@ export function GameScreen({
                                 : undefined
                       }
                       pickable={pickable}
+                      onDragMove={(move) => {
+                        const now = store.getState().current;
+                        // A refused move (too few actions left) leaves the pawn where it was.
+                        if (now?.board?.locationOf(move.investigator) !== move.to) return;
+                        setDragged({ move, entries: now.log?.entries.length ?? 0 });
+                      }}
                       onPickPlace={
                         placing
                           ? (mapId, place) => {
@@ -362,6 +374,7 @@ export function GameScreen({
                         : undefined
                     }
                     weaknesses={cards.status === 'ready' ? cards.catalog.weaknesses : undefined}
+                    assets={cards.status === 'ready' ? cards.catalog.soakAssets : undefined}
                     onFocus={setShownInvestigator}
                     docked={!phone}
                     onMoveByCard={(investigator) => {
@@ -412,6 +425,27 @@ export function GameScreen({
                     held={decision !== undefined || skipped !== undefined}
                     onDismiss={() => store.getState().dismissNotice('drawnCards')}
                   />
+                  {draggedNow && (
+                    <MoveNotice
+                      board={board}
+                      move={draggedNow}
+                      busy={open.busy}
+                      onUndo={() => {
+                        setDragged(undefined);
+                        void store.getState().actions.undo();
+                      }}
+                      onMakeFree={() => {
+                        setDragged(undefined);
+                        void store
+                          .getState()
+                          .actions.undo()
+                          .then(() =>
+                            store.getState().actions.move(draggedNow.to, 'free', draggedNow.spend),
+                          );
+                      }}
+                      onDismiss={() => setDragged(undefined)}
+                    />
+                  )}
                   {open.picking === undefined && (
                     <ExploredLocationPrompts board={board} onPutIntoPlay={putIntoPlay} />
                   )}

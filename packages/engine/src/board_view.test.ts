@@ -66,6 +66,7 @@ import {
   scenarioDeck,
   scenarioDeckName,
   explore,
+  exploreAction,
   explorationDeck,
   placeLocation,
   placeTokens,
@@ -671,6 +672,20 @@ describe('locations', () => {
       const { context, state } = parlorRevealed(false);
 
       expect(boardView(context, state).location(parlor)).not.toHaveProperty('printedActions');
+    });
+  });
+
+  it("names the exploration deck that the camp's printed Explore action explores", () => {
+    const camp = instanceId('camp');
+    const { context, state } = newGame()
+      .withScenarioDecks([explorationDeck])
+      .withLocation(camp, blankLocation('camp', { actions: [exploreAction()] }), {
+        revealed: true,
+      })
+      .start();
+
+    expect(boardView(context, state).location(camp)).toMatchObject({
+      printedActions: [{ explores: explorationDeck }],
     });
   });
 
@@ -1526,6 +1541,7 @@ describe('encounter piles', () => {
           victory: 2,
         },
       ],
+      clearedLocations: [],
       beneathAct: [],
       nextToAct: [],
       nextToAgenda: [
@@ -1545,6 +1561,7 @@ describe('encounter piles', () => {
       setAside: [],
       explored: [],
       victoryDisplay: [],
+      clearedLocations: [],
       beneathAct: [],
       nextToAct: [],
       nextToAgenda: [],
@@ -1630,6 +1647,20 @@ describe('victoryPoints', () => {
       .start();
 
     expect(boardView(context, state).victoryPoints).toBe(3);
+  });
+
+  it('lists the cleared locations beside the victory display, which they join at the end', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study', { victory: 1 }), { revealed: true, clues: 2 })
+      .withLocation(instanceId('parlor'), blankLocation('parlor', { victory: 1 }), {
+        revealed: true,
+        clues: 0,
+      })
+      .start();
+
+    expect(boardView(context, state).encounter.clearedLocations).toEqual([
+      { id: 'parlor', code: 'parlor', name: 'parlor', type: 'location', victory: 1 },
+    ]);
   });
 });
 
@@ -1822,6 +1853,7 @@ describe('decisions and attacks', () => {
         options: ['attack', 'does not provoke'],
         labels: { attack: 'decision.attack', 'does not provoke': 'decision.doesNotProvoke' },
         counts: { attack: { damage: { default: 1, min: 0 }, horror: { default: 2, min: 0 } } },
+        assignsWounds: ['attack'],
         provokedBy: { action: 'Investigate', card: 'study' },
       },
     ]);

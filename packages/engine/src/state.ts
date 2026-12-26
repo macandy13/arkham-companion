@@ -642,6 +642,12 @@ export interface DecisionOption {
    */
   splitsClues?: true;
   /**
+   * The option deals the investigator damage and horror they may assign to their assets (an attack,
+   * a card's wounds): the answer may carry that split (`ResolveDecision.assets`), which the
+   * screen asks for once the investigator controls an asset with health or sanity.
+   */
+  assignsWounds?: true;
+  /**
    * Where on a map the option puts a card, when it does (where a location drawn from the Cosmos
    * connects), so the players can answer by tapping that cell on the map
    * (`DecisionView.places`).

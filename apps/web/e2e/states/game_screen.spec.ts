@@ -417,10 +417,11 @@ test('the Parlor tile printing its Resign', async ({ page }) => {
 test('Lita Chantler under Roland Banks’ card, in their control', async ({ page }) => {
   await resumeImportedGame(page, 'Lita in control', litaControlledExport('Lita in control'));
 
-  const cardsInPlay = page
+  const allies = page
     .getByRole('region', { name: 'Roland Banks' })
-    .getByRole('list', { name: 'Cards in play' });
-  await expect(cardsInPlay.getByRole('listitem')).toHaveText('Lita Chantler');
+    .getByRole('list', { name: 'Allies and assets' });
+  await expect(allies.getByRole('img', { name: '3 of 3 health left' })).toBeVisible();
+  await expect(allies.getByRole('button', { name: 'Read Lita Chantler' })).toBeVisible();
 });
 
 test('Lita Chantler exhausted by hand from her card, then readied', async ({ page }) => {
@@ -563,7 +564,7 @@ test('Daisy Walker swiped into view on a phone, Roland Banks beside her', async 
   if (isMobile) await expect(daisy).toHaveAttribute('data-focus', 'true');
 });
 
-test('the refusal toast after Roland Banks is dragged from the Attic to the Cellar, which it does not connect to', async ({
+test('the move-anyway dialog after Roland Banks is dragged from the Attic to the Cellar, which it does not connect to', async ({
   page,
 }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
@@ -575,9 +576,9 @@ test('the refusal toast after Roland Banks is dragged from the Attic to the Cell
 
   await dragTo(page, roland('Attic'), house.getByRole('group', { name: 'Cellar' }));
 
-  await expect(page.getByRole('alert', { name: 'Not possible' })).toContainText(
-    'Those locations are not connected.',
-  );
+  await expect(
+    page.getByRole('alertdialog', { name: 'Move Roland Banks to Cellar anyway?' }),
+  ).toContainText('Cellar is not connected to Attic, so the move action can’t go there.');
 });
 
 test('Roland Banks’ hand size raised by hand on his whole card, for a player card the app doesn’t know', async ({

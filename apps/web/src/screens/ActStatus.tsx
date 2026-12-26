@@ -16,7 +16,8 @@ import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
  * advancing it against the clues it needs (`ActAdvance`), and a plate at its foot. For an act the
  * investigators advance by spending clues, the token counts the clues they hold and the plate has
  * its advance, the act's own action, which the investigator whose turn it is takes once they hold
- * enough, after the players choose who pays when they can (`useCluePayment`). For an act
+ * enough, after the players choose who pays when they can (`useCluePayment`). Between turns it
+ * stays enabled, so a tap says to start a turn first (`noTurnInProgress`) instead of doing nothing. For an act
  * that advances itself once clues lie on it, the token counts those. A double tap opens the bubble
  * of the tokens on the act (`TokenBubble`): those clues, placed as card effects do, and any other
  * token a card puts there. Once cards lie beneath it, they are fanned at its corner
@@ -66,7 +67,7 @@ export function ActStatus({
       <button
         type="button"
         data-primary={primary || undefined}
-        disabled={busy || board.turn === undefined || advance.held < advance.threshold}
+        disabled={busy || advance.held < advance.threshold}
         onClick={() =>
           pay(advance.threshold, act.id, (spend) => {
             onAdvance?.();

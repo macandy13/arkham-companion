@@ -1,11 +1,18 @@
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BASE_ACTIONS_PER_TURN, type BoardView, type InvestigatorView } from '@arkham/engine';
+import {
+  BASE_ACTIONS_PER_TURN,
+  correctActions,
+  type BoardView,
+  type InvestigatorView,
+} from '@arkham/engine';
 import { range } from '@arkham/util';
 import { cardActionLabel } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
 import { PlayCardDialog } from './PlayCardDialog';
 import { usePlay } from '../screens/PlayContext';
+import { CounterBubble } from '../screens/CounterBubble';
+import { useDoubleTap } from '../screens/useDoubleTap';
 
 /**
  * The basic actions the turn row offers, in its order, each a `GameActions` verb; play opens its
@@ -15,9 +22,10 @@ const BASIC_ACTIONS = ['investigate', 'takeResource', 'drawCard', 'playCard'] as
 
 /**
  * The turn controls on an investigator's panel. While it is their turn: a pip per action, filled
- * for each one left (`InvestigatorView.actions`), then the basic actions as icon buttons with a
- * one-word caption under the icon, as in the details windows' action row (the full name for
- * screen readers):
+ * for each one left (`InvestigatorView.actions`), whose double tap opens a − / + bubble like the
+ * other counters', for a card that grants or takes an action (`correctActions`); then the basic
+ * actions as icon buttons with a one-word caption under the icon, as in the details windows'
+ * action row (the full name for screen readers):
  * investigate (its test goes to the decision dialog), take a resource, and draw and play, whose cards
  * the players handle at the table (`BASIC_ACTIONS`; play asks first which resources pay for the card,
  * `PlayCardDialog`), investigate off where a card forbids it
@@ -45,6 +53,10 @@ export function TurnControls({
   const { t } = useTranslation();
   const { dialog, pay } = useCluePayment(board);
   const [playing, setPlaying] = useState(false);
+  const [bubbleAt, setBubbleAt] = useState<Element>();
+  const tapPips = useDoubleTap<HTMLUListElement>((pips) => {
+    if (!busy) setBubbleAt(pips);
+  });
   if (canStart)
     return (
       <StartTurnButton investigator={investigator}>{t('investigators.startTurn')}</StartTurnButton>
@@ -62,7 +74,7 @@ export function TurnControls({
     (action === 'drawCard' && investigator.forbidden?.actions?.includes('draw') === true);
   return (
     <div role="group" aria-label={t('investigators.turn')}>
-      <ul aria-label={t('investigators.actionsLeft', { count: left })}>
+      <ul aria-label={t('investigators.actionsLeft', { count: left })} onClick={tapPips}>
         {slots.map((slot) => (
           <li key={slot} data-left={slot < left || undefined} />
         ))}
@@ -106,6 +118,25 @@ export function TurnControls({
         {t('investigators.end')}
       </button>
       {dialog}
+      {bubbleAt && (
+        <CounterBubble
+          anchor={bubbleAt}
+          title={t('investigators.counterBubble', {
+            investigator: investigator.name,
+            counter: t('investigators.actions'),
+          })}
+          counts={[
+            {
+              label: t('investigators.actions'),
+              value: String(left),
+              lower: { label: t('investigators.loseAction'), disabled: busy || left === 0 },
+              raise: { label: t('investigators.gainAction'), disabled: busy },
+              onStep: (delta) => void actions.correct(correctActions(investigator.id, delta)),
+            },
+          ]}
+          onClose={() => setBubbleAt(undefined)}
+        />
+      )}
       {playing && (
         <PlayCardDialog
           investigator={investigator}

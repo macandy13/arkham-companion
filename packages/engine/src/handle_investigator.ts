@@ -19,6 +19,7 @@ import type {
   TakeDividedWounds,
 } from './commands';
 import { investigatorLeavesEvents, woundEvents } from './elimination';
+import { assetWoundEvents } from './assets';
 import { engageEvents } from './engagement';
 import type {
   CluesDiscovered,
@@ -249,13 +250,14 @@ export function handleTakeDamageAndHorror(
   const valid = Object.values(amounts).every((amount) => Number.isInteger(amount) && amount >= 0);
   if (!valid) throw new CommandRejected({ code: 'invalidWounds', ...amounts });
   // Once asked, the players may have let their assets take all of it.
-  if (amounts.damage + amounts.horror === 0) {
-    if (cmd.direct !== undefined) return [];
+  if (amounts.damage + amounts.horror === 0 && cmd.direct === undefined)
     throw new CommandRejected({ code: 'invalidWounds', ...amounts });
-  }
   if (cmd.source !== undefined && cmd.direct === undefined)
     return requestDecision(state, woundsDecision(cmd.source.cardId, investigator.id, amounts));
-  return woundEvents(ctx, state, investigator, amounts);
+  return [
+    ...assetWoundEvents(ctx, state, investigator.id, cmd.assets ?? []),
+    ...woundEvents(ctx, state, investigator, amounts),
+  ];
 }
 
 /**
@@ -293,6 +295,7 @@ function woundsDecision(
         amounts: Object.fromEntries(
           asked.map((kind) => [kind, { default: amounts[kind], min: 0, max: amounts[kind] }]),
         ),
+        assignsWounds: true,
       },
     ],
   };

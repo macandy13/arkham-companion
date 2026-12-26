@@ -18,6 +18,8 @@ import {
   wagesOfSinStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
+  rolandWithAlliesExport,
+  rolandWithAlliesEngagedExport,
   houseOpenedExport,
   investigationOpenExport,
   keysPlacedExport,
@@ -26,6 +28,7 @@ import {
   mythosDrawnStepsExport,
   pilesFilledExport,
   twoDecksExport,
+  victoryEarnedExport,
   studyCluesTakenExport,
   resumeImportedGame,
   roomsInFrontExport,
@@ -115,6 +118,38 @@ test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a c
 
   const roland = page.getByRole('region', { name: 'Roland Banks' });
   await expect(roland.getByRole('img', { name: 'Hand size 10' })).toBeVisible();
+});
+
+test('Roland Banks with two allies in slim rows side by side, the Fake Hound one wound from defeat', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'Two allies', rolandWithAlliesExport('Two allies'));
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  pictureOf(roland);
+  const allies = roland.getByRole('list', { name: 'Allies and assets' });
+  await expect(allies.getByRole('img', { name: '1 of 3 health left' })).toBeVisible();
+  await expect(allies.getByRole('img', { name: '1 of 2 sanity left' })).toBeVisible();
+  await expect(
+    allies.getByRole('button', { name: 'Put an ally or asset into play' }),
+  ).toBeVisible();
+});
+
+test('the allies to put into play, opened from the + after Roland Banks’ allies', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'Two allies', rolandWithAlliesExport('Two allies'));
+
+  await page
+    .getByRole('region', { name: 'Roland Banks' })
+    .getByRole('button', { name: 'Put an ally or asset into play' })
+    .click();
+
+  const dialog = page.getByRole('dialog', { name: 'Into play for Roland Banks' });
+  pictureOf(dialog);
+  await expect(dialog.getByRole('button', { name: 'Fake Constable' })).toBeVisible();
 });
 
 test('the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them', async ({
@@ -860,6 +895,26 @@ test('the header with its piles fanned: seven cards discarded, the set-aside car
   ).toBeVisible();
 });
 
+test('the victory display opened on its total, the Ghoul Priest in it and the Attic without clues listed under it', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
+  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
+  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
+  const pile = page
+    .getByRole('region', { name: 'Victory' })
+    .getByRole('button', { name: 'Victory display, 3 victory points' });
+  await pile.scrollIntoViewIfNeeded();
+
+  await pile.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Victory display: 3 victory points' });
+  await expect(dialog.getByRole('button', { name: 'Ghoul Priest', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Locations without clues' })).toBeVisible();
+  await expect(dialog.getByText('Attic')).toBeVisible();
+});
+
 test(
   'Crypt Chill drawn for Roland Banks, asking whether its revelation resolves',
   { tag: '@shot' },
@@ -1403,6 +1458,21 @@ test('the chaos bag at the header’s left end, the token pool at its right, on 
   await expect(pool.getByRole('img', { name: 'Doom from the pool' })).toBeInViewport();
 });
 
+// The current phase is named larger than the others, so a glance at the row finds it; a phone
+// names only the current one.
+test('the status row in the investigation phase, its name larger than the other phases on a wide screen', async ({
+  page,
+  pictureOf,
+}) => {
+  const status = page.getByRole('region', { name: /^Round \d+$/ });
+  pictureOf(status);
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await expect(
+    status.getByRole('list', { name: 'Phases' }).locator('[aria-current="step"]'),
+  ).toHaveText('Investigation');
+});
+
 test('a new reminder for the table from the status row, its words typed, until removed', async ({
   page,
   pictureOf,
@@ -1442,3 +1512,28 @@ async function openChaosBag(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: /^Chaos bag, \d+ tokens?$/ }).click();
   return page.getByRole('dialog', { name: 'Chaos bag' }).getByRole('region', { name: 'Chaos bag' });
 }
+
+test('the Ghoul Priest’s attack placed, 1 damage moved onto the Fake Hound’s last health', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Allies attacked',
+    rolandWithAlliesEngagedExport('Allies attacked'),
+  );
+  await page
+    .getByRole('region', { name: 'Roland Banks' })
+    .getByRole('button', { name: 'Take a resource' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Attack of opportunity by Ghoul Priest' })
+    .getByRole('button', { name: 'Done' })
+    .click();
+
+  const placing = page.getByRole('dialog', { name: 'Place the damage and horror' });
+  await placing.getByRole('button', { name: 'More damage on Fake Hound' }).click();
+
+  pictureOf(placing);
+  await expect(placing.getByRole('img', { name: '1 damage stays on them' })).toBeVisible();
+});

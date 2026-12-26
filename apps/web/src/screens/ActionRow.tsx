@@ -1,7 +1,13 @@
 import { useId, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type { BoardView, CardActionView, InstanceId, PrintedActionView } from '@arkham/engine';
+import type {
+  BoardView,
+  CardActionView,
+  InstanceId,
+  PrintedActionView,
+  SkillName,
+} from '@arkham/engine';
 import { useCluePayment } from './CluePaymentDialog';
 import './action_row.css';
 import { usePlay } from './PlayContext';
@@ -36,7 +42,8 @@ export type ActionIcon =
   | 'advance'
   | 'add'
   | 'record'
-  | 'weakness';
+  | 'weakness'
+  | SkillName;
 
 /**
  * A titled group of buttons in a details window's action row (the enemy's, the location's, the
@@ -120,11 +127,18 @@ export function cardActionLabel(
 }
 
 /**
- * The short name of a card action, offered or printed: its designator ("Resign") or "Action",
- * numbered when the card prints more than one of its kind ("Action 2", `PrintedActionView.number`).
+ * The short name of a card action, offered or printed: its designator ("Resign"), "Explore" for
+ * one that explores a deck (`PrintedActionView.explores`, the Rules Reference's Explore
+ * designator), or "Action", numbered when the card prints more than one of its kind ("Action 2",
+ * `PrintedActionView.number`).
  */
-export function cardActionCaption(t: TFunction, { designator, number }: PrintedActionView): string {
-  const kind = t(`investigators.cardAction.${designator ?? 'plain'}`);
+export function cardActionCaption(
+  t: TFunction,
+  { designator, number, explores }: PrintedActionView,
+): string {
+  const kind = t(
+    `investigators.cardAction.${designator ?? (explores === undefined ? 'plain' : 'explore')}`,
+  );
   return number === undefined
     ? kind
     : t('investigators.cardActionNumbered', { action: kind, number });

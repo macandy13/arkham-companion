@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   encounterDeck,
@@ -8,16 +8,19 @@ import {
   namedEncounterDiscard,
   scenarioDeck,
   type BoardView,
+  type CardActionView,
   type CardType,
   type EncounterCardView,
   type EncounterDeckName,
   type InstanceId,
+  type InvestigatorId,
   type ScenarioDeck,
   type Zone,
   drawPickedCard,
   drawTopCard,
   explore,
   shuffleEncounterDeck,
+  shuffleEncounterDiscard,
   shuffleScenarioDeck,
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
@@ -31,6 +34,20 @@ import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
 import { CardZoom } from '../screens/CardZoom';
 import type { PlayerEffect } from '../state/gameActions';
+
+/**
+ * The Explore actions of `deck` that the cards in play offer `investigator` in their turn (the
+ * agenda's "[action]: Explore.", a location's own, `OfferedCardAction.explores`), each a button
+ * that costs the action it is; none for anyone else, who explores only by a card effect.
+ */
+function exploreActionsOf(
+  board: BoardView,
+  investigator: InvestigatorId,
+  deck: ScenarioDeck,
+): readonly CardActionView[] {
+  if (investigator !== board.turn) return [];
+  return board.cardActions(investigator).filter((offered) => offered.explores === deck);
+}
 
 /**
  * Where the encounter dialog opens (`EncounterDialog.start`): on the encounter deck, on one of its
@@ -53,7 +70,12 @@ export type HeaderPileKind =
  * The deck or pile tapped in the header (`start`) in full. Opened on a deck (the encounter deck or
  * a scenario deck such as the Cultist deck, `OpenDeck`), it shows how many
  * cards are left with a "Draw for …" button per active investigator (the one whose turn it is
- * first), as player cards and effects make an investigator draw outside the mythos phase. A draw
+ * first), as player cards and effects make an investigator draw outside the mythos phase. On the
+ * exploration deck it is "Explore for …": for the investigator whose turn it is, the Explore
+ * action each card in play offers them (`exploreActionsOf`), counted off like any action and
+ * marked with the action arrow like an action row's button (`data-cost`), and
+ * beside it "Explore by a card effect for …"; anyone else, or the turn investigator where no card
+ * offers one, explores as a card effect makes them, which costs no action. A draw
  * closes the dialog, so the card resolves in front of the players (its decisions in the decision
  * dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard pile are
  * both empty, and Search the deck (MH.7c) lays its cards out like a pile's, top first, each with a
@@ -61,7 +83,8 @@ export type HeaderPileKind =
  * a Shuffle pill ("Shuffle the deck") that ends the search without a draw. Every other way out of the
  * search (a draw, a Spawn or Put into play, closing the dialog) shuffles the deck too, since a
  * searched deck is shuffled when the search ends (RR "Search"). The discard pile
- * offers the same draws, for "search the encounter deck and discard pile for …".
+ * offers the same draws, for "search the encounter deck and discard pile for …", and a Shuffle
+ * that puts the whole pile back into its deck (`shuffleIntoDeck`).
  * Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the chosen one's
  * actions (`PileCardActions`), for a revelation the engine left to them; its
  * Spawn or Put into play closes the dialog and hands the card to `onPutIntoPlay`, so the players
@@ -139,6 +162,31 @@ export function EncounterDialog({
     );
   };
 
+  /**
+   * The discard pile's own group: Shuffle puts the whole pile back into its encounter deck and
+   * shuffles that ("Shuffle the encounter discard pile into the encounter deck", a performed
+   * `ShuffleEncounterDiscard`), for a card effect the engine leaves to the players. It closes the
+   * dialog, as the pile is empty then.
+   */
+  const shuffleIntoDeck = (deckName?: EncounterDeckName) => (
+    <ActionGroup title={t('encounter.actions.pile')}>
+      <ActionButton
+        icon="shuffle"
+        caption={t('encounter.actions.shuffle')}
+        name={
+          deckName === undefined
+            ? t('encounter.shuffleDiscardIntoDeck')
+            : t(`encounterDecks.${deckName}.shuffleDiscardIn`)
+        }
+        disabled={busy}
+        onClick={() => {
+          onClose();
+          void actions.perform(shuffleEncounterDiscard(deckName));
+        }}
+      />
+    </ActionGroup>
+  );
+
   const piles = {
     discard: { title: t('encounter.discard'), cards: discard },
     setAside: { title: t('encounter.setAside'), cards: setAside },
@@ -188,25 +236,52 @@ export function EncounterDialog({
       <CardDialog name="encounter" title={deck.title} onCancel={onClose} onClose={onClose}>
         <p>{deck.countLabel}</p>
         <footer>
-          {drawers.map((investigator) => (
-            <button
-              key={investigator.id}
-              type="button"
-              disabled={busy || !deck.drawable}
-              onClick={() => {
-                onClose();
-                void actions.perform(
-                  deck.explores
-                    ? explore(investigator.id, deck.explores)
-                    : drawTopCard(investigator.id, deck.zone),
-                );
-              }}
-            >
-              {t(deck.explores ? 'encounter.exploreFor' : 'encounter.drawFor', {
-                name: investigator.name,
-              })}
-            </button>
-          ))}
+          {drawers.map((investigator) => {
+            const offers = deck.explores
+              ? exploreActionsOf(board, investigator.id, deck.explores)
+              : [];
+            const name = investigator.name;
+            const disabled = busy || !deck.drawable;
+            // Beside an Explore action, the explore that costs none is told apart as a card's.
+            const exploresByCard = offers.length > 0 ? 'exploreByCardFor' : 'exploreFor';
+            const costFreeLabel =
+              `encounter.${deck.explores ? exploresByCard : 'drawFor'}` as const;
+            return (
+              <Fragment key={investigator.id}>
+                {offers.map((offer) => (
+                  <button
+                    key={`${offer.cardId}:${offer.action}`}
+                    type="button"
+                    data-cost={offer.free ? 'free' : 'action'}
+                    data-actions={(offer.actions ?? 1) > 1 ? offer.actions : undefined}
+                    disabled={disabled}
+                    onClick={() => {
+                      onClose();
+                      void actions.useCardAction(offer.cardId, offer.action);
+                    }}
+                  >
+                    {offers.length === 1
+                      ? t('encounter.exploreFor', { name })
+                      : t('encounter.exploreWith', { name, card: offer.card })}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    onClose();
+                    void actions.perform(
+                      deck.explores
+                        ? explore(investigator.id, deck.explores)
+                        : drawTopCard(investigator.id, deck.zone),
+                    );
+                  }}
+                >
+                  {t(costFreeLabel, { name })}
+                </button>
+              </Fragment>
+            );
+          })}
           <button type="button" disabled={deckCount === 0} onClick={() => setSearching(true)}>
             {t('encounter.search')}
           </button>
@@ -229,7 +304,10 @@ export function EncounterDialog({
           title={title}
           cards={cards}
           moves={(card, random) =>
-            moves(card, random, { drawFrom: namedEncounterDiscard(start.secondDiscard) })
+            moves(card, random, {
+              drawFrom: namedEncounterDiscard(start.secondDiscard),
+              children: shuffleIntoDeck(start.secondDiscard),
+            })
           }
         />
       </CardDialog>
@@ -241,7 +319,11 @@ export function EncounterDialog({
     <CardDialog
       name="encounter"
       kicker={t('header.encounterDeck')}
-      title={t('encounter.pile', { pile: pile.title, count: pile.cards.length })}
+      title={
+        start === 'victoryDisplay'
+          ? t('encounter.victoryTotal', { pile: pile.title, count: board.victoryPoints })
+          : t('encounter.pile', { pile: pile.title, count: pile.cards.length })
+      }
       onCancel={onClose}
       onClose={onClose}
     >
@@ -250,10 +332,52 @@ export function EncounterDialog({
         title={pile.title}
         cards={pile.cards}
         moves={(card, random) =>
-          moves(card, random, start === 'discard' ? { drawFrom: encounterDiscard } : {})
+          moves(
+            card,
+            random,
+            start === 'discard'
+              ? {
+                  drawFrom: encounterDiscard,
+                  children: shuffleIntoDeck(),
+                }
+              : {},
+          )
         }
       />
+      {start === 'victoryDisplay' && (
+        <ClearedLocations locations={board.encounter.clearedLocations} />
+      )}
     </CardDialog>
+  );
+}
+
+/**
+ * The victory display's cleared locations that print victory (`EncounterPilesView.clearedLocations`):
+ * they stay on the map until the scenario ends and then go to the display, so the total in the
+ * dialog's title counts them already. Each is named with its victory points, so the players see
+ * where the total comes from. A location with only vengeance adds nothing to the total, so it is
+ * left out; nothing shows while no location with victory is cleared.
+ */
+function ClearedLocations({ locations }: { locations: readonly EncounterCardView[] }) {
+  const { t } = useTranslation();
+  const headingId = useId();
+  const scoring = locations.filter((location) => location.victory !== undefined);
+  if (scoring.length === 0) return null;
+  return (
+    <section data-part="cleared" aria-labelledby={headingId}>
+      <h3 id={headingId}>{t('encounter.clearedLocations')}</h3>
+      <p>{t('encounter.clearedLocationsNote')}</p>
+      <ul>
+        {scoring.map((location) => (
+          <li key={location.id}>
+            {location.name}
+            <data value={location.victory}>
+              {t('encounter.victory', { count: location.victory })}
+            </data>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

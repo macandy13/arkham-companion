@@ -6,6 +6,7 @@ import {
   afterEntering,
   afterTest,
   atLocation,
+  correctActions,
   attachedTo,
   blankAgenda,
   blankAsset,
@@ -23,6 +24,7 @@ import {
   mapId,
   moveKey,
   newGame,
+  perInvestigator,
   placeLocationInFrontOf,
   placeTokens,
   PlayTable,
@@ -865,6 +867,207 @@ describe('MapBoard', () => {
       await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
 
       expect(table.board.investigator(alder).at).toBe('hallway');
+    });
+
+    it('counts the move off as one of their three actions', async () => {
+      const table = PlayTable.start(
+        house.withInvestigator(alder, { locationId: study }).withTurnOf(alder),
+      );
+      expect(table.board.investigator(alder).actions).toBe(3);
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+      expect(table.board.investigator(alder).actions).toBe(2);
+    });
+
+    describe('onto a hallway that costs 1 clue per investigator to enter, as a group', () => {
+      /** Alder and bea in the study, 2 clues each, on alder's turn; the hallway unrevealed. */
+      const beforeTheGuardedHallway = newGame()
+        .withMap(mapId('main'), { name: 'House' })
+        .withLocation(study, blankLocation('study'), { revealed: true, at: { column: 0, row: 0 } })
+        .withLocation(
+          hallway,
+          blankLocation('hallway', {
+            enterCost: { spend: 'groupClues', amount: perInvestigator(1) },
+          }),
+          { at: { column: 3, row: 0 } },
+        )
+        .withConnection(study, hallway)
+        .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } })
+        .withInvestigator(bea, { locationId: study, tokens: { clue: 2 } })
+        .withTurnOf(alder);
+
+      it('asks who pays before alder moves', async () => {
+        const table = PlayTable.start(beforeTheGuardedHallway);
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        expect(screen.getByRole('dialog', { name: 'Who pays the clues?' })).toBeTruthy();
+        expect(table.board.investigator(alder).at).toBe('study');
+      });
+
+      it('moves alder once the players pay, as his move action', async () => {
+        const table = PlayTable.start(beforeTheGuardedHallway);
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Pay' }));
+        await act(async () => {});
+
+        expect(table.board.investigator(alder).at).toBe('hallway');
+        expect(table.board.investigator(alder).actions).toBe(2);
+      });
+
+      it('tells the screen who paid, so a move made free again pays the same way', async () => {
+        const table = PlayTable.start(beforeTheGuardedHallway);
+        const onDragMove = vi.fn();
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} onDragMove={onDragMove} />
+          </PlayingOn>,
+        );
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Split evenly' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Pay' }));
+        await act(async () => {});
+
+        expect(onDragMove).toHaveBeenCalledWith({
+          investigator: alder,
+          to: hallway,
+          actions: 1,
+          spend: [
+            { investigator: alder, clues: 1 },
+            { investigator: bea, clues: 1 },
+          ],
+        });
+      });
+    });
+
+    it('tells the screen what the drag counted off', async () => {
+      const table = PlayTable.start(
+        house.withInvestigator(alder, { locationId: study }).withTurnOf(alder),
+      );
+      const onDragMove = vi.fn();
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onDragMove={onDragMove} />
+        </PlayingOn>,
+      );
+
+      await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+      expect(onDragMove).toHaveBeenCalledWith({ investigator: alder, to: hallway, actions: 1 });
+    });
+
+    it.each([
+      {
+        reason: 'the cellar is not connected to the study',
+        to: 'cellar',
+        x: 300,
+        actionsTakenAway: 0,
+        refusal: 'cellar is not connected to study, so the move action can’t go there.',
+        card: 'Only a card effect takes alder there anyway: one that moves them to any revealed location (Astral Travel), or one that moves them as part of what it does, such as a successful Explore.',
+      },
+      {
+        reason: 'alder has no action left for the hallway',
+        to: 'hallway',
+        x: 640,
+        actionsTakenAway: 3,
+        refusal: 'alder has too few actions left for the move action.',
+        card: 'Only a card effect takes alder there anyway: one that moves them without an action (Shortcut), or one that moves them as part of what it does, such as a successful Explore.',
+      },
+    ])(
+      'says why the pawn stays when $reason, and which card moves alder anyway',
+      async ({ to, x, actionsTakenAway, refusal, card }) => {
+        const cellar = instanceId('cellar');
+        // Left to right: the study (x 0–240), the cellar (x 276–516), unconnected, and the hallway
+        // (x 552–792), which the study connects to; the drop at `x` lands on `to`.
+        const table = PlayTable.start(
+          newGame()
+            .withMap(mapId('main'), { name: 'House' })
+            .withLocation(study, blankLocation('study'), {
+              revealed: true,
+              at: { column: 0, row: 0 },
+            })
+            .withLocation(cellar, blankLocation('cellar'), {
+              revealed: true,
+              at: { column: 3, row: 0 },
+            })
+            .withLocation(hallway, blankLocation('hallway'), {
+              revealed: true,
+              at: { column: 6, row: 0 },
+            })
+            .withConnection(study, hallway)
+            .withInvestigator(alder, { locationId: study })
+            .withTurnOf(alder),
+        );
+        if (actionsTakenAway > 0)
+          table.play({
+            type: 'ManualAdjust',
+            adjustment: correctActions(alder, -actionsTakenAway),
+          });
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, x, 75);
+
+        const dialog = screen.getByRole('alertdialog', { name: `Move alder to ${to} anyway?` });
+        expect(within(dialog).getByText(refusal)).toBeTruthy();
+        expect(within(dialog).getByText(card)).toBeTruthy();
+        expect(
+          within(dialog).getByText(
+            'The move itself then costs no action and provokes no attack of opportunity. Whatever the card asked for first (playing it, its test) is a step of its own.',
+          ),
+        ).toBeTruthy();
+        expect(table.board.investigator(alder).at).toBe('study');
+      },
+    );
+
+    describe('onto a cellar that is not connected to the study', () => {
+      const cellar = instanceId('cellar');
+      /** Alder in the study on his turn; the cellar beside it on the map, with no connection. */
+      const beforeTheCellar = newGame()
+        .withMap(mapId('main'), { name: 'House' })
+        .withLocation(study, blankLocation('study'), { revealed: true, at: { column: 0, row: 0 } })
+        .withLocation(cellar, blankLocation('cellar'), {
+          revealed: true,
+          at: { column: 3, row: 0 },
+        })
+        .withInvestigator(alder, { locationId: study })
+        .withTurnOf(alder);
+
+      it('moves alder as a card does once the players confirm, leaving his three actions', async () => {
+        const table = PlayTable.start(beforeTheCellar);
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Move by a card effect' }));
+        await act(async () => {});
+
+        expect(table.board.investigator(alder)).toMatchObject({ at: 'cellar', actions: 3 });
+      });
     });
 
     it.each([
@@ -2060,6 +2263,7 @@ describe('MapBoard', () => {
         buttons: [
           'Close',
           'No location',
+          'Ways to move here',
           'Reveal',
           'Remove attic, moving what is there to…',
           'Put a reminder on attic',
@@ -2215,6 +2419,31 @@ describe('MapBoard', () => {
           .getAllByRole('button')
           .map((button) => button.textContent),
       ).toEqual(['Move here · 1 action', 'Move here, no action']);
+    });
+
+    it('offers alder the attic, which the study does not connect to, only as a move a card allows, after saying why', () => {
+      const table = aldersTurn();
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('attic'));
+      const moves = within(details('attic')).getByRole('region', { name: 'Actions' });
+      fireEvent.click(within(moves).getByRole('button', { name: 'Ways to move here' }));
+
+      fireEvent.click(
+        within(details('attic')).getByRole('button', {
+          name: 'Move here anyway, as a card effect allows…',
+        }),
+      );
+
+      const dialog = screen.getByRole('alertdialog', { name: 'Move alder to attic anyway?' });
+      expect(
+        within(dialog).getByText(
+          'attic is not connected to study, so the move action can’t go there.',
+        ),
+      ).toBeTruthy();
     });
 
     it("marks the hallway's move with two arrows while a move costs alder two, and its ways name the extra action of the free move", () => {
