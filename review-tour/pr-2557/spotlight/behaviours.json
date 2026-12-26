@@ -1,5 +1,5 @@
 {
-  "head": "9ae6b6d4c9e90eb6bf323afd220c530551bc363e",
+  "head": "d0928abeb7ef609cae03ed5713d1e15aacd3ee7f",
   "behaviours": [
     {
       "texts": [
@@ -29,6 +29,17 @@
         "before": "before-spotlight-phone-49bb6ba9b4750975e822-dc32fbd400bbfe8c9ef6-0-12.png",
         "after": "after-spotlight-phone-49bb6ba9b4750975e822-dc32fbd400bbfe8c9ef6-0-12.png"
       }
+    },
+    {
+      "texts": [
+        "Campaign log: {{text}}: {{entries}}"
+      ],
+      "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
+      "tablet": {
+        "before": "before-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-19.png",
+        "after": "after-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-19.png"
+      },
+      "phone": {}
     },
     {
       "texts": [
