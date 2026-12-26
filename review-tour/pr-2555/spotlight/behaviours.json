@@ -1,0 +1,20 @@
+{
+  "head": "fc5711c4628d245ba0d60437bd74088c4ab0b5a1",
+  "behaviours": [
+    {
+      "texts": [
+        "Blood on the Altar",
+        "Sacrificed to Yog-Sothoth"
+      ],
+      "test": "new_game.spec.ts › start The Dunwich Legacy: its prologue picks The House Always Wins to play first",
+      "tablet": {
+        "before": "before-spotlight-6c9a2c83a0c320942c96-5cb706462d0634100b7d-0-10.png",
+        "after": "after-spotlight-6c9a2c83a0c320942c96-5cb706462d0634100b7d-0-10.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-6c9a2c83a0c320942c96-687131f19aabe1af08b5-0-10.png",
+        "after": "after-spotlight-phone-6c9a2c83a0c320942c96-687131f19aabe1af08b5-0-10.png"
+      }
+    }
+  ]
+}
