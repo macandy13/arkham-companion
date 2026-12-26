@@ -381,6 +381,8 @@ export const appTexts = {
   encounter: {
     drawFor: 'Für {{name}} ziehen',
     exploreFor: 'Für {{name}} erkunden',
+    exploreWith: 'Für {{name}} erkunden · {{card}}',
+    exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',

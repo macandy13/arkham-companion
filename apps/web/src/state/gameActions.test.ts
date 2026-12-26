@@ -56,7 +56,7 @@ describe('gameActions', () => {
     { verb: 'a move', act: (actions) => actions.move(hall), left: 2 },
     { verb: 'a free move', act: (actions) => actions.move(hall, 'free'), left: 3 },
     {
-      verb: 'the pawn drag',
+      verb: 'a move by a card effect (performed)',
       act: (actions) =>
         actions.perform({ type: 'MoveInvestigator', investigatorId: alder, to: hall }),
       left: 3,

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   encounterDeck,
@@ -35,17 +35,17 @@ import { CardZoom } from '../screens/CardZoom';
 import type { PlayerEffect } from '../state/gameActions';
 
 /**
- * The Explore action of `deck` that the cards in play offer `investigator` in their turn (the
- * agenda's "[action]: Explore.", `OfferedCardAction.explores`), so their Explore on the deck costs
- * the action it is; none for anyone else, who explores by a card effect.
+ * The Explore actions of `deck` that the cards in play offer `investigator` in their turn (the
+ * agenda's "[action]: Explore.", a location's own, `OfferedCardAction.explores`), each a button
+ * that costs the action it is; none for anyone else, who explores only by a card effect.
  */
-function exploreActionOf(
+function exploreActionsOf(
   board: BoardView,
   investigator: InvestigatorId,
   deck: ScenarioDeck,
-): CardActionView | undefined {
-  if (investigator !== board.turn) return undefined;
-  return board.cardActions(investigator).find((offered) => offered.explores === deck);
+): readonly CardActionView[] {
+  if (investigator !== board.turn) return [];
+  return board.cardActions(investigator).filter((offered) => offered.explores === deck);
 }
 
 /**
@@ -70,9 +70,10 @@ export type HeaderPileKind =
  * a scenario deck such as the Cultist deck, `OpenDeck`), it shows how many
  * cards are left with a "Draw for …" button per active investigator (the one whose turn it is
  * first), as player cards and effects make an investigator draw outside the mythos phase. On the
- * exploration deck it is "Explore for …": the investigator whose turn it is takes the Explore
- * action a card in play offers them (`exploreActionOf`), counted off like any action; anyone else,
- * or the turn investigator where no card offers one, explores as a card effect makes them. A draw
+ * exploration deck it is "Explore for …": for the investigator whose turn it is, the Explore
+ * action each card in play offers them (`exploreActionsOf`), counted off like any action, and
+ * beside it "Explore by a card effect for …"; anyone else, or the turn investigator where no card
+ * offers one, explores as a card effect makes them, which costs no action. A draw
  * closes the dialog, so the card resolves in front of the players (its decisions in the decision
  * dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard pile are
  * both empty, and Search the deck (MH.7c) lays its cards out like a pile's, top first, each with a
@@ -207,29 +208,53 @@ export function EncounterDialog({
       <CardDialog name="encounter" title={deck.title} onCancel={onClose} onClose={onClose}>
         <p>{deck.countLabel}</p>
         <footer>
-          {drawers.map((investigator) => (
-            <button
-              key={investigator.id}
-              type="button"
-              disabled={busy || !deck.drawable}
-              onClick={() => {
-                onClose();
-                const exploreAction =
-                  deck.explores && exploreActionOf(board, investigator.id, deck.explores);
-                void (exploreAction
-                  ? actions.useCardAction(exploreAction.cardId, exploreAction.action)
-                  : actions.perform(
+          {drawers.map((investigator) => {
+            const offers = deck.explores
+              ? exploreActionsOf(board, investigator.id, deck.explores)
+              : [];
+            const name = investigator.name;
+            const disabled = busy || !deck.drawable;
+            return (
+              <Fragment key={investigator.id}>
+                {offers.map((offer) => (
+                  <button
+                    key={`${offer.cardId}:${offer.action}`}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      onClose();
+                      void actions.useCardAction(offer.cardId, offer.action);
+                    }}
+                  >
+                    {offers.length === 1
+                      ? t('encounter.exploreFor', { name })
+                      : t('encounter.exploreWith', { name, card: offer.card })}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    onClose();
+                    void actions.perform(
                       deck.explores
                         ? explore(investigator.id, deck.explores)
                         : drawTopCard(investigator.id, deck.zone),
-                    ));
-              }}
-            >
-              {t(deck.explores ? 'encounter.exploreFor' : 'encounter.drawFor', {
-                name: investigator.name,
-              })}
-            </button>
-          ))}
+                    );
+                  }}
+                >
+                  {t(
+                    deck.explores
+                      ? offers.length > 0
+                        ? 'encounter.exploreByCardFor'
+                        : 'encounter.exploreFor'
+                      : 'encounter.drawFor',
+                    { name },
+                  )}
+                </button>
+              </Fragment>
+            );
+          })}
           <button type="button" disabled={deckCount === 0} onClick={() => setSearching(true)}>
             {t('encounter.search')}
           </button>

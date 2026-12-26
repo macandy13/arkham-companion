@@ -867,10 +867,11 @@ describe('MapBoard', () => {
       expect(table.board.investigator(alder).at).toBe('hallway');
     });
 
-    it('counts the move off as one of their actions', async () => {
+    it('counts the move off as one of their three actions', async () => {
       const table = PlayTable.start(
         house.withInvestigator(alder, { locationId: study }).withTurnOf(alder),
       );
+      expect(table.board.investigator(alder).actions).toBe(3);
       render(
         <PlayingOn table={table}>
           <MapBoard board={table.board} />
