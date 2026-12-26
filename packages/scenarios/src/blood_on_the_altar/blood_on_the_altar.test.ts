@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advanceAct,
   beneath,
   campaign,
   cardDbWith,
@@ -36,6 +37,7 @@ import {
   BLOOD_ON_THE_ALTAR_RESOLUTIONS,
   BLOOD_ON_THE_ALTAR_SETS,
   DUNWICH_STORY,
+  type DunwichStoryKey,
   KIDNAPPED_ALLY_DECISION,
   NECRONOMICON_DECISION,
   POTENTIAL_SACRIFICES,
@@ -69,7 +71,7 @@ function started(seed = 1, difficulty: Difficulty = 'standard'): GameState {
 }
 
 /** A campaign game of Blood on the Altar whose log holds the story flags `flags`. */
-function startedFromLog(...flags: string[]): GameState {
+function startedFromLog(...flags: DunwichStoryKey[]): GameState {
   const log: CampaignLog = makeCampaignLog({
     investigators: [
       { ...rolandMember, code: investigatorCode(tank), name: 'Tank' },
@@ -417,6 +419,15 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
       kind: 'atLocation',
       locationId: chamber,
     });
+  });
+
+  it('only advances act 1 when the players advance it by hand before The Hidden Chamber is in play', () => {
+    const state = started();
+
+    const after = stateAfter(ctx, state, advanceAct());
+
+    expect(after.cards[after.act.current!]?.code).toBe(codes.theChamberOfTheBeast);
+    expect(after.cards[onlyCopyOf(after, codes.silasBishop)]?.zone.kind).toBe('setAside');
   });
 
   it('moves the 2 clues the seeker holds to The Hidden Chamber too as act 1 advances', () => {

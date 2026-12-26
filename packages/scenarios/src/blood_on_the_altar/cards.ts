@@ -7,6 +7,7 @@ import {
   decisionId,
   drawBeneathYourLocation,
   eachInPlay,
+  ifThereAre,
   eachInvestigator,
   eachInvestigatorResigns,
   eachInZone,
@@ -328,7 +329,8 @@ const lastClueAdvancesTheAct = ifCondition(
  *   discovering them, or when it holds none as act 2 begins; act 1's move of clues that lie on
  *   other cards than the locations and investigators;
  * - every treachery (Kidnapped! adds the players' own ally to the potential sacrifices, which the
- *   game doesn't hold, so agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue after its defeat, and Powder of Ibn-Ghazi.
+ *   game doesn't hold, so agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue
+ *   after its defeat, and Powder of Ibn-Ghazi.
  */
 const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -358,23 +360,29 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     abilities: [
       whenAnInvestigatorEnters(codes.theHiddenChamber, advanceAct()),
-      whenAdvanced(
-        forEachCard(eachInPlay({ typeCode: 'location' }), revealLocation(thatCard())),
-        {
-          type: 'MoveTokens',
-          token: 'clue',
-          amount: 'all',
-          from: { card: eachInPlay({ typeCode: 'location' }) },
-          to: { card: onlyCopy(codes.theHiddenChamber) },
-        },
-        {
-          type: 'MoveTokens',
-          token: 'clue',
-          amount: 'all',
-          from: { investigator: eachInvestigator() },
-          to: { card: onlyCopy(codes.theHiddenChamber) },
-        },
-        spawnEnemyAt(setAsideCopy(codes.silasBishop), onlyCopy(codes.theHiddenChamber)),
+      // The players may advance the act by hand while the app has no Chamber on the map; its back
+      // then has nowhere to put the clues or Silas, so the players resolve it at the table.
+      ifThereAre(
+        eachInPlay({ code: codes.theHiddenChamber }),
+        { min: 1 },
+        whenAdvanced(
+          forEachCard(eachInPlay({ typeCode: 'location' }), revealLocation(thatCard())),
+          {
+            type: 'MoveTokens',
+            token: 'clue',
+            amount: 'all',
+            from: { card: eachInPlay({ typeCode: 'location' }) },
+            to: { card: onlyCopy(codes.theHiddenChamber) },
+          },
+          {
+            type: 'MoveTokens',
+            token: 'clue',
+            amount: 'all',
+            from: { investigator: eachInvestigator() },
+            to: { card: onlyCopy(codes.theHiddenChamber) },
+          },
+          spawnEnemyAt(setAsideCopy(codes.silasBishop), onlyCopy(codes.theHiddenChamber)),
+        ),
       ),
     ],
   }),

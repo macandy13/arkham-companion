@@ -4,6 +4,7 @@ import {
   type CampaignDefinition,
   type InterludeDefinition,
 } from '@arkham/engine';
+import { bloodOnTheAltar } from '../blood_on_the_altar/scenario';
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
 import { theHouseAlwaysWins } from '../the_house_always_wins/scenario';
 import { theMiskatonicMuseum } from '../the_miskatonic_museum/scenario';
@@ -84,7 +85,7 @@ export const ARMITAGES_FATE: InterludeDefinition = {
 /**
  * The Dunwich Legacy, as far as it is imported: the prologue, where the players choose which of
  * Extracurricular Activity and The House Always Wins to play first, both scenarios, Interlude I,
- * The Miskatonic Museum and The Essex County Express. The fixed order lists Extracurricular
+ * The Miskatonic Museum, The Essex County Express and Blood on the Altar. The fixed order lists Extracurricular
  * Activity first; the prologue's choice moves The House Always Wins ahead of it. Its bag is the
  * campaign guide's, the same in every scenario.
  */
@@ -95,6 +96,7 @@ export const theDunwichLegacy: CampaignDefinition = {
     theHouseAlwaysWins.id,
     theMiskatonicMuseum.id,
     theEssexCountyExpress.id,
+    bloodOnTheAltar.id,
   ],
   chaosBag: extracurricularActivity.chaosBag,
   interludes: [DUNWICH_PROLOGUE, ARMITAGES_FATE],
@@ -117,8 +119,12 @@ export const theDunwichLegacy: CampaignDefinition = {
       story.tookCustodyOfTheNecronomicon,
       story.necronomiconWasStolen,
       story.investigatorsWereDelayed,
+      story.ritualWasCompleted,
+      story.putSilasBishopOutOfHisMisery,
+      story.restoredSilasBishop,
+      story.banishedSilasBishop,
+      story.henryArmitageSurvived,
     ],
-    // "Sacrificed to Yog-Sothoth" joins as a name list with the scenario that first writes it.
-    sheets: [],
+    sheets: [{ kind: 'nameList', record: story.sacrificedToYogSothoth }],
   },
 };
