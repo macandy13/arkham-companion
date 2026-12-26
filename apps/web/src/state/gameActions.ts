@@ -100,6 +100,11 @@ export interface DecisionAmounts {
   revealed?: readonly ChaosToken[];
   /** For an option that spends clues as a group (`DecisionView.splitsClues`): who pays how many. */
   spend?: readonly ClueSpend[];
+  /**
+   * For an option whose wounds the players assign (`DecisionView.assignsWounds`): what the
+   * investigator's assets take, the rest of `amounts` staying on them (`PlaceWoundsDialog`).
+   */
+  assets?: ResolveDecision['assets'];
 }
 
 /** The answer to the choice an option asks next (`DecisionView.followUps`): its option and counts. */
