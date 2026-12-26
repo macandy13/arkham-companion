@@ -177,7 +177,7 @@ describe('GameLogDialog', () => {
     expect(screen.queryByRole('button', { name: 'Go back here' })).toBeNull();
   });
 
-  describe('the players’ own entry', () => {
+  describe('the players’ own note', () => {
     const logOf = (table: PlayTable) => ({
       ctx: table.ctx,
       state: table.state,
@@ -185,18 +185,19 @@ describe('GameLogDialog', () => {
       stepTimes: new Map(),
     });
     const leoFoundTheRelic = writeNote('Leo found the relic');
+    /** Writes "Leo found the relic" as a note, and nothing for other words. */
+    const writing = (onWrite: () => void) => ({
+      busy: false,
+      note: (words: string) => (words === 'Leo found the relic' ? leoFoundTheRelic : undefined),
+      onWrite,
+    });
 
-    it('performs the entry of the typed words and clears the line', () => {
+    it('writes the typed note and clears the line', () => {
       const onWrite = vi.fn();
       render(
         <GameLogDialog
           log={logOf(PlayTable.start(rolandsTurn))}
-          writing={{
-            busy: false,
-            entry: (words) => (words === 'Leo found the relic' ? leoFoundTheRelic : undefined),
-            note: () => undefined,
-            onWrite,
-          }}
+          writing={writing(onWrite)}
           onClose={() => {}}
         />,
       );
@@ -211,78 +212,20 @@ describe('GameLogDialog', () => {
       expect(line.value).toBe('');
     });
 
-    it('waits while the words would write nothing', () => {
+    it('waits for words that make a note', () => {
       render(
         <GameLogDialog
           log={logOf(PlayTable.start(rolandsTurn))}
-          writing={{
-            busy: false,
-            entry: () => undefined,
-            note: () => undefined,
-            onWrite: () => {},
-          }}
+          writing={writing(() => {})}
           onClose={() => {}}
         />,
       );
 
       fireEvent.change(screen.getByRole('textbox', { name: 'Write a note in the game log' }), {
-        target: { value: 'Leo found the relic' },
+        target: { value: '   ' },
       });
 
       expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Write' }).disabled).toBe(true);
-    });
-
-    it('asks a campaign game which part of the campaign log the words go into', () => {
-      const entry = vi.fn(() => undefined);
-      render(
-        <GameLogDialog
-          log={logOf(PlayTable.start(rolandsTurn))}
-          writing={{
-            sections: {
-              sheets: [{ kind: 'tally', record: 'hereticsUnleashed' }],
-              storyKey: 'story.circleUndone',
-            },
-            busy: false,
-            entry,
-            note: () => undefined,
-            onWrite: () => {},
-          }}
-          onClose={() => {}}
-        />,
-      );
-
-      fireEvent.change(screen.getByRole('combobox', { name: 'Write in' }), {
-        target: { value: 'hereticsUnleashed' },
-      });
-
-      expect(
-        screen.getByRole('textbox', { name: 'Write a line in the campaign log' }),
-      ).toBeTruthy();
-      expect(entry).toHaveBeenLastCalledWith('', { kind: 'tally', record: 'hereticsUnleashed' });
-    });
-
-    it('writes a note for the game log only in a campaign game, past the campaign log', () => {
-      const onWrite = vi.fn();
-      render(
-        <GameLogDialog
-          log={logOf(PlayTable.start(rolandsTurn))}
-          writing={{
-            sections: { sheets: [], storyKey: 'story.circleUndone' },
-            busy: false,
-            entry: () => undefined,
-            note: (words) => (words === 'Leo found the relic' ? leoFoundTheRelic : undefined),
-            onWrite,
-          }}
-          onClose={() => {}}
-        />,
-      );
-
-      fireEvent.change(screen.getByRole('textbox', { name: 'Write a line in the campaign log' }), {
-        target: { value: 'Leo found the relic' },
-      });
-      fireEvent.click(screen.getByRole('button', { name: 'Game log only' }));
-
-      expect(onWrite).toHaveBeenCalledWith(leoFoundTheRelic);
     });
 
     it('offers no line to write on without a way to write', () => {

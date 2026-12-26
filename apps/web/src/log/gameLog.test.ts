@@ -10,7 +10,6 @@ import {
   blankUntilTurnEnds,
   byName,
   campaign,
-  campaignDefinitionId,
   cardCode,
   codexEntry,
   counterName,
@@ -468,35 +467,6 @@ describe('gameLog', () => {
     const table = PlayTable.start(rolandsTurn.withCampaign(campaign.createEmptyLog()));
 
     table.play({ type: 'RecordCampaignStory', key: campaign.handWrittenRecord('Doubt'), value });
-
-    expect(lastStepOf(t, table)).toEqual([line]);
-  });
-
-  it.each([
-    {
-      what: 'a list',
-      value: { kind: 'list' as const, entries: ['Ruth Turner', 'Herman Collins'] },
-      line: 'Campaign log: Cultists We Interrogated: Ruth Turner, Herman Collins',
-    },
-    {
-      what: 'a crossable list, every name as the resolution lists them',
-      value: {
-        kind: 'crossableList' as const,
-        entries: [
-          { name: 'Ruth Turner', crossedOut: true },
-          { name: 'Herman Collins', crossedOut: false },
-        ],
-      },
-      line: 'Campaign log: Cultists We Interrogated: Ruth Turner, Herman Collins',
-    },
-  ])('heads $what of Night of the Zealot with its campaign log heading', ({ value, line }) => {
-    const zealot = {
-      ...campaign.createEmptyLog(),
-      definitionId: campaignDefinitionId('night-of-the-zealot'),
-    };
-    const table = PlayTable.start(rolandsTurn.withCampaign(zealot));
-
-    table.play({ type: 'RecordCampaignStory', key: 'cultistsWeInterrogated', value });
 
     expect(lastStepOf(t, table)).toEqual([line]);
   });

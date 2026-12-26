@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  campaign,
   counterName,
   type BoardView,
   type StoryValue,
   changeScenarioCounter,
+  recordStory,
 } from '@arkham/engine';
 import { ActionButton, ActionGroup } from './ActionRow';
 import { ConfirmDialog } from './ConfirmDialog';
 import { usePlay } from './PlayContext';
 import { useRandomPick } from './useRandomPick';
-import { storyEntry } from './writeInLog';
 
 /** What the players are naming in the scenario page's dialog: a counter, a log line or a tally. */
 type Naming = 'counter' | 'line' | 'tally';
@@ -41,8 +42,12 @@ export function ScenarioActions({ board }: { board: BoardView }) {
     void actions.perform(changeScenarioCounter(name, 0));
   };
   const write = (typed: string, value: StoryValue) => {
-    const entry = storyEntry(records, typed, value);
-    if (entry) void actions.perform(entry);
+    if (typed.trim() === '') return;
+    const key = campaign.handWrittenRecord(typed);
+    const written = records?.find((entry) => entry.key === key)?.value;
+    const struck = written?.kind === 'flag' && !written.value;
+    if (written === undefined || (struck && value.kind === 'flag'))
+      void actions.perform(recordStory(key, value));
   };
   const named = (typed: string) => {
     setNaming(undefined);

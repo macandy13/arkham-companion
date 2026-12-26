@@ -104,21 +104,24 @@
 }
 
 /*
- * The players' own entry under the steps: the shared ruled line to write on (base.css), with what
- * it is for above it, then in a campaign game the "Write in" select, Write, and "Game log only".
+ * The players' note under the steps: the shared ruled line to write on (base.css), with Write at
+ * its end.
  */
 #board dialog[data-dialog='log'] > article > form {
   display: flex;
   gap: var(--space-2);
-  align-items: end;
+  align-items: center;
   padding-block-start: var(--space-2);
   border-block-start: var(--border-width) solid var(--color-accent);
 }
 
-#board dialog[data-dialog='log'] > article > form > label {
-  display: grid;
+#board dialog[data-dialog='log'] > article > form > input {
   flex: 1;
-  color: var(--color-text-muted);
+  min-width: 0;
+}
+
+#board dialog[data-dialog='log'] > article > form > button {
+  min-height: var(--button-compact);
 }
 
 /*

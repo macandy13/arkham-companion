@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useReturnHere } from './AppBar';
 import { NavLink } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
-import { type BoardView, type CampaignLog, endScenario, ROUND_PHASES } from '@arkham/engine';
+import { type BoardView, endScenario, ROUND_PHASES, writeNote } from '@arkham/engine';
 import type { AppState, OpenGame } from '../state/appStore';
 import { GameLogDialog } from '../log/GameLogDialog';
 import { EndScenarioDialog } from './EndScenarioDialog';
@@ -14,10 +14,6 @@ import { RemindersButton } from './RemindersDialog';
 import { SavePicturesButton } from './SavePicturesButton';
 import { usePlay } from './PlayContext';
 import { turnIsTheStep } from '../investigators/turnSteps';
-import { logEntry } from './writeInLog';
-import { findCampaign } from '../scenarios/scenarioCatalog';
-import type { LogEntryWriting } from '../log/GameLogDialog';
-import type { GameActions } from '../state/gameActions';
 
 /**
  * The play screen's status row under the header, as in the prototype: the round as its heading,
@@ -32,8 +28,7 @@ import type { GameActions } from '../state/gameActions';
  * step at hand (`turnIsTheStep`, MI.13): then their panel's Start turn or End is the one brass step
  * and Next an outlined pill. Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
  * on whatever the first one leaves open; the log opens meanwhile, only its going back and writing
- * wait. Until the game ends, the log takes the players' own entries (`logEntry`): a campaign log
- * line in a campaign game, a note in a standalone one.
+ * wait. Until the game ends, the log takes the players' own notes (`WriteNote`).
  * `board` is the open game's `OpenGame.board`.
  */
 export function GameStatus({
@@ -89,7 +84,15 @@ export function GameStatus({
           reliance={open.reliance}
           onRelianceChange={(reliance) => void store.getState().setReliance(reliance)}
           onGoBack={busy ? undefined : (step) => void actions.undoTo(step)}
-          writing={board.ended ? undefined : logWriting(log.state.campaign, busy, actions)}
+          writing={
+            board.ended
+              ? undefined
+              : {
+                  busy,
+                  note: (words) => (words.trim() === '' ? undefined : writeNote(words)),
+                  onWrite: (note) => void actions.perform(note),
+                }
+          }
           onClose={() => setLogOpen(false)}
         />
       )}
@@ -216,24 +219,4 @@ function GameMenu({
       )}
     </Menu>
   );
-}
-
-/**
- * How the game log writes the players' own entry (`logEntry`): into a section of the game's copy of
- * the campaign log `campaignLog`, whose campaign names the sections, or as a note in a standalone
- * game.
- */
-function logWriting(
-  campaignLog: CampaignLog | undefined,
-  busy: boolean,
-  actions: GameActions,
-): LogEntryWriting {
-  const entry = campaignLog && findCampaign(campaignLog.definitionId);
-  return {
-    ...(entry && { sections: { sheets: entry.definition.log.sheets, storyKey: entry.storyKey } }),
-    busy,
-    entry: (words, section) => logEntry(campaignLog, words, section),
-    note: (words) => logEntry(undefined, words, { kind: 'notes' }),
-    onWrite: (step) => void actions.perform(step),
-  };
 }

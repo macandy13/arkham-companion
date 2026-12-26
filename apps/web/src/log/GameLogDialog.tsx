@@ -1,12 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  RELIANCES,
-  type LogSection as CampaignLogSection,
-  type LogSheet,
-  type Reliance,
-} from '@arkham/engine';
-import { LogSectionPicker } from '../campaign/LogSectionPicker';
+import { RELIANCES, type Reliance } from '@arkham/engine';
 import type { PlayerEffect } from '../state/gameActions';
 import type { GameLogSource } from '../state/appStore';
 import { CardDialog } from '../screens/CardDialog';
@@ -17,20 +11,14 @@ import { gameLog, logSections, type LogSection, type LogStep } from './gameLog';
 import './game_log.css';
 
 /**
- * How the players write their own entry from the game log. A campaign game names the campaign's
- * own sheets (`sections`: `CampaignLogLayout.sheets` and `CampaignEntry.storyKey`), so the entry
- * can go into one of them as on the log page (`LogSectionPicker`); a standalone game has none and
- * writes a note of the game log. `entry` turns the words and section into the step to perform, or
- * undefined when it would change nothing, `note` turns the words into a note of the game log alone,
- * and `onWrite` performs either.
+ * How the players write a note of their own into the game log (`WriteNote`): `note` turns the
+ * words into the step, or undefined for blank words, `onWrite` performs it, and `busy` holds Write
+ * while a step is under way.
  */
 export interface LogEntryWriting {
-  readonly sections?: { readonly sheets: readonly LogSheet[]; readonly storyKey: string };
   readonly busy: boolean;
-  readonly entry: (words: string, section: CampaignLogSection) => PlayerEffect | undefined;
-  /** The note of the game log alone the words make, or undefined for blank words (`WriteNote`). */
   readonly note: (words: string) => PlayerEffect | undefined;
-  readonly onWrite: (entry: PlayerEffect) => void;
+  readonly onWrite: (note: PlayerEffect) => void;
 }
 
 /**
@@ -43,9 +31,8 @@ export interface LogEntryWriting {
  * a tablet at the wide dialog width, the whole screen of a phone held upright, its steps scrolling
  * inside under the scenario's name (`scenario`) and the title (game_log.css). Above the steps the
  * players choose how much they rely on the helpers (`reliance`), as the log is where they see what
- * the app did. Under the steps the players write an entry of their own (`writing`, `EntryForm`):
- * what happened at the table that the app doesn't track, or a card's "record in your campaign
- * log". The steps scroll to the end again whenever a new one comes in, so the entry shows. The back
+ * the app did. Under the steps the players write a note of their own (`writing`, `EntryForm`), such
+ * as a problem they found, kept with its time in the game and in an exported game. The steps scroll to the end again whenever a new one comes in, so the entry shows. The back
  * gesture closes it too (`useBackCloses`).
  */
 export function GameLogDialog({
@@ -137,53 +124,36 @@ export function GameLogDialog({
 }
 
 /**
- * The line the players write their own entry on, in a campaign game the section it goes into
- * (`LogSectionPicker`, the campaign notes first), and Write, which performs the entry and clears
- * the line. Write waits while the entry would change nothing: blank words, or a line or name the
- * log already holds; a tally takes a mark whatever the words. A campaign game also offers "Game log
- * only": a note that stays at its moment of the game log (`WriteNote`) and goes into no campaign
- * log, such as a remark for whoever replays an exported game, or a "remember that …", which the
- * campaign log never keeps (RR glossary).
+ * The line the players write a note on and Write, which writes it into the game log at this moment
+ * and clears the line; Enter writes it too. Write waits for words.
  */
 function EntryForm({ writing }: { writing: LogEntryWriting }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
-  const [section, setSection] = useState<CampaignLogSection>({ kind: 'notes' });
-  const entry = writing.busy ? undefined : writing.entry(text, section);
-  const write = (step: PlayerEffect | undefined) => {
-    if (!step) return;
-    writing.onWrite(step);
+  const note = writing.busy ? undefined : writing.note(text);
+  const write = () => {
+    if (!note) return;
+    writing.onWrite(note);
     setText('');
   };
-  const note = writing.busy ? undefined : writing.note(text);
-  const { sections } = writing;
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        write(entry);
+        write();
       }}
     >
-      <label>
-        {t(sections ? 'log.writeInCampaignLog' : 'log.writeNote')}
-        <input type="text" value={text} onChange={(event) => setText(event.target.value)} />
-      </label>
-      {sections && sections.sheets.length > 0 && (
-        <LogSectionPicker
-          sheets={sections.sheets}
-          storyKey={sections.storyKey}
-          section={section}
-          onSection={setSection}
-        />
-      )}
-      <button type="submit" disabled={entry === undefined}>
+      <input
+        type="text"
+        aria-label={t('log.writeNote')}
+        placeholder={t('log.notePlaceholder')}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      {/* A plain button: the log has no central action that would earn the brass. */}
+      <button type="button" disabled={note === undefined} onClick={write}>
         {t('log.write')}
       </button>
-      {sections && (
-        <button type="button" disabled={note === undefined} onClick={() => write(note)}>
-          {t('log.noteOnly')}
-        </button>
-      )}
     </form>
   );
 }
