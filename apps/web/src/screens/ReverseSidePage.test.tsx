@@ -68,7 +68,7 @@ describe('ReverseSidePage', () => {
     expect(screen.getByText(lockedDoorsBack.backText)).toBeDefined();
   });
 
-  it('makes They Are Coming the agenda on Done', async () => {
+  it('answers the page with Done', async () => {
     const table = lockedDoorsAdvanced();
     renderFirstDecision(table);
 
@@ -77,10 +77,10 @@ describe('ReverseSidePage', () => {
     });
 
     expect(table.board.decisions).toEqual([]);
-    expect(table.state.agenda.current).toBe(theyAreComing);
+    expect(table.events.some((event) => event.type === 'StageCardFlippedBack')).toBe(false);
   });
 
-  it('keeps Locked Doors the agenda on Keep this card', async () => {
+  it('answers the page with Keep this card, which flips Locked Doors back over', async () => {
     const table = lockedDoorsAdvanced();
     renderFirstDecision(table);
 
@@ -88,7 +88,7 @@ describe('ReverseSidePage', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Keep this card' }));
     });
 
-    expect(table.state.agenda.current).toBe(lockedDoors);
-    expect(table.state.cards[lockedDoors]?.faceUp).toBe(true);
+    expect(table.board.decisions).toEqual([]);
+    expect(table.events).toContainEqual({ type: 'StageCardFlippedBack', cardId: lockedDoors });
   });
 });
