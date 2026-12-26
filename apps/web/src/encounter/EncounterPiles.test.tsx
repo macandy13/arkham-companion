@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
+  blankAgenda,
   blankAsset,
   blankEnemy,
   blankLocation,
@@ -17,6 +18,7 @@ import {
   scenarioDeck,
   scenarioDeckName,
   explorationDeck,
+  exploreAction,
   trait,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
@@ -598,6 +600,40 @@ describe('ScenarioDeckPile', () => {
     await act(async () => {});
 
     expect(table.board.placeOf(instanceId('river_canyon'))).toEqual({ kind: 'setAside' });
+  });
+
+  it("takes the agenda's Explore action for Alder in his turn, counting off one of his actions", async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study', { symbol: 'square', connectsTo: ['circle'] }), {
+          revealed: true,
+        })
+        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withScenarioDecks([explorationDeck])
+        .withAgenda(
+          instanceId('expedition'),
+          blankAgenda('Expedition into the Wild', null, { actions: [exploreAction()] }),
+        )
+        .withCard(
+          instanceId('river_canyon'),
+          blankLocation('River Canyon', { symbol: 'circle' }),
+          scenarioDeck(explorationDeck),
+        )
+        .withTurnOf(alder),
+    );
+    render(
+      <PlayingOn table={table}>
+        <ScenarioDeckPile deck={deckView(table)} board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: '1 card left in the Exploration deck' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Exploration deck' }));
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Explore for Alder' }));
+    await act(async () => {});
+
+    expect(table.board.placeOf(instanceId('river_canyon'))).toEqual({ kind: 'setAside' });
+    expect(table.board.investigator(alder).actions).toBe(2);
   });
 });
 

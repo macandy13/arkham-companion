@@ -483,8 +483,8 @@ export interface MoveInvestigator extends ActionCommand {
    */
   spend?: ClueSpend[];
   /**
-   * The players already paid the cost to enter at the table, so the engine charges nothing: the
-   * pawn dragged on the map catches the screen up with a move made there.
+   * The move charges no cost to enter: the card effect that makes it moves the investigator
+   * without one (an explorer onto the location they found, investigators off a removed location).
    */
   paidAtTable?: true;
   /**

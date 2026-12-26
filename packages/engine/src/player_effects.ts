@@ -19,7 +19,6 @@ import type {
   GiveKeys,
   MoveCard,
   MoveEnemy,
-  MoveInvestigator,
   MoveKey,
   MoveTokens,
   PickAtRandom,
@@ -127,15 +126,6 @@ export function removeReminder(id: ReminderId): RemoveReminder {
  */
 export function shuffleIntoEncounterDeck(card: InstanceId): [MoveCard, ShuffleEncounterDeck] {
   return [{ type: 'MoveCard', cardId: card, to: encounterDeck }, { type: 'ShuffleEncounterDeck' }];
-}
-
-/**
- * The investigator moves to `to` along a connection without spending an action
- * (`MoveInvestigator`), as a pawn dragged there catches the screen up with a move made at the table;
- * so the players paid its cost to enter there too (`paidAtTable`).
- */
-export function moveAlong(investigator: InvestigatorId, to: InstanceId): MoveInvestigator {
-  return { type: 'MoveInvestigator', investigatorId: investigator, to, paidAtTable: true };
 }
 
 /** The investigator takes one clue from `location`, their own, without a test (`DiscoverClues`). */

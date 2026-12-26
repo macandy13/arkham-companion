@@ -531,6 +531,16 @@ export interface OfferedCardAction {
    * a used-up action drops out. Absent when the card prints only one of its kind.
    */
   readonly number?: number;
+  /**
+   * The scenario deck the action explores ("[action]: Explore.", `exploreAction`), so the deck's
+   * own Explore button can take it as the action it is; absent for an action that explores nothing.
+   */
+  readonly explores?: ScenarioDeck;
+}
+
+/** The deck `effects` explore at their top level (`Explore`), if any. */
+function exploredDeckOf(effects: readonly AbilityEffect[]): ScenarioDeck | undefined {
+  return effects.find((effect) => effect.type === 'Explore')?.deck;
 }
 
 /**
@@ -550,11 +560,12 @@ export function cardActionsOfferedTo(
     if (actions.length === 0 || !offersActionsTo(ctx, state, card, investigator)) return [];
     const advance = advanceActionOf(ctx, card);
     return actions.flatMap(
-      ({ designator, free, actions: actionCost, limit, cost, condition }, action) =>
-        !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
-        actionWithinLimit(state, card, action, limit, investigator.id) &&
-        canPay(ctx, state, investigator, cost) &&
-        actionConditionHolds(ctx, state, investigator, card.id, condition)
+      ({ designator, free, actions: actionCost, limit, cost, condition, effects }, action) => {
+        const explores = exploredDeckOf(effects);
+        return !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
+          actionWithinLimit(state, card, action, limit, investigator.id) &&
+          canPay(ctx, state, investigator, cost) &&
+          actionConditionHolds(ctx, state, investigator, card.id, condition)
           ? [
               {
                 cardId: card.id,
@@ -567,9 +578,11 @@ export function cardActionsOfferedTo(
                   : {}),
                 ...(cost?.spend === 'clues' ? { clues: ownAmount(state, cost.amount) } : {}),
                 ...numberOfKind(actions, action, advance),
+                ...(explores === undefined ? {} : { explores }),
               },
             ]
-          : [],
+          : [];
+      },
     );
   });
 }

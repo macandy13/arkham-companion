@@ -867,6 +867,21 @@ describe('MapBoard', () => {
       expect(table.board.investigator(alder).at).toBe('hallway');
     });
 
+    it('counts the move off as one of their actions', async () => {
+      const table = PlayTable.start(
+        house.withInvestigator(alder, { locationId: study }).withTurnOf(alder),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+      expect(table.board.investigator(alder).actions).toBe(2);
+    });
+
     it.each([
       { where: 'on their own location', x: 120, y: 75 },
       { where: 'between two tiles', x: 258, y: 75 },

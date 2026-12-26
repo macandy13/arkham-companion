@@ -12,7 +12,6 @@ import {
   type MapEnemyView,
   type MapId,
   type MapView,
-  moveAlong,
   moveEnemyTo,
   takeOneClue,
 } from '@arkham/engine';
@@ -213,9 +212,10 @@ type DraggedPiece = TilePiece & { from: InstanceId };
  * drag, zoom with the wheel or a pinch, and fit back with "Fit map". The drawing starts fitted to
  * the map area, and zooming out never goes below that, so the whole map is always one tap away.
  * Pieces are dragged to play what the players do on the table:
- * - The pawn of the investigator whose turn it is, dropped on a connected location, moves them
- *   there (a performed `MoveInvestigator`): no action, since the drag catches the screen up with a
- *   move made at the table; the other pawns stay put, as only that investigator acts.
+ * - The pawn of the investigator whose turn it is, dropped on a connected location, takes the move
+ *   action there (`GameActions.move`), which the engine counts off and refuses when too few
+ *   actions are left; a move a card grants is the location details' free move. The other pawns
+ *   stay put, as only that investigator acts.
  * - An enemy dropped on that pawn is an engage action (`GameActions.engage`).
  * - An enemy dropped on another location moves there as a card instruction says
  *   (`MoveEnemy` with `forced`, performed); the players drag it only when a card tells them to, so the map
@@ -363,9 +363,7 @@ function MapDrawing({
         at: point,
         to,
       });
-      void ('enemy' in piece
-        ? actions.perform(moveEnemyTo(piece.enemy.id, to))
-        : actions.perform(moveAlong(piece.investigator.id, to)));
+      void ('enemy' in piece ? actions.perform(moveEnemyTo(piece.enemy.id, to)) : actions.move(to));
     },
     (piece, event) => {
       const enemy = enemyOf(piece);

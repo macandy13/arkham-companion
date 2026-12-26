@@ -139,8 +139,7 @@ export interface GameActions {
   /**
    * A move to `location`. As an action or a free one, along a connection; by a card, connected or
    * not (Astral Travel, Shortcut): as on any move, enemies engaged with them come along and ready
-   * enemies there engage. The pawn's drag is no action either but a performed `MoveInvestigator`
-   * along a connection, as it catches the screen up with a move made at the table. `spend` names
+   * enemies there engage. The pawn's drag on the map is a move action too. `spend` names
    * who pays the location's cost to enter (`BoardView.enterCost`), the engine's split without it.
    */
   move(location: InstanceId, how?: How, spend?: readonly ClueSpend[]): Promise<void>;

@@ -479,8 +479,8 @@ export interface EachEnemyFilter extends EnemyFilter {
  * `T` with every instance and investigator ID replaced by a relative
  * reference, recursively. Card data is shared by every copy of a card, so it
  * can name no instance; `resolveEffect` fills the IDs in when the ability
- * fires. Map IDs stay as they are: a scenario's maps are fixed by its setup,
- * so card data may name one. Lists are templated item by item (the
+ * fires. Map IDs and every other identifier stay as they are (a scenario's maps and decks are fixed by its setup,
+ * so card data may name one). Lists are templated item by item (the
  * outcomes of a `skillTest`). A command's `source` stays as it is: `resolveEffect` stamps it with
  * the card whose ability resolves, so the card data never names it, and an `AbilityRepeat`'s
  * `repeatCount` and an `AbilityDividedWounds`' `total` are read as they are when the ability
@@ -490,9 +490,11 @@ export type Templated<T> = T extends InstanceId
   ? RelativeCard
   : T extends InvestigatorId
     ? RelativeInvestigator
-    : T extends object
-      ? { [K in keyof T]: K extends 'source' | 'repeatCount' | 'total' ? T[K] : Templated<T[K]> }
-      : T;
+    : T extends string
+      ? T
+      : T extends object
+        ? { [K in keyof T]: K extends 'source' | 'repeatCount' | 'total' ? T[K] : Templated<T[K]> }
+        : T;
 
 /**
  * The commands card data may use: every command of the engine that encounter
