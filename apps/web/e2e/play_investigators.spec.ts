@@ -238,8 +238,8 @@ test('draw a weakness enemy from the deck', async ({ page, pictureOf }) => {
 
 // Journey: an investigator draws a weakness treachery the app runs no rules of: it waits on its
 // by-hand page with its text, the players keep its lasting part in view as a reminder on Fake
-// Seeker, open his willpower test with one tap (the card's tests aren't read), put it into his
-// threat area with one tap, and the page stays open until they tap Done.
+// Seeker, open his willpower test and give him 1 horror with one tap each (the card's tests and
+// wounds aren't read), put it into his threat area with one tap, and the page stays open until they tap Done.
 // It ends on that page.
 test('do a drawn weakness treachery by hand', async ({ page }) => {
   const seeker = page.getByRole('region', { name: 'Fake Seeker' });
@@ -279,6 +279,11 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
     await expect(calculator.getByRole('region', { name: 'Difficulty' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(calculator).toHaveCount(0);
+    await expect(byHand).toBeVisible();
+  });
+
+  await test.step('One tap gives Fake Seeker 1 horror, as nobody read what it deals', async () => {
+    await byHand.getByRole('button', { name: 'Fake Seeker takes 1 horror' }).click();
     await expect(byHand).toBeVisible();
   });
 

@@ -383,6 +383,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.lightlessShadow,
@@ -392,6 +393,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 1 }],
+    revelationWounds: [{ damage: 2, horror: 0 }],
   }),
   build.treachery({
     code: codes.bathophobia,
@@ -401,6 +403,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 1 }],
+    revelationWounds: [{ damage: 0, horror: 2 }],
   }),
   build.treachery({
     code: codes.serpentsIre,
@@ -410,6 +413,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility' }],
+    revelationWounds: [],
   }),
   {
     code: codes.relicOfAgesRepossessThePast,

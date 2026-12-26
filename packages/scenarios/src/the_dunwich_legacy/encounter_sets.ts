@@ -69,6 +69,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 5 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.beyondTheVeil,
@@ -79,6 +80,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.lightOfAforgomon,
@@ -90,6 +92,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: codes.thrall,
@@ -126,6 +129,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.sordidAndSilent,
@@ -136,6 +140,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: codes.whippoorwill,
@@ -159,6 +164,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 2 }],
+    revelationWounds: [{ damage: 0, horror: 2 }],
   }),
   build.treachery({
     code: codes.cursedLuck,
@@ -169,6 +175,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.twistOfFate,
@@ -179,6 +186,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: codes.avianThrall,
@@ -215,6 +223,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: codes.oBannionsThug,
@@ -250,6 +259,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.pushedIntoTheBeyond,
@@ -260,6 +270,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [{ damage: 0, horror: 2 }],
   }),
   build.treachery({
     code: codes.terrorFromBeyond,
@@ -271,6 +282,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.arcaneBarrier,
@@ -281,6 +293,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: codes.conglomerationOfSpheres,

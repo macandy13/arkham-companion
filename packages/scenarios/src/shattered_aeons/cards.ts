@@ -435,6 +435,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 4 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.betweenWorlds,
@@ -444,6 +445,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.wrackedByTime,
@@ -453,6 +455,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+    revelationWounds: [{ damage: 2, horror: 0 }],
   }),
   build.treachery({
     code: codes.creepingDarkness,
@@ -462,6 +465,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   {
     code: codes.relicOfAgesUnleashTheTimestream,

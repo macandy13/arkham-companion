@@ -71,6 +71,9 @@ const TEST_WORD = /\btests?\s+/gi;
 const SKILL_ICON = /\s*(?:,\s*)?(?:or\s+)?\[(willpower|intellect|combat|agility)\]/iy;
 const DIFFICULTY = /\s*\((\d+|X)\)/iy;
 const OR_NEXT = /\s*or\s+(?=\[)/iy;
+const TAKE_WORD = /\btakes?\s+/gi;
+const WOUND_AMOUNT = /(\d+)\s+(direct\s+)?(damage|horror)\b/iy;
+const AND_NEXT = /\s+and\s+(?=\d)/iy;
 
 /**
  * The keywords of a card, read from the ArkhamDB rules text. ArkhamDB prints
@@ -139,6 +142,57 @@ export function revelationTests(text: string | undefined): PrintedTest[] {
     [...line.matchAll(TEST_WORD)].flatMap((found) => testsAt(line, found.index + found[0].length)),
   );
   return uniqueBy(tests, ({ skill, difficulty }) => `${skill}:${difficulty ?? 'X'}`);
+}
+
+/**
+ * Damage and horror a revelation deals the drawer in one go ("take 2 horror", "take 1 damage and 1
+ * horror", "take 1 direct damage"): the amounts, both whole numbers, and whether they are direct
+ * (the drawer can't assign them to assets).
+ */
+export interface PrintedWounds {
+  damage: number;
+  horror: number;
+  direct?: true;
+}
+
+/**
+ * The damage and horror the revelation of `text` makes the drawer take, one entry per "take …",
+ * in its order and without repeats: what its outcomes deal ("If you fail, take 2 horror"), each
+ * choice ("You must either (choose one): - Take 2 horror."), and the amount of one point of a
+ * "for each point you fail by, take 1 damage", which the players repeat. An amount the text works
+ * out ("take X horror", "take damage equal to …") is left out, as are wounds of other abilities.
+ */
+export function revelationWounds(text: string | undefined): PrintedWounds[] {
+  const wounds = revelationLines(text).flatMap((line) =>
+    [...line.matchAll(TAKE_WORD)].flatMap((found) => {
+      const taken = woundsAt(line, found.index + found[0].length);
+      return taken === undefined ? [] : [taken];
+    }),
+  );
+  return uniqueBy(wounds, ({ damage, horror, direct }) => `${damage}:${horror}:${direct ?? ''}`);
+}
+
+/**
+ * The wounds written from `at` on: an amount of damage or horror, and another after "and" ("1
+ * damage and 1 horror"). Read with sticky patterns, step by step, like `testsAt`.
+ */
+function woundsAt(line: string, at: number): PrintedWounds | undefined {
+  const wounds = { damage: 0, horror: 0 };
+  let direct = false;
+  let from = at;
+  for (;;) {
+    WOUND_AMOUNT.lastIndex = from;
+    const amount = WOUND_AMOUNT.exec(line);
+    if (!amount) break;
+    const kind = amount[3]?.toLowerCase() === 'horror' ? 'horror' : 'damage';
+    wounds[kind] += Number(amount[1]);
+    direct ||= amount[2] !== undefined;
+    AND_NEXT.lastIndex = WOUND_AMOUNT.lastIndex;
+    if (!AND_NEXT.test(line)) break;
+    from = AND_NEXT.lastIndex;
+  }
+  if (wounds.damage + wounds.horror === 0) return undefined;
+  return direct ? { ...wounds, direct: true } : wounds;
 }
 
 /**

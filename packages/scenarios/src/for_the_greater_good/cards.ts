@@ -142,6 +142,8 @@ const schemes = {
   usualPlaces: { threatArea: false, location: false },
   // Only Beneath the Lodge's revelation tests a skill.
   revelationTests: [],
+  // Only Beneath the Lodge's and Mark of the Order's revelations deal damage or horror.
+  revelationWounds: [],
 } as const;
 const silverTwilight = ['Humanoid', 'Cultist', 'Silver Twilight'];
 
@@ -532,12 +534,17 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
     code: '05225',
     name: 'Beneath the Lodge',
     revelationTests: [{ skill: 'intellect', difficulty: 3 }],
+    revelationWounds: [{ damage: 0, horror: 1 }],
   }),
   build.treachery({
     ...schemes,
     code: '05226',
     name: 'Mark of the Order',
     keywords: [{ name: 'surge' }],
+    revelationWounds: [
+      { damage: 1, horror: 0 },
+      { damage: 0, horror: 1 },
+    ],
   }),
   {
     code: codes.augustLindquist,

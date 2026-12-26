@@ -357,6 +357,7 @@ const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.arousingSuspicions,
@@ -366,6 +367,7 @@ const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
 ];
 

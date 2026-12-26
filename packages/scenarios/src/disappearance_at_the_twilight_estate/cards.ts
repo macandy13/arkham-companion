@@ -153,6 +153,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: '05100',
@@ -193,6 +194,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: '05103',
@@ -216,6 +218,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 3 }],
+    revelationWounds: [{ damage: 1, horror: 0 }],
   }),
   build.treachery({
     code: '05105',
@@ -226,6 +229,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '05106',
@@ -237,6 +241,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '05107',
@@ -247,6 +252,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 4 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '05108',
@@ -258,6 +264,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [{ damage: 2, horror: 0, direct: true }],
   }),
   // Chilling Cold is the Core Set's set, as The Gathering plays it.
   ...theGatheringCardDefs.filter((card) => card.encounterCode === sets.chillingCold),

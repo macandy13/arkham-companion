@@ -18,6 +18,7 @@ export type ActionIcon =
   | 'evade'
   | 'engage'
   | 'damage'
+  | 'horror'
   | 'disengage'
   | 'exhaust'
   | 'evaded'

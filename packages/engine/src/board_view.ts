@@ -49,6 +49,7 @@ import {
   trait,
   type Trait,
   type RevelationTest,
+  type RevelationWounds,
   type UsualPlaces,
 } from './cards';
 import { dependsOnMargin, readsMargin, sameDecider } from './decisions';
@@ -487,6 +488,8 @@ export interface CardFaceView {
    * investigator panel shows as a row with what is left; absent for every other card.
    */
   limits?: AssetLimits;
+  /** The damage and horror its revelation deals when it is done by hand (`CardStats.revelationWounds`); absent when nobody said. */
+  revelationWounds?: readonly RevelationWounds[];
 }
 
 /**
@@ -1794,8 +1797,9 @@ function ids(cards: readonly CardInstance[]): string {
 }
 
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
-  const { typeCode, imageSrc, backImageSrc, encounterCode, back, usualPlaces, revelationTests } =
-    cardStats(ctx.cards, card.code);
+  const stats = cardStats(ctx.cards, card.code);
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back } = stats;
+  const { usualPlaces, revelationTests, revelationWounds } = stats;
   const limits = assetLimits(ctx, state, card);
   return {
     id: card.id,
@@ -1814,6 +1818,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(usualPlaces === undefined ? {} : { usualPlaces }),
     ...(revelationTests === undefined ? {} : { revelationTests }),
     ...(limits === undefined ? {} : { limits }),
+    ...(revelationWounds === undefined ? {} : { revelationWounds }),
   };
 }
 

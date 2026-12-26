@@ -40,9 +40,11 @@ import type {
   UncoverLocation,
   StageDeck,
   SwapPlaces,
+  TakeDamageAndHorror,
   TakeKeys,
 } from './commands';
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
+import type { RevelationWounds } from './cards';
 import type { Key, KeyPlace } from './keys';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
@@ -74,6 +76,24 @@ export function adjustStat(
   investigator: InvestigatorId,
 ): AdjustInvestigator {
   return { type: 'AdjustInvestigator', investigatorId: investigator, token, delta };
+}
+
+/**
+ * The investigator takes a drawn card's damage and horror (`RevelationWounds`), as its by-hand page
+ * places them with one tap (`TakeDamageAndHorror`): asked by no card, so it doesn't ask which assets
+ * take a part; the players move that with the tokens.
+ */
+export function takeWounds(
+  investigator: InvestigatorId,
+  { damage, horror, direct }: RevelationWounds,
+): TakeDamageAndHorror {
+  return {
+    type: 'TakeDamageAndHorror',
+    investigatorId: investigator,
+    damage,
+    horror,
+    ...(direct ? { direct } : {}),
+  };
 }
 
 /** "[Investigator] evaded it": the enemy is evaded by them as a card effect evades it (`EvadeEnemy`). */

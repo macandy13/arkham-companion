@@ -6,6 +6,7 @@ import {
   offersThreatArea,
   parseKeywords,
   revelationTests,
+  revelationWounds,
 } from './keywords';
 
 // Hand-written fake texts in ArkhamDB's markup – never real card text.
@@ -317,5 +318,33 @@ describe('revelationTests', () => {
     ['Forced - When you leave attached location: Test [agility] (4).', []],
   ])('reads %j as %j', (text, expected) => {
     expect(revelationTests(text)).toEqual(expected);
+  });
+});
+
+describe('revelationWounds', () => {
+  it.each([
+    ['Revelation - Take 2 horror.', [{ damage: 0, horror: 2 }]],
+    [
+      'Revelation - Test [agility] (3). If you fail, take 1 damage and 1 horror.',
+      [{ damage: 1, horror: 1 }],
+    ],
+    ['Revelation - Take 1 direct horror.', [{ damage: 0, horror: 1, direct: true }]],
+    [
+      'Revelation - You must either (choose one):\n- Take 2 damage.\n- Take 2 horror.',
+      [
+        { damage: 2, horror: 0 },
+        { damage: 0, horror: 2 },
+      ],
+    ],
+    [
+      'Revelation - Test [agility] (3). For each point you fail by, take 1 damage.',
+      [{ damage: 1, horror: 0 }],
+    ],
+    ['Revelation - Each investigator at your location takes 1 horror.', [{ damage: 0, horror: 1 }]],
+    ['Revelation - Take X horror, where X is the number of cards in your hand.', []],
+    ['Revelation - Take damage equal to half your alarm level.', []],
+    ['Revelation - Put Fake into play in your threat area.\n[action]: Take 1 horror.', []],
+  ])('reads %j as %j', (text, expected) => {
+    expect(revelationWounds(text)).toEqual(expected);
   });
 });

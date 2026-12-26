@@ -2,7 +2,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { matchingFirst } from '@arkham/util';
-import type { BoardView, DecisionView, InvestigatorView, RevelationTest } from '@arkham/engine';
+import {
+  takeWounds,
+  type BoardView,
+  type DecisionView,
+  type InvestigatorView,
+  type RevelationTest,
+  type RevelationWounds,
+} from '@arkham/engine';
 import { cardLines } from '../catalog/cardText';
 import { SkillTestDialog } from '../investigators/SkillTestDialog';
 import { useCardTexts } from '../catalog/cardTexts';
@@ -20,8 +27,8 @@ import { usePlay } from './PlayContext';
  * a text in the catalog, a row saying to do it at the table), the
  * investigator who drew it named in the kicker above, and the by-hand steps the engine accepts
  * while it waits, in the Adjust group: first the skill tests its revelation asks for, each one tap
- * into the drawer's skill test calculator (`UsualTests`), then a treachery's usual moves, each one
- * tap (`UsualMoves`), then Move to… (every place, these too; a tap discards it) and Remind, which asks
+ * into the drawer's skill test calculator (`UsualTests`), the damage and horror it deals, each one
+ * tap onto the drawer (`UsualWounds`), then a treachery's usual moves, each one tap (`UsualMoves`), then Move to… (every place, these too; a tap discards it) and Remind, which asks
  * where the reminder goes, since the card itself leaves play once done (`byHandHolders`). Done,
  * the brass primary, answers the decision: the game places a card still where it was drawn
  * (discarded) and goes on. Undo takes back the last step, as on every decision page.
@@ -48,6 +55,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
         {card && (
           <ActionGroup title={t('cardActions.adjust')}>
             {drawer && <UsualTests board={board} card={card} drawer={drawer} />}
+            {drawer && <UsualWounds card={card} drawer={drawer} />}
             <UsualMoves board={board} card={card} drawer={drawer} />
             <MoveToAction board={board} card={card} />
             <RemindAction board={board} card={card} holders={byHandHolders(t, board, drawer)} />
@@ -165,6 +173,67 @@ function UsualTests({
 
 /** The test offered for a card nobody read (`CardStats.revelationTests` absent): the most common one. */
 const UNREAD_CARD_TEST: RevelationTest = { skill: 'willpower' };
+
+/**
+ * The damage and horror the drawn card's revelation deals, one tap each onto the drawer
+ * (`TakeDamageAndHorror`), so a failed test's "take 2 horror" or a choice's "take 1 damage and 1
+ * horror" is one tap; a "for each point you fail by" amount is tapped once per point. The card
+ * says which (`CardFaceView.revelationWounds`, read from its printed text when it was entered):
+ * none for a card that deals none, and 1 damage and 1 horror apart for one nobody read. The
+ * wounds go on the drawer, with no question about assets taking them: the players move what an
+ * ally soaks with its tokens, until a dialog that splits them is built (MF.11d, #2572).
+ */
+function UsualWounds({
+  card,
+  drawer,
+}: {
+  card: NonNullable<DecisionView['card']>;
+  drawer: InvestigatorView;
+}) {
+  const { t } = useTranslation();
+  const { actions, busy } = usePlay();
+  return (card.revelationWounds ?? UNREAD_CARD_WOUNDS).map((wounds) => {
+    const { damage, horror, direct } = wounds;
+    return (
+      <ActionButton
+        key={`${damage}:${horror}:${direct ?? ''}`}
+        icon={damage > 0 ? 'damage' : 'horror'}
+        caption={
+          damage > 0 && horror > 0
+            ? t('decision.woundsBothCaption', { damage, horror })
+            : damage > 0
+              ? t('decision.woundsDamage', { count: damage })
+              : t('decision.woundsHorror', { count: horror })
+        }
+        name={t('decision.woundsName', {
+          investigator: drawer.name,
+          wounds: woundsText(t, wounds),
+        })}
+        disabled={busy}
+        onClick={() => void actions.perform(takeWounds(drawer.id, wounds))}
+      />
+    );
+  });
+}
+
+/** The wounds offered for a card nobody read (`CardStats.revelationWounds` absent): 1 of each, apart. */
+const UNREAD_CARD_WOUNDS: readonly RevelationWounds[] = [
+  { damage: 1, horror: 0 },
+  { damage: 0, horror: 1 },
+];
+
+/** "1 damage", "2 direct horror", "1 damage and 1 horror": the wounds as the card words them. */
+function woundsText(t: TFunction, { damage, horror, direct }: RevelationWounds): string {
+  const damageText = t(direct ? 'decision.woundsDirectDamage' : 'decision.woundsDamage', {
+    count: damage,
+  });
+  const horrorText = t(direct ? 'decision.woundsDirectHorror' : 'decision.woundsHorror', {
+    count: horror,
+  });
+  if (damage > 0 && horror > 0)
+    return t('decision.woundsBoth', { damage: damageText, horror: horrorText });
+  return damage > 0 ? damageText : horrorText;
+}
 
 /**
  * Where a reminder of a card done by hand can go: the drawer's location first, as most lasting
