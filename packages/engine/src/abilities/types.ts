@@ -349,7 +349,8 @@ type EachInZoneRef = {
  * "a connecting location"; none while it names none. With `empty`, only those at a location with
  * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `holding`, only
  * those holding a number of tokens in range: "the number of locations with doom on them" (The
- * Doom of Eztli).
+ * Doom of Eztli). With `beneathIt`, only those with a number of cards beneath them in range: "each
+ * location in play with no encounter card underneath it" (Blood on the Altar's skull).
  */
 export type EachInPlayRef = {
   ref: 'eachInPlay';
@@ -357,6 +358,7 @@ export type EachInPlayRef = {
   connectedTo?: RelativeCard;
   empty?: true;
   holding?: { token: TokenKind } & StatRange;
+  beneathIt?: StatRange;
 } & CardFilter;
 
 /**

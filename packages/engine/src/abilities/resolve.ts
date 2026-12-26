@@ -24,6 +24,7 @@ import {
   maySpendClues,
 } from '../investigators';
 import {
+  cardsInZone,
   cardsInZones,
   currentCard,
   type CardFilter,
@@ -46,7 +47,7 @@ import {
   type QueuedStep,
   type TestedAction,
 } from '../state';
-import type { Zone } from '../zone';
+import { beneath, type Zone } from '../zone';
 import { encounterPilesOf, type EncounterPiles } from '../encounter_decks';
 import {
   type Ability,
@@ -1171,7 +1172,17 @@ function eachId(
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
             (each.holding === undefined ||
-              inRange(heldTokens(card, each.holding.token), each.holding, state.meta.playerCount))
+              inRange(
+                heldTokens(card, each.holding.token),
+                each.holding,
+                state.meta.playerCount,
+              )) &&
+            (each.beneathIt === undefined ||
+              inRange(
+                cardsInZone(state, beneath(card.id)).length,
+                each.beneathIt,
+                state.meta.playerCount,
+              ))
           );
         })
         .map((card) => card.id);
