@@ -91,6 +91,7 @@ describe('offeredTargets', () => {
         'extracurricular-activity',
         'the-house-always-wins',
         'the-miskatonic-museum',
+        'the-essex-county-express',
         'the-untamed-wilds',
         'the-doom-of-eztli',
         'threads-of-fate',
@@ -211,7 +212,12 @@ describe('offeredTargets', () => {
     },
     {
       owned: ['dwl'],
-      scenarios: ['extracurricular-activity', 'the-house-always-wins', 'the-miskatonic-museum'],
+      scenarios: [
+        'extracurricular-activity',
+        'the-house-always-wins',
+        'the-miskatonic-museum',
+        'the-essex-county-express',
+      ],
     },
     { owned: ['ptc'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {

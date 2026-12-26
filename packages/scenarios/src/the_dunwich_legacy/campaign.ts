@@ -7,6 +7,7 @@ import {
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
 import { theHouseAlwaysWins } from '../the_house_always_wins/scenario';
 import { theMiskatonicMuseum } from '../the_miskatonic_museum/scenario';
+import { theEssexCountyExpress } from '../the_essex_county_express/scenario';
 import { DUNWICH_STORY } from './story';
 import { DUNWICH_STORY_CARD_CODES } from './story_cards';
 
@@ -82,13 +83,19 @@ export const ARMITAGES_FATE: InterludeDefinition = {
 
 /**
  * The Dunwich Legacy, as far as it is imported: the prologue, where the players choose which of
- * Extracurricular Activity and The House Always Wins to play first, both scenarios, Interlude I and
- * The Miskatonic Museum. The fixed order lists Extracurricular Activity first; the prologue's choice
- * moves The House Always Wins ahead of it. Its bag is the campaign guide's, the same in every scenario.
+ * Extracurricular Activity and The House Always Wins to play first, both scenarios, Interlude I,
+ * The Miskatonic Museum and The Essex County Express. The fixed order lists Extracurricular
+ * Activity first; the prologue's choice moves The House Always Wins ahead of it. Its bag is the
+ * campaign guide's, the same in every scenario.
  */
 export const theDunwichLegacy: CampaignDefinition = {
   id: campaignDefinitionId('the-dunwich-legacy'),
-  scenarios: [extracurricularActivity.id, theHouseAlwaysWins.id, theMiskatonicMuseum.id],
+  scenarios: [
+    extracurricularActivity.id,
+    theHouseAlwaysWins.id,
+    theMiskatonicMuseum.id,
+    theEssexCountyExpress.id,
+  ],
   chaosBag: extracurricularActivity.chaosBag,
   interludes: [DUNWICH_PROLOGUE, ARMITAGES_FATE],
   log: {
@@ -108,6 +115,8 @@ export const theDunwichLegacy: CampaignDefinition = {
       story.failedToRecoverTheNecronomicon,
       story.destroyedTheNecronomicon,
       story.tookCustodyOfTheNecronomicon,
+      story.necronomiconWasStolen,
+      story.investigatorsWereDelayed,
     ],
     // "Sacrificed to Yog-Sothoth" joins as a name list with the scenario that first writes it.
     sheets: [],
