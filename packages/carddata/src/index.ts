@@ -14,6 +14,7 @@ export * from './weaknesses';
 export * from './soak_assets';
 export * from './card_texts';
 export * from './lasting_end';
+export * from './reminder_trigger';
 export * from './keywords';
 export * from './campaign_guides';
 export * from './campaign_setup';
