@@ -124,6 +124,21 @@
   white-space: nowrap;
 }
 
+/*
+ * Three encounter decks side by side (The Wages of Sin's encounter, Spectral and Heretics decks)
+ * leave no room for a label to run over its place's sides: on a header wide enough to hold the
+ * chaos bag apart, the encounter deck's label wraps over its cards instead of running into the
+ * chaos bag's and its neighbour's.
+ */
+@media (min-width: 64rem) {
+  #board:has(> header [data-encounter-deck]):has(> header [data-scenario-deck])
+    > header
+    > section[aria-labelledby]:not([data-pool]):has(> :nth-child(3))
+    > p {
+    white-space: normal;
+  }
+}
+
 /* The playmat prints a label over each place, in small spaced capitals. */
 #board > header > section > p {
   grid-row: 1;
