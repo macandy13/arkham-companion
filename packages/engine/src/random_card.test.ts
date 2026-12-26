@@ -4,6 +4,7 @@ import {
   blankTreachery,
   eachInPlay,
   encounterDeck,
+  forEachCard,
   instanceId,
   investigatorId,
   newGame,
@@ -52,5 +53,36 @@ describe('a card that picks one of several at random (randomCard)', () => {
       [study, hallway, attic].filter((location) => after.cards[location]?.tokens.doom === 1),
     ).toEqual([doomed]);
     expect(after.meta.lastRandomPick?.pick).toEqual({ card: doomed });
+  });
+
+  /** "For each location in play, choose a location at random and place 1 doom on it." */
+  const omenForEach = blankTreachery('omen_for_each', {
+    abilities: [
+      whenRevealed(
+        forEachCard(
+          eachInPlay({ typeCode: 'location' }),
+          placeDoomOn(randomCard(eachInPlay({ typeCode: 'location' })), 1),
+        ),
+      ),
+    ],
+  });
+
+  it('makes three picks of one effect at once with seed 1, asking nobody: two on the attic, one on the study', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withLocation(hallway, blankLocation('hallway'))
+      .withLocation(attic, blankLocation('attic'))
+      .withInvestigator(alice, { locationId: study })
+      .withCard(omen, omenForEach, encounterDeck)
+      .start();
+
+    const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
+
+    expect(after.pending).toEqual([]);
+    expect({
+      study: after.cards[study]?.tokens.doom,
+      hallway: after.cards[hallway]?.tokens.doom,
+      attic: after.cards[attic]?.tokens.doom,
+    }).toEqual({ study: 1, hallway: undefined, attic: 2 });
   });
 });
