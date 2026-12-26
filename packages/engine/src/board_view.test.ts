@@ -45,6 +45,7 @@ import {
   skillTest,
   skillTestDecision,
   skillTestOfEither,
+  suggestSkillTest,
   whenRevealed,
   resignAction,
   takeHorror,
@@ -57,7 +58,11 @@ import {
   type CardStats,
   type Decider,
   type Zone,
+  placeDoomOn,
   placeDoomOnAgenda,
+  tokensOn,
+  yourLocation,
+  type ChaosToken,
   scenarioDeck,
   scenarioDeckName,
   placeTokens,
@@ -337,6 +342,74 @@ describe('investigators', () => {
 
     expect(board.perInvestigator(field)).toEqual(expected);
     expect(Object.keys(board.perInvestigator(field))).toEqual(['alice', 'bob', 'carol']);
+  });
+});
+
+describe('a skill test whose drawn cultist places doom the skull counts', () => {
+  /**
+   * Alice investigating the study (shroud 2, intellect 3, 1 doom on it) on Standard, with a
+   * reference card whose cultist (0) places 1 doom on her location as it comes out and reveals another
+   * token, and whose skull is -X, X the doom on her location.
+   */
+  const aliceInTheStudy = newGame()
+    .withDifficulty('standard')
+    .withReferenceCard({
+      easyStandard: {
+        cultist: {
+          modifier: 0,
+          effectKey: 'cultist',
+          revealsAnother: {},
+          effects: [{ timing: 'revealed', effects: [placeDoomOn(yourLocation(), 1)] }],
+        },
+        skull: {
+          effectKey: 'skull',
+          counted: { kind: 'minusX', x: { kind: 'sum', of: tokensOn(yourLocation(), 'doom') } },
+        },
+      },
+      hardExpert: {},
+    })
+    .withLocation(study, blankLocation('study', { shroud: 2 }), { revealed: true, doom: 1 })
+    .withInvestigator(alice, {
+      locationId: study,
+      skills: { willpower: 3, intellect: 3, combat: 1, agility: 4 },
+    })
+    .withChaosBag(['cultist', 'skull'])
+    .withTurnOf(alice);
+  const { context, state } = aliceInTheStudy.start();
+  const investigation = { skill: 'intellect', difficulty: 2, action: 'investigate' } as const;
+
+  it.each<{ order: string; tokens: ChaosToken[] }>([
+    { order: 'cultist first', tokens: ['cultist', 'skull'] },
+    { order: 'skull first', tokens: ['skull', 'cultist'] },
+  ])('makes the skull -2 with the cultist’s doom on the study, $order', ({ tokens }) => {
+    const result = boardView(context, state).skillTest(alice, investigation, { tokens }, study);
+
+    expect(result).toMatchObject({ skill: 1, outcome: 'fail' });
+  });
+
+  it('suggests the same fail for alice’s pending investigation, the suggestion the play tester answers with', () => {
+    const table = PlayTable.start(aliceInTheStudy);
+    table.investigate(alice, { result: 'open' });
+
+    const suggestion = suggestSkillTest(table.ctx, table.state, table.state.pending[0]!, {
+      tokens: ['cultist', 'skull'],
+    });
+
+    expect(suggestion).toMatchObject({ skill: 1, outcome: 'fail' });
+  });
+
+  it('leaves the study’s doom at 1 on the board itself', () => {
+    const board = boardView(context, state);
+
+    board.skillTest(alice, investigation, { tokens: ['cultist', 'skull'] }, study);
+
+    expect(board.tokensOn(study)).toMatchObject({ doom: 1 });
+  });
+
+  it('passes half the draws: the skull alone is -1, after the cultist -2', () => {
+    const odds = boardView(context, state).skillTestOdds(alice, investigation, {}, study);
+
+    expect(odds).toEqual({ pass: 1 / 2, fail: 1 / 2, unknown: 0 });
   });
 });
 

@@ -139,6 +139,7 @@ import {
   type SkillTestInput,
 } from './skill_modifiers';
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
+import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
 import { victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
@@ -1433,7 +1434,7 @@ export class BoardView {
    * A skill test the players take at the table outside any decision, such as one a player card
    * asks for: the investigator's skill against the `test`'s difficulty, with the players'
    * `input` (their modifier and the tokens they drew), as `skillTestSuggestion` computes it at
-   * their location, about `subject` for a basic action's test (`DecisionView.testSubject`: the
+   * their location on the board as the drawn tokens' effects leave it (`boardAsRevealed`), about `subject` for a basic action's test (`DecisionView.testSubject`: the
    * Hunting Nightgaunt evaded). Nothing is played: the game does not change.
    */
   skillTest(
@@ -1442,12 +1443,9 @@ export class BoardView {
     input: SkillTestInput = {},
     subject?: InstanceId,
   ): SkillTestSuggestion {
-    return skillTestSuggestion(
-      this.ctx,
-      this.state,
-      this.testContext(investigator, test, subject),
-      input,
-    );
+    const context = this.testContext(investigator, test, subject);
+    const board = boardAsRevealed(this.ctx, this.state, context, input.tokens ?? []);
+    return skillTestSuggestion(this.ctx, board, context, input);
   }
 
   /**
