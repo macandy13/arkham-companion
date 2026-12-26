@@ -137,6 +137,11 @@ export function locationAtCell(
   });
 }
 
+/** True when cell `at` of map `mapId` holds empty space (`GameMap.emptySpace`). */
+export function hasEmptySpace(state: GameState, mapId: MapId, at: GridCell): boolean {
+  return (state.board.maps[mapId]?.emptySpace ?? []).some((cell) => sameCell(cell, at));
+}
+
 /** The locations on every map, the maps in the order the scenario declared them, each in map order. */
 export function locationsInMapOrder(state: GameState): readonly InstanceId[] {
   return Object.keys(state.board.maps).flatMap((id) => mapLocations(state, id as MapId));
