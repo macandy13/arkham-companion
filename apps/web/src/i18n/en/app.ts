@@ -677,6 +677,7 @@ export const appTexts = {
     doom: 'Doom {{count}}',
     printedAction: '{{action}}.',
     victory: 'Victory {{points}}',
+    victoryCleared: 'Victory {{points}}, cleared',
     abilities: 'Abilities and reminders',
     cardText: 'Card text',
     victoryText: 'Victory {{points}}.',
