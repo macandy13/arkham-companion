@@ -1150,5 +1150,6 @@ describe('HeaderPile', () => {
         cardId: instanceId('rotting_remains'),
       }),
     );
+    expect(table.events.map((event) => event.type)).not.toContain('DeckShuffled');
   });
 });
