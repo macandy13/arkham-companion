@@ -416,6 +416,7 @@ export function GameScreen({
                   busy={open.busy}
                   held={decision !== undefined}
                   toldElsewhere={decision?.kind === 'reverseSide'}
+                  picking={open.picking !== undefined}
                   onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}
                   onDismissTasks={() => store.getState().dismissNotice('skippedEffects')}
                 />

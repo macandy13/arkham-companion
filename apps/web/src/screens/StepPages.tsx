@@ -56,6 +56,7 @@ export function StepPages({
   busy = false,
   held = false,
   toldElsewhere = false,
+  picking = false,
 }: {
   board: BoardView;
   /** The game's log, whose last steps tell the changes; none for a game without one. */
@@ -86,6 +87,11 @@ export function StepPages({
    * is told twice.
    */
   toldElsewhere?: boolean;
+  /**
+   * Whether the players pick a place on the map (Put into play on a drawn card): the dialog steps
+   * aside, since a modal page would keep the map out of reach, and comes back on the same page.
+   */
+  picking?: boolean;
 }) {
   const { t } = useTranslation();
   const [shownChanges, clearChanges, told] = useShownChanges(log, reliance, held && !toldElsewhere);
@@ -102,7 +108,7 @@ export function StepPages({
   // A new step told starts on its first page.
   const index = Math.min(turned.told === told ? turned.page : 0, pages.length - 1);
   const page = pages[index];
-  if (page === undefined) return null;
+  if (page === undefined || picking) return null;
 
   const done = () => {
     clearChanges();

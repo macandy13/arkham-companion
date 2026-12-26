@@ -39,6 +39,7 @@ const pagesFor = (
     onDismissTasks = () => {},
     busy = false,
     held = false,
+    picking = false,
   } = {},
 ) => (
   <StepPages
@@ -55,6 +56,7 @@ const pagesFor = (
     busy={busy}
     held={held}
     toldElsewhere={toldElsewhere}
+    picking={picking}
   />
 );
 
@@ -229,12 +231,10 @@ describe('StepPages', () => {
     });
 
     it('offers no Undo while there is no step to take back', () => {
-      const crypt = instanceId('crypt_chill');
       const table = PlayTable.start(
         newGame()
           .withLocation(study, blankLocation('Study'), { revealed: true })
-          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
-          .withCard(crypt, blankTreachery('Crypt Chill'), { kind: 'encounterDiscard' }),
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study }),
       );
 
       render(
@@ -326,6 +326,22 @@ describe('StepPages', () => {
 
       expect(onDismissDrawn).toHaveBeenCalledOnce();
       expect(onDismissTasks).toHaveBeenCalledOnce();
+    });
+
+    it('steps aside while the players pick a place on the map, then comes back on its page', () => {
+      const table = upkeepWithCryptChill();
+      const props = { drawn: cryptChillDrawn(table), skipped: rolandsUpkeep };
+      const { rerender } = render(pagesFor(table, props));
+      table.nextPhase();
+      rerender(pagesFor(table, props));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+      rerender(pagesFor(table, { ...props, picking: true }));
+      const whilePicking = screen.queryByRole('dialog');
+      rerender(pagesFor(table, props));
+
+      expect(whilePicking).toBeNull();
+      expect(screen.getByRole('dialog', { name: 'Encounter cards drawn' })).toBeTruthy();
     });
 
     it('shows the jobs alone, without pips, when nothing else happened', () => {
