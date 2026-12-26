@@ -441,6 +441,7 @@ function resolveCommand(
     ...triggered,
     ...failedEffects.map(followUpStep),
     ...answerCommands(before, command).map(followUpStep),
+    ...(spec.followUps?.(command, own) ?? []).map(followUpStep),
     ...afterTestEffects.map(followUpStep),
     ...continuation,
   ];
@@ -481,6 +482,7 @@ function resolveAtOnce(
         ),
         origin,
       ),
+      ...(spec.followUps?.(command, own) ?? []).map(followUpStep),
     );
     if (resolution.state.pending.length > before.pending.length) {
       const rest = commands.slice(index + 1).map(followUpStep);
