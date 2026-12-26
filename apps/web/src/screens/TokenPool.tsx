@@ -36,7 +36,7 @@ export function TokenPool({
   const { busy } = usePlay();
   const { t } = useTranslation();
   const id = useId();
-  const bagPlace = useRef<HTMLSpanElement>(null);
+  const bagPlace = useRef<HTMLDivElement>(null);
   const doom = usePoolDrag('doom');
   const clue = usePoolDrag('clue');
   const damage = usePoolDrag('damage');
@@ -75,9 +75,9 @@ export function TokenPool({
         />
       ))}
       {bag && (
-        <span data-part="pool-bag" ref={bagPlace}>
+        <div data-part="pool-bag" ref={bagPlace}>
           {bag}
-        </span>
+        </div>
       )}
       {tokens.map(
         ({ kind, drag }) => drag.at && <TokenGhost key={kind} kind={kind} at={drag.at} />,
