@@ -77,6 +77,7 @@ export type PlayerEffect = Extract<
       | 'RevealLocation'
       | 'SealChaosToken'
       | 'ShuffleEncounterDeck'
+      | 'ShuffleEncounterDiscard'
       | 'ShuffleScenarioDeck'
       | 'Explore'
       | 'SpawnEnemy'

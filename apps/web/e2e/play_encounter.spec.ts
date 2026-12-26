@@ -86,6 +86,36 @@ test(
   },
 );
 
+// Journey: a card effect the app leaves to the players shuffles the encounter discard pile back
+// into the encounter deck – open the discard pile and shuffle it in; the deck counts 25 cards, not 24.
+test('shuffle the encounter discard pile back into the encounter deck', async ({ page }) => {
+  await test.step('Resume a game after two mythos phases and open the discard pile', async () => {
+    await resumeImportedGame(page, 'Two mythos draws', mythosDrawnExport('Two mythos draws'));
+    await expect(
+      page.getByRole('button', { name: '24 cards left in the encounter deck' }),
+    ).toBeVisible();
+    await page
+      .getByRole('button', { name: 'Encounter discard pile, 1 card, Dissonant Voices on top' })
+      .click();
+  });
+
+  await test.step('Shuffle the discard pile into the encounter deck', async () => {
+    await page
+      .getByRole('dialog', { name: 'Discard pile (1)' })
+      .getByRole('button', { name: 'Shuffle the discard pile into the encounter deck' })
+      .click();
+  });
+
+  await test.step('The discard pile is empty and the deck holds 25 cards', async () => {
+    await expect(
+      page.getByRole('button', { name: 'Encounter discard pile', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: '25 cards left in the encounter deck' }),
+    ).toBeVisible();
+  });
+});
+
 // Journey: Dissonant Voices was discarded, but a revelation the app left to the players puts it
 // into Roland Banks' threat area – open the discard pile, where it lies on top, and move it there.
 test('move Dissonant Voices from the discard pile into Roland Banks’ threat area', async ({
