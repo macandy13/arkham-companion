@@ -12,7 +12,6 @@ import {
   type MapEnemyView,
   type MapId,
   type MapView,
-  moveAlong,
   moveEnemyTo,
   takeOneClue,
 } from '@arkham/engine';
@@ -44,6 +43,7 @@ import {
   type Point,
 } from './mapLayout';
 import { usePhone } from '../screens/usePhone';
+import type { ClueSpend } from '../state/gameActions';
 import { TileLevelContext, useTileLevel } from './tile_level';
 import { usePieceDrag } from './usePieceDrag';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
@@ -54,6 +54,8 @@ import { TokenGhost } from '../screens/TokenGhost';
 import type { GameTokenKind } from '../tokens/GameToken';
 import './map.css';
 import { usePlay } from '../screens/PlayContext';
+import { useCluePayment } from '../screens/CluePaymentDialog';
+import { MoveAnywayDialog, moveAnywayReason, type MoveAnywayReason } from './MoveAnywayDialog';
 
 /**
  * The visible maps of the open game, each drawn as an SVG of its location tiles at their book
@@ -73,6 +75,7 @@ export function MapBoard({
   onPickPlace,
   answerPlaces,
   onOpenLocation,
+  onDragMove,
   follow,
 }: {
   board: BoardView;
@@ -97,6 +100,8 @@ export function MapBoard({
   answerPlaces?: AnswerPlaces | undefined;
   /** Where a tap on a tile shows its location instead of its details dialog (the phone). */
   onOpenLocation?: (location: InstanceId) => void;
+  /** Hears each move action the drag of a pawn played, once it played (`DraggedMove`). */
+  onDragMove?: (move: DraggedMove) => void;
   /**
    * The investigator whose panel is in view (`InvestigatorBar.onFocus`): on a phone, the map
    * brings their lane into view whenever this changes (`FollowLane`).
@@ -120,6 +125,7 @@ export function MapBoard({
         onPickPlace={onPickPlace}
         answerPlaces={answerPlaces}
         onOpenLocation={onOpenLocation}
+        onDragMove={onDragMove}
         follow={follow}
       />
     );
@@ -202,6 +208,20 @@ export interface AnswerPlaces {
   readonly onPick: (option: string) => void;
 }
 
+/**
+ * A move action the drag of a pawn played (`MapBoard.onDragMove`): who moved, where to, the
+ * actions it cost as the drop priced it, and who paid the clues to enter (`spend`, as the players
+ * chose them in the clue payment), so the move made free again pays them the same way. The engine
+ * may still have refused it (too few actions left), so the listener checks where the investigator
+ * stands.
+ */
+export interface DraggedMove {
+  readonly investigator: InvestigatorId;
+  readonly to: InstanceId;
+  readonly actions: number;
+  readonly spend: readonly ClueSpend[] | undefined;
+}
+
 /** Furthest the players can zoom into a map, as a multiple of the drawing fitted to the area. */
 const MAX_ZOOM = 4;
 
@@ -213,9 +233,13 @@ type DraggedPiece = TilePiece & { from: InstanceId };
  * drag, zoom with the wheel or a pinch, and fit back with "Fit map". The drawing starts fitted to
  * the map area, and zooming out never goes below that, so the whole map is always one tap away.
  * Pieces are dragged to play what the players do on the table:
- * - The pawn of the investigator whose turn it is, dropped on a connected location, moves them
- *   there (a performed `MoveInvestigator`): no action, since the drag catches the screen up with a
- *   move made at the table; the other pawns stay put, as only that investigator acts.
+ * - The pawn of the investigator whose turn it is, dropped on a connected location, takes the move
+ *   action there (`GameActions.move`), which the engine counts off and refuses when too few
+ *   actions are left, after the players say who pays a group cost to enter (`useCluePayment`);
+ *   a move a card grants is the location details' free move. Dropped on a location the move
+ *   action can't reach (not connected, too few actions left), it asks first whether a card moves
+ *   them anyway (`MoveAnywayDialog`). The other pawns
+ *   stay put, as only that investigator acts.
  * - An enemy dropped on that pawn is an engage action (`GameActions.engage`).
  * - An enemy dropped on another location moves there as a card instruction says
  *   (`MoveEnemy` with `forced`, performed); the players drag it only when a card tells them to, so the map
@@ -252,6 +276,7 @@ function MapDrawing({
   onPickPlace,
   answerPlaces,
   onOpenLocation,
+  onDragMove,
   follow,
 }: {
   map: MapView;
@@ -261,6 +286,7 @@ function MapDrawing({
   onPickPlace?: ((mapId: MapId, place: PlacePick) => void) | undefined;
   answerPlaces?: AnswerPlaces | undefined;
   onOpenLocation?: (location: InstanceId) => void;
+  onDragMove?: ((move: DraggedMove) => void) | undefined;
   follow?: InvestigatorId | undefined;
 }) {
   const { t } = useTranslation();
@@ -290,6 +316,11 @@ function MapDrawing({
   const places = piecePlaces(map, cells, board);
   const moverCentre = mover && pawnCentre(places, mover.id);
   const [detailsFor, setDetailsFor] = useState<InstanceId>();
+  const [anyway, setAnyway] = useState<{
+    investigator: InvestigatorId;
+    to: InstanceId;
+    reason: MoveAnywayReason;
+  }>();
   const [enemyFor, setEnemyFor] = useState<InstanceId>();
   const [bubble, setBubble] = useState<{ location: InstanceId; anchor: Element }>();
   const [enemyBubble, setEnemyBubble] = useState<{ enemy: InstanceId; anchor: Element }>();
@@ -317,6 +348,9 @@ function MapDrawing({
         )
       : false;
   const glideFromDrop = useGlides(svg, board, places);
+  // A drop on a location whose cost to enter the investigators pay as a group asks who pays, as
+  // the location details' move does.
+  const { dialog: enterPayment, pay: payToEnter } = useCluePayment(board);
   const onPawnOf = (investigator: InvestigatorId, point: Point) => {
     const centre = pawnCentre(places, investigator);
     return centre !== undefined && onPawn(centre, point);
@@ -357,15 +391,31 @@ function MapDrawing({
       }
       const to = tileAt(cells, point);
       if (to === undefined || to === piece.from) return;
+      const refused =
+        'investigator' in piece ? moveAnywayReason(board, piece.investigator.id, to) : undefined;
+      if (refused && 'investigator' in piece) {
+        setAnyway({ investigator: piece.investigator.id, to, reason: refused });
+        return;
+      }
       glideFromDrop({
         piece:
           'enemy' in piece ? { enemy: piece.enemy.id } : { investigator: piece.investigator.id },
         at: point,
         to,
       });
-      void ('enemy' in piece
-        ? actions.perform(moveEnemyTo(piece.enemy.id, to))
-        : actions.perform(moveAlong(piece.investigator.id, to)));
+      if ('enemy' in piece) void actions.perform(moveEnemyTo(piece.enemy.id, to));
+      else {
+        const investigator = piece.investigator.id;
+        const cost = board.actionCost(investigator, 'move', { to });
+        payToEnter(
+          board.enterCost(to),
+          to,
+          (spend) =>
+            void actions
+              .move(to, 'action', spend)
+              .then(() => onDragMove?.({ investigator, to, actions: cost, spend })),
+        );
+      }
     },
     (piece, event) => {
       const enemy = enemyOf(piece);
@@ -562,6 +612,16 @@ function MapDrawing({
       )}
       {tappedEnemy && (
         <EnemyDetails board={board} enemy={tappedEnemy} onClose={() => setEnemyFor(undefined)} />
+      )}
+      {enterPayment}
+      {anyway && (
+        <MoveAnywayDialog
+          board={board}
+          investigator={anyway.investigator}
+          to={anyway.to}
+          reason={anyway.reason}
+          onClose={() => setAnyway(undefined)}
+        />
       )}
     </figure>
   );

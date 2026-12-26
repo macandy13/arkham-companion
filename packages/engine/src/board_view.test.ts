@@ -66,6 +66,7 @@ import {
   scenarioDeck,
   scenarioDeckName,
   explore,
+  exploreAction,
   explorationDeck,
   placeLocation,
   placeTokens,
@@ -671,6 +672,20 @@ describe('locations', () => {
       const { context, state } = parlorRevealed(false);
 
       expect(boardView(context, state).location(parlor)).not.toHaveProperty('printedActions');
+    });
+  });
+
+  it("names the exploration deck that the camp's printed Explore action explores", () => {
+    const camp = instanceId('camp');
+    const { context, state } = newGame()
+      .withScenarioDecks([explorationDeck])
+      .withLocation(camp, blankLocation('camp', { actions: [exploreAction()] }), {
+        revealed: true,
+      })
+      .start();
+
+    expect(boardView(context, state).location(camp)).toMatchObject({
+      printedActions: [{ explores: explorationDeck }],
     });
   });
 
@@ -2428,6 +2443,22 @@ describe('namesIn', () => {
 
     expect(board.namesIn({ kind: 'encounterDeck' })).toEqual(['top_card', 'second_card']);
     expect(board.namesIn({ kind: 'encounterDiscard' })).toEqual([]);
+  });
+});
+
+describe('cardCodes', () => {
+  it('lists each card in the game once, in play, in the encounter deck and set aside', () => {
+    const ghoul = blankEnemy('ghoul');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withCard(instanceId('first_ghoul'), ghoul, { kind: 'encounterDeck' })
+      .withCard(instanceId('second_ghoul'), ghoul, { kind: 'encounterDeck' })
+      .withCard(instanceId('set_aside_priest'), blankEnemy('priest'), { kind: 'setAside' })
+      .start();
+
+    const codes = boardView(context, state).cardCodes;
+
+    expect(codes).toEqual([cardCode('study'), cardCode('ghoul'), cardCode('priest')]);
   });
 });
 

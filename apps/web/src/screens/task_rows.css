@@ -1,7 +1,8 @@
 /*
  * The jobs at the table (TaskRows, MF.4), in every dialog that leaves something to the players:
- * the guide's choice rows (base.css) under the investigator's round portrait and name, each row a
- * job with its icon in the key column and a box to tick off at its end, struck through once ticked.
+ * the guide's ruled choice lines (base.css) under the investigator's round portrait and name, each
+ * line a job with a box to tick off at its start, as on a printed checklist, and its icon at its
+ * end, struck through once ticked. No frame: ticking a job closes nothing, so it is no button.
  * Under #app, as they show on the board and in the campaign's dialogs (a resolution's steps).
  */
 /* The investigator's portrait and name, over a rule like the guide's headings. */
@@ -28,7 +29,26 @@
   border-radius: var(--radius-round);
 }
 
-/* The job's icon in the key column, which keeps it once ticked off (base.css would put a tick there). */
+/* The box drawn at the line's start stands for the hidden checkbox. */
+#app fieldset[data-tasks] > label > input {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  opacity: 0;
+}
+
+/* The job's icon at the line's end, quieter than its words. */
+#app fieldset[data-tasks] > label > [data-part='key'] {
+  display: block;
+  grid-row: 1;
+  grid-column: 4;
+  color: var(--color-ink-muted);
+}
+
+#app fieldset[data-tasks] > label > span:not([data-part]) {
+  grid-column: 2 / 4;
+}
+
 #app fieldset[data-tasks] > label > [data-part='key']::before {
   content: '';
   display: block;
@@ -38,13 +58,15 @@
   mask: center / contain no-repeat;
 }
 
-/* The box to tick it off at the row's end, as on a paper list, with the players' tick in ink. */
-#app fieldset[data-tasks] > label::after {
+/* The box to tick it off at the line's start, as on a paper list, with the players' tick in ink. */
+#app fieldset[data-tasks] > label::before {
   content: '';
   display: grid;
+  grid-row: 1;
+  grid-column: 1;
   place-items: center;
-  width: var(--icon-size);
-  height: var(--icon-size);
+  width: var(--form-mark-size);
+  height: var(--form-mark-size);
   border: var(--border-width-line) solid var(--color-ink-muted);
   border-radius: var(--tick-box-radius);
   font-family: var(--font-family-hand);
@@ -52,7 +74,7 @@
   line-height: var(--tick-box-line-height);
 }
 
-#app fieldset[data-tasks] > label:has(:checked)::after {
+#app fieldset[data-tasks] > label:has(:checked)::before {
   content: '✓';
 }
 
@@ -92,22 +114,23 @@
   text-decoration: line-through;
 }
 
-/*
- * What the app already did (an advancing card's back, ReverseSidePage) is a short ticked list, not
- * jobs: unframed lines, close together, read rather than struck through, so the jobs left to the
- * players stay in view under it.
- */
-#app fieldset[data-tasks]:has(> label[data-done]) {
-  gap: 0;
-}
-
+/* A short list read at a glance, its lines close together, so the jobs under it stay in view. */
 #app fieldset[data-tasks] > label[data-done] {
   min-height: 0;
-  padding-block: 0;
-  border-color: transparent;
-  background: none;
-  box-shadow: none;
   cursor: default;
+}
+
+/*
+ * What the app already did (an advancing card's back, ReverseSidePage, the upkeep's resource): its
+ * box filled in ink with the tick in paper, printed rather than written, so it reads apart from the
+ * players' own ticks and can't be unticked; read, not struck through.
+ */
+#app fieldset[data-tasks] > label[data-done]::before {
+  border-color: var(--color-ink-muted);
+  background: var(--color-ink-muted);
+  color: var(--color-paper);
+  font-family: var(--font-family);
+  font-size: var(--font-size-note);
 }
 
 #app fieldset[data-tasks] > label[data-done] > span:not([data-part]) {

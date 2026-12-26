@@ -37,8 +37,8 @@ For each draw:
      Test: [`packages/engine/src/encounter.test.ts › DrawCard › puts a treachery that stays in play into the threat area`](../../packages/engine/src/encounter.test.ts#L142)
      Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › does not place a card its revelation has already moved`](../../packages/engine/src/encounter.test.ts#L1448)
      - Putting another card into play (a set-aside Poisoned weakness, Snake Bite) doesn't put the drawn treachery into play; adding it to any investigator's threat area does, and the players choose whose.
-       Test: [`packages/carddata/src/keywords.test.ts › entersThreatArea for another card › is false when the text puts a set-aside card into the threat area`](../../packages/carddata/src/keywords.test.ts#L237)
-       Test: [`packages/carddata/src/keywords.test.ts › offersThreatArea › reads %j as offered %s, entered by itself %s`](../../packages/carddata/src/keywords.test.ts#L249)
+       Test: [`packages/carddata/src/keywords.test.ts › entersThreatArea for another card › is false when the text puts a set-aside card into the threat area`](../../packages/carddata/src/keywords.test.ts#L243)
+       Test: [`packages/carddata/src/keywords.test.ts › offersThreatArea › reads %j as offered %s, entered by itself %s`](../../packages/carddata/src/keywords.test.ts#L255)
    - A [cancelled](https://arkhamdb.com/rules#Cancel) revelation (Ward of Protection: "When you draw a non-weakness treachery card … Cancel that card's revelation effect. Then, take 1 horror") resolves none of it; the card is still placed as usual, and its keywords (surge, peril) still apply, as they are not part of the revelation.
      Test: [`packages/engine/src/encounter.test.ts › the question a drawn treachery asks before its revelation › discards a cancelled card without its revelation and records the cancel`](../../packages/engine/src/encounter.test.ts#L1513)
      Test: [`packages/engine/src/encounter.test.ts › the question a drawn treachery asks before its revelation › still draws again for a cancelled card with surge`](../../packages/engine/src/encounter.test.ts#L1534)
@@ -50,8 +50,11 @@ For each draw:
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › takes a reminder on the hall while it waits`](../../packages/engine/src/encounter.test.ts#L1663)
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › refuses another draw while it waits`](../../packages/engine/src/encounter.test.ts#L1715)
      - Its page offers the drawer's threat area and, when its text attaches it to a location, Attach (a map pick) as one tap each; the players still choose the investigator or location.
-       Test: [`packages/carddata/src/keywords.test.ts › attachesToLocation › reads %j as %s`](../../packages/carddata/src/keywords.test.ts#L268)
-       Test: [`apps/web/src/screens/ByHandPage.test.tsx › ByHandPage › offers $taps for Whispering Fog marked $marked`](../../apps/web/src/screens/ByHandPage.test.tsx#L169)
+       Test: [`packages/carddata/src/keywords.test.ts › attachesToLocation › reads %j as %s`](../../packages/carddata/src/keywords.test.ts#L274)
+       Test: [`apps/web/src/screens/ByHandPage.test.tsx › ByHandPage › offers $taps for Whispering Fog marked $marked`](../../apps/web/src/screens/ByHandPage.test.tsx#L181)
+     - Its page also offers each skill test the revelation asks for as one tap into the drawer's skill test calculator, at the printed base difficulty ([Skill Tests](https://arkhamdb.com/rules#Skill_Tests)); the outcome stays with the players. Only tests written in the revelation count, the options of a "choose one" list under it included; a test in an [action] or Forced ability of the card is not part of the draw. "Test [A] or [B] (N)" and "[A] (N) or [B] (N)" let the drawer pick the skill, so both are offered; an X difficulty is the one the card's own text works out, set at the table.
+       Test: [`packages/carddata/src/keywords.test.ts › revelationTests › reads %j as %j`](../../packages/carddata/src/keywords.test.ts#L318)
+       Test: [`apps/web/src/screens/ByHandPage.test.tsx › ByHandPage › offers $taps for Whispering Fog testing $tests`](../../apps/web/src/screens/ByHandPage.test.tsx#L218)
 4. An enemy [spawns](spawn-and-engagement.md).
 5. A treachery goes to the encounter discard pile unless its text says otherwise.
    - One whose revelation attaches it somewhere stays there; if there is nothing to attach it to, or a [limit](https://arkhamdb.com/rules#Limits_and_Maximums) ("Limit 1 per location", counted by title) keeps it from attaching, it is discarded ([Attach To](https://arkhamdb.com/rules#Attach_To)).

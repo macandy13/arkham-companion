@@ -383,6 +383,8 @@ export const appTexts = {
   encounter: {
     drawFor: 'Draw for {{name}}',
     exploreFor: 'Explore for {{name}}',
+    exploreWith: 'Explore for {{name}} · {{card}}',
+    exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
@@ -458,6 +460,27 @@ export const appTexts = {
     victory_other: '{{count}} victory points',
   },
   toast: { label: 'Not possible', dismiss: 'OK', fallback: 'That is not possible right now.' },
+  moveAnyway: {
+    kicker: 'Move',
+    title: 'Move {{name}} to {{location}} anyway?',
+    notConnected: '{{location}} is not connected to {{from}}, so the move action can’t go there.',
+    noActions: '{{name}} has too few actions left for the move action.',
+    byCard: {
+      notConnected:
+        'Only a card effect takes {{name}} there anyway: one that moves them to any revealed location (Astral Travel), or one that moves them as part of what it does, such as a successful Explore.',
+      noActions:
+        'Only a card effect takes {{name}} there anyway: one that moves them without an action (Shortcut), or one that moves them as part of what it does, such as a successful Explore.',
+    },
+    moveCosts:
+      'The move itself then costs no action and provokes no attack of opportunity. Whatever the card asked for first (playing it, its test) is a step of its own.',
+    confirm: 'Move by a card effect',
+  },
+  moveNotice: {
+    label: 'Move',
+    moved_one: '{{name}} moved to {{location}}, for {{count}} action.',
+    moved_other: '{{name}} moved to {{location}}, for {{count}} actions.',
+    makeFree: 'Make free',
+  },
   notice: { dismiss: 'OK' },
   /**
    * A scenario's second encounter deck (`EncounterDeckName`) by its name: the deck and its discard
@@ -702,6 +725,7 @@ export const appTexts = {
     moveAction_one: 'Move here · {{count}} action',
     moveAction_other: 'Move here · {{count}} actions',
     moveFree_zero: 'Move here, no action',
+    moveAnyway: 'Move here anyway, as a card effect allows…',
     moveFree_one: 'Move here without an action · {{count}} extra action',
     moveFree_other: 'Move here without an action · {{count}} extra actions',
     takeClue: 'Take a clue, no test',
@@ -747,6 +771,8 @@ export const appTexts = {
     agility: '$t(terms.agility)',
   },
   skillTest: {
+    usualCaption: 'Test {{difficulty}}',
+    usualName: '{{skill}} test ({{difficulty}})',
     title: 'Skill test',
     difficulty: 'Difficulty',
     printed: 'Printed',
@@ -893,6 +919,27 @@ export const appTexts = {
     pays: 'Pays {{pays}} · {{left}} left',
     free: 'Play without paying',
     pay: 'Play · pay {{count}}',
+  },
+  placeWounds: {
+    title: 'Place the damage and horror',
+    kicker: '{{name}} takes {{damage}} damage · {{horror}} horror',
+    where: 'Where the damage and horror go',
+    kept: {
+      damage_one: '{{count}} damage stays on them',
+      damage_other: '{{count}} damage stays on them',
+      horror_one: '{{count}} horror stays on them',
+      horror_other: '{{count}} horror stays on them',
+    },
+    left: {
+      damage: '{{count}} health left',
+      horror: '{{count}} sanity left',
+    },
+    on: {
+      damage: 'damage on {{name}}',
+      horror: 'horror on {{name}}',
+    },
+    lower: 'Less {{what}}',
+    raise: 'More {{what}}',
   },
   cluePayment: {
     title: 'Who pays the clues?',
@@ -1235,6 +1282,9 @@ export const appTexts = {
     handSizeOf: 'Hand size {{count}}',
     lowerHandSize: 'Lower the hand size',
     raiseHandSize: 'Raise the hand size',
+    actions: 'Actions',
+    loseAction: 'Take an action away',
+    gainAction: 'Grant an action',
     offMap: 'Not at a location',
     lead: '$t(terms.leadInvestigator)',
     showCard: "Show {{name}}'s card",
@@ -1262,7 +1312,12 @@ export const appTexts = {
       drawCard: 'Draw',
       playCard: 'Play',
     },
-    cardAction: { resign: 'Resign', parley: 'Parley', plain: '$t(terms.action)' },
+    cardAction: {
+      resign: 'Resign',
+      parley: 'Parley',
+      explore: 'Explore',
+      plain: '$t(terms.action)',
+    },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
     endTurn: 'End turn',
