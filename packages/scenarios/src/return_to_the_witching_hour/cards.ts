@@ -117,8 +117,6 @@ export const DEVOURER_WOODS: readonly CardCode[] = [
 export const returnToTheWitchingHourCards: CardDb = cardDbWith(witchingHourCards, [
   ...returnToTheCircleUndoneEncounterCardDefs,
   ...returnToTheWitchingHourCardDefs,
-  ...returnToTheDevourerBelowCardDefs.filter((card) =>
-    DEVOURER_WOODS.includes(cardCode(card.code)),
-  ),
+  ...returnToTheDevourerBelowCardDefs.filter((card) => DEVOURER_WOODS.includes(card.code)),
   pathsIntoTwilightToBothActs,
 ]);

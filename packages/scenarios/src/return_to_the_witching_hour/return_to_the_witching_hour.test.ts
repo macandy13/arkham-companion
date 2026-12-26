@@ -109,9 +109,16 @@ describe('Return to The Witching Hour setup', () => {
   });
 
   it('leaves Return to the Devourer Below’s Arkham Woods out when the players play without them', () => {
-    expect(codesIn(started(1, 'without'), { kind: 'setAside' })).not.toContain(
-      devourerWoods.arkhamWoodsGreatWillow,
-    );
+    const setAside = codesIn(started(1, 'without'), { kind: 'setAside' });
+
+    expect(
+      [
+        devourerWoods.arkhamWoodsGreatWillow,
+        devourerWoods.arkhamWoodsLakeside,
+        devourerWoods.arkhamWoodsCorpseRiddenClearing,
+        devourerWoods.arkhamWoodsWoodenBridge,
+      ].filter((code) => setAside.includes(code)),
+    ).toEqual([]);
   });
 
   it('builds the encounter deck with the new sets instead of the City of Sins, Witchcraft and Ancient Evils', () => {
