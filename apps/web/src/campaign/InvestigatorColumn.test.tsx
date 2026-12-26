@@ -89,7 +89,7 @@ describe('InvestigatorColumn bubbles (Roland: health 9, sanity 5, 4 mental traum
   it('writes 1 more spent XP from the experience bubble', () => {
     const onCorrect = show(rolandWithRope);
 
-    tap('Roland Banks · Experience: 4 earned, 1 spent, change');
+    tap('Roland Banks · Experience: 3, 4 earned, 1 spent, change');
     tap('Raise Experience spent by 1');
 
     expect(onCorrect).toHaveBeenCalledWith([
@@ -103,7 +103,7 @@ describe('InvestigatorColumn bubbles (Roland: health 9, sanity 5, 4 mental traum
   it('spends no more XP than Roland earned', () => {
     show({ ...rolandWithRope, xpSpent: 4 });
 
-    tap('Roland Banks · Experience: 4 earned, 4 spent, change');
+    tap('Roland Banks · Experience: 0, 4 earned, 4 spent, change');
 
     expect(screen.getByRole('button', { name: 'Raise Experience spent by 1' })).toHaveProperty(
       'disabled',

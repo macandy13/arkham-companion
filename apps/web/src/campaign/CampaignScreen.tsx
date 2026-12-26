@@ -231,6 +231,8 @@ export function InvestigatorColumn({
     count > 0 ? [t('campaignLog.supply', { supply: t(`supplies.${supply}`), count })] : [],
   );
   const unspentXp = member && member.xpEarned - member.xpSpent;
+  const totals = ({ xpEarned, xpSpent }: CampaignInvestigator) =>
+    t('campaignLog.xpTotals', { earned: xpEarned, spent: xpSpent });
   // A fallen member carries nothing any more, so only a living one's supplies change.
   const correctable = (field: ColumnField) =>
     member && onCorrect && (field !== 'supplies' || member.fate === 'alive') ? member : undefined;
@@ -260,17 +262,16 @@ export function InvestigatorColumn({
         </dd>
         <dt>{t('campaignLog.unspentXp')}</dt>
         <dd>
-          {member &&
-            opener(
-              'xp',
-              t('campaignLog.xpTotals', { earned: member.xpEarned, spent: member.xpSpent }),
-              <>
-                <data value={unspentXp}>{unspentXp}</data>
-                <small>
-                  {t('campaignLog.xpTotals', { earned: member.xpEarned, spent: member.xpSpent })}
-                </small>
-              </>,
-            )}
+          {member && (
+            <>
+              {opener(
+                'xp',
+                `${unspentXp}, ${totals(member)}`,
+                <data value={unspentXp}>{unspentXp}</data>,
+              )}
+              <small>{totals(member)}</small>
+            </>
+          )}
         </dd>
         <dt>{t('campaignLog.trauma')}</dt>
         <dd>
