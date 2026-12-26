@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, ChaosToken } from '@arkham/engine';
-import '../tokens/chaos_tokens.css';
+import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
 import { CardDialog } from './CardDialog';
 import { ChaosBag } from './ChaosBag';
 import './chaos_bag.css';
 
 /**
- * The tokens the pile shows: three symbol tokens, recognisable at a glance. Each is drawn bare,
- * the chaos token's face without the name `ChaosTokenFace` writes into it: the button's name says
- * what it is, and a name inside would read as visible text the name doesn't contain.
+ * The tokens the pile shows: three symbol tokens, recognisable at a glance, drawn without their
+ * names (a number token would print its figure, visible text the button's name lacks).
  */
 const PILE = ['elderSign', 'skull', 'tablet'] as const satisfies readonly ChaosToken[];
 
@@ -34,7 +33,7 @@ export function ChaosBagButton({ board }: { board: BoardView }) {
       >
         <span data-part="bag-stack">
           {PILE.map((token) => (
-            <span key={token} data-chaos-face={token} />
+            <ChaosTokenFace key={token} token={token} named={false} />
           ))}
         </span>
         <data value={count}>{count}</data>
