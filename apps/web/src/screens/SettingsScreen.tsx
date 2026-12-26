@@ -202,15 +202,15 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
         <section aria-labelledby="settings-screen">
           <h2 id="settings-screen">{t('settings.screen')}</h2>
           <fieldset aria-label={t('settings.screenIdle')} data-segmented>
-            {SCREEN_MODES.map((screen) => (
-              <label key={screen}>
+            {SCREEN_MODES.map((mode) => (
+              <label key={mode}>
                 <input
                   type="radio"
                   name="screen"
-                  checked={settings.screen === screen}
-                  onChange={() => update({ screen })}
+                  checked={settings.screen === mode}
+                  onChange={() => update({ screen: mode })}
                 />
-                {t(`settings.screenModes.${screen}`)}
+                {t(`settings.screenModes.${mode}`)}
               </label>
             ))}
           </fieldset>
