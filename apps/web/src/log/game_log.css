@@ -105,7 +105,7 @@
 
 /*
  * The players' own entry under the steps: the shared ruled line to write on (base.css), with what
- * it is for above it and Write at its end.
+ * it is for above it, then in a campaign game the "Write in" select, Write, and "Game log only".
  */
 #board dialog[data-dialog='log'] > article > form {
   display: flex;

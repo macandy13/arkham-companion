@@ -194,6 +194,7 @@ describe('GameLogDialog', () => {
           writing={{
             busy: false,
             entry: (words) => (words === 'Leo found the relic' ? leoFoundTheRelic : undefined),
+            note: () => undefined,
             onWrite,
           }}
           onClose={() => {}}
@@ -214,7 +215,12 @@ describe('GameLogDialog', () => {
       render(
         <GameLogDialog
           log={logOf(PlayTable.start(rolandsTurn))}
-          writing={{ busy: false, entry: () => undefined, onWrite: () => {} }}
+          writing={{
+            busy: false,
+            entry: () => undefined,
+            note: () => undefined,
+            onWrite: () => {},
+          }}
           onClose={() => {}}
         />,
       );
@@ -238,6 +244,7 @@ describe('GameLogDialog', () => {
             },
             busy: false,
             entry,
+            note: () => undefined,
             onWrite: () => {},
           }}
           onClose={() => {}}
@@ -263,6 +270,7 @@ describe('GameLogDialog', () => {
             sections: { sheets: [], storyKey: 'story.circleUndone' },
             busy: false,
             entry: () => undefined,
+            note: (words) => (words === 'Leo found the relic' ? leoFoundTheRelic : undefined),
             onWrite,
           }}
           onClose={() => {}}

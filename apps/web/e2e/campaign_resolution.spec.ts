@@ -3,9 +3,9 @@ import { stepInvestigatorCounter } from './fixtures/counter_bubble';
 import { startCampaign } from './fixtures/wizard';
 
 // Journey: the players record a line in the campaign log during a campaign's first game, and a
-// name under Cultists We Interrogated from the game log; the game
+// name under Cultists We Interrogated and a note for the game log only from the game log; the game
 // ends when its only investigator is driven out by horror; the players confirm the resolution the
-// game reached, check what it writes into the campaign log (their line and name included) and write it,
+// game reached, check what it writes into the campaign log (their line and name, not the note) and write it,
 // read it there, take it back with Undo and write it again, then set up the next scenario from
 // the log.
 test('write a scenario resolution into the campaign log', async ({ page }) => {
@@ -40,6 +40,11 @@ test('write a scenario resolution into the campaign log', async ({ page }) => {
     await expect(
       log.getByText('Campaign log: Cultists We Interrogated: Herman Collins'),
     ).toBeInViewport();
+    await log
+      .getByRole('textbox', { name: 'Write a line in the campaign log' })
+      .fill('Herman spoke too soon');
+    await log.getByRole('button', { name: 'Game log only' }).click();
+    await expect(log.getByText('Note: Herman spoke too soon')).toBeInViewport();
     await page.keyboard.press('Escape');
   });
 
@@ -61,6 +66,7 @@ test('write a scenario resolution into the campaign log', async ({ page }) => {
     await expect(dialog).toContainText('Fake Seeker suffers 1 mental trauma');
     await expect(dialog).toContainText('We found the key');
     await expect(dialog).toContainText('Herman Collins');
+    await expect(dialog).not.toContainText('Herman spoke too soon');
   });
 
   await test.step('Write it into the log and read it there', async () => {

@@ -5,7 +5,6 @@ import {
   type LogSection as CampaignLogSection,
   type LogSheet,
   type Reliance,
-  writeNote,
 } from '@arkham/engine';
 import { LogSectionPicker } from '../campaign/LogSectionPicker';
 import type { PlayerEffect } from '../state/gameActions';
@@ -22,12 +21,15 @@ import './game_log.css';
  * own sheets (`sections`: `CampaignLogLayout.sheets` and `CampaignEntry.storyKey`), so the entry
  * can go into one of them as on the log page (`LogSectionPicker`); a standalone game has none and
  * writes a note of the game log. `entry` turns the words and section into the step to perform, or
- * undefined when it would change nothing, and `onWrite` performs it.
+ * undefined when it would change nothing, `note` turns the words into a note of the game log alone,
+ * and `onWrite` performs either.
  */
 export interface LogEntryWriting {
   readonly sections?: { readonly sheets: readonly LogSheet[]; readonly storyKey: string };
   readonly busy: boolean;
   readonly entry: (words: string, section: CampaignLogSection) => PlayerEffect | undefined;
+  /** The note of the game log alone the words make, or undefined for blank words (`WriteNote`). */
+  readonly note: (words: string) => PlayerEffect | undefined;
   readonly onWrite: (entry: PlayerEffect) => void;
 }
 
@@ -153,7 +155,7 @@ function EntryForm({ writing }: { writing: LogEntryWriting }) {
     writing.onWrite(step);
     setText('');
   };
-  const note = writing.busy || text.trim() === '' ? undefined : writeNote(text);
+  const note = writing.busy ? undefined : writing.note(text);
   const { sections } = writing;
   return (
     <form

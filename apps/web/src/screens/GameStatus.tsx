@@ -233,6 +233,7 @@ function logWriting(
     ...(entry && { sections: { sheets: entry.definition.log.sheets, storyKey: entry.storyKey } }),
     busy,
     entry: (words, section) => logEntry(campaignLog, words, section),
+    note: (words) => logEntry(undefined, words, { kind: 'notes' }),
     onWrite: (step) => void actions.perform(step),
   };
 }
