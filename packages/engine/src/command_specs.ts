@@ -158,7 +158,7 @@ export interface CommandSpec<C extends Command> {
    * location into play, spawn an enemy): accepted from outside while a `byHand` or `reverseSide`
    * decision is pending, since that decision waits for exactly these (a drawn card the game runs
    * no rules of, MH.8b; an advancing agenda's or act's reverse side, `reverseSideDecision`). Steps
-   * that draw or explore are left out, as they raise questions of their own behind the page.
+   * that draw or explore are left out, as a draw's revelation belongs to the drawer's turn.
    */
   byHand?: true;
   /**

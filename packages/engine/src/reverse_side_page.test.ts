@@ -51,7 +51,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
     .withAct(trapped, blankAct('trapped'));
   const page = 'reverseSide:locked_doors';
 
-  it('keeps Locked Doors current, face down and without doom, once its reverse side has resolved', () => {
+  it('keeps Locked Doors current and face down once its reverse side has resolved', () => {
     const { context, state } = game.start();
 
     const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
