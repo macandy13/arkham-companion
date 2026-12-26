@@ -1,10 +1,10 @@
 {
-  "head": "71d2cde6c6a0b2e96739d08b91cbb5abb2476ada",
+  "head": "6ef84184f5756c0403e0d3b754f592f499071e42",
   "behaviours": [
     {
       "texts": [],
       "test": "play_act.spec.ts › read the back of the act as it advances then turn to the next act",
-      "goldens": 9,
+      "goldens": 10,
       "tablet": {
         "before": "before-golden-flow-picture_play_act.spec.ts_read-the-back-of-the-act-as-it-advances-then-turn-to-the-next-act.png",
         "after": "after-golden-flow-picture_play_act.spec.ts_read-the-back-of-the-act-as-it-advances-then-turn-to-the-next-act.png"
@@ -14,7 +14,7 @@
     {
       "texts": [],
       "test": "play_phone.spec.ts › expand the header in place and swipe through its cards on a phone",
-      "goldens": 5,
+      "goldens": 6,
       "tablet": {
         "before": "before-golden-flow-picture_play_phone.spec.ts_expand-the-header-in-place-and-swipe-through-its-cards-on-a-phone.png",
         "after": "after-golden-flow-picture_play_phone.spec.ts_expand-the-header-in-place-and-swipe-through-its-cards-on-a-phone.png"
@@ -23,11 +23,11 @@
     },
     {
       "texts": [],
-      "test": "new_game.spec.ts › start The Dunwich Legacy its prologue picks The House Always Wins to play first",
+      "test": "play_encounter.spec.ts › draw an encounter card for Roland Banks on his turn",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-flow-picture_new_game.spec.ts_start-The-Dunwich-Legacy-its-prologue-picks-The-House-Always-Wins-to-play-first.png",
-        "after": "after-golden-flow-picture_new_game.spec.ts_start-The-Dunwich-Legacy-its-prologue-picks-The-House-Always-Wins-to-play-first.png"
+        "before": "before-golden-flow-picture_play_encounter.spec.ts_draw-an-encounter-card-for-Roland-Banks-on-his-turn.png",
+        "after": "after-golden-flow-picture_play_encounter.spec.ts_draw-an-encounter-card-for-Roland-Banks-on-his-turn.png"
       },
       "phone": {}
     }
