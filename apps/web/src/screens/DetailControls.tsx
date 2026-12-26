@@ -18,8 +18,8 @@ const ROWS = {
 
 /**
  * The detail view's controls over the board (`board`, the `#board` element), whose stylesheet
- * shows the `target`'s row: the header in place, its places (the chaos bag, its four cards, the
- * victory display and the token pool) snapped sideways over the shrunk map, or the map or the investigator panels on the
+ * shows the `target`'s row: the header in place, its places (its four cards, the victory display
+ * and the token pool with the chaos bag) snapped sideways over the shrunk map, or the map or the investigator panels on the
  * whole screen. The controls are the button that closes it (`onClose`; none while a view inside
  * the row brings its own ×, so one × shows at a time) and a dot per card or panel of the row, the
  * current one filled. As it opens it scrolls the row to the target's card or panel.
