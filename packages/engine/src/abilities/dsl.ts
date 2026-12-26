@@ -15,6 +15,7 @@ import type {
   StageDeck,
   SpawnEnemy,
   ShuffleEncounterDeck,
+  ShuffleEncounterDiscard,
   RequestDecision,
   MoveTokens,
   PlaceBreachesAtRandom,
@@ -1754,9 +1755,17 @@ export function shuffleEncounterTopInto(deck: ScenarioDeck, count: number): Abil
   );
 }
 
-/** "Shuffle the encounter discard pile into the encounter deck". */
-export function shuffleEncounterDiscard(): AbilityEffect {
-  return { type: 'ShuffleEncounterDiscard' };
+/**
+ * "Shuffle the encounter discard pile into the encounter deck": the standard pair, or with `deck`
+ * a scenario's second encounter deck and its own discard pile. The players also do it by hand from
+ * the discard pile's dialog, for a card effect the engine leaves to them.
+ */
+export function shuffleEncounterDiscard(
+  deck?: EncounterDeckName,
+): ShuffleEncounterDiscard & AbilityEffect {
+  return deck === undefined
+    ? { type: 'ShuffleEncounterDiscard' }
+    : { type: 'ShuffleEncounterDiscard', deck };
 }
 
 /**
