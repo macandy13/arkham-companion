@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures/test';
+import { expect, test, type Page } from '../fixtures/test';
 import {
   cluesToShareExport,
   doomBesideDamageExport,
@@ -23,6 +23,7 @@ import {
 } from '../fixtures/saved_games';
 import { dragTo } from '../fixtures/drag';
 import { takeTheWounds } from '../fixtures/wounds';
+import { seatQuickGame } from '../fixtures/wizard';
 
 // Corner cases of the game screen, on the tablet and the phone, checked by what the page holds:
 // a picture of each would add a golden for little a review learns from it (coding guidelines §3).
@@ -439,6 +440,24 @@ test('Lita Chantler exhausted by hand from her card, then readied', async ({ pag
   await expect(lita.getByRole('button', { name: 'Exhaust' })).toBeVisible();
 });
 
+test('the exploration deck open in The Untamed Wilds, its label still clear of the encounter deck’s', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'a phone shows one header place at a time, so no label has a neighbour');
+  await page.goto('/#/new');
+  await page.getByRole('link', { name: 'One scenario', exact: true }).click();
+  await page.getByRole('radio', { name: 'The Untamed Wilds', exact: true }).check();
+  await seatQuickGame(page, ['Fake Seeker']);
+
+  await page.getByRole('button', { name: '10 cards left in the Exploration deck' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Exploration deck' })).toBeVisible();
+  const encounterLabel = await printedLabelBox(page, 'Encounter deck');
+  const explorationLabel = await printedLabelBox(page, 'Exploration deck');
+  expect(encounterLabel.right).toBeLessThanOrEqual(explorationLabel.left);
+});
+
 test('a set-aside location picked at random and chosen in the pile', async ({ page, isMobile }) => {
   await resumeImportedGame(page, 'Pick a location', studyCluesTakenExport('Pick a location'));
   const scenario = page.getByRole('region', { name: 'Scenario' });
@@ -578,3 +597,22 @@ test('Roland Banks’ hand size raised by hand on his whole card, for a player c
 
   await expect(card.getByRole('img', { name: 'Hand size 9' })).toBeVisible();
 });
+
+/**
+ * Where a header place's label prints its text: the text's own extent, which runs past the label's
+ * box where the place is narrower than its label.
+ */
+async function printedLabelBox(
+  page: Page,
+  place: string,
+): Promise<{ left: number; right: number }> {
+  return page
+    .getByRole('region', { name: place })
+    .locator('> p')
+    .evaluate((label) => {
+      const text = document.createRange();
+      text.selectNodeContents(label);
+      const { left, right } = text.getBoundingClientRect();
+      return { left, right };
+    });
+}

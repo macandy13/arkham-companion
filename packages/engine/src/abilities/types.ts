@@ -409,7 +409,8 @@ export type RelativeInvestigator =
  * is taken; of several, `chooser` picks one: the lead investigator for a tie the card leaves open
  * (Rules Reference, "Choices"), the investigator the window names (`you`) for a choice the card
  * gives them. The effect then becomes a decision with an option per candidate; none when there is
- * no candidate.
+ * no candidate. With `random`, nobody chooses ("choose one of them at random"): the game picks with
+ * its seeded RNG (`ResolveAtRandom`).
  */
 interface Selector<Among> {
   ref: 'pick';
@@ -417,7 +418,7 @@ interface Selector<Among> {
   except?: RelativeCard;
   attachable?: true;
   best?: { measure: PickMeasure; extreme: 'most' | 'fewest' };
-  chooser: 'lead' | 'you';
+  chooser: 'lead' | 'you' | 'random';
 }
 
 /**
