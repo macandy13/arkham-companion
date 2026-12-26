@@ -1403,6 +1403,19 @@ export const appTexts = {
       cardsInHand: 'Cards in hand after committing',
     },
   },
+  /** The log page's Adjust dialog for one team member (`AdjustInvestigatorDialog`). */
+  adjustLog: {
+    open: 'Adjust {{name}}',
+    kicker: 'Adjust the campaign log',
+    xpEarned: 'Experience earned',
+    xpSpent: 'Experience spent',
+    physical: 'Physical trauma',
+    mental: 'Mental trauma',
+    supplies: 'Supplies',
+    cancel: 'Cancel',
+    done: 'Done',
+    failed: 'The campaign log refused this change, so nothing was written.',
+  },
   campaignLog: {
     over: 'Campaign over',
     result: {
@@ -1452,12 +1465,14 @@ export const appTexts = {
       text: {
         resolution: 'The resolution is in the campaign log.',
         interlude: 'The interlude is in the campaign log.',
+        correction: 'The changes are in the campaign log.',
       },
       undo: 'Undo',
       dismiss: 'OK',
       undoFailed: {
         resolution: 'The resolution could not be taken back out of the log.',
         interlude: 'The interlude could not be taken back out of the log.',
+        correction: 'The changes could not be taken back out of the log.',
       },
     },
     over: 'The scenario is over',

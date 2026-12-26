@@ -1415,6 +1415,19 @@ export const appTexts = {
       cardsInHand: 'Handkarten nach dem Einsetzen',
     },
   },
+  /** The log page's Adjust dialog for one team member (`AdjustInvestigatorDialog`). */
+  adjustLog: {
+    open: '{{name}} anpassen',
+    kicker: 'Kampagnenlogbuch anpassen',
+    xpEarned: 'Erhaltene EP',
+    xpSpent: 'Ausgegebene EP',
+    physical: 'Körperliches Trauma',
+    mental: 'Seelisches Trauma',
+    supplies: 'Vorräte',
+    cancel: 'Abbrechen',
+    done: 'Fertig',
+    failed: 'Das Kampagnenlogbuch hat diese Änderung abgelehnt, es wurde nichts eingetragen.',
+  },
   campaignLog: {
     over: 'Kampagne beendet',
     result: {
@@ -1464,12 +1477,14 @@ export const appTexts = {
       text: {
         resolution: 'Die Auflösung steht im Kampagnenlogbuch.',
         interlude: 'Das Zwischenspiel steht im Kampagnenlogbuch.',
+        correction: 'Die Änderungen stehen im Kampagnenlogbuch.',
       },
       undo: 'Rückgängig',
       dismiss: 'OK',
       undoFailed: {
         resolution: 'Die Auflösung ließ sich nicht aus dem Logbuch zurücknehmen.',
         interlude: 'Das Zwischenspiel ließ sich nicht aus dem Logbuch zurücknehmen.',
+        correction: 'Die Änderungen ließen sich nicht aus dem Logbuch zurücknehmen.',
       },
     },
     over: 'Das Szenario ist vorbei',

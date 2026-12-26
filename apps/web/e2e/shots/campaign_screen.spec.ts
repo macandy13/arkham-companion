@@ -99,3 +99,22 @@ test('a line to write in the campaign log, asked from the scenario card', async 
     page.getByRole('alertdialog', { name: 'Write a line in the campaign log' }),
   ).toBeVisible();
 });
+
+test("the Adjust dialog of an investigator's column, a mental trauma short of insane", async ({
+  page,
+  pictureOf,
+}) => {
+  const dialog = page.locator('#adjust-investigator');
+  pictureOf(dialog);
+  await startCampaign(page, 'Fake Seeker');
+  await page.goto('/#/');
+  await page.getByRole('button', { name: /^More for / }).click();
+  await page.getByRole('button', { name: 'Read the log' }).click();
+  await page.getByRole('button', { name: 'Adjust Fake Seeker' }).click();
+  await dialog
+    .getByRole('region', { name: 'Experience earned' })
+    .getByRole('button', { name: /^Raise/ })
+    .click();
+
+  await expect(dialog.getByRole('button', { name: 'Done' })).toBeEnabled();
+});

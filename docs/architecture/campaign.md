@@ -101,13 +101,13 @@ Its `InterludeStep`s are a resolution's steps that need no ended game (record, a
 
 Story keys of a campaign live next to its definition ([`story.ts`](../../packages/scenarios/src/night_of_the_zealot/story.ts)), so the scenario that writes a record and the one that reads it share the key.
 
-`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`: `nameList`, and `tally` for a count drawn as tally marks such as Yig's Fury), and with `supplies` a Supplies field in each investigator's column. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
+`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`: `nameList`, and `tally` for a count drawn as tally marks such as Yig's Fury), and with `supplies` the campaign's supplies, a Supplies field in each investigator's column that the log page's Adjust dialog corrects. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
 
 ## Extension points
 
 - **A new campaign:** a `CampaignDefinition` next to its scenarios, with its `log` layout.
 - **A new kind of log sheet** (tally, checklist, roster, track; see docs/product.md "Campaign screen"): a `LogSheet` case and its drawing in the web app's `CampaignSheets.tsx`.
 - **A new command or record:** add it in `campaign/` with its events, reducer case and invariant.
-- **A new correction:** a `CampaignAdjustment` case in `handle_campaign_adjustment.ts` that produces the regular event.
+- **A new correction:** a `CampaignAdjustment` case in `handle_campaign_adjustment.ts` that produces the regular event. The log page's corrections of an investigator go through [`correctionCommands`](../../packages/engine/src/campaign/investigator_corrections.ts), which turns the totals the players want (`InvestigatorTotals`) into regular commands: XP as `AdjustCampaign` (earned raised before spent, lowered after it), trauma a living member gains as `AddTrauma` (so reaching the limit kills or drives insane), other trauma changes as `AdjustCampaign`, supplies as `GainSupplies` and `UseSupplies`.
 - **A new kind of resolution or interlude step:** a `CampaignStep` case and its command in `campaign_step.ts`'s `proposeStep`; a step that reads the table takes a `GameOnly` field or a new `StepReader` method. A new target is a `StepTarget` case, read in `resolution.ts`'s `targetInvestigators`.
 - **A new question about the ended game:** usually a new reference or `Quantity` the condition reads, as for abilities.

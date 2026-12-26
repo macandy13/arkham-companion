@@ -214,6 +214,18 @@
   border-bottom: 0;
 }
 
+/* The pen beside a name that opens the Adjust dialog: a small round icon in the log's print ink. */
+#campaign-investigators dd > button[data-icon] {
+  float: inline-end;
+  min-width: var(--button-compact);
+  min-height: var(--button-compact);
+  padding: 0;
+  border: var(--sheet-rule-width) solid currentcolor;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--color-print);
+}
+
 /* A fallen investigator's name is struck through, their fate noted beside it in red. */
 #campaign-investigators dd:has(> em) {
   text-decoration: line-through;

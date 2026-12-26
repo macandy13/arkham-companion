@@ -498,6 +498,55 @@ describe('appStore', () => {
         });
       });
 
+      it("writes Alder's spent XP and trauma as one step that Undo takes back", async () => {
+        const db = new IndexedDbStore('appstore-correct-campaign-test');
+        const store = createAppStore(db);
+        await store.getState().startCampaign(campaignStart);
+        const campaignId = store.getState().campaigns[0]!.campaignId;
+        await store.getState().openCampaign(campaignId);
+
+        await store.getState().correctCampaign([
+          {
+            type: 'AdjustCampaign',
+            adjustment: { kind: 'xp', code: alder.code, account: 'earned', delta: 3 },
+          },
+          { type: 'AddTrauma', code: alder.code, kind: 'mental', amount: 1 },
+        ]);
+        expect(store.getState().campaign?.log.investigators).toMatchObject([
+          { code: 'alder', xpEarned: 3, mentalTrauma: 1 },
+        ]);
+        expect(store.getState().writtenResolution).toMatchObject({ kind: 'correction' });
+
+        await store.getState().undoResolution();
+        expect((await db.loadCampaign(campaignId))?.log.investigators).toMatchObject([
+          { code: 'alder', xpEarned: 0, mentalTrauma: 0 },
+        ]);
+      });
+
+      it('writes nothing when one of the corrections is refused', async () => {
+        const db = new IndexedDbStore('appstore-correct-refused-test');
+        const store = createAppStore(db);
+        await store.getState().startCampaign(campaignStart);
+        const campaignId = store.getState().campaigns[0]!.campaignId;
+        await store.getState().openCampaign(campaignId);
+
+        await expect(
+          store.getState().correctCampaign([
+            {
+              type: 'AdjustCampaign',
+              adjustment: { kind: 'xp', code: alder.code, account: 'earned', delta: 3 },
+            },
+            {
+              type: 'AdjustCampaign',
+              adjustment: { kind: 'xp', code: alder.code, account: 'spent', delta: 4 },
+            },
+          ]),
+        ).rejects.toMatchObject({ rejection: { code: 'inconsistentAdjustment' } });
+        expect((await db.loadCampaign(campaignId))?.log.investigators).toMatchObject([
+          { code: 'alder', xpEarned: 0, xpSpent: 0 },
+        ]);
+      });
+
       it('marks a campaign that is not stored as missing', async () => {
         const store = createAppStore(new IndexedDbStore('appstore-open-missing-campaign-test'));
 

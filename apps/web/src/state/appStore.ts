@@ -277,8 +277,11 @@ export type ScenarioLookup = (id: ScenarioId) => ScenarioEntry | undefined;
 /** Looks a campaign up by its definition's id; `findCampaign` in the app, a stub in tests. */
 export type CampaignLookup = (id: CampaignDefinitionId) => CampaignEntry | undefined;
 
-/** What `AppState.writtenResolution` wrote into the campaign log: a resolution or an interlude. */
-export type WrittenKind = 'resolution' | 'interlude';
+/**
+ * What `AppState.writtenResolution` wrote into the campaign log: a resolution, an interlude or the
+ * players' own corrections (`correctCampaign`).
+ */
+export type WrittenKind = 'resolution' | 'interlude' | 'correction';
 
 /** UI-facing state: the persisted game and campaign lists plus the currently open game. */
 export interface AppState {
@@ -352,6 +355,13 @@ export interface AppState {
    * and writes nothing if one of them is refused, and rejects without an interlude due.
    */
   writeInterlude(confirmed: readonly CampaignCommand[]): Promise<void>;
+  /**
+   * Writes the players' corrections of the open campaign's log (the log page's Adjust dialog,
+   * `campaign.correctionCommands`) as one undo step, all or none, and reloads the campaign; the
+   * Undo toast offers to take them back (`writtenResolution` of kind `correction`). Rejects with
+   * `CampaignCommandRejected` and writes nothing if one of them is refused.
+   */
+  correctCampaign(commands: readonly CampaignCommand[]): Promise<void>;
   /**
    * Takes `writtenResolution` back out of its campaign log (`GameStore.undoLastCampaign`), so its
    * game proposes the resolution again. Rejects with `SeqConflictError` and changes nothing if the
@@ -838,6 +848,30 @@ export function createAppStore(
           );
           const seq = stored.at(-1)?.seq ?? loaded.summary.lastSeq;
           set({ writtenResolution: { campaignId, seq, kind: 'interlude' } });
+          await loadCampaign(campaignId);
+          await get().refresh();
+        });
+      },
+      correctCampaign(commands) {
+        return queueStep(async () => {
+          const open = get().campaign;
+          if (!open) throw new Error('No campaign to correct');
+          const { campaignId } = open;
+          const loaded = await gameStore.loadCampaign(campaignId);
+          if (!loaded) throw new Error(`Unknown campaign ${campaignId}`);
+          // A correction looks up no cards: it names the team the log already holds.
+          const { events } = campaign.executeCommands(
+            { cards: cardDbFrom([]) },
+            loaded.log,
+            commands,
+          );
+          const stored = await gameStore.appendCampaignEvents(
+            campaignId,
+            events,
+            loaded.summary.lastSeq,
+          );
+          const seq = stored.at(-1)?.seq ?? loaded.summary.lastSeq;
+          set({ writtenResolution: { campaignId, seq, kind: 'correction' } });
           await loadCampaign(campaignId);
           await get().refresh();
         });

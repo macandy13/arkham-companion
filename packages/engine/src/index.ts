@@ -458,6 +458,7 @@ export type {
 } from './campaign/campaign_definition';
 export type { InterludeDefinition, InterludeStep } from './campaign/interlude';
 export type { SupplyOffer, SupplyPicks, SupplyShop } from './campaign/supply_shop';
+export type { InvestigatorTotals } from './campaign/investigator_corrections';
 export type {
   CampaignStep,
   LeftCondition,
