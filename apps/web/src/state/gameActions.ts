@@ -184,6 +184,7 @@ export interface GameActions {
    * The investigator whose turn it is takes the act's spend-clues action: the investigators spend
    * the clues listed with them (omitted, that investigator pays what they can and the others the
    * rest) and the act advances. `actId` names a further act deck's act; omitted, the first deck's.
+   * Between turns it is refused with `noTurnInProgress`.
    */
   advanceAct(spend?: readonly ClueSpend[], actId?: InstanceId): Promise<void>;
   /** The players carry out `effects` from card text, in order, as one step. */
@@ -284,12 +285,14 @@ export function gameActions(
         resolve(table, asked, then.option, then.counts);
       }),
     advanceAct: (spend, actId) =>
-      play((table) =>
+      play((table) => {
+        // The rules allow it only "during any investigator's turn" (RR "Clues").
+        turnInvestigator(table.state);
         table.spendCluesToAdvanceAct(
           spend?.map(({ investigator, clues }) => [investigator, clues]),
           actId,
-        ),
-      ),
+        );
+      }),
     perform: (...effects) =>
       play((table) => {
         for (const effect of effects) table.play(effect);
