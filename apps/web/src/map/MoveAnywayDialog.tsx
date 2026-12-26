@@ -30,7 +30,7 @@ export function moveAnywayReason(
 }
 
 /**
- * Asks whether a card moves `investigator` to `to` though the move action can't (`reason`): it
+ * Asks whether a card effect moves `investigator` to `to` though the move action can't (`reason`): it
  * says why the rules refuse it and which kind of card effect allows it (one that moves anywhere
  * for a location not connected, Astral Travel; one that moves without an action, Shortcut, for
  * too few actions; or one that moves as part of what it does, a successful Explore), and its
