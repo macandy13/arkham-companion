@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of d8d6fbc, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of 3a5ea6d, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -9,7 +9,7 @@ _The goldens this PR changes, as of d8d6fbc, from the PR preview workflow; updat
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
 <tr><th>Before</th><td>New</td><td>New</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2575/screencasts/the-victory-display-opened-on-its-total-the-ghoul-priest-in-it-and-the-attic-without-clues-listed-under-it-desktop-after.png?v=d8d6fbc" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2575/screencasts/the-victory-display-opened-on-its-total-the-ghoul-priest-in-it-and-the-attic-without-clues-listed-under-it-phone-after.png?v=d8d6fbc" alt="Phone after" width="180"></td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2575/screencasts/the-victory-display-opened-on-its-total-the-ghoul-priest-in-it-and-the-attic-without-clues-listed-under-it-desktop-after.png?v=3a5ea6d" alt="Desktop after" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2575/screencasts/the-victory-display-opened-on-its-total-the-ghoul-priest-in-it-and-the-attic-without-clues-listed-under-it-phone-after.png?v=3a5ea6d" alt="Phone after" width="180"></td></tr>
 </table>
 
 <!-- screencasts:end -->
