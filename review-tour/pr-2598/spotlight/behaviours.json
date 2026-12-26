@@ -1,13 +1,23 @@
 {
-  "head": "be7fd411666dcdc3aa6449326857c123e67cc7b4",
+  "head": "71d2cde6c6a0b2e96739d08b91cbb5abb2476ada",
   "behaviours": [
     {
       "texts": [],
       "test": "play_act.spec.ts › read the back of the act as it advances then turn to the next act",
-      "goldens": 13,
+      "goldens": 9,
       "tablet": {
         "before": "before-golden-flow-picture_play_act.spec.ts_read-the-back-of-the-act-as-it-advances-then-turn-to-the-next-act.png",
         "after": "after-golden-flow-picture_play_act.spec.ts_read-the-back-of-the-act-as-it-advances-then-turn-to-the-next-act.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › expand the header in place and swipe through its cards on a phone",
+      "goldens": 5,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_expand-the-header-in-place-and-swipe-through-its-cards-on-a-phone.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_expand-the-header-in-place-and-swipe-through-its-cards-on-a-phone.png"
       },
       "phone": {}
     },
@@ -18,16 +28,6 @@
       "tablet": {
         "before": "before-golden-flow-picture_new_game.spec.ts_start-The-Dunwich-Legacy-its-prologue-picks-The-House-Always-Wins-to-play-first.png",
         "after": "after-golden-flow-picture_new_game.spec.ts_start-The-Dunwich-Legacy-its-prologue-picks-The-House-Always-Wins-to-play-first.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_encounter.spec.ts › draw an encounter card for Roland Banks on his turn",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_encounter.spec.ts_draw-an-encounter-card-for-Roland-Banks-on-his-turn.png",
-        "after": "after-golden-flow-picture_play_encounter.spec.ts_draw-an-encounter-card-for-Roland-Banks-on-his-turn.png"
       },
       "phone": {}
     }
