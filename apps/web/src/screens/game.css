@@ -964,6 +964,11 @@
   margin: 0;
 }
 
+/* An advancing card's reverse side (`ReverseSidePage`): its story and instructions as paragraphs. */
+#board dialog[data-dialog='decision'] > article > [data-part='text'] > :is(p, blockquote) {
+  margin: 0 0 var(--space-1);
+}
+
 #board dialog[data-dialog='decision'] ul {
   display: grid;
   gap: var(--space-2);

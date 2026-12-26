@@ -1402,6 +1402,12 @@ export const appTexts = {
     setupByHandDone: 'Am Tisch erledigt',
     doneByHand: 'Fertig',
     byHandHint: 'Die App führt diese Karte nicht aus.',
+    agendaReverseSide: 'Die Agenda {{card}} rückt vor',
+    actReverseSide: 'Der Akt {{card}} rückt vor',
+    reverseSideDone: 'Fertig',
+    keepStageCard: 'Diese Karte behalten',
+    reverseSideHint:
+      'Lest sie vor und erledigt auf dem Spielfeld, was die App euch überlässt: Senkt diese Seite, um es zu erreichen. Fertig deckt die nächste Karte auf.',
     cardText: 'Kartentext',
     reaction: 'Reaktion von {{card}} nutzen?',
     useReaction: 'Nutzen',

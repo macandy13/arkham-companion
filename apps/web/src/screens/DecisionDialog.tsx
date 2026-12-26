@@ -26,7 +26,9 @@ import { CosmosCardNote } from './CosmosCardNote';
 import { useCluePayment } from './CluePaymentDialog';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
+import { ReverseSidePage } from './ReverseSidePage';
 import { usePlay } from './PlayContext';
+import { usePhone } from './usePhone';
 
 /**
  * The first open decision (`BoardView.decisions[0]`) as a card dialog over the board
@@ -46,7 +48,9 @@ import { usePlay } from './PlayContext';
  * the step that raised it instead, and its grab handle lowers it out of the way, so the players
  * can change the board on the game screen first. A
  * decision whose options pick locations (`DecisionView.locations`) offers to pick one on the map:
- * the dialog lowers while the screen lights them (`picking`, `onPicking`), and raising it stops. The engine's labels are i18n keys or names already readable
+ * the dialog lowers while the screen lights them (`picking`, `onPicking`), and raising it stops. An
+ * advancing agenda's or act's reverse side shows the card's back, whole beside the page on a
+ * tablet (`ReverseSidePage`). The engine's labels are i18n keys or names already readable
  * (investigators, locations); a key the strings lack shows as the option's readable name.
  */
 export function DecisionDialog({
@@ -71,10 +75,16 @@ export function DecisionDialog({
     setLowered(to);
     if (!to) onPicking?.(false);
   };
+  const phone = usePhone();
+  const reverseSide = decision.kind === 'reverseSide';
+  const { card } = decision;
   return (
     <CardDialog
       name="decision"
-      {...(decision.card ? { card: decision.card } : {})}
+      {...(card ? { card } : {})}
+      side={reverseSide ? 'back' : 'front'}
+      // On a phone only the card's top peeks out beside the sheet, so a tap opens it to read.
+      whole={reverseSide && !phone}
       justDrawn={justDrawn}
       {...decisionHeading(t, board, decision)}
       onCancel={(event) => event.preventDefault()}
@@ -126,6 +136,7 @@ export function DecisionPage({
   onPicking?: (picking: boolean) => void;
 }) {
   if (decision.kind === 'byHand') return <ByHandPage board={board} decision={decision} />;
+  if (decision.kind === 'reverseSide') return <ReverseSidePage decision={decision} />;
   if (isSetupByHandStep(decision)) return <SetupByHandPage decision={decision} />;
   return <AnswerPage board={board} decision={decision} onPicking={onPicking} />;
 }

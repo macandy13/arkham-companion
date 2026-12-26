@@ -296,6 +296,12 @@ describe('GameScreen header', () => {
     await screen.findByRole('img', { name: 'Clues 2 / 2' });
 
     fireEvent.click(button('Advance'));
+    fireEvent.click(
+      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
+        'button',
+        { name: 'Done' },
+      ),
+    );
 
     expect(advanceAtOneClue).toBe(true);
     expect(await screen.findByText('The Barrier')).toBeTruthy();
@@ -313,6 +319,12 @@ describe('GameScreen header', () => {
     await screen.findByRole('img', { name: 'Clues 2 / 2' });
 
     fireEvent.click(button('Advance'));
+    fireEvent.click(
+      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
+        'button',
+        { name: 'Done' },
+      ),
+    );
     await screen.findByText('The Barrier');
 
     expect(await screen.findByRole('img', { name: 'Clues 0 / 3' })).toBeTruthy();
@@ -372,6 +384,12 @@ describe('GameScreen header', () => {
     if (!face) throw new Error('the act has no card');
 
     fireEvent.click(await within(act).findByRole('button', { name: 'Advance' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
+        'button',
+        { name: 'Done' },
+      ),
+    );
     await within(act).findByText('The Barrier');
     const openAfterAdvancing = screen.queryByRole('dialog');
     fireEvent.click(face);
@@ -392,6 +410,12 @@ describe('GameScreen header', () => {
     const card = await screen.findByRole('dialog', { name: 'Trapped' });
 
     fireEvent.click(within(card).getByRole('button', { name: 'Advance' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
+        'button',
+        { name: 'Done' },
+      ),
+    );
 
     expect(await screen.findByText('The Barrier')).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -451,6 +475,12 @@ describe('GameScreen header', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Advance Trapped by hand' }));
     const confirm = await screen.findByRole('alertdialog', { name: 'Advance Trapped by hand?' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
+        'button',
+        { name: 'Done' },
+      ),
+    );
 
     expect(await screen.findByText('The Barrier')).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Trapped' })).toBeNull();
@@ -485,6 +515,12 @@ describe('GameScreen header', () => {
       name: 'Advance Trapped to What Have You Done? (3a)?',
     });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
+        'button',
+        { name: 'Done' },
+      ),
+    );
 
     const act = screen.getByRole('region', { name: 'Act' });
     expect(await within(act).findByText('What Have You Done?')).toBeTruthy();
@@ -497,6 +533,12 @@ describe('GameScreen header', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Advance Trapped by hand' }));
     let confirm = await screen.findByRole('alertdialog', { name: 'Advance Trapped by hand?' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
+        'button',
+        { name: 'Done' },
+      ),
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'The Barrier' }));
     card = await screen.findByRole('dialog', { name: 'The Barrier' });
 

@@ -154,9 +154,11 @@ export interface CommandSpec<C extends Command> {
    */
   allowedAfterEnd?: true;
   /**
-   * A step the players take by hand on the board (move a card, put a reminder): accepted from
-   * outside while a `byHand` decision is pending, since that decision waits for exactly these
-   * (a drawn card the game runs no rules of, MH.8b).
+   * A step the players take by hand on the board (move a card, put a reminder, place tokens, put a
+   * location into play, spawn an enemy): accepted from outside while a `byHand` or `reverseSide`
+   * decision is pending, since that decision waits for exactly these (a drawn card the game runs
+   * no rules of, MH.8b; an advancing agenda's or act's reverse side, `reverseSideDecision`). Steps
+   * that draw or explore are left out, as a draw's revelation belongs to the drawer's turn.
    */
   byHand?: true;
   /**
@@ -273,16 +275,17 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command), byHand: true },
   AddMap: { handle: handleAddMap },
-  PutLocationIntoPlay: { handle: handlePutLocationIntoPlay },
+  PutLocationIntoPlay: { handle: handlePutLocationIntoPlay, byHand: true },
   PlaceEmptySpace: { handle: (_ctx, state, command) => handlePlaceEmptySpace(state, command) },
   RemoveEmptySpace: { handle: (_ctx, state, command) => handleRemoveEmptySpace(state, command) },
-  RemoveLocation: { handle: handleRemoveLocation },
-  AddConnection: { handle: handleAddConnection },
-  RemoveConnection: { handle: handleRemoveConnection },
-  RevealLocation: { handle: handleRevealLocation },
-  FlipCard: { handle: handleFlipCard },
-  SwapCard: { handle: handleSwapCard },
+  RemoveLocation: { handle: handleRemoveLocation, byHand: true },
+  AddConnection: { handle: handleAddConnection, byHand: true },
+  RemoveConnection: { handle: handleRemoveConnection, byHand: true },
+  RevealLocation: { handle: handleRevealLocation, byHand: true },
+  FlipCard: { handle: handleFlipCard, byHand: true },
+  SwapCard: { handle: handleSwapCard, byHand: true },
   MoveInvestigator: {
+    byHand: true,
     handle: handleMoveInvestigator,
     provokes: asAction,
   },
@@ -304,6 +307,7 @@ const COMMAND_SPECS: CommandSpecs = {
   SpendCluesAsGroup: { handle: handleSpendCluesAsGroup },
   PlayCard: { handle: handlePlayCard, provokes: asAction },
   AdjustInvestigator: {
+    byHand: true,
     handle: handleAdjustInvestigator,
   },
   TakeDamageAndHorror: { handle: handleTakeDamageAndHorror },
@@ -311,19 +315,26 @@ const COMMAND_SPECS: CommandSpecs = {
   DefeatInvestigator: {
     handle: handleDefeatInvestigator,
   },
-  DiscoverClues: { handle: handleDiscoverClues },
-  ChangeChaosBag: { handle: (_ctx, state, command) => handleChangeChaosBag(state, command) },
-  SealChaosToken: { handle: (_ctx, state, command) => handleSealChaosToken(state, command) },
-  AttachPlayerCard: { handle: handleAttachPlayerCard },
+  DiscoverClues: { handle: handleDiscoverClues, byHand: true },
+  ChangeChaosBag: {
+    handle: (_ctx, state, command) => handleChangeChaosBag(state, command),
+    byHand: true,
+  },
+  SealChaosToken: {
+    handle: (_ctx, state, command) => handleSealChaosToken(state, command),
+    byHand: true,
+  },
+  AttachPlayerCard: { handle: handleAttachPlayerCard, byHand: true },
   DrawWeakness: {
     handle: handleDrawWeakness,
     // As for an encounter draw, the revelation resolves before the card is placed.
     continueWith: placeDrawnCard,
   },
   ReleaseChaosToken: {
+    byHand: true,
     handle: (_ctx, state, command) => handleReleaseChaosToken(state, command),
   },
-  MoveTokens: { handle: handleMoveTokens },
+  MoveTokens: { handle: handleMoveTokens, byHand: true },
   Advance: {
     handle: handleAdvance,
     // The reverse side resolves before the next card becomes current.
@@ -335,20 +346,26 @@ const COMMAND_SPECS: CommandSpecs = {
   FlipBackOver: { handle: (_ctx, state, command) => handleFlipBackOver(state, command) },
   EndScenario: { handle: (_ctx, _state, command) => handleEndScenario(command) },
   GainSurge: { handle: (_ctx, state, command) => handleGainSurge(state, command) },
-  BlankCard: { handle: (_ctx, state, command) => handleBlankCard(state, command) },
-  PickAtRandom: { handle: (_ctx, state, command) => handlePickAtRandom(state, command) },
+  BlankCard: { handle: (_ctx, state, command) => handleBlankCard(state, command), byHand: true },
+  PickAtRandom: {
+    handle: (_ctx, state, command) => handlePickAtRandom(state, command),
+    byHand: true,
+  },
   AttachAtRandom: { handle: handleAttachAtRandom },
   ResolveAtRandom: {
     handle: (_ctx, state, command) => handleResolveAtRandom(command, state),
     followUps: pickedOutcome,
   },
   ChangeScenarioCounter: {
+    byHand: true,
     handle: (_ctx, state, command) => handleChangeScenarioCounter(state, command),
   },
   RecordCampaignStory: {
+    byHand: true,
     handle: (_ctx, state, command) => handleRecordCampaignStory(state, command),
   },
   RemoveScenarioCounter: {
+    byHand: true,
     handle: (_ctx, state, command) => handleRemoveScenarioCounter(state, command),
   },
   UseAbility: { handle: handleUseAbility },
@@ -360,18 +377,28 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (ctx, state, cmd) => handleShuffleEncounterDiscard(ctx, state, cmd),
   },
   DiscardEncounterCardsUntil: { handle: handleDiscardEncounterCardsUntil },
-  ShuffleEncounterDeck: { handle: (_ctx, state, cmd) => handleShuffleEncounterDeck(state, cmd) },
-  ShuffleScenarioDeck: { handle: (_ctx, state, cmd) => handleShuffleScenarioDeck(state, cmd) },
-  MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd) },
+  ShuffleEncounterDeck: {
+    handle: (_ctx, state, cmd) => handleShuffleEncounterDeck(state, cmd),
+    byHand: true,
+  },
+  ShuffleScenarioDeck: {
+    handle: (_ctx, state, cmd) => handleShuffleScenarioDeck(state, cmd),
+    byHand: true,
+  },
+  MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd), byHand: true },
   PlaceRandomKey: { handle: (_ctx, state, cmd) => handlePlaceRandomKey(state, cmd) },
   PlaceBreachesAtRandom: { handle: handlePlaceBreachesAtRandom },
   ResolveIncursion: { handle: handleResolveIncursion },
-  TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd) },
-  GiveKeys: { handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd), provokes: asAction },
+  TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd), byHand: true },
+  GiveKeys: {
+    handle: (_ctx, state, cmd) => handleGiveKeys(state, cmd),
+    provokes: asAction,
+    byHand: true,
+  },
   EngageReadyEnemies: { handle: readyEnemyEngagements },
   // `handle` turns it into an `ability` step before any handler would see it.
   ResolveEffect: { handle: () => [] },
-  SpawnEnemy: { handle: handleSpawnEnemy },
+  SpawnEnemy: { handle: handleSpawnEnemy, byHand: true },
   // The card's revelation resolves before the card is placed.
   DrawCard: { handle: handleDrawCard, continueWith: placeDrawnCard },
   // A treachery an exploration draws is placed like any drawn card once its revelation resolved.
@@ -388,14 +415,14 @@ const COMMAND_SPECS: CommandSpecs = {
     // with a ready enemy) is part of the move, not an `EngageEnemy`.
     provokes: asAction,
   },
-  DisengageEnemy: { handle: handleDisengageEnemy },
-  DefeatEnemy: { handle: handleDefeatEnemy },
-  ExhaustCard: { handle: handleExhaustCard },
+  DisengageEnemy: { handle: handleDisengageEnemy, byHand: true },
+  DefeatEnemy: { handle: handleDefeatEnemy, byHand: true },
+  ExhaustCard: { handle: handleExhaustCard, byHand: true },
   RetreatEnemy: { handle: handleRetreatEnemy },
-  EvadeEnemy: { handle: handleEvadeEnemy },
-  SwapPlaces: { handle: handleSwapPlaces },
-  ReadyCard: { handle: handleReadyCard },
-  MoveEnemy: { handle: handleMoveEnemy },
+  EvadeEnemy: { handle: handleEvadeEnemy, byHand: true },
+  SwapPlaces: { handle: handleSwapPlaces, byHand: true },
+  ReadyCard: { handle: handleReadyCard, byHand: true },
+  MoveEnemy: { handle: handleMoveEnemy, byHand: true },
   MoveHunters: { handle: handleMoveHunters },
   RequestDecision: { handle: handleRequestDecision },
   TestSkill: { handle: handleTestSkill },

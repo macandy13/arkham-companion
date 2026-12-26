@@ -1390,6 +1390,12 @@ export const appTexts = {
     setupByHandDone: 'Done at the table',
     doneByHand: 'Done',
     byHandHint: 'The app doesn’t run this card.',
+    agendaReverseSide: 'The agenda {{card}} advances',
+    actReverseSide: 'The act {{card}} advances',
+    reverseSideDone: 'Done',
+    keepStageCard: 'Keep this card',
+    reverseSideHint:
+      'Read it out, then do on the board what the app leaves to you: lower this page to reach it. Done turns to the next card.',
     cardText: 'Card text',
     reaction: 'Use the reaction of {{card}}?',
     useReaction: 'Use it',

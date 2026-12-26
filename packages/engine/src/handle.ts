@@ -18,7 +18,11 @@ import {
   placeDrawnCard,
   surgeDraw,
 } from './handle_encounter';
-import { completeAdvance, releasedFromCardsOutOfPlay } from './handle_scenario';
+import {
+  completeAdvance,
+  releasedFromCardsOutOfPlay,
+  reverseSideDecision,
+} from './handle_scenario';
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
 import { engagementsOnceGrantsChange } from './engagement';
 import { healthDefeatEvents } from './enemies';
@@ -170,7 +174,8 @@ function checkpoint(resolution: Resolution): () => void {
 /**
  * Rejects a command from outside that its spec does not accept now: after
  * the scenario has ended (`allowedAfterEnd`) or while a decision is pending
- * (`allowedWhilePending`, or a by-hand step while a `byHand` decision waits for those). Only
+ * (`allowedWhilePending`, or a by-hand step not taken as an action while a `byHand` or
+ * `reverseSide` decision waits for those). Only
  * checked for commands from outside; the rest of a chain still resolves.
  */
 function assertAccepted<C extends Command>(
@@ -181,7 +186,13 @@ function assertAccepted<C extends Command>(
   if (state.meta.ended && !spec.allowedAfterEnd)
     throw new CommandRejected({ code: 'scenarioEnded', command: command.type });
   const [pending] = state.pending;
-  const byHandStep = pending?.kind === 'byHand' && spec.byHand;
+  // A step taken as an action (a move, a key handed over) is an investigator's turn, not a change
+  // made by hand, so it waits like any other.
+  const takenAsAction = 'asAction' in command && command.asAction !== undefined;
+  const byHandStep =
+    (pending?.kind === 'byHand' || pending?.kind === 'reverseSide') &&
+    spec.byHand === true &&
+    !takenAsAction;
   if (pending !== undefined && !spec.allowedWhilePending && !byHandStep)
     throw new CommandRejected({ code: 'decisionPending', decisionId: pending.id });
 }
@@ -241,12 +252,15 @@ function run(
 /**
  * Stores the steps that wait for a decision (`StepsQueued`), in front of any
  * that already wait. A `finishAdvance` remembers that a decision came first:
- * on the last card, its answer is what ends the scenario.
+ * on the last card, its answer is what ends the scenario. One already `shown` keeps `asked` as it
+ * was, since the reverse side's page it waits for asks nothing about the outcome.
  */
 function suspend(resolution: Resolution, queue: readonly Step[]): void {
   const steps = queue.flatMap((step): QueuedStep[] => {
     if (step.kind === 'phaseStep') return [];
-    return step.kind === 'finishAdvance' ? [{ ...step, asked: true }] : [step];
+    return step.kind === 'finishAdvance' && step.shown === undefined
+      ? [{ ...step, asked: true }]
+      : [step];
   });
   if (steps.length > 0) emit(resolution, [{ type: 'StepsQueued', steps }]);
 }
@@ -340,6 +354,14 @@ function resolveQueuedStep(
       }
       return resolveCommand(resolution, step.command, step.origin, budget);
     case 'finishAdvance': {
+      const page = step.shown ? undefined : reverseSideDecision(ctx, state, step.cardId);
+      if (page !== undefined) {
+        // An advance that could not finish (a last card naming no resolution) is refused whole,
+        // as before the page, rather than leaving the players a Done that always fails.
+        completeAdvance(ctx, state, step.command, step.cardId, step.asked === true);
+        emit(resolution, [{ type: 'DecisionRequested', decision: page }]);
+        return [{ ...step, shown: true }];
+      }
       const events = completeAdvance(ctx, state, step.command, step.cardId, step.asked === true);
       return emitWithEffects(resolution, [
         ...events,
