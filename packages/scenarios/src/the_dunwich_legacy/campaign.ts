@@ -84,8 +84,9 @@ export const ARMITAGES_FATE: InterludeDefinition = {
 /**
  * The Dunwich Legacy, as far as it is imported: the prologue, where the players choose which of
  * Extracurricular Activity and The House Always Wins to play first, both scenarios, Interlude I,
- * The Miskatonic Museum and The Essex County Express. The fixed order lists Extracurricular Activity first; the prologue's choice
- * moves The House Always Wins ahead of it. Its bag is the campaign guide's, the same in every scenario.
+ * The Miskatonic Museum and The Essex County Express. The fixed order lists Extracurricular
+ * Activity first; the prologue's choice moves The House Always Wins ahead of it. Its bag is the
+ * campaign guide's, the same in every scenario.
  */
 export const theDunwichLegacy: CampaignDefinition = {
   id: campaignDefinitionId('the-dunwich-legacy'),
