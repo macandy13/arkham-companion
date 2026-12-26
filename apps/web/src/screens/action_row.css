@@ -583,6 +583,71 @@
   mask-image: url('./icons/book.svg');
 }
 
+/* A skill test a drawn card asks for (ByHandPage), under the game's icon of the skill tested. */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='willpower']::before {
+  mask-image: url('../symbols/willpower.svg');
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='intellect']::before {
+  mask-image: url('../symbols/intellect.svg');
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='combat']::before {
+  mask-image: url('../symbols/combat.svg');
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='agility']::before {
+  mask-image: url('../symbols/agility.svg');
+}
+
 #board
   :is(
     :is(

@@ -7,7 +7,9 @@ import {
   entersThreatArea,
   offersThreatArea,
   parseKeywords,
+  revelationTests,
   type Keyword,
+  type PrintedTest,
 } from './keywords';
 
 /**
@@ -65,6 +67,8 @@ export interface CardDef {
    * (`attachesToLocation`).
    */
   usualPlaces: { threatArea: boolean; location: boolean };
+  /** The skill tests its revelation asks for (`revelationTests`), which the by-hand page offers (`CardStats.revelationTests`). */
+  revelationTests: PrintedTest[];
   imageSrc?: string;
   backImageSrc?: string;
 }
@@ -153,6 +157,7 @@ export function normaliseCard(raw: unknown): CardDef {
     keywords: parseKeywords(r.text, traits),
     entersThreatArea: entersThreatArea(r.text),
     usualPlaces: { threatArea: offersThreatArea(r.text), location: attachesToLocation(r.text) },
+    revelationTests: revelationTests(r.text),
     imageSrc: r.imagesrc,
     backImageSrc: r.backimagesrc,
   };

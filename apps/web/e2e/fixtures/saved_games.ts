@@ -775,12 +775,8 @@ const fakeConstable = soakAssetCardStats({
   xp: 0,
 });
 
-/**
- * Like `houseOpenedExport`, but Roland Banks controls the invented catalog's two allies: the Fake
- * Hound with 2 damage, one from its health, and the Fake Constable with 1 horror.
- */
-export function rolandWithAlliesExport(title: string): Buffer {
-  const table = houseOpened(theGathering, [fakeHound, fakeConstable]);
+/** Puts the Fake Hound with 2 damage and the Fake Constable with 1 horror into Roland Banks' play area. */
+function putRolandsAllies(table: PlayTable): void {
   table.play(putAssetIntoPlay(rolandId, fakeHound.code));
   table.play(putAssetIntoPlay(rolandId, fakeConstable.code));
   const [hound, constable] = table.board.cardsIn({ kind: 'playArea', investigatorId: rolandId });
@@ -788,7 +784,31 @@ export function rolandWithAlliesExport(title: string): Buffer {
     throw new Error('Roland controls both allies');
   table.play(placeTokens(hound.id, 'damage', 2));
   table.play(placeTokens(constable.id, 'horror', 1));
+}
+
+/**
+ * Like `houseOpenedExport`, but Roland Banks controls the invented catalog's two allies: the Fake
+ * Hound with 2 damage, one from its health, and the Fake Constable with 1 horror.
+ */
+export function rolandWithAlliesExport(title: string): Buffer {
+  const table = houseOpened(theGathering, [fakeHound, fakeConstable]);
+  putRolandsAllies(table);
   return exportOf(title, table, 'roland_with_allies');
+}
+
+/**
+ * Like `rolandWithAlliesExport`, but the Ghoul Priest has spawned in the Hallway, by hand to keep
+ * the script short, so it is engaged with Roland Banks and attacks when an action provokes it.
+ */
+export function rolandWithAlliesEngagedExport(title: string): Buffer {
+  const table = houseOpened(theGathering, [fakeHound, fakeConstable]);
+  putRolandsAllies(table);
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: cardIn(table, GATHERING_CODES.ghoulPriest),
+    at: cardIn(table, GATHERING_CODES.hallway),
+  });
+  return exportOf(title, table, 'roland_with_allies_engaged');
 }
 
 /**

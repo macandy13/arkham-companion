@@ -24,6 +24,11 @@ import type { ClueSpend, DecisionAmounts } from '../state/gameActions';
 import { CardDialog } from './CardDialog';
 import { CosmosCardNote } from './CosmosCardNote';
 import { useCluePayment } from './CluePaymentDialog';
+import {
+  PlaceWoundsDialog,
+  placesWounds,
+  type WoundPlacement,
+} from '../investigators/PlaceWoundsDialog';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
 import { ReverseSidePage } from './ReverseSidePage';
@@ -193,12 +198,23 @@ function AnswerPage({
   const nextPicked = (option: string) =>
     nextPicks[option] ?? decision.followUps?.[option]?.options[0];
   const cluePayment = useCluePayment(board);
-  const send = (option: string, spend?: readonly ClueSpend[]) => {
+  const [placing, setPlacing] = useState<string>();
+  const send = (
+    option: string,
+    { spend, placed }: { spend?: readonly ClueSpend[]; placed?: WoundPlacement } = {},
+  ) => {
     const next = nextPicked(option);
+    const amounts = countsOf(counts[option]);
     void actions.answer(
       option,
       {
-        ...countsOf(counts[option]),
+        ...amounts,
+        ...(placed === undefined
+          ? {}
+          : {
+              amounts: { ...amounts.amounts, damage: placed.damage, horror: placed.horror },
+              assets: placed.assets,
+            }),
         ...(option === suggested?.outcome ? { margin: suggested.margin } : {}),
         ...(asksMarginOf(option) ? { margin: margins[option] } : {}),
         ...(run?.finished ? answeredTokens(run.drawn) : {}),
@@ -209,12 +225,26 @@ function AnswerPage({
   };
   // An option that spends clues as a group asks who pays first, where the players have a split to
   // choose (In the Clutches of Chaos's acts 1, spent the moment the clues are held).
+  // An option that deals wounds the players may assign asks where they go first, where the
+  // investigator has allies to take part of them.
   const answer = (option: string) => {
+    if (
+      decision.assignsWounds?.includes(option) === true &&
+      placesWounds(board, decision.for, counts[option]?.damage ?? 0, counts[option]?.horror ?? 0)
+    ) {
+      setPlacing(option);
+      return;
+    }
     const required = decision.splitsClues?.[option];
     const act = board.act;
     if (required === undefined || act === undefined) send(option);
     else
-      cluePayment.pay(required, act.id, (spend) => send(option, spend), decision.for ?? board.lead);
+      cluePayment.pay(
+        required,
+        act.id,
+        (spend) => send(option, spend === undefined ? {} : { spend }),
+        decision.for ?? board.lead,
+      );
   };
 
   const actor = actorOf(board, decision);
@@ -228,6 +258,20 @@ function AnswerPage({
   return (
     <>
       {cluePayment.dialog}
+      {placing !== undefined && decision.for !== undefined && (
+        <PlaceWoundsDialog
+          board={board}
+          investigator={decision.for}
+          damage={counts[placing]?.damage ?? 0}
+          horror={counts[placing]?.horror ?? 0}
+          card={decision.card?.id}
+          onPlaced={(placed) => {
+            setPlacing(undefined);
+            send(placing, { placed });
+          }}
+          onClose={() => setPlacing(undefined)}
+        />
+      )}
       {board.resolving && (
         <ResolvingCard board={board} card={board.resolving} decider={decision.for} />
       )}

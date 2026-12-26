@@ -20,6 +20,7 @@ import {
   dissonantVoicesReminderExport,
   rolandThreatenedExport,
   rolandWithAlliesExport,
+  rolandWithAlliesEngagedExport,
   houseOpenedExport,
   investigationOpenExport,
   keysPlacedExport,
@@ -1559,3 +1560,28 @@ async function openChaosBag(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: /^Chaos bag, \d+ tokens?$/ }).click();
   return page.getByRole('dialog', { name: 'Chaos bag' }).getByRole('region', { name: 'Chaos bag' });
 }
+
+test('the Ghoul Priest’s attack placed, 1 damage moved onto the Fake Hound’s last health', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Allies attacked',
+    rolandWithAlliesEngagedExport('Allies attacked'),
+  );
+  await page
+    .getByRole('region', { name: 'Roland Banks' })
+    .getByRole('button', { name: 'Take a resource' })
+    .click();
+  await page
+    .getByRole('dialog', { name: 'Attack of opportunity by Ghoul Priest' })
+    .getByRole('button', { name: 'Done' })
+    .click();
+
+  const placing = page.getByRole('dialog', { name: 'Place the damage and horror' });
+  await placing.getByRole('button', { name: 'More damage on Fake Hound' }).click();
+
+  pictureOf(placing);
+  await expect(placing.getByRole('img', { name: '1 damage stays on them' })).toBeVisible();
+});

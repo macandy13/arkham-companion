@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { normaliseCard } from './schema';
-import { attachesToLocation, entersThreatArea, offersThreatArea, parseKeywords } from './keywords';
+import {
+  attachesToLocation,
+  entersThreatArea,
+  offersThreatArea,
+  parseKeywords,
+  revelationTests,
+} from './keywords';
 
 // Hand-written fake texts in ArkhamDB's markup – never real card text.
 describe('parseKeywords', () => {
@@ -267,5 +273,49 @@ describe('attachesToLocation', () => {
     ['Revelation - Put Fake into play in your threat area. Its location is haunted.', false],
   ])('reads %j as %s', (text, expected) => {
     expect(attachesToLocation(text)).toBe(expected);
+  });
+});
+
+describe('revelationTests', () => {
+  it.each([
+    ['<b>Revelation</b> - Test [willpower] (3).', [{ skill: 'willpower', difficulty: 3 }]],
+    [
+      'Revelation - Test [intellect] or [agility] (4).',
+      [
+        { skill: 'intellect', difficulty: 4 },
+        { skill: 'agility', difficulty: 4 },
+      ],
+    ],
+    [
+      "Revelation - Test [agility] (X), where X is your location's printed shroud.",
+      [{ skill: 'agility' }],
+    ],
+    [
+      'Revelation - Each investigator at your location tests [combat] (2).',
+      [{ skill: 'combat', difficulty: 2 }],
+    ],
+    [
+      'Revelation - You must either (choose one):\n- Take 2 horror.\n- Test [willpower] (4).',
+      [{ skill: 'willpower', difficulty: 4 }],
+    ],
+    [
+      '<b>(Day [day]) Revelation</b> - Test [combat] (3).\n<b>(Night [night]) Revelation</b> - Test [willpower] (3).',
+      [
+        { skill: 'combat', difficulty: 3 },
+        { skill: 'willpower', difficulty: 3 },
+      ],
+    ],
+    ['Revelation - Put Fake into play in your threat area.\n[action]: Test [intellect] (3).', []],
+    [
+      'Revelation - Test [willpower] (4) or [agility] (3).',
+      [
+        { skill: 'willpower', difficulty: 4 },
+        { skill: 'agility', difficulty: 3 },
+      ],
+    ],
+    ['Revelation - Test [intellect] + [combat] (5).', []],
+    ['Forced - When you leave attached location: Test [agility] (4).', []],
+  ])('reads %j as %j', (text, expected) => {
+    expect(revelationTests(text)).toEqual(expected);
   });
 });
