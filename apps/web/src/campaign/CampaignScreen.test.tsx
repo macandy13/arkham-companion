@@ -446,7 +446,8 @@ describe('CampaignScreen', () => {
       expect(
         within(notes)
           .getAllByRole('listitem')
-          .map((note) => note.textContent),
+          // The words only, without the strike-out and − / + buttons beside them.
+          .map((note) => note.firstChild?.textContent),
       ).toEqual(['It was past midnight.', 'We found the key', 'Doubt: 2']);
     });
 
