@@ -10,9 +10,9 @@ import { usePlay } from '../screens/PlayContext';
 export type MoveAnywayReason = 'notConnected' | 'noActions';
 
 /**
- * Why `investigator` can't take the move action to `to` now, or nothing when they can, are there
- * already or no move may enter it (a barrier). A card may
- * still move them (Shortcut moves to a connected location without an action, Astral Travel to one
+ * Why `investigator` can't take the move action to `to` now, or nothing when the move action can
+ * go there, they are there already, or a barrier stops every move into it. A card may still move
+ * them (Shortcut moves to a connected location without an action, Astral Travel to one
  * that isn't connected), which `MoveAnywayDialog` offers after saying why.
  */
 export function moveAnywayReason(

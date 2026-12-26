@@ -321,8 +321,6 @@ function MapDrawing({
     to: InstanceId;
     reason: MoveAnywayReason;
   }>();
-  // A card that forbids moving into a location (a barrier) is left to the engine to refuse, as
-  // no card lets the investigator past it.
   const [enemyFor, setEnemyFor] = useState<InstanceId>();
   const [bubble, setBubble] = useState<{ location: InstanceId; anchor: Element }>();
   const [enemyBubble, setEnemyBubble] = useState<{ enemy: InstanceId; anchor: Element }>();

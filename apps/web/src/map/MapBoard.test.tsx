@@ -977,6 +977,7 @@ describe('MapBoard', () => {
     it.each([
       {
         reason: 'the cellar is not connected to the study',
+        to: 'cellar',
         x: 300,
         actionsTakenAway: 0,
         refusal: 'cellar is not connected to study, so the move action can’t go there.',
@@ -984,6 +985,7 @@ describe('MapBoard', () => {
       },
       {
         reason: 'alder has no action left for the hallway',
+        to: 'hallway',
         x: 640,
         actionsTakenAway: 3,
         refusal: 'alder has too few actions left for the move action.',
@@ -991,9 +993,10 @@ describe('MapBoard', () => {
       },
     ])(
       'says why the pawn stays when $reason, and which card moves alder anyway',
-      async ({ x, actionsTakenAway, refusal, card }) => {
+      async ({ to, x, actionsTakenAway, refusal, card }) => {
         const cellar = instanceId('cellar');
-        // The study connects to the hallway on its right; the cellar lies on its left, unconnected.
+        // Left to right: the study (x 0–240), the cellar (x 276–516), unconnected, and the hallway
+        // (x 552–792), which the study connects to; the drop at `x` lands on `to`.
         const table = PlayTable.start(
           newGame()
             .withMap(mapId('main'), { name: 'House' })
@@ -1026,7 +1029,7 @@ describe('MapBoard', () => {
 
         await drag('study', 'alder, lead investigator, their turn', firstPawn, x, 75);
 
-        const dialog = screen.getByRole('alertdialog', { name: /^Move alder to .* anyway\?$/ });
+        const dialog = screen.getByRole('alertdialog', { name: `Move alder to ${to} anyway?` });
         expect(within(dialog).getByText(refusal)).toBeTruthy();
         expect(within(dialog).getByText(card)).toBeTruthy();
         expect(
