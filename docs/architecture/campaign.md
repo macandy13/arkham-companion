@@ -101,7 +101,7 @@ Its `InterludeStep`s are a resolution's steps that need no ended game (record, a
 
 Story keys of a campaign live next to its definition ([`story.ts`](../../packages/scenarios/src/night_of_the_zealot/story.ts)), so the scenario that writes a record and the one that reads it share the key.
 
-`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`: `nameList`, and `tally` for a count drawn as tally marks such as Yig's Fury), and with `supplies` the campaign's supplies, a Supplies field in each investigator's column that the log page's Adjust dialog corrects. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
+`CampaignDefinition.log` (`CampaignLogLayout`) says how the log page shows those records: which flags are campaign notes, in the guide's order, the campaign's own sheets (`LogSheet`: `nameList`, and `tally` for a count drawn as tally marks such as Yig's Fury), and with `supplies` the campaign's supplies, a Supplies field in each investigator's column that the log page's − / + bubble corrects. Every campaign's log is the same five shared sheets plus sheets of a few kinds, so a campaign adds data, not a page; a record that no note or sheet names stays hidden.
 
 ## Extension points
 

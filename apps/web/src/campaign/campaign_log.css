@@ -214,11 +214,7 @@
   border-bottom: 0;
 }
 
-/*
- * The log's small round buttons in its print ink: the pen beside a name that opens the Adjust
- * dialog, a hand-written note's strike-out and a tally's − / +.
- */
-#campaign-investigators dd > button[data-icon],
+/* The notes' small round buttons in print ink: a line's strike-out and a tally's count. */
 #campaign-notes li > button {
   min-width: var(--button-compact);
   min-height: var(--button-compact);
@@ -229,8 +225,20 @@
   color: var(--color-print);
 }
 
-#campaign-investigators dd > button[data-icon] {
-  float: inline-end;
+/*
+ * A field of the column the players correct by hand is the handwriting itself, a button that opens
+ * its − / + bubble (ColumnBubble) but looks like the entry it changes.
+ */
+#campaign-investigators dd > button {
+  min-width: var(--button-compact);
+  min-height: var(--button-compact);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
 }
 
 /* A fallen investigator's name is struck through, their fate noted beside it in red. */
@@ -250,7 +258,7 @@
   font-weight: bold;
 }
 
-#campaign-investigators dd > small {
+#campaign-investigators dd small {
   margin-left: var(--space-2);
   font-size: var(--font-size-body);
 }
@@ -421,7 +429,7 @@
   color: var(--color-pen);
 }
 
-/* A hand-written note's strike-out and a tally's − / +, round like the column's pen. */
+/* A hand-written note's strike-out and a tally's count beside its words. */
 #campaign-notes li > button {
   margin-inline-start: var(--space-2);
   font-family: var(--font-family);

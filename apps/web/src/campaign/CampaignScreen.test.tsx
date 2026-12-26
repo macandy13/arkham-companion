@@ -446,9 +446,10 @@ describe('CampaignScreen', () => {
       expect(
         within(notes)
           .getAllByRole('listitem')
-          // The words only, without the strike-out and − / + buttons beside them.
+          // The words only, without the strike-out and the tally's count beside them.
           .map((note) => note.firstChild?.textContent),
-      ).toEqual(['It was past midnight.', 'We found the key', 'Doubt: 2']);
+      ).toEqual(['It was past midnight.', 'We found the key', 'Doubt']);
+      expect(within(notes).getByRole('button', { name: 'Doubt: 2, change' })).toBeTruthy();
     });
 
     it('lists the cultists interrogated and those who got away, a caught one crossed out', async () => {
