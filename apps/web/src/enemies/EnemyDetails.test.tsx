@@ -529,7 +529,12 @@ describe('EnemyDetails', () => {
 
   it.each([
     { menu: [], button: 'Discard ghoul', pile: encounterDiscard },
-    { menu: ['Move ghoul to…'], button: 'Beneath the act', pile: beneath(plainAct) },
+    // No card of this table names the act's underside, so More places opens it.
+    {
+      menu: ['Move ghoul to…', 'More places…'],
+      button: 'Beneath the act',
+      pile: beneath(plainAct),
+    },
   ])(
     'with plain_act in play, takes the ghoul off the map into $pile.kind on $button and closes',
     async ({ menu, button, pile }) => {

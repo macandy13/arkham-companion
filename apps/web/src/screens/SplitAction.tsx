@@ -15,6 +15,16 @@ export interface ActionWay {
 }
 
 /**
+ * The rarer ways of an action that its menu keeps behind a last line (MF.22b), which shows them
+ * in place when tapped: hidden, never gone, so a card that asks for one still reaches it.
+ */
+export interface MoreWays {
+  /** The last line's name ("More places…"). */
+  name: string;
+  ways: readonly ActionWay[];
+}
+
+/**
  * One action of a details window's action row as a single pill (ME.31): a tap takes it the
  * usual way, the turn investigator's `primary` with its cost arrows, and a ⋮ beside it opens a
  * menu of every way, `primary` first, then the other `ways` (without an action, by card effect
@@ -24,7 +34,8 @@ export interface ActionWay {
  * from the pressed control (`PaperBubble`, MI.9), titled with what it does and pointing at it,
  * under it where it fits: over the page rather than in it, so a window's scrolling page can't cut
  * it off, and scrolling inside when long. It closes on a pick, Escape (which then does not close
- * the window around it) or a press elsewhere.
+ * the window around it) or a press elsewhere. `more` ends the menu with a line that opens the
+ * rarer ways in place (`MoreWays`).
  */
 export function SplitAction({
   icon,
@@ -32,6 +43,7 @@ export function SplitAction({
   waysName,
   primary,
   ways,
+  more,
   disabled,
 }: {
   icon: ActionIcon;
@@ -40,14 +52,20 @@ export function SplitAction({
   waysName: string;
   primary?: ActionWay;
   ways: readonly ActionWay[];
+  more?: MoreWays | undefined;
   disabled: boolean;
 }) {
   // The control that opened the menu, which it floats from; none while it is closed.
   const [anchor, setAnchor] = useState<HTMLButtonElement>();
-  const close = () => setAnchor(undefined);
+  const [showsMore, setShowsMore] = useState(false);
+  const close = () => {
+    setAnchor(undefined);
+    setShowsMore(false);
+  };
   const menuId = useId();
+  const moreWays = more?.ways ?? [];
 
-  if (primary !== undefined && ways.length === 0)
+  if (primary !== undefined && ways.length === 0 && moreWays.length === 0)
     return (
       <ActionButton
         icon={icon}
@@ -59,13 +77,14 @@ export function SplitAction({
       />
     );
   const all = primary === undefined ? ways : [primary, ...ways];
-  if (all.length === 0) return null;
+  if (all.length + moreWays.length === 0) return null;
   const toggle = {
     'aria-expanded': anchor !== undefined,
     'aria-controls': menuId,
     onClick: (event: MouseEvent<HTMLButtonElement>) =>
-      setAnchor(anchor === undefined ? event.currentTarget : undefined),
+      anchor === undefined ? setAnchor(event.currentTarget) : close(),
   };
+  const listed = showsMore ? [...all, ...moreWays] : all;
   return (
     <div data-split>
       {primary === undefined ? (
@@ -100,7 +119,7 @@ export function SplitAction({
       {anchor !== undefined && (
         <PaperBubble anchor={anchor} title={waysName} kind="menu" side="below" onClose={close}>
           <ul id={menuId} aria-label={waysName}>
-            {all.map((way) => (
+            {listed.map((way) => (
               <li key={way.key}>
                 <button
                   type="button"
@@ -114,6 +133,18 @@ export function SplitAction({
                 </button>
               </li>
             ))}
+            {more !== undefined && moreWays.length > 0 && !showsMore && (
+              <li>
+                <button
+                  type="button"
+                  data-more
+                  disabled={disabled}
+                  onClick={() => setShowsMore(true)}
+                >
+                  {more.name}
+                </button>
+              </li>
+            )}
           </ul>
         </PaperBubble>
       )}

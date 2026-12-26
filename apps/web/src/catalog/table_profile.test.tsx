@@ -56,7 +56,7 @@ describe('useTableProfileOf', () => {
 describe('useTableProfile', () => {
   it('gives the profile the play screen provides', () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
-      <TableProfileContext value={{ searches: [{ kind: 'nonElite' }] }}>
+      <TableProfileContext value={{ searches: [{ kind: 'nonElite' }], moves: new Set() }}>
         {children}
       </TableProfileContext>
     );

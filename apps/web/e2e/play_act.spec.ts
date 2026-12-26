@@ -200,6 +200,8 @@ test('put an interrogated suspect beneath the act', async ({ page }) => {
     await naomi.click();
     const details = page.getByRole('dialog', { name: "Naomi O'Bannion" });
     await details.getByRole('button', { name: "Move Naomi O'Bannion to…" }).click();
+    // No card of this game names the act's underside, so the menu keeps it behind More places.
+    await details.getByRole('button', { name: 'More places…' }).click();
     await details.getByRole('button', { name: 'Beneath the act' }).click();
     await expect(page.getByRole('img', { name: /^Naomi O'Bannion/ })).toHaveCount(0);
   });

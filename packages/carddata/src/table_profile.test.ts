@@ -51,4 +51,13 @@ describe('tableProfileOf', () => {
 
     expect(profile.searches).toEqual([]);
   });
+
+  it('collects the places by the act or agenda that any card puts cards', () => {
+    const profile = tableProfileOf([
+      { text: 'Put this card into play next to the agenda deck.' },
+      { text: 'Gain 1 resource.', backText: 'Place it beneath the act deck.' },
+    ]);
+
+    expect(profile.moves).toEqual(new Set(['nextToAgenda', 'beneathAct']));
+  });
 });

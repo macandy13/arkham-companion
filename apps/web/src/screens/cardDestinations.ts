@@ -23,6 +23,7 @@ import {
   type StageDeck,
 } from '@arkham/engine';
 import { assertNever, matchingFirst } from '@arkham/util';
+import type { StageMove } from '@arkham/carddata';
 import type { PlayerEffect } from '../state/gameActions';
 
 /**
@@ -132,6 +133,34 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
     ...nextTo('act'),
     ...nextTo('agenda'),
   ];
+}
+
+/**
+ * `destinations` split into the ones the menu lists and the rarer ones it keeps behind its More
+ * places line (MF.22b): beneath or next to the act or agenda only where the scenario's cards put a
+ * card there (`TableProfile.moves`). Every other place is listed, since any scenario may need it.
+ */
+export function splitByProfile(
+  destinations: readonly CardDestination[],
+  moves: ReadonlySet<StageMove>,
+): { listed: CardDestination[]; more: CardDestination[] } {
+  const rare = (destination: CardDestination) => {
+    const move = stageMoveOf(destination);
+    return move !== undefined && !moves.has(move);
+  };
+  return {
+    listed: destinations.filter((destination) => !rare(destination)),
+    more: destinations.filter(rare),
+  };
+}
+
+/** The place by the act or agenda that `destination` is, if it is one. */
+function stageMoveOf(destination: CardDestination): StageMove | undefined {
+  if (destination.to === 'beneath')
+    return destination.host === 'act' ? 'beneathAct' : 'beneathAgenda';
+  if (destination.to === 'nextToDeck')
+    return destination.deck === 'act' ? 'nextToAct' : 'nextToAgenda';
+  return undefined;
 }
 
 /**
