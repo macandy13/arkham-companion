@@ -136,7 +136,7 @@ test('start The Circle Undone: the team picks the missing persons who play the p
   await test.step('Choose The Circle Undone and its team', async () => {
     await page.goto('/#/new');
     await page.getByRole('link', { name: 'New campaign' }).click();
-    await page.getByRole('radio', { name: 'The Circle Undone' }).click();
+    await page.getByRole('radio', { name: 'The Circle Undone', exact: true }).click();
     await page.getByRole('button', { name: 'Next: Setup' }).click();
     await page.getByRole('button', { name: 'Next' }).click();
     await page

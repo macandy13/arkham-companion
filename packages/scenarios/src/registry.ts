@@ -66,7 +66,25 @@ import { spreadingFlamesCards } from './spreading_flames/cards';
 import { spreadingFlames } from './spreading_flames/scenario';
 import { theDevourerBelowCards } from './the_devourer_below/cards';
 import { theDevourerBelow } from './the_devourer_below/scenario';
-import { theCircleUndone } from './the_circle_undone/campaign';
+import { returnToTwilightEstateCards } from './return_to_disappearance_at_the_twilight_estate/cards';
+import { returnToDisappearanceAtTheTwilightEstate } from './return_to_disappearance_at_the_twilight_estate/scenario';
+import { returnToTheWitchingHourCards } from './return_to_the_witching_hour/cards';
+import { returnToTheWitchingHour } from './return_to_the_witching_hour/scenario';
+import { returnToDeathsDoorstepCards } from './return_to_at_deaths_doorstep/cards';
+import { returnToAtDeathsDoorstep } from './return_to_at_deaths_doorstep/scenario';
+import { returnToTheSecretNameCards } from './return_to_the_secret_name/cards';
+import { returnToTheSecretName } from './return_to_the_secret_name/scenario';
+import { returnToTheWagesOfSinCards } from './return_to_the_wages_of_sin/cards';
+import { returnToTheWagesOfSin } from './return_to_the_wages_of_sin/scenario';
+import { returnToForTheGreaterGoodCards } from './return_to_for_the_greater_good/cards';
+import { returnToForTheGreaterGood } from './return_to_for_the_greater_good/scenario';
+import { returnToUnionAndDisillusionCards } from './return_to_union_and_disillusion/cards';
+import { returnToUnionAndDisillusion } from './return_to_union_and_disillusion/scenario';
+import { returnToInTheClutchesOfChaosCards } from './return_to_in_the_clutches_of_chaos/cards';
+import { returnToInTheClutchesOfChaos } from './return_to_in_the_clutches_of_chaos/scenario';
+import { returnToBeforeTheBlackThroneCards } from './return_to_before_the_black_throne/cards';
+import { returnToBeforeTheBlackThrone } from './return_to_before_the_black_throne/scenario';
+import { returnToTheCircleUndone, theCircleUndone } from './the_circle_undone/campaign';
 import { theGatheringCards } from './the_gathering/cards';
 import { theGathering } from './the_gathering/scenario';
 import { theMidnightMasksCards } from './the_midnight_masks/cards';
@@ -295,6 +313,61 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     cards: blackThroneCards,
     textKey: 'beforeTheBlackThrone',
   },
+  {
+    definition: returnToDisappearanceAtTheTwilightEstate,
+    // As in the original prologue, the missing persons' cards come with the scenario.
+    cards: cardDbWith(returnToTwilightEstateCards, missingPersonsCards),
+    textKey: 'returnToDisappearanceAtTheTwilightEstate',
+    packCodes: ['rttcu'],
+  },
+  {
+    definition: returnToTheWitchingHour,
+    cards: returnToTheWitchingHourCards,
+    textKey: 'returnToTheWitchingHour',
+    packCodes: ['rttcu'],
+  },
+  {
+    definition: returnToAtDeathsDoorstep,
+    cards: returnToDeathsDoorstepCards,
+    textKey: 'returnToAtDeathsDoorstep',
+    packCodes: ['rttcu'],
+  },
+  {
+    definition: returnToTheSecretName,
+    cards: returnToTheSecretNameCards,
+    textKey: 'returnToTheSecretName',
+    packCodes: ['rttcu'],
+  },
+  {
+    definition: returnToTheWagesOfSin,
+    cards: returnToTheWagesOfSinCards,
+    textKey: 'returnToTheWagesOfSin',
+    packCodes: ['rttcu'],
+  },
+  {
+    definition: returnToForTheGreaterGood,
+    cards: returnToForTheGreaterGoodCards,
+    textKey: 'returnToForTheGreaterGood',
+    packCodes: ['rttcu'],
+  },
+  {
+    definition: returnToUnionAndDisillusion,
+    cards: returnToUnionAndDisillusionCards,
+    textKey: 'returnToUnionAndDisillusion',
+    packCodes: ['rttcu'],
+  },
+  {
+    definition: returnToInTheClutchesOfChaos,
+    cards: returnToInTheClutchesOfChaosCards,
+    textKey: 'returnToInTheClutchesOfChaos',
+    packCodes: ['rttcu'],
+  },
+  {
+    definition: returnToBeforeTheBlackThrone,
+    cards: returnToBeforeTheBlackThroneCards,
+    textKey: 'returnToBeforeTheBlackThrone',
+    packCodes: ['rttcu'],
+  },
 ];
 
 /** Every playable campaign, in play order. */
@@ -334,6 +407,12 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
   {
     definition: theCircleUndone,
     textKey: 'theCircleUndone',
-    packCodes: ['tcu', 'tsn', 'wos', 'fgg', 'uad', 'icc', 'bbt'],
+    // The Return to box is listed too, as with Night of the Zealot.
+    packCodes: ['tcu', 'tsn', 'wos', 'fgg', 'uad', 'icc', 'bbt', 'rttcu'],
+    returnTo: {
+      definition: returnToTheCircleUndone,
+      textKey: 'returnToTheCircleUndone',
+      packCodes: ['rttcu'],
+    },
   },
 ];
