@@ -1,0 +1,46 @@
+{
+  "head": "e8d0a6ba249614a554954ebfcbb348d6b1a3932d",
+  "behaviours": [
+    {
+      "texts": [
+        "{{count}} damage",
+        "{{investigator}} takes {{wounds}}",
+        "{{count}} horror"
+      ],
+      "test": "play_encounter.spec.ts › hold the agenda with a card as it would advance",
+      "tablet": {
+        "before": "before-spotlight-3020df8183d7c3eed251-bc5a6734042fe5be78bd-0-7.png",
+        "after": "after-spotlight-3020df8183d7c3eed251-bc5a6734042fe5be78bd-0-7.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-14.png",
+        "after": "after-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-14.png"
+      }
+    },
+    {
+      "texts": [
+        "{{damage}} and {{horror}}"
+      ],
+      "test": "about_screen.spec.ts › the version this build is and the unofficial fan project notice",
+      "tablet": {
+        "before": "before-spotlight-a2ed493180079cdce108-e1d234e9781e23919e11-0-end.png",
+        "after": "after-spotlight-a2ed493180079cdce108-e1d234e9781e23919e11-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a2ed493180079cdce108-e0c1f8b9444f878b3c44-0-end.png",
+        "after": "after-spotlight-phone-a2ed493180079cdce108-e0c1f8b9444f878b3c44-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "{{count}} direct damage"
+      ],
+      "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
+      "tablet": {
+        "before": "before-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-16.png",
+        "after": "after-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-16.png"
+      },
+      "phone": {}
+    }
+  ]
+}
