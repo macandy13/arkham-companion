@@ -1,0 +1,29 @@
+{
+  "head": "88a0f6dceb67e2baf0180eb066b9335f84134bc3",
+  "behaviours": [
+    {
+      "texts": [
+        "The Circle Undone",
+        "Return to The Circle Undone",
+        "Return to Disappearance at the Twilight Estate",
+        "Return to The Witching Hour",
+        "Return to At Death's Doorstep",
+        "Return to The Secret Name",
+        "Return to The Wages of Sin",
+        "Return to For the Greater Good",
+        "Return to Union and Disillusion",
+        "Return to In the Clutches of Chaos",
+        "Return to Before the Black Throne"
+      ],
+      "test": "game_screen.spec.ts › the exploration deck open in The Untamed Wilds, its label still clear of the encounter deck’s",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-771f659d0db6dff6d6fd-0-4.png",
+        "after": "after-spotlight-a67bb132fb446797a059-771f659d0db6dff6d6fd-0-4.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png",
+        "after": "after-spotlight-phone-1f1785dee40219527314-267b79578d05751f04f7-0-3.png"
+      }
+    }
+  ]
+}
