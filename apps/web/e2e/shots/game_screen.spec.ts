@@ -1457,6 +1457,21 @@ test('the token pool ending on the chaos bag as a pile of tokens, on a phone tap
   await expect(pool.getByRole('img', { name: 'Doom from the pool' })).toBeInViewport();
 });
 
+// The current phase is named larger than the others, so a glance at the row finds it; a phone
+// names only the current one.
+test('the status row in the investigation phase, its name larger than the other phases on a wide screen', async ({
+  page,
+  pictureOf,
+}) => {
+  const status = page.getByRole('region', { name: /^Round \d+$/ });
+  pictureOf(status);
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await expect(
+    status.getByRole('list', { name: 'Phases' }).locator('[aria-current="step"]'),
+  ).toHaveText('Investigation');
+});
+
 test('a new reminder for the table from the status row, its words typed, until removed', async ({
   page,
   pictureOf,

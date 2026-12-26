@@ -1460,18 +1460,15 @@ export const appTexts = {
       cardsInHand: 'Handkarten nach dem Einsetzen',
     },
   },
-  /** The log page's Adjust dialog for one team member (`AdjustInvestigatorDialog`). */
+  /** The log page's − / + bubbles of a team member's column (`ColumnBubble`). */
   adjustLog: {
-    open: '{{name}} anpassen',
-    kicker: 'Kampagnenlogbuch anpassen',
+    title: '{{name}} · {{field}}',
+    xp: 'Erfahrung',
     xpEarned: 'Erhaltene EP',
     xpSpent: 'Ausgegebene EP',
     physical: 'Körperliches Trauma',
     mental: 'Seelisches Trauma',
     supplies: 'Vorräte',
-    cancel: 'Abbrechen',
-    done: 'Fertig',
-    failed: 'Das Kampagnenlogbuch hat diese Änderung abgelehnt, es wurde nichts eingetragen.',
   },
   campaignLog: {
     over: 'Kampagne beendet',
@@ -1489,6 +1486,7 @@ export const appTexts = {
     investigator: '$t(terms.investigator)',
     unspentXp: 'Nicht ausgegebene EP',
     xpTotals: '{{earned}} erhalten, {{spent}} ausgegeben',
+    noSupplies: 'keine',
     trauma: 'Trauma',
     physical: 'Körperlich',
     mental: 'Seelisch',

@@ -214,6 +214,7 @@ export function handleEnemyPhaseAttack(
         investigator,
         cmd.damage ?? attack.damage,
         cmd.horror ?? attack.horror,
+        cmd.assets,
       );
   const after = replay(dealt, state);
   const remaining = dueAttacksOf(ctx, after, step).filter((due) => !isThisAttack(due));

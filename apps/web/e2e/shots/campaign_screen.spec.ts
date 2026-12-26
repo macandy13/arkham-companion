@@ -100,23 +100,20 @@ test('a line to write in the campaign log, asked from the scenario card', async 
   ).toBeVisible();
 });
 
-test("the Adjust dialog of an investigator's column, with 1 experience earned", async ({
+test("the experience bubble of an investigator's column on the log page, with 1 experience earned", async ({
   page,
   pictureOf,
 }) => {
-  const dialog = page.locator('#adjust-investigator');
-  pictureOf(dialog);
+  const bubble = page.getByRole('complementary', { name: 'Fake Seeker · Experience' });
+  pictureOf(bubble);
   await startCampaign(page, 'Fake Seeker');
   await page.goto('/#/');
   await page.getByRole('button', { name: /^More for / }).click();
   await page.getByRole('button', { name: 'Read the log' }).click();
-  await page.getByRole('button', { name: 'Adjust Fake Seeker' }).click();
-  await dialog
-    .getByRole('region', { name: 'Experience earned' })
-    .getByRole('button', { name: /^Raise/ })
-    .click();
+  await page.getByRole('button', { name: /^Fake Seeker · Experience/ }).click();
+  await bubble.getByRole('button', { name: 'Raise Experience earned by 1' }).click();
 
-  await expect(dialog.getByRole('button', { name: 'Done' })).toBeEnabled();
+  await expect(bubble.getByRole('region', { name: 'Experience earned' })).toContainText('1');
 });
 
 test('the campaign notes with a line and a tally the players wrote on the log page', async ({
@@ -137,5 +134,5 @@ test('the campaign notes with a line and a tally the players wrote on the log pa
   await notes.getByRole('button', { name: 'Tally' }).click();
   await page.getByRole('button', { name: 'OK' }).click();
 
-  await expect(notes.getByRole('listitem').last()).toContainText('Doubt: 1');
+  await expect(notes.getByRole('button', { name: 'Doubt: 1, change' })).toBeVisible();
 });

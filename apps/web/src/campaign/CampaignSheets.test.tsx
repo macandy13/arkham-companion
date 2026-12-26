@@ -100,31 +100,30 @@ describe('CampaignSheets', () => {
       expect(screen.getByRole('button', { name: 'Tally' })).toHaveProperty('disabled', true);
     });
 
-    it.each([
-      {
-        action: 'strikes out the line',
-        button: 'Strike out “We found the key”',
-        text: 'We found the key',
-        value: { kind: 'flag', value: false },
-      },
-      {
-        action: 'raises Doubt to 3',
-        button: 'Raise Doubt by 1',
-        text: 'Doubt',
-        value: { kind: 'count', value: 3 },
-      },
-      {
-        action: 'lowers Doubt to 1',
-        button: 'Lower Doubt by 1',
-        text: 'Doubt',
-        value: { kind: 'count', value: 1 },
-      },
-    ])('$action', ({ button, text, value }) => {
+    it('strikes out the line', () => {
       const onWrite = open();
 
+      fireEvent.click(screen.getByRole('button', { name: 'Strike out “We found the key”' }));
+
+      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord('We found the key'), {
+        kind: 'flag',
+        value: false,
+      });
+    });
+
+    it.each([
+      { action: 'raises Doubt to 3', button: 'Raise Doubt by 1', count: 3 },
+      { action: 'lowers Doubt to 1', button: 'Lower Doubt by 1', count: 1 },
+    ])('$action in the − / + bubble its count opens', ({ button, count }) => {
+      const onWrite = open();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Doubt: 2, change' }));
       fireEvent.click(screen.getByRole('button', { name: button }));
 
-      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord(text), value);
+      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord('Doubt'), {
+        kind: 'count',
+        value: count,
+      });
     });
   });
 
