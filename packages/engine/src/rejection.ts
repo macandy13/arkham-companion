@@ -192,6 +192,8 @@ export type Rejection =
   | { code: 'noCampaign' }
   /** `RecordCampaignStory` of a record the campaign log refuses (blank key, bad value, other kind). */
   | { code: 'invalidStoryRecord'; key: string }
+  /** `WriteNote` with text that is empty once trimmed. */
+  | { code: 'blankNote' }
   /** `ChangeScenarioCounter` with a name that is empty once trimmed. */
   | { code: 'blankCounterName' }
   /** `ChangeScenarioCounter` that would take the counter `name` below 0. */
@@ -596,6 +598,8 @@ function describe(r: Rejection): string {
       return 'a standalone game keeps no campaign log';
     case 'invalidStoryRecord':
       return `the campaign log refuses this value for ${r.key}`;
+    case 'blankNote':
+      return 'a note needs words';
     case 'blankCounterName':
       return 'a counter needs a name';
     case 'counterBelowZero':

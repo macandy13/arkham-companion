@@ -76,7 +76,8 @@ function sameCause(a: ChangeNotice['cause'], b: ChangeNotice['cause']): boolean 
 /**
  * The kind of notice `event` belongs to, or `undefined` for bookkeeping the table doesn't see
  * as a change: phases and turns moving on (the screen shows them), decisions asked and answered
- * (the decision is its own notice), the engine's queue.
+ * (the decision is its own notice), the engine's queue, the players' own notes (the game log shows
+ * them).
  */
 export function noticeKindOf(event: Event): NoticeKind | undefined {
   switch (event.type) {
@@ -164,6 +165,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'StepsQueued':
     case 'StepResumed':
     case 'ActionDropped':
+    case 'NoteWritten':
       return undefined;
     default:
       return assertNever(event);

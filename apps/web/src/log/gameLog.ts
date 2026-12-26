@@ -418,6 +418,8 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     }
     case 'CampaignStoryRecorded':
       return storyLine(t, event.key, event.value);
+    case 'NoteWritten':
+      return t('log.note', { text: event.text });
     case 'RevelationResolved':
       // Resolving is the usual answer, which the revelation's own effects already show.
       if (!event.cancelled) return undefined;

@@ -175,4 +175,57 @@ describe('GameLogDialog', () => {
 
     expect(screen.queryByRole('button', { name: 'Go back here' })).toBeNull();
   });
+
+  describe('the players’ own entry', () => {
+    const logOf = (table: PlayTable) => ({
+      ctx: table.ctx,
+      state: table.state,
+      entries: table.entries,
+      stepTimes: new Map(),
+    });
+
+    it('hands the trimmed words of a campaign log line to the game and clears the line', () => {
+      const onWrite = vi.fn();
+      render(
+        <GameLogDialog
+          log={logOf(PlayTable.start(rolandsTurn))}
+          writing={{ into: 'campaignLog', busy: false, onWrite }}
+          onClose={() => {}}
+        />,
+      );
+      const line = screen.getByRole<HTMLInputElement>('textbox', {
+        name: 'Write a line in the campaign log',
+      });
+
+      fireEvent.change(line, { target: { value: ' Leo found the relic ' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Write' }));
+
+      expect(onWrite).toHaveBeenCalledWith('Leo found the relic');
+      expect(line.value).toBe('');
+    });
+
+    it('writes nothing for a blank line', () => {
+      const onWrite = vi.fn();
+      render(
+        <GameLogDialog
+          log={logOf(PlayTable.start(rolandsTurn))}
+          writing={{ into: 'gameLog', busy: false, onWrite }}
+          onClose={() => {}}
+        />,
+      );
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Write a note in the game log' }), {
+        target: { value: '   ' },
+      });
+      fireEvent.submit(screen.getByRole('button', { name: 'Write' }));
+
+      expect(onWrite).not.toHaveBeenCalled();
+    });
+
+    it('offers no line to write on without a way to write', () => {
+      render(<GameLogDialog log={logOf(PlayTable.start(rolandsTurn))} onClose={() => {}} />);
+
+      expect(screen.queryByRole('textbox')).toBeNull();
+    });
+  });
 });

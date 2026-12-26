@@ -118,6 +118,7 @@ export type Command = AskedByCard &
     | AttachAtRandom
     | ChangeScenarioCounter
     | RecordCampaignStory
+    | WriteNote
     | RemoveScenarioCounter
     | UseAbility
     | ResolveRevelation
@@ -1528,6 +1529,18 @@ export interface RecordCampaignStory {
   type: 'RecordCampaignStory';
   key: string;
   value: StoryValue;
+}
+
+/**
+ * The players write a note of their own words into the game log, between the moves: what
+ * happened at the table that the app doesn't track ("Leo found the relic"). It changes nothing on
+ * the board and is undone like any step. In a campaign game the screen writes a campaign log line
+ * instead (`RecordCampaignStory`), so this is the standalone game's way of writing down. Rejected
+ * for text that is empty once trimmed (`blankNote`). Produces `NoteWritten`.
+ */
+export interface WriteNote {
+  type: 'WriteNote';
+  text: string;
 }
 
 /**

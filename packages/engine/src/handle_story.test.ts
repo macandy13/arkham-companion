@@ -97,3 +97,25 @@ describe('RecordCampaignStory', () => {
     ).toEqual({ code: 'changesNothing', command: 'RecordCampaignStory' });
   });
 });
+
+describe('WriteNote', () => {
+  const inHall = newGame().withLocation(hall, blankLocation('hall'));
+
+  it('writes the players’ words, trimmed, and changes nothing on the board', () => {
+    const table = PlayTable.start(inHall);
+    const before = table.state;
+
+    table.play({ type: 'WriteNote', text: '  Leo found the relic ' });
+
+    expect(table.events.at(-1)).toEqual({ type: 'NoteWritten', text: 'Leo found the relic' });
+    expect(table.state).toEqual(before);
+  });
+
+  it('refuses a note with no words', () => {
+    const { context, state } = inHall.start();
+
+    expect(rejectionFrom(context, state, { type: 'WriteNote', text: '   ' })).toEqual({
+      code: 'blankNote',
+    });
+  });
+});

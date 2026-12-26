@@ -718,6 +718,24 @@ describe('GameScreen header', () => {
     );
   });
 
+  it('writes a note of the players into the log of a standalone game, under the steps', async () => {
+    await renderTheGathering('game-screen-game-log-note-test');
+    fireEvent.click(button('Menu'));
+    fireEvent.click(
+      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
+        name: 'Game log',
+      }),
+    );
+    const log = within(await screen.findByRole('dialog', { name: 'Game log' }));
+
+    fireEvent.change(log.getByRole('textbox', { name: 'Write a note in the game log' }), {
+      target: { value: 'Leo found the relic' },
+    });
+    fireEvent.click(log.getByRole('button', { name: 'Write' }));
+
+    expect(await log.findByText('Note: Leo found the relic')).toBeTruthy();
+  });
+
   it('ends the scenario from the menu with the resolution the players pick', async () => {
     const store = await renderTheGathering('game-screen-menu-end-scenario-test');
     fireEvent.click(button('Menu'));

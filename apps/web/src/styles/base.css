@@ -571,8 +571,11 @@ fieldset[data-choices] > div > [data-part='key']::before {
   content: '✎';
 }
 
-/* The line to write one's own words on (a reminder's), in the row's middle column. */
-fieldset[data-choices] input[type='text'] {
+/*
+ * The line to write one's own words on: a reminder's, in the row's middle column, and the game
+ * log's own entry (game_log.css).
+ */
+:is(fieldset[data-choices], #board dialog[data-dialog='log'] > article > form) input[type='text'] {
   width: 100%;
   min-height: var(--touch-target);
   padding: 0;

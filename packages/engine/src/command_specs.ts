@@ -29,7 +29,7 @@ import {
   pickedOutcome,
 } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
-import { handleRecordCampaignStory } from './handle_story';
+import { handleRecordCampaignStory, handleWriteNote } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
@@ -348,6 +348,7 @@ const COMMAND_SPECS: CommandSpecs = {
   RecordCampaignStory: {
     handle: (_ctx, state, command) => handleRecordCampaignStory(state, command),
   },
+  WriteNote: { handle: (_ctx, _state, command) => handleWriteNote(command) },
   RemoveScenarioCounter: {
     handle: (_ctx, state, command) => handleRemoveScenarioCounter(state, command),
   },
