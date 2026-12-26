@@ -338,6 +338,36 @@ export function pilesFilledExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, but the Ghoul Priest is in the victory display and the Attic is revealed
+ * with its clues taken, both by hand to keep the script short: the Ghoul Priest's 2 victory points
+ * and the Attic's 1, which it adds as the scenario ends, make 3.
+ */
+export function victoryEarnedExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, GATHERING_CODES.ghoulPriest),
+      to: { kind: 'victoryDisplay' },
+      index: 0,
+    },
+  });
+  const attic = cardIn(table, GATHERING_CODES.attic);
+  table.play({ type: 'RevealLocation', locationId: attic });
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'tokens',
+      cardId: attic,
+      token: 'clue',
+      delta: -(table.state.cards[attic]?.tokens.clue ?? 0),
+    },
+  });
+  return exportOf(title, table, 'victory_earned');
+}
+
+/**
  * An export file of a two-player game of The Gathering titled `title`, just set up for Roland Banks
  * and Daisy Walker: nobody has played a step, so it opens asking for their opening hands.
  */

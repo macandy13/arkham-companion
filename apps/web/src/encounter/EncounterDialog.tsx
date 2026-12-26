@@ -241,7 +241,11 @@ export function EncounterDialog({
     <CardDialog
       name="encounter"
       kicker={t('header.encounterDeck')}
-      title={t('encounter.pile', { pile: pile.title, count: pile.cards.length })}
+      title={
+        start === 'victoryDisplay'
+          ? t('encounter.victoryTotal', { pile: pile.title, count: board.victoryPoints })
+          : t('encounter.pile', { pile: pile.title, count: pile.cards.length })
+      }
       onCancel={onClose}
       onClose={onClose}
     >
@@ -253,7 +257,39 @@ export function EncounterDialog({
           moves(card, random, start === 'discard' ? { drawFrom: encounterDiscard } : {})
         }
       />
+      {start === 'victoryDisplay' && (
+        <ClearedLocations locations={board.encounter.clearedLocations} />
+      )}
     </CardDialog>
+  );
+}
+
+/**
+ * The victory display's cleared locations (`EncounterPilesView.clearedLocations`): they stay on the
+ * map until the scenario ends and then go to the display, so the total in the dialog's title
+ * counts them already. Each is named with its victory points, so the players see where the total
+ * comes from. Nothing shows while no location is cleared.
+ */
+function ClearedLocations({ locations }: { locations: readonly EncounterCardView[] }) {
+  const { t } = useTranslation();
+  if (locations.length === 0) return null;
+  return (
+    <section data-part="cleared">
+      <h3>{t('encounter.clearedLocations')}</h3>
+      <p>{t('encounter.clearedLocationsNote')}</p>
+      <ul>
+        {locations.map((location) => (
+          <li key={location.id}>
+            {location.name}
+            {location.victory !== undefined && (
+              <data value={location.victory}>
+                {t('encounter.victory', { count: location.victory })}
+              </data>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

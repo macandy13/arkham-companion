@@ -1526,6 +1526,7 @@ describe('encounter piles', () => {
           victory: 2,
         },
       ],
+      clearedLocations: [],
       beneathAct: [],
       nextToAct: [],
       nextToAgenda: [
@@ -1545,6 +1546,7 @@ describe('encounter piles', () => {
       setAside: [],
       explored: [],
       victoryDisplay: [],
+      clearedLocations: [],
       beneathAct: [],
       nextToAct: [],
       nextToAgenda: [],
@@ -1630,6 +1632,20 @@ describe('victoryPoints', () => {
       .start();
 
     expect(boardView(context, state).victoryPoints).toBe(3);
+  });
+
+  it('lists the cleared locations beside the victory display, which they join at the end', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study', { victory: 1 }), { revealed: true, clues: 2 })
+      .withLocation(instanceId('parlor'), blankLocation('parlor', { victory: 1 }), {
+        revealed: true,
+        clues: 0,
+      })
+      .start();
+
+    expect(boardView(context, state).encounter.clearedLocations).toEqual([
+      { id: 'parlor', code: 'parlor', name: 'parlor', type: 'location', victory: 1 },
+    ]);
   });
 });
 

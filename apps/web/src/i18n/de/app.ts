@@ -417,6 +417,11 @@ export const appTexts = {
     nextToAct: 'Neben dem Aktdeck',
     nextToAgenda: 'Neben dem Agendadeck',
     pile: '{{pile}} ({{count}})',
+    victoryTotal_one: '{{pile}}: {{count}} Siegpunkt',
+    victoryTotal_other: '{{pile}}: {{count}} Siegpunkte',
+    clearedLocations: 'Orte ohne Hinweise',
+    clearedLocationsNote:
+      'Sie kommen am Ende des Szenarios in die Siegpunktanzeige und zählen schon mit.',
     pickedAtRandom: 'Zufällig gewählt.',
     pickAtRandom: {
       enemy: 'Einen der {{count}} Gegner zufällig wählen',

@@ -115,6 +115,33 @@
 }
 
 /*
+ * The victory display's locations without clues, which join it at the scenario's end: a note, then
+ * one line per location, its victory points muted after its name like the chosen card's.
+ */
+#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] > p {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] li > data {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+/*
  * The card being resolved, under the decision dialog's title (ResolvingCard): its text, which says
  * what it asks and what failing costs, its keywords as badges in the encounter colour, and whom it
  * was drawn for when someone else decides.

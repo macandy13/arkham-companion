@@ -26,6 +26,7 @@ import {
   mythosDrawnStepsExport,
   pilesFilledExport,
   twoDecksExport,
+  victoryEarnedExport,
   studyCluesTakenExport,
   resumeImportedGame,
   roomsInFrontExport,
@@ -858,6 +859,26 @@ test('the header with its piles fanned: seven cards discarded, the set-aside car
       .getByRole('region', { name: 'Victory' })
       .getByRole('button', { name: 'Victory display, 2 victory points' }),
   ).toBeVisible();
+});
+
+test('the victory display opened on its total, the Ghoul Priest in it and the Attic without clues listed under it', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
+  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
+  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
+  const pile = page
+    .getByRole('region', { name: 'Victory' })
+    .getByRole('button', { name: 'Victory display, 3 victory points' });
+  await pile.scrollIntoViewIfNeeded();
+
+  await pile.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Victory display: 3 victory points' });
+  await expect(dialog.getByRole('button', { name: 'Ghoul Priest', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Locations without clues' })).toBeVisible();
+  await expect(dialog.getByText('Attic')).toBeVisible();
 });
 
 test(

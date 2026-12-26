@@ -413,6 +413,11 @@ export const appTexts = {
     nextToAct: 'Next to the act deck',
     nextToAgenda: 'Next to the agenda deck',
     pile: '{{pile}} ({{count}})',
+    victoryTotal_one: '{{pile}}: {{count}} victory point',
+    victoryTotal_other: '{{pile}}: {{count}} victory points',
+    clearedLocations: 'Locations without clues',
+    clearedLocationsNote:
+      'They go to the victory display when the scenario ends and already count.',
     pickedAtRandom: 'Picked at random.',
     pickAtRandom: {
       enemy: 'Pick one of the {{count}} enemies at random',
