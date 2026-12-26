@@ -771,6 +771,8 @@ export const appTexts = {
     agility: '$t(terms.agility)',
   },
   skillTest: {
+    usualCaption: 'Test {{difficulty}}',
+    usualName: '{{skill}} test ({{difficulty}})',
     title: 'Skill test',
     difficulty: 'Difficulty',
     printed: 'Printed',
@@ -917,6 +919,27 @@ export const appTexts = {
     pays: 'Pays {{pays}} · {{left}} left',
     free: 'Play without paying',
     pay: 'Play · pay {{count}}',
+  },
+  placeWounds: {
+    title: 'Place the damage and horror',
+    kicker: '{{name}} takes {{damage}} damage · {{horror}} horror',
+    where: 'Where the damage and horror go',
+    kept: {
+      damage_one: '{{count}} damage stays on them',
+      damage_other: '{{count}} damage stays on them',
+      horror_one: '{{count}} horror stays on them',
+      horror_other: '{{count}} horror stays on them',
+    },
+    left: {
+      damage: '{{count}} health left',
+      horror: '{{count}} sanity left',
+    },
+    on: {
+      damage: 'damage on {{name}}',
+      horror: 'horror on {{name}}',
+    },
+    lower: 'Less {{what}}',
+    raise: 'More {{what}}',
   },
   cluePayment: {
     title: 'Who pays the clues?',

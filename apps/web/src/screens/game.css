@@ -1002,7 +1002,7 @@
  * counts or choice, then the steppers. The answer the draw works out is the likely one and takes the
  * brass of the view's primary; the row Done answers (`aria-pressed`) is outlined in ink.
  */
-#board dialog[data-dialog='decision'] form > ul > li {
+#board dialog[data-dialog='decision'] > article > form > ul > li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-1) var(--space-2);
@@ -1027,7 +1027,7 @@
   background: var(--brass-button);
 }
 
-#board dialog[data-dialog='decision'] form > ul > li > button {
+#board dialog[data-dialog='decision'] > article > form > ul > li > button {
   grid-area: 1 / 1;
   justify-content: flex-start;
   gap: var(--space-3);
@@ -1037,7 +1037,7 @@
   text-align: start;
 }
 
-#board dialog[data-dialog='decision'] form > ul > li > button > span:first-child {
+#board dialog[data-dialog='decision'] > article > form > ul > li > button > span:first-child {
   width: var(--decision-key-width);
   font-family: var(--font-family-print);
   font-size: var(--font-size-subtitle);
@@ -1045,7 +1045,7 @@
 }
 
 /* "from the game" on the row's own line, right after what it does. */
-#board dialog[data-dialog='decision'] form > ul > li > p {
+#board dialog[data-dialog='decision'] > article > form > ul > li > p {
   grid-area: 1 / 2;
   color: var(--color-clue);
   font-family: var(--font-family-label);
@@ -1057,11 +1057,11 @@
  * The cards drawn from the Cosmos as a tray (MC8.3c4): a card each, side by side, its name, then
  * the text it prints, then a chip saying whether it connects; one that goes back reads muted.
  */
-#board dialog[data-dialog='decision'] form > ul[data-tray] {
+#board dialog[data-dialog='decision'] > article > form > ul[data-tray] {
   grid-template-columns: repeat(auto-fill, minmax(var(--cosmos-tray-card), 1fr));
 }
 
-#board dialog[data-dialog='decision'] form > ul[data-tray] > li {
+#board dialog[data-dialog='decision'] > article > form > ul[data-tray] > li {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -1069,13 +1069,13 @@
   padding: var(--space-3);
 }
 
-#board dialog[data-dialog='decision'] form > ul[data-tray] > li > div {
+#board dialog[data-dialog='decision'] > article > form > ul[data-tray] > li > div {
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
   font-style: italic;
 }
 
-#board dialog[data-dialog='decision'] form > ul[data-tray] > li > p[data-connects] {
+#board dialog[data-dialog='decision'] > article > form > ul[data-tray] > li > p[data-connects] {
   align-self: flex-start;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
@@ -1084,17 +1084,30 @@
   font-style: normal;
 }
 
-#board dialog[data-dialog='decision'] form > ul[data-tray] > li > p[data-connects='false'] {
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul[data-tray]
+  > li
+  > p[data-connects='false'] {
   background: var(--color-doom-token);
 }
 
 /* Each count on its own line in the right column, its label before its stepper. */
-#board dialog[data-dialog='decision'] form > ul > li > section[data-part='stepper'] {
+#board dialog[data-dialog='decision'] > article > form > ul > li > section[data-part='stepper'] {
   grid-column: 3;
   justify-content: flex-end;
 }
 
-#board dialog[data-dialog='decision'] form > ul > li > section[data-part='stepper'] > p {
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul
+  > li
+  > section[data-part='stepper']
+  > p {
   flex: none;
   color: var(--color-text-muted);
 }
@@ -1103,7 +1116,7 @@
  * The choice a picked row asks next (a fail's "you must either …"), under it: its answers as
  * pills in one line after the key column, the chosen one filled, each with its counts' steppers.
  */
-#board dialog[data-dialog='decision'] form > ul > li > ul {
+#board dialog[data-dialog='decision'] > article > form > ul > li > ul {
   display: flex;
   flex-wrap: wrap;
   grid-column: 1 / -1;
@@ -1111,7 +1124,7 @@
   margin-inline-start: calc(var(--decision-key-width) + var(--space-3));
 }
 
-#board dialog[data-dialog='decision'] form > ul > li > ul > li {
+#board dialog[data-dialog='decision'] > article > form > ul > li > ul > li {
   display: flex;
   gap: var(--space-2);
   align-items: center;
@@ -1120,18 +1133,26 @@
   background: none;
 }
 
-#board dialog[data-dialog='decision'] form > ul > li > ul > li > button {
+#board dialog[data-dialog='decision'] > article > form > ul > li > ul > li > button {
   border-color: var(--color-paper-rim);
   border-radius: var(--radius-pill);
 }
 
-#board dialog[data-dialog='decision'] form > ul > li > ul > li > button[aria-pressed='true'] {
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul
+  > li
+  > ul
+  > li
+  > button[aria-pressed='true'] {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-accent-text);
 }
 
-#board dialog[data-dialog='decision'] form {
+#board dialog[data-dialog='decision'] > article > form {
   display: grid;
   gap: var(--space-2);
 }
@@ -1324,14 +1345,21 @@
  */
 @media (orientation: portrait) and (max-width: 40rem) {
   /* A count's label stands over its stepper, so the row keeps room for what it does. */
-  #board dialog[data-dialog='decision'] form > ul > li > section[data-part='stepper'] {
+  #board dialog[data-dialog='decision'] > article > form > ul > li > section[data-part='stepper'] {
     display: grid;
     grid-template: 'label label label' auto 'lower value raise' auto / auto auto auto;
     justify-items: center;
     gap: 0 var(--space-1);
   }
 
-  #board dialog[data-dialog='decision'] form > ul > li > section[data-part='stepper'] > p {
+  #board
+    dialog[data-dialog='decision']
+    > article
+    > form
+    > ul
+    > li
+    > section[data-part='stepper']
+    > p {
     grid-area: label;
     font-size: var(--font-size-note);
   }

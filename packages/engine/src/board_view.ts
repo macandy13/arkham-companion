@@ -48,6 +48,7 @@ import {
   type ScaledValue,
   trait,
   type Trait,
+  type RevelationTest,
   type UsualPlaces,
 } from './cards';
 import { dependsOnMargin, readsMargin, sameDecider } from './decisions';
@@ -479,6 +480,8 @@ export interface CardFaceView {
   turnsOver?: true;
   /** Where the card usually goes when drawn and done by hand (`CardStats.usualPlaces`); absent when nobody said. */
   usualPlaces?: UsualPlaces;
+  /** The tests its revelation asks for when it is done by hand (`CardStats.revelationTests`); absent when nobody said. */
+  revelationTests?: readonly RevelationTest[];
   /**
    * The damage and horror that defeat an asset with health or sanity (`assetLimits`), which the
    * investigator panel shows as a row with what is left; absent for every other card.
@@ -1000,6 +1003,15 @@ export class BoardView {
     return unique(
       [...cards, ...investigators].filter((path): path is CardImagePath => path !== undefined),
     );
+  }
+
+  /**
+   * The code of every card in the game, in or out of play (the encounter deck and set-aside cards
+   * included), without repeats: the cards whose printed texts make up the scenario's table profile
+   * (`tableProfileOf`), which the screen reads from the card catalog, as the engine holds no text.
+   */
+  get cardCodes(): readonly CardCode[] {
+    return unique(Object.values(this.state.cards).map(({ code }) => code));
   }
 
   /** Enemies in play, in card order. */
@@ -1791,10 +1803,8 @@ function ids(cards: readonly CardInstance[]): string {
 }
 
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
-  const { typeCode, imageSrc, backImageSrc, encounterCode, back, usualPlaces } = cardStats(
-    ctx.cards,
-    card.code,
-  );
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back, usualPlaces, revelationTests } =
+    cardStats(ctx.cards, card.code);
   const limits = assetLimits(ctx, state, card);
   return {
     id: card.id,
@@ -1811,6 +1821,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
     ...(back === undefined ? {} : { turnsOver: true as const }),
     ...(usualPlaces === undefined ? {} : { usualPlaces }),
+    ...(revelationTests === undefined ? {} : { revelationTests }),
     ...(limits === undefined ? {} : { limits }),
   };
 }

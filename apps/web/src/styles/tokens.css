@@ -827,6 +827,10 @@
   /* An ally's slim row under the investigator's card (AllyRows) and the token faces in it. */
   --ally-row-height: 2.25rem;
   --ally-token-size: 1.375rem;
+  /* One − token count + stepper in the wound placement dialog's rows (PlaceWoundsDialog). */
+  --wound-stepper-width: calc(
+    2 * var(--touch-target) + var(--ally-token-size) + var(--button-compact) + 3 * var(--space-1)
+  );
   /* What is left of a name kept only for screen readers: a dot, clipped away. */
   --hidden-size: 1px;
   /* Controls floating over the map, above its panned drawing. */

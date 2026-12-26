@@ -776,6 +776,8 @@ export const appTexts = {
     agility: '$t(terms.agility)',
   },
   skillTest: {
+    usualCaption: 'Probe {{difficulty}}',
+    usualName: 'Probe auf {{skill}} ({{difficulty}})',
     title: 'Fertigkeitsprobe',
     difficulty: 'Schwierigkeit',
     printed: 'Aufgedruckt',
@@ -927,6 +929,27 @@ export const appTexts = {
     pays: 'Zahlt {{pays}} · {{left}} übrig',
     free: 'Ohne Bezahlen spielen',
     pay: 'Spielen · {{count}} zahlen',
+  },
+  placeWounds: {
+    title: 'Schaden und Horror verteilen',
+    kicker: '{{name}} nimmt {{damage}} Schaden · {{horror}} Horror',
+    where: 'Wohin Schaden und Horror gehen',
+    kept: {
+      damage_one: '{{count}} Schaden bleibt bei ihr oder ihm',
+      damage_other: '{{count}} Schaden bleiben bei ihr oder ihm',
+      horror_one: '{{count}} Horror bleibt bei ihr oder ihm',
+      horror_other: '{{count}} Horror bleiben bei ihr oder ihm',
+    },
+    left: {
+      damage: '{{count}} Ausdauer übrig',
+      horror: '{{count}} geistige Gesundheit übrig',
+    },
+    on: {
+      damage: 'Schaden auf {{name}}',
+      horror: 'Horror auf {{name}}',
+    },
+    lower: 'Weniger {{what}}',
+    raise: 'Mehr {{what}}',
   },
   cluePayment: {
     title: 'Wer zahlt die Hinweise?',

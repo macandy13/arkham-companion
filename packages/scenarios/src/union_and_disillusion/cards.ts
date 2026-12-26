@@ -541,6 +541,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 2 }],
   }),
   build.treachery({
     code: '05269',
@@ -550,6 +551,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'surge' }, { name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: '05270',
@@ -559,6 +561,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'surge' }, { name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: '05271',
@@ -567,6 +570,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'agility', difficulty: 2 }],
   }),
   build.treachery({
     code: codes.watchersGaze,
@@ -575,6 +579,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     quantity: 1,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 5 }],
   }),
 ];
 
