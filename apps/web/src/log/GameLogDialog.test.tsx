@@ -185,7 +185,7 @@ describe('GameLogDialog', () => {
     });
 
     it('hands the trimmed words of a campaign log line to the game and clears the line', () => {
-      const onWrite = vi.fn();
+      const onWrite = vi.fn(() => true);
       render(
         <GameLogDialog
           log={logOf(PlayTable.start(rolandsTurn))}
@@ -204,8 +204,26 @@ describe('GameLogDialog', () => {
       expect(line.value).toBe('');
     });
 
+    it('keeps words the campaign log already holds on the line', () => {
+      render(
+        <GameLogDialog
+          log={logOf(PlayTable.start(rolandsTurn))}
+          writing={{ into: 'campaignLog', busy: false, onWrite: () => false }}
+          onClose={() => {}}
+        />,
+      );
+      const line = screen.getByRole<HTMLInputElement>('textbox', {
+        name: 'Write a line in the campaign log',
+      });
+
+      fireEvent.change(line, { target: { value: 'Leo found the relic' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Write' }));
+
+      expect(line.value).toBe('Leo found the relic');
+    });
+
     it('writes nothing for a blank line', () => {
-      const onWrite = vi.fn();
+      const onWrite = vi.fn(() => true);
       render(
         <GameLogDialog
           log={logOf(PlayTable.start(rolandsTurn))}

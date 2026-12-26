@@ -95,6 +95,7 @@ export function GameStatus({
                   onWrite: (text) => {
                     const entry = logEntry(board, text);
                     if (entry) void actions.perform(entry);
+                    return entry !== undefined;
                   },
                 }
           }

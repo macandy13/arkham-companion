@@ -17,7 +17,8 @@ import './game_log.css';
 export interface LogEntryWriting {
   readonly into: 'campaignLog' | 'gameLog';
   readonly busy: boolean;
-  readonly onWrite: (text: string) => void;
+  /** Whether the words were written: a campaign log line already held writes nothing. */
+  readonly onWrite: (text: string) => boolean;
 }
 
 /**
@@ -125,7 +126,8 @@ export function GameLogDialog({
 
 /**
  * The line the players write their own entry on, and Write, which hands the words over and clears
- * the line. A blank line writes nothing.
+ * the line once they are written; words the log already holds stay on the line. A blank line
+ * writes nothing.
  */
 function EntryForm({ writing }: { writing: LogEntryWriting }) {
   const { t } = useTranslation();
@@ -135,8 +137,7 @@ function EntryForm({ writing }: { writing: LogEntryWriting }) {
       onSubmit={(event) => {
         event.preventDefault();
         if (text.trim() === '') return;
-        writing.onWrite(text.trim());
-        setText('');
+        if (writing.onWrite(text.trim())) setText('');
       }}
     >
       <label>
