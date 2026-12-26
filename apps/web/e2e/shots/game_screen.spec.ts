@@ -18,6 +18,7 @@ import {
   wagesOfSinStartedExport,
   rolandHurtExport,
   rolandThreatenedExport,
+  rolandWithAlliesExport,
   houseOpenedExport,
   investigationOpenExport,
   keysPlacedExport,
@@ -115,6 +116,38 @@ test('Roland Banks controlling a Laboratory Assistant, their hand size of 10 a c
 
   const roland = page.getByRole('region', { name: 'Roland Banks' });
   await expect(roland.getByRole('img', { name: 'Hand size 10' })).toBeVisible();
+});
+
+test('Roland Banks with two allies in slim rows side by side, the Fake Hound one wound from defeat', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'Two allies', rolandWithAlliesExport('Two allies'));
+
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  pictureOf(roland);
+  const allies = roland.getByRole('list', { name: 'Allies and assets' });
+  await expect(allies.getByRole('img', { name: '1 of 3 health left' })).toBeVisible();
+  await expect(allies.getByRole('img', { name: '1 of 2 sanity left' })).toBeVisible();
+  await expect(
+    allies.getByRole('button', { name: 'Put an ally or asset into play' }),
+  ).toBeVisible();
+});
+
+test('the allies to put into play, opened from the + after Roland Banks’ allies', async ({
+  page,
+  pictureOf,
+}) => {
+  await resumeImportedGame(page, 'Two allies', rolandWithAlliesExport('Two allies'));
+
+  await page
+    .getByRole('region', { name: 'Roland Banks' })
+    .getByRole('button', { name: 'Put an ally or asset into play' })
+    .click();
+
+  const dialog = page.getByRole('dialog', { name: 'Into play for Roland Banks' });
+  pictureOf(dialog);
+  await expect(dialog.getByRole('button', { name: 'Fake Constable' })).toBeVisible();
 });
 
 test('the Attic’s connections ticked in the menu its line opens, the Parlor connected as a card connects them', async ({

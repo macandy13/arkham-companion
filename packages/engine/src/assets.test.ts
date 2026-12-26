@@ -3,6 +3,8 @@ import {
   blankAsset,
   blankLocation,
   blankPlayerAsset,
+  boardView,
+  cardCode,
   correctTokens,
   encounterDiscard,
   execute,
@@ -144,5 +146,22 @@ describe('an asset defeated by its damage or horror', () => {
 
     expect(healed.cards[dog]?.zone).toEqual(playAreaOf(alice));
     expect(healed.cards[dog]?.tokens.damage ?? 0).toBe(0);
+  });
+});
+
+describe('CardFaceView.limits', () => {
+  const lantern = blankPlayerAsset('lantern');
+
+  it.each<{ asset: string; code: string; limits: object | undefined }>([
+    { asset: 'the Guard Dog', code: 'guard_dog', limits: { health: 3, sanity: 1 } },
+    { asset: 'the Bulletproof Vest', code: 'bulletproof_vest', limits: { health: 4 } },
+    { asset: 'a Lantern without health or sanity', code: 'lantern', limits: undefined },
+  ])('gives $asset in alice’s play area the limits $limits', ({ code, limits }) => {
+    const { context, state } = newTable().withCardData(lantern).start();
+    const after = stateAfter(context, state, putAssetIntoPlay(alice, cardCode(code)));
+
+    const [face] = boardView(context, after).cardsIn(playAreaOf(alice));
+
+    expect(face?.limits).toEqual(limits);
   });
 });

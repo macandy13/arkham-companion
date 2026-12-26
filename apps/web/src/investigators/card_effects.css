@@ -31,25 +31,37 @@
 }
 
 /*
- * The weakness picker, in its own dialog or on the whole card's page: the search box over the
+ * The weakness picker, in its own dialog or on the whole card's page, and the allies to put into play: the search box over the
  * groups (the one search field, base.css), and each group a column of names to tap.
  */
 #investigators
-  dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
+  dialog:is(
+    [data-dialog='draw-weakness'],
+    [data-dialog='put-asset'],
+    [data-dialog='investigator-card'][data-turned]
+  )
   > input[type='search'] {
   width: 100%;
   margin-block: var(--space-3);
 }
 
 #investigators
-  dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
+  dialog:is(
+    [data-dialog='draw-weakness'],
+    [data-dialog='put-asset'],
+    [data-dialog='investigator-card'][data-turned]
+  )
   > section
   > h3 {
   margin-block: var(--space-2);
 }
 
 #investigators
-  dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
+  dialog:is(
+    [data-dialog='draw-weakness'],
+    [data-dialog='put-asset'],
+    [data-dialog='investigator-card'][data-turned]
+  )
   > section
   > ul {
   display: flex;
@@ -62,7 +74,11 @@
 
 /* One id plus the dialog's attribute, so it outranks the home screen's framed `#app > main ul > li`. */
 #investigators
-  dialog:is([data-dialog='draw-weakness'], [data-dialog='investigator-card'][data-turned])
+  dialog:is(
+    [data-dialog='draw-weakness'],
+    [data-dialog='put-asset'],
+    [data-dialog='investigator-card'][data-turned]
+  )
   > section
   > ul
   > li {

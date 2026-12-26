@@ -144,6 +144,7 @@ import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
 import { victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
+import { assetLimits, type AssetLimits } from './assets';
 import type {
   AmountRange,
   CardInstance,
@@ -478,6 +479,11 @@ export interface CardFaceView {
   turnsOver?: true;
   /** Where the card usually goes when drawn and done by hand (`CardStats.usualPlaces`); absent when nobody said. */
   usualPlaces?: UsualPlaces;
+  /**
+   * The damage and horror that defeat an asset with health or sanity (`assetLimits`), which the
+   * investigator panel shows as a row with what is left; absent for every other card.
+   */
+  limits?: AssetLimits;
 }
 
 /**
@@ -1774,6 +1780,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ctx.cards,
     card.code,
   );
+  const limits = assetLimits(ctx, state, card);
   return {
     id: card.id,
     code: card.code,
@@ -1789,6 +1796,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
     ...(back === undefined ? {} : { turnsOver: true as const }),
     ...(usualPlaces === undefined ? {} : { usualPlaces }),
+    ...(limits === undefined ? {} : { limits }),
   };
 }
 

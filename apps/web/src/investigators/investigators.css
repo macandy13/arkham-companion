@@ -161,6 +161,12 @@
     grid-area: play;
   }
 
+  /* The ally rows come first under the card; the small cards they control follow on a row of their own. */
+  #board > #investigators > section:has(> ul[data-allies]) > ul:not([data-allies]) {
+    grid-area: auto;
+    grid-row: 4;
+  }
+
   /* Over the art's button, which still opens the whole card under it. */
   #board > #investigators > section > p[data-whereabouts] {
     z-index: 1;
@@ -542,6 +548,103 @@
 
 #board > #investigators > section li[data-card='enemy'] {
   --small-card-art-y: var(--small-card-enemy-art-y);
+}
+
+/*
+ * The allies and other assets with health or sanity (AllyRows): slim pills two side by side under
+ * the card, each its name and then the health and sanity it has left over the printed value, with
+ * the token faces; a small round + follows the last one. Each pill takes half the row less the +,
+ * so two and the + share a row and a third starts the next.
+ */
+#board > #investigators > section > ul[data-allies] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+/* Not the home screen's padded list cards (`#app > main ul > li`): each row draws its own pill. */
+#app #board > #investigators > section > ul[data-allies] > li {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+#app #board > #investigators > section > ul[data-allies] > li[data-token-card] {
+  display: flex;
+  flex: 0 1 calc((100% - var(--ally-row-height) - 2 * var(--space-1)) / 2);
+  gap: var(--space-1);
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--ally-row-height);
+  padding: 0 var(--space-2) 0 0;
+  border: var(--border-width) solid var(--color-face-pill-rim);
+  border-radius: var(--radius-pill);
+  background: var(--color-face-pill);
+  color: var(--color-face-pill-text);
+}
+
+#app #board > #investigators > section > ul[data-allies] > li[data-near-defeat] {
+  border-color: var(--color-doom);
+}
+
+#board > #investigators > section > ul[data-allies] > li[data-exhausted] {
+  opacity: var(--token-empty-opacity);
+}
+
+/* The name takes the room the values leave and is cut short with an ellipsis; a tap opens the card. */
+#board > #investigators > section > ul[data-allies] > li > button:not([data-icon]) {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 var(--space-2);
+  overflow: hidden;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: var(--font-family-print);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#board > #investigators > section > ul[data-allies] > li > [data-left] {
+  display: flex;
+  flex: none;
+  gap: calc(var(--space-1) / 2);
+  align-items: center;
+  font-family: var(--font-family-print);
+  font-variant-numeric: lining-nums;
+}
+
+#board > #investigators > section > ul[data-allies] > li > [data-left] > [data-game-token] {
+  width: var(--ally-token-size);
+}
+
+#board > #investigators > section > ul[data-allies] > li > [data-left] > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+#board > #investigators > section > ul[data-allies] > li > [data-left][data-low] > data {
+  color: var(--color-menu-danger);
+}
+
+#board > #investigators > section > ul[data-allies] > li > button[data-icon] {
+  width: var(--ally-row-height);
+  height: var(--ally-row-height);
+  padding: 0;
+  border: var(--border-width) solid var(--color-face-pill-rim);
+  border-radius: 50%;
+  background: var(--color-face-pill);
+  color: var(--color-face-pill-text);
+}
+
+#board > #investigators > section > ul[data-allies] > li > button[data-icon='add']::before {
+  mask-image: url('../screens/icons/add.svg');
 }
 
 #board > #investigators > section li[data-card='asset'] {
