@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   encounterDeck,
@@ -271,7 +271,11 @@ export function EncounterDialog({
     <CardDialog
       name="encounter"
       kicker={t('header.encounterDeck')}
-      title={t('encounter.pile', { pile: pile.title, count: pile.cards.length })}
+      title={
+        start === 'victoryDisplay'
+          ? t('encounter.victoryTotal', { pile: pile.title, count: board.victoryPoints })
+          : t('encounter.pile', { pile: pile.title, count: pile.cards.length })
+      }
       onCancel={onClose}
       onClose={onClose}
     >
@@ -292,7 +296,40 @@ export function EncounterDialog({
           )
         }
       />
+      {start === 'victoryDisplay' && (
+        <ClearedLocations locations={board.encounter.clearedLocations} />
+      )}
     </CardDialog>
+  );
+}
+
+/**
+ * The victory display's cleared locations that print victory (`EncounterPilesView.clearedLocations`):
+ * they stay on the map until the scenario ends and then go to the display, so the total in the
+ * dialog's title counts them already. Each is named with its victory points, so the players see
+ * where the total comes from. A location with only vengeance adds nothing to the total, so it is
+ * left out; nothing shows while no location with victory is cleared.
+ */
+function ClearedLocations({ locations }: { locations: readonly EncounterCardView[] }) {
+  const { t } = useTranslation();
+  const headingId = useId();
+  const scoring = locations.filter((location) => location.victory !== undefined);
+  if (scoring.length === 0) return null;
+  return (
+    <section data-part="cleared" aria-labelledby={headingId}>
+      <h3 id={headingId}>{t('encounter.clearedLocations')}</h3>
+      <p>{t('encounter.clearedLocationsNote')}</p>
+      <ul>
+        {scoring.map((location) => (
+          <li key={location.id}>
+            {location.name}
+            <data value={location.victory}>
+              {t('encounter.victory', { count: location.victory })}
+            </data>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
