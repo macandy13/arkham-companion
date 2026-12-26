@@ -12,9 +12,13 @@ import {
   type Zone,
 } from '@arkham/engine';
 import { investigatorSeats, standardInvestigatorCards } from '@arkham/engine/test/utils';
-import { SECRET_NAME_CODES } from '../the_secret_name/cards';
+import { SECRET_NAME_CODES, UNKNOWN_PLACES } from '../the_secret_name/cards';
 import { UNKNOWN_PLACES_DECK } from '../the_secret_name/scenario';
-import { RETURN_TO_THE_SECRET_NAME_CODES, returnToTheSecretNameCards } from './cards';
+import {
+  NEW_UNKNOWN_PLACES,
+  RETURN_TO_THE_SECRET_NAME_CODES,
+  returnToTheSecretNameCards,
+} from './cards';
 import { returnToTheSecretName } from './scenario';
 
 const ctx: ScenarioContext = {
@@ -57,21 +61,20 @@ describe('Return to The Secret Name setup', () => {
     expect(decks.some((deck) => !deck.includes(returnTo.templeOfRlyeh))).toBe(true);
   });
 
-  it('removes the 4 Unknown Places it did not draw from the game: none is set aside', () => {
-    const setAside = codesIn(started(), { kind: 'setAside' });
+  it.each([1, 2, 3])(
+    'keeps 6 of the 10 Unknown Places besides the Ruins and removes the other 4 from the game, seed %i',
+    (seed) => {
+      const state = started(seed);
+      const candidates = [...UNKNOWN_PLACES, ...NEW_UNKNOWN_PLACES];
+      const inDeck = codesIn(state, unknownPlaces).filter((code) => candidates.includes(code));
+      const outOfGame = codesIn(state, { kind: 'outOfGame' }).filter((code) =>
+        candidates.includes(code),
+      );
 
-    expect(
-      setAside.filter((code) =>
-        [
-          returnTo.templeOfRlyeh,
-          returnTo.thePriceManor,
-          returnTo.the9thWard,
-          returnTo.libraryOfEbla,
-          SECRET_NAME_CODES.physicsClassroom,
-        ].includes(code),
-      ),
-    ).toEqual([]);
-  });
+      expect([inDeck.length, outOfGame.length]).toEqual([6, 4]);
+      expect([...inDeck, ...outOfGame].sort()).toEqual([...candidates].sort());
+    },
+  );
 
   it('builds the encounter deck with the new sets instead of the City of Sins, Inexorable Fate, the Realm of Death and Witchcraft', () => {
     const deck = codesIn(started(), { kind: 'encounterDeck' }).map(
