@@ -621,13 +621,15 @@
   --layout-header-card-height: 8rem;
   /* With a second agenda or act deck in the header, its cards are this tall so the row still fits. */
   --layout-header-card-height-crowded: 5.5rem;
-  /* The chaos bag at the header's left end (ChaosBagButton) is this tall: our drawing of a cloth bag. */
-  --header-bag-height: 4rem;
-  /* The chaos bag and the token pool's tokens as small placeholders in the phone's compact header (GameHeader). */
-  --compact-bag-height: 2.5rem;
+  /* The token pool's tokens as small placeholders in the phone's compact header (GameHeader). */
   --compact-pool-token-size: 1rem;
+  /* The chaos bag's "?" token in the bag dialog, dark like the cloth of the bag. */
   --color-bag-cloth: #3b2a1d;
-  --bag-cord-width: 3.5;
+  /*
+   * The chaos bag in the token pool (ChaosBagButton) is a pile of three chaos tokens as big as a
+   * pool token, each this share of it, overlapping.
+   */
+  --pool-bag-token-share: 0.66;
   /* The big doom and clue tokens on the agenda and act, with a light rim like the printed tokens. */
   --header-token-size: 4.5rem;
   --header-token-border-width: 3px;

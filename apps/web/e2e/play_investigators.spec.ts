@@ -152,7 +152,7 @@ test('take a resource while the Ghoul Priest is engaged', async ({ page, picture
 // Roland Banks' card, a resource for them, and damage onto the Ghoul Priest; then the damage healed
 // by dragging it back onto the pool.
 test('take damage, horror and resources from the token pool and heal it back', async ({ page }) => {
-  const pool = page.getByRole('region', { name: 'Token pool' });
+  const pool = page.getByRole('region', { name: 'Tokens' });
   const roland = page.getByRole('region', { name: 'Roland Banks', exact: true });
   const resources = roland.locator('[data-stat="resources"] data');
   const priest = page

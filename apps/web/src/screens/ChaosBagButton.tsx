@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BoardView } from '@arkham/engine';
-import { BagDrawing } from './BagDrawing';
+import type { BoardView, ChaosToken } from '@arkham/engine';
+import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
 import { CardDialog } from './CardDialog';
 import { ChaosBag } from './ChaosBag';
 import './chaos_bag.css';
 
+/** The tokens the pile shows: a symbol, a second symbol and a number, recognisable at a glance. */
+const PILE = ['elderSign', 'skull', '0'] as const satisfies readonly ChaosToken[];
+
 /**
- * The chaos bag in the header (ME.32a): our drawing of a cloth bag with the number of tokens in
- * it (`BoardView.chaosBag`), at the header's left end (ME.32c), the token pool's counterpart at
- * its right, where the players find it apart from the cards. A tap opens the bag in a dialog of its own on the page shell
+ * The chaos bag in the header (ME.32a): a small pile of chaos tokens (MF.7) with the number of
+ * tokens in the bag (`BoardView.chaosBag`) on a badge, at the end of the token pool's tokens
+ * (`TokenPool`), where it reads as one more token place instead of standing out beside the cards. A tap opens the bag in a dialog of its own on the page shell
  * (`CardDialog` without a card), where the players pull, seal, release and add tokens
  * (`ChaosBag`). The scenario card's page used to hold it under its rows, where it was hard to find.
  */
@@ -25,7 +28,11 @@ export function ChaosBagButton({ board }: { board: BoardView }) {
         aria-label={t('chaosBag.open', { count })}
         onClick={() => setOpen(true)}
       >
-        <BagDrawing />
+        <span data-part="bag-stack">
+          {PILE.map((token) => (
+            <ChaosTokenFace key={token} token={token} />
+          ))}
+        </span>
         <data value={count}>{count}</data>
       </button>
       {open && (

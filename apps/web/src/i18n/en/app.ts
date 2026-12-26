@@ -332,7 +332,7 @@ export const appTexts = {
     reference: 'Chaos tokens',
     referenceSide: { easyStandard: 'Easy / Standard', hardExpert: 'Hard / Expert' },
     victory: 'Victory',
-    pool: 'Token pool',
+    pool: 'Tokens',
     poolDoom: 'Doom from the pool',
     poolClue: 'Clue from the pool',
     poolDamage: 'Damage from the pool',

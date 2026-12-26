@@ -1369,7 +1369,7 @@ test('the chaos bag at the header’s left end, the token pool at its right, on 
 }) => {
   pictureOf(headerSlots(page));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-  const pool = page.getByRole('region', { name: 'Token pool' });
+  const pool = page.getByRole('region', { name: 'Tokens' });
 
   // The phone's compact header shows the pool small; a tap expands the header on it.
   if (isMobile) await pool.click();
