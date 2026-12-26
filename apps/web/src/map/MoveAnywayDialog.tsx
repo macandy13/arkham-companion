@@ -10,7 +10,8 @@ import { usePlay } from '../screens/PlayContext';
 export type MoveAnywayReason = 'notConnected' | 'noActions';
 
 /**
- * Why `investigator` can't take the move action to `to` now, or nothing when they can. A card may
+ * Why `investigator` can't take the move action to `to` now, or nothing when they can, are there
+ * already or no move may enter it (a barrier). A card may
  * still move them (Shortcut moves to a connected location without an action, Astral Travel to one
  * that isn't connected), which `MoveAnywayDialog` offers after saying why.
  */
@@ -20,6 +21,8 @@ export function moveAnywayReason(
   to: InstanceId,
 ): MoveAnywayReason | undefined {
   const from = board.locationOf(investigator);
+  // A barrier (`forbidden` moveInto: Locked Door's kind) stops every move, a card's too.
+  if (from === to || board.location(to).forbidden?.includes('moveInto') === true) return undefined;
   if (from === undefined || !board.connectedTo(from).includes(to)) return 'notConnected';
   if (board.investigator(investigator).actions < board.actionCost(investigator, 'move', { to }))
     return 'noActions';

@@ -323,8 +323,6 @@ function MapDrawing({
   }>();
   // A card that forbids moving into a location (a barrier) is left to the engine to refuse, as
   // no card lets the investigator past it.
-  const forbiddenFor = (to: InstanceId) =>
-    map.locations.find(({ id }) => id === to)?.forbidden?.includes('moveInto') === true;
   const [enemyFor, setEnemyFor] = useState<InstanceId>();
   const [bubble, setBubble] = useState<{ location: InstanceId; anchor: Element }>();
   const [enemyBubble, setEnemyBubble] = useState<{ enemy: InstanceId; anchor: Element }>();
@@ -396,9 +394,7 @@ function MapDrawing({
       const to = tileAt(cells, point);
       if (to === undefined || to === piece.from) return;
       const refused =
-        'investigator' in piece && !forbiddenFor(to)
-          ? moveAnywayReason(board, piece.investigator.id, to)
-          : undefined;
+        'investigator' in piece ? moveAnywayReason(board, piece.investigator.id, to) : undefined;
       if (refused && 'investigator' in piece) {
         setAnyway({ investigator: piece.investigator.id, to, reason: refused });
         return;

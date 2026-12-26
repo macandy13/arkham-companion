@@ -460,7 +460,7 @@ export const appTexts = {
     noActions: '{{name}} hat nicht mehr genug Aktionen für die Bewegungsaktion.',
     byCard: {
       notConnected:
-        'Nur eine Karte, die {{name}} an einen beliebigen Ort bewegt, bringt sie trotzdem dorthin (Astral Travel).',
+        'Nur eine Karte, die {{name}} an einen beliebigen aufgedeckten Ort bewegt, bringt sie trotzdem dorthin (Astral Travel).',
       noActions:
         'Nur eine Karte, die {{name}} ohne Aktion bewegt, bringt sie trotzdem dorthin (Shortcut).',
     },

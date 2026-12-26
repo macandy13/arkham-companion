@@ -270,12 +270,8 @@ function LocationPage({
   const moveAction = offered.find(({ key }) => key === 'moveAction');
   const moveFree = offered.find(({ key }) => key === 'moveFree');
   const turn = board.turn;
-  const here = turn === undefined ? undefined : board.locationOf(turn);
   const refused =
-    turn !== undefined &&
-    here !== undefined &&
-    here !== location.id &&
-    !location.forbidden?.includes('moveInto')
+    turn !== undefined && board.locationOf(turn) !== undefined
       ? moveAnywayReason(board, turn, location.id)
       : undefined;
   const moveWays = [

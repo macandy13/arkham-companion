@@ -6,6 +6,7 @@ import {
   afterEntering,
   afterTest,
   atLocation,
+  correctActions,
   attachedTo,
   blankAgenda,
   blankAsset,
@@ -973,6 +974,70 @@ describe('MapBoard', () => {
       expect(onDragMove).toHaveBeenCalledWith({ investigator: alder, to: hallway, actions: 1 });
     });
 
+    it.each([
+      {
+        reason: 'the cellar is not connected to the study',
+        x: 300,
+        actionsTakenAway: 0,
+        refusal: 'cellar is not connected to study, so the move action can’t go there.',
+        card: 'Only a card that moves alder to any revealed location takes them there anyway (Astral Travel).',
+      },
+      {
+        reason: 'alder has no action left for the hallway',
+        x: 640,
+        actionsTakenAway: 3,
+        refusal: 'alder has too few actions left for the move action.',
+        card: 'Only a card that moves alder without an action takes them there anyway (Shortcut).',
+      },
+    ])(
+      'says why the pawn stays when $reason, and which card moves alder anyway',
+      async ({ x, actionsTakenAway, refusal, card }) => {
+        const cellar = instanceId('cellar');
+        // The study connects to the hallway on its right; the cellar lies on its left, unconnected.
+        const table = PlayTable.start(
+          newGame()
+            .withMap(mapId('main'), { name: 'House' })
+            .withLocation(study, blankLocation('study'), {
+              revealed: true,
+              at: { column: 0, row: 0 },
+            })
+            .withLocation(cellar, blankLocation('cellar'), {
+              revealed: true,
+              at: { column: 3, row: 0 },
+            })
+            .withLocation(hallway, blankLocation('hallway'), {
+              revealed: true,
+              at: { column: 6, row: 0 },
+            })
+            .withConnection(study, hallway)
+            .withInvestigator(alder, { locationId: study })
+            .withTurnOf(alder),
+        );
+        if (actionsTakenAway > 0)
+          table.play({
+            type: 'ManualAdjust',
+            adjustment: correctActions(alder, -actionsTakenAway),
+          });
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, x, 75);
+
+        const dialog = screen.getByRole('alertdialog', { name: /^Move alder to .* anyway\?$/ });
+        expect(within(dialog).getByText(refusal)).toBeTruthy();
+        expect(within(dialog).getByText(card)).toBeTruthy();
+        expect(
+          within(dialog).getByText(
+            'The move itself then costs no action and provokes no attack of opportunity. Playing the card is a step of its own (Play), with its own cost.',
+          ),
+        ).toBeTruthy();
+        expect(table.board.investigator(alder).at).toBe('study');
+      },
+    );
+
     describe('onto a cellar that is not connected to the study', () => {
       const cellar = instanceId('cellar');
       /** Alder in the study on his turn; the cellar beside it on the map, with no connection. */
@@ -985,25 +1050,6 @@ describe('MapBoard', () => {
         })
         .withInvestigator(alder, { locationId: study })
         .withTurnOf(alder);
-
-      it('says why the move action cannot go there before moving alder', async () => {
-        const table = PlayTable.start(beforeTheCellar);
-        render(
-          <PlayingOn table={table}>
-            <MapBoard board={table.board} />
-          </PlayingOn>,
-        );
-
-        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
-
-        const dialog = screen.getByRole('alertdialog', { name: 'Move alder to cellar anyway?' });
-        expect(
-          within(dialog).getByText(
-            'cellar is not connected to study, so the move action can’t go there.',
-          ),
-        ).toBeTruthy();
-        expect(table.board.investigator(alder).at).toBe('study');
-      });
 
       it('moves alder as a card does once the players confirm, leaving his three actions', async () => {
         const table = PlayTable.start(beforeTheCellar);

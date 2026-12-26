@@ -455,7 +455,7 @@ export const appTexts = {
     noActions: '{{name}} has too few actions left for the move action.',
     byCard: {
       notConnected:
-        'Only a card that moves {{name}} to any location takes them there anyway (Astral Travel).',
+        'Only a card that moves {{name}} to any revealed location takes them there anyway (Astral Travel).',
       noActions:
         'Only a card that moves {{name}} without an action takes them there anyway (Shortcut).',
     },
