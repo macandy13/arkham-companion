@@ -11,12 +11,15 @@ import {
   whenRevealed,
   type Command,
 } from './index';
-import { resolveRevelation, stateAfter } from '../test/utils';
+import { answer, resolveRevelation, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
+const bob = investigatorId('bob');
 const firstCar = instanceId('first_car');
 const middleCar = instanceId('middle_car');
 const lastCar = instanceId('last_car');
+const upperCar = instanceId('upper_car');
+const lowerCar = instanceId('lower_car');
 const offTheRow = instanceId('off_the_row');
 const omen = instanceId('omen');
 const trainCar = blankLocation('train_car');
@@ -54,6 +57,26 @@ describe('the leftmost location (a card that goes by where a location lies on th
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
     expect(after.cards[middleCar]?.tokens.doom).toBe(1);
+  });
+
+  it('asks alice, the lead, between two locations in the leftmost column, though bob drew the card', () => {
+    const { context, state } = newGame()
+      .withLocation(upperCar, trainCar, { at: { column: 0, row: 0 } })
+      .withLocation(lowerCar, trainCar, { at: { column: 0, row: 3 } })
+      .withLocation(lastCar, trainCar, { at: { column: 6, row: 0 } })
+      .withInvestigator(alice, { locationId: lastCar })
+      .withInvestigator(bob, { locationId: lastCar })
+      .withCard(omen, leftmostOmen, encounterDeck)
+      .start();
+    const bobDraws: Command = { type: 'DrawCard', investigatorId: bob, from: encounterDeck };
+
+    const asked = stateAfter(context, state, bobDraws, resolveRevelation('omen'));
+
+    expect(asked.pending).toMatchObject([
+      { id: 'pick:omen', decider: { kind: 'lead' }, options: [{ id: upperCar }, { id: lowerCar }] },
+    ]);
+    const after = stateAfter(context, asked, answer('pick:omen', lowerCar));
+    expect(after.cards[lowerCar]?.tokens.doom).toBe(1);
   });
 
   it('is never a location without a cell in the map, while one with a cell is in play', () => {

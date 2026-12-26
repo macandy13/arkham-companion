@@ -438,7 +438,7 @@ interface Selector<Among> {
  * - `column`: the column of the candidate location's cell in its map's book layout
  *   (`GridCell`), for a card that goes by where a location lies on the table: "the leftmost
  *   location" is the one with the fewest (The Essex County Express). One without a cell counts as
- *   farthest right.
+ *   farthest right (our reading: no rule covers a location off the table's layout).
  */
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
