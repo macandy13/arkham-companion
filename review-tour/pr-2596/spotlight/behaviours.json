@@ -1,0 +1,20 @@
+{
+  "head": "aeec1cd4c20b1b77acaf35ef42cf91791c56e9d5",
+  "behaviours": [
+    {
+      "texts": [
+        "Test {{difficulty}}",
+        "{{skill}} test ({{difficulty}})"
+      ],
+      "test": "game_screen.spec.ts › Crypt Chill drawn for Roland Banks, its willpower test waiting",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-c572ba25434146c4e925-0-end.png",
+        "after": "after-spotlight-a67bb132fb446797a059-c572ba25434146c4e925-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-c0ac2603c63111c65b5e-0-end.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-c0ac2603c63111c65b5e-0-end.png"
+      }
+    }
+  ]
+}
