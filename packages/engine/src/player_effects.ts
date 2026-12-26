@@ -47,6 +47,7 @@ import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, Reminder
 import type { Key, KeyPlace } from './keys';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
+import type { ReminderTrigger } from './reminders_due';
 import {
   sealHolderOf,
   type ChaosToken,
@@ -101,20 +102,29 @@ export function blankUntilTurnEnds(card: InstanceId): BlankCard {
 
 /**
  * A reminder the players put on a card, an investigator or the table: `text` (a line of `cause`,
- * or typed words) until it `ends` (`AddReminder`).
+ * or typed words) until it `ends`, coming back at its `trigger` if given (`AddReminder`).
  */
 export function addReminder({
   on,
   text,
   ends,
   cause,
+  trigger,
 }: {
   on: ReminderHolder;
   text: string;
   ends: ReminderEnd;
   cause?: InstanceId;
+  trigger?: ReminderTrigger;
 }): AddReminder {
-  return { type: 'AddReminder', on, text, ends, ...(cause !== undefined && { cause }) };
+  return {
+    type: 'AddReminder',
+    on,
+    text,
+    ends,
+    ...(cause !== undefined && { cause }),
+    ...(trigger !== undefined && { trigger }),
+  };
 }
 
 /** Takes the reminder `id` away (`RemoveReminder`). */
