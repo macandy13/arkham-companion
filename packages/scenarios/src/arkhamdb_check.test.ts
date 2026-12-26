@@ -73,6 +73,12 @@ import { returnToTwilightEstateCard } from './return_to_disappearance_at_the_twi
 import { returnToTheWitchingHourCardDefs } from './return_to_the_witching_hour/cards';
 import { returnToDeathsDoorstepCardDefs } from './return_to_at_deaths_doorstep/cards';
 import { returnToTheSecretNameCardDefs } from './return_to_the_secret_name/cards';
+import { returnToForTheGreaterGoodCardDefs } from './return_to_for_the_greater_good/cards';
+import {
+  NEW_HERETIC_SIDES,
+  RETURN_TO_THE_WAGES_OF_SIN_CODES,
+  returnToTheWagesOfSinCardDefs,
+} from './return_to_the_wages_of_sin/cards';
 import { returnToTheDoomOfEztliCardDefs } from './return_to_the_doom_of_eztli/cards';
 import { returnToTheBoundaryBeyondCardDefs } from './return_to_the_boundary_beyond/cards';
 import {
@@ -295,7 +301,8 @@ function cachedPack(pack: CheckedPack): readonly CardDef[] {
  * Hour's act 3 (05055), which the pack data only links to. Josef Meiger (05085) is the other way
  * round: the pack lists only his story side, Josef's Plan (05085b). Threads of Fate's acts whose
  * reverse side is a location, a Bystander or an Elite enemy (04117a and the like), and Return to
- * Threads of Fate's (53029 and the like), only link to it.
+ * Threads of Fate's (53029 and the like), only link to it, and so do Return to The Wages of Sin's
+ * new Hangman's Brook (its Spectral side, 54037b) and new Heretics (their Unfinished Business).
  * The Winged Serpent (04209b), act 1's reverse side in Heart of the Elders, is listed, but with its
  * text as HTML, so its keywords come through as none.
  */
@@ -322,6 +329,8 @@ const reverseSides: readonly string[] = [
     RETURN_TO_THREADS_OF_FATE_CODES.clintonFreeman,
     RETURN_TO_THREADS_OF_FATE_CODES.loadingDocks,
     RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES.theWingedSerpent,
+    RETURN_TO_THE_WAGES_OF_SIN_CODES.hangmansBrookSpectral,
+    ...NEW_HERETIC_SIDES.map(([, story]) => story),
   ],
 ];
 
@@ -494,6 +503,8 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheWitchingHourCardDefs,
       ...returnToDeathsDoorstepCardDefs,
       ...returnToTheSecretNameCardDefs,
+      ...returnToTheWagesOfSinCardDefs,
+      ...returnToForTheGreaterGoodCardDefs,
     ],
   },
   {

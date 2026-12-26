@@ -310,6 +310,18 @@ export {
 } from './return_to_the_secret_name/cards';
 export { returnToTheSecretName } from './return_to_the_secret_name/scenario';
 export {
+  RETURN_TO_THE_WAGES_OF_SIN_CODES,
+  RETURN_TO_THE_WAGES_OF_SIN_RESOLUTIONS,
+  returnToTheWagesOfSinCards,
+} from './return_to_the_wages_of_sin/cards';
+export { returnToTheWagesOfSinResolutions } from './return_to_the_wages_of_sin/resolutions';
+export { returnToTheWagesOfSin } from './return_to_the_wages_of_sin/scenario';
+export {
+  RETURN_TO_FOR_THE_GREATER_GOOD_CODES,
+  returnToForTheGreaterGoodCards,
+} from './return_to_for_the_greater_good/cards';
+export { returnToForTheGreaterGood } from './return_to_for_the_greater_good/scenario';
+export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
   returnToTheDoomOfEztliCards,
