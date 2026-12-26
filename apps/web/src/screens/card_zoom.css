@@ -1,8 +1,10 @@
 /*
- * The card zoom (CardZoom): the × in the corner, the card as big as a zoomed card in the printed
- * cards' parchment, the button that turns it over, and the caller's actions under it (an attached
- * card's Discard). It lies in the top layer as a child of the board (CardZoom), so the place it
- * opens from lends it nothing; it sets the text the board would otherwise pass down.
+ * The card zoom (CardZoom), a card's information screen like ArkhamDB's card page: the × in the
+ * corner, the card's picture upright as big as a zoomed card, the button that turns it over, then
+ * what the card prints as plain text (its name, type and traits, its game and flavour text) and
+ * the link to its ArkhamDB page, and the caller's actions under it (an attached card's Discard).
+ * It lies in the top layer as a child of the board (CardZoom), so the place it opens from lends it
+ * nothing; it sets the text the board would otherwise pass down.
  */
 #board dialog[data-dialog='card-zoom'] {
   position: relative;
@@ -15,64 +17,37 @@
 }
 
 /*
- * Upright like a printed card; the text fallback sits in the middle of the hatched art area. The
- * frame keeps one colour for every card type: once the picture has loaded it covers the frame's
- * inside, so the colour shows only around a card whose picture is missing.
+ * The picture, upright like the printed card, also on a phone, whose screen may turn with it. The
+ * frame keeps one colour for every card type and shows the hatched art pattern until the picture
+ * has loaded, and for good without one, since the text under it says what the card prints.
  */
-#board dialog[data-dialog='card-zoom'] > article {
+#board dialog[data-dialog='card-zoom'] > figure {
+  flex: none;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  justify-content: center;
   box-sizing: border-box;
   width: var(--layout-zoom-card-width);
   max-width: 100%;
   aspect-ratio: 5 / 7;
-  padding: var(--space-3);
+  margin: 0;
   border: var(--card-border-width) solid var(--color-card-treachery);
   border-radius: var(--radius);
   background: var(--card-art-pattern), var(--color-card-face);
-  color: var(--color-card-text);
   overflow: hidden;
   filter: var(--piece-shadow);
 }
 
 /*
  * The agenda and act are landscape cards, both sides, and so is an investigator's front: the same
- * card turned, its long side across.
+ * card turned, its long side across, as wide as the screen allows.
  */
 #board
   dialog[data-dialog='card-zoom']
-  > article:is([data-card='agenda'], [data-card='act'], [data-card='investigator']) {
+  > figure:is([data-card='agenda'], [data-card='act'], [data-card='investigator']) {
   width: calc(var(--layout-zoom-card-width) * 7 / 5);
   aspect-ratio: 7 / 5;
 }
 
-#board dialog[data-dialog='card-zoom'] > article > :is(h2, p) {
-  margin: 0;
-  padding: var(--space-1) var(--space-2);
-  background: var(--color-card-face);
-}
-
-/* The game text on the parchment, left-aligned in running lines as the printed text box sets it. */
-#board dialog[data-dialog='card-zoom'] > article > [data-part='text'] {
-  padding: var(--space-2);
-  background: var(--color-card-face);
-  font-size: var(--font-size-caption);
-  text-align: start;
-}
-
-#board dialog[data-dialog='card-zoom'] > article > [data-part='text'] > p {
-  margin: 0 0 var(--space-1);
-}
-
-#board dialog[data-dialog='card-zoom'] > article > h2 {
-  font-size: var(--font-size-subtitle);
-}
-
-/* The picture fills the card once it has loaded and prints the name, type and traits itself. */
-#board dialog[data-dialog='card-zoom'] > article > img {
+#board dialog[data-dialog='card-zoom'] > figure > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -80,43 +55,36 @@
   object-fit: cover;
 }
 
-#board dialog[data-dialog='card-zoom'] > article:not([data-picture]) > img {
+#board dialog[data-dialog='card-zoom'] > figure:not([data-picture]) > img {
   visibility: hidden;
 }
 
-#board dialog[data-dialog='card-zoom'] > article[data-picture] > :is(h2, p, [data-part='text']) {
-  opacity: 0;
+/* What the card prints, as plain running text on the dialog's paper, left-aligned for reading. */
+#board dialog[data-dialog='card-zoom'] > article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: calc(var(--layout-zoom-card-width) * 7 / 5);
+  max-width: 100%;
+  text-align: start;
 }
 
-/*
- * On a phone held upright a wide card (agenda, act, investigator) lies sideways, its long side
- * along the screen's, so it fills the screen at about one and a half times the size it has across
- * it; the players turn the phone to read it. Its short side takes the screen's width, or less where the
- * screen is too short for its long side and the turn button under it. A rotation leaves the
- * layout box as it was, so the margins trade its width for its height: the dialog lays it out at
- * the size it shows.
- */
-@media (orientation: portrait) and (max-width: 40rem) {
-  #board
-    dialog[data-dialog='card-zoom']
-    > article:is([data-card='agenda'], [data-card='act'], [data-card='investigator']) {
-    --zoom-short: min(
-      calc(100vw - 2 * var(--space-3) - var(--safe-left) - var(--safe-right)),
-      calc(
-        (
-            100dvh - 2 * var(--touch-target) - var(--space-2) - 3 * var(--space-3) -
-              var(--safe-top) - var(--safe-bottom)
-          ) *
-          5 / 7
-      )
-    );
-    --zoom-long: calc(var(--zoom-short) * 7 / 5);
+#board dialog[data-dialog='card-zoom'] > article > hgroup > h2 {
+  margin: 0;
+  font-size: var(--font-size-subtitle);
+}
 
-    flex: none;
-    width: var(--zoom-long);
-    max-width: none;
-    margin-block: calc((var(--zoom-long) - var(--zoom-short)) / 2);
-    margin-inline: calc((var(--zoom-short) - var(--zoom-long)) / 2);
-    rotate: 90deg;
-  }
+#board dialog[data-dialog='card-zoom'] > article > hgroup > p {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  font-style: italic;
+}
+
+#board dialog[data-dialog='card-zoom'] > article > [data-part='text'] > :is(p, blockquote) {
+  margin: 0 0 var(--space-1);
+}
+
+#board dialog[data-dialog='card-zoom'] > article > a {
+  align-self: flex-start;
 }

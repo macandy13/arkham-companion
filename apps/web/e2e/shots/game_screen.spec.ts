@@ -971,7 +971,7 @@ test('On a phone the expanded Barrier opens full screen to read from a tap', asy
   await act.getByRole('button', { name: 'The Barrier', exact: true }).click();
 
   const zoom = page.getByRole('dialog', { name: 'The Barrier' });
-  const face = zoom.locator('article[data-card="act"]');
+  const face = zoom.locator('figure[data-card="act"]');
   pictureOf(face);
   await expect(face).toHaveAttribute('data-picture', 'shown');
 });

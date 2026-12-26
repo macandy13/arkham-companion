@@ -1095,6 +1095,7 @@ export const appTexts = {
     close: 'Close',
     showBack: 'Turn it over',
     showFront: 'Turn it back',
+    arkhamDb: 'Open on ArkhamDB',
     picture: { front: 'The front of {{name}}', back: 'The back of {{name}}' },
     type: {
       investigator: '$t(terms.investigator)',
