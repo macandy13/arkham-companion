@@ -163,21 +163,27 @@ export function cosmosPositions(
  * assets as any card's (`TakeDamageAndHorror` asks them).
  */
 function priceCommand(investigator: Investigator, cardId: InstanceId, price: CosmosPrice): Command {
-  if (price.pay === 'resource')
-    return {
-      type: 'MoveTokens',
-      token: 'resource',
-      amount: price.amount,
-      from: { investigator: investigator.id },
-      to: 'pool',
-    };
-  return {
-    type: 'TakeDamageAndHorror',
-    investigatorId: investigator.id,
-    damage: price.pay === 'damage' ? price.amount : 0,
-    horror: price.pay === 'horror' ? price.amount : 0,
-    source: { cardId, window: 'action' },
-  };
+  switch (price.pay) {
+    case 'resource':
+      return {
+        type: 'MoveTokens',
+        token: 'resource',
+        amount: price.amount,
+        from: { investigator: investigator.id },
+        to: 'pool',
+      };
+    case 'damage':
+    case 'horror':
+      return {
+        type: 'TakeDamageAndHorror',
+        investigatorId: investigator.id,
+        damage: price.pay === 'damage' ? price.amount : 0,
+        horror: price.pay === 'horror' ? price.amount : 0,
+        source: { cardId, window: 'action' },
+      };
+    default:
+      return assertNever(price.pay);
+  }
 }
 
 /**

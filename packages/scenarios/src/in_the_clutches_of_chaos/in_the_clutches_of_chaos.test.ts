@@ -41,7 +41,7 @@ import {
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
 import {
-  ARKHAM_MAP,
+  CLUTCHES_OF_CHAOS_MAP,
   CIRCLE_STORY,
   CLUTCHES_OF_CHAOS_CODES,
   CLUTCHES_OF_CHAOS_RESOLUTIONS,
@@ -115,7 +115,9 @@ describe('In the Clutches of Chaos setup', () => {
   it('puts the eight Arkham neighbourhoods into play, with each investigator in Southside', () => {
     const state = started({ story: undefined, players: 2, seed: 1 });
 
-    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: ARKHAM_MAP }).sort()).toEqual([
+    expect(
+      namesIn(ctx.cards, state, { kind: 'location', mapId: CLUTCHES_OF_CHAOS_MAP }).sort(),
+    ).toEqual([
       'French Hill',
       "Hangman's Hill",
       'Merchant District',
@@ -162,7 +164,7 @@ describe('In the Clutches of Chaos setup', () => {
     ({ story, act, hangmansHill, lodge, boss }) => {
       const state = started({ story, players: 2, seed: 1 });
 
-      const inPlay = codesIn(state, { kind: 'location', mapId: ARKHAM_MAP });
+      const inPlay = codesIn(state, { kind: 'location', mapId: CLUTCHES_OF_CHAOS_MAP });
       expect(state.cards[state.act.current!]!.code).toBe(act);
       expect(inPlay).toEqual(expect.arrayContaining([hangmansHill, lodge]));
       expect(codesIn(state, { kind: 'setAside' }).sort()).toEqual(
@@ -245,7 +247,7 @@ describe('In the Clutches of Chaos setup', () => {
     const versionsInPlay = (seed: number) =>
       codesIn(started({ story: undefined, players: 2, seed }), {
         kind: 'location',
-        mapId: ARKHAM_MAP,
+        mapId: CLUTCHES_OF_CHAOS_MAP,
       })
         .sort()
         .join();
