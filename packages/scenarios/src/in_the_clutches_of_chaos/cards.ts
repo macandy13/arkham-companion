@@ -42,6 +42,7 @@ import {
   type CardCode,
   type CardDb,
   type CardStats,
+  type EncounterSetCode,
   type LocationSymbol,
   type TokenX,
   attachAtRandom,
@@ -177,16 +178,20 @@ const TOPMOST_POWER_TREACHERY = eachInZone(encounterDiscard, {
 const TOIL_AND_TROUBLE_DECISION = decisionId('inTheClutchesOfChaos.toilAndTrouble');
 const toilAndTrouble = decisionTextKey(TOIL_AND_TROUBLE_DECISION);
 
-/** One Arkham neighbourhood; the two versions of each print the same name and symbols. */
-function neighbourhood(
+/**
+ * One Arkham neighbourhood; every version of each (the two here, Return to In the Clutches of
+ * Chaos's third in its own `set`) prints the same name and symbols.
+ */
+export function neighbourhood(
   code: CardCode,
   name: string,
   shroud: number,
   symbol: LocationSymbol,
   connectsTo: readonly LocationSymbol[],
   traits: readonly string[] = arkham,
+  set: EncounterSetCode = sets.inTheClutchesOfChaos,
 ): CardStats {
-  return build.location({
+  return setBuilders(set).location({
     code,
     name,
     shroud,
