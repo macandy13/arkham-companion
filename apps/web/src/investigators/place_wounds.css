@@ -1,0 +1,117 @@
+/*
+ * The wound placement dialog (PlaceWoundsDialog) on the card shell: a flat row per investigator
+ * and ally, each with its name (an ally's over what it has left), then a damage and a horror
+ * column: the investigator's the wounds that stay on them, an ally's a − token count + stepper.
+ */
+#board dialog[data-dialog='place-wounds'] > article :is(ul, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Two ids' worth, so the home screen's framed list items (`#app > main ul > li`) stay off. */
+#board dialog[data-dialog='place-wounds'] > article li {
+  border: none;
+  background: none;
+}
+
+#board dialog[data-dialog='place-wounds'] > article > form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+#board dialog[data-dialog='place-wounds'] > article > form > ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/*
+ * A row: the name, then a damage and a horror column of one stepper's width each, so the kinds
+ * line up from row to row and read down the page.
+ */
+#board dialog[data-dialog='place-wounds'] > article > form > ul > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, var(--wound-stepper-width));
+  column-gap: var(--space-3);
+  align-items: center;
+  padding-block: var(--space-2);
+  border-block-end: var(--border-width) solid var(--color-paper-rim);
+}
+
+#board dialog[data-dialog='place-wounds'] > article > form > ul > li > p {
+  display: flex;
+  grid-column: 1;
+  flex-direction: column;
+  margin: 0;
+}
+
+#board dialog[data-dialog='place-wounds'] > article > form > ul > li > p > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
+}
+
+#board dialog[data-dialog='place-wounds'] > article > form > ul > li > [data-wounds='damage'] {
+  grid-column: 2;
+}
+
+#board dialog[data-dialog='place-wounds'] > article > form > ul > li > [data-wounds='horror'] {
+  grid-column: 3;
+}
+
+#board dialog[data-dialog='place-wounds'] > article > form > ul > li > section {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+}
+
+/* What stays on the investigator: the token and its count, centred under the steppers' counts. */
+#board dialog[data-dialog='place-wounds'] > article > form > ul > li > span[data-wounds] {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+}
+
+#board
+  dialog[data-dialog='place-wounds']
+  > article
+  > form
+  > ul
+  > li
+  [data-wounds]
+  > [data-game-token] {
+  width: var(--ally-token-size);
+  height: var(--ally-token-size);
+}
+
+#board dialog[data-dialog='place-wounds'] > article > form > ul > li [data-wounds] > data {
+  min-width: var(--button-compact);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-title);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-align: center;
+}
+
+/* An upright phone: the name over the two columns, so the steppers keep their finger's size. */
+@media (orientation: portrait) and (max-width: 40rem) {
+  #board dialog[data-dialog='place-wounds'] > article > form > ul > li {
+    grid-template-columns: repeat(2, var(--wound-stepper-width));
+    justify-content: space-between;
+    row-gap: var(--space-1);
+  }
+
+  #board dialog[data-dialog='place-wounds'] > article > form > ul > li > p {
+    grid-column: 1 / -1;
+  }
+
+  #board dialog[data-dialog='place-wounds'] > article > form > ul > li > [data-wounds='damage'] {
+    grid-column: 1;
+  }
+
+  #board dialog[data-dialog='place-wounds'] > article > form > ul > li > [data-wounds='horror'] {
+    grid-column: 2;
+  }
+}

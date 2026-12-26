@@ -68,6 +68,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 5 }],
   }),
   build.treachery({
     code: codes.beyondTheVeil,
@@ -77,6 +78,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'surge' }],
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: codes.lightOfAforgomon,
@@ -87,6 +89,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.enemy({
     code: codes.thrall,
@@ -122,6 +125,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: codes.sordidAndSilent,
@@ -131,6 +135,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
+    revelationTests: [],
   }),
   build.enemy({
     code: codes.whippoorwill,
@@ -153,6 +158,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 2 }],
   }),
   build.treachery({
     code: codes.cursedLuck,
@@ -162,6 +168,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: codes.twistOfFate,
@@ -171,6 +178,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.enemy({
     code: codes.avianThrall,
@@ -206,6 +214,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.enemy({
     code: codes.oBannionsThug,
@@ -240,6 +249,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: codes.pushedIntoTheBeyond,
@@ -249,6 +259,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: codes.terrorFromBeyond,
@@ -259,6 +270,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: codes.arcaneBarrier,
@@ -268,6 +280,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
+    revelationTests: [],
   }),
   build.enemy({
     code: codes.conglomerationOfSpheres,

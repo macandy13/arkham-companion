@@ -152,6 +152,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.enemy({
     code: '05100',
@@ -191,6 +192,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.enemy({
     code: '05103',
@@ -213,6 +215,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'agility', difficulty: 3 }],
   }),
   build.treachery({
     code: '05105',
@@ -222,6 +225,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: '05106',
@@ -232,6 +236,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'surge' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: '05107',
@@ -241,6 +246,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 4 }],
   }),
   build.treachery({
     code: '05108',
@@ -251,6 +257,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   // Chilling Cold is the Core Set's set, as The Gathering plays it.
   ...theGatheringCardDefs.filter((card) => card.encounterCode === sets.chillingCold),

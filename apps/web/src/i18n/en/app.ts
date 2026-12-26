@@ -467,13 +467,13 @@ export const appTexts = {
     noActions: '{{name}} has too few actions left for the move action.',
     byCard: {
       notConnected:
-        'Only a card that moves {{name}} to any revealed location takes them there anyway (Astral Travel).',
+        'Only a card effect takes {{name}} there anyway: one that moves them to any revealed location (Astral Travel), or one that moves them as part of what it does, such as a successful Explore.',
       noActions:
-        'Only a card that moves {{name}} without an action takes them there anyway (Shortcut).',
+        'Only a card effect takes {{name}} there anyway: one that moves them without an action (Shortcut), or one that moves them as part of what it does, such as a successful Explore.',
     },
     moveCosts:
-      'The move itself then costs no action and provokes no attack of opportunity. Playing the card is a step of its own (Play), with its own cost.',
-    confirm: 'Move by a card',
+      'The move itself then costs no action and provokes no attack of opportunity. Whatever the card asked for first (playing it, its test) is a step of its own.',
+    confirm: 'Move by a card effect',
   },
   moveNotice: {
     label: 'Move',
@@ -725,7 +725,7 @@ export const appTexts = {
     moveAction_one: 'Move here · {{count}} action',
     moveAction_other: 'Move here · {{count}} actions',
     moveFree_zero: 'Move here, no action',
-    moveAnyway: 'Move here anyway, as a card allows…',
+    moveAnyway: 'Move here anyway, as a card effect allows…',
     moveFree_one: 'Move here without an action · {{count}} extra action',
     moveFree_other: 'Move here without an action · {{count}} extra actions',
     takeClue: 'Take a clue, no test',
@@ -771,6 +771,8 @@ export const appTexts = {
     agility: '$t(terms.agility)',
   },
   skillTest: {
+    usualCaption: 'Test {{difficulty}}',
+    usualName: '{{skill}} test ({{difficulty}})',
     title: 'Skill test',
     difficulty: 'Difficulty',
     printed: 'Printed',
@@ -917,6 +919,27 @@ export const appTexts = {
     pays: 'Pays {{pays}} · {{left}} left',
     free: 'Play without paying',
     pay: 'Play · pay {{count}}',
+  },
+  placeWounds: {
+    title: 'Place the damage and horror',
+    kicker: '{{name}} takes {{damage}} damage · {{horror}} horror',
+    where: 'Where the damage and horror go',
+    kept: {
+      damage_one: '{{count}} damage stays on them',
+      damage_other: '{{count}} damage stays on them',
+      horror_one: '{{count}} horror stays on them',
+      horror_other: '{{count}} horror stays on them',
+    },
+    left: {
+      damage: '{{count}} health left',
+      horror: '{{count}} sanity left',
+    },
+    on: {
+      damage: 'damage on {{name}}',
+      horror: 'horror on {{name}}',
+    },
+    lower: 'Less {{what}}',
+    raise: 'More {{what}}',
   },
   cluePayment: {
     title: 'Who pays the clues?',

@@ -1,13 +1,32 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SoakAssetDef } from '@arkham/carddata';
-import type { AssetLimits, BoardView, CardFaceView, InvestigatorView } from '@arkham/engine';
+import type {
+  AssetLimits,
+  BoardView,
+  CardFaceView,
+  InvestigatorId,
+  InvestigatorView,
+} from '@arkham/engine';
 import { useDoubleTap } from '../screens/useDoubleTap';
 import { usePlay } from '../screens/PlayContext';
 import { GameToken } from '../tokens/GameToken';
 import { TokenBubble } from '../tokens/TokenBubble';
 import { CardDetails } from './CardDetails';
 import { PutAssetDialog } from './PutAssetIntoPlay';
+
+/** A card in an investigator's play area with health or sanity (`CardFaceView.limits`). */
+export type Ally = CardFaceView & { limits: AssetLimits };
+
+/**
+ * The allies and other assets with health or sanity `investigator` controls, in their play area's
+ * order: the cards their rows show (`AllyRows`) and wounds can be placed on (`PlaceWoundsDialog`).
+ */
+export function alliesOf(board: BoardView, investigator: InvestigatorId): readonly Ally[] {
+  return board
+    .cardsIn({ kind: 'playArea', investigatorId: investigator })
+    .filter((card): card is Ally => card.limits !== undefined);
+}
 
 /**
  * The allies and other assets with health or sanity an investigator controls (`CardFaceView.limits`),
@@ -28,7 +47,7 @@ export function AllyRows({
   /** Who controls the cards. */
   investigator: InvestigatorView;
   /** The cards in their play area with health or sanity. */
-  cards: readonly (CardFaceView & { limits: AssetLimits })[];
+  cards: readonly Ally[];
   /** The catalog's assets with health or sanity to put into play, once it has loaded. */
   assets: readonly SoakAssetDef[] | undefined;
 }) {
@@ -80,7 +99,7 @@ function AllyRow({
 }: {
   board: BoardView;
   owner: InvestigatorView;
-  card: CardFaceView & { limits: AssetLimits };
+  card: Ally;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
