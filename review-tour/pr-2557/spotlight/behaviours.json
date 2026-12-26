@@ -1,0 +1,45 @@
+{
+  "head": "4871e8032ab8d376fc4e842b3bb3dbf41840d8e7",
+  "behaviours": [
+    {
+      "texts": [
+        "Write a note in the game log",
+        "Write"
+      ],
+      "test": "game_screen.spec.ts › the game log after two rounds, scrolled to the newest step under its round and phase, what the app tells the players above",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-7a0bd80969091e5185cb-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-7a0bd80969091e5185cb-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-e617da06ff53f44351e2-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-e617da06ff53f44351e2-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "Write a line in the campaign log"
+      ],
+      "test": "campaign_resolution.spec.ts › write a scenario resolution into the campaign log",
+      "tablet": {
+        "before": "before-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-11.png",
+        "after": "after-spotlight-6db047788708b1b4eae3-371d39091fa6b990c5ba-0-11.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-49bb6ba9b4750975e822-dc32fbd400bbfe8c9ef6-0-12.png",
+        "after": "after-spotlight-phone-49bb6ba9b4750975e822-dc32fbd400bbfe8c9ef6-0-12.png"
+      }
+    },
+    {
+      "texts": [
+        "Note: {{text}}"
+      ],
+      "test": "play_header.spec.ts › play the phases from the header",
+      "tablet": {
+        "before": "before-spotlight-61e7ecae7e410513c2ab-0503fc67701e4bfa3c55-0-19.png",
+        "after": "after-spotlight-61e7ecae7e410513c2ab-0503fc67701e4bfa3c55-0-19.png"
+      },
+      "phone": {}
+    }
+  ]
+}
