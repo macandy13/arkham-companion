@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { loadSettings } from './settings';
+
 /**
  * Keeps the device's screen on while the app is in front (`Settings.screen`, Screen Wake Lock
  * API): at the table nobody touches the app for minutes while the players handle their cards, and
@@ -6,7 +9,7 @@
  * A browser without the API, or one that refuses (battery saver), leaves the screen to the
  * device's own timeout.
  *
- * Returns the switch `applySettings` turns on or off; `wakeLock` and `doc` are passed in so the
+ * Returns the switch `useKeepScreenOn` turns on or off; `wakeLock` and `doc` are passed in so the
  * tests can stand in for the browser.
  */
 export function screenWakeLock(
@@ -56,7 +59,21 @@ export function screenWakeLock(
  * The app's one keeper, for the real browser. `navigator.wakeLock` is typed as always there, but
  * older browsers (iOS before 16.4) have none.
  */
-export const keepScreenOn = screenWakeLock(
+const keepScreenOn = screenWakeLock(
   'wakeLock' in navigator ? navigator.wakeLock : undefined,
   document,
 );
+
+/**
+ * Keeps the screen on while `atTable` holds and the settings want it (`Settings.screen`). The
+ * layout passes whether the game board or a campaign is open, the screens the players watch
+ * during play; elsewhere (home, the wizard, Settings) the screen dims as the device sets, to
+ * spare the battery. The setting is read when the board opens: it changes only on the Settings
+ * page, which is never the board.
+ */
+export function useKeepScreenOn(atTable: boolean): void {
+  useEffect(() => {
+    keepScreenOn(atTable && loadSettings().screen === 'stayOn');
+    return () => keepScreenOn(false);
+  }, [atTable]);
+}
