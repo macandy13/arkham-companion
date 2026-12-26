@@ -246,7 +246,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [{ name: 'surge' }],
     byHand: true,
-    usualPlaces: { threatArea: false, location: false },
+    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
     revelationTests: [],
     revelationWounds: [],
     revelationDoom: [],

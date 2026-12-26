@@ -381,7 +381,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     traits: ['Scheme'],
     quantity: 3,
     byHand: true,
-    usualPlaces: { threatArea: false, location: false },
+    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
     revelationTests: [],
     revelationWounds: [],
     revelationDoom: [],

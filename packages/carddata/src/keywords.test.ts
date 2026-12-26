@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { normaliseCard } from './schema';
 import {
   attachesToLocation,
+  entersNextToAgenda,
   entersThreatArea,
+  entersVictoryDisplay,
   offersThreatArea,
   parseKeywords,
   revelationDoom,
   revelationTests,
   revelationWounds,
+  setsItselfAside,
 } from './keywords';
 
 // Hand-written fake texts in ArkhamDB's markup – never real card text.
@@ -384,5 +387,39 @@ describe('revelationDoom', () => {
     ],
   ])('reads %j as %j', (text, expected) => {
     expect(revelationDoom(text)).toEqual(expected);
+  });
+});
+
+describe('the rarer usual places', () => {
+  it.each([
+    ['Revelation - Put Fake into play next to the agenda deck.', 'next to the agenda', true],
+    [
+      'Revelation - You must either take 1 damage, or put Fake into play next to the agenda deck.',
+      'next to the agenda',
+      true,
+    ],
+    [
+      'Forced - When the round ends: put Fake into play next to the agenda deck.',
+      'next to the agenda',
+      false,
+    ],
+    ['Revelation - Place Fake in the victory display.', 'victory display', true],
+    ['Revelation - Add this card to the victory display.', 'victory display', true],
+    ['Revelation - Add 1 strength to the abyss.', 'victory display', false],
+    [
+      'Revelation - Take 1 horror.\nForced - After you explore: Add Fake to the victory display.',
+      'victory display',
+      false,
+    ],
+    ['Revelation - Set Fake aside, out of play.', 'set aside', true],
+    ['Revelation - If you fail, set it aside.', 'set aside', true],
+    ['Revelation - Search for a set-aside Fake and put it into play.', 'set aside', false],
+  ])('reads %j as putting it %s: %s', (text, place, expected) => {
+    const reader = {
+      'next to the agenda': entersNextToAgenda,
+      'victory display': entersVictoryDisplay,
+      'set aside': setsItselfAside,
+    }[place];
+    expect(reader?.(text)).toBe(expected);
   });
 });
