@@ -1,0 +1,23 @@
+{
+  "head": "1ffae71df1a7b731a1cb89e7185dfb8c0e5fc46a",
+  "behaviours": [
+    {
+      "texts": [
+        "Views of the deck",
+        "Draw",
+        "Search · {{count}}",
+        "Discard pile · {{count}}",
+        "Shuffle the deck"
+      ],
+      "test": "play_encounter.spec.ts › discard Trapped Spirits off the Spectral encounter deck onto the Spectral discard pile",
+      "tablet": {
+        "before": "before-spotlight-3020df8183d7c3eed251-7a4cc8036c6b44226109-0-5.png",
+        "after": "after-spotlight-3020df8183d7c3eed251-7a4cc8036c6b44226109-0-5.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-91a073dc14410306f3b5-0-7.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-91a073dc14410306f3b5-0-7.png"
+      }
+    }
+  ]
+}
