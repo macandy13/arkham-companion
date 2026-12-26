@@ -71,9 +71,18 @@ const TEST_WORD = /\btests?\s+/gi;
 const SKILL_ICON = /\s*(?:,\s*)?(?:or\s+)?\[(willpower|intellect|combat|agility)\]/iy;
 const DIFFICULTY = /\s*\((\d+|X)\)/iy;
 const OR_NEXT = /\s*or\s+(?=\[)/iy;
-const TAKE_WORD = /\btakes?\s+/gi;
+// Only a "take" the drawer does: an order ("Take 2 horror", "If you fail, take …"), "you take" or
+// one that hits each investigator, or each at the drawer's location. "An investigator with …
+// takes" or "each investigator who is poisoned takes" may well spare the drawer.
+const TAKE_WORD =
+  /(?:^|[-–—.,:;!"”]\s*|\b(?:you|then|and|or|either|must|fails?)\s+|\beach investigator(?: at your location)?\s+)takes?\s+/gi;
 const WOUND_AMOUNT = /(\d+)\s+(direct\s+)?(damage|horror)\b/iy;
 const AND_NEXT = /\s+and\s+(?=\d)/iy;
+const OR_NEXT_WOUND = /\s+or\s+(?=\d)/iy;
+// "Take 1 damage, plus 1 additional damage for each …": an amount the card works out.
+const PLUS_MORE = /,?\s+plus\b/iy;
+// A line after the revelation's that goes on with its outcome ("If you reveal …, take 1 damage.").
+const IF_LINE = /^if\b/i;
 
 /**
  * The keywords of a card, read from the ArkhamDB rules text. ArkhamDB prints
@@ -160,14 +169,15 @@ export interface PrintedWounds {
  * in its order and without repeats: what its outcomes deal ("If you fail, take 2 horror"), each
  * choice ("You must either (choose one): - Take 2 horror."), and the amount of one point of a
  * "for each point you fail by, take 1 damage", which the players repeat. An amount the text works
- * out ("take X horror", "take damage equal to …") is left out, as are wounds of other abilities.
+ * out ("take X horror", "take damage equal to …", "take 1 damage, plus …") is left out, as are
+ * wounds of other abilities and those that need not hit the drawer ("An investigator with … takes
+ * 2 damage"). "Take 2 damage or 2 horror" is two entries, one per choice.
  */
 export function revelationWounds(text: string | undefined): PrintedWounds[] {
   const wounds = revelationLines(text).flatMap((line) =>
-    [...line.matchAll(TAKE_WORD)].flatMap((found) => {
-      const taken = woundsAt(line, found.index + found[0].length);
-      return taken === undefined ? [] : [taken];
-    }),
+    [...line.matchAll(TAKE_WORD)].flatMap((found) =>
+      woundChoicesAt(line, found.index + found[0].length),
+    ),
   );
   return uniqueBy(wounds, ({ damage, horror, direct }) => `${damage}:${horror}:${direct ?? ''}`);
 }
@@ -176,10 +186,32 @@ export function revelationWounds(text: string | undefined): PrintedWounds[] {
  * The wounds written from `at` on: an amount of damage or horror, and another after "and" ("1
  * damage and 1 horror"). Read with sticky patterns, step by step, like `testsAt`.
  */
-function woundsAt(line: string, at: number): PrintedWounds | undefined {
+function woundChoicesAt(line: string, at: number): PrintedWounds[] {
+  const choices: PrintedWounds[] = [];
+  let from = at;
+  for (;;) {
+    const taken = woundsAt(line, from);
+    if (taken === undefined) return [];
+    if (taken.wounds !== undefined) choices.push(taken.wounds);
+    OR_NEXT_WOUND.lastIndex = taken.end;
+    if (!OR_NEXT_WOUND.test(line)) return choices;
+    from = OR_NEXT_WOUND.lastIndex;
+  }
+}
+
+/**
+ * The wounds of one "1 damage and 1 horror" from `at` and where it ends, or none when the text
+ * works the amount out ("…, plus 1 additional damage for each …"). A run that mixes direct and
+ * other wounds counts as direct, so it never opens the split with allies; no card prints one.
+ */
+function woundsAt(
+  line: string,
+  at: number,
+): { wounds: PrintedWounds | undefined; end: number } | undefined {
   const wounds = { damage: 0, horror: 0 };
   let direct = false;
   let from = at;
+  let end = at;
   for (;;) {
     WOUND_AMOUNT.lastIndex = from;
     const amount = WOUND_AMOUNT.exec(line);
@@ -187,12 +219,15 @@ function woundsAt(line: string, at: number): PrintedWounds | undefined {
     const kind = amount[3]?.toLowerCase() === 'horror' ? 'horror' : 'damage';
     wounds[kind] += Number(amount[1]);
     direct ||= amount[2] !== undefined;
-    AND_NEXT.lastIndex = WOUND_AMOUNT.lastIndex;
+    end = WOUND_AMOUNT.lastIndex;
+    AND_NEXT.lastIndex = end;
     if (!AND_NEXT.test(line)) break;
     from = AND_NEXT.lastIndex;
   }
   if (wounds.damage + wounds.horror === 0) return undefined;
-  return direct ? { ...wounds, direct: true } : wounds;
+  PLUS_MORE.lastIndex = end;
+  if (PLUS_MORE.test(line)) return { wounds: undefined, end };
+  return { wounds: direct ? { ...wounds, direct: true } : wounds, end };
 }
 
 /**
@@ -204,7 +239,9 @@ function revelationLines(text: string | undefined): string[] {
   const lines: string[] = [];
   let inRevelation = false;
   for (const line of plainLines(text ?? '')) {
-    inRevelation = REVELATION_LINE.test(line) || (inRevelation && BULLET_LINE.test(line));
+    inRevelation =
+      REVELATION_LINE.test(line) ||
+      (inRevelation && (BULLET_LINE.test(line) || IF_LINE.test(line)));
     if (inRevelation) lines.push(line);
   }
   return lines;

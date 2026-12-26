@@ -90,7 +90,10 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 2 }],
-    revelationWounds: [{ damage: 2, horror: 0 }],
+    revelationWounds: [
+      { damage: 2, horror: 0 },
+      { damage: 0, horror: 2 },
+    ],
   }),
   build.treachery({
     code: '54063',

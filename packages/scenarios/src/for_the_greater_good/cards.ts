@@ -541,10 +541,7 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
     code: '05226',
     name: 'Mark of the Order',
     keywords: [{ name: 'surge' }],
-    revelationWounds: [
-      { damage: 1, horror: 0 },
-      { damage: 0, horror: 1 },
-    ],
+    revelationWounds: [],
   }),
   {
     code: codes.augustLindquist,

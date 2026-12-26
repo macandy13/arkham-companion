@@ -341,6 +341,21 @@ describe('revelationWounds', () => {
       [{ damage: 1, horror: 0 }],
     ],
     ['Revelation - Each investigator at your location takes 1 horror.', [{ damage: 0, horror: 1 }]],
+    ['Revelation - Each investigator takes 1 damage.', [{ damage: 1, horror: 0 }]],
+    ['Revelation - An investigator with a Fake in their threat area takes 2 damage.', []],
+    ['Revelation - Each investigator who is cursed takes 1 horror.', []],
+    [
+      'Revelation - Test [willpower] (3). If you fail, take 2 damage or 2 horror.',
+      [
+        { damage: 2, horror: 0 },
+        { damage: 0, horror: 2 },
+      ],
+    ],
+    [
+      'Revelation - Reveal a fake token.\nIf you reveal a fake symbol, take 2 horror.',
+      [{ damage: 0, horror: 2 }],
+    ],
+    ['Revelation - Take 1 damage, plus 1 additional damage for each fake you control.', []],
     ['Revelation - Take X horror, where X is the number of cards in your hand.', []],
     ['Revelation - Take damage equal to half your alarm level.', []],
     ['Revelation - Put Fake into play in your threat area.\n[action]: Take 1 horror.', []],

@@ -283,7 +283,10 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 0, horror: 1 }],
+    revelationWounds: [
+      { damage: 0, horror: 1 },
+      { damage: 1, horror: 0 },
+    ],
   }),
   build.treachery({
     code: '05093',

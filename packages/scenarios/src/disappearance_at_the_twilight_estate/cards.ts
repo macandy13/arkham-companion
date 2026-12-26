@@ -252,7 +252,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 4 }],
-    revelationWounds: [],
+    revelationWounds: [{ damage: 0, horror: 3 }],
   }),
   build.treachery({
     code: '05108',
@@ -264,7 +264,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
-    revelationWounds: [{ damage: 2, horror: 0, direct: true }],
+    revelationWounds: [],
   }),
   // Chilling Cold is the Core Set's set, as The Gathering plays it.
   ...theGatheringCardDefs.filter((card) => card.encounterCode === sets.chillingCold),

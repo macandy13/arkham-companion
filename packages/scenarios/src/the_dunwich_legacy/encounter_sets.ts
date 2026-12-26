@@ -186,7 +186,10 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
-    revelationWounds: [],
+    revelationWounds: [
+      { damage: 1, horror: 0 },
+      { damage: 0, horror: 2 },
+    ],
   }),
   build.enemy({
     code: codes.avianThrall,

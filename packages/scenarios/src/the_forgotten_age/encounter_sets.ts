@@ -280,7 +280,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
-    revelationWounds: [{ damage: 1, horror: 0 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '04101',
@@ -292,7 +292,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
-    revelationWounds: [{ damage: 1, horror: 0 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.finalMistake,
@@ -348,7 +348,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
-    revelationWounds: [{ damage: 0, horror: 1 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '04093',

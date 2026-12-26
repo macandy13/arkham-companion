@@ -262,8 +262,11 @@ describe('ByHandPage', () => {
   });
 
   describe('with an ally', () => {
-    /** Whispering Fog, dealing 1 damage and 1 horror, drawn by Alder, who controls the fake hound (3 health, 1 sanity). */
-    const fogDrawnWithHound = () => {
+    /**
+     * Whispering Fog, dealing `wounds`, drawn by Alder, who controls the fake hound (3 health,
+     * 1 sanity).
+     */
+    const fogDrawnWithHound = (wounds: NonNullable<CardStats['revelationWounds']>) => {
       const table = PlayTable.start(
         newGame()
           .withLocation(study, blankLocation('Study'), { revealed: true })
@@ -273,7 +276,7 @@ describe('ByHandPage', () => {
             fog,
             blankTreachery('Whispering Fog', {
               byHand: true,
-              revelationWounds: [{ damage: 1, horror: 1 }],
+              revelationWounds: wounds,
             }),
             encounterDeck,
           )
@@ -285,7 +288,7 @@ describe('ByHandPage', () => {
     };
 
     it('lets the players put the damage Whispering Fog deals Alder on the fake hound', async () => {
-      const table = fogDrawnWithHound();
+      const table = fogDrawnWithHound([{ damage: 1, horror: 1 }]);
       renderFirstDecision(table);
 
       fireEvent.click(screen.getByRole('button', { name: 'Alder takes 1 damage and 1 horror' }));
@@ -299,6 +302,18 @@ describe('ByHandPage', () => {
       const [hound] = table.board.cardsIn({ kind: 'playArea', investigatorId: alder });
       expect(hound && table.board.tokensOn(hound.id)).toEqual({ damage: 1 });
       expect(table.board.decisions).toHaveLength(1);
+    });
+
+    it('puts the 2 direct damage Whispering Fog deals on Alder without asking about the hound', async () => {
+      const table = fogDrawnWithHound([{ damage: 2, horror: 0, direct: true }]);
+      renderFirstDecision(table);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Alder takes 2 direct damage' }));
+
+      expect(screen.queryByRole('dialog', { name: 'Place the damage and horror' })).toBeNull();
+      await waitFor(() =>
+        expect(table.board.investigator(alder)).toMatchObject({ damage: 2, horror: 0 }),
+      );
     });
   });
 });
