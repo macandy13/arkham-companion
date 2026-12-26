@@ -2,6 +2,9 @@ import {
   cardCode,
   encounterSetCode,
   fixed,
+  GRID_CELLS_PER_CARD,
+  type AddMapStep,
+  type CardCode,
   type CardStats,
   type EncounterSetCode,
 } from '@arkham/engine';
@@ -30,6 +33,8 @@ export const RETURN_TO_THE_CIRCLE_UNDONE_SETS = {
 /** ArkhamDB card codes of the shared Return to cards that setups name. */
 export const RETURN_TO_THE_CIRCLE_UNDONE_CODES = {
   spectralWineCellar: cardCode('54028'),
+  unstableEnergies: cardCode('54068'),
+  fromTheOtherSide: cardCode('54069'),
 } as const;
 
 const sets = RETURN_TO_THE_CIRCLE_UNDONE_SETS;
@@ -55,6 +60,40 @@ const SET_SWAPS: ReadonlyMap<EncounterSetCode, EncounterSetCode> = new Map([
 /** A base scenario's encounter sets with each one the Return to box replaces swapped for its new set. */
 export function returnToSets(sets: readonly EncounterSetCode[]): EncounterSetCode[] {
   return sets.map((set) => SET_SWAPS.get(set) ?? set);
+}
+
+/**
+ * The guide's layout sets the Wine Cellar and the Entry Hall half a card apart under the row of
+ * rooms, the cellar between the Trophy Room and the Victorian Halls. The grid has thirds of a card,
+ * so they sit a third off: the cellar at column 4, the Entry Hall at 7, under the halls at 6.
+ */
+const WINE_CELLAR_CELL = { column: 4, row: 2 * GRID_CELLS_PER_CARD };
+const ENTRY_HALL_CELL = { column: 7, row: 2 * GRID_CELLS_PER_CARD };
+
+/**
+ * The manor's map (the prologue's Spectral rooms or At Death's Doorstep's rooms) with the Wine
+ * Cellar `rooms.wineCellar` below it, as both Return to scenarios lay it out: the Entry Hall moves
+ * right to make room, and "Victorian Halls is connected to Wine Cellar" becomes a map connection,
+ * as the halls print no hourglass. The connection holds through a swap of either room for its
+ * other version, as a swap keeps the card's place.
+ */
+export function withWineCellar(
+  step: AddMapStep,
+  rooms: { victorianHalls: CardCode; entryHall: CardCode; wineCellar: CardCode },
+): AddMapStep {
+  return {
+    ...step,
+    locations: [
+      ...step.locations.map((location) =>
+        location.code === rooms.entryHall ? { ...location, at: ENTRY_HALL_CELL } : location,
+      ),
+      { code: rooms.wineCellar, at: WINE_CELLAR_CELL },
+    ],
+    connections: [
+      ...(step.connections ?? []),
+      { from: rooms.victorianHalls, to: rooms.wineCellar, oneWay: true },
+    ],
+  };
 }
 
 const build = setBuilders(sets.returnToAtDeathsDoorstep);
@@ -129,7 +168,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
   }),
   build.treachery({
-    code: '54068',
+    code: RETURN_TO_THE_CIRCLE_UNDONE_CODES.unstableEnergies,
     name: 'Unstable Energies',
     set: sets.unstableRealm,
     traits: ['Hazard', 'Spectral'],
@@ -137,7 +176,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
   }),
   build.treachery({
-    code: '54069',
+    code: RETURN_TO_THE_CIRCLE_UNDONE_CODES.fromTheOtherSide,
     name: 'From the Other Side',
     set: sets.unstableRealm,
     traits: ['Terror', 'Spectral'],

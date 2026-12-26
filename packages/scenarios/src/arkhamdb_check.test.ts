@@ -67,6 +67,7 @@ import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgot
 import { returnToTheCircleUndoneEncounterCardDefs } from './return_to_the_circle_undone/encounter_sets';
 import { returnToTwilightEstateCard } from './return_to_disappearance_at_the_twilight_estate/cards';
 import { returnToTheWitchingHourCardDefs } from './return_to_the_witching_hour/cards';
+import { returnToDeathsDoorstepCardDefs } from './return_to_at_deaths_doorstep/cards';
 import { returnToTheDoomOfEztliCardDefs } from './return_to_the_doom_of_eztli/cards';
 import { returnToTheBoundaryBeyondCardDefs } from './return_to_the_boundary_beyond/cards';
 import {
@@ -485,6 +486,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToTheCircleUndoneEncounterCardDefs,
       returnToTwilightEstateCard,
       ...returnToTheWitchingHourCardDefs,
+      ...returnToDeathsDoorstepCardDefs,
     ],
   },
   {
