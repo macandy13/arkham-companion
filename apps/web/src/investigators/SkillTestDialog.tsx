@@ -21,18 +21,18 @@ export function SkillTestDialog({
   board,
   investigator,
   skill,
-  printed = DEFAULT_DIFFICULTY,
+  startDifficulty = DEFAULT_DIFFICULTY,
   onClose,
 }: {
   board: BoardView;
   investigator: InvestigatorView;
   skill: SkillName;
   /** The difficulty the test starts at: the one the card prints, when a card asks for the test. */
-  printed?: number;
+  startDifficulty?: number;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [difficulty, setDifficulty] = useState(printed);
+  const [difficulty, setDifficulty] = useState(startDifficulty);
   const run = useSkillTest(board, investigator.id, { skill, difficulty });
 
   return (

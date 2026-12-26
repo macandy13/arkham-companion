@@ -1,3 +1,4 @@
+import { uniqueBy } from '@arkham/util';
 /**
  * Keywords the engine reacts to. Mirrors `KeywordName` in `@arkham/engine`
  * (the engine declares its own copy so it never imports `carddata`).
@@ -67,6 +68,7 @@ const TEST_WORD = /\btests?\s+/gi;
 // Sticky, so each step reads exactly where the last one ended.
 const SKILL_ICON = /\s*(?:,\s*)?(?:or\s+)?\[(willpower|intellect|combat|agility)\]/iy;
 const DIFFICULTY = /\s*\((\d+|X)\)/iy;
+const OR_NEXT = /\s*or\s+(?=\[)/iy;
 
 /**
  * The keywords of a card, read from the ArkhamDB rules text. ArkhamDB prints
@@ -126,23 +128,15 @@ export interface PrintedTest {
 
 /**
  * The skill tests the revelation of `text` asks for, in its order: one per skill named
- * ("Test [willpower] (3)", "tests [agility] (2)"), each of "[willpower] or [intellect] (4)" too,
- * as the drawer picks one. A test in another ability ("[action]: Test [intellect] (3) to discard
+ * ("Test [willpower] (3)", "tests [agility] (2)"), each of "[willpower] or [intellect] (4)" and
+ * "[willpower] (4) or [agility] (4)" too, as the drawer picks one. A test in another ability ("[action]: Test [intellect] (3) to discard
  * X") is the players' to start later, not part of the draw, so it doesn't count.
  */
 export function revelationTests(text: string | undefined): PrintedTest[] {
-  const tests: PrintedTest[] = [];
-  for (const line of revelationLines(text)) {
-    for (const found of line.matchAll(TEST_WORD)) {
-      for (const test of testsAt(line, found.index + found[0].length)) {
-        const known = tests.some(
-          ({ skill, difficulty }) => skill === test.skill && difficulty === test.difficulty,
-        );
-        if (!known) tests.push(test);
-      }
-    }
-  }
-  return tests;
+  const tests = revelationLines(text).flatMap((line) =>
+    [...line.matchAll(TEST_WORD)].flatMap((found) => testsAt(line, found.index + found[0].length)),
+  );
+  return uniqueBy(tests, ({ skill, difficulty }) => `${skill}:${difficulty ?? 'X'}`);
 }
 
 /**
@@ -162,7 +156,7 @@ function revelationLines(text: string | undefined): string[] {
 
 /**
  * The tests written from `at` on: skill icons joined by "or" or commas, then the difficulty in
- * brackets. Read step by step with sticky patterns instead of one regex with a repeated group,
+ * brackets, and again after an "or" (Kidnapped!: "[willpower] (4) or [agility] (4)"). Read step by step with sticky patterns instead of one regex with a repeated group,
  * which would backtrack on a long run of icons.
  */
 function testsAt(line: string, at: number): PrintedTest[] {
@@ -180,7 +174,9 @@ function testsAt(line: string, at: number): PrintedTest[] {
   const difficulty = DIFFICULTY.exec(line)?.[1];
   if (skills.length === 0 || difficulty === undefined) return [];
   const printed = difficulty.toUpperCase() === 'X' ? {} : { difficulty: Number(difficulty) };
-  return skills.map((skill) => ({ skill, ...printed }));
+  const tests = skills.map((skill) => ({ skill, ...printed }));
+  OR_NEXT.lastIndex = DIFFICULTY.lastIndex;
+  return OR_NEXT.test(line) ? [...tests, ...testsAt(line, OR_NEXT.lastIndex)] : tests;
 }
 
 /** The text's sentences, without markup, across its lines. */

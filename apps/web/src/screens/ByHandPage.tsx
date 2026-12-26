@@ -155,7 +155,7 @@ function UsualTests({
           board={board}
           investigator={drawer}
           skill={testing.skill}
-          {...(testing.difficulty === undefined ? {} : { printed: testing.difficulty })}
+          {...(testing.difficulty === undefined ? {} : { startDifficulty: testing.difficulty })}
           onClose={() => setTesting(undefined)}
         />
       )}

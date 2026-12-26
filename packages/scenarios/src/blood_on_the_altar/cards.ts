@@ -538,7 +538,10 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 4 }],
+    revelationTests: [
+      { skill: 'willpower', difficulty: 4 },
+      { skill: 'agility', difficulty: 4 },
+    ],
   }),
   build.treachery({
     code: codes.psychopompsSong,

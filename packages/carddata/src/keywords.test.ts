@@ -306,6 +306,13 @@ describe('revelationTests', () => {
       ],
     ],
     ['Revelation - Put Fake into play in your threat area.\n[action]: Test [intellect] (3).', []],
+    [
+      'Revelation - Test [willpower] (4) or [agility] (3).',
+      [
+        { skill: 'willpower', difficulty: 4 },
+        { skill: 'agility', difficulty: 3 },
+      ],
+    ],
     ['Revelation - Test [intellect] + [combat] (5).', []],
     ['Forced - When you leave attached location: Test [agility] (4).', []],
   ])('reads %j as %j', (text, expected) => {

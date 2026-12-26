@@ -30,7 +30,13 @@ const fogText = 'Attached location gets +2 shroud.';
  * the places it usually goes (`usualPlaces`, none by default) and the tests its revelation asks
  * for (`revelationTests`, none by default).
  */
-const fogDrawn = (usualPlaces?: UsualPlaces, revelationTests?: CardStats['revelationTests']) => {
+const fogDrawn = ({
+  usualPlaces,
+  revelationTests,
+}: {
+  usualPlaces?: UsualPlaces;
+  revelationTests?: CardStats['revelationTests'];
+} = {}) => {
   const table = PlayTable.start(
     newGame()
       .withLocation(study, blankLocation('Study'), { revealed: true })
@@ -173,7 +179,7 @@ describe('ByHandPage', () => {
     { marked: { location: true }, taps: ['Attach to a location', "Into Alder's threat area"] },
     { marked: { threatArea: false, location: false }, taps: [] },
   ])('offers $taps for Whispering Fog marked $marked', ({ marked, taps }) => {
-    renderFirstDecision(fogDrawn(marked));
+    renderFirstDecision(fogDrawn(marked === undefined ? {} : { usualPlaces: marked }));
 
     const adjust = screen.getByRole('region', { name: 'Adjust' });
     const offered = within(adjust)
@@ -184,7 +190,7 @@ describe('ByHandPage', () => {
   });
 
   it("opens Alder's agility test at the difficulty Whispering Fog prints on one tap", () => {
-    renderFirstDecision(fogDrawn(undefined, [{ skill: 'agility', difficulty: 4 }]));
+    renderFirstDecision(fogDrawn({ revelationTests: [{ skill: 'agility', difficulty: 4 }] }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Agility test (4)' }));
 
@@ -198,7 +204,7 @@ describe('ByHandPage', () => {
     ).toEqual(['agility']);
   });
 
-  it.each([
+  it.each<{ tests: CardStats['revelationTests']; taps: string[] }>([
     { tests: undefined, taps: ['Willpower test (X)'] },
     { tests: [], taps: [] },
     {
@@ -209,8 +215,8 @@ describe('ByHandPage', () => {
       taps: ['Intellect test (3)', 'Combat test (3)'],
     },
     { tests: [{ skill: 'willpower' }], taps: ['Willpower test (X)'] },
-  ] as const)('offers $taps for Whispering Fog testing $tests', ({ tests, taps }) => {
-    renderFirstDecision(fogDrawn(undefined, tests));
+  ])('offers $taps for Whispering Fog testing $tests', ({ tests, taps }) => {
+    renderFirstDecision(fogDrawn(tests === undefined ? {} : { revelationTests: tests }));
 
     const adjust = screen.getByRole('region', { name: 'Adjust' });
     const offered = within(adjust)

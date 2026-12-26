@@ -375,7 +375,7 @@ export interface CardStats {
    * for, read from its printed text when it is entered (carddata's `revelationTests`, held to
    * ArkhamDB by the scenarios' check): its by-hand page opens each one in the skill test
    * calculator with one tap. Empty for a card that tests nothing; absent, as on a card nobody read
-   * yet (a player weakness from the catalog), the page offers a test of the drawer's willpower,
+   * yet (a player weakness from the catalog, #2591), the page offers a test of the drawer's willpower,
    * which the players set to the card's.
    */
   revelationTests?: readonly RevelationTest[];
