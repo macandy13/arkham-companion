@@ -18,10 +18,10 @@ import { usePlay } from './PlayContext';
  * a text in the catalog, a row saying to do it at the table), the
  * investigator who drew it named in the kicker above, and the by-hand steps the engine accepts
  * while it waits, in the Adjust group: first a treachery's usual moves, each one tap
- * (`UsualMoves`), then Move to… (every other place; a tap discards it) and Remind, which asks where the reminder goes, since the card itself
- * leaves play once done (`byHandHolders`). Done, the brass primary, answers the
- * decision: the game places a card still where it was drawn (discarded) and goes on. Undo takes
- * back the last step, as on every decision page.
+ * (`UsualMoves`), then Move to… (every place, these too; a tap discards it) and Remind, which asks
+ * where the reminder goes, since the card itself leaves play once done (`byHandHolders`). Done,
+ * the brass primary, answers the decision: the game places a card still where it was drawn
+ * (discarded) and goes on. Undo takes back the last step, as on every decision page.
  */
 export function ByHandPage({ board, decision }: { board: BoardView; decision: DecisionView }) {
   const { t } = useTranslation();
