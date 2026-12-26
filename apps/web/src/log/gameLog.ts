@@ -529,9 +529,15 @@ function modifiedLine(t: TFunction, names: Names, { modifier }: ModifierAdded): 
   });
 }
 
-/** The encounter deck or a scenario deck shuffled; other zones shuffle only as part of a setup. */
+/**
+ * The encounter deck (a second one by its name, The Wages of Sin's Spectral deck) or a scenario deck
+ * shuffled; other zones shuffle only as part of a setup.
+ */
 function shuffledLine(t: TFunction, zone: Zone): string | undefined {
-  if (zone.kind === 'encounterDeck') return t('log.encounterDeckShuffled');
+  if (zone.kind === 'encounterDeck')
+    return zone.deck === undefined
+      ? t('log.encounterDeckShuffled')
+      : t(`encounterDecks.${zone.deck}.shuffled`);
   if (zone.kind === 'scenarioDeck')
     return t('log.scenarioDeckShuffled', { deck: t(`scenarioDecks.${zone.deck}`) });
   return undefined;

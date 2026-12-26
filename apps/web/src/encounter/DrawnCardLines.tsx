@@ -26,7 +26,13 @@ export function DrawnCardLines({
   const describePlace = (place: CardPlaceView): string => {
     switch (place.kind) {
       case 'encounterDeck':
+        return place.deck === undefined
+          ? t('encounter.place.encounterDeck')
+          : t(`encounterDecks.${place.deck}.back`);
       case 'encounterDiscard':
+        return place.deck === undefined
+          ? t('encounter.place.encounterDiscard')
+          : t(`encounterDecks.${place.deck}.discard`);
       case 'setAside':
       case 'victoryDisplay':
       case 'resolving':
