@@ -83,6 +83,7 @@ export {
   type KeyView,
   type EncounterCardView,
   type EncounterPilesView,
+  type ExploredLocationView,
   type ScenarioDeckView,
   type SecondEncounterPilesView,
   type EnemyAction,
