@@ -362,3 +362,19 @@
   padding: 0;
   list-style: none;
 }
+
+/*
+ * The Draw tab's face-down pile ends the row (DrawTab, MF.21b): the deck's card back with the cards
+ * left on its token (placed by the header's deck rules), glowing like the investigator whose turn
+ * it is while a tap turns over its next card.
+ */
+/* The dialog lies inside the header, so the header deck's size gives way to the row's. */
+#board dialog[data-dialog='encounter'] li[data-part='pile'] > button {
+  position: relative;
+  height: auto;
+  aspect-ratio: 5 / 7;
+}
+
+#board dialog[data-dialog='encounter'] li[data-part='pile'] > button:enabled {
+  box-shadow: var(--turn-glow);
+}

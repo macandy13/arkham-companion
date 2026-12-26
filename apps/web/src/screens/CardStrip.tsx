@@ -33,7 +33,8 @@ export function CardStrip({
     if (card instanceof HTMLElement)
       strip.current?.scrollBy({ left: direction * card.offsetWidth, behavior: 'smooth' });
   };
-  const overflowing = Children.count(children) > shown;
+  // toArray, not count: an absent optional item (`{after}`) is no card in the row.
+  const overflowing = Children.toArray(children).length > shown;
   return (
     <div data-strip>
       {overflowing && (
