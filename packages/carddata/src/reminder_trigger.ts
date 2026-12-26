@@ -20,6 +20,9 @@ export type CardTrigger =
   | { on: 'advanced' }
   | { on: 'explored' };
 
+/** The phases whose end a reminder can wait for; the upkeep phase's end is the round's. */
+const ENDING_PHASES = ['mythos', 'investigation', 'enemy'] as const;
+
 /** Whose turn or which investigator a timing names: "your", "each investigator's", "an" … */
 const WHOSE = String.raw`(?:your|the|each|an|each investigator's|an investigator's|that investigator's|their)`;
 
@@ -35,7 +38,8 @@ function actionOf(words: string): 'investigate' | 'fight' | 'evade' | undefined 
       ['evade', /\bevad/],
     ] as const
   ).filter(([, pattern]) => pattern.test(words));
-  return named.length === 1 ? named[0]?.[0] : undefined;
+  const [only, ...others] = named;
+  return others.length === 0 ? only?.[0] : undefined;
 }
 
 /** `{ action }` when the clause names a basic action, else nothing. */
@@ -59,7 +63,7 @@ interface Timing {
  * The timings a reminder can wait for, in the order they are tried: the first whose words match
  * the timing clause wins. A fixed moment first ("at the end of the round"), then the events the
  * engine opens a window for. An event counts only when its subject is the card itself (`SELF`:
- * "this location", "attached enemy", "it", the card's name), as a reminder on a card hears only
+ * "this location", "it", the card's name), as a reminder on a card hears only
  * that card's windows (`hears` in the engine): "after you enter this location", "after Lupine
  * Hybrid attacks", but not "after an enemy engages you" on a treachery, which only the enemy
  * hears. A timing whose words match but that the engine can't hear gives none rather than a wrong
@@ -80,10 +84,12 @@ const TIMINGS: readonly Timing[] = [
   },
   {
     words: String.raw`^(?:at the end of the (?:mythos|investigation|enemy) phase|when the (?:mythos|investigation|enemy) phase ends)`,
-    trigger: (clause) => ({
-      on: 'phaseEnds',
-      phase: /mythos/.test(clause) ? 'mythos' : /enemy/.test(clause) ? 'enemy' : 'investigation',
-    }),
+    trigger: (clause) => {
+      const phase = ENDING_PHASES.find((named) =>
+        new RegExp(String.raw`^(?:at the end of the|when the) ${named} phase`).test(clause),
+      );
+      return phase === undefined ? undefined : { on: 'phaseEnds', phase };
+    },
   },
   // Every successful exploration opens `explored`, once it ended (`ExplorationEnded`).
   {
@@ -135,17 +141,19 @@ const TIMINGS: readonly Timing[] = [
 ];
 
 /**
- * The words that name the card itself in its own text: "this location", "attached enemy", "it",
- * and its name when given.
+ * The words that name the card itself in its own text: "this location", "it", and its name when
+ * given, each a whole word ("its location" is another card's, and so is the Vault of Secrets for
+ * a card named Vault). Not "attached enemy": that is the card it is attached to, whose
+ * windows a reminder on the attachment doesn't hear.
  */
 function selfWords(name: string | undefined): string {
-  const own = String.raw`(?:this|attached) (?:location|enemy|agenda|act|card|story card)|it`;
-  if (name === undefined) return `(?:${own})`;
+  const own = String.raw`this (?:location|enemy|agenda|act|card|story card)|it`;
+  if (name === undefined) return String.raw`(?:${own})\b`;
   const escaped = name
     .toLowerCase()
     .replaceAll('’', "'")
     .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return `(?:${own}|(?:the )?${escaped})`;
+  return String.raw`(?:${own}|(?:the )?${escaped})(?![\w']| of\b)`;
 }
 
 /**
