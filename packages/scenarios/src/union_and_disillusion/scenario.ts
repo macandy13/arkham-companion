@@ -5,6 +5,7 @@ import {
   type ScenarioDefinition,
   type SetupCondition,
   type SetupStep,
+  type WhenStep,
 } from '@arkham/engine';
 import { copiesInSet } from '../card_builders';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
@@ -39,7 +40,7 @@ function when(condition: SetupCondition, ...then: SetupStep[]): SetupStep {
  * "Use Act 3 — 'Beyond the Mist (v. …)' and Act 4 — '…'": the version in place of v. IV and The
  * Broken Rite, the act deck's default for the coven.
  */
-function useActs(act3: CardCode, act4?: CardCode): SetupStep[] {
+export function useActs(act3: CardCode, act4?: CardCode): SetupStep[] {
   return [
     { kind: 'replaceDeckCard', code: codes.beyondTheMistFour, with: act3 },
     ...(act4 ? [{ kind: 'replaceDeckCard', code: codes.theBrokenRite, with: act4 } as const] : []),
@@ -59,7 +60,7 @@ const keptMementosHidden = logSays(CIRCLE_STORY.keptTheirMementosHidden);
  * - else (sided with the coven) v. IV, the deck's default, as for a standalone game.
  * Setup has no "and" (`SetupCondition`), so each "and" is a nested `when`.
  */
-const chooseActs: SetupStep = {
+export const chooseActs: WhenStep = {
   kind: 'when',
   condition: logSays(CIRCLE_STORY.sidedWithTheLodge),
   then: useActs(codes.beyondTheMistOne, codes.theBindingRite),

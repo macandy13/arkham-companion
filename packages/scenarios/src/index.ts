@@ -322,6 +322,12 @@ export {
 } from './return_to_for_the_greater_good/cards';
 export { returnToForTheGreaterGood } from './return_to_for_the_greater_good/scenario';
 export {
+  RETURN_TO_UNION_AND_DISILLUSION_CODES,
+  RETURN_TO_UNION_AND_DISILLUSION_RESOLUTIONS,
+  returnToUnionAndDisillusionCards,
+} from './return_to_union_and_disillusion/cards';
+export { returnToUnionAndDisillusion } from './return_to_union_and_disillusion/scenario';
+export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
   returnToTheDoomOfEztliCards,
