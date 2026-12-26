@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import type { CardTrigger } from '@arkham/carddata';
+import {
+  blankAgenda,
+  blankEnemy,
+  blankLocation,
+  blankTreachery,
+  boardView,
+  instanceId,
+  investigatorId,
+  newGame,
+  atLocation,
+  threatAreaOf,
+  type ReminderHolder,
+} from '@arkham/engine';
+import { holderKind, startingTrigger, type HolderKind } from './reminderTriggers';
+
+const alice = investigatorId('alice');
+const hall = instanceId('hall');
+const ghoul = instanceId('ghoul');
+const curse = instanceId('curse');
+const agenda = instanceId('agenda');
+
+/** Alice in the hall with a ghoul there, a curse in her threat area and an agenda. */
+const { state, context } = newGame()
+  .withLocation(hall, blankLocation('hall'), { revealed: true })
+  .withInvestigator(alice, { locationId: hall })
+  .withCard(ghoul, blankEnemy('ghoul'), atLocation(hall))
+  .withCard(curse, blankTreachery('curse'), threatAreaOf(alice))
+  .withAgenda(agenda, blankAgenda('agenda', null))
+  .start();
+
+describe('holderKind', () => {
+  it.each<{ name: string; holder: ReminderHolder; kind: HolderKind }>([
+    { name: 'the table', holder: 'table', kind: 'table' },
+    { name: 'alice', holder: { investigator: alice }, kind: 'investigator' },
+    { name: 'the curse in alice’s threat area', holder: { card: curse }, kind: 'threatArea' },
+    { name: 'the ghoul', holder: { card: ghoul }, kind: 'enemy' },
+    { name: 'the hall', holder: { card: hall }, kind: 'location' },
+    { name: 'the agenda', holder: { card: agenda }, kind: 'agenda' },
+  ])('takes $name for $kind', ({ holder, kind }) => {
+    expect(holderKind(boardView(context, state), holder)).toBe(kind);
+  });
+});
+
+describe('startingTrigger', () => {
+  it.each<{ kind: HolderKind; read: CardTrigger | undefined; starts: unknown }>([
+    { kind: 'threatArea', read: { on: 'turnEnds' }, starts: { on: 'turnEnds' } },
+    { kind: 'enemy', read: { on: 'attacked' }, starts: { on: 'attacked' } },
+    {
+      kind: 'location',
+      read: { on: 'tested', outcome: 'fail', action: 'investigate' },
+      starts: { on: 'tested', action: 'investigate', outcome: 'fail' },
+    },
+    { kind: 'threatArea', read: { on: 'attacked' }, starts: undefined },
+    { kind: 'location', read: undefined, starts: undefined },
+  ])('starts a reminder on $kind reading $read on $starts', ({ kind, read, starts }) => {
+    expect(startingTrigger(kind, read)).toEqual(starts);
+  });
+});

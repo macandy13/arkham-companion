@@ -11,6 +11,7 @@ import {
 import { CardDialog } from './CardDialog';
 import { ReminderList } from './CardReminders';
 import { HolderRow, RemindDialog, type HolderChoice } from './RemindAction';
+import { holderKind } from './reminderTriggers';
 import { usePlay } from './PlayContext';
 import { useBackCloses } from './useBackCloses';
 
@@ -79,6 +80,7 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
       label: name,
     })),
   ];
+  const holderOf = (key: string) => holders.find((choice) => choice.key === key)?.holder ?? 'table';
   return (
     <CardDialog
       name="reminders"
@@ -110,10 +112,10 @@ function RemindersDialog({ board, onClose }: { board: BoardView; onClose: () => 
           title={t('reminders.newTitle')}
           choices={[]}
           duringTurn={board.turn !== undefined}
-          onRemind={(text, ends) => {
+          kind={holderKind(board, holderOf(holderKey))}
+          onRemind={(text, ends, trigger) => {
             setAdding(false);
-            const on = holders.find(({ key }) => key === holderKey)?.holder ?? 'table';
-            void actions.perform(addReminder({ on, text, ends }));
+            void actions.perform(addReminder({ on: holderOf(holderKey), text, ends, trigger }));
           }}
           onCancel={() => setAdding(false)}
         >

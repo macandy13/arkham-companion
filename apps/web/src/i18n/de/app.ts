@@ -979,6 +979,45 @@ export const appTexts = {
       round: 'Bis zum Ende der Runde',
       scenario: 'Bis wir sie entfernen',
     },
+    when: 'Kommt zurück',
+    whenNone: 'Nein',
+    moreMoments: 'Weitere Zeitpunkte',
+    comesBack: 'Kommt zurück: {{moment}}',
+    moment: {
+      turnEnds: 'Zugende',
+      roundEnds: 'Rundenende',
+      turnBegins: 'Zugbeginn',
+      phaseEnds: {
+        mythos: 'Ende der Mythosphase',
+        investigation: 'Ende der Ermittlungsphase',
+        enemy: 'Ende der Gegnerphase',
+      },
+      entered: 'Betreten',
+      explored: 'Erkundung',
+      attacked: 'Greift an',
+      defeated: 'Besiegt',
+      engaged: 'Stellt',
+      evaded: 'Entkommen',
+      tested: {
+        fight: {
+          pass: 'Angriff getroffen',
+          fail: 'Angriff verfehlt',
+        },
+        evade: {
+          pass: 'Entkommen gelungen',
+          fail: 'Entkommen misslungen',
+        },
+        investigate: {
+          pass: 'Untersucht',
+          fail: 'Untersuchung misslungen',
+        },
+      },
+      cluesDiscovered: 'Hinweise entdeckt',
+      tokensPlaced: {
+        doom: 'Verderben platziert',
+      },
+      advanced: 'Rückt vor',
+    },
     endsShort: {
       turn: 'Zug',
       phase: 'Phase',

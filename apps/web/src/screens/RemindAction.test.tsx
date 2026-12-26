@@ -124,6 +124,80 @@ describe('RemindAction', () => {
   });
 });
 
+describe('RemindAction, the moment a reminder comes back at', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const enterTheCellar = '<b>Forced</b> – After you enter the Cellar: Take 1 damage.';
+
+  it('starts on Entered for the cellar’s "After you enter the Cellar", and the reminder waits for it', async () => {
+    const table = aliceInCellar({ onHerTurn: true });
+    renderRemindOn(table, enterTheCellar);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+    const entered = screen.getByRole<HTMLInputElement>('radio', { name: 'Entered' });
+    const untilRow = screen.queryByRole('group', { name: 'Until' });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+    });
+
+    expect(entered.checked).toBe(true);
+    expect(untilRow).toBeNull();
+    expect(table.board.remindersOn({ card: cellar })).toMatchObject([
+      { trigger: { on: 'entered' }, ends: 'scenario' },
+    ]);
+  });
+
+  it('keeps the reminder quiet until its end when the players pick No', async () => {
+    const table = aliceInCellar({ onHerTurn: true });
+    renderRemindOn(table, enterTheCellar);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Round' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+    });
+
+    const [reminder] = table.board.remindersOn({ card: cellar });
+    expect(reminder).toMatchObject({ ends: 'round' });
+    expect(reminder?.trigger).toBeUndefined();
+  });
+
+  it('offers a passed investigation of the cellar behind ⋯, and it stays shown once picked', async () => {
+    const table = aliceInCellar({ onHerTurn: true });
+    renderRemindOn(table, 'Smoke-filled.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+    const hiddenAtFirst = screen.queryByRole('radio', { name: 'Investigated' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'More moments' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Investigated' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'More moments' }));
+    const shownAfter = screen.queryByRole('radio', { name: 'Investigated' });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+    });
+
+    expect(hiddenAtFirst).toBeNull();
+    expect(shownAfter).not.toBeNull();
+    expect(table.board.remindersOn({ card: cellar })).toMatchObject([
+      { trigger: { on: 'tested', action: 'investigate', outcome: 'pass' } },
+    ]);
+  });
+
+  it('offers the cellar’s own moments, not an enemy’s attack', () => {
+    renderRemindOn(aliceInCellar({ onHerTurn: true }), 'Smoke-filled.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'More moments' }));
+
+    expect(screen.queryByRole('radio', { name: 'Attacks' })).toBeNull();
+    expect(screen.getByRole('radio', { name: 'Investigation failed' })).toBeDefined();
+  });
+});
+
 describe('RemindAction in a card dialog', () => {
   beforeAll(async () => {
     await initI18n('en');

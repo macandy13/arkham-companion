@@ -52,6 +52,22 @@ describe('CardReminders', () => {
     ]);
   });
 
+  it('says when a reminder comes back instead of how long it lasts', () => {
+    const table = aliceInCellar();
+    table.play(
+      addReminder({
+        on: { card: cellar },
+        text: 'Take 1 damage',
+        ends: 'scenario',
+        trigger: { on: 'entered' },
+      }),
+    );
+
+    renderRemindersOf(table);
+
+    expect(screen.getByRole('listitem').textContent).toBe('Take 1 damageComes back: Entered');
+  });
+
   it('removes "Smoke-filled" with a tap on its button', async () => {
     const table = aliceInCellar();
     table.play(addReminder({ on: { card: cellar }, text: 'Smoke-filled', ends: 'scenario' }));
