@@ -10,6 +10,7 @@ import {
   whenAdvanced,
   type CardDb,
   type CardStats,
+  type EncounterSetCode,
   type LocationSymbol,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
@@ -119,11 +120,13 @@ const behindADoor = (
 
 /**
  * An Unknown Place: a moon connected to Keziah's Room while unrevealed, so the players can't tell
- * which one is the Witch House Ruins.
+ * which one is the Witch House Ruins. Of The Secret Name's set unless `set` names another (Return
+ * to The Secret Name's four new ones).
  */
-const unknownPlace = (
+export const unknownPlace = (
   options: Pick<CardStats, 'name'> & {
     code: string;
+    set?: EncounterSetCode;
     shroud: number;
     cluesPerInvestigator: number;
     traits: readonly string[];
