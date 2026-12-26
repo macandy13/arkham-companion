@@ -723,20 +723,32 @@ describe("where Return to Before the Black Throne's Cosmos locations may connect
   /**
    * Alice at the Cosmic Ingress in cell (1, 1), with empty space left of it in (0, 1) and above it
    * in (1, 0); the revealed Hideous Palace in (0, 2), the leftmost location; The Black Throne
-   * revealed in `throneAt` when named. The drawn card prints `instruction`.
+   * revealed in `throneAt` and the revealed Court in `courtAt` when named. The drawn card prints
+   * `instruction`.
    */
-  function positionsFor(instruction: CosmosInstruction, throneAt?: GridCell): string[] {
+  function positionsFor(
+    instruction: CosmosInstruction,
+    { throneAt, courtAt }: { throneAt?: GridCell; courtAt?: GridCell } = {},
+  ): string[] {
+    const court = instanceId('court_of_the_great_old_ones');
     const drawn = instanceId('drawn_location');
     const throne = instanceId('the_black_throne');
     const builder = aliceAtIngress({ clues: 1, ingressAt: at(1, 1) })
       .withLocation(palace, blankLocation('hideous_palace'), { revealed: true, at: at(0, 2) })
       .withCard(drawn, cosmosLocation('drawn_location', instruction), cosmos);
-    const { context, state: initial } = (
+    const withThrone =
       throneAt === undefined
         ? builder
         : builder.withLocation(throne, blankLocation('the_black_throne'), {
             revealed: true,
             at: throneAt,
+          });
+    const { context, state: initial } = (
+      courtAt === undefined
+        ? withThrone
+        : withThrone.withLocation(court, blankLocation('court_of_the_great_old_ones'), {
+            revealed: true,
+            at: courtAt,
           })
     ).start();
     const state = [at(0, 1), at(1, 0)].reduce(
@@ -765,7 +777,7 @@ describe("where Return to Before the Black Throne's Cosmos locations may connect
     ]);
   });
 
-  it.each<{ throne: string; throneAt?: GridCell; positions: string[] }>([
+  it.each<{ throne: string; throneAt?: GridCell; courtAt?: GridCell; positions: string[] }>([
     {
       throne: 'three cards right of the Ingress',
       throneAt: at(4, 1),
@@ -775,6 +787,12 @@ describe("where Return to Before the Black Throne's Cosmos locations may connect
       throne: 'two cards right of and two below the Ingress, as near to both sides',
       throneAt: at(3, 3),
       positions: ['cosmic_ingress right', 'cosmic_ingress below'],
+    },
+    {
+      throne: 'three cards right of the Ingress, the Court taking the cell right of it, so nowhere',
+      throneAt: at(4, 1),
+      courtAt: at(2, 1),
+      positions: [],
     },
     {
       throne: 'not on the map',
@@ -787,9 +805,12 @@ describe("where Return to Before the Black Throne's Cosmos locations may connect
     },
   ])(
     'lets Interstellar Abyss connect on the side of the Ingress nearest to The Black Throne, $throne',
-    ({ throneAt, positions }) => {
+    ({ throneAt, courtAt, positions }) => {
       expect(
-        positionsFor({ connect: { nearestTo: cardCode('the_black_throne') } }, throneAt),
+        positionsFor(
+          { connect: { nearestTo: cardCode('the_black_throne') } },
+          { throneAt, courtAt },
+        ),
       ).toEqual(positions);
     },
   );
