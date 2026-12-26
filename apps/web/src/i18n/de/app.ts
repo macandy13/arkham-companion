@@ -173,6 +173,11 @@ export const appTexts = {
     reminderRemoved: 'Erinnerung entfernt: {{text}}',
     blankReminder: 'leerer Textkasten',
     playerCardAttached: '{{card}} an {{host}} angehängt',
+    assetPutIntoPlay: '{{card}} kommt bei {{investigator}} ins Spiel',
+    assetDefeated: {
+      damage: '{{card}} ist durch Schaden besiegt',
+      horror: '{{card}} ist durch Horror besiegt',
+    },
     revelationCancelled: '{{investigator}} verhindert die Enthüllung von {{card}}',
     cardAction: '{{investigator}} nutzt {{card}}',
     reaction: '{{investigator}} nutzt die Reaktion von {{card}}',
