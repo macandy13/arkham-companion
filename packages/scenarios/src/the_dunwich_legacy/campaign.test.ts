@@ -15,6 +15,7 @@ import { DUNWICH_STORY_CARD_CODES } from './story_cards';
 const extracurricularActivity = scenarioId('extracurricular-activity');
 const theHouseAlwaysWins = scenarioId('the-house-always-wins');
 const theMiskatonicMuseum = scenarioId('the-miskatonic-museum');
+const theEssexCountyExpress = scenarioId('the-essex-county-express');
 
 /** A new Dunwich campaign of roland and daisy, before the prologue. */
 function newCampaign(): CampaignLog {
@@ -60,7 +61,7 @@ function played(log: CampaignLog, ending: { unconsciousForSeveralHours: boolean 
 }
 
 describe('The Dunwich Legacy campaign definition', () => {
-  it('plays Extracurricular Activity, then The House Always Wins, then The Miskatonic Museum', () => {
+  it('plays Extracurricular Activity, The House Always Wins, The Miskatonic Museum, then The Essex County Express', () => {
     const start = campaign.compileStart(theDunwichLegacy, {
       campaignId: campaignId('dunwich_legacy'),
       difficulty: 'standard',
@@ -71,6 +72,7 @@ describe('The Dunwich Legacy campaign definition', () => {
       'extracurricular-activity',
       'the-house-always-wins',
       'the-miskatonic-museum',
+      'the-essex-county-express',
     ]);
   });
 
@@ -99,11 +101,21 @@ describe('The Dunwich Legacy prologue', () => {
   it.each([
     {
       pick: 'Professor Rice' as const,
-      order: [extracurricularActivity, theHouseAlwaysWins, theMiskatonicMuseum],
+      order: [
+        extracurricularActivity,
+        theHouseAlwaysWins,
+        theMiskatonicMuseum,
+        theEssexCountyExpress,
+      ],
     },
     {
       pick: 'Dr. Morgan' as const,
-      order: [theHouseAlwaysWins, extracurricularActivity, theMiskatonicMuseum],
+      order: [
+        theHouseAlwaysWins,
+        extracurricularActivity,
+        theMiskatonicMuseum,
+        theEssexCountyExpress,
+      ],
     },
   ])(
     'plays the scenarios in the order $order once the players look for $pick first',

@@ -29,11 +29,43 @@ export const theDunwichLegacyTexts = {
         },
       },
     },
+    theEssexCountyExpress: {
+      resolution: {
+        necronomicon: {
+          question:
+            'Hatte ein besiegter Ermittler Das Necronomicon (Übersetzung von Olaus Wormius) in seinem Deck?',
+          yes: 'Ja: Das Necronomicon wurde gestohlen',
+          no: 'Nein',
+          removeFromDeck:
+            'Das Necronomicon (Übersetzung von Olaus Wormius) muss aus dem Deck dieses Ermittlers entfernt werden.',
+        },
+        henryArmitage: {
+          question: 'Hatte ein besiegter Ermittler Dr. Henry Armitage in seinem Deck?',
+          yes: 'Ja: Dr. Henry Armitage wurde entführt',
+          no: 'Nein',
+          removeFromDeck: 'Dr. Henry Armitage muss aus dem Deck dieses Ermittlers entfernt werden.',
+        },
+        francisMorgan: {
+          question: 'Hatte ein besiegter Ermittler Dr. Francis Morgan in seinem Deck?',
+          yes: 'Ja: Dr. Francis Morgan wurde entführt',
+          no: 'Nein',
+          removeFromDeck: 'Dr. Francis Morgan muss aus dem Deck dieses Ermittlers entfernt werden.',
+        },
+        warrenRice: {
+          question: 'Hatte ein besiegter Ermittler Professor Warren Rice in seinem Deck?',
+          yes: 'Ja: Professor Warren Rice wurde entführt',
+          no: 'Nein',
+          removeFromDeck:
+            'Professor Warren Rice muss aus dem Deck dieses Ermittlers entfernt werden.',
+        },
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Aktivitäten außerhalb des Lehrplans',
     theHouseAlwaysWins: 'Das Haus gewinnt immer',
     theMiskatonicMuseum: 'Das Miskatonic-Museum',
+    theEssexCountyExpress: 'Der Essex-County-Express',
   },
   campaigns: { theDunwichLegacy: 'Das Vermächtnis von Dunwich' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -64,6 +96,8 @@ export const theDunwichLegacyTexts = {
       failedToRecoverTheNecronomicon: { yes: 'Ihr konntet das Necronomicon nicht zurückholen.' },
       destroyedTheNecronomicon: { yes: 'Ihr habt das Necronomicon zerstört.' },
       tookCustodyOfTheNecronomicon: { yes: 'Ihr habt das Necronomicon an euch genommen.' },
+      necronomiconWasStolen: { yes: 'Das Necronomicon wurde gestohlen.' },
+      investigatorsWereDelayed: { yes: 'Ihr wurdet auf dem Weg nach Dunwich aufgehalten.' },
       naomiHasTheInvestigatorsBack: { yes: 'Naomi steht hinter euch.' },
     },
   },
