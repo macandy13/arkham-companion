@@ -301,17 +301,29 @@
   display: contents;
 }
 
+/*
+ * The button keeps the touch target's size where that is larger than the pile, so the pile is
+ * centred in it as a square of its own: laid out against the button's box, its lowest token would
+ * drop to the taller button's foot and the pile come apart.
+ */
 #board > header [data-part='chaos-bag-button'] {
   --bag-size: var(--loose-token-size);
   position: relative;
-  display: block;
+  display: grid;
+  place-items: center;
   width: var(--bag-size);
-  min-width: 0;
   height: var(--bag-size);
   padding: 0;
   border: none;
   background: none;
   cursor: pointer;
+}
+
+#board > header [data-part='bag-stack'] {
+  position: relative;
+  display: block;
+  width: var(--bag-size);
+  height: var(--bag-size);
 }
 
 #board > header [data-part='bag-stack'] > [data-chaos-face] {

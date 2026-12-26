@@ -1180,8 +1180,11 @@
     height: var(--compact-pool-token-size);
   }
 
+  /* A placeholder like the tokens: the touch target would stretch the pool's rows. */
   #board:not([data-view='cards']) > header [data-part='chaos-bag-button'] {
     --bag-size: var(--compact-pool-token-size);
+    min-width: 0;
+    min-height: 0;
   }
 
   /* Too small for a count there: the bag's dialog shows it. */
