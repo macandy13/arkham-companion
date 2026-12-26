@@ -540,19 +540,9 @@ fieldset[data-choices] > :is(label, div):has(:focus-visible) {
   outline: var(--focus-ring-width) solid var(--color-accent);
 }
 
-fieldset[data-choices] input[type='radio'] {
-  width: var(--form-mark-size);
-  height: var(--form-mark-size);
-  margin: 0;
-  border: var(--border-width-line) solid var(--color-ink-muted);
-  border-radius: var(--radius-round);
-  background: none;
-  appearance: none;
-}
-
-fieldset[data-choices] input[type='radio']:checked {
-  border-color: var(--color-ink);
-  background: radial-gradient(var(--color-ink) 45%, transparent 50%);
+/* Its radio is Settings' ruled one (data-ruled), quieter until picked. */
+fieldset[data-choices] input[type='radio']:not(:checked) {
+  border-color: var(--color-ink-muted);
 }
 
 /* A row without a key of its own takes no room for one: the mark already shows the pick. */
@@ -697,7 +687,7 @@ fieldset[data-ruled] > label:last-child {
   border-bottom: 0;
 }
 
-fieldset[data-ruled] input[type='radio'] {
+:is(fieldset[data-ruled], fieldset[data-choices]) input[type='radio'] {
   flex: none;
   width: var(--form-mark-size);
   height: var(--form-mark-size);
@@ -708,7 +698,7 @@ fieldset[data-ruled] input[type='radio'] {
   appearance: none;
 }
 
-fieldset[data-ruled] input[type='radio']:checked {
+:is(fieldset[data-ruled], fieldset[data-choices]) input[type='radio']:checked {
   background: radial-gradient(var(--color-ink) 45%, transparent 50%);
 }
 

@@ -114,17 +114,17 @@
   text-decoration: line-through;
 }
 
-/*
- * What the app already did (an advancing card's back, ReverseSidePage, the upkeep's resource): its
- * box filled in ink with the tick in paper, printed rather than written, so it reads apart from the
- * players' own ticks and can't be unticked; read, not struck through.
- */
 /* A short list read at a glance, its lines close together, so the jobs under it stay in view. */
 #app fieldset[data-tasks] > label[data-done] {
   min-height: 0;
   cursor: default;
 }
 
+/*
+ * What the app already did (an advancing card's back, ReverseSidePage, the upkeep's resource): its
+ * box filled in ink with the tick in paper, printed rather than written, so it reads apart from the
+ * players' own ticks and can't be unticked; read, not struck through.
+ */
 #app fieldset[data-tasks] > label[data-done]::before {
   border-color: var(--color-ink-muted);
   background: var(--color-ink-muted);
