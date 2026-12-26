@@ -259,11 +259,16 @@ function useToldStep(
   // Worked out while rendering rather than in an effect, so the page shows with the step's board.
   // A step that answers a decision keeps what the step before it told and adds its own, as the
   // players read the pages only once the questions are answered; any other step starts afresh, so
-  // the pages never tell two steps and Undo takes back the step they tell. A decision whose page
-  // told the changes (a card's back) drops them once answered, so none is told twice.
+  // the pages never tell two moments. Undo back to an open question tells the asking step again
+  // once it is answered anew; any other Undo drops what was told. A decision whose page told the
+  // changes (a card's back) drops them once answered, so none is told twice.
   if (held !== answering) setAnswering(held);
   if (changesTold !== answeringTold) setAnsweringTold(changesTold);
-  if (length !== seen) {
+  if (length < seen && held) {
+    setSeen(length);
+    setShown(changes);
+    setKept(notices);
+  } else if (length !== seen) {
     setSeen(length);
     const grew = length > seen;
     const keepsChanges = grew && answering && !answeringTold;

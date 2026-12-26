@@ -183,6 +183,38 @@ describe('StepPages', () => {
       ]);
     });
 
+    it('tells the asking step again once its question, back after Undo, is answered anew', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true }));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      table.undo();
+      rerender(pagesFor(table, { held: true }));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      expect(doneRows()).toEqual([
+        'Roland Banks gains 1 resource (upkeep phase)',
+        '1 doom on What Lurks Below (mythos phase)',
+      ]);
+    });
+
+    it('closes the whole moment, the step and its answer, on Done', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true }));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
     it("keeps the step's jobs at the table through answering its question", () => {
       const table = beforeUpkeep();
       const rolandsDraw: SkippedEffect[] = [
