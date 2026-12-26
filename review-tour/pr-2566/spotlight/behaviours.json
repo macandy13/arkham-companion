@@ -1,5 +1,5 @@
 {
-  "head": "f709d1db8799b46e3f070c251422ef01dab87c8a",
+  "head": "27c9b9daf09bf4cfcbb6ffa27eb78f4ac582274c",
   "behaviours": [
     {
       "texts": [
@@ -16,12 +16,12 @@
         "Mental trauma",
         "Cancel"
       ],
-      "test": "campaign_adjust.spec.ts › adjust an investigator on the campaign log page",
+      "test": "campaign_screen.spec.ts › the Adjust dialog of an investigator's column, with 1 experience earned",
       "tablet": {
-        "after": "after-spotlight-a719d8e2a552c8d94601-3cef23a34102c5c9eadc-0-14.png"
+        "after": "after-spotlight-49bb6ba9b4750975e822-d283d2305f3ab0295672-0-14.png"
       },
       "phone": {
-        "after": "after-spotlight-phone-a719d8e2a552c8d94601-6b053ed8398504858161-0-13.png"
+        "after": "after-spotlight-phone-49bb6ba9b4750975e822-015963db5cbfefbf40e8-0-13.png"
       }
     },
     {
