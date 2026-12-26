@@ -34,12 +34,11 @@ describe('CardZoom', () => {
 
     const zoom = within(screen.getByRole('dialog', { name: 'plain_curse' }));
     expect(zoom.getByRole('heading', { name: 'plain_curse' })).toBeTruthy();
-    expect(zoom.getByText('Treachery')).toBeTruthy();
-    expect(zoom.getByText('Curse. Omen.')).toBeTruthy();
+    expect(zoom.getByText('Treachery · Curse. Omen.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Turn it over' })).toBeNull();
   });
 
-  it("draws a treachery's front as its card, its art shown once the picture has loaded", () => {
+  it("shows a treachery's picture upright once it has loaded, its ArkhamDB page linked under its text", () => {
     const picturedCurse: CardFaceView = {
       id: instanceId('pictured_curse'),
       code: cardCode('pictured_curse'),
@@ -49,18 +48,18 @@ describe('CardZoom', () => {
       image: cardImagePath('/bundles/cards/curse_front.png'),
     };
     render(<CardZoom card={picturedCurse} onClose={() => {}} />);
-    // The card and its art are drawings without roles to find them by.
-    const card = screen.getByRole('dialog').querySelector('svg[data-card="treachery"]');
-    const art = card?.querySelector('image');
-    if (!card || !art) throw new Error('the curse is drawn without its art');
-    const shownBeforeLoad = card.hasAttribute('data-picture');
+    const zoom = within(screen.getByRole('dialog', { name: 'pictured_curse' }));
+    const front = zoom.getByRole('img', { name: 'The front of pictured_curse' });
+    const shownBeforeLoad = front.closest('figure')?.hasAttribute('data-picture');
 
-    fireEvent.load(art);
+    fireEvent.load(front);
 
     expect(shownBeforeLoad).toBe(false);
-    expect(card.getAttribute('data-picture')).toBe('shown');
-    expect(art.getAttribute('href')).toBe('https://arkhamdb.com/bundles/cards/curse_front.png');
-    expect(screen.getByText('Curse.')).toBeTruthy();
+    expect(front.closest('figure')?.getAttribute('data-picture')).toBe('shown');
+    expect(front.getAttribute('src')).toBe('https://arkhamdb.com/bundles/cards/curse_front.png');
+    expect(zoom.getByRole('link', { name: 'Open on ArkhamDB' }).getAttribute('href')).toBe(
+      'https://arkhamdb.com/card/pictured_curse',
+    );
   });
 
   it('turns over to the picture of the back, which shows once it has loaded', () => {
@@ -78,11 +77,11 @@ describe('CardZoom', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Turn it over' }));
 
     const back = screen.getByRole('img', { name: 'The back of two_sided_curse' });
-    const shownBeforeLoad = back.closest('article')?.hasAttribute('data-picture');
+    const shownBeforeLoad = back.closest('figure')?.hasAttribute('data-picture');
     fireEvent.load(back);
     expect(back.getAttribute('src')).toBe('https://arkhamdb.com/bundles/cards/curse_back.png');
     expect(shownBeforeLoad).toBe(false);
-    expect(back.closest('article')?.getAttribute('data-picture')).toBe('shown');
+    expect(back.closest('figure')?.getAttribute('data-picture')).toBe('shown');
     expect(screen.getByRole('button', { name: 'Turn it back' })).toBeTruthy();
   });
 
@@ -117,7 +116,7 @@ describe('CardZoom', () => {
       expect(zoom.queryByText('Front words.')).toBeNull();
     });
 
-    it("prints a treachery's game text on its drawn card under the traits", () => {
+    it("prints a treachery's game text as plain text under its type and traits", () => {
       const fogOfWords: CardFaceView = {
         id: instanceId('fog_of_words'),
         code: cardCode('fog_of_words'),
@@ -133,8 +132,11 @@ describe('CardZoom', () => {
         </CardTextsContext.Provider>,
       );
 
-      const card = screen.getByRole('dialog').querySelector('svg[data-card="treachery"]');
-      expect(card?.querySelector('[data-part="text"]')?.textContent).toBe('Revelation words.');
+      const zoom = within(screen.getByRole('dialog', { name: 'fog_of_words' }));
+      expect(zoom.getAllByRole('paragraph').map((line) => line.textContent)).toEqual([
+        'Treachery · Hazard.',
+        'Revelation words.',
+      ]);
     });
   });
 

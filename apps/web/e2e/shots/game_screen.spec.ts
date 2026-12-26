@@ -958,6 +958,24 @@ test('The Barrier opened as a full card, its picture over our drawing', async ({
   await expect(face.locator('img')).toBeVisible();
 });
 
+test('On a phone the expanded Barrier opens full screen to read from a tap', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  test.skip(!isMobile, 'On a tablet the act opens its details, which show it whole.');
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const act = page.getByRole('region', { name: 'Act' });
+  await act.getByRole('button', { name: 'The Barrier' }).click();
+
+  await act.getByRole('button', { name: 'The Barrier', exact: true }).click();
+
+  const zoom = page.getByRole('dialog', { name: 'The Barrier' });
+  const face = zoom.locator('figure[data-card="act"]');
+  pictureOf(face);
+  await expect(face).toHaveAttribute('data-picture', 'shown');
+});
+
 test('The Barrier’s details show its picture whole, and a tap turns it over in place', async ({
   page,
   pictureOf,

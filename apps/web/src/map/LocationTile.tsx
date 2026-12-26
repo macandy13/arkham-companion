@@ -103,7 +103,9 @@ export type TilePiece =
  * dragged) is no tap. Without `onOpen` (the card in the location details and the location mode) it
  * has no details button. With `onDoubleTap` a double tap on the tile calls it with the tile instead
  * (`useDoubleTap`, the bubble of its tokens), so a single tap opens the details only once no second
- * one came.
+ * one came. `onRead`, in place of `onOpen` where the tile is the location's card (the phone's
+ * location mode), is what a single tap does there: it opens the card full screen to read. It has
+ * no button, since the text sheet under the art already prints the card's text for the keyboard.
  */
 export function LocationTile({
   location,
@@ -117,6 +119,7 @@ export function LocationTile({
   page,
   dragOf,
   onOpen,
+  onRead,
   onDoubleTap,
   pickable = false,
   x,
@@ -150,6 +153,7 @@ export function LocationTile({
   turnOrder: TurnOrder;
   dragOf: (piece: TilePiece) => DragHandlers | undefined;
   onOpen?: () => void;
+  onRead?: () => void;
   onDoubleTap?: (tile: SVGGElement) => void;
   /** Lit as a location the players may pick now (`MapBoard`'s `pickable`). */
   pickable?: boolean;
@@ -174,7 +178,8 @@ export function LocationTile({
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
   const pressedAt = useRef<Point>(undefined);
-  const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onOpen);
+  const onTap = onOpen ?? onRead;
+  const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onTap);
   const onPointerDown = (event: PointerEvent<SVGGElement>) => {
     pressedAt.current = { x: event.clientX, y: event.clientY };
   };
@@ -183,7 +188,7 @@ export function LocationTile({
     pressedAt.current = undefined;
     if (from && !isTap(from, { x: event.clientX, y: event.clientY })) return;
     if (onDoubleTap) tap(event);
-    else onOpen?.();
+    else onTap?.();
   };
 
   return (
@@ -196,8 +201,8 @@ export function LocationTile({
       data-picture={picture?.shown ? 'shown' : undefined}
       data-pickable={pickable || undefined}
       transform={`translate(${x} ${y})`}
-      onPointerDown={onOpen || onDoubleTap ? onPointerDown : undefined}
-      onClick={onOpen || onDoubleTap ? onClick : undefined}
+      onPointerDown={onTap || onDoubleTap ? onPointerDown : undefined}
+      onClick={onTap || onDoubleTap ? onClick : undefined}
     >
       <AttachedStrips
         cards={attached}
@@ -541,12 +546,12 @@ export interface StripActions {
 
 /**
  * How many strips the cards attached to a location take (`AttachedStrips`): one per card in the
- * phone's location mode (with `actions`), where the card has room below it, and two more for the +,
- * so a finger finds it; on the map at most `MAP_STRIPS`, so they fit the gap above the next row,
+ * phone's location mode (with `actions`), where the card has room below it, and one more for the +,
+ * since a finger finds a + as tall as the strips it already taps; on the map at most `MAP_STRIPS`, so they fit the gap above the next row,
  * the cards past the first folding into the second.
  */
 export function attachedStripCount(cards: number, actions?: StripActions): number {
-  if (actions) return cards + (actions.onAttach ? 2 : 0);
+  if (actions) return cards + (actions.onAttach ? 1 : 0);
   return Math.min(cards, MAP_STRIPS);
 }
 

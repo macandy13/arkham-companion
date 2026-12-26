@@ -5,6 +5,7 @@ import { HeaderPile, type PileProps } from '../encounter/EncounterPiles';
 import { CardActions, cardActionsOn } from './ActionRow';
 import { Token } from './Token';
 import type { HeaderCardKind } from './useDetailView';
+import { CardZoom } from './CardZoom';
 import { HeaderSlot, HeaderCard, BookDetails } from './HeaderSlot';
 import { useAdvanceByHand } from './AdvanceByHand';
 
@@ -17,7 +18,8 @@ import { useAdvanceByHand } from './AdvanceByHand';
  * It takes doom dropped on it: from the token pool (`TokenPool`), or moved off a location. The
  * cards in play next to the agenda deck (Tough Crowd) are fanned beside it (`HeaderPile`). Its
  * full card offers Advance in its Adjust group (`useAdvanceByHand`): to the next agenda, another
- * one or back, as a card says. A further agenda deck (Black Stars Rise) names its number in the
+ * one or back, as a card says. Shown `full` (the phone's expanded header), a tap on the card opens
+ * it full screen to read (`CardZoom`, MF.5d); otherwise it opens its details. A further agenda deck (Black Stars Rise) names its number in the
  * label; the cards next to the agenda deck lie beside the first deck's agenda.
  */
 export function AgendaStatus({
@@ -71,7 +73,8 @@ export function AgendaStatus({
         image={agenda.image}
         set={agenda.encounterSet}
         threshold={agenda.threshold}
-        onOpen={full ? undefined : () => setZoomed(true)}
+        whole={full}
+        onOpen={() => setZoomed(true)}
         tokens={{ card: agenda.id, held: board.tokensOn(agenda.id), usual: ['doom'] }}
       >
         {doomToken}
@@ -85,6 +88,7 @@ export function AgendaStatus({
           {byHand.group()}
         </footer>
       )}
+      {zoomed && full && <CardZoom card={board.cardFace(agenda.id)} onClose={close} />}
       {zoomed && !full && (
         <BookDetails
           kind="agenda"
