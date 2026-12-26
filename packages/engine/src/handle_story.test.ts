@@ -138,6 +138,7 @@ describe('WriteNote', () => {
       type: 'NoteWritten',
       text: 'The reward question came twice',
     });
+    expect(table.state.pending.map((decision) => decision.id)).toEqual(['pick_reward']);
   });
 
   it('writes a note after the scenario ended', () => {

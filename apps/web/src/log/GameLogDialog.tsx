@@ -53,7 +53,7 @@ export function GameLogDialog({
   reliance?: Reliance;
   onRelianceChange?: (reliance: Reliance) => void;
   onGoBack?: (stepId: string) => void;
-  /** Without it the log only reads, as for a game that has ended. */
+  /** Without it the log only reads. */
   writing?: LogEntryWriting;
   onClose: () => void;
 }) {
