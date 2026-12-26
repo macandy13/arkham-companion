@@ -1,0 +1,15 @@
+<!-- screencasts:start -->
+
+_The goldens this PR changes, as of 2707d69, from the PR preview workflow; updated on every push that changes `apps/web`._
+
+## Screenshots
+
+### Frozen in Fear s details with its Move to menu 56828 lay out of the game beneath the act or agenda
+
+<table>
+<tr><th></th><th>Desktop</th><th>Phone</th></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2636/screencasts/frozen-in-fear-s-details-with-its-move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda-desktop-before.png?v=2707d69" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2636/screencasts/frozen-in-fear-s-details-with-its-move-to-menu-56828-lay-out-of-the-game-beneath-the-act-or-agenda-phone-before.png?v=2707d69" alt="Phone before" width="180"></td></tr>
+<tr><th>After</th><td>Removed</td><td>Removed</td></tr>
+</table>
+
+<!-- screencasts:end -->
