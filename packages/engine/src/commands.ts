@@ -340,14 +340,21 @@ export interface RemoveEmptySpace {
  * is discarded, and the location goes to `to` (out of the game unless given; set aside for one a
  * scenario brings back), losing its tokens and attachments as any card leaving play does. Enemies
  * that end next to an investigator engage them. `moveTo` must be another location in play.
- * Produces the investigators' moves, a `CardMoved` per card there, the location's `CardMoved` with
- * what leaving play brings, then any engagement.
+ * Without `moveTo`, the card leaves nobody anywhere to go: each investigator there is defeated
+ * and each enemy there discarded with the other cards ("Each investigator at that location is
+ * defeated. Each enemy and asset at that location is discarded", The Essex County Express). With
+ * `victory`, a cleared location (`isCleared`) goes to the victory display instead ("or place it
+ * in the victory display if it has Victory X and no clues on it"; like the scenario's end, `isCleared`
+ * also counts Vengeance, which no location removed this way prints). Produces the investigators'
+ * moves or defeats, a `CardMoved` per card there, the location's `CardMoved` with what leaving
+ * play brings, then any engagement.
  */
 export interface RemoveLocation {
   type: 'RemoveLocation';
   locationId: InstanceId;
-  moveTo: InstanceId;
+  moveTo?: InstanceId;
   to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'>;
+  victory?: true;
 }
 
 /**

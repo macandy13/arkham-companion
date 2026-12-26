@@ -48,7 +48,9 @@ import { createMap, layoutOf, locationAtCell, sameCell, type Edge, type GridCell
 import { CommandRejected } from './rejection';
 import type { MapId } from './ids';
 import type { CardInstance, GameState } from './state';
-import { atLocation, attachedTo, outOfGame } from './zone';
+import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
+import { isCleared } from './victory';
+import { investigatorLeavesEvents } from './elimination';
 
 /** `AddConnection`: validates the map and both ends, and rejects an edge that already exists. */
 export function handleAddConnection(
@@ -201,7 +203,9 @@ function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance)
  * at the location (a story asset) is discarded, as each card that removes a location says. Then
  * the location leaves play as any card does (RR "Leaves Play"): its attachments are discarded and
  * its tokens returned. Engagement waits until everything has moved, so each enemy engages by the
- * rules once.
+ * rules once. Without `moveTo` nobody moves: each active investigator there is defeated by the
+ * card and every enemy there discarded with the other cards; with `victory` a cleared location
+ * (`isCleared`, judged before those defeats) goes to the victory display.
  */
 export function handleRemoveLocation(
   ctx: EngineContext,
@@ -209,9 +213,13 @@ export function handleRemoveLocation(
   cmd: RemoveLocation,
 ): Event[] {
   const location = requireLocationInPlay(state, cmd.locationId);
-  const destination = requireLocationInPlay(state, cmd.moveTo);
-  if (destination.id === location.id)
+  const destination =
+    cmd.moveTo === undefined ? undefined : requireLocationInPlay(state, cmd.moveTo);
+  if (destination?.id === location.id)
     throw new CommandRejected({ code: 'removedLocationIsDestination', locationId: location.id });
+  // Decided before anyone is defeated there: a defeated investigator's clues land on their
+  // location (RR "Elimination"), which would otherwise keep a cleared location out of the display.
+  const goesTo = cmd.victory && isCleared(ctx, location) ? victoryDisplay : (cmd.to ?? outOfGame);
   const events: Event[] = [];
   let current = state;
   const play = (more: readonly Event[]) => {
@@ -221,19 +229,26 @@ export function handleRemoveLocation(
   for (const { id, status, locationId } of state.investigators)
     if (status === 'active' && locationId === location.id)
       play(
-        investigatorMoveEvents(ctx, current, {
-          type: 'MoveInvestigator',
-          investigatorId: id,
-          to: destination.id,
-          ignoreConnections: true,
-          avoidEngagement: true,
-          paidAtTable: true,
-        }),
+        destination === undefined
+          ? investigatorLeavesEvents(ctx, current, activeInvestigator(current, id), {
+              type: 'InvestigatorDefeated',
+              investigatorId: id,
+              cause: 'cardEffect',
+            })
+          : investigatorMoveEvents(ctx, current, {
+              type: 'MoveInvestigator',
+              investigatorId: id,
+              to: destination.id,
+              ignoreConnections: true,
+              avoidEngagement: true,
+              paidAtTable: true,
+            }),
       );
   play(
     cardsInZone(current, atLocation(location.id)).flatMap((cardId) => {
       const card = requireCard(current.cards, cardId);
       if (
+        destination === undefined ||
         cardStats(ctx.cards, card.code).typeCode !== 'enemy' ||
         isClosedToEnemy(ctx, current, card, requireCard(current.cards, destination.id))
       )
@@ -247,7 +262,7 @@ export function handleRemoveLocation(
       discardEncounterCard(ctx, current, attachedId),
     ),
     ...clearTokensEvents(removed),
-    moveCardEvent(removed, cmd.to ?? outOfGame),
+    moveCardEvent(removed, goesTo),
   ]);
   return [...events, ...readyEnemyEngagements(ctx, current)];
 }

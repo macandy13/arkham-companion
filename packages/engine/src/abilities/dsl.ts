@@ -575,6 +575,20 @@ export function nearestToIt(filter: CardFilter): PickedCard {
 }
 
 /**
+ * "The leftmost location" (`PickMeasure` `column`): of the locations in play, the one farthest
+ * left in its map's book layout; the lead investigator picks between locations in one column.
+ * Written `removeLocationOutright(leftmostLocation())` (The Essex County Express agendas).
+ */
+export function leftmostLocation(): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location' }),
+    best: { measure: { kind: 'column' }, extreme: 'fewest' },
+    chooser: 'lead',
+  };
+}
+
+/**
  * "The location with the most clues and without a copy of [this card] attached": the lead
  * investigator picks among those with as many (`Selector`).
  */
@@ -1654,6 +1668,19 @@ export function advanceAct(): Advance & AbilityEffect {
  */
 export function advanceAgenda(): AbilityEffect {
   return { type: 'Advance', deck: 'agenda' };
+}
+
+/**
+ * "Remove the leftmost location from the game (or place it in the victory display if it has
+ * Victory X and no clues on it). Each investigator at that location is defeated. Each enemy and
+ * asset at that location is discarded." (`RemoveLocation` without a location to move to): written
+ * `removeLocationOutright(leftmostLocation(), { victory: true })` (The Essex County Express).
+ */
+export function removeLocationOutright(
+  location: RelativeCard,
+  options: { victory?: true } = {},
+): AbilityEffect {
+  return { type: 'RemoveLocation', locationId: location, ...options };
 }
 
 /**

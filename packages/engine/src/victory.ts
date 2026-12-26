@@ -49,11 +49,20 @@ export function vengeanceInDisplay(ctx: EngineContext, state: GameState): number
  */
 function endingVictoryDisplay(ctx: EngineContext, state: GameState): CardInstance[] {
   const inDisplay = cardsInZone(state, victoryDisplay).map((id) => requireCard(state.cards, id));
-  const clearedLocations = locationsInPlay(ctx, state).filter(
-    (card) =>
-      card.faceUp &&
-      (card.tokens.clue ?? 0) === 0 &&
-      goesToVictoryDisplay(cardStats(ctx.cards, card.code)),
-  );
+  const clearedLocations = locationsInPlay(ctx, state).filter((card) => isCleared(ctx, card));
   return [...inDisplay, ...clearedLocations];
+}
+
+/**
+ * Whether the location `card` would go to the victory display: revealed, with victory or
+ * vengeance points and no clues on it. The scenario's end puts each such location there, and so
+ * does a card that removes one "or places it in the victory display if it has Victory X and no
+ * clues on it" (`RemoveLocation` `victory`).
+ */
+export function isCleared(ctx: EngineContext, card: CardInstance): boolean {
+  return (
+    card.faceUp &&
+    (card.tokens.clue ?? 0) === 0 &&
+    goesToVictoryDisplay(cardStats(ctx.cards, card.code))
+  );
 }
