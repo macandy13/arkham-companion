@@ -5,12 +5,14 @@ import {
   tokenCounts,
   type CampaignLog,
   type CrossableEntry,
+  type LogSection,
   type LogSheet,
   type StoryValue,
 } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import type { CampaignEntry } from '../scenarios/scenarioCatalog';
 import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
+import { LogSectionPicker } from './LogSectionPicker';
 import { Tally } from './Tally';
 
 /**
@@ -23,16 +25,26 @@ export function CampaignSheets({
   log,
   entry,
   onWrite,
+  busy = false,
 }: {
   readonly log: CampaignLog;
   readonly entry: CampaignEntry;
   /** Writes a hand-written note (`CampaignNotes`); without it the notes only read. */
   readonly onWrite?: (key: string, value: StoryValue) => void;
+  /** A write is under way: the notes' buttons wait for it, so two taps never count the same total. */
+  readonly busy?: boolean;
 }) {
   const { notes, sheets } = entry.definition.log;
   return (
     <>
-      <CampaignNotes log={log} records={notes} storyKey={entry.storyKey} onWrite={onWrite} />
+      <CampaignNotes
+        log={log}
+        records={notes}
+        storyKey={entry.storyKey}
+        sheets={sheets}
+        onWrite={onWrite}
+        busy={busy}
+      />
       {sheets.map((sheet) => (
         <Sheet key={sheet.record} sheet={sheet} log={log} storyKey={entry.storyKey} />
       ))}
@@ -63,12 +75,17 @@ function CampaignNotes({
   log,
   records,
   storyKey,
+  sheets,
   onWrite,
+  busy,
 }: {
   readonly log: CampaignLog;
   readonly records: readonly string[];
   readonly storyKey: string;
+  /** The campaign's own sheets, which the note line can also write into. */
+  readonly sheets: readonly LogSheet[];
   readonly onWrite?: WriteNote;
+  readonly busy: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const lines = records.flatMap((record) => {
@@ -86,10 +103,19 @@ function CampaignNotes({
           <li key={record}>{text}</li>
         ))}
         {handWritten.map(({ key, text, value }) => (
-          <HandWrittenNote key={key} record={key} text={text} value={value} onWrite={onWrite} />
+          <HandWrittenNote
+            key={key}
+            record={key}
+            text={text}
+            value={value}
+            onWrite={onWrite}
+            busy={busy}
+          />
         ))}
       </ul>
-      {onWrite && <NewNote log={log} onWrite={onWrite} />}
+      {onWrite && (
+        <NewNote log={log} sheets={sheets} storyKey={storyKey} onWrite={onWrite} busy={busy} />
+      )}
     </section>
   );
 }
@@ -106,11 +132,13 @@ function HandWrittenNote({
   text,
   value,
   onWrite,
+  busy,
 }: {
   readonly record: string;
   readonly text: string;
   readonly value: StoryValue;
   readonly onWrite: WriteNote | undefined;
+  readonly busy: boolean;
 }) {
   const { t } = useTranslation();
   switch (value.kind) {
@@ -122,7 +150,8 @@ function HandWrittenNote({
             <button
               type="button"
               data-icon="delete"
-              aria-label={t('campaignLog.strikeOut', { line: text })}
+              aria-label={t('header.strikeOut', { line: text })}
+              disabled={busy}
               onClick={() => onWrite(record, { kind: 'flag', value: false })}
             />
           )}
@@ -136,15 +165,16 @@ function HandWrittenNote({
             <>
               <button
                 type="button"
-                aria-label={t('campaignLog.lowerTally', { name: text })}
-                disabled={value.value === 0}
+                aria-label={t('header.lowerCounter', { name: text })}
+                disabled={busy || value.value === 0}
                 onClick={() => onWrite(record, { kind: 'count', value: value.value - 1 })}
               >
                 −
               </button>
               <button
                 type="button"
-                aria-label={t('campaignLog.raiseTally', { name: text })}
+                aria-label={t('header.raiseCounter', { name: text })}
+                disabled={busy}
                 onClick={() => onWrite(record, { kind: 'count', value: value.value + 1 })}
               >
                 +
@@ -163,18 +193,32 @@ function HandWrittenNote({
 }
 
 /**
- * The ruled line under the campaign notes: Write adds the words as a line, Tally starts a tally of
- * that name at 1. Words the log already holds as a line or a tally write nothing; a struck-out line
- * comes back when written again.
+ * The ruled line under the campaign notes: "Write in" picks the section (`LogSectionPicker`), the
+ * notes or one of the campaign's sheets, and Write puts the words there (`campaign.sectionEntry`:
+ * a line, a name on a list, a mark on a tally). In the notes, Tally starts a tally of that name at
+ * 1 instead. What the log already holds writes nothing; a struck-out line comes back.
  */
-function NewNote({ log, onWrite }: { readonly log: CampaignLog; readonly onWrite: WriteNote }) {
+function NewNote({
+  log,
+  sheets,
+  storyKey,
+  onWrite,
+  busy,
+}: {
+  readonly log: CampaignLog;
+  readonly sheets: readonly LogSheet[];
+  readonly storyKey: string;
+  readonly onWrite: WriteNote;
+  readonly busy: boolean;
+}) {
   const { t } = useTranslation();
   const [words, setWords] = useState('');
-  const key = campaign.handWrittenRecord(words);
-  const held = log.story[key];
-  const struck = held?.kind === 'flag' && !held.value;
-  const blank = words.trim() === '';
-  const write = (value: StoryValue) => {
+  const [section, setSection] = useState<LogSection>({ kind: 'notes' });
+  const entry = busy ? undefined : campaign.sectionEntry(log, section, words);
+  const tallyKey = campaign.handWrittenRecord(words);
+  const canTally =
+    !busy && section.kind === 'notes' && words.trim() !== '' && log.story[tallyKey] === undefined;
+  const write = (key: string, value: StoryValue) => {
     onWrite(key, value);
     setWords('');
   };
@@ -182,10 +226,10 @@ function NewNote({ log, onWrite }: { readonly log: CampaignLog; readonly onWrite
     <form
       aria-label={t('campaignLog.newEntry')}
       onSubmit={(event) => {
-        // Enter on the line writes it, as Write does; a plain button, since the log page's one
-        // brass action is setting the next scenario up.
+        // Enter on the line writes it, as Write does; Write is a plain button, since the log
+        // page's one brass action is setting the next scenario up.
         event.preventDefault();
-        if (!blank && (held === undefined || struck)) write({ kind: 'flag', value: true });
+        if (entry) write(entry.key, entry.value);
       }}
     >
       <input
@@ -195,20 +239,30 @@ function NewNote({ log, onWrite }: { readonly log: CampaignLog; readonly onWrite
         value={words}
         onChange={(event) => setWords(event.currentTarget.value)}
       />
+      {sheets.length > 0 && (
+        <LogSectionPicker
+          sheets={sheets}
+          storyKey={storyKey}
+          section={section}
+          onSection={setSection}
+        />
+      )}
       <button
         type="button"
-        disabled={blank || (held !== undefined && !struck)}
-        onClick={() => write({ kind: 'flag', value: true })}
+        disabled={entry === undefined}
+        onClick={() => entry && write(entry.key, entry.value)}
       >
         {t('campaignLog.write')}
       </button>
-      <button
-        type="button"
-        disabled={blank || held !== undefined}
-        onClick={() => write({ kind: 'count', value: 1 })}
-      >
-        {t('campaignLog.startTally')}
-      </button>
+      {section.kind === 'notes' && (
+        <button
+          type="button"
+          disabled={!canTally}
+          onClick={() => write(tallyKey, { kind: 'count', value: 1 })}
+        >
+          {t('campaignLog.startTally')}
+        </button>
+      )}
     </form>
   );
 }

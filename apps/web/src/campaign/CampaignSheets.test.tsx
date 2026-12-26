@@ -70,21 +70,23 @@ describe('CampaignSheets', () => {
         action: 'writes a new line',
         words: 'Leo found the relic',
         button: 'Write',
-        written: ['Leo found the relic', { kind: 'flag', value: true }],
+        text: 'Leo found the relic',
+        value: { kind: 'flag', value: true },
       },
       {
         action: 'starts a tally at 1',
         words: 'Conviction',
         button: 'Tally',
-        written: ['Conviction', { kind: 'count', value: 1 }],
+        text: 'Conviction',
+        value: { kind: 'count', value: 1 },
       },
-    ])('$action', ({ words, button, written: [text, value] }) => {
+    ])('$action', ({ words, button, text, value }) => {
       const onWrite = open();
 
       fireEvent.change(entry(), { target: { value: words } });
       fireEvent.click(screen.getByRole('button', { name: button }));
 
-      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord(text as string), value);
+      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord(text), value);
     });
 
     it('writes nothing for words the log already holds as a line', () => {
@@ -100,24 +102,61 @@ describe('CampaignSheets', () => {
       {
         action: 'strikes out the line',
         button: 'Strike out “We found the key”',
-        written: ['We found the key', { kind: 'flag', value: false }],
+        text: 'We found the key',
+        value: { kind: 'flag', value: false },
       },
       {
         action: 'raises Doubt to 3',
         button: 'Raise Doubt by 1',
-        written: ['Doubt', { kind: 'count', value: 3 }],
+        text: 'Doubt',
+        value: { kind: 'count', value: 3 },
       },
       {
         action: 'lowers Doubt to 1',
         button: 'Lower Doubt by 1',
-        written: ['Doubt', { kind: 'count', value: 1 }],
+        text: 'Doubt',
+        value: { kind: 'count', value: 1 },
       },
-    ])('$action', ({ button, written: [text, value] }) => {
+    ])('$action', ({ button, text, value }) => {
       const onWrite = open();
 
       fireEvent.click(screen.getByRole('button', { name: button }));
 
-      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord(text as string), value);
+      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord(text), value);
     });
+  });
+
+  it('writes a name into the sheet "Cultists Who Got Away" picked under Write in', () => {
+    const [anyCampaign] = campaignCatalog;
+    if (!anyCampaign) throw new Error('No campaign to lay the sheet out in');
+    const onWrite = vi.fn<(key: string, value: StoryValue) => void>();
+    render(
+      <CampaignSheets
+        log={{
+          ...campaign.createEmptyLog(),
+          story: { gotAway: { kind: 'list', entries: ['Ruth'] } },
+        }}
+        entry={{
+          ...anyCampaign,
+          storyKey: 'sheetTest',
+          definition: {
+            ...anyCampaign.definition,
+            log: { notes: [], sheets: [{ kind: 'nameList', record: 'gotAway' }] },
+          },
+        }}
+        onWrite={onWrite}
+      />,
+    );
+
+    // `sheetTest` has no texts, so the sheet's name falls back to the i18n key itself.
+    fireEvent.change(screen.getByRole('combobox', { name: 'Write in' }), {
+      target: { value: 'gotAway' },
+    });
+    fireEvent.change(screen.getByRole('textbox', { name: 'New entry' }), {
+      target: { value: 'Herman' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Write' }));
+
+    expect(onWrite).toHaveBeenCalledWith('gotAway', { kind: 'list', entries: ['Ruth', 'Herman'] });
   });
 });

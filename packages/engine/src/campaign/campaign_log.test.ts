@@ -9,7 +9,8 @@ import {
 } from '../../test/utils';
 import {
   countAvailableXp,
-  recordStory,
+  sectionEntry,
+  writeStory,
   findInvestigator,
   findCurrentScenarioId,
   createEmptyLog,
@@ -456,12 +457,95 @@ describe('sameStoryValue', () => {
   );
 });
 
-describe('recordStory', () => {
+describe('writeStory', () => {
   it('builds the RecordStory of a tally "Doubt" at 2', () => {
-    expect(recordStory('byHand:Doubt', { kind: 'count', value: 2 })).toEqual({
+    expect(writeStory('byHand:Doubt', { kind: 'count', value: 2 })).toEqual({
       type: 'RecordStory',
       key: 'byHand:Doubt',
       value: { kind: 'count', value: 2 },
     });
+  });
+});
+
+describe('sectionEntry (log: line "We found the key", struck line "Leo fell", Cultists Who Got Away: Ruth; Interrogated: Peter crossed out; Doubt tally at 2)', () => {
+  const log = makeCampaignLog({
+    story: {
+      'byHand:We found the key': { kind: 'flag', value: true },
+      'byHand:Leo fell': { kind: 'flag', value: false },
+      gotAway: { kind: 'list', entries: ['Ruth'] },
+      interrogated: { kind: 'crossableList', entries: [{ name: 'Peter', crossedOut: true }] },
+      doubt: { kind: 'count', value: 2 },
+    },
+  });
+
+  it.each([
+    {
+      write: 'a new line into the notes',
+      section: { kind: 'notes' },
+      words: ' Leo found the relic ',
+      entry: { key: 'byHand:Leo found the relic', value: { kind: 'flag', value: true } },
+    },
+    {
+      write: 'a struck-out line back into the notes',
+      section: { kind: 'notes' },
+      words: 'Leo fell',
+      entry: { key: 'byHand:Leo fell', value: { kind: 'flag', value: true } },
+    },
+    {
+      write: 'a name onto a list',
+      section: { kind: 'nameList', record: 'gotAway' },
+      words: 'Herman',
+      entry: { key: 'gotAway', value: { kind: 'list', entries: ['Ruth', 'Herman'] } },
+    },
+    {
+      write: 'a name onto a crossable list, not crossed out',
+      section: { kind: 'nameList', record: 'interrogated' },
+      words: 'Victoria',
+      entry: {
+        key: 'interrogated',
+        value: {
+          kind: 'crossableList',
+          entries: [
+            { name: 'Peter', crossedOut: true },
+            { name: 'Victoria', crossedOut: false },
+          ],
+        },
+      },
+    },
+    {
+      write: 'a first name onto a list not written yet',
+      section: { kind: 'nameList', record: 'mementos' },
+      words: 'Gilman’s Journal',
+      entry: { key: 'mementos', value: { kind: 'list', entries: ['Gilman’s Journal'] } },
+    },
+    {
+      write: 'one more mark onto a tally',
+      section: { kind: 'tally', record: 'doubt' },
+      words: '',
+      entry: { key: 'doubt', value: { kind: 'count', value: 3 } },
+    },
+  ] as const)('writes $write', ({ section, words, entry }) => {
+    expect(sectionEntry(log, section, words)).toEqual(entry);
+  });
+
+  it.each([
+    {
+      held: 'a line the notes already hold',
+      section: { kind: 'notes' },
+      words: 'We found the key',
+    },
+    { held: 'blank words', section: { kind: 'notes' }, words: '  ' },
+    {
+      held: 'a name the list holds',
+      section: { kind: 'nameList', record: 'gotAway' },
+      words: 'Ruth',
+    },
+    {
+      held: 'a name crossed out on the list',
+      section: { kind: 'nameList', record: 'interrogated' },
+      words: 'Peter',
+    },
+  ] as const)('writes nothing for $held', ({ section, words }) => {
+    expect(sectionEntry(log, section, words)).toBeUndefined();
   });
 });

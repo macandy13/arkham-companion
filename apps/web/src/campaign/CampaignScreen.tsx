@@ -122,13 +122,16 @@ export function CampaignScreen({
         <CampaignSheets
           log={log}
           entry={entry}
+          busy={correcting}
           onWrite={(key, value) => {
+            setCorrecting(true);
             store
               .getState()
-              .correctCampaign([campaign.recordStory(key, value)])
+              .correctCampaign([campaign.writeStory(key, value)])
               .catch((error: unknown) => {
                 console.warn('The note could not be written into the log.', error);
-              });
+              })
+              .finally(() => setCorrecting(false));
           }}
         />
       )}

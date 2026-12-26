@@ -43,8 +43,8 @@ test('adjust an investigator on the campaign log page', async ({ page }) => {
 });
 
 // Journey: between scenarios a card tells the players to record a line in the campaign log, and
-// they keep a tally of their own; they write both under the campaign notes, count the tally up and
-// strike the line out again.
+// they keep a tally of their own; they write both under the campaign notes, count the tally up,
+// write a cultist who got away into that sheet and strike the line out again.
 test('write, count and strike out notes on the campaign log page', async ({ page }) => {
   await test.step('Start a campaign with Fake Seeker alone and read its log', async () => {
     await startCampaign(page, 'Fake Seeker');
@@ -67,6 +67,16 @@ test('write, count and strike out notes on the campaign log page', async ({ page
   await test.step('Count Doubt up to 2', async () => {
     await notes.getByRole('button', { name: 'Raise Doubt by 1' }).click();
     await expect(notes.getByRole('listitem').last()).toContainText('Doubt: 2');
+  });
+
+  await test.step('Write "Herman Collins" under Cultists Who Got Away', async () => {
+    await notes.getByRole('combobox', { name: 'Write in' }).selectOption('Cultists Who Got Away');
+    await entry.fill('Herman Collins');
+    await notes.getByRole('button', { name: 'Write' }).click();
+    await expect(page.getByRole('region', { name: 'Cultists Who Got Away' })).toContainText(
+      'Herman Collins',
+    );
+    await notes.getByRole('combobox', { name: 'Write in' }).selectOption('Campaign Notes');
   });
 
   await test.step('Strike out the line again', async () => {
