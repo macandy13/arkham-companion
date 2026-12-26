@@ -626,6 +626,16 @@ export function anyLocation(filter: CardFilter = {}): PickedCard {
 }
 
 /**
+ * "Choose one of them at random": one of the cards `among` names, picked by the game with its
+ * seeded RNG, so nobody chooses (`Selector` `random`, `ResolveAtRandom`); none when `among` names
+ * none, so the effect is left out. Written `moveCard(randomCard(eachInZone(…)), …)` (Blood on the
+ * Altar's agendas, a random potential sacrifice beneath the agenda deck).
+ */
+export function randomCard(among: PickedCard['among']): PickedCard {
+  return { ref: 'pick', among, chooser: 'random' };
+}
+
+/**
  * "The nearest location without a copy of [this card] attached": the lead investigator picks
  * among those equally near (`Selector`), written `attachTo(nearestLocation())` (Fire!).
  */

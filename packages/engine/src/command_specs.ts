@@ -22,7 +22,12 @@ import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
 import { readyEnemyEngagements } from './engagement';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
-import { handleAttachAtRandom, handlePickAtRandom } from './handle_random';
+import {
+  handleAttachAtRandom,
+  handlePickAtRandom,
+  handleResolveAtRandom,
+  pickedOutcome,
+} from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
 import { handleRecordCampaignStory } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
@@ -173,6 +178,11 @@ export interface CommandSpec<C extends Command> {
    * isn't used up, with no damage to heal.
    */
   mustChangeState?(command: C, ctx: EngineContext, state: GameState): Continuation[];
+  /**
+   * Commands the command's own events (`own`) call for, run as follow-ups once those events'
+   * forced effects have: the option a random pick took (`ResolveAtRandom`).
+   */
+  followUps?(command: C, own: readonly Event[]): readonly Command[];
   /**
    * The rest of a command whose rules continue only after the forced effects
    * of its own events (`own`) have resolved. `handle` runs these steps after
@@ -328,6 +338,10 @@ const COMMAND_SPECS: CommandSpecs = {
   BlankCard: { handle: (_ctx, state, command) => handleBlankCard(state, command) },
   PickAtRandom: { handle: (_ctx, state, command) => handlePickAtRandom(state, command) },
   AttachAtRandom: { handle: handleAttachAtRandom },
+  ResolveAtRandom: {
+    handle: (_ctx, state, command) => handleResolveAtRandom(command, state),
+    followUps: pickedOutcome,
+  },
   ChangeScenarioCounter: {
     handle: (_ctx, state, command) => handleChangeScenarioCounter(state, command),
   },

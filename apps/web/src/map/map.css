@@ -157,21 +157,15 @@
 }
 
 /*
- * The text sheet under the art where the location is shown whole (ML.6a, `TextSheet`), or on the
- * page in the tile's lower part on the map at the near level (ML.6b): the
- * card's paper page in the frame's colour, as the printed card's lower half, its traits centred
- * in bold italics, the game text in the face's ink, and its Victory last. On the map the page
- * takes the name plate's parchment, so the tile reads as one sheet of the same paper with the art
- * set into it.
+ * The page in the tile's lower part on the map at the near level (ML.6b, `NearPage`), as the
+ * printed card's lower half: its traits centred in bold italics, the game text in the face's ink,
+ * and its Victory last. The page takes the name plate's parchment, so the tile reads as one sheet
+ * of the same paper with the art set into it.
  */
-#map svg [data-card='location'] > :is([data-part='sheet'], [data-part='page']) > rect {
-  fill: var(--color-face-page);
-  stroke: var(--card-band);
-  stroke-width: var(--card-border-width);
-}
-
 #map svg [data-card='location'] > [data-part='page'] > rect {
   fill: url(#card-plate);
+  stroke: var(--card-band);
+  stroke-width: var(--card-border-width);
 }
 
 /* The map draws the page at every level (`LocationTile`'s `page`), so it can fade in and out. */
@@ -180,48 +174,36 @@
   opacity: 0;
 }
 
-#map svg [data-card='location'] > :is([data-part='sheet'], [data-part='page']) section {
+#map svg [data-card='location'] > [data-part='page'] section {
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
-  gap: var(--location-sheet-gap);
+  gap: var(--location-page-gap);
   height: 100%;
   overflow: hidden;
-  padding: var(--location-sheet-padding);
+  padding: var(--location-page-padding);
   color: var(--color-face-ink);
   font-family: var(--font-family);
-  font-size: var(--location-sheet-text-size);
+  font-size: var(--location-page-text-size);
   line-height: var(--face-text-line-height);
   text-align: start;
 }
 
-#map svg [data-card='location'] > :is([data-part='sheet'], [data-part='page']) :is(p, div) {
+#map svg [data-card='location'] > [data-part='page'] :is(p, div) {
   margin: 0;
 }
 
-#map
-  svg
-  [data-card='location']
-  > :is([data-part='sheet'], [data-part='page'])
-  [data-part='traits'] {
+#map svg [data-card='location'] > [data-part='page'] [data-part='traits'] {
   font-style: italic;
   font-weight: bold;
   text-align: center;
 }
 
-#map
-  svg
-  [data-card='location']
-  > :is([data-part='sheet'], [data-part='page'])
-  [data-part='text'][data-length='long'] {
-  font-size: var(--location-sheet-long-text-size);
+#map svg [data-card='location'] > [data-part='page'] [data-part='text'][data-length='long'] {
+  font-size: var(--location-page-long-text-size);
 }
 
-#map
-  svg
-  [data-card='location']
-  > :is([data-part='sheet'], [data-part='page'])
-  [data-part='victory'] {
+#map svg [data-card='location'] > [data-part='page'] [data-part='victory'] {
   margin-top: auto;
   font-weight: bold;
 }
@@ -877,6 +859,43 @@
   > p {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+/*
+ * What the location's card prints, in the phone's location mode's sheet under its name
+ * (`LocationCardText`): plain running text in the page's ink, as the card zoom prints it, with
+ * its traits in italics and its Victory in bold.
+ */
+#map [data-mode='location'] > [data-part='sheet'] > section[data-part='card-text'] {
+  text-align: start;
+}
+
+#map [data-mode='location'] > [data-part='sheet'] > [data-part='card-text'] > [data-part='text'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+#map
+  [data-mode='location']
+  > [data-part='sheet']
+  > [data-part='card-text']
+  > [data-part='text']
+  > :is(p, blockquote) {
+  margin: 0;
+}
+
+#map [data-mode='location'] > [data-part='sheet'] > [data-part='card-text'] > [data-part='traits'] {
+  font-style: italic;
+}
+
+#map
+  [data-mode='location']
+  > [data-part='sheet']
+  > [data-part='card-text']
+  > [data-part='victory'] {
+  color: var(--color-text);
+  font-weight: bold;
 }
 
 /*

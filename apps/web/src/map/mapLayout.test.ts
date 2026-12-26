@@ -335,10 +335,6 @@ describe('tile geometry', () => {
   it('leaves room below a tile for the location mode’s 5 strips: 3 cards and the +', () => {
     expect(drawingBox([{ column: 0, row: 0 }], 5).height).toBe(150 + 100);
   });
-
-  it('leaves room below a tile for its text sheet, 72 high, above its 2 strips', () => {
-    expect(drawingBox([{ column: 0, row: 0 }], 2, 72).height).toBe(150 + 72 + 2 * 20);
-  });
 });
 
 describe('connectionEnds', () => {
@@ -485,10 +481,6 @@ describe('stripsBox', () => {
   ])('hangs $count strips under the foot, reaching $reach below it', ({ count, box, reach }) => {
     expect(stripsBox(count)).toEqual(box);
     expect(stripsReach(count)).toBe(reach);
-  });
-
-  it('tucks a strip under the text sheet, 72 below the tile, where the tile shows one', () => {
-    expect(stripsBox(1, 150 + 72)).toEqual({ x: 34, y: 150 + 72 - 4, width: 172, height: 4 + 20 });
   });
 
   it('keeps the two strips of the map clear of the next row, a gap of 60 below', () => {

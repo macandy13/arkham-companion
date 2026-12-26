@@ -249,6 +249,7 @@ export {
   host,
   nearestLocation,
   leftmostLocation,
+  randomCard,
   removeLocationOutright,
   nearestToIt,
   thisLocation,
