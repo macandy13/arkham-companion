@@ -31,9 +31,10 @@ export function moveAnywayReason(
 
 /**
  * Asks whether a card moves `investigator` to `to` though the move action can't (`reason`): it
- * says why the rules refuse it and which kind of card allows it (one that moves anywhere for a
- * location not connected, Astral Travel; one that moves without an action, Shortcut, for too few
- * actions), and its confirm moves them as a
+ * says why the rules refuse it and which kind of card effect allows it (one that moves anywhere
+ * for a location not connected, Astral Travel; one that moves without an action, Shortcut, for
+ * too few actions; or one that moves as part of what it does, a successful Explore), and its
+ * confirm moves them as a
  * card does (`GameActions.move` by card: no action, no connection needed, no attack of
  * opportunity). From the map's drag and the location details.
  */

@@ -472,13 +472,13 @@ export const appTexts = {
     noActions: '{{name}} hat nicht mehr genug Aktionen für die Bewegungsaktion.',
     byCard: {
       notConnected:
-        'Nur eine Karte, die {{name}} an einen beliebigen aufgedeckten Ort bewegt, bringt sie trotzdem dorthin (Astral Travel).',
+        'Nur ein Karteneffekt bringt {{name}} trotzdem dorthin: einer, der sie an einen beliebigen aufgedeckten Ort bewegt (Astral Travel), oder einer, der sie im Zuge dessen bewegt, was er tut, etwa ein erfolgreiches Erkunden.',
       noActions:
-        'Nur eine Karte, die {{name}} ohne Aktion bewegt, bringt sie trotzdem dorthin (Shortcut).',
+        'Nur ein Karteneffekt bringt {{name}} trotzdem dorthin: einer, der sie ohne Aktion bewegt (Shortcut), oder einer, der sie im Zuge dessen bewegt, was er tut, etwa ein erfolgreiches Erkunden.',
     },
     moveCosts:
-      'Die Bewegung selbst kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff. Die Karte zu spielen ist ein eigener Schritt (Spielen), mit eigenen Kosten.',
-    confirm: 'Durch eine Karte bewegen',
+      'Die Bewegung selbst kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff. Was die Karte vorher verlangt (sie zu spielen, ihre Probe), ist ein eigener Schritt.',
+    confirm: 'Durch einen Karteneffekt bewegen',
   },
   moveNotice: {
     label: 'Bewegen',
@@ -730,7 +730,7 @@ export const appTexts = {
     moveAction_one: 'Hierher bewegen · {{count}} Aktion',
     moveAction_other: 'Hierher bewegen · {{count}} Aktionen',
     moveFree_zero: 'Hierher bewegen, ohne Aktion',
-    moveAnyway: 'Trotzdem hierher bewegen, wie eine Karte es erlaubt …',
+    moveAnyway: 'Trotzdem hierher bewegen, wie ein Karteneffekt es erlaubt …',
     moveFree_one: 'Hierher bewegen ohne Aktion · {{count}} zusätzliche Aktion',
     moveFree_other: 'Hierher bewegen ohne Aktion · {{count}} zusätzliche Aktionen',
     takeClue: 'Einen Hinweis nehmen, ohne Probe',

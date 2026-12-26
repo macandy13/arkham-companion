@@ -981,7 +981,7 @@ describe('MapBoard', () => {
         x: 300,
         actionsTakenAway: 0,
         refusal: 'cellar is not connected to study, so the move action can’t go there.',
-        card: 'Only a card that moves alder to any revealed location takes them there anyway (Astral Travel).',
+        card: 'Only a card effect takes alder there anyway: one that moves them to any revealed location (Astral Travel), or one that moves them as part of what it does, such as a successful Explore.',
       },
       {
         reason: 'alder has no action left for the hallway',
@@ -989,7 +989,7 @@ describe('MapBoard', () => {
         x: 640,
         actionsTakenAway: 3,
         refusal: 'alder has too few actions left for the move action.',
-        card: 'Only a card that moves alder without an action takes them there anyway (Shortcut).',
+        card: 'Only a card effect takes alder there anyway: one that moves them without an action (Shortcut), or one that moves them as part of what it does, such as a successful Explore.',
       },
     ])(
       'says why the pawn stays when $reason, and which card moves alder anyway',
@@ -1034,7 +1034,7 @@ describe('MapBoard', () => {
         expect(within(dialog).getByText(card)).toBeTruthy();
         expect(
           within(dialog).getByText(
-            'The move itself then costs no action and provokes no attack of opportunity. Playing the card is a step of its own (Play), with its own cost.',
+            'The move itself then costs no action and provokes no attack of opportunity. Whatever the card asked for first (playing it, its test) is a step of its own.',
           ),
         ).toBeTruthy();
         expect(table.board.investigator(alder).at).toBe('study');
@@ -1063,7 +1063,7 @@ describe('MapBoard', () => {
         );
         await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Move by a card' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Move by a card effect' }));
         await act(async () => {});
 
         expect(table.board.investigator(alder)).toMatchObject({ at: 'cellar', actions: 3 });
@@ -2434,7 +2434,7 @@ describe('MapBoard', () => {
 
       fireEvent.click(
         within(details('attic')).getByRole('button', {
-          name: 'Move here anyway, as a card allows…',
+          name: 'Move here anyway, as a card effect allows…',
         }),
       );
 
