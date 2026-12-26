@@ -1,0 +1,20 @@
+{
+  "head": "5ad0df5acd83e5495c30f4706778c7028a492d77",
+  "behaviours": [
+    {
+      "texts": [
+        "Pile",
+        "Shuffle the discard pile into the encounter deck"
+      ],
+      "test": "game_screen.spec.ts › the discard pile of seven cards on its wide page, the top card chosen, scroll arrows beside the row",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-8837c980b319022c3ff1-0-end.png",
+        "after": "after-spotlight-a67bb132fb446797a059-8837c980b319022c3ff1-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-af08d071fbe5c885572a-0-end.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-af08d071fbe5c885572a-0-end.png"
+      }
+    }
+  ]
+}
