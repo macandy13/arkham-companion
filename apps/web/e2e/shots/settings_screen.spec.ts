@@ -18,3 +18,12 @@ test('the collection, the Core Set ticked', async ({ page, pictureOf }) => {
   // Only the first two campaigns' packs, so a campaign added later changes no picture.
   pictureOf(page.getByRole('group', { name: /^(Night of the Zealot|Brethren of Ash)$/ }));
 });
+
+test('the screen kept on while nobody touches it', async ({ page, pictureOf }) => {
+  await page.goto('/#/settings');
+
+  const screenRow = page.getByRole('region', { name: 'Screen' });
+  await expect(screenRow.getByRole('radio', { name: 'Stays on' })).toBeChecked();
+  await screenRow.scrollIntoViewIfNeeded();
+  pictureOf(screenRow);
+});

@@ -1286,6 +1286,11 @@ export const appTexts = {
       art: 'Kartenbild',
       initials: 'Anfangsbuchstabe',
     },
+    screen: 'Bildschirm',
+    screenIdle: 'Wenn niemand ihn berührt',
+    screenModes: { stayOn: 'Bleibt an', deviceTimeout: 'Dunkelt ab wie eingestellt' },
+    screenNote:
+      'Hält den Bildschirm auf dem Spielplan und in der Kampagne an, damit sie zwischen den Zügen sichtbar bleiben.',
     languages: {
       en: 'English',
       de: 'Deutsch',
