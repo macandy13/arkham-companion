@@ -50,7 +50,9 @@ describe('CampaignSheets', () => {
     function open() {
       const [anyCampaign] = campaignCatalog;
       if (!anyCampaign) throw new Error('No campaign to lay the notes out in');
-      const onWrite = vi.fn<(key: string, value: StoryValue) => void>();
+      const onWrite = vi.fn<(key: string, value: StoryValue) => Promise<void>>(() =>
+        Promise.resolve(),
+      );
       render(
         <CampaignSheets
           log={log}
@@ -129,7 +131,9 @@ describe('CampaignSheets', () => {
   it('writes a name into the sheet "Cultists Who Got Away" picked under Write in', () => {
     const [anyCampaign] = campaignCatalog;
     if (!anyCampaign) throw new Error('No campaign to lay the sheet out in');
-    const onWrite = vi.fn<(key: string, value: StoryValue) => void>();
+    const onWrite = vi.fn<(key: string, value: StoryValue) => Promise<void>>(() =>
+      Promise.resolve(),
+    );
     render(
       <CampaignSheets
         log={{

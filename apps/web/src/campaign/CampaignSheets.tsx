@@ -29,8 +29,8 @@ export function CampaignSheets({
 }: {
   readonly log: CampaignLog;
   readonly entry: CampaignEntry;
-  /** Writes a hand-written note (`CampaignNotes`); without it the notes only read. */
-  readonly onWrite?: (key: string, value: StoryValue) => void;
+  /** Writes a story record of the log (`CampaignNotes`); without it the notes only read. */
+  readonly onWrite?: WriteNote;
   /** A write is under way: the notes' buttons wait for it, so two taps never count the same total. */
   readonly busy?: boolean;
 }) {
@@ -69,7 +69,7 @@ export function flagNoteKey(storyKey: string, record: string, value: boolean): s
  * `onWrite` the players keep their own entries on the page too (MF.9b): a ruled line under the
  * notes writes a line or starts a tally at 1 (`campaign.handWrittenRecord`), as a card's "record
  * in your campaign log" between scenarios asks; each hand-written line has a strike-out and each
- * tally − / +. The campaign's own records stay as the resolutions wrote them.
+ * tally − / +. The players add to the campaign's sheets but never change what a resolution wrote.
  */
 function CampaignNotes({
   log,
@@ -120,8 +120,11 @@ function CampaignNotes({
   );
 }
 
-/** Writes `value` under the hand-written record `key` (a `RecordStory`, one undo step). */
-type WriteNote = (key: string, value: StoryValue) => void;
+/**
+ * Writes `value` under the story record `key` of the log (a `RecordStory`, one undo step); settles
+ * once written, and rejects when the log refused it.
+ */
+type WriteNote = (key: string, value: StoryValue) => Promise<void>;
 
 /**
  * One line or tally the players wrote themselves: a line while its flag is set, with a strike-out,
@@ -218,10 +221,12 @@ function NewNote({
   const tallyKey = campaign.handWrittenRecord(words);
   const canTally =
     !busy && section.kind === 'notes' && words.trim() !== '' && log.story[tallyKey] === undefined;
-  const write = (key: string, value: StoryValue) => {
-    onWrite(key, value);
-    setWords('');
-  };
+  // The words stay on the line until the log took them, so a refused write loses nothing.
+  const write = (key: string, value: StoryValue) =>
+    void onWrite(key, value).then(
+      () => setWords(''),
+      (error: unknown) => console.warn('The entry could not be written into the log.', error),
+    );
   return (
     <form
       aria-label={t('campaignLog.newEntry')}

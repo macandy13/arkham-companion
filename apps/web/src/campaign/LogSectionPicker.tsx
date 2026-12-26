@@ -4,8 +4,8 @@ import type { LogSection, LogSheet } from '@arkham/engine';
 /**
  * Where the players' own entry goes in the campaign log (`LogSection`): a select of the campaign
  * notes, first, then the campaign's own sheets by their headings (`<storyKey>.<record>`). The log
- * page's note line uses it, and the game log's Write line can too, so both write into the same
- * places (`campaign.sectionEntry` turns the words into the record to write).
+ * page's note line uses it; the game log's Write line (PR 2557's follow-up) is to reuse it, so both
+ * write into the same places (`campaign.sectionEntry` turns the words into the record to write).
  */
 export function LogSectionPicker({
   sheets,

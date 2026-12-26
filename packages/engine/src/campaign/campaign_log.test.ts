@@ -7,6 +7,7 @@ import {
   rolandMember,
   wendyMember,
 } from '../../test/utils';
+import type { LogSection, StoryWrite } from './campaign_log';
 import {
   countAvailableXp,
   sectionEntry,
@@ -467,7 +468,7 @@ describe('writeStory', () => {
   });
 });
 
-describe('sectionEntry (log: line "We found the key", struck line "Leo fell", Cultists Who Got Away: Ruth; Interrogated: Peter crossed out; Doubt tally at 2)', () => {
+describe('sectionEntry (log: the line We found the key, the struck line Leo fell, Cultists Who Got Away: Ruth; Interrogated: Peter crossed out; Doubt tally at 2)', () => {
   const log = makeCampaignLog({
     story: {
       'byHand:We found the key': { kind: 'flag', value: true },
@@ -478,7 +479,7 @@ describe('sectionEntry (log: line "We found the key", struck line "Leo fell", Cu
     },
   });
 
-  it.each([
+  it.each<{ write: string; section: LogSection; words: string; entry: StoryWrite }>([
     {
       write: 'a new line into the notes',
       section: { kind: 'notes' },
@@ -524,11 +525,11 @@ describe('sectionEntry (log: line "We found the key", struck line "Leo fell", Cu
       words: '',
       entry: { key: 'doubt', value: { kind: 'count', value: 3 } },
     },
-  ] as const)('writes $write', ({ section, words, entry }) => {
+  ])('writes $write', ({ section, words, entry }) => {
     expect(sectionEntry(log, section, words)).toEqual(entry);
   });
 
-  it.each([
+  it.each<{ held: string; section: LogSection; words: string }>([
     {
       held: 'a line the notes already hold',
       section: { kind: 'notes' },
@@ -545,7 +546,7 @@ describe('sectionEntry (log: line "We found the key", struck line "Leo fell", Cu
       section: { kind: 'nameList', record: 'interrogated' },
       words: 'Peter',
     },
-  ] as const)('writes nothing for $held', ({ section, words }) => {
+  ])('writes nothing for $held', ({ section, words }) => {
     expect(sectionEntry(log, section, words)).toBeUndefined();
   });
 });

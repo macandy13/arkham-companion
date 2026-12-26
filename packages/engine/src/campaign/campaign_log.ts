@@ -288,7 +288,8 @@ export interface StoryWrite {
  * notes get the words as a hand-written line (`handWrittenRecord`), and a line struck out comes
  * back; a name list gets them as one more name (kept crossable on a crossable list); a tally
  * counts one more, whatever the words. Blank words and a line or name the log already holds
- * write nothing. Shared by the log page and a game's log, which send it as their own command.
+ * write nothing. The log page sends it as a `RecordStory`; a game's log is to send it as a
+ * `RecordCampaignStory`.
  */
 export function sectionEntry(
   log: CampaignLog,
