@@ -1,5 +1,4 @@
-import { hasActiveAbilities } from './doom';
-import { isBlank } from './lookup';
+import { hasActiveAbilities, isBlank } from './doom';
 import { assertNever } from '@arkham/util';
 import {
   advanceAct,
@@ -469,17 +468,18 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
  * has an action only while nobody controls her.
  */
 function offersActionsTo(
+  ctx: EngineContext,
   state: GameState,
   card: CardInstance,
   investigator: Investigator,
 ): boolean {
   const { zone } = card;
   const here = investigator.locationId;
-  if (isBlank(state, card)) return false;
+  if (isBlank(ctx, state, card)) return false;
   switch (zone.kind) {
     case 'location':
       return (
-        isLocationInPlay(state, card.id) && hasActiveAbilities(state, card) && here === card.id
+        isLocationInPlay(state, card.id) && hasActiveAbilities(ctx, state, card) && here === card.id
       );
     case 'atLocation':
       return here === zone.locationId;
@@ -547,7 +547,7 @@ export function cardActionsOfferedTo(
 ): OfferedCardAction[] {
   return Object.values(state.cards).flatMap((card) => {
     const actions = cardStats(ctx.cards, card.code).actions ?? [];
-    if (actions.length === 0 || !offersActionsTo(state, card, investigator)) return [];
+    if (actions.length === 0 || !offersActionsTo(ctx, state, card, investigator)) return [];
     const advance = advanceActionOf(ctx, card);
     return actions.flatMap(
       ({ designator, free, actions: actionCost, limit, cost, condition }, action) =>
@@ -656,7 +656,7 @@ export function handleUseCardAction(
   const { designator, free, limit, cost, condition } = cardActionOf(ctx, state, cmd);
   if (!free) requireTurnOf(state, investigator.id);
   const card = requireCard(state.cards, cmd.cardId);
-  if (!offersActionsTo(state, card, investigator))
+  if (!offersActionsTo(ctx, state, card, investigator))
     throw new CommandRejected({
       code: 'cardActionUnavailable',
       cardId: cmd.cardId,

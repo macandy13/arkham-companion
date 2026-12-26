@@ -47,6 +47,7 @@ interface Occurrence {
 
 /** `occurrence` opened for every card each of `scopes` names, scope by scope in that order. */
 function openFor(
+  ctx: EngineContext,
   state: GameState,
   occurrence: Occurrence,
   ...scopes: ListenerScope[]
@@ -62,12 +63,17 @@ function openFor(
     ...(revealed === undefined ? {} : { revealed }),
   };
   return scopes.flatMap((scope) =>
-    listeners(state, occurrence, scope).map((cardId) => ({ window, scope, cardId, ...named })),
+    listeners(ctx, state, occurrence, scope).map((cardId) => ({ window, scope, cardId, ...named })),
   );
 }
 
 /** The cards that hear `occurrence` in `scope` (`ListenerScope`). */
-function listeners(state: GameState, occurrence: Occurrence, scope: ListenerScope): InstanceId[] {
+function listeners(
+  ctx: EngineContext,
+  state: GameState,
+  occurrence: Occurrence,
+  scope: ListenerScope,
+): InstanceId[] {
   const { subjectId, investigatorId } = occurrence;
   switch (scope) {
     case 'self':
@@ -81,7 +87,7 @@ function listeners(state: GameState, occurrence: Occurrence, scope: ListenerScop
       ];
     }
     case 'inPlay':
-      return cardsWithActiveAbilities(state).map((card) => card.id);
+      return cardsWithActiveAbilities(ctx, state).map((card) => card.id);
     case 'currentActOrAgenda':
       return objectiveCards(state);
     case 'here': {
@@ -99,12 +105,13 @@ function listeners(state: GameState, occurrence: Occurrence, scope: ListenerScop
  * attached to it, which come into play with it, naming the investigator who put it there
  * (`CardMoved.by`, the drawer of a spawning enemy); nothing for any other move.
  */
-function enteredPlay(state: GameState, moved: CardMoved): OpenedWindow[] {
+function enteredPlay(ctx: EngineContext, state: GameState, moved: CardMoved): OpenedWindow[] {
   const card = state.cards[moved.cardId];
   if (card === undefined || !isInPlay(state, card)) return [];
   if (isInPlay(state, { ...card, zone: moved.from })) return [];
   const self = [card.id, ...cardsInZone(state, { kind: 'attachedTo', hostId: card.id })];
   return openFor(
+    ctx,
     state,
     { window: { on: 'enteredPlay' }, subjectId: card.id, investigatorId: moved.by, self },
     'self',
@@ -115,23 +122,25 @@ function enteredPlay(state: GameState, moved: CardMoved): OpenedWindow[] {
  * The `enteredLocation` window of a card `moved` to a location it was not at, from another one or
  * from out of play; nothing for a location card or a move that keeps it where it was.
  */
-function movedToLocation(state: GameState, moved: CardMoved): OpenedWindow[] {
+function movedToLocation(ctx: EngineContext, state: GameState, moved: CardMoved): OpenedWindow[] {
   const card = state.cards[moved.cardId];
   if (card === undefined || card.zone.kind === 'location' || !isInPlay(state, card)) return [];
   const to = locationOfCard(state, card);
   if (to === undefined) return [];
   const before = { ...card, zone: moved.from };
   const from = isInPlay(state, before) ? locationOfCard(state, before) : undefined;
-  return from === to ? [] : enteredLocation(state, card.id, to);
+  return from === to ? [] : enteredLocation(ctx, state, card.id, to);
 }
 
 /** The `enteredLocation` window of the card `cardId`, which came to `locationId`. */
 function enteredLocation(
+  ctx: EngineContext,
   state: GameState,
   cardId: InstanceId,
   locationId: InstanceId,
 ): OpenedWindow[] {
   return openFor(
+    ctx,
     state,
     { window: { on: 'enteredLocation' }, subjectId: cardId, locationId },
     'self',
@@ -142,8 +151,18 @@ function enteredLocation(
  * The `revealed` window of the card turned face up, naming who drew it when it was drawn, or who
  * entered it when a location was revealed by their move.
  */
-function revealed(state: GameState, cardId: InstanceId, investigatorId?: InvestigatorId) {
-  return openFor(state, { window: { on: 'revealed' }, subjectId: cardId, investigatorId }, 'self');
+function revealed(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+  investigatorId?: InvestigatorId,
+) {
+  return openFor(
+    ctx,
+    state,
+    { window: { on: 'revealed' }, subjectId: cardId, investigatorId },
+    'self',
+  );
 }
 
 /**
@@ -169,6 +188,7 @@ export function windowsOpenedBy(
         // reveal Field of Graves: Test [willpower] (4)", RR "Locations").
         const entered = events.find((e) => e.type === 'InvestigatorMoved' && e.to === event.cardId);
         return revealed(
+          ctx,
           state,
           event.cardId,
           entered?.type === 'InvestigatorMoved' ? entered.investigatorId : undefined,
@@ -176,11 +196,12 @@ export function windowsOpenedBy(
       }
       // A treachery's revelation waits for the players' answer (`RevelationResolved`).
       if (drawn.asksRevelation) return [];
-      return revealed(state, event.cardId, drawn.investigatorId);
+      return revealed(ctx, state, event.cardId, drawn.investigatorId);
     }
     case 'LocationCovered':
       // The location on top enters play; what was at the covered one was already in play.
       return openFor(
+        ctx,
         state,
         {
           window: { on: 'enteredPlay' },
@@ -193,28 +214,29 @@ export function windowsOpenedBy(
     case 'RevelationResolved':
       // A cancelled revelation (Ward of Protection) resolves none of the card's revealed abilities.
       if (event.cancelled) return [];
-      return revealed(state, event.cardId, event.investigatorId);
+      return revealed(ctx, state, event.cardId, event.investigatorId);
     case 'InvestigatorMoved': {
       if (event.from === undefined) return [];
       const { investigatorId } = event;
       const entered = { window: { on: 'entered' }, subjectId: event.to, investigatorId } as const;
       // An engaged enemy is at its investigator's location, so it enters the new one with them.
       const engaged = cardsInZone(state, { kind: 'engaged', investigatorId }).flatMap((cardId) =>
-        enteredLocation(state, cardId, event.to),
+        enteredLocation(ctx, state, cardId, event.to),
       );
-      return [...openFor(state, entered, 'self', 'currentActOrAgenda'), ...engaged];
+      return [...openFor(ctx, state, entered, 'self', 'currentActOrAgenda'), ...engaged];
     }
     case 'TurnEnded': {
       const { investigatorId } = event;
-      return openFor(state, { window: { on: 'turnEnds' }, investigatorId }, 'yours', 'inPlay');
+      return openFor(ctx, state, { window: { on: 'turnEnds' }, investigatorId }, 'yours', 'inPlay');
     }
     case 'ExplorationEnded': {
       const explored = { on: 'explored' } as const;
       const { cardId, investigatorId } = event;
-      return openFor(state, { window: explored, subjectId: cardId, investigatorId }, 'inPlay');
+      return openFor(ctx, state, { window: explored, subjectId: cardId, investigatorId }, 'inPlay');
     }
     case 'TurnStarted':
       return openFor(
+        ctx,
         state,
         { window: { on: 'turnBegins' }, investigatorId: event.investigatorId },
         'yours',
@@ -222,19 +244,24 @@ export function windowsOpenedBy(
     case 'PhaseChanged': {
       const phase = event.ended;
       if (!isEndingPhase(phase)) return [];
-      return openFor(state, { window: { on: 'phaseEnds', phase } }, 'inPlay');
+      return openFor(ctx, state, { window: { on: 'phaseEnds', phase } }, 'inPlay');
     }
     case 'EnemyEngaged':
     case 'EnemyAttacked':
     case 'EnemyEvaded': {
       const on = ENEMY_WINDOWS[event.type];
       const { enemyId, investigatorId } = event;
-      const opened = openFor(state, { window: { on }, subjectId: enemyId, investigatorId }, 'self');
+      const opened = openFor(
+        ctx,
+        state,
+        { window: { on }, subjectId: enemyId, investigatorId },
+        'self',
+      );
       if (event.type !== 'EnemyEvaded' || !event.successful) return opened;
       const successful = { on: 'evaded', successful: true } as const;
       return [
         ...opened,
-        ...openFor(state, { window: successful, subjectId: enemyId, investigatorId }, 'self'),
+        ...openFor(ctx, state, { window: successful, subjectId: enemyId, investigatorId }, 'self'),
       ];
     }
     case 'CluesDiscovered': {
@@ -244,15 +271,16 @@ export function windowsOpenedBy(
         subjectId: locationId,
         investigatorId,
       } as const;
-      return openFor(state, discovered, 'self');
+      return openFor(ctx, state, discovered, 'self');
     }
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId, revealed } = event;
-      const succeeded = outcome === 'pass' ? succeededWindows(state, event) : [];
+      const succeeded = outcome === 'pass' ? succeededWindows(ctx, state, event) : [];
       if (subject === undefined) return succeeded;
       const self = [subject, ...cardsInZone(state, { kind: 'attachedTo', hostId: subject })];
       const tested = testWindows('tested', outcome, action).flatMap((window) =>
         openFor(
+          ctx,
           state,
           { window, subjectId: subject, investigatorId, self, ...(revealed && { revealed }) },
           'self',
@@ -263,30 +291,35 @@ export function windowsOpenedBy(
     case 'SkillTestEnded': {
       const { action, outcome, subject, investigatorId } = event;
       return testWindows('testEnded', outcome, action).flatMap((window) =>
-        openFor(state, { window, subjectId: subject, investigatorId }, 'self'),
+        openFor(ctx, state, { window, subjectId: subject, investigatorId }, 'self'),
       );
     }
     case 'RoundEnded':
-      return openFor(state, { window: { on: 'roundEnds' } }, 'inPlay');
+      return openFor(ctx, state, { window: { on: 'roundEnds' } }, 'inPlay');
     case 'InvestigatorDefeated':
     case 'InvestigatorResigned': {
       const { investigatorId } = event;
-      return openFor(state, { window: { on: 'eliminated' }, investigatorId }, 'currentActOrAgenda');
+      return openFor(
+        ctx,
+        state,
+        { window: { on: 'eliminated' }, investigatorId },
+        'currentActOrAgenda',
+      );
     }
     case 'AgendaAdvanced':
     case 'ActAdvanced':
-      return openFor(state, { window: { on: 'advanced' }, subjectId: event.cardId }, 'self');
+      return openFor(ctx, state, { window: { on: 'advanced' }, subjectId: event.cardId }, 'self');
     case 'CardMoved':
       if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
-        return addedToVictoryDisplay(state, event.cardId);
-      return [...enteredPlay(state, event), ...movedToLocation(state, event)];
+        return addedToVictoryDisplay(ctx, state, event.cardId);
+      return [...enteredPlay(ctx, state, event), ...movedToLocation(ctx, state, event)];
     case 'CurrentCardChanged': {
       // The doom gathers on Azathoth as the last agenda goes on: its "10 or more doom" is checked
       // then, not only at the next doom placed.
       const gatheredOn = event.deck === 'agenda' ? doomGatheredOn(ctx, state) : undefined;
       if (gatheredOn === undefined) return [];
       const window = { on: 'tokensPlaced', token: 'doom' } as const;
-      return openFor(state, { window, subjectId: gatheredOn.id }, 'self');
+      return openFor(ctx, state, { window, subjectId: gatheredOn.id }, 'self');
     }
     case 'TokensChanged': {
       if (event.delta <= 0) return [];
@@ -297,14 +330,19 @@ export function windowsOpenedBy(
       // ("they must immediately spend them and advance"). The `in` test narrows the event.
       const placed =
         'cardId' in event
-          ? openFor(state, { window, subjectId: event.cardId }, 'self')
+          ? openFor(ctx, state, { window, subjectId: event.cardId }, 'self')
           : event.token === 'clue'
-            ? openFor(state, { window, investigatorId: event.investigatorId }, 'currentActOrAgenda')
+            ? openFor(
+                ctx,
+                state,
+                { window, investigatorId: event.investigatorId },
+                'currentActOrAgenda',
+              )
             : [];
       // "All doom in play is considered to be on Azathoth": doom placed anywhere is placed on it.
       const gatheredOn = event.token === 'doom' ? doomGatheredOn(ctx, state) : undefined;
       if (gatheredOn === undefined || gatheredOn.id === onCard) return placed;
-      return [...placed, ...openFor(state, { window, subjectId: gatheredOn.id }, 'self')];
+      return [...placed, ...openFor(ctx, state, { window, subjectId: gatheredOn.id }, 'self')];
     }
     case 'EnemySpawnBlocked': {
       const { enemyId, locationId, investigatorId } = event;
@@ -315,7 +353,7 @@ export function windowsOpenedBy(
         thatCardId: enemyId,
         ...(investigatorId && { investigatorId }),
       } as const;
-      return openFor(state, blocked, 'inPlay');
+      return openFor(ctx, state, blocked, 'inPlay');
     }
     case 'EnemyDefeated': {
       const { enemyId, locationId } = event;
@@ -324,13 +362,14 @@ export function windowsOpenedBy(
       // forced effects (M1V).
       return [
         ...openFor(
+          ctx,
           state,
           { window: { on: 'defeated' }, subjectId: enemyId, locationId },
           'self',
           'here',
           'currentActOrAgenda',
         ),
-        ...(event.to.kind === 'victoryDisplay' ? addedToVictoryDisplay(state, enemyId) : []),
+        ...(event.to.kind === 'victoryDisplay' ? addedToVictoryDisplay(ctx, state, enemyId) : []),
       ];
     }
     default:
@@ -355,7 +394,11 @@ function testWindows(
  * The `succeeded` windows of a passed test, for the cards at its location (`testLocation`): one
  * for any test and one more for the basic action it belongs to.
  */
-function succeededWindows(state: GameState, event: SkillTestResolved): OpenedWindow[] {
+function succeededWindows(
+  ctx: EngineContext,
+  state: GameState,
+  event: SkillTestResolved,
+): OpenedWindow[] {
   const { action, subject, investigatorId, margin } = event;
   if (investigatorId === undefined) return [];
   const locationId = testLocation(state, subject, investigatorId);
@@ -366,6 +409,7 @@ function succeededWindows(state: GameState, event: SkillTestResolved): OpenedWin
   ];
   return windows.flatMap((window) =>
     openFor(
+      ctx,
       state,
       {
         window,
@@ -438,7 +482,11 @@ function isBeneathAct(state: GameState, zone: Zone): boolean {
   return zone.kind === 'beneath' && zone.hostId === state.act.current;
 }
 
-function addedToVictoryDisplay(state: GameState, cardId: InstanceId): OpenedWindow[] {
+function addedToVictoryDisplay(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+): OpenedWindow[] {
   const added = { window: { on: 'addedToVictoryDisplay' }, subjectId: cardId } as const;
-  return openFor(state, added, 'currentActOrAgenda');
+  return openFor(ctx, state, added, 'currentActOrAgenda');
 }

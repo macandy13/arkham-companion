@@ -1,11 +1,10 @@
 import { includesAny, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
-import { cardsInPlay } from './doom';
+import { cardsInPlay, isBlank } from './doom';
 import type { InvestigatorId } from './ids';
 import {
   cardsInZones,
   isAtLocationMatching,
-  isBlank,
   locationOfCard,
   matchesCard,
   requireCard,
@@ -463,7 +462,7 @@ function activeRestrictions(
   source: CardInstance,
 ): readonly CardRestriction[] {
   const stats = cardStats(ctx.cards, source.code);
-  if (!stats.restrictions || isBlank(state, source)) return [];
+  if (!stats.restrictions || isBlank(ctx, state, source)) return [];
   if (stats.typeCode !== 'location')
     return source.exhausted
       ? stats.restrictions.filter((restriction) => !('whileReady' in restriction))
