@@ -22,6 +22,7 @@ import {
 import { noticeOf, type AppState } from '../state/appStore';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
 import { CardTextsContext, type CardTextLookup } from '../catalog/cardTexts';
+import { TableProfileContext, useTableProfileOf } from '../catalog/table_profile';
 import {
   InvestigatorClassContext,
   type InvestigatorClassLookup,
@@ -102,6 +103,7 @@ export function GameScreen({
   const gameId = toGameId(useParams().id ?? '');
   const current = useStore(store, (s) => s.current);
   const open = current?.gameId === gameId ? current : undefined;
+  const tableProfile = useTableProfileOf(open?.board, cardTexts);
   const phone = usePhone();
   const detail = useDetailView();
   const [pickingFor, setPickingFor] = useState<DecisionId>();
@@ -236,258 +238,262 @@ export function GameScreen({
       pickOnMap={store.getState().startPick}
     >
       <CardTextsContext.Provider value={cardTexts}>
-        <DoneByAppContext value={doneByApp}>
-          <InvestigatorClassContext value={investigatorClass}>
-            <DecisionHostContext.Provider value={host}>
-              <div
-                id="board"
-                ref={boardElement}
-                data-view={detailTarget?.row}
-                data-spawning={spawning ? true : undefined}
-              >
-                <GameHeader
-                  open={open}
-                  board={board}
-                  printedReference={
-                    board.reference && cards.status === 'ready'
-                      ? printedReferenceOf(cards.catalog, board.reference)
-                      : undefined
-                  }
-                  onOpenCard={
-                    showDetail && detailTarget?.row !== 'cards'
-                      ? (card) => showDetail({ row: 'cards', card })
-                      : undefined
-                  }
-                  full={detailTarget?.row === 'cards'}
-                  poolUnderMap={detailTarget?.row === 'map'}
-                  onPutIntoPlay={putIntoPlay}
-                />
-                <GameStatus store={store} open={open} board={board} />
-                <section id="map" aria-labelledby="map-title">
-                  <h2 id="map-title">{t('map.title')}</h2>
-                  {showDetail && detailTarget?.row !== 'map' && (
-                    <button
-                      type="button"
-                      data-icon="expand"
-                      data-detail="expand"
-                      aria-label={t('detail.openMap')}
-                      onClick={() => showDetail({ row: 'map' })}
-                    />
-                  )}
-                  {detailTarget?.row === 'map' && (
-                    <MapStrip board={board} to="cards" onGo={detail.go} />
-                  )}
-                  {focused ? (
-                    <LocationFocus
-                      board={board}
-                      location={focused}
-                      onGo={(location) => detail.go({ row: 'map', location })}
-                      onMap={() => detail.go({ row: 'map' })}
-                    />
-                  ) : (
-                    <MapBoard
-                      board={board}
-                      onPick={
-                        spawning
-                          ? (location) => {
-                              store.getState().cancelPick();
-                              void store
-                                .getState()
-                                .actions.perform(spawnEnemyAt(spawning.id, location));
-                            }
-                          : attaching
+        <TableProfileContext value={tableProfile}>
+          <DoneByAppContext value={doneByApp}>
+            <InvestigatorClassContext value={investigatorClass}>
+              <DecisionHostContext.Provider value={host}>
+                <div
+                  id="board"
+                  ref={boardElement}
+                  data-view={detailTarget?.row}
+                  data-spawning={spawning ? true : undefined}
+                >
+                  <GameHeader
+                    open={open}
+                    board={board}
+                    printedReference={
+                      board.reference && cards.status === 'ready'
+                        ? printedReferenceOf(cards.catalog, board.reference)
+                        : undefined
+                    }
+                    onOpenCard={
+                      showDetail && detailTarget?.row !== 'cards'
+                        ? (card) => showDetail({ row: 'cards', card })
+                        : undefined
+                    }
+                    full={detailTarget?.row === 'cards'}
+                    poolUnderMap={detailTarget?.row === 'map'}
+                    onPutIntoPlay={putIntoPlay}
+                  />
+                  <GameStatus store={store} open={open} board={board} />
+                  <section id="map" aria-labelledby="map-title">
+                    <h2 id="map-title">{t('map.title')}</h2>
+                    {showDetail && detailTarget?.row !== 'map' && (
+                      <button
+                        type="button"
+                        data-icon="expand"
+                        data-detail="expand"
+                        aria-label={t('detail.openMap')}
+                        onClick={() => showDetail({ row: 'map' })}
+                      />
+                    )}
+                    {detailTarget?.row === 'map' && (
+                      <MapStrip board={board} to="cards" onGo={detail.go} />
+                    )}
+                    {focused ? (
+                      <LocationFocus
+                        board={board}
+                        location={focused}
+                        onGo={(location) => detail.go({ row: 'map', location })}
+                        onMap={() => detail.go({ row: 'map' })}
+                      />
+                    ) : (
+                      <MapBoard
+                        board={board}
+                        onPick={
+                          spawning
                             ? (location) => {
                                 store.getState().cancelPick();
                                 void store
                                   .getState()
-                                  .actions.perform(move(attaching.id, attachedTo(location)));
+                                  .actions.perform(spawnEnemyAt(spawning.id, location));
                               }
-                            : mover
+                            : attaching
                               ? (location) => {
                                   store.getState().cancelPick();
                                   void store
                                     .getState()
-                                    .actions.move(location, { byCard: mover.id });
+                                    .actions.perform(move(attaching.id, attachedTo(location)));
                                 }
-                              : picking && !pickingPlaces
-                                ? pickAnswer
-                                : undefined
-                      }
-                      pickable={pickable}
-                      onDragMove={(move) => {
-                        const now = store.getState().current;
-                        // A refused move (too few actions left) leaves the pawn where it was.
-                        if (now?.board?.locationOf(move.investigator) !== move.to) return;
-                        setDragged({ move, entries: now.log?.entries.length ?? 0 });
-                      }}
-                      onPickPlace={
-                        placing
-                          ? (mapId, place) => {
-                              store.getState().cancelPick();
-                              void store
-                                .getState()
-                                .actions.perform(placementOf(placing.id, mapId, place));
-                            }
-                          : undefined
-                      }
-                      answerPlaces={
-                        pickingPlaces && decision
-                          ? {
-                              places: Object.entries(placesToPick).map(([option, place]) => ({
-                                option,
-                                label: optionLabel(t, decision, option),
-                                mapId: place.mapId,
-                                at: place.at,
-                                priced: place.priced === true,
-                              })),
-                              onPick: (option) => {
-                                setPickingFor(undefined);
-                                // A place's option carries no counts or follow-up choice, so its name alone answers it.
-                                void store.getState().actions.answer(option);
-                              },
-                            }
-                          : undefined
-                      }
-                      onOpenLocation={showLocation}
-                      follow={shownInvestigator}
-                    />
-                  )}
-                  {/* A location shown alone needs the room for its card; the map's strip leads on. */}
-                  {detailTarget?.row === 'map' && !focused && (
-                    <MapStrip board={board} to="investigators" onGo={detail.go} />
-                  )}
-                </section>
-                {!phone && <TurnDock board={board} />}
-                <section id="investigators" aria-labelledby="investigators-title">
-                  <h2 id="investigators-title">{t('investigators.title')}</h2>
-                  <InvestigatorBar
-                    board={board}
-                    onOpen={
-                      showDetail && detailTarget?.row !== 'investigators'
-                        ? (investigator) => showDetail({ row: 'investigators', investigator })
-                        : undefined
-                    }
-                    whole={detailTarget?.row === 'investigators'}
-                    printed={
-                      cards.status === 'ready'
-                        ? (code) => printedInvestigatorOf(cards.catalog, code)
-                        : undefined
-                    }
-                    weaknesses={cards.status === 'ready' ? cards.catalog.weaknesses : undefined}
-                    assets={cards.status === 'ready' ? cards.catalog.soakAssets : undefined}
-                    onFocus={setShownInvestigator}
-                    docked={!phone}
-                    onMoveByCard={(investigator) => {
-                      store.getState().startPick({ kind: 'moveByCard', investigator });
-                      // The expanded bar covers most of the map, which the players pick the location on.
-                      if (detailTarget?.row === 'investigators') detail.close();
-                    }}
-                  />
-                </section>
-                {detailTarget && (
-                  <DetailControls
-                    board={boardElement}
-                    target={detailTarget}
-                    // A location shown alone has its own × back to the map; one × at a time.
-                    onClose={focused ? undefined : detail.close}
-                  />
-                )}
-                {decision && !hosted && (
-                  <DecisionDialog
-                    key={pending}
-                    board={board}
-                    decision={decision}
-                    justDrawn={justDrawn && decision.card?.id === board.resolving?.id}
-                    picking={dialogPicking}
-                    onPicking={onPicking}
-                  />
-                )}
-                {skipped && (
-                  // After the decision, so it opens over one the same step raised: the players do
-                  // their part at the table first, then answer.
-                  <TableTasksDialog
-                    board={board}
-                    effects={skipped.effects}
-                    onDone={() => store.getState().dismissNotice('skippedEffects')}
-                  />
-                )}
-                <ResolutionPrompt key={open.gameId} store={store} open={open} />
-                <div id="notices">
-                  <StepSlip
-                    key={open.gameId}
-                    board={board}
-                    log={open.log}
-                    reliance={open.reliance}
-                    drawn={drawn?.cards ?? []}
-                    onPutIntoPlay={putIntoPlay}
-                    onUndo={() => void store.getState().actions.undo()}
-                    busy={open.busy}
-                    held={decision !== undefined || skipped !== undefined}
-                    onDismiss={() => store.getState().dismissNotice('drawnCards')}
-                  />
-                  {draggedNow && (
-                    <MoveNotice
+                              : mover
+                                ? (location) => {
+                                    store.getState().cancelPick();
+                                    void store
+                                      .getState()
+                                      .actions.move(location, { byCard: mover.id });
+                                  }
+                                : picking && !pickingPlaces
+                                  ? pickAnswer
+                                  : undefined
+                        }
+                        pickable={pickable}
+                        onDragMove={(move) => {
+                          const now = store.getState().current;
+                          // A refused move (too few actions left) leaves the pawn where it was.
+                          if (now?.board?.locationOf(move.investigator) !== move.to) return;
+                          setDragged({ move, entries: now.log?.entries.length ?? 0 });
+                        }}
+                        onPickPlace={
+                          placing
+                            ? (mapId, place) => {
+                                store.getState().cancelPick();
+                                void store
+                                  .getState()
+                                  .actions.perform(placementOf(placing.id, mapId, place));
+                              }
+                            : undefined
+                        }
+                        answerPlaces={
+                          pickingPlaces && decision
+                            ? {
+                                places: Object.entries(placesToPick).map(([option, place]) => ({
+                                  option,
+                                  label: optionLabel(t, decision, option),
+                                  mapId: place.mapId,
+                                  at: place.at,
+                                  priced: place.priced === true,
+                                })),
+                                onPick: (option) => {
+                                  setPickingFor(undefined);
+                                  // A place's option carries no counts or follow-up choice, so its name alone answers it.
+                                  void store.getState().actions.answer(option);
+                                },
+                              }
+                            : undefined
+                        }
+                        onOpenLocation={showLocation}
+                        follow={shownInvestigator}
+                      />
+                    )}
+                    {/* A location shown alone needs the room for its card; the map's strip leads on. */}
+                    {detailTarget?.row === 'map' && !focused && (
+                      <MapStrip board={board} to="investigators" onGo={detail.go} />
+                    )}
+                  </section>
+                  {!phone && <TurnDock board={board} />}
+                  <section id="investigators" aria-labelledby="investigators-title">
+                    <h2 id="investigators-title">{t('investigators.title')}</h2>
+                    <InvestigatorBar
                       board={board}
-                      move={draggedNow}
+                      onOpen={
+                        showDetail && detailTarget?.row !== 'investigators'
+                          ? (investigator) => showDetail({ row: 'investigators', investigator })
+                          : undefined
+                      }
+                      whole={detailTarget?.row === 'investigators'}
+                      printed={
+                        cards.status === 'ready'
+                          ? (code) => printedInvestigatorOf(cards.catalog, code)
+                          : undefined
+                      }
+                      weaknesses={cards.status === 'ready' ? cards.catalog.weaknesses : undefined}
+                      assets={cards.status === 'ready' ? cards.catalog.soakAssets : undefined}
+                      onFocus={setShownInvestigator}
+                      docked={!phone}
+                      onMoveByCard={(investigator) => {
+                        store.getState().startPick({ kind: 'moveByCard', investigator });
+                        // The expanded bar covers most of the map, which the players pick the location on.
+                        if (detailTarget?.row === 'investigators') detail.close();
+                      }}
+                    />
+                  </section>
+                  {detailTarget && (
+                    <DetailControls
+                      board={boardElement}
+                      target={detailTarget}
+                      // A location shown alone has its own × back to the map; one × at a time.
+                      onClose={focused ? undefined : detail.close}
+                    />
+                  )}
+                  {decision && !hosted && (
+                    <DecisionDialog
+                      key={pending}
+                      board={board}
+                      decision={decision}
+                      justDrawn={justDrawn && decision.card?.id === board.resolving?.id}
+                      picking={dialogPicking}
+                      onPicking={onPicking}
+                    />
+                  )}
+                  {skipped && (
+                    // After the decision, so it opens over one the same step raised: the players do
+                    // their part at the table first, then answer.
+                    <TableTasksDialog
+                      board={board}
+                      effects={skipped.effects}
+                      onDone={() => store.getState().dismissNotice('skippedEffects')}
+                    />
+                  )}
+                  <ResolutionPrompt key={open.gameId} store={store} open={open} />
+                  <div id="notices">
+                    <StepSlip
+                      key={open.gameId}
+                      board={board}
+                      log={open.log}
+                      reliance={open.reliance}
+                      drawn={drawn?.cards ?? []}
+                      onPutIntoPlay={putIntoPlay}
+                      onUndo={() => void store.getState().actions.undo()}
                       busy={open.busy}
-                      onUndo={() => {
-                        setDragged(undefined);
-                        void store.getState().actions.undo();
-                      }}
-                      onMakeFree={() => {
-                        setDragged(undefined);
-                        void store
-                          .getState()
-                          .actions.undo()
-                          .then(() =>
-                            store.getState().actions.move(draggedNow.to, 'free', draggedNow.spend),
-                          );
-                      }}
-                      onDismiss={() => setDragged(undefined)}
+                      held={decision !== undefined || skipped !== undefined}
+                      onDismiss={() => store.getState().dismissNotice('drawnCards')}
                     />
-                  )}
-                  {open.picking === undefined && (
-                    <ExploredLocationPrompts board={board} onPutIntoPlay={putIntoPlay} />
-                  )}
-                  {spawning && (
-                    <MapPickPrompt
-                      label={t('encounter.spawnLabel')}
-                      prompt={t('encounter.spawnPrompt', { card: spawning.name })}
-                      onCancel={() => store.getState().cancelPick()}
-                    />
-                  )}
-                  {placing && (
-                    <MapPickPrompt
-                      label={t('encounter.placeLabel')}
-                      prompt={t('encounter.placePrompt', { card: placing.name })}
-                      onCancel={() => store.getState().cancelPick()}
-                    />
-                  )}
-                  {attaching && (
-                    <MapPickPrompt
-                      label={t('encounter.attachLabel')}
-                      prompt={t('encounter.attachPrompt', { card: attaching.name })}
-                      onCancel={() => store.getState().cancelPick()}
-                    />
-                  )}
-                  {mover && (
-                    <MapPickPrompt
-                      label={t('moveByCard.label')}
-                      prompt={t('moveByCard.prompt', { investigator: mover.name })}
-                      onCancel={() => store.getState().cancelPick()}
-                    />
-                  )}
-                  {open.rejection && (
-                    <RejectionToast
-                      rejection={open.rejection}
-                      onDismiss={() => store.getState().dismissRejection()}
-                    />
-                  )}
+                    {draggedNow && (
+                      <MoveNotice
+                        board={board}
+                        move={draggedNow}
+                        busy={open.busy}
+                        onUndo={() => {
+                          setDragged(undefined);
+                          void store.getState().actions.undo();
+                        }}
+                        onMakeFree={() => {
+                          setDragged(undefined);
+                          void store
+                            .getState()
+                            .actions.undo()
+                            .then(() =>
+                              store
+                                .getState()
+                                .actions.move(draggedNow.to, 'free', draggedNow.spend),
+                            );
+                        }}
+                        onDismiss={() => setDragged(undefined)}
+                      />
+                    )}
+                    {open.picking === undefined && (
+                      <ExploredLocationPrompts board={board} onPutIntoPlay={putIntoPlay} />
+                    )}
+                    {spawning && (
+                      <MapPickPrompt
+                        label={t('encounter.spawnLabel')}
+                        prompt={t('encounter.spawnPrompt', { card: spawning.name })}
+                        onCancel={() => store.getState().cancelPick()}
+                      />
+                    )}
+                    {placing && (
+                      <MapPickPrompt
+                        label={t('encounter.placeLabel')}
+                        prompt={t('encounter.placePrompt', { card: placing.name })}
+                        onCancel={() => store.getState().cancelPick()}
+                      />
+                    )}
+                    {attaching && (
+                      <MapPickPrompt
+                        label={t('encounter.attachLabel')}
+                        prompt={t('encounter.attachPrompt', { card: attaching.name })}
+                        onCancel={() => store.getState().cancelPick()}
+                      />
+                    )}
+                    {mover && (
+                      <MapPickPrompt
+                        label={t('moveByCard.label')}
+                        prompt={t('moveByCard.prompt', { investigator: mover.name })}
+                        onCancel={() => store.getState().cancelPick()}
+                      />
+                    )}
+                    {open.rejection && (
+                      <RejectionToast
+                        rejection={open.rejection}
+                        onDismiss={() => store.getState().dismissRejection()}
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-            </DecisionHostContext.Provider>
-          </InvestigatorClassContext>
-        </DoneByAppContext>
+              </DecisionHostContext.Provider>
+            </InvestigatorClassContext>
+          </DoneByAppContext>
+        </TableProfileContext>
       </CardTextsContext.Provider>
     </PlayProvider>
   );
