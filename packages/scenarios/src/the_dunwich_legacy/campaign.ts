@@ -125,7 +125,6 @@ export const theDunwichLegacy: CampaignDefinition = {
       story.banishedSilasBishop,
       story.henryArmitageSurvived,
     ],
-    // "Sacrificed to Yog-Sothoth" joins as a name list with Interlude II, which reads it back.
     sheets: [{ kind: 'nameList', record: story.sacrificedToYogSothoth }],
   },
 };
