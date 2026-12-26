@@ -14,8 +14,9 @@ import { TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
 import './step_pages.css';
 
 /**
- * One page of the step's dialog, in the order the step's events happened: what the game did by
- * itself, the encounter cards it drew, then what the players do at the table with their own cards.
+ * One page of the step's dialog: what the game did by itself, what the players do at the table
+ * with their own cards, then the encounter cards it drew, last since putting one into play plays a
+ * step of its own (see `StepPages`).
  */
 type StepPage =
   | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
