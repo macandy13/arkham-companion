@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
   addReminder,
+  atEndOfTurn,
   atLocation,
   blankEnemy,
   blankLocation,
   blankTreachery,
+  direct,
   encounterDiscard,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
   reminderId,
+  takeHorror,
   threatAreaOf,
   type ReminderTrigger,
 } from './index';
@@ -111,7 +114,64 @@ describe('a reminder that comes back at the end of a turn', () => {
   });
 });
 
+describe('a reminder and the forced effects of the same moment', () => {
+  it('asks about the burning_curse after its own "1 horror at the end of your turn", as a stand-in for the lead’s order', () => {
+    const burningCurse = instanceId('burning_curse');
+    const table = PlayTable.start(
+      aliceAndBob().withCard(
+        burningCurse,
+        blankTreachery('burning_curse', { abilities: [atEndOfTurn(direct(takeHorror(1)))] }),
+        threatAreaOf(alice),
+      ),
+    );
+    table.play(
+      addReminder({
+        on: { card: burningCurse },
+        text: 'Test willpower (3)',
+        ends: 'scenario',
+        trigger: turnEnds,
+      }),
+    );
+
+    table.endTurn(alice);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+    expect(table.state.pending.map(({ subject }) => subject)).toEqual([burningCurse]);
+  });
+
+  it('says only Done about "Shaken" until the end of alice’s turn, as her turn ends it', () => {
+    const table = PlayTable.start(aliceAndBob());
+    table.play(
+      addReminder({ on: { investigator: alice }, text: 'Shaken', ends: 'turn', trigger: turnEnds }),
+    );
+
+    table.endTurn(alice);
+
+    expect(table.state.meta.reminders).toBeUndefined();
+    expect(table.state.pending).toMatchObject([{ prompt: 'Shaken', options: [{ id: 'done' }] }]);
+  });
+});
+
 describe('a reminder on a location or an enemy', () => {
+  it('asks the lead about the hall, a card without abilities, as the investigation phase ends', () => {
+    const table = PlayTable.start(aliceAndBob());
+    table.play(
+      addReminder({
+        on: { card: hall },
+        text: 'Smoke-filled',
+        ends: 'scenario',
+        trigger: { on: 'phaseEnds', phase: 'investigation' },
+      }),
+    );
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    table.nextPhase();
+
+    expect(table.state.pending).toMatchObject([{ subject: hall, decider: { kind: 'lead' } }]);
+  });
+
   it('asks bob about the hall as he enters it, with no discard for a location', () => {
     const table = PlayTable.start(aliceAndBob());
     table.play(
@@ -198,6 +258,45 @@ describe('a reminder on an investigator or the table', () => {
 
     expect(asked).toEqual([{ kind: 'investigator', investigatorId: alice }]);
     expect(table.state.pending).toEqual([]);
+  });
+
+  it('asks at the end of every investigator’s turn about the table’s reminder', () => {
+    const table = PlayTable.start(aliceAndBob());
+    table.play(addReminder({ on: 'table', text: 'Darkness', ends: 'scenario', trigger: turnEnds }));
+
+    table.endTurn(alice);
+    const first = table.state.pending.map(({ decider }) => decider);
+    table.answerOnly('reminder again');
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    expect([first, table.state.pending.map(({ decider }) => decider)]).toEqual([
+      [{ kind: 'investigator', investigatorId: alice }],
+      [{ kind: 'investigator', investigatorId: bob }],
+    ]);
+  });
+
+  it('asks alice, not bob as the lead, about the curse in her threat area at the end of the round', () => {
+    const table = PlayTable.start(aliceAndBob());
+    table.play({ type: 'SetLeadInvestigator', investigatorId: bob });
+    table.play(
+      addReminder({
+        on: { card: curse },
+        text: 'Test willpower (3)',
+        ends: 'scenario',
+        trigger: { on: 'roundEnds' },
+      }),
+    );
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.state.pending).toMatchObject([
+      { subject: curse, decider: { kind: 'investigator', investigatorId: alice } },
+    ]);
   });
 
   it('asks the lead about the table’s reminder at the end of the round, with no card to discard', () => {

@@ -55,7 +55,7 @@ export function triggeredSteps(
     const opened = windowsOpenedBy(ctx, next, event, events);
     pending.push(
       ...opened.map((window) => (after: GameState) => abilitySteps(ctx, after, window)),
-      ...remindersDueWith(state, event, opened).map(
+      ...remindersDueWith(state, next, event, opened).map(
         (due) => (after: GameState) => reminderStep(ctx, after, due),
       ),
     );

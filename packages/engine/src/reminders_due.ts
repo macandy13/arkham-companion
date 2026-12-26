@@ -4,7 +4,6 @@ import type { OpenedWindow } from './abilities/windows';
 import type { EngineContext } from './cards';
 import type { Event } from './events';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
-import { isInPlay } from './doom';
 import { discardPileOf } from './player_cards';
 import type { Reminder } from './reminders';
 import type { Decider, Decision, DecisionOption, GameState } from './state';
@@ -44,10 +43,31 @@ export type ReminderTrigger = Extract<
 /** A reminder that comes back, with the trigger it waits for. */
 type TriggeredReminder = Reminder & { trigger: ReminderTrigger; text: string };
 
-/** A reminder that came back: the reminder and who the window names, who answers it. */
+/**
+ * A reminder that came back: the reminder, who answers it (the investigator the window names, or
+ * else the one it belongs to, `holderInvestigator`), and whether the event that brought it back also
+ * ended it (its own `ends`, or its card leaving play), so this is its last time.
+ */
 export interface DueReminder {
   readonly reminder: TriggeredReminder;
   readonly investigatorId?: InvestigatorId;
+  readonly lastTime: boolean;
+}
+
+/** Whether `reminder` waits for a trigger and has words to show when it comes back. */
+function isTriggered(reminder: Reminder): reminder is TriggeredReminder {
+  return reminder.trigger !== undefined && reminder.text !== undefined;
+}
+
+/**
+ * The investigator a reminder belongs to: the one it sits on, or the one whose threat area holds
+ * its card, whom the card calls "you" (RR "You/Your"). None for the table, a location or an enemy.
+ */
+function holderInvestigator(state: GameState, on: Reminder['on']): InvestigatorId | undefined {
+  if (on === 'table') return undefined;
+  if ('investigator' in on) return on.investigator;
+  const zone = state.cards[on.card]?.zone;
+  return zone?.kind === 'threatArea' ? zone.investigatorId : undefined;
 }
 
 /**
@@ -55,14 +75,16 @@ export interface DueReminder {
  * and an exploration. `windowsOpenedBy` opens them only for cards with abilities, and a reminder
  * also waits on cards without any.
  */
-function windowsForAll(event: Event): WindowEvent[] {
+function windowsForAll(event: Event): { window: WindowEvent; investigatorId?: InvestigatorId }[] {
   switch (event.type) {
     case 'RoundEnded':
-      return [{ on: 'roundEnds' }];
+      return [{ window: { on: 'roundEnds' } }];
     case 'PhaseChanged':
-      return isEndingPhase(event.ended) ? [{ on: 'phaseEnds', phase: event.ended }] : [];
+      return isEndingPhase(event.ended)
+        ? [{ window: { on: 'phaseEnds', phase: event.ended } }]
+        : [];
     case 'ExplorationEnded':
-      return [{ on: 'explored' }];
+      return [{ window: { on: 'explored' }, investigatorId: event.investigatorId }];
     default:
       return [];
   }
@@ -86,30 +108,27 @@ function hears(reminder: TriggeredReminder, opened: OpenedWindow): boolean {
 
 /**
  * The reminders that come back with `event` (MF.20), oldest first, of those held `before` it, so a
- * reminder on an enemy the event defeats still comes back ("when this enemy is defeated"): those whose trigger is one of
+ * reminder the event ends (an enemy it defeats, "when this enemy is defeated", or the reminder's
+ * own end) still comes back once more, its last time: those whose trigger is one of
  * the windows the event opens (`opened`, from `windowsOpenedBy`) and their holder hears (`hears`),
  * and those waiting for the end of the round, a phase or an exploration, which comes for
  * everyone. A reminder comes back once per event, however many cards hear the window.
  */
 export function remindersDueWith(
   before: GameState,
+  after: GameState,
   event: Event,
   opened: readonly OpenedWindow[],
 ): DueReminder[] {
   const forAll = windowsForAll(event);
-  return (before.meta.reminders ?? []).flatMap((reminder): DueReminder[] => {
-    if (reminder.trigger === undefined || reminder.text === undefined) return [];
-    const triggered = reminder as TriggeredReminder;
-    if (forAll.some((window) => shallowEqual<WindowEvent>(window, triggered.trigger)))
-      return [{ reminder: triggered }];
-    const heard = opened.find((window) => hears(triggered, window));
+  return (before.meta.reminders ?? []).filter(isTriggered).flatMap((reminder): DueReminder[] => {
+    const heard =
+      forAll.find(({ window }) => shallowEqual<WindowEvent>(window, reminder.trigger)) ??
+      opened.find((window) => hears(reminder, window));
     if (heard === undefined) return [];
-    return [
-      {
-        reminder: triggered,
-        ...(heard.investigatorId !== undefined && { investigatorId: heard.investigatorId }),
-      },
-    ];
+    const investigatorId = heard.investigatorId ?? holderInvestigator(before, reminder.on);
+    const lastTime = !(after.meta.reminders ?? []).some(({ id }) => id === reminder.id);
+    return [{ reminder, ...(investigatorId !== undefined && { investigatorId }), lastTime }];
   });
 }
 
@@ -122,26 +141,25 @@ function dueDecisionId(reminder: Reminder) {
  * The question a reminder that came back asks (MF.20): the reminder's words, answered by the
  * investigator the window names or else the lead, with what happens to it next. Ask again keeps
  * it for the next time, Remove takes it away, and for a card other than a location Discard puts
- * the card on its discard pile (`discardPileOf`), which takes the reminder with it. A reminder
- * whose card left play with the event (a defeated enemy) went with it, so it only says Done.
- * `undefined` once the reminder is gone otherwise or already asks, so an event that brings it
- * back twice asks once.
+ * the card on its discard pile (`discardPileOf`), which takes the reminder with it. On its last
+ * time (`DueReminder.lastTime`) the reminder is gone already, so it only says Done. `undefined`
+ * once something else took it away meanwhile or it already asks, so an event that brings it back
+ * twice asks once.
  */
 export function reminderDueDecision(
   ctx: EngineContext,
   state: GameState,
   due: DueReminder,
 ): Decision | undefined {
-  const { reminder, investigatorId } = due;
+  const { reminder, investigatorId, lastTime } = due;
   const id = dueDecisionId(reminder);
   if (state.pending.some((pending) => pending.id === id)) return undefined;
   const card = holderCard(state, reminder.on);
   const kept = state.meta.reminders?.some(({ id: reminded }) => reminded === reminder.id) ?? false;
-  const leftPlay = card !== undefined && !isInPlay(state, card);
-  if (!kept && !leftPlay) return undefined;
+  if (!kept && !lastTime) return undefined;
   const decider: Decider =
     investigatorId === undefined ? { kind: 'lead' } : { kind: 'investigator', investigatorId };
-  const options: DecisionOption[] = leftPlay
+  const options: DecisionOption[] = !kept
     ? [{ id: 'done', label: 'decision.doneByHand', commands: [] }]
     : [
         { id: 'again', label: 'decision.reminderAgain', commands: [] },
