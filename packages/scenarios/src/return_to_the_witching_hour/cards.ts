@@ -12,7 +12,11 @@ import {
 } from '@arkham/engine';
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheCircleUndoneEncounterCardDefs } from '../return_to_the_circle_undone/encounter_sets';
-import { arkhamWoods } from '../return_to_the_devourer_below/cards';
+import {
+  arkhamWoods,
+  RETURN_TO_THE_DEVOURER_BELOW_CODES,
+  returnToTheDevourerBelowCardDefs,
+} from '../return_to_the_devourer_below/cards';
 import {
   pathsIntoTwilight,
   witchHauntedWoods,
@@ -96,12 +100,22 @@ export const returnToTheWitchingHourCardDefs: readonly CardStats[] = [
   }),
 ];
 
+/** Return to the Devourer Below's four Arkham Woods, which the players may set aside too. */
+const devourerWoodsCodes: readonly string[] = [
+  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsGreatWillow,
+  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsLakeside,
+  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsCorpseRiddenClearing,
+  RETURN_TO_THE_DEVOURER_BELOW_CODES.arkhamWoodsWoodenBridge,
+];
+
 /**
  * Card data for Return to The Witching Hour: The Witching Hour's cards with act 3 bringing the new
- * act 4, the shared Return to sets and its own cards. Put it in the `EngineContext` to play it.
+ * act 4, the shared Return to sets, its own cards and Return to the Devourer Below's Arkham Woods.
+ * Put it in the `EngineContext` to play it.
  */
 export const returnToTheWitchingHourCards: CardDb = cardDbWith(witchingHourCards, [
   ...returnToTheCircleUndoneEncounterCardDefs,
   ...returnToTheWitchingHourCardDefs,
+  ...returnToTheDevourerBelowCardDefs.filter((card) => devourerWoodsCodes.includes(card.code)),
   pathsIntoTwilightToBothActs,
 ]);

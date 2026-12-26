@@ -24,6 +24,14 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    returnToTheWitchingHour: {
+      setup: {
+        devourerWoods:
+          'You may also set aside the four Arkham Woods of Return to the Devourer Below, if your collection includes them.',
+        withDevourerWoods: 'Set them aside as well.',
+        withoutDevourerWoods: 'Play without them.',
+      },
+    },
     atDeathsDoorstep: {
       setup: {
         missingPersons:

@@ -9,12 +9,12 @@ import {
 } from '../the_witching_hour/resolutions';
 import { RETURN_TO_THE_WITCHING_HOUR_RESOLUTIONS } from './cards';
 
-/** "Mementos Discovered": Mesmerizing Flute and Strange Incantation, worth 3 bonus experience each. */
+/** "Mementos Discovered": Mesmerizing Flute and Strange Incantation; each investigator earns 3 bonus experience. */
 const fluteAndIncantation: readonly ResolutionStep[] = [
   {
     kind: 'addToList',
     key: CIRCLE_STORY.mementosDiscovered,
-    names: [MEMENTOS.mesmerizingFlute, 'Strange Incantation'],
+    names: [MEMENTOS.mesmerizingFlute, MEMENTOS.strangeIncantation],
   },
   { kind: 'awardXp', to: 'each', amount: 3 },
 ];

@@ -10,6 +10,8 @@ export const MEMENTOS = {
   mesmerizingFlute: 'Mesmerizing Flute',
   ritualComponents: 'Ritual Components',
   scrapOfTornShadow: 'Scrap of Torn Shadow',
+  /** Found in Return to The Witching Hour's R5 only. */
+  strangeIncantation: 'Strange Incantation',
 } as const;
 
 /**

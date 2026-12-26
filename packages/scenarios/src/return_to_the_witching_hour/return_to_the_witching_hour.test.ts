@@ -22,6 +22,7 @@ import {
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
+import { DEVOURER_BELOW_CODES } from '../the_devourer_below/cards';
 import { WITCHING_HOUR_CODES } from '../the_witching_hour/cards';
 import { WITCHING_HOUR_WOODS } from '../the_witching_hour/scenario';
 import {
@@ -38,12 +39,23 @@ const ctx: ScenarioContext = {
 };
 const returnTo = RETURN_TO_THE_WITCHING_HOUR_CODES;
 
-/** A standalone game of Return to The Witching Hour for tank and seeker, shuffled by `seed`. */
-function started(seed = 1): GameState {
+const setupKey = 'scenario.returnToTheWitchingHour.setup';
+
+/**
+ * A standalone game of Return to The Witching Hour for tank and seeker, shuffled by `seed`,
+ * without Return to the Devourer Below's Arkham Woods unless `devourerWoods` is 'with'.
+ */
+function started(seed = 1, devourerWoods: 'with' | 'without' = 'without'): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed,
     difficulty: 'standard',
     investigators: investigatorSeats(2),
+    choices: {
+      [`${setupKey}.devourerWoods`]:
+        devourerWoods === 'with'
+          ? `${setupKey}.withDevourerWoods`
+          : `${setupKey}.withoutDevourerWoods`,
+    },
   });
   return execute(ctx, emptyState(), setup).state;
 }
@@ -80,10 +92,20 @@ describe('Return to The Witching Hour setup', () => {
         returnTo.aCircleUnbroken,
       ]),
     );
-    expect(
-      namesIn(started(), { kind: 'setAside' }).filter((name) => name === 'Arkham Woods'),
-    ).toHaveLength(8);
+    expect(setAside).not.toContain(DEVOURER_BELOW_CODES.arkhamWoodsQuietGlade);
   });
+
+  it.each<{ devourerWoods: 'with' | 'without'; arkhamWoods: number }>([
+    { devourerWoods: 'with', arkhamWoods: 12 },
+    { devourerWoods: 'without', arkhamWoods: 8 },
+  ])(
+    'sets aside $arkhamWoods Arkham Woods, $devourerWoods the four of Return to the Devourer Below',
+    ({ devourerWoods, arkhamWoods }) => {
+      const setAside = namesIn(started(1, devourerWoods), { kind: 'setAside' });
+
+      expect(setAside.filter((name) => name === 'Arkham Woods')).toHaveLength(arkhamWoods);
+    },
+  );
 
   it('builds the encounter deck with the new sets instead of the City of Sins, Witchcraft and Ancient Evils', () => {
     const deck = namesIn(started(), { kind: 'encounterDeck' });
@@ -121,7 +143,7 @@ describe('Return to The Witching Hour acts', () => {
 });
 
 describe('Return to The Witching Hour resolutions', () => {
-  it('casts the spell, records that Erynn wants to meet you and finds the flute and the incantation (R5)', () => {
+  it('casts the spell, records that Erynn wants to meet you and finds the flute and the incantation for 3 experience each (R5)', () => {
     const ended = runFrom(ctx, started(), [
       { type: 'EndScenario', resolution: resolutionId('R5') },
     ]).state;
@@ -137,6 +159,14 @@ describe('Return to The Witching Hour resolutions', () => {
       ),
     );
 
+    expect(
+      (changes ?? []).flatMap((change) =>
+        change.kind === 'command' && change.command.type === 'AwardXp' ? [change.command] : [],
+      ),
+    ).toEqual([
+      { type: 'AwardXp', code: 'tank', amount: 3 },
+      { type: 'AwardXp', code: 'seeker', amount: 3 },
+    ]);
     expect(records).toEqual({
       [CIRCLE_STORY.witchesSpellWasBroken]: { kind: 'flag', value: false },
       [CIRCLE_STORY.erynnWantsToMeet]: { kind: 'flag', value: true },
@@ -146,4 +176,46 @@ describe('Return to The Witching Hour resolutions', () => {
       },
     });
   });
+});
+
+describe('Return to The Witching Hour locations', () => {
+  it.each([
+    {
+      name: 'Witch Tree',
+      code: returnTo.witchTree,
+      symbol: 'tilde',
+      connectsTo: ['tilde', 'plus'],
+    },
+    {
+      name: 'Unmarked Graveyard',
+      code: returnTo.unmarkedGraveyard,
+      symbol: 'tilde',
+      connectsTo: ['tilde', 'plus'],
+    },
+    {
+      name: 'Hidden Path',
+      code: returnTo.hiddenPath,
+      symbol: 'spade',
+      connectsTo: ['tilde', 'clover'],
+    },
+    {
+      name: 'Place of Power',
+      code: returnTo.placeOfPower,
+      symbol: 'clover',
+      connectsTo: ['tilde', 'spade'],
+    },
+    {
+      name: 'Bootlegging Operation',
+      code: returnTo.bootleggingOperation,
+      symbol: 'moon',
+      connectsTo: ['tilde', 'double_slash', 'hourglass'],
+    },
+  ])(
+    'gives $name ($code) its symbol $symbol and connections to $connectsTo, as its picture prints them',
+    ({ code, symbol, connectsTo }) => {
+      const stats = cardStats(ctx.cards, code);
+
+      expect([stats.symbol, stats.connectsTo]).toEqual([symbol, connectsTo]);
+    },
+  );
 });
