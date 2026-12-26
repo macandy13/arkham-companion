@@ -48,6 +48,7 @@ import {
   type ScaledValue,
   trait,
   type Trait,
+  type UsualPlaces,
 } from './cards';
 import { dependsOnMargin, readsMargin, sameDecider } from './decisions';
 import { optionName } from './describe_decision';
@@ -475,6 +476,8 @@ export interface CardFaceView {
    * otherwise; an unrevealed location turns over by its reveal.
    */
   turnsOver?: true;
+  /** Where the card usually goes when drawn and done by hand (`CardStats.usualPlaces`); absent when nobody said. */
+  usualPlaces?: UsualPlaces;
 }
 
 /**
@@ -1767,7 +1770,10 @@ function ids(cards: readonly CardInstance[]): string {
 }
 
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
-  const { typeCode, imageSrc, backImageSrc, encounterCode, back } = cardStats(ctx.cards, card.code);
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back, usualPlaces } = cardStats(
+    ctx.cards,
+    card.code,
+  );
   return {
     id: card.id,
     code: card.code,
@@ -1782,6 +1788,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...(card.owner === undefined ? {} : { owner: card.owner }),
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
     ...(back === undefined ? {} : { turnsOver: true as const }),
+    ...(usualPlaces === undefined ? {} : { usualPlaces }),
   };
 }
 

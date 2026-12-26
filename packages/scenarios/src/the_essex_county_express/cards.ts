@@ -326,6 +326,7 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
     traits: ['Madness'],
     quantity: 4,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   {
     code: codes.helplessPassenger,
@@ -346,6 +347,7 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
     traits: ['Power'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     code: codes.brokenRails,
@@ -353,6 +355,7 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.enemy({
     code: codes.grapplingHorror,
