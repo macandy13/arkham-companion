@@ -79,6 +79,9 @@
  * wrapping flex row counts its label's width beside the cards' when the header measures it, which
  * made each place far wider than its cards and pushed the victory display onto a row of its own on
  * a 1024 px tablet. A place with a pile beside its card has two columns for the label to span.
+ * Only the cards and piles count, not the dialog a deck renders in its place while open: counted,
+ * it made a lone deck (The Forgotten Age's exploration deck) a deck with a pile, its label shrunk
+ * to nothing and run over its neighbour's.
  * The attribute selector outweighs the home screen's `#app > main section` row, which home.css,
  * loaded later, would otherwise impose.
  */
@@ -91,7 +94,9 @@
   align-items: end;
 }
 
-#board > header > section[aria-labelledby]:not([data-pool]):has(> :nth-child(3)) {
+#board
+  > header
+  > section[aria-labelledby]:not([data-pool]):has(> :not(p, dialog) ~ :not(p, dialog)) {
   grid-template-columns: auto auto;
 }
 
@@ -117,7 +122,7 @@
  * them (the encounter deck's) neither widens the columns nor pushes the pile off the card's corner;
  * it runs over the place's sides instead, centred over the cards.
  */
-#board > header > section[aria-labelledby]:has(> :nth-child(3)) > p {
+#board > header > section[aria-labelledby]:has(> :not(p, dialog) ~ :not(p, dialog)) > p {
   contain: inline-size;
   display: flex;
   justify-content: center;
@@ -133,7 +138,7 @@
 @media (min-width: 64rem) {
   #board:has(> header [data-encounter-deck]):has(> header [data-scenario-deck])
     > header
-    > section[aria-labelledby]:not([data-pool]):has(> :nth-child(3))
+    > section[aria-labelledby]:not([data-pool]):has(> :not(p, dialog) ~ :not(p, dialog))
     > p {
     white-space: normal;
   }

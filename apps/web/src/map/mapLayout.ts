@@ -203,19 +203,11 @@ const STRIP = {
 } as const;
 
 /**
- * The location card's lower half, which slides out under the tile's art where the tile shows a
- * location whole (ML.6a, the phone's location mode): a paper sheet `height` high with its traits,
- * the game text it prints and its Victory (`TextSheet`), the attached cards' strips tucked under
- * it in turn.
- */
-export const SHEET = { height: 72 } as const;
-
-/**
  * A map tile at the near level (ML.6b, `TileLevel`), laid out top to bottom like the printed card
  * while keeping its size, so the map neither grows nor moves as it zooms in: the page covers the
  * art's lower part from `page.y`, the foot plate with the set medallion, the shroud and clue discs and the
  * tokens rises by `footLift` face units to stand on the page's top edge, and the page below holds
- * the card's text (`TextSheet`), in from the pawns' and enemies' columns at the edges (`text`).
+ * the card's text (`NearPage`), in from the pawns' and enemies' columns at the edges (`text`).
  */
 export const NEAR_TILE = (() => {
   // The page takes the lower 54 of the tile: room for about four lines of a location's text at
@@ -240,15 +232,14 @@ export const NEAR_TILE = (() => {
 export const MAP_STRIPS = 2;
 
 /**
- * Where `count` strips lie on a tile: one under the other from under its foot (or what lies under
- * the tile from `top` down, the card's text sheet: `SHEET`), the first on top,
+ * Where `count` strips lie on a tile: one under the other from under its foot, the first on top,
  * `tuck` taller, as its top lies under the tile (`--card-strip-tuck` in map.css keeps its name
  * below the foot).
  */
-export function stripsBox(count: number, top: number = TILE.height): Box {
+export function stripsBox(count: number): Box {
   return {
     x: STRIP.inset,
-    y: top - STRIP.tuck,
+    y: TILE.height - STRIP.tuck,
     width: TILE.width - 2 * STRIP.inset,
     height: STRIP.tuck + count * STRIP.height,
   };
@@ -520,16 +511,11 @@ export function tileOrigin({ column, row }: GridCell): Point {
 /**
  * The part of the drawing that holds every tile in `cells` with the pieces down the outer tiles'
  * sides and `strips` attached cards' strips under the last row (`stripsReach`; the map's
- * `MAP_STRIPS` by default), below a text sheet `sheet` high where the tile shows one (`SHEET`, a
- * location shown whole). It starts left of the origin, where the first column's pieces stand
+ * `MAP_STRIPS` by default). It starts left of the origin, where the first column's pieces stand
  * half off their tiles, and further left or up for a cell left of the first column or above the
  * first row.
  */
-export function drawingBox(
-  cells: readonly GridCell[],
-  strips: number = MAP_STRIPS,
-  sheet: number = 0,
-): Box {
+export function drawingBox(cells: readonly GridCell[], strips: number = MAP_STRIPS): Box {
   const origins = cells.map(tileOrigin);
   if (origins.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
   // A cell left of the first column or above the first row (where a Cosmos location may connect,
@@ -540,8 +526,7 @@ export function drawingBox(
     x: left - PIECE_OVERHANG,
     y: top,
     width: Math.max(...origins.map(({ x }) => x)) - left + TILE.width + 2 * PIECE_OVERHANG,
-    height:
-      Math.max(...origins.map(({ y }) => y)) - top + TILE.height + sheet + stripsReach(strips),
+    height: Math.max(...origins.map(({ y }) => y)) - top + TILE.height + stripsReach(strips),
   };
 }
 

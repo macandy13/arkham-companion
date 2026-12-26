@@ -30,11 +30,8 @@ interface SettingsScreenProps {
  * label in a column of spaced capitals and its fields as written lines. The collection is one line
  * that opens its own page (`CollectionScreen`); the table is picked by its playmat, the token set
  * by a row of its tokens, who draws the chaos tokens is a segmented choice, and what the app tells
- * the players (`Settings.reliance`, the level new games start with) is a ruled list; whether the screen stays on while nobody touches it is
- * another segmented choice. Every change is
- * saved at once (`useSettings`). It ends with the notice that the app is an unofficial
- * fan project, with the publisher's copyright credit, which the fan content policy requires for
- * using the game's names; card art is never bundled, only fetched from ArkhamDB on the device.
+ * the players (`Settings.reliance`, the level new games start with) is a ruled list; whether the screen stays on while nobody touches it
+ * is another segmented choice. Every change is saved at once (`useSettings`).
  */
 export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const { t, i18n } = useTranslation();
@@ -53,175 +50,168 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   );
 
   return (
-    <>
-      <form id="settings">
-        <section aria-labelledby="settings-collection">
-          <h2 id="settings-collection">{t('settings.collection')}</h2>
-          <Link to="/settings/collection" state={here}>
-            {owned.length > 0
-              ? owned.map((pack) => pack.name).join(', ')
-              : t('settings.nothingOwned')}
-            <span>
-              {t('settings.campaignsOwned', {
-                count: collectionCampaigns.length,
-                owned: ownedCampaigns.length,
-              })}
-            </span>
-          </Link>
-          <p>{t('settings.collectionNote')}</p>
-        </section>
-        <section aria-labelledby="settings-languages">
-          <h2 id="settings-languages">{t('settings.languagesTitle')}</h2>
-          <label>
-            {t('settings.cardLanguage')}
-            <select
-              value={settings.cardLanguage}
-              onChange={(e) => update({ cardLanguage: e.target.value as Settings['cardLanguage'] })}
-            >
-              {CARD_LANGUAGES.map((code) => (
-                <option key={code} value={code}>
-                  {t(`settings.languages.${code}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t('settings.uiLanguage')}
-            <select
-              value={settings.uiLanguage ?? i18n.resolvedLanguage}
-              onChange={(e) => update({ uiLanguage: e.target.value as Settings['uiLanguage'] })}
-            >
-              {UI_LANGUAGES.map((code) => (
-                <option key={code} value={code}>
-                  {t(`settings.languages.${code}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </section>
-        <section aria-labelledby="settings-table">
-          <h2 id="settings-table">{t('settings.table')}</h2>
-          <fieldset aria-label={t('settings.tableSkin')} data-picks>
-            {TABLE_SKINS.map((tableSkin) => (
-              <label key={tableSkin} data-skin={tableSkin}>
-                <input
-                  type="radio"
-                  name="tableSkin"
-                  checked={settings.tableSkin === tableSkin}
-                  onChange={() => update({ tableSkin })}
-                />
-                {t(`settings.tableSkins.${tableSkin}`)}
-              </label>
-            ))}
-          </fieldset>
-        </section>
-        <section aria-labelledby="settings-tokens">
-          <h2 id="settings-tokens">{t('settings.tokens')}</h2>
-          <fieldset aria-label={t('settings.tokenSet')} data-picks>
-            {TOKEN_SETS.map((tokenSet) => (
-              <label key={tokenSet} data-token-set={tokenSet}>
-                <input
-                  type="radio"
-                  name="tokenSet"
-                  checked={settings.tokenSet === tokenSet}
-                  onChange={() => update({ tokenSet })}
-                />
-                <span>
-                  {GAME_TOKEN_KINDS.map((kind) => (
-                    <GameToken key={kind} kind={kind} />
-                  ))}
-                </span>
-                {t(`settings.tokenSets.${tokenSet}`)}
-              </label>
-            ))}
-          </fieldset>
-        </section>
-        <section aria-labelledby="settings-chaos-bag">
-          <h2 id="settings-chaos-bag">{t('settings.chaosBag')}</h2>
-          <fieldset aria-label={t('settings.chaosDraw')} data-segmented>
-            {CHAOS_DRAWS.map((chaosDraw) => (
-              <label key={chaosDraw}>
-                <input
-                  type="radio"
-                  name="chaosDraw"
-                  checked={settings.chaosDraw === chaosDraw}
-                  onChange={() => update({ chaosDraw })}
-                />
-                {t(`settings.chaosDraws.${chaosDraw}`)}
-              </label>
-            ))}
-          </fieldset>
-          <p>{t('settings.chaosDrawNote')}</p>
-        </section>
-        <section aria-labelledby="settings-reliance">
-          <h2 id="settings-reliance">{t('settings.reliance')}</h2>
-          <fieldset aria-label={t('reliance.title')} data-ruled>
-            {RELIANCES.map((reliance) => (
-              <label key={reliance}>
-                <input
-                  type="radio"
-                  name="reliance"
-                  checked={settings.reliance === reliance}
-                  onChange={() => update({ reliance })}
-                />
-                {t(`reliance.levels.${reliance}`)}
-              </label>
-            ))}
-          </fieldset>
-          <p>{t('settings.relianceNote')}</p>
-        </section>
-        <section aria-labelledby="settings-cards">
-          <h2 id="settings-cards">{t('settings.cards')}</h2>
-          <label>
-            {t('settings.cardTheme')}
-            <select
-              value={settings.cardTheme}
-              onChange={(e) => update({ cardTheme: e.target.value as Settings['cardTheme'] })}
-            >
-              {CARD_THEMES.map((theme) => (
-                <option key={theme} value={theme}>
-                  {t(`settings.cardThemes.${theme}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {t('settings.enemyTokens')}
-            <select
-              value={settings.enemyTokens}
-              onChange={(e) => update({ enemyTokens: e.target.value as Settings['enemyTokens'] })}
-            >
-              {ENEMY_TOKEN_FACES.map((face) => (
-                <option key={face} value={face}>
-                  {t(`settings.enemyTokenFaces.${face}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </section>
-        <section aria-labelledby="settings-screen">
-          <h2 id="settings-screen">{t('settings.screen')}</h2>
-          <fieldset aria-label={t('settings.screenIdle')} data-segmented>
-            {SCREEN_MODES.map((mode) => (
-              <label key={mode}>
-                <input
-                  type="radio"
-                  name="screen"
-                  checked={settings.screen === mode}
-                  onChange={() => update({ screen: mode })}
-                />
-                {t(`settings.screenModes.${mode}`)}
-              </label>
-            ))}
-          </fieldset>
-          <p>{t('settings.screenNote')}</p>
-        </section>
-      </form>
-      <section aria-labelledby="settings-about">
-        <h2 id="settings-about">{t('settings.about')}</h2>
-        <p>{t('settings.unofficial')}</p>
-        <p>{t('settings.copyright')}</p>
+    <form id="settings">
+      <section aria-labelledby="settings-collection">
+        <h2 id="settings-collection">{t('settings.collection')}</h2>
+        <Link to="/settings/collection" state={here}>
+          {owned.length > 0
+            ? owned.map((pack) => pack.name).join(', ')
+            : t('settings.nothingOwned')}
+          <span>
+            {t('settings.campaignsOwned', {
+              count: collectionCampaigns.length,
+              owned: ownedCampaigns.length,
+            })}
+          </span>
+        </Link>
+        <p>{t('settings.collectionNote')}</p>
       </section>
-    </>
+      <section aria-labelledby="settings-languages">
+        <h2 id="settings-languages">{t('settings.languagesTitle')}</h2>
+        <label>
+          {t('settings.cardLanguage')}
+          <select
+            value={settings.cardLanguage}
+            onChange={(e) => update({ cardLanguage: e.target.value as Settings['cardLanguage'] })}
+          >
+            {CARD_LANGUAGES.map((code) => (
+              <option key={code} value={code}>
+                {t(`settings.languages.${code}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t('settings.uiLanguage')}
+          <select
+            value={settings.uiLanguage ?? i18n.resolvedLanguage}
+            onChange={(e) => update({ uiLanguage: e.target.value as Settings['uiLanguage'] })}
+          >
+            {UI_LANGUAGES.map((code) => (
+              <option key={code} value={code}>
+                {t(`settings.languages.${code}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </section>
+      <section aria-labelledby="settings-table">
+        <h2 id="settings-table">{t('settings.table')}</h2>
+        <fieldset aria-label={t('settings.tableSkin')} data-picks>
+          {TABLE_SKINS.map((tableSkin) => (
+            <label key={tableSkin} data-skin={tableSkin}>
+              <input
+                type="radio"
+                name="tableSkin"
+                checked={settings.tableSkin === tableSkin}
+                onChange={() => update({ tableSkin })}
+              />
+              {t(`settings.tableSkins.${tableSkin}`)}
+            </label>
+          ))}
+        </fieldset>
+      </section>
+      <section aria-labelledby="settings-tokens">
+        <h2 id="settings-tokens">{t('settings.tokens')}</h2>
+        <fieldset aria-label={t('settings.tokenSet')} data-picks>
+          {TOKEN_SETS.map((tokenSet) => (
+            <label key={tokenSet} data-token-set={tokenSet}>
+              <input
+                type="radio"
+                name="tokenSet"
+                checked={settings.tokenSet === tokenSet}
+                onChange={() => update({ tokenSet })}
+              />
+              <span>
+                {GAME_TOKEN_KINDS.map((kind) => (
+                  <GameToken key={kind} kind={kind} />
+                ))}
+              </span>
+              {t(`settings.tokenSets.${tokenSet}`)}
+            </label>
+          ))}
+        </fieldset>
+      </section>
+      <section aria-labelledby="settings-chaos-bag">
+        <h2 id="settings-chaos-bag">{t('settings.chaosBag')}</h2>
+        <fieldset aria-label={t('settings.chaosDraw')} data-segmented>
+          {CHAOS_DRAWS.map((chaosDraw) => (
+            <label key={chaosDraw}>
+              <input
+                type="radio"
+                name="chaosDraw"
+                checked={settings.chaosDraw === chaosDraw}
+                onChange={() => update({ chaosDraw })}
+              />
+              {t(`settings.chaosDraws.${chaosDraw}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.chaosDrawNote')}</p>
+      </section>
+      <section aria-labelledby="settings-reliance">
+        <h2 id="settings-reliance">{t('settings.reliance')}</h2>
+        <fieldset aria-label={t('reliance.title')} data-ruled>
+          {RELIANCES.map((reliance) => (
+            <label key={reliance}>
+              <input
+                type="radio"
+                name="reliance"
+                checked={settings.reliance === reliance}
+                onChange={() => update({ reliance })}
+              />
+              {t(`reliance.levels.${reliance}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.relianceNote')}</p>
+      </section>
+      <section aria-labelledby="settings-cards">
+        <h2 id="settings-cards">{t('settings.cards')}</h2>
+        <label>
+          {t('settings.cardTheme')}
+          <select
+            value={settings.cardTheme}
+            onChange={(e) => update({ cardTheme: e.target.value as Settings['cardTheme'] })}
+          >
+            {CARD_THEMES.map((theme) => (
+              <option key={theme} value={theme}>
+                {t(`settings.cardThemes.${theme}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t('settings.enemyTokens')}
+          <select
+            value={settings.enemyTokens}
+            onChange={(e) => update({ enemyTokens: e.target.value as Settings['enemyTokens'] })}
+          >
+            {ENEMY_TOKEN_FACES.map((face) => (
+              <option key={face} value={face}>
+                {t(`settings.enemyTokenFaces.${face}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </section>
+      <section aria-labelledby="settings-screen">
+        <h2 id="settings-screen">{t('settings.screen')}</h2>
+        <fieldset aria-label={t('settings.screenIdle')} data-segmented>
+          {SCREEN_MODES.map((mode) => (
+            <label key={mode}>
+              <input
+                type="radio"
+                name="screen"
+                checked={settings.screen === mode}
+                onChange={() => update({ screen: mode })}
+              />
+              {t(`settings.screenModes.${mode}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.screenNote')}</p>
+      </section>
+    </form>
   );
 }

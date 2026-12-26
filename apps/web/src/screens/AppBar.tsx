@@ -118,13 +118,13 @@ export function AppBarFrame({ children }: { readonly children: ReactNode }) {
   );
 }
 
-/** The app bar's ⋮ menu: the app's places. */
+/** The app bar's ⋮ menu: the app's places (Your games, Settings, About). */
 function AppMenu() {
   const { t } = useTranslation();
   const here = useReturnHere();
   const location = useLocation();
-  // Opening Settings from Settings keeps its way back rather than pointing at itself.
-  const toSettings = location.pathname === '/settings' ? returnStateOf(location) : here;
+  // Opening a place from itself keeps its way back rather than pointing at itself.
+  const backFrom = (path: string) => (location.pathname === path ? returnStateOf(location) : here);
   return (
     <Menu icon="more" label={t('header.menu')} navLabel={t('nav.label')}>
       {() => (
@@ -135,8 +135,13 @@ function AppMenu() {
             </NavLink>
           </li>
           <li>
-            <NavLink to="/settings" state={toSettings} data-icon="settings">
+            <NavLink to="/settings" state={backFrom('/settings')} data-icon="settings">
               {t('settings.title')}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/about" state={backFrom('/about')} data-icon="about">
+              {t('about.title')}
             </NavLink>
           </li>
         </ul>

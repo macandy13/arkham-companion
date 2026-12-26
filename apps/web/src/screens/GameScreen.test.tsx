@@ -680,7 +680,7 @@ describe('GameScreen header', () => {
     expect(currentPhase()).toBeUndefined();
   });
 
-  it('opens the menu with the way back to the game list and the settings', async () => {
+  it('opens the menu with the way back to the game list, the settings and About', async () => {
     await renderTheGathering('game-screen-menu-test');
 
     fireEvent.click(button('Menu'));
@@ -689,6 +689,7 @@ describe('GameScreen header', () => {
     expect(menu.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Your games',
       'Settings',
+      'About',
     ]);
   });
 

@@ -328,6 +328,11 @@ export {
 } from './return_to_union_and_disillusion/cards';
 export { returnToUnionAndDisillusion } from './return_to_union_and_disillusion/scenario';
 export {
+  RETURN_TO_IN_THE_CLUTCHES_OF_CHAOS_CODES,
+  returnToInTheClutchesOfChaosCards,
+} from './return_to_in_the_clutches_of_chaos/cards';
+export { returnToInTheClutchesOfChaos } from './return_to_in_the_clutches_of_chaos/scenario';
+export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
   returnToTheDoomOfEztliCards,

@@ -37,7 +37,8 @@ import { CardPatterns } from './CardPatterns';
 import { LocationCard } from './LocationCard';
 import { LocationBubble } from './LocationBubble';
 import { attachedStripCount, LocationTile, type StripActions } from './LocationTile';
-import { drawingBox, SHEET, viewBoxOf } from './mapLayout';
+import { drawingBox, viewBoxOf } from './mapLayout';
+import { LocationCardText } from './LocationCardText';
 import { usePlay } from '../screens/PlayContext';
 import { CardStats } from '../screens/CardStats';
 
@@ -103,7 +104,8 @@ function LocationValues({ location }: { location: LocationView }) {
  * What the players see of one location in the phone's location mode (`LocationFocus`): the
  * location's card, drawn like its tile with the pieces on it, on the table, where the location mode
  * sets its neighbours around it (`around`), and under it a paper sheet like a card dialog's page:
- * the kicker, its name as a heading (`titleId`) with its shroud and clues under it, and the parts
+ * the kicker, its name as a heading (`titleId`) with its shroud and clues under it, what its card
+ * prints as plain text (`LocationCardText`, since the drawn card is too small to read), and the parts
  * the details' page shows too (`LocationPage`), its connections behind a pencil (`compact`), since
  * the screen is small and they change rarely. The card keeps the table's look, so its tokens still
  * drag to and from the pool; the sheet holds what the players read and tap.
@@ -136,6 +138,7 @@ export function LocationContent({
               : t('location.unrevealed')}
           </p>
         </hgroup>
+        <LocationCardText card={board.cardFace(location.id)} location={location} />
         <LocationPage board={board} location={location} compact {...(onLeave ? { onLeave } : {})} />
       </article>
     </>
@@ -638,7 +641,7 @@ function InteractiveLocationCard({
       <svg
         role="group"
         aria-label={t('location.card', { name: location.name })}
-        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }], strips, SHEET.height))}
+        viewBox={viewBoxOf(drawingBox([{ column: 0, row: 0 }], strips))}
       >
         <LocationDrawing
           board={board}
@@ -659,8 +662,8 @@ function InteractiveLocationCard({
 }
 
 /**
- * The inside of a location's card: its tile at the origin with the pieces and attached cards on it,
- * and its card's text sheet under the art (`SHEET`), since here the location is shown whole.
+ * The inside of a location's card: its tile at the origin with the pieces and attached cards on it.
+ * Its text is in the sheet under it (`LocationContent`), where it reads as plain text.
  */
 function LocationDrawing({
   board,
@@ -686,7 +689,6 @@ function LocationDrawing({
         attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
         remindersOn={(holder) => board.remindersOn(holder)}
         {...(stripActions ? { stripActions } : {})}
-        sheet={board.cardFace(location.id)}
         enemies={board.enemiesAt(location.id)}
         investigators={board.investigatorsAt(location.id)}
         turnOrder={board}
