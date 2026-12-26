@@ -229,30 +229,15 @@ describe('wounds assigned to assets (ResolveDecision.assets)', () => {
     expect(after.cards[dog]?.zone).toEqual(outOfGame);
   });
 
-  it.each<{ assigned: string; dogDamage: number; dogHorror: number; kept: object; code: string }>([
-    {
-      assigned: '4 damage, more than defeats it',
-      dogDamage: 4,
-      dogHorror: 0,
-      kept: { damage: 0 },
-      code: 'amountsAboveTotal',
-    },
-    {
-      assigned: '3 damage with 1 kept, more than the card deals',
-      dogDamage: 2,
-      dogHorror: 0,
-      kept: { damage: 1 },
-      code: 'amountsAboveTotal',
-    },
-  ])('refuses giving the Guard Dog $assigned', ({ dogDamage, dogHorror, kept, code }) => {
+  it('refuses more damage in all than the card deals: 2 to the Guard Dog with 1 kept', () => {
     const { context, asked, dog } = aliceAskedWithDogAndVest({ dogDamage: 0 });
 
     const rejection = rejectionFrom(context, asked, {
-      ...takeWounds('hall', 'alice', kept),
-      assets: [{ cardId: dog, damage: dogDamage, horror: dogHorror }],
+      ...takeWounds('hall', 'alice', { damage: 1, horror: 1 }),
+      assets: [{ cardId: dog, damage: 2, horror: 0 }],
     });
 
-    expect(rejection.code).toBe(code);
+    expect(rejection).toMatchObject({ code: 'amountsAboveTotal', total: 3, max: 2 });
   });
 
   it.each<{
@@ -276,6 +261,13 @@ describe('wounds assigned to assets (ResolveDecision.assets)', () => {
       damage: 2,
       horror: 0,
     },
+    {
+      assigned: 'half a damage to the Vest',
+      asset: 'vest',
+      kept: { damage: 1, horror: 1 },
+      damage: 0.5,
+      horror: 0,
+    },
   ])('refuses giving $assigned', ({ asset, kept, damage, horror }) => {
     const { context, asked, dog, vest } = aliceAskedWithDogAndVest({ dogDamage: 2 });
     const cardId = asset === 'dog' ? dog : vest;
@@ -289,6 +281,24 @@ describe('wounds assigned to assets (ResolveDecision.assets)', () => {
       code: 'triggeredCommandRejected',
       command: 'TakeDamageAndHorror',
       reason: { code: 'invalidAssetWounds', cardId, damage, horror },
+    });
+  });
+
+  it('refuses the Vest named twice, each time with 1 damage', () => {
+    const { context, asked, vest } = aliceAskedWithDogAndVest({ dogDamage: 0 });
+
+    const rejection = rejectionFrom(context, asked, {
+      ...takeWounds('hall', 'alice', { damage: 0, horror: 1 }),
+      assets: [
+        { cardId: vest, damage: 1, horror: 0 },
+        { cardId: vest, damage: 1, horror: 0 },
+      ],
+    });
+
+    expect(rejection).toEqual({
+      code: 'triggeredCommandRejected',
+      command: 'TakeDamageAndHorror',
+      reason: { code: 'invalidAssetWounds', cardId: vest, damage: 1, horror: 0 },
     });
   });
 

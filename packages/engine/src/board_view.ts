@@ -692,8 +692,8 @@ export interface DecisionView extends ChoiceView {
   splitsClues?: Readonly<Record<string, number>>;
   /**
    * The options, by name, whose damage and horror the investigator may assign to their assets
-   * (`DecisionOption.assignsWounds`: an attack, a card's wounds): the screen asks where each goes
-   * once they control an asset with health or sanity, and answers with `ResolveDecision.assets`.
+   * (`DecisionOption.assignsWounds`: an attack, a card's wounds): an answer to one of them may say
+   * what each such asset takes (`ResolveDecision.assets`).
    */
   assignsWounds?: readonly string[];
   /**

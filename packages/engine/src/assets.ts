@@ -111,13 +111,14 @@ export function assetWoundEvents(
   return assets.flatMap((wounds) => {
     const { cardId, damage, horror } = wounds;
     const card = state.cards[cardId];
+    const limits = card && assetLimits(ctx, state, card);
     const fits =
       card !== undefined &&
       !named.has(cardId) &&
       card.zone.kind === 'playArea' &&
       card.zone.investigatorId === investigatorId &&
-      takes(damage, assetLimits(ctx, state, card)?.health, card.tokens.damage) &&
-      takes(horror, assetLimits(ctx, state, card)?.sanity, card.tokens.horror);
+      takes(damage, limits?.health, card.tokens.damage) &&
+      takes(horror, limits?.sanity, card.tokens.horror);
     if (!fits) throw new CommandRejected({ code: 'invalidAssetWounds', ...wounds });
     named.add(cardId);
     return (['damage', 'horror'] as const)

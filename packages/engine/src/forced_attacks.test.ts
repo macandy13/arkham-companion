@@ -4,8 +4,12 @@ import {
   blankLocation,
   decisionId,
   engagedWith,
+  blankPlayerAsset,
   fixed,
   instanceId,
+  outOfGame,
+  playAreaOf,
+  putAssetIntoPlay,
   investigatorId,
   isEnemyAttackDecision,
   newGame,
@@ -14,7 +18,7 @@ import {
   type GameState,
 } from './index';
 import { attackDecision, type AttackKind } from './forced_attacks';
-import { answer, investigatorOf, runFrom, stateAfter } from '../test/utils';
+import { answer, idsIn, investigatorOf, runFrom, stateAfter } from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -115,6 +119,26 @@ describe('retaliate', () => {
 
     expect(wounds(after, alice)).toEqual({ damage: 1, horror: 2 });
     expect(after.cards[enemy]?.exhausted).toBe(false);
+  });
+
+  it('puts the horror the players give alice’s Guard Dog on it and the rest of the attack on her', () => {
+    /** Guard Dog: an ally with 3 health and 1 sanity. */
+    const guardDog = blankPlayerAsset('guard_dog', { health: fixed(3), sanity: 1 });
+    const { context, state } = aliceAndBobInStudy
+      .withCard(enemy, retaliateGhoul, engagedWith(alice))
+      .withCardData(guardDog)
+      .start();
+    const withDog = stateAfter(context, state, putAssetIntoPlay(alice, guardDog.code));
+    const [dog] = idsIn(withDog, playAreaOf(alice));
+
+    const after = stateAfter(context, withDog, aliceFights, answer(fightTest, 'fail'), {
+      ...answer(`retaliate:${enemy}`, 'attack'),
+      amounts: { damage: 1, horror: 1 },
+      assets: [{ cardId: instanceId(dog!), damage: 0, horror: 1 }],
+    });
+
+    expect(after.cards[instanceId(dog!)]?.zone).toEqual(outOfGame);
+    expect(wounds(after, alice)).toEqual({ damage: 1, horror: 1 });
   });
 
   it('deals nothing when the players cancel the attack', () => {

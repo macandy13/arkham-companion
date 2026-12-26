@@ -16,11 +16,13 @@ import {
   engagedWith,
   exhaustCard,
   execute,
+  blankPlayerAsset,
   fixed,
   instanceId,
   investigatorId,
   newGame,
   playAreaOf,
+  putAssetIntoPlay,
   putIntoThreatArea,
   threatAreaOf,
   whenRevealed,
@@ -32,7 +34,7 @@ import {
   takeDamage,
   takeHorror,
 } from './index';
-import { answer, rejectionFrom, runFrom, stateAfter, tokensOf } from '../test/utils';
+import { answer, idsIn, rejectionFrom, runFrom, stateAfter, tokensOf } from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -437,6 +439,25 @@ describe('enemy phase', () => {
 
     expect(tokensOf(after, alice)).toMatchObject({ damage: 1, horror: 0 });
     expect(after.cards[instanceId('ghoul')]!.exhausted).toBe(true);
+  });
+
+  it('puts the damage the players give alice’s Guard Dog on it and the rest of the attack on her', () => {
+    /** Guard Dog: an ally with 3 health and 1 sanity. */
+    const guardDog = blankPlayerAsset('guard_dog', { health: fixed(3), sanity: 1 });
+    const { context, state } = engagedWithGhoul.withCardData(guardDog).start();
+    const withDog = stateAfter(context, state, putAssetIntoPlay(alice, guardDog.code));
+    const [dog] = idsIn(withDog, playAreaOf(alice));
+    const enemy = toEnemyPhase(context, withDog, alice);
+
+    const after = stateAfter(context, enemy, {
+      ...answer('enemyAttack:ghoul:alice', 'attack'),
+      amounts: { damage: 0, horror: 1 },
+      assets: [{ cardId: instanceId(dog!), damage: 2, horror: 0 }],
+    });
+
+    expect(after.cards[instanceId(dog!)]?.tokens.damage).toBe(2);
+    expect(tokensOf(after, alice)).toMatchObject({ horror: 1 });
+    expect(tokensOf(after, alice).damage ?? 0).toBe(0);
   });
 
   it('deals nothing for a cancelled attack, but the ghoul still exhausts', () => {
