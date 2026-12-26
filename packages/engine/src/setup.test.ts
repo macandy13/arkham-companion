@@ -388,6 +388,57 @@ describe('compileSetup', () => {
     expect(command.cards[0]).toMatchObject({ faceUp: true, tokens: { clue: 2 } });
   });
 
+  it('places investigators at the location drawn at random in a cell, and reveals it', () => {
+    const leftmost = { column: 0, row: 0 };
+    const def = makeDefinition({
+      setup: [
+        {
+          kind: 'addMap',
+          mapId: main,
+          name: 'Main',
+          locations: [],
+          atRandom: {
+            codes: [cardCode('car_a'), cardCode('car_b'), cardCode('car_c')],
+            cells: [leftmost, { column: 3, row: 0 }],
+          },
+        },
+        { kind: 'moveInvestigators', to: { mapId: main, at: leftmost } },
+      ],
+    });
+
+    const cards = cardDbFrom([
+      blankLocation('car_a'),
+      blankLocation('car_b'),
+      blankLocation('car_c'),
+      ...standardInvestigatorCards,
+    ]);
+
+    const command = scenario.compileSetup(
+      { cards, scenario: def },
+      makeSetupOptions({ investigators: investigatorSeats(2) }),
+    );
+
+    const [atLeftmost] =
+      Object.entries(command.maps?.[main]?.layout ?? {}).find(([, at]) => at.column === 0) ?? [];
+    expect(command.investigators.map((inv) => inv.locationId)).toEqual([atLeftmost, atLeftmost]);
+    expect(command.cards.find((card) => card.id === atLeftmost)?.faceUp).toBe(true);
+  });
+
+  it('rejects starting the investigators in a cell where no location is', () => {
+    const def = makeDefinition({
+      setup: [
+        mainMap('start'),
+        { kind: 'moveInvestigators', to: { mapId: main, at: { column: 6, row: 0 } } },
+      ],
+    });
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ cards: investigatorCards, scenario: def }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupCellEmpty', mapId: main, at: { column: 6, row: 0 } });
+  });
+
   it('leaves investigators unplaced without a moveInvestigators step', () => {
     const command = scenario.compileSetup(
       { cards: investigatorCards, scenario: makeDefinition() },
