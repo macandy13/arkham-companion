@@ -361,6 +361,7 @@ export {
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
+  whenEntersLocation,
   whenEntersPlay,
   forEachCard,
   placeResourcesOn,

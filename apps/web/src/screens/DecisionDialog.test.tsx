@@ -494,6 +494,43 @@ describe('DecisionDialog', () => {
       expect(answered).toHaveBeenCalledWith(...sends);
     });
 
+    it('asks how much the test failed by when the players answer Failed after a drawn tablet that deals 1 damage per point, though the draw suggested a pass', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withReferenceCard({
+            easyStandard: {
+              tablet: {
+                modifier: 0,
+                effectKey: 'tablet',
+                effects: [{ timing: 'failed', effects: [forEachPoint(takeDamage(1))] }],
+              },
+            },
+            hardExpert: {},
+          })
+          .withLocation(study, blankLocation('study', { name: 'Study', shroud: 2 }), {
+            revealed: true,
+            clues: 1,
+          })
+          .withInvestigator(alder, {
+            name: 'Alder',
+            locationId: study,
+            skills: { willpower: 1, intellect: 3, combat: 1, agility: 1 },
+          })
+          .withChaosBag(['tablet'])
+          .withTurnOf(alder),
+      );
+      table.investigate(alder, { result: 'open' });
+      const answered = vi.fn(async () => {});
+      renderFirstDecision(table, { ...actionsOn(table), answer: answered });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
+      expect(suggestedOptions()).toEqual(['Passed']);
+      for (const tap of ['Failed', 'Raise the Margin of failure', 'Done'])
+        fireEvent.click(screen.getByRole('button', { name: tap }));
+
+      expect(answered).toHaveBeenCalledWith('fail', { margin: 2, revealed: ['tablet'] });
+    });
+
     it('returns a bless token drawn to its pool once the test is answered', async () => {
       const table = PlayTable.start(
         newGame()

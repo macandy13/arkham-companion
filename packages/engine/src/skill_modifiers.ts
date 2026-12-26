@@ -385,7 +385,7 @@ function doublesNegativeTokens(
   const subject = state.cards[test.subject];
   return (
     subject !== undefined &&
-    hasActiveAbilities(state, subject) &&
+    hasActiveAbilities(ctx, state, subject) &&
     cardStats(ctx.cards, subject.code).negativeTokensDoubledWhile === test.action
   );
 }

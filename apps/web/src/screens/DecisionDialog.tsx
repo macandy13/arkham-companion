@@ -10,6 +10,7 @@ import {
   type DecisionCounts,
   type DecisionView,
   type SkillTestOutcome,
+  type TestDraw,
 } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import { ResolvingCard } from '../encounter/ResolvingCard';
@@ -145,11 +146,14 @@ function AnswerPage({
   const run = useSkillTest(board, tested, test, decision.testSubject);
   const suggested = run?.finished ? run.result : undefined;
   const [counts, setCounts] = useState(() => defaultCounts(decision.counts));
-  // An outcome that depends on its margin (a per-point fail, "if you succeed by 2 or more") needs
-  // it; without a draw in the app that gave this outcome, the players give it, from 1 for a fail
-  // (the engine's own default) and 0 for a pass.
+  // An outcome that depends on its margin (a per-point fail, "if you succeed by 2 or more", or a
+  // drawn token's "for each point you fail by") needs it; without a draw in the app that gave
+  // this outcome, the players give it, from 1 for a fail (the engine's own default) and 0 for a
+  // pass.
+  const drawnReadsFailMargin = run?.finished === true && readsFailMargin(board, run.drawn);
   const asksMarginOf = (option: string): option is SkillTestOutcome =>
-    decision.asksMargin?.some((outcome) => outcome === option) === true &&
+    (decision.asksMargin?.some((outcome) => outcome === option) === true ||
+      (option === 'fail' && drawnReadsFailMargin)) &&
     suggested?.outcome !== option;
   const [margins, setMargins] = useState<Record<SkillTestOutcome, number>>({ pass: 0, fail: 1 });
   const [chosen, setPicked] = useState<string>();
@@ -336,6 +340,21 @@ export function optionLabel(t: TFunction, choice: ChoiceView, option: string): s
 /** The investigator who answers `decision`, when it is for one. */
 function actorOf(board: BoardView, decision: DecisionView) {
   return decision.for === undefined ? undefined : board.investigator(decision.for);
+}
+
+/**
+ * Whether a token of the app's `drawn` reads how much the test failed by
+ * (`ReferenceRowView.failMarginMatters`), as each token resolves (`answeredTokens`: a token
+ * treated as another resolves the other's effect).
+ */
+function readsFailMargin(board: BoardView, drawn: TestDraw): boolean {
+  const { revealed, resolved } = answeredTokens(drawn);
+  const tokens = resolved ?? revealed;
+  return (
+    board.reference?.rows.some(
+      ({ token, failMarginMatters }) => failMarginMatters === true && tokens.includes(token),
+    ) === true
+  );
 }
 
 /**

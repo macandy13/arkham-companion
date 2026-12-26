@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   apply,
+  engagedWith,
+  PlayTable,
+  whenEntersLocation,
   decisionId,
   encounterDiscard,
   forEachCard,
@@ -563,6 +566,59 @@ describe('a treachery attached to a random location, which it fills up to 3 brea
     expect(after.cards[gateway]!.zone).toEqual(attachedTo(rivertown));
     expect(after.cards[rivertown]!.tokens).toEqual({ breach: 3 });
     expect(after.meta.incursions).toBeUndefined();
+  });
+});
+
+describe('an enemy that places 1 breach on each location it enters', () => {
+  const witness = instanceId('witness');
+  /** "Forced – After Witness of Chaos enters a location: Place 1 breach on that location." */
+  const witnessEnemy = blankEnemy('witness_enemy', {
+    abilities: [whenEntersLocation(placeBreachesOn(thisLocation(), 1))],
+  });
+
+  it('places 1 breach on Southside as it moves there from the Merchant District', () => {
+    const table = PlayTable.start(
+      arkham().withCard(witness, witnessEnemy, atLocation(merchantDistrict)).withTurnOf(alice),
+    );
+
+    table.moveEnemy(witness, southside);
+
+    expect(table.state.cards[southside]!.tokens).toEqual({ breach: 1 });
+    expect(table.state.cards[merchantDistrict]!.tokens).toEqual({});
+  });
+
+  it('places 1 breach on Rivertown as it spawns there, engaged with alice who drew it', () => {
+    const { context, state } = arkham()
+      .withCard(witness, witnessEnemy, { kind: 'encounterDeck' })
+      .start();
+
+    const after = stateAfter(context, state, encounterDraw(alice));
+
+    expect(after.cards[witness]!.zone).toEqual(engagedWith(alice));
+    expect(after.cards[rivertown]!.tokens).toEqual({ breach: 1 });
+  });
+
+  it('places 1 breach on Southside as alice, engaged with it, moves there from Rivertown', () => {
+    const table = PlayTable.start(
+      arkham().withCard(witness, witnessEnemy, engagedWith(alice)).withTurnOf(alice),
+    );
+
+    table.moveTo(alice, southside);
+    table.play(answer('attackOfOpportunity:witness', 'skip'));
+
+    expect(table.state.cards[southside]!.tokens).toEqual({ breach: 1 });
+    expect(table.state.cards[rivertown]!.tokens).toEqual({});
+  });
+
+  it('places no breach on Southside as it engages alice who moves in there', () => {
+    const table = PlayTable.start(
+      arkham().withCard(witness, witnessEnemy, atLocation(southside)).withTurnOf(alice),
+    );
+
+    table.moveTo(alice, southside);
+
+    expect(table.state.cards[witness]!.zone).toEqual(engagedWith(alice));
+    expect(table.state.cards[southside]!.tokens).toEqual({});
   });
 });
 

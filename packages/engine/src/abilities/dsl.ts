@@ -126,6 +126,15 @@ export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A forced ability "after [this card] enters a location" (`enteredLocation`): Witness of Chaos's
+ * `whenEntersLocation(placeBreachesOn(thisLocation(), 1))`, where `thisLocation()` is the location
+ * it entered.
+ */
+export function whenEntersLocation(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'enteredLocation' }, effects };
+}
+
+/**
  * "… for each act remaining in the act deck": `effects` once for each card `of` names, counted as
  * the ability resolves (`AbilityRepeat`), written
  * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`; each repetition names
