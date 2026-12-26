@@ -135,6 +135,7 @@ describe('Return to Before the Black Throne act 3 (v. II)', () => {
   ] as const;
 
   it.each<{ mementos: string[]; offered: string[] }>([
+    // One pipers memento is not enough: R2 needs two of the three (before_the_black_throne/cards.ts).
     {
       mementos: ['Strange Incantation', 'Bloody Tree Carvings', 'Mesmerizing Flute'],
       offered: ['incantation', 'blackBook'],

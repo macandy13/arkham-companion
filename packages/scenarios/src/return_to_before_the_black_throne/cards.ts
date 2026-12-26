@@ -18,6 +18,8 @@ import {
   WHAT_MUST_BE_DONE_DECISION,
   whatMustBeDoneAct,
 } from '../before_the_black_throne/cards';
+import { MEMENTOS as WITCHING_HOUR_MEMENTOS } from '../the_witching_hour/resolutions';
+import { MEMENTOS as WAGES_OF_SIN_MEMENTOS } from '../the_wages_of_sin/resolutions';
 import { returnToTheCircleUndoneEncounterCardDefs } from '../return_to_the_circle_undone/encounter_sets';
 
 /** The encounter set of Return to Before the Black Throne's own cards. */
@@ -69,7 +71,10 @@ export const returnToBeforeTheBlackThroneCardDefs: readonly CardStats[] = [
         label: `${decisionTextKey(WHAT_MUST_BE_DONE_DECISION)}.incantation`,
         when: {
           kind: 'allOf',
-          conditions: [memento('Strange Incantation'), memento('Bloody Tree Carvings')],
+          conditions: [
+            memento(WITCHING_HOUR_MEMENTOS.strangeIncantation),
+            memento(WAGES_OF_SIN_MEMENTOS.bloodyTreeCarvings),
+          ],
         },
         effects: [endScenario(RETURN_TO_BEFORE_THE_BLACK_THRONE_RESOLUTIONS.incantation)],
       },
