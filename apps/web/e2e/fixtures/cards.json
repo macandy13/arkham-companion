@@ -121,7 +121,9 @@
     "pack_code": "core",
     "encounter_code": "the_gathering",
     "text": "<b>Objective</b> – Mock text for the screenshots, not the printed card.",
-    "flavor": "A mock story for the screenshots, not the printed card's, told above its objective."
+    "flavor": "A mock story for the screenshots, not the printed card's, told above its objective.",
+    "back_flavor": "A mock story for the screenshots, told on the back of the act as it advances: the investigators read it aloud before they do what it says.\nIts second paragraph, as a printed back often has, so the page shows how a longer story reads.",
+    "back_text": "Mock instructions for the screenshots, not the printed card's: put the set-aside locations into play.\nDiscard each enemy in the starting location.\nMove each investigator to the new location.\nRemove the starting location from the game."
   },
   {
     "code": "05336",

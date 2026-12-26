@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { sideTextOf } from '@arkham/carddata';
-import type { CardFaceView, DecisionView } from '@arkham/engine';
+import type { DecisionView } from '@arkham/engine';
 import { printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import { usePlay } from './PlayContext';
@@ -13,7 +13,7 @@ import { usePlay } from './PlayContext';
  * `FlipBackOver`) and Done, the brass primary, which lets the deck go on. Meanwhile the players
  * lower the dialog and do on the board what the app doesn't, as the engine takes those by-hand
  * steps while the page waits (`CommandSpec.byHand`). The dialog shows the card's back
- * (`reverseSideCard`).
+ * (`CardDialog`'s `side`), and its card zoom opens on the back too.
  */
 export function ReverseSidePage({ decision }: { decision: DecisionView }) {
   const { t } = useTranslation();
@@ -52,17 +52,4 @@ export function ReverseSidePage({ decision }: { decision: DecisionView }) {
       </footer>
     </>
   );
-}
-
-/**
- * The card a `reverseSide` decision's dialog shows: its back, whose picture the players read, with
- * its front as the side a tap turns it to.
- */
-export function reverseSideCard(card: CardFaceView): CardFaceView {
-  const { image, backImage, ...rest } = card;
-  return {
-    ...rest,
-    ...(backImage === undefined ? {} : { image: backImage }),
-    ...(image === undefined ? {} : { backImage: image }),
-  };
 }

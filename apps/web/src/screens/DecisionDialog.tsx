@@ -26,7 +26,7 @@ import { CosmosCardNote } from './CosmosCardNote';
 import { useCluePayment } from './CluePaymentDialog';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
-import { ReverseSidePage, reverseSideCard } from './ReverseSidePage';
+import { ReverseSidePage } from './ReverseSidePage';
 import { usePlay } from './PlayContext';
 import { usePhone } from './usePhone';
 
@@ -77,11 +77,12 @@ export function DecisionDialog({
   };
   const phone = usePhone();
   const reverseSide = decision.kind === 'reverseSide';
-  const card = decision.card && (reverseSide ? reverseSideCard(decision.card) : decision.card);
+  const { card } = decision;
   return (
     <CardDialog
       name="decision"
       {...(card ? { card } : {})}
+      side={reverseSide ? 'back' : 'front'}
       // On a phone only the card's top peeks out beside the sheet, so a tap opens it to read.
       whole={reverseSide && !phone}
       justDrawn={justDrawn}

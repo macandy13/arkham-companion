@@ -9,6 +9,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { CardSide } from '@arkham/carddata';
 import type { CardFaceView, CardType, InvestigatorView } from '@arkham/engine';
 import type { ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
@@ -57,6 +58,7 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
 export function CardDialog({
   name,
   card,
+  side = 'front',
   drawn,
   whole = false,
   justDrawn = false,
@@ -74,6 +76,11 @@ export function CardDialog({
   /** The dialog's `data-dialog`, which its own stylesheet styles its content by. */
   name: string;
   card?: ShownCard;
+  /**
+   * The side of `card` it shows, and the card zoom opens on: the back for an advancing agenda's or
+   * act's reverse side (`ReverseSidePage`), whose picture and text the players read.
+   */
+  side?: CardSide;
   /**
    * The card drawn in place of its picture, when the dialog has a drawing of it that lays the
    * picture over itself once loaded (an enemy's `EnemyCard`, a location's `LocationCard`), so it reads offline too.
@@ -154,9 +161,9 @@ export function CardDialog({
             </ul>
           )}
           {whole ? (
-            <WholeCard card={card} drawn={drawn} />
+            <WholeCard card={card} side={side} drawn={drawn} />
           ) : (
-            <SubjectCard card={card} drawn={drawn} onOpen={() => setZoomed(true)} />
+            <SubjectCard card={card} side={side} drawn={drawn} onOpen={() => setZoomed(true)} />
           )}
         </figure>
       )}
@@ -200,7 +207,7 @@ export function CardDialog({
         <div data-part="page" ref={setSlot} />
       </article>
       <div data-part="tucked" ref={setTucked} />
-      {zoomed && card && <CardZoom card={card} onClose={() => setZoomed(false)} />}
+      {zoomed && card && <CardZoom card={card} side={side} onClose={() => setZoomed(false)} />}
     </dialog>
   );
 }
@@ -229,10 +236,12 @@ function WaitingCard({ card }: { card: CardFaceView }) {
  */
 function SubjectCard({
   card,
+  side,
   drawn,
   onOpen,
 }: {
   card: ShownCard;
+  side: CardSide;
   drawn: ReactNode;
   onOpen: () => void;
 }) {
@@ -244,7 +253,7 @@ function SubjectCard({
         {drawn}
       </button>
     );
-  return <PictureCard card={card} label={label} onOpen={onOpen} />;
+  return <PictureCard card={card} side={side} label={label} onOpen={onOpen} />;
 }
 
 /**
@@ -253,9 +262,17 @@ function SubjectCard({
  * with a back is a button that turns it over in place, its back as its picture, once no second tap
  * came; one without is no button, as there is nothing more to see.
  */
-function WholeCard({ card, drawn }: { card: ShownCard; drawn: ReactNode }) {
+function WholeCard({
+  card,
+  side: firstSide,
+  drawn,
+}: {
+  card: ShownCard;
+  side: CardSide;
+  drawn: ReactNode;
+}) {
   const { t } = useTranslation();
-  const [side, setSide] = useState<'front' | 'back'>('front');
+  const [side, setSide] = useState<CardSide>(firstSide);
   const back = card.backImage;
   const turned = side === 'back' && back !== undefined;
   const showsDrawing = drawn !== undefined && !turned;
@@ -303,14 +320,16 @@ function ignoreDoubleTap(): void {}
 /** The subject card as its picture, or its name on the card's pattern until that has loaded. */
 function PictureCard({
   card,
+  side,
   label,
   onOpen,
 }: {
   card: ShownCard;
+  side: CardSide;
   label: string;
   onOpen: () => void;
 }) {
-  const picture = useCardPicture(card.image);
+  const picture = useCardPicture(side === 'back' ? (card.backImage ?? card.image) : card.image);
   return (
     <button
       type="button"
