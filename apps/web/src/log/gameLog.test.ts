@@ -474,7 +474,7 @@ describe('gameLog', () => {
       line: 'Campaign log: Cultists We Interrogated: Ruth Turner, Herman Collins',
     },
     {
-      what: 'a crossable list, without the names crossed out',
+      what: 'a crossable list, every name as the resolution lists them',
       value: {
         kind: 'crossableList' as const,
         entries: [
@@ -482,7 +482,7 @@ describe('gameLog', () => {
           { name: 'Herman Collins', crossedOut: false },
         ],
       },
-      line: 'Campaign log: Cultists We Interrogated: Herman Collins',
+      line: 'Campaign log: Cultists We Interrogated: Ruth Turner, Herman Collins',
     },
   ])('heads $what of Night of the Zealot with its campaign log heading', ({ value, line }) => {
     const zealot = {

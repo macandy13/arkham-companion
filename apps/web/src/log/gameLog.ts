@@ -665,10 +665,7 @@ function storyLine(t: TFunction, text: string, value: StoryValue): string {
     case 'crossableList':
       return t('log.storyList', {
         text,
-        entries: value.entries
-          .filter((entry) => !entry.crossedOut)
-          .map((entry) => entry.name)
-          .join(', '),
+        entries: value.entries.map((entry) => entry.name).join(', '),
       });
     default:
       return assertNever(value);
