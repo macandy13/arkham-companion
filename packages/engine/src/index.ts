@@ -248,6 +248,7 @@ export {
   farthestEnemy,
   host,
   nearestLocation,
+  leftmostLocation,
   nearestToIt,
   thisLocation,
   healSelf,

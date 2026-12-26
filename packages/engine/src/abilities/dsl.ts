@@ -575,6 +575,20 @@ export function nearestToIt(filter: CardFilter): PickedCard {
 }
 
 /**
+ * "The leftmost location" (`PickMeasure` `column`): of the locations in play, the one farthest
+ * left in its map's book layout; the lead investigator picks between locations in one column.
+ * Written `removeLocation(leftmostLocation(), …)` (The Essex County Express agendas).
+ */
+export function leftmostLocation(): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location' }),
+    best: { measure: { kind: 'column' }, extreme: 'fewest' },
+    chooser: 'lead',
+  };
+}
+
+/**
  * "The location with the most clues and without a copy of [this card] attached": the lead
  * investigator picks among those with as many (`Selector`).
  */

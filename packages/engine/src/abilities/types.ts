@@ -435,9 +435,14 @@ interface Selector<Among> {
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
  *   names other than the card with the ability, infinite with none or no path: "Nearest to
  *   another [[Cultist]] enemy".
+ * - `column`: the column of the candidate location's cell in its map's book layout
+ *   (`GridCell`), for a card that goes by where a location lies on the table: "the leftmost
+ *   location" is the one with the fewest (The Essex County Express). One without a cell counts as
+ *   farthest right (our reading: no rule covers a location off the table's layout).
  */
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
+  | { kind: 'column' }
   | { kind: 'distance'; from?: 'self' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
   | { kind: 'distanceToOther'; of: EachEnemyRef };
