@@ -21,12 +21,7 @@ import {
 } from '@arkham/engine';
 import { picturesOf, scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheCircleUndoneEncounterCardDefs } from '../return_to_the_circle_undone/encounter_sets';
-import {
-  heretic,
-  hillLocation,
-  WAGES_OF_SIN_CODES,
-  wagesOfSinCards,
-} from '../the_wages_of_sin/cards';
+import { heretic, hillLocation, wagesOfSinCards } from '../the_wages_of_sin/cards';
 
 /** The encounter set of Return to The Wages of Sin's own cards. */
 export const RETURN_TO_THE_WAGES_OF_SIN_SET = encounterSetCode('return_to_the_wages_of_sin');
@@ -38,6 +33,7 @@ export const RETURN_TO_THE_WAGES_OF_SIN_CODES = {
   inPursuitOfTheBeyond: cardCode('54036'),
   hangmansBrook: cardCode('54037'),
   hangmansBrookSpectral: cardCode('54037b'),
+  witchweed: cardCode('54040'),
   erynnMacAoidh: cardCode('54041'),
 } as const;
 
@@ -78,7 +74,12 @@ const theBarrierCrossed = whenAdvanced(
     from: 'pool',
     to: { card: thatCard() },
   }),
-  move(setAsideCopy(codes.erynnMacAoidh), atLocation(onlyCopy(WAGES_OF_SIN_CODES.hauntedFields))),
+  // Named, not by code: agenda 1 may have turned the fields to their Spectral side, a card of its
+  // own, before act 1 advances.
+  forEachCard(
+    eachInPlay({ typeCode: 'location', name: ['Haunted Fields'] }),
+    move(setAsideCopy(codes.erynnMacAoidh), atLocation(thatCard())),
+  ),
   move(onlyCopy(codes.inPursuitOfTheBeyond), nextToDeck('act')),
 );
 
@@ -119,7 +120,7 @@ export const returnToTheWagesOfSinCardDefs: readonly CardStats[] = [
   build.treachery({
     set,
     byHand: true,
-    code: '54040',
+    code: codes.witchweed,
     name: 'Witchweed',
     traits: ['Curse'],
     quantity: 2,

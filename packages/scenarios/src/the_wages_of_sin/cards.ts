@@ -58,6 +58,7 @@ export const WAGES_OF_SIN_CODES = {
   hangmansBrook: cardCode('05166'),
   hangmansBrookSpectral: cardCode('05166b'),
   hauntedFields: cardCode('05167'),
+  hauntedFieldsSpectral: cardCode('05167b'),
   abandonedChapel: cardCode('05168'),
   theGallows: cardCode('05169'),
   theGallowsOfGeists: cardCode('05170'),
@@ -303,7 +304,7 @@ export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
     symbol: 'circle',
     connectsTo: ['tilde', 'plus', 'triangle', 'square'],
     front: { code: codes.hauntedFields, shroud: 3, cluesPerInvestigator: 2 },
-    spectralSide: { code: cardCode('05167b'), shroud: 3 },
+    spectralSide: { code: codes.hauntedFieldsSpectral, shroud: 3 },
     victory: 1,
   }),
   ...hillLocation({

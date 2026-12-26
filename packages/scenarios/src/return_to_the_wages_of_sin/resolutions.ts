@@ -33,16 +33,20 @@ const erynnJoins: readonly ResolutionStep[] = [
   upgradeDecks,
 ];
 
-/**
- * Return to The Wages of Sin's resolutions: The Wages of Sin's, reading either act 1 as act 1
- * ("if it is act 1, instead record 4"), and R3, which the new act 2 advances to.
- */
-const theWagesOfSins = wagesOfSinResolutionsWith([
+/** The Wages of Sin's resolutions, either act 1 counting as act 1. */
+const wagesOfSinWithEitherAct1 = wagesOfSinResolutionsWith([
   WAGES_OF_SIN_CODES.inPursuitOfTheDead,
   codes.inPursuitOfAnswers,
 ]);
 
+/**
+ * Return to The Wages of Sin's resolutions: The Wages of Sin's, reading either act 1 as act 1
+ * ("if it is act 1, instead record 4"), and R3, which the new act 2 advances to.
+ */
 export const returnToTheWagesOfSinResolutions: ScenarioResolutions = {
-  ...theWagesOfSins,
-  byId: { ...theWagesOfSins.byId, [RETURN_TO_THE_WAGES_OF_SIN_RESOLUTIONS.erynnJoins]: erynnJoins },
+  ...wagesOfSinWithEitherAct1,
+  byId: {
+    ...wagesOfSinWithEitherAct1.byId,
+    [RETURN_TO_THE_WAGES_OF_SIN_RESOLUTIONS.erynnJoins]: erynnJoins,
+  },
 };

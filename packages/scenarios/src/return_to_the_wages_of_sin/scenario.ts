@@ -1,14 +1,9 @@
-import {
-  GRID_CELLS_PER_CARD,
-  scenarioId,
-  type ScenarioDefinition,
-  type SetupStep,
-} from '@arkham/engine';
+import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
 import { CIRCLE_STORY, recorded } from '../the_circle_undone/story';
 import { WAGES_OF_SIN_CODES } from '../the_wages_of_sin/cards';
-import { HANGMANS_HILL, theWagesOfSin } from '../the_wages_of_sin/scenario';
+import { theWagesOfSin } from '../the_wages_of_sin/scenario';
 import {
   NEW_HERETICS,
   RETURN_TO_THE_WAGES_OF_SIN_CODES,
@@ -17,12 +12,6 @@ import {
 import { returnToTheWagesOfSinResolutions } from './resolutions';
 
 const codes = RETURN_TO_THE_WAGES_OF_SIN_CODES;
-
-/** Where The Wages of Sin lays out Hangman's Brook, whichever of its two versions setup picked. */
-const BROOK_CELL = {
-  mapId: HANGMANS_HILL,
-  at: { column: 2 * GRID_CELLS_PER_CARD, row: 2 * GRID_CELLS_PER_CARD },
-};
 
 /**
  * "If Erynn wants to meet, … use the new Act 1a … instead of the original act 1, and include both
@@ -69,10 +58,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
       // The return set adds its two Witchweed; its other cards are placed or are no deck cards.
       return [{ ...step, sets: [...returnToSets(step.sets), RETURN_TO_THE_WAGES_OF_SIN_SET] }];
     case 'moveInvestigators':
-      return [
-        { ...step, to: BROOK_CELL },
-        { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
-      ];
+      // Setup moves the investigators to whichever version of the brook it picked.
+      return [step, { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' }];
     default:
       return [step];
   }

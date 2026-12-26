@@ -154,7 +154,7 @@ describe('Return to The Wages of Sin setup', () => {
 
   it('shuffles the two Witchweed into the standard encounter deck', () => {
     const witchweed = codesIn(started(), { kind: 'encounterDeck' }).filter(
-      (code) => code === '54040',
+      (code) => code === returnTo.witchweed,
     );
 
     expect(witchweed).toHaveLength(2);
@@ -246,6 +246,21 @@ describe("Return to The Wages of Sin's new act 1 advancing", () => {
   });
 });
 
+describe("Return to The Wages of Sin's new act 1 advancing after agenda 1", () => {
+  it('puts Erynn MacAoidh into play at the Haunted Fields on its Spectral side after agenda 1 advanced', () => {
+    const state = runFrom(ctx, startedFromLog({ [CIRCLE_STORY.erynnWantsToMeet]: yes }), [
+      { type: 'Advance', deck: 'agenda' },
+      { type: 'Advance', deck: 'act' },
+    ]).state;
+    const fields = locationNamed(state, 'Haunted Fields');
+
+    expect(state.cards[fields]?.code).toBe(codes.hauntedFieldsSpectral);
+    expect(state.cards[onlyCopyOf(state, returnTo.erynnMacAoidh)]?.zone).toEqual(
+      atLocation(fields),
+    );
+  });
+});
+
 describe("Return to The Wages of Sin's agenda 1 advancing", () => {
   it("puts The Spectral Watcher into play at the new Hangman's Brook, engaged with the tank there", () => {
     const state = runFrom(ctx, started(seedWithBrook(returnTo.hangmansBrook)), [
@@ -314,21 +329,22 @@ describe('Return to The Wages of Sin resolutions', () => {
 });
 
 describe("Return to The Wages of Sin's new Hangman's Brook", () => {
-  it.each<{ code: CardCode; spectral: boolean; shroud: number }>([
-    { code: returnTo.hangmansBrook, spectral: false, shroud: 4 },
-    { code: returnTo.hangmansBrookSpectral, spectral: true, shroud: 3 },
+  it.each<{ side: string; code: CardCode }>([
+    { side: 'front', code: returnTo.hangmansBrook },
+    { side: 'Spectral side', code: returnTo.hangmansBrookSpectral },
   ])(
-    'prints the tilde connecting to the circle and the plus, as its picture shows, on the side $code',
-    ({ code, spectral, shroud }) => {
-      const card = cardStats(ctx.cards, code);
-      const symbols: { symbol?: LocationSymbol; connectsTo?: readonly LocationSymbol[] } = card;
+    'prints the tilde connecting to the circle and the plus on its $side, as its picture shows',
+    ({ code }) => {
+      const symbols: { symbol?: LocationSymbol; connectsTo?: readonly LocationSymbol[] } =
+        cardStats(ctx.cards, code);
 
-      expect([
-        symbols.symbol,
-        symbols.connectsTo,
-        card.shroud,
-        card.traits.includes(trait('Spectral')),
-      ]).toEqual(['tilde', ['circle', 'plus'], shroud, spectral]);
+      expect([symbols.symbol, symbols.connectsTo]).toEqual(['tilde', ['circle', 'plus']]);
     },
   );
+
+  it('prints shroud 3 and the Spectral trait on its Spectral side, which the ArkhamDB check leaves out', () => {
+    const spectralSide = cardStats(ctx.cards, returnTo.hangmansBrookSpectral);
+
+    expect([spectralSide.shroud, spectralSide.traits]).toEqual([3, [trait('Spectral')]]);
+  });
 });
