@@ -1082,6 +1082,17 @@ describe('HeaderPile', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
+    it('keeps the search open and the deck unshuffled when Ancient Evils is discarded from it', async () => {
+      const table = searchable();
+      const dialog = searchDeck(table);
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Discard Ancient Evils' }));
+      await act(async () => {});
+
+      expect(table.events.map((event) => event.type)).not.toContain('DeckShuffled');
+      expect(screen.getByRole('tab', { name: /^Search · /, selected: true })).toBeTruthy();
+    });
+
     it('shuffles the deck when the players leave the search for the Discard pile tab', async () => {
       const table = searchable();
       const dialog = searchDeck(table);
