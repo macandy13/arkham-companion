@@ -11,6 +11,7 @@ export { command } from './campaign_step';
 export * from './interlude';
 export * from './campaign_notices';
 export * from './supply_shop';
+export * from './investigator_corrections';
 export { moveCampaignEvent, moveGameEvent } from './campaign_import';
 export {
   CampaignCommandRejected,

@@ -315,6 +315,7 @@ export const bloodMoneyCardDefs: readonly CardStats[] = [
     traits: ['Scheme'],
     quantity: 2,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   // The campaign reward Resolutions 1 and 2 may unlock, so the proposal and the log name it;
   // nothing puts it into play.

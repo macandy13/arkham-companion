@@ -155,6 +155,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     quantity: 3,
     keywords: [{ name: 'peril' }],
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
   build.treachery({
     ...heartSet,
@@ -163,6 +164,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: true },
   }),
   build.location({
     code: codes.timeWrackedWoods,
@@ -218,6 +220,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 3,
     byHand: true,
+    usualPlaces: { threatArea: false, location: false },
   }),
 ];
 

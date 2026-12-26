@@ -2,7 +2,13 @@ import { z } from 'zod';
 import { withLinkedCards } from './linked_cards';
 import type { CardCode } from './card_code';
 import { CardCodeSchema, opt } from './raw_schema';
-import { entersThreatArea, parseKeywords, type Keyword } from './keywords';
+import {
+  attachesToLocation,
+  entersThreatArea,
+  offersThreatArea,
+  parseKeywords,
+  type Keyword,
+} from './keywords';
 
 /**
  * Normalised card definition (subset of the ArkhamDB fields the app needs), built by
@@ -53,6 +59,12 @@ export interface CardDef {
    * (`entersThreatArea`); the engine writes this as `whenRevealed(putIntoThreatArea())`.
    */
   entersThreatArea: boolean;
+  /**
+   * Where the by-hand page offers the card as one tap (`CardStats.usualPlaces`): a threat area its
+   * text puts it into, any investigator's too (`offersThreatArea`), and a location it attaches to
+   * (`attachesToLocation`).
+   */
+  usualPlaces: { threatArea: boolean; location: boolean };
   imageSrc?: string;
   backImageSrc?: string;
 }
@@ -140,6 +152,7 @@ export function normaliseCard(raw: unknown): CardDef {
     doom: r.doom,
     keywords: parseKeywords(r.text, traits),
     entersThreatArea: entersThreatArea(r.text),
+    usualPlaces: { threatArea: offersThreatArea(r.text), location: attachesToLocation(r.text) },
     imageSrc: r.imagesrc,
     backImageSrc: r.backimagesrc,
   };

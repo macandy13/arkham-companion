@@ -33,7 +33,10 @@ describe('InvestigatorColumn', () => {
   it('lists the supplies Roland still carries in a campaign with supplies', () => {
     render(
       <ol>
-        <InvestigatorColumn member={roland} supplies />
+        <InvestigatorColumn
+          member={roland}
+          supplies={[supplyId('provisions'), supplyId('rope'), supplyId('map')]}
+        />
       </ol>,
     );
 
@@ -43,7 +46,7 @@ describe('InvestigatorColumn', () => {
   it('has no Supplies field in a campaign without them', () => {
     render(
       <ol>
-        <InvestigatorColumn member={roland} supplies={false} />
+        <InvestigatorColumn member={roland} supplies={[]} />
       </ol>,
     );
 
