@@ -167,6 +167,7 @@ export const appTexts = {
     storyRecorded: 'Kampagnenlogbuch: {{text}}',
     storyStruck: 'Kampagnenlogbuch: {{text}} gestrichen',
     storyCount: 'Kampagnenlogbuch: {{text}} {{count}}',
+    storyList: 'Kampagnenlogbuch: {{text}}: {{entries}}',
     note: 'Notiz: {{text}}',
     write: 'Eintragen',
     writeInCampaignLog: 'Eine Zeile ins Kampagnenlogbuch schreiben',

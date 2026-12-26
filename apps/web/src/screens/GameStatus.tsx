@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useReturnHere } from './AppBar';
 import { NavLink } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
-import { type BoardView, endScenario, ROUND_PHASES } from '@arkham/engine';
+import { type BoardView, type CampaignLog, endScenario, ROUND_PHASES } from '@arkham/engine';
 import type { AppState, OpenGame } from '../state/appStore';
 import { GameLogDialog } from '../log/GameLogDialog';
 import { EndScenarioDialog } from './EndScenarioDialog';
@@ -15,6 +15,9 @@ import { SavePicturesButton } from './SavePicturesButton';
 import { usePlay } from './PlayContext';
 import { turnIsTheStep } from '../investigators/turnSteps';
 import { logEntry } from './writeInLog';
+import { findCampaign } from '../scenarios/scenarioCatalog';
+import type { LogEntryWriting } from '../log/GameLogDialog';
+import type { GameActions } from '../state/gameActions';
 
 /**
  * The play screen's status row under the header, as in the prototype: the round as its heading,
@@ -86,19 +89,7 @@ export function GameStatus({
           reliance={open.reliance}
           onRelianceChange={(reliance) => void store.getState().setReliance(reliance)}
           onGoBack={busy ? undefined : (step) => void actions.undoTo(step)}
-          writing={
-            board.ended
-              ? undefined
-              : {
-                  into: board.handWrittenRecords === undefined ? 'gameLog' : 'campaignLog',
-                  busy,
-                  onWrite: (text) => {
-                    const entry = logEntry(board, text);
-                    if (entry) void actions.perform(entry);
-                    return entry !== undefined;
-                  },
-                }
-          }
+          writing={board.ended ? undefined : logWriting(log.state.campaign, busy, actions)}
           onClose={() => setLogOpen(false)}
         />
       )}
@@ -225,4 +216,23 @@ function GameMenu({
       )}
     </Menu>
   );
+}
+
+/**
+ * How the game log writes the players' own entry (`logEntry`): into a section of the game's copy of
+ * the campaign log `campaignLog`, whose campaign names the sections, or as a note in a standalone
+ * game.
+ */
+function logWriting(
+  campaignLog: CampaignLog | undefined,
+  busy: boolean,
+  actions: GameActions,
+): LogEntryWriting {
+  const entry = campaignLog && findCampaign(campaignLog.definitionId);
+  return {
+    ...(entry && { sections: { sheets: entry.definition.log.sheets, storyKey: entry.storyKey } }),
+    busy,
+    entry: (words, section) => logEntry(campaignLog, words, section),
+    onWrite: (step) => void actions.perform(step),
+  };
 }

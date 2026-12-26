@@ -1,6 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RELIANCES, type Reliance } from '@arkham/engine';
+import {
+  RELIANCES,
+  type LogSection as CampaignLogSection,
+  type LogSheet,
+  type Reliance,
+} from '@arkham/engine';
+import { LogSectionPicker } from '../campaign/LogSectionPicker';
+import type { PlayerEffect } from '../state/gameActions';
 import type { GameLogSource } from '../state/appStore';
 import { CardDialog } from '../screens/CardDialog';
 import { ConfirmDialog } from '../screens/ConfirmDialog';
@@ -10,15 +17,17 @@ import { gameLog, logSections, type LogSection, type LogStep } from './gameLog';
 import './game_log.css';
 
 /**
- * How the players write their own entry from the game log: where the entry goes (`into`: a
- * campaign game's campaign log or, in a standalone game, the game log as a note), whether the
- * screen takes steps now (`busy`), and what writes the typed words (`onWrite`).
+ * How the players write their own entry from the game log. A campaign game names the campaign's
+ * own sheets (`sections`: `CampaignLogLayout.sheets` and `CampaignEntry.storyKey`), so the entry
+ * can go into one of them as on the log page (`LogSectionPicker`); a standalone game has none and
+ * writes a note of the game log. `entry` turns the words and section into the step to perform, or
+ * undefined when it would change nothing, and `onWrite` performs it.
  */
 export interface LogEntryWriting {
-  readonly into: 'campaignLog' | 'gameLog';
+  readonly sections?: { readonly sheets: readonly LogSheet[]; readonly storyKey: string };
   readonly busy: boolean;
-  /** Whether the words were written: a campaign log line already held writes nothing. */
-  readonly onWrite: (text: string) => boolean;
+  readonly entry: (words: string, section: CampaignLogSection) => PlayerEffect | undefined;
+  readonly onWrite: (entry: PlayerEffect) => void;
 }
 
 /**
@@ -125,32 +134,42 @@ export function GameLogDialog({
 }
 
 /**
- * The line the players write their own entry on, and Write, which hands the words over and clears
- * the line once they are written; words the log already holds stay on the line. A blank line
- * writes nothing.
+ * The line the players write their own entry on, in a campaign game the section it goes into
+ * (`LogSectionPicker`, the campaign notes first), and Write, which performs the entry and clears
+ * the line. Write waits while the entry would change nothing: blank words, or a line or name the
+ * log already holds; a tally takes a mark whatever the words.
  */
 function EntryForm({ writing }: { writing: LogEntryWriting }) {
   const { t } = useTranslation();
   const [text, setText] = useState('');
+  const [section, setSection] = useState<CampaignLogSection>({ kind: 'notes' });
+  const entry = writing.busy ? undefined : writing.entry(text, section);
+  const write = () => {
+    if (!entry) return;
+    writing.onWrite(entry);
+    setText('');
+  };
+  const { sections } = writing;
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (text.trim() === '') return;
-        if (writing.onWrite(text.trim())) setText('');
+        write();
       }}
     >
       <label>
-        {t(writing.into === 'campaignLog' ? 'log.writeInCampaignLog' : 'log.writeNote')}
-        <input
-          type="text"
-          value={text}
-          required
-          pattern=".*\S.*"
-          onChange={(event) => setText(event.target.value)}
-        />
+        {t(sections ? 'log.writeInCampaignLog' : 'log.writeNote')}
+        <input type="text" value={text} onChange={(event) => setText(event.target.value)} />
       </label>
-      <button type="submit" disabled={writing.busy}>
+      {sections && sections.sheets.length > 0 && (
+        <LogSectionPicker
+          sheets={sections.sheets}
+          storyKey={sections.storyKey}
+          section={section}
+          onSection={setSection}
+        />
+      )}
+      <button type="submit" disabled={entry === undefined}>
         {t('log.write')}
       </button>
     </form>

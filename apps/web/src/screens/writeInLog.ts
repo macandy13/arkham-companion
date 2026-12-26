@@ -1,6 +1,8 @@
 import {
   campaign,
   type BoardView,
+  type CampaignLog,
+  type LogSection,
   type RecordCampaignStory,
   type StoryValue,
   type WriteNote,
@@ -29,18 +31,18 @@ export function storyEntry(
 }
 
 /**
- * The step that writes the players' entry `typed` from the game log: a campaign game keeps it as a
- * line of the campaign log (`storyEntry`), which the resolution writes in, while a standalone game,
- * which has no campaign log, keeps it as a note in the game log (`WriteNote`). Undefined when it
- * would change nothing.
+ * The step that writes the players' entry `typed` from the game log into `section`. A campaign game
+ * (`log`, the game's copy of the campaign log) writes it where the campaign log page would
+ * (`campaign.sectionEntry`: a line of the notes, a name on a list, a mark on a tally), and the
+ * resolution writes it in; a standalone game, which has no campaign log, keeps it as a note in the
+ * game log (`WriteNote`). Undefined when it would change nothing.
  */
 export function logEntry(
-  board: BoardView,
+  log: CampaignLog | undefined,
   typed: string,
+  section: LogSection,
 ): RecordCampaignStory | WriteNote | undefined {
-  if (typed.trim() === '') return undefined;
-  const records = board.handWrittenRecords;
-  return records === undefined
-    ? writeNote(typed)
-    : storyEntry(records, typed, { kind: 'flag', value: true });
+  if (log === undefined) return typed.trim() === '' ? undefined : writeNote(typed);
+  const entry = campaign.sectionEntry(log, section, typed);
+  return entry && recordStory(entry.key, entry.value);
 }

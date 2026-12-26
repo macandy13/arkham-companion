@@ -33,6 +33,7 @@ import {
 import { assertNever, runsBy } from '@arkham/util';
 import { plainCardText } from '../catalog/cardText';
 import type { GameLogSource } from '../state/appStore';
+import { findCampaign } from '../scenarios/scenarioCatalog';
 
 /**
  * One line of the log: what one event did, in words, with the event it tells and who did it (the
@@ -267,6 +268,16 @@ function namesIn(ctx: EngineContext, state: GameState): Names {
     },
     printed: (code) => ctx.cards.get(code)?.name ?? code,
     investigator: (id) => state.investigators.find((inv) => inv.id === id)?.name ?? id,
+    record: (t, key, value) => {
+      const written = campaign.handWrittenText(key);
+      if (written !== undefined) return written;
+      const storyKey = state.campaign && findCampaign(state.campaign.definitionId)?.storyKey;
+      // Only the campaign's lists and tallies have a heading; its flags are words of their own
+      // (`<storyKey>.<record>.yes`), so a flag keeps its key.
+      return storyKey === undefined || value.kind === 'flag'
+        ? key
+        : t(`${storyKey}.${key}`, { defaultValue: key });
+    },
   };
 }
 
@@ -276,6 +287,11 @@ interface Names {
   /** The printed name of the card `code`, for an event that names a card by its code. */
   printed(code: CardCode): string;
   investigator(id: InvestigatorId): string;
+  /**
+   * The words of the story record `key`: the players' own words of a hand-written one, else the
+   * heading the campaign's log page gives a list or tally (`CampaignEntry.storyKey`), else the key.
+   */
+  record(t: TFunction, key: string, value: StoryValue): string;
 }
 
 /** The line for one event, or none for bookkeeping. */
@@ -424,7 +440,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return assertNever(event.to);
     }
     case 'CampaignStoryRecorded':
-      return storyLine(t, event.key, event.value);
+      return storyLine(t, names.record(t, event.key, event.value), event.value);
     case 'NoteWritten':
       return t('log.note', { text: event.text });
     case 'RevelationResolved':
@@ -635,19 +651,25 @@ function testLine(t: TFunction, names: Names, event: SkillTestResolved): string 
 }
 
 /**
- * A story record written during the game in the log's words: a hand-written line or tally in the
- * players' own words (`campaign.handWrittenText`), any other record by its key.
+ * A story record written during the game in the log's words, under its name `text`
+ * (`Names.record`): a line, a tally with its count, a list with its names.
  */
-function storyLine(t: TFunction, key: string, value: StoryValue): string {
-  const text = campaign.handWrittenText(key) ?? key;
+function storyLine(t: TFunction, text: string, value: StoryValue): string {
   switch (value.kind) {
     case 'count':
       return t('log.storyCount', { text, count: value.value });
     case 'flag':
       return t(value.value ? 'log.storyRecorded' : 'log.storyStruck', { text });
     case 'list':
+      return t('log.storyList', { text, entries: value.entries.join(', ') });
     case 'crossableList':
-      return t('log.storyRecorded', { text });
+      return t('log.storyList', {
+        text,
+        entries: value.entries
+          .filter((entry) => !entry.crossedOut)
+          .map((entry) => entry.name)
+          .join(', '),
+      });
     default:
       return assertNever(value);
   }

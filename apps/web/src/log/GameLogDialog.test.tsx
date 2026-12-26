@@ -8,6 +8,7 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  writeNote,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { GameLogDialog } from './GameLogDialog';
@@ -183,61 +184,74 @@ describe('GameLogDialog', () => {
       entries: table.entries,
       stepTimes: new Map(),
     });
+    const leoFoundTheRelic = writeNote('Leo found the relic');
 
-    it('hands the trimmed words of a campaign log line to the game and clears the line', () => {
-      const onWrite = vi.fn(() => true);
+    it('performs the entry of the typed words and clears the line', () => {
+      const onWrite = vi.fn();
       render(
         <GameLogDialog
           log={logOf(PlayTable.start(rolandsTurn))}
-          writing={{ into: 'campaignLog', busy: false, onWrite }}
+          writing={{
+            busy: false,
+            entry: (words) => (words === 'Leo found the relic' ? leoFoundTheRelic : undefined),
+            onWrite,
+          }}
           onClose={() => {}}
         />,
       );
       const line = screen.getByRole<HTMLInputElement>('textbox', {
-        name: 'Write a line in the campaign log',
-      });
-
-      fireEvent.change(line, { target: { value: ' Leo found the relic ' } });
-      fireEvent.click(screen.getByRole('button', { name: 'Write' }));
-
-      expect(onWrite).toHaveBeenCalledWith('Leo found the relic');
-      expect(line.value).toBe('');
-    });
-
-    it('keeps words the campaign log already holds on the line', () => {
-      render(
-        <GameLogDialog
-          log={logOf(PlayTable.start(rolandsTurn))}
-          writing={{ into: 'campaignLog', busy: false, onWrite: () => false }}
-          onClose={() => {}}
-        />,
-      );
-      const line = screen.getByRole<HTMLInputElement>('textbox', {
-        name: 'Write a line in the campaign log',
+        name: 'Write a note in the game log',
       });
 
       fireEvent.change(line, { target: { value: 'Leo found the relic' } });
       fireEvent.click(screen.getByRole('button', { name: 'Write' }));
 
-      expect(line.value).toBe('Leo found the relic');
+      expect(onWrite).toHaveBeenCalledWith(leoFoundTheRelic);
+      expect(line.value).toBe('');
     });
 
-    it('writes nothing for a blank line', () => {
-      const onWrite = vi.fn(() => true);
+    it('waits while the words would write nothing', () => {
       render(
         <GameLogDialog
           log={logOf(PlayTable.start(rolandsTurn))}
-          writing={{ into: 'gameLog', busy: false, onWrite }}
+          writing={{ busy: false, entry: () => undefined, onWrite: () => {} }}
           onClose={() => {}}
         />,
       );
 
       fireEvent.change(screen.getByRole('textbox', { name: 'Write a note in the game log' }), {
-        target: { value: '   ' },
+        target: { value: 'Leo found the relic' },
       });
-      fireEvent.submit(screen.getByRole('button', { name: 'Write' }));
 
-      expect(onWrite).not.toHaveBeenCalled();
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Write' }).disabled).toBe(true);
+    });
+
+    it('asks a campaign game which part of the campaign log the words go into', () => {
+      const entry = vi.fn(() => undefined);
+      render(
+        <GameLogDialog
+          log={logOf(PlayTable.start(rolandsTurn))}
+          writing={{
+            sections: {
+              sheets: [{ kind: 'tally', record: 'hereticsUnleashed' }],
+              storyKey: 'story.circleUndone',
+            },
+            busy: false,
+            entry,
+            onWrite: () => {},
+          }}
+          onClose={() => {}}
+        />,
+      );
+
+      fireEvent.change(screen.getByRole('combobox', { name: 'Write in' }), {
+        target: { value: 'hereticsUnleashed' },
+      });
+
+      expect(
+        screen.getByRole('textbox', { name: 'Write a line in the campaign log' }),
+      ).toBeTruthy();
+      expect(entry).toHaveBeenLastCalledWith('', { kind: 'tally', record: 'hereticsUnleashed' });
     });
 
     it('offers no line to write on without a way to write', () => {
