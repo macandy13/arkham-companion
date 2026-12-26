@@ -126,6 +126,15 @@ export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A forced ability "after [this card] enters a location" (`enteredLocation`): Witness of Chaos's
+ * `whenEntersLocation(placeBreachesOn(thisLocation(), 1))`, where `thisLocation()` is the location
+ * it entered.
+ */
+export function whenEntersLocation(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'enteredLocation' }, effects };
+}
+
+/**
  * "… for each act remaining in the act deck": `effects` once for each card `of` names, counted as
  * the ability resolves (`AbilityRepeat`), written
  * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`; each repetition names
@@ -1144,12 +1153,13 @@ export function loseResources(
  * "Each investigator [at a location]" (`eachInvestigator`), which repeats the effect for each, in
  * player order: `takeHorror(1, eachInvestigator({ at: itsLocation() }))`; with `notAt`, each one
  * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
- * holding: { token: 'clue', min: 2 } }))` (Masked Horrors).
+ * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
+ * group clue spend.
  */
 export function eachInvestigator(
   filter: Pick<
     EachInvestigatorRef,
-    'at' | 'notAt' | 'holding' | 'engagedWith' | 'measuring' | 'controlling'
+    'at' | 'notAt' | 'holding' | 'engagedWith' | 'measuring' | 'controlling' | 'maySpendClues'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -2133,6 +2143,8 @@ export interface ChoiceOption {
    * is raised (after the test it follows). An option left alone applies without asking.
    */
   when?: AbilityCondition;
+  /** The players split its group clue spend (`DecisionOption.splitsClues`), so it is asked even alone. */
+  splitsClues?: true;
   effects: AbilityEffect[];
 }
 
@@ -2187,6 +2199,7 @@ function choice(
         label: option.label,
         ...(option.amounts ? { amounts: option.amounts } : {}),
         ...(option.when ? { when: option.when } : {}),
+        ...(option.splitsClues ? { splitsClues: true } : {}),
         commands: option.effects,
       })),
     },

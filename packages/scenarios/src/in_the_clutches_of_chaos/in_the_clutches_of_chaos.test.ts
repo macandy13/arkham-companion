@@ -17,6 +17,7 @@ import {
   scenario,
   PlayTable,
   skillTestSuggestion,
+  boardView,
   type CampaignLog,
   type CardCode,
   type Difficulty,
@@ -40,7 +41,7 @@ import {
   standardInvestigatorCards,
 } from '@arkham/engine/test/utils';
 import {
-  ARKHAM_MAP,
+  CLUTCHES_OF_CHAOS_MAP,
   CIRCLE_STORY,
   CLUTCHES_OF_CHAOS_CODES,
   CLUTCHES_OF_CHAOS_RESOLUTIONS,
@@ -114,7 +115,9 @@ describe('In the Clutches of Chaos setup', () => {
   it('puts the eight Arkham neighbourhoods into play, with each investigator in Southside', () => {
     const state = started({ story: undefined, players: 2, seed: 1 });
 
-    expect(namesIn(ctx.cards, state, { kind: 'location', mapId: ARKHAM_MAP }).sort()).toEqual([
+    expect(
+      namesIn(ctx.cards, state, { kind: 'location', mapId: CLUTCHES_OF_CHAOS_MAP }).sort(),
+    ).toEqual([
       'French Hill',
       "Hangman's Hill",
       'Merchant District',
@@ -161,7 +164,7 @@ describe('In the Clutches of Chaos setup', () => {
     ({ story, act, hangmansHill, lodge, boss }) => {
       const state = started({ story, players: 2, seed: 1 });
 
-      const inPlay = codesIn(state, { kind: 'location', mapId: ARKHAM_MAP });
+      const inPlay = codesIn(state, { kind: 'location', mapId: CLUTCHES_OF_CHAOS_MAP });
       expect(state.cards[state.act.current!]!.code).toBe(act);
       expect(inPlay).toEqual(expect.arrayContaining([hangmansHill, lodge]));
       expect(codesIn(state, { kind: 'setAside' }).sort()).toEqual(
@@ -244,7 +247,7 @@ describe('In the Clutches of Chaos setup', () => {
     const versionsInPlay = (seed: number) =>
       codesIn(started({ story: undefined, players: 2, seed }), {
         kind: 'location',
-        mapId: ARKHAM_MAP,
+        mapId: CLUTCHES_OF_CHAOS_MAP,
       })
         .sort()
         .join();
@@ -585,6 +588,30 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
       expect(suggestion.trace.find(({ source }) => source.kind === 'chaosToken')?.change).toBe(
         value,
       );
+    },
+  );
+
+  it.each<{ breaches: number; value: number }>([
+    { breaches: 1, value: -3 },
+    { breaches: 3, value: -4 },
+  ])(
+    'makes the cultist 0 and the skull $value with 1 doom and $breaches breaches on Southside, counting any breach the cultist places',
+    ({ breaches, value }) => {
+      const { table, southside } = tankInSouthside({ difficulty: 'standard', breaches, doom: 1 });
+      const investigation = { skill: 'intellect', difficulty: 2, action: 'investigate' } as const;
+
+      const suggestion = boardView(ctx, table.state).skillTest(
+        investigatorId('tank'),
+        investigation,
+        { tokens: ['cultist', 'skull'] },
+        southside,
+      );
+
+      expect(
+        suggestion.trace
+          .filter(({ source }) => source.kind === 'chaosToken')
+          .map(({ change }) => change),
+      ).toEqual([0, value]);
     },
   );
 

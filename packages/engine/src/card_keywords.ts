@@ -1,7 +1,7 @@
 import { includesAny, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from './cards';
-import { cardsInPlay, hasActiveAbilities } from './doom';
-import { isAtLocationMatching, isBlank, traitsOf } from './lookup';
+import { cardsInPlay, hasActiveAbilities, isBlank } from './doom';
+import { isAtLocationMatching, traitsOf } from './lookup';
 import type { Keyword, KeywordGrant, KeywordName } from './keywords';
 import { namesCard } from './scopes';
 import type { CardInstance, GameState } from './state';
@@ -20,9 +20,9 @@ export function cardKeywords(
   card: CardInstance,
 ): readonly Keyword[] {
   const stats = cardStats(ctx.cards, card.code);
-  const printed = isBlank(state, card) ? [] : (stats.keywords ?? []);
+  const printed = isBlank(ctx, state, card) ? [] : (stats.keywords ?? []);
   const grants = cardsInPlay(state)
-    .filter((source) => hasActiveAbilities(state, source))
+    .filter((source) => hasActiveAbilities(ctx, state, source))
     .flatMap((source) =>
       (cardStats(ctx.cards, source.code).keywordGrants ?? []).filter((grant) =>
         appliesTo(ctx, state, source, grant, card),

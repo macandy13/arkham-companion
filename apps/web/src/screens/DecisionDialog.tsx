@@ -10,8 +10,9 @@ import {
   type DecisionCounts,
   type DecisionView,
   type SkillTestOutcome,
+  type TestDraw,
 } from '@arkham/engine';
-import { assertNever } from '@arkham/util';
+import { assertNever, sum } from '@arkham/util';
 import { ResolvingCard } from '../encounter/ResolvingCard';
 import {
   DifficultyTerms,
@@ -19,9 +20,10 @@ import {
   Stepper,
   useSkillTest,
 } from '../investigators/TestCalculation';
-import type { DecisionAmounts } from '../state/gameActions';
+import type { ClueSpend, DecisionAmounts } from '../state/gameActions';
 import { CardDialog } from './CardDialog';
 import { CosmosCardNote } from './CosmosCardNote';
+import { useCluePayment } from './CluePaymentDialog';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
 import { usePlay } from './PlayContext';
@@ -145,11 +147,14 @@ function AnswerPage({
   const run = useSkillTest(board, tested, test, decision.testSubject);
   const suggested = run?.finished ? run.result : undefined;
   const [counts, setCounts] = useState(() => defaultCounts(decision.counts));
-  // An outcome that depends on its margin (a per-point fail, "if you succeed by 2 or more") needs
-  // it; without a draw in the app that gave this outcome, the players give it, from 1 for a fail
-  // (the engine's own default) and 0 for a pass.
+  // An outcome that depends on its margin (a per-point fail, "if you succeed by 2 or more", or a
+  // drawn token's "for each point you fail by") needs it; without a draw in the app that gave
+  // this outcome, the players give it, from 1 for a fail (the engine's own default) and 0 for a
+  // pass.
+  const drawnReadsFailMargin = run?.finished === true && readsFailMargin(board, run.drawn);
   const asksMarginOf = (option: string): option is SkillTestOutcome =>
-    decision.asksMargin?.some((outcome) => outcome === option) === true &&
+    (decision.asksMargin?.some((outcome) => outcome === option) === true ||
+      (option === 'fail' && drawnReadsFailMargin)) &&
     suggested?.outcome !== option;
   const [margins, setMargins] = useState<Record<SkillTestOutcome, number>>({ pass: 0, fail: 1 });
   const [chosen, setPicked] = useState<string>();
@@ -166,7 +171,8 @@ function AnswerPage({
   );
   const nextPicked = (option: string) =>
     nextPicks[option] ?? decision.followUps?.[option]?.options[0];
-  const answer = (option: string) => {
+  const cluePayment = useCluePayment(board);
+  const send = (option: string, spend?: readonly ClueSpend[]) => {
     const next = nextPicked(option);
     void actions.answer(
       option,
@@ -175,9 +181,19 @@ function AnswerPage({
         ...(option === suggested?.outcome ? { margin: suggested.margin } : {}),
         ...(asksMarginOf(option) ? { margin: margins[option] } : {}),
         ...(run?.finished ? answeredTokens(run.drawn) : {}),
+        ...(spend === undefined ? {} : { spend }),
       },
       ...(next === undefined ? [] : [{ option: next, counts: countsOf(nextCounts[next]) }]),
     );
+  };
+  // An option that spends clues as a group asks who pays first, where the players have a split to
+  // choose (In the Clutches of Chaos's acts 1, spent the moment the clues are held).
+  const answer = (option: string) => {
+    const required = decision.splitsClues?.[option];
+    const act = board.act;
+    if (required === undefined || act === undefined) send(option);
+    else
+      cluePayment.pay(required, act.id, (spend) => send(option, spend), decision.for ?? board.lead);
   };
 
   const actor = actorOf(board, decision);
@@ -190,6 +206,7 @@ function AnswerPage({
   const needsDone = decision.options.some(picksFirst);
   return (
     <>
+      {cluePayment.dialog}
       {board.resolving && (
         <ResolvingCard board={board} card={board.resolving} decider={decision.for} />
       )}
@@ -339,6 +356,21 @@ function actorOf(board: BoardView, decision: DecisionView) {
 }
 
 /**
+ * Whether a token of the app's `drawn` reads how much the test failed by
+ * (`ReferenceRowView.failMarginMatters`), as each token resolves (`answeredTokens`: a token
+ * treated as another resolves the other's effect).
+ */
+function readsFailMargin(board: BoardView, drawn: TestDraw): boolean {
+  const { revealed, resolved } = answeredTokens(drawn);
+  const tokens = resolved ?? revealed;
+  return (
+    board.reference?.rows.some(
+      ({ token, failMarginMatters }) => failMarginMatters === true && tokens.includes(token),
+    ) === true
+  );
+}
+
+/**
  * The option Done answers before the players pick one: the outcome the draw works out when it
  * has counts to confirm (the clues a passed investigation discovers), else the first option with
  * counts when no test decides between them (an attack of opportunity: take the attack). An
@@ -424,10 +456,12 @@ function CountSteppers({
 }) {
   const { t } = useTranslation();
   const ranges = choice.counts?.[option] ?? {};
+  const atMost = choice.countsAtMost?.[option];
   return COUNT_NAMES.flatMap((name) => {
     const range = ranges[name];
     const value = counts[option]?.[name];
     if (!range || value === undefined) return [];
+    const max = maxWithin(range.max, atMost, counts[option] ?? {}, name);
     return [
       <Stepper
         key={name}
@@ -435,13 +469,29 @@ function CountSteppers({
         value={value}
         shown={String(value)}
         min={range.min}
-        {...(range.max === undefined ? {} : { max: range.max })}
+        {...(max === undefined ? {} : { max })}
         onChange={(changed) =>
           onChange({ ...counts, [option]: { ...counts[option], [name]: changed } })
         }
       />,
     ];
   });
+}
+
+/**
+ * The most count `name` may be raised to: its own limit, and where the counts share a total
+ * (`ChoiceView.countsAtMost`: damage and horror divided as the investigator wishes) what the
+ * other counts leave of it, so the dialog never offers an answer the engine refuses.
+ */
+function maxWithin(
+  own: number | undefined,
+  atMost: number | undefined,
+  counts: Counts[string],
+  name: CountName,
+): number | undefined {
+  if (atMost === undefined) return own;
+  const others = sum(COUNT_NAMES.map((other) => (other === name ? 0 : (counts[other] ?? 0))));
+  return Math.min(own ?? Infinity, atMost - others);
 }
 
 /**

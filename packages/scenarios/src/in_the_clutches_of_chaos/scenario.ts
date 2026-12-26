@@ -28,7 +28,7 @@ const sets = CLUTCHES_OF_CHAOS_SETS;
 const oneCard = GRID_CELLS_PER_CARD;
 
 /** Arkham, the scenario's map. */
-export const ARKHAM_MAP = mapId('arkham');
+export const CLUTCHES_OF_CHAOS_MAP = mapId('arkham');
 
 const anettePossessed: SetupCondition = {
   kind: 'story',
@@ -61,7 +61,7 @@ function locationsInPlay(hangmansHill: CardCode, lodge: CardCode): readonly Card
 function arkham(hangmansHill: CardCode, lodge: CardCode): SetupStep {
   return {
     kind: 'addMap',
-    mapId: ARKHAM_MAP,
+    mapId: CLUTCHES_OF_CHAOS_MAP,
     name: 'Arkham',
     locations: [
       {

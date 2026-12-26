@@ -633,6 +633,14 @@ export interface DecisionOption {
    */
   amountsAtMost?: number;
   /**
+   * The option spends clues as a group (`SpendCluesAsGroup`) and the players choose who pays how
+   * many: the answer's `spend` (`ResolveDecision.spend`) is that split, the lead first and then
+   * the others in seat order when it is left out ("Any or all investigators may contribute any
+   * number of clues", Rules Reference, "Act Deck"). An option left alone with it is still asked
+   * (`ChoiceOption.splitsClues`).
+   */
+  splitsClues?: true;
+  /**
    * Where on a map the option puts a card, when it does (where a location drawn from the Cosmos
    * connects), so the players can answer by tapping that cell on the map
    * (`DecisionView.places`).

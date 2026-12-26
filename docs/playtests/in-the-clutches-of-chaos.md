@@ -40,12 +40,14 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 **Enemies and treacheries**
 
 - [ ] Anette Mason (alert, hunter), Carl Sanford (hunter, retaliate), the Lodge Enforcer and the Witness of Chaos show their printed values and keywords.
-- [ ] The Lodge Enforcer spawns on the location with the most breaches (the Silver Twilight Lodge when no location has any), the Witness of Chaos on the one with the fewest: the app places them, and asks only between tied locations. The Witness of Chaos's breach is placed by hand.
+- [ ] While the Lodge Enforcer is at a location, that location's actions and abilities are off (its traits stay).
+- [ ] The Witness of Chaos places 1 breach on each location it enters: as it spawns, as it hunts, and as the investigator it is engaged with moves.
+- [ ] The Lodge Enforcer spawns on the location with the most breaches (the Silver Twilight Lodge when no location has any), the Witness of Chaos on the one with the fewest: the app places them, and asks only between tied locations.
 - [ ] Striking Fear's Rotting Remains, Frozen in Fear and Dissonant Voices resolve in the app.
 - [ ] Chaos Manifest tests willpower (3) and on a fail places 1 breach on as many different random locations as the test failed by.
 - [ ] Terror Unleashed places 1 breach on your location if it has none, then asks you to divide damage and horror adding up to the doom and breaches there (less what your assets take).
 - [ ] Secrets of the Beyond places 1 breach on the location of the Cultist with the most doom for each doom on it (the lead picks between Cultists with as much), and draws another encounter card when no Cultist has doom.
-- [ ] Primordial Gateway attaches to a random location and fills it up to 3 breaches; its action (intellect or willpower (4)) discards it. Treating that location's text box as blank (traits stay) is by hand.
+- [ ] Primordial Gateway attaches to a random location and fills it up to 3 breaches; its action (intellect or willpower (4)) discards it. While it is attached, that location's actions and abilities are off (its traits stay).
 - [ ] Toil and Trouble asks you to resolve the topmost Power treachery's revelation in the encounter discard again or an incursion at your location, and resolves the incursion without asking when no Power treachery is in the discard.
 - [ ] The other sets' treacheries the game doesn't run wait on the "do this by hand" page.
 

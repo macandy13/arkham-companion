@@ -907,12 +907,6 @@ describe('an act the investigators must advance as soon as they hold its clues (
       act: 'second_act',
       left: { alice: 0, bob: 0 },
     },
-    {
-      held: 'alice holds 1, so the players split the 2 of 3 themselves',
-      clues: { alice: 1, bob: 0 },
-      act: 'first_act',
-      left: { alice: 2, bob: 1 },
-    },
   ])('leaves $act current as each gains 1 where $held', ({ clues, act, left }) => {
     const table = PlayTable.start(firstActAtOnce(clues));
 
@@ -948,14 +942,6 @@ describe('an act the investigators must advance as soon as they hold its clues (
       act: 'second_act',
       left: { alice: 0, bob: 0 },
     },
-    {
-      case: 'holds 2 beside bob’s 1, a split for the players',
-      bob: 1,
-      bobIn: hall,
-      gained: 2,
-      act: 'first_act',
-      left: { alice: 2, bob: 1 },
-    },
   ])(
     'leaves $act current as alice gains $gained and $case',
     ({ bob: bobClues, bobIn, gained, act, left }) => {
@@ -969,6 +955,85 @@ describe('an act the investigators must advance as soon as they hold its clues (
       ]).toEqual([act, left]);
     },
   );
+
+  it.each<{ case: string; clues: { alice: number; bob: number }; gains: Command }>([
+    {
+      case: 'alice gains 2 beside bob’s 1',
+      clues: { alice: 0, bob: 1 },
+      gains: gainClues(2, alice),
+    },
+    {
+      case: 'each gains 1 while alice holds 1',
+      clues: { alice: 1, bob: 0 },
+      gains: useCardAction(alice, hall),
+    },
+  ])('asks the lead at once who pays the 2 of 3 clues as $case', ({ clues, gains }) => {
+    const table = PlayTable.start(firstActAtOnce(clues));
+
+    table.play(gains);
+
+    expect(table.board.decisions.map(({ prompt, splitsClues }) => [prompt, splitsClues])).toEqual([
+      ['decision.advanceAtOnce', { 'advance at once': 2 }],
+    ]);
+  });
+
+  it('advances as alice and bob pay 1 each of her 2 and his 1', () => {
+    const table = PlayTable.start(firstActAtOnce({ alice: 0, bob: 1 }));
+    table.play(gainClues(2, alice));
+
+    table.play({
+      ...answer(decisionId('advanceAtOnce'), 'split'),
+      spend: [
+        { investigatorId: alice, amount: 1 },
+        { investigatorId: bob, amount: 1 },
+      ],
+    });
+
+    expect([
+      table.board.act?.name,
+      { alice: tokensOf(table.state, alice).clue, bob: tokensOf(table.state, bob).clue },
+    ]).toEqual(['second_act', { alice: 1, bob: 0 }]);
+  });
+
+  it('spends alice’s 2 of her 3 without asking while bob, beside her with 1, may not spend clues', () => {
+    const curse = instanceId('curse');
+    const table = PlayTable.start(
+      firstActAtOnce({ alice: 0, bob: 1 }).withCard(
+        curse,
+        blankTreachery('curse', {
+          restrictions: [{ cannot: ['spend'], what: 'clues', of: 'threatArea' }],
+        }),
+        threatAreaOf(bob),
+      ),
+    );
+
+    table.play(gainClues(3, alice));
+
+    expect([
+      table.board.act?.name,
+      { alice: tokensOf(table.state, alice).clue, bob: tokensOf(table.state, bob).clue },
+    ]).toEqual(['second_act', { alice: 1, bob: 1 }]);
+  });
+
+  it('waits as alice gains 1 while bob, beside her with 1, may not spend clues', () => {
+    const curse = instanceId('curse');
+    const table = PlayTable.start(
+      firstActAtOnce({ alice: 0, bob: 1 }).withCard(
+        curse,
+        blankTreachery('curse', {
+          restrictions: [{ cannot: ['spend'], what: 'clues', of: 'threatArea' }],
+        }),
+        threatAreaOf(bob),
+      ),
+    );
+
+    table.play(gainClues(1, alice));
+
+    expect([
+      table.board.act?.name,
+      { alice: tokensOf(table.state, alice).clue, bob: tokensOf(table.state, bob).clue },
+    ]).toEqual(['first_act', { alice: 1, bob: 1 }]);
+  });
 
   it('waits while alice and bob hold 1 of the 2 clues between them', () => {
     const table = PlayTable.start(firstActAtOnce({ alice: 0, bob: 0 }));

@@ -32,6 +32,7 @@ import {
   engagedWith,
   enemyMatching,
   fixed,
+  forEachPoint,
   instanceId,
   investigatorCode,
   investigatorId,
@@ -44,6 +45,7 @@ import {
   skillTest,
   skillTestDecision,
   skillTestOfEither,
+  suggestSkillTest,
   whenRevealed,
   resignAction,
   takeHorror,
@@ -56,7 +58,11 @@ import {
   type CardStats,
   type Decider,
   type Zone,
+  placeDoomOn,
   placeDoomOnAgenda,
+  tokensOn,
+  yourLocation,
+  type ChaosToken,
   scenarioDeck,
   scenarioDeckName,
   placeTokens,
@@ -339,6 +345,74 @@ describe('investigators', () => {
   });
 });
 
+describe('a skill test whose drawn cultist places doom the skull counts', () => {
+  /**
+   * Alice investigating the study (shroud 2, intellect 3, 1 doom on it) on Standard, with a
+   * reference card whose cultist (0) places 1 doom on her location as it comes out and reveals another
+   * token, and whose skull is -X, X the doom on her location.
+   */
+  const aliceInTheStudy = newGame()
+    .withDifficulty('standard')
+    .withReferenceCard({
+      easyStandard: {
+        cultist: {
+          modifier: 0,
+          effectKey: 'cultist',
+          revealsAnother: {},
+          effects: [{ timing: 'revealed', effects: [placeDoomOn(yourLocation(), 1)] }],
+        },
+        skull: {
+          effectKey: 'skull',
+          counted: { kind: 'minusX', x: { kind: 'sum', of: tokensOn(yourLocation(), 'doom') } },
+        },
+      },
+      hardExpert: {},
+    })
+    .withLocation(study, blankLocation('study', { shroud: 2 }), { revealed: true, doom: 1 })
+    .withInvestigator(alice, {
+      locationId: study,
+      skills: { willpower: 3, intellect: 3, combat: 1, agility: 4 },
+    })
+    .withChaosBag(['cultist', 'skull'])
+    .withTurnOf(alice);
+  const { context, state } = aliceInTheStudy.start();
+  const investigation = { skill: 'intellect', difficulty: 2, action: 'investigate' } as const;
+
+  it.each<{ order: string; tokens: ChaosToken[] }>([
+    { order: 'cultist first', tokens: ['cultist', 'skull'] },
+    { order: 'skull first', tokens: ['skull', 'cultist'] },
+  ])('makes the skull -2 with the cultist’s doom on the study, $order', ({ tokens }) => {
+    const result = boardView(context, state).skillTest(alice, investigation, { tokens }, study);
+
+    expect(result).toMatchObject({ skill: 1, outcome: 'fail' });
+  });
+
+  it('suggests the same fail for alice’s pending investigation, the suggestion the play tester answers with', () => {
+    const table = PlayTable.start(aliceInTheStudy);
+    table.investigate(alice, { result: 'open' });
+
+    const suggestion = suggestSkillTest(table.ctx, table.state, table.state.pending[0]!, {
+      tokens: ['cultist', 'skull'],
+    });
+
+    expect(suggestion).toMatchObject({ skill: 1, outcome: 'fail' });
+  });
+
+  it('leaves the study’s doom at 1 on the board itself', () => {
+    const board = boardView(context, state);
+
+    board.skillTest(alice, investigation, { tokens: ['cultist', 'skull'] }, study);
+
+    expect(board.tokensOn(study)).toMatchObject({ doom: 1 });
+  });
+
+  it('passes half the draws: the skull alone is -1, after the cultist -2', () => {
+    const odds = boardView(context, state).skillTestOdds(alice, investigation, {}, study);
+
+    expect(odds).toEqual({ pass: 1 / 2, fail: 1 / 2, unknown: 0 });
+  });
+});
+
 describe('a skill test outside any decision', () => {
   const { context, state } = newGame()
     .withLocation(study, blankLocation('study'))
@@ -478,6 +552,30 @@ describe('the scenario reference card', () => {
       });
     },
   );
+
+  it('marks the tablet that deals 1 damage per point failed as reading the margin, the skull not', () => {
+    const { context: marginContext, state: marginState } = newGame()
+      .withReferenceCard({
+        easyStandard: {
+          skull: { modifier: -1, effectKey: 'skull' },
+          tablet: {
+            modifier: -2,
+            effectKey: 'tablet',
+            effects: [{ timing: 'failed', effects: [forEachPoint(takeDamage(1))] }],
+          },
+        },
+        hardExpert: {},
+      })
+      .withDifficulty('standard')
+      .start();
+
+    const rows = boardView(marginContext, marginState).reference?.rows;
+
+    expect(rows?.map(({ token, failMarginMatters }) => [token, failMarginMatters])).toEqual([
+      ['skull', undefined],
+      ['tablet', true],
+    ]);
+  });
 
   it('has none on a board without a scenario', () => {
     const { context: bareContext, state: bareState } = newGame().start();
@@ -1990,6 +2088,25 @@ describe('a decision with one adjustable amount', () => {
 
     expect(boardView(context, asked).decisions[0]?.counts).toEqual({
       discover: { amount: { default: 2, min: 0, max: 3 } },
+    });
+  });
+});
+
+describe('damage and horror divided from one total', () => {
+  it('carries the 3 that the damage and horror alice takes may add up to', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withInvestigator(alice, { locationId: study, health: 5, sanity: 5 })
+      .start();
+    const asked = stateAfter(context, state, {
+      type: 'TakeDividedWounds',
+      investigatorId: alice,
+      total: 3,
+    });
+
+    expect(boardView(context, asked).decisions[0]).toMatchObject({
+      counts: { 'take wounds': { damage: { max: 3 }, horror: { max: 3 } } },
+      countsAtMost: { 'take wounds': 3 },
     });
   });
 });
