@@ -1,19 +1,18 @@
 {
-  "head": "06891a7cd784b6d6d162b4710d08d833e29e34a1",
+  "head": "47e05ffe094326012dff6840d8133a43d2377e3b",
   "behaviours": [
     {
       "texts": [
-        "Threat area",
-        "Attach"
+        "Threat area"
       ],
-      "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
+      "test": "game_screen.spec.ts › Crypt Chill drawn for Roland Banks, asking whether its revelation resolves",
       "tablet": {
-        "before": "before-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-13.png",
-        "after": "after-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-13.png"
+        "before": "before-spotlight-5270e11b7df01d3e6458-1be53bcf7b51d85ee5c3-0-4.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-1be53bcf7b51d85ee5c3-0-4.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-5270e11b7df01d3e6458-a1b63217c02d09def777-0-4.png",
-        "after": "after-spotlight-phone-5270e11b7df01d3e6458-a1b63217c02d09def777-0-4.png"
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-91a073dc14410306f3b5-0-4.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-91a073dc14410306f3b5-0-4.png"
       }
     }
   ]
