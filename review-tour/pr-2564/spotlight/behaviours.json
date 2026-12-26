@@ -1,5 +1,5 @@
 {
-  "head": "32eb88ae5e4448009693c4c1d11336892c71f347",
+  "head": "06891a7cd784b6d6d162b4710d08d833e29e34a1",
   "behaviours": [
     {
       "texts": [
@@ -8,8 +8,8 @@
       ],
       "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
       "tablet": {
-        "before": "before-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-14.png",
-        "after": "after-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-14.png"
+        "before": "before-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-13.png",
+        "after": "after-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-13.png"
       },
       "phone": {
         "before": "before-spotlight-phone-5270e11b7df01d3e6458-a1b63217c02d09def777-0-4.png",
