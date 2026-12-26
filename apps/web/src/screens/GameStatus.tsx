@@ -157,7 +157,7 @@ function LogButton({ onOpen, inMenu = false }: { onOpen: () => void; inMenu?: bo
 /**
  * The play screen's menu behind a round icon button (MD.5a): the game's own entries under the
  * scenario's name (the status row's buttons a phone moves into it, given by `children` with the
- * way to close the menu as they act, and the game's export), then the way back to the game list
+ * way to close the menu as they act, and the game's export), then the way back to the game list,
  * the settings and About, which the title bar holds on the other screens; the table skins stay in
  * Settings alone (MI.15a).
  * The play screen leaves the title bar out, so the table keeps its height.

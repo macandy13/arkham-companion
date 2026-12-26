@@ -6,6 +6,7 @@ import { initI18n } from '../i18n';
 import { AboutScreen } from './AboutScreen';
 import type { BuildInfo, CommitSha, PullRequestNumber } from './buildInfo';
 
+/** A build whose values the tests below that spread it don't check, except where they replace them. */
 const liveBuild: BuildInfo = {
   version: '0.1.80',
   commit: 'ec57dad0123456789abcdef0123456789abcdef0' as CommitSha,
@@ -34,7 +35,12 @@ describe('AboutScreen', () => {
   afterEach(cleanup);
 
   it('names the version, the commit it links to, when it was built and the live app', () => {
-    renderAbout(liveBuild);
+    renderAbout({
+      version: '0.1.80',
+      commit: 'ec57dad0123456789abcdef0123456789abcdef0' as CommitSha,
+      builtAt: new Date('2026-12-26T10:31:00Z'),
+      deployment: { kind: 'live' },
+    });
 
     expect(valueOf('Version').textContent).toBe('0.1.80');
     const commit = within(valueOf('Build')).getByRole('link', { name: 'ec57dad' });
