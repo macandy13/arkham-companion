@@ -29,11 +29,40 @@ export const theDunwichLegacyTexts = {
         },
       },
     },
+    theEssexCountyExpress: {
+      resolution: {
+        necronomicon: {
+          question: 'Did a defeated investigator have the Necronomicon in their deck?',
+          yes: 'Yes: the Necronomicon was stolen',
+          no: 'No',
+          removeFromDeck: "Remove the Necronomicon from that investigator's deck.",
+        },
+        henryArmitage: {
+          question: 'Did a defeated investigator have Dr. Henry Armitage in their deck?',
+          yes: 'Yes: Dr. Henry Armitage was kidnapped',
+          no: 'No',
+          removeFromDeck: "Remove Dr. Henry Armitage from that investigator's deck.",
+        },
+        francisMorgan: {
+          question: 'Did a defeated investigator have Dr. Francis Morgan in their deck?',
+          yes: 'Yes: Dr. Francis Morgan was kidnapped',
+          no: 'No',
+          removeFromDeck: "Remove Dr. Francis Morgan from that investigator's deck.",
+        },
+        warrenRice: {
+          question: 'Did a defeated investigator have Professor Warren Rice in their deck?',
+          yes: 'Yes: Professor Warren Rice was kidnapped',
+          no: 'No',
+          removeFromDeck: "Remove Professor Warren Rice from that investigator's deck.",
+        },
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Extracurricular Activity',
     theHouseAlwaysWins: 'The House Always Wins',
     theMiskatonicMuseum: 'The Miskatonic Museum',
+    theEssexCountyExpress: 'The Essex County Express',
   },
   campaigns: { theDunwichLegacy: 'The Dunwich Legacy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -63,6 +92,8 @@ export const theDunwichLegacyTexts = {
       failedToRecoverTheNecronomicon: { yes: 'You failed to recover the Necronomicon.' },
       destroyedTheNecronomicon: { yes: 'You destroyed the Necronomicon.' },
       tookCustodyOfTheNecronomicon: { yes: 'You took custody of the Necronomicon.' },
+      necronomiconWasStolen: { yes: 'The Necronomicon was stolen.' },
+      investigatorsWereDelayed: { yes: 'You were delayed on your way to Dunwich.' },
     },
   },
 } satisfies CampaignTexts;
