@@ -1,0 +1,17 @@
+{
+  "head": "365e22379a35b39d6308864a2623ebd20c6d0bb0",
+  "behaviours": [
+    {
+      "texts": [
+        "Location found",
+        "{{name}} found {{card}}: put it into play on the map, then {{name}} moves there"
+      ],
+      "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
+      "tablet": {
+        "before": "before-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-19.png",
+        "after": "after-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-19.png"
+      },
+      "phone": {}
+    }
+  ]
+}
