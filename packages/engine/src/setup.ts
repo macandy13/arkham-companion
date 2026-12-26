@@ -1577,7 +1577,10 @@ function dealtBeneath(
     ? step.beneath.map((code) => targetId(draft.cards, code))
     : locationsInPlayExcept(draft, step.beneath.eachLocationExcept);
   const encounterCards = drawWithoutReplacement(
-    draft.cards.filter((card) => card.zone.kind === 'encounterDeck').map((card) => card.id),
+    // The encounter deck, not a scenario's named second deck (The Wages of Sin's spectral deck).
+    draft.cards
+      .filter((card) => card.zone.kind === 'encounterDeck' && card.zone.deck === undefined)
+      .map((card) => card.id),
     step.fromEncounterDeck ?? 0,
     pick,
   ).drawn;
