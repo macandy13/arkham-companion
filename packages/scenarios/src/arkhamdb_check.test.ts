@@ -73,6 +73,7 @@ import { returnToTwilightEstateCard } from './return_to_disappearance_at_the_twi
 import { returnToTheWitchingHourCardDefs } from './return_to_the_witching_hour/cards';
 import { returnToDeathsDoorstepCardDefs } from './return_to_at_deaths_doorstep/cards';
 import { returnToTheSecretNameCardDefs } from './return_to_the_secret_name/cards';
+import { returnToForTheGreaterGoodCardDefs } from './return_to_for_the_greater_good/cards';
 import {
   NEW_HERETIC_SIDES,
   RETURN_TO_THE_WAGES_OF_SIN_CODES,
@@ -503,6 +504,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToDeathsDoorstepCardDefs,
       ...returnToTheSecretNameCardDefs,
       ...returnToTheWagesOfSinCardDefs,
+      ...returnToForTheGreaterGoodCardDefs,
     ],
   },
   {
