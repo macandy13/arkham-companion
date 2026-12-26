@@ -1,4 +1,4 @@
-import { cardStats, type EngineContext } from './cards';
+import { cardStats, resolveValue, type EngineContext } from './cards';
 import type { PutAssetIntoPlay } from './commands';
 import type { AssetDefeated, AssetPutIntoPlay } from './events';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
@@ -37,11 +37,12 @@ export function handlePutAssetIntoPlay(
  * their sanity, each to its owner's discard (Rules Reference, "Health and Damage", "Sanity and
  * Horror": a defeated asset is placed in its owner's discard pile). Checked after every batch of
  * events (`emitWithDefeatChecks` in `handle.ts`), like an enemy's health, so damage placed from
- * the pool, moved onto it or corrected by hand defeats it alike.
+ * the pool or moved onto it defeats it alike. A by-hand correction (`ManualAdjust`) runs no
+ * checks, so it defeats nothing itself; an asset it leaves at its health falls at the next check.
  */
 export function assetDefeatEvents(ctx: EngineContext, state: GameState): AssetDefeated[] {
   return Object.values(state.cards).flatMap((card) => {
-    const by = defeatedBy(ctx, card);
+    const by = defeatedBy(ctx, state, card);
     return by === undefined
       ? []
       : [{ type: 'AssetDefeated', cardId: card.id, to: discardPileOf(ctx, card), by }];
@@ -49,13 +50,19 @@ export function assetDefeatEvents(ctx: EngineContext, state: GameState): AssetDe
 }
 
 /** What defeats `card` now: damage at its health (first, when both do) or horror at its sanity. */
-function defeatedBy(ctx: EngineContext, card: CardInstance): AssetDefeated['by'] | undefined {
+function defeatedBy(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+): AssetDefeated['by'] | undefined {
   if (card.zone.kind !== 'playArea') return undefined;
   const stats = cardStats(ctx.cards, card.code);
   if (stats.typeCode !== 'asset') return undefined;
-  // A player asset's health is printed as a plain number (`fixed`), never per investigator.
-  if (stats.health !== undefined && (card.tokens.damage ?? 0) >= stats.health.fixed)
-    return 'damage';
+  const health =
+    stats.health === undefined
+      ? undefined
+      : resolveValue(stats.health, Object.keys(state.investigators).length);
+  if (health !== undefined && (card.tokens.damage ?? 0) >= health) return 'damage';
   if (stats.sanity !== undefined && (card.tokens.horror ?? 0) >= stats.sanity) return 'horror';
   return undefined;
 }

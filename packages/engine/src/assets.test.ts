@@ -4,6 +4,7 @@ import {
   blankLocation,
   blankPlayerAsset,
   correctTokens,
+  encounterDiscard,
   execute,
   fixed,
   instanceId,
@@ -16,6 +17,7 @@ import {
   removeTokens,
   type GameState,
   type InstanceId,
+  type TokenKind,
 } from './index';
 import { idsIn, rejectionFrom, stateAfter } from '../test/utils';
 
@@ -68,22 +70,29 @@ describe('PutAssetIntoPlay', () => {
 });
 
 describe('an asset defeated by its damage or horror', () => {
-  it.each([
+  it.each<{ wounds: string; token: TokenKind; amount: number; defeated: boolean }>([
     { wounds: '2 damage', token: 'damage', amount: 2, defeated: false },
     { wounds: '3 damage (its health)', token: 'damage', amount: 3, defeated: true },
     { wounds: '1 horror (its sanity)', token: 'horror', amount: 1, defeated: true },
-  ] as const)(
-    'the Guard Dog with $wounds is defeated: $defeated',
-    ({ token, amount, defeated }) => {
-      const { context, state } = newTable().start();
-      const withDog = stateAfter(context, state, putAssetIntoPlay(alice, guardDog.code));
-      const dog = onlyAssetOfAlice(withDog);
+  ])('the Guard Dog with $wounds is defeated: $defeated', (row) => {
+    const { context, state } = newTable().start();
+    const withDog = stateAfter(context, state, putAssetIntoPlay(alice, guardDog.code));
+    const dog = onlyAssetOfAlice(withDog);
 
-      const after = stateAfter(context, withDog, placeTokens(dog, token, amount));
+    const after = stateAfter(context, withDog, placeTokens(dog, row.token, row.amount));
 
-      expect(after.cards[dog]?.zone).toEqual(defeated ? outOfGame : playAreaOf(alice));
-    },
-  );
+    expect(after.cards[dog]?.zone).toEqual(row.defeated ? outOfGame : playAreaOf(alice));
+  });
+
+  it('sends Lita Chantler, a story ally alice controls, to the encounter discard at her health', () => {
+    const litaChantler = blankAsset('lita_chantler', { health: fixed(3) });
+    const lita = instanceId('lita');
+    const { context, state } = newTable().withCard(lita, litaChantler, playAreaOf(alice)).start();
+
+    const after = stateAfter(context, state, placeTokens(lita, 'damage', 3));
+
+    expect(after.cards[lita]?.zone).toEqual(encounterDiscard);
+  });
 
   it('takes the defeated Guard Dog’s tokens off it as it leaves play, and says it was the horror', () => {
     const { context, state } = newTable().start();
