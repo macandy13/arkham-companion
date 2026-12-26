@@ -30,6 +30,8 @@ export const RETURN_TO_THE_CIRCLE_UNDONE_SETS = {
 /** ArkhamDB card codes of the shared Return to cards that setups name. */
 export const RETURN_TO_THE_CIRCLE_UNDONE_CODES = {
   spectralWineCellar: cardCode('54028'),
+  unstableEnergies: cardCode('54068'),
+  fromTheOtherSide: cardCode('54069'),
 } as const;
 
 const sets = RETURN_TO_THE_CIRCLE_UNDONE_SETS;
@@ -129,7 +131,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
   }),
   build.treachery({
-    code: '54068',
+    code: RETURN_TO_THE_CIRCLE_UNDONE_CODES.unstableEnergies,
     name: 'Unstable Energies',
     set: sets.unstableRealm,
     traits: ['Hazard', 'Spectral'],
@@ -137,7 +139,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
   }),
   build.treachery({
-    code: '54069',
+    code: RETURN_TO_THE_CIRCLE_UNDONE_CODES.fromTheOtherSide,
     name: 'From the Other Side',
     set: sets.unstableRealm,
     traits: ['Terror', 'Spectral'],
