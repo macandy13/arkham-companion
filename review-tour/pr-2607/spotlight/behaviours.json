@@ -1,0 +1,40 @@
+{
+  "head": "cb569f7a0e60af4ad4be8ff2a987eeaf29b6e622",
+  "behaviours": [
+    {
+      "texts": [
+        "{{name}} takes {{damage}} damage · {{horror}} horror",
+        "Place the damage and horror",
+        "Where the damage and horror go",
+        "{{count}} damage stays on them",
+        "{{count}} horror stays on them",
+        "damage on {{name}}",
+        "Less {{what}}",
+        "horror on {{name}}"
+      ],
+      "test": "game_screen.spec.ts › the Ghoul Priest’s attack placed, 1 damage moved onto the Fake Hound’s last health",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-0534c9c6bc64375c038f-0-6.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-325fd64b6957cbba6364-0-6.png"
+      }
+    },
+    {
+      "texts": [
+        "More {{what}}",
+        "{{count}} health left",
+        "{{count}} sanity left"
+      ],
+      "test": "game_screen.spec.ts › Roland Banks with two allies in slim rows side by side, the Fake Hound one wound from defeat",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-ce6458c13579cb9e8ff3-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-ce6458c13579cb9e8ff3-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-d76643b2bd893792e33a-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-d76643b2bd893792e33a-0-end.png"
+      }
+    }
+  ]
+}
