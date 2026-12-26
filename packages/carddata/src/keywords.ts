@@ -61,6 +61,12 @@ const TO_WORD = /\bto\b/gi;
 // Where the attach's target ends: "Attach X to your location and test [agility] (3)."
 const TARGET_END = /[,;(]|\band\b/i;
 const LOCATION_WORD = /\blocation\b/i;
+const REVELATION_LINE = /^(?:\([^)]*\)\s*)?revelation\s*[-–—]/i;
+const BULLET_LINE = /^[-–—]/;
+const TEST_WORD = /\btests?\s+/gi;
+// Sticky, so each step reads exactly where the last one ended.
+const SKILL_ICON = /\s*(?:,\s*)?(?:or\s+)?\[(willpower|intellect|combat|agility)\]/iy;
+const DIFFICULTY = /\s*\((\d+|X)\)/iy;
 
 /**
  * The keywords of a card, read from the ArkhamDB rules text. ArkhamDB prints
@@ -102,6 +108,79 @@ export function offersThreatArea(text: string | undefined): boolean {
   return sentencesOf(text).some((sentence) =>
     putsIntoThreatArea(sentence, ANY_THREAT_AREA_PHRASE, TO_ANY_THREAT_AREA_PHRASE),
   );
+}
+
+/** A skill a card tests, as ArkhamDB's text writes its icon (`[willpower]`). */
+export type TestedSkill = 'willpower' | 'intellect' | 'combat' | 'agility';
+
+const TESTED_SKILLS: readonly TestedSkill[] = ['willpower', 'intellect', 'combat', 'agility'];
+
+/**
+ * A skill test a treachery's revelation asks for ("Test [willpower] (3)"): the skill and the
+ * printed difficulty, absent for an X the text works out ("(X), where X is the number of …").
+ */
+export interface PrintedTest {
+  skill: TestedSkill;
+  difficulty?: number;
+}
+
+/**
+ * The skill tests the revelation of `text` asks for, in its order: one per skill named
+ * ("Test [willpower] (3)", "tests [agility] (2)"), each of "[willpower] or [intellect] (4)" too,
+ * as the drawer picks one. A test in another ability ("[action]: Test [intellect] (3) to discard
+ * X") is the players' to start later, not part of the draw, so it doesn't count.
+ */
+export function revelationTests(text: string | undefined): PrintedTest[] {
+  const tests: PrintedTest[] = [];
+  for (const line of revelationLines(text)) {
+    for (const found of line.matchAll(TEST_WORD)) {
+      for (const test of testsAt(line, found.index + found[0].length)) {
+        const known = tests.some(
+          ({ skill, difficulty }) => skill === test.skill && difficulty === test.difficulty,
+        );
+        if (!known) tests.push(test);
+      }
+    }
+  }
+  return tests;
+}
+
+/**
+ * The lines of the text's revelation: the one it starts on ("Revelation - …", "(Day [day])
+ * Revelation - …") and the bulleted ones that follow it, its choices ("You must either (choose
+ * one): - Take 2 horror. - Test [willpower] (X) …").
+ */
+function revelationLines(text: string | undefined): string[] {
+  const lines: string[] = [];
+  let inRevelation = false;
+  for (const line of plainLines(text ?? '')) {
+    inRevelation = REVELATION_LINE.test(line) || (inRevelation && BULLET_LINE.test(line));
+    if (inRevelation) lines.push(line);
+  }
+  return lines;
+}
+
+/**
+ * The tests written from `at` on: skill icons joined by "or" or commas, then the difficulty in
+ * brackets. Read step by step with sticky patterns instead of one regex with a repeated group,
+ * which would backtrack on a long run of icons.
+ */
+function testsAt(line: string, at: number): PrintedTest[] {
+  const skills: TestedSkill[] = [];
+  let from = at;
+  for (;;) {
+    SKILL_ICON.lastIndex = from;
+    const icon = SKILL_ICON.exec(line)?.[1]?.toLowerCase();
+    const skill = TESTED_SKILLS.find((name) => name === icon);
+    if (skill === undefined) break;
+    skills.push(skill);
+    from = SKILL_ICON.lastIndex;
+  }
+  DIFFICULTY.lastIndex = from;
+  const difficulty = DIFFICULTY.exec(line)?.[1];
+  if (skills.length === 0 || difficulty === undefined) return [];
+  const printed = difficulty.toUpperCase() === 'X' ? {} : { difficulty: Number(difficulty) };
+  return skills.map((skill) => ({ skill, ...printed }));
 }
 
 /** The text's sentences, without markup, across its lines. */

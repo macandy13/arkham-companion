@@ -1,7 +1,13 @@
 import { useId, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type { BoardView, CardActionView, InstanceId, PrintedActionView } from '@arkham/engine';
+import type {
+  BoardView,
+  CardActionView,
+  InstanceId,
+  PrintedActionView,
+  SkillName,
+} from '@arkham/engine';
 import { useCluePayment } from './CluePaymentDialog';
 import './action_row.css';
 import { usePlay } from './PlayContext';
@@ -36,7 +42,8 @@ export type ActionIcon =
   | 'advance'
   | 'add'
   | 'record'
-  | 'weakness';
+  | 'weakness'
+  | SkillName;
 
 /**
  * A titled group of buttons in a details window's action row (the enemy's, the location's, the

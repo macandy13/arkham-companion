@@ -247,6 +247,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'surge' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.enemy({
     code: '05090',
@@ -280,6 +281,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
   }),
   build.treachery({
     code: '05093',
@@ -289,6 +291,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: '05094',
@@ -298,6 +301,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: '05098',
@@ -307,6 +311,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: '05099',
@@ -316,6 +321,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 5 }],
   }),
 ];
 

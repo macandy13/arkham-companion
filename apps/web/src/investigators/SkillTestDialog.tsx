@@ -14,21 +14,25 @@ const DEFAULT_DIFFICULTY = 3;
  * open it, or another) and a second one a card adds, set the difficulty and their modifier, then
  * let the app draw; the result strip shows the calculation (`BoardView.skillTest`) and whether the
  * test passes. It is a calculator: nothing is played, so the game does not change and it has no
- * footer. Escape and the × close it.
+ * footer. Escape and the × close it. A drawn card done by hand opens it at the test its revelation
+ * asks for (`ByHandPage`).
  */
 export function SkillTestDialog({
   board,
   investigator,
   skill,
+  printed = DEFAULT_DIFFICULTY,
   onClose,
 }: {
   board: BoardView;
   investigator: InvestigatorView;
   skill: SkillName;
+  /** The difficulty the test starts at: the one the card prints, when a card asks for the test. */
+  printed?: number;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [difficulty, setDifficulty] = useState(DEFAULT_DIFFICULTY);
+  const [difficulty, setDifficulty] = useState(printed);
   const run = useSkillTest(board, investigator.id, { skill, difficulty });
 
   return (

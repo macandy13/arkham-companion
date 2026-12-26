@@ -738,6 +738,8 @@ export const appTexts = {
     agility: '$t(terms.agility)',
   },
   skillTest: {
+    usualCaption: 'Test {{difficulty}}',
+    usualName: '{{skill}} test ({{difficulty}})',
     title: 'Skill test',
     difficulty: 'Difficulty',
     printed: 'Printed',

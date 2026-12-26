@@ -10,6 +10,7 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  type CardStats,
   type UsualPlaces,
 } from '@arkham/engine';
 import { CardTextsContext } from '../catalog/cardTexts';
@@ -26,16 +27,21 @@ const fogText = 'Attached location gets +2 shroud.';
 
 /**
  * Alder in the study has drawn Whispering Fog, a treachery the game runs no rules of, marked with
- * the places it usually goes (`usualPlaces`, none by default).
+ * the places it usually goes (`usualPlaces`, none by default) and the tests its revelation asks
+ * for (`revelationTests`, none by default).
  */
-const fogDrawn = (usualPlaces?: UsualPlaces) => {
+const fogDrawn = (usualPlaces?: UsualPlaces, revelationTests?: CardStats['revelationTests']) => {
   const table = PlayTable.start(
     newGame()
       .withLocation(study, blankLocation('Study'), { revealed: true })
       .withInvestigator(alder, { name: 'Alder', locationId: study })
       .withCard(
         fog,
-        blankTreachery('Whispering Fog', { byHand: true, ...(usualPlaces ? { usualPlaces } : {}) }),
+        blankTreachery('Whispering Fog', {
+          byHand: true,
+          ...(usualPlaces ? { usualPlaces } : {}),
+          ...(revelationTests ? { revelationTests } : {}),
+        }),
         encounterDeck,
       ),
   );
@@ -174,6 +180,43 @@ describe('ByHandPage', () => {
       .getAllByRole('button')
       .map((button) => button.getAttribute('aria-label'))
       .filter((name) => name === 'Attach to a location' || name?.includes('threat area'));
+    expect(offered).toEqual(taps);
+  });
+
+  it("opens Alder's agility test at the difficulty Whispering Fog prints on one tap", () => {
+    renderFirstDecision(fogDrawn(undefined, [{ skill: 'agility', difficulty: 4 }]));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agility test (4)' }));
+
+    const calculator = screen.getByRole('dialog', { name: 'Skill test' });
+    const difficulty = within(calculator).getByRole('region', { name: 'Difficulty' });
+    expect(difficulty.querySelector('data')?.value).toBe('4');
+    expect(
+      within(calculator)
+        .getAllByRole('button', { pressed: true })
+        .map((skill) => skill.dataset['skill']),
+    ).toEqual(['agility']);
+  });
+
+  it.each([
+    { tests: undefined, taps: ['Willpower test (X)'] },
+    { tests: [], taps: [] },
+    {
+      tests: [
+        { skill: 'intellect', difficulty: 3 },
+        { skill: 'combat', difficulty: 3 },
+      ],
+      taps: ['Intellect test (3)', 'Combat test (3)'],
+    },
+    { tests: [{ skill: 'willpower' }], taps: ['Willpower test (X)'] },
+  ] as const)('offers $taps for Whispering Fog testing $tests', ({ tests, taps }) => {
+    renderFirstDecision(fogDrawn(undefined, tests));
+
+    const adjust = screen.getByRole('region', { name: 'Adjust' });
+    const offered = within(adjust)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'))
+      .filter((name) => name?.includes(' test ('));
     expect(offered).toEqual(taps);
   });
 });

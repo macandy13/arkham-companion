@@ -48,6 +48,7 @@ import {
   type ScaledValue,
   trait,
   type Trait,
+  type RevelationTest,
   type UsualPlaces,
 } from './cards';
 import { dependsOnMargin, readsMargin, sameDecider } from './decisions';
@@ -478,6 +479,8 @@ export interface CardFaceView {
   turnsOver?: true;
   /** Where the card usually goes when drawn and done by hand (`CardStats.usualPlaces`); absent when nobody said. */
   usualPlaces?: UsualPlaces;
+  /** The tests its revelation asks for when it is done by hand (`CardStats.revelationTests`); absent when nobody said. */
+  revelationTests?: readonly RevelationTest[];
 }
 
 /**
@@ -1770,10 +1773,8 @@ function ids(cards: readonly CardInstance[]): string {
 }
 
 function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): CardFaceView {
-  const { typeCode, imageSrc, backImageSrc, encounterCode, back, usualPlaces } = cardStats(
-    ctx.cards,
-    card.code,
-  );
+  const { typeCode, imageSrc, backImageSrc, encounterCode, back, usualPlaces, revelationTests } =
+    cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     code: card.code,
@@ -1789,6 +1790,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
     ...(back === undefined ? {} : { turnsOver: true as const }),
     ...(usualPlaces === undefined ? {} : { usualPlaces }),
+    ...(revelationTests === undefined ? {} : { revelationTests }),
   };
 }
 

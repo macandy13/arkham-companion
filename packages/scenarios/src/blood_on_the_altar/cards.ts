@@ -538,6 +538,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 4 }],
   }),
   build.treachery({
     code: codes.psychopompsSong,
@@ -547,6 +548,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'surge' }, { name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: codes.strangeSigns,
@@ -555,6 +557,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'intellect', difficulty: 3 }],
   }),
   build.treachery({
     code: codes.rottingRemains,

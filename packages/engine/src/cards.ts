@@ -370,6 +370,25 @@ export interface CardStats {
    * ArkhamDB by the scenarios' check): its by-hand page offers each place as one tap.
    */
   usualPlaces?: UsualPlaces;
+  /**
+   * The skill tests the revelation of a drawn treachery the game runs no rules of (`byHand`) asks
+   * for, read from its printed text when it is entered (carddata's `revelationTests`, held to
+   * ArkhamDB by the scenarios' check): its by-hand page opens each one in the skill test
+   * calculator with one tap. Empty for a card that tests nothing; absent, as on a card nobody read
+   * yet (a player weakness from the catalog), the page offers a test of the drawer's willpower,
+   * which the players set to the card's.
+   */
+  revelationTests?: readonly RevelationTest[];
+}
+
+/**
+ * A skill test a revelation asks for ("Test [willpower] (3)", `CardStats.revelationTests`): the
+ * skill and the printed difficulty, absent for an X the players work out at the table ("(X),
+ * where X is your location's printed shroud").
+ */
+export interface RevelationTest {
+  skill: SkillName;
+  difficulty?: number;
 }
 
 /**
