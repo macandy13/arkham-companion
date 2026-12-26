@@ -1,0 +1,27 @@
+{
+  "head": "b304032c87ecaf5cfe9fd6137663c37eca057af6",
+  "behaviours": [
+    {
+      "texts": [
+        "About",
+        "Which version this is",
+        "This version",
+        "Version",
+        "Build",
+        "Built",
+        "Deployment",
+        "Local build",
+        "Fan project",
+        "Arkham Companion is an unofficial fan project. It is not produced, endorsed or supported by Fantasy Flight Games.",
+        "Arkham Horror: The Card Game, its cards, card texts, card art and game symbols are © Fantasy Flight Games. Card pictures are loaded from ArkhamDB on your device and are not part of this app."
+      ],
+      "test": "about_screen.spec.ts › the version this build is and the unofficial fan project notice",
+      "tablet": {
+        "after": "after-spotlight-a2ed493180079cdce108-e1d234e9781e23919e11-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-a2ed493180079cdce108-e0c1f8b9444f878b3c44-0-end.png"
+      }
+    }
+  ]
+}
