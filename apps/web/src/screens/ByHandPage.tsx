@@ -4,8 +4,9 @@ import { matchingFirst } from '@arkham/util';
 import type { BoardView, DecisionView, InvestigatorView } from '@arkham/engine';
 import { cardLines } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
-import { ActionGroup } from './ActionRow';
-import { MoveToAction } from './MoveToAction';
+import { ActionButton, ActionGroup } from './ActionRow';
+import { cardDestinations } from './cardDestinations';
+import { MoveToAction, useDestinationName, useMoveTo } from './MoveToAction';
 import { RemindAction, type HolderChoice } from './RemindAction';
 import { TaskRows } from './TaskRows';
 import { usePlay } from './PlayContext';
@@ -16,8 +17,8 @@ import { usePlay } from './PlayContext';
  * the players, a row to tick off in the look of every job at the table (`TaskRows`, MF.4; without
  * a text in the catalog, a row saying to do it at the table), the
  * investigator who drew it named in the kicker above, and the by-hand steps the engine accepts
- * while it waits, in the Adjust group: Move to… (attach it, put it in a threat area, shuffle it
- * back; a tap discards it) and Remind, which asks where the reminder goes, since the card itself
+ * while it waits, in the Adjust group: first a treachery's usual moves, each one tap
+ * (`UsualMoves`), then Move to… (every other place; a tap discards it) and Remind, which asks where the reminder goes, since the card itself
  * leaves play once done (`byHandHolders`). Done, the brass primary, answers the
  * decision: the game places a card still where it was drawn (discarded) and goes on. Undo takes
  * back the last step, as on every decision page.
@@ -43,6 +44,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
       <footer>
         {card && (
           <ActionGroup title={t('cardActions.adjust')}>
+            <UsualMoves board={board} card={card} drawer={drawer} text={text} />
             <MoveToAction board={board} card={card} />
             <RemindAction board={board} card={card} holders={byHandHolders(t, board, drawer)} />
           </ActionGroup>
@@ -62,6 +64,49 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
         </button>
       </footer>
     </>
+  );
+}
+
+/**
+ * The places a drawn treachery usually goes, one tap each instead of a pick in Move to…'s menu:
+ * the drawer's threat area and onto a location, which starts the map pick and so lowers the
+ * dialog (`GameScreen`). The one the card's text names comes first ("Attach to your location"
+ * before the threat area when the text says nothing of one).
+ */
+function UsualMoves({
+  board,
+  card,
+  drawer,
+  text,
+}: {
+  board: BoardView;
+  card: NonNullable<DecisionView['card']>;
+  drawer: InvestigatorView | undefined;
+  text: string | undefined;
+}) {
+  const { t } = useTranslation();
+  const { busy } = usePlay();
+  const nameOf = useDestinationName(board, card);
+  const moveTo = useMoveTo(card);
+  const usual = cardDestinations(board, card).filter(
+    (destination) =>
+      destination.to === 'location' ||
+      (destination.to === 'threatArea' && destination.investigator === drawer?.id),
+  );
+  const attachFirst = text !== undefined && /attach/i.test(text) && !/threat area/i.test(text);
+  return matchingFirst(usual, ({ to }) => (to === 'location') === attachFirst).map(
+    (destination) => (
+      <ActionButton
+        key={destination.to}
+        icon={destination.to === 'location' ? 'attach' : 'threatArea'}
+        caption={t(
+          destination.to === 'location' ? 'moveTo.locationCaption' : 'moveTo.threatAreaCaption',
+        )}
+        name={nameOf(destination)}
+        disabled={busy}
+        onClick={() => moveTo(destination)}
+      />
+    ),
   );
 }
 

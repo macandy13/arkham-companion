@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankLocation,
@@ -13,6 +13,7 @@ import {
 } from '@arkham/engine';
 import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
+import type { MapPick } from '../state/appStore';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { DecisionDialog } from './DecisionDialog';
 
@@ -27,22 +28,29 @@ const fogDrawn = () => {
   const table = PlayTable.start(
     newGame()
       .withLocation(study, blankLocation('Study'), { revealed: true })
-      .withInvestigator(alder, { locationId: study })
+      .withInvestigator(alder, { name: 'Alder', locationId: study })
       .withCard(fog, blankTreachery('Whispering Fog', { byHand: true }), encounterDeck),
   );
   table.drawEncounterCard(alder);
   return table;
 };
 
-/** The first open decision of `table`, Whispering Fog printing `printed` (none for `null`). */
-const renderFirstDecision = (table: PlayTable, printed: string | null = fogText) => {
+/**
+ * The first open decision of `table`, Whispering Fog printing `printed` (none for `null`), its map
+ * picks going to `pickOnMap`.
+ */
+const renderFirstDecision = (
+  table: PlayTable,
+  printed: string | null = fogText,
+  pickOnMap: (pick: MapPick) => void = () => {},
+) => {
   const [decision] = table.board.decisions;
   if (!decision) throw new Error('a decision is open');
   render(
     <CardTextsContext.Provider
       value={(code) => (code === fogCode && printed !== null ? { text: printed } : undefined)}
     >
-      <PlayingOn table={table}>
+      <PlayingOn table={table} pickOnMap={pickOnMap}>
         <DecisionDialog board={table.board} decision={decision} />
       </PlayingOn>
     </CardTextsContext.Provider>,
@@ -121,5 +129,43 @@ describe('ByHandPage', () => {
     });
 
     expect(table.board.decisions).toEqual([]);
+  });
+
+  it("puts Whispering Fog into Alder's threat area on one tap, and it waits for Done", async () => {
+    const table = fogDrawn();
+    renderFirstDecision(table);
+
+    fireEvent.click(screen.getByRole('button', { name: "Into Alder's threat area" }));
+
+    await waitFor(() =>
+      expect(table.board.placeOf(fog)).toEqual({ kind: 'threatArea', investigator: alder }),
+    );
+    expect(table.board.decisions).toHaveLength(1);
+  });
+
+  it('starts picking a location on the map to attach Whispering Fog to on one tap', () => {
+    const picks: MapPick[] = [];
+    renderFirstDecision(fogDrawn(), fogText, (pick) => picks.push(pick));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Attach to a location' }));
+
+    expect(picks).toMatchObject([{ kind: 'attach', card: { id: fog } }]);
+  });
+
+  it.each([
+    {
+      printed: 'Revelation – Attach to your location.',
+      first: 'Attach to a location',
+    },
+    {
+      printed: 'Revelation – Put Whispering Fog into play in your threat area.',
+      first: "Into Alder's threat area",
+    },
+    { printed: null, first: "Into Alder's threat area" },
+  ])('offers "$first" first when Whispering Fog prints "$printed"', ({ printed, first }) => {
+    renderFirstDecision(fogDrawn(), printed);
+
+    const adjust = screen.getByRole('region', { name: 'Adjust' });
+    expect(within(adjust).getAllByRole('button')[0]?.getAttribute('aria-label')).toBe(first);
   });
 });

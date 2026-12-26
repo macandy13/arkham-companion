@@ -3,7 +3,7 @@ import { seatQuickGame } from './fixtures/wizard';
 
 // Journey: in The Untamed Wilds, the Fake Seeker explores the jungle from the Expedition Camp –
 // open the exploration deck from the header and explore for him; the two treacheries he finds
-// first are done by hand, then he finds the Path of Thorns, which waits in its own notice until the
+// first are done by hand (the first attached to the camp from its page, which lowers for the map pick), then he finds the Path of Thorns, which waits in its own notice until the
 // players put it on a free place below the camp, and he stands there, the path connected to the camp.
 test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ page }) => {
   await test.step('Start The Untamed Wilds with the Fake Seeker', async () => {
@@ -21,11 +21,22 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       .click();
   });
 
-  await test.step('He finds Low on Supplies first: the players do it by hand', async () => {
-    await page
-      .getByRole('dialog', { name: 'Do Low on Supplies by hand' })
-      .getByRole('button', { name: 'Done' })
-      .click();
+  await test.step('He finds Low on Supplies first: Attach lowers its page for the map pick', async () => {
+    const byHand = page.getByRole('dialog', { name: 'Do Low on Supplies by hand' });
+    await byHand.getByRole('button', { name: 'Attach to a location' }).click();
+    await expect(page.getByRole('status', { name: 'Choose a location to attach to' })).toHaveText(
+      /Tap the location Low on Supplies is attached to/,
+    );
+    await expect(byHand).toHaveAttribute('data-lowered', 'true');
+  });
+
+  await test.step('Tap the Expedition Camp: the card lies on it, the page rises for Done', async () => {
+    const camp = page.getByRole('group', { name: 'Expedition Camp' });
+    await camp.click();
+    await expect(camp.getByText('Low on Supplies')).toBeVisible();
+    const byHand = page.getByRole('dialog', { name: 'Do Low on Supplies by hand' });
+    await expect(byHand).not.toHaveAttribute('data-lowered');
+    await byHand.getByRole('button', { name: 'Done' }).click();
   });
 
   await test.step('He explores again', async () => {

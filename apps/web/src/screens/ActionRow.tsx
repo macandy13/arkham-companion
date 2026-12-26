@@ -26,6 +26,8 @@ export type ActionIcon =
   | 'parley'
   | 'cardAction'
   | 'discard'
+  | 'threatArea'
+  | 'attach'
   | 'blank'
   | 'remind'
   | 'shuffle'
