@@ -677,12 +677,10 @@ describe('HeaderPile', () => {
     expect(
       within(dialog.getByRole('list', { name: 'Victory display' })).getByRole('button').ariaLabel,
     ).toBe('Ghoul Priest');
-    const cleared = dialog.getByRole('heading', { name: 'Locations without clues' }).parentElement;
-    expect(
-      within(cleared!)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual(['Parlor1 victory point']);
+    const cleared = within(dialog.getByRole('region', { name: 'Locations without clues' }));
+    const parlor = cleared.getByRole('listitem');
+    expect(parlor.textContent).toMatch(/^Parlor/);
+    expect(parlor.querySelector('data')?.value).toBe('1');
   });
 
   it('opens the victory display while only a location without clues earns its points', () => {
@@ -704,7 +702,7 @@ describe('HeaderPile', () => {
 
     const dialog = within(screen.getByRole('dialog', { name: 'Victory display: 1 victory point' }));
     expect(dialog.getByText('No cards')).toBeTruthy();
-    expect(dialog.getByRole('heading', { name: 'Locations without clues' })).toBeTruthy();
+    expect(dialog.getByRole('region', { name: 'Locations without clues' })).toBeTruthy();
   });
 
   it('opens the tapped pile in the encounter dialog', () => {

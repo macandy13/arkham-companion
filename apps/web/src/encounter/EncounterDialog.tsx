@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   encounterDeck,
@@ -265,27 +265,28 @@ export function EncounterDialog({
 }
 
 /**
- * The victory display's cleared locations (`EncounterPilesView.clearedLocations`): they stay on the
- * map until the scenario ends and then go to the display, so the total in the dialog's title
- * counts them already. Each is named with its victory points, so the players see where the total
- * comes from. Nothing shows while no location is cleared.
+ * The victory display's cleared locations that print victory (`EncounterPilesView.clearedLocations`):
+ * they stay on the map until the scenario ends and then go to the display, so the total in the
+ * dialog's title counts them already. Each is named with its victory points, so the players see
+ * where the total comes from. A location with only vengeance adds nothing to the total, so it is
+ * left out; nothing shows while no location with victory is cleared.
  */
 function ClearedLocations({ locations }: { locations: readonly EncounterCardView[] }) {
   const { t } = useTranslation();
-  if (locations.length === 0) return null;
+  const headingId = useId();
+  const scoring = locations.filter((location) => location.victory !== undefined);
+  if (scoring.length === 0) return null;
   return (
-    <section data-part="cleared">
-      <h3>{t('encounter.clearedLocations')}</h3>
+    <section data-part="cleared" aria-labelledby={headingId}>
+      <h3 id={headingId}>{t('encounter.clearedLocations')}</h3>
       <p>{t('encounter.clearedLocationsNote')}</p>
       <ul>
-        {locations.map((location) => (
+        {scoring.map((location) => (
           <li key={location.id}>
             {location.name}
-            {location.victory !== undefined && (
-              <data value={location.victory}>
-                {t('encounter.victory', { count: location.victory })}
-              </data>
-            )}
+            <data value={location.victory}>
+              {t('encounter.victory', { count: location.victory })}
+            </data>
           </li>
         ))}
       </ul>
