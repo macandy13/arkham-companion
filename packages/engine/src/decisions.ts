@@ -8,7 +8,13 @@ import {
 } from '@arkham/util';
 import type { EngineContext } from './cards';
 import { isEnemyOnTable, locationOf } from './enemies';
-import type { Command, MarginTier, RequestDecision, ResolveDecision } from './commands';
+import type {
+  AssetWounds,
+  Command,
+  MarginTier,
+  RequestDecision,
+  ResolveDecision,
+} from './commands';
 import type { AbilityEffect } from './abilities/types';
 import { isPoolToken } from './chaos_bag';
 import type {
@@ -348,9 +354,53 @@ function optionCommands(state: GameState, command: ResolveDecision): Command[] {
       decisionId: command.decisionId,
       optionId: option.id,
     });
+  if (command.assets !== undefined) checkAssignedWounds(command, option, command.assets);
   return option.commands
     .map((cmd) => withAnsweredAmounts(cmd, option, command))
-    .map((cmd) => withClueSplit(cmd, command.spend));
+    .map((cmd) => withClueSplit(cmd, command.spend))
+    .map((cmd) => withAssignedWounds(cmd, command.assets));
+}
+
+/**
+ * Rejects wounds assigned to assets for an option that deals none to assign
+ * (`woundsNotAssigned`), or more of a kind, with what stays on the investigator, than the option
+ * deals (`amountsAboveTotal`): the players may prevent some, never add any. Each asset's own limit
+ * is checked where they are placed (`assetWoundEvents`).
+ */
+function checkAssignedWounds(
+  command: ResolveDecision,
+  option: DecisionOption,
+  assets: readonly AssetWounds[],
+): void {
+  if (!option.assignsWounds)
+    throw new CommandRejected({
+      code: 'woundsNotAssigned',
+      decisionId: command.decisionId,
+      optionId: option.id,
+    });
+  for (const kind of ['damage', 'horror'] as const) {
+    // What the option deals: its range's top, or its default where the players may only lower it (an attack).
+    const range = option.amounts?.[kind];
+    const max = range?.max ?? range?.default ?? 0;
+    const kept = command.amounts?.[kind] ?? option.amounts?.[kind]?.default ?? 0;
+    const total = kept + sum(assets.map((wounds) => wounds[kind]));
+    if (total > max)
+      throw new CommandRejected({
+        code: 'amountsAboveTotal',
+        decisionId: command.decisionId,
+        optionId: option.id,
+        total,
+        max,
+      });
+  }
+}
+
+/** `cmd` with the wounds the answer assigned to assets, when it deals them (`DecisionOption.assignsWounds`). */
+function withAssignedWounds(cmd: Command, assets: ResolveDecision['assets']): Command {
+  if (assets === undefined) return cmd;
+  return cmd.type === 'DealEnemyAttack' || cmd.type === 'TakeDamageAndHorror'
+    ? { ...cmd, assets: [...assets] }
+    : cmd;
 }
 
 /** `cmd` with the answer's clue split when it spends clues as a group (`DecisionOption.splitsClues`). */
