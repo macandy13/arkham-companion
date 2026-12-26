@@ -921,6 +921,8 @@
   --color-paper: #dccaa2;
   --color-paper-rim: #bba06e;
   --color-paper-surface: rgb(255 248 230 / 30%);
+  /* A button's face on the paper (a decision's answer), lighter than a framed surface. */
+  --color-paper-tile: rgb(255 250 236 / 55%);
   --color-paper-rule: rgb(44 34 22 / 30%);
   --color-ink: #2c2216;
   --color-ink-muted: #5c4b33;

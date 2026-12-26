@@ -7,8 +7,8 @@ export interface ChoiceRow<K extends Key> {
   /** What the row picks, its accessible name. */
   readonly label: ReactNode;
   /**
-   * The row's key column, as the guide prints it ("R1", "—"); left out, the column shows a tick
-   * once the row is picked.
+   * The row's key column, as the guide prints it ("R1", "—"); left out, the row has none, as its
+   * drawn radio already shows the pick.
    */
   readonly mark?: string;
   /** A quieter line under the label (what a line of a card says). */
@@ -18,11 +18,12 @@ export interface ChoiceRow<K extends Key> {
 }
 
 /**
- * Pick one of a few (MI.3): the guide's choice rows, as a decision's answers look (MD.2c), with the
- * browser's radio buttons kept for keyboards and screen readers but hidden. Each row is a framed
- * line with its key column, what it picks and, for the game's pick, "from the game"; the picked
- * row is outlined in ink. The resolutions, an interlude's questions, a campaign change's choice
- * and every other single pick on paper take it, so a pick looks and taps the same everywhere.
+ * Pick one of a few (MI.3): a pick that waits for the footer, so no button but a ruled line per
+ * choice, as Settings' ruled radios, with the browser's radio drawn in ink at its start (frames
+ * are kept for the decision answers that close the page). Each line has its key column, what it
+ * picks and, for the game's pick, "from the game". The resolutions, an interlude's questions, a
+ * campaign change's choice and every other single pick on paper take it, so a pick looks and taps
+ * the same everywhere.
  */
 export function ChoiceRows<K extends Key>({
   legend,
@@ -71,7 +72,7 @@ type GroupName =
   | { legend?: never; 'aria-labelledby': string; 'aria-label'?: never }
   | { legend?: never; 'aria-labelledby'?: never; 'aria-label': string };
 
-/** One framed row: its hidden `children` input, key column, label with its note, and tag. */
+/** One ruled line: its `children` input, key column, label with its note, and tag. */
 function Row<K extends Key>({ row, children }: { row: ChoiceRow<K>; children: ReactNode }) {
   const { t } = useTranslation();
   return (
