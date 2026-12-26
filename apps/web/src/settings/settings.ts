@@ -53,6 +53,14 @@ type EnemyTokenFace = (typeof ENEMY_TOKEN_FACES)[number];
 export const CHAOS_DRAWS = ['app', 'table'] as const;
 type ChaosDraw = (typeof CHAOS_DRAWS)[number];
 
+/**
+ * What the screen does while nobody touches the app: `stayOn` keeps it from dimming and locking
+ * while the app is in front (`screenWakeLock.ts`), since the players handle their cards for
+ * minutes between taps; `deviceTimeout` leaves it to the device's own setting, to save battery.
+ */
+export const SCREEN_MODES = ['stayOn', 'deviceTimeout'] as const;
+type ScreenMode = (typeof SCREEN_MODES)[number];
+
 /** What the card theme replaced: the old "Card pictures" setting, read once into the new one. */
 const CARD_LOOK_THEMES: Readonly<Record<string, CardTheme>> = {
   frames: 'exact',
@@ -77,6 +85,7 @@ export interface Settings {
    * of setting up a scenario; each game keeps its own level, which its game log changes.
    */
   readonly reliance: Reliance;
+  readonly screen: ScreenMode;
 }
 
 /** Defaults for a fresh device; a dark table because the app is used at a dim one. */
@@ -89,6 +98,7 @@ export const DEFAULT_SETTINGS: Settings = {
   enemyTokens: 'art',
   chaosDraw: 'app',
   reliance: DEFAULT_RELIANCE,
+  screen: 'stayOn',
 };
 
 /**
@@ -126,6 +136,7 @@ function parseSettings(value: unknown): Settings {
     enemyTokens: oneOf(ENEMY_TOKEN_FACES, raw.enemyTokens) ?? DEFAULT_SETTINGS.enemyTokens,
     chaosDraw: oneOf(CHAOS_DRAWS, raw.chaosDraw) ?? DEFAULT_SETTINGS.chaosDraw,
     reliance: oneOf(RELIANCES, raw.reliance) ?? DEFAULT_SETTINGS.reliance,
+    screen: oneOf(SCREEN_MODES, raw.screen) ?? DEFAULT_SETTINGS.screen,
   };
 }
 

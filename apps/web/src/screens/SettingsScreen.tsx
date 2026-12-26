@@ -9,6 +9,7 @@ import {
   CARD_THEMES,
   CHAOS_DRAWS,
   ENEMY_TOKEN_FACES,
+  SCREEN_MODES,
   TABLE_SKINS,
   TOKEN_SETS,
   UI_LANGUAGES,
@@ -29,7 +30,8 @@ interface SettingsScreenProps {
  * label in a column of spaced capitals and its fields as written lines. The collection is one line
  * that opens its own page (`CollectionScreen`); the table is picked by its playmat, the token set
  * by a row of its tokens, who draws the chaos tokens is a segmented choice, and what the app tells
- * the players (`Settings.reliance`, the level new games start with) is a ruled list. Every change is
+ * the players (`Settings.reliance`, the level new games start with) is a ruled list; whether the screen stays on while nobody touches it is
+ * another segmented choice. Every change is
  * saved at once (`useSettings`). It ends with the notice that the app is an unofficial
  * fan project, with the publisher's copyright credit, which the fan content policy requires for
  * using the game's names; card art is never bundled, only fetched from ArkhamDB on the device.
@@ -196,6 +198,23 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
               ))}
             </select>
           </label>
+        </section>
+        <section aria-labelledby="settings-screen">
+          <h2 id="settings-screen">{t('settings.screen')}</h2>
+          <fieldset aria-label={t('settings.screenIdle')} data-segmented>
+            {SCREEN_MODES.map((screen) => (
+              <label key={screen}>
+                <input
+                  type="radio"
+                  name="screen"
+                  checked={settings.screen === screen}
+                  onChange={() => update({ screen })}
+                />
+                {t(`settings.screenModes.${screen}`)}
+              </label>
+            ))}
+          </fieldset>
+          <p>{t('settings.screenNote')}</p>
         </section>
       </form>
       <section aria-labelledby="settings-about">

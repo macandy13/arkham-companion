@@ -31,10 +31,15 @@ test('change the settings', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
+  await test.step('Let the screen dim as the device sets', async () => {
+    await page.getByRole('radio', { name: 'Dunkelt ab wie eingestellt' }).check();
+  });
+
   await test.step('The settings survive a reload', async () => {
     await page.reload();
     await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expect(page.getByRole('combobox', { name: 'Kartensprache' })).toHaveValue('de');
+    await expect(page.getByRole('radio', { name: 'Dunkelt ab wie eingestellt' })).toBeChecked();
   });
 });

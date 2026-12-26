@@ -1258,6 +1258,11 @@ export const appTexts = {
       art: 'Card art',
       initials: 'Initials',
     },
+    screen: 'Screen',
+    screenIdle: 'When nobody touches it',
+    screenModes: { stayOn: 'Stays on', deviceTimeout: 'Dims as the device sets' },
+    screenNote:
+      'Keeps the screen from dimming and locking while the app is open, so the board stays in sight between turns.',
     about: 'About',
     unofficial:
       'Arkham Companion is an unofficial fan project. It is not produced, endorsed or supported by Fantasy Flight Games.',

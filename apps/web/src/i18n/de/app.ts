@@ -1268,6 +1268,11 @@ export const appTexts = {
       art: 'Kartenbild',
       initials: 'Anfangsbuchstabe',
     },
+    screen: 'Bildschirm',
+    screenIdle: 'Wenn niemand ihn berührt',
+    screenModes: { stayOn: 'Bleibt an', deviceTimeout: 'Dunkelt ab wie eingestellt' },
+    screenNote:
+      'Hält den Bildschirm an, solange die App offen ist, damit der Spielplan zwischen den Zügen sichtbar bleibt.',
     about: 'Über die App',
     unofficial:
       'Arkham Companion ist ein inoffizielles Fanprojekt. Es wird nicht von Fantasy Flight Games hergestellt, unterstützt oder befürwortet.',
