@@ -30,7 +30,7 @@ const SEARCH =
   /\bsearch(?:es)? (?:the (top (\d+) cards of the )?|each )?encounter deck\b[^.:;]*? for ((?:(?!\bsearch\b)[^.:;])+)/gi;
 
 /** A trait, as ArkhamDB marks it: `[[Ghoul]]`. */
-const TRAIT = /\[\[([^\]]+)\]\]/g;
+const TRAIT = /\[\[([^[\]]+)\]\]/g;
 
 /**
  * The words that open a target before what it names: "a", "1 copy of", "both copies of", "any
@@ -93,8 +93,9 @@ function typeOf(word: string): SearchedType {
  */
 function namesOf(target: string): SearchFilter[] {
   const names: SearchFilter[] = [];
-  for (const part of target.split(/,\s*(?:and\s+)?|\s+and\s+/)) {
-    const name = NAMED.exec(part.trim())?.[1];
+  const parts = target.split(/,|\band\b/).map((part) => part.trim());
+  for (const part of parts.filter((part) => part !== '')) {
+    const name = NAMED.exec(part)?.[1];
     if (name === undefined) break;
     names.push({ kind: 'name', name });
   }
