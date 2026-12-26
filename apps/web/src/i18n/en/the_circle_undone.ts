@@ -57,6 +57,12 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    returnToTheWagesOfSin: {
+      resolution: {
+        erynn:
+          'Any one investigator may add Erynn MacAoidh to their deck; she does not count toward deck size. Pick them, or take Erynn MacAoidh out of the list if nobody wants her.',
+      },
+    },
     forTheGreaterGood: {
       resolution: {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
@@ -222,6 +228,7 @@ export const theCircleUndoneTexts = {
       toldTheLodgeAboutTheCoven: { yes: 'The investigators told the Lodge about the coven.' },
       hidTheirKnowledgeOfTheCoven: { yes: 'The investigators hid their knowledge of the coven.' },
       survivedTheWatchersEmbrace: { yes: "The investigators survived the watcher's embrace." },
+      erynnJoinedTheInvestigators: { yes: 'Erynn joined the investigators.' },
       guardianOfTheTrapEmerged: { yes: 'The guardian of the trap emerged.' },
       guardianOfTheTrapEmergedAndWasDefeated: {
         yes: 'The guardian of the trap emerged and was defeated.',

@@ -39,6 +39,8 @@ export const CIRCLE_STORY = {
   hereticsUnleashed: 'hereticsUnleashed',
   /** "The investigators survived the watcher's embrace." (The Wages of Sin's R2). */
   survivedTheWatchersEmbrace: 'survivedTheWatchersEmbrace',
+  /** "Erynn joined the investigators." (Return to The Wages of Sin's R3, in the campaign notes). */
+  erynnJoinedTheInvestigators: 'erynnJoinedTheInvestigators',
   /** "The guardian of the trap emerged." (For the Greater Good, no resolution). */
   guardianOfTheTrapEmerged: 'guardianOfTheTrapEmerged',
   /** "The guardian of the trap emerged and was defeated." (For the Greater Good's R3). */

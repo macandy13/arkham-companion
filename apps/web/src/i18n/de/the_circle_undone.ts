@@ -57,6 +57,12 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
+    returnToTheWagesOfSin: {
+      resolution: {
+        erynn:
+          'Ein beliebiger Ermittler darf Erynn MacAoidh in sein Deck aufnehmen; sie zählt nicht zur Deckgröße. Wählt ihn aus, oder nehmt Erynn MacAoidh aus der Liste, wenn sie niemand will.',
+      },
+    },
     forTheGreaterGood: {
       resolution: {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
@@ -232,6 +238,7 @@ export const theCircleUndoneTexts = {
       survivedTheWatchersEmbrace: {
         yes: 'Die Ermittler haben die Umarmung des Wächters überlebt.',
       },
+      erynnJoinedTheInvestigators: { yes: 'Erynn hat sich den Ermittlern angeschlossen.' },
       guardianOfTheTrapEmerged: { yes: 'Der Wächter der Falle ist hervorgekommen.' },
       guardianOfTheTrapEmergedAndWasDefeated: {
         yes: 'Der Wächter der Falle ist hervorgekommen und wurde besiegt.',
