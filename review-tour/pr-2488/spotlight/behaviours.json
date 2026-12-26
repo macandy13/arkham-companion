@@ -1,0 +1,15 @@
+{
+  "head": "53f11b0001c348e38200f3020152f9c301bc36a9",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › The Wages of Sin’s Spectral encounter deck bes 4d5b8 nter deck in the header its discard pile empty",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-Wages-of-Sin_s-Spectral-encounter-deck-bes-4d5b8-nter-deck-in-the-header-its-discard-pile-empty.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-Wages-of-Sin_s-Spectral-encounter-deck-bes-4d5b8-nter-deck-in-the-header-its-discard-pile-empty.png"
+      },
+      "phone": {}
+    }
+  ]
+}
