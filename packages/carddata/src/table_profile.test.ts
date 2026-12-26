@@ -60,4 +60,13 @@ describe('tableProfileOf', () => {
 
     expect(profile.moves).toEqual(new Set(['nextToAgenda', 'beneathAct']));
   });
+
+  it('collects the tokens its cards place on enemies and on locations', () => {
+    const profile = tableProfileOf([
+      { text: 'Place 1 clue on the attacked enemy.' },
+      { text: 'Place 1 damage on each [[Cairo]] location.' },
+    ]);
+
+    expect(profile.tokens).toEqual({ enemy: new Set(['clue']), location: new Set(['damage']) });
+  });
 });

@@ -9,6 +9,7 @@ import {
   newGame,
   PlayTable,
 } from '@arkham/engine';
+import { EMPTY_TABLE_PROFILE } from '@arkham/carddata';
 import { TableProfileContext } from '../catalog/table_profile';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
@@ -37,7 +38,10 @@ describe('CardMoves', () => {
     render(
       <PlayingOn table={played}>
         <TableProfileContext
-          value={{ searches: [], moves: new Set(usesBeneathTheAct ? ['beneathAct'] : []) }}
+          value={{
+            ...EMPTY_TABLE_PROFILE,
+            moves: new Set(usesBeneathTheAct ? ['beneathAct'] : []),
+          }}
         >
           <CardMoves
             board={played.board}
