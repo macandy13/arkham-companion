@@ -11,6 +11,7 @@ import {
   type CardRestriction,
   whenAdvanced,
   type CardStats,
+  type EncounterSetCode,
 } from '@arkham/engine';
 import { prey, setBuilders } from '../card_builders';
 import {
@@ -108,10 +109,19 @@ const cannotEnterOthers: readonly CardRestriction[] = [
   { cannot: 'moveInto', of: 'inFrontOfOthers' },
 ];
 
-/** A Witch-Haunted Woods: tilde, connected to the other Woods and the Witches' Circle. */
-const witchHauntedWoods = (code: string, shroud: number, cluesPerInvestigator: number): CardStats =>
+/**
+ * A Witch-Haunted Woods: tilde, connected to the other Woods and the Witches' Circle, of The
+ * Witching Hour's set unless `set` names another (Return to The Witching Hour's two new ones).
+ */
+export const witchHauntedWoods = (
+  code: string,
+  shroud: number,
+  cluesPerInvestigator: number,
+  set: EncounterSetCode = sets.theWitchingHour,
+): CardStats =>
   build.location({
     code,
+    set,
     name: 'Witch-Haunted Woods',
     traits: woods,
     shroud,
@@ -120,6 +130,17 @@ const witchHauntedWoods = (code: string, shroud: number, cluesPerInvestigator: n
     symbol: 'tilde',
     connectsTo: ['tilde', 'plus'],
   });
+
+/** Act 3, Paths into Twilight, whose clues the investigators spend at any time. */
+export const pathsIntoTwilight: CardStats = {
+  ...build.act({
+    code: codes.pathsIntoTwilight,
+    name: 'Paths into Twilight',
+    stage: 3,
+    cluesPerInvestigator: 3,
+  }),
+  ...connectsInFront,
+};
 
 /**
  * The Witching Hour's cards as printed, entered by hand from ArkhamDB. Only what a round needs is
@@ -164,15 +185,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     ...connectsInFront,
     restrictions: cannotEnterOthers,
   },
-  {
-    ...build.act({
-      code: codes.pathsIntoTwilight,
-      name: 'Paths into Twilight',
-      stage: 3,
-      cluesPerInvestigator: 3,
-    }),
-    ...connectsInFront,
-  },
+  pathsIntoTwilight,
   {
     ...build.act({ code: codes.aCircleUnbroken, name: 'A Circle Unbroken', stage: 4 }),
     ...connectsInFront,

@@ -25,6 +25,7 @@ import {
   type TestedAction,
   type CardStats,
   type LocationSymbol,
+  type EncounterSetCode,
 } from '@arkham/engine';
 import { decisionTextKey, setBuilders } from '../card_builders';
 import { theDevourerBelowCards } from '../the_devourer_below/cards';
@@ -68,10 +69,14 @@ const woods = ['Woods'];
 /** The resources on the Vault of Earthly Demise, X of its "+X fight" and "+X health". */
 const vaultResources = tokensOn(self(), 'resource');
 
-/** A new Arkham Woods: unrevealed like the Core Set's six, its revealed side linked to one other. */
-function arkhamWoods(
+/**
+ * A new Arkham Woods: unrevealed like the Core Set's six, its revealed side linked to one other.
+ * Return to The Witching Hour's three new ones are built the same way, of their own `set`.
+ */
+export function arkhamWoods(
   code: string,
   stats: {
+    set?: EncounterSetCode;
     symbol: LocationSymbol;
     connectsTo: readonly LocationSymbol[];
     shroud: number;

@@ -203,6 +203,7 @@ export const theCircleUndoneTexts = {
         yes: 'Der Zauber der Hexen wurde gebrochen.',
         no: 'Der Zauber der Hexen wurde gewirkt.',
       },
+      erynnWantsToMeet: { yes: 'Erynn möchte euch treffen.' },
       escapedTheSpectralRealm: { yes: 'Die Ermittler sind dem Geisterreich entkommen.' },
       learnedNothingOfTheLodgesSchemes: {
         yes: 'Die Ermittler haben nichts über die Pläne der Loge erfahren.',

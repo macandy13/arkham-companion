@@ -199,6 +199,7 @@ export const theCircleUndoneTexts = {
         yes: "The witches' spell was broken.",
         no: "The witches' spell was cast.",
       },
+      erynnWantsToMeet: { yes: 'Erynn wants to meet you.' },
       escapedTheSpectralRealm: { yes: 'The investigators escaped the spectral realm.' },
       learnedNothingOfTheLodgesSchemes: {
         yes: "The investigators learned nothing of the Lodge's schemes.",
