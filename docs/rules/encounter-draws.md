@@ -86,7 +86,6 @@ Test: [`packages/engine/src/triggers.test.ts › trigger bus › discarding from
 
 Shuffling the encounter discard pile into the encounter deck (a card effect, or the players by hand from the discard pile's dialog) puts every card of the pile into the deck, then shuffles the deck ([discard piles](https://arkhamdb.com/rules#Discard_Piles)).
 Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › moves the whole discard into the deck and shuffles all of it`](../../packages/engine/src/encounter.test.ts#L834)
-Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › EncounterPiles › shuffles Rotting Remains and Swarm of Rats from the discard pile into the deck with Ancient Evils and closes the dialog`](../../apps/web/src/encounter/EncounterPiles.test.tsx#L296)
 
 An ability that shuffles an empty discard pile into a deck does not shuffle the deck ([discard piles](https://arkhamdb.com/rules#Discard_Piles)).
 Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › leaves the deck in its order when the discard is empty`](../../packages/engine/src/encounter.test.ts#L878)
@@ -130,12 +129,12 @@ Test: [`packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts › The
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › defeats a blanked Spectral enemy into the spectral discard, by its printed trait`](../../packages/engine/src/second_encounter_deck.test.ts#L242)
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › discards a Spectral treachery bob drew to the spectral discard, not the standard one`](../../packages/engine/src/second_encounter_deck.test.ts#L91)
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › discards a plain treachery alice drew at the Spectral hall to the standard discard`](../../packages/engine/src/second_encounter_deck.test.ts#L104)
-  A discard pile is shuffled back into its own deck only.
-  Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › SecondEncounterPiles › shuffles Ghostly Presence from the Spectral discard pile into the Spectral deck only`](../../apps/web/src/encounter/EncounterPiles.test.tsx#L534)
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › defeats a Spectral enemy into the spectral discard`](../../packages/engine/src/second_encounter_deck.test.ts#L229)
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › discards the cards above a Spectral match to their own discard piles`](../../packages/engine/src/second_encounter_deck.test.ts#L162)
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › discards $card by hand onto the discard pile of its trait`](../../packages/engine/src/second_encounter_deck.test.ts#L256)
   Test: [`packages/engine/src/second_encounter_deck.test.ts › the second encounter deck on the board › names the spectral discard pile as the place of a card in it`](../../packages/engine/src/second_encounter_deck.test.ts#L293)
+- A discard pile is shuffled back into its own deck only.
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › card effects on the drawer's encounter deck › shuffles the spectral discard into the spectral deck for alice at the Spectral hall`](../../packages/engine/src/second_encounter_deck.test.ts#L384)
 - Our reading (no ruling): cards drawn together and still waiting when the drawer is defeated go back on top of the deck of their trait, as a discarded card would.
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › puts a spectral card still waiting back on the spectral deck once the first one defeats alice`](../../packages/engine/src/second_encounter_deck.test.ts#L212)
 - Shuffling the spectral deck by hand (after a search) shuffles only that deck; the standard deck stays as it is.
