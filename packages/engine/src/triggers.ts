@@ -2,6 +2,7 @@ import { abilitySteps, isReactionOffer, windowsOpenedBy, type AbilityStep } from
 import type { EngineContext } from './cards';
 import type { Command } from './commands';
 import type { Event } from './events';
+import { reminderDueDecision, remindersDueWith, type DueReminder } from './reminders_due';
 import { apply } from './reducer';
 import type { GameState, QueuedStep } from './state';
 
@@ -51,9 +52,11 @@ export function triggeredSteps(
     const next = apply(state, event);
     if (next.meta.ended) break;
     if (leadLeft(state, event)) pending.push(() => [{ kind: 'newLeadInvestigator' }]);
+    const opened = windowsOpenedBy(ctx, next, event, events);
     pending.push(
-      ...windowsOpenedBy(ctx, next, event, events).map(
-        (opened) => (after: GameState) => abilitySteps(ctx, after, opened),
+      ...opened.map((window) => (after: GameState) => abilitySteps(ctx, after, window)),
+      ...remindersDueWith(state, event, opened).map(
+        (due) => (after: GameState) => reminderStep(ctx, after, due),
       ),
     );
     state = next;
@@ -63,6 +66,15 @@ export function triggeredSteps(
     ...steps.filter((step) => !isReactionOffer(step)),
     ...steps.filter((step) => isReactionOffer(step)),
   ];
+}
+
+/**
+ * The question of a reminder that came back (`reminderDueDecision`), asked after the forced effects
+ * of the same event as the players do it at the table; nothing once it is gone or already asks.
+ */
+function reminderStep(ctx: EngineContext, state: GameState, due: DueReminder): TriggeredStep[] {
+  const decision = reminderDueDecision(ctx, state, due);
+  return decision ? [followUpStep({ type: 'RequestDecision', decision })] : [];
 }
 
 function leadLeft(before: GameState, event: Event): boolean {
