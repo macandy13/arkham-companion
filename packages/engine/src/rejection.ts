@@ -77,6 +77,8 @@ export type Rejection =
   | { code: 'cosmosPositionRefused'; cardId: InstanceId; nextTo?: InstanceId; at?: GridCell }
   /** A setup step refers to `cardCode`, but no earlier step created an instance of it. */
   | { code: 'setupTargetNotFound'; cardCode: CardCode }
+  /** A setup step names cell `at` of map `mapId`, but no earlier step drew a location there. */
+  | { code: 'setupCellEmpty'; mapId: MapId; at: GridCell }
   /** A setup step refers to `cardCode`, but several instances of it exist. */
   | { code: 'setupTargetAmbiguous'; cardCode: CardCode }
   /** A `dealBeneath` setup step deals `cards` cards beneath `locations` locations, one each. */
@@ -488,6 +490,8 @@ function describe(r: Rejection): string {
       }`;
     case 'setupTargetNotFound':
       return `setup refers to ${r.cardCode}, but no such card is available`;
+    case 'setupCellEmpty':
+      return `setup names cell ${r.at.column}, ${r.at.row} of map ${r.mapId}, where no location is`;
     case 'setupTargetAmbiguous':
       return `setup refers to ${r.cardCode}, which exists more than once`;
     case 'setupDeckTooSmall':

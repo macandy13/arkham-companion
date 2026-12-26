@@ -41,7 +41,9 @@ export function returnToTheDoomOfEztliStep(step: SetupStep): SetupStep[] {
         },
       ];
     case 'moveInvestigators':
-      return [{ ...step, to: replacements.get(step.to) ?? step.to }];
+      return [
+        typeof step.to === 'string' ? { ...step, to: replacements.get(step.to) ?? step.to } : step,
+      ];
     case 'scenarioDeck':
       // "Use only Sealed Passage, Mosaic Chamber, Tomb of the Ancients, Throne Room, Snake Pit,
       // Ancient Hall, and Grand Chamber. Do not include any of the other encounter cards", so the
