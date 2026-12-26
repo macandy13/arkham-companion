@@ -6,7 +6,7 @@ import type { ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
-import { arkhamDbCardPage, sideTextOf } from '@arkham/carddata';
+import { arkhamDbCardPage, sideTextOf, type CardSide } from '@arkham/carddata';
 import { loadSettings } from '../settings/settings';
 import { useBackCloses } from './useBackCloses';
 import './card_zoom.css';
@@ -30,10 +30,13 @@ import { ModalDialog } from './ModalDialog';
  */
 export function CardZoom({
   card,
+  side: firstSide = 'front',
   onClose,
   children,
 }: {
   card: ShownCard;
+  /** The side it opens on: the back for an advancing agenda's or act's (`ReverseSidePage`). */
+  side?: CardSide;
   onClose: () => void;
   /** What the players can do with the card, under it (Discard for an attached card). */
   children?: ReactNode;
@@ -41,7 +44,7 @@ export function CardZoom({
   const { t } = useTranslation();
   const titleId = useId();
   const close = useBackCloses(onClose);
-  const [side, setSide] = useState<'front' | 'back'>('front');
+  const [side, setSide] = useState<CardSide>(firstSide);
   const picture = useCardPicture(side === 'front' ? card.image : card.backImage);
   const texts = useCardTexts(card.code);
   const text = sideTextOf(texts, side);

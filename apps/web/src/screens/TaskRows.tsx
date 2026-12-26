@@ -17,15 +17,19 @@ export interface TableTask {
   readonly text: ReactNode;
   /** The card that asked for it, or what else the players need to know. */
   readonly from?: string;
+  /** Whether the app already did it: its box comes ticked, and the players can't untick it. */
+  readonly done?: true;
 }
 
 /**
  * What `TaskRows` lists and what names the rows: whose jobs they are, shown as their legend (the
- * investigator's name and their card's picture), or a plain name when they belong to nobody the
- * dialog doesn't already name.
+ * investigator's name and their card's picture), a heading shown as the legend (`legend`, for a
+ * page with several groups of rows), or a plain name when they belong to nobody the dialog doesn't
+ * already name.
  */
 type TaskRowsProps = { readonly tasks: readonly TableTask[] } & (
   | { readonly investigator: { readonly name: string; readonly image?: CardImagePath } }
+  | { readonly legend: string }
   | { readonly label: string }
 );
 
@@ -34,7 +38,8 @@ type TaskRowsProps = { readonly tasks: readonly TableTask[] } & (
  * that leaves something to the players lists them (`TableTasksDialog`, `ByHandPage`): the guide's
  * choice rows, each with its icon in the key column and a box to tick off at its end, under the
  * investigator's round portrait and name when the dialog names them nowhere else. The boxes are
- * only the players' own list: the game can't check the table, so ticking them answers nothing.
+ * only the players' own list: the game can't check the table, so ticking them answers nothing. A
+ * job the app already did comes ticked for good (`TableTask.done`).
  */
 export function TaskRows(props: TaskRowsProps) {
   const { tasks } = props;
@@ -47,10 +52,11 @@ export function TaskRows(props: TaskRowsProps) {
           {investigator.name}
         </legend>
       )}
-      {tasks.map(({ kind, text, from }, index) => (
+      {'legend' in props && <legend>{props.legend}</legend>}
+      {tasks.map(({ kind, text, from, done }, index) => (
         // One step can ask for the same job twice, so the position keeps the keys apart.
-        <label key={index} data-task={kind}>
-          <input type="checkbox" />
+        <label key={index} data-task={kind} {...(done && { 'data-done': true })}>
+          <input type="checkbox" {...(done && { defaultChecked: true, disabled: true })} />
           <span data-part="key" aria-hidden="true" />
           <span>
             {text}
