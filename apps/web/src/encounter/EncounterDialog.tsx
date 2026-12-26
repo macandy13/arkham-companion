@@ -18,6 +18,7 @@ import {
   drawTopCard,
   explore,
   shuffleEncounterDeck,
+  shuffleEncounterDiscard,
   shuffleScenarioDeck,
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
@@ -61,7 +62,8 @@ export type HeaderPileKind =
  * a Shuffle pill ("Shuffle the deck") that ends the search without a draw. Every other way out of the
  * search (a draw, a Spawn or Put into play, closing the dialog) shuffles the deck too, since a
  * searched deck is shuffled when the search ends (RR "Search"). The discard pile
- * offers the same draws, for "search the encounter deck and discard pile for …".
+ * offers the same draws, for "search the encounter deck and discard pile for …", and a Shuffle
+ * that puts the whole pile back into its deck (`shuffleIntoDeck`).
  * Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the chosen one's
  * actions (`PileCardActions`), for a revelation the engine left to them; its
  * Spawn or Put into play closes the dialog and hands the card to `onPutIntoPlay`, so the players
@@ -138,6 +140,31 @@ export function EncounterDialog({
       </PileCardActions>
     );
   };
+
+  /**
+   * The discard pile's own group: Shuffle puts the whole pile back into its encounter deck and
+   * shuffles that ("Shuffle the encounter discard pile into the encounter deck", a performed
+   * `ShuffleEncounterDiscard`), for a card effect the engine leaves to the players. It closes the
+   * dialog, as the pile is empty then.
+   */
+  const shuffleIntoDeck = (deckName?: EncounterDeckName) => (
+    <ActionGroup title={t('encounter.actions.pile')}>
+      <ActionButton
+        icon="shuffle"
+        caption={t('encounter.actions.shuffle')}
+        name={
+          deckName === undefined
+            ? t('encounter.shuffleDiscardIntoDeck')
+            : t(`encounterDecks.${deckName}.shuffleDiscardIn`)
+        }
+        disabled={busy}
+        onClick={() => {
+          onClose();
+          void actions.perform(shuffleEncounterDiscard(deckName));
+        }}
+      />
+    </ActionGroup>
+  );
 
   const piles = {
     discard: { title: t('encounter.discard'), cards: discard },
@@ -229,7 +256,10 @@ export function EncounterDialog({
           title={title}
           cards={cards}
           moves={(card, random) =>
-            moves(card, random, { drawFrom: namedEncounterDiscard(start.secondDiscard) })
+            moves(card, random, {
+              drawFrom: namedEncounterDiscard(start.secondDiscard),
+              children: shuffleIntoDeck(start.secondDiscard),
+            })
           }
         />
       </CardDialog>
@@ -250,7 +280,16 @@ export function EncounterDialog({
         title={pile.title}
         cards={pile.cards}
         moves={(card, random) =>
-          moves(card, random, start === 'discard' ? { drawFrom: encounterDiscard } : {})
+          moves(
+            card,
+            random,
+            start === 'discard'
+              ? {
+                  drawFrom: encounterDiscard,
+                  children: shuffleIntoDeck(),
+                }
+              : {},
+          )
         }
       />
     </CardDialog>
