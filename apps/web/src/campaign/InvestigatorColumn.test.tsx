@@ -67,7 +67,7 @@ describe('InvestigatorColumn bubbles (Roland: health 9, sanity 5, 4 mental traum
 
   const rope = supplyId('rope');
   const provisions = supplyId('provisions');
-  const fourMentalTrauma: CampaignInvestigator = {
+  const rolandWithRope: CampaignInvestigator = {
     ...roland,
     mentalTrauma: 4,
     xpEarned: 4,
@@ -87,7 +87,7 @@ describe('InvestigatorColumn bubbles (Roland: health 9, sanity 5, 4 mental traum
   const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
   it('writes 1 more spent XP from the experience bubble', () => {
-    const onCorrect = show(fourMentalTrauma);
+    const onCorrect = show(rolandWithRope);
 
     tap('Roland Banks · Experience: 4 earned, 1 spent, change');
     tap('Raise Experience spent by 1');
@@ -101,7 +101,7 @@ describe('InvestigatorColumn bubbles (Roland: health 9, sanity 5, 4 mental traum
   });
 
   it('spends no more XP than Roland earned', () => {
-    show({ ...fourMentalTrauma, xpSpent: 4 });
+    show({ ...rolandWithRope, xpSpent: 4 });
 
     tap('Roland Banks · Experience: 4 earned, 4 spent, change');
 
@@ -111,8 +111,8 @@ describe('InvestigatorColumn bubbles (Roland: health 9, sanity 5, 4 mental traum
     );
   });
 
-  it('adds 1 mental trauma, which drives Roland insane at his sanity of 5', () => {
-    const onCorrect = show(fourMentalTrauma);
+  it('writes 1 mental trauma as AddTrauma, which drives Roland insane at his sanity of 5', () => {
+    const onCorrect = show(rolandWithRope);
 
     tap('Roland Banks · Mental trauma: 4, change');
     tap('Raise Mental trauma by 1');
@@ -122,22 +122,30 @@ describe('InvestigatorColumn bubbles (Roland: health 9, sanity 5, 4 mental traum
     ]);
   });
 
-  it("corrects a killed Roland's physical trauma past his health of 9 without AddTrauma", () => {
-    const onCorrect = show({ ...fourMentalTrauma, physicalTrauma: 9, fate: 'killed' });
+  it("lets a killed Roland's physical trauma pass his health of 9", () => {
+    show({ ...rolandWithRope, physicalTrauma: 9, fate: 'killed' });
 
     tap('Roland Banks · Physical trauma: 9, change');
-    tap('Raise Physical trauma by 1');
 
-    expect(onCorrect).toHaveBeenCalledWith([
-      {
-        type: 'AdjustCampaign',
-        adjustment: { kind: 'trauma', code: roland.code, trauma: 'physical', delta: 1 },
-      },
-    ]);
+    expect(screen.getByRole('button', { name: 'Raise Physical trauma by 1' })).toHaveProperty(
+      'disabled',
+      false,
+    );
+  });
+
+  it("stops a living Roland's mental trauma at his sanity of 5", () => {
+    show({ ...rolandWithRope, mentalTrauma: 5 });
+
+    tap('Roland Banks · Mental trauma: 5, change');
+
+    expect(screen.getByRole('button', { name: 'Raise Mental trauma by 1' })).toHaveProperty(
+      'disabled',
+      true,
+    );
   });
 
   it('crosses the rope off and writes a provisions in from the supplies bubble', () => {
-    const onCorrect = show(fourMentalTrauma);
+    const onCorrect = show(rolandWithRope);
 
     tap('Roland Banks · Supplies: Rope, change');
     tap('Lower Rope by 1');
@@ -150,7 +158,7 @@ describe('InvestigatorColumn bubbles (Roland: health 9, sanity 5, 4 mental traum
   });
 
   it('offers no supplies bubble for a killed Roland, who carries none any more', () => {
-    show({ ...fourMentalTrauma, fate: 'killed' });
+    show({ ...rolandWithRope, fate: 'killed' });
 
     expect(screen.queryByRole('button', { name: /Supplies/ })).toBeNull();
   });

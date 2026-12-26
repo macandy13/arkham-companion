@@ -310,7 +310,8 @@ export function InvestigatorColumn({
               {opener(
                 'supplies',
                 carried.join(', ') || t('campaignLog.noSupplies'),
-                carried.join(', '),
+                // An empty field leaves nothing to tap, so a living member's says they carry none.
+                carried.join(', ') || (correctable('supplies') ? t('campaignLog.noSupplies') : ''),
               )}
             </dd>
           </>
