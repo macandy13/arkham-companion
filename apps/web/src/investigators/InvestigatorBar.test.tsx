@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import {
   addReminder,
   blankAct,
+  blankAgenda,
   blankAsset,
   blankEnemy,
   blankLocation,
@@ -11,6 +12,8 @@ import {
   cardImagePath,
   dealDamageTo,
   engagedWith,
+  explorationDeck,
+  exploreAction,
   fixed,
   instanceId,
   investigatorId,
@@ -1137,6 +1140,29 @@ describe('InvestigatorBar', () => {
         ['Action 1 · study', 'Action 1'],
         ['Action 2 · study', 'Action 2'],
       ]);
+    });
+
+    it("names the agenda's Explore action by what it does", () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study })
+          .withScenarioDecks([explorationDeck])
+          .withAgenda(
+            instanceId('expedition'),
+            blankAgenda('expedition', null, { actions: [exploreAction()] }),
+          )
+          .withTurnOf(alder),
+      );
+
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      const explore = within(panel('alder')).getByRole('button', { name: 'Explore · expedition' });
+      expect(explore.textContent).toBe('Explore');
     });
 
     it('"Resign · study" takes the study`s Resign for the investigator whose turn it is', async () => {

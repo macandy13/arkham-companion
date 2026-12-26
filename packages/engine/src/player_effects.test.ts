@@ -8,6 +8,7 @@ import {
   blankLocation,
   blankTreachery,
   connectLocations,
+  correctActions,
   correctTokens,
   disconnectLocations,
   dealDamageTo,
@@ -118,6 +119,14 @@ describe('what the play screen performs, built by name', () => {
       cardId: hall,
       token: 'doom',
       delta: -1,
+    });
+  });
+
+  it('builds a correction granting alice one more action', () => {
+    expect(correctActions(alice, 1)).toEqual<Adjustment>({
+      kind: 'actions',
+      investigatorId: alice,
+      delta: 1,
     });
   });
 });

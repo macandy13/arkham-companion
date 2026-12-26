@@ -76,7 +76,8 @@ test('read the map', async ({ page, pictureOf }) => {
 });
 
 // Journey: move by dragging the pawn of the investigator whose turn it is, to a connected
-// location, which costs one of his actions, and then to one that is not, which the game refuses.
+// location, which costs one of his actions; to one that is not, which only a card allows; and back,
+// made free as a card's move.
 test('move on the map', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
@@ -96,10 +97,24 @@ test('move on the map', async ({ page, pictureOf }) => {
     await expect(page.getByRole('list', { name: '2 actions left' })).toBeVisible();
   });
 
-  await test.step('Drag Roland Banks to the Cellar, which does not: Roland Banks stays in the Attic', async () => {
+  await test.step('Drag Roland Banks to the Cellar, which does not: the app asks whether a card moves him, and Cancel leaves him in the Attic', async () => {
     await dragTo(page, room('Attic').getByRole('img', { name: 'Roland Banks' }), room('Cellar'));
-    await expect(page.getByText('Those locations are not connected.')).toBeVisible();
+    const anyway = page.getByRole('alertdialog', { name: 'Move Roland Banks to Cellar anyway?' });
+    await expect(anyway.getByText('Cellar is not connected to Attic')).toBeVisible();
+    await anyway.getByRole('button', { name: 'Cancel' }).click();
+    await expect(anyway).toBeHidden();
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+  });
+
+  await test.step('Drag him back to the Hallway, and make that move free: he keeps his 2 actions', async () => {
+    await dragTo(page, room('Attic').getByRole('img', { name: 'Roland Banks' }), room('Hallway'));
+    const notice = page.getByText('Roland Banks moved to Hallway, for 1 action.');
+    await expect(notice).toBeVisible();
+    await expect(page.getByRole('list', { name: '1 action left' })).toBeVisible();
+    await page.getByRole('button', { name: 'Make free' }).click();
+    await expect(notice).toBeHidden();
+    await expect(room('Hallway').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
+    await expect(page.getByRole('list', { name: '2 actions left' })).toBeVisible();
   });
 });
 

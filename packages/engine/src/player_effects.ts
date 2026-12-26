@@ -222,6 +222,14 @@ export function correctHandSize(investigator: InvestigatorId, delta: number): Ad
   return { kind: 'handSize', investigatorId: investigator, delta };
 }
 
+/**
+ * Corrects the investigator's remaining actions by `delta` (`Investigator.actionsRemaining`), as a
+ * card grants or takes one: never the payment of an action, which the engine counts off itself.
+ */
+export function correctActions(investigator: InvestigatorId, delta: number): Adjustment {
+  return { kind: 'actions', investigatorId: investigator, delta };
+}
+
 /** Corrects the investigator's lasting boost of `skill` by `delta` (`Investigator.skillBoosts`). */
 export function correctSkillBoost(
   investigator: InvestigatorId,

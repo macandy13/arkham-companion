@@ -650,6 +650,19 @@ describe('ScenarioDeckPile', () => {
     });
 
     it.each([
+      { button: 'Explore for Alder', mark: 'action' },
+      { button: 'Explore by a card effect for Alder', mark: undefined },
+      { button: 'Explore for Brook', mark: undefined },
+    ])(
+      'marks "$button" with the action arrow only when it is an action: $mark',
+      ({ button, mark }) => {
+        const dialog = openExplorationDeck(PlayTable.start(aldersTurn));
+
+        expect(dialog.getByRole('button', { name: button }).dataset['cost']).toBe(mark);
+      },
+    );
+
+    it.each([
       { button: 'Explore by a card effect for Alder', explorer: 'alder' },
       { button: 'Explore for Brook', explorer: 'brook' },
     ])(

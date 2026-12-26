@@ -71,7 +71,8 @@ export type HeaderPileKind =
  * cards are left with a "Draw for …" button per active investigator (the one whose turn it is
  * first), as player cards and effects make an investigator draw outside the mythos phase. On the
  * exploration deck it is "Explore for …": for the investigator whose turn it is, the Explore
- * action each card in play offers them (`exploreActionsOf`), counted off like any action, and
+ * action each card in play offers them (`exploreActionsOf`), counted off like any action and
+ * marked with the action arrow like an action row's button (`data-cost`), and
  * beside it "Explore by a card effect for …"; anyone else, or the turn investigator where no card
  * offers one, explores as a card effect makes them, which costs no action. A draw
  * closes the dialog, so the card resolves in front of the players (its decisions in the decision
@@ -224,6 +225,8 @@ export function EncounterDialog({
                   <button
                     key={`${offer.cardId}:${offer.action}`}
                     type="button"
+                    data-cost={offer.free ? 'free' : 'action'}
+                    data-actions={(offer.actions ?? 1) > 1 ? offer.actions : undefined}
                     disabled={disabled}
                     onClick={() => {
                       onClose();

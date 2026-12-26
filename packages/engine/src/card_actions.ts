@@ -593,21 +593,25 @@ export function cardActionsOfferedTo(
  */
 export type PrintedActionView = Pick<
   OfferedCardAction,
-  'designator' | 'free' | 'actions' | 'number'
+  'designator' | 'free' | 'actions' | 'number' | 'explores'
 >;
 
 /**
  * How a card prints its `actions`, whoever may take them (`LocationView.printedActions`): each
- * one's designator, whether it is free, the actions it costs, and its number among the actions of its kind, as
- * `cardActionsOfferedTo` numbers them.
+ * one's designator, whether it is free, the actions it costs, its number among the actions of its kind, as
+ * `cardActionsOfferedTo` numbers them, and the deck it explores.
  */
 export function printedActions(actions: readonly CardAction[]): PrintedActionView[] {
-  return actions.map(({ designator, free, actions: actionCost }, action) => ({
-    ...(designator === undefined ? {} : { designator }),
-    ...(free === undefined ? {} : { free }),
-    ...(actionCost === undefined ? {} : { actions: actionCost }),
-    ...numberOfKind(actions, action),
-  }));
+  return actions.map(({ designator, free, actions: actionCost, effects }, action) => {
+    const explores = exploredDeckOf(effects);
+    return {
+      ...(designator === undefined ? {} : { designator }),
+      ...(free === undefined ? {} : { free }),
+      ...(actionCost === undefined ? {} : { actions: actionCost }),
+      ...numberOfKind(actions, action),
+      ...(explores === undefined ? {} : { explores }),
+    };
+  });
 }
 
 /**

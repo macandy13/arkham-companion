@@ -932,6 +932,70 @@ describe('MapBoard', () => {
       });
     });
 
+    it('tells the screen what the drag counted off', async () => {
+      const table = PlayTable.start(
+        house.withInvestigator(alder, { locationId: study }).withTurnOf(alder),
+      );
+      const onDragMove = vi.fn();
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onDragMove={onDragMove} />
+        </PlayingOn>,
+      );
+
+      await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+      expect(onDragMove).toHaveBeenCalledWith({ investigator: alder, to: hallway, actions: 1 });
+    });
+
+    describe('onto a cellar that is not connected to the study', () => {
+      const cellar = instanceId('cellar');
+      /** Alder in the study on his turn; the cellar beside it on the map, with no connection. */
+      const beforeTheCellar = newGame()
+        .withMap(mapId('main'), { name: 'House' })
+        .withLocation(study, blankLocation('study'), { revealed: true, at: { column: 0, row: 0 } })
+        .withLocation(cellar, blankLocation('cellar'), {
+          revealed: true,
+          at: { column: 3, row: 0 },
+        })
+        .withInvestigator(alder, { locationId: study })
+        .withTurnOf(alder);
+
+      it('says why the move action cannot go there before moving alder', async () => {
+        const table = PlayTable.start(beforeTheCellar);
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        const dialog = screen.getByRole('alertdialog', { name: 'Move alder to cellar anyway?' });
+        expect(
+          within(dialog).getByText(
+            'cellar is not connected to study, so the move action can’t go there.',
+          ),
+        ).toBeTruthy();
+        expect(table.board.investigator(alder).at).toBe('study');
+      });
+
+      it('moves alder as a card does once the players confirm, leaving his three actions', async () => {
+        const table = PlayTable.start(beforeTheCellar);
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Move by a card' }));
+        await act(async () => {});
+
+        expect(table.board.investigator(alder)).toMatchObject({ at: 'cellar', actions: 3 });
+      });
+    });
+
     it.each([
       { where: 'on their own location', x: 120, y: 75 },
       { where: 'between two tiles', x: 258, y: 75 },
@@ -2125,6 +2189,7 @@ describe('MapBoard', () => {
         buttons: [
           'Close',
           'No location',
+          'Ways to move here',
           'Reveal',
           'Remove attic, moving what is there to…',
           'Put a reminder on attic',
@@ -2280,6 +2345,31 @@ describe('MapBoard', () => {
           .getAllByRole('button')
           .map((button) => button.textContent),
       ).toEqual(['Move here · 1 action', 'Move here, no action']);
+    });
+
+    it('offers alder the attic, which the study does not connect to, only as a move a card allows, after saying why', () => {
+      const table = aldersTurn();
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('attic'));
+      const moves = within(details('attic')).getByRole('region', { name: 'Actions' });
+      fireEvent.click(within(moves).getByRole('button', { name: 'Ways to move here' }));
+
+      fireEvent.click(
+        within(details('attic')).getByRole('button', {
+          name: 'Move here anyway, as a card allows…',
+        }),
+      );
+
+      const dialog = screen.getByRole('alertdialog', { name: 'Move alder to attic anyway?' });
+      expect(
+        within(dialog).getByText(
+          'attic is not connected to study, so the move action can’t go there.',
+        ),
+      ).toBeTruthy();
     });
 
     it("marks the hallway's move with two arrows while a move costs alder two, and its ways name the extra action of the free move", () => {
