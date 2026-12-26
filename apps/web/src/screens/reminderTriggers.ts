@@ -4,11 +4,11 @@ import type { BoardView, ReminderHolder, ReminderTrigger } from '@arkham/engine'
 /**
  * What a reminder sits on, as far as the moments it can come back at go (MF.20): a card hears only
  * its own events and its investigator's turn (the engine's `hears`), so an enemy offers its attack
- * and an agenda its doom, while an investigator, or a card in their threat area, offers their turn;
+ * and an agenda its doom (an act only its advance), while an investigator, or a card in their threat area, offers their turn;
  * an investigator also hears themselves enter a location, which a card in their threat area doesn't.
  */
 export type HolderKind =
-  'investigator' | 'threatArea' | 'enemy' | 'location' | 'agenda' | 'table' | 'other';
+  'investigator' | 'threatArea' | 'enemy' | 'location' | 'agenda' | 'act' | 'table' | 'other';
 
 /** The moments one kind of holder offers: one tap each in the When row, the rest behind ⋯. */
 interface KindMoments {
