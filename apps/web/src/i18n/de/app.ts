@@ -386,6 +386,8 @@ export const appTexts = {
   encounter: {
     drawFor: 'Für {{name}} ziehen',
     exploreFor: 'Für {{name}} erkunden',
+    exploreWith: 'Für {{name}} erkunden · {{card}}',
+    exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
     drawnLabel: 'Gezogene Begegnungskarten',
@@ -462,6 +464,28 @@ export const appTexts = {
     victory_other: '{{count}} Siegpunkte',
   },
   toast: { label: 'Nicht möglich', dismiss: 'OK', fallback: 'Das ist gerade nicht möglich.' },
+  moveAnyway: {
+    kicker: 'Bewegen',
+    title: '{{name}} trotzdem nach {{location}} bewegen?',
+    notConnected:
+      '{{location}} ist nicht mit {{from}} verbunden, also kann die Bewegungsaktion nicht dorthin führen.',
+    noActions: '{{name}} hat nicht mehr genug Aktionen für die Bewegungsaktion.',
+    byCard: {
+      notConnected:
+        'Nur eine Karte, die {{name}} an einen beliebigen aufgedeckten Ort bewegt, bringt sie trotzdem dorthin (Astral Travel).',
+      noActions:
+        'Nur eine Karte, die {{name}} ohne Aktion bewegt, bringt sie trotzdem dorthin (Shortcut).',
+    },
+    moveCosts:
+      'Die Bewegung selbst kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff. Die Karte zu spielen ist ein eigener Schritt (Spielen), mit eigenen Kosten.',
+    confirm: 'Durch eine Karte bewegen',
+  },
+  moveNotice: {
+    label: 'Bewegen',
+    moved_one: '{{name}} hat sich nach {{location}} bewegt, für {{count}} Aktion.',
+    moved_other: '{{name}} hat sich nach {{location}} bewegt, für {{count}} Aktionen.',
+    makeFree: 'Kostenlos machen',
+  },
   notice: { dismiss: 'OK' },
   /** A scenario's second encounter deck (`EncounterDeckName`): deck, discard pile, header label. */
   encounterDecks: {
@@ -706,6 +730,7 @@ export const appTexts = {
     moveAction_one: 'Hierher bewegen · {{count}} Aktion',
     moveAction_other: 'Hierher bewegen · {{count}} Aktionen',
     moveFree_zero: 'Hierher bewegen, ohne Aktion',
+    moveAnyway: 'Trotzdem hierher bewegen, wie eine Karte es erlaubt …',
     moveFree_one: 'Hierher bewegen ohne Aktion · {{count}} zusätzliche Aktion',
     moveFree_other: 'Hierher bewegen ohne Aktion · {{count}} zusätzliche Aktionen',
     takeClue: 'Einen Hinweis nehmen, ohne Probe',
@@ -1286,6 +1311,9 @@ export const appTexts = {
     handSizeOf: 'Handkartenlimit {{count}}',
     lowerHandSize: 'Handkartenlimit senken',
     raiseHandSize: 'Handkartenlimit erhöhen',
+    actions: 'Aktionen',
+    loseAction: 'Eine Aktion abziehen',
+    gainAction: 'Eine Aktion gewähren',
     offMap: 'An keinem Ort',
     lead: '$t(terms.leadInvestigator)',
     showCard: 'Karte von {{name}} zeigen',
@@ -1313,7 +1341,12 @@ export const appTexts = {
       drawCard: 'Ziehen',
       playCard: 'Spielen',
     },
-    cardAction: { resign: 'Aufgeben', parley: 'Verhandeln', plain: '$t(terms.action)' },
+    cardAction: {
+      resign: 'Aufgeben',
+      parley: 'Verhandeln',
+      explore: 'Erkunden',
+      plain: '$t(terms.action)',
+    },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
     endTurn: 'Zug beenden',
@@ -1500,18 +1533,15 @@ export const appTexts = {
       cardsInHand: 'Handkarten nach dem Einsetzen',
     },
   },
-  /** The log page's Adjust dialog for one team member (`AdjustInvestigatorDialog`). */
+  /** The log page's − / + bubbles of a team member's column (`ColumnBubble`). */
   adjustLog: {
-    open: '{{name}} anpassen',
-    kicker: 'Kampagnenlogbuch anpassen',
+    title: '{{name}} · {{field}}',
+    xp: 'Erfahrung',
     xpEarned: 'Erhaltene EP',
     xpSpent: 'Ausgegebene EP',
     physical: 'Körperliches Trauma',
     mental: 'Seelisches Trauma',
     supplies: 'Vorräte',
-    cancel: 'Abbrechen',
-    done: 'Fertig',
-    failed: 'Das Kampagnenlogbuch hat diese Änderung abgelehnt, es wurde nichts eingetragen.',
   },
   campaignLog: {
     over: 'Kampagne beendet',
@@ -1529,6 +1559,7 @@ export const appTexts = {
     investigator: '$t(terms.investigator)',
     unspentXp: 'Nicht ausgegebene EP',
     xpTotals: '{{earned}} erhalten, {{spent}} ausgegeben',
+    noSupplies: 'keine',
     trauma: 'Trauma',
     physical: 'Körperlich',
     mental: 'Seelisch',

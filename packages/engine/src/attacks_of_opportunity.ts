@@ -98,6 +98,7 @@ function forcedAttackEvents(ctx: EngineContext, state: GameState, cmd: DealEnemy
     investigator,
     cmd.damage ?? damage,
     cmd.horror ?? horror,
+    cmd.assets,
   );
 }
 

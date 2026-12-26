@@ -21,6 +21,44 @@
 }
 
 /*
+ * An Explore the turn investigator takes as an action carries the game's action arrow before its
+ * words (one per action it costs), as the action row marks its buttons; a free one the
+ * free-ability symbol. The card-effect Explore beside it carries none.
+ */
+#board dialog[data-dialog='encounter'] > article > footer > button[data-cost] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+#board dialog[data-dialog='encounter'] > article > footer > button[data-cost]::before {
+  content: '';
+  flex: none;
+  inline-size: var(--action-mark-size);
+  block-size: var(--action-mark-size);
+  background: var(--color-accent);
+  mask: url('../symbols/action.svg') center / contain no-repeat;
+}
+
+#board dialog[data-dialog='encounter'] > article > footer > button[data-cost='free']::before {
+  mask-image: url('../symbols/free.svg');
+}
+
+#board dialog[data-dialog='encounter'] > article > footer > button[data-actions]::before {
+  mask-position: left center;
+  mask-size: var(--action-mark-size) var(--action-mark-size);
+  mask-repeat: repeat-x;
+}
+
+#board dialog[data-dialog='encounter'] > article > footer > button[data-actions='2']::before {
+  inline-size: calc(var(--action-mark-size) * 2);
+}
+
+#board dialog[data-dialog='encounter'] > article > footer > button[data-actions='3']::before {
+  inline-size: calc(var(--action-mark-size) * 3);
+}
+
+/*
  * A pile's cards as a row, top card first, like the threat area: past `--encounter-strip-cards-shown` cards
  * the row scrolls sideways and snaps to whole cards, with arrows on both sides. The row takes the
  * page's whole width between its arrows and its cards share it, up to

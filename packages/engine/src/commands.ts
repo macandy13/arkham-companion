@@ -487,8 +487,8 @@ export interface MoveInvestigator extends ActionCommand {
    */
   spend?: ClueSpend[];
   /**
-   * The players already paid the cost to enter at the table, so the engine charges nothing: the
-   * pawn dragged on the map catches the screen up with a move made there.
+   * The move charges no cost to enter: the card effect that makes it moves the investigator
+   * without one (an explorer onto the location they found, investigators off a removed location).
    */
   paidAtTable?: true;
   /**
@@ -730,6 +730,23 @@ export interface TakeDamageAndHorror extends AskedByCard {
   horror: number;
   /** Direct damage and horror, or the part the players left on the investigator once asked. */
   direct?: true;
+  /**
+   * The part the players assigned to the investigator's assets once asked (`ResolveDecision.assets`),
+   * placed on them at the same time as `damage` and `horror` on the investigator (`assetWoundEvents`).
+   */
+  assets?: readonly AssetWounds[];
+}
+
+/**
+ * Damage and horror assigned to one asset with health or sanity in the wounded investigator's play
+ * area (Rules Reference, "Dealing Damage/Horror"): never more than defeats it, damage only to an
+ * asset with health and horror only to one with sanity (`assetWoundEvents`). The engine defeats an
+ * asset its wounds bring to its limit (`AssetDefeated`).
+ */
+export interface AssetWounds {
+  cardId: InstanceId;
+  damage: number;
+  horror: number;
 }
 
 /**
@@ -1878,6 +1895,14 @@ export interface ResolveDecision {
    */
   spend?: readonly ClueSpend[];
   /**
+   * The damage and horror the players assigned to the investigator's assets, for an option that
+   * deals wounds the rules let them assign (`DecisionOption.assignsWounds`: an attack, a card's
+   * damage and horror), filled into its `DealEnemyAttack` or `TakeDamageAndHorror`. Together with
+   * what stays on the investigator they come to at most the option's damage and horror (the rest
+   * is prevented). Rejected for any other option (`woundsNotAssigned`).
+   */
+  assets?: readonly AssetWounds[];
+  /**
    * The investigator giving the answer, when the app knows who it is (one
    * device per player). The answer is then rejected unless they may give it
    * (`Decision.decider`). Omitted when the table shares one device, which is
@@ -2103,6 +2128,8 @@ export interface DealEnemyAttack {
   damage?: number;
   horror?: number;
   cancelled?: true;
+  /** The part of the attack the players assigned to the investigator's assets (`TakeDamageAndHorror.assets`). */
+  assets?: readonly AssetWounds[];
 }
 
 /**

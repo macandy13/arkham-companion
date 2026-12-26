@@ -352,6 +352,13 @@ export type Rejection =
   | { code: 'marginNotApplicable'; decisionId: DecisionId }
   /** `ResolveDecision.spend` for an option whose clues are not split (`DecisionOption.splitsClues`). */
   | { code: 'clueSplitNotAsked'; decisionId: DecisionId; optionId: string }
+  /** `ResolveDecision.assets` for an option whose wounds can't be assigned (`DecisionOption.assignsWounds`). */
+  | { code: 'woundsNotAssigned'; decisionId: DecisionId; optionId: string }
+  /**
+   * Damage or horror assigned to `cardId` (`AssetWounds`) that it can't take: not an asset with
+   * that limit in the investigator's play area, more than defeats it, or not a whole number of 0 or more.
+   */
+  | { code: 'invalidAssetWounds'; cardId: InstanceId; damage: number; horror: number }
   /** `ResolveDecision` with a `margin` that is not a whole number of 0 or more. */
   | { code: 'invalidMargin'; decisionId: DecisionId; margin: number }
   /** `ForEachPoint` or `ByMargin` outside a skill test's outcome, where no answer gives a margin. */
@@ -705,6 +712,10 @@ function describe(r: Rejection): string {
       return `damage and horror to divide must be a whole number of 0 or more, got ${r.total}`;
     case 'amountsAboveTotal':
       return `the counts of option ${r.optionId} of decision ${r.decisionId} add up to ${r.total}, more than ${r.max}`;
+    case 'woundsNotAssigned':
+      return `option ${r.optionId} of decision ${r.decisionId} deals no wounds to assign to assets`;
+    case 'invalidAssetWounds':
+      return `${r.cardId} can't take ${r.damage} damage and ${r.horror} horror`;
     case 'clueSplitNotAsked':
       return `option ${r.optionId} of decision ${r.decisionId} spends no clues as a group and takes no split`;
     case 'marginNotApplicable':
