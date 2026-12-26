@@ -175,7 +175,10 @@ export function tokenModifier(
  * see it; `undefined` for any other decision and for a test decided by the
  * lead or the group, since then nobody's skill is known.
  */
-function skillTestContext(state: GameState, decision: Decision): SkillTestContext | undefined {
+export function skillTestContext(
+  state: GameState,
+  decision: Decision,
+): SkillTestContext | undefined {
   const test = decision.skillTest;
   if (decision.kind !== 'skillTestResult' || !test || decision.decider.kind !== 'investigator')
     return undefined;
@@ -193,29 +196,13 @@ function skillTestContext(state: GameState, decision: Decision): SkillTestContex
 }
 
 /**
- * The suggestion for a pending `skillTestResult` decision with what the
- * players entered so far; `undefined` where `skillTestContext` has no test.
- * The UI calls this whenever the players change their modifier or reveal
- * a token (see `SkillTestInput` for when that happens).
- */
-export function suggestSkillTest(
-  ctx: EngineContext,
-  state: GameState,
-  decision: Decision,
-  input: SkillTestInput = {},
-): SkillTestSuggestion | undefined {
-  const test = skillTestContext(state, decision);
-  return test && skillTestSuggestion(ctx, state, test, input);
-}
-
-/**
  * `decision` with the suggestion it is raised with (`Decision.suggestion`):
  * the modified values before the players' modifier or any token. Unchanged where
  * `skillTestContext` has no test.
  */
 export function withSuggestion(ctx: EngineContext, state: GameState, decision: Decision): Decision {
-  const suggestion = suggestSkillTest(ctx, state, decision);
-  return suggestion ? { ...decision, suggestion } : decision;
+  const test = skillTestContext(state, decision);
+  return test ? { ...decision, suggestion: skillTestSuggestion(ctx, state, test) } : decision;
 }
 
 /**

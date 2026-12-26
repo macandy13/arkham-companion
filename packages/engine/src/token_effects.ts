@@ -13,7 +13,7 @@ import {
   type TokenEffect,
 } from './scenario';
 import type { InstanceId, InvestigatorId } from './ids';
-import type { Decision, GameState, SkillTestOutcome } from './state';
+import type { ChaosToken, Decision, GameState, SkillTestOutcome } from './state';
 
 /**
  * The effects with `timing` the symbol tokens a skill test revealed have beyond their value
@@ -42,9 +42,49 @@ export function tokenEffectCommands(
   const outcome = answerOutcome(command);
   const opened = decision && testWindow(state, decision, outcome);
   if (opened === undefined) return [];
-  const side = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)];
   // Without a margin in the answer, a fail counts as one by 1, as for a test's own outcomes.
   const margin = command.margin ?? (outcome === 'fail' ? 1 : 0);
+  return symbolEffects(ctx, state, tokens, timing, { outcome, opened, margin });
+}
+
+/**
+ * The `revealed` effects of the symbol `tokens` drawn for `test`, as `tokenEffectCommands` runs
+ * them once the players answer, for the board the test's values are read from before that
+ * (`boardAsRevealed`). They come before the result is determined (ST.4), so they read no outcome
+ * and no margin: their window names a pass only because a test's window carries one. None for a
+ * test about no card, which no answer in the app resolves, so its tokens resolve at the table.
+ */
+export function revealedEffectCommands(
+  ctx: EngineContext,
+  state: GameState,
+  test: SkillTestContext,
+  tokens: readonly ChaosToken[],
+): Command[] {
+  if (test.subject === undefined) return [];
+  const opened: OpenedWindow = {
+    window: { on: 'tested', outcome: 'pass', ...(test.action ? { action: test.action } : {}) },
+    scope: 'self',
+    cardId: test.subject,
+    investigatorId: test.investigatorId,
+    ...(test.locationId === undefined ? {} : { locationId: test.locationId }),
+  };
+  return symbolEffects(ctx, state, tokens, 'revealed', { outcome: 'pass', opened, margin: 0 });
+}
+
+/**
+ * The effects with `timing` of the symbol `tokens` on the reference card side for the game's
+ * difficulty, in the order the tokens came out and each token's sentences in printed order, each
+ * whose condition holds in the test's window, with the test's margin applied.
+ */
+function symbolEffects(
+  ctx: EngineContext,
+  state: GameState,
+  tokens: readonly ChaosToken[],
+  timing: TokenEffect['timing'],
+  answered: { outcome: SkillTestOutcome; opened: OpenedWindow; margin: number },
+): Command[] {
+  const { outcome, opened, margin } = answered;
+  const side = ctx.scenario?.reference[pickReferenceSide(state.meta.difficulty)];
   return tokens
     .filter(isSymbolToken)
     .flatMap((token) =>

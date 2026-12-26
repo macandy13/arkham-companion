@@ -17,6 +17,7 @@ import {
   scenario,
   PlayTable,
   skillTestSuggestion,
+  boardView,
   type CampaignLog,
   type CardCode,
   type Difficulty,
@@ -585,6 +586,30 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
       expect(suggestion.trace.find(({ source }) => source.kind === 'chaosToken')?.change).toBe(
         value,
       );
+    },
+  );
+
+  it.each<{ breaches: number; value: number }>([
+    { breaches: 1, value: -3 },
+    { breaches: 3, value: -4 },
+  ])(
+    'makes the cultist 0 and the skull $value with 1 doom and $breaches breaches on Southside, counting any breach the cultist places',
+    ({ breaches, value }) => {
+      const { table, southside } = tankInSouthside({ difficulty: 'standard', breaches, doom: 1 });
+      const investigation = { skill: 'intellect', difficulty: 2, action: 'investigate' } as const;
+
+      const suggestion = boardView(ctx, table.state).skillTest(
+        investigatorId('tank'),
+        investigation,
+        { tokens: ['cultist', 'skull'] },
+        southside,
+      );
+
+      expect(
+        suggestion.trace
+          .filter(({ source }) => source.kind === 'chaosToken')
+          .map(({ change }) => change),
+      ).toEqual([0, value]);
     },
   );
 
