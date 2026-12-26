@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useStore } from 'zustand';
@@ -6,12 +6,12 @@ import type { StoreApi } from 'zustand/vanilla';
 import {
   campaign,
   campaignId as toCampaignId,
+  type CampaignCommand,
   type CampaignId,
   type CampaignInvestigator,
   type CampaignLog,
   type GameSummary,
   type InterludeDefinition,
-  type InvestigatorCode,
   type PlayedScenario,
   type ScenarioOutcome,
   type SupplyId,
@@ -26,7 +26,7 @@ import {
 } from '../scenarios/scenarioCatalog';
 import { assertNever, range } from '@arkham/util';
 import { useAppBar } from '../screens/AppBar';
-import { AdjustInvestigatorDialog } from './AdjustInvestigatorDialog';
+import { ColumnBubble, type ColumnField } from './ColumnBubble';
 import { CampaignSheets } from './CampaignSheets';
 import { InterludeDialog } from './InterludeDialog';
 import { NextScenarioDialog } from './NextScenarioDialog';
@@ -61,14 +61,7 @@ export function CampaignScreen({
   const campaignId = toCampaignId(useParams().id ?? '');
   const opened = useStore(store, (s) => s.campaign);
   const written = useStore(store, (s) => s.writtenResolution);
-  // The team member whose column the Adjust dialog corrects, while it is open.
-  const [adjusting, setAdjusting] = useState<InvestigatorCode>();
   const [correcting, setCorrecting] = useState(false);
-  const [correctionFailed, setCorrectionFailed] = useState(false);
-  const closeAdjust = () => {
-    setAdjusting(undefined);
-    setCorrectionFailed(false);
-  };
   const shown = opened?.campaignId === campaignId ? opened : undefined;
   const entry = shown && findCampaign(shown.log.definitionId);
   const name = shown && (entry ? t(entry.nameKey) : shown.title);
@@ -92,7 +85,13 @@ export function CampaignScreen({
     );
   const { log, games } = shown;
   const supplies = entry?.definition.log.supplies ?? [];
-  const adjusted = log.investigators.find((member) => member.code === adjusting);
+  const correct = (commands: readonly CampaignCommand[]) => {
+    setCorrecting(true);
+    return store
+      .getState()
+      .correctCampaign(commands)
+      .finally(() => setCorrecting(false));
+  };
 
   return (
     <article id="campaign-log" aria-labelledby="campaign-name">
@@ -109,7 +108,12 @@ export function CampaignScreen({
               key={member.code}
               member={member}
               supplies={supplies}
-              onAdjust={() => setAdjusting(member.code)}
+              busy={correcting}
+              onCorrect={(commands) => {
+                correct(commands).catch((error: unknown) => {
+                  console.warn('The correction could not be written into the log.', error);
+                });
+              }}
             />
           ))}
           {range(campaign.MAX_TEAM_SIZE - log.investigators.length).map((blank) => (
@@ -123,13 +127,7 @@ export function CampaignScreen({
           log={log}
           entry={entry}
           busy={correcting}
-          onWrite={(key, value) => {
-            setCorrecting(true);
-            return store
-              .getState()
-              .correctCampaign([campaign.writeStory(key, value)])
-              .finally(() => setCorrecting(false));
-          }}
+          onWrite={(key, value) => correct([campaign.writeStory(key, value)])}
         />
       )}
       <NextStep
@@ -141,28 +139,6 @@ export function CampaignScreen({
         interlude={shown.interlude}
         storyKey={shown.storyKey}
       />
-      {adjusted && (
-        <AdjustInvestigatorDialog
-          member={adjusted}
-          supplies={supplies}
-          busy={correcting}
-          failed={correctionFailed}
-          onCancel={closeAdjust}
-          onDone={(commands) => {
-            setCorrecting(true);
-            setCorrectionFailed(false);
-            store
-              .getState()
-              .correctCampaign(commands)
-              .then(closeAdjust)
-              .catch((error: unknown) => {
-                console.warn('The corrections could not be written into the log.', error);
-                setCorrectionFailed(true);
-              })
-              .finally(() => setCorrecting(false));
-          }}
-        />
-      )}
       {written?.campaignId === campaignId && (
         <ResolutionUndo
           kind={written.kind}
@@ -232,72 +208,96 @@ function CampaignOver({
  * `member` only the printed labels show, like a seat on the sheet no one has taken yet; such a
  * seat is marked `data-seat="empty"`, so the phone, which stacks the columns, can leave it out.
  * A campaign with `supplies` adds the Supplies field: what the investigator still carries, a
- * supply taken more than once with its count. A pen beside the name opens the Adjust dialog
- * (`onAdjust`, `AdjustInvestigatorDialog`).
+ * supply taken more than once with its count. With `onCorrect`, a tap on the experience, a kind
+ * of trauma or a living member's supplies opens its − / + bubble (`ColumnBubble`), as a tap on a
+ * count does at the table.
  */
 export function InvestigatorColumn({
   member,
   supplies,
-  onAdjust,
+  busy = false,
+  onCorrect,
 }: {
   readonly member?: CampaignInvestigator;
   /** The campaign's supplies (`CampaignLogLayout.supplies`); none leaves the field out. */
   readonly supplies: readonly SupplyId[];
-  readonly onAdjust?: () => void;
+  readonly busy?: boolean;
+  /** Writes the commands of one step of a bubble into the log. */
+  readonly onCorrect?: (commands: readonly CampaignCommand[]) => void;
 }) {
   const { t } = useTranslation();
+  const [open, setOpen] = useState<{ field: ColumnField; anchor: Element }>();
   const carried = Object.entries(member?.supplies ?? {}).flatMap(([supply, count = 0]) =>
     count > 0 ? [t('campaignLog.supply', { supply: t(`supplies.${supply}`), count })] : [],
   );
   const unspentXp = member && member.xpEarned - member.xpSpent;
+  // A fallen member carries nothing any more, so only a living one's supplies change.
+  const correctable = (field: ColumnField) =>
+    member && onCorrect && (field !== 'supplies' || member.fate === 'alive') ? member : undefined;
+  const bubbled = open && correctable(open.field);
+  /** `shown` as the button that opens `field`'s bubble, where the column can be corrected. */
+  const opener = (field: ColumnField, value: string | number, shown: ReactNode) => {
+    const of = correctable(field);
+    if (!of) return shown;
+    const name = t('adjustLog.title', { name: of.name, field: t(`adjustLog.${field}`) });
+    return (
+      <button
+        type="button"
+        aria-label={t('header.counterValue', { name, value })}
+        onClick={(event) => setOpen({ field, anchor: event.currentTarget })}
+      >
+        {shown}
+      </button>
+    );
+  };
   return (
     <li data-seat={member ? undefined : 'empty'}>
       <dl>
         <dt>{t('campaignLog.investigator')}</dt>
         <dd>
           {member?.name}
-          {member && onAdjust && (
-            <button
-              type="button"
-              data-icon="rename"
-              aria-label={t('adjustLog.open', { name: member.name })}
-              title={t('adjustLog.open', { name: member.name })}
-              onClick={onAdjust}
-            />
-          )}
           {member && member.fate !== 'alive' && <em>{t(`campaignLog.fate.${member.fate}`)}</em>}
         </dd>
         <dt>{t('campaignLog.unspentXp')}</dt>
         <dd>
-          {member && (
-            <>
-              <data value={unspentXp}>{unspentXp}</data>
-              <small>
-                {t('campaignLog.xpTotals', { earned: member.xpEarned, spent: member.xpSpent })}
-              </small>
-            </>
-          )}
+          {member &&
+            opener(
+              'xp',
+              t('campaignLog.xpTotals', { earned: member.xpEarned, spent: member.xpSpent }),
+              <>
+                <data value={unspentXp}>{unspentXp}</data>
+                <small>
+                  {t('campaignLog.xpTotals', { earned: member.xpEarned, spent: member.xpSpent })}
+                </small>
+              </>,
+            )}
         </dd>
         <dt>{t('campaignLog.trauma')}</dt>
         <dd>
           <dl>
             <dt>{t('campaignLog.physical')}</dt>
             <dd>
-              {member && (
-                <Tally
-                  count={member.physicalTrauma}
-                  label={t('campaignLog.traumaCount', { count: member.physicalTrauma })}
-                />
-              )}
+              {member &&
+                opener(
+                  'physical',
+                  member.physicalTrauma,
+                  <Tally
+                    count={member.physicalTrauma}
+                    label={t('campaignLog.traumaCount', { count: member.physicalTrauma })}
+                  />,
+                )}
             </dd>
             <dt>{t('campaignLog.mental')}</dt>
             <dd>
-              {member && (
-                <Tally
-                  count={member.mentalTrauma}
-                  label={t('campaignLog.traumaCount', { count: member.mentalTrauma })}
-                />
-              )}
+              {member &&
+                opener(
+                  'mental',
+                  member.mentalTrauma,
+                  <Tally
+                    count={member.mentalTrauma}
+                    label={t('campaignLog.traumaCount', { count: member.mentalTrauma })}
+                  />,
+                )}
             </dd>
           </dl>
         </dd>
@@ -306,10 +306,27 @@ export function InvestigatorColumn({
         {supplies.length > 0 && (
           <>
             <dt>{t('campaignLog.supplies')}</dt>
-            <dd>{carried.join(', ')}</dd>
+            <dd>
+              {opener(
+                'supplies',
+                carried.join(', ') || t('campaignLog.noSupplies'),
+                carried.join(', '),
+              )}
+            </dd>
           </>
         )}
       </dl>
+      {open && bubbled && onCorrect && (
+        <ColumnBubble
+          member={bubbled}
+          field={open.field}
+          supplies={supplies}
+          anchor={open.anchor}
+          busy={busy}
+          onCorrect={onCorrect}
+          onClose={() => setOpen(undefined)}
+        />
+      )}
     </li>
   );
 }
