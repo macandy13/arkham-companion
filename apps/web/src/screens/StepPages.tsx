@@ -22,7 +22,7 @@ type StepPage =
   | { readonly kind: 'drawn'; readonly cards: readonly DrawnCard[] }
   | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] };
 
-/** How a page shows in the row of pips over the kicker: a card's outline for a card drawn, else a dot. */
+/** How a page shows in the row of pips over the kicker: a card's outline for the cards drawn, else a dot. */
 const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
   changes: 'page',
   drawn: 'card',
@@ -37,8 +37,8 @@ const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
  * Undo on every page takes back the whole step, as one undo group is one step.
  *
  * The pages are what the game did by itself (`automaticChanges`, ticked rows "Done by the app",
- * worked out from the log, so only a step played while the screen is open shows them), the
- * encounter cards drawn and the jobs at the table (the last step's notices, `OpenGame.notices`,
+ * worked out from the log, so only a step played while the screen is open shows them), the jobs
+ * at the table and the encounter cards drawn (the last step's notices, `OpenGame.notices`,
  * which the store keeps across a reload until Done dismisses them). It opens over a decision the
  * same step raised, as what happened came before the game stopped to ask.
  */
@@ -89,7 +89,8 @@ export function StepPages({
   toldElsewhere?: boolean;
   /**
    * Whether the players pick a place on the map (Put into play on a drawn card): the dialog steps
-   * aside, since a modal page would keep the map out of reach, and comes back on the same page.
+   * aside, since a modal page would keep the map out of reach. A pick called off brings it back on
+   * the same page; a pick made is a step of its own, which tells its own pages.
    */
   picking?: boolean;
 }) {
@@ -98,8 +99,10 @@ export function StepPages({
   const changes = toldElsewhere ? undefined : shownChanges;
   const pages: StepPage[] = [
     ...(changes ? [{ kind: 'changes', changes } as const] : []),
-    ...(drawn.length > 0 ? [{ kind: 'drawn', cards: drawn } as const] : []),
+    // The drawn cards last: Put into play on one plays a step of its own, which replaces this
+    // step's notices, so a page after it would be lost unread.
     ...(skipped.length > 0 ? [{ kind: 'tasks', effects: skipped } as const] : []),
+    ...(drawn.length > 0 ? [{ kind: 'drawn', cards: drawn } as const] : []),
   ];
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
     told,

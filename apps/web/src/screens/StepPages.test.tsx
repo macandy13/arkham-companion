@@ -284,7 +284,7 @@ describe('StepPages', () => {
       { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
     ];
 
-    it('shows one page each, in order, with a pip per page: a card for the card drawn', () => {
+    it('shows one page each, in order, with a pip per page: a card for the cards drawn, last', () => {
       const table = upkeepWithCryptChill();
       const { rerender } = render(pagesFor(table));
 
@@ -294,8 +294,8 @@ describe('StepPages', () => {
       const pips = screen.getByRole('list', { name: 'Page 1 of 3' });
       expect([...pips.children].map((pip) => pip.getAttribute('data-pip'))).toEqual([
         'page',
-        'card',
         'page',
+        'card',
       ]);
       expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
     });
@@ -315,25 +315,26 @@ describe('StepPages', () => {
       rerender(pagesFor(table, props()));
 
       fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      const tasksPage = screen.getByRole('dialog', { name: 'At the table' });
+      expect(tasksPage.querySelector('hgroup > p')?.textContent).toBe('Upkeep phase');
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
       const drawnPage = screen.getByRole('dialog', { name: 'Encounter cards drawn' });
       expect(
         within(drawnPage).getByText('Crypt Chill for Roland Banks: discard pile'),
       ).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-      const tasksPage = screen.getByRole('dialog', { name: 'At the table' });
-      expect(tasksPage.querySelector('hgroup > p')?.textContent).toBe('Upkeep phase');
       fireEvent.click(screen.getByRole('button', { name: 'Done' }));
 
       expect(onDismissDrawn).toHaveBeenCalledOnce();
       expect(onDismissTasks).toHaveBeenCalledOnce();
     });
 
-    it('steps aside while the players pick a place on the map, then comes back on its page', () => {
+    it('steps aside while the players pick a place on the map, and comes back if they call it off', () => {
       const table = upkeepWithCryptChill();
       const props = { drawn: cryptChillDrawn(table), skipped: rolandsUpkeep };
       const { rerender } = render(pagesFor(table, props));
       table.nextPhase();
       rerender(pagesFor(table, props));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
       fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
       rerender(pagesFor(table, { ...props, picking: true }));

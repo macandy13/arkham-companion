@@ -14,7 +14,7 @@
   margin-top: var(--space-4);
 }
 
-/* Where the page stands among the step's pages: a dot per page, a card's outline per card drawn. */
+/* Where the page stands among the step's pages: a dot per page, a card's outline for the drawn cards' page. */
 #board dialog[data-dialog='step'] > ol[data-part='pips'] {
   display: flex;
   justify-content: center;
