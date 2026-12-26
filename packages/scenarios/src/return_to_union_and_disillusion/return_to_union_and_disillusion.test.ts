@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   cardDbWith,
+  cardCode,
   cardStats,
   emptyState,
   execute,
   nextToDeck,
   scenario,
-  zoneKey,
   type CampaignInvestigator,
   type CampaignLog,
   type CardCode,
@@ -15,11 +15,11 @@ import {
   type ProposedChange,
   type ResolutionId,
   type ScenarioContext,
-  type Zone,
 } from '@arkham/engine';
 import {
   answer,
   campaignMember,
+  codesIn,
   investigators,
   investigatorSeats,
   makeCampaignLog,
@@ -34,6 +34,8 @@ import {
   UNION_AND_DISILLUSION_CODES,
   UNION_AND_DISILLUSION_RESOLUTIONS,
   UNION_AND_DISILLUSION_SETS,
+  UNVISITED_ISLE_MAP,
+  UNVISITED_ISLES,
 } from '../union_and_disillusion/cards';
 import {
   RETURN_TO_UNION_AND_DISILLUSION_CODES,
@@ -54,21 +56,16 @@ const sidedWithTheLodge = { [CIRCLE_STORY.sidedWithTheLodge]: yes };
 const sidedWithTheCoven = { [CIRCLE_STORY.sidedWithTheCoven]: yes };
 const erynnJoined = { [CIRCLE_STORY.erynnJoinedTheInvestigators]: yes };
 
-/** Card codes in `zone`, top first. */
-function codesIn(state: GameState, zone: Zone): CardCode[] {
-  return (state.order[zoneKey(zone)] ?? []).map((id) => state.cards[id]!.code);
-}
-
 /**
- * A campaign game of Return to Union and Disillusion for two investigators, from a log with
+ * A campaign game of Return to Union and Disillusion for `players` investigators, from a log with
  * `story`, past the setup's missing persons step.
  */
-function started(story: CampaignLog['story']): GameState {
+function started(story: CampaignLog['story'], players: number): GameState {
   const setup = scenario.compileSetup(ctx, {
     seed: 1,
-    investigators: investigatorSeats(2),
+    investigators: investigatorSeats(players),
     campaign: makeCampaignLog({
-      investigators: investigators(2).map(({ code, name, health, sanity }) =>
+      investigators: investigators(players).map(({ code, name, health, sanity }) =>
         campaignMember(code, name, health, sanity),
       ),
       story,
@@ -103,15 +100,17 @@ describe('Return to Union and Disillusion setup', () => {
       act4: codes.theBrokenRite,
     },
   ])('plays act 3 $act3 and act 4 $act4 when the investigators $log', ({ story, act3, act4 }) => {
-    const acts = codesIn(started(story), { kind: 'actDeck' });
+    const acts = codesIn(started(story, 2), { kind: 'actDeck' });
 
     expect(acts.slice(-2)).toEqual([act3, act4]);
   });
 
   it('builds the encounter deck with the new sets and the two Brazier Enchantments instead of Inexorable Fate, the Realm of Death, Ancient Evils and Chilling Cold', () => {
-    const state = started(sidedWithTheLodge);
+    const state = started(sidedWithTheLodge, 2);
     const deck = codesIn(state, { kind: 'encounterDeck' });
-    const setsInDeck = new Set(deck.map((code) => cardStats(ctx.cards, code).encounterCode));
+    const setsInDeck = new Set(
+      deck.map((code) => cardStats(ctx.cards, cardCode(code)).encounterCode),
+    );
     const replaced = [
       UNION_AND_DISILLUSION_SETS.inexorableFate,
       UNION_AND_DISILLUSION_SETS.realmOfDeath,
@@ -130,34 +129,59 @@ describe('Return to Union and Disillusion setup', () => {
   });
 
   it('puts the scenario card next to the agenda deck as the reminder of its Watcher’s Grasp rule', () => {
-    const state = started(sidedWithTheLodge);
+    const state = started(sidedWithTheLodge, 2);
 
     expect(codesIn(state, nextToDeck('agenda'))).toEqual([returnTo.scenarioCard]);
   });
 });
 
 describe("Return to Union and Disillusion's new act 3", () => {
-  it('reveals The Geist-Trap and spawns Anette Mason there with 2 damage per investigator when Beyond the Mist (v. V) advances', () => {
-    const initial = started({ ...sidedWithTheLodge, ...erynnJoined });
+  /**
+   * A game of `players` investigators whom Erynn joined on the Lodge's side, past Fated Souls, in
+   * which the first investigator went to an Unvisited Isle in play before act 3 (v. V) advances.
+   */
+  function advancedFromAnIsle(players: number): GameState {
+    const initial = started({ ...sidedWithTheLodge, ...erynnJoined }, players);
     const watcher = onlyCopyOf(initial, codes.theSpectralWatcher);
-    const state = runFrom(ctx, initial, [
+    const isle = UNVISITED_ISLES.find((code) =>
+      codesIn(initial, { kind: 'location', mapId: UNVISITED_ISLE_MAP }).includes(code),
+    )!;
+    return runFrom(ctx, initial, [
       { type: 'Advance', deck: 'act', to: onlyCopyOf(initial, codes.fatedSouls) },
       { type: 'Advance', deck: 'act' },
       answer(`engage:${watcher}`, initial.investigators[0]!.id),
+      {
+        type: 'MoveInvestigator',
+        investigatorId: initial.investigators[0]!.id,
+        to: onlyCopyOf(initial, isle),
+        ignoreConnections: true,
+      },
       { type: 'Advance', deck: 'act' },
     ]).state;
-    const anette = state.cards[onlyCopyOf(state, codes.anetteMason)]!;
+  }
 
-    expect([
-      state.cards[onlyCopyOf(state, codes.theGeistTrap)]!.faceUp,
-      anette.zone,
-      anette.tokens.damage,
-    ]).toEqual([
-      true,
-      { kind: 'atLocation', locationId: onlyCopyOf(state, codes.theGeistTrap) },
-      4,
-    ]);
+  it('reveals The Geist-Trap and moves the investigator at an Unvisited Isle there when Beyond the Mist (v. V) advances', () => {
+    const state = advancedFromAnIsle(2);
+    const trap = onlyCopyOf(state, codes.theGeistTrap);
+
+    expect([state.cards[trap]!.faceUp, state.investigators[0]!.locationId]).toEqual([true, trap]);
   });
+
+  it.each<{ players: number; damage: number }>([
+    { players: 2, damage: 4 },
+    { players: 3, damage: 6 },
+  ])(
+    'spawns Anette Mason at The Geist-Trap, engaged with the investigator moved there, with $damage damage for $players investigators when Beyond the Mist (v. V) advances',
+    ({ players, damage }) => {
+      const state = advancedFromAnIsle(players);
+      const anette = state.cards[onlyCopyOf(state, codes.anetteMason)]!;
+
+      expect([anette.zone, anette.tokens.damage]).toEqual([
+        { kind: 'engaged', investigatorId: state.investigators[0]!.id },
+        damage,
+      ]);
+    },
+  );
 });
 
 describe('Return to Union and Disillusion resolutions', () => {
@@ -289,7 +313,7 @@ describe('Return to Union and Disillusion resolutions', () => {
       records: [CIRCLE_STORY.anetteMasonIsPossessedByEvil],
     },
   ])('Resolution $resolution, chosen by hand, records $records', ({ resolution, records }) => {
-    const ended = runFrom(ctx, started({}), [
+    const ended = runFrom(ctx, started({}, 2), [
       { type: 'EndScenario', resolution: UNION_AND_DISILLUSION_RESOLUTIONS.brokenRite },
     ]).state;
     const changes = campaign.proposeResolution(ctx, ended, returnToUnionAndDisillusionResolutions, {
