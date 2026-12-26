@@ -344,7 +344,8 @@ export interface RemoveEmptySpace {
  * and each enemy there discarded with the other cards ("Each investigator at that location is
  * defeated. Each enemy and asset at that location is discarded", The Essex County Express). With
  * `victory`, a cleared location (`isCleared`) goes to the victory display instead ("or place it
- * in the victory display if it has Victory X and no clues on it"). Produces the investigators'
+ * in the victory display if it has Victory X and no clues on it"; like the scenario's end, `isCleared`
+ * also counts Vengeance, which no location removed this way prints). Produces the investigators'
  * moves or defeats, a `CardMoved` per card there, the location's `CardMoved` with what leaving
  * play brings, then any engagement.
  */

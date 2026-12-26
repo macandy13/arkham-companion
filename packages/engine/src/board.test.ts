@@ -426,7 +426,7 @@ describe('RemoveLocation', () => {
     const parlorCarCard = blankLocation('parlor_car', { victory: 1 });
     const removeLastCar: Command = { type: 'RemoveLocation', locationId: lastCar };
 
-    it('defeats alice in the last car and discards the rat engaged with her, leaving bob in the next car', () => {
+    it('defeats alice in the last car by the card and discards the rat engaged with her, leaving bob in the next car', () => {
       const { context, state } = newGame()
         .withLocation(lastCar, blankLocation('car'), { revealed: true })
         .withLocation(nextCar, blankLocation('next'), { revealed: true })
@@ -437,10 +437,12 @@ describe('RemoveLocation', () => {
 
       const after = stateAfter(context, state, removeLastCar);
 
-      expect(after.investigators.map(({ id, status }) => ({ id, status }))).toEqual([
-        { id: alice, status: 'defeated' },
-        { id: bob, status: 'active' },
-      ]);
+      expect(after.investigators.map(({ id, status, defeat }) => ({ id, status, defeat }))).toEqual(
+        [
+          { id: alice, status: 'defeated', defeat: { cause: 'cardEffect' } },
+          { id: bob, status: 'active', defeat: undefined },
+        ],
+      );
       expect(after.cards[rat]?.zone).toEqual({ kind: 'encounterDiscard' });
       expect(after.cards[lastCar]?.zone).toEqual({ kind: 'outOfGame' });
     });
