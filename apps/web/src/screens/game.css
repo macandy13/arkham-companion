@@ -803,11 +803,16 @@
   white-space: nowrap;
 }
 
-/* The phase track: every phase of the round on one rule, the current one named in the accent. */
+/*
+ * The phase track: every phase of the round on one rule, the current one named larger and in the
+ * accent, so a glance finds it while the other phases stay small beside it. Their rules line up at
+ * the foot, whatever the size of the names over them.
+ */
 #status > ol {
   display: flex;
   flex: 1;
   justify-content: center;
+  align-items: end;
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -823,6 +828,8 @@
 
 #status > ol > li[aria-current] {
   color: var(--color-text);
+  font-family: var(--font-family-print);
+  font-size: var(--font-size-subtitle);
   border-block-end: var(--focus-ring-width) solid var(--color-accent);
 }
 
@@ -1271,7 +1278,15 @@
     mask-image: url('../map/icons/expand.svg');
   }
 
-  /* The track names only the current phase, so the row keeps its buttons on one line. */
+  /*
+   * The track names only the current phase, so the row keeps its buttons on one line; with no
+   * other phase beside it to stand out from, it keeps the small print and leaves the room to them.
+   */
+  #board > #status > ol > li[aria-current] {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
   #board > #status > ol > li:not([aria-current]) {
     position: absolute;
     width: var(--hidden-size);
