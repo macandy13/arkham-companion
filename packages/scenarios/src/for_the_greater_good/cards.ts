@@ -140,6 +140,8 @@ const schemes = {
   byHand: true,
   // No Scheme's text attaches it or puts it into a threat area.
   usualPlaces: { threatArea: false, location: false },
+  // Only Beneath the Lodge's revelation tests a skill.
+  revelationTests: [],
 } as const;
 const silverTwilight = ['Humanoid', 'Cultist', 'Silver Twilight'];
 
@@ -525,7 +527,12 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
   }),
   build.treachery({ ...schemes, code: '05223', name: 'Call to Order' }),
   build.treachery({ ...schemes, code: '05224', name: 'Expulsion' }),
-  build.treachery({ ...schemes, code: '05225', name: 'Beneath the Lodge' }),
+  build.treachery({
+    ...schemes,
+    code: '05225',
+    name: 'Beneath the Lodge',
+    revelationTests: [{ skill: 'intellect', difficulty: 3 }],
+  }),
   build.treachery({
     ...schemes,
     code: '05226',

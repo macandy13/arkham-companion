@@ -320,6 +320,7 @@ export const blackThroneOwnCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 4 }],
   }),
   build.treachery({
     code: '05343',
@@ -329,6 +330,7 @@ export const blackThroneOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'peril' }],
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   build.treachery({
     code: '05344',
@@ -337,6 +339,7 @@ export const blackThroneOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'willpower', difficulty: 1 }],
   }),
   build.treachery({
     code: '05345',
@@ -345,6 +348,7 @@ export const blackThroneOwnCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   {
     // Azathoth prints no fight, evade or health: it is immune to investigator actions and cannot

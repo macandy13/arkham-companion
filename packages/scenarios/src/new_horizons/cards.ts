@@ -393,6 +393,7 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
     quantity: 4,
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   // The story assets Resolution 5 hands out, so the proposal and the log name them; nothing puts
   // them into play yet.
@@ -419,6 +420,7 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'intellect', difficulty: 3 }],
   }),
   setBuilders(sets.sanguineSecrets).enemy({
     code: '13112',
@@ -450,6 +452,7 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [],
   }),
   setBuilders(sets.stalked).treachery({
     code: '13115',
@@ -458,6 +461,7 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
     quantity: 2,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
+    revelationTests: [{ skill: 'agility', difficulty: 3 }],
   }),
   setBuilders(sets.stalked).treachery({
     code: '13116',
@@ -466,6 +470,7 @@ export const newHorizonsCardDefs: readonly CardStats[] = [
     quantity: 3,
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
   }),
   ...childrenOfBloodCardDefs,
   ...smokeAndMirrorsCardDefs.filter((card) => card.encounterCode === sets.flyingTerrors),
