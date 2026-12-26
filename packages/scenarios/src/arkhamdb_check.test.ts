@@ -131,7 +131,7 @@ interface PrintedStats {
   keywords: string[];
   /**
    * Where a treachery done by hand usually goes (`CardStats.usualPlaces`), entered on every one and
-   * read from ArkhamDB's text by `entersThreatArea` and `attachesToLocation`.
+   * read from ArkhamDB's text by `offersThreatArea` and `attachesToLocation`.
    */
   usualPlaces?: UsualPlaces;
   /** The pictures' paths on arkhamdb.com, which the app fetches at runtime (`CardStats.imageSrc`). */
@@ -261,10 +261,7 @@ function arkhamDbStats(def: CardDef, byHand: boolean): PrintedStats {
       .filter(({ name }) => name !== 'elite')
       .map(keywordLine)
       .sort(),
-    usualPlaces:
-      byHand && def.typeCode === 'treachery'
-        ? { threatArea: def.entersThreatArea, location: def.attachesToLocation }
-        : undefined,
+    usualPlaces: byHand && def.typeCode === 'treachery' ? def.usualPlaces : undefined,
     imageSrc: def.imageSrc,
     backImageSrc: def.backImageSrc,
   };

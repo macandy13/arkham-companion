@@ -366,7 +366,7 @@ export interface CardStats {
   byHand?: true;
   /**
    * Where a drawn treachery the game runs no rules of (`byHand`) usually goes, read from its
-   * printed text when it is entered (carddata's `entersThreatArea`, `attachesToLocation`, held to
+   * printed text when it is entered (carddata's `offersThreatArea`, `attachesToLocation`, held to
    * ArkhamDB by the scenarios' check): its by-hand page offers each place as one tap.
    */
   usualPlaces?: UsualPlaces;

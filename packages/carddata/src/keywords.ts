@@ -51,9 +51,11 @@ const ADD_WORD = /\badds?\b/i;
 const INDEFINITE_OBJECT = /^\s+an?\s/i;
 // Global so that `lastIndex` makes the search start after the put/place word
 // while `\b` still sees the characters before it.
-// "any investigator's" for a card that may go to another's threat area (Psychopomp's Song).
-const THREAT_AREA_PHRASE = /\bin (?:your|any investigator's) threat area\b/gi;
-const TO_THREAT_AREA_PHRASE = /\bto (?:your|any investigator's) threat area\b/gi;
+const THREAT_AREA_PHRASE = /\bin your threat area\b/gi;
+const TO_THREAT_AREA_PHRASE = /\bto your threat area\b/gi;
+// "any investigator's" for a card the players may give to another's threat area (Psychopomp's Song).
+const ANY_THREAT_AREA_PHRASE = /\bin (?:your|any investigator's) threat area\b/gi;
+const TO_ANY_THREAT_AREA_PHRASE = /\bto (?:your|any investigator's) threat area\b/gi;
 const ATTACH_WORD = /\battach(?:es)?\b/i;
 const TO_WORD = /\bto\b/gi;
 // Where the attach's target ends: "Attach X to your location and test [agility] (3)."
@@ -79,16 +81,34 @@ export function parseKeywords(text: string | undefined, traits: readonly string[
 }
 
 /**
- * Whether the text puts the card into an investigator's threat area, so that
+ * Whether the text puts the card into its drawer's threat area, so that
  * a drawn treachery stays in play instead of being discarded. A heuristic on
- * "put/place … in your threat area" and "add … to your threat area" (Haunted, a weakness); revelation text is free-form, and a
- * wrong guess is fixed by moving the card by hand.
+ * "put/place … in your threat area" and "add … to your threat area" (Haunted, a weakness), but
+ * not "put a set-aside … in your threat area", which puts another card there; revelation text is
+ * free-form, and a wrong guess is fixed by moving the card by hand.
  */
 export function entersThreatArea(text: string | undefined): boolean {
+  return sentencesOf(text).some((sentence) =>
+    putsIntoThreatArea(sentence, THREAT_AREA_PHRASE, TO_THREAT_AREA_PHRASE),
+  );
+}
+
+/**
+ * Like `entersThreatArea`, but also for "any investigator's threat area" (Psychopomp's Song): a
+ * place the by-hand page offers (`CardStats.usualPlaces`), which the players may change to
+ * another investigator's, but never one the game picks for them.
+ */
+export function offersThreatArea(text: string | undefined): boolean {
+  return sentencesOf(text).some((sentence) =>
+    putsIntoThreatArea(sentence, ANY_THREAT_AREA_PHRASE, TO_ANY_THREAT_AREA_PHRASE),
+  );
+}
+
+/** The text's sentences, without markup, across its lines. */
+function sentencesOf(text: string | undefined): string[] {
   return plainLines(text ?? '')
     .join(' ')
-    .split('.')
-    .some(putsIntoThreatArea);
+    .split('.');
 }
 
 /**
@@ -99,31 +119,28 @@ export function entersThreatArea(text: string | undefined): boolean {
  * ("attach X to Oceiros Marsh"), which the players attach by Move to….
  */
 export function attachesToLocation(text: string | undefined): boolean {
-  return plainLines(text ?? '')
-    .join(' ')
-    .split('.')
-    .some((sentence) => {
-      const attach = ATTACH_WORD.exec(sentence);
-      if (!attach) return false;
-      TO_WORD.lastIndex = attach.index + attach[0].length;
-      const to = TO_WORD.exec(sentence);
-      if (!to) return false;
-      const target = sentence.slice(to.index + to[0].length);
-      const end = TARGET_END.exec(target);
-      return LOCATION_WORD.test(end ? target.slice(0, end.index) : target);
-    });
+  return sentencesOf(text).some((sentence) => {
+    const attach = ATTACH_WORD.exec(sentence);
+    if (!attach) return false;
+    TO_WORD.lastIndex = attach.index + attach[0].length;
+    const to = TO_WORD.exec(sentence);
+    if (!to) return false;
+    const target = sentence.slice(to.index + to[0].length);
+    const end = TARGET_END.exec(target);
+    return LOCATION_WORD.test(end ? target.slice(0, end.index) : target);
+  });
 }
 
 /**
- * Whether one sentence has "in your threat area" after a put/place word, or
- * "to your threat area" after "add". Sentence-wise and by two plain searches instead of one regex with a gap
- * (`put … [^.]* … in your threat area`), which backtracks quadratically on
- * text with many put/place words.
+ * Whether one sentence has `inPhrase` ("in your threat area") after a put/place word whose object
+ * is the card itself, or `toPhrase` ("to your threat area") after "add". Sentence-wise and by two
+ * plain searches instead of one regex with a gap (`put … [^.]* … in your threat area`), which
+ * backtracks quadratically on text with many put/place words.
  */
-function putsIntoThreatArea(sentence: string): boolean {
+function putsIntoThreatArea(sentence: string, inPhrase: RegExp, toPhrase: RegExp): boolean {
   return (
-    (followedBy(sentence, PUT_WORD, THREAT_AREA_PHRASE) && !putsAnotherCard(sentence)) ||
-    followedBy(sentence, ADD_WORD, TO_THREAT_AREA_PHRASE)
+    (followedBy(sentence, PUT_WORD, inPhrase) && !putsAnotherCard(sentence)) ||
+    followedBy(sentence, ADD_WORD, toPhrase)
   );
 }
 

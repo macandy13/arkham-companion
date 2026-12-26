@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { normaliseCard } from './schema';
-import { attachesToLocation, entersThreatArea, parseKeywords } from './keywords';
+import { attachesToLocation, entersThreatArea, offersThreatArea, parseKeywords } from './keywords';
 
 // Hand-written fake texts in ArkhamDB's markup – never real card text.
 describe('parseKeywords', () => {
@@ -241,9 +241,13 @@ describe('entersThreatArea for another card', () => {
   });
 });
 
-describe('entersThreatArea for any investigator', () => {
-  it("is true when the text adds the card to any investigator's threat area", () => {
-    expect(entersThreatArea("Revelation - Add Fake to any investigator's threat area.")).toBe(true);
+describe('offersThreatArea', () => {
+  it.each([
+    ["Revelation - Add Fake to any investigator's threat area.", true, false],
+    ['Revelation - Put Fake into play in your threat area.', true, true],
+    ['Revelation - Put a set-aside Fake weakness into play in your threat area.', false, false],
+  ])('reads %j as offered %s, entered by itself %s', (text, offered, entered) => {
+    expect([offersThreatArea(text), entersThreatArea(text)]).toEqual([offered, entered]);
   });
 });
 
