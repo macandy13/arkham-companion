@@ -428,6 +428,9 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
 
     expect(after.cards[after.act.current!]?.code).toBe(codes.theChamberOfTheBeast);
     expect(after.cards[onlyCopyOf(after, codes.silasBishop)]?.zone.kind).toBe('setAside');
+    expect(locationsInPlay(after).map((id) => after.cards[id]?.faceUp)).toEqual(
+      locationsInPlay(state).map((id) => state.cards[id]?.faceUp),
+    );
   });
 
   it('moves the 2 clues the seeker holds to The Hidden Chamber too as act 1 advances', () => {
@@ -665,6 +668,35 @@ describe('Blood on the Altar resolutions', () => {
       const proposal = campaign.askResolution(ctx, ended, bloodOnTheAltarResolutions, outcome, []);
 
       expect(proposal?.kind === 'question').toBe(asked);
+    },
+  );
+
+  it.each([
+    {
+      ending: 'Resolution 1',
+      outcome: { kind: 'resolution', id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.killedSilas } as const,
+    },
+    {
+      ending: 'Resolution 2',
+      outcome: { kind: 'resolution', id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.restoredSilas } as const,
+    },
+    {
+      ending: 'Resolution 3',
+      outcome: { kind: 'resolution', id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.banishedSilas } as const,
+    },
+    { ending: 'no resolution', outcome: { kind: 'noResolution' } as const },
+  ])(
+    'tells the players to take the sacrificed out of every deck for good after $ending',
+    ({ outcome }) => {
+      const ended: GameState = { ...started(), meta: { ...started().meta, ended: true } };
+
+      const proposal = campaign.askResolution(ctx, ended, bloodOnTheAltarResolutions, outcome, []);
+
+      const byHand = proposal?.kind === 'changes' ? proposal.changes : [];
+      expect(byHand).toContainEqual({
+        kind: 'byHand',
+        textKey: 'scenario.bloodOnTheAltar.resolution.removeTheSacrificed',
+      });
     },
   );
 

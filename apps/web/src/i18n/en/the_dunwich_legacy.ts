@@ -75,7 +75,7 @@ export const theDunwichLegacyTexts = {
       },
       resolution: {
         removeTheSacrificed:
-          "Remove each card recorded under Sacrificed to Yog-Sothoth from every investigator's deck, and record any unique ally of yours that was underneath the agenda deck too.",
+          "Remove each card recorded under Sacrificed to Yog-Sothoth from every investigator's deck: no deck may include them for the rest of the campaign. Record any unique ally of yours that was underneath the agenda deck too.",
         necronomicon: {
           question:
             'Did a defeated investigator have The Necronomicon (Olaus Wormius Translation) in their deck?',
@@ -100,6 +100,7 @@ export const theDunwichLegacyTexts = {
     theDunwichLegacy: {
       interludes: {
         'dunwich-prologue': 'Prologue',
+        'the-survivors': 'The Survivors',
         'armitages-fate': "Armitage's Fate",
       },
       prologue: {
@@ -129,6 +130,10 @@ export const theDunwichLegacyTexts = {
       restoredSilasBishop: { yes: 'You restored Silas Bishop.' },
       banishedSilasBishop: { yes: 'You banished Silas Bishop.' },
       henryArmitageSurvived: { yes: 'Dr. Henry Armitage survived The Dunwich Legacy.' },
+      warrenRiceSurvived: { yes: 'Professor Warren Rice survived The Dunwich Legacy.' },
+      francisMorganSurvived: { yes: 'Dr. Francis Morgan survived The Dunwich Legacy.' },
+      zebulonWhateleySurvived: { yes: 'Zebulon Whateley survived The Dunwich Legacy.' },
+      earlSawyerSurvived: { yes: 'Earl Sawyer survived The Dunwich Legacy.' },
       sacrificedToYogSothoth: 'Sacrificed to Yog-Sothoth',
     },
   },
