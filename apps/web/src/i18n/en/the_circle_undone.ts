@@ -24,6 +24,14 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
       },
     },
+    returnToTheWitchingHour: {
+      setup: {
+        devourerWoods:
+          'You may also set aside the four Arkham Woods of Return to the Devourer Below, if your collection includes them.',
+        withDevourerWoods: 'Set them aside as well.',
+        withoutDevourerWoods: 'Play without them.',
+      },
+    },
     atDeathsDoorstep: {
       setup: {
         missingPersons:
@@ -199,6 +207,7 @@ export const theCircleUndoneTexts = {
         yes: "The witches' spell was broken.",
         no: "The witches' spell was cast.",
       },
+      erynnWantsToMeet: { yes: 'Erynn wants to meet you.' },
       escapedTheSpectralRealm: { yes: 'The investigators escaped the spectral realm.' },
       learnedNothingOfTheLodgesSchemes: {
         yes: "The investigators learned nothing of the Lodge's schemes.",

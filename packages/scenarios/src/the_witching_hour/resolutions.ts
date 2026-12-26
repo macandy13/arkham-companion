@@ -6,10 +6,12 @@ import { WITCHING_HOUR_RESOLUTIONS } from './cards';
 const byHandKeyPrefix = 'scenario.theWitchingHour.resolution';
 
 /** The mementos' names as the campaign log lists them under "Mementos Discovered". */
-const MEMENTOS = {
+export const MEMENTOS = {
   mesmerizingFlute: 'Mesmerizing Flute',
   ritualComponents: 'Ritual Components',
   scrapOfTornShadow: 'Scrap of Torn Shadow',
+  /** Found in Return to The Witching Hour's R5 only. */
+  strangeIncantation: 'Strange Incantation',
 } as const;
 
 /**
@@ -26,13 +28,24 @@ const spellBroken: ResolutionStep = {
   key: CIRCLE_STORY.witchesSpellWasBroken,
   value: { kind: 'flag', value: true },
 };
-const spellCast: ResolutionStep = {
+/** "The witches' spell was cast." (R3, R4, and Return to The Witching Hour's R5). */
+export const spellCast: ResolutionStep = {
   kind: 'record',
   key: CIRCLE_STORY.witchesSpellWasBroken,
   value: { kind: 'flag', value: false },
 };
-const victoryXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
-const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.upgradeDecks` };
+/** Each investigator earns the experience of the victory display. */
+export const victoryXp: ResolutionStep = {
+  kind: 'awardXp',
+  to: 'each',
+  amount: 0,
+  victoryDisplay: true,
+};
+/** The deck upgrades every resolution ends with, done at the table. */
+export const upgradeDecks: ResolutionStep = {
+  kind: 'byHand',
+  textKey: `${byHandKeyPrefix}.upgradeDecks`,
+};
 
 /**
  * The Witching Hour's resolutions in the campaign guide's order of steps. R1 (Anette Mason
