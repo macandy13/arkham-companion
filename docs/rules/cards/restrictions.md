@@ -65,13 +65,13 @@ Each ruling below says what the card refuses, whom it binds and what still happe
     Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › when Alice moves in from the study, engaged with the ghoul › $name`](../../../packages/engine/src/player_cards.test.ts#L311)
     Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › when Alice moves in from the study, engaged with the ghoul › has the ghoul left behind engage Bob, still at the study`](../../../packages/engine/src/player_cards.test.ts#L319)
     - When the location they leave is removed from play (`RemoveLocation`), a non-Elite enemy can stay neither there nor move in, so it is discarded (our ruling; see "Being at no location" in spawn-and-engagement); an Elite one comes along engaged.
-      Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › moves alice to the hall and discards the rat engaged with her, as it has nowhere to go`](../../../packages/engine/src/board.test.ts#L428)
-      Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › moves alice to the hall with the elite_rat engaged with her, as it keeps out only non-Elite enemies`](../../../packages/engine/src/board.test.ts#L470)
+      Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › moves alice to the hall and discards the rat engaged with her, as it has nowhere to go`](../../../packages/engine/src/board.test.ts#L505)
+      Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › moves alice to the hall with the elite_rat engaged with her, as it keeps out only non-Elite enemies`](../../../packages/engine/src/board.test.ts#L547)
   - It is discarded when any investigator leaves the location (its Forced text), and with the location if it leaves play (RR "Attach To").
     Test: [`packages/engine/src/player_cards.test.ts › AttachPlayerCard › leaves play with its host`](../../../packages/engine/src/player_cards.test.ts#L133)
 - Handcuffs ("If the attached enemy is non-Elite, it cannot ready and doom cannot be placed on it") keeps a non-Elite enemy exhausted through the upkeep phase and any card effect that readies it, and no doom goes on it; an Elite enemy is not held ([Handcuffs FAQ](https://arkhamdb.com/card/04265)):
-  Test: [`packages/engine/src/enemy_attachments.test.ts › Handcuffs on an exhausted enemy at the hall › $name`](../../../packages/engine/src/enemy_attachments.test.ts#L69)
-  Test: [`packages/engine/src/enemy_attachments.test.ts › Handcuffs on an exhausted enemy at the hall › keeps doom off it`](../../../packages/engine/src/enemy_attachments.test.ts#L80)
+  Test: [`packages/engine/src/enemy_attachments.test.ts › Handcuffs on an exhausted enemy at the hall › $name`](../../../packages/engine/src/enemy_attachments.test.ts#L71)
+  Test: [`packages/engine/src/enemy_attachments.test.ts › Handcuffs on an exhausted enemy at the hall › keeps doom off it`](../../../packages/engine/src/enemy_attachments.test.ts#L82)
   - Flipping clues to their doom side is not placing doom.
   - Effects that don't ready the enemy still work on it: Dance of the Yellow King still moves it, engages it and has it attack.
 - A Gathering and A Ritual ("Each enemy at a location with a copy of Fire! attached cannot be damaged") deal no damage to an enemy at a burning location while either is the current agenda:
@@ -98,12 +98,12 @@ Each ruling below says what the card refuses, whom it binds and what still happe
     Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot take more than 1 damage from each attack › deals the ghoul in the clearing all 2 damage of a card effect, which is no attack`](../../../packages/engine/src/enemy_damage_restrictions.test.ts#L137)
   - A failed fight's damage to another investigator engaged with the enemy is not the enemy's to take, so it is not capped either.
 - Hiding Spot ("Each non-Elite enemy at attached location gains aloof") makes each non-Elite enemy at its location aloof ([Hiding Spot FAQ](https://arkhamdb.com/card/03038), RR "Aloof", "Gains"):
-  Test: [`packages/engine/src/enemy_attachments.test.ts › Hiding Spot at the hall, where Alice is › $name`](../../../packages/engine/src/enemy_attachments.test.ts#L117)
+  Test: [`packages/engine/src/enemy_attachments.test.ts › Hiding Spot at the hall, where Alice is › $name`](../../../packages/engine/src/enemy_attachments.test.ts#L119)
   - It does not engage when it readies, spawns there or an investigator enters, and while unengaged it cannot be attacked.
-    Test: [`packages/engine/src/enemy_attachments.test.ts › Hiding Spot at the hall, where Alice is › keeps Alice from fighting the evaded, unengaged enemy`](../../../packages/engine/src/enemy_attachments.test.ts#L128)
+    Test: [`packages/engine/src/enemy_attachments.test.ts › Hiding Spot at the hall, where Alice is › keeps Alice from fighting the evaded, unengaged enemy`](../../../packages/engine/src/enemy_attachments.test.ts#L130)
   - An enemy already engaged stays engaged: aloof only stops engaging.
   - Once Hiding Spot leaves play, a ready enemy at the location engages an investigator there (RR "Enemy Engagement").
-    Test: [`packages/engine/src/enemy_attachments.test.ts › Hiding Spot at the hall, where Alice is › has a ready enemy engage Alice once Hiding Spot is discarded`](../../../packages/engine/src/enemy_attachments.test.ts#L149)
+    Test: [`packages/engine/src/enemy_attachments.test.ts › Hiding Spot at the hall, where Alice is › has a ready enemy engage Alice once Hiding Spot is discarded`](../../../packages/engine/src/enemy_attachments.test.ts#L151)
   - Its Forced discard ("at the end of the enemy phase, if a ready enemy is at attached location") is left to the players.
 - The Witching Hour's acts 1 and 2 ("You cannot enter locations in front of other investigators") refuse an investigator every move into a location in front of another investigator, the move action and a card effect alike, even where the two are connected (the scenario's "Lost and Separated").
   Test: [`packages/engine/src/in_front_of.test.ts › you cannot enter locations in front of other investigators (Lost in the Woods) › refuses Alice the move action into Bob’s house, connected to her place`](../../../packages/engine/src/in_front_of.test.ts#L149)

@@ -419,6 +419,85 @@ describe('RemoveLocation', () => {
     ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor });
   });
 
+  describe('with nowhere to move to, as The Essex County Express removes its train cars', () => {
+    const lastCar = instanceId('last_car');
+    const nextCar = instanceId('next_car');
+    /** Victory 1, so it scores once it has no clues left. */
+    const parlorCarCard = blankLocation('parlor_car', { victory: 1 });
+    const removeLastCar: Command = { type: 'RemoveLocation', locationId: lastCar };
+
+    it('defeats alice in the last car by the card and discards the rat engaged with her, leaving bob in the next car', () => {
+      const { context, state } = newGame()
+        .withLocation(lastCar, blankLocation('car'), { revealed: true })
+        .withLocation(nextCar, blankLocation('next'), { revealed: true })
+        .withInvestigator(alice, { locationId: lastCar })
+        .withInvestigator(bob, { locationId: nextCar })
+        .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+        .start();
+
+      const after = stateAfter(context, state, removeLastCar);
+
+      expect(after.investigators.map(({ id, status, defeat }) => ({ id, status, defeat }))).toEqual(
+        [
+          { id: alice, status: 'defeated', defeat: { cause: 'cardEffect' } },
+          { id: bob, status: 'active', defeat: undefined },
+        ],
+      );
+      expect(after.cards[rat]?.zone).toEqual({ kind: 'encounterDiscard' });
+      expect(after.cards[lastCar]?.zone).toEqual({ kind: 'outOfGame' });
+    });
+
+    it('discards the ghoul waiting in the empty last car instead of moving it', () => {
+      const { context, state } = newGame()
+        .withLocation(lastCar, blankLocation('car'), { revealed: true })
+        .withLocation(nextCar, blankLocation('next'), { revealed: true })
+        .withInvestigator(alice, { locationId: nextCar })
+        .withCard(ghoul, ghoulCard, atLocation(lastCar))
+        .start();
+
+      const after = stateAfter(context, state, removeLastCar);
+
+      expect(after.cards[ghoul]?.zone).toEqual({ kind: 'encounterDiscard' });
+    });
+
+    it.each([
+      {
+        car: 'revealed Parlor Car with no clues',
+        revealed: true,
+        clues: 0,
+        goesTo: 'victoryDisplay',
+      },
+      { car: 'revealed Parlor Car with 1 clue', revealed: true, clues: 1, goesTo: 'outOfGame' },
+      { car: 'unrevealed Parlor Car', revealed: false, clues: 0, goesTo: 'outOfGame' },
+    ])(
+      'puts the $car into the $goesTo, for "or place it in the victory display if it has Victory X and no clues"',
+      ({ revealed, clues, goesTo }) => {
+        const { context, state } = newGame()
+          .withLocation(lastCar, parlorCarCard, { revealed, clues })
+          .withLocation(nextCar, blankLocation('next'), { revealed: true })
+          .withInvestigator(alice, { locationId: nextCar })
+          .start();
+
+        const after = stateAfter(context, state, { ...removeLastCar, victory: true });
+
+        expect(after.cards[lastCar]?.zone).toEqual({ kind: goesTo });
+      },
+    );
+
+    it('puts the cleared Parlor Car into the victory display though alice, defeated there, held 2 clues', () => {
+      const { context, state } = newGame()
+        .withLocation(lastCar, parlorCarCard, { revealed: true, clues: 0 })
+        .withLocation(nextCar, blankLocation('next'), { revealed: true })
+        .withInvestigator(alice, { locationId: lastCar, tokens: { clue: 2 } })
+        .withInvestigator(bob, { locationId: nextCar })
+        .start();
+
+      const after = stateAfter(context, state, { ...removeLastCar, victory: true });
+
+      expect(after.cards[lastCar]?.zone).toEqual({ kind: 'victoryDisplay' });
+    });
+  });
+
   describe('into a hall a card keeps enemies out of, as Barricade does', () => {
     const barricadedHall = blankLocation('barricaded_hall', {
       restrictions: [{ cannot: 'enemiesMoveInto', of: 'self', exceptTraits: [trait('Elite')] }],

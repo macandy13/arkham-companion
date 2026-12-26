@@ -8,6 +8,7 @@ import {
   leftmostLocation,
   newGame,
   placeDoomOn,
+  removeLocationOutright,
   whenRevealed,
   type Command,
 } from './index';
@@ -90,5 +91,28 @@ describe('the leftmost location (a card that goes by where a location lies on th
     const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
     expect(after.cards[lastCar]?.tokens.doom).toBe(1);
+  });
+});
+
+describe('a card that removes the leftmost location (The Essex County Express agendas)', () => {
+  /** "Remove the leftmost location from the game … Each investigator at that location is defeated." */
+  const trainLurches = blankTreachery('train_lurches', {
+    abilities: [whenRevealed(removeLocationOutright(leftmostLocation(), { victory: true }))],
+  });
+
+  it('removes the first car and defeats bob there, while alice drew it in the last car', () => {
+    const bob = investigatorId('bob');
+    const { context, state } = newGame()
+      .withLocation(firstCar, trainCar, { revealed: true, at: { column: 0, row: 0 } })
+      .withLocation(lastCar, trainCar, { revealed: true, at: { column: 3, row: 0 } })
+      .withInvestigator(alice, { locationId: lastCar })
+      .withInvestigator(bob, { locationId: firstCar })
+      .withCard(omen, trainLurches, encounterDeck)
+      .start();
+
+    const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
+
+    expect(after.cards[firstCar]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(after.investigators.find(({ id }) => id === bob)?.status).toBe('defeated');
   });
 });
