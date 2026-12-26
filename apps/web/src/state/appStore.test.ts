@@ -1150,6 +1150,7 @@ describe('appStore', () => {
       it.each([
         ['investigate', (actions: GameActions) => actions.investigate()],
         ['endTurn', (actions: GameActions) => actions.endTurn()],
+        ['advanceAct', (actions: GameActions) => actions.advanceAct()],
       ])('refuses %s while no one is taking their turn', async (name, action) => {
         const store = createAppStore(new IndexedDbStore(`appstore-no-turn-${name}-test`));
         await store.getState().startScenario(start);
