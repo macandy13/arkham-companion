@@ -167,9 +167,9 @@ export interface CardStats {
   clues?: ScaledValue;
   fight?: number;
   evade?: number;
-  /** Enemy health, or the printed health of an investigator or an ally asset (always `fixed`). */
+  /** Enemy health, or the printed health of an investigator or an asset (always `fixed`). */
   health?: ScaledValue;
-  /** Only on investigators. */
+  /** The printed sanity of an investigator or an asset (an ally, a charm). */
   sanity?: number;
   /** Only on investigators: the printed willpower, intellect, combat and agility. */
   skills?: SkillValues;

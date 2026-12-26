@@ -423,7 +423,8 @@ async function gamesOf(gameStore: GameStore, campaignId: CampaignId): Promise<Ga
 
 /**
  * The card data a game adds to its scenario's from the downloaded catalog: the player weaknesses
- * an investigator can draw (`DrawWeakness`, `catalogWeaknessCards`).
+ * an investigator can draw (`DrawWeakness`, `catalogWeaknessCards`) and the assets with health or
+ * sanity the players put into play (`PutAssetIntoPlay`, `catalogSoakAssetCards`).
  */
 export type CatalogCards = () => Promise<readonly CardStats[]>;
 
