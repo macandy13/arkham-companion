@@ -1,9 +1,11 @@
 {
-  "head": "fb3f58e46006ddba2f14b5bb1f1347d250f5bd34",
+  "head": "108faf30fc9926752df8b3c385702d4ab3398383",
   "behaviours": [
     {
       "texts": [
         "The act {{card}} advances",
+        "Done by the app",
+        "do what the app hasn’t done above",
         "Read it out, then do on the board what the app leaves to you: lower this page to reach it. Done turns to the next card.",
         "Keep this card",
         "Done"
