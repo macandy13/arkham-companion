@@ -55,6 +55,7 @@ import {
   wendy,
 } from '../test/utils';
 import type { InvestigatorSeat } from './setup';
+import { zoneKey } from './zone';
 import { heldTokens } from './tokens';
 
 const main = mapId('main');
@@ -1378,6 +1379,60 @@ describe('compileSetup dealBeneath', () => {
       ['downtown_asylum#1', { kind: 'location', mapId: main }],
       ['suspect_a#1', { kind: 'beneath', hostId: 'downtown_asylum#1' }],
     ]);
+  });
+
+  describe('with cards from the encounter deck, beneath each location but the commons', () => {
+    const commons = cardCode('village_commons');
+    const hiddenChamber = cardCode('hidden_chamber');
+    const omens = encounterSetCode('omens');
+    const villageCtx = {
+      cards: cardDbFrom([
+        blankLocation('village_commons'),
+        blankLocation('northside'),
+        blankLocation('downtown_bank'),
+        blankLocation('hidden_chamber'),
+        blankTreachery('omen_a', { encounterCode: omens }),
+        blankTreachery('omen_b', { encounterCode: omens }),
+        blankTreachery('omen_c', { encounterCode: omens }),
+        ...standardInvestigatorCards,
+      ]),
+    };
+    /** "Take The Hidden Chamber, along with the top card of the encounter deck … underneath each location in play except Village Commons." */
+    const village = makeDefinition({
+      setup: [
+        {
+          ...mainMap(),
+          locations: [{ code: commons }, { code: northside }, { code: downtownBank }],
+        },
+        { kind: 'buildEncounterDeck', sets: [omens] },
+        {
+          kind: 'dealBeneath',
+          codes: [hiddenChamber],
+          fromEncounterDeck: 1,
+          beneath: { eachLocationExcept: [commons] },
+        },
+      ],
+    });
+
+    it.each([1, 2, 3])(
+      'deals the Hidden Chamber and 1 omen beneath Northside and Downtown, none beneath the commons, seed %i',
+      (seed) => {
+        const command = scenario.compileSetup(
+          { ...villageCtx, scenario: village },
+          makeSetupOptions({ seed }),
+        );
+
+        const beneath = command.cards.filter((card) => card.zone.kind === 'beneath');
+        expect(
+          beneath.map((card) => card.zone).sort((a, b) => zoneKey(a).localeCompare(zoneKey(b))),
+        ).toEqual([
+          { kind: 'beneath', hostId: 'downtown_bank#1' },
+          { kind: 'beneath', hostId: 'northside#1' },
+        ]);
+        expect(beneath.map((card) => card.code)).toContain(hiddenChamber);
+        expect(command.cards.filter((card) => card.zone.kind === 'encounterDeck')).toHaveLength(2);
+      },
+    );
   });
 
   it('rejects a deal with more cards than locations', () => {

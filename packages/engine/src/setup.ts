@@ -246,12 +246,22 @@ export interface AttachStep {
  * Deals one copy of each code face down beneath the locations with codes `beneath`, one card each
  * in a random order ("shuffle each remaining card along with the Servant of Flame and deal 1 card
  * facedown beneath Northside, Downtown, …"), with the setup's seed on the `ShuffleStep`s' stream.
- * There are as many `codes` as locations; the players may not look at the cards (`beneath` zone).
+ * There are as many cards as locations; the players may not look at the cards (`beneath` zone).
  */
 export interface DealBeneathStep {
   kind: 'dealBeneath';
   codes: readonly CardCode[];
-  beneath: readonly CardCode[];
+  /**
+   * Deals that many cards of the encounter deck an earlier step built along with `codes` ("along
+   * with the top 3 cards of the encounter deck", Blood on the Altar). The deck is shuffled when the
+   * game starts, so its top cards are any of its cards: setup picks them at random.
+   */
+  fromEncounterDeck?: number;
+  /**
+   * The locations by code, or each location in play but those named, for a setup that put its
+   * locations into play at random ("underneath each location in play except Village Commons").
+   */
+  beneath: readonly CardCode[] | { readonly eachLocationExcept: readonly CardCode[] };
 }
 
 /** Shuffles one copy of each code into the encounter deck, whatever its encounter set. */
@@ -1236,7 +1246,12 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
     case 'moveInvestigators':
       return typeof step.to === 'string' ? { ...step, to: picked(step.to) } : step;
     case 'dealBeneath':
-      return { ...step, beneath: step.beneath.map(picked) };
+      return {
+        ...step,
+        beneath: isCodeList(step.beneath)
+          ? step.beneath.map(picked)
+          : { eachLocationExcept: step.beneath.eachLocationExcept.map(picked) },
+      };
     case 'setAside':
     case 'victoryDisplay':
     case 'buildEncounterDeck':
@@ -1558,20 +1573,48 @@ function dealtBeneath(
   step: DealBeneathStep,
   pick: (bound: number) => number,
 ): SetupDraft {
-  if (step.codes.length !== step.beneath.length)
+  const locations = isCodeList(step.beneath)
+    ? step.beneath.map((code) => targetId(draft.cards, code))
+    : locationsInPlayExcept(draft, step.beneath.eachLocationExcept);
+  const encounterCards = drawWithoutReplacement(
+    draft.cards.filter((card) => card.zone.kind === 'encounterDeck').map((card) => card.id),
+    step.fromEncounterDeck ?? 0,
+    pick,
+  ).drawn;
+  const dealt: readonly ({ code: CardCode } | { id: InstanceId })[] = [
+    ...step.codes.map((code) => ({ code })),
+    ...encounterCards.map((id) => ({ id })),
+  ];
+  if (dealt.length !== locations.length)
     throw new CommandRejected({
       code: 'setupDealMismatch',
-      cards: step.codes.length,
-      locations: step.beneath.length,
+      cards: dealt.length,
+      locations: locations.length,
     });
-  const { drawn } = drawWithoutReplacement(step.codes, step.codes.length, pick);
-  return step.beneath.reduce((state, location, index) => {
-    const code = drawn[index];
+  const { drawn } = drawWithoutReplacement(dealt, dealt.length, pick);
+  return locations.reduce((state, hostId, index) => {
+    const card = drawn[index];
+    const zone: Zone = { kind: 'beneath', hostId };
     // Never undefined after the length check; the type only can't tell.
-    return code === undefined
-      ? state
-      : withCard(state, code, { kind: 'beneath', hostId: targetId(state.cards, location) });
+    if (card === undefined) return state;
+    if ('code' in card) return withCard(state, card.code, zone);
+    return {
+      ...state,
+      cards: state.cards.map((other) => (other.id === card.id ? { ...other, zone } : other)),
+    };
   }, draft);
+}
+
+/** The locations the draft has put into play, in draft order, but those with codes `except`. */
+function locationsInPlayExcept(draft: SetupDraft, except: readonly CardCode[]): InstanceId[] {
+  return draft.cards
+    .filter((card) => card.zone.kind === 'location' && !except.includes(card.code))
+    .map((card) => card.id);
+}
+
+/** Whether `beneath` names its locations by code rather than as each location but some. */
+function isCodeList(beneath: DealBeneathStep['beneath']): beneath is readonly CardCode[] {
+  return Array.isArray(beneath);
 }
 
 /**
