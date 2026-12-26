@@ -13,6 +13,7 @@ import {
 } from '../ids';
 import { CommandRejected } from '../rejection';
 import type { ChaosToken, Difficulty } from '../state';
+import type { RecordStory } from './campaign_commands';
 
 /**
  * What became of an investigator over the campaign. A single field rather
@@ -234,6 +235,14 @@ const HAND_WRITTEN = 'byHand:';
 /** The story record key of the players' own line or tally `text` (trimmed). */
 export function handWrittenRecord(text: string): string {
   return `${HAND_WRITTEN}${text.trim()}`;
+}
+
+/**
+ * The `RecordStory` that writes `value` under the record `key`, for the screens that send one
+ * (the log page's hand-written notes), so they never build the command as a literal.
+ */
+export function recordStory(key: string, value: StoryValue): RecordStory {
+  return { type: 'RecordStory', key, value };
 }
 
 /** The players' words of a hand-written record `key`, or undefined for the campaign's own records. */

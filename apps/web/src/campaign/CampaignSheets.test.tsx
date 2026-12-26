@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { campaign, type CampaignLog } from '@arkham/engine';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { campaign, type CampaignLog, type StoryValue } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { campaignCatalog } from '../scenarios/scenarioCatalog';
 import { CampaignSheets } from './CampaignSheets';
@@ -37,5 +37,87 @@ describe('CampaignSheets', () => {
 
     // `tallyTest` has no texts, so the label falls back to the i18n key itself.
     expect(screen.getByRole('img', { name: 'tallyTest.yigsFury: 3' })).toBeTruthy();
+  });
+
+  describe('hand-written notes on a log with the line "We found the key" and the tally "Doubt" at 2', () => {
+    const log: CampaignLog = {
+      ...campaign.createEmptyLog(),
+      story: {
+        [campaign.handWrittenRecord('We found the key')]: { kind: 'flag', value: true },
+        [campaign.handWrittenRecord('Doubt')]: { kind: 'count', value: 2 },
+      },
+    };
+    function open() {
+      const [anyCampaign] = campaignCatalog;
+      if (!anyCampaign) throw new Error('No campaign to lay the notes out in');
+      const onWrite = vi.fn<(key: string, value: StoryValue) => void>();
+      render(
+        <CampaignSheets
+          log={log}
+          entry={{
+            ...anyCampaign,
+            definition: { ...anyCampaign.definition, log: { notes: [], sheets: [] } },
+          }}
+          onWrite={onWrite}
+        />,
+      );
+      return onWrite;
+    }
+    const entry = () => screen.getByRole('textbox', { name: 'New entry' });
+
+    it.each([
+      {
+        action: 'writes a new line',
+        words: 'Leo found the relic',
+        button: 'Write',
+        written: ['Leo found the relic', { kind: 'flag', value: true }],
+      },
+      {
+        action: 'starts a tally at 1',
+        words: 'Conviction',
+        button: 'Tally',
+        written: ['Conviction', { kind: 'count', value: 1 }],
+      },
+    ])('$action', ({ words, button, written: [text, value] }) => {
+      const onWrite = open();
+
+      fireEvent.change(entry(), { target: { value: words } });
+      fireEvent.click(screen.getByRole('button', { name: button }));
+
+      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord(text as string), value);
+    });
+
+    it('writes nothing for words the log already holds as a line', () => {
+      open();
+
+      fireEvent.change(entry(), { target: { value: 'We found the key' } });
+
+      expect(screen.getByRole('button', { name: 'Write' })).toHaveProperty('disabled', true);
+      expect(screen.getByRole('button', { name: 'Tally' })).toHaveProperty('disabled', true);
+    });
+
+    it.each([
+      {
+        action: 'strikes out the line',
+        button: 'Strike out “We found the key”',
+        written: ['We found the key', { kind: 'flag', value: false }],
+      },
+      {
+        action: 'raises Doubt to 3',
+        button: 'Raise Doubt by 1',
+        written: ['Doubt', { kind: 'count', value: 3 }],
+      },
+      {
+        action: 'lowers Doubt to 1',
+        button: 'Lower Doubt by 1',
+        written: ['Doubt', { kind: 'count', value: 1 }],
+      },
+    ])('$action', ({ button, written: [text, value] }) => {
+      const onWrite = open();
+
+      fireEvent.click(screen.getByRole('button', { name: button }));
+
+      expect(onWrite).toHaveBeenCalledWith(campaign.handWrittenRecord(text as string), value);
+    });
   });
 });

@@ -41,3 +41,36 @@ test('adjust an investigator on the campaign log page', async ({ page }) => {
     await expect(column).toContainText('0 earned, 0 spent');
   });
 });
+
+// Journey: between scenarios a card tells the players to record a line in the campaign log, and
+// they keep a tally of their own; they write both under the campaign notes, count the tally up and
+// strike the line out again.
+test('write, count and strike out notes on the campaign log page', async ({ page }) => {
+  await test.step('Start a campaign with Fake Seeker alone and read its log', async () => {
+    await startCampaign(page, 'Fake Seeker');
+    await page.goto('/#/');
+    await page.getByRole('button', { name: /^More for / }).click();
+    await page.getByRole('button', { name: 'Read the log' }).click();
+  });
+
+  const notes = page.getByRole('region', { name: 'Campaign Notes' });
+  const entry = notes.getByRole('textbox', { name: 'New entry' });
+  await test.step('Write the line "We found the key" and start the tally "Doubt"', async () => {
+    await entry.fill('We found the key');
+    await notes.getByRole('button', { name: 'Write' }).click();
+    await expect(notes.getByRole('listitem')).toHaveText(['We found the key']);
+    await entry.fill('Doubt');
+    await notes.getByRole('button', { name: 'Tally' }).click();
+    await expect(notes.getByRole('listitem').last()).toContainText('Doubt: 1');
+  });
+
+  await test.step('Count Doubt up to 2', async () => {
+    await notes.getByRole('button', { name: 'Raise Doubt by 1' }).click();
+    await expect(notes.getByRole('listitem').last()).toContainText('Doubt: 2');
+  });
+
+  await test.step('Strike out the line again', async () => {
+    await notes.getByRole('button', { name: 'Strike out “We found the key”' }).click();
+    await expect(notes).not.toContainText('We found the key');
+  });
+});

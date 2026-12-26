@@ -118,7 +118,20 @@ export function CampaignScreen({
         </ol>
       </section>
       <ScenarioList log={log} />
-      {entry && <CampaignSheets log={log} entry={entry} />}
+      {entry && (
+        <CampaignSheets
+          log={log}
+          entry={entry}
+          onWrite={(key, value) => {
+            store
+              .getState()
+              .correctCampaign([campaign.recordStory(key, value)])
+              .catch((error: unknown) => {
+                console.warn('The note could not be written into the log.', error);
+              });
+          }}
+        />
+      )}
       <NextStep
         store={store}
         catalog={catalog}

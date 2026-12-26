@@ -9,6 +9,7 @@ import {
 } from '../../test/utils';
 import {
   countAvailableXp,
+  recordStory,
   findInvestigator,
   findCurrentScenarioId,
   createEmptyLog,
@@ -453,4 +454,14 @@ describe('sameStoryValue', () => {
       ).toBe(same);
     },
   );
+});
+
+describe('recordStory', () => {
+  it('builds the RecordStory of a tally "Doubt" at 2', () => {
+    expect(recordStory('byHand:Doubt', { kind: 'count', value: 2 })).toEqual({
+      type: 'RecordStory',
+      key: 'byHand:Doubt',
+      value: { kind: 'count', value: 2 },
+    });
+  });
 });

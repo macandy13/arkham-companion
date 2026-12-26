@@ -118,3 +118,23 @@ test("the Adjust dialog of an investigator's column, with 1 experience earned", 
 
   await expect(dialog.getByRole('button', { name: 'Done' })).toBeEnabled();
 });
+
+test('the campaign notes with a line and a tally the players wrote on the log page', async ({
+  page,
+  pictureOf,
+}) => {
+  const notes = page.getByRole('region', { name: 'Campaign Notes' });
+  pictureOf(notes);
+  await startCampaign(page, 'Fake Seeker');
+  await page.goto('/#/');
+  await page.getByRole('button', { name: /^More for / }).click();
+  await page.getByRole('button', { name: 'Read the log' }).click();
+  const entry = notes.getByRole('textbox', { name: 'New entry' });
+  await entry.fill('We found the key');
+  await notes.getByRole('button', { name: 'Write' }).click();
+  await entry.fill('Doubt');
+  await notes.getByRole('button', { name: 'Tally' }).click();
+  await page.getByRole('button', { name: 'OK' }).click();
+
+  await expect(notes.getByRole('listitem').last()).toContainText('Doubt: 1');
+});
