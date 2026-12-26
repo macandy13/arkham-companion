@@ -1,0 +1,20 @@
+{
+  "head": "fb3f58e46006ddba2f14b5bb1f1347d250f5bd34",
+  "behaviours": [
+    {
+      "texts": [
+        "The act {{card}} advances",
+        "Read it out, then do on the board what the app leaves to you: lower this page to reach it. Done turns to the next card.",
+        "Keep this card",
+        "Done"
+      ],
+      "test": "game_screen.spec.ts › Trapped’s back as it advances, with Done and Keep this card",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-a704806f7b663d4fe798-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-2e00fddf3dfda22c01eb-0-end.png"
+      }
+    }
+  ]
+}
