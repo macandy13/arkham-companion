@@ -5,6 +5,7 @@ import {
   blankAgenda,
   blankEnemy,
   blankLocation,
+  beneath,
   blankTreachery,
   decisionId,
   eachEnemy,
@@ -899,5 +900,70 @@ describe('skillTestSuggestion: an enemy that doubles negative tokens while evade
     });
 
     expect(suggestSkillTest(context, asked, asked.pending[0]!, { tokens: ['-1'] })?.skill).toBe(0);
+  });
+});
+
+describe('skillTestSuggestion: a skull that counts the locations with no card beneath them', () => {
+  const hallway = instanceId('hallway');
+  const attic = instanceId('attic');
+  /** Blood on the Altar's skull: "-1 for each location in play with no encounter card underneath it (max -4)". */
+  const skull: CountedToken = {
+    kind: 'minusX',
+    x: { kind: 'count', of: eachInPlay({ typeCode: 'location', beneathIt: { max: 0 } }) },
+    max: 4,
+  };
+  const reference: ScenarioReference = {
+    easyStandard: { skull: { counted: skull, effectKey: 'test.skull' } },
+    hardExpert: {},
+  };
+
+  it('reads -2 with the study and the attic bare and an omen beneath the hallway', () => {
+    const { context, state } = newGame()
+      .withLocation(study, studyCard)
+      .withLocation(hallway, blankLocation('hallway'))
+      .withLocation(attic, blankLocation('attic'))
+      .withInvestigator(alice, {
+        locationId: study,
+        skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+      })
+      .withCard(instanceId('omen'), blankTreachery('omen'), beneath(hallway))
+      .withReferenceCard(reference)
+      .start();
+
+    const suggestion = skillTestSuggestion(context, state, investigateStudy, { tokens: ['skull'] });
+
+    expect(suggestion.trace).toContainEqual(
+      expect.objectContaining({ source: expect.objectContaining({ token: 'skull' }), change: -2 }),
+    );
+  });
+
+  /** The skull without its cap, as Blood on the Altar prints it on Hard/Expert. */
+  const uncappedSkull: CountedToken = { kind: 'minusX', x: skull.x };
+
+  it.each([
+    { side: 'Easy/Standard skull (max -4)', token: skull, change: -4 },
+    { side: 'Hard/Expert skull (no max)', token: uncappedSkull, change: -5 },
+  ])('reads $change for the $side with five bare locations', ({ token, change }) => {
+    const bare = ['hallway', 'attic', 'cellar', 'parlor'] as const;
+    const table = bare.reduce(
+      (game, name) => game.withLocation(instanceId(name), blankLocation(name)),
+      newGame().withLocation(study, studyCard),
+    );
+    const { context, state } = table
+      .withInvestigator(alice, {
+        locationId: study,
+        skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+      })
+      .withReferenceCard({
+        easyStandard: { skull: { counted: token, effectKey: 'test.skull' } },
+        hardExpert: {},
+      })
+      .start();
+
+    const suggestion = skillTestSuggestion(context, state, investigateStudy, { tokens: ['skull'] });
+
+    expect(suggestion.trace).toContainEqual(
+      expect.objectContaining({ source: expect.objectContaining({ token: 'skull' }), change }),
+    );
   });
 });

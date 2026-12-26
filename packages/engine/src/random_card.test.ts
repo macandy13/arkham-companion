@@ -69,6 +69,7 @@ describe('a card that picks one of several at random (randomCard)', () => {
 
   it('makes three picks of one effect at once with seed 1, asking nobody: two on the attic, one on the study', () => {
     const { context, state } = newGame()
+      .withSeed(1)
       .withLocation(study, blankLocation('study'))
       .withLocation(hallway, blankLocation('hallway'))
       .withLocation(attic, blankLocation('attic'))
