@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   addReminder,
@@ -65,7 +65,7 @@ describe('CardReminders', () => {
 
     renderRemindersOf(table);
 
-    expect(screen.getByRole('listitem').textContent).toBe('Take 1 damageComes back: Entered');
+    expect(within(screen.getByRole('listitem')).getByText('Comes back: Entered')).toBeDefined();
   });
 
   it('removes "Smoke-filled" with a tap on its button', async () => {

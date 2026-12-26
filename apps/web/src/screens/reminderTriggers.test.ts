@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CardTrigger } from '@arkham/carddata';
 import {
+  blankAct,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -20,14 +21,16 @@ const hall = instanceId('hall');
 const ghoul = instanceId('ghoul');
 const curse = instanceId('curse');
 const agenda = instanceId('agenda');
+const act = instanceId('act');
 
-/** Alice in the hall with a ghoul there, a curse in her threat area and an agenda. */
+/** Alice in the hall with a ghoul there, a curse in her threat area, an agenda and an act. */
 const { state, context } = newGame()
   .withLocation(hall, blankLocation('hall'), { revealed: true })
   .withInvestigator(alice, { locationId: hall })
   .withCard(ghoul, blankEnemy('ghoul'), atLocation(hall))
   .withCard(curse, blankTreachery('curse'), threatAreaOf(alice))
   .withAgenda(agenda, blankAgenda('agenda', null))
+  .withAct(act, blankAct('act'))
   .start();
 
 describe('holderKind', () => {
@@ -38,6 +41,7 @@ describe('holderKind', () => {
     { name: 'the ghoul', holder: { card: ghoul }, kind: 'enemy' },
     { name: 'the hall', holder: { card: hall }, kind: 'location' },
     { name: 'the agenda', holder: { card: agenda }, kind: 'agenda' },
+    { name: 'the act', holder: { card: act }, kind: 'act' },
   ])('takes $name for $kind', ({ holder, kind }) => {
     expect(holderKind(boardView(context, state), holder)).toBe(kind);
   });
@@ -52,6 +56,7 @@ describe('startingTrigger', () => {
       read: { on: 'tested', outcome: 'fail', action: 'investigate' },
       starts: { on: 'tested', action: 'investigate', outcome: 'fail' },
     },
+    { kind: 'location', read: { on: 'succeeded' }, starts: { on: 'succeeded' } },
     { kind: 'threatArea', read: { on: 'attacked' }, starts: undefined },
     { kind: 'location', read: undefined, starts: undefined },
   ])('starts a reminder on $kind reading $read on $starts', ({ kind, read, starts }) => {

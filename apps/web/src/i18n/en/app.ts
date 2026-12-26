@@ -989,8 +989,8 @@ export const appTexts = {
       evaded: 'Evaded',
       tested: {
         fight: {
-          pass: 'Attack hit',
-          fail: 'Attack missed',
+          pass: 'Fight passed',
+          fail: 'Fight failed',
         },
         evade: {
           pass: 'Evasion passed',
@@ -1001,6 +1001,7 @@ export const appTexts = {
           fail: 'Investigation failed',
         },
       },
+      succeeded: 'Test passed here',
       cluesDiscovered: 'Clues discovered',
       tokensPlaced: {
         doom: 'Doom placed',

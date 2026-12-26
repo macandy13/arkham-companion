@@ -1000,8 +1000,8 @@ export const appTexts = {
       evaded: 'Entkommen',
       tested: {
         fight: {
-          pass: 'Angriff getroffen',
-          fail: 'Angriff verfehlt',
+          pass: 'Kampf gelungen',
+          fail: 'Kampf misslungen',
         },
         evade: {
           pass: 'Entkommen gelungen',
@@ -1012,6 +1012,7 @@ export const appTexts = {
           fail: 'Untersuchung misslungen',
         },
       },
+      succeeded: 'Probe hier bestanden',
       cluesDiscovered: 'Hinweise entdeckt',
       tokensPlaced: {
         doom: 'Verderben platziert',

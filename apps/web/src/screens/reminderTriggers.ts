@@ -58,6 +58,7 @@ const MOMENTS: Readonly<Record<HolderKind, KindMoments>> = {
     more: [
       { on: 'tested', action: 'investigate', outcome: 'pass' },
       { on: 'cluesDiscovered' },
+      { on: 'succeeded' },
       MYTHOS_ENDS,
       INVESTIGATION_ENDS,
       ENEMY_PHASE_ENDS,
@@ -73,6 +74,10 @@ const MOMENTS: Readonly<Record<HolderKind, KindMoments>> = {
     ],
     more: [INVESTIGATION_ENDS, ENEMY_PHASE_ENDS, { on: 'explored' }],
   },
+  act: {
+    pills: [{ on: 'roundEnds' }, { on: 'advanced' }, MYTHOS_ENDS, INVESTIGATION_ENDS],
+    more: [ENEMY_PHASE_ENDS, { on: 'explored' }],
+  },
   table: {
     pills: [{ on: 'roundEnds' }, { on: 'turnEnds' }, { on: 'turnBegins' }, ENEMY_PHASE_ENDS],
     more: [MYTHOS_ENDS, INVESTIGATION_ENDS, { on: 'explored' }],
@@ -85,7 +90,7 @@ const MOMENTS: Readonly<Record<HolderKind, KindMoments>> = {
 
 /**
  * The kind of holder `holder` is: the table, an investigator, or a card by its place and type (a
- * card in a threat area hears its investigator's turn; an act counts as an agenda).
+ * card in a threat area hears its investigator's turn).
  */
 export function holderKind(board: BoardView, holder: ReminderHolder): HolderKind {
   if (holder === 'table') return 'table';
@@ -97,8 +102,9 @@ export function holderKind(board: BoardView, holder: ReminderHolder): HolderKind
     case 'location':
       return 'location';
     case 'agenda':
-    case 'act':
       return 'agenda';
+    case 'act':
+      return 'act';
     default:
       return 'other';
   }
@@ -110,7 +116,7 @@ export function momentsOf(kind: HolderKind): KindMoments {
 }
 
 /**
- * A key naming `trigger`, for its translation (`reminders.when.<key>`) and to compare two: the
+ * A key naming `trigger`, for its translation (`reminders.moment.<key>`) and to compare two: the
  * window, then its phase, action, outcome or token, as `tested.investigate.fail`.
  */
 export function triggerKey(trigger: ReminderTrigger): string {
