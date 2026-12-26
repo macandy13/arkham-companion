@@ -66,7 +66,7 @@ describe('reminderTriggerOf', () => {
     [
       'a passed test of any action, from an investigator at the location',
       '<b>Forced</b> - After an investigator at this location succeeds at a skill test on a treachery: Take 1 horror.',
-      { on: 'tested', outcome: 'pass' },
+      { on: 'succeeded' },
     ],
     [
       'a passed fight or evasion, which names no single action',
@@ -99,9 +99,29 @@ describe('reminderTriggerOf', () => {
       { on: 'advanced' },
     ],
     [
-      'an exploration',
-      '<b>Forced</b> - After you explore while at Path of Thorns, if the exploration was not successful: Take 1 damage.',
+      'a location put into play by exploring',
+      '<b>Forced</b> - After you put Hall of Idolatry into play by successfully exploring: Take 1 horror.',
       { on: 'explored' },
+    ],
+    [
+      'a failure to investigate',
+      '<b>Forced</b> - After you fail to investigate this location: Take 1 horror.',
+      { on: 'tested', outcome: 'fail', action: 'investigate' },
+    ],
+    [
+      'the end of the investigation phase',
+      '<b>Forced</b> - At the end of the investigation phase: Place 1 doom on this location.',
+      { on: 'phaseEnds', phase: 'investigation' },
+    ],
+    [
+      'clues discovered',
+      '<b>Forced</b> - After you discover 1 or more clues at this location: Take 1 damage.',
+      { on: 'cluesDiscovered' },
+    ],
+    [
+      'an enemy evaded',
+      '<b>Forced</b> - After this enemy is evaded: It moves to a connecting location.',
+      { on: 'evaded' },
     ],
     [
       'a timing in the second line of a whole card',

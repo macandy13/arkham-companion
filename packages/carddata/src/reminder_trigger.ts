@@ -10,6 +10,7 @@ export type CardTrigger =
   | { on: 'phaseEnds'; phase: 'mythos' | 'investigation' | 'enemy' }
   | { on: 'entered' }
   | { on: 'tested'; action?: 'investigate' | 'fight' | 'evade'; outcome: 'pass' | 'fail' }
+  | { on: 'succeeded'; action?: 'investigate' | 'fight' | 'evade' }
   | { on: 'engaged' }
   | { on: 'attacked' }
   | { on: 'evaded' }
@@ -40,9 +41,13 @@ function actionOf(words: string): 'investigate' | 'fight' | 'evade' | undefined 
 /**
  * The timings a reminder can wait for, in the order they are tried: the first whose words open the
  * timing clause wins. A fixed moment first ("at the end of the round"), then the events the engine
- * opens a window for (an investigator entering a location, a failed test, an enemy attacking).
+ * opens a window for (an investigator entering a location, a failed test, an enemy attacking). A
+ * timing whose words match but that the engine can't hear gives none rather than a wrong one.
  */
-const TIMINGS: readonly { words: RegExp; trigger: (clause: string) => CardTrigger }[] = [
+const TIMINGS: readonly {
+  words: RegExp;
+  trigger: (clause: string) => CardTrigger | undefined;
+}[] = [
   {
     words: /^(?:at the end of the round|when the round ends)/,
     trigger: () => ({ on: 'roundEnds' }),
@@ -67,16 +72,30 @@ const TIMINGS: readonly { words: RegExp; trigger: (clause: string) => CardTrigge
       phase: /mythos/.test(clause) ? 'mythos' : /enemy/.test(clause) ? 'enemy' : 'investigation',
     }),
   },
-  { words: /explor/, trigger: () => ({ on: 'explored' }) },
+  {
+    // The engine hears only a successful exploration once it ended (`ExplorationEnded`), not "when".
+    words:
+      /^after (?:you|an investigator) (?:successfully )?explores?\b|^after you put .* into play by (?:exploring successfully|successfully exploring)/,
+    trigger: (clause) =>
+      /not successful|unsuccessful/.test(clause) ? undefined : { on: 'explored' },
+  },
   {
     words: /\bfails? (?:a|the|any)\b.*\btest\b|\bfails? to (?:investigate|attack|evade)/,
-    trigger: (clause) => ({ on: 'tested', outcome: 'fail', ...withAction(clause) }),
+    // A failed test merely at a location opens no window of the location's own.
+    trigger: (clause) =>
+      atLocation(clause) ? undefined : { on: 'tested', outcome: 'fail', ...withAction(clause) },
   },
   {
     words: /\bsucceeds? at (?:a|the|any)\b.*\btest\b|\bsuccessfully (?:investigate|attack|evade)/,
-    trigger: (clause) => ({ on: 'tested', outcome: 'pass', ...withAction(clause) }),
+    trigger: (clause) =>
+      atLocation(clause)
+        ? { on: 'succeeded', ...withAction(clause) }
+        : { on: 'tested', outcome: 'pass', ...withAction(clause) },
   },
-  { words: /\bdiscovers? (?:a |any |\d+ )?clues?/, trigger: () => ({ on: 'cluesDiscovered' }) },
+  {
+    words: /\bdiscovers? (?:a |any |\d+ (?:or more )?)?clues?/,
+    trigger: () => ({ on: 'cluesDiscovered' }),
+  },
   {
     words:
       /^(?:when|after) (?:you|an investigator|each investigator) (?:enters?|moves? (?:in)?to) (?!play)/,
@@ -86,7 +105,10 @@ const TIMINGS: readonly { words: RegExp; trigger: (clause: string) => CardTrigge
     words: /\bis defeated\b|\bdefeats? (?:this|that|attached)/,
     trigger: () => ({ on: 'defeated' }),
   },
-  { words: /\battacks\b/, trigger: () => ({ on: 'attacked' }) },
+  {
+    words: /^(?!(?:when|after) (?:you|an investigator|each investigator) attacks?\b).*\battacks\b/,
+    trigger: () => ({ on: 'attacked' }),
+  },
   { words: /\bengages?\b/, trigger: () => ({ on: 'engaged' }) },
   { words: /\b(?:is evaded|evades? (?:this|that|attached))/, trigger: () => ({ on: 'evaded' }) },
   {
@@ -95,6 +117,17 @@ const TIMINGS: readonly { words: RegExp; trigger: (clause: string) => CardTrigge
   },
   { words: /\b(?:agenda|act) (?:advances|would advance)/, trigger: () => ({ on: 'advanced' }) },
 ];
+
+/**
+ * Whether a test's clause names the investigator's place rather than what was tested ("an
+ * investigator at this location succeeds at a skill test"): a test of anything there, which only
+ * `succeeded` hears, not the location's own `tested`.
+ */
+function atLocation(clause: string): boolean {
+  return (
+    /\bat (?:this|attached|its|your|that) location\b/.test(clause) && actionOf(clause) === undefined
+  );
+}
 
 /** `{ action }` when the clause names a basic action, else nothing. */
 function withAction(clause: string): { action?: 'investigate' | 'fight' | 'evade' } {
