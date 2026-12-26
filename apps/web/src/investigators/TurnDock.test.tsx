@@ -44,6 +44,32 @@ describe('TurnDock', () => {
     expect(within(dock).getByRole('button', { name: 'End turn' })).toBeTruthy();
   });
 
+  describe("the bubble on alder's action pips", () => {
+    const actionsBubble = () => screen.getByRole('complementary', { name: 'alder · Actions' });
+    const openBubble = () => {
+      const pips = screen.getByRole('list', { name: '3 actions left' });
+      fireEvent.click(pips);
+      fireEvent.click(pips);
+    };
+
+    it.each([
+      { button: 'Grant an action', after: 4 },
+      { button: 'Take an action away', after: 2 },
+    ])('"$button" leaves alder $after actions', async ({ button, after }) => {
+      const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
+      render(
+        <PlayingOn table={table}>
+          <TurnDock board={table.board} />
+        </PlayingOn>,
+      );
+
+      openBubble();
+      fireEvent.click(within(actionsBubble()).getByRole('button', { name: button }));
+
+      await expect.poll(() => table.board.investigator(alder).actions).toBe(after);
+    });
+  });
+
   it('"End turn" ends the turn of alder, whose turn it is', async () => {
     const table = PlayTable.start(twoAtStudy.withTurnOf(alder));
     render(

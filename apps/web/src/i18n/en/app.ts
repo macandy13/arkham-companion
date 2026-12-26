@@ -383,6 +383,8 @@ export const appTexts = {
   encounter: {
     drawFor: 'Draw for {{name}}',
     exploreFor: 'Explore for {{name}}',
+    exploreWith: 'Explore for {{name}} · {{card}}',
+    exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
     drawnLabel: 'Encounter cards drawn',
@@ -458,6 +460,27 @@ export const appTexts = {
     victory_other: '{{count}} victory points',
   },
   toast: { label: 'Not possible', dismiss: 'OK', fallback: 'That is not possible right now.' },
+  moveAnyway: {
+    kicker: 'Move',
+    title: 'Move {{name}} to {{location}} anyway?',
+    notConnected: '{{location}} is not connected to {{from}}, so the move action can’t go there.',
+    noActions: '{{name}} has too few actions left for the move action.',
+    byCard: {
+      notConnected:
+        'Only a card that moves {{name}} to any revealed location takes them there anyway (Astral Travel).',
+      noActions:
+        'Only a card that moves {{name}} without an action takes them there anyway (Shortcut).',
+    },
+    moveCosts:
+      'The move itself then costs no action and provokes no attack of opportunity. Playing the card is a step of its own (Play), with its own cost.',
+    confirm: 'Move by a card',
+  },
+  moveNotice: {
+    label: 'Move',
+    moved_one: '{{name}} moved to {{location}}, for {{count}} action.',
+    moved_other: '{{name}} moved to {{location}}, for {{count}} actions.',
+    makeFree: 'Make free',
+  },
   notice: { dismiss: 'OK' },
   /**
    * A scenario's second encounter deck (`EncounterDeckName`) by its name: the deck and its discard
@@ -702,6 +725,7 @@ export const appTexts = {
     moveAction_one: 'Move here · {{count}} action',
     moveAction_other: 'Move here · {{count}} actions',
     moveFree_zero: 'Move here, no action',
+    moveAnyway: 'Move here anyway, as a card allows…',
     moveFree_one: 'Move here without an action · {{count}} extra action',
     moveFree_other: 'Move here without an action · {{count}} extra actions',
     takeClue: 'Take a clue, no test',
@@ -1235,6 +1259,9 @@ export const appTexts = {
     handSizeOf: 'Hand size {{count}}',
     lowerHandSize: 'Lower the hand size',
     raiseHandSize: 'Raise the hand size',
+    actions: 'Actions',
+    loseAction: 'Take an action away',
+    gainAction: 'Grant an action',
     offMap: 'Not at a location',
     lead: '$t(terms.leadInvestigator)',
     showCard: "Show {{name}}'s card",
@@ -1262,7 +1289,12 @@ export const appTexts = {
       drawCard: 'Draw',
       playCard: 'Play',
     },
-    cardAction: { resign: 'Resign', parley: 'Parley', plain: '$t(terms.action)' },
+    cardAction: {
+      resign: 'Resign',
+      parley: 'Parley',
+      explore: 'Explore',
+      plain: '$t(terms.action)',
+    },
     cardActionNumbered: '{{action}} {{number}}',
     cardActionOn: '{{action}} · {{card}}',
     endTurn: 'End turn',

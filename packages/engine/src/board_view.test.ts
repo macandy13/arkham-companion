@@ -66,6 +66,7 @@ import {
   scenarioDeck,
   scenarioDeckName,
   explore,
+  exploreAction,
   explorationDeck,
   placeLocation,
   placeTokens,
@@ -671,6 +672,20 @@ describe('locations', () => {
       const { context, state } = parlorRevealed(false);
 
       expect(boardView(context, state).location(parlor)).not.toHaveProperty('printedActions');
+    });
+  });
+
+  it("names the exploration deck that the camp's printed Explore action explores", () => {
+    const camp = instanceId('camp');
+    const { context, state } = newGame()
+      .withScenarioDecks([explorationDeck])
+      .withLocation(camp, blankLocation('camp', { actions: [exploreAction()] }), {
+        revealed: true,
+      })
+      .start();
+
+    expect(boardView(context, state).location(camp)).toMatchObject({
+      printedActions: [{ explores: explorationDeck }],
     });
   });
 

@@ -20,7 +20,6 @@ import type {
   GiveKeys,
   MoveCard,
   MoveEnemy,
-  MoveInvestigator,
   MoveKey,
   MoveTokens,
   PickAtRandom,
@@ -140,15 +139,6 @@ export function shuffleIntoEncounterDeck(card: InstanceId): [MoveCard, ShuffleEn
   return [{ type: 'MoveCard', cardId: card, to: encounterDeck }, { type: 'ShuffleEncounterDeck' }];
 }
 
-/**
- * The investigator moves to `to` along a connection without spending an action
- * (`MoveInvestigator`), as a pawn dragged there catches the screen up with a move made at the table;
- * so the players paid its cost to enter there too (`paidAtTable`).
- */
-export function moveAlong(investigator: InvestigatorId, to: InstanceId): MoveInvestigator {
-  return { type: 'MoveInvestigator', investigatorId: investigator, to, paidAtTable: true };
-}
-
 /** The investigator takes one clue from `location`, their own, without a test (`DiscoverClues`). */
 export function takeOneClue(location: InstanceId, investigator: InvestigatorId): DiscoverClues {
   return { type: 'DiscoverClues', investigatorId: investigator, locationId: location, amount: 1 };
@@ -246,6 +236,14 @@ export function correctTokens(card: InstanceId, token: TokenKind, delta: number)
 /** Corrects the investigator's hand size by `delta`, for a card the app doesn't know (`Investigator.handSizeChange`). */
 export function correctHandSize(investigator: InvestigatorId, delta: number): Adjustment {
   return { kind: 'handSize', investigatorId: investigator, delta };
+}
+
+/**
+ * Corrects the investigator's remaining actions by `delta` (`Investigator.actionsRemaining`), as a
+ * card grants or takes one: never the payment of an action, which the engine counts off itself.
+ */
+export function correctActions(investigator: InvestigatorId, delta: number): Adjustment {
+  return { kind: 'actions', investigatorId: investigator, delta };
 }
 
 /** Corrects the investigator's lasting boost of `skill` by `delta` (`Investigator.skillBoosts`). */
