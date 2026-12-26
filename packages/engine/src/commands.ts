@@ -21,6 +21,7 @@ import type {
 } from './ids';
 import type { GridCell, MapPlacement, MapSpec } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
+import type { ReminderTrigger } from './reminders_due';
 import type { InvestigatorRestriction } from './restrictions';
 import type {
   Decision,
@@ -1912,7 +1913,8 @@ export interface HoldAgendaAdvance {
 /**
  * Puts a reminder of a lasting effect on a card in play, an investigator or the table, for the
  * players to apply ("until the end of the round", "this location gains …"): a line of
- * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`). Produces
+ * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`), and with a `trigger`
+ * asked about each time it comes (`reminderDueDecision`). Produces
  * `ReminderAdded`.
  */
 export interface AddReminder {
@@ -1921,6 +1923,8 @@ export interface AddReminder {
   cause?: InstanceId;
   text: string;
   ends: ReminderEnd;
+  /** When it comes back to the players (`Reminder.trigger`); absent to only keep it in view. */
+  trigger?: ReminderTrigger;
 }
 
 /** Takes a reminder away before it ends on its own. Produces `ReminderRemoved`. */
