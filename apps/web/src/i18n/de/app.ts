@@ -1089,6 +1089,22 @@ export const appTexts = {
       others: 'Anderer Ermittler',
     },
   },
+  allies: {
+    title: 'Verbündete und Vorteile',
+    add: 'Verbündeten oder Vorteil ins Spiel bringen',
+    addCaption: 'Verbündeter',
+    addFor: 'Ins Spiel bei {{investigator}}',
+    search: 'Verbündete und Vorteile suchen',
+    none: 'Kein Verbündeter oder Vorteil mit diesem Namen.',
+    level: '{{name}} ({{xp}})',
+    of: '/{{max}}',
+    damageLeft: '{{left}} von {{max}} Ausdauer übrig',
+    horrorLeft: '{{left}} von {{max}} geistiger Gesundheit übrig',
+    group: {
+      allies: 'Verbündete',
+      others: 'Andere Vorteile',
+    },
+  },
   attached: {
     title: 'Angehängt',
     attach: 'Karte anhängen',

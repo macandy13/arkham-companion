@@ -1078,6 +1078,22 @@ export const appTexts = {
       others: "Other investigators'",
     },
   },
+  allies: {
+    title: 'Allies and assets',
+    add: 'Put an ally or asset into play',
+    addCaption: 'Ally',
+    addFor: 'Into play for {{investigator}}',
+    search: 'Search allies and assets',
+    none: 'No ally or asset has that name.',
+    level: '{{name}} ({{xp}})',
+    of: '/{{max}}',
+    damageLeft: '{{left}} of {{max}} health left',
+    horrorLeft: '{{left}} of {{max}} sanity left',
+    group: {
+      allies: 'Allies',
+      others: 'Other assets',
+    },
+  },
   attached: {
     title: 'Attached',
     attach: 'Attach a card',

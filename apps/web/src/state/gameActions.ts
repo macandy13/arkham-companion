@@ -67,6 +67,7 @@ export type PlayerEffect = Extract<
       | 'ChangeScenarioCounter'
       | 'RecordCampaignStory'
       | 'RemoveScenarioCounter'
+      | 'PutAssetIntoPlay'
       | 'PutLocationIntoPlay'
       | 'ReadyCard'
       | 'RemoveConnection'
