@@ -55,7 +55,7 @@ type ChaosDraw = (typeof CHAOS_DRAWS)[number];
 
 /**
  * What the screen does while nobody touches the app: `stayOn` keeps it from dimming and locking
- * while the app is in front (`screenWakeLock.ts`), since the players handle their cards for
+ * on the game board and a campaign (`useKeepScreenOn`), since the players handle their cards for
  * minutes between taps; `deviceTimeout` leaves it to the device's own setting, to save battery.
  */
 export const SCREEN_MODES = ['stayOn', 'deviceTimeout'] as const;

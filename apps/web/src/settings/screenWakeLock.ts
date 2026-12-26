@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { loadSettings } from './settings';
 
 /**
- * Keeps the device's screen on while the app is in front (`Settings.screen`, Screen Wake Lock
- * API): at the table nobody touches the app for minutes while the players handle their cards, and
+ * Holds a Screen Wake Lock while its switch is on and the page is shown (where: `useKeepScreenOn`,
+ * `Settings.screen`): at the table nobody touches the app for minutes while the players handle their cards, and
  * a dimmed or locked screen hides the board. The browser drops the lock whenever the page is
  * hidden (another app, a locked phone), so the keeper asks again each time the page is shown.
  * A browser without the API, or one that refuses (battery saver), leaves the screen to the
