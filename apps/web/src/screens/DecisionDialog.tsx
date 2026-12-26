@@ -27,6 +27,8 @@ import { useCluePayment } from './CluePaymentDialog';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
 import { ReverseSidePage } from './ReverseSidePage';
+import { ReminderDuePage } from './ReminderDuePage';
+import { triggerKey } from './reminderTriggers';
 import { usePlay } from './PlayContext';
 import { usePhone } from './usePhone';
 
@@ -113,6 +115,13 @@ export function decisionHeading(
   if (isSetupByHandStep(decision))
     return { kicker: t('tableTasks.setup'), title: t('tableTasks.title') };
   const actor = actorOf(board, decision);
+  // A reminder that came back is a job at the table too, named by the moment it came back at.
+  if (decision.moment)
+    return {
+      ...(actor ? { actor } : {}),
+      kicker: t(`reminders.moment.${triggerKey(decision.moment)}`),
+      title: t('tableTasks.title'),
+    };
   return {
     ...(decision.waiting ? { waiting: decision.waiting } : {}),
     ...(actor ? { actor, kicker: t('decision.decides', { name: actor.name }) } : {}),
@@ -138,6 +147,7 @@ export function DecisionPage({
   if (decision.kind === 'byHand') return <ByHandPage board={board} decision={decision} />;
   if (decision.kind === 'reverseSide') return <ReverseSidePage decision={decision} />;
   if (isSetupByHandStep(decision)) return <SetupByHandPage decision={decision} />;
+  if (decision.moment) return <ReminderDuePage decision={decision} />;
   return <AnswerPage board={board} decision={decision} onPicking={onPicking} />;
 }
 

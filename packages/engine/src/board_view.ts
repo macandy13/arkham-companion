@@ -74,6 +74,7 @@ import {
   type ReminderHolder,
   type WordedReminder,
 } from './reminders';
+import type { ReminderTrigger } from './reminders_due';
 import {
   cardMatcher,
   describeMatcher,
@@ -656,6 +657,8 @@ export interface DecisionView extends ChoiceView {
    * skill do you test?") names the card that asks it.
    */
   about?: CardName;
+  /** For a reminder that came back (MF.20): the moment it came back at (`Decision.moment`). */
+  moment?: ReminderTrigger;
   /**
    * Only for a basic action's skill test: the card it is about (`Decision.subject`), the location
    * investigated or the enemy fought or evaded, which can be elsewhere than the tester (In the Know), so the draw
@@ -2257,6 +2260,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...listIfAny('waiting', waiting),
     ...(decision.decider.kind === 'investigator' ? { for: decision.decider.investigatorId } : {}),
     ...(decision.skillTest ? { test: decision.skillTest } : {}),
+    ...(decision.moment ? { moment: decision.moment } : {}),
     ...(decision.skillTest?.action && decision.subject ? { testSubject: decision.subject } : {}),
     ...(decision.skillTest?.action === undefined ? {} : { action: decision.skillTest.action }),
     ...withAsksMargin(ctx, state, decision),

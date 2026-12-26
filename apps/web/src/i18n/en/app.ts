@@ -994,6 +994,7 @@ export const appTexts = {
     },
     when: 'Comes back',
     whenNone: 'No',
+    then: 'Then',
     moreMoments: 'More moments',
     comesBack: 'Comes back: {{moment}}',
     moment: {

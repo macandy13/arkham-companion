@@ -1006,6 +1006,7 @@ export const appTexts = {
     },
     when: 'Kommt zurück',
     whenNone: 'Nein',
+    then: 'Danach',
     moreMoments: 'Weitere Zeitpunkte',
     comesBack: 'Kommt zurück: {{moment}}',
     moment: {
