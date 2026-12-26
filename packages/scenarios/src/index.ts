@@ -294,6 +294,12 @@ export {
 } from './return_to_disappearance_at_the_twilight_estate/cards';
 export { returnToDisappearanceAtTheTwilightEstate } from './return_to_disappearance_at_the_twilight_estate/scenario';
 export {
+  RETURN_TO_THE_WITCHING_HOUR_CODES,
+  RETURN_TO_THE_WITCHING_HOUR_RESOLUTIONS,
+  returnToTheWitchingHourCards,
+} from './return_to_the_witching_hour/cards';
+export { returnToTheWitchingHour } from './return_to_the_witching_hour/scenario';
+export {
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDoomOfEztliCardDefs,
   returnToTheDoomOfEztliCards,

@@ -24,6 +24,14 @@ export const theCircleUndoneTexts = {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
       },
     },
+    returnToTheWitchingHour: {
+      setup: {
+        devourerWoods:
+          'Ihr dürft auch die vier Wälder von Arkham aus „Rückkehr zu: Der Verschlinger aus der Tiefe“ beiseitelegen, falls eure Sammlung sie enthält.',
+        withDevourerWoods: 'Ebenfalls beiseitelegen.',
+        withoutDevourerWoods: 'Ohne sie spielen.',
+      },
+    },
     atDeathsDoorstep: {
       setup: {
         missingPersons:
@@ -203,6 +211,7 @@ export const theCircleUndoneTexts = {
         yes: 'Der Zauber der Hexen wurde gebrochen.',
         no: 'Der Zauber der Hexen wurde gewirkt.',
       },
+      erynnWantsToMeet: { yes: 'Erynn möchte euch treffen.' },
       escapedTheSpectralRealm: { yes: 'Die Ermittler sind dem Geisterreich entkommen.' },
       learnedNothingOfTheLodgesSchemes: {
         yes: 'Die Ermittler haben nichts über die Pläne der Loge erfahren.',

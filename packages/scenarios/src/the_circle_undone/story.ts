@@ -11,6 +11,8 @@ export const CIRCLE_STORY = {
   rejectedYourFate: 'rejectedYourFate',
   /** "The witches' spell was broken." (`true`, The Witching Hour's R1 and R2) or "… was cast." (`false`, R3 and R4). */
   witchesSpellWasBroken: 'witchesSpellWasBroken',
+  /** "Erynn wants to meet you." (Return to The Witching Hour's R5, in the campaign notes). */
+  erynnWantsToMeet: 'erynnWantsToMeet',
   /** "The investigators escaped the spectral realm." (At Death's Doorstep's R1). */
   escapedTheSpectralRealm: 'escapedTheSpectralRealm',
   /** "The investigators learned nothing of the Lodge's schemes." (At Death's Doorstep's R2). */
