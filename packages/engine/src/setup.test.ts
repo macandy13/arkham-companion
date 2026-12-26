@@ -1433,6 +1433,47 @@ describe('compileSetup dealBeneath', () => {
         expect(command.cards.filter((card) => card.zone.kind === 'encounterDeck')).toHaveLength(2);
       },
     );
+
+    it.each([1, 2, 3])(
+      'takes the omen from the main encounter deck, never the spectral deck, seed %i',
+      (seed) => {
+        const spectral = trait('Spectral');
+        const hauntedVillageCtx = {
+          cards: cardDbFrom([
+            blankLocation('village_commons'),
+            blankLocation('northside'),
+            blankLocation('downtown_bank'),
+            blankLocation('hidden_chamber'),
+            blankTreachery('omen_a', { encounterCode: omens }),
+            blankTreachery('spectral_omen', { encounterCode: omens, traits: [spectral] }),
+            ...standardInvestigatorCards,
+          ]),
+        };
+        const hauntedVillage = makeDefinition({
+          ...village,
+          secondEncounterDeck: { name: encounterDeckName('spectral'), trait: spectral },
+        });
+
+        const command = scenario.compileSetup(
+          { ...hauntedVillageCtx, scenario: hauntedVillage },
+          makeSetupOptions({ seed }),
+        );
+
+        expect(
+          command.cards
+            .filter((card) => card.zone.kind === 'beneath')
+            .map((card) => card.code)
+            .sort(),
+        ).toEqual(['hidden_chamber', 'omen_a']);
+        expect(
+          command.cards
+            .filter((card) =>
+              sameZone(card.zone, namedEncounterDeck(encounterDeckName('spectral'))),
+            )
+            .map((card) => card.code),
+        ).toEqual(['spectral_omen']);
+      },
+    );
   });
 
   it('rejects a deal with more cards than locations', () => {
