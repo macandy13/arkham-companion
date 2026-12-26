@@ -23,6 +23,7 @@ import {
   mapId,
   moveKey,
   newGame,
+  perInvestigator,
   placeLocationInFrontOf,
   placeTokens,
   PlayTable,
@@ -881,6 +882,54 @@ describe('MapBoard', () => {
       await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
 
       expect(table.board.investigator(alder).actions).toBe(2);
+    });
+
+    describe('onto a hallway that costs 1 clue per investigator to enter, as a group', () => {
+      /** Alder and bea in the study, 2 clues each, on alder's turn; the hallway unrevealed. */
+      const beforeTheGuardedHallway = newGame()
+        .withMap(mapId('main'), { name: 'House' })
+        .withLocation(study, blankLocation('study'), { revealed: true, at: { column: 0, row: 0 } })
+        .withLocation(
+          hallway,
+          blankLocation('hallway', {
+            enterCost: { spend: 'groupClues', amount: perInvestigator(1) },
+          }),
+          { at: { column: 3, row: 0 } },
+        )
+        .withConnection(study, hallway)
+        .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } })
+        .withInvestigator(bea, { locationId: study, tokens: { clue: 2 } })
+        .withTurnOf(alder);
+
+      it('asks who pays before alder moves', async () => {
+        const table = PlayTable.start(beforeTheGuardedHallway);
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        expect(screen.getByRole('dialog', { name: 'Who pays the clues?' })).toBeTruthy();
+        expect(table.board.investigator(alder).at).toBe('study');
+      });
+
+      it('moves alder once the players pay, as his move action', async () => {
+        const table = PlayTable.start(beforeTheGuardedHallway);
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} />
+          </PlayingOn>,
+        );
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Pay' }));
+        await act(async () => {});
+
+        expect(table.board.investigator(alder).at).toBe('hallway');
+        expect(table.board.investigator(alder).actions).toBe(2);
+      });
     });
 
     it.each([

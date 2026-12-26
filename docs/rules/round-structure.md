@@ -34,7 +34,7 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
     Test: [`packages/engine/src/investigators.test.ts › PlayCard › rejects a cost of 4, more than her 3 resources`](../../packages/engine/src/investigators.test.ts#L348)
   - [Basic actions](https://arkhamdb.com/rules#Basic_Action_Types) are draw, resource, move, investigate, fight, engage and evade.
   - Move: a move action costs the investigator whose turn it is one action ([Move Action](https://arkhamdb.com/rules#Move_Action)), the map's pawn drag included; a move a card effect makes costs none ([Activate Action](https://arkhamdb.com/rules#Activate_Action): only the [action] icons of a cost use actions).
-    Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › counts the move off as one of their three actions`](../../apps/web/src/map/MapBoard.test.tsx#L870)
+    Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › counts the move off as one of their three actions`](../../apps/web/src/map/MapBoard.test.tsx#L871)
     Test: [`apps/web/src/state/gameActions.test.ts › gameActions › a move by card › moves brook to the unconnected attic on alder's turn, with no action and no attack, her lurker along`](../../apps/web/src/state/gameActions.test.ts#L121)
 - An investigator may end the turn early.
   Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L104)
