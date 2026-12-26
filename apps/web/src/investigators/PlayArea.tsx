@@ -3,8 +3,8 @@ import type { BoardView, CardFaceView, InvestigatorView } from '@arkham/engine';
 import { SmallCard } from './ThreatArea';
 
 /**
- * The cards an investigator controls (their `playArea` zone, `InvestigatorView.controls`), such as
- * Lita Chantler after a Parley, as a row of small cards under their card, as they lie beside it
+ * The cards an investigator controls (their `playArea` zone, `InvestigatorView.controls`) that
+ * print neither health nor sanity (those are `AllyRows`), as a row of small cards under their card, as they lie beside it
  * on the table; a tap on one opens it on the card shell (`SmallCard`). Nothing while they control none.
  */
 export function PlayArea({

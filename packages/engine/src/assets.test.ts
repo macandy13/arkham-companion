@@ -17,6 +17,7 @@ import {
   playAreaOf,
   putAssetIntoPlay,
   removeTokens,
+  type AssetLimits,
   type GameState,
   type InstanceId,
   type TokenKind,
@@ -152,7 +153,7 @@ describe('an asset defeated by its damage or horror', () => {
 describe('CardFaceView.limits', () => {
   const lantern = blankPlayerAsset('lantern');
 
-  it.each<{ asset: string; code: string; limits: object | undefined }>([
+  it.each<{ asset: string; code: string; limits: AssetLimits | undefined }>([
     { asset: 'the Guard Dog', code: 'guard_dog', limits: { health: 3, sanity: 1 } },
     { asset: 'the Bulletproof Vest', code: 'bulletproof_vest', limits: { health: 4 } },
     { asset: 'a Lantern without health or sanity', code: 'lantern', limits: undefined },

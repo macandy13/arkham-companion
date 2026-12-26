@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { SoakAssetDef } from '@arkham/carddata';
 import type { AssetLimits, BoardView, CardFaceView, InvestigatorView } from '@arkham/engine';
 import { useDoubleTap } from '../screens/useDoubleTap';
+import { usePlay } from '../screens/PlayContext';
 import { GameToken } from '../tokens/GameToken';
 import { TokenBubble } from '../tokens/TokenBubble';
 import { CardDetails } from './CardDetails';
@@ -13,7 +14,8 @@ import { PutAssetDialog } from './PutAssetIntoPlay';
  * each a slim row under their card, two side by side: its name, then the health and sanity it has
  * left with the damage and horror tokens' faces (`AllyRow`). The players usually have one or two,
  * so a row takes far less room than a small card. A small + at the end of the last row puts
- * another one into play (`PutAssetDialog`), once the catalog has the assets; without any ally the
+ * another one into play (`PutAssetDialog`), once the catalog has the assets and while the
+ * investigator is still in the game; without any ally the
  * whole card's action row offers that instead, so no row stands empty. Nothing while they control none.
  */
 export function AllyRows({
@@ -30,21 +32,24 @@ export function AllyRows({
   /** The catalog's assets with health or sanity to put into play, once it has loaded. */
   assets: readonly SoakAssetDef[] | undefined;
 }) {
+  const { busy } = usePlay();
   const { t } = useTranslation();
   const [adding, setAdding] = useState(false);
   if (cards.length === 0) return null;
+  const canAdd = assets !== undefined && assets.length > 0 && investigator.status === 'active';
   return (
     <ul aria-label={t('allies.title')} data-allies="">
       {cards.map((card) => (
         <AllyRow key={card.id} board={board} owner={investigator} card={card} />
       ))}
-      {assets !== undefined && assets.length > 0 && (
+      {canAdd && (
         <li>
           <button
             type="button"
             data-icon="add"
             aria-haspopup="dialog"
             aria-label={t('allies.add')}
+            disabled={busy}
             onClick={() => setAdding(true)}
           />
           {adding && (
@@ -77,6 +82,7 @@ function AllyRow({
   owner: InvestigatorView;
   card: CardFaceView & { limits: AssetLimits };
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [bubbleAnchor, setBubbleAnchor] = useState<Element>();
   const tap = useDoubleTap<HTMLElement>(setBubbleAnchor, () => setOpen(true));
@@ -94,7 +100,12 @@ function AllyRow({
       data-exhausted={card.exhausted}
       data-near-defeat={healthLow || sanityLow || undefined}
     >
-      <button type="button" aria-haspopup="dialog" onClick={tap}>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={t('cardZoom.open', { name: card.name })}
+        onClick={tap}
+      >
         {card.name}
       </button>
       {health !== undefined && (
