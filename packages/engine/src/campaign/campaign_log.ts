@@ -13,6 +13,8 @@ import {
 } from '../ids';
 import { CommandRejected } from '../rejection';
 import type { ChaosToken, Difficulty } from '../state';
+import type { RecordStory } from './campaign_commands';
+import type { LogSheet } from './campaign_definition';
 
 /**
  * What became of an investigator over the campaign. A single field rather
@@ -236,6 +238,15 @@ export function handWrittenRecord(text: string): string {
   return `${HAND_WRITTEN}${text.trim()}`;
 }
 
+/**
+ * The campaign's `RecordStory` that writes `value` under the record `key`, for the screens that
+ * send one (the log page's hand-written notes), so they never build the command as a literal. A
+ * game writes into its copy of the log with the root `recordStory` (`RecordCampaignStory`) instead.
+ */
+export function writeStory(key: string, value: StoryValue): RecordStory {
+  return { type: 'RecordStory', key, value };
+}
+
 /** The players' words of a hand-written record `key`, or undefined for the campaign's own records. */
 export function handWrittenText(key: string): string | undefined {
   return key.startsWith(HAND_WRITTEN) ? key.slice(HAND_WRITTEN.length) : undefined;
@@ -257,6 +268,65 @@ export function handWrittenRecords(log: CampaignLog): HandWrittenRecord[] {
     const text = handWrittenText(key);
     return text === undefined ? [] : [{ key, text, value }];
   });
+}
+
+/**
+ * Where in the campaign log the players write an entry of their own: the campaign notes, or one of
+ * the campaign's own sheets (`CampaignLogLayout.sheets`), so a name they add to "Cultists Who Got
+ * Away" is read like the ones a resolution wrote.
+ */
+export type LogSection = { readonly kind: 'notes' } | LogSheet;
+
+/** A story record to write: its key and its new value (`RecordStory`, `RecordCampaignStory`). */
+export interface StoryWrite {
+  readonly key: string;
+  readonly value: StoryValue;
+}
+
+/**
+ * What writing `words` into `section` of `log` writes, or undefined when it writes nothing. The
+ * notes get the words as a hand-written line (`handWrittenRecord`), and a line struck out comes
+ * back; a name list gets them as one more name (kept crossable on a crossable list); a tally
+ * counts one more, whatever the words. Blank words and a line or name the log already holds
+ * write nothing. The log page sends it as a `RecordStory`; a game's log is to send it as a
+ * `RecordCampaignStory`.
+ */
+export function sectionEntry(
+  log: CampaignLog,
+  section: LogSection,
+  words: string,
+): StoryWrite | undefined {
+  const name = words.trim();
+  switch (section.kind) {
+    case 'notes': {
+      if (name === '') return undefined;
+      const key = handWrittenRecord(name);
+      const held = log.story[key];
+      if (held !== undefined && !(held.kind === 'flag' && !held.value)) return undefined;
+      return { key, value: { kind: 'flag', value: true } };
+    }
+    case 'nameList': {
+      const held = log.story[section.record];
+      if (name === '') return undefined;
+      if (held?.kind === 'crossableList') {
+        if (held.entries.some((entry) => entry.name === name)) return undefined;
+        return {
+          key: section.record,
+          value: { kind: 'crossableList', entries: [...held.entries, { name, crossedOut: false }] },
+        };
+      }
+      const names = listRecord(held);
+      if (names.includes(name)) return undefined;
+      return { key: section.record, value: { kind: 'list', entries: [...names, name] } };
+    }
+    case 'tally':
+      return {
+        key: section.record,
+        value: { kind: 'count', value: countRecord(log.story[section.record]) + 1 },
+      };
+    default:
+      return assertNever(section);
+  }
 }
 
 /** Whether `a` and `b` say the same, entry by entry for a list. */

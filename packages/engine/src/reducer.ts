@@ -36,6 +36,8 @@ import type {
   LocationExplored,
   MapAdded,
   PlayerCardAttached,
+  AssetPutIntoPlay,
+  AssetDefeated,
   WeaknessDrawn,
   ScenarioEnded,
   ScenarioStarted,
@@ -186,6 +188,10 @@ export function apply(state: GameState, event: Event): GameState {
       return applyChaosTokenSealed(state, event);
     case 'PlayerCardAttached':
       return applyPlayerCardAttached(state, event);
+    case 'AssetPutIntoPlay':
+      return applyAssetPutIntoPlay(state, event);
+    case 'AssetDefeated':
+      return applyAssetDefeated(state, event);
     case 'WeaknessDrawn':
       return applyWeaknessDrawn(state, event);
     case 'ChaosTokenReleased':
@@ -483,6 +489,25 @@ function applyPlayerCardAttached(state: GameState, e: PlayerCardAttached): GameS
     ...newCard(e.cardId, e.code, { kind: 'attachedTo', hostId: e.hostId }),
     faceUp: true,
   });
+}
+
+function applyAssetPutIntoPlay(state: GameState, e: AssetPutIntoPlay): GameState {
+  return withNewCard(state, {
+    ...newCard(e.cardId, e.code, { kind: 'playArea', investigatorId: e.investigatorId }),
+    faceUp: true,
+    owner: e.investigatorId,
+  });
+}
+
+function applyAssetDefeated(state: GameState, e: AssetDefeated): GameState {
+  // A defeated asset keeps nothing it carried, as a defeated enemy.
+  const moved = moveCard(state, e.cardId, e.to);
+  const cleared = updateCard(moved, e.cardId, (card) => ({
+    ...card,
+    exhausted: false,
+    tokens: {},
+  }));
+  return withoutLastingOnCardOutOfPlay(withoutDecisionsAbout(cleared, e.cardId), e.cardId);
 }
 
 function applyWeaknessDrawn(state: GameState, e: WeaknessDrawn): GameState {

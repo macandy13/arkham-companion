@@ -173,6 +173,11 @@ export const appTexts = {
     reminderRemoved: 'Reminder removed: {{text}}',
     blankReminder: 'blank text box',
     playerCardAttached: '{{card}} attached to {{host}}',
+    assetPutIntoPlay: '{{card}} comes into play under {{investigator}}',
+    assetDefeated: {
+      damage: '{{card}} is defeated by damage',
+      horror: '{{card}} is defeated by horror',
+    },
     revelationCancelled: '{{investigator}} cancels the revelation of {{card}}',
     cardAction: '{{investigator}} uses {{card}}',
     reaction: '{{investigator}} uses the reaction of {{card}}',
@@ -1410,6 +1415,19 @@ export const appTexts = {
       cardsInHand: 'Cards in hand after committing',
     },
   },
+  /** The log page's Adjust dialog for one team member (`AdjustInvestigatorDialog`). */
+  adjustLog: {
+    open: 'Adjust {{name}}',
+    kicker: 'Adjust the campaign log',
+    xpEarned: 'Experience earned',
+    xpSpent: 'Experience spent',
+    physical: 'Physical trauma',
+    mental: 'Mental trauma',
+    supplies: 'Supplies',
+    cancel: 'Cancel',
+    done: 'Done',
+    failed: 'The campaign log refused this change, so nothing was written.',
+  },
   campaignLog: {
     over: 'Campaign over',
     result: {
@@ -1442,6 +1460,11 @@ export const appTexts = {
     continue: 'Continue {{scenario}}',
     notes: 'Campaign Notes',
     tally: '{{text}}: {{count}}',
+    newEntry: 'New entry',
+    newEntryHint: 'Write an entry…',
+    write: 'Write',
+    startTally: 'Tally',
+    writeIn: 'Write in',
     fallen: 'Killed and Insane Investigators',
     fallenAs: '{{name}} – {{fate}}',
     chaosBag: 'Chaos Bag',
@@ -1459,12 +1482,14 @@ export const appTexts = {
       text: {
         resolution: 'The resolution is in the campaign log.',
         interlude: 'The interlude is in the campaign log.',
+        correction: 'The changes are in the campaign log.',
       },
       undo: 'Undo',
       dismiss: 'OK',
       undoFailed: {
         resolution: 'The resolution could not be taken back out of the log.',
         interlude: 'The interlude could not be taken back out of the log.',
+        correction: 'The changes could not be taken back out of the log.',
       },
     },
     over: 'The scenario is over',

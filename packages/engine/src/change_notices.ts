@@ -110,6 +110,8 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'CurrentCardChanged':
     case 'ScenarioEnded':
     case 'PlayerCardAttached':
+    case 'AssetPutIntoPlay':
+    case 'AssetDefeated':
     case 'ReminderAdded':
     case 'CardBlanked':
     case 'ReminderRemoved':
