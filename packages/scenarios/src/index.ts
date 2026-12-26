@@ -501,3 +501,15 @@ export {
 } from './the_miskatonic_museum/cards';
 export { theMiskatonicMuseum } from './the_miskatonic_museum/scenario';
 export { theMiskatonicMuseumResolutions } from './the_miskatonic_museum/resolutions';
+export {
+  ENGINE_CARS,
+  ESSEX_COUNTY_EXPRESS_CODES,
+  ESSEX_COUNTY_EXPRESS_RESOLUTIONS,
+  ESSEX_COUNTY_EXPRESS_SETS,
+  TRAIN,
+  TRAIN_CARS,
+  theEssexCountyExpressCardDefs,
+  theEssexCountyExpressCards,
+} from './the_essex_county_express/cards';
+export { theEssexCountyExpress } from './the_essex_county_express/scenario';
+export { theEssexCountyExpressResolutions } from './the_essex_county_express/resolutions';

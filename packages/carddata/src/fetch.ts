@@ -34,6 +34,7 @@ export const DEFAULT_PACKS = [
   'rttcu',
   'dwl',
   'tmm',
+  'tece',
 ];
 
 /** The ArkhamDB address of one pack's cards, encounter cards included, in `lang`. */
