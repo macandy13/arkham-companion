@@ -33,6 +33,7 @@ import { ActionButton, ActionGroup } from '../screens/ActionRow';
 import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
 import { CardZoom } from '../screens/CardZoom';
+import { ViewTabs } from '../screens/ViewTabs';
 import type { PlayerEffect } from '../state/gameActions';
 
 /**
@@ -67,29 +68,11 @@ export type HeaderPileKind =
   'discard' | 'setAside' | 'victoryDisplay' | 'beneathAct' | 'nextToAct' | 'nextToAgenda';
 
 /**
- * The deck or pile tapped in the header (`start`) in full. Opened on a deck (the encounter deck or
- * a scenario deck such as the Cultist deck, `OpenDeck`), it shows how many
- * cards are left with a "Draw for …" button per active investigator (the one whose turn it is
- * first), as player cards and effects make an investigator draw outside the mythos phase. On the
- * exploration deck it is "Explore for …": for the investigator whose turn it is, the Explore
- * action each card in play offers them (`exploreActionsOf`), counted off like any action and
- * marked with the action arrow like an action row's button (`data-cost`), and
- * beside it "Explore by a card effect for …"; anyone else, or the turn investigator where no card
- * offers one, explores as a card effect makes them, which costs no action. A draw
- * closes the dialog, so the card resolves in front of the players (its decisions in the decision
- * dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard pile are
- * both empty, and Search the deck (MH.7c) lays its cards out like a pile's, top first, each with a
- * Draw for each investigator (a performed `DrawCard` with that `pick`) besides its actions, and
- * a Shuffle pill ("Shuffle the deck") that ends the search without a draw. Every other way out of the
- * search (a draw, a Spawn or Put into play, closing the dialog) shuffles the deck too, since a
- * searched deck is shuffled when the search ends (RR "Search"). The discard pile
- * offers the same draws, for "search the encounter deck and discard pile for …", and a Shuffle
- * that puts the whole pile back into its deck (`shuffleIntoDeck`).
- * Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the chosen one's
- * actions (`PileCardActions`), for a revelation the engine left to them; its
- * Spawn or Put into play closes the dialog and hands the card to `onPutIntoPlay`, so the players
- * pick on the map the location where the enemy spawns or the free place where the location goes. It is a wide page of the card shell without a card (`CardDialog`), since the piles'
- * cards are its content; on a phone held upright the page is a sheet.
+ * The deck or pile tapped in the header (`start`) in full, a wide page of the card shell without a
+ * card (`CardDialog`), since the cards are its content; on a phone held upright the page is a
+ * sheet. A deck (`openDeck`) opens its tabbed page (`DeckDialog`), a pile its row of cards
+ * (`PileDialog`). The encounter discard pile and the second encounter deck's discard pile open
+ * their deck's page on its Discard pile tab, since that pile belongs to the deck.
  */
 export function EncounterDialog({
   board,
@@ -102,249 +85,343 @@ export function EncounterDialog({
   onPutIntoPlay: (card: EncounterCardView) => void;
   onClose: () => void;
 }) {
-  const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const { discard, setAside, victoryDisplay, beneathAct, nextToAct, nextToAgenda } =
-    board.encounter;
-  const drawers = matchingFirst(
+  const deck = openDeck(board, start, t);
+  if (deck)
+    return (
+      <DeckDialog
+        board={board}
+        deck={deck}
+        start={
+          start === 'discard' || (typeof start === 'object' && 'secondDiscard' in start)
+            ? 'discard'
+            : 'draw'
+        }
+        onPutIntoPlay={onPutIntoPlay}
+        onClose={onClose}
+      />
+    );
+  if (typeof start !== 'string' || start === 'deck' || start === 'discard') return null;
+  return <PileDialog board={board} pile={start} onPutIntoPlay={onPutIntoPlay} onClose={onClose} />;
+}
+
+/** The deck page's tabs (`DeckDialog`), in this order; a deck without a discard pile has no third. */
+const DECK_TABS = ['draw', 'search', 'discard'] as const;
+type DeckTab = (typeof DECK_TABS)[number];
+
+/** The active investigators, the one whose turn it is first: who a pile's Draw offers. */
+function drawersOf(board: BoardView): BoardView['investigators'] {
+  return matchingFirst(
     board.investigators.filter((investigator) => investigator.status === 'active'),
     (investigator) => investigator.id === board.turn,
   );
-  const [searching, setSearching] = useState(false);
-  const deck = openDeck(board, start, t);
-  const deckCount = deck?.cards.length ?? 0;
-  const shuffle = deck?.shuffle ?? shuffleEncounterDeck();
-  /**
-   * Leaves Search the deck: a searched deck is shuffled when the search ends (RR "Search"), however
-   * the players end it, so closing the dialog shuffles too.
-   */
-  const endSearch = () => {
+}
+
+/**
+ * A deck's page (MF.21a): its name as the title, and three tabs like the chaos bag's (`ViewTabs`),
+ * so drawing, searching and the discard pile are one place instead of three dialogs.
+ * - Draw shows how many cards are left with a "Draw for …" button per active investigator (the
+ *   one whose turn it is first), as player cards and effects make an investigator draw outside
+ *   the mythos phase. On the exploration deck it is "Explore for …": for the investigator whose
+ *   turn it is, the Explore action each card in play offers them (`exploreActionsOf`), counted off
+ *   like any action and marked with the action arrow like an action row's button (`data-cost`),
+ *   and beside it "Explore by a card effect for …"; anyone else, or the turn investigator where no
+ *   card offers one, explores as a card effect makes them, which costs no action. A draw closes
+ *   the dialog, so the card resolves in front of the players (its decisions in the decision
+ *   dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard
+ *   pile are both empty. Then Shuffle the deck, and for a deck with a discard pile, shuffle that
+ *   pile into it (`ShuffleEncounterDiscard`), for card effects the engine leaves to the players.
+ * - Search lays the deck's cards out like a pile's, top first (MH.7c), each with a Draw for each
+ *   investigator (a performed `DrawCard` with that `pick`) besides its actions, and a Shuffle pill
+ *   that ends the search on the Draw tab. Every other way out of the search (another tab, a draw,
+ *   a Spawn or Put into play, closing the dialog) shuffles the deck too, since a searched deck is
+ *   shuffled when the search ends (RR "Search"); a move to a pile keeps the search open.
+ * - Discard pile, for a deck that has one, shows the pile's cards with the same draws, for "search
+ *   the encounter deck and discard pile for …", and Into deck, which shuffles the whole pile into
+ *   the deck and goes back to the Draw tab, as the pile is empty then.
+ */
+function DeckDialog({
+  board,
+  deck,
+  start,
+  onPutIntoPlay,
+  onClose,
+}: {
+  board: BoardView;
+  deck: OpenDeck;
+  start: DeckTab;
+  onPutIntoPlay: (card: EncounterCardView) => void;
+  onClose: () => void;
+}) {
+  const { actions, busy } = usePlay();
+  const { t } = useTranslation();
+  const [tab, setTab] = useState<DeckTab>(start);
+  const drawers = drawersOf(board);
+  const searching = tab === 'search';
+  const shuffleIfSearched = (): PlayerEffect[] =>
+    searching && deck.cards.length > 0 ? [deck.shuffle] : [];
+  const choose = (next: DeckTab) => {
+    if (next !== 'search') void actions.perform(...shuffleIfSearched());
+    setTab(next);
+  };
+  const close = () => {
     onClose();
-    if (deckCount > 0) void actions.perform(shuffle);
+    void actions.perform(...shuffleIfSearched());
+  };
+  const views = deck.discard ? DECK_TABS : DECK_TABS.filter((each) => each !== 'discard');
+  const labels: Record<DeckTab, string> = {
+    draw: t('encounter.tab.draw'),
+    search: t('encounter.tab.search', { count: deck.cards.length }),
+    discard: t('encounter.tab.discard', { count: deck.discard?.cards.length ?? 0 }),
   };
   /**
-   * The chosen card's actions (`PileCardActions`), and with `drawFrom` a Draw for each active
-   * investigator. A draw, Spawn or Put into play from the searched deck ends the search, so it
-   * shuffles the deck first; the card is named by id, so the shuffle doesn't change which. A move
-   * to a pile keeps the search open, as the players may look on.
+   * The chosen card's actions (`PileCardActions`) with a Draw for each active investigator from
+   * `drawFrom`. A draw, Spawn or Put into play from the searched deck ends the search, so it
+   * shuffles the deck first; the card is named by id, so the shuffle doesn't change which.
    */
   const moves = (
     card: EncounterCardView,
     random: RandomPick | undefined,
-    { drawFrom, children }: { drawFrom?: Zone; children?: ReactNode } = {},
-  ) => {
-    const searched = searching && drawFrom === deck?.zone;
-    return (
-      <PileCardActions
-        board={board}
-        card={card}
-        draw={
-          drawFrom && {
-            drawers,
-            onDraw: (investigatorId) => {
-              onClose();
-              void actions.perform(
-                ...(searched ? [shuffle] : []),
-                drawPickedCard(investigatorId, card.id, drawFrom),
-              );
-            },
-          }
-        }
-        onPickAtRandom={random}
-        onPutIntoPlay={(picked) => {
+    drawFrom: Zone,
+    children: ReactNode,
+  ) => (
+    <PileCardActions
+      board={board}
+      card={card}
+      draw={{
+        drawers,
+        onDraw: (investigatorId) => {
           onClose();
-          if (searched) void actions.perform(shuffle);
-          onPutIntoPlay(picked);
-        }}
-      >
-        {children}
-      </PileCardActions>
-    );
-  };
-
-  /**
-   * The discard pile's own group: Shuffle puts the whole pile back into its encounter deck and
-   * shuffles that ("Shuffle the encounter discard pile into the encounter deck", a performed
-   * `ShuffleEncounterDiscard`), for a card effect the engine leaves to the players. It closes the
-   * dialog, as the pile is empty then.
-   */
-  const shuffleIntoDeck = (deckName?: EncounterDeckName) => (
-    <ActionGroup title={t('encounter.actions.pile')}>
-      <ActionButton
-        icon="shuffle"
-        caption={t('encounter.actions.shuffle')}
-        name={
-          deckName === undefined
-            ? t('encounter.shuffleDiscardIntoDeck')
-            : t(`encounterDecks.${deckName}.shuffleDiscardIn`)
-        }
-        disabled={busy}
-        onClick={() => {
-          onClose();
-          void actions.perform(shuffleEncounterDiscard(deckName));
-        }}
-      />
-    </ActionGroup>
+          void actions.perform(
+            ...shuffleIfSearched(),
+            drawPickedCard(investigatorId, card.id, drawFrom),
+          );
+        },
+      }}
+      onPickAtRandom={random}
+      onPutIntoPlay={(picked) => {
+        onClose();
+        void actions.perform(...shuffleIfSearched());
+        onPutIntoPlay(picked);
+      }}
+    >
+      {children}
+    </PileCardActions>
   );
-
-  const piles = {
-    discard: { title: t('encounter.discard'), cards: discard },
-    setAside: { title: t('encounter.setAside'), cards: setAside },
-    victoryDisplay: { title: t('encounter.victoryDisplay'), cards: victoryDisplay },
-    beneathAct: { title: t('encounter.beneathAct'), cards: beneathAct },
-    nextToAct: { title: t('encounter.nextToAct'), cards: nextToAct },
-    nextToAgenda: { title: t('encounter.nextToAgenda'), cards: nextToAgenda },
-  };
-
-  if (deck && searching)
-    return (
-      <CardDialog
-        name="encounter"
-        kicker={deck.title}
-        title={deck.searchingLabel}
-        onCancel={endSearch}
-        onClose={endSearch}
+  const { discard } = deck;
+  return (
+    <CardDialog name="encounter" title={deck.title} onCancel={close} onClose={close}>
+      <ViewTabs
+        label={t('encounter.views')}
+        views={views}
+        labels={labels}
+        view={tab}
+        onChoose={choose}
       >
-        <PileStrip
-          board={board}
-          title={deck.title}
-          cards={deck.cards}
-          moves={(card, random) =>
-            moves(card, random, {
-              drawFrom: deck.zone,
-              children: (
+        {tab === 'draw' && (
+          <DrawTab board={board} deck={deck} drawers={drawers} onClose={onClose} />
+        )}
+        {tab === 'search' && (
+          <PileStrip
+            key="search"
+            board={board}
+            title={deck.title}
+            cards={deck.cards}
+            moves={(card, random) =>
+              moves(
+                card,
+                random,
+                deck.zone,
                 <ActionGroup title={t('encounter.actions.search')}>
                   <ActionButton
                     icon="shuffle"
                     caption={t('encounter.actions.shuffle')}
                     name={t('encounter.shuffleAfterSearch')}
                     disabled={busy}
+                    onClick={() => choose('draw')}
+                  />
+                </ActionGroup>,
+              )
+            }
+          />
+        )}
+        {tab === 'discard' && discard && (
+          <PileStrip
+            key="discard"
+            board={board}
+            title={discard.title}
+            cards={discard.cards}
+            moves={(card, random) =>
+              moves(
+                card,
+                random,
+                discard.zone,
+                <ActionGroup title={t('encounter.actions.pile')}>
+                  <ActionButton
+                    icon="shuffle"
+                    caption={t('encounter.actions.shuffle')}
+                    name={discard.shuffleInName}
+                    disabled={busy}
                     onClick={() => {
-                      setSearching(false);
-                      void actions.perform(shuffle);
+                      setTab('draw');
+                      void actions.perform(discard.shuffleIn);
                     }}
                   />
-                </ActionGroup>
-              ),
-            })
-          }
-        />
-      </CardDialog>
-    );
-  if (deck)
-    return (
-      <CardDialog name="encounter" title={deck.title} onCancel={onClose} onClose={onClose}>
-        <p>{deck.countLabel}</p>
-        <footer>
-          {drawers.map((investigator) => {
-            const offers = deck.explores
-              ? exploreActionsOf(board, investigator.id, deck.explores)
-              : [];
-            const name = investigator.name;
-            const disabled = busy || !deck.drawable;
-            // Beside an Explore action, the explore that costs none is told apart as a card's.
-            const exploresByCard = offers.length > 0 ? 'exploreByCardFor' : 'exploreFor';
-            const costFreeLabel =
-              `encounter.${deck.explores ? exploresByCard : 'drawFor'}` as const;
-            return (
-              <Fragment key={investigator.id}>
-                {offers.map((offer) => (
-                  <button
-                    key={`${offer.cardId}:${offer.action}`}
-                    type="button"
-                    data-cost={offer.free ? 'free' : 'action'}
-                    data-actions={(offer.actions ?? 1) > 1 ? offer.actions : undefined}
-                    disabled={disabled}
-                    onClick={() => {
-                      onClose();
-                      void actions.useCardAction(offer.cardId, offer.action);
-                    }}
-                  >
-                    {offers.length === 1
-                      ? t('encounter.exploreFor', { name })
-                      : t('encounter.exploreWith', { name, card: offer.card })}
-                  </button>
-                ))}
+                </ActionGroup>,
+              )
+            }
+          />
+        )}
+      </ViewTabs>
+    </CardDialog>
+  );
+}
+
+/**
+ * The deck page's Draw tab (`DeckDialog`): the count, a draw (or explore) per active investigator,
+ * Shuffle the deck, and for a deck with a discard pile a shuffle of that pile into it.
+ */
+function DrawTab({
+  board,
+  deck,
+  drawers,
+  onClose,
+}: {
+  board: BoardView;
+  deck: OpenDeck;
+  drawers: BoardView['investigators'];
+  onClose: () => void;
+}) {
+  const { actions, busy } = usePlay();
+  const { t } = useTranslation();
+  const { discard } = deck;
+  return (
+    <>
+      <p>{deck.countLabel}</p>
+      <footer>
+        {drawers.map((investigator) => {
+          const offers = deck.explores
+            ? exploreActionsOf(board, investigator.id, deck.explores)
+            : [];
+          const name = investigator.name;
+          const disabled = busy || !deck.drawable;
+          // Beside an Explore action, the explore that costs none is told apart as a card's.
+          const exploresByCard = offers.length > 0 ? 'exploreByCardFor' : 'exploreFor';
+          const costFreeLabel = `encounter.${deck.explores ? exploresByCard : 'drawFor'}` as const;
+          return (
+            <Fragment key={investigator.id}>
+              {offers.map((offer) => (
                 <button
+                  key={`${offer.cardId}:${offer.action}`}
                   type="button"
+                  data-cost={offer.free ? 'free' : 'action'}
+                  data-actions={(offer.actions ?? 1) > 1 ? offer.actions : undefined}
                   disabled={disabled}
                   onClick={() => {
                     onClose();
-                    void actions.perform(
-                      deck.explores
-                        ? explore(investigator.id, deck.explores)
-                        : drawTopCard(investigator.id, deck.zone),
-                    );
+                    void actions.useCardAction(offer.cardId, offer.action);
                   }}
                 >
-                  {t(costFreeLabel, { name })}
+                  {offers.length === 1
+                    ? t('encounter.exploreFor', { name })
+                    : t('encounter.exploreWith', { name, card: offer.card })}
                 </button>
-              </Fragment>
-            );
-          })}
-          <button type="button" disabled={deckCount === 0} onClick={() => setSearching(true)}>
-            {t('encounter.search')}
+              ))}
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                  onClose();
+                  void actions.perform(
+                    deck.explores
+                      ? explore(investigator.id, deck.explores)
+                      : drawTopCard(investigator.id, deck.zone),
+                  );
+                }}
+              >
+                {t(costFreeLabel, { name })}
+              </button>
+            </Fragment>
+          );
+        })}
+        <button
+          type="button"
+          disabled={busy || deck.cards.length === 0}
+          onClick={() => void actions.perform(deck.shuffle)}
+        >
+          {t('encounter.shuffleAfterSearch')}
+        </button>
+        {discard && (
+          <button
+            type="button"
+            disabled={busy || discard.cards.length === 0}
+            onClick={() => void actions.perform(discard.shuffleIn)}
+          >
+            {discard.shuffleInName}
           </button>
-        </footer>
-      </CardDialog>
-    );
-  if (typeof start === 'object' && 'secondDiscard' in start) {
-    const title = t(`encounterDecks.${start.secondDiscard}.discard`);
-    const cards = board.encounter.secondDeck?.discard ?? [];
-    return (
-      <CardDialog
-        name="encounter"
-        kicker={t(`encounterDecks.${start.secondDiscard}.deck`)}
-        title={t('encounter.pile', { pile: title, count: cards.length })}
-        onCancel={onClose}
-        onClose={onClose}
-      >
-        <PileStrip
-          board={board}
-          title={title}
-          cards={cards}
-          moves={(card, random) =>
-            moves(card, random, {
-              drawFrom: namedEncounterDiscard(start.secondDiscard),
-              children: shuffleIntoDeck(start.secondDiscard),
-            })
-          }
-        />
-      </CardDialog>
-    );
-  }
-  if (typeof start !== 'string' || start === 'deck') return null;
-  const pile = piles[start];
+        )}
+      </footer>
+    </>
+  );
+}
+
+/**
+ * A pile's page: its cards in a row (`PileStrip`) with the chosen one's actions
+ * (`PileCardActions`), for a revelation the engine left to the players; Spawn or Put into play
+ * closes the dialog and hands the card to `onPutIntoPlay`, so the players pick on the map the
+ * location where the enemy spawns or the free place where the location goes. The victory display
+ * titles itself with the points it is worth and lists the cleared locations that join it.
+ */
+function PileDialog({
+  board,
+  pile,
+  onPutIntoPlay,
+  onClose,
+}: {
+  board: BoardView;
+  pile: Exclude<HeaderPileKind, 'discard'>;
+  onPutIntoPlay: (card: EncounterCardView) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const titles: Record<typeof pile, string> = {
+    setAside: t('encounter.setAside'),
+    victoryDisplay: t('encounter.victoryDisplay'),
+    beneathAct: t('encounter.beneathAct'),
+    nextToAct: t('encounter.nextToAct'),
+    nextToAgenda: t('encounter.nextToAgenda'),
+  };
+  const title = titles[pile];
+  const cards = board.encounter[pile];
   return (
     <CardDialog
       name="encounter"
       kicker={t('header.encounterDeck')}
       title={
-        start === 'victoryDisplay'
-          ? t('encounter.victoryTotal', { pile: pile.title, count: board.victoryPoints })
-          : t('encounter.pile', { pile: pile.title, count: pile.cards.length })
+        pile === 'victoryDisplay'
+          ? t('encounter.victoryTotal', { pile: title, count: board.victoryPoints })
+          : t('encounter.pile', { pile: title, count: cards.length })
       }
       onCancel={onClose}
       onClose={onClose}
     >
       <PileStrip
         board={board}
-        title={pile.title}
-        cards={pile.cards}
-        moves={(card, random) =>
-          moves(
-            card,
-            random,
-            start === 'discard'
-              ? {
-                  drawFrom: encounterDiscard,
-                  children: shuffleIntoDeck(),
-                }
-              : {},
-          )
-        }
+        title={title}
+        cards={cards}
+        moves={(card, random) => (
+          <PileCardActions
+            board={board}
+            card={card}
+            onPickAtRandom={random}
+            onPutIntoPlay={(picked) => {
+              onClose();
+              onPutIntoPlay(picked);
+            }}
+          />
+        )}
       />
-      {start === 'victoryDisplay' && (
+      {pile === 'victoryDisplay' && (
         <ClearedLocations locations={board.encounter.clearedLocations} />
       )}
     </CardDialog>
@@ -383,52 +460,80 @@ function ClearedLocations({ locations }: { locations: readonly EncounterCardView
 
 /**
  * A deck the dialog opens on: its zone, its name, its cards top first, whether there is a card to
- * draw (the encounter deck also refills from its discard pile) and how it is shuffled. Undefined
- * for a pile.
+ * draw (the encounter deck also refills from its discard pile), how it is shuffled, and its
+ * discard pile if it has one. Undefined for a pile.
  */
 interface OpenDeck {
   zone: Zone;
   title: string;
   /** "5 cards left in the Cultist deck". */
   countLabel: string;
-  /** "Searching the Cultist deck (5)". */
-  searchingLabel: string;
   cards: readonly EncounterCardView[];
   drawable: boolean;
   shuffle: PlayerEffect;
+  discard?: OpenDiscard;
   /** The exploration deck, which investigators explore (`Explore`) instead of drawing from. */
   explores?: ScenarioDeck;
 }
 
-/** The deck `start` names (`OpenDeck`): the encounter deck or a scenario deck; none for a pile. */
+/**
+ * A deck's discard pile, its page's third tab: its zone and name, its cards top first, and the
+ * shuffle that puts the whole pile back into its deck (`ShuffleEncounterDiscard`) with that
+ * action's full name.
+ */
+interface OpenDiscard {
+  zone: Zone;
+  title: string;
+  cards: readonly EncounterCardView[];
+  shuffleIn: PlayerEffect;
+  shuffleInName: string;
+}
+
+/**
+ * The deck `start` names (`OpenDeck`): the encounter deck (also for its discard pile), the second
+ * encounter deck (also for its discard pile) or a scenario deck; none for any other pile.
+ */
 function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDeck | undefined {
   const { deck, discard, scenarioDecks } = board.encounter;
-  if (start === 'deck')
+  if (start === 'deck' || start === 'discard')
     return {
       zone: encounterDeck,
       title: t('header.encounterDeck'),
       countLabel: t('header.encounterDeckCount', { count: deck.length }),
-      searchingLabel: t('encounter.searching', { count: deck.length }),
       cards: deck,
       drawable: deck.length > 0 || discard.length > 0,
       shuffle: shuffleEncounterDeck(),
+      discard: {
+        zone: encounterDiscard,
+        title: t('encounter.discard'),
+        cards: discard,
+        shuffleIn: shuffleEncounterDiscard(),
+        shuffleInName: t('encounter.shuffleDiscardIntoDeck'),
+      },
     };
   if (typeof start === 'string') return undefined;
-  if ('secondDeck' in start) {
+  if ('secondDeck' in start || 'secondDiscard' in start) {
+    const name = 'secondDeck' in start ? start.secondDeck : start.secondDiscard;
     const second = board.encounter.secondDeck;
     const cards = second?.deck ?? [];
-    const title = t(`encounterDecks.${start.secondDeck}.deck`);
+    const discarded = second?.discard ?? [];
+    const title = t(`encounterDecks.${name}.deck`);
     return {
-      zone: namedEncounterDeck(start.secondDeck),
+      zone: namedEncounterDeck(name),
       title,
       countLabel: t('header.scenarioDeckCount', { count: cards.length, deck: title }),
-      searchingLabel: t('encounter.searchingScenarioDeck', { count: cards.length, deck: title }),
       cards,
-      drawable: cards.length > 0 || (second?.discard.length ?? 0) > 0,
-      shuffle: shuffleEncounterDeck(start.secondDeck),
+      drawable: cards.length > 0 || discarded.length > 0,
+      shuffle: shuffleEncounterDeck(name),
+      discard: {
+        zone: namedEncounterDiscard(name),
+        title: t(`encounterDecks.${name}.discard`),
+        cards: discarded,
+        shuffleIn: shuffleEncounterDiscard(name),
+        shuffleInName: t(`encounterDecks.${name}.shuffleDiscardIn`),
+      },
     };
   }
-  if ('secondDiscard' in start) return undefined;
   const name = start.scenarioDeck;
   const cards = scenarioDecks.find((view) => view.deck === name)?.cards ?? [];
   const title = t(`scenarioDecks.${name}`);
@@ -436,7 +541,6 @@ function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDec
     zone: scenarioDeck(name),
     title,
     countLabel: t('header.scenarioDeckCount', { count: cards.length, deck: title }),
-    searchingLabel: t('encounter.searchingScenarioDeck', { count: cards.length, deck: title }),
     cards,
     drawable: cards.length > 0,
     shuffle: shuffleScenarioDeck(name),

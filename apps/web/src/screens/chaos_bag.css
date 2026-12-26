@@ -27,29 +27,6 @@
   flex: none;
 }
 
-#board dialog[data-shell] section[data-part='chaos-bag'] > [role='tablist'] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-  border-block-end: var(--border-width) solid var(--color-card-line);
-}
-
-#board dialog[data-shell] section[data-part='chaos-bag'] [role='tab'] {
-  min-height: var(--touch-target);
-  padding: 0;
-  border: none;
-  border-block-end: var(--focus-ring-width) solid transparent;
-  border-radius: 0;
-  background: none;
-  color: var(--color-ink-muted);
-}
-
-#board dialog[data-shell] section[data-part='chaos-bag'] [role='tab'][aria-selected='true'] {
-  border-block-end-color: var(--color-accent-deep);
-  color: var(--color-ink);
-  font-weight: bold;
-}
-
 #board dialog[data-shell] section[data-part='chaos-bag'] > [role='tabpanel'] {
   display: grid;
   gap: var(--space-3);
@@ -284,10 +261,6 @@
     section[data-part='chaos-bag']
     :is([data-part='pulled'] > li:last-child > button, button[data-part='next-token']) {
     --chaos-token-size: var(--chaos-tray-token-size);
-  }
-
-  #board dialog[data-shell] section[data-part='chaos-bag'] > [role='tablist'] {
-    gap: var(--space-4);
   }
 }
 
