@@ -1,0 +1,17 @@
+{
+  "head": "359c37495724dade641af4ebc0a54d63cec3448e",
+  "behaviours": [
+    {
+      "texts": [
+        "Victory {{points}}, cleared"
+      ],
+      "test": "game_screen.spec.ts › the Attic cleared of its clues, its Victory 1 pill turned brass with a check",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-12b1f416308ca42e4965-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-0d67b447e6c78ecabe30-0-end.png"
+      }
+    }
+  ]
+}
