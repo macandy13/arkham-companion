@@ -41,9 +41,9 @@ import {
   whenRevealed,
   yourLocation,
   type Ability,
-  type AbilityCondition,
   type AbilityEffect,
   type CardAction,
+  type CardCode,
   type CardDb,
   type CardStats,
   type GridCell,
@@ -209,7 +209,7 @@ interface VillageLocation {
  */
 function villageLocation(
   location: VillageLocation,
-  version: { code: string; shroud: number; clues: number; perInvestigator?: true },
+  version: { code: CardCode; shroud: number; clues: number; perInvestigator?: true },
 ): CardStats {
   const stats = build.location({
     code: version.code,
@@ -258,28 +258,16 @@ const schoolhouse: VillageLocation = {
 /** The pile of potential sacrifices. */
 const potentialSacrifices = eachInZone(scenarioDeck(POTENTIAL_SACRIFICES));
 
-/** Id of the question agendas 1 and 2 ask once a Kidnapped! has been drawn. */
+/** Id of the question agendas 1 and 2 ask before taking a potential sacrifice. */
 export const KIDNAPPED_ALLY_DECISION = decisionId('bloodOnTheAltar.kidnappedAlly');
 
 /**
- * A Kidnapped! has been drawn: it lies in the encounter discard pile or is in play, attached to
- * the agenda as the players put it. Drawn, it may have added an ally of the players' own to the
- * potential sacrifices, which the game doesn't hold. A copy shuffled back into the encounter deck
- * since is no longer seen; the players then pick by hand from the scenario deck's page.
- */
-const kidnappedWasDrawn: AbilityCondition = {
-  kind: 'anyOf',
-  conditions: [
-    thereAre(eachInZone([{ kind: 'encounterDiscard' }], { code: codes.kidnapped }), { min: 1 }),
-    thereAre(eachInPlay({ code: codes.kidnapped }), { min: 1 }),
-  ],
-};
-
-/**
  * Agendas 1 and 2's reverse side: "If there are N or more potential sacrifices, choose one of them
- * at random and place it underneath the agenda deck, without looking at it." Until a
- * Kidnapped! is drawn the pile is the game's own and the pick is made at once; afterwards the lead says whether an ally of theirs is among the potential sacrifices or
- * Kidnapped! is attached to the agenda, and if so the players count and pick by hand.
+ * at random and place it underneath the agenda deck, without looking at it." Kidnapped! adds an
+ * ally of the players' own to the pile and, attached to the agenda, takes one more as it advances;
+ * the game holds neither. So the lead is asked each time. With no ally of theirs in the pile and
+ * no Kidnapped! attached, the game picks; otherwise the players count and pick by hand. Asking
+ * whether a Kidnapped! was ever drawn instead would miss one shuffled back into the encounter deck.
  */
 function sacrificeOneAtRandom(atLeast: number): Ability[] {
   const enough = thereAre(potentialSacrifices, { min: atLeast });
@@ -290,24 +278,17 @@ function sacrificeOneAtRandom(atLeast: number): Ability[] {
   };
   const kidnappedAlly = decisionTextKey(KIDNAPPED_ALLY_DECISION);
   return [
-    ifCondition(
-      { kind: 'allOf', conditions: [enough, { kind: 'not', condition: kidnappedWasDrawn }] },
-      whenAdvanced(sacrifice),
-    ),
-    ifCondition(
-      kidnappedWasDrawn,
-      whenAdvanced(
-        leadDecides(KIDNAPPED_ALLY_DECISION, `${kidnappedAlly}.prompt`, [
-          { id: 'noAlly', label: `${kidnappedAlly}.noAlly`, when: enough, effects: [sacrifice] },
-          {
-            id: 'noAllyTooFew',
-            label: `${kidnappedAlly}.noAllyTooFew`,
-            when: { kind: 'not', condition: enough },
-            effects: [],
-          },
-          { id: 'byHand', label: `${kidnappedAlly}.byHand`, effects: [] },
-        ]),
-      ),
+    whenAdvanced(
+      leadDecides(KIDNAPPED_ALLY_DECISION, `${kidnappedAlly}.prompt`, [
+        { id: 'noAlly', label: `${kidnappedAlly}.noAlly`, when: enough, effects: [sacrifice] },
+        {
+          id: 'noAllyTooFew',
+          label: `${kidnappedAlly}.noAllyTooFew`,
+          when: { kind: 'not', condition: enough },
+          effects: [],
+        },
+        { id: 'byHand', label: `${kidnappedAlly}.byHand`, effects: [] },
+      ]),
     ),
   ];
 }
@@ -347,7 +328,7 @@ const lastClueAdvancesTheAct = ifCondition(
  *   discovering them, or when it holds none as act 2 begins; act 1's move of clues that lie on
  *   other cards than the locations and investigators;
  * - every treachery (Kidnapped! adds the players' own ally to the potential sacrifices, which the
- *   game doesn't hold, so once one is drawn agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue after its defeat, and Powder of Ibn-Ghazi.
+ *   game doesn't hold, so agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue after its defeat, and Powder of Ibn-Ghazi.
  */
 const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
   build.agenda({

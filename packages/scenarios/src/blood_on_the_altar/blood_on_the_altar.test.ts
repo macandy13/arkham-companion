@@ -68,7 +68,7 @@ function started(seed = 1, difficulty: Difficulty = 'standard'): GameState {
   return execute(ctx, emptyState(), setup).state;
 }
 
-/** A campaign game of Blood on the Altar whose log holds the flags `story`. */
+/** A campaign game of Blood on the Altar whose log holds the story flags `flags`. */
 function startedFromLog(...flags: string[]): GameState {
   const log: CampaignLog = makeCampaignLog({
     investigators: [
@@ -119,9 +119,26 @@ function tankDrawsTheChamber(state: GameState): GameState {
   );
 }
 
-/** `count` agenda advances. */
-function agendaAdvances(count: number): Command[] {
-  return Array.from({ length: count }, (): Command => ({ type: 'Advance', deck: 'agenda' }));
+/** The current agenda advancing. */
+const agendaAdvances: Command = { type: 'Advance', deck: 'agenda' };
+
+/**
+ * `state` after `count` agenda advances, the lead answering agendas 1 and 2's question each time
+ * that no ally of theirs is among the potential sacrifices (`noAlly`, or `noAllyTooFew` with
+ * fewer than the agenda needs).
+ */
+function agendasAdvancedWithNoAllyOfTheirs(state: GameState, count: number): GameState {
+  let current = state;
+  for (let i = 0; i < count; i++) {
+    current = stateAfter(ctx, current, agendaAdvances);
+    const asked = current.pending[0];
+    if (asked?.id === KIDNAPPED_ALLY_DECISION) {
+      const offered = asked.options.map(({ id }) => id);
+      const noAlly = offered.includes('noAlly') ? 'noAlly' : 'noAllyTooFew';
+      current = stateAfter(ctx, current, answer(KIDNAPPED_ALLY_DECISION, noAlly));
+    }
+  }
+  return current;
 }
 
 describe('Blood on the Altar setup', () => {
@@ -273,72 +290,70 @@ describe('Blood on the Altar reference card', () => {
   );
 });
 
-describe('Blood on the Altar agendas', () => {
-  it('places one of three potential sacrifices underneath the agenda deck as agenda 1 advances', () => {
-    const state = startedFromLog(story.henryArmitageKidnapped);
+describe('Blood on the Altar reference card token effects', () => {
+  const reference = bloodOnTheAltar.reference!;
 
-    const after = stateAfter(ctx, state, ...agendaAdvances(1));
-
-    expect(codesIn(after, potentialPile)).toHaveLength(2);
-    expect(codesIn(after, sacrificedPile)).toHaveLength(1);
-    expect(after.pending).toEqual([]);
+  it('has the Easy/Standard tablet reveal another token only in The Hidden Chamber, the Hard/Expert one always', () => {
+    expect(reference.easyStandard.tablet?.revealsAnother?.condition).toEqual({
+      kind: 'countOf',
+      of: { ref: 'eachInPlay', code: codes.theHiddenChamber, at: { ref: 'windowLocation' } },
+      min: 1,
+    });
+    expect(reference.hardExpert.tablet?.revealsAnother).toEqual({});
   });
 
-  it('places none of two potential sacrifices as agenda 1 advances, then one as agenda 2 does', () => {
-    const state = started();
+  it.each([
+    { side: 'easyStandard' as const, elderThing: 'failed' },
+    { side: 'hardExpert' as const, elderThing: 'revealed' },
+  ])(
+    'has the cultist add a clue to your location on a fail and the elder thing place doom when $elderThing on $side',
+    ({ side, elderThing }) => {
+      const tokens = reference[side];
 
-    const afterAgenda1 = stateAfter(ctx, state, ...agendaAdvances(1));
-    const afterAgenda2 = stateAfter(ctx, afterAgenda1, ...agendaAdvances(1));
-
-    expect(codesIn(afterAgenda1, sacrificedPile)).toEqual([]);
-    expect(codesIn(afterAgenda2, sacrificedPile)).toHaveLength(1);
-  });
-
-  it('makes each investigator resign as agenda 3 advances, ending the game without a resolution', () => {
-    const after = stateAfter(ctx, started(), ...agendaAdvances(3));
-
-    expect(after.investigators.map(({ status }) => status)).toEqual(['resigned', 'resigned']);
-    expect(after.meta.ended).toBe(true);
-  });
+      expect(tokens.cultist?.effects?.map(({ timing }) => timing)).toEqual(['failed']);
+      expect(tokens.cultist?.effects?.[0]?.effects).toEqual([
+        expect.objectContaining({
+          type: 'MoveTokens',
+          token: 'clue',
+          to: { card: { ref: 'windowLocation' } },
+        }),
+      ]);
+      expect(tokens.elderThing?.effects?.map(({ timing }) => timing)).toEqual([elderThing]);
+      expect(tokens.elderThing?.effects?.[0]?.effects).toEqual([
+        expect.objectContaining({ token: 'doom', to: 'currentAgenda' }),
+      ]);
+    },
+  );
 });
 
-describe('Blood on the Altar agendas once Kidnapped! was drawn', () => {
-  /** A game whose log says Dr. Armitage was kidnapped, with one Kidnapped! drawn and lying in `zone`. */
-  function withKidnappedIn(where: 'encounterDiscard' | 'agenda'): GameState {
-    const state = startedFromLog(story.henryArmitageKidnapped);
-    const kidnapped = Object.values(state.cards).find(
-      (card) => card.code === codes.kidnapped && card.zone.kind === 'encounterDeck',
-    )!;
-    return stateAfter(ctx, state, {
-      type: 'MoveCard',
-      cardId: kidnapped.id,
-      to:
-        where === 'agenda'
-          ? { kind: 'attachedTo', hostId: state.agenda.current! }
-          : { kind: 'encounterDiscard' },
-    });
+describe('Blood on the Altar agendas', () => {
+  /** The ids of the options the pending question offers. */
+  function offered(state: GameState): string[] {
+    const asked = state.pending[0];
+    return asked?.id === KIDNAPPED_ALLY_DECISION ? asked.options.map(({ id }) => id) : [];
   }
 
-  it.each<{ where: 'encounterDiscard' | 'agenda' }>([
-    { where: 'encounterDiscard' },
-    { where: 'agenda' },
+  it.each([
+    { pile: 'three', log: [story.henryArmitageKidnapped], options: ['noAlly', 'byHand'] },
+    { pile: 'two', log: [], options: ['noAllyTooFew', 'byHand'] },
   ])(
-    'asks the lead whether an ally of theirs is among the potential sacrifices as agenda 1 advances, Kidnapped! in the $where',
-    ({ where }) => {
-      const after = stateAfter(ctx, withKidnappedIn(where), ...agendaAdvances(1));
+    'asks the lead whether an ally of theirs is among the $pile potential sacrifices as agenda 1 advances, offering $options',
+    ({ log, options }) => {
+      const after = stateAfter(ctx, startedFromLog(...log), agendaAdvances);
 
-      expect(after.pending[0]).toEqual(expect.objectContaining({ id: KIDNAPPED_ALLY_DECISION }));
+      expect(offered(after)).toEqual(options);
       expect(codesIn(after, sacrificedPile)).toEqual([]);
     },
   );
 
   it.each([
-    { answer: 'noAlly', sacrificed: 1 },
-    { answer: 'byHand', sacrificed: 0 },
+    { pile: 'three', log: [story.henryArmitageKidnapped], answer: 'noAlly', sacrificed: 1 },
+    { pile: 'three', log: [story.henryArmitageKidnapped], answer: 'byHand', sacrificed: 0 },
+    { pile: 'two', log: [], answer: 'noAllyTooFew', sacrificed: 0 },
   ])(
-    'places $sacrificed of the three potential sacrifices as the lead answers $answer',
-    ({ answer: option, sacrificed }) => {
-      const asked = stateAfter(ctx, withKidnappedIn('encounterDiscard'), ...agendaAdvances(1));
+    'places $sacrificed of the $pile potential sacrifices underneath the agenda deck as agenda 1 advances and the lead answers $answer',
+    ({ log, answer: option, sacrificed }) => {
+      const asked = stateAfter(ctx, startedFromLog(...log), agendaAdvances);
 
       const after = stateAfter(ctx, asked, answer(KIDNAPPED_ALLY_DECISION, option));
 
@@ -346,6 +361,23 @@ describe('Blood on the Altar agendas once Kidnapped! was drawn', () => {
       expect(after.pending).toEqual([]);
     },
   );
+
+  it('places one of the two potential sacrifices as agenda 2 advances and the lead answers noAlly', () => {
+    const atAgenda2 = agendasAdvancedWithNoAllyOfTheirs(started(), 1);
+    const asked = stateAfter(ctx, atAgenda2, agendaAdvances);
+
+    const after = stateAfter(ctx, asked, answer(KIDNAPPED_ALLY_DECISION, 'noAlly'));
+
+    expect(codesIn(atAgenda2, sacrificedPile)).toEqual([]);
+    expect(codesIn(after, sacrificedPile)).toHaveLength(1);
+  });
+
+  it('makes each investigator resign as agenda 3 advances, ending the game without a resolution', () => {
+    const after = agendasAdvancedWithNoAllyOfTheirs(started(), 3);
+
+    expect(after.investigators.map(({ status }) => status)).toEqual(['resigned', 'resigned']);
+    expect(after.meta.ended).toBe(true);
+  });
 });
 
 describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
@@ -492,6 +524,22 @@ describe('Blood on the Altar: The Hidden Chamber and the acts', () => {
     expect(after.meta.resolution).toBe(BLOOD_ON_THE_ALTAR_RESOLUTIONS.killedSilas);
   });
 
+  it('asks the lead about the Necronomicon once the tank discovers the last clue in The Hidden Chamber', () => {
+    const state = atActTwo();
+    const chamber = onlyCopyOf(state, codes.theHiddenChamber);
+    const clues = state.cards[chamber]?.tokens.clue ?? 0;
+
+    const after = stateAfter(ctx, state, {
+      type: 'DiscoverClues',
+      investigatorId: tank,
+      locationId: chamber,
+      amount: clues,
+    });
+
+    expect(clues).toBeGreaterThan(0);
+    expect(after.pending[0]).toEqual(expect.objectContaining({ id: NECRONOMICON_DECISION }));
+  });
+
   it.each([
     { answer: 'inPlay', resolution: BLOOD_ON_THE_ALTAR_RESOLUTIONS.restoredSilas },
     { answer: 'notInPlay', resolution: BLOOD_ON_THE_ALTAR_RESOLUTIONS.banishedSilas },
@@ -547,14 +595,13 @@ describe('Blood on the Altar resolutions', () => {
   });
   const twoXpEach = [`${investigatorCode(tank)} +2 xp`, `${investigatorCode(seeker)} +2 xp`];
 
-  it('records Silas Bishop put out of his misery, Zebulon sacrificed and 2 experience each after Resolution 1', () => {
-    expect(
-      recordsOf(zebulonSacrificed(), {
-        kind: 'resolution',
-        id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.killedSilas,
-      }),
-    ).toEqual([
-      { [story.putSilasBishopOutOfHisMisery]: { kind: 'flag', value: true } },
+  it.each([
+    { id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.killedSilas, fate: story.putSilasBishopOutOfHisMisery },
+    { id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.restoredSilas, fate: story.restoredSilasBishop },
+    { id: BLOOD_ON_THE_ALTAR_RESOLUTIONS.banishedSilas, fate: story.banishedSilasBishop },
+  ])('records $fate, Zebulon sacrificed and 2 experience each after $id', ({ id, fate }) => {
+    expect(recordsOf(zebulonSacrificed(), { kind: 'resolution', id })).toEqual([
+      { [fate]: { kind: 'flag', value: true } },
       expect.objectContaining(sacrificed('Zebulon Whateley')),
       ...twoXpEach,
     ]);
