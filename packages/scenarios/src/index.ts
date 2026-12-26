@@ -547,3 +547,17 @@ export {
 } from './the_essex_county_express/cards';
 export { theEssexCountyExpress } from './the_essex_county_express/scenario';
 export { theEssexCountyExpressResolutions } from './the_essex_county_express/resolutions';
+export {
+  BLOOD_ON_THE_ALTAR_CODES,
+  BLOOD_ON_THE_ALTAR_RESOLUTIONS,
+  BLOOD_ON_THE_ALTAR_SETS,
+  KIDNAPPED_ALLY_DECISION,
+  NECRONOMICON_DECISION,
+  POTENTIAL_SACRIFICES,
+  SACRIFICED,
+  VILLAGE,
+  bloodOnTheAltarCardDefs,
+  bloodOnTheAltarCards,
+} from './blood_on_the_altar/cards';
+export { bloodOnTheAltar } from './blood_on_the_altar/scenario';
+export { bloodOnTheAltarResolutions } from './blood_on_the_altar/resolutions';
