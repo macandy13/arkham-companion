@@ -252,7 +252,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 4 }],
-    revelationWounds: [{ damage: 0, horror: 3 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '05108',

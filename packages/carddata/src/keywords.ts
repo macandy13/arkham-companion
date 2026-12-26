@@ -82,7 +82,7 @@ const OR_NEXT_WOUND = /\s+or\s+(?=\d)/iy;
 // "Take 1 damage, plus 1 additional damage for each …": an amount the card works out.
 const PLUS_MORE = /,?\s+plus\b/iy;
 // A line after the revelation's that goes on with its outcome ("If you reveal …, take 1 damage.").
-const IF_LINE = /^if\b/i;
+const IF_LINE = /^if you\b/i;
 
 /**
  * The keywords of a card, read from the ArkhamDB rules text. ArkhamDB prints

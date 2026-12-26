@@ -142,7 +142,8 @@ const schemes = {
   usualPlaces: { threatArea: false, location: false },
   // Only Beneath the Lodge's revelation tests a skill.
   revelationTests: [],
-  // Only Beneath the Lodge's and Mark of the Order's revelations deal damage or horror.
+  // Only Beneath the Lodge's revelation deals the drawer damage or horror; Mark of the Order's
+  // hits whoever holds each key.
   revelationWounds: [],
 } as const;
 const silverTwilight = ['Humanoid', 'Cultist', 'Silver Twilight'];

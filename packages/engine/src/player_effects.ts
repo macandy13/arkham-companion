@@ -86,7 +86,7 @@ export function adjustStat(
  * `damage` and `horror` are then what stays on the investigator, placed as direct wounds so that
  * nothing is asked again, even when the allies took all of it.
  */
-export function takeWounds(
+export function woundsByHand(
   investigator: InvestigatorId,
   { damage, horror, direct }: RevelationWounds,
   assets?: readonly AssetWounds[],

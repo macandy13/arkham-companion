@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { matchingFirst } from '@arkham/util';
 import {
-  takeWounds,
+  woundsByHand,
   type BoardView,
   type DecisionView,
   type InvestigatorView,
@@ -29,7 +29,8 @@ import { usePlay } from './PlayContext';
  * investigator who drew it named in the kicker above, and the by-hand steps the engine accepts
  * while it waits, in the Adjust group: first the skill tests its revelation asks for, each one tap
  * into the drawer's skill test calculator (`UsualTests`), the damage and horror it deals, each one
- * tap onto the drawer (`UsualWounds`), then a treachery's usual moves, each one tap (`UsualMoves`), then Move to… (every place, these too; a tap discards it) and Remind, which asks
+ * tap onto the drawer (`UsualWounds`), then a treachery's usual moves, each one tap
+ * (`UsualMoves`), then Move to… (every place, these too; a tap discards it) and Remind, which asks
  * where the reminder goes, since the card itself leaves play once done (`byHandHolders`). Done,
  * the brass primary, answers the decision: the game places a card still where it was drawn
  * (discarded) and goes on. Undo takes back the last step, as on every decision page.
@@ -199,7 +200,7 @@ function UsualWounds({
   const take = (wounds: RevelationWounds) =>
     !wounds.direct && placesWounds(board, drawer.id, wounds.damage, wounds.horror)
       ? setPlacing(wounds)
-      : void actions.perform(takeWounds(drawer.id, wounds));
+      : void actions.perform(woundsByHand(drawer.id, wounds));
   return (
     <>
       {(card.revelationWounds ?? UNREAD_CARD_WOUNDS).map((wounds) => {
@@ -233,7 +234,7 @@ function UsualWounds({
           card={card.id}
           onPlaced={({ damage, horror, assets }) => {
             setPlacing(undefined);
-            void actions.perform(takeWounds(drawer.id, { damage, horror }, assets));
+            void actions.perform(woundsByHand(drawer.id, { damage, horror }, assets));
           }}
           onClose={() => setPlacing(undefined)}
         />

@@ -355,6 +355,10 @@ describe('revelationWounds', () => {
       'Revelation - Reveal a fake token.\nIf you reveal a fake symbol, take 2 horror.',
       [{ damage: 0, horror: 2 }],
     ],
+    [
+      'Revelation - Put Fake next to the agenda deck.\nIf there are 3 copies of Fake next to the agenda deck, each investigator takes 3 horror.',
+      [],
+    ],
     ['Revelation - Take 1 damage, plus 1 additional damage for each fake you control.', []],
     ['Revelation - Take X horror, where X is the number of cards in your hand.', []],
     ['Revelation - Take damage equal to half your alarm level.', []],
