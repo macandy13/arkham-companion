@@ -178,13 +178,13 @@
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
-  gap: var(--location-sheet-gap);
+  gap: var(--location-page-gap);
   height: 100%;
   overflow: hidden;
-  padding: var(--location-sheet-padding);
+  padding: var(--location-page-padding);
   color: var(--color-face-ink);
   font-family: var(--font-family);
-  font-size: var(--location-sheet-text-size);
+  font-size: var(--location-page-text-size);
   line-height: var(--face-text-line-height);
   text-align: start;
 }
@@ -200,7 +200,7 @@
 }
 
 #map svg [data-card='location'] > [data-part='page'] [data-part='text'][data-length='long'] {
-  font-size: var(--location-sheet-long-text-size);
+  font-size: var(--location-page-long-text-size);
 }
 
 #map svg [data-card='location'] > [data-part='page'] [data-part='victory'] {
@@ -867,7 +867,6 @@
  * its traits in italics and its Victory in bold.
  */
 #map [data-mode='location'] > [data-part='sheet'] > section[data-part='card-text'] {
-  gap: var(--space-1);
   text-align: start;
 }
 

@@ -602,10 +602,10 @@
   --location-pill-padding: 5px;
   --location-pill-gap: 2px;
   /* The page in a map tile's lower part at the near level (ML.6b, `NearPage`), in tile units. */
-  --location-sheet-text-size: 8px;
-  --location-sheet-long-text-size: 7px;
-  --location-sheet-padding: 8px;
-  --location-sheet-gap: 3px;
+  --location-page-text-size: 8px;
+  --location-page-long-text-size: 7px;
+  --location-page-padding: 8px;
+  --location-page-gap: 3px;
   --card-type-spacing: 0.08em;
   /*
    * The art area of a card drawn in HTML (the agenda and act) without its image: the map's SVG

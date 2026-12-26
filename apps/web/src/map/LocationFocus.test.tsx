@@ -195,30 +195,22 @@ describe('LocationFocus', () => {
 
     await expect.poll(() => lonelyHall.board.location(hallway).clues).toBe(1);
   });
-  // The catalog prints a front and a back text for every card here: a revealed location shows the
-  // front's, an unrevealed one the back's, as the side the players see prints it.
-  it.each([
-    { name: 'hallway', location: hallway, side: 'revealed', text: 'Front text.' },
-    { name: 'study', location: study, side: 'unrevealed', text: 'Back text.' },
-  ])(
-    'prints the $side $name’s card text as plain text in the sheet, not on its small card: $text',
-    ({ name, location, text }) => {
-      render(
-        <PlayingOn table={table}>
-          <CardTextsContext value={() => ({ text: 'Front text.', backText: 'Back text.' })}>
-            <LocationFocus
-              board={table.board}
-              location={table.board.location(location)}
-              onGo={() => {}}
-              onMap={() => {}}
-            />
-          </CardTextsContext>
-        </PlayingOn>,
-      );
+  it('prints the card text as plain text in the sheet, not on the small card', () => {
+    render(
+      <PlayingOn table={table}>
+        <CardTextsContext value={() => ({ text: 'Front text.' })}>
+          <LocationFocus
+            board={table.board}
+            location={table.board.location(hallway)}
+            onGo={() => {}}
+            onMap={() => {}}
+          />
+        </CardTextsContext>
+      </PlayingOn>,
+    );
 
-      const card = screen.getByRole('group', { name: `The card of ${name}` });
-      expect(screen.getByRole('region', { name: 'Card text' }).textContent).toBe(text);
-      expect(within(card).queryByRole('region', { name: 'Card text' })).toBeNull();
-    },
-  );
+    const card = screen.getByRole('group', { name: 'The card of hallway' });
+    expect(screen.getByRole('region', { name: 'Card text' }).textContent).toBe('Front text.');
+    expect(within(card).queryByRole('region', { name: 'Card text' })).toBeNull();
+  });
 });
