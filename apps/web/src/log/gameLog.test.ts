@@ -9,8 +9,10 @@ import {
   blankUntilTurnEnds,
   byName,
   campaign,
+  cardCode,
   codexEntry,
   counterName,
+  decisionId,
   encounterDeckName,
   engagedWith,
   explorationDeck,
@@ -22,12 +24,14 @@ import {
   mapId,
   namedEncounterDeck,
   newGame,
+  onlyCopy,
   type Phase,
   placeDoomOnAgenda,
   placeEmptySpace,
   PlayTable,
   removeEmptySpace,
   removeReminder,
+  revealLocation,
   scenarioDeck,
   scenarioDeckName,
   setAside,
@@ -35,11 +39,12 @@ import {
   shuffleScenarioDeck,
   skillTest,
   trait,
+  whenAdvanced,
   whenRevealed,
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
 import { initI18n } from '../i18n';
-import { automaticChanges, gameLog, logSections, type LogStep } from './gameLog';
+import { automaticChanges, changesAsking, gameLog, logSections, type LogStep } from './gameLog';
 
 const study = instanceId('study');
 const hallway = instanceId('hallway');
@@ -817,5 +822,61 @@ describe('automaticChanges', () => {
     play(table);
 
     expect(changesOf(table)).toBeUndefined();
+  });
+});
+
+describe('changesAsking', () => {
+  let t: TFunction;
+  beforeAll(async () => {
+    t = (await initI18n('en')).t;
+  });
+
+  const study = instanceId('study');
+  const cellar = instanceId('cellar');
+  /**
+   * Roland Banks in the revealed Study, at a table that reads each back, the agenda Locked Doors
+   * revealing the Cellar as it advances, They Are Coming next.
+   */
+  const lockedDoorsAhead = newGame()
+    .withReverseSidesRead()
+    .withLocation(study, blankLocation('Study'), { revealed: true })
+    .withLocation(cellar, blankLocation('Cellar'))
+    .withInvestigator(investigatorId('roland'), { name: 'Roland Banks', locationId: study })
+    .withAgenda(
+      instanceId('locked_doors'),
+      blankAgenda('Locked Doors', fixed(3), {
+        abilities: [whenAdvanced(revealLocation(onlyCopy(cardCode('Cellar'))))],
+      }),
+    )
+    .withAgenda(instanceId('they_are_coming'), blankAgenda('They Are Coming', fixed(5)));
+  const lockedDoorsPage = decisionId('reverseSide:locked_doors');
+
+  /** What the game did by itself in the step that asked Locked Doors' page, in English. */
+  const changesAskingPage = (table: PlayTable) =>
+    changesAsking(t, table.ctx, table.state, table.entries, lockedDoorsPage)?.lines.map(
+      (line) => line.text,
+    );
+
+  it('tells what the back of Locked Doors did as it advanced', () => {
+    const table = PlayTable.start(lockedDoorsAhead);
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(changesAskingPage(table)).toEqual(['Cellar is revealed']);
+  });
+
+  it('still tells what the back did once the players took a step by hand while the page waits', () => {
+    const table = PlayTable.start(lockedDoorsAhead);
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    table.play({ type: 'MoveTokens', token: 'clue', amount: 2, from: 'pool', to: { card: study } });
+
+    expect(changesAskingPage(table)).toEqual(['Cellar is revealed']);
+  });
+
+  it('tells nothing for a page no step asked', () => {
+    const table = PlayTable.start(lockedDoorsAhead);
+
+    expect(changesAskingPage(table)).toBeUndefined();
   });
 });

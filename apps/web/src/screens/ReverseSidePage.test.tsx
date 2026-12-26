@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankAgenda,
@@ -14,7 +14,9 @@ import {
 import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
+import type { LogLine } from '../log/gameLog';
 import { DecisionDialog } from './DecisionDialog';
+import { DoneByAppContext } from './ReverseSidePage';
 
 const study = instanceId('study');
 const lockedDoors = instanceId('locked_doors');
@@ -39,17 +41,22 @@ const lockedDoorsAdvanced = () => {
   return table;
 };
 
-/** The first open decision of `table`, Locked Doors printing its back in the catalog. */
-const renderFirstDecision = (table: PlayTable) => {
+/**
+ * The first open decision of `table`, Locked Doors printing its back in the catalog, the app having
+ * done `doneByApp` of it.
+ */
+const renderFirstDecision = (table: PlayTable, doneByApp: readonly LogLine[] = []) => {
   const [decision] = table.board.decisions;
   if (!decision) throw new Error('a decision is open');
   render(
     <CardTextsContext.Provider
       value={(code) => (code === lockedDoorsCode ? lockedDoorsBack : undefined)}
     >
-      <PlayingOn table={table}>
-        <DecisionDialog board={table.board} decision={decision} />
-      </PlayingOn>
+      <DoneByAppContext value={doneByApp}>
+        <PlayingOn table={table}>
+          <DecisionDialog board={table.board} decision={decision} />
+        </PlayingOn>
+      </DoneByAppContext>
     </CardTextsContext.Provider>,
   );
 };
@@ -66,6 +73,31 @@ describe('ReverseSidePage', () => {
     expect(screen.getByRole('heading', { name: 'The agenda Locked Doors advances' })).toBeDefined();
     expect(screen.getByText(lockedDoorsBack.backFlavor)).toBeDefined();
     expect(screen.getByText(lockedDoorsBack.backText)).toBeDefined();
+  });
+
+  it('lists what the app did of the back as rows ticked for good, the instructions left to the table', () => {
+    renderFirstDecision(lockedDoorsAdvanced(), [
+      { event: 'CardFlipped', text: 'Cellar is revealed', cause: 'Locked Doors' },
+    ]);
+    const done = within(screen.getByRole('group', { name: 'Done by the app' }));
+    const atTheTable = within(screen.getByRole('group', { name: 'At the table' }));
+
+    const revealed = done.getByRole('checkbox', { name: 'Cellar is revealed' });
+    expect(revealed).toHaveProperty('checked', true);
+    expect(revealed).toHaveProperty('disabled', true);
+    expect(atTheTable.getByText(lockedDoorsBack.backText)).toBeDefined();
+    expect(atTheTable.getByText('do what the app hasn’t done above')).toBeDefined();
+  });
+
+  it('says the app did none of the back when it did nothing', () => {
+    renderFirstDecision(lockedDoorsAdvanced(), []);
+
+    expect(
+      screen.getByText(
+        'The app did none of this card’s instructions: do all of them at the table.',
+      ),
+    ).toBeDefined();
+    expect(screen.queryByRole('group', { name: 'Done by the app' })).toBeNull();
   });
 
   it('answers the page with Done', async () => {
