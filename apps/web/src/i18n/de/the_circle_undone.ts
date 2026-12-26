@@ -170,8 +170,21 @@ export const theCircleUndoneTexts = {
     unionAndDisillusion: 'Einheit und Ernüchterung',
     inTheClutchesOfChaos: 'In den Fängen des Chaos',
     beforeTheBlackThrone: 'Vor dem Schwarzen Thron',
+    returnToDisappearanceAtTheTwilightEstate:
+      'Rückkehr zu: Die Vermissten vom Anwesen der Dämmerung',
+    returnToTheWitchingHour: 'Rückkehr zu: Hexenstunde',
+    returnToAtDeathsDoorstep: 'Rückkehr zu: Auf der Schwelle des Todes',
+    returnToTheSecretName: 'Rückkehr zu: Der geheime Name',
+    returnToTheWagesOfSin: 'Rückkehr zu: Der Sünde Lohn',
+    returnToForTheGreaterGood: 'Rückkehr zu: Für das große Ganze',
+    returnToUnionAndDisillusion: 'Rückkehr zu: Einheit und Ernüchterung',
+    returnToInTheClutchesOfChaos: 'Rückkehr zu: In den Fängen des Chaos',
+    returnToBeforeTheBlackThrone: 'Rückkehr zu: Vor dem Schwarzen Thron',
   },
-  campaigns: { theCircleUndone: 'Der gebrochene Kreis' },
+  campaigns: {
+    theCircleUndone: 'Der gebrochene Kreis',
+    returnToTheCircleUndone: 'Rückkehr zu: Der gebrochene Kreis',
+  },
   story: {
     theCircleUndone: {
       interludes: {
@@ -299,6 +312,14 @@ export const theCircleUndoneTexts = {
       mementosDiscovered: 'Entdeckte Andenken',
       hereticsUnleashed: 'Auf Arkham losgelassene Häretiker',
       pathWindsBeforeYou: 'Der Weg windet sich vor euch',
+    },
+    returnToTheCircleUndone: {
+      twistOfFate: {
+        spellsOfOld:
+          'Jeder Ermittler darf eine grundlegende Schwäche mit dem Merkmal Pakt, Fluch, Omen oder Silberloge der Dämmerung seiner Wahl in sein Deck aufnehmen. Wer das tut, erhält 4 Bonuserfahrung, die er nur für Zauber-, Ritual-, Zauberer- oder Hexe-Karten ausgeben darf.',
+        controlOfTheLodge:
+          'Jeder Ermittler beginnt das nächste Szenario mit 2 zusätzlichen Ressourcen und 2 zusätzlichen Karten auf der Starthand.',
+      },
     },
   },
 } satisfies CampaignTexts;

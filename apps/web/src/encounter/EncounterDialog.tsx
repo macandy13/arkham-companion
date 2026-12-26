@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   encounterDeck,
@@ -18,6 +18,7 @@ import {
   drawTopCard,
   explore,
   shuffleEncounterDeck,
+  shuffleEncounterDiscard,
   shuffleScenarioDeck,
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
@@ -61,7 +62,8 @@ export type HeaderPileKind =
  * a Shuffle pill ("Shuffle the deck") that ends the search without a draw. Every other way out of the
  * search (a draw, a Spawn or Put into play, closing the dialog) shuffles the deck too, since a
  * searched deck is shuffled when the search ends (RR "Search"). The discard pile
- * offers the same draws, for "search the encounter deck and discard pile for …".
+ * offers the same draws, for "search the encounter deck and discard pile for …", and a Shuffle
+ * that puts the whole pile back into its deck (`shuffleIntoDeck`).
  * Opened on a pile, it shows the pile's cards in a row (`PileStrip`) with the chosen one's
  * actions (`PileCardActions`), for a revelation the engine left to them; its
  * Spawn or Put into play closes the dialog and hands the card to `onPutIntoPlay`, so the players
@@ -138,6 +140,31 @@ export function EncounterDialog({
       </PileCardActions>
     );
   };
+
+  /**
+   * The discard pile's own group: Shuffle puts the whole pile back into its encounter deck and
+   * shuffles that ("Shuffle the encounter discard pile into the encounter deck", a performed
+   * `ShuffleEncounterDiscard`), for a card effect the engine leaves to the players. It closes the
+   * dialog, as the pile is empty then.
+   */
+  const shuffleIntoDeck = (deckName?: EncounterDeckName) => (
+    <ActionGroup title={t('encounter.actions.pile')}>
+      <ActionButton
+        icon="shuffle"
+        caption={t('encounter.actions.shuffle')}
+        name={
+          deckName === undefined
+            ? t('encounter.shuffleDiscardIntoDeck')
+            : t(`encounterDecks.${deckName}.shuffleDiscardIn`)
+        }
+        disabled={busy}
+        onClick={() => {
+          onClose();
+          void actions.perform(shuffleEncounterDiscard(deckName));
+        }}
+      />
+    </ActionGroup>
+  );
 
   const piles = {
     discard: { title: t('encounter.discard'), cards: discard },
@@ -229,7 +256,10 @@ export function EncounterDialog({
           title={title}
           cards={cards}
           moves={(card, random) =>
-            moves(card, random, { drawFrom: namedEncounterDiscard(start.secondDiscard) })
+            moves(card, random, {
+              drawFrom: namedEncounterDiscard(start.secondDiscard),
+              children: shuffleIntoDeck(start.secondDiscard),
+            })
           }
         />
       </CardDialog>
@@ -241,7 +271,11 @@ export function EncounterDialog({
     <CardDialog
       name="encounter"
       kicker={t('header.encounterDeck')}
-      title={t('encounter.pile', { pile: pile.title, count: pile.cards.length })}
+      title={
+        start === 'victoryDisplay'
+          ? t('encounter.victoryTotal', { pile: pile.title, count: board.victoryPoints })
+          : t('encounter.pile', { pile: pile.title, count: pile.cards.length })
+      }
       onCancel={onClose}
       onClose={onClose}
     >
@@ -250,10 +284,52 @@ export function EncounterDialog({
         title={pile.title}
         cards={pile.cards}
         moves={(card, random) =>
-          moves(card, random, start === 'discard' ? { drawFrom: encounterDiscard } : {})
+          moves(
+            card,
+            random,
+            start === 'discard'
+              ? {
+                  drawFrom: encounterDiscard,
+                  children: shuffleIntoDeck(),
+                }
+              : {},
+          )
         }
       />
+      {start === 'victoryDisplay' && (
+        <ClearedLocations locations={board.encounter.clearedLocations} />
+      )}
     </CardDialog>
+  );
+}
+
+/**
+ * The victory display's cleared locations that print victory (`EncounterPilesView.clearedLocations`):
+ * they stay on the map until the scenario ends and then go to the display, so the total in the
+ * dialog's title counts them already. Each is named with its victory points, so the players see
+ * where the total comes from. A location with only vengeance adds nothing to the total, so it is
+ * left out; nothing shows while no location with victory is cleared.
+ */
+function ClearedLocations({ locations }: { locations: readonly EncounterCardView[] }) {
+  const { t } = useTranslation();
+  const headingId = useId();
+  const scoring = locations.filter((location) => location.victory !== undefined);
+  if (scoring.length === 0) return null;
+  return (
+    <section data-part="cleared" aria-labelledby={headingId}>
+      <h3 id={headingId}>{t('encounter.clearedLocations')}</h3>
+      <p>{t('encounter.clearedLocationsNote')}</p>
+      <ul>
+        {scoring.map((location) => (
+          <li key={location.id}>
+            {location.name}
+            <data value={location.victory}>
+              {t('encounter.victory', { count: location.victory })}
+            </data>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

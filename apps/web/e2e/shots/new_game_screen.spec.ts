@@ -100,7 +100,7 @@ test('the summary of The Circle Undone: the team, and the missing person each me
 }) => {
   await page.goto('/#/new');
   await page.getByRole('link', { name: 'New campaign' }).click();
-  await page.getByRole('radio', { name: 'The Circle Undone' }).click();
+  await page.getByRole('radio', { name: 'The Circle Undone', exact: true }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   const portraits = page.getByRole('list', { name: 'Investigators' });

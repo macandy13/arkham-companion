@@ -4,6 +4,7 @@ import {
   type Difficulty,
   type InterludeDefinition,
   type InterludeStep,
+  type LogCondition,
 } from '@arkham/engine';
 import { inTheClutchesOfChaos } from '../in_the_clutches_of_chaos/scenario';
 import { SECRET_NAME_CODES } from '../the_secret_name/cards';
@@ -74,5 +75,76 @@ export const twistOfFate: InterludeDefinition = {
     },
     { kind: 'when', condition: recorded(CIRCLE_STORY.doomDrawsEverCloser), then: [tallyMarks(2)] },
     { kind: 'byHand', textKey: 'story.theCircleUndone.twistOfFate.upgradeDecks' },
+  ],
+};
+
+/** Translation key prefix of the Return to bullets the players do by hand. */
+const returnToKeyPrefix = 'story.returnToTheCircleUndone.twistOfFate';
+
+/**
+ * "Erase 1 tally mark" once one of `marked` holds; asked in turn, the next only when the one
+ * before doesn't hold.
+ */
+function eraseTallyMarkIfAny([first, ...rest]: readonly LogCondition[]): InterludeStep[] {
+  if (first === undefined) return [];
+  return [
+    {
+      kind: 'when',
+      condition: first,
+      then: [tallyMarks(-1)],
+      otherwise: eraseTallyMarkIfAny(rest),
+    },
+  ];
+}
+
+/**
+ * "Erase 1 tally mark", only when Twist of Fate recorded one, so the count never drops below 0. A
+ * condition reads the log as it was before the interlude, so this asks each bullet that adds a
+ * mark; the leaders' assistance is left out, as a team that arrested a leader asked neither.
+ */
+const eraseTallyMark: readonly InterludeStep[] = eraseTallyMarkIfAny([
+  recorded(CIRCLE_STORY.acceptedYourFate),
+  mementos(3),
+  { kind: 'earnedCard', card: SECRET_NAME_CODES.theBlackBook },
+  recorded(CIRCLE_STORY.doomDrawsEverCloser),
+]);
+
+/**
+ * Twist of Fate as the Return to The Circle Undone guide prints it: the original's bullets, then
+ * four more for how In the Clutches of Chaos ended. Arresting Anette or Sanford erases a tally mark
+ * and removes a skull or adds a -1; taking over the Lodge adds 2 cultist tokens. The weakness each
+ * investigator may take for 4 experience (only for Spell, Ritual, Sorcerer or Witch cards) and the
+ * Lodge's extra resources and cards next scenario are by hand, as the players pick the weakness
+ * and deal their hands.
+ */
+export const returnToTwistOfFate: InterludeDefinition = {
+  ...twistOfFate,
+  steps: [
+    ...twistOfFate.steps.slice(0, -1),
+    {
+      kind: 'when',
+      condition: recorded(CIRCLE_STORY.arrestedAnette),
+      then: [...eraseTallyMark, { kind: 'removeChaosToken', token: 'skull' }],
+    },
+    {
+      kind: 'when',
+      condition: recorded(CIRCLE_STORY.anetteTaughtYouTheSpellsOfOld),
+      then: [{ kind: 'byHand', textKey: `${returnToKeyPrefix}.spellsOfOld` }],
+    },
+    {
+      kind: 'when',
+      condition: recorded(CIRCLE_STORY.arrestedSanford),
+      then: [...eraseTallyMark, { kind: 'addChaosToken', token: '-1' }],
+    },
+    {
+      kind: 'when',
+      condition: recorded(CIRCLE_STORY.assumedControlOfTheSilverTwilightLodge),
+      then: [
+        { kind: 'addChaosToken', token: 'cultist' },
+        { kind: 'addChaosToken', token: 'cultist' },
+        { kind: 'byHand', textKey: `${returnToKeyPrefix}.controlOfTheLodge` },
+      ],
+    },
+    ...twistOfFate.steps.slice(-1),
   ],
 };

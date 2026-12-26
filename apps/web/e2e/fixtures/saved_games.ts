@@ -214,15 +214,24 @@ export function houseOpenedExport(title: string): Buffer {
 
 /**
  * An export file of a solo game of The Gathering titled `title`, on Roland Banks' first turn, once he
- * has taken the Study's two clues: the 2 act 1 (Trapped) needs, not spent yet.
+ * has taken the Study's two clues: the 2 act 1 (Trapped) needs, not spent yet. With
+ * `readsReverseSides`, the players read Trapped's back before The Barrier comes, as in a game
+ * started in the app (`SetupOptions.readsReverseSides`).
  */
-export function studyCluesTakenExport(title: string): Buffer {
+export function studyCluesTakenExport(
+  title: string,
+  { readsReverseSides = false }: { readsReverseSides?: boolean } = {},
+): Buffer {
   const table = PlayTable.setUp(
     {
       cards: cardDbWith(theGatheringCards, [investigatorCardStats(roland)]),
       scenario: theGathering,
     },
-    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+    {
+      investigators: [{ id: rolandId, code: roland.code }],
+      seed: 3,
+      ...(readsReverseSides && { readsReverseSides: true }),
+    },
   );
   table.nextPhase();
   table.startTurn(rolandId);
@@ -335,6 +344,36 @@ export function pilesFilledExport(title: string): Buffer {
   for (const card of deck.slice(0, 7)) move(card, { kind: 'encounterDiscard' });
   move(cardIn(table, GATHERING_CODES.ghoulPriest), { kind: 'victoryDisplay' });
   return exportOf(title, table, 'piles_filled');
+}
+
+/**
+ * Like `houseOpenedExport`, but the Ghoul Priest is in the victory display and the Attic is revealed
+ * with its clues taken, both by hand to keep the script short: the Ghoul Priest's 2 victory points
+ * and the Attic's 1, which it adds as the scenario ends, make 3.
+ */
+export function victoryEarnedExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, GATHERING_CODES.ghoulPriest),
+      to: { kind: 'victoryDisplay' },
+      index: 0,
+    },
+  });
+  const attic = cardIn(table, GATHERING_CODES.attic);
+  table.play({ type: 'RevealLocation', locationId: attic });
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'tokens',
+      cardId: attic,
+      token: 'clue',
+      delta: -(table.state.cards[attic]?.tokens.clue ?? 0),
+    },
+  });
+  return exportOf(title, table, 'victory_earned');
 }
 
 /**

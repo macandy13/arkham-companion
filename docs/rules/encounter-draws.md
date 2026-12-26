@@ -93,6 +93,9 @@ Test: [`packages/engine/src/triggers.test.ts › trigger bus › discarding from
 Our reading (no explicit ruling): the cards are discarded one at a time off the top, so the first one ends lowest of them on the discard, rather than "at the same time" in an order the lead investigator picks ([discard piles](https://arkhamdb.com/rules#Discard_Piles)).
 Test: [`packages/engine/src/triggers.test.ts › trigger bus › discarding from the top of the encounter deck › discards the top 3 one by one onto the discard, below Out of This World`](../../packages/engine/src/triggers.test.ts#L1319)
 
+Shuffling the encounter discard pile into the encounter deck (a card effect, or the players by hand from the discard pile's dialog) puts every card of the pile into the deck, then shuffles the deck ([discard piles](https://arkhamdb.com/rules#Discard_Piles)).
+Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › moves the whole discard into the deck and shuffles all of it`](../../packages/engine/src/encounter.test.ts#L834)
+
 An ability that shuffles an empty discard pile into a deck does not shuffle the deck ([discard piles](https://arkhamdb.com/rules#Discard_Piles)).
 Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › leaves the deck in its order when the discard is empty`](../../packages/engine/src/encounter.test.ts#L878)
 Our reading (no explicit ruling): "shuffle the set-aside [cards] into the encounter deck" is done as far as it can be ([effects](https://arkhamdb.com/rules#Effects)): the copies still set aside go in, and the deck is shuffled even when none was left. The rule above covers only an empty discard pile. For a single named card with no copy left, nothing is shuffled in, so, like an empty discard pile, the deck is not shuffled.
@@ -139,6 +142,8 @@ Test: [`packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts › The
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › discards the cards above a Spectral match to their own discard piles`](../../packages/engine/src/second_encounter_deck.test.ts#L162)
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › discards $card by hand onto the discard pile of its trait`](../../packages/engine/src/second_encounter_deck.test.ts#L256)
   Test: [`packages/engine/src/second_encounter_deck.test.ts › the second encounter deck on the board › names the spectral discard pile as the place of a card in it`](../../packages/engine/src/second_encounter_deck.test.ts#L293)
+- A discard pile is shuffled back into its own deck only.
+  Test: [`packages/engine/src/second_encounter_deck.test.ts › card effects on the drawer's encounter deck › shuffles the spectral discard into the spectral deck for alice at the Spectral hall`](../../packages/engine/src/second_encounter_deck.test.ts#L384)
 - Our reading (no ruling): cards drawn together and still waiting when the drawer is defeated go back on top of the deck of their trait, as a discarded card would.
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › puts a spectral card still waiting back on the spectral deck once the first one defeats alice`](../../packages/engine/src/second_encounter_deck.test.ts#L212)
 - Shuffling the spectral deck by hand (after a search) shuffles only that deck; the standard deck stays as it is.
