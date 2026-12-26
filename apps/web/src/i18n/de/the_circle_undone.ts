@@ -97,6 +97,7 @@ export const theCircleUndoneTexts = {
         pipers: 'Sich dem Tanz der Pfeifer anschließen (Auflösung 2)',
         barrier: 'Eine Barriere gegen Azathoth weben (Auflösung 3)',
         blackBook: 'Keines davon: zum Schwarzen Buch (Auflösung 4)',
+        incantation: 'Azathoth mit der Beschwörung und den Schnitzereien binden (Auflösung 6)',
       },
       setup: {
         emptySpace:
@@ -112,6 +113,12 @@ export const theCircleUndoneTexts = {
           refuse: '„Ich weigere mich!“ (Das verdammt das Universum.)',
         },
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
+      },
+    },
+    returnToBeforeTheBlackThrone: {
+      setup: {
+        nightgauntSteeds:
+          'Die Ermittler dürfen 2 Ressourcen von der Szenario-Übersichtskarte entfernen, damit jeder Ermittler das Spiel mit einem Dunkeldürrer-Reittier im Spiel beginnt. Entfernt jedes übrige Dunkeldürrer-Reittier aus dem Spiel.',
       },
     },
     returnToUnionAndDisillusion: {

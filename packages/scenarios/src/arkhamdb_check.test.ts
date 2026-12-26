@@ -74,6 +74,7 @@ import { returnToTheWitchingHourCardDefs } from './return_to_the_witching_hour/c
 import { returnToDeathsDoorstepCardDefs } from './return_to_at_deaths_doorstep/cards';
 import { returnToTheSecretNameCardDefs } from './return_to_the_secret_name/cards';
 import { returnToForTheGreaterGoodCardDefs } from './return_to_for_the_greater_good/cards';
+import { returnToBeforeTheBlackThroneCardDefs } from './return_to_before_the_black_throne/cards';
 import { returnToInTheClutchesOfChaosCardDefs } from './return_to_in_the_clutches_of_chaos/cards';
 import { returnToUnionAndDisillusionCardDefs } from './return_to_union_and_disillusion/cards';
 import {
@@ -509,6 +510,7 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
       ...returnToForTheGreaterGoodCardDefs,
       ...returnToUnionAndDisillusionCardDefs,
       ...returnToInTheClutchesOfChaosCardDefs,
+      ...returnToBeforeTheBlackThroneCardDefs,
     ],
   },
   {

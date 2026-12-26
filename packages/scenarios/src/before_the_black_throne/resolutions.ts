@@ -6,16 +6,22 @@ import { BLACK_THRONE_RESOLUTIONS } from './cards';
 const keyPrefix = 'scenario.beforeTheBlackThrone.resolution';
 const yes: StoryValue = { kind: 'flag', value: true };
 
-const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
-const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${keyPrefix}.upgradeDecks` };
+/** Records `key` as true in the campaign log. */
+export const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
+/** "Each investigator may upgrade their deck", done by hand. */
+export const upgradeDecks: ResolutionStep = {
+  kind: 'byHand',
+  textKey: `${keyPrefix}.upgradeDecks`,
+};
 /** "Each investigator earns experience equal to the Victory X value …" and `bonus` more. */
-const earnXp = (bonus: number): ResolutionStep => ({
+export const earnXp = (bonus: number): ResolutionStep => ({
   kind: 'awardXp',
   to: 'each',
   amount: bonus,
   victoryDisplay: true,
 });
-const trauma = (kind: 'physical' | 'mental', amount: number): ResolutionStep => ({
+/** Each investigator suffers `amount` trauma of `kind`. */
+export const trauma = (kind: 'physical' | 'mental', amount: number): ResolutionStep => ({
   kind: 'addTrauma',
   to: 'each',
   trauma: kind,
@@ -26,7 +32,7 @@ const trauma = (kind: 'physical' | 'mental', amount: number): ResolutionStep => 
  * Investigator Defeat: "Each investigator who was defeated is driven insane." Every resolution
  * begins with it, as the guide reads that section first for whoever was defeated.
  */
-const defeatedGoInsane: ResolutionStep = { kind: 'markInsane', to: 'defeated' };
+export const defeatedGoInsane: ResolutionStep = { kind: 'markInsane', to: 'defeated' };
 
 /** R1: Azathoth wakes and devours the universe; everyone is killed and the campaign is lost. */
 const azathothWakes: readonly ResolutionStep[] = [

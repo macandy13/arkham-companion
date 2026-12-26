@@ -14,7 +14,9 @@ import {
   type CardCode,
   type CardDb,
   type CardStats,
+  type ChoiceOption,
   type CosmosInstruction,
+  type EncounterSetCode,
 } from '@arkham/engine';
 import { decisionTextKey, setBuilders } from '../card_builders';
 import {
@@ -85,7 +87,7 @@ const otherworld = ['Otherworld'];
 const voidTraits = ['Otherworld', 'Void'];
 
 /** "Mesmerizing Flute" and the like, listed under "Mementos Discovered". */
-function memento(name: string): AbilityCondition {
+export function memento(name: string): AbilityCondition {
   return {
     kind: 'story',
     story: { kind: 'listsName', key: CIRCLE_STORY.mementosDiscovered, name },
@@ -159,15 +161,63 @@ function cosmosAct(
   });
 }
 
-/** A location of the scenario's own: no symbols, as the agendas connect adjacent locations. */
-function otherworldLocation(
+/**
+ * Act 3: the Cosmos draw and, as it advances, the lead's pick among the resolutions the log opens
+ * (`WHAT_MUST_BE_DONE_DECISION`). `moreWays` are a later version's further ways out, offered
+ * before the Black Book (Return to Before the Black Throne's v. II and its R6).
+ */
+export function whatMustBeDoneAct(
+  code: CardCode,
+  name: string,
+  moreWays: readonly ChoiceOption[] = [],
+  set: EncounterSetCode = sets.beforeTheBlackThrone,
+): CardStats {
+  return {
+    ...setBuilders(set).act({ code, name, stage: 3, actions: [drawFromCosmosAction()] }),
+    abilities: [
+      whenAdvanced(
+        leadDecides(WHAT_MUST_BE_DONE_DECISION, `${whatMustBeDone}.prompt`, [
+          {
+            id: 'pipers',
+            label: `${whatMustBeDone}.pipers`,
+            when: towardsThePipers,
+            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.joinThePipers)],
+          },
+          {
+            id: 'barrier',
+            label: `${whatMustBeDone}.barrier`,
+            when: towardsTheBarrier,
+            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.weaveTheBarrier)],
+          },
+          ...moreWays,
+          {
+            id: 'blackBook',
+            label: `${whatMustBeDone}.blackBook`,
+            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.theBlackBook)],
+          },
+        ]),
+      ),
+    ],
+  };
+}
+
+/**
+ * A location of the scenario's own, or of the Return to's `set`: no symbols, as the agendas
+ * connect adjacent locations.
+ */
+export function otherworldLocation(
   code: CardCode,
   name: string,
   shroud: number,
   clues: number,
-  options: { unrevealedName?: string; quantity?: number; cosmos?: CosmosInstruction } = {},
+  options: {
+    unrevealedName?: string;
+    quantity?: number;
+    cosmos?: CosmosInstruction;
+    set?: EncounterSetCode;
+  } = {},
 ): CardStats {
-  const location = build.location({
+  const location = setBuilders(options.set ?? sets.beforeTheBlackThrone).location({
     code,
     name,
     shroud,
@@ -204,37 +254,7 @@ export const blackThroneOwnCardDefs: readonly CardStats[] = [
   },
   cosmosAct(codes.theCosmosBeckons, 'The Cosmos Beckons', 1, 1, codes.hideousPalace),
   cosmosAct(codes.inAzathothsDomain, "In Azathoth's Domain", 2, 2, codes.courtOfTheGreatOldOnes),
-  {
-    ...build.act({
-      code: codes.whatMustBeDone,
-      name: 'What Must Be Done',
-      stage: 3,
-      actions: [drawFromCosmosAction()],
-    }),
-    abilities: [
-      whenAdvanced(
-        leadDecides(WHAT_MUST_BE_DONE_DECISION, `${whatMustBeDone}.prompt`, [
-          {
-            id: 'pipers',
-            label: `${whatMustBeDone}.pipers`,
-            when: towardsThePipers,
-            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.joinThePipers)],
-          },
-          {
-            id: 'barrier',
-            label: `${whatMustBeDone}.barrier`,
-            when: towardsTheBarrier,
-            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.weaveTheBarrier)],
-          },
-          {
-            id: 'blackBook',
-            label: `${whatMustBeDone}.blackBook`,
-            effects: [endScenario(BLACK_THRONE_RESOLUTIONS.theBlackBook)],
-          },
-        ]),
-      ),
-    ],
-  },
+  whatMustBeDoneAct(codes.whatMustBeDone, 'What Must Be Done'),
   otherworldLocation(codes.cosmicIngress, 'Cosmic Ingress', 2, 3),
   otherworldLocation(codes.hideousPalace, 'Hideous Palace', 3, 4, { unrevealedName: 'Cosmos' }),
   otherworldLocation(codes.courtOfTheGreatOldOnes, 'Court of the Great Old Ones', 4, 6, {
