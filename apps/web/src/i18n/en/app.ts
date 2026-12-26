@@ -453,8 +453,14 @@ export const appTexts = {
     title: 'Move {{name}} to {{location}} anyway?',
     notConnected: '{{location}} is not connected to {{from}}, so the move action can’t go there.',
     noActions: '{{name}} has too few actions left for the move action.',
-    byCard:
-      'Only a card lets {{name}} move anyway (Shortcut, Astral Travel). The move then costs no action and provokes no attack of opportunity.',
+    byCard: {
+      notConnected:
+        'Only a card that moves {{name}} to any location takes them there anyway (Astral Travel).',
+      noActions:
+        'Only a card that moves {{name}} without an action takes them there anyway (Shortcut).',
+    },
+    moveCosts:
+      'The move itself then costs no action and provokes no attack of opportunity. Playing the card is a step of its own (Play), with its own cost.',
     confirm: 'Move by a card',
   },
   moveNotice: {

@@ -36,6 +36,13 @@ Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with
   - Move: a move action costs the investigator whose turn it is one action ([Move Action](https://arkhamdb.com/rules#Move_Action)), the map's pawn drag included; a move a card effect makes costs none ([Activate Action](https://arkhamdb.com/rules#Activate_Action): only the [action] icons of a cost use actions).
     Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › counts the move off as one of their three actions`](../../apps/web/src/map/MapBoard.test.tsx#L871)
     Test: [`apps/web/src/state/gameActions.test.ts › gameActions › a move by card › moves brook to the unconnected attic on alder's turn, with no action and no attack, her lurker along`](../../apps/web/src/state/gameActions.test.ts#L121)
+    Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › onto a cellar that is not connected to the study › moves alder as a card does once the players confirm, leaving his three actions`](../../apps/web/src/map/MapBoard.test.tsx#L1008)
+  - Explore: an "[action]: Explore." ability is an activate action with the Explore designator ([Explore](https://arkhamdb.com/rules#Explore)): it costs an action and provokes attacks of opportunity like any action but fight, evade, parley and resign.
+    Test: [`packages/engine/src/card_actions.test.ts › the agenda’s explore action › provokes an attack of opportunity from the ghoul engaged with alice before she explores`](../../packages/engine/src/card_actions.test.ts#L1543)
+    Test: [`apps/web/src/investigators/InvestigatorBar.test.tsx › InvestigatorBar › the turn controls › names the agenda's Explore action by what it does`](../../apps/web/src/investigators/InvestigatorBar.test.tsx#L1145)
+  - Effects that grant or take away actions change the actions left; the players correct them by hand as such an effect does, which is no action spent and provokes nothing.
+    Test: [`packages/engine/src/turns.test.ts › remaining actions › change through a manual adjustment as well`](../../packages/engine/src/turns.test.ts#L257)
+    Test: [`apps/web/src/investigators/TurnDock.test.tsx › TurnDock › the bubble on alder's action pips › "$button" leaves alder $after actions`](../../apps/web/src/investigators/TurnDock.test.tsx#L58)
 - An investigator may end the turn early.
   Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L104)
   - A card's "end your turn" resolved outside that investigator's turn (mythos phase) does nothing ([Rite of Seeking FAQ](https://arkhamdb.com/card/02028)).

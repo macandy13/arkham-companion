@@ -425,7 +425,9 @@ export function GameScreen({
                       void store
                         .getState()
                         .actions.undo()
-                        .then(() => store.getState().actions.move(draggedNow.to, 'free'));
+                        .then(() =>
+                          store.getState().actions.move(draggedNow.to, 'free', draggedNow.spend),
+                        );
                     }}
                     onDismiss={() => setDragged(undefined)}
                   />

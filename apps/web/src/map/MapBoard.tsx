@@ -43,6 +43,7 @@ import {
   type Point,
 } from './mapLayout';
 import { usePhone } from '../screens/usePhone';
+import type { ClueSpend } from '../state/gameActions';
 import { TileLevelContext, useTileLevel } from './tile_level';
 import { usePieceDrag } from './usePieceDrag';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
@@ -208,14 +209,17 @@ export interface AnswerPlaces {
 }
 
 /**
- * A move action the drag of a pawn played (`MapBoard.onDragMove`): who moved, where to, and the
- * actions it cost as the drop priced it. The engine may still have refused it (too few actions
- * left), so the listener checks where the investigator stands.
+ * A move action the drag of a pawn played (`MapBoard.onDragMove`): who moved, where to, the
+ * actions it cost as the drop priced it, and who paid the clues to enter (`spend`, as the players
+ * chose them in the clue payment), so the move made free again pays them the same way. The engine
+ * may still have refused it (too few actions left), so the listener checks where the investigator
+ * stands.
  */
 export interface DraggedMove {
   readonly investigator: InvestigatorId;
   readonly to: InstanceId;
   readonly actions: number;
+  readonly spend: readonly ClueSpend[] | undefined;
 }
 
 /** Furthest the players can zoom into a map, as a multiple of the drawing fitted to the area. */
@@ -407,15 +411,15 @@ function MapDrawing({
       });
       if ('enemy' in piece) void actions.perform(moveEnemyTo(piece.enemy.id, to));
       else {
-        const moved = {
-          investigator: piece.investigator.id,
-          to,
-          actions: board.actionCost(piece.investigator.id, 'move', { to }),
-        };
+        const investigator = piece.investigator.id;
+        const cost = board.actionCost(investigator, 'move', { to });
         payToEnter(
           board.enterCost(to),
           to,
-          (spend) => void actions.move(to, 'action', spend).then(() => onDragMove?.(moved)),
+          (spend) =>
+            void actions
+              .move(to, 'action', spend)
+              .then(() => onDragMove?.({ investigator, to, actions: cost, spend })),
         );
       }
     },

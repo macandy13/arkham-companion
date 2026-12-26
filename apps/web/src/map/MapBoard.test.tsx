@@ -930,6 +930,31 @@ describe('MapBoard', () => {
         expect(table.board.investigator(alder).at).toBe('hallway');
         expect(table.board.investigator(alder).actions).toBe(2);
       });
+
+      it('tells the screen who paid, so a move made free again pays the same way', async () => {
+        const table = PlayTable.start(beforeTheGuardedHallway);
+        const onDragMove = vi.fn();
+        render(
+          <PlayingOn table={table}>
+            <MapBoard board={table.board} onDragMove={onDragMove} />
+          </PlayingOn>,
+        );
+        await drag('study', 'alder, lead investigator, their turn', firstPawn, 300, 75);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Split evenly' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Pay' }));
+        await act(async () => {});
+
+        expect(onDragMove).toHaveBeenCalledWith({
+          investigator: alder,
+          to: hallway,
+          actions: 1,
+          spend: [
+            { investigator: alder, clues: 1 },
+            { investigator: bea, clues: 1 },
+          ],
+        });
+      });
     });
 
     it('tells the screen what the drag counted off', async () => {

@@ -54,6 +54,10 @@
   inline-size: calc(var(--action-mark-size) * 2);
 }
 
+#board dialog[data-dialog='encounter'] > article > footer > button[data-actions='3']::before {
+  inline-size: calc(var(--action-mark-size) * 3);
+}
+
 /*
  * A pile's cards as a row, top card first, like the threat area: past `--encounter-strip-cards-shown` cards
  * the row scrolls sideways and snaps to whole cards, with arrows on both sides. The chosen card is

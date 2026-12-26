@@ -458,8 +458,14 @@ export const appTexts = {
     notConnected:
       '{{location}} ist nicht mit {{from}} verbunden, also kann die Bewegungsaktion nicht dorthin führen.',
     noActions: '{{name}} hat nicht mehr genug Aktionen für die Bewegungsaktion.',
-    byCard:
-      'Nur eine Karte lässt {{name}} sich trotzdem bewegen (Shortcut, Astral Travel). Die Bewegung kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff.',
+    byCard: {
+      notConnected:
+        'Nur eine Karte, die {{name}} an einen beliebigen Ort bewegt, bringt sie trotzdem dorthin (Astral Travel).',
+      noActions:
+        'Nur eine Karte, die {{name}} ohne Aktion bewegt, bringt sie trotzdem dorthin (Shortcut).',
+    },
+    moveCosts:
+      'Die Bewegung selbst kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff. Die Karte zu spielen ist ein eigener Schritt (Spielen), mit eigenen Kosten.',
     confirm: 'Durch eine Karte bewegen',
   },
   moveNotice: {
