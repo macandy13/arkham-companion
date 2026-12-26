@@ -422,6 +422,11 @@ export const appTexts = {
     nextToAct: 'Neben dem Aktdeck',
     nextToAgenda: 'Neben dem Agendadeck',
     pile: '{{pile}} ({{count}})',
+    victoryTotal_one: '{{pile}}: {{count}} Siegpunkt',
+    victoryTotal_other: '{{pile}}: {{count}} Siegpunkte',
+    clearedLocations: 'Orte ohne Hinweise',
+    clearedLocationsNote:
+      'Sie kommen am Ende des Szenarios in die Siegpunktanzeige und zählen schon mit.',
     pickedAtRandom: 'Zufällig gewählt.',
     pickAtRandom: {
       enemy: 'Einen der {{count}} Gegner zufällig wählen',
@@ -1082,6 +1087,22 @@ export const appTexts = {
       theirs: 'Eigene',
       basic: 'Einfache Schwächen',
       others: 'Anderer Ermittler',
+    },
+  },
+  allies: {
+    title: 'Verbündete und Vorteile',
+    add: 'Verbündeten oder Vorteil ins Spiel bringen',
+    addCaption: 'Verbündeter',
+    addFor: 'Ins Spiel bei {{investigator}}',
+    search: 'Verbündete und Vorteile suchen',
+    none: 'Kein Verbündeter oder Vorteil mit diesem Namen.',
+    level: '{{name}} ({{xp}})',
+    of: '/{{max}}',
+    damageLeft: '{{left}} von {{max}} Ausdauer übrig',
+    horrorLeft: '{{left}} von {{max}} geistiger Gesundheit übrig',
+    group: {
+      allies: 'Verbündete',
+      others: 'Andere Vorteile',
     },
   },
   attached: {

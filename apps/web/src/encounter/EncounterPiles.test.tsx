@@ -718,6 +718,60 @@ describe('HeaderPile', () => {
     expect(pile.querySelector('data')?.value).toBe('3');
   });
 
+  it('opens the victory display on its total, listing the locations without clues it counts', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withLocation(instanceId('parlor'), blankLocation('Parlor', { victory: 1 }), {
+          revealed: true,
+          clues: 0,
+        })
+        .withCard(instanceId('ghoul_priest'), blankEnemy('Ghoul Priest', { victory: 2 }), {
+          kind: 'victoryDisplay',
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Victory display, 3 victory points' }));
+
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Victory display: 3 victory points' }),
+    );
+    expect(
+      within(dialog.getByRole('list', { name: 'Victory display' })).getByRole('button').ariaLabel,
+    ).toBe('Ghoul Priest');
+    const cleared = within(dialog.getByRole('region', { name: 'Locations without clues' }));
+    const parlor = cleared.getByRole('listitem');
+    expect(parlor.textContent).toMatch(/^Parlor/);
+    expect(parlor.querySelector('data')?.value).toBe('1');
+  });
+
+  it('opens the victory display while only a location without clues earns its points', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withLocation(instanceId('parlor'), blankLocation('Parlor', { victory: 1 }), {
+          revealed: true,
+          clues: 0,
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Victory display, 1 victory point' }));
+
+    const dialog = within(screen.getByRole('dialog', { name: 'Victory display: 1 victory point' }));
+    expect(dialog.getByText('No cards')).toBeTruthy();
+    expect(dialog.getByRole('region', { name: 'Locations without clues' })).toBeTruthy();
+  });
+
   it('opens the tapped pile in the encounter dialog', () => {
     const table = PlayTable.start(
       newGame()

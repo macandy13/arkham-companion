@@ -1,7 +1,9 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  type AssetLimits,
   type BoardView,
+  type CardFaceView,
   type InvestigatorId,
   type InvestigatorView,
   type MapEnemyView,
@@ -9,9 +11,16 @@ import {
 import { range } from '@arkham/util';
 import { ActionButton, ActionGroup } from '../screens/ActionRow';
 import { useCardPicture } from '../catalog/cardImages';
-import { classOf, type PrintedInvestigator, type WeaknessDef } from '@arkham/carddata';
+import {
+  classOf,
+  type PrintedInvestigator,
+  type SoakAssetDef,
+  type WeaknessDef,
+} from '@arkham/carddata';
 import { InvestigatorFace, type InvestigatorFaceShape } from './InvestigatorFace';
 import { PlayArea } from './PlayArea';
+import { AllyRows } from './AllyRows';
+import { PutAssetDialog } from './PutAssetIntoPlay';
 import { ThreatArea } from './ThreatArea';
 import { TurnControls } from './TurnControls';
 import { DrawWeakness, DrawWeaknessDialog, WeaknessPicks } from './DrawWeakness';
@@ -44,6 +53,7 @@ export function InvestigatorPanel({
   investigator,
   printed,
   weaknesses,
+  assets,
   onMoveByCard,
   seat,
   focused,
@@ -64,6 +74,8 @@ export function InvestigatorPanel({
   printed: PrintedInvestigator | undefined;
   /** The weaknesses the whole card offers to draw (`DrawWeakness`). */
   weaknesses: readonly WeaknessDef[] | undefined;
+  /** The assets with health or sanity the players can put into play (`AllyRows`, `PutAssetDialog`). */
+  assets: readonly SoakAssetDef[] | undefined;
   /** Starts picking where a card effect moves them (`InvestigatorBar`'s `onMoveByCard`). */
   onMoveByCard: ((investigator: InvestigatorId) => void) | undefined;
   /**
@@ -103,7 +115,13 @@ export function InvestigatorPanel({
   // Picking a weakness: the zoomed card turns its page to the list; the phone's whole card, no
   // dialog itself, opens one.
   const [drawing, setDrawing] = useState(false);
+  const [adding, setAdding] = useState(false);
   const section = useSwipedTo(focused, onShown);
+  const inPlay = board.cardsIn({ kind: 'playArea', investigatorId: investigator.id });
+  const allies = inPlay.filter(hasLimits);
+  // The ally rows end in a + of their own; without an ally the whole card offers it.
+  const canAddFirst =
+    allies.length === 0 && (assets?.length ?? 0) > 0 && investigator.status === 'active';
   const stats = (
     <>
       <Skills board={board} investigator={investigator} />
@@ -112,10 +130,19 @@ export function InvestigatorPanel({
   );
   // What a player card can do to the investigator that the panel has no control for.
   const canMoveByCard = onMoveByCard !== undefined && investigator.status === 'active';
-  const cardEffects = ((weaknesses?.length ?? 0) > 0 || canMoveByCard) && (
+  const cardEffects = ((weaknesses?.length ?? 0) > 0 || canMoveByCard || canAddFirst) && (
     <footer data-part="card-effects">
       <ActionGroup title={t('cardActions.cardEffects')}>
         <DrawWeakness weaknesses={weaknesses} onOpen={() => setDrawing(true)} />
+        {canAddFirst && (
+          <ActionButton
+            icon="add"
+            caption={t('allies.addCaption')}
+            name={t('allies.add')}
+            disabled={busy}
+            onClick={() => setAdding(true)}
+          />
+        )}
         {canMoveByCard && (
           <ActionButton
             icon="move"
@@ -261,11 +288,19 @@ export function InvestigatorPanel({
         ))}
         <span>{statusLine(investigator, onTurn, t)}</span>
       </p>
+      <AllyRows board={board} investigator={investigator} cards={allies} assets={assets} />
       <PlayArea
         board={board}
         investigator={investigator}
-        cards={board.cardsIn({ kind: 'playArea', investigatorId: investigator.id })}
+        cards={inPlay.filter((card) => !hasLimits(card))}
       />
+      {adding && assets && (
+        <PutAssetDialog
+          investigator={investigator}
+          assets={assets}
+          onClose={() => setAdding(false)}
+        />
+      )}
       {!docked && (
         <TurnControls
           board={board}
@@ -315,6 +350,11 @@ function useSwipedTo(focused: boolean, onShown: (() => void) | undefined) {
     return () => observer.disconnect();
   }, [carousel]);
   return section;
+}
+
+/** The card is an asset with health or sanity, which shows as an ally's row (`AllyRows`). */
+function hasLimits(card: CardFaceView): card is CardFaceView & { limits: AssetLimits } {
+  return card.limits !== undefined;
 }
 
 /** How much of a panel must be in view on the phone's row for it to take the focus. */

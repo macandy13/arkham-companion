@@ -418,6 +418,11 @@ export const appTexts = {
     nextToAct: 'Next to the act deck',
     nextToAgenda: 'Next to the agenda deck',
     pile: '{{pile}} ({{count}})',
+    victoryTotal_one: '{{pile}}: {{count}} victory point',
+    victoryTotal_other: '{{pile}}: {{count}} victory points',
+    clearedLocations: 'Locations without clues',
+    clearedLocationsNote:
+      'They go to the victory display when the scenario ends and already count.',
     pickedAtRandom: 'Picked at random.',
     pickAtRandom: {
       enemy: 'Pick one of the {{count}} enemies at random',
@@ -1071,6 +1076,22 @@ export const appTexts = {
       theirs: 'Their own',
       basic: 'Basic weaknesses',
       others: "Other investigators'",
+    },
+  },
+  allies: {
+    title: 'Allies and assets',
+    add: 'Put an ally or asset into play',
+    addCaption: 'Ally',
+    addFor: 'Into play for {{investigator}}',
+    search: 'Search allies and assets',
+    none: 'No ally or asset has that name.',
+    level: '{{name}} ({{xp}})',
+    of: '/{{max}}',
+    damageLeft: '{{left}} of {{max}} health left',
+    horrorLeft: '{{left}} of {{max}} sanity left',
+    group: {
+      allies: 'Allies',
+      others: 'Other assets',
     },
   },
   attached: {

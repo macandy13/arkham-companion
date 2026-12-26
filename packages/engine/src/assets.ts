@@ -57,12 +57,37 @@ function defeatedBy(
   card: CardInstance,
 ): AssetDefeated['by'] | undefined {
   if (card.zone.kind !== 'playArea') return undefined;
+  const limits = assetLimits(ctx, state, card);
+  if (limits?.health !== undefined && (card.tokens.damage ?? 0) >= limits.health) return 'damage';
+  if (limits?.sanity !== undefined && (card.tokens.horror ?? 0) >= limits.sanity) return 'horror';
+  return undefined;
+}
+
+/**
+ * How much damage and horror defeat an asset (`AssetDefeated`): its health and sanity, each left
+ * out when the card prints none (Bulletproof Vest takes no horror). Undefined for any other card
+ * and for an asset that prints neither, which takes no damage or horror at all.
+ */
+export interface AssetLimits {
+  health?: number;
+  sanity?: number;
+}
+
+/**
+ * The limits of `card` (`AssetLimits`), read the same by the defeat check and the board view
+ * (`CardFaceView.limits`), so the rows the players see fall when the check does.
+ */
+export function assetLimits(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+): AssetLimits | undefined {
   const stats = cardStats(ctx.cards, card.code);
   if (stats.typeCode !== 'asset') return undefined;
-  // The health the cards in play give it, per investigator for the scenario's player count, as an enemy's.
-  const health =
-    stats.health === undefined ? undefined : effectiveValue(ctx, state, card, 'health');
-  if (health !== undefined && (card.tokens.damage ?? 0) >= health) return 'damage';
-  if (stats.sanity !== undefined && (card.tokens.horror ?? 0) >= stats.sanity) return 'horror';
-  return undefined;
+  if (stats.health === undefined && stats.sanity === undefined) return undefined;
+  return {
+    // The health the cards in play give it, per investigator for the scenario's player count, as an enemy's.
+    ...(stats.health === undefined ? {} : { health: effectiveValue(ctx, state, card, 'health') }),
+    ...(stats.sanity === undefined ? {} : { sanity: stats.sanity }),
+  };
 }

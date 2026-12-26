@@ -138,5 +138,33 @@
     "type_code": "location",
     "pack_code": "bbt",
     "text": "Mock text for the screenshots, not the printed card.\n<b>Cosmos</b> – A mock instruction: connect next to any revealed location."
+  },
+  {
+    "code": "90201",
+    "name": "Fake Hound",
+    "type_code": "asset",
+    "faction_code": "guardian",
+    "pack_code": "core",
+    "position": 201,
+    "quantity": 2,
+    "traits": "Ally. Creature.",
+    "xp": 0,
+    "health": 3,
+    "sanity": 1,
+    "text": "Invented text for the tests, not a printed card."
+  },
+  {
+    "code": "90202",
+    "name": "Fake Constable",
+    "type_code": "asset",
+    "faction_code": "guardian",
+    "pack_code": "core",
+    "position": 202,
+    "quantity": 2,
+    "traits": "Ally. Police.",
+    "xp": 0,
+    "health": 2,
+    "sanity": 2,
+    "text": "Invented text for the tests, not a printed card."
   }
 ]

@@ -49,8 +49,16 @@ export function vengeanceInDisplay(ctx: EngineContext, state: GameState): number
  */
 function endingVictoryDisplay(ctx: EngineContext, state: GameState): CardInstance[] {
   const inDisplay = cardsInZone(state, victoryDisplay).map((id) => requireCard(state.cards, id));
-  const clearedLocations = locationsInPlay(ctx, state).filter((card) => isCleared(ctx, card));
-  return [...inDisplay, ...clearedLocations];
+  return [...inDisplay, ...clearedLocations(ctx, state)];
+}
+
+/**
+ * The revealed locations in play that go to the victory display as the scenario ends (`isCleared`),
+ * in card order: they already count towards `victoryPoints`, so the screen lists them beside the
+ * display's own cards (`EncounterPilesView.clearedLocations`).
+ */
+export function clearedLocations(ctx: EngineContext, state: GameState): CardInstance[] {
+  return locationsInPlay(ctx, state).filter((card) => isCleared(ctx, card));
 }
 
 /**

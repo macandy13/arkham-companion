@@ -142,8 +142,9 @@ import {
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
 import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
-import { victoryPoints } from './victory';
+import { clearedLocations, victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
+import { assetLimits, type AssetLimits } from './assets';
 import type {
   AmountRange,
   CardInstance,
@@ -478,6 +479,11 @@ export interface CardFaceView {
   turnsOver?: true;
   /** Where the card usually goes when drawn and done by hand (`CardStats.usualPlaces`); absent when nobody said. */
   usualPlaces?: UsualPlaces;
+  /**
+   * The damage and horror that defeat an asset with health or sanity (`assetLimits`), which the
+   * investigator panel shows as a row with what is left; absent for every other card.
+   */
+  limits?: AssetLimits;
 }
 
 /**
@@ -792,6 +798,12 @@ export interface EncounterPilesView {
    */
   explored: readonly ExploredLocationView[];
   victoryDisplay: readonly EncounterCardView[];
+  /**
+   * The revealed locations in play with no clues left that print victory or vengeance
+   * (`clearedLocations`): they go to the victory display as the scenario ends, so
+   * `BoardView.victoryPoints` counts them already, and the screen lists them with the display.
+   */
+  clearedLocations: readonly EncounterCardView[];
   /** The cards beneath the current act (Smoke and Mirrors' interrogated suspects), top first. */
   beneathAct: readonly EncounterCardView[];
   /** The cards in play next to the act deck, in the order they were put there. */
@@ -1270,6 +1282,9 @@ export class BoardView {
           : [{ card: encounterCardView(this.ctx, card), explorer: card.exploredBy }];
       }),
       victoryDisplay: cardsIn(victoryDisplay),
+      clearedLocations: clearedLocations(this.ctx, this.state).map((card) =>
+        encounterCardView(this.ctx, card),
+      ),
       beneathAct:
         this.state.act.current === undefined
           ? []
@@ -1774,6 +1789,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ctx.cards,
     card.code,
   );
+  const limits = assetLimits(ctx, state, card);
   return {
     id: card.id,
     code: card.code,
@@ -1789,6 +1805,7 @@ function cardFaceOf(ctx: EngineContext, state: GameState, card: CardInstance): C
     ...listIfAny('hostChanges', hostChangesOf(ctx, state, card)),
     ...(back === undefined ? {} : { turnsOver: true as const }),
     ...(usualPlaces === undefined ? {} : { usualPlaces }),
+    ...(limits === undefined ? {} : { limits }),
   };
 }
 
