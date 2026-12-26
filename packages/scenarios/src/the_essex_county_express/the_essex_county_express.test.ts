@@ -7,6 +7,7 @@ import {
   investigatorCode,
   investigatorId,
   scenario,
+  skillTestSuggestion,
   type Command,
   type Difficulty,
   type GameState,
@@ -139,6 +140,57 @@ describe('The Essex County Express setup', () => {
 
     expect(setup.campaignChaosTokens).toEqual([token]);
   });
+});
+
+describe('The Essex County Express reference card', () => {
+  it.each([
+    { side: 'easyStandard' as const, tablet: -2, elderThing: -3 },
+    { side: 'hardExpert' as const, tablet: -4, elderThing: -3 },
+  ])(
+    'modifies tablet $tablet, elder thing $elderThing on $side',
+    ({ side, tablet, elderThing }) => {
+      const tokens = theEssexCountyExpress.reference?.[side];
+
+      expect([tokens?.tablet?.modifier, tokens?.elderThing?.modifier]).toEqual([
+        tablet,
+        elderThing,
+      ]);
+    },
+  );
+
+  it('modifies the cultist -1 on easyStandard', () => {
+    expect(theEssexCountyExpress.reference?.easyStandard.cultist?.modifier).toBe(-1);
+  });
+
+  it('reveals another token for the cultist on hardExpert', () => {
+    expect(theEssexCountyExpress.reference?.hardExpert.cultist?.revealsAnother).toBeDefined();
+  });
+
+  /** The skull's change to the tank's agility test at `difficulty` once agenda `agenda` is current. */
+  function skullWith(difficulty: Difficulty, agenda: number): number {
+    const initial = started(1, difficulty);
+    const engine = carsLeftToRight(initial)[6]!;
+    const state = runFrom(ctx, initial, [
+      { type: 'MoveInvestigator', investigatorId: tank, to: engine, ignoreConnections: true },
+      { type: 'MoveInvestigator', investigatorId: seeker, to: engine, ignoreConnections: true },
+      ...agendaAdvances(agenda - 1),
+    ]).state;
+    const test = { investigatorId: tank, skill: 'agility', difficulty: 3 } as const;
+    const suggestion = skillTestSuggestion(ctx, state, test, { tokens: ['skull'] });
+    return suggestion.trace.find((step) => step.source.kind === 'chaosToken')?.change ?? 0;
+  }
+
+  it.each<{ difficulty: Difficulty; agenda: number; skull: number }>([
+    { difficulty: 'standard', agenda: 1, skull: -1 },
+    { difficulty: 'standard', agenda: 3, skull: -3 },
+    { difficulty: 'hard', agenda: 1, skull: -2 },
+    { difficulty: 'hard', agenda: 3, skull: -4 },
+  ])(
+    'reads the skull as $skull on $difficulty during agenda $agenda',
+    ({ difficulty, agenda, skull }) => {
+      expect(skullWith(difficulty, agenda)).toBe(skull);
+    },
+  );
 });
 
 describe('The Essex County Express agendas', () => {

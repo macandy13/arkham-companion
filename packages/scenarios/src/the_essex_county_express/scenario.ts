@@ -31,7 +31,8 @@ const theTrain: AddMapStep = {
 /**
  * The Essex County Express, The Dunwich Legacy's Scenario III, set up as the campaign guide
  * describes: one Engine Car and six Train Cars at random in a row, everyone in the leftmost car,
- * revealed without its forced effect; the 4 copies of Across Space and Time set aside (the
+ * revealed, ignoring a Forced effect on entering it (a Dining Car's "after you reveal" still
+ * resolves, by hand); the 4 copies of Across Space and Time set aside (the
  * weakness the defeated earn); a -2, -3, -4 or -5 token by difficulty for the rest of the
  * campaign. The reference card's skull reads the agenda's number; the other tokens' effects are
  * by hand. The bag is the campaign's.

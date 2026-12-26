@@ -192,15 +192,15 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
  * hand, from the cards' details:
  * - the Train Cars' and Engine Car's "You cannot enter … unless all of the clues on the location to
  *   its left have been discovered" on their unrevealed sides;
- * - act 1's reverse side: the investigator who entered the Engine Car tests [agility] or [combat]
- *   (3) and suffers 1 trauma on a fail;
+ * - act 1's reverse side: the investigator who entered the Engine Car tests [agility] (3),
+ *   suffering 1 mental trauma on a fail, or [combat] (3), suffering 1 physical trauma;
  * - act 2's objective when the Engine Car's clues leave it another way than by an investigator
  *   discovering them;
  * - the cars' forced abilities and actions (the Passenger Cars' discards, the Sleeping Car's
- *   luggage, the Dining Car's and an Engine Car's Grappling Horror, the Parlor Car's clue for 3
- *   resources), Helpless Passenger, every treachery, Emergent Monstrosity's spawn to the right
- *   (the players pick the location) and its entering play exhausted, and Grappling Horror keeping
- *   the investigator engaged with it from moving.
+ *   luggage, the Dining Car's and an Engine Car's Grappling Horror, a leftmost Dining Car's at
+ *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, every treachery,
+ *   Emergent Monstrosity's spawn to the right (the players pick the location) and its entering
+ *   play exhausted, and Grappling Horror keeping the investigator engaged with it from moving.
  */
 const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
   build.agenda({
