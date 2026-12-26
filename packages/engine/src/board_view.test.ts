@@ -2446,6 +2446,22 @@ describe('namesIn', () => {
   });
 });
 
+describe('cardCodes', () => {
+  it('lists each card in the game once, in play, in the encounter deck and set aside', () => {
+    const ghoul = blankEnemy('ghoul');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withCard(instanceId('first_ghoul'), ghoul, { kind: 'encounterDeck' })
+      .withCard(instanceId('second_ghoul'), ghoul, { kind: 'encounterDeck' })
+      .withCard(instanceId('set_aside_priest'), blankEnemy('priest'), { kind: 'setAside' })
+      .start();
+
+    const codes = boardView(context, state).cardCodes;
+
+    expect(codes).toEqual([cardCode('study'), cardCode('ghoul'), cardCode('priest')]);
+  });
+});
+
 describe('cardsIn', () => {
   it('gives each card in a zone its id, code, name, type, traits and pictures, top first', () => {
     const { context, state } = newGame()
