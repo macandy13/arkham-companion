@@ -434,16 +434,20 @@ export function twoGhoulsOnTopExport(title: string): Buffer {
   }
   table.nextPhase();
   table.nextPhase();
-  for (const code of ['01161', '01160'])
+  const ravenousGhoul = cardCode('01161');
+  const moveToTop = (code: CardCode) =>
     table.play({
       type: 'ManualAdjust',
       adjustment: {
         kind: 'moveCard',
-        cardId: cardIn(table, cardCode(code)),
+        cardId: cardIn(table, code),
         to: { kind: 'encounterDeck' },
         index: 0,
       },
     });
+  // The Ravenous Ghoul goes first, so the Ghoul Minion moved after it lies on top.
+  moveToTop(ravenousGhoul);
+  moveToTop(GATHERING_CODES.ghoulMinion);
   return exportOf(title, table, 'two_ghouls_on_top');
 }
 
