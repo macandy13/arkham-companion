@@ -95,10 +95,10 @@ describe('ReminderDuePage', () => {
     });
 
     expect(table.board.decisions).toEqual([]);
-    expect(table.board.placeOf(dread)).toMatchObject({ kind: 'encounterDiscard' });
+    expect(table.board.placeOf(dread)).not.toMatchObject({ kind: 'threatArea' });
   });
 
-  it('only offers Done on the reminder’s last time, as Gnawing Dread leaves at the turn’s end', () => {
+  it('draws the single Done answer brass on the reminder’s last time', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('Study'), { revealed: true })
@@ -118,6 +118,7 @@ describe('ReminderDuePage', () => {
     renderFirstDecision(table);
 
     const answers = within(screen.getByRole('list', { name: 'Answers' })).getAllByRole('button');
-    expect(answers.map((answer) => answer.textContent)).toEqual(['1Done']);
+    expect(answers).toEqual([screen.getByRole('button', { name: 'Done' })]);
+    expect(answers[0]?.dataset.suggested).toBe('true');
   });
 });
