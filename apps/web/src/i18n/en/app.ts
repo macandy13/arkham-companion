@@ -391,14 +391,11 @@ export const appTexts = {
     exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
-    drawnLabel: 'Encounter cards drawn',
     move: {
-      label: 'Put {{card}}',
       spawn: 'Spawn',
       putIntoPlay: 'Put into play',
     },
     went: '{{card}}: {{place}}',
-    wentFor: '{{card}} for {{name}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
     place: {
@@ -548,6 +545,7 @@ export const appTexts = {
   },
   stepPages: {
     position: 'Page {{page}} of {{of}}',
+    drawnFor: '{{phase}} · drawn for {{name}}',
     continue: 'Continue',
     done: 'Done',
     doneByTheApp: 'Done by the app',

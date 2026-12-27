@@ -394,14 +394,11 @@ export const appTexts = {
     exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
-    drawnLabel: 'Gezogene Begegnungskarten',
     move: {
-      label: '{{card}} platzieren',
       spawn: 'Erscheinen lassen',
       putIntoPlay: 'Ins Spiel bringen',
     },
     went: '{{card}}: {{place}}',
-    wentFor: '{{card}} für {{name}}: {{place}}',
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
@@ -549,6 +546,7 @@ export const appTexts = {
   },
   stepPages: {
     position: 'Seite {{page}} von {{of}}',
+    drawnFor: '{{phase}} · gezogen für {{name}}',
     continue: 'Weiter',
     done: 'Fertig',
     doneByTheApp: 'Von der App erledigt',
