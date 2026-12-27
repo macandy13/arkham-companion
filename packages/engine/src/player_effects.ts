@@ -24,6 +24,7 @@ import type {
   MoveKey,
   MoveTokens,
   PickAtRandom,
+  MoveLocationOnMap,
   PutLocationIntoPlay,
   PlaceEmptySpace,
   RemoveEmptySpace,
@@ -415,6 +416,14 @@ export function writeNote(text: string): WriteNote {
  */
 export function placeLocation(location: InstanceId, map: MapId, at: GridCell): PutLocationIntoPlay {
   return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, at };
+}
+
+/**
+ * The players move the location `location` to the free cell `at` of its map (`MoveLocationOnMap`),
+ * as a card has them move the placement of locations (The Doom of Eztli's act 2).
+ */
+export function moveLocationOnMap(location: InstanceId, at: GridCell): MoveLocationOnMap {
+  return { type: 'MoveLocationOnMap', locationId: location, at };
 }
 
 /**
