@@ -1,5 +1,5 @@
 {
-  "head": "d8f3517ff4ff2b086a3a052fa9b666a4cbe6cbae",
+  "head": "ac45c2f2528ce9f94efd10df5718b927038127f5",
   "behaviours": [
     {
       "texts": [
@@ -8,7 +8,7 @@
       ],
       "test": "play_header.spec.ts › play two rounds and reload in the middle of the mythos phase",
       "tablet": {
-        "after": "after-spotlight-61e7ecae7e410513c2ab-0f927ed4bf5833895a5c-0-19.png"
+        "after": "after-spotlight-61e7ecae7e410513c2ab-0f927ed4bf5833895a5c-0-20.png"
       },
       "phone": {}
     },
