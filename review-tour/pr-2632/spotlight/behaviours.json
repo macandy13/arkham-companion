@@ -1,4 +1,18 @@
 {
-  "head": "152cfe2e6be2d21c6e1addb5242c76a11bc1b928",
-  "behaviours": []
+  "head": "fba17dcc8eeef3da68781e871112e4cabcdf0aad",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › a new reminder for the table from the status row its words typed until removed",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_a-new-reminder-for-the-table-from-the-status-row-its-words-typed-until-removed.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_a-new-reminder-for-the-table-from-the-status-row-its-words-typed-until-removed.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_a-new-reminder-for-the-table-from-the-status-row-its-words-typed-until-removed.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_a-new-reminder-for-the-table-from-the-status-row-its-words-typed-until-removed.png"
+      }
+    }
+  ]
 }
