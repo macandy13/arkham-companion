@@ -119,13 +119,15 @@ export function StepPages({
   );
   // The upkeep happens to every investigator at once, so what the app did and what the players
   // do in it are one page (MO.3), not two.
-  const upkeep = skipped.length > 0 && skipped.every(({ kind }) => kind === 'upkeep');
+  const onlyUpkeep = skipped.length > 0 && skipped.every(({ kind }) => kind === 'upkeep');
   const pages: StepPage[] = [
-    ...(upkeep ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const] : []),
-    ...(changes && !upkeep ? [{ kind: 'changes', changes } as const] : []),
+    ...(onlyUpkeep
+      ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const]
+      : []),
+    ...(changes && !onlyUpkeep ? [{ kind: 'changes', changes } as const] : []),
     // The drawn cards last: Put into play on one plays a step of its own, which replaces this
     // step's notices, so a page after it would be lost unread.
-    ...(skipped.length > 0 && !upkeep ? [{ kind: 'tasks', effects: skipped } as const] : []),
+    ...(skipped.length > 0 && !onlyUpkeep ? [{ kind: 'tasks', effects: skipped } as const] : []),
     ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
   ];
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
@@ -286,8 +288,8 @@ function PageBody({
       return (
         <>
           {page.changes && doneByTheApp(page.changes)}
-          <TableTaskGroups board={board} effects={page.effects} />
           {page.changes && correct}
+          <TableTaskGroups board={board} effects={page.effects} />
         </>
       );
   }

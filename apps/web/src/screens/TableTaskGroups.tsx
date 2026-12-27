@@ -181,7 +181,8 @@ export function TableTaskGroups({
 /**
  * The jobs every investigator's group has alike, written the same, and each group's jobs without
  * them; none shared unless two or more investigators have jobs, as one investigator's are only
- * their own.
+ * their own. The shared jobs come first, which keeps each list's order as long as what differs
+ * comes last: in the upkeep only the hand size can differ, and it is its last job.
  */
 function sharedTasks(groups: readonly TaskGroup[]): {
   shared: readonly TableTask[];
