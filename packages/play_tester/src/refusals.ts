@@ -129,6 +129,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   notResolving: 'never',
   resolvingRevelation: 'never',
   perilDraw: 'never',
+  weaknessDraw: 'never',
   alreadyDrawer: 'never',
   cardNotInPlay: 'never',
   emptyReminder: 'never',

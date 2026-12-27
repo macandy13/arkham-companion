@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addReminder,
   direct,
+  gainSurge,
   atLocation,
   attachedTo,
   attachToLocation,
@@ -1857,6 +1858,42 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
     const asked = stateAfter(context, state, draw);
 
     expect(boardView(context, asked).decisions[0]?.drawerChoices).toEqual(choices);
+  });
+
+  it('offers nobody to take over the burning card from alice when she plays alone', () => {
+    const { context, state } = aliceInHall
+      .withCard(instanceId('drawn_card'), burningTreachery, encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const asked = stateAfter(context, state, draw);
+
+    expect(boardView(context, asked).decisions[0]?.drawerChoices).toBeUndefined();
+  });
+
+  it('draws the next card for bob when the card he took over gains surge as it resolves', () => {
+    const gainingSurge = blankTreachery('gaining_surge', {
+      abilities: [whenRevealed(gainSurge())],
+    });
+    const { context, state } = aliceAndBobInHall
+      .withCard(instanceId('gaining_card'), gainingSurge, encounterDeck)
+      .withCard(instanceId('after_surge'), plainTreachery, encounterDeck)
+      .withCard(instanceId('bottom_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const { events } = runFrom(context, state, [
+      draw,
+      bobTakesOver('gaining_card'),
+      resolveRevelation('gaining_card'),
+    ]);
+
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: 'EncounterCardDrawn',
+        cardId: 'after_surge',
+        investigatorId: bob,
+      }),
+    );
   });
 
   it.each([

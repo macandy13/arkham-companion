@@ -31,11 +31,6 @@ const fogByHand = blankTreachery('Whispering Fog', { byHand: true });
 const cryptChill = blankTreachery('Crypt Chill', {
   abilities: [whenRevealed(direct(takeDamage(1)))],
 });
-/** Crypt Chill with peril, which nobody may take over from its drawer. */
-const perilChill = blankTreachery('Crypt Chill', {
-  keywords: [{ name: 'peril' }],
-  abilities: [whenRevealed(direct(takeDamage(1)))],
-});
 
 /**
  * Alder has drawn `card` in the study, where the investigators `others` (named after their ids)
@@ -96,12 +91,9 @@ describe('HandOverAction', () => {
     ).toEqual(['Hand over to bea', 'Hand over to cal']);
   });
 
-  it.each([
-    { refused: 'Crypt Chill with peril', card: perilChill, others: [bea] },
-    { refused: 'Crypt Chill when alder plays alone', card: cryptChill, others: [] },
-  ])('offers no hand over for $refused', ({ card, others }) => {
-    renderFirstDecision(drawnByAlder(card, others));
+  it('shows no Adjust group on the question of Crypt Chill when alder plays alone', () => {
+    renderFirstDecision(drawnByAlder(cryptChill, []));
 
-    expect(screen.queryByRole('button', { name: /Hand over/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Adjust' })).toBeNull();
   });
 });
