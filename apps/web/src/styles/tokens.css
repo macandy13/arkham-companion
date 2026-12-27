@@ -697,7 +697,7 @@
   --investigator-skill-size: 24;
   --investigator-boost-size: 11;
   /*
-   * A boosted skill on a card picture: where the scan prints the value on its plate (its centre
+   * A skill value on a card picture: where the scan prints the value on its plate (its centre
    * from the value button's corner) and the half-size of the paper patch that covers it, which
    * stops short of the skill icon right of it, solid to its stop and fading beyond.
    */
