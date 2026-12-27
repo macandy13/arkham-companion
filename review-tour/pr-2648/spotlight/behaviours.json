@@ -1,4 +1,15 @@
 {
-  "head": "c6c2e61c9507b7415563b812bc1f0b34a3e425f1",
-  "behaviours": []
+  "head": "9b4b07b09e4c28cfa1d1de85a0bcbdb3c0f40431",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "new_game.spec.ts › start The Dunwich Legacy its prologue picks The House Always Wins to play first",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_new_game.spec.ts_start-The-Dunwich-Legacy-its-prologue-picks-The-House-Always-Wins-to-play-first.png",
+        "after": "after-golden-flow-picture_new_game.spec.ts_start-The-Dunwich-Legacy-its-prologue-picks-The-House-Always-Wins-to-play-first.png"
+      },
+      "phone": {}
+    }
+  ]
 }
