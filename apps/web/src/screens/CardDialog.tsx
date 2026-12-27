@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
   type SyntheticEvent,
 } from 'react';
@@ -257,7 +258,7 @@ function SubjectCard({
   const open = useDoubleTap<HTMLButtonElement>(ignoreDoubleTap, onOpen);
   if (drawn !== undefined)
     return (
-      <button type="button" data-part="subject" aria-label={label} onClick={open}>
+      <button type="button" data-part="subject" aria-label={label} onClick={withinCard(open)}>
         {drawn}
       </button>
     );
@@ -315,7 +316,7 @@ function WholeCard({
       data-picture={shown}
       aria-label={label}
       title={label}
-      onClick={turn}
+      onClick={withinCard(turn)}
     >
       {content}
     </button>
@@ -327,6 +328,19 @@ function WholeCard({
  * ignores it.
  */
 function ignoreDoubleTap(): void {}
+
+/**
+ * `onClick` for taps on the card's own elements only: the bubble a double tap on its drawing opens
+ * is a portal elsewhere in the page, but React still passes its clicks up through the card, where a
+ * tap on its + would count as a tap on the card.
+ */
+function withinCard(
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void,
+): (event: MouseEvent<HTMLButtonElement>) => void {
+  return (event) => {
+    if (event.currentTarget.contains(event.target as Node)) onClick(event);
+  };
+}
 
 /** The subject card as its picture, or its name on the card's pattern until that has loaded. */
 function PictureCard({

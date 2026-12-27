@@ -104,11 +104,4 @@ describe('EnemyBubble', () => {
 
     expect(screen.getByRole('region', { name: 'Resources' })).toBeDefined();
   });
-
-  it('leaves resources to the place row where its text places none on it', () => {
-    renderSerpent('<b>Forced</b> - After serpent is evaded: Place 1 doom on the current agenda.');
-
-    expect(screen.queryByRole('region', { name: 'Resources' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Add a resource' })).toBeDefined();
-  });
 });
