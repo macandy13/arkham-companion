@@ -12,7 +12,7 @@ import {
 } from '@arkham/engine';
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
-import { doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
+import { chamberOfTimeEntersPlay, doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of Return to The Doom of Eztli's own set. */
 const RETURN_TO_THE_DOOM_OF_EZTLI_SET = encounterSetCode('return_to_the_doom_of_eztli');
@@ -165,6 +165,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     vengeance: 2,
     symbol: 'hourglass',
     connectsTo: ['tilde', 'triangle', 't'],
+    abilities: [chamberOfTimeEntersPlay],
   }),
 ];
 

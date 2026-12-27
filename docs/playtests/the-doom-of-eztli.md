@@ -37,6 +37,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] The acts' Explore action explores for the investigator taking it.
 - [ ] Act 1 advancing shuffles the Chamber of Time into the exploration deck. Without chalk, "Move to" puts the act in the victory display: its Vengeance 1 then counts for Yig's Fury.
+- [ ] The Chamber of Time, put into play, takes the Relic of Ages attached and 1 doom.
 - [ ] Act 2's clues may be spent only in the Chamber of Time; its back (the Relic of Ages to an investigator there, the locations laid out in a line) is done by hand.
 - [ ] Act 3's objective: once every undefeated investigator has resigned at the Entryway, the game ends.
 
@@ -47,6 +48,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Burial Pit, put into play by exploring, asks its explorer once they stand in it: draw 2 encounter cards, draw 1 and place 1 doom on it, or place 2 doom on it.
 - [ ] Ancient Hall, at the end of each round while it has clues, flips 1 of them to doom; when an investigator there holds 3 resources, the lead is asked first whether one of them pays the 3 to cancel it.
 - [ ] Grand Chamber, investigated and failed or passed by less than 2, flips 1 of its clues to doom before the investigation discovers one; a pass asks for its margin.
+- [ ] Secret Passage asks whoever enters it: 1 damage and 1 horror, 1 doom on it, or nothing for a rope.
 - [ ] Underground Ruins counts for vengeance while an enemy is there: add it to Yig's Fury by hand.
 
 **The end**

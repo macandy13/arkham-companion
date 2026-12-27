@@ -12,6 +12,7 @@ import {
   placeLocation,
   PlayTable,
   scenarioDeck,
+  setAside,
   type GameState,
   type EngineContext,
 } from '@arkham/engine';
@@ -26,6 +27,7 @@ import {
 import {
   ANCIENT_HALL_DECISION,
   BURIAL_PIT_DECISION,
+  SECRET_PASSAGE_DECISION,
   DOOM_OF_EZTLI_CODES,
   doomOfEztliCards,
 } from './cards';
@@ -178,5 +180,87 @@ describe('Grand Chamber', () => {
 
     expect(cluesAndDoomOn(table.state, grandChamber)).toEqual({ clue: 0, doom: 1 });
     expect(tokensOf(table.state, alice).clue).toBe(0);
+  });
+});
+
+describe('Secret Passage', () => {
+  const alice = investigatorId('alice');
+  const hall = instanceId('hall');
+  const secretPassage = instanceId('secret_passage');
+  /** Alice in a hall next to the revealed Secret Passage moves in on her turn. */
+  const aliceEntered = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(secretPassage, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.secretPassage), {
+          revealed: true,
+        })
+        .withConnection(hall, secretPassage)
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+    table.moveTo(alice, secretPassage);
+    return table;
+  };
+
+  it('asks alice, who entered it, to take wounds, place doom or show a rope', () => {
+    const table = aliceEntered();
+
+    expect(pendingIds(table.state)).toEqual([SECRET_PASSAGE_DECISION]);
+  });
+
+  it('gives alice 1 damage and 1 horror when she picks the wounds', () => {
+    const table = aliceEntered();
+
+    table.answerDecision(SECRET_PASSAGE_DECISION, 'scenario.theDoomOfEztli.secretPassage.wounds');
+    table.takeWounds(alice);
+
+    expect(tokensOf(table.state, alice)).toMatchObject({ damage: 1, horror: 1 });
+    expect(cluesAndDoomOn(table.state, secretPassage).doom).toBe(0);
+  });
+
+  it.each([
+    { pick: 'doom', doom: 1 },
+    { pick: 'rope', doom: 0 },
+  ])('places $doom doom on it and no wounds on alice when she picks $pick', ({ pick, doom }) => {
+    const table = aliceEntered();
+
+    table.answerDecision(SECRET_PASSAGE_DECISION, `scenario.theDoomOfEztli.secretPassage.${pick}`);
+
+    expect(cluesAndDoomOn(table.state, secretPassage).doom).toBe(doom);
+    expect(tokensOf(table.state, alice)).toMatchObject({ damage: 0, horror: 0 });
+  });
+});
+
+describe('Chamber of Time', () => {
+  const alice = investigatorId('alice');
+  const camp = instanceId('camp');
+  const chamberOfTime = instanceId('chamber_of_time');
+  const relicOfAges = instanceId('relic_of_ages');
+
+  it('takes the set-aside Relic of Ages and 1 doom as alice puts it into play by exploring', () => {
+    const { context, state } = newGame()
+      .withLocation(camp, blankLocation('camp', { symbol: 'star', connectsTo: ['hourglass'] }), {
+        revealed: true,
+      })
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withCard(relicOfAges, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.relicOfAges), setAside)
+      .withCard(
+        chamberOfTime,
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.chamberOfTime),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      explore(alice, explorationDeck),
+      placeLocation(chamberOfTime, mapId('main'), { column: 1, row: 0 }),
+    );
+
+    expect(after.cards[relicOfAges]?.zone).toEqual({ kind: 'attachedTo', hostId: chamberOfTime });
+    expect(after.cards[chamberOfTime]?.tokens.doom).toBe(1);
   });
 });
