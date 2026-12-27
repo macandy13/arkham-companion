@@ -89,6 +89,7 @@ import {
   moveEnemyTowards,
   attachTo,
   farthestEnemy,
+  locationFarthestFromAllInvestigators,
   host,
   nearestToIt,
   newGame,
@@ -5255,6 +5256,71 @@ describe('abilities after an enemy is defeated at their location', () => {
     table.play({ type: 'DefeatEnemy', enemyId: victim });
 
     expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
+  });
+});
+
+describe('spawning at the location farthest from all investigators', () => {
+  const bob = investigatorId('bob');
+  const parlor = instanceId('parlor');
+  const attic = instanceId('attic');
+  const study = instanceId('study');
+  const garden = instanceId('garden');
+  const summons = instanceId('summons');
+  const ghoul = instanceId('ghoul');
+  /** "Spawn the set-aside ghoul at the location farthest from all investigators." */
+  const summonsCard = blankTreachery('summons', {
+    abilities: [
+      whenRevealed(
+        spawnEnemyAt(setAsideCopy(cardCode('ghoul')), locationFarthestFromAllInvestigators()),
+      ),
+    ],
+  });
+  /** Parlor – hall – cellar – attic – study – garden, the summons on the encounter deck. */
+  const house = () =>
+    newGame()
+      .withLocation(parlor, blankLocation('parlor'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(garden, blankLocation('garden'), { revealed: true })
+      .withConnection(parlor, hall)
+      .withConnection(hall, cellar)
+      .withConnection(cellar, attic)
+      .withConnection(attic, study)
+      .withConnection(study, garden)
+      .withCard(summons, summonsCard, encounterDeck)
+      .withCard(ghoul, blankEnemy('ghoul'), setAside);
+
+  it('spawns in the attic, 2 from both, not in the garden, farthest from alice but 1 from bob', () => {
+    const table = PlayTable.start(
+      house()
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: garden })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(summons);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(attic));
+  });
+
+  it('asks the lead, alice, between the parlor and the garden, each 2 from the nearer of alice in the cellar and bob in the attic', () => {
+    const table = PlayTable.start(
+      house()
+        .withInvestigator(alice, { locationId: cellar })
+        .withInvestigator(bob, { locationId: attic })
+        .withTurnOf(bob),
+    );
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(summons);
+
+    expect(table.state.pending.map(({ decider }) => decider)).toEqual([{ kind: 'lead' }]);
+
+    table.answer(summons, 'garden');
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(garden));
   });
 });
 
