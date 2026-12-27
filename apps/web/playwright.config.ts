@@ -10,7 +10,8 @@ const tablet = {
 };
 
 // Phone portrait, the size the phone play screen is designed for (M3.14, 390 px like its
-// prototype). Screenshots only: flows stay on the tablet.
+// prototype). Screenshots only, and only of subjects with a phone layout of their own (the rest
+// skip with `SAME_ON_A_PHONE`, e2e/fixtures/test.ts): flows stay on the tablet.
 const phone = {
   ...devices['Desktop Chrome'],
   viewport: { width: 390, height: 844 },
