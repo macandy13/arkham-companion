@@ -271,7 +271,7 @@ describe('Harbinger of Valusia', () => {
   const ancientHall = instanceId('ancient_hall');
   const harbinger = instanceId('harbinger');
 
-  /** Alice alone at the Ancient Hall, engaged with the Harbinger, which holds `tokens`. */
+  /** Alice alone at the Ancient Hall, engaged with the Harbinger (health 10 for her), which holds `tokens`. */
   const aliceFacingTheHarbinger = (tokens: { resource: number; damage: number }) =>
     PlayTable.start(
       newGame()
@@ -297,15 +297,28 @@ describe('Harbinger of Valusia', () => {
     expect(table.state.cards[harbinger]?.tokens.resource).toBe(1);
   });
 
-  it('vanishes, keeping its damage but not its resources, once it holds 2 resources for alice alone', () => {
+  it('takes no resource when alice fails to evade it', () => {
+    const table = aliceFacingTheHarbinger({ resource: 0, damage: 0 });
+
+    table.evade(alice, harbinger, { result: 'fail' });
+
+    expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(0);
+  });
+
+  it('vanishes with its 3 damage, without the attack’s damage or its resources, at its second resource for alice alone', () => {
     const table = aliceFacingTheHarbinger({ resource: 1, damage: 3 });
 
     table.fight(alice, harbinger);
 
-    expect(table.state.cards[harbinger]).toMatchObject({
-      zone: setAside,
-      tokens: { damage: 4 },
-    });
+    expect(table.state.cards[harbinger]).toMatchObject({ zone: setAside, tokens: { damage: 3 } });
     expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(0);
+  });
+
+  it('vanishes instead of being defeated by alice’s 3-damage attack on its last 3 health', () => {
+    const table = aliceFacingTheHarbinger({ resource: 1, damage: 7 });
+
+    table.fight(alice, harbinger, { damage: 3 });
+
+    expect(table.state.cards[harbinger]).toMatchObject({ zone: setAside, tokens: { damage: 7 } });
   });
 });

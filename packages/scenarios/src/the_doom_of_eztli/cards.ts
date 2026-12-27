@@ -5,7 +5,7 @@ import {
   cardDbFrom,
   decisionId,
   drawTopEncounterCards,
-  afterAttackedSuccessfully,
+  afterTest,
   afterEvadingSuccessfully,
   defeatEachInvestigator,
   placeResourcesOnSelf,
@@ -225,7 +225,9 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     vengeance: 5,
     keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'retaliate' }],
     abilities: [
-      afterAttackedSuccessfully(placeResourcesOnSelf(1)),
+      // At ST.6, before the attack's damage (RR "Skill Test Results and Advanced Timing"), so a
+      // vanishing attack deals none and a lethal one can still make it vanish.
+      afterTest('fight', 'pass', placeResourcesOnSelf(1)),
       afterEvadingSuccessfully(placeResourcesOnSelf(1)),
       whenTokensOnSelf('resource', perInvestigator(2), setAsideKeeping(self(), ['damage'])),
     ],

@@ -42,7 +42,7 @@ An `Ability` is:
     - `testEnded` once that test has ended (`EndSkillTest`, the last command of each outcome of every test, after its results, ST.8), for "after applying all results" keywords; like `tested`, once for any test and once more with its action,
     - `engaged` either way round,
     - `attacked` (attacks of opportunity included),
-    - `evaded` for the enemy, naming the evader, once `EvadeEnemy` (a passed evasion or an effect) has exhausted and disengaged it, so later than `tested` (`afterEvaded`, Ruth Turner), and once more with `successful` after a passed evasion test only, not an automatic evade (`afterEvadingSuccessfully`, Cornelia Akely); "after [this enemy] is successfully attacked" is `testEnded` after a passed fight (`afterAttackedSuccessfully`, Harbinger of Valusia),
+    - `evaded` for the enemy, naming the evader, once `EvadeEnemy` (a passed evasion or an effect) has exhausted and disengaged it, so later than `tested` (`afterEvaded`, Ruth Turner), and once more with `successful` after a passed evasion test only, not an automatic evade (`afterEvadingSuccessfully`, Cornelia Akely),
     - `cluesDiscovered`,
     - `defeated` for the enemy itself, naming where it was, and heard `here` by the cards at that location (`afterEnemyDefeatedHere`, Billy Cooper),
     - `spawnBlocked` for every card in play when a spawn instruction names a set-aside location (`EnemySpawnBlocked`, which `spawnEvents` emits right before the enemy's discard), about that location (`filter`, `itsLocation()`) with the enemy as `thatCard()` (`OpenedWindow.thatCardId`), so a card can put the location into play and spawn the enemy there from the discard pile (Return to the Gathering's Study),
