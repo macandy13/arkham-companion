@@ -1,0 +1,19 @@
+{
+  "head": "97b68eef8892fb861070f6636f0aa0b7704eee95",
+  "behaviours": [
+    {
+      "texts": [
+        "{{card}} · last turn of the round",
+        "Advance {{card}} first?",
+        "The group holds the {{count}} clues it needs. Clues advance an act only during a turn, so once this turn ends the act waits for the next round."
+      ],
+      "test": "play_act.spec.ts › asked to advance the act as the last turn of the round ends",
+      "tablet": {
+        "after": "after-spotlight-9a3bf7a00de55de3649f-62fa336f32e8433bc537-0-5.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-9a3bf7a00de55de3649f-b518f38756d2e9bd8e4e-0-5.png"
+      }
+    }
+  ]
+}
