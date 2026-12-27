@@ -381,6 +381,24 @@ export function whenEachInvestigatorIsAt(
 }
 
 /**
+ * "Objective – If each undefeated investigator has resigned, advance": `effects` resolve as the
+ * last investigator still in leaves, once at least one of them resigned (the others were
+ * defeated). The scenario then goes on to what the objective does, its act advancing with its
+ * back's resolution, instead of ending with no resolution as nobody is left
+ * (`investigatorLeavesEvents`). Written `whenEachUndefeatedInvestigatorResigned(advanceAct())`.
+ */
+export function whenEachUndefeatedInvestigatorResigned(...effects: AbilityEffect[]): Ability {
+  return {
+    window: { on: 'eliminated' },
+    condition: {
+      kind: 'allOf',
+      conditions: [thereAre(eachInvestigator(), { max: 0 }), { kind: 'left', status: 'resigned' }],
+    },
+    effects,
+  };
+}
+
+/**
  * An objective of an agenda or act on the victory display: `effects` resolve once a card entering
  * it (or beneath the act) brings the cards `cards` names to `atLeast`. "If there are 6 unique
  * [[Cultist]] enemies in the victory display, advance" is

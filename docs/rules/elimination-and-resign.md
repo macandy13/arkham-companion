@@ -5,14 +5,14 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
 
 - Defeat or resigning eliminates the investigator. Resigning is not a defeat.
   Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › ends their turn`](../../packages/engine/src/elimination.test.ts#L131)
-  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › kills only the investigators who did not resign`](../../packages/engine/src/campaign/resolution.test.ts#L586)
+  Test: [`packages/engine/src/campaign/resolution.test.ts › proposeResolution › kills only the investigators who did not resign`](../../packages/engine/src/campaign/resolution.test.ts#L587)
   Test: [`packages/scenarios/src/at_deaths_doorstep/at_deaths_doorstep.test.ts › At Death's Doorstep resolutions › kills tank, who did not resign, and spares seeker, who resigned, when they are trapped (R3)`](../../packages/scenarios/src/at_deaths_doorstep/at_deaths_doorstep.test.ts#L263)
   - The lasting effects on an eliminated investigator end with them, as their cards leave play ([Leaves Play](https://arkhamdb.com/rules#Leaves_Play)); the app drops the reminders on them.
     Test: [`packages/engine/src/reminders.test.ts › a reminder on what leaves the scenario › ends the reminders on bob as he resigns, keeping the one on alice`](../../packages/engine/src/reminders.test.ts#L194)
     Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends alice’s +2 willpower as she $how`](../../packages/engine/src/lasting_modifiers.test.ts#L158)
 - Resign is an action ability a card offers ("[action] Resign."): the Parlor, the Main Path and The Midnight Masks' agendas. Like Parley it provokes no attacks of opportunity.
-  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › resigns the investigator who takes a Resign action`](../../packages/engine/src/card_actions.test.ts#L127)
-  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for Resign`](../../packages/engine/src/card_actions.test.ts#L358)
+  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › resigns the investigator who takes a Resign action`](../../packages/engine/src/card_actions.test.ts#L128)
+  Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with alice engaged with a ready ghoul › provokes none for Resign`](../../packages/engine/src/card_actions.test.ts#L359)
   - The only other way is a card effect that makes investigators resign ("Each investigator immediately resigns", Emergent Evils in Smoke and Mirrors), which takes no action, so provokes no attacks of opportunity, and happens in whatever phase the effect resolves ([The Arkham Grimoire v1.1](https://images-cdn.fantasyflightgames.com/filer_public/4e/da/4eda7782-c983-47cc-8d9f-ae372a44d87b/arkham_grimoire_v11.pdf), "Resign": only abilities with the Resign designator are actions).
     Test: [`packages/engine/src/elimination.test.ts › Resign › lets an effect resign Bob immediately outside the investigation phase`](../../packages/engine/src/elimination.test.ts#L499)
   - New Horizons' Loading Dock prints it only on its Day card; the Night card gains it once its combat test is passed (by hand).
@@ -26,7 +26,7 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
   - Their clues go to their location, and their resources return to the pool.
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › puts their clues on their location`](../../packages/engine/src/elimination.test.ts#L105)
   - Their keys go to their location too ([Keys](keys.md)).
-    Test: [`packages/engine/src/keys.test.ts › the keys of an eliminated investigator › puts the skull key Alice held on the Lobby as she is defeated`](../../packages/engine/src/keys.test.ts#L354)
+    Test: [`packages/engine/src/keys.test.ts › the keys of an eliminated investigator › puts the skull key Alice held on the Lobby as she is defeated`](../../packages/engine/src/keys.test.ts#L355)
   - Engaged enemies are placed unengaged at that location and otherwise keep their state.
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › leaves their enemy at the location, unengaged, with its damage and exhaustion`](../../packages/engine/src/elimination.test.ts#L110)
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › leaves the enemies of the others engaged`](../../packages/engine/src/elimination.test.ts#L118)
@@ -41,9 +41,13 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
     Test: [`packages/engine/src/elimination.test.ts › the lead investigator leaving › while the group still chooses, the enemy phase defeats bob too › asks again among carol and dave, who are still in`](../../packages/engine/src/elimination.test.ts#L353)
   - If nobody is left, the scenario ends with "no resolution", and the players read the scenario's "if no resolution was reached" entry in the campaign guide (Learn to Play).
     Test: [`packages/engine/src/elimination.test.ts › the last investigator leaving › ends the scenario without a resolution`](../../packages/engine/src/elimination.test.ts#L383)
+  - Unless the current act's objective is met by that departure: "Objective – If each undefeated investigator has resigned, advance" (The Doom of Eztli's act 3) holds once nobody is left and at least one of them resigned, the others defeated. The act then advances, and its back names the resolution ("If an investigator resigned with the Relic of Ages … (→R1). Otherwise (→R3)"), instead of the scenario ending with no resolution first, which would leave the back unread. Our reading: the objective is checked constantly, so it is met at the very moment the last investigator leaves.
+    Test: [`packages/engine/src/triggers.test.ts › objectives on each undefeated investigator having resigned › $name`](../../packages/engine/src/triggers.test.ts#L2655)
+  - Investigators one effect eliminates together leave at one timing point, so such an objective is met once, after the last of them.
+    Test: [`packages/engine/src/triggers.test.ts › objectives on each undefeated investigator having resigned › $name`](../../packages/engine/src/triggers.test.ts#L2655)
 - A card ability can defeat an investigator outright; what follows from that is only what the ability says ([investigator defeat](https://arkhamdb.com/rules#Investigator_Defeat)).
   Test: [`packages/engine/src/elimination.test.ts › DefeatInvestigator › records that a card effect defeated the investigator`](../../packages/engine/src/elimination.test.ts#L423)
   Test: [`packages/engine/src/elimination.test.ts › DefeatInvestigator › defeats an investigator outside their turn and the investigation phase`](../../packages/engine/src/elimination.test.ts#L434)
 - Eliminated investigators still count for per-investigator values, and only there ([Elimination](https://arkhamdb.com/rules#Elimination)): otherwise they are no longer in the game, so "if there are exactly 1 or 2 investigators in the game" (Miskatonic Quad, Merchant District) counts only those still playing.
-  Test: [`packages/engine/src/card_actions.test.ts › a fast action during your turn with 1 or 2 investigators in the game › offers alice the action with $game: $offered`](../../packages/engine/src/card_actions.test.ts#L789)
-  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L792)
+  Test: [`packages/engine/src/card_actions.test.ts › a fast action during your turn with 1 or 2 investigators in the game › offers alice the action with $game: $offered`](../../packages/engine/src/card_actions.test.ts#L790)
+  Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L923)

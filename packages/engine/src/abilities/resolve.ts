@@ -379,6 +379,10 @@ export function conditionHolds(
       return condition.conditions.some((each) => conditionHolds(ctx, state, each, opened));
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
+    case 'left': {
+      const left = ({ status }: Investigator) => status === condition.status;
+      return condition.each ? state.investigators.every(left) : state.investigators.some(left);
+    }
     case 'story':
     case 'difficulty':
     case 'earnedCard':

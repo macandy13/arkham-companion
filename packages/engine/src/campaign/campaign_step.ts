@@ -1,7 +1,7 @@
 import { assertNever } from '@arkham/util';
 import type { AbilityCondition, RepeatedRef } from '../abilities';
 import type { CardCode, InvestigatorCode, ScenarioId, SupplyId } from '../ids';
-import type { ChaosToken, InvestigatorStatus } from '../state';
+import type { ChaosToken } from '../state';
 import type { CampaignCommand } from './campaign_commands';
 import type {
   CampaignResult,
@@ -57,24 +57,11 @@ type PickedChange =
   | { readonly kind: 'addTrauma'; readonly trauma: TraumaKind; readonly amount: number };
 
 /**
- * What a `when` step asks: the table and the game's copy of the log (`AbilityCondition`) or how
- * the investigators left the game (`LeftCondition`) in a resolution, the log and the team's size
- * in an interlude (`LogCondition`).
+ * What a `when` step asks: the table, the game's copy of the log and how the investigators left
+ * the game (`AbilityCondition`) in a resolution, the log and the team's size in an interlude
+ * (`LogCondition`).
  */
-type StepCondition<S extends StepSource> = S extends 'game'
-  ? AbilityCondition | LeftCondition
-  : LogCondition;
-
-/**
- * How the investigators who played left the game, as a resolution asks it: at least one of them
- * `resigned` or was `defeated`, or with `each` all of them ("if each investigator was defeated").
- * The Doom of Eztli reads its Investigator Defeat section when anyone was defeated.
- */
-export interface LeftCondition {
-  readonly kind: 'left';
-  readonly status: Exclude<InvestigatorStatus, 'active'>;
-  readonly each?: true;
-}
+type StepCondition<S extends StepSource> = S extends 'game' ? AbilityCondition : LogCondition;
 
 /**
  * One step of a resolution (`S` = `game`) or an interlude (`S` = `log`) as the campaign guide
