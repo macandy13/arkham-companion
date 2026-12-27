@@ -136,13 +136,35 @@ export function StepPages({
   // The upkeep happens to every investigator at once, so what the app did and what the players
   // do in it are one page (MO.3), not two.
   const onlyUpkeep = skipped.length > 0 && skipped.every(({ kind }) => kind === 'upkeep');
+  // Where the resources wait for the draw (`onAnswer`), the upkeep's page asks only for the
+  // readying and the draw, and the discard to hand size follows the resources on a page of its
+  // own (Rules Reference 4.4, 4.5).
+  const upkeepEffects = skipped.map((effect) =>
+    effect.kind === 'upkeep' && onAnswer !== undefined
+      ? { ...effect, part: 'draw' as const }
+      : effect,
+  );
+  const gained =
+    board.confirmsUpkeepDraws &&
+    skipped.length === 0 &&
+    changes?.lines.some((line) => line.step === 'drawAndGain') === true;
+  const handSizes: SkippedEffect[] = board.investigators
+    .filter((investigator) => investigator.status === 'active')
+    .map((investigator) => ({
+      kind: 'upkeep',
+      investigatorId: investigator.id,
+      investigator: investigator.name,
+      draw: 0,
+      part: 'handSize',
+    }));
   const pages: StepPage[] = before
     ? [{ kind: 'changes', changes: before }]
     : [
         ...(onlyUpkeep
-          ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const]
+          ? [{ kind: 'upkeep', ...(changes && { changes }), effects: upkeepEffects } as const]
           : []),
-        ...(changes && !onlyUpkeep ? [{ kind: 'changes', changes } as const] : []),
+        ...(changes && gained ? [{ kind: 'upkeep', changes, effects: handSizes } as const] : []),
+        ...(changes && !onlyUpkeep && !gained ? [{ kind: 'changes', changes } as const] : []),
         // The drawn cards last: Put into play on one plays a step of its own, which replaces this
         // step's notices, so a page after it would be lost unread.
         ...(skipped.length > 0 && !onlyUpkeep
@@ -318,11 +340,18 @@ function PageBody({
       const step = page.changes?.step ?? '';
       const before = { step, lines: lines.filter((line) => line.step !== 'drawAndGain') };
       const after = { step, lines: lines.filter((line) => line.step === 'drawAndGain') };
+      // The discard to hand size alone follows the resources (4.5) rather than leads them.
+      const handSizeOnly = page.effects.every(
+        (effect) => effect.kind === 'upkeep' && effect.part === 'handSize',
+      );
       return (
         <>
           {before.lines.length > 0 && doneByTheApp(before)}
+          {handSizeOnly && after.lines.length > 0 && doneByTheApp(after)}
           <TableTaskGroups board={board} effects={page.effects} />
-          {after.lines.length > 0 && doneByTheApp(after, t('stepPages.afterTheDraw'))}
+          {!handSizeOnly &&
+            after.lines.length > 0 &&
+            doneByTheApp(after, t('stepPages.afterTheDraw'))}
           {page.changes && correct}
         </>
       );

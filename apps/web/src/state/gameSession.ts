@@ -85,6 +85,12 @@ export type SkippedEffect =
       readonly investigator: string;
       /** How many cards they draw: 1, as step 4.4 says. */
       readonly draw: number;
+      /**
+       * Which of the upkeep's jobs it names where the resources wait for the draw
+       * (`GameMeta.confirmsUpkeepDraws`): `draw` the readying and the draw before them, `handSize`
+       * the discard to hand size after them (Rules Reference 4.3–4.5); every job when absent.
+       */
+      readonly part?: 'draw' | 'handSize';
     };
 
 /** The effects `events` leave to the players, named with the cards of `ctx`; `state` holds the cards they name. */

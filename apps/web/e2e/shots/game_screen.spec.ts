@@ -605,6 +605,30 @@ test("the upkeep on one page: Roland Banks' jobs at the table, his resource to c
   await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText([
     'Ready your exhausted cards',
     'Draw 1 card',
+  ]);
+});
+
+test('the upkeep once Roland Banks drew: his resource ticked as done by the app, then the discard to his hand size', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'Upkeep phase' }));
+  await resumeImportedGame(
+    page,
+    'The house is open',
+    houseOpenedExport('The house is open', { confirmsUpkeepDraws: true }),
+  );
+  await page.getByRole('button', { name: 'End turn' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
+  await upkeep.getByRole('button', { name: 'Done' }).click();
+
+  await expect(
+    upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
+  ).toBeChecked();
+  await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText([
     'Discard down to your hand size of 8 cards',
   ]);
 });

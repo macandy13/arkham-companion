@@ -109,13 +109,24 @@ export function TableTaskGroups({
     }
   };
 
-  const upkeepTasks = (draw: number, investigator: InvestigatorView | undefined): TableTask[] => [
-    { kind: 'ready', text: t('tableTasks.ready') },
-    { kind: 'draw', text: t('skipped.deferred.draw', { count: draw }) },
-    {
-      kind: 'discard',
-      text: t('tableTasks.handSize', { count: investigator?.handSize ?? PRINTED_HAND_SIZE }),
-    },
+  const upkeepTasks = (
+    { draw, part }: Extract<SkippedEffect, { kind: 'upkeep' }>,
+    investigator: InvestigatorView | undefined,
+  ): TableTask[] => [
+    ...(part === 'handSize'
+      ? []
+      : [
+          { kind: 'ready', text: t('tableTasks.ready') } as const,
+          { kind: 'draw', text: t('skipped.deferred.draw', { count: draw }) } as const,
+        ]),
+    ...(part === 'draw'
+      ? []
+      : [
+          {
+            kind: 'discard',
+            text: t('tableTasks.handSize', { count: investigator?.handSize ?? PRINTED_HAND_SIZE }),
+          } as const,
+        ]),
   ];
 
   const groups: TaskGroup[] = [];
@@ -158,7 +169,7 @@ export function TableTaskGroups({
         break;
       case 'upkeep': {
         const group = groupOf(effect.investigatorId, effect.investigator);
-        group.tasks.push(...upkeepTasks(effect.draw, group.investigator));
+        group.tasks.push(...upkeepTasks(effect, group.investigator));
         break;
       }
       default:
