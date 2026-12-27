@@ -464,6 +464,70 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Ill Omen', () => {
+    const canyon = instanceId('canyon');
+    const bridge = instanceId('bridge');
+    /**
+     * Alice at the camp, bob at the River Canyon and nobody at the Rope Bridge; alice drew Ill
+     * Omen and resolved it.
+     */
+    const drawnWithBobAtTheCanyon = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withLocation(canyon, cardOf(FORGOTTEN_AGE_CODES.riverCanyon), { revealed: true })
+          .withLocation(bridge, cardOf(FORGOTTEN_AGE_CODES.ropeBridge), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withInvestigator(bob, { locationId: canyon })
+          .withCard(instanceId('ill_omen'), cardOf(FORGOTTEN_AGE_CODES.illOmen), encounterDeck),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Ill Omen'));
+      return table;
+    };
+
+    it('asks alice to choose the camp or the canyon, not the empty Rope Bridge', () => {
+      const table = drawnWithBobAtTheCanyon();
+
+      expect(table.state.pending).toMatchObject([
+        {
+          decider: { kind: 'investigator', investigatorId: alice },
+          options: [{ id: camp }, { id: canyon }],
+        },
+      ]);
+    });
+
+    it('places 1 doom on the canyon and 1 horror on bob alone when alice chooses the canyon', () => {
+      const table = drawnWithBobAtTheCanyon();
+
+      table.answer(byName('Ill Omen'), 'River Canyon');
+      table.takeWounds(bob);
+
+      expect(table.state.cards[canyon]?.tokens.doom).toBe(1);
+      expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+        0, 1,
+      ]);
+    });
+
+    it('asks nothing when alice and bob share the camp: 1 doom there and 1 horror each', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withLocation(bridge, cardOf(FORGOTTEN_AGE_CODES.ropeBridge), { revealed: true })
+          .withCard(instanceId('ill_omen'), cardOf(FORGOTTEN_AGE_CODES.illOmen), encounterDeck),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Ill Omen'));
+      table.takeWounds(alice);
+      table.takeWounds(bob);
+
+      expect(table.state.cards[camp]?.tokens.doom).toBe(1);
+      expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+        1, 1,
+      ]);
+    });
+  });
+
   describe('Overgrowth', () => {
     const overgrowth = instanceId('overgrowth');
     /** Alice, on her turn at the camp, drew Overgrowth and resolved it. */

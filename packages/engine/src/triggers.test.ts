@@ -151,6 +151,9 @@ import {
   flipCluesToDoom,
   whenInvestigatedWithoutSucceedingBy,
   type SkillTestResult,
+  aLocation,
+  onChosen,
+  randomCard,
 } from './index';
 import { agendaThresholdDecision } from './doom';
 import { requireInvestigator } from './investigators';
@@ -3960,6 +3963,121 @@ describe("a card test's outcomes, resolved after the answer", () => {
 
     expect(tokensOf(after, alice).horror).toBe(1);
     expect(tokensOf(after, bob).horror).toBe(1);
+  });
+});
+
+describe('a location chosen once for several effects (onChosen)', () => {
+  const shrine = instanceId('shrine');
+  const crypt = instanceId('crypt');
+  const bob = investigatorId('bob');
+  /** "Choose a location with at least 1 investigator. Place 1 doom on it. Each investigator there takes 1 horror." */
+  const omenCard = blankTreachery('omen', {
+    abilities: [
+      whenRevealed(
+        onChosen(
+          aLocation({ investigators: { min: 1 } }),
+          placeDoomOn(thatCard(), 1),
+          takeHorror(1, eachInvestigator({ at: thatCard() })),
+        ),
+      ),
+    ],
+  });
+  /** Alice in the hall, bob in the shrine, nobody in the crypt; alice drew the omen. */
+  const omenDrawn = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+        .withLocation(crypt, blankLocation('crypt'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: shrine })
+        .withCard(instanceId('omen'), omenCard, encounterDeck),
+    );
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('omen'));
+    return table;
+  };
+
+  it('asks alice once, among the hall and the shrine where investigators are', () => {
+    const table = omenDrawn();
+
+    expect(table.state.pending).toMatchObject([
+      { id: decisionId('pick:omen'), options: [{ id: hall }, { id: shrine }] },
+    ]);
+  });
+
+  it('puts the doom and the horror both where alice chose: the shrine and bob', () => {
+    const table = omenDrawn();
+
+    table.answer(instanceId('omen'), 'shrine');
+    table.takeWounds(bob);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[shrine]?.tokens.doom).toBe(1);
+    expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+      0, 1,
+    ]);
+  });
+
+  it('puts the doom and the horror on one location the game picks at random, asking nobody', () => {
+    const randomOmen = blankTreachery('random_omen', {
+      abilities: [
+        whenRevealed(
+          onChosen(
+            randomCard(eachInPlay({ typeCode: 'location', investigators: { min: 1 } })),
+            placeDoomOn(thatCard(), 1),
+            takeHorror(1, eachInvestigator({ at: thatCard() })),
+          ),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: shrine })
+        .withCard(instanceId('random_omen'), randomOmen, encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('random_omen'));
+    const doomed = [hall, shrine].filter((id) => table.state.cards[id]?.tokens.doom === 1);
+    const thereInvestigator = doomed[0] === hall ? alice : bob;
+    table.takeWounds(thereInvestigator);
+
+    expect(doomed).toHaveLength(1);
+    expect(table.state.pending).toEqual([]);
+    expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual(
+      thereInvestigator === alice ? [1, 0] : [0, 1],
+    );
+  });
+
+  it('does nothing when no location holds the investigators it asks for', () => {
+    const lonelyOmen = blankTreachery('lonely_omen', {
+      abilities: [
+        whenRevealed(
+          onChosen(aLocation({ investigators: { min: 2 } }), placeDoomOn(thatCard(), 1)),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: shrine })
+        .withCard(instanceId('lonely_omen'), lonelyOmen, encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('lonely_omen'));
+
+    expect(table.state.pending).toEqual([]);
+    expect([table.state.cards[hall]?.tokens.doom, table.state.cards[shrine]?.tokens.doom]).toEqual([
+      undefined,
+      undefined,
+    ]);
   });
 });
 

@@ -657,6 +657,26 @@ export function anyLocation(filter: CardFilter = {}): PickedCard {
 }
 
 /**
+ * "Choose a location where there is at least 1 investigator": one of the locations in play
+ * `filter` matches, picked by the investigator the window names (`Selector` `you`), as a
+ * treachery's drawer chooses; none when none matches, so the effect is left out. Written
+ * `onChosen(aLocation({ investigators: { min: 1 } }), …)` (Ill Omen).
+ */
+export function aLocation(filter: Omit<EachInPlayRef, 'ref' | 'typeCode'> = {}): PickedCard {
+  return { ref: 'pick', among: eachInPlay({ ...filter, typeCode: 'location' }), chooser: 'you' };
+}
+
+/**
+ * "Choose a location … Place 1 doom on that location. Each investigator at the chosen location
+ * takes 1 horror.": the card `pick` names, chosen once, then `effects` for it, each naming it as
+ * `thatCard()`, in turn (`AbilityOnChosen`). Written `onChosen(aLocation(…), placeDoomOn(thatCard(),
+ * 1), takeHorror(1, eachInvestigator({ at: thatCard() })))` (Ill Omen).
+ */
+export function onChosen(pick: PickedCard, ...effects: AbilityEffect[]): AbilityEffect {
+  return { type: 'OnChosen', pick, commands: effects };
+}
+
+/**
  * "Choose one of them at random": one of the cards `among` names, picked by the game with its
  * seeded RNG, so nobody chooses (`Selector` `random`, `ResolveAtRandom`); none when `among` names
  * none, so the effect is left out. Written `moveCard(randomCard(eachInZone(…)), …)` (Blood on the

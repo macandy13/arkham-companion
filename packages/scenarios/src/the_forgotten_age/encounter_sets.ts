@@ -1,4 +1,5 @@
 import {
+  aLocation,
   attachTo,
   cardCode,
   damageAsset,
@@ -33,6 +34,8 @@ import {
   forEachPoint,
   loseActions,
   takeHorror,
+  onChosen,
+  thatCard,
 } from '@arkham/engine';
 import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
 
@@ -488,11 +491,15 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Omen', 'Terror'],
     quantity: 2,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        onChosen(
+          aLocation({ investigators: { min: 1 } }),
+          placeDoomOn(thatCard(), 1),
+          takeHorror(1, eachInvestigator({ at: thatCard() })),
+        ),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.ancestralFear,

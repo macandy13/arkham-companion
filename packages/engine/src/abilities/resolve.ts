@@ -14,7 +14,7 @@ import { distance, neighbours } from '../board';
 import { limitReached } from '../placement';
 import { abilityWithinLimit } from '../ability_uses';
 import { enemiesAt, enemiesMatching } from '../enemies';
-import { isEmptyLocation } from '../engagement';
+import { investigatorsAt, isEmptyLocation } from '../engagement';
 import { investigatorMeasure } from '../modifiers';
 import {
   findInvestigator,
@@ -178,10 +178,10 @@ function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
 
 /**
  * The command a rejection of `effect`'s step names (`QueuedStep.origin`): the effect's own, or
- * `ResolveEffect` for a `Repeat`, which no command type stands for.
+ * `ResolveEffect` for a `Repeat` or an `OnChosen`, which no command type stands for.
  */
 export function effectOrigin(effect: AbilityEffect): Command['type'] {
-  return effect.type === 'Repeat' ? 'ResolveEffect' : effect.type;
+  return effect.type === 'Repeat' || effect.type === 'OnChosen' ? 'ResolveEffect' : effect.type;
 }
 
 /**
@@ -580,6 +580,7 @@ export function resolveEffect(
     return repeatsOf(ctx, state, effect.repeatCount, opened).flatMap((each) =>
       effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, each)),
     );
+  if (effect.type === 'OnChosen') return onChosen(ctx, state, effect, opened);
   const offered = withOfferedOptions(ctx, state, effect, opened);
   if (Array.isArray(offered))
     return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
@@ -617,6 +618,38 @@ export function resolveEffect(
   if (others.length === 0) return commandsFor(first);
   if (picked.chooser === 'random') return [randomPick(picked, candidates, commandsFor)];
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
+}
+
+/**
+ * The commands of an `OnChosen` effect: with one candidate, its commands for it right away, as a
+ * `Repeat` resolves; with several, one choice whose options resolve the commands for their card
+ * in turn after the answer (`ResolveEffect`), so a later command sees what an earlier one did.
+ */
+function onChosen(
+  ctx: EngineContext,
+  state: GameState,
+  effect: Extract<AbilityEffect, { type: 'OnChosen' }>,
+  opened: OpenedWindow,
+): Command[] {
+  const refs = windowRefs(ctx, state, opened);
+  const you = refs.windowInvestigator;
+  if (effect.pick.chooser === 'you' && you === undefined) return [];
+  const candidates = candidatesFor(ctx, state, effect.pick, opened.cardId, refs);
+  const [first, ...others] = candidates;
+  if (first === undefined) return [];
+  const forCard = (id: InstanceId | InvestigatorId): OpenedWindow => ({
+    ...opened,
+    thatCardId: id as InstanceId,
+  });
+  if (others.length === 0)
+    return effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, forCard(first)));
+  const commandsFor = (id: InstanceId | InvestigatorId): Command[] =>
+    deferred(effect.commands, forCard(id));
+  if (effect.pick.chooser === 'random') return [randomPick(effect.pick, candidates, commandsFor)];
+  const asked = effect.commands[0] ?? effect;
+  return [
+    pickDecision(ctx, state, opened.cardId, asked, effect.pick, you, candidates, commandsFor),
+  ];
 }
 
 /**
@@ -1178,6 +1211,12 @@ function eachId(
               (location !== undefined && connecting.includes(location))) &&
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
+            (each.investigators === undefined ||
+              inRange(
+                location === undefined ? 0 : investigatorsAt(state, location).length,
+                each.investigators,
+                state.meta.playerCount,
+              )) &&
             (each.holding === undefined ||
               inRange(
                 heldTokens(card, each.holding.token),
