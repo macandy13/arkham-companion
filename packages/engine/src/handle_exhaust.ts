@@ -1,8 +1,8 @@
 import { cardStats, type EngineContext } from './cards';
-import type { ExhaustCard, MarkCard, ReadyCard } from './commands';
+import type { ExhaustCard, ReadyCard } from './commands';
 import { isInPlay } from './doom';
 import { engageEvents } from './engagement';
-import type { CardMarked, Event, ExhaustChanged } from './events';
+import type { Event, ExhaustChanged } from './events';
 import { exhaustChange } from './exhaustion';
 import type { InstanceId } from './ids';
 import { requireCard } from './lookup';
@@ -36,14 +36,6 @@ export function handleReadyCard(ctx: EngineContext, state: GameState, cmd: Ready
   if (isEnemyRestricted(ctx, state, card, 'ready')) return [];
   const change = exhaustChange(card.id, false);
   return [change, ...engageEvents(ctx, replay([change], state), card.id)];
-}
-
-/** `MarkCard`: a card that has the mark already keeps it, so nothing changes. */
-export function handleMarkCard(_ctx: EngineContext, state: GameState, cmd: MarkCard): CardMarked[] {
-  const card = requireCard(state.cards, cmd.cardId);
-  return card.flags[cmd.mark] === true
-    ? []
-    : [{ type: 'CardMarked', cardId: card.id, mark: cmd.mark }];
 }
 
 function exhaustingCard(

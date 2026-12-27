@@ -240,7 +240,9 @@ export function theOnlyCopy(state: GameState, code: CardCode): InstanceId | unde
  * ("each non-Elite enemy"), those of type `typeCode`, and with `unique` only unique ones. A field
  * left out matches every card. The one description of a card's print: references filter with it
  * (`eachInZone`, `eachInPlay`, and with what the table adds `eachEnemy` and `locationWith`), and so
- * does a matched encounter draw (`DrawPick`).
+ * does a matched encounter draw (`DrawPick`). One exception to the print: `marked`, what the players
+ * remember about the card (`MarkCard`), as it stays with the card in every zone, in play or not,
+ * so every reference over zones can ask for it, which the table-only extensions could not.
  */
 export interface CardFilter {
   code?: CardCode;

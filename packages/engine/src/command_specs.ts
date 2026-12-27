@@ -21,7 +21,8 @@ import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from 
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
 import { readyEnemyEngagements } from './engagement';
-import { handleExhaustCard, handleMarkCard, handleReadyCard } from './handle_exhaust';
+import { handleMarkCard } from './handle_card_marks';
+import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import {
   handleAttachAtRandom,
   handlePickAtRandom,
