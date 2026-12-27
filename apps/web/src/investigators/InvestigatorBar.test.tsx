@@ -272,7 +272,7 @@ describe('InvestigatorBar', () => {
     expect(card.getAttribute('data-picture')).toBe('shown');
   });
 
-  it('holds the printed heart and brain without their number for the card pictures style', () => {
+  it('holds the printed heart and brain pictures for the card pictures style to show', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))

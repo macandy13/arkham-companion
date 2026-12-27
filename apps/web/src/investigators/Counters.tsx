@@ -344,12 +344,17 @@ const PRINTED_SYMBOL_VIEW_BOX = '-15 -15 30 30';
 /** The pips' circle round the heart or brain, in its drawing's units: just clear of the symbol. */
 const PIP_RING_RADIUS = 17;
 
+/** The symbol's size in scan units, which must stay in step with `--investigator-symbol-size`. */
+const SYMBOL_SCAN_SIZE = 36;
+
+/** The width of the symbol's own units (`PRINTED_SYMBOL_VIEW_BOX`). */
+const SYMBOL_UNITS = 30;
+
 /**
- * How many scan units (`--scan-unit`, a 419th of the card's width) one unit of the symbol is: the
- * symbol is `--investigator-symbol-size` (36) scan units across its 30 units, on the banner and the
- * whole card alike.
+ * How many scan units (`--scan-unit`, a 419th of the card's width) one unit of the symbol is, on
+ * the banner and the whole card alike.
  */
-const SCAN_UNITS_PER_SYMBOL_UNIT = 36 / 30;
+const SCAN_UNITS_PER_SYMBOL_UNIT = SYMBOL_SCAN_SIZE / SYMBOL_UNITS;
 
 /**
  * The printed heart and brain without their number, for the card pictures theme: combined from
