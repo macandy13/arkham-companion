@@ -29,6 +29,7 @@ export function ResolutionPrompt({
     return (
       <ResolutionInLogDialog
         scenarioId={open.state.meta.scenarioId}
+        busy={open.busy}
         onOpenLog={() => void navigate(`/campaign/${inLog}`)}
         onLater={() => setLater(true)}
       />

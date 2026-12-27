@@ -18,6 +18,7 @@ describe('ResolutionInLogDialog', () => {
     render(
       <ResolutionInLogDialog
         scenarioId={scenarioId('the-gathering')}
+        busy={false}
         onOpenLog={onOpenLog}
         onLater={onLater}
       />,

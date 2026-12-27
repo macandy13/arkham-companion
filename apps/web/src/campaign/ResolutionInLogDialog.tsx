@@ -12,10 +12,13 @@ import { ModalDialog } from '../screens/ModalDialog';
  */
 export function ResolutionInLogDialog({
   scenarioId,
+  busy,
   onOpenLog,
   onLater,
 }: {
   readonly scenarioId: ScenarioId;
+  /** Steps are still being stored, so the log may not show the board's last change yet. */
+  readonly busy: boolean;
   readonly onOpenLog: () => void;
   readonly onLater: () => void;
 }) {
@@ -38,7 +41,9 @@ export function ResolutionInLogDialog({
           <button type="button" onClick={onLater}>
             {t('resolution.later')}
           </button>
-          <button type="submit">{t('resolution.inLog.open')}</button>
+          <button type="submit" disabled={busy}>
+            {t('resolution.inLog.open')}
+          </button>
         </footer>
       </form>
     </ModalDialog>

@@ -495,7 +495,7 @@ function startCampaignLog(start: CampaignStart, campaignId: CampaignId): Campaig
 }
 
 /**
- * The campaign `campaignId` whose `log` has played the scenario of `state`, an ended game, already
+ * The campaign `campaignId` whose `log` has written the end of `state`, an ended game, already
  * (`OpenGame.inLog`); `undefined` for a game that goes on, a standalone one, and one whose
  * resolution is still to be written.
  */
@@ -505,8 +505,9 @@ function writtenIn(
   log: CampaignLog | undefined,
 ): CampaignId | undefined {
   if (state.meta.ended !== true || campaignId === undefined || log === undefined) return undefined;
-  const played = log.playedScenarios.some(({ scenarioId }) => scenarioId === state.meta.scenarioId);
-  return played ? campaignId : undefined;
+  // As `pendingResolution` tells it: the log played more than the game's copy of it from setup.
+  const written = log.playedScenarios.length > (state.campaign?.playedScenarios.length ?? 0);
+  return written ? campaignId : undefined;
 }
 
 /**
