@@ -136,6 +136,22 @@ export function groupBy<T, K>(
 }
 
 /**
+ * `items` without repeats by `keyOf`, the one that comes most often first, ties in the order each
+ * first appears; with `atLeast`, only those that come at least that often. Total: empty for an
+ * empty list.
+ */
+export function mostFirst<T, K>(
+  items: readonly T[],
+  keyOf: (item: T) => K,
+  { atLeast = 1 }: { atLeast?: number } = {},
+): T[] {
+  return groupBy(items, keyOf)
+    .filter((group) => group.items.length >= atLeast)
+    .sort((a, b) => b.items.length - a.items.length)
+    .flatMap(({ items: [first] }) => (first === undefined ? [] : [first]));
+}
+
+/**
  * The first index at which `first` and `second` differ by `equals`, a list that ends early
  * counting as a difference there; `undefined` when they are equal. Total: two empty lists are equal.
  */

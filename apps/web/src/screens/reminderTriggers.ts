@@ -151,7 +151,7 @@ export function offeredMoments(
 ): OfferedMoments {
   const heard = MOMENTS[kind].filter((moment) => namesMoment(named, moment));
   if (heard.length > 0) return { pills: heard.slice(0, PILLS), more: heard.slice(PILLS) };
-  const keys = scenario.map((trigger) => triggerKey(asReminderTrigger(trigger)));
+  const keys = scenario.map((trigger) => cardTriggerKey(trigger));
   const rank = (moment: ReminderTrigger) => {
     const at = keys.indexOf(triggerKey(moment));
     return at === -1 ? keys.length : at;
@@ -162,12 +162,14 @@ export function offeredMoments(
 
 /** Whether one of `triggers` is `moment`. */
 function namesMoment(triggers: readonly CardTrigger[], moment: ReminderTrigger): boolean {
-  return triggers.some((trigger) => triggerKey(asReminderTrigger(trigger)) === triggerKey(moment));
+  return triggers.some((trigger) => cardTriggerKey(trigger) === triggerKey(moment));
 }
 
 /**
  * A key naming `trigger`, for its translation (`reminders.moment.<key>`) and to compare two: the
- * window, then its phase, action, outcome or token, as `tested.investigate.fail`.
+ * window, then its phase, action, outcome or token, as `tested.investigate.fail`. The engine's
+ * trigger keyed the same way as card data's (`cardTriggerKey`), so the moments the screen offers
+ * and the ones card text names compare as equal; the screen's callers keep this one name.
  */
 export function triggerKey(trigger: ReminderTrigger): string {
   return cardTriggerKey(trigger);

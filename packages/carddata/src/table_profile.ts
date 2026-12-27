@@ -1,4 +1,4 @@
-import { groupBy, uniqueBy } from '@arkham/util';
+import { mostFirst, uniqueBy } from '@arkham/util';
 import type { CardTexts } from './card_texts';
 import { searchFilterKey, searchFiltersOf, type SearchFilter } from './encounter_search';
 import {
@@ -65,25 +65,16 @@ export function tableProfileOf(texts: readonly CardTexts[]): TableProfile {
     searches: mostFirst(found, searchFilterKey),
     moves: new Set(sides.flatMap(stageMovesOf)),
     tokens: { enemy: tokensOn('enemy', placements), location: tokensOn('location', placements) },
-    triggers: groupBy(
+    triggers: mostFirst(
       sides.flatMap((side) => side.split('\n').flatMap((line) => reminderTriggerOf(line) ?? [])),
       cardTriggerKey,
-    )
-      .filter(({ items }) => items.length >= REPEATED)
-      .sort((a, b) => b.items.length - a.items.length)
-      .flatMap(({ items: [first] }) => (first === undefined ? [] : [first])),
+      { atLeast: REPEATED },
+    ),
   };
 }
 
 /** How many lines must wait for a moment before the profile counts it (`TableProfile.triggers`). */
 const REPEATED = 2;
-
-/** `items` without repeats, the one that comes most often first, ties in their first order. */
-function mostFirst<T>(items: readonly T[], keyOf: (item: T) => string): T[] {
-  return groupBy(items, keyOf)
-    .sort((a, b) => b.items.length - a.items.length)
-    .flatMap(({ items: [first] }) => (first === undefined ? [] : [first]));
-}
 
 /** The kinds of token `placements` put on `holder`. */
 function tokensOn(holder: TokenHolder, placements: readonly TokenPlacement[]): Set<PlacedToken> {
