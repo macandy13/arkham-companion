@@ -12,6 +12,7 @@ import {
   explorationDeck,
   instanceId,
   investigatorId,
+  effectiveValue,
   newGame,
   PlayTable,
   threatAreaOf,
@@ -477,6 +478,31 @@ describe('The Forgotten Age shared treacheries', () => {
           options: [{ id: westCultist }, { id: eastCultist }],
         },
       ]);
+    });
+  });
+
+  describe('Brotherhood Cultist', () => {
+    it.each([
+      { doom: 0, fightAndEvade: [2, 2] },
+      { doom: 2, fightAndEvade: [4, 4] },
+    ])('has fight and evade $fightAndEvade with $doom doom on it', ({ doom, fightAndEvade }) => {
+      const brotherhoodCultist = instanceId('brotherhood_cultist');
+      const { context, state } = newGame()
+        .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+        .withInvestigator(alice, { locationId: camp })
+        .withCard(
+          brotherhoodCultist,
+          cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist),
+          atLocation(camp),
+          { tokens: { doom } },
+        )
+        .start();
+      const cultist = state.cards[brotherhoodCultist]!;
+
+      expect([
+        effectiveValue(context, state, cultist, 'fight'),
+        effectiveValue(context, state, cultist, 'evade'),
+      ]).toEqual(fightAndEvade);
     });
   });
 
