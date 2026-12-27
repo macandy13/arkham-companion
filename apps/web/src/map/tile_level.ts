@@ -83,8 +83,12 @@ export function useTileLevel(
   return { level, measure };
 }
 
-/** How wide a tile of the drawing `svg`, `drawingWidth` units wide, is drawn on the screen. */
+/**
+ * How wide a tile of the drawing `svg`, `drawingWidth` units wide, is drawn on the screen, to a
+ * hundredth of a pixel: the fit stops a tile at exactly `nearFrom`, and a browser zoom can measure
+ * that as 359.999, which would drop the fitted map to the middle level.
+ */
 function drawnTileWidth(svg: SVGSVGElement | null, drawingWidth: number): number {
   if (!svg || drawingWidth <= 0) return 0;
-  return (svg.getBoundingClientRect().width / drawingWidth) * TILE.width;
+  return Math.round((svg.getBoundingClientRect().width / drawingWidth) * TILE.width * 100) / 100;
 }
