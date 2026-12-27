@@ -1032,6 +1032,41 @@ describe('Threads of Fate act 2 spawns farthest from all investigators', () => {
     );
   });
 
+  it.each<{ zone: string; to: Zone }>([
+    { zone: 'the encounter discard pile', to: { kind: 'encounterDiscard' } },
+    { zone: 'the victory display', to: { kind: 'victoryDisplay' } },
+    { zone: 'the set-aside cards', to: { kind: 'setAside' } },
+    { zone: 'the cards removed from the game', to: { kind: 'outOfGame' } },
+  ])(
+    'finds the Hunting Nightgaunt in $zone, the other one in Easttown, as At the Station advances',
+    ({ to }) => {
+      const searchedFor = instanceId(`${nightgaunt}#1`);
+      const game = stateAfter(
+        ctx,
+        advanceActs(
+          startedWithActs([codes.atTheStationNightgaunt], {
+            alejandro: 'scenario.threadsOfFate.setup.goToThePolice',
+          }),
+          1,
+          2,
+        ),
+        { type: 'MoveCard', cardId: searchedFor, to },
+        {
+          type: 'SpawnEnemy',
+          enemyId: instanceId(`${nightgaunt}#2`),
+          at: instanceId(`${arkham.easttown}#1`),
+        },
+      );
+
+      const advanced = advanceActs(game, 1, 2);
+
+      expect(advanced.cards[searchedFor]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: instanceId(`${codes.curiositieShoppe}#1`),
+      });
+    },
+  );
+
   it('heals the damage of a Brotherhood Cultist already in Easttown as At the Exhibit spawns another', () => {
     const inEasttown = instanceId(`${cultist}#2`);
     const game = stateAfter(
