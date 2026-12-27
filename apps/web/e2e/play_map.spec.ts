@@ -531,6 +531,32 @@ test('move the Parlor to another place on the map', async ({ page, pictureOf }) 
   });
 });
 
+// Journey: the Parlor being repositioned is dragged by hand next to the Cellar instead of tapping a free place.
+test('drag the Parlor next to the Cellar', async ({ page }) => {
+  const house = page.getByRole('figure', { name: 'House' });
+  const room = (name: string) => house.getByRole('group', { name });
+  const top = async (name: string) => (await room(name).boundingBox())?.y ?? 0;
+
+  await test.step('Import a game in which the house is open and tap Reposition on the Parlor', async () => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await room('Parlor').click();
+    await page
+      .getByRole('dialog', { name: 'Parlor' })
+      .getByRole('button', { name: 'Move Parlor to another place on the map' })
+      .click();
+  });
+
+  await test.step('Drag the Parlor onto the free place right of the Cellar: it lies there now', async () => {
+    await dragTo(
+      page,
+      room('Parlor').locator(':scope > rect').first(),
+      page.getByRole('button', { name: 'Free place right of Cellar' }),
+    );
+    await expect(page.getByRole('button', { name: /^Free place/ })).toHaveCount(0);
+    await expect.poll(() => top('Parlor')).toBeCloseTo(await top('Cellar'), 0);
+  });
+});
+
 // Journey: a card fills the Hallway with smoke for the rest of the scenario – open its details, tap Remind,
 // type "Smoke-filled" until the players remove it, then remove the reminder once the card says it ends.
 test('remind of the smoke-filled Hallway and remove the reminder', async ({ page }) => {

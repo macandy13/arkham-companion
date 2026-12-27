@@ -17,6 +17,7 @@ import {
   TILE,
   connectionEnds,
   drawingBox,
+  dropCell,
   freePlaces,
   laneLayout,
   leadMarkerPoints,
@@ -580,5 +581,33 @@ describe('neighboursOf', () => {
 
   it('lists only the locations connected to it', () => {
     expect(neighboursOf(house, study)).toEqual([{ id: hallway, side: 'below' }]);
+  });
+});
+
+describe('dropCell', () => {
+  /** A tile is 240 wide with a 36 gap and 150 high with a 60 row gap: 92 and 70 per fine cell. */
+  const hallwayCell = { column: 3, row: 0 };
+  const emptySpace = { column: 9, row: 0 };
+
+  it.each([
+    { case: 'on the nearest free cell', corner: { x: 560, y: 0 }, cell: { column: 6, row: 0 } },
+    {
+      case: "on the hallway's row when dropped less than a cell below it",
+      corner: { x: 560, y: 60 },
+      cell: { column: 6, row: 0 },
+    },
+    {
+      case: 'beside the hallway, on the side it was dropped over',
+      corner: { x: 300, y: 0 },
+      cell: { column: 6, row: 0 },
+    },
+    {
+      case: 'beside empty space, which takes no tile',
+      corner: { x: 880, y: 0 },
+      cell: { column: 12, row: 0 },
+    },
+    { case: 'never left of the origin', corner: { x: -200, y: 0 }, cell: { column: 0, row: 0 } },
+  ])('lands a tile $case', ({ corner, cell }) => {
+    expect(dropCell(corner, [hallwayCell], [emptySpace])).toEqual(cell);
   });
 });
