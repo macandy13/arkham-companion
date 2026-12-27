@@ -606,7 +606,7 @@ describe('Threads of Fate act 1 reverse sides', () => {
   it.each<PlacingAct>([
     {
       act: 'The Relic Is Missing!',
-      game: () => started(),
+      game: () => started({ records: relicWithAlejandro }),
       location: codes.eztliExhibit,
       cell: { column: 4, row: 6 },
     },

@@ -119,16 +119,14 @@ export const THREADS_OF_FATE_MAP = mapId('arkham');
 
 /**
  * Where the locations the acts put into play go on the map, in the free places around Arkham's
- * seven (scenario.ts lays those out in half-card steps of two cells): the Train Tracks and the
- * Police Station beside the lower row, the Eztli Exhibit, the Town Hall and the Black Cave in a row
- * below it. The guide places them nowhere in particular; the players can move them (Reposition).
+ * seven (scenario.ts lays those out in half-card steps of two cells): the Police Station beside the
+ * lower row, the Eztli Exhibit and the Black Cave in a row below it. The guide places them nowhere
+ * in particular; the players can move them (Reposition).
  */
 const cardHeight = GRID_CELLS_PER_CARD;
 const THREADS_OF_FATE_CELLS = {
-  trainTracks: { column: 2, row: cardHeight },
   arkhamPoliceStation: { column: 14, row: cardHeight },
   eztliExhibit: { column: 4, row: 2 * cardHeight },
-  townHall: { column: 8, row: 2 * cardHeight },
   blackCave: { column: 12, row: 2 * cardHeight },
 } as const;
 
