@@ -452,6 +452,7 @@ describe('Something Stirs…, agenda 1', () => {
 
   it('asks the lead where the Harbinger spawns when the hall and the ruins hold 1 doom each', () => {
     const { context, state } = advanced(1);
+    expect(state.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
 
     const spawned = stateAfter(context, state, answer(pendingIds(state)[0]!, hall));
 
@@ -519,6 +520,8 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
       answer(INTO_THE_RUINS_DECISION, 'none'),
       { type: 'Advance', deck: 'act' },
     );
+
+    expect(atActTwo.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
 
     const advanced = stateAfter(context, atActTwo, answer(pendingIds(atActTwo)[0]!, bob));
 

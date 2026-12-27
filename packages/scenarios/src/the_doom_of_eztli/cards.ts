@@ -203,8 +203,8 @@ const intoTheRuinsKey = 'scenario.theDoomOfEztli.intoTheRuins';
 /**
  * Act 1's reverse side: "Check your supplies. If any investigator has chalk, remove this act from
  * the game. Otherwise, place this act in the victory display. It gains Vengeance 1." The app
- * doesn't know who carries what into the ruins, so the chalk is the lead investigator's answer for
- * the group (Rules Reference, "Choices"); the act's printed Vengeance 1 counts only in the victory
+ * doesn't know who carries what into the ruins and the act names nobody, so the lead investigator
+ * answers for the group; the act's printed Vengeance 1 counts only in the victory
  * display.
  */
 const checkForChalk: Ability = whenAdvanced(

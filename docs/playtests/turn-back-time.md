@@ -1,7 +1,7 @@
 # Playtest: Turn Back Time
 
 A checklist for playing _Turn Back Time_ (the hidden last scenario of _The Forgotten Age_, after Shattered Aeons' Resolution 5) at the table with the app.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs The Doom of Eztli's ruins, exploration deck and agendas, the three new acts (the Chamber of Time, the relic, Yig, the victory display), the reference card and the resolutions; crossing off the log, the relics' swap, the relic's action and the Harbinger are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs The Doom of Eztli's ruins, exploration deck and agendas, the three new acts (the Chamber of Time, the relic, Yig, the victory display), the reference card and the resolutions; crossing off the log, the relics' swap, the relic's action and the Harbinger's retaliating while exhausted are done by hand; agenda 1 spawns the set-aside Harbinger at the location with the most doom. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
