@@ -1564,8 +1564,7 @@ export const appTexts = {
     reverseSideDone: 'Done',
     keepStageCard: 'Keep this card',
     doneByApp: 'Done by the app',
-    doneByAppAdjust:
-      'That is all of this card. If anything is missing, adjust it on the board by hand before Done.',
+    doneByAppAdjust: 'Check the card: adjust by hand anything of it the app didn’t do, then Done.',
     doneByAppNone: 'The app did none of this card’s instructions: do all of them at the table.',
     reverseSideContinue: 'Continue',
     readReverseSideHint:

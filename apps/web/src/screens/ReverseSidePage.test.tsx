@@ -91,7 +91,7 @@ describe('ReverseSidePage', () => {
     expect(screen.queryByText(lockedDoorsBack.backText)).toBeNull();
     expect(
       screen.getByText(
-        'That is all of this card. If anything is missing, adjust it on the board by hand before Done.',
+        'Check the card: adjust by hand anything of it the app didn’t do, then Done.',
       ),
     ).toBeDefined();
   });
@@ -107,6 +107,18 @@ describe('ReverseSidePage', () => {
     expect(
       done.getByRole('checkbox', { name: '1 doom on They Are Coming mythos phase' }),
     ).toBeDefined();
+  });
+
+  it('leaves the instructions to the table when only the mythos phase changed the board', () => {
+    renderFirstDecision(lockedDoorsAdvanced(), [
+      { event: 'TokensChanged', text: '1 doom on They Are Coming', cause: 'mythos phase' },
+    ]);
+    const atTheTable = within(screen.getByRole('group', { name: 'At the table' }));
+
+    expect(
+      screen.getByRole('checkbox', { name: '1 doom on They Are Coming mythos phase' }),
+    ).toBeDefined();
+    expect(atTheTable.getByText(lockedDoorsBack.backText)).toBeDefined();
   });
 
   it('says the app did none of the back when it did nothing, and leaves the instructions to the table', () => {

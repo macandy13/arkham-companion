@@ -1581,7 +1581,7 @@ export const appTexts = {
     keepStageCard: 'Diese Karte behalten',
     doneByApp: 'Von der App erledigt',
     doneByAppAdjust:
-      'Das ist die ganze Karte. Fehlt etwas, passt es vor Fertig von Hand auf dem Spielfeld an.',
+      'Prüft die Karte: Was die App davon nicht erledigt hat, passt ihr von Hand an, dann Fertig.',
     doneByAppNone: 'Die App hat nichts von dieser Karte erledigt: Handelt alles am Tisch ab.',
     reverseSideContinue: 'Weiter',
     readReverseSideHint:
