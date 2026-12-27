@@ -49,6 +49,12 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      entryway: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        torches:
+          'Du hast Fackeln: Wirf jede Verratskarte unter den obersten 2 Karten des Erkundungsdecks ab und mische es dann',
+        none: 'Du hast keine Fackeln',
+      },
       secretPassage: {
         prompt: '{{card}}: Du musst',
         wounds: '1 Schaden und 1 Horror nehmen',

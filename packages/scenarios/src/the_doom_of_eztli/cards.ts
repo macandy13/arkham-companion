@@ -9,6 +9,10 @@ import {
   afterTest,
   afterEvadingSuccessfully,
   defeatEachInvestigator,
+  discard,
+  eachInZone,
+  shuffleScenarioDeck,
+  type CardAction,
   placeResourcesOnSelf,
   setAsideKeeping,
   whenTokensOnSelf,
@@ -101,6 +105,34 @@ export const SECRET_PASSAGE_DECISION = decisionId('theDoomOfEztli.secretPassage'
 
 const secretPassageKey = 'scenario.theDoomOfEztli.secretPassage';
 
+/** Id of the question the Entryway's action asks its taker: torches or not. */
+export const ENTRYWAY_DECISION = decisionId('theDoomOfEztli.entryway');
+
+const entrywayKey = 'scenario.theDoomOfEztli.entryway';
+
+/**
+ * The Entryway's "[action]: Check your supplies. If you have torches, look at the top 2 cards of
+ * the exploration deck. Discard each treachery looked at by this effect. Shuffle the exploration
+ * deck." The app doesn't know who carries what into the ruins, so the torches are an answer, as
+ * the rope is on Secret Passage; the action is spent and the deck shuffled either way, as the
+ * shuffle is a sentence of its own.
+ */
+const checkForTorches: CardAction = {
+  effects: [
+    youMustEither(ENTRYWAY_DECISION, `${entrywayKey}.prompt`, [
+      {
+        id: 'torches',
+        label: `${entrywayKey}.torches`,
+        effects: [
+          discard(eachInZone(scenarioDeck(explorationDeck), { top: 2, typeCode: 'treachery' })),
+        ],
+      },
+      { id: 'none', label: `${entrywayKey}.none`, effects: [] },
+    ]),
+    shuffleScenarioDeck(explorationDeck),
+  ],
+};
+
 /**
  * "Forced – After Chamber of Time enters play: Attach the set-aside Relic of Ages asset to Chamber
  * of Time. Place 1 doom on Chamber of Time.", printed alike on Return to The Doom of Eztli's
@@ -162,7 +194,7 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the acts' Explore action, the
- * Entryway's Resign, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
+ * Entryway's Resign and torches check, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
  * everyone who hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber
  * of Time), act 1's Vengeance 1 once it is in the victory display and its reverse side, which
  * shuffles the set-aside Chamber of Time into the exploration deck, and the Harbinger's resource
@@ -171,7 +203,7 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * details: agenda 1's reverse side (the Harbinger spawns at the location with the most doom), act
  * 1's chalk check (without chalk the players move the act to the victory display), act 2's
  * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
- * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
+ * out in a line), act 3's +1 evade and objective, the locations' forced
  * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time
  * and Underground Ruins, Underground Ruins counting as in the victory display for vengeance while
  * an enemy is there (the players add its vengeance to Yig's Fury) and the Harbinger retaliating
@@ -203,7 +235,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'circle',
     connectsTo: ['square', 'star'],
-    actions: [resignAction()],
+    actions: [resignAction(), checkForTorches],
   }),
   {
     code: codes.relicOfAges,
