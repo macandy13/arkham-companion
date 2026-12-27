@@ -39,7 +39,6 @@
     Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › prefers a cultist alice can reach over one with no path to her`](../../packages/engine/src/triggers.test.ts#L3319)
   - The lead investigator picks between equally near enemies ([Choices](https://arkhamdb.com/rules#Choices_and_the_Grim_Rule)).
     Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › lets the lead investigator pick between two cultists equally near`](../../packages/engine/src/triggers.test.ts#L3282)
-    Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Shadowed › lets bob, the lead, pick between two Cultists equally near alice`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L452)
 - An enemy that "moves once toward Rivertown or Main Path" (Corpse-Taker) heads for whichever of them is nearer to it, counting from its own location; only one of them is in play in any scenario, and with neither in play it stays (our reading).
   Test: [`packages/engine/src/triggers.test.ts › an enemy moving toward the nearer of two locations › moves the walker from $from to $to`](../../packages/engine/src/triggers.test.ts#L5348)
   Test: [`packages/engine/src/triggers.test.ts › an enemy moving toward the nearer of two locations › heads for the river, 2 away, while the path is out of play`](../../packages/engine/src/triggers.test.ts#L5356)

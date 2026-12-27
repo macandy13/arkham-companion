@@ -448,37 +448,6 @@ describe('The Forgotten Age shared treacheries', () => {
         { skillTest: { skill: 'willpower', difficulty: 3 } },
       ]);
     });
-
-    it('lets bob, the lead, pick between two Cultists equally near alice', () => {
-      const westCultist = instanceId('west_cultist');
-      const eastCultist = instanceId('east_cultist');
-      const west = instanceId('west');
-      const east = instanceId('east');
-      const table = PlayTable.start(
-        newGame()
-          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
-          .withLocation(west, blankLocation('west'), { revealed: true })
-          .withLocation(east, blankLocation('east'), { revealed: true })
-          .withConnection(camp, west)
-          .withConnection(camp, east)
-          .withInvestigator(bob, { locationId: west })
-          .withInvestigator(alice, { locationId: camp })
-          .withCard(shadowed, cardOf(FORGOTTEN_AGE_CODES.shadowed), encounterDeck)
-          .withCard(westCultist, cultistCard, atLocation(west))
-          .withCard(eastCultist, cultistCard, atLocation(east)),
-      );
-
-      table.drawEncounterCard(alice);
-      table.resolveRevelation(byName('Shadowed'));
-
-      expect(table.state.pending).toMatchObject([
-        {
-          kind: 'chooseCard',
-          decider: { kind: 'lead' },
-          options: [{ id: westCultist }, { id: eastCultist }],
-        },
-      ]);
-    });
   });
 
   describe('Brotherhood Cultist', () => {
