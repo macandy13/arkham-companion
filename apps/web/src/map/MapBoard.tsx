@@ -36,7 +36,6 @@ import {
   LANE_PADDING,
   laneLayout,
   onPawn,
-  TILE,
   tileAt,
   TILE,
   tileOrigin,
