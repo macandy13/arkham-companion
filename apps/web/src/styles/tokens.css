@@ -261,9 +261,6 @@
   /* A tick box on paper (the "At the table" dialog's rows): its corners and the tick's line height. */
   --tick-box-radius: 0.2rem;
   --tick-box-line-height: 1;
-  /* The step slip (StepSlip): how long it stays while it tells only what the game did, the same as its CLOSES_AFTER_SECONDS, and its draining countdown line. */
-  --step-slip-closes-after: 10s;
-  --step-slip-countdown-height: 3px;
   /* What is written on that line. */
   --font-size-field: 1.0625rem;
   /* The column of a form row's label (Settings, the wizard summary), and the height of a segmented choice's pill. */
@@ -288,6 +285,8 @@
   --segment-height: 2.25rem;
   /* The wizard's step dots (MD.3d). */
   --step-dot-size: 0.5rem;
+  /* A card drawn among the step dialog's pips (StepPages): a dot stood upright like a card. */
+  --step-pip-card-height: 0.7rem;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;
   /* Minimum size of anything tappable, for use on a shared tablet. */

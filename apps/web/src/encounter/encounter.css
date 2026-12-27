@@ -233,7 +233,7 @@
 }
 
 /* The places a drawn card can be put (CardMoves): a wrapping row of buttons under its line. */
-#board #notices menu {
+#board dialog[data-dialog='step'] menu {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);

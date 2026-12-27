@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankLocation,
   codexEntry,
@@ -11,9 +11,9 @@ import {
   trait,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
-import { TableTasksDialog } from './TableTasksDialog';
+import { TableTaskGroups } from './TableTaskGroups';
 
-describe('TableTasksDialog', () => {
+describe('TableTaskGroups', () => {
   const roland = investigatorId('roland');
   const daisy = investigatorId('daisy');
   const study = instanceId('study');
@@ -45,17 +45,14 @@ describe('TableTasksDialog', () => {
     'lists the upkeep for Roland Banks with a hand size of $rolandHandSize: ready, draw, then $discard',
     ({ rolandHandSize, discard }) => {
       render(
-        <TableTasksDialog
+        <TableTaskGroups
           board={boardWith({ rolandHandSize })}
           effects={[
             { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
           ]}
-          onDone={() => {}}
         />,
       );
 
-      const dialog = screen.getByRole('dialog', { name: 'At the table' });
-      expect(dialog.textContent).toContain('Upkeep phase');
       expect(rowsOf('Roland Banks')).toEqual([
         'Ready your exhausted cards',
         'Draw 1 card',
@@ -66,17 +63,15 @@ describe('TableTasksDialog', () => {
 
   it('asks Roland Banks and Daisy Walker for their opening hands and mulligans as the game starts', () => {
     render(
-      <TableTasksDialog
+      <TableTaskGroups
         board={boardWith()}
         effects={[
           { kind: 'openingHand', investigatorId: roland, investigator: 'Roland Banks' },
           { kind: 'openingHand', investigatorId: daisy, investigator: 'Daisy Walker' },
         ]}
-        onDone={() => {}}
       />,
     );
 
-    expect(screen.getByRole('dialog', { name: 'At the table' }).textContent).toContain('Setup');
     const openingHand = [
       'Draw your opening hand of 5 cards set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
       'Take a mulligan if you like set aside any of them, draw as many again, then shuffle them back',
@@ -86,13 +81,12 @@ describe('TableTasksDialog', () => {
 
   it('gives each investigator their own block, in the order the step asked them', () => {
     render(
-      <TableTasksDialog
+      <TableTaskGroups
         board={boardWith()}
         effects={[
           { kind: 'upkeep', investigatorId: daisy, investigator: 'Daisy Walker', draw: 1 },
           { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
         ]}
-        onDone={() => {}}
       />,
     );
 
@@ -151,22 +145,18 @@ describe('TableTasksDialog', () => {
     },
   ] as const)('lists a card effect on Roland Banks’ own cards: $text', ({ command, text }) => {
     render(
-      <TableTasksDialog
+      <TableTaskGroups
         board={boardWith()}
         effects={[{ kind: 'deferred', card: 'Crypt Chill', investigator: 'Roland Banks', command }]}
-        onDone={() => {}}
       />,
     );
 
-    expect(screen.getByRole('dialog', { name: 'At the table' }).textContent).toContain(
-      'Do this by hand',
-    );
     expect(rowsOf('Roland Banks')).toEqual([`${text} Crypt Chill`]);
   });
 
   it('lists an effect skipped for a missing card first, for nobody in particular', () => {
     render(
-      <TableTasksDialog
+      <TableTaskGroups
         board={boardWith()}
         effects={[
           {
@@ -182,7 +172,6 @@ describe('TableTasksDialog', () => {
             missing: ['Ghoul Priest'],
           },
         ]}
-        onDone={() => {}}
       />,
     );
 
@@ -195,33 +184,14 @@ describe('TableTasksDialog', () => {
 
   it('falls back to a general text for a skipped effect without its own', () => {
     render(
-      <TableTasksDialog
+      <TableTaskGroups
         board={boardWith()}
         effects={[
           { kind: 'missingCard', card: 'The Barrier', effect: 'MoveTokens', missing: ['Parlor'] },
         ]}
-        onDone={() => {}}
       />,
     );
 
     expect(rowsOf('Do this by hand')[0]).toContain('The Barrier: an effect was skipped');
-  });
-
-  it('closes on Done whatever is ticked off', () => {
-    const onDone = vi.fn();
-    render(
-      <TableTasksDialog
-        board={boardWith()}
-        effects={[
-          { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
-        ]}
-        onDone={onDone}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Draw 1 card' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-
-    expect(onDone).toHaveBeenCalledOnce();
   });
 });

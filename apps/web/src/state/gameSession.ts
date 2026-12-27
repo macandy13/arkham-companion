@@ -45,7 +45,7 @@ export async function startGame(
 
 /**
  * A job the players do at the table with their own cards, in their words, which the "At the
- * table" dialog (`TableTasksDialog`) lists: a card effect the engine skipped because a card it
+ * table" page of the step's dialog (`TableTaskGroups`) lists: a card effect the engine skipped because a card it
  * names is not in the game exactly once (`AbilityEffectSkipped`), a card effect on an
  * investigator's own cards, which the game doesn't hold (`CommandDeferred` a card asked for), or
  * an investigator's part of the upkeep (the rules' deferred draw of step 4.4, around which the

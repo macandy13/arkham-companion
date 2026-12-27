@@ -1,0 +1,62 @@
+/*
+ * The step's dialog (StepPages, MO.1): the guide's page of the "At the table" dialog, one page per
+ * moment of the step, with a row of pips over its kicker and Undo beside the brass Continue or
+ * Done at its foot.
+ */
+#board dialog[data-dialog='step'] {
+  width: var(--dialog-width-narrow);
+}
+
+#board dialog[data-dialog='step'] > form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* Where the page stands among the step's pages: a dot per page, a card's outline for the drawn cards' page. */
+#board dialog[data-dialog='step'] > ol[data-part='pips'] {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+#board dialog[data-dialog='step'] > ol[data-part='pips'] > li {
+  width: var(--step-dot-size);
+  height: var(--step-dot-size);
+  border: var(--border-width) solid var(--color-ink-muted);
+  border-radius: var(--radius-round);
+}
+
+#board dialog[data-dialog='step'] > ol[data-part='pips'] > li[data-pip='card'] {
+  height: var(--step-pip-card-height);
+  border-radius: var(--tick-box-radius);
+}
+
+#board dialog[data-dialog='step'] > ol[data-part='pips'] > li[data-seen] {
+  background: var(--color-ink-muted);
+}
+
+#board dialog[data-dialog='step'] > ol[data-part='pips'] > li[aria-current] {
+  border-color: var(--color-brass-deep);
+  background: var(--color-brass-deep);
+}
+
+/* How to set a wrong change right, read quieter than the changes. */
+#board dialog[data-dialog='step'] p[data-part='correct'] {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-note);
+}
+
+/* The cards drawn: plain lines, each opening the places it can go. */
+#board dialog[data-dialog='step'] ul[data-part='drawn'] {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
