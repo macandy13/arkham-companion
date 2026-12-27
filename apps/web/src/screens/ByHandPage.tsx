@@ -16,8 +16,8 @@ import { cardLines } from '../catalog/cardText';
 import { PlaceWoundsDialog, placesWounds } from '../investigators/PlaceWoundsDialog';
 import { SkillTestDialog } from '../investigators/SkillTestDialog';
 import { useCardTexts } from '../catalog/cardTexts';
-import { ActionButton, ActionGroup } from './ActionRow';
-import { cardDestinations } from './cardDestinations';
+import { ActionButton, ActionGroup, type ActionIcon } from './ActionRow';
+import { cardDestinations, type CardDestination } from './cardDestinations';
 import { MoveToAction, useDestinationName, useMoveTo } from './MoveToAction';
 import { RemindAction, type HolderChoice } from './RemindAction';
 import { TaskRows } from './TaskRows';
@@ -90,7 +90,8 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
  * the drawer's threat area and onto a location, which starts the map pick and so lowers the
  * dialog (`GameScreen`). The card says which (`CardFaceView.usualPlaces`, read from its printed
  * text when it was entered): a place it marks `false` is left out, one it leaves unmarked is
- * offered, and one it marks `true` comes first.
+ * offered, and a location it marks `true` comes first. The rarer places (next to the agenda deck,
+ * the victory display, set aside) are offered only where it marks them.
  */
 function UsualMoves({
   board,
@@ -105,28 +106,56 @@ function UsualMoves({
   const { busy } = usePlay();
   const nameOf = useDestinationName(board, card);
   const moveTo = useMoveTo(card);
-  const marked = (to: 'threatArea' | 'location') => card.usualPlaces?.[to];
+  const marked = card.usualPlaces ?? {};
   const usual = cardDestinations(board, card).filter(
-    (destination) =>
-      (destination.to === 'location' ||
-        (destination.to === 'threatArea' && destination.investigator === drawer?.id)) &&
-      marked(destination.to) !== false,
+    (destination): destination is UsualDestination => {
+      switch (destination.to) {
+        case 'location':
+          return marked.location !== false;
+        case 'threatArea':
+          return destination.investigator === drawer?.id && marked.threatArea !== false;
+        case 'nextToDeck':
+          return destination.deck === 'agenda' && marked.nextToAgenda === true;
+        case 'victoryDisplay':
+          return marked.victoryDisplay === true;
+        case 'setAside':
+          return marked.setAside === true;
+        default:
+          return false;
+      }
+    },
   );
-  return matchingFirst(usual, ({ to }) => to === 'location' && marked(to) === true).map(
-    (destination) => (
-      <ActionButton
-        key={destination.to}
-        icon={destination.to === 'location' ? 'attach' : 'threatArea'}
-        caption={t(
-          destination.to === 'location' ? 'moveTo.locationCaption' : 'moveTo.threatAreaCaption',
-        )}
-        name={nameOf(destination)}
-        disabled={busy}
-        onClick={() => moveTo(destination)}
-      />
-    ),
+  return matchingFirst(usual, ({ to }) => to === 'location' && marked.location === true).map(
+    (destination) => {
+      const { icon, caption } = USUAL_MOVE_LOOKS[destination.to];
+      return (
+        <ActionButton
+          key={destination.to}
+          icon={icon}
+          caption={t(caption)}
+          name={nameOf(destination)}
+          disabled={busy}
+          onClick={() => moveTo(destination)}
+        />
+      );
+    },
   );
 }
+
+/** The places `UsualMoves` offers. */
+type UsualMove = 'location' | 'threatArea' | 'nextToDeck' | 'victoryDisplay' | 'setAside';
+
+/** A destination of Move to… that `UsualMoves` offers. */
+type UsualDestination = Extract<CardDestination, { to: UsualMove }>;
+
+/** Each usual move's icon and short caption; its full name comes from Move to… (`useDestinationName`). */
+const USUAL_MOVE_LOOKS: Record<UsualMove, { icon: ActionIcon; caption: `moveTo.${string}` }> = {
+  location: { icon: 'attach', caption: 'moveTo.locationCaption' },
+  threatArea: { icon: 'threatArea', caption: 'moveTo.threatAreaCaption' },
+  nextToDeck: { icon: 'move', caption: 'moveTo.nextToAgendaCaption' },
+  victoryDisplay: { icon: 'move', caption: 'moveTo.victoryDisplayCaption' },
+  setAside: { icon: 'move', caption: 'moveTo.setAsideCaption' },
+};
 
 /**
  * The skill tests the drawn card's revelation asks for, one tap each into the drawer's skill test

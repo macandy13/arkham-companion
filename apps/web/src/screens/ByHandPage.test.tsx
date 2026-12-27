@@ -187,12 +187,20 @@ describe('ByHandPage', () => {
     expect(picks).toMatchObject([{ kind: 'attach', card: { id: fog } }]);
   });
 
-  it.each([
+  it.each<{ marked: UsualPlaces | undefined; taps: string[] }>([
     { marked: undefined, taps: ["Into Alder's threat area", 'Attach to a location'] },
     { marked: { threatArea: true, location: false }, taps: ["Into Alder's threat area"] },
     { marked: { threatArea: false, location: true }, taps: ['Attach to a location'] },
     { marked: { location: true }, taps: ['Attach to a location', "Into Alder's threat area"] },
     { marked: { threatArea: false, location: false }, taps: [] },
+    {
+      marked: { threatArea: false, location: false, nextToAgenda: true },
+      taps: ['Next to the agenda deck'],
+    },
+    {
+      marked: { threatArea: false, location: false, victoryDisplay: true, setAside: true },
+      taps: ['Set aside', 'Into the victory display'],
+    },
   ])('offers $taps for Whispering Fog marked $marked', ({ marked, taps }) => {
     renderFirstDecision(fogDrawn(marked === undefined ? {} : { usualPlaces: marked }));
 
@@ -200,7 +208,15 @@ describe('ByHandPage', () => {
     const offered = within(adjust)
       .getAllByRole('button')
       .map((button) => button.getAttribute('aria-label'))
-      .filter((name) => name === 'Attach to a location' || name?.includes('threat area'));
+      .filter(
+        (name) =>
+          [
+            'Attach to a location',
+            'Next to the agenda deck',
+            'Into the victory display',
+            'Set aside',
+          ].includes(name ?? '') || name?.includes('threat area'),
+      );
     expect(offered).toEqual(taps);
   });
 

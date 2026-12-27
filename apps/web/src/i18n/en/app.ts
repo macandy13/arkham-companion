@@ -1080,6 +1080,9 @@ export const appTexts = {
     discardCaption: 'Discard',
     threatAreaCaption: 'Threat area',
     locationCaption: 'Attach',
+    nextToAgendaCaption: 'By agenda',
+    victoryDisplayCaption: 'Victory',
+    setAsideCaption: 'Set aside',
     ways: 'Move {{card}} to…',
     discard: 'Discard {{card}}',
     deck: {

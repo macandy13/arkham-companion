@@ -436,6 +436,16 @@ export interface UsualPlaces {
   threatArea?: boolean;
   /** Attached to a location, which the players then tap on the map ("Attach to your location"). */
   location?: boolean;
+  /**
+   * The rarer places below are offered only where the text puts the card there, so an unread
+   * card's page doesn't fill with them: Move to… still has each.
+   * Into play next to the agenda deck ("Put X into play next to the agenda deck").
+   */
+  nextToAgenda?: true;
+  /** Into the victory display ("Add X to the victory display"). */
+  victoryDisplay?: true;
+  /** Set aside, out of play ("Set X aside"). */
+  setAside?: true;
 }
 
 /**

@@ -77,6 +77,12 @@ const OR_NEXT = /\s*or\s+(?=\[)/iy;
 const TAKE_WORD =
   /(?:^|[-–—.,:;!"”]\s*|\b(?:you|then|and|or|either|must|fails?)\s+|\beach investigator(?: at your location)?\s+)takes?\s+/gi;
 const PLACE_WORD = /\bplaces?\s+/gi;
+const NEXT_TO_AGENDA = /\bnext to the agenda deck\b/gi;
+const ADD_OR_PLACE = /\b(?:add|place)s?\s+/gi;
+const VICTORY_DISPLAY = /\b(?:to|in|into) the victory display\b/i;
+// "a"/"an" card, a count of tokens ("1 strength"), or every card of a kind: not the card itself.
+const OTHER_OBJECT = /^(?:an?|each|all|\d+|X)\s/i;
+const SET_ITSELF_ASIDE = /\b[Ss]et\s+(?:it|this (?:card|treachery)|[A-Z][^,;]{0,40}?)\s+aside\b/;
 const DOOM_PLACED = /(\d+)\s+doom\s+on\s+(the current agenda|your location)\b/iy;
 const WOUND_AMOUNT = /(\d+)\s+(direct\s+)?(damage|horror)\b/iy;
 const AND_NEXT = /\s+and\s+(?=\d)/iy;
@@ -303,6 +309,15 @@ function testsAt(line: string, at: number): PrintedTest[] {
   return OR_NEXT.test(line) ? [...tests, ...testsAt(line, OR_NEXT.lastIndex)] : tests;
 }
 
+/**
+ * The sentences of the text's revelation (`revelationLines`): a place another ability gives the
+ * card later ("Forced - After you explore …: Add X to the victory display") is not where it goes
+ * when drawn.
+ */
+function revelationSentences(text: string | undefined): string[] {
+  return revelationLines(text).join(' ').split('.');
+}
+
 /** The text's sentences, without markup, across its lines. */
 function sentencesOf(text: string | undefined): string[] {
   return plainLines(text ?? '')
@@ -328,6 +343,39 @@ export function attachesToLocation(text: string | undefined): boolean {
     const end = TARGET_END.exec(target);
     return LOCATION_WORD.test(end ? target.slice(0, end.index) : target);
   });
+}
+
+/**
+ * Whether the text puts the card into play next to the agenda deck ("Put X into play next to the
+ * agenda deck") in its revelation, a place its by-hand page then offers as one tap
+ * (`CardStats.usualPlaces`).
+ */
+export function entersNextToAgenda(text: string | undefined): boolean {
+  return revelationSentences(text).some(
+    (sentence) => followedBy(sentence, PUT_WORD, NEXT_TO_AGENDA) && !putsAnotherCard(sentence),
+  );
+}
+
+/**
+ * Whether the text adds the card itself to the victory display ("Add X to the victory display",
+ * "Place this card in the victory display"), not another card or tokens ("add 1 strength").
+ */
+export function entersVictoryDisplay(text: string | undefined): boolean {
+  return revelationSentences(text).some((sentence) =>
+    [...sentence.matchAll(ADD_OR_PLACE)].some((found) => {
+      const rest = sentence.slice(found.index + found[0].length);
+      const place = VICTORY_DISPLAY.exec(rest);
+      return place !== null && !OTHER_OBJECT.test(rest.slice(0, place.index));
+    }),
+  );
+}
+
+/**
+ * Whether the text sets the card aside ("set it aside", "Set X aside, out of play"): its object is
+ * "it", "this card" or a title, which starts with a capital, not "each" or "all".
+ */
+export function setsItselfAside(text: string | undefined): boolean {
+  return revelationSentences(text).some((sentence) => SET_ITSELF_ASIDE.test(sentence));
 }
 
 /**

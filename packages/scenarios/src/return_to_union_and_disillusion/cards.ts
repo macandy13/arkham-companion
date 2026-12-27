@@ -81,7 +81,7 @@ export const returnToUnionAndDisillusionCardDefs: readonly CardStats[] = [
     byHand: true,
     code: codes.brazierEnchantment,
     name: 'Brazier Enchantment',
-    usualPlaces: { threatArea: false, location: false },
+    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
     revelationTests: [],
     revelationWounds: [],
     revelationDoom: [],

@@ -1093,6 +1093,9 @@ export const appTexts = {
     discardCaption: 'Ablegen',
     threatAreaCaption: 'Bedrohung',
     locationCaption: 'Anlegen',
+    nextToAgendaCaption: 'Zur Agenda',
+    victoryDisplayCaption: 'Siegpunkte',
+    setAsideCaption: 'Beiseite',
     ways: '{{card}} legen nach …',
     discard: '{{card}} ablegen',
     deck: {
