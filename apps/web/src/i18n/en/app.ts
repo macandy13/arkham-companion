@@ -485,6 +485,8 @@ export const appTexts = {
     shuffleDiscardIntoDeck: 'Shuffle the discard pile into the encounter deck',
     draw: 'Draw {{card}}',
     empty: 'No cards',
+    looked_one: '{{count}} looked at',
+    looked_other: '{{count}} looked at',
     earlierCards: 'Earlier cards',
     laterCards: 'Later cards',
     spawnLabel: 'Choose a spawn location',
