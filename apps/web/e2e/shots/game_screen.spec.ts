@@ -310,6 +310,28 @@ test('the house map in the card pictures style, the clues left on each card', as
   await expect(page.locator('[data-card="scenario"]')).toHaveAttribute('data-picture', 'shown');
 });
 
+test('Roland Banks’ boosted skills on his card picture, the printed skill icons left uncovered', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The phone draws its own strip in every card style, not the card picture.');
+  const roland = page.getByRole('region', { name: 'Roland Banks', exact: true });
+  pictureOf(roland.getByRole('article'));
+  await page.goto('/#/settings');
+  await page.getByLabel('Card style').selectOption('Card pictures');
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await roland.getByRole('button', { name: /^Combat/ }).dblclick();
+  const bubble = page.getByRole('complementary', { name: 'Roland Banks · Combat boost' });
+  await bubble.getByRole('button', { name: 'Raise the Combat boost' }).click();
+  await bubble.getByRole('button', { name: 'Raise the Combat boost' }).click();
+  await page.keyboard.press('Escape');
+
+  await expect(roland.getByRole('button', { name: 'Combat 6, boosted +2' })).toBeVisible();
+  await expect(roland.getByRole('article')).toHaveAttribute('data-picture', 'shown');
+});
+
 test('the house map in the Eldritch card style', async ({ page, pictureOf, isMobile }) => {
   test.skip(isMobile, ONE_PICTURE_PER_LOOK);
   pictureOf(page.getByRole('region', { name: 'Map' }));

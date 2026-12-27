@@ -146,6 +146,8 @@
   --color-face-setting: #211910;
   --color-face-ornament: #c8c3a1;
   --color-face-plate: #ebe2ca;
+  /* The paper of the skill plates printed on an investigator's card picture. */
+  --color-scan-plate: #ede4cf;
   --color-face-plate-shade: #cbbd9c;
   --color-face-page: #fbf8ef;
   --color-face-page-shade: #d6c9ae;
@@ -701,6 +703,16 @@
   --investigator-skill-value-width: 28;
   --investigator-skill-size: 24;
   --investigator-boost-size: 11;
+  /*
+   * A skill value on a card picture: where the scan prints the value on its plate (its centre
+   * from the value button's corner) and the half-size of the paper patch that covers it, which
+   * stops short of the skill icon right of it, solid to its stop and fading beyond.
+   */
+  --investigator-printed-value-x: 10;
+  --investigator-printed-value-y: 21;
+  --investigator-printed-value-cover-x: 12;
+  --investigator-printed-value-cover-y: 14;
+  --investigator-printed-value-cover-solid: 85%;
   --investigator-counters-y: 92;
   --investigator-clues-x: 256;
   --investigator-health-x: 298;
@@ -1118,7 +1130,7 @@
  * (measured on Roland Banks' scan), so the damage and horror taken sit on the printed maximum.
  */
 :root[data-card-theme='pictures'] [data-card='investigator'][data-shape='full'][data-picture] {
-  --investigator-counters-y: 277;
+  --investigator-counters-y: 257;
   --investigator-health-x: 306;
   --investigator-sanity-x: 350;
 }
