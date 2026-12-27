@@ -353,6 +353,12 @@
   font-weight: bold;
 }
 
+#board > header [data-pile] > data[data-part='vengeance'] {
+  inset-inline-end: auto;
+  inset-inline-start: calc(-1 * var(--space-1));
+  background: var(--pile-vengeance-color);
+}
+
 #board > header [data-pile='setAside'] > data {
   background: var(--color-card-scenario);
 }
@@ -817,10 +823,6 @@
 
 #status button[data-icon='undo']::before {
   mask-image: url('./icons/undo.svg');
-}
-
-#status button[data-icon='log']::before {
-  mask-image: url('./icons/log.svg');
 }
 
 #status button[data-icon='remind']::before {

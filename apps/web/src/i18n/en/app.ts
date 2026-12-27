@@ -356,6 +356,8 @@ export const appTexts = {
     setAside_other: 'Set aside, {{count}} cards',
     victoryDisplay_one: 'Victory display, {{count}} victory point',
     victoryDisplay_other: 'Victory display, {{count}} victory points',
+    victoryVengeance_one: '{{victory}}, {{count}} vengeance point',
+    victoryVengeance_other: '{{victory}}, {{count}} vengeance points',
     encounterDeckCount_one: '{{count}} card left in the encounter deck',
     encounterDeckCount_other: '{{count}} cards left in the encounter deck',
     scenarioDeckCount_one: '{{count}} card left in the {{deck}}',
@@ -426,9 +428,13 @@ export const appTexts = {
     pile: '{{pile}} ({{count}})',
     victoryTotal_one: '{{pile}}: {{count}} victory point',
     victoryTotal_other: '{{pile}}: {{count}} victory points',
+    vengeanceTotal_one: '{{victory}}, {{count}} vengeance point',
+    vengeanceTotal_other: '{{victory}}, {{count}} vengeance points',
     clearedLocations: 'Locations without clues',
     clearedLocationsNote:
       'They go to the victory display when the scenario ends and already count.',
+    clearedVengeanceNote:
+      'The skull token and Curse of Yig count their vengeance only once they are there.',
     pickedAtRandom: 'Picked at random.',
     pickAtRandom: {
       enemy: 'Pick one of the {{count}} enemies at random',
@@ -498,6 +504,8 @@ export const appTexts = {
     attachPrompt: 'Tap the location {{card}} is attached to',
     victory_one: '{{count}} victory point',
     victory_other: '{{count}} victory points',
+    vengeance_one: '{{count}} vengeance point',
+    vengeance_other: '{{count}} vengeance points',
   },
   toast: { label: 'Not possible', dismiss: 'OK' },
   moveAnyway: {
@@ -1741,6 +1749,8 @@ export const appTexts = {
     noResolution: 'no resolution',
     resolution: 'R{{n}}',
     next: 'next',
+    gameLog: '$t(terms.gameLog) of {{scenario}}',
+    gameLogNumbered: '$t(terms.gameLog) {{n}} of {{scenario}}',
     continue: 'Continue {{scenario}}',
     notes: 'Campaign Notes',
     tally: '{{text}}: {{count}}',

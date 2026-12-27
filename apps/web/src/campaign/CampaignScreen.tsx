@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useStore } from 'zustand';
@@ -17,7 +17,8 @@ import {
   type SupplyId,
 } from '@arkham/engine';
 import type { CatalogSource } from '../catalog/useCatalog';
-import type { AppState } from '../state/appStore';
+import type { AppState, GameLogSource } from '../state/appStore';
+import { GameLogDialog } from '../log/GameLogDialog';
 import {
   findCampaign,
   findScenario,
@@ -43,7 +44,8 @@ import { Spinner } from '../brand/AppMark';
  * Route `/campaign/:id`: the campaign log, drawn after the campaign log sheet of the Core Set
  * (docs/product.md "Campaign screen"): an index card with a column per investigator, a napkin
  * with the scenarios, each played one ticked with its resolution, then the campaign notes and the
- * campaign's own sheets (`CampaignSheets`); once the campaign is over, the card says how it ended
+ * campaign's own sheets (`CampaignSheets`); each scenario's games open their game log
+ * (`PlayedGameLog`), so the players can look back at how it went; once the campaign is over, the card says how it ended
  * (`CampaignOver`). Below them, a button opens the interlude due before the next scenario
  * (`InterludeDialog`), or a link continues the scenario in play, or a button sets the next one up
  * (`NextScenarioDialog`), and
@@ -62,6 +64,8 @@ export function CampaignScreen({
   const opened = useStore(store, (s) => s.campaign);
   const written = useStore(store, (s) => s.writtenResolution);
   const [correcting, setCorrecting] = useState(false);
+  const [reading, setReading] = useState<GameSummary>();
+  const stopReading = useCallback(() => setReading(undefined), []);
   const shown = opened?.campaignId === campaignId ? opened : undefined;
   const entry = shown && findCampaign(shown.log.definitionId);
   const name = shown && (entry ? t(entry.nameKey) : shown.title);
@@ -121,7 +125,8 @@ export function CampaignScreen({
           ))}
         </ol>
       </section>
-      <ScenarioList log={log} />
+      <ScenarioList log={log} games={games} onReadLog={setReading} />
+      {reading && <PlayedGameLog store={store} game={reading} onClose={stopReading} />}
       {entry && (
         <CampaignSheets
           log={log}
@@ -333,8 +338,20 @@ export function InvestigatorColumn({
   );
 }
 
-/** The napkin: the campaign's scenarios in order, the played ones ticked with their resolution. */
-function ScenarioList({ log }: { readonly log: CampaignLog }) {
+/**
+ * The napkin: the campaign's scenarios in order, the played ones ticked with their resolution.
+ * Beside a scenario, a log button for each of its games (`games`, oldest first, numbered when it
+ * was replayed) opens what happened in it (`onReadLog`).
+ */
+function ScenarioList({
+  log,
+  games,
+  onReadLog,
+}: {
+  readonly log: CampaignLog;
+  readonly games: readonly GameSummary[];
+  readonly onReadLog: (game: GameSummary) => void;
+}) {
   const { t } = useTranslation();
   return (
     <section id="campaign-scenarios" aria-labelledby="campaign-scenarios-title">
@@ -344,20 +361,85 @@ function ScenarioList({ log }: { readonly log: CampaignLog }) {
           // A replayed game doesn't tick the scenario off: it is played again.
           const played = log.playedScenarios.find((p) => p.scenarioId === id && !p.replayed);
           const scenario = findScenario(id);
+          const name = scenario ? t(scenario.nameKey) : id;
           const isNext = i === log.position && log.result === undefined;
+          const itsGames = games
+            .filter((game) => game.scenarioId === id)
+            .sort((a, b) => a.createdAt - b.createdAt);
           return (
             <li key={id} aria-current={isNext ? 'step' : undefined}>
               <label>
                 <input type="checkbox" checked={played !== undefined} readOnly disabled />
-                {scenario ? t(scenario.nameKey) : id}
+                {name}
               </label>
               {played && <span>{outcomeLabel(t, played)}</span>}
               {isNext && <span>{t('campaignLog.next')}</span>}
+              {itsGames.map((game, n) => (
+                <button
+                  key={game.gameId}
+                  type="button"
+                  data-icon="log"
+                  aria-haspopup="dialog"
+                  aria-label={
+                    itsGames.length === 1
+                      ? t('campaignLog.gameLog', { scenario: name })
+                      : t('campaignLog.gameLogNumbered', { scenario: name, n: n + 1 })
+                  }
+                  onClick={() => onReadLog(game)}
+                />
+              ))}
             </li>
           );
         })}
       </ol>
     </section>
+  );
+}
+
+/**
+ * The game log of one of the campaign's games (`game`), read from the store as it opens: the play
+ * screen's log page, only to read, as the game itself isn't open here.
+ */
+function PlayedGameLog({
+  store,
+  game,
+  onClose,
+}: {
+  store: StoreApi<AppState>;
+  game: GameSummary;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const [log, setLog] = useState<GameLogSource>();
+  useEffect(() => {
+    let current = true;
+    store
+      .getState()
+      .readGameLog(game.gameId)
+      .then((read) => {
+        if (!current) return;
+        if (read) setLog(read);
+        else {
+          console.warn(`The game log of ${game.gameId} could not be read.`);
+          onClose();
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn(`The game log of ${game.gameId} could not be read.`, error);
+        if (current) onClose();
+      });
+    return () => {
+      current = false;
+    };
+  }, [store, game.gameId, onClose]);
+  if (!log) return null;
+  const scenario = findScenario(game.scenarioId);
+  return (
+    <GameLogDialog
+      log={log}
+      scenario={scenario ? t(scenario.nameKey) : game.title}
+      onClose={onClose}
+    />
   );
 }
 

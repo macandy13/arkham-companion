@@ -359,6 +359,8 @@ export const appTexts = {
     setAside_other: 'Beiseitegelegt, {{count}} Karten',
     victoryDisplay_one: 'Siegpunktanzeige, {{count}} Siegpunkt',
     victoryDisplay_other: 'Siegpunktanzeige, {{count}} Siegpunkte',
+    victoryVengeance_one: '{{victory}}, {{count}} Rachepunkt',
+    victoryVengeance_other: '{{victory}}, {{count}} Rachepunkte',
     encounterDeckCount_one: 'Noch {{count}} Karte im Begegnungsdeck',
     encounterDeckCount_other: 'Noch {{count}} Karten im Begegnungsdeck',
     scenarioDeckCount_one: 'Noch {{count}} Karte im {{deck}}',
@@ -430,9 +432,13 @@ export const appTexts = {
     pile: '{{pile}} ({{count}})',
     victoryTotal_one: '{{pile}}: {{count}} Siegpunkt',
     victoryTotal_other: '{{pile}}: {{count}} Siegpunkte',
+    vengeanceTotal_one: '{{victory}}, {{count}} Rachepunkt',
+    vengeanceTotal_other: '{{victory}}, {{count}} Rachepunkte',
     clearedLocations: 'Orte ohne Hinweise',
     clearedLocationsNote:
       'Sie kommen am Ende des Szenarios in die Siegpunktanzeige und zählen schon mit.',
+    clearedVengeanceNote:
+      'Für das Schädel-Symbol und den Fluch von Yig zählt ihre Rache erst dann.',
     pickedAtRandom: 'Zufällig gewählt.',
     pickAtRandom: {
       enemy: 'Einen der {{count}} Gegner zufällig wählen',
@@ -503,6 +509,8 @@ export const appTexts = {
     attachPrompt: 'Tippe auf den Ort, an den {{card}} angelegt wird',
     victory_one: '{{count}} Siegpunkt',
     victory_other: '{{count}} Siegpunkte',
+    vengeance_one: '{{count}} Rachepunkt',
+    vengeance_other: '{{count}} Rachepunkte',
   },
   toast: { label: 'Nicht möglich', dismiss: 'OK' },
   moveAnyway: {
@@ -1763,6 +1771,8 @@ export const appTexts = {
     noResolution: 'keine Auflösung',
     resolution: 'A{{n}}',
     next: 'als Nächstes',
+    gameLog: '$t(terms.gameLog) von {{scenario}}',
+    gameLogNumbered: '$t(terms.gameLog) {{n}} von {{scenario}}',
     continue: '{{scenario}} fortsetzen',
     notes: 'Kampagnennotizen',
     tally: '{{text}}: {{count}}',

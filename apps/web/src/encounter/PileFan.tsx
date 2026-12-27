@@ -12,13 +12,15 @@ const FANNED_CARDS = 3;
  * in its own slot (the victory points earned, which cleared locations add to even while it is
  * empty). Without cards or a value, it is only the dashed outline of a card, and opens nothing,
  * as a dialog would only say it is empty; the victory display with points from cleared locations
- * alone still opens, on the list of those locations. A tap opens the encounter dialog on the pile
- * (`onOpen`).
+ * alone still opens, on the list of those locations. The victory display carries its vengeance
+ * points (The Forgotten Age) on a second disc at its other corner while it has any (`vengeance`).
+ * A tap opens the encounter dialog on the pile (`onOpen`).
  */
 export function PileFan({
   pile,
   cards,
   value,
+  vengeance = 0,
   label,
   onOpen,
 }: {
@@ -26,6 +28,8 @@ export function PileFan({
   pile: HeaderPileKind | 'secondDiscard';
   cards: readonly EncounterCardView[];
   value: number;
+  /** The victory display's vengeance points so far (`BoardView.vengeancePoints`); 0 shows none. */
+  vengeance?: number;
   label: string;
   onOpen: () => void;
 }) {
@@ -35,7 +39,7 @@ export function PileFan({
       type="button"
       aria-label={label}
       data-pile={pile}
-      disabled={cards.length === 0 && value === 0}
+      disabled={cards.length === 0 && value === 0 && vengeance === 0}
       onClick={onOpen}
     >
       {fanned.length > 0 && (
@@ -46,6 +50,11 @@ export function PileFan({
         </ul>
       )}
       {(fanned.length > 0 || value > 0) && <data value={value}>{value}</data>}
+      {vengeance > 0 && (
+        <data data-part="vengeance" value={vengeance}>
+          {vengeance}
+        </data>
+      )}
     </button>
   );
 }

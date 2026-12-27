@@ -316,6 +316,10 @@ p[data-offline]::before {
   mask-image: url('../screens/icons/delete.svg');
 }
 
+:is(a, button)[data-icon='log']::before {
+  mask-image: url('../screens/icons/log.svg');
+}
+
 :is(a, button)[data-icon='campaign-log']::before {
   mask-image: url('../screens/icons/book.svg');
 }
@@ -599,7 +603,8 @@ fieldset[data-choices] > div > [data-part='key']::before {
  * The line to write one's own words on: a reminder's, in the row's middle column, and the game
  * log's own entry (game_log.css).
  */
-:is(fieldset[data-choices], #board dialog[data-dialog='log'] > article > form) input[type='text'] {
+:is(fieldset[data-choices], :is(#board, #campaign-log) dialog[data-dialog='log'] > article > form)
+  input[type='text'] {
   width: 100%;
   min-height: var(--touch-target);
   padding: 0;

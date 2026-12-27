@@ -15,6 +15,21 @@ test('the log of a campaign just started', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Scenarios' })).toContainText('The Gathering');
 });
 
+test('the game log of The Gathering, read from the campaign log', async ({ page, pictureOf }) => {
+  const log = page.getByRole('dialog', { name: 'Game log' });
+  pictureOf(log);
+  // The log shows when each step was stored; a fixed clock keeps that time in the picture.
+  await page.clock.setFixedTime(new Date('2026-10-31T20:00:00Z'));
+  await startCampaign(page, 'Fake Seeker');
+
+  await page.goto('/#/');
+  await page.getByRole('button', { name: /^More for / }).click();
+  await page.getByRole('button', { name: 'Read the log' }).click();
+  await page.getByRole('button', { name: 'Game log of The Gathering' }).click();
+
+  await expect(log).toContainText('The scenario begins');
+});
+
 test('the resolution of a game its only investigator lost to horror', async ({
   page,
   isMobile,
