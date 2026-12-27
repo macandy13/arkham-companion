@@ -47,7 +47,8 @@ export function investigatorMoveEvents(
   const from = investigator.locationId;
   // Barricade FAQ: an engaged enemy that cannot move into the destination disengages and stays,
   // unless an encounter card forbids the investigator to disengage (Entombed), which wins over
-  // the player card (Rules Reference, "The Silver Rule"), so the enemy comes along.
+  // the player card (Rules Reference, "The Silver Rule"), so the enemy comes along. Against an
+  // encounter card's closure the lead should decide; not asked yet (#2726).
   const leftBehind: Event[] =
     from === undefined || isRestrictedFor(ctx, state, investigator.id, 'disengage', 'self')
       ? []

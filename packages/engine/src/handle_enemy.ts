@@ -92,7 +92,10 @@ function cardEngagement(ctx: EngineContext, state: GameState, cmd: EngageEnemy):
   return [{ type: 'EnemyEngaged', enemyId: enemy.id, investigatorId: investigator.id }];
 }
 
-/** `DisengageEnemy`: the enemy stays at the location of the investigator it was engaged with. */
+/**
+ * `DisengageEnemy`: the enemy stays at the location of the investigator it was engaged with; nothing
+ * while that investigator cannot disengage (`boundTo`).
+ */
 export function handleDisengageEnemy(
   ctx: EngineContext,
   state: GameState,
@@ -110,7 +113,8 @@ export function handleDisengageEnemy(
  * `to` must be a location; it need not be revealed or connected. An enemy already there stays as
  * it is, engaged or not: the effect has nothing to do, which is not a mistake worth refusing. Nor
  * is a location closed to it (`isClosedToEnemy`, Barricade): it stays where it is. With `toward`
- * it takes one step of its way there (`stepToward`).
+ * it takes one step of its way there (`stepToward`). An enemy engaged with an investigator who
+ * cannot disengage stays (`boundTo`).
  */
 export function handleMoveEnemy(ctx: EngineContext, state: GameState, cmd: MoveEnemy): Event[] {
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
@@ -271,7 +275,8 @@ function onTableEnemyOf(ctx: EngineContext, state: GameState, enemyId: InstanceI
 /**
  * `RetreatEnemy`: the elusive retreat. It disengages and exhausts, then steps away from the
  * investigators (`MoveEnemy`), so it engages nobody where it arrives; with no connecting location
- * open to it (`isClosedToEnemy`: Barricade, or an enemy that cannot move) it stays.
+ * open to it (`isClosedToEnemy`: Barricade, or an enemy that cannot move) it stays. Engaged with an
+ * investigator who cannot disengage (`boundTo`), it only exhausts.
  */
 export function handleRetreatEnemy(
   ctx: EngineContext,
