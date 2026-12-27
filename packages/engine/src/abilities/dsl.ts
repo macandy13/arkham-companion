@@ -1276,6 +1276,8 @@ export function eachInvestigator(
     | 'controlling'
     | 'threatenedBy'
     | 'maySpendClues'
+    | 'atLocationWith'
+    | 'others'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -2061,9 +2063,14 @@ export function forEachEnemy(filter: EachEnemyFilter, ability: Ability): Ability
  * "Each investigator must test [willpower] (4). Each investigator who fails takes 1 direct
  * horror": `ability`'s effects resolve once for each active investigator, naming them, written
  * `forEachInvestigator(whenAdvanced(skillTest('willpower', 4, { onFail: [takeHorror(1)] })))`.
+ * With `filter`, only for the investigators it names (`eachInvestigator`): `{ others: true,
+ * atLocationWith: { trait: ancient } }` is "each other investigator at an [[Ancient]] location".
  */
-export function forEachInvestigator(ability: Ability): Ability {
-  return { ...ability, forEach: eachInvestigator() };
+export function forEachInvestigator(
+  ability: Ability,
+  filter: Parameters<typeof eachInvestigator>[0] = {},
+): Ability {
+  return { ...ability, forEach: eachInvestigator(filter) };
 }
 
 /**

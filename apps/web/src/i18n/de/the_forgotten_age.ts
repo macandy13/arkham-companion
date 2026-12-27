@@ -41,6 +41,13 @@ export const theForgottenAgeTexts = {
         ally: 'Füge einer Verbündeten-Vorteilskarte, die du kontrollierst, 5 Schaden zu',
         direct: 'Erleide 1 direkten Schaden',
       },
+      arrowsFromTheTrees: {
+        prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
+        allies0: 'Keine: Erleide 1 Schaden',
+        allies1: '1 Verbündeter: Erleide 2 Schaden',
+        allies2: '2 Verbündete: Erleide 3 Schaden',
+        allies3: '3 Verbündete: Erleide 4 Schaden',
+      },
     },
     theUntamedWilds: {
       resolution: {

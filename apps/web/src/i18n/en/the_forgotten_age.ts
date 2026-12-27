@@ -36,6 +36,13 @@ export const theForgottenAgeTexts = {
         ally: 'Deal 5 damage to an Ally asset you control',
         direct: 'Take 1 direct damage',
       },
+      arrowsFromTheTrees: {
+        prompt: '{{card}}: how many Ally assets do you control?',
+        allies0: 'None: take 1 damage',
+        allies1: '1 Ally: take 2 damage',
+        allies2: '2 Allies: take 3 damage',
+        allies3: '3 Allies: take 4 damage',
+      },
     },
     theUntamedWilds: {
       resolution: {

@@ -1162,6 +1162,7 @@ function eachId(
             (each.threatenedBy === undefined ||
               isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
             (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
+            (!each.others || inv.id !== refs.windowInvestigator) &&
             (measuring === undefined ||
               inRange(
                 investigatorMeasure(ctx, state, inv, measuring.stat),
