@@ -854,12 +854,15 @@ export type TokenX =
  *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
  * - `counter`: the count of the scenario card's counter `name` (`GameState.counters`), 0 while
  *   the game keeps none ("X is the current depth level", The Depths of Yoth).
+ * - `vengeance`: the vengeance points in the victory display (`vengeanceInDisplay`): "+1
+ *   difficulty for each vengeance point in the victory display" (Curse of Yig).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
   | { kind: 'groupClues'; location?: CardCode }
-  | { kind: 'counter'; name: CounterName };
+  | { kind: 'counter'; name: CounterName }
+  | { kind: 'vengeance' };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):
