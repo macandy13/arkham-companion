@@ -301,6 +301,21 @@ export interface CardStats {
    */
   connectsAdjacent?: true;
   /**
+   * "Ignore all location connections. Instead, each location is connected to each location to its
+   * left and right" (The Doom of Eztli's act 2 back, Magic and Science): while the card is in play
+   * and not blank, neither the printed connections nor those the maps declare hold
+   * (`openConnections`), only those other cards make, such as `connectsInRow` on the same card.
+   */
+  ignoresConnections?: true;
+  /**
+   * "Each location is connected to each location to its left and right" (The Doom of Eztli's act 2
+   * back, once the locations lie in a straight line): while the card is in play and not blank,
+   * each location of a map is connected both ways to the nearest one on its left and on its right
+   * in the same layout row (`openConnections`), however far apart the players laid them; our
+   * reading, as the line would change nothing if every location reached every other one.
+   */
+  connectsInRow?: true;
+  /**
    * "Treat the attached location as if its printed text box were blank (except for Traits)"
    * (Primordial Gateway), "Treat Lodge Enforcer's location as …" (Lodge Enforcer): while the card is
    * in play, the location it is at or attached to (`locationOfCard`) has a blank text box

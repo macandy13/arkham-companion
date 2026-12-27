@@ -136,6 +136,21 @@ export function groupBy<T, K>(
 }
 
 /**
+ * Each item of `items` with the one after it, in order: `[a, b, c]` gives `[[a, b], [b, c]]`.
+ * Total: no pairs for fewer than two items.
+ */
+export function neighbourPairs<T>(items: readonly T[]): [T, T][] {
+  const pairs: [T, T][] = [];
+  // Boxed, so an item that is itself undefined still counts as one before the next.
+  let previous: { item: T } | undefined;
+  for (const item of items) {
+    if (previous) pairs.push([previous.item, item]);
+    previous = { item };
+  }
+  return pairs;
+}
+
+/**
  * `items` in the order their key (`keyOf`) has in `preferred`, those whose key it lacks after them
  * in their own order. Total: `items` as they are for an empty `preferred`.
  */
