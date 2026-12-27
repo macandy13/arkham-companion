@@ -272,25 +272,11 @@ describe('InvestigatorBar', () => {
     expect(card.getAttribute('data-picture')).toBe('shown');
   });
 
-  it('cuts the printed heart and brain from the card picture once it has loaded', async () => {
-    vi.stubGlobal(
-      'Image',
-      class {
-        naturalWidth = 419;
-        naturalHeight = 300;
-        onload: (() => void) | null = null;
-        set src(_url: string) {
-          queueMicrotask(() => this.onload?.());
-        }
-      },
-    );
+  it('holds the printed heart and brain without their number for the card pictures style', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
-        .withInvestigator(alder, {
-          locationId: study,
-          imageSrc: cardImagePath('/bundles/cards/alder.png'),
-        }),
+        .withInvestigator(alder, { locationId: study }),
     );
     render(
       <PlayingOn table={table}>
@@ -298,22 +284,12 @@ describe('InvestigatorBar', () => {
       </PlayingOn>,
     );
     const card = within(panel('alder')).getByRole('article');
-    const health = card.querySelector('[data-stat="health"]');
-    const sanity = card.querySelector('[data-stat="sanity"]');
-    const beforeLoading = health?.querySelector('[data-printed-art]');
 
-    await act(async () => {
-      fireEvent.load(card.querySelector('svg[data-face="investigator"] image') ?? card);
-      await Promise.resolve();
-    });
+    const heart = card.querySelector('[data-stat="health"] [data-printed-art]');
+    const brain = card.querySelector('[data-stat="sanity"] [data-printed-art]');
 
-    expect(beforeLoading).toBeNull();
-    expect(health?.querySelector('[data-printed-art] image')?.getAttribute('href')).toBe(
-      'https://arkhamdb.com/bundles/cards/alder.png',
-    );
-    expect(sanity?.querySelector('[data-printed-art] image')?.getAttribute('href')).toBe(
-      'https://arkhamdb.com/bundles/cards/alder.png',
-    );
+    expect(heart?.getAttribute('href')).toMatch(/printed_heart\.png$/);
+    expect(brain?.getAttribute('href')).toMatch(/printed_brain\.png$/);
   });
 
   describe('the line on their round', () => {

@@ -147,10 +147,8 @@
   --color-face-ornament: #c8c3a1;
   --color-face-plate: #ebe2ca;
   /* The paper of the skill plates printed on an investigator's card picture. */
-  --color-scan-plate: #ede4cf;
-  /* The inks of the heart and brain printed on an investigator's card picture, and their digits. */
-  --color-scan-heart: #cc3434;
-  --color-scan-brain: #274f80;
+  --color-scan-plate: #e4dcc3;
+  /* The digits printed on an investigator's heart and brain. */
   --color-scan-symbol-number: #fff;
   --color-face-plate-shade: #cbbd9c;
   --color-face-page: #fbf8ef;
@@ -712,11 +710,13 @@
    * from the value button's corner) and the half-size of the paper patch that covers it, which
    * stops short of the skill icon right of it, solid to its stop and fading beyond.
    */
-  --investigator-printed-value-x: 10;
-  --investigator-printed-value-y: 21;
-  --investigator-printed-value-cover-x: 12;
-  --investigator-printed-value-cover-y: 14;
+  --investigator-printed-value-x: 14;
+  --investigator-printed-value-y: 18.5;
+  --investigator-printed-value-cover-x: 8.5;
+  --investigator-printed-value-cover-y: 10;
   --investigator-printed-value-cover-solid: 85%;
+  /* The printed digits' size, which the book serif matches a little smaller than the drawing's. */
+  --investigator-printed-value-size: 21;
   --investigator-counters-y: 92;
   --investigator-clues-x: 256;
   --investigator-health-x: 298;
