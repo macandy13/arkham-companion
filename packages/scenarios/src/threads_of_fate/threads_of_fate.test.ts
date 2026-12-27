@@ -3,6 +3,7 @@ import {
   campaign,
   cardCode,
   cardDbWith,
+  cardsInZones,
   cardStats,
   emptyState,
   execute,
@@ -1107,6 +1108,9 @@ describe("Threads of Fate: Strange Occurrences, clearing Ichtaca's destinations"
 });
 
 describe('Threads of Fate act 2 backs drawing and searching the encounter deck', () => {
+  /** The cards in `zone`, top first. */
+  const idsIn = (game: GameState, zone: Zone) =>
+    cardsInZones(ctx, game, [zone], {}).map((card) => card.id);
   /** Harlan's Curse (safekeeping) with the other act decks `otherDecks` leaves, for `investigators`. */
   type HarlansCurseRow = {
     decks: string;
@@ -1152,7 +1156,7 @@ describe('Threads of Fate act 2 backs drawing and searching the encounter deck',
 
       expect(advanced.cards[cultist]?.zone).toEqual({ kind: 'encounterDiscard' });
       expect(advanced.pending).toMatchObject([
-        { id: 'revelation:01135#1', decider: { investigatorId: daisy } },
+        { id: `revelation:${huntingShadow}`, decider: { investigatorId: daisy } },
       ]);
     },
   );
@@ -1173,9 +1177,37 @@ describe('Threads of Fate act 2 backs drawing and searching the encounter deck',
     });
 
     expect(advanced.pending).toMatchObject([
-      { id: 'revelation:01135#1', decider: { investigatorId: roland } },
+      { id: `revelation:${huntingShadow}`, decider: { investigatorId: roland } },
     ]);
     expect(advanced.cards[cultist]?.zone).toEqual({ kind: 'encounterDeck' });
+  });
+
+  it('refills the encounter deck only once Roland has discarded its last card, the Brotherhood Cultist, and Daisy has found nothing to discard', () => {
+    const game = advanceActs(
+      startedWithActs([codes.strangeRelicsDestinations], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      1,
+      3,
+    );
+    const onlyTheCultistLeft = stateAfter(
+      ctx,
+      game,
+      ...idsIn(game, { kind: 'encounterDeck' })
+        .filter((card) => card !== cultist)
+        .map((cardId) => ({ type: 'MoveCard', cardId, to: { kind: 'encounterDiscard' } }) as const),
+    );
+
+    const { state: advanced, events } = execute(ctx, onlyTheCultistLeft, {
+      type: 'Advance',
+      deck: 'act',
+      number: 3,
+    });
+
+    expect(advanced.pending).toEqual([]);
+    expect(idsIn(advanced, { kind: 'encounterDiscard' })).toEqual([]);
+    expect(idsIn(advanced, { kind: 'encounterDeck' })).toContain(cultist);
+    expect(events.filter((event) => event.type === 'DeckShuffled')).toHaveLength(1);
   });
 
   it('shuffles the encounter discard pile, with a Brotherhood Cultist in it, into the deck before The Cave of Darkness (prey) discards', () => {
@@ -1271,6 +1303,17 @@ describe('Threads of Fate act 2 backs drawing and searching the encounter deck',
       investigators: 'Roland, Daisy and Wendy',
       withWendy: true,
       acolytes: 2,
+    },
+    {
+      decks: '2 act decks',
+      otherDecks: (game) =>
+        completeDeck(
+          stateAfter(ctx, game, { type: 'Resign', investigatorId: wendy, immediately: true }),
+          3,
+        ),
+      investigators: 'Roland and Daisy, Wendy having resigned,',
+      withWendy: true,
+      acolytes: 1,
     },
   ])(
     "spawns $acolytes Acolytes in the Curiositie Shoppe for $investigators as Harlan's Curse (safekeeping) advances with $decks in play",

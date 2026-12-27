@@ -229,18 +229,21 @@ export const ICHTACAS_DESTINATION = cardMark('ichtacasDestination');
 /**
  * "One at a time, in player order, each investigator discards the top card of the encounter deck.
  * Each investigator who discards a treachery card must draw that card": the card just discarded
- * is the top of the discard pile, drawn from there when it is a treachery.
+ * is the top of the discard pile, drawn from there when it is a treachery. A deck emptied on the
+ * way is refilled once all have discarded, not between them (FAQ on Smite the Wicked: not while an
+ * effect resolves).
  */
-const eachDiscardsAndDrawsATreachery = forEachInvestigator(
-  // Each investigator's discard is a step of its own, so a deck the one before emptied is refilled
-  // first (RR "Encounter Deck").
-  whenAdvanced(refillEncounterDeck(), discardEncounterTop(1), {
-    type: 'DrawCard',
-    investigatorId: you(),
-    from: encounterDiscard,
-    pick: { card: eachInZone(encounterDiscard, { top: 1, typeCode: 'treachery' }) },
-  }),
-);
+const eachDiscardsAndDrawsATreachery: readonly Ability[] = [
+  forEachInvestigator(
+    whenAdvanced(discardEncounterTop(1), {
+      type: 'DrawCard',
+      investigatorId: you(),
+      from: encounterDiscard,
+      pick: { card: eachInZone(encounterDiscard, { top: 1, typeCode: 'treachery' }) },
+    }),
+  ),
+  whenAdvanced(refillEncounterDeck()),
+];
 
 /**
  * "Discard cards from the top of the encounter deck until a [[Cultist]] enemy is discarded (2
@@ -257,6 +260,7 @@ function cultistsBecomePrey(count: 1 | 2) {
       spawnEnemyAt(thatCard(), onlyCopy(codes.blackCave)),
       remember(thatCard(), ICHTACAS_PREY),
     ),
+    refillEncounterDeck(),
   );
 }
 
@@ -683,7 +687,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
         remember(onlyCopy(codes.townHall), ICHTACAS_DESTINATION),
         connectedToOneAnother(THREADS_OF_FATE_MAP, codes.blackCave, codes.townHall),
       ),
-      eachDiscardsAndDrawsATreachery,
+      ...eachDiscardsAndDrawsATreachery,
     ],
   }),
   backedBy(
@@ -710,7 +714,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
         remember(onlyCopy(MIDNIGHT_MASKS_CODES.downtownFirstBank), ICHTACAS_DESTINATION),
         remember(onlyCopy(MIDNIGHT_MASKS_CODES.rivertown), ICHTACAS_DESTINATION),
       ),
-      eachDiscardsAndDrawsATreachery,
+      ...eachDiscardsAndDrawsATreachery,
     ],
   }),
   build.act({
