@@ -1,12 +1,12 @@
 {
-  "head": "b65abe40ba0e0ab90c4207314ded48149384091f",
+  "head": "709dc5ba73776b43a40e2c857f4b34a2491295b8",
   "behaviours": [
     {
       "texts": [
-        "Earlier",
-        "Move {{card}} one place nearer the top",
-        "Later",
-        "Move {{card}} one place nearer the bottom",
+        "Left",
+        "Move {{card}} left, one place nearer the top",
+        "Right",
+        "Move {{card}} right, one place nearer the bottom",
         "Where the {{count}} cards looked at go"
       ],
       "test": "game_screen.spec.ts › The encounter deck’s top two cards turned over on the Draw tab, the pile beside them",
