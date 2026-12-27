@@ -5063,6 +5063,45 @@ describe('each investigator with a card in their threat area', () => {
   });
 });
 
+describe('each other investigator at a location with a trait', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const ruins = instanceId('ruins');
+  const volley = instanceId('volley');
+  /** "Take 1 horror. Each other investigator at an [[Ancient]] location takes 1 horror too." */
+  const volleyCard = blankTreachery('volley', {
+    abilities: [
+      whenRevealed(takeHorror(1)),
+      forEachInvestigator(whenRevealed(takeHorror(1)), {
+        others: true,
+        atLocationWith: { trait: trait('Ancient') },
+      }),
+    ],
+  });
+
+  it('frightens alice once in the Ancient ruins, bob there too, and not carol in the plain hall', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(ruins, blankLocation('ruins', { traits: [trait('Ancient')] }), {
+          revealed: true,
+        })
+        .withCard(volley, volleyCard, encounterDeck)
+        .withInvestigator(alice, { locationId: ruins })
+        .withInvestigator(bob, { locationId: ruins })
+        .withInvestigator(carol, { locationId: hall })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(volley);
+    table.takeWounds(alice);
+    table.takeWounds(bob);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 1, carol: 0 });
+  });
+});
+
 describe('abilities after an enemy is defeated at their location', () => {
   const study = instanceId('study');
   const cellar = instanceId('cellar');

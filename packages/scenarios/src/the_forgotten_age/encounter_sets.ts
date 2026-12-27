@@ -9,6 +9,8 @@ import {
   enemyValueOf,
   gainSurge,
   ifThereAre,
+  forEachInvestigator,
+  type AbilityEffect,
   attachTo,
   cardCode,
   damageAsset,
@@ -117,6 +119,7 @@ export const FORGOTTEN_AGE_DECISIONS = {
   snakeBite: decisionId('theForgottenAge.snakeBite'),
   overgrowth: decisionId('theForgottenAge.overgrowth'),
   entombed: decisionId('theForgottenAge.entombed'),
+  arrowsFromTheTrees: decisionId('theForgottenAge.arrowsFromTheTrees'),
   lostInTime: decisionId('theForgottenAge.lostInTime'),
   aTearInTime: decisionId('theForgottenAge.aTearInTime'),
 } as const;
@@ -125,6 +128,23 @@ const choiceKey = 'scenario.theForgottenAge';
 
 /** Every [[Cultist]] enemy in play, for Shadowed's "If there are no [[Cultist]] enemies in play". */
 const cultistEnemies = eachInPlay({ typeCode: 'enemy', trait: trait('Cultist') });
+
+/**
+ * Arrows from the Trees' "Take 1 damage, plus 1 additional damage for each [[Ally]] asset you
+ * control": assets are player cards the app doesn't hold, so the investigator the window names
+ * says how many allies they control, from none to three; one with more takes the rest by hand.
+ */
+function arrowsFromTheTrees(): AbilityEffect {
+  return youMustEither(
+    FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees,
+    `${choiceKey}.arrowsFromTheTrees.prompt`,
+    [0, 1, 2, 3].map((allies) => ({
+      id: `allies${allies}`,
+      label: `${choiceKey}.arrowsFromTheTrees.allies${allies}`,
+      effects: [takeDamage(1 + allies)],
+    })),
+  );
+}
 
 const sets = FORGOTTEN_AGE_SETS;
 const codes = FORGOTTEN_AGE_CODES;
@@ -431,11 +451,13 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.guardiansOfTime,
     traits: ['Scheme'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(arrowsFromTheTrees()),
+      forEachInvestigator(whenRevealed(arrowsFromTheTrees()), {
+        others: true,
+        atLocationWith: { trait: trait('Ancient') },
+      }),
+    ],
   }),
   build.treachery({
     code: codes.creepingPoison,
