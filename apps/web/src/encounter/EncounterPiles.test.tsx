@@ -757,7 +757,7 @@ describe('ScenarioDeckPile', () => {
       },
     );
 
-    it('turns off every Explore for Alder and Brook while Overgrowth on the study forbids it', () => {
+    it('offers no Explore action and turns off Explore for Alder and Brook while Overgrowth on the study forbids it', () => {
       /** "You cannot explore at attached location." */
       const overgrowth = blankTreachery('Overgrowth', {
         restrictions: [{ cannot: 'explore', of: 'host' }],
@@ -777,7 +777,6 @@ describe('ScenarioDeckPile', () => {
           .map((button) => [button.textContent, (button as HTMLButtonElement).disabled]),
       ).toEqual([
         ['Explore for Alder', true],
-        ['Explore by a card effect for Alder', true],
         ['Explore for Brook', true],
       ]);
     });

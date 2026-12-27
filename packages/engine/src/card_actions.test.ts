@@ -1540,6 +1540,19 @@ describe('the agenda’s explore action', () => {
     ]);
   });
 
+  it('offers alice no explore action while a treachery attached to the camp forbids exploring there', () => {
+    /** "You cannot explore at attached location." */
+    const brush = blankTreachery('brush', { restrictions: [{ cannot: 'explore', of: 'host' }] });
+    const table = PlayTable.start(
+      aliceAtCampWithTheAgenda.withCard(instanceId('brush'), brush, {
+        kind: 'attachedTo',
+        hostId: camp,
+      }),
+    );
+
+    expect(table.board.cardActions(alice)).toEqual([]);
+  });
+
   it('provokes an attack of opportunity from the ghoul engaged with alice before she explores', () => {
     const { context, state } = aliceAtCampWithTheAgenda
       .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))

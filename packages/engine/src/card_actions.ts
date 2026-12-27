@@ -32,7 +32,7 @@ import { activeInvestigator, cluePaymentsAt, findInvestigator } from './investig
 import { currentCardIds, requireCard, theOnlyCopy } from './lookup';
 import { cluesHeldForObjective, objectiveLocations } from './abilities/objectives';
 import { CommandRejected } from './rejection';
-import { isRestrictedFor } from './restrictions';
+import { isRestricted, isRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { withinLimit, type UsageLimit } from './usage_limits';
 import { requireTurnOf } from './turns';
@@ -563,6 +563,7 @@ export function cardActionsOfferedTo(
       ({ designator, free, actions: actionCost, limit, cost, condition, effects }, action) => {
         const explores = exploredDeckOf(effects);
         return !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
+          !(explores !== undefined && cannotExploreHere(ctx, state, investigator)) &&
           actionWithinLimit(state, card, action, limit, investigator.id) &&
           canPay(ctx, state, investigator, cost) &&
           actionConditionHolds(ctx, state, investigator, card.id, condition)
@@ -585,6 +586,16 @@ export function cardActionsOfferedTo(
       },
     );
   });
+}
+
+/**
+ * Whether a card at `investigator`'s location forbids exploring there (Overgrowth): an Explore
+ * action is then not offered, as `Explore` would be refused (`handleExplore`).
+ */
+function cannotExploreHere(ctx: EngineContext, state: GameState, investigator: Investigator) {
+  const here =
+    investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
+  return here !== undefined && isRestricted(ctx, state, here, 'explore', investigator.id);
 }
 
 /**
