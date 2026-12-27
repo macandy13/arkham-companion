@@ -19,6 +19,7 @@ import {
   scenarioDeck,
   setAside,
   type GameState,
+  type InstanceId,
   type EngineContext,
 } from '@arkham/engine';
 import {
@@ -579,15 +580,22 @@ describe('Escape the Ruins, act 3', () => {
   const hall = instanceId('hall');
   const harbinger = instanceId('harbinger');
   const ghoul = instanceId('ghoul');
+  const undergroundRuins = instanceId('underground_ruins');
 
   /**
-   * Act 3 in play, alice in the hall with the Harbinger (evade 3) and a ghoul (evade 2) in the
-   * parlor, and a card worth `vengeance` vengeance points in the victory display.
+   * Act 3 in play, alice in the hall, the Harbinger (evade 3) and a ghoul (evade 2) in the parlor
+   * or, with `ghoulIn`, the ghoul in Underground Ruins (Vengeance 1, counted while an enemy is
+   * there), and a card worth `vengeance` vengeance points in the victory display.
    */
-  const withVengeance = (vengeance: number) =>
+  const withVengeance = (vengeance: number, ghoulIn: InstanceId = instanceId('parlor')) =>
     newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withLocation(instanceId('parlor'), blankLocation('parlor'), { revealed: true })
+      .withLocation(
+        undergroundRuins,
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.undergroundRuins),
+        { revealed: true },
+      )
       .withInvestigator(alice, { locationId: hall })
       .withAct(
         instanceId('escape_the_ruins'),
@@ -599,11 +607,15 @@ describe('Escape the Ruins, act 3', () => {
       })
       .withCard(ghoul, blankEnemy('ghoul', { evade: 2 }), {
         kind: 'atLocation',
-        locationId: instanceId('parlor'),
+        locationId: ghoulIn,
       })
-      .withCard(instanceId('serpent_in_display'), blankEnemy('serpent_in_display', { vengeance }), {
-        kind: 'victoryDisplay',
-      })
+      .withCard(
+        instanceId('card_worth_vengeance'),
+        blankEnemy('card_worth_vengeance', { vengeance }),
+        {
+          kind: 'victoryDisplay',
+        },
+      )
       .start();
 
   it.each([
@@ -618,4 +630,10 @@ describe('Escape the Ruins, act 3', () => {
       expect(effectiveValue(context, state, state.cards[ghoul]!, 'evade')).toBe(ghoulEvade);
     },
   );
+
+  it('gives the Harbinger evade 4 with 2 vengeance points in the victory display and the ghoul in Underground Ruins', () => {
+    const { context, state } = withVengeance(2, undergroundRuins);
+
+    expect(effectiveValue(context, state, state.cards[harbinger]!, 'evade')).toBe(4);
+  });
 });

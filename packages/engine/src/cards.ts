@@ -189,6 +189,13 @@ export interface CardStats {
    * adds X to Yig's Fury (`addVengeance`, counted like victory points by `vengeancePoints`).
    */
   vengeance?: number;
+  /**
+   * Only on locations with `vengeance`: "While there is an enemy in Underground Ruins, Underground
+   * Ruins is considered to be in the victory display (for the purposes of counting vengeance)".
+   * With an enemy there it counts its vengeance in play (`vengeanceInDisplay`) and at the
+   * scenario's end (`vengeancePoints`), clues or not; its victory points still need it cleared.
+   */
+  vengeanceWhileEnemyHere?: true;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */
