@@ -154,6 +154,7 @@ export const appTexts = {
     drawn: '{{investigator}} draws {{card}}',
     explored: '{{investigator}} explores and finds {{card}}',
     surge: '{{card}} gains surge',
+    drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
     locationsPickedAtRandom: 'Random locations: {{names}}',
@@ -670,6 +671,9 @@ export const appTexts = {
     enemyCannotBeEngaged: 'That enemy cannot be engaged now.',
     alreadyRevealed: 'That location is already revealed.',
     notEnoughClues: 'There are not enough clues there.',
+    restricted: 'A card’s effect doesn’t allow that.',
+    restrictedFor: 'A card’s effect doesn’t allow that.',
+    forbiddenBy: '{{card}} doesn’t allow that.',
   },
   about: {
     title: 'About',
@@ -1054,6 +1058,11 @@ export const appTexts = {
     toSetAside: 'Set aside',
     toCard: 'On {{card}}',
     toInvestigator: 'To {{investigator}}',
+  },
+  handOver: {
+    caption: 'Hand over',
+    to: 'Hand over to {{name}}',
+    ways: 'Who resolves {{card}} instead',
   },
   reminders: {
     open: 'Reminders',

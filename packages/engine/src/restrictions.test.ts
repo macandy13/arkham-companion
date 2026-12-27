@@ -70,7 +70,7 @@ describe('a location nobody may move into while it is unrevealed (the Parlor)', 
         to: parlor,
         ...command,
       }),
-    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor });
+    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor, cardId: parlor });
   });
 
   it('lets alice in once it is revealed', () => {
@@ -168,6 +168,7 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
       cannot: 'discover',
       what: 'clues',
       investigatorId: alice,
+      cardId: hunter,
     });
   });
 
@@ -217,6 +218,7 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
       cannot: 'spend',
       what: 'clues',
       investigatorId: alice,
+      cardId: hunter,
     });
   });
   it('lets bob pay both clues of a group cost when nobody names the payers', () => {
@@ -288,6 +290,7 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
       cannot: 'play',
       what: 'cards',
       investigatorId: alice,
+      cardId: instanceId('voices'),
     });
     expect(
       stateAfter(context, state, { type: 'PlayCard', investigatorId: bob }).investigators,
@@ -346,7 +349,13 @@ describe('a treachery whose investigator cannot move (Lost in the Wilds)', () =>
         to: parlor,
         ...command,
       }),
-    ).toEqual({ code: 'restrictedFor', cannot: 'move', what: 'self', investigatorId: alice });
+    ).toEqual({
+      code: 'restrictedFor',
+      cannot: 'move',
+      what: 'self',
+      investigatorId: alice,
+      cardId: instanceId('lost'),
+    });
   });
 
   it('moves alice to the parlor anyway when a card removes the hall', () => {
@@ -396,6 +405,7 @@ describe('a treachery whose investigator cannot move (Lost in the Wilds)', () =>
       cannot: 'explore',
       what: 'self',
       investigatorId: alice,
+      cardId: instanceId('lost'),
     });
   });
 
@@ -535,7 +545,13 @@ describe('a location whose investigators cannot take draw actions (the Guest Hal
         amount: 1,
         asAction: true,
       }),
-    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
+    ).toEqual({
+      code: 'restrictedFor',
+      cannot: 'draw',
+      what: 'actions',
+      investigatorId: alice,
+      cardId: guestHall,
+    });
     expect(
       investigatorOf(
         stateAfter(context, state, {
@@ -559,7 +575,13 @@ describe('a location whose investigators cannot take draw actions (the Guest Hal
         amount: 1,
         asAction: 'free',
       }),
-    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
+    ).toEqual({
+      code: 'restrictedFor',
+      cannot: 'draw',
+      what: 'actions',
+      investigatorId: alice,
+      cardId: guestHall,
+    });
   });
 
   it('leaves a card effect’s draw for alice to the players', () => {
@@ -778,7 +800,13 @@ describe('a treachery that keeps its investigator from damaging enemies with doo
         locationId: hall,
         amount: 1,
       }),
-    ).toEqual({ code: 'restrictedFor', cannot: 'discover', what: 'clues', investigatorId: alice });
+    ).toEqual({
+      code: 'restrictedFor',
+      cannot: 'discover',
+      what: 'clues',
+      investigatorId: alice,
+      cardId: instanceId('hex'),
+    });
   });
 
   it('leaves alice’s passed investigation in the hall without a clue while the cultist there has doom', () => {

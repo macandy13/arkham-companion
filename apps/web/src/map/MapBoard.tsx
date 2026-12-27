@@ -666,6 +666,7 @@ function MapDrawing({
       {bubbleEnemy && enemyBubble && (
         <EnemyBubble
           enemy={bubbleEnemy}
+          code={board.cardFace(bubbleEnemy.id).code}
           tokens={board.tokensOn(bubbleEnemy.id)}
           anchor={enemyBubble.anchor}
           onClose={() => setEnemyBubble(undefined)}

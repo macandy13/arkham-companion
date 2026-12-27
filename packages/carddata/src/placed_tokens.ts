@@ -1,3 +1,4 @@
+import { escapeRegExp, unique } from '@arkham/util';
 import { stripMarkup } from './markup';
 
 /**
@@ -36,6 +37,28 @@ export function placedTokensOf(text: string): TokenPlacement[] {
     if (token === undefined) return [];
     return [{ token, on: on.toLowerCase().startsWith('enem') ? 'enemy' : 'location' }];
   });
+}
+
+/**
+ * "Place 1 resource on it", "place 1 resource on Nathan Wick", "on him": the token, then the card
+ * named as "it", "him", "her", "this enemy" or by its own name (`{name}`, escaped by
+ * `selfPlacedTokensOf`). A reminder in brackets may stand before "on" ("(from the token pool)"),
+ * or the gap it leaves once `stripMarkup` drops an italic one.
+ */
+const PLACED_ON_SELF = String.raw`\b(clues?|doom|resources?|damage|horror)(?: tokens?)?\s+(?:\([^)]*\)\s+)?(?:on|onto) (?:it|him|her|this enemy|this card|{name})\b`;
+
+/**
+ * The kinds of token a card's own text places on the card itself, in the order it names them
+ * (Harbinger of Valusia's "Place 1 resource on it", Nathan Wick's "place 1 resource on Nathan
+ * Wick"), each once. Read from one card's text with that card's `name`, so "it" means that card,
+ * which `placedTokensOf` can't tell from the text alone: an enemy's bubble counts these from none.
+ */
+export function selfPlacedTokensOf(text: string, name: string): PlacedToken[] {
+  const pattern = new RegExp(PLACED_ON_SELF.replace('{name}', escapeRegExp(name)), 'gi');
+  const tokens = [...stripMarkup(text).matchAll(pattern)].flatMap(
+    ([, word = '']) => TOKEN_WORDS[word.toLowerCase()] ?? [],
+  );
+  return unique(tokens);
 }
 
 /** The token each word of `PLACED` names, singular or plural. */

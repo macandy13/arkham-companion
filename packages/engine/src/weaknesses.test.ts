@@ -4,6 +4,8 @@ import {
   blankEvent,
   blankLocation,
   blankTreachery,
+  boardView,
+  changeDrawer,
   encounterDeck,
   encounterDiscard,
   engagedWith,
@@ -191,6 +193,20 @@ describe('DrawWeakness', () => {
 
     expect(rejectionFrom(context, state, aliceDraws(blankEvent('event_weakness')))).toMatchObject({
       code: 'notAWeaknessToDraw',
+    });
+  });
+});
+
+describe('handing a drawn weakness over', () => {
+  it('lets nobody take over the lingering weakness alice drew: it is no encounter card yet', () => {
+    const { context, state } = aliceInHallBobInAttic(lingeringWeakness);
+
+    const asked = stateAfter(context, state, aliceDraws(lingeringWeakness));
+
+    expect(boardView(context, asked).decisions[0]?.drawerChoices).toBeUndefined();
+    expect(rejectionFrom(context, asked, changeDrawer(alicesWeakness, bob))).toEqual({
+      code: 'weaknessDraw',
+      cardId: alicesWeakness,
     });
   });
 });
