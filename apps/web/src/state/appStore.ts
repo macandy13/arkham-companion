@@ -219,6 +219,13 @@ export interface OpenGame {
    * without resolutions.
    */
   resolution?: PendingResolution;
+  /**
+   * The campaign whose log already holds the ended game's scenario (`writtenIn`): the game was
+   * played on after its resolution was written, here by undoing its end, and ended again. Nothing
+   * is left to write, so the screen sends the players to the log instead of leaving them at the
+   * board. Absent while the game goes on and while `resolution` waits to be written.
+   */
+  inLog?: CampaignId;
 }
 
 /** A notice of the last step (`OpenGame.notices`), by the `StepNotice` it is stored as. */
@@ -488,6 +495,22 @@ function startCampaignLog(start: CampaignStart, campaignId: CampaignId): Campaig
 }
 
 /**
+ * The campaign `campaignId` whose `log` has written the end of `state`, an ended game, already
+ * (`OpenGame.inLog`); `undefined` for a game that goes on, a standalone one, and one whose
+ * resolution is still to be written.
+ */
+function writtenIn(
+  state: GameState,
+  campaignId: CampaignId | undefined,
+  log: CampaignLog | undefined,
+): CampaignId | undefined {
+  if (state.meta.ended !== true || campaignId === undefined || log === undefined) return undefined;
+  // As `pendingResolution` tells it: the log played more than the game's copy of it from setup.
+  const written = log.playedScenarios.length > (state.campaign?.playedScenarios.length ?? 0);
+  return written ? campaignId : undefined;
+}
+
+/**
  * The resolution `state` proposes (`PendingResolution`), if it has ended and is not yet in the
  * campaign log: `log` is its campaign's log, absent for a standalone game. A log whose current
  * scenario is another one has written this game already, and so has one that played more
@@ -598,9 +621,23 @@ export function createAppStore(
           busy: unfinishedSteps > 0,
           canUndo: session?.canUndo ?? false,
           ...lastNotices(session),
-          resolution: session && pendingResolution(session.ctx, session.state, campaignLog),
+          ...openEnding(session),
         },
       });
+    }
+
+    /**
+     * What the end of `played` leaves to the players: its resolution to write, or, once that is in
+     * the campaign log, the log to go on from.
+     */
+    function openEnding(played: GameSession | undefined): Pick<OpenGame, 'resolution' | 'inLog'> {
+      // Both keys always, so an undo that takes the end back clears what the end had set.
+      if (!played) return { resolution: undefined, inLog: undefined };
+      const resolution = pendingResolution(played.ctx, played.state, campaignLog);
+      const inLog = resolution
+        ? undefined
+        : writtenIn(played.state, currentCampaignId, campaignLog);
+      return { resolution, inLog };
     }
 
     /** The notices of `played`'s last step, each left out when it has nothing to say. */
@@ -649,7 +686,7 @@ export function createAppStore(
           canUndo: played.canUndo,
           rejection,
           ...lastNotices(played),
-          resolution: pendingResolution(played.ctx, played.state, campaignLog),
+          ...openEnding(played),
         },
       });
     }

@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   blankAgenda,
+  blankEnemy,
   blankLocation,
   blankTreachery,
   byName,
+  engagedWith,
   fixed,
   instanceId,
   investigatorId,
@@ -16,6 +18,7 @@ import {
 import { initI18n } from '../i18n';
 import type { SkippedEffect } from '../state/gameSession';
 import type { DrawnCard } from '../encounter/drawnCards';
+import { PlayingOn } from '../state/gameActions.test_support';
 import { StepPages } from './StepPages';
 
 const study = instanceId('study');
@@ -40,24 +43,33 @@ const pagesFor = (
     busy = false,
     held = false,
     picking = false,
+    closesAfter = undefined as number | undefined,
   } = {},
 ) => (
-  <StepPages
-    board={table.board}
-    log={{ ctx: table.ctx, state: table.state, entries: [...table.entries], stepTimes: new Map() }}
-    reliance={reliance}
-    drawn={drawn}
-    skipped={skipped}
-    onPutIntoPlay={() => {}}
-    onDismissDrawn={onDismissDrawn}
-    onDismissTasks={onDismissTasks}
-    onUndo={onUndo}
-    canUndo={canUndo}
-    busy={busy}
-    held={held}
-    toldElsewhere={toldElsewhere}
-    picking={picking}
-  />
+  <PlayingOn table={table}>
+    <StepPages
+      board={table.board}
+      log={{
+        ctx: table.ctx,
+        state: table.state,
+        entries: [...table.entries],
+        stepTimes: new Map(),
+      }}
+      reliance={reliance}
+      drawn={drawn}
+      skipped={skipped}
+      onPutIntoPlay={() => {}}
+      onDismissDrawn={onDismissDrawn}
+      onDismissTasks={onDismissTasks}
+      onUndo={onUndo}
+      canUndo={canUndo}
+      busy={busy}
+      held={held}
+      toldElsewhere={toldElsewhere}
+      picking={picking}
+      closesAfter={closesAfter}
+    />
+  </PlayingOn>
 );
 
 /** The rows of what the app did on the page shown, as the players read them. */
@@ -330,6 +342,53 @@ describe('StepPages', () => {
     });
   });
 
+  describe('set to close by itself', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('closes the page of what the game did after the seconds set, as if Done', () => {
+      vi.useFakeTimers();
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { closesAfter: 10 }));
+      table.nextPhase();
+      rerender(pagesFor(table, { closesAfter: 10 }));
+      const before = screen.queryByRole('dialog', { name: 'What the game did' });
+
+      act(() => vi.advanceTimersByTime(10_000));
+
+      expect(before).not.toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('waits for Done when the pages ask the players to act at the table', () => {
+      vi.useFakeTimers();
+      const table = beforeUpkeep();
+      const rolandsDraw: SkippedEffect[] = [
+        { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
+      ];
+      const { rerender } = render(pagesFor(table, { closesAfter: 10 }));
+      table.nextPhase();
+      rerender(pagesFor(table, { closesAfter: 10, skipped: rolandsDraw }));
+
+      act(() => vi.advanceTimersByTime(30_000));
+
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+    });
+
+    it('waits for Done when set never to close', () => {
+      vi.useFakeTimers();
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      act(() => vi.advanceTimersByTime(60_000));
+
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+    });
+  });
+
   describe('with a card drawn and a job at the table in the same step', () => {
     /** The upkeep's step drew Crypt Chill for Roland Banks and leaves him his upkeep draw. */
     const crypt = instanceId('crypt_chill');
@@ -391,10 +450,13 @@ describe('StepPages', () => {
       const tasksPage = screen.getByRole('dialog', { name: 'At the table' });
       expect(tasksPage.querySelector('hgroup > p')?.textContent).toBe('Upkeep phase');
       fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-      const drawnPage = screen.getByRole('dialog', { name: 'Encounter cards drawn' });
+      const drawnPage = screen.getByRole('dialog', { name: 'Crypt Chill' });
+      expect(drawnPage.querySelector('hgroup > p')?.textContent).toMatch(
+        / · drawn for Roland Banks$/,
+      );
       expect(
-        within(drawnPage).getByText('Crypt Chill for Roland Banks: discard pile'),
-      ).toBeTruthy();
+        within(drawnPage).getByRole('checkbox', { name: /Crypt Chill: discard pile/ }),
+      ).toHaveProperty('checked', true);
       fireEvent.click(screen.getByRole('button', { name: 'Done' }));
 
       expect(onDismissDrawn).toHaveBeenCalledOnce();
@@ -415,7 +477,43 @@ describe('StepPages', () => {
       rerender(pagesFor(table, props));
 
       expect(whilePicking).toBeNull();
-      expect(screen.getByRole('dialog', { name: 'Encounter cards drawn' })).toBeTruthy();
+      expect(screen.getByRole('dialog', { name: 'Crypt Chill' })).toBeTruthy();
+    });
+
+    it('gives each card drawn a page of its own, in the order drawn', () => {
+      const ghoul = instanceId('ghoul');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withCard(crypt, blankTreachery('Crypt Chill'), { kind: 'encounterDiscard' })
+          .withCard(ghoul, blankEnemy('Ghoul Minion'), engagedWith(roland)),
+      );
+      const drawn: DrawnCard[] = [
+        {
+          card: table.board.encounterCard(crypt),
+          drawnFor: roland,
+          place: { kind: 'encounterDiscard' },
+        },
+        {
+          card: table.board.encounterCard(ghoul),
+          drawnFor: roland,
+          place: { kind: 'engaged', investigator: roland },
+        },
+      ];
+
+      render(pagesFor(table, { drawn }));
+      const first = screen.getByRole('dialog', { name: 'Crypt Chill' });
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      const second = screen.getByRole('dialog', { name: 'Ghoul Minion' });
+
+      expect(
+        within(first).getByRole('checkbox', { name: /Crypt Chill: discard pile/ }),
+      ).toHaveProperty('checked', true);
+      expect(
+        within(second).getByRole('checkbox', { name: /Ghoul Minion: engaged with Roland Banks/ }),
+      ).toHaveProperty('checked', true);
+      expect(screen.getByRole('list', { name: 'Page 2 of 2' })).toBeTruthy();
     });
 
     it('shows the jobs alone, without pips, when nothing else happened', () => {

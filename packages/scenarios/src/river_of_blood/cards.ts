@@ -301,6 +301,8 @@ export const riverOfBloodCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   ...childrenOfBloodCardDefs,
   ...smokeAndMirrorsCardDefs.filter(

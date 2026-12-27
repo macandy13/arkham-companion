@@ -4,12 +4,19 @@ import type { CardCode } from './card_code';
 import { CardCodeSchema, opt } from './raw_schema';
 import {
   attachesToLocation,
+  entersNextToAgenda,
   entersThreatArea,
+  entersVictoryDisplay,
   offersThreatArea,
   parseKeywords,
+  revelationDoom,
   revelationTests,
+  revelationWounds,
+  setsItselfAside,
   type Keyword,
+  type PrintedDoom,
   type PrintedTest,
+  type PrintedWounds,
 } from './keywords';
 
 /**
@@ -66,9 +73,20 @@ export interface CardDef {
    * text puts it into, any investigator's too (`offersThreatArea`), and a location it attaches to
    * (`attachesToLocation`).
    */
-  usualPlaces: { threatArea: boolean; location: boolean };
+  usualPlaces: {
+    threatArea: boolean;
+    location: boolean;
+    /** Only where the text puts it there (`entersNextToAgenda`, `entersVictoryDisplay`, `setsItselfAside`). */
+    nextToAgenda?: true;
+    victoryDisplay?: true;
+    setAside?: true;
+  };
   /** The skill tests its revelation asks for (`revelationTests`), which the by-hand page offers (`CardStats.revelationTests`). */
   revelationTests: PrintedTest[];
+  /** The damage and horror its revelation deals (`revelationWounds`), which the by-hand page offers (`CardStats.revelationWounds`). */
+  revelationWounds: PrintedWounds[];
+  /** The doom its revelation places on the agenda or your location (`revelationDoom`), which the by-hand page offers (`CardStats.revelationDoom`). */
+  revelationDoom: PrintedDoom[];
   imageSrc?: string;
   backImageSrc?: string;
 }
@@ -156,8 +174,16 @@ export function normaliseCard(raw: unknown): CardDef {
     doom: r.doom,
     keywords: parseKeywords(r.text, traits),
     entersThreatArea: entersThreatArea(r.text),
-    usualPlaces: { threatArea: offersThreatArea(r.text), location: attachesToLocation(r.text) },
+    usualPlaces: {
+      threatArea: offersThreatArea(r.text),
+      location: attachesToLocation(r.text),
+      ...(entersNextToAgenda(r.text) && { nextToAgenda: true }),
+      ...(entersVictoryDisplay(r.text) && { victoryDisplay: true }),
+      ...(setsItselfAside(r.text) && { setAside: true }),
+    },
     revelationTests: revelationTests(r.text),
+    revelationWounds: revelationWounds(r.text),
+    revelationDoom: revelationDoom(r.text),
     imageSrc: r.imagesrc,
     backImageSrc: r.backimagesrc,
   };

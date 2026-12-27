@@ -1,21 +1,22 @@
 /*
  * The step's dialog (StepPages, MO.1): the guide's page of the "At the table" dialog, one page per
  * moment of the step, with a row of pips over its kicker and Undo beside the brass Continue or
- * Done at its foot.
+ * Done at its foot. A card drawn has its page beside the card (MO.2, the card dialog's shell,
+ * `data-shell`), which sizes it.
  */
-#board dialog[data-dialog='step'] {
+#board dialog[data-dialog='step']:not([data-shell]) {
   width: var(--dialog-width-narrow);
 }
 
-#board dialog[data-dialog='step'] > form {
+#board :is(dialog[data-dialog='step'], dialog[data-dialog='step'] > article) > form {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
 
-/* Where the page stands among the step's pages: a dot per page, a card's outline for the drawn cards' page. */
-#board dialog[data-dialog='step'] > ol[data-part='pips'] {
+/* Where the page stands among the step's pages: a dot per page, a card's outline for each card drawn. */
+#board dialog[data-dialog='step'] ol[data-part='pips'] {
   display: flex;
   justify-content: center;
   gap: var(--space-1);
@@ -24,23 +25,23 @@
   list-style: none;
 }
 
-#board dialog[data-dialog='step'] > ol[data-part='pips'] > li {
+#board dialog[data-dialog='step'] ol[data-part='pips'] > li {
   width: var(--step-dot-size);
   height: var(--step-dot-size);
   border: var(--border-width) solid var(--color-ink-muted);
   border-radius: var(--radius-round);
 }
 
-#board dialog[data-dialog='step'] > ol[data-part='pips'] > li[data-pip='card'] {
+#board dialog[data-dialog='step'] ol[data-part='pips'] > li[data-pip='card'] {
   height: var(--step-pip-card-height);
   border-radius: var(--tick-box-radius);
 }
 
-#board dialog[data-dialog='step'] > ol[data-part='pips'] > li[data-seen] {
+#board dialog[data-dialog='step'] ol[data-part='pips'] > li[data-seen] {
   background: var(--color-ink-muted);
 }
 
-#board dialog[data-dialog='step'] > ol[data-part='pips'] > li[aria-current] {
+#board dialog[data-dialog='step'] ol[data-part='pips'] > li[aria-current] {
   border-color: var(--color-brass-deep);
   background: var(--color-brass-deep);
 }
@@ -52,11 +53,41 @@
   font-size: var(--font-size-note);
 }
 
-/* The cards drawn: plain lines, each opening the places it can go. */
-#board dialog[data-dialog='step'] ul[data-part='drawn'] {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/*
+ * The countdown while pages that only tell what the game did close by themselves (MO.6,
+ * `Settings.pagesClose`): a brass line along the page's foot that drains over the time set, a
+ * still line for reduced motion.
+ */
+#board dialog[data-dialog='step'][data-closes-after] {
+  position: relative;
+}
+
+#board dialog[data-dialog='step'][data-closes-after]::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--radius) 0;
+  block-size: var(--step-pages-countdown-height);
+  background: var(--color-brass-deep);
+  transform-origin: left;
+}
+
+/* One rule per time `closingSeconds` offers, as `data-closes-after` names it in seconds. */
+@media (prefers-reduced-motion: no-preference) {
+  #board dialog[data-dialog='step'][data-closes-after='10']::after {
+    animation: step-pages-countdown var(--step-pages-closes-short) linear forwards;
+  }
+
+  #board dialog[data-dialog='step'][data-closes-after='30']::after {
+    animation: step-pages-countdown var(--step-pages-closes-long) linear forwards;
+  }
+}
+
+@keyframes step-pages-countdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
 }

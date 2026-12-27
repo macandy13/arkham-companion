@@ -158,4 +158,14 @@ describe('SettingsScreen', () => {
 
     expect(loadSettings().screen).toBe('deviceTimeout');
   });
+
+  it('waits for Done by default and saves closing what the game did after 10 seconds', () => {
+    renderSettings();
+    const closing = screen.getByRole('group', { name: 'What the game did closes by itself' });
+    expect(within(closing).getByRole('radio', { name: 'Never' })).toHaveProperty('checked', true);
+
+    fireEvent.click(within(closing).getByRole('radio', { name: 'After 10 s' }));
+
+    expect(loadSettings().pagesClose).toBe('after10');
+  });
 });

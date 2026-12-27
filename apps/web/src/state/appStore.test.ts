@@ -630,6 +630,32 @@ describe('appStore', () => {
         expect(store.getState().current?.resolution).toBeUndefined();
       });
 
+      it('sends the players to the log when the game ends again after its resolution was written', async () => {
+        const store = createAppStore(new IndexedDbStore('appstore-resolution-in-log-test'));
+        await store.getState().startCampaign(campaignStart);
+        const campaignId = store.getState().campaigns[0]!.campaignId;
+        await driveInsane(store, alderId);
+        await store.getState().writeResolution(noResolution, []);
+        await store.getState().actions.undo();
+        const afterUndo = store.getState().current?.inLog;
+
+        await driveInsane(store, alderId);
+
+        expect(afterUndo).toBeUndefined();
+        expect(store.getState().current?.resolution).toBeUndefined();
+        expect(store.getState().current?.inLog).toBe(campaignId);
+      });
+
+      it('sends no one to the log while the resolution waits to be written', async () => {
+        const store = createAppStore(new IndexedDbStore('appstore-resolution-not-in-log-test'));
+        await store.getState().startCampaign(campaignStart);
+
+        await driveInsane(store, alderId);
+
+        expect(store.getState().current?.resolution).toBeDefined();
+        expect(store.getState().current?.inLog).toBeUndefined();
+      });
+
       it('proposes the resolution again when the ended game is reopened before it is written', async () => {
         const store = createAppStore(new IndexedDbStore('appstore-resolution-reopen-test'));
         const gameId = (await store.getState().startCampaign(campaignStart))!;

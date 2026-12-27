@@ -4,6 +4,7 @@ import {
   beforeFourthMythosExport,
   houseOpenedExport,
   mythosDrawnExport,
+  twoGhoulsOnTopExport,
   resumeImportedGame,
   wagesOfSinStartedExport,
 } from './fixtures/saved_games';
@@ -241,6 +242,42 @@ test('see what the mythos phase did once the question it raises is answered', as
         .getByRole('dialog', { name: 'What the game did' })
         .getByRole('checkbox', { name: /1 doom on What's Going On\?!/ }),
     ).toBeChecked();
+  });
+});
+
+// Journey: the mythos phase of a two-player game draws a ghoul for each investigator and spawns both
+// engaged without a question; after the doom it placed, each card has a page of its own, beside the
+// card, naming whom it was drawn for, the last one with Done.
+test('read each card the mythos phase drew on its own page', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('dialog', { name: 'Ravenous Ghoul' }));
+  await test.step('Resume a two-player game in the upkeep and go on to the mythos phase', async () => {
+    await resumeImportedGame(page, 'Two ghouls', twoGhoulsOnTopExport('Two ghouls'));
+    await page.getByRole('button', { name: 'Next' }).click();
+  });
+
+  await test.step('The first page tells the doom; Continue turns to the Ghoul Minion', async () => {
+    const changes = page.getByRole('dialog', { name: 'What the game did' });
+    await expect(changes.getByRole('list', { name: 'Page 1 of 3' })).toBeVisible();
+    await changes.getByRole('button', { name: 'Continue' }).click();
+  });
+
+  await test.step('The Ghoul Minion was drawn for Roland Banks and spawned engaged with him', async () => {
+    const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
+    await expect(minion).toContainText('drawn for Roland Banks');
+    await expect(
+      minion.getByRole('checkbox', { name: /Ghoul Minion: engaged with Roland Banks/ }),
+    ).toBeChecked();
+    await minion.getByRole('button', { name: 'Continue' }).click();
+  });
+
+  await test.step('The Ravenous Ghoul, drawn for Daisy Walker, is the last page', async () => {
+    const ravenous = page.getByRole('dialog', { name: 'Ravenous Ghoul' });
+    await expect(ravenous).toContainText('drawn for Daisy Walker');
+    await expect(
+      ravenous.getByRole('checkbox', { name: /Ravenous Ghoul: engaged with Daisy Walker/ }),
+    ).toBeChecked();
+    await expect(ravenous.getByRole('list', { name: 'Page 3 of 3' })).toBeVisible();
+    await expect(ravenous.getByRole('button', { name: 'Done' })).toBeVisible();
   });
 });
 

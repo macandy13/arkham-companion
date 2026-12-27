@@ -344,7 +344,7 @@ export const appTexts = {
     reference: 'Chaosmarker',
     referenceSide: { easyStandard: 'Leicht / Standard', hardExpert: 'Schwer / Experte' },
     victory: 'Sieg',
-    pool: 'Vorrat',
+    pool: 'Marker',
     poolDoom: 'Verderben aus dem Vorrat',
     poolClue: 'Hinweis aus dem Vorrat',
     poolDamage: 'Schaden aus dem Vorrat',
@@ -394,14 +394,11 @@ export const appTexts = {
     exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
-    drawnLabel: 'Gezogene Begegnungskarten',
     move: {
-      label: '{{card}} platzieren',
       spawn: 'Erscheinen lassen',
       putIntoPlay: 'Ins Spiel bringen',
     },
     went: '{{card}}: {{place}}',
-    wentFor: '{{card}} für {{name}}: {{place}}',
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
@@ -448,7 +445,16 @@ export const appTexts = {
       search: 'Suche',
       shuffle: 'Mischen',
       pile: 'Stapel',
+      lookedAt: 'Angesehen',
+      onTop: 'Oben',
     },
+    turnOver_one: 'Nächste Karte aufdecken, noch {{count}} Karte',
+    turnOver_other: 'Nächste Karte aufdecken, noch {{count}} Karten',
+    cardsLeft_one: 'Noch {{count}} Karte',
+    cardsLeft_other: 'Noch {{count}} Karten',
+    lookedAtOnTop_one: 'Die angesehene Karte oben auf dem Deck lassen',
+    lookedAtOnTop_other:
+      'Die {{count}} angesehenen Karten in dieser Reihenfolge oben auf dem Deck lassen',
     views: 'Ansichten des Decks',
     tab: { draw: 'Ziehen', search: 'Durchsuchen · {{count}}', discard: 'Ablagestapel · {{count}}' },
     shuffleDeck: 'Deck mischen',
@@ -549,6 +555,7 @@ export const appTexts = {
   },
   stepPages: {
     position: 'Seite {{page}} von {{of}}',
+    drawnFor: '{{phase}} · gezogen für {{name}}',
     continue: 'Weiter',
     done: 'Fertig',
     doneByTheApp: 'Von der App erledigt',
@@ -1126,6 +1133,9 @@ export const appTexts = {
     discardCaption: 'Ablegen',
     threatAreaCaption: 'Bedrohung',
     locationCaption: 'Anlegen',
+    nextToAgendaCaption: 'Zur Agenda',
+    victoryDisplayCaption: 'Siegpunkte',
+    setAsideCaption: 'Beiseite',
     ways: '{{card}} legen nach …',
     discard: '{{card}} ablegen',
     deck: {
@@ -1412,6 +1422,10 @@ export const appTexts = {
     reliance: 'Hilfen',
     relianceNote:
       'Neue Spiele und Kampagnen beginnen damit. Der Spielverlauf eines Spiels ändert es nur für dieses Spiel.',
+    pagesClose: 'Was das Spiel tat, schließt von selbst',
+    pageClosings: { never: 'Nie', after10: 'Nach 10 s', after30: 'Nach 30 s' },
+    pagesCloseNote:
+      'Eine Seite, die nur erzählt, was das Spiel tat, schließt nach dieser Zeit von selbst. Aufgaben am Tisch und gezogene Karten warten immer auf Fertig.',
     chaosDrawNote:
       'Mit eurem eigenen Beutel zeigt die Fertigkeitsprobe keinen Ziehen-Knopf, nur euren Wert für den Marker, den ihr zieht.',
     tokenSet: 'Markerset',
@@ -1542,6 +1556,15 @@ export const appTexts = {
     reminderAgain: 'Beim nächsten Mal wieder fragen',
     reminderRemove: 'Erinnerung entfernen',
     reminderDiscard: 'Karte abwerfen',
+    woundsDamage: '{{count}} Schaden',
+    woundsHorror: '{{count}} Horror',
+    woundsDirectDamage: '{{count}} direkten Schaden',
+    woundsDirectHorror: '{{count}} direkten Horror',
+    woundsBoth: '{{damage}} und {{horror}}',
+    woundsBothCaption: '{{damage}} + {{horror}}',
+    woundsName: '{{investigator}} nimmt {{wounds}}',
+    doomCaption: '{{count}} Verderben',
+    doomName: '{{count}} Verderben auf {{target}} legen',
     byHandHint: 'Die App führt diese Karte nicht aus.',
     agendaReverseSide: 'Die Agenda {{card}} rückt vor',
     actReverseSide: 'Der Akt {{card}} rückt vor',
@@ -1626,6 +1649,10 @@ export const appTexts = {
     begin: 'Zwischenspiel {{name}} lesen',
   },
   resolution: {
+    inLog: {
+      text: 'Die Auflösung dieses Szenarios steht schon im Kampagnenlogbuch, geschrieben, bevor das Spiel weiterging. Mach im Logbuch weiter.',
+      open: 'Kampagnenlogbuch öffnen',
+    },
     written: {
       label: 'Ins Logbuch geschrieben',
       text: {
