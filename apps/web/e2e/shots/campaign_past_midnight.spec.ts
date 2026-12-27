@@ -1,11 +1,12 @@
-import { expect, test } from '../fixtures/test';
+import { expect, SAME_ON_A_PHONE, test } from '../fixtures/test';
 import { openStoredCampaign, pastMidnightEvents, rolandBanks } from '../fixtures/saved_campaigns';
 
 // The Devourer Below after The Midnight Masks ended past midnight (coding guidelines §3): the
 // setup preview names the discard the players do by hand, and the game asks for it at the table
 // as it starts, after the opening hands.
 
-test('the by-hand discard of a game set up past midnight', async ({ page }) => {
+test('the by-hand discard of a game set up past midnight', async ({ page, isMobile }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await openStoredCampaign(page, 'Zealot – past midnight', (id) =>
     pastMidnightEvents(id, [rolandBanks]),
   );

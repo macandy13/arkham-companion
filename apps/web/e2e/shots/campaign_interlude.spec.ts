@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures/test';
+import { expect, SAME_ON_A_PHONE, test } from '../fixtures/test';
 import {
   fakeSeeker,
   interludeDueEvents,
@@ -9,7 +9,8 @@ import {
 // The interlude dialog of the E2E build's test campaign, after The Gathering (coding
 // guidelines §3): no campaign the app plays has an interlude yet.
 
-test('the decision of an interlude', async ({ page }) => {
+test('the decision of an interlude', async ({ page, isMobile }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await openStoredCampaign(page, 'Interlude – Roland and Fake Seeker', (id) =>
     interludeDueEvents(id, [rolandBanks, fakeSeeker]),
   );
