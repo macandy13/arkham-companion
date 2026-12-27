@@ -261,7 +261,7 @@ describe('effectiveValue with an enemy modifier only while at a location without
 
   it('gives the ghoul (fight 3) at the unrevealed hall fight 4: a location not yet revealed has no clues on it', () => {
     const { context, state } = newGame()
-      .withLocation(hall, blankLocation('hall', { cluesPerInvestigator: 2 }))
+      .withLocation(hall, blankLocation('hall', { clues: { fixed: 0, perInvestigator: 2 } }))
       .withInvestigator(alice, { locationId: hall })
       .withAgenda(instanceId('clueless_hunt'), cluelessHuntCard)
       .withCard(ghoul, ghoulCard, atLocation(hall))
