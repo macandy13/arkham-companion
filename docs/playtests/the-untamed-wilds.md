@@ -60,7 +60,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] A Pit Viper or Boa Constrictor defeated goes to the victory display (vengeance, no victory).
 - [ ] The Eztli Guardian's spawn ("any empty location, Ancient if able") and its attacks on connecting locations are done by hand.
-- [ ] Each treachery of the scenario waits on the "do this by hand" page; Creeping Poison surges, Low on Supplies is perilous.
+- [ ] Low on Supplies (perilous) asks its drawer to pick: each investigator loses 2 resources, takes 1 damage, or discards an asset by hand.
+- [ ] Each other treachery of the scenario waits on the "do this by hand" page; Creeping Poison surges.
 
 **The end**
 

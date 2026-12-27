@@ -43,7 +43,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Enemies and treacheries**
 
 - [ ] The Harbinger of Valusia's resources and vanishing are done by hand.
-- [ ] Ancestral Fear: discarded by hand for its doom option, it stays in the discard pile; otherwise it goes to the victory display.
+- [ ] Ancestral Fear asks its drawer: 1 doom on their location and the card to the discard pile, or the card to the victory display; then it surges.
+- [ ] Burial Pit, put into play by exploring, asks its explorer once they stand in it: draw 2 encounter cards, draw 1 and place 1 doom on it, or place 2 doom on it.
 - [ ] Underground Ruins counts for vengeance while an enemy is there: add it to Yig's Fury by hand.
 
 **The end**
