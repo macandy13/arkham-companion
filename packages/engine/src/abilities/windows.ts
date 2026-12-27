@@ -310,7 +310,7 @@ export function windowsOpenedBy(
         subjectId: locationId,
         investigatorId,
       } as const;
-      return openFor(ctx, state, discovered, 'self');
+      return openFor(ctx, state, discovered, 'self', 'currentActOrAgenda');
     }
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId, revealed, margin } = event;
@@ -368,12 +368,21 @@ export function windowsOpenedBy(
         ...movedToLocation(ctx, state, event),
       ];
     case 'CurrentCardChanged': {
+      const current =
+        event.cardId === undefined
+          ? []
+          : openFor(
+              ctx,
+              state,
+              { window: { on: 'becameCurrent' }, subjectId: event.cardId },
+              'self',
+            );
       // The doom gathers on Azathoth as the last agenda goes on: its "10 or more doom" is checked
       // then, not only at the next doom placed.
       const gatheredOn = event.deck === 'agenda' ? doomGatheredOn(ctx, state) : undefined;
-      if (gatheredOn === undefined) return [];
+      if (gatheredOn === undefined) return current;
       const window = { on: 'tokensPlaced', token: 'doom' } as const;
-      return openFor(ctx, state, { window, subjectId: gatheredOn.id }, 'self');
+      return [...current, ...openFor(ctx, state, { window, subjectId: gatheredOn.id }, 'self')];
     }
     case 'TokensChanged': {
       if (event.delta <= 0) return [];

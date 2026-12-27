@@ -118,9 +118,16 @@ export type WindowEvent =
   | { on: 'evaded'; successful?: true }
   /**
    * "After you discover clues at [this location]": opened by
-   * `CluesDiscovered` for the location, naming the investigator.
+   * `CluesDiscovered` for the location, naming the investigator. The current agenda and act hear it
+   * too (`of: 'currentActOrAgenda'`), for an objective on the clues left on locations.
    */
   | { on: 'cluesDiscovered' }
+  /**
+   * An agenda or act became the current card of its deck (`CurrentCardChanged`), opened for that
+   * card: an "If …, advance" objective that may hold already as its card turns up (Strange
+   * Occurrences: "If there are no clues remaining on each of 'Ichtaca's destinations', advance").
+   */
+  | { on: 'becameCurrent' }
   /**
    * "After you enter [this location]": an investigator moved into the
    * location (`InvestigatorMoved`), naming them. When the move turned it
@@ -374,6 +381,11 @@ export type EachInPlayRef = {
   investigators?: StatRange;
   holding?: { token: TokenKind } & StatRange;
   beneathIt?: StatRange;
+  /**
+   * Only revealed (face-up) cards, or with `false` only unrevealed ones: "no clues remaining on each
+   * of 'Ichtaca's destinations'" isn't met by an unrevealed one, which has yet to get its clues.
+   */
+  revealed?: boolean;
 } & CardFilter;
 
 /**

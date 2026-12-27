@@ -18,6 +18,7 @@ import {
   thatCard,
   victoryDisplay,
   type Ability,
+  type AbilityCondition,
   type AbilityEffect,
   type Templated,
   type Zone,
@@ -218,6 +219,9 @@ export const ICHTACAS_PREY = cardMark('ichtacasPrey');
  */
 export const ICHTACAS_DESTINATION = cardMark('ichtacasDestination');
 
+/** "Advance" on an act of Ichtaca's deck, the third (`furtherActDecks`): it advances its own deck. */
+const advanceIchtacasDeck: AbilityEffect = { type: 'Advance', deck: 'act', number: 3 };
+
 /**
  * "If each of 'Ichtaca's prey' is no longer in play, advance" (The Brotherhood Is Revealed): checked
  * as one of the prey is defeated, the way a prey leaves play.
@@ -225,9 +229,34 @@ export const ICHTACAS_DESTINATION = cardMark('ichtacasDestination');
 const preyGone: Ability = {
   window: { on: 'defeated', of: 'currentActOrAgenda', filter: { marked: ICHTACAS_PREY } },
   condition: thereAre(eachInPlay({ marked: ICHTACAS_PREY }), { max: 0 }),
-  // Ichtaca's act deck is the third (`furtherActDecks`): "advance" advances the card's own deck.
-  effects: [{ type: 'Advance', deck: 'act', number: 3 }],
+  effects: [advanceIchtacasDeck],
 };
+
+/**
+ * "Objective – If there are no clues remaining on each of 'Ichtaca's destinations', advance"
+ * (Strange Occurrences): checked as the act turns up, as the destinations may be clear already,
+ * and after each clue discovered. Each destination must be revealed and hold no clue: an
+ * unrevealed one (Downtown, which nobody may have entered yet) has yet to get its clues, and at least
+ * one destination must have been remembered.
+ */
+const destinationsClear: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    thereAre(eachInPlay({ marked: ICHTACAS_DESTINATION }), { min: 1 }),
+    thereAre(eachInPlay({ marked: ICHTACAS_DESTINATION, revealed: false }), { max: 0 }),
+    thereAre(eachInPlay({ marked: ICHTACAS_DESTINATION, holding: { token: 'clue', min: 1 } }), {
+      max: 0,
+    }),
+  ],
+};
+const destinationsCleared: readonly Ability[] = [
+  { window: { on: 'becameCurrent' }, condition: destinationsClear, effects: [advanceIchtacasDeck] },
+  {
+    window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+    condition: destinationsClear,
+    effects: [advanceIchtacasDeck],
+  },
+];
 
 /**
  * "Search <zones> for a <name> and spawn it in the location farthest from all investigators. Heal
@@ -319,11 +348,12 @@ function backedBy(act: CardStats, back: string): CardStats {
  * Hunting Nightgaunt farthest from all investigators with the Relic or Alejandro on it,
  * remembering Maria DeSilva as Ichtaca's prey or the Town Hall, Downtown and Rivertown as her
  * destinations (`ICHTACAS_PREY`, `ICHTACAS_DESTINATION`), The Brotherhood Is Revealed advancing
- * once its last prey is defeated, the last act 3 of all leading to Resolution 1. The three act decks run side by side
+ * once its last prey is defeated, Strange Occurrences once each destination is revealed and
+ * cleared of clues, the last act 3 of all leading to Resolution 1. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
  * 2s' and the act 3s' reverse sides (Acolytes searched for, encounter cards discarded and drawn,
  * the Cultists of The Cave of Darkness remembered as prey, a Hunting Nightgaunt already in play
- * moved instead of one spawned, Ichtaca taken control of), Strange Occurrences' objective and surge, the objectives of the acts that advance with clues on a Bystander or a card
+ * moved instead of one spawned, Ichtaca taken control of), Strange Occurrences' surge, the objectives of the acts that advance with clues on a Bystander or a card
  * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
  * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the
  * cursed Harlan's Forced ability, and the shroud and health the stage 3 acts add.
@@ -610,7 +640,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.strangeOccurrences,
     name: 'Strange Occurrences',
     stage: 3,
-    abilities: [lastActOfAll],
+    abilities: [...destinationsCleared, lastActOfAll],
   }),
   build.act({
     code: codes.theBrotherhoodIsRevealed,

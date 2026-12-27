@@ -13,6 +13,8 @@ import {
   type CampaignInvestigator,
   type CardCode,
   type GameState,
+  type InstanceId,
+  type InvestigatorId,
   type GridCell,
   type ScenarioContext,
   type CampaignLog,
@@ -1019,6 +1021,65 @@ describe("Threads of Fate: Ichtaca's prey and destinations", () => {
       expect(marked).toEqual(destinations);
     },
   );
+});
+
+describe("Threads of Fate: Strange Occurrences, clearing Ichtaca's destinations", () => {
+  const downtown = instanceId(`${arkham.downtownFirstBank}#1`);
+  const rivertown = instanceId(`${arkham.rivertown}#1`);
+  /** Strange Relics (destinations) in Ichtaca's deck, Roland and Daisy in Rivertown. */
+  const destinationsGame = () =>
+    startedWithActs([codes.strangeRelicsDestinations], {
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+    });
+  /** `investigator` discovers every clue on `location`, where they are. */
+  const discoverEveryClue = (game: GameState, investigator: InvestigatorId, location: InstanceId) =>
+    stateAfter(ctx, game, {
+      type: 'DiscoverClues',
+      investigatorId: investigator,
+      locationId: location,
+      amount: game.cards[location]?.tokens.clue ?? 0,
+    });
+  /** Daisy moves straight to Downtown from Rivertown, revealing it, and discovers its clues; Roland clears Rivertown. */
+  const clearDowntownAndRivertown = (game: GameState) =>
+    discoverEveryClue(
+      discoverEveryClue(
+        stateAfter(ctx, game, {
+          type: 'MoveInvestigator',
+          investigatorId: daisy,
+          to: downtown,
+          ignoreConnections: true,
+        }),
+        daisy,
+        downtown,
+      ),
+      roland,
+      rivertown,
+    );
+
+  it('leaves Strange Occurrences current while Downtown, one of the destinations, is unrevealed and Rivertown is cleared', () => {
+    const occurring = advanceActs(destinationsGame(), 2, 3);
+
+    const cleared = discoverEveryClue(occurring, roland, rivertown);
+
+    expect(codesIn(cleared, { kind: 'actDeck', number: 3 })).toEqual([codes.strangeOccurrences]);
+  });
+
+  it('completes Ichtaca’s act deck as Roland discovers the last clue on Downtown and Rivertown', () => {
+    const occurring = advanceActs(destinationsGame(), 2, 3);
+
+    const cleared = clearDowntownAndRivertown(occurring);
+
+    expect(codesIn(cleared, { kind: 'actDeck', number: 3 })).toEqual([]);
+    expect(cleared.meta.ended).toBeUndefined();
+  });
+
+  it('completes Ichtaca’s act deck as Strange Occurrences turns up with Downtown and Rivertown already cleared', () => {
+    const cleared = clearDowntownAndRivertown(destinationsGame());
+
+    const occurring = advanceActs(cleared, 2, 3);
+
+    expect(codesIn(occurring, { kind: 'actDeck', number: 3 })).toEqual([]);
+  });
 });
 
 describe('Threads of Fate act 2 spawns farthest from all investigators', () => {

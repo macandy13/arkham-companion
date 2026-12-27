@@ -1253,6 +1253,7 @@ function eachId(
             (there === undefined || (location !== undefined && there.includes(location))) &&
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
+            (each.revealed === undefined || card.faceUp === each.revealed) &&
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
             (each.investigators === undefined ||

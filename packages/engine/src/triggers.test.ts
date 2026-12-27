@@ -67,6 +67,7 @@ import {
   engageReadyEnemies,
   eachEnemy,
   eachInPlay,
+  thereAre,
   playAreaOf,
   forEachEnemy,
   forEachInvestigator,
@@ -2417,6 +2418,72 @@ describe('a window scoped and filtered on its event', () => {
 
     expect(state.cards[agenda1]?.tokens.doom ?? 0).toBe(doom);
   });
+});
+
+describe('objectives on the clues left on a location', () => {
+  /** "If the cellar is revealed with no clues on it, advance": the condition of both windows. */
+  const cellarCleared = thereAre(
+    eachInPlay({ name: 'cellar', revealed: true, holding: { token: 'clue', max: 0 } }),
+    { min: 1 },
+  );
+  /** Act 2 checks the cellar as it turns up and after each clue discovered. */
+  const clearingAct = blankAct('clearing_act', {
+    stage: { number: 2 },
+    abilities: [
+      { window: { on: 'becameCurrent' }, condition: cellarCleared, effects: [advanceAct()] },
+      {
+        window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+        condition: cellarCleared,
+        effects: [advanceAct()],
+      },
+    ],
+  });
+  const act3 = instanceId('act3');
+  /** Alice in the cellar, holding the clues given; act 1 is current, the clearing act next. */
+  const clearingTable = (cellarOptions: { revealed: boolean; clues?: number }) =>
+    newGame()
+      .withAgenda(agenda1, firstAgendaCard)
+      .withAct(act1, firstActCard)
+      .withAct(act2, clearingAct)
+      .withAct(act3, blankAct('third_act', { stage: { number: 3 } }))
+      .withLocation(cellar, cellarCard, cellarOptions)
+      .withInvestigator(alice, { locationId: cellar })
+      .start();
+
+  it.each<{ cellar: string; options: { revealed: boolean; clues?: number }; act: InstanceId }>([
+    { cellar: 'revealed with no clues', options: { revealed: true, clues: 0 }, act: act3 },
+    { cellar: 'revealed with 1 clue', options: { revealed: true, clues: 1 }, act: act2 },
+    { cellar: 'unrevealed', options: { revealed: false }, act: act2 },
+  ])(
+    'as the clearing act turns up with the cellar $cellar, $act is current',
+    ({ options, act }) => {
+      const { context, state } = clearingTable(options);
+
+      const advanced = execute(context, state, advanceAct()).state;
+
+      expect(advanced.act.current).toBe(act);
+    },
+  );
+
+  it.each<{ discovered: number; act: InstanceId }>([
+    { discovered: 1, act: act2 },
+    { discovered: 2, act: act3 },
+  ])(
+    'with the cellar revealed with 2 clues, alice discovering $discovered leaves $act current',
+    ({ discovered, act }) => {
+      const { context, state } = clearingTable({ revealed: true, clues: 2 });
+      const clearing = execute(context, state, advanceAct()).state;
+
+      const after = execute(context, clearing, {
+        type: 'DiscoverClues',
+        investigatorId: alice,
+        locationId: cellar,
+        amount: discovered,
+      }).state;
+
+      expect(after.act.current).toBe(act);
+    },
+  );
 });
 
 describe('objectives on entering a location', () => {
