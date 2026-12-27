@@ -498,6 +498,61 @@ function overlaps(a: GridCell, b: GridCell): boolean {
 }
 
 /**
+ * The cell a tile dropped with its top left corner at `corner` lands in (a location the players
+ * reposition by dragging it, `MapBoard.moving`): the nearest cell of the fine grid, drawn to an
+ * axis of a tile in `cells` less than a cell away, so a tile dropped beside a row lines up with
+ * it, then the nearest cell from there that overlaps neither a tile in `cells` nor one of `taken`
+ * (empty space a moved location can't enter), none left of or above the drawing's origin.
+ * `undefined` when no such cell lies within a card step either way.
+ */
+export function dropCell(
+  corner: Point,
+  cells: readonly GridCell[],
+  taken: readonly GridCell[] = [],
+): GridCell | undefined {
+  const exact = {
+    column: (corner.x * GRID_CELLS_PER_CARD) / (TILE.width + TILE.gap),
+    row: (corner.y * GRID_CELLS_PER_CARD) / (TILE.height + TILE.rowGap),
+  };
+  // A tile's own axis within a cell of the drop wins over plain rounding, so a line stays a line.
+  const snap = (value: number, axes: readonly number[]) =>
+    axes
+      .filter((axis) => Math.abs(axis - value) < 1)
+      .sort((a, b) => Math.abs(a - value) - Math.abs(b - value))[0] ?? Math.round(value);
+  const target = {
+    column: Math.max(
+      0,
+      snap(
+        exact.column,
+        cells.map(({ column }) => column),
+      ),
+    ),
+    row: Math.max(
+      0,
+      snap(
+        exact.row,
+        cells.map(({ row }) => row),
+      ),
+    ),
+  };
+  const placed = [...cells, ...taken];
+  const reach = GRID_CELLS_PER_CARD;
+  const candidates: GridCell[] = [];
+  for (let column = target.column - reach; column <= target.column + reach; column++)
+    for (let row = target.row - reach; row <= target.row + reach; row++)
+      if (column >= 0 && row >= 0 && isFree(placed, { column, row }))
+        candidates.push({ column, row });
+  const away =
+    (to: { column: number; row: number }) =>
+    ({ column, row }: GridCell) =>
+      Math.hypot(column - to.column, row - to.row);
+  // Of two cells as far from the target, the one on the side the tile was dropped wins.
+  return candidates.sort(
+    (a, b) => away(target)(a) - away(target)(b) || away(exact)(a) - away(exact)(b),
+  )[0];
+}
+
+/**
  * The top left corner of the tile in `cell`. A card step (`GRID_CELLS_PER_CARD` cells) is a
  * tile and a gap, so tiles one card step apart sit side by side with a gap between them.
  */

@@ -43,7 +43,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Enemies and treacheries**
 
-- [ ] The Harbinger of Valusia takes 1 resource after each successful attack or evasion; at 2 per investigator it is set aside with its damage, without its resources. Its retaliating while exhausted is done by hand.
+- [ ] The Harbinger of Valusia takes 1 resource after each successful attack or evasion; at 2 per investigator it is set aside with its damage, without its resources. After a failed attack against it, it retaliates even while exhausted.
 - [ ] Entombed goes to the drawer's threat area: they can't move, and an enemy they evade exhausts but stays engaged. Its action tests agility or combat (4), 1 lower for each failed try this round (shown as resources on the card); a pass discards it.
 - [ ] Curse of Yig goes to the drawer's threat area with -1 combat and -1 health (its Serpent trait is the players' to remember); its willpower (2) action gets +1 for each vengeance point in the victory display and discards it on a pass.
 - [ ] Deep Dark goes next to the agenda deck: each investigator discovers at most 1 clue at each location each round (the app refuses a second one), and one copy is discarded at the end of each round.
@@ -57,7 +57,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Secret Passage asks whoever enters it: 1 damage and 1 horror, 1 doom on it, or nothing for a rope.
 - [ ] The Entryway's second action asks for torches: with them, the treacheries among the top 2 exploration cards are discarded; the deck is shuffled either way.
 - [ ] Underground Ruins takes 1 doom each time an enemy there (engaged with someone there too) leaves play: defeated, discarded or vanished.
-- [ ] Underground Ruins counts for vengeance while an enemy is there: add it to Yig's Fury by hand.
+- [ ] Underground Ruins counts for vengeance while an enemy is there: the app adds it to Yig's Fury at the end, clues or not.
 
 **The end**
 

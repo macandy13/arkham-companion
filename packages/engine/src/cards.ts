@@ -183,12 +183,25 @@ export interface CardStats {
    * question offers both ways (`attackDecision`), as the app doesn't track hands.
    */
   attackDiscard?: AttackDiscard;
+  /**
+   * Only on retaliate enemies: "can retaliate while exhausted" (Harbinger of Valusia). Its
+   * retaliate attack after a failed fight then comes whether it is ready or not
+   * (`handleEnemyAttacks`); alert still needs it ready.
+   */
+  retaliatesWhileExhausted?: true;
   victory?: number;
   /**
    * Vengeance X (The Forgotten Age): at the end of the scenario, this card in the victory display
    * adds X to Yig's Fury (`addVengeance`, counted like victory points by `vengeancePoints`).
    */
   vengeance?: number;
+  /**
+   * Only on locations with `vengeance`: "While there is an enemy in Underground Ruins, Underground
+   * Ruins is considered to be in the victory display (for the purposes of counting vengeance)".
+   * With an enemy there it counts its vengeance in play (`vengeanceInDisplay`) and at the
+   * scenario's end (`vengeancePoints`), clues or not; its victory points still need it cleared.
+   */
+  vengeanceWhileEnemyHere?: true;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */

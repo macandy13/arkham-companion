@@ -268,14 +268,13 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber of Time), act
  * 1's reverse side, which shuffles the set-aside Chamber of Time into the exploration deck and asks
  * about chalk (its Vengeance 1 counts once it is in the victory display), act 2's reverse side
- * giving the Relic of Ages to an investigator in the Chamber of Time, and the Harbinger's resource
- * after each successful attack or evasion, with its vanishing (set aside with its damage) at 2 per
- * investigator. By hand, from the cards' details: act 2's reverse side laying the locations out
+ * giving the Relic of Ages to an investigator in the Chamber of Time, the Harbinger retaliating
+ * while exhausted, and its resource after each successful attack or evasion, with its vanishing
+ * (set aside with its damage) at 2 per investigator. By hand, from the cards' details: act 2's reverse side laying the locations out
  * in a line with Reposition (from then on act 3 connects each location only to its neighbours in
  * the line), act 3's +1 evade and objective, the locations' forced abilities but those of Burial
- * Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time and Underground Ruins,
- * Underground Ruins counting as in the victory display for vengeance while an enemy is there (the
- * players add its vengeance to Yig's Fury) and the Harbinger retaliating while exhausted.
+ * Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time and Underground Ruins (whose
+ * vengeance also counts while an enemy is there).
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -336,6 +335,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     horror: 2,
     vengeance: 5,
     keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'retaliate' }],
+    retaliatesWhileExhausted: true,
     abilities: [
       // At ST.6, before the attack's damage (RR "Skill Test Results and Advanced Timing"), so a
       // vanishing attack deals none and a lethal one can still make it vanish.
@@ -420,6 +420,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     shroud: 2,
     cluesPerInvestigator: 1,
     vengeance: 1,
+    vengeanceWhileEnemyHere: true,
     symbol: 'diamond',
     connectsTo: ['square', 'triangle', 'double_slash'],
     abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],
