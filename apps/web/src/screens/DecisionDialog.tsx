@@ -297,10 +297,10 @@ function AnswerPage({
       {run && tested !== undefined && (
         <SkillTestBlock board={board} investigator={board.investigator(tested)} run={run} />
       )}
-      {decision.drawerChoices && (
+      {decision.drawerChoices && decision.card && (
         <footer>
           <ActionGroup title={t('cardActions.adjust')}>
-            <HandOverAction board={board} decision={decision} />
+            <HandOverAction board={board} card={decision.card} choices={decision.drawerChoices} />
           </ActionGroup>
         </footer>
       )}

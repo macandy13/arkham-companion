@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankEnemy,
@@ -121,5 +121,35 @@ describe('DrawnCardPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Put into play' }));
 
     expect(handed).toEqual(['River Canyon']);
+  });
+
+  it('spawns the Ghoul Minion Alder drew engaged with Bea in the attic on her Hand over', async () => {
+    const ghoul = instanceId('ghoul');
+    const attic = instanceId('attic');
+    const bea = investigatorId('bea');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('Study'))
+        .withLocation(attic, blankLocation('Attic'))
+        .withInvestigator(alder, { locationId: study, name: 'Alder' })
+        .withInvestigator(bea, { locationId: attic, name: 'Bea' })
+        .withCard(ghoul, blankEnemy('Ghoul Minion'), engagedWith(alder)),
+    );
+    const { board } = table;
+    render(
+      <PlayingOn table={table}>
+        <DrawnCardPage
+          board={board}
+          drawn={{ card: board.encounterCard(ghoul), drawnFor: alder, place: board.placeOf(ghoul) }}
+          onPutIntoPlay={() => {}}
+        />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hand over to Bea' }));
+
+    await waitFor(() =>
+      expect(table.board.placeOf(ghoul)).toEqual({ kind: 'engaged', investigator: bea }),
+    );
   });
 });

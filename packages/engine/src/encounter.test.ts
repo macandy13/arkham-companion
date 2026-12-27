@@ -1927,4 +1927,60 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
       rejection,
     );
   });
+
+  describe('a drawn enemy, which spawns at once', () => {
+    const attic = instanceId('attic');
+    /** Alice in the hall drew the foe; bob is in the attic. */
+    const foeDrawnByAlice = (foe: typeof foeCard) => {
+      const { context, state } = aliceInHall
+        .withLocation(attic, blankLocation('attic'))
+        .withInvestigator(bob, { locationId: attic })
+        .withCard(instanceId('foe_card'), foe, encounterDeck)
+        .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+        .start();
+      return { context, drawn: stateAfter(context, state, draw) };
+    };
+    const perilFoe = blankEnemy('peril_foe', { keywords: [{ name: 'peril' }] });
+
+    it('spawns the foe alice drew engaged with bob in the attic once he takes it over', () => {
+      const { context, drawn } = foeDrawnByAlice(foeCard);
+
+      const after = stateAfter(context, drawn, bobTakesOver('foe_card'));
+
+      expect(drawn.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(bob));
+    });
+
+    it.each([
+      { drawn: 'the foe', foe: foeCard, choices: [bob] },
+      { drawn: 'a foe with peril', foe: perilFoe, choices: [] },
+    ])('offers $choices to take over $drawn from alice', ({ foe, choices }) => {
+      const { context, drawn } = foeDrawnByAlice(foe);
+
+      expect(boardView(context, drawn).enemyDrawerChoices(instanceId('foe_card'), alice)).toEqual(
+        choices,
+      );
+    });
+
+    it.each([
+      {
+        refusal: 'a foe with peril',
+        foe: perilFoe,
+        to: bob,
+        rejection: { code: 'perilDraw', cardId: 'foe_card' },
+      },
+      {
+        refusal: 'alice, whom the foe is engaged with',
+        foe: foeCard,
+        to: alice,
+        rejection: { code: 'alreadyDrawer', cardId: 'foe_card', investigatorId: alice },
+      },
+    ])('refuses $refusal', ({ foe, to, rejection }) => {
+      const { context, drawn } = foeDrawnByAlice(foe);
+
+      expect(rejectionFrom(context, drawn, changeDrawer(instanceId('foe_card'), to))).toEqual(
+        rejection,
+      );
+    });
+  });
 });

@@ -58,6 +58,7 @@ import {
 } from './encounter_decks';
 import { discardPileOf } from './player_cards';
 import { spawnEvents } from './spawn';
+import { isEnemyOnTable } from './enemies';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { shuffle } from './rng';
@@ -355,26 +356,24 @@ export function handleResolveRevelationOf(
 /**
  * `ChangeDrawer`: the drawn card's open revelation question or by-hand page is asked of the new
  * drawer instead (`revelationDecision`, `byHandDecision`), who then also places it and surges for
- * it (`DrawerChanged`). Every card that hands a draw over takes only "a non-peril encounter card",
- * so peril refuses it, and a weakness from a player deck is no encounter card yet when they are
- * played (FAQ on "Let me handle this!"), so it is refused too.
+ * it (`DrawerChanged`). A drawn enemy has no question to wait on, as it spawns at once, so one on
+ * the table spawns again for the new drawer, as if they had drawn it (`spawnEvents`: engaged with
+ * them without a spawn instruction). Every card that hands a draw over takes only "a non-peril
+ * encounter card", so peril refuses it, and a weakness from a player deck is no encounter card yet
+ * when they are played (FAQ on "Let me handle this!"), so it is refused too.
  */
 export function handleChangeDrawer(
   ctx: EngineContext,
   state: GameState,
   cmd: ChangeDrawer,
-): DrawerChanged[] {
+): Event[] {
   const { cardId } = cmd;
   const card = requireCard(state.cards, cardId);
-  const asked = state.pending.find(
-    (decision) =>
-      decision.subject === cardId && (isRevelationDecision(decision) || decision.kind === 'byHand'),
-  );
+  if (isEnemyOnTable(card)) return enemyHandedOver(ctx, state, cmd);
+  const asked = askedOfDrawer(state, cardId);
   if (card.zone.kind !== 'resolving' || asked?.decider.kind !== 'investigator')
     throw new CommandRejected({ code: 'notResolving', cardId });
-  if (card.owner !== undefined) throw new CommandRejected({ code: 'weaknessDraw', cardId });
-  if (hasKeyword(cardStats(ctx.cards, card.code), 'peril'))
-    throw new CommandRejected({ code: 'perilDraw', cardId });
+  refuseHandOver(ctx, card);
   const from = asked.decider.investigatorId;
   const investigatorId = activeInvestigator(state, cmd.investigatorId).id;
   if (investigatorId === from)
@@ -387,9 +386,65 @@ export function handleChangeDrawer(
 }
 
 /**
+ * `ChangeDrawer` of an enemy on the table: it leaves its place for the `resolving` zone and spawns
+ * from there for the new drawer. The engagement it had (`from`, if any) is who drew it; handing it
+ * to the investigator it is engaged with already is refused.
+ */
+function enemyHandedOver(ctx: EngineContext, state: GameState, cmd: ChangeDrawer): Event[] {
+  const { cardId } = cmd;
+  const enemy = requireCard(state.cards, cardId);
+  refuseHandOver(ctx, enemy);
+  const investigatorId = activeInvestigator(state, cmd.investigatorId).id;
+  const from = enemy.zone.kind === 'engaged' ? enemy.zone.investigatorId : undefined;
+  if (investigatorId === from)
+    throw new CommandRejected({ code: 'alreadyDrawer', cardId, investigatorId });
+  const changed: DrawerChanged = {
+    type: 'DrawerChanged',
+    cardId,
+    ...(from === undefined ? {} : { from }),
+    investigatorId,
+  };
+  const lifted = cardMoved(state, enemy, resolvingZone);
+  return [
+    changed,
+    lifted,
+    ...spawnEvents(ctx, replay([lifted], state), cardId, { investigatorId }),
+  ];
+}
+
+/** The revelation question or by-hand page the drawn card `cardId` waits on, if any. */
+function askedOfDrawer(state: GameState, cardId: InstanceId): Decision | undefined {
+  return state.pending.find(
+    (decision) =>
+      decision.subject === cardId && (isRevelationDecision(decision) || decision.kind === 'byHand'),
+  );
+}
+
+/** Refuses to hand over a weakness from a player deck or a card with peril (`handleChangeDrawer`). */
+function refuseHandOver(ctx: EngineContext, card: CardInstance): void {
+  if (card.owner !== undefined)
+    throw new CommandRejected({ code: 'weaknessDraw', cardId: card.id });
+  if (hasKeyword(cardStats(ctx.cards, card.code), 'peril'))
+    throw new CommandRejected({ code: 'perilDraw', cardId: card.id });
+}
+
+/** Whether `card` may be handed over at all: no weakness from a player deck, no peril. */
+function handsOver(ctx: EngineContext, card: CardInstance): boolean {
+  return card.owner === undefined && !hasKeyword(cardStats(ctx.cards, card.code), 'peril');
+}
+
+/** Every active investigator but `drawer`, in seat order. */
+function othersThan(state: GameState, drawer: InvestigatorId | undefined): InvestigatorId[] {
+  return activeInvestigators(state)
+    .map(({ id }) => id)
+    .filter((id) => id !== drawer);
+}
+
+/**
  * Who may take over the drawn card `decision` asks about (`ChangeDrawer`): every other
  * investigator still in the game, while it waits for its revelation question or by-hand page, is
- * no weakness from a player deck and has no peril; none for any other decision. The play screen offers them as Hand over.
+ * no weakness from a player deck and has no peril; none for any other decision. The play screen
+ * offers them as Hand over.
  */
 export function drawerChoices(
   ctx: EngineContext,
@@ -400,11 +455,25 @@ export function drawerChoices(
   if (decider.kind !== 'investigator' || subject === undefined) return [];
   if (!isRevelationDecision(decision) && decision.kind !== 'byHand') return [];
   const card = state.cards[subject];
-  if (card?.zone.kind !== 'resolving' || card.owner !== undefined) return [];
-  if (hasKeyword(cardStats(ctx.cards, card.code), 'peril')) return [];
-  return activeInvestigators(state)
-    .map(({ id }) => id)
-    .filter((id) => id !== decider.investigatorId);
+  if (card?.zone.kind !== 'resolving' || !handsOver(ctx, card)) return [];
+  return othersThan(state, decider.investigatorId);
+}
+
+/**
+ * Who may take over the enemy `cardId` that `drawer` drew (`ChangeDrawer`): every other
+ * investigator still in the game, while the enemy is on the table, is no weakness from a player
+ * deck and has no peril. The play screen offers them on the drawn enemy's page, right after the
+ * draw, as the cards say "after another investigator draws".
+ */
+export function enemyDrawerChoices(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+  drawer: InvestigatorId,
+): InvestigatorId[] {
+  const enemy = state.cards[cardId];
+  if (enemy === undefined || !isEnemyOnTable(enemy) || !handsOver(ctx, enemy)) return [];
+  return othersThan(state, drawer);
 }
 
 /** What every `revelationDecision`'s id starts with, before the card's instance id. */

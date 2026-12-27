@@ -209,4 +209,16 @@ describe('handing a drawn weakness over', () => {
       cardId: alicesWeakness,
     });
   });
+
+  it('lets nobody take over the weakness foe engaged with alice: it is no encounter card yet', () => {
+    const { context, state } = aliceInHallBobInAttic(weaknessFoe);
+
+    const engaged = stateAfter(context, state, aliceDraws(weaknessFoe));
+
+    expect(boardView(context, engaged).enemyDrawerChoices(alicesWeakness, alice)).toEqual([]);
+    expect(rejectionFrom(context, engaged, changeDrawer(alicesWeakness, bob))).toEqual({
+      code: 'weaknessDraw',
+      cardId: alicesWeakness,
+    });
+  });
 });

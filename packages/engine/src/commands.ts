@@ -1529,10 +1529,11 @@ export interface ResolveRevelation {
  * question (`revelationDecision`) or its by-hand page (`byHandDecision`) asks `investigatorId`
  * instead, and is placed and surges for them (their threat area, their location). Accepted only
  * while that question or page is open, since the players' cards say "before resolving that card's
- * effects". Rejected for a card that waits for neither (`notResolving`), a weakness drawn from a
+ * effects". A drawn enemy spawns at once, so one on the table spawns again for `investigatorId`, as
+ * if they had drawn it. Rejected for any other card (`notResolving`), a weakness drawn from a
  * player deck (`weaknessDraw`) or a card with peril (`perilDraw`), which those cards can't take,
- * and the investigator who drew it (`alreadyDrawer`).
- * Produces `DrawerChanged`.
+ * and the investigator who drew it or an enemy is engaged with (`alreadyDrawer`).
+ * Produces `DrawerChanged`, for an enemy followed by its `CardMoved`s and engagement.
  */
 export interface ChangeDrawer {
   type: 'ChangeDrawer';

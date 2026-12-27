@@ -6,6 +6,7 @@ import {
   ghoulPriestInCellarExport,
   graspingHandsDrawnExport,
   graspingHandsForTwoExport,
+  twoGhoulsOnTopExport,
   graveyardTestExport,
   tangledThicketRevealedExport,
   corpseRiddenClearingRevealedExport,
@@ -526,6 +527,24 @@ test('Grasping Hands drawn by Roland Banks, handed over to Daisy Walker, her tes
 
   const daisysTest = page.getByRole('dialog', { name: 'Test for Grasping Hands' });
   await expect(daisysTest.getByText('Daisy Walker decides')).toBeVisible();
+});
+
+test('the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker from its page', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Two ghouls', twoGhoulsOnTopExport('Two ghouls'));
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page
+    .getByRole('dialog', { name: 'What the game did' })
+    .getByRole('button', { name: 'Continue' })
+    .click();
+
+  const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
+  await minion.getByRole('button', { name: 'Hand over to Daisy Walker' }).click();
+
+  await expect(
+    minion.getByRole('checkbox', { name: /Ghoul Minion: engaged with Daisy Walker/ }),
+  ).toBeChecked();
 });
 
 test('the Graveyard’s failed willpower test, its choice under the Failed row', async ({ page }) => {

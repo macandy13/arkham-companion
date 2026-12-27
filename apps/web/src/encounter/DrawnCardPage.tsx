@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next';
 import type { BoardView, CardPlaceView, EncounterCardView } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import { TaskRows } from '../screens/TaskRows';
+import { HandOverAction } from '../screens/HandOverAction';
 import { PileCardActions } from './PileCardActions';
 import type { DrawnCard } from './drawnCards';
 
@@ -10,13 +11,14 @@ import type { DrawnCard } from './drawnCards';
  * The page of the step's dialog (`StepPages`, MO.2) for one encounter card the step drew and the
  * app resolved without a question: where the card went as a ticked row "Done by the app" ("Crypt
  * Chill: discard pile"), then the card's action row as its details show it (`PileCardActions`:
- * Spawn or Put into play off the map, Move), for when the engine left part of its revelation to
- * the players or put it in the wrong place. A card the players answered a question about shows in
+ * Spawn or Put into play off the map, Move, and for an enemy on the table Hand over, which spawns
+ * it again for another investigator, `HandOverAction`), for when the engine left part of its
+ * revelation to the players or put it in the wrong place. A card the players answered a question about shows in
  * that question's dialog instead, so no card has two pages.
  */
 export function DrawnCardPage({
   board,
-  drawn: { card, place },
+  drawn: { card, place, drawnFor },
   onPutIntoPlay,
 }: {
   board: BoardView;
@@ -36,7 +38,20 @@ export function DrawnCardPage({
           },
         ]}
       />
-      <PileCardActions board={board} card={card} onPutIntoPlay={onPutIntoPlay} />
+      <PileCardActions
+        board={board}
+        card={card}
+        onPutIntoPlay={onPutIntoPlay}
+        cardActions={
+          drawnFor && (
+            <HandOverAction
+              board={board}
+              card={card}
+              choices={board.enemyDrawerChoices(card.id, drawnFor)}
+            />
+          )
+        }
+      />
     </>
   );
 }
