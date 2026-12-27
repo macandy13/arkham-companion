@@ -125,6 +125,25 @@ describe('MapBoard', () => {
     expect(within(tile('attic')).getByText('Unrevealed')).toBeTruthy();
   });
 
+  it('lets the fitted drawing of a lone location grow to twice its drawn size, which the stylesheet shrinks to the area', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withMap(mapId('main'), { name: 'Study alone' })
+        .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    const drawing = screen.getByRole('figure', { name: 'Study alone' }).querySelector('svg');
+    const [, , width, height] = (drawing?.getAttribute('viewBox') ?? '').split(' ').map(Number);
+    expect(Number(drawing?.getAttribute('width'))).toBe(2 * (width ?? 0));
+    expect(Number(drawing?.getAttribute('height'))).toBe(2 * (height ?? 0));
+  });
+
   // The Study prints a shroud of 2.
   it.each([
     { shroud: 2, label: 'Shroud 2', badge: null },
