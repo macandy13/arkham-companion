@@ -44,6 +44,12 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      entryway: {
+        prompt: '{{card}}: check your supplies',
+        torches:
+          'You have torches: discard each treachery among the top 2 cards of the exploration deck, then shuffle it',
+        none: 'You have no torches',
+      },
       secretPassage: {
         prompt: '{{card}}: you must',
         wounds: 'Take 1 damage and 1 horror',

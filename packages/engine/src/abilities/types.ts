@@ -570,6 +570,7 @@ export type AbilityCommand =
           | 'FlipBackOver'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
+          | 'ShuffleScenarioDeck'
           | 'DiscardEncounterCardsUntil'
           | 'PlaceRandomKey'
           | 'PlaceBreachesAtRandom'

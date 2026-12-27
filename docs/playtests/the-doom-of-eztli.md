@@ -50,6 +50,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Ancient Hall, at the end of each round while it has clues, flips 1 of them to doom; when an investigator there holds 3 resources, the lead is asked first whether one of them pays the 3 to cancel it.
 - [ ] Grand Chamber, investigated and failed or passed by less than 2, flips 1 of its clues to doom before the investigation discovers one; a pass asks for its margin.
 - [ ] Secret Passage asks whoever enters it: 1 damage and 1 horror, 1 doom on it, or nothing for a rope.
+- [ ] The Entryway's second action asks for torches: with them, the treacheries among the top 2 exploration cards are discarded and the deck is shuffled.
 - [ ] Underground Ruins takes 1 doom each time an enemy there (engaged with someone there too) leaves play: defeated, discarded or vanished.
 - [ ] Underground Ruins counts for vengeance while an enemy is there: add it to Yig's Fury by hand.
 

@@ -3,6 +3,7 @@ import {
   blankLocation,
   blankTreachery,
   encounterDeck,
+  encounterDiscard,
   engagedWith,
   explore,
   explorationDeck,
@@ -28,6 +29,7 @@ import {
 import {
   ANCIENT_HALL_DECISION,
   BURIAL_PIT_DECISION,
+  ENTRYWAY_DECISION,
   SECRET_PASSAGE_DECISION,
   DOOM_OF_EZTLI_CODES,
   doomOfEztliCards,
@@ -350,5 +352,53 @@ describe('Underground Ruins', () => {
 
     expect(table.state.cards[harbinger]?.zone).toEqual(setAside);
     expect(cluesAndDoomOn(table.state, undergroundRuins).doom).toBe(1);
+  });
+});
+
+describe('Entryway', () => {
+  const alice = investigatorId('alice');
+  const entryway = instanceId('entryway');
+  const topTrap = instanceId('top_trap');
+  const sidePassage = instanceId('side_passage');
+  const thirdTrap = instanceId('third_trap');
+
+  /**
+   * Alice at the Entryway takes its torches action. The exploration deck holds, from the top, a
+   * treachery, a location and another treachery.
+   */
+  const aliceChecksForTorches = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(entryway, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.entryway), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: entryway })
+        .withScenarioDecks([explorationDeck])
+        .withCard(topTrap, blankTreachery('top_trap'), scenarioDeck(explorationDeck))
+        .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
+        .withCard(thirdTrap, blankTreachery('third_trap'), scenarioDeck(explorationDeck))
+        .withTurnOf(alice),
+    );
+    table.useCardAction(alice, entryway, 1);
+    return table;
+  };
+
+  it('discards only the treachery among the top 2 cards when alice has torches', () => {
+    const table = aliceChecksForTorches();
+
+    table.answerDecision(ENTRYWAY_DECISION, 'scenario.theDoomOfEztli.entryway.torches');
+
+    expect(table.state.cards[topTrap]?.zone).toEqual(encounterDiscard);
+    expect(table.state.cards[sidePassage]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.state.cards[thirdTrap]?.zone).toEqual(scenarioDeck(explorationDeck));
+  });
+
+  it('leaves the exploration deck alone and still costs alice the action when she has none', () => {
+    const table = aliceChecksForTorches();
+
+    table.answerDecision(ENTRYWAY_DECISION, 'scenario.theDoomOfEztli.entryway.none');
+
+    expect(table.state.cards[topTrap]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.board.investigator(alice).actions).toBe(2);
   });
 });
