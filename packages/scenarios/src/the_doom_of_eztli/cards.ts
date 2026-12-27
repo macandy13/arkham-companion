@@ -206,9 +206,8 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * out in a line with Reposition; from then on act 3 connects each location only to its neighbours
  * in the line), act 3's +1 evade and objective, the locations' forced
  * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time
- * and Underground Ruins, Underground Ruins counting as in the victory display for vengeance while
- * an enemy is there (the players add its vengeance to Yig's Fury) and the Harbinger retaliating
- * while exhausted.
+ * and Underground Ruins (whose vengeance also counts while an enemy is there) and the Harbinger
+ * retaliating while exhausted.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -352,6 +351,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     shroud: 2,
     cluesPerInvestigator: 1,
     vengeance: 1,
+    vengeanceWhileEnemyHere: true,
     symbol: 'diamond',
     connectsTo: ['square', 'triangle', 'double_slash'],
     abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],
