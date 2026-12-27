@@ -519,14 +519,61 @@
   scale: 1 var(--investigator-pictures-page-stretch);
 }
 
-/* On the whole card our heart and brain lie over the printed ones, a little larger to cover them. */
+/*
+ * Health and sanity show the printed heart and brain cut from the scan (`PRINTED_ART` in
+ * Counters) in place of our drawing, the count left over the printed maximum on a disc in the
+ * symbol's printed ink and in the book serif nearest its digits, so they look like the card's own.
+ */
+#investigators
+  [data-card='investigator']
+  dd
+  > [data-printed]
+  :is([data-printed-art], [data-number-cover]) {
+  display: none;
+}
+
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture][data-shape='full']
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  dd
+  > [data-printed]
+  :is([data-printed-art], [data-number-cover]) {
+  display: inline;
+}
+
+:root[data-card-theme='pictures']
+  #investigators
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
   dd
   > [data-printed]
   [data-symbol] {
-  transform-box: fill-box;
-  transform-origin: center;
-  scale: var(--investigator-symbol-cover);
+  display: none;
+}
+
+:root[data-card-theme='pictures']
+  #investigators
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  [data-stat='health']
+  [data-number-cover] {
+  fill: var(--color-scan-heart);
+}
+
+:root[data-card-theme='pictures']
+  #investigators
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  [data-stat='sanity']
+  [data-number-cover] {
+  fill: var(--color-scan-brain);
+}
+
+:root[data-card-theme='pictures']
+  #investigators
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  dd
+  > [data-printed]
+  > data {
+  color: var(--color-scan-symbol-number);
+  font-family: var(--font-family-label);
+  font-weight: normal;
+  text-shadow: none;
 }

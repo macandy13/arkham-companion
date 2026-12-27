@@ -108,6 +108,7 @@ export function InvestigatorPanel({
   const { t } = useTranslation();
   const nameId = useId();
   const picture = useCardPicture(investigator.image, 'landscape');
+  const printedArt = picture?.shown ? picture.url : undefined;
   const [zoomed, setZoomed] = useState(false);
   const [read, setRead] = useState(false);
   // Picking a weakness: the zoomed card turns its page to the list; the phone's whole card, no
@@ -123,7 +124,7 @@ export function InvestigatorPanel({
   const stats = (
     <>
       <Skills board={board} investigator={investigator} />
-      <Counters board={board} investigator={investigator} />
+      <Counters board={board} investigator={investigator} printedArt={printedArt} />
     </>
   );
   // What a player card can do to the investigator that the panel has no control for.
@@ -267,7 +268,7 @@ export function InvestigatorPanel({
           }
         >
           <Skills board={board} investigator={investigator} />
-          <Counters board={board} investigator={investigator} whole />
+          <Counters board={board} investigator={investigator} printedArt={printedArt} whole />
         </InvestigatorCard>
       )}
       <p data-whereabouts="">

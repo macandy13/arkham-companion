@@ -36,12 +36,18 @@ export function Counters({
   board,
   investigator,
   whole = false,
+  printedArt,
 }: {
   /** The board a clue dragged off the card lands on (`useClueDrag`). */
   board: BoardView;
   investigator: InvestigatorView;
   /** On the whole card (`InvestigatorCard`), which shows the hand size even at the printed 8. */
   whole?: boolean;
+  /**
+   * The address of the card's loaded picture, which health and sanity cut their printed heart
+   * and brain from for the card pictures theme (`Stat`'s `printedArt`).
+   */
+  printedArt?: string | undefined;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -130,6 +136,7 @@ export function Counters({
           value={health - damage}
           shown={t('investigators.left', { left: health - damage, max: health })}
           printed={{ max: health, taken: damage }}
+          printedArt={printedArt}
           drag={dragOff(damage, damageBack.handlers)}
           {...bubbleFor('health')}
         />
@@ -139,6 +146,7 @@ export function Counters({
           value={sanity - horror}
           shown={t('investigators.left', { left: sanity - horror, max: sanity })}
           printed={{ max: sanity, taken: horror }}
+          printedArt={printedArt}
           drag={dragOff(horror, horrorBack.handlers)}
           {...bubbleFor('sanity')}
         />
@@ -250,8 +258,10 @@ const STAT_TOKENS: Record<Exclude<StatKind, 'handSize'>, GameTokenKind> = {
  * token (`GameToken`, `STAT_TOKENS`). Health and sanity show as the card prints them (`printed`):
  * an anatomical heart or a brain with what is left on it, in a ring of a pip per point of the
  * printed maximum whose last pips, the damage or horror taken, are greyed (`PipRing`); the whole is
- * one image named by `shown` ("4/7"). A change of the count while it shows plays its effect
- * (`useCountChange`).
+ * one image named by `shown` ("4/7"). Given the card's picture (`printedArt`), the symbol also
+ * holds the printed heart or brain cut from it (`PRINTED_ART`), with a disc in its ink to cover
+ * the printed maximum, which the card pictures theme shows in place of our drawing. A change of
+ * the count while it shows plays its effect (`useCountChange`).
  */
 function Stat({
   kind,
@@ -260,6 +270,7 @@ function Stat({
   value,
   shown = String(value),
   printed,
+  printedArt,
   drag,
   onDoubleTap,
 }: {
@@ -269,6 +280,8 @@ function Stat({
   value: number;
   shown?: string;
   printed?: { max: number; taken: number };
+  /** The address of the card's loaded picture, to cut the printed heart or brain from. */
+  printedArt?: string | undefined;
   /**
    * Makes a token draggable off the count (`useTokenDrag`), marked `data-drag` with its kind: off
    * the printed heart or brain for health and sanity, where the damage or horror lies.
@@ -301,6 +314,14 @@ function Stat({
                 <Heart centre={origin} scale={1} />
               ) : (
                 <Brain centre={origin} scale={1} />
+              )}
+              {printedArt !== undefined && (kind === 'health' || kind === 'sanity') && (
+                <>
+                  <svg data-printed-art="" viewBox={PRINTED_SYMBOL_VIEW_BOX} {...SYMBOL_SQUARE}>
+                    <image href={printedArt} {...PRINTED_ART[kind]} />
+                  </svg>
+                  <circle data-number-cover="" r={NUMBER_COVER_RADIUS} />
+                </>
               )}
               <PipRing max={printed.max} taken={printed.taken} radius={PIP_RING_RADIUS} />
             </svg>
@@ -336,3 +357,46 @@ const PRINTED_SYMBOL_VIEW_BOX = '-15 -15 30 30';
 
 /** The pips' circle round the heart or brain, in its drawing's units: just clear of the symbol. */
 const PIP_RING_RADIUS = 17;
+
+/**
+ * How many scan units (`--scan-unit`, a 419th of the card's width) one unit of the symbol is: the
+ * symbol is `--investigator-symbol-size` (36) scan units across its 30 units, on the banner and the
+ * whole card alike.
+ */
+const SCAN_UNITS_PER_SYMBOL_UNIT = 36 / 30;
+
+/** A landscape investigator scan's size in scan units. */
+const SCAN = { width: 419, height: 300 };
+
+/**
+ * Where the scan prints the heart and the brain, their centres in scan units (measured on Roland
+ * Banks' scan; every investigator card prints them at the same place).
+ */
+const PRINTED_CENTRE = { health: { x: 305, y: 258 }, sanity: { x: 347, y: 259 } };
+
+/**
+ * The whole scan placed in the symbol's units so that its printed heart or brain lies on the
+ * symbol's centre; the symbol's square (`SYMBOL_SQUARE`) shows only that part of it.
+ */
+const PRINTED_ART = {
+  health: scanPlacedOn(PRINTED_CENTRE.health),
+  sanity: scanPlacedOn(PRINTED_CENTRE.sanity),
+};
+
+/**
+ * The symbol's square, as a nested `svg` that clips the scan placed in it to the printed symbol:
+ * the symbol's own `svg` lets its pips overflow.
+ */
+const SYMBOL_SQUARE = { x: -15, y: -15, width: 30, height: 30 };
+
+/** The disc over the printed maximum, in the symbol's units: just round its one or two digits. */
+const NUMBER_COVER_RADIUS = 6.5;
+
+function scanPlacedOn(centre: { x: number; y: number }) {
+  return {
+    x: -centre.x / SCAN_UNITS_PER_SYMBOL_UNIT,
+    y: -centre.y / SCAN_UNITS_PER_SYMBOL_UNIT,
+    width: SCAN.width / SCAN_UNITS_PER_SYMBOL_UNIT,
+    height: SCAN.height / SCAN_UNITS_PER_SYMBOL_UNIT,
+  };
+}

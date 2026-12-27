@@ -148,6 +148,10 @@
   --color-face-plate: #ebe2ca;
   /* The paper of the skill plates printed on an investigator's card picture. */
   --color-scan-plate: #ede4cf;
+  /* The inks of the heart and brain printed on an investigator's card picture, and their digits. */
+  --color-scan-heart: #cc3434;
+  --color-scan-brain: #274f80;
+  --color-scan-symbol-number: #fff;
   --color-face-plate-shade: #cbbd9c;
   --color-face-page: #fbf8ef;
   --color-face-page-shade: #d6c9ae;
@@ -738,7 +742,6 @@
   --investigator-token-count-size: 15;
   --investigator-token-number-size: 11;
   --investigator-symbol-size: 36;
-  --investigator-symbol-cover: 1.2;
   --investigator-symbol-number-size: 24;
   /* The spiral and rules on the investigator card's notebook page, in scan units. */
   --face-spiral-width: 1.4px;

@@ -272,6 +272,50 @@ describe('InvestigatorBar', () => {
     expect(card.getAttribute('data-picture')).toBe('shown');
   });
 
+  it('cuts the printed heart and brain from the card picture once it has loaded', async () => {
+    vi.stubGlobal(
+      'Image',
+      class {
+        naturalWidth = 419;
+        naturalHeight = 300;
+        onload: (() => void) | null = null;
+        set src(_url: string) {
+          queueMicrotask(() => this.onload?.());
+        }
+      },
+    );
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, {
+          locationId: study,
+          imageSrc: cardImagePath('/bundles/cards/alder.png'),
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <InvestigatorBar board={table.board} />
+      </PlayingOn>,
+    );
+    const card = within(panel('alder')).getByRole('article');
+    const health = card.querySelector('[data-stat="health"]');
+    const sanity = card.querySelector('[data-stat="sanity"]');
+    const beforeLoading = health?.querySelector('[data-printed-art]');
+
+    await act(async () => {
+      fireEvent.load(card.querySelector('svg[data-face="investigator"] image') ?? card);
+      await Promise.resolve();
+    });
+
+    expect(beforeLoading).toBeNull();
+    expect(health?.querySelector('[data-printed-art] image')?.getAttribute('href')).toBe(
+      'https://arkhamdb.com/bundles/cards/alder.png',
+    );
+    expect(sanity?.querySelector('[data-printed-art] image')?.getAttribute('href')).toBe(
+      'https://arkhamdb.com/bundles/cards/alder.png',
+    );
+  });
+
   describe('the line on their round', () => {
     const atStudy = newGame()
       .withLocation(study, blankLocation('study'))
