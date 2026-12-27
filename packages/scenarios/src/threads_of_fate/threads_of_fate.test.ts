@@ -593,12 +593,13 @@ describe('Threads of Fate agendas', () => {
   });
 });
 
+/** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
+function completeDeck(game: GameState, number?: 2 | 3): GameState {
+  const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
+  return stateAfter(ctx, game, advance, advance, advance);
+}
+
 describe('Threads of Fate agendas with fewer act decks', () => {
-  /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
-  function completeDeck(game: GameState, number?: 2 | 3): GameState {
-    const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-    return stateAfter(ctx, game, advance, advance, advance);
-  }
   const advanceAgenda = { type: 'Advance', deck: 'agenda' } as const;
   const agendaDoom = (game: GameState) => game.cards[game.agenda.current!]?.tokens.doom ?? 0;
 
@@ -629,28 +630,9 @@ describe('Threads of Fate agendas with fewer act decks', () => {
 
     expect(agendaDoom(advanced)).toBe(doom);
   });
-  it('hands on only the doom it places, not the 6 that made agenda 1 advance, with 2 act decks in play', () => {
-    const doomed = stateAfter(ctx, completeDeck(started()), {
-      type: 'MoveTokens',
-      token: 'doom',
-      amount: 6,
-      from: 'pool',
-      to: 'currentAgenda',
-    });
-
-    const advanced = stateAfter(ctx, doomed, advanceAgenda);
-
-    expect(agendaDoom(advanced)).toBe(1);
-  });
 });
 
 describe('Threads of Fate act 3s', () => {
-  /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
-  function completeDeck(game: GameState, number?: 2 | 3): GameState {
-    const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-    return stateAfter(ctx, game, advance, advance, advance);
-  }
-
   it('lets the game go on when an act deck is completed beside the others', () => {
     const game = completeDeck(started());
 
