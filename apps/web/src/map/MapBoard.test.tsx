@@ -1958,6 +1958,55 @@ describe('MapBoard', () => {
       expect(screen.getByRole('button', { name: 'Free place below cellar' })).toBeTruthy();
     });
 
+    it.each([
+      { case: 'two card steps right', to: { x: 652, y: 50 }, picked: [{ column: 6, row: 0 }] },
+      { case: 'nowhere, as a tap', to: { x: 100, y: 50 }, picked: [] },
+    ])('moves the study dragged $case', ({ to, picked }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'House' })
+          .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+      );
+      const places: unknown[] = [];
+      render(
+        <PlayingOn table={table}>
+          <MapBoard
+            board={table.board}
+            onPickPlace={(_map, place) => place.kind === 'cell' && places.push(place.at)}
+            moving={study}
+          />
+        </PlayingOn>,
+      );
+
+      fireEvent.pointerDown(tile('study'), { pointerId: 1, clientX: 100, clientY: 50 });
+      fireEvent.pointerMove(tile('study'), { pointerId: 1, clientX: to.x, clientY: to.y });
+      fireEvent.pointerUp(tile('study'), { pointerId: 1, clientX: to.x, clientY: to.y });
+
+      expect(places).toEqual(picked);
+    });
+
+    it('drags the moved study as a whole, not the clues on it', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'House' })
+          .withLocation(study, blankLocation('study'), {
+            at: { column: 0, row: 0 },
+            revealed: true,
+            clues: 2,
+          })
+          .withInvestigator(alder, { locationId: study })
+          .withTurnOf(alder),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onPickPlace={() => {}} moving={study} />
+        </PlayingOn>,
+      );
+
+      const clues = within(tile('study')).getByRole('img', { name: 'Clues 2' });
+      expect(clues.closest('[data-drag]')?.getAttribute('data-drag')).toBe('tile');
+    });
+
     it('offers no free place on empty space beside the moved study', () => {
       const table = PlayTable.start(
         newGame()

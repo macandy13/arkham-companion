@@ -9,6 +9,7 @@ import {
   instanceId,
   investigatorCode,
   investigatorId,
+  placeLocation,
   playAreaOf,
   PlayTable,
   resolutionId,
@@ -40,6 +41,7 @@ import {
   TEMPLE_RUINS,
   theDoomOfEztli,
 } from '../index';
+import { INTO_THE_RUINS_DECISION } from './cards';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(doomOfEztliCards, standardInvestigatorCards),
@@ -274,10 +276,47 @@ describe('The Doom of Eztli act 1', () => {
   });
 });
 
+describe('The Doom of Eztli Underground Ruins', () => {
+  const undergroundRuins = instanceId(`${codes.undergroundRuins}#1`);
+
+  it.each<{ enemy: string; harbingerTo: Zone; fury: string[] }>([
+    {
+      enemy: 'the Harbinger there',
+      harbingerTo: { kind: 'atLocation', locationId: undergroundRuins },
+      fury: [`${story.yigsFury}: 1`],
+    },
+    { enemy: 'no enemy there', harbingerTo: { kind: 'setAside' }, fury: [] },
+  ])(
+    'adds $fury to Yig’s Fury for the ruins, still holding their 2 clues, with $enemy as R2 ends the game',
+    ({ harbingerTo, fury }) => {
+      const explored = stateAfter(
+        ctx,
+        started(),
+        placeLocation(undergroundRuins, TEMPLE_RUINS, { column: 2, row: 0 }),
+        { type: 'RevealLocation', locationId: undergroundRuins },
+        { type: 'MoveCard', cardId: instanceId(`${codes.harbingerOfValusia}#1`), to: harbingerTo },
+      );
+
+      const changes = campaign.proposeResolution(
+        ctx,
+        { ...explored, meta: { ...explored.meta, ended: true } },
+        doomOfEztliResolutions,
+        { kind: 'resolution', id: resolutionId('R2') },
+      );
+
+      expect(explored.cards[undergroundRuins]?.tokens.clue).toBe(2);
+      expect(resolutionSummary(changes).filter((line) => line.startsWith(story.yigsFury))).toEqual(
+        fury,
+      );
+    },
+  );
+});
+
 describe('The Doom of Eztli without a resolution', () => {
   /**
    * The game ended with the tank and the seeker gone as `status` says, `fury` marks under Yig's
-   * Fury, the act deck at `act` and, with `relicWithTheTank`, the Relic of Ages in the tank's play
+   * Fury, the act deck at `act` (act 1 removed from the game: the lead had chalk, so it adds no
+   * vengeance) and, with `relicWithTheTank`, the Relic of Ages in the tank's play
    * area as they left. Resigning runs the real `Resign`, so the relic leaves the game with the
    * tank; a defeat only sets the status. With `seeker: 'defeated'`, the seeker was defeated before the
    * tank resigned.
@@ -300,7 +339,12 @@ describe('The Doom of Eztli without a resolution', () => {
       campaign: makeCampaignLog({ story: { [story.yigsFury]: { kind: 'count', value: fury } } }),
     };
     if (act)
-      state = stateAfter(ctx, state, { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) });
+      state = stateAfter(
+        ctx,
+        state,
+        { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) },
+        answer(INTO_THE_RUINS_DECISION, 'chalk'),
+      );
     if (relicWithTheTank)
       state = stateAfter(ctx, state, {
         type: 'MoveCard',
