@@ -67,6 +67,7 @@ export const FORGOTTEN_AGE_CODES = {
   illOmen: cardCode('04092'),
   ancestralFear: cardCode('04093'),
   serpentsCall: cardCode('04100'),
+  creepingPoison: cardCode('04101'),
   deepDark: cardCode('04094'),
   poisoned: cardCode('04102'),
   brotherhoodCultist: cardCode('04095'),
@@ -90,12 +91,13 @@ const ancientRuins = ['Ancient', 'Ruins'];
 /**
  * The shared sets' cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
- * exploration deck and come into play revealed. Rules are printed values, keywords and the
+ * exploration deck and come into play revealed. Rules are printed values, keywords, the
  * revelations of Low on Supplies, Ancestral Fear and Serpent's Call, whose choices the drawer
- * makes; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check your
- * supplies"), the serpents' poison, the Agents of Yig's vengeance-scaled values and the
- * Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are played
- * from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
+ * makes, and Creeping Poison's damage to each poisoned investigator; every other treachery is
+ * marked `byHand`; the locations' forced abilities and costs ("check your supplies"), the
+ * serpents' poison, the Agents of Yig's vengeance-scaled values and the Brotherhood Cultist's
+ * doom (+1 fight and evade per doom, 1 doom as it is attacked) are played from the cards'
+ * details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -341,17 +343,15 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '04101',
+    code: codes.creepingPoison,
     name: 'Creeping Poison',
     set: sets.poison,
     traits: ['Poison'],
     quantity: 2,
     keywords: [{ name: 'surge' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(takeDamage(1, eachInvestigator({ threatenedBy: { code: codes.poisoned } }))),
+    ],
   }),
   build.treachery({
     code: codes.finalMistake,

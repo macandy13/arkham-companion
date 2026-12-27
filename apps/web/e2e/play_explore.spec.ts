@@ -2,9 +2,10 @@ import { expect, test } from './fixtures/test';
 import { seatQuickGame } from './fixtures/wizard';
 
 // Journey: in The Untamed Wilds, the Fake Seeker explores the jungle from the Expedition Camp –
-// open the exploration deck from the header and explore for him; he resolves the Low on Supplies he
-// finds first, losing 2 resources, does the Snake Bite after it by hand, then he finds the Path of Thorns, which waits in its own notice until the
-// players put it on a free place below the camp, and he stands there, the path connected to the camp.
+// open the exploration deck from the header and explore for him; he resolves the Low on Supplies
+// he finds first, losing 2 resources, does the Snake Bite after it by hand, then he finds the Path
+// of Thorns, which waits in its own notice until the players put it on a free place below the
+// camp, and he stands there, the path connected to the camp.
 test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ page }) => {
   await test.step('Start The Untamed Wilds with the Fake Seeker', async () => {
     await page.goto('/#/new');
@@ -41,7 +42,7 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       .click();
   });
 
-  await test.step('then Snake Bite, done by hand too, and explores a third time', async () => {
+  await test.step('then Snake Bite, done by hand, and explores a third time', async () => {
     await page
       .getByRole('dialog', { name: 'Do Snake Bite by hand' })
       .getByRole('button', { name: 'Done' })
