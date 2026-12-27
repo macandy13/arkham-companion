@@ -1,0 +1,17 @@
+{
+  "head": "3247fcdfa938675e5ea3666226efba889dab53d4",
+  "behaviours": [
+    {
+      "texts": [
+        "{{phase}} · drawn for {{name}}"
+      ],
+      "test": "play_encounter.spec.ts › read each card the mythos phase drew on its own page",
+      "tablet": {
+        "after": "after-spotlight-3020df8183d7c3eed251-2ca320c6e60559448ea2-0-6.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-3020df8183d7c3eed251-b7a519de61edaeddd029-0-6.png"
+      }
+    }
+  ]
+}
