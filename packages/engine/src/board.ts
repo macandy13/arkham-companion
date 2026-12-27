@@ -71,7 +71,7 @@ function printedConnections(ctx: EngineContext, state: GameState): Edge[] {
  * (`CardStats.ignoresConnections`), which leaves those other cards make (`connectsInRow`).
  */
 export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const ignored = ignoresConnections(ctx, state);
+  const ignored = cardInPlayWith(ctx, state, 'ignoresConnections');
   const printed = ignored ? [] : uncutPrintedConnections(ctx, state);
   const declared = ignored
     ? []
@@ -88,14 +88,32 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
 }
 
 /**
- * Whether a card in play, not blank, has the players ignore all location connections
- * (`CardStats.ignoresConnections`).
+ * Whether a card in play, not blank, carries the board flag `flag` (`CardStats.connectsInFront`,
+ * `connectsAdjacent`, `connectsInRow`, `ignoresConnections`).
  */
-function ignoresConnections(ctx: EngineContext, state: GameState): boolean {
+function cardInPlayWith(
+  ctx: EngineContext,
+  state: GameState,
+  flag: 'connectsInFront' | 'connectsAdjacent' | 'connectsInRow' | 'ignoresConnections',
+): boolean {
   return cardsInPlay(state).some(
-    (card) =>
-      cardStats(ctx.cards, card.code).ignoresConnections === true && !isBlank(ctx, state, card),
+    (card) => cardStats(ctx.cards, card.code)[flag] === true && !isBlank(ctx, state, card),
   );
+}
+
+/**
+ * Each location of `map` (map `mapId`) that has a layout cell, with that cell, in zone order: the
+ * locations the layout-derived connections (`adjacentConnections`, `rowConnections`) link.
+ */
+function placedLocations(
+  state: GameState,
+  mapId: MapId,
+  map: GameMap,
+): { id: InstanceId; at: GridCell }[] {
+  return mapLocations(state, mapId).flatMap((id) => {
+    const at = map.layout[id];
+    return at ? [{ id, at }] : [];
+  });
 }
 
 /**
@@ -105,15 +123,9 @@ function ignoresConnections(ctx: EngineContext, state: GameState): boolean {
  * so a location the players reposition connects to its new neighbours at once.
  */
 function rowConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const connecting = cardsInPlay(state).some(
-    (card) => cardStats(ctx.cards, card.code).connectsInRow === true && !isBlank(ctx, state, card),
-  );
-  if (!connecting) return [];
+  if (!cardInPlayWith(ctx, state, 'connectsInRow')) return [];
   return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
-    const placed = mapLocations(state, mapId).flatMap((id) => {
-      const at = map.layout[id];
-      return at ? [{ id, at }] : [];
-    });
+    const placed = placedLocations(state, mapId, map);
     return groupBy(placed, ({ at }) => at.row).flatMap(({ items }) =>
       neighbourPairs([...items].sort((a, b) => a.at.column - b.at.column)).map(([left, right]) => ({
         from: left.id,
@@ -131,11 +143,7 @@ function rowConnections(ctx: EngineContext, state: GameState): Edge[] {
  * location entering a lane or the act advancing needs nothing kept in sync.
  */
 function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const connecting = cardsInPlay(state).some(
-    (card) =>
-      cardStats(ctx.cards, card.code).connectsInFront === true && !isBlank(ctx, state, card),
-  );
-  if (!connecting) return [];
+  if (!cardInPlayWith(ctx, state, 'connectsInFront')) return [];
   const lanes = new Map<InvestigatorId, InstanceId[]>();
   for (const location of locationsInPlay(ctx, state))
     if (location.inFrontOf !== undefined)
@@ -155,10 +163,7 @@ function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolea
   // locations print no symbols and would otherwise leave the investigators stranded.
   if (goneOn !== undefined && cardStats(ctx.cards, goneOn.code).connectsAdjacent === true)
     return true;
-  return cardsInPlay(state).some(
-    (card) =>
-      cardStats(ctx.cards, card.code).connectsAdjacent === true && !isBlank(ctx, state, card),
-  );
+  return cardInPlayWith(ctx, state, 'connectsAdjacent');
 }
 
 /**
@@ -171,10 +176,7 @@ function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolea
 function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
   if (!connectsAdjacentLocations(ctx, state)) return [];
   return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
-    const placed = mapLocations(state, mapId).flatMap((id) => {
-      const at = map.layout[id];
-      return at ? [{ id, at }] : [];
-    });
+    const placed = placedLocations(state, mapId, map);
     return placed.flatMap((a, i) =>
       placed
         .slice(i + 1)
