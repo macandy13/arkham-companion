@@ -554,6 +554,7 @@ export const appTexts = {
     correct: 'Stimmt nicht? Zurücknehmen oder von Hand korrigieren.',
   },
   stepPages: {
+    afterTheDraw: 'Nach dem Ziehen',
     position: 'Seite {{page}} von {{of}}',
     drawnFor: '{{phase}} · gezogen für {{name}}',
     continue: 'Weiter',
@@ -1463,6 +1464,7 @@ export const appTexts = {
     },
   },
   decision: {
+    beforeTheDraw: 'Vor dem Ziehen',
     decides: '{{name}} entscheidet',
     options: 'Antworten',
     fromTheGame: 'aus dem Spiel',

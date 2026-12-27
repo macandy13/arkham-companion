@@ -34,6 +34,7 @@ import {
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { DecisionDialog } from './DecisionDialog';
+import { DoneByAppContext } from './ReverseSidePage';
 import { actionsOn, PlayingOn } from '../state/gameActions.test_support';
 
 const study = instanceId('study');
@@ -878,6 +879,29 @@ describe('DecisionDialog', () => {
 
       expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
       expect(screen.getByRole('button', { name: 'Undo' })).toBeDefined();
+    });
+
+    it('shows what the step did before the draw over the revelation’s question', () => {
+      const table = graspingHandsDrawn();
+      const [decision] = table.board.decisions;
+      if (!decision) throw new Error('a decision is open');
+
+      render(
+        <PlayingOn table={table}>
+          <DoneByAppContext
+            value={[
+              { event: 'TokensChanged', text: '1 doom on What Lurks Below', cause: 'mythos phase' },
+            ]}
+          >
+            <DecisionDialog board={table.board} decision={decision} />
+          </DoneByAppContext>
+        </PlayingOn>,
+      );
+
+      const before = screen.getByRole('group', { name: 'Before the draw' });
+      expect(
+        within(before).getByRole('checkbox', { name: /1 doom on What Lurks Below/ }),
+      ).toHaveProperty('checked', true);
     });
 
     it('offers Done for its test, whose Failed row asks the margin first', () => {

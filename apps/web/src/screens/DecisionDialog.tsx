@@ -1,4 +1,4 @@
-import { useState, type ComponentProps } from 'react';
+import { useContext, useState, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
@@ -31,7 +31,9 @@ import {
 } from '../investigators/PlaceWoundsDialog';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
-import { ReverseSidePage } from './ReverseSidePage';
+import { DoneByAppContext, ReverseSidePage } from './ReverseSidePage';
+import { LineText } from '../log/LineText';
+import { TaskRows } from './TaskRows';
 import { usePlay } from './PlayContext';
 import { usePhone } from './usePhone';
 
@@ -96,8 +98,27 @@ export function DecisionDialog({
       lowered={lowered || picking}
       onLower={lower}
     >
+      {!reverseSide && board.resolving !== undefined && <BeforeTheDraw />}
       <DecisionPage board={board} decision={decision} {...(onPicking ? { onPicking } : {})} />
     </CardDialog>
+  );
+}
+
+/**
+ * What the step did by itself before it drew the card whose revelation asks (MO.3c,
+ * `DoneByAppContext`): the mythos phase's doom, as ticked rows over the question, so the players
+ * read it before the card, not after its question. The step's pages leave those changes out once
+ * the question is answered (`StepPages`' `toldElsewhere`).
+ */
+function BeforeTheDraw() {
+  const { t } = useTranslation();
+  const lines = useContext(DoneByAppContext);
+  if (lines.length === 0) return null;
+  return (
+    <TaskRows
+      label={t('decision.beforeTheDraw')}
+      tasks={lines.map((line) => ({ kind: 'effect', text: <LineText line={line} />, done: true }))}
+    />
   );
 }
 

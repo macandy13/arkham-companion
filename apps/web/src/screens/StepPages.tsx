@@ -263,9 +263,9 @@ function PageBody({
   board: BoardView;
 }): ReactNode {
   const { t } = useTranslation();
-  const doneByTheApp = (changes: AutomaticChanges) => (
+  const doneByTheApp = (changes: AutomaticChanges, label = t('stepPages.doneByTheApp')) => (
     <TaskRows
-      label={t('stepPages.doneByTheApp')}
+      label={label}
       tasks={changes.lines.map((line) => ({
         kind: 'effect',
         text: <LineText line={line} />,
@@ -287,9 +287,11 @@ function PageBody({
     case 'upkeep':
       return (
         <>
-          {page.changes && doneByTheApp(page.changes)}
-          {page.changes && correct}
+          {/* Each investigator draws, then gains the resource (Rules Reference 4.4), which can
+              matter for timing, so the app's resources follow the draw. */}
           <TableTaskGroups board={board} effects={page.effects} />
+          {page.changes && doneByTheApp(page.changes, t('stepPages.afterTheDraw'))}
+          {page.changes && correct}
         </>
       );
   }

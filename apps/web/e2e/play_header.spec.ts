@@ -144,19 +144,19 @@ test(
       await expect(upkeep).toBeHidden();
     });
 
-    await test.step('Start round 2: its mythos phase draws Dissonant Voices for Roland Banks, who resolves it', async () => {
+    await test.step('Start round 2: its doom is told before Dissonant Voices, drawn for Roland Banks, who resolves it', async () => {
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(page.getByRole('heading', { name: 'Round 2' })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Mythos');
-      await page
-        .getByRole('dialog', { name: 'Revelation of Dissonant Voices' })
-        .getByRole('button', { name: 'Resolve' })
-        .click();
-      const changes = page.getByRole('dialog', { name: 'What the game did' });
+      const revelation = page.getByRole('dialog', { name: 'Revelation of Dissonant Voices' });
       await expect(
-        changes.getByRole('checkbox', { name: /1 doom on What's Going On\?! \(mythos phase\)/ }),
+        revelation
+          .getByRole('group', { name: 'Before the draw' })
+          .getByRole('checkbox', { name: /1 doom on What's Going On\?! \(mythos phase\)/ }),
       ).toBeChecked();
-      await changes.getByRole('button', { name: 'Done' }).click();
+      await revelation.getByRole('button', { name: 'Resolve' }).click();
+      await expect(revelation).toBeHidden();
+      await expect(page.getByRole('dialog', { name: 'What the game did' })).toHaveCount(0);
       await expect(
         page
           .getByRole('region', { name: 'Roland Banks' })

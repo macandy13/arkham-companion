@@ -163,9 +163,19 @@ export function GameScreen({
   }
   const { board } = open;
   const [decision] = board.decisions;
+  // A drawn card's revelation that asks shows what the step did before the draw (the mythos
+  // phase's doom), so the players read it before the card rather than after its question.
+  const beforeTheDraw = decision !== undefined && board.resolving !== undefined;
   const doneByApp =
-    decision?.kind === 'reverseSide' && pending !== undefined && open.log
-      ? (changesAsking(t, open.log.ctx, open.log.state, open.log.entries, pending)?.lines ?? [])
+    (decision?.kind === 'reverseSide' || beforeTheDraw) && pending !== undefined && open.log
+      ? (changesAsking(
+          t,
+          open.log.ctx,
+          open.log.state,
+          open.log.entries,
+          pending,
+          decision?.kind === 'reverseSide' ? 'display' : open.reliance,
+        )?.lines ?? [])
       : [];
   const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
   const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;
@@ -428,7 +438,9 @@ export function GameScreen({
                     // The questions come first, but in the setup: the opening hands come before the
                     // scenario's own setup (Rules Reference, Setup), which may discard from them.
                     held={decision !== undefined && board.phase !== 'setup'}
-                    toldElsewhere={decision?.kind === 'reverseSide'}
+                    toldElsewhere={
+                      decision?.kind === 'reverseSide' || (beforeTheDraw && doneByApp.length > 0)
+                    }
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
                     onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}

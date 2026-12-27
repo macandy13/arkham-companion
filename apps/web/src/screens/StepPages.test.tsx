@@ -431,7 +431,7 @@ describe('StepPages', () => {
       expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
     });
 
-    it('tells what the upkeep did and the jobs it leaves on one page, under the round', () => {
+    it('tells the jobs the upkeep leaves, then the resources the app gave after the draw, under the round', () => {
       const table = upkeepWithCryptChill();
       const { rerender } = render(pagesFor(table));
 
@@ -440,8 +440,22 @@ describe('StepPages', () => {
 
       const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
       expect(upkeep.querySelector('hgroup > p')?.textContent).toBe('Round 1');
-      expect(doneRows()).toEqual(['Roland Banks gains 1 resource (upkeep phase)']);
-      expect(within(upkeep).getByRole('group', { name: 'Roland Banks' })).toBeTruthy();
+      expect(
+        within(upkeep)
+          .getAllByRole('group')
+          .map(
+            (group) =>
+              group.querySelector('legend')?.textContent ?? group.getAttribute('aria-label'),
+          ),
+      ).toEqual(['Roland Banks', 'After the draw']);
+      expect(
+        within(within(upkeep).getByRole('group', { name: 'After the draw' })).getByRole(
+          'checkbox',
+          {
+            name: /Roland Banks gains 1 resource \(upkeep phase\)/,
+          },
+        ),
+      ).toHaveProperty('checked', true);
       expect(screen.queryByRole('list', { name: /^Page/ })).toBeNull();
     });
 

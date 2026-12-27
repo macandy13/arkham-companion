@@ -552,6 +552,7 @@ export const appTexts = {
     correct: 'Not right? Undo, or adjust it by hand.',
   },
   stepPages: {
+    afterTheDraw: 'After the draw',
     position: 'Page {{page}} of {{of}}',
     drawnFor: '{{phase}} · drawn for {{name}}',
     continue: 'Continue',
@@ -1450,6 +1451,7 @@ export const appTexts = {
     },
   },
   decision: {
+    beforeTheDraw: 'Before the draw',
     decides: '{{name}} decides',
     options: 'Answers',
     fromTheGame: 'from the game',

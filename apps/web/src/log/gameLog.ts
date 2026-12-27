@@ -249,11 +249,11 @@ export function automaticChanges(
 
 /**
  * What the game did by itself in the step that asked the decision `decision` (an advancing card's
- * reverse side, `ReverseSidePage`), however many by-hand steps the players took since while it
- * waits: `automaticChanges` of the log up to the event that requested it, every kind of change
- * whatever the players' `reliance`, as the page tells the players what is left for them to do, not
- * which notices they want. `undefined` when the step changed nothing by itself, or the log holds no
- * such request.
+ * reverse side, `ReverseSidePage`; a drawn card's revelation, `BeforeTheDraw`), however many
+ * by-hand steps the players took since while it waits: `automaticChanges` of the log up to the
+ * event that requested it, of the kinds `reliance` shows; by default every kind, as the reverse
+ * side tells the players what is left for them to do, not which notices they want. `undefined`
+ * when the step changed nothing by itself, or the log holds no such request.
  */
 export function changesAsking(
   t: TFunction,
@@ -261,11 +261,12 @@ export function changesAsking(
   state: GameState,
   entries: readonly LoggedEvent[],
   decision: DecisionId,
+  reliance: Reliance = 'display',
 ): AutomaticChanges | undefined {
   for (let index = entries.length - 1; index >= 0; index--) {
     const event = entries[index]?.event;
     if (event?.type === 'DecisionRequested' && event.decision.id === decision) {
-      return automaticChanges(t, ctx, state, entries.slice(0, index + 1), 'display');
+      return automaticChanges(t, ctx, state, entries.slice(0, index + 1), reliance);
     }
   }
   return undefined;
