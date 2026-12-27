@@ -269,6 +269,7 @@ export {
   statOf,
   tokensOn,
   counterOf,
+  vengeancePoints,
   changeCounter,
   ifThereAre,
   thereAre,

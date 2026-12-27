@@ -632,6 +632,64 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Curse of Yig', () => {
+    const curse = instanceId('curse_of_yig');
+
+    it('goes to alice’s threat area and gives her -1 combat and -1 health', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, {
+            locationId: camp,
+            skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
+            health: 8,
+          })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), encounterDeck),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Curse of Yig'));
+
+      expect(table.state.cards[curse]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.board.investigator(alice)).toMatchObject({
+        skillValues: { combat: 2 },
+        health: 7,
+      });
+    });
+
+    it('tests alice’s willpower against 3 with a Pit Viper’s 1 vengeance point in the victory display', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), threatAreaOf(alice))
+          .withCard(instanceId('pit_viper'), cardOf(FORGOTTEN_AGE_CODES.pitViper), victoryDisplay)
+          .withTurnOf(alice),
+      );
+
+      table.useCardAction(alice, byName('Curse of Yig'));
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+
+    it('is discarded when alice passes its test', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), threatAreaOf(alice))
+          .withTurnOf(alice),
+      );
+
+      table.useCardAction(alice, byName('Curse of Yig'));
+      table.resolveTest('pass');
+
+      expect(table.state.cards[curse]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
   describe('Overgrowth', () => {
     const overgrowth = instanceId('overgrowth');
     /** Alice, on her turn at the camp, drew Overgrowth and resolved it. */

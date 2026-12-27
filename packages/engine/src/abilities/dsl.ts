@@ -1996,6 +1996,14 @@ export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
   return { kind: 'tokens', token, on };
 }
 
+/**
+ * The vengeance points in the victory display, for `ifValue`, a modifier's X and a test's
+ * difficulty: `plusDifficultyPer(vengeancePoints())` (Curse of Yig).
+ */
+export function vengeancePoints(): Quantity {
+  return { kind: 'vengeance' };
+}
+
 /** The count of the scenario card's counter `name`, for `ifValue` and a modifier's X. */
 export function counterOf(name: CounterName): Quantity {
   return { kind: 'counter', name };
