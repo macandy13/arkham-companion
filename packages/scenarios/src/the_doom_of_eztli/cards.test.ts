@@ -322,3 +322,33 @@ describe('Harbinger of Valusia', () => {
     expect(table.state.cards[harbinger]).toMatchObject({ zone: setAside, tokens: { damage: 7 } });
   });
 });
+
+describe('Underground Ruins', () => {
+  const alice = investigatorId('alice');
+  const undergroundRuins = instanceId('underground_ruins');
+  const harbinger = instanceId('harbinger');
+
+  it('takes 1 doom as the Harbinger engaged with alice there vanishes', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          undergroundRuins,
+          cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.undergroundRuins),
+          { revealed: true },
+        )
+        .withInvestigator(alice, { locationId: undergroundRuins })
+        .withCard(
+          harbinger,
+          cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.harbingerOfValusia),
+          engagedWith(alice),
+          { tokens: { resource: 1 } },
+        )
+        .withTurnOf(alice),
+    );
+
+    table.evade(alice, harbinger);
+
+    expect(table.state.cards[harbinger]?.zone).toEqual(setAside);
+    expect(cluesAndDoomOn(table.state, undergroundRuins).doom).toBe(1);
+  });
+});

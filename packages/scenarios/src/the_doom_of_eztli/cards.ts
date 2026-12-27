@@ -5,6 +5,7 @@ import {
   cardDbFrom,
   decisionId,
   drawTopEncounterCards,
+  afterAnEnemyHereLeavesPlay,
   afterTest,
   afterEvadingSuccessfully,
   defeatEachInvestigator,
@@ -171,8 +172,10 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * 1's chalk check (without chalk the players move the act to the victory display), act 2's
  * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
  * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
- * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage and Chamber of Time, Underground Ruins counting as in the victory display for vengeance while an enemy is
- * there (the players add its vengeance to Yig's Fury) and the Harbinger retaliating while exhausted.
+ * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time
+ * and Underground Ruins, Underground Ruins counting as in the victory display for vengeance while
+ * an enemy is there (the players add its vengeance to Yig's Fury) and the Harbinger retaliating
+ * while exhausted.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -310,6 +313,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     vengeance: 1,
     symbol: 'diamond',
     connectsTo: ['square', 'triangle', 'double_slash'],
+    abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],
   }),
   build.location({
     code: codes.secretPassage,

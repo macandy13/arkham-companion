@@ -126,6 +126,30 @@ function enteredPlay(ctx: EngineContext, state: GameState, moved: CardMoved): Op
 }
 
 /**
+ * The `leftPlay` window of a card `moved` from in play to out of play, for the cards at the
+ * location it was at (`here`); nothing for a move within play or outside it, or a card that was
+ * at no location.
+ */
+function leftPlay(ctx: EngineContext, state: GameState, moved: CardMoved): OpenedWindow[] {
+  const card = state.cards[moved.cardId];
+  if (card === undefined || isInPlay(state, card)) return [];
+  const before = { ...card, zone: moved.from };
+  if (!isInPlay(state, before)) return [];
+  const locationId = locationOfCard(state, before);
+  return locationId === undefined ? [] : leftPlayFrom(ctx, state, card.id, locationId);
+}
+
+/** The `leftPlay` window of the card `cardId`, which left play from `locationId`. */
+function leftPlayFrom(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+  locationId: InstanceId,
+): OpenedWindow[] {
+  return openFor(ctx, state, { window: { on: 'leftPlay' }, subjectId: cardId, locationId }, 'here');
+}
+
+/**
  * The `enteredLocation` window of a card `moved` to a location it was not at, from another one or
  * from out of play; nothing for a location card or a move that keeps it where it was.
  */
@@ -326,8 +350,12 @@ export function windowsOpenedBy(
       return openFor(ctx, state, { window: { on: 'advanced' }, subjectId: event.cardId }, 'self');
     case 'CardMoved':
       if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
-        return addedToVictoryDisplay(ctx, state, event.cardId);
-      return [...enteredPlay(ctx, state, event), ...movedToLocation(ctx, state, event)];
+        return [...leftPlay(ctx, state, event), ...addedToVictoryDisplay(ctx, state, event.cardId)];
+      return [
+        ...leftPlay(ctx, state, event),
+        ...enteredPlay(ctx, state, event),
+        ...movedToLocation(ctx, state, event),
+      ];
     case 'CurrentCardChanged': {
       // The doom gathers on Azathoth as the last agenda goes on: its "10 or more doom" is checked
       // then, not only at the next doom placed.
@@ -384,6 +412,7 @@ export function windowsOpenedBy(
           'here',
           'currentActOrAgenda',
         ),
+        ...leftPlayFrom(ctx, state, enemyId, locationId),
         ...(event.to.kind === 'victoryDisplay' ? addedToVictoryDisplay(ctx, state, enemyId) : []),
       ];
     }
