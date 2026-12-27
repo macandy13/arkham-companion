@@ -59,7 +59,8 @@ import { withTokenDelta } from './tokens';
  * unengaged enemies at the destination then engage (`arrivalEngagements`),
  * whether the move is an action or a card effect, unless the effect avoids
  * engagement (`avoidEngagement`). Rejected into a location a card forbids moving into
- * (`isRestricted`, the Parlor's barrier), whatever the move. An unrevealed destination's cost to
+ * (`isRestricted`, the Parlor's barrier), whatever the move, and for an investigator a card forbids
+ * to move (`isRestrictedFor` `self`, Lost in the Wilds). An unrevealed destination's cost to
  * enter (`enterCostPayment`, Underground Cistern's clues as a group) is paid first, by any move.
  * A location with a test to move out of it (`CardStats.leaveTest`, Twisting Paths) asks it
  * first, after the action's cost and any attack of opportunity: a pass resumes the move
@@ -71,6 +72,16 @@ export function handleMoveInvestigator(
   cmd: MoveInvestigator,
 ): Event[] {
   const from = activeInvestigator(state, cmd.investigatorId).locationId;
+  // Only here, not in `investigatorMoveEvents`: being placed on the map is no move, a swap is
+  // none for card effects (RR "Switch and Swap"), and an effect that removes the location moves
+  // its investigators anyway, as "cannot move" never leaves one at no location (FAQ 1.21).
+  if (from !== undefined && isRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self'))
+    throw new CommandRejected({
+      code: 'restrictedFor',
+      cannot: 'move',
+      what: 'self',
+      investigatorId: cmd.investigatorId,
+    });
   const location =
     from === undefined || cmd.leaveTested ? undefined : requireCard(state.cards, from);
   const leaveTest =

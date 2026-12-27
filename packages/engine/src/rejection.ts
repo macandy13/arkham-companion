@@ -544,9 +544,10 @@ function describe(r: Rejection): string {
     case 'restricted':
       return `a card forbids ${locationRestrictionText(r.cannot)} ${r.locationId}`;
     case 'restrictedFor':
-      return r.what === 'actions'
-        ? `a card forbids ${r.investigatorId} to take ${r.cannot} actions`
-        : `a card forbids ${r.investigatorId} to ${r.cannot} ${r.what}`;
+      if (r.what === 'actions')
+        return `a card forbids ${r.investigatorId} to take ${r.cannot} actions`;
+      if (r.what === 'self') return `a card forbids ${r.investigatorId} to ${r.cannot}`;
+      return `a card forbids ${r.investigatorId} to ${r.cannot} ${r.what}`;
     case 'alreadyAtLocation':
       return `investigator ${r.investigatorId} is already at ${r.locationId}`;
     case 'removedLocationIsDestination':

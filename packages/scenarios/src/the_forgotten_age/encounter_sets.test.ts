@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankLocation,
+  blankTreachery,
   byName,
   cardDbFrom,
   encounterDeck,
   encounterDiscard,
+  explore,
+  explorationDeck,
   instanceId,
   investigatorId,
   newGame,
@@ -407,6 +411,76 @@ describe('The Forgotten Age shared treacheries', () => {
       table.takeWounds(alice);
 
       expect(table.board.perInvestigator('damage')).toEqual({ alice: 2, bob: 0 });
+    });
+  });
+
+  describe('Lost in the Wilds', () => {
+    const lostInTheWilds = instanceId('lost_in_the_wilds');
+    const clearing = instanceId('clearing');
+
+    /**
+     * Alice, on her turn at the camp with bob, drew Lost in the Wilds and failed its willpower
+     * test by 2. A clearing (circle) connects to the camp.
+     */
+    const failedByTwo = () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withLocation(clearing, blankLocation('clearing', { symbol: 'circle' }), {
+            revealed: true,
+          })
+          .withScenarioDecks([explorationDeck])
+          .withCard(lostInTheWilds, cardOf(FORGOTTEN_AGE_CODES.lostInTheWilds), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Lost in the Wilds'));
+      table.resolveTest({ failedBy: 2 });
+      table.takeWounds(alice);
+      return table;
+    };
+
+    it('gives alice 1 horror for each of her 2 points and stays in her threat area', () => {
+      const table = failedByTwo();
+
+      expect(table.board.perInvestigator('horror')).toEqual({ alice: 2, bob: 0 });
+      expect(table.state.cards[lostInTheWilds]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it.each([
+      { verb: 'move', act: (table: PlayTable) => table.moveTo(alice, clearing) },
+      { verb: 'explore', act: (table: PlayTable) => table.play(explore(alice, explorationDeck)) },
+    ])('keeps alice from trying to $verb', ({ verb, act }) => {
+      const table = failedByTwo();
+
+      expect(() => act(table)).toThrow(
+        expect.objectContaining({
+          rejection: expect.objectContaining({ code: 'restrictedFor', cannot: verb, what: 'self' }),
+        }),
+      );
+    });
+
+    it('is discarded as alice ends her turn', () => {
+      const table = failedByTwo();
+
+      table.endTurn(alice);
+
+      expect(table.state.cards[lostInTheWilds]?.zone).toEqual(encounterDiscard);
+    });
+
+    it('is discarded without horror when alice passes', () => {
+      // A second card keeps the encounter deck from running out, which would shuffle the discard back.
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(lostInTheWilds, cardOf(FORGOTTEN_AGE_CODES.lostInTheWilds), encounterDeck)
+          .withCard(instanceId('deck_card'), blankTreachery('deck_card'), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Lost in the Wilds'));
+      table.resolveTest('pass');
+
+      expect(table.state.cards[lostInTheWilds]?.zone).toEqual(encounterDiscard);
+      expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 0 });
     });
   });
 

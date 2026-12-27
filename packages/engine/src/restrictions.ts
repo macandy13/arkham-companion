@@ -49,6 +49,7 @@ const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
   actions: ['draw', 'parley'],
+  self: ['move', 'explore'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -187,7 +188,8 @@ export interface PlayerCardFilter {
 export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
   | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
-  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter };
+  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter }
+  | { cannot: readonly RestrictedVerbs['self'][]; what: 'self' };
 
 /**
  * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
@@ -459,6 +461,7 @@ export function forbiddenFor(
     clues: verbs('clues'),
     cards: verbs('cards'),
     actions: verbs('actions'),
+    self: verbs('self'),
   };
   return withoutEmptyLists(byNoun);
 }
