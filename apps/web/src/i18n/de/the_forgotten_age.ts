@@ -7,6 +7,25 @@ import type { CampaignTexts } from '../index';
  */
 export const theForgottenAgeTexts = {
   scenario: {
+    theForgottenAge: {
+      lowOnSupplies: {
+        prompt: '{{card}}: Du musst entscheiden',
+        resources: 'Jeder Ermittler verliert 2 Ressourcen',
+        damage: 'Jeder Ermittler erleidet 1 Schaden',
+        asset: 'Jeder Ermittler wählt eine Vorteilskarte, die er kontrolliert, und wirft sie ab',
+      },
+      ancestralFear: {
+        prompt: '{{card}}: Du musst entweder',
+        doom: 'Lege 1 Verderben auf deinen Ort und wirf Ancestral Fear ab',
+        victory: 'Lege Ancestral Fear in die Siegpunktanzeige',
+      },
+      serpentsCall: {
+        prompt: '{{card}}: Du musst entweder',
+        poisoned:
+          'Bringe eine beiseitegelegte Schwäche Poisoned in deinen Bedrohungsbereich ins Spiel',
+        draw: 'Ziehe die obersten 2 Karten des Begegnungsdecks',
+      },
+    },
     theUntamedWilds: {
       resolution: {
         poisoned:
@@ -14,6 +33,12 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      burialPit: {
+        prompt: '{{card}}: Du musst',
+        draw: 'Die obersten 2 Karten des Begegnungsdecks ziehen',
+        mixed: 'Die oberste Karte des Begegnungsdecks ziehen und 1 Verderben auf Burial Pit legen',
+        doom: '2 Verderben auf Burial Pit legen',
+      },
       setup: {
         fromTheLog:
           'Lest die erste Einleitung, wenn ihr auf weitere Vorräte warten musstet, sonst die zweite. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger. Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Nach einer Wiederholung (Auflösung 4) legt für jedes Mal, das sie erreicht wurde, 1 Verderben auf den Eingang.',
@@ -89,6 +114,11 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartOne: {
+      ants: {
+        prompt: '{{card}}: für diesen Punkt, um den du versagt hast',
+        hand: 'Wirf eine zufällige Karte aus deiner Hand ab',
+        playArea: 'Wähle eine Karte aus deinem Spielbereich und wirf sie ab',
+      },
       setup: {
         consult:
           'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Tagebuch der Expedition (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',

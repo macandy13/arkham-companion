@@ -19,7 +19,9 @@ import {
   explorationDeck,
   setAside,
   shuffleEncounterTopInto,
+  takeHorror,
   trait,
+  whenEntersPlay,
 } from './index';
 import { idsIn, rejectionFrom, stateAfter } from '../test/utils';
 
@@ -166,6 +168,26 @@ describe('PutLocationIntoPlay of an explored location', () => {
       tokens: { clue: 2 },
     });
     expect(after.cards[instanceId('river_canyon')]?.exploredBy).toBeUndefined();
+  });
+
+  it("names alice, who explored it, in the River Canyon's enters-play window: she takes its horror", () => {
+    const hauntedCanyon = blankLocation('river_canyon', {
+      symbol: 'circle',
+      connectsTo: ['square'],
+      abilities: [whenEntersPlay(takeHorror(1))],
+    });
+    const { context, state } = aliceAtCamp
+      .withCard(instanceId('river_canyon'), hauntedCanyon, exploration)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      aliceExplores,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
+
+    expect(after.pending.map(({ id }) => id)).toEqual(['wounds:river_canyon:alice']);
   });
 
   it('reveals the River Canyon with its 2 clues though alice resigned before it was placed', () => {
