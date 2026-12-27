@@ -16,6 +16,8 @@ import type { TokenDragHandlers } from '../screens/useTokenDrag';
 import { useReturnToPool } from '../screens/useReturnToPool';
 import { GameToken, type GameTokenKind } from '../tokens/GameToken';
 import { PipRing } from './PipRing';
+import printedHeart from '../symbols/printed_heart.png';
+import printedBrain from '../symbols/printed_brain.png';
 import { useClueDrag } from './useClueDrag';
 import { CounterBubble, type BubbleSide } from '../screens/CounterBubble';
 import { useDoubleTap } from '../screens/useDoubleTap';
@@ -250,8 +252,9 @@ const STAT_TOKENS: Record<Exclude<StatKind, 'handSize'>, GameTokenKind> = {
  * token (`GameToken`, `STAT_TOKENS`). Health and sanity show as the card prints them (`printed`):
  * an anatomical heart or a brain with what is left on it, in a ring of a pip per point of the
  * printed maximum whose last pips, the damage or horror taken, are greyed (`PipRing`); the whole is
- * one image named by `shown` ("4/7"). A change of the count while it shows plays its effect
- * (`useCountChange`).
+ * one image named by `shown` ("4/7"). The symbol also holds the printed heart or brain without
+ * its number (`PRINTED_ART`), which the card pictures theme shows in place of our drawing. A
+ * change of the count while it shows plays its effect (`useCountChange`).
  */
 function Stat({
   kind,
@@ -302,6 +305,10 @@ function Stat({
               ) : (
                 <Brain centre={origin} scale={1} />
               )}
+              <image
+                data-printed-art=""
+                {...PRINTED_ART[kind === 'health' ? 'health' : 'sanity']}
+              />
               <PipRing max={printed.max} taken={printed.taken} radius={PIP_RING_RADIUS} />
             </svg>
             <data key={change?.key} value={value} data-delta={deltaText(change)}>
@@ -336,3 +343,49 @@ const PRINTED_SYMBOL_VIEW_BOX = '-15 -15 30 30';
 
 /** The pips' circle round the heart or brain, in its drawing's units: just clear of the symbol. */
 const PIP_RING_RADIUS = 17;
+
+/** The symbol's size in scan units, which must stay in step with `--investigator-symbol-size`. */
+const SYMBOL_SCAN_SIZE = 36;
+
+/** The width of the symbol's own units (`PRINTED_SYMBOL_VIEW_BOX`). */
+const SYMBOL_UNITS = 30;
+
+/**
+ * How many scan units (`--scan-unit`, a 419th of the card's width) one unit of the symbol is, on
+ * the banner and the whole card alike.
+ */
+const SCAN_UNITS_PER_SYMBOL_UNIT = SYMBOL_SCAN_SIZE / SYMBOL_UNITS;
+
+/**
+ * The printed heart and brain without their number, for the card pictures theme: combined from
+ * the ArkhamDB scans of 56 investigators, each pixel taken from the scans whose printed maximum
+ * leaves it uncovered. Each is placed by the box it was cut from on the scan (in scan units),
+ * relative to where the scan prints the symbol's centre, so on the whole card it lies exactly
+ * over the printed one and covers its maximum.
+ */
+const PRINTED_ART = {
+  health: printedArt(
+    printedHeart,
+    { left: 289, top: 240, right: 321, bottom: 275 },
+    { x: 305, y: 258 },
+  ),
+  sanity: printedArt(
+    printedBrain,
+    { left: 328, top: 242, right: 367, bottom: 275 },
+    { x: 347, y: 259 },
+  ),
+};
+
+function printedArt(
+  href: string,
+  box: { left: number; top: number; right: number; bottom: number },
+  centre: { x: number; y: number },
+) {
+  return {
+    href,
+    x: (box.left - centre.x) / SCAN_UNITS_PER_SYMBOL_UNIT,
+    y: (box.top - centre.y) / SCAN_UNITS_PER_SYMBOL_UNIT,
+    width: (box.right - box.left) / SCAN_UNITS_PER_SYMBOL_UNIT,
+    height: (box.bottom - box.top) / SCAN_UNITS_PER_SYMBOL_UNIT,
+  };
+}

@@ -584,50 +584,29 @@ test('the game log after two rounds, scrolled to the newest step under its round
   ).toBeVisible();
 });
 
-test("the upkeep's first page, what the game did ticked with its cause and how to set it right", async ({
+test("the upkeep on one page: Roland Banks' resource ticked as done by the app, then his jobs at the table", async ({
   page,
   pictureOf,
 }) => {
-  pictureOf(page.getByRole('dialog', { name: 'What the game did' }));
+  pictureOf(page.getByRole('dialog', { name: 'Upkeep phase' }));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
-  const changes = page.getByRole('dialog', { name: 'What the game did' });
-  await expect(changes.getByRole('list', { name: 'Page 1 of 2' })).toBeVisible();
+  const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
   await expect(
-    changes.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
+    upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
   ).toBeChecked();
-});
-
-test("the upkeep's second page, the jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8", async ({
-  page,
-  pictureOf,
-}) => {
-  pictureOf(page.getByRole('dialog', { name: 'At the table' }));
-  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-
-  await page.getByRole('button', { name: 'End turn' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page
-    .getByRole('dialog', { name: 'What the game did' })
-    .getByRole('button', { name: 'Continue' })
-    .click();
-
-  const roland = page
-    .getByRole('dialog', { name: 'At the table' })
-    .getByRole('group', { name: 'Roland Banks' });
-  await expect(roland.locator('label')).toHaveText([
+  await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText([
     'Ready your exhausted cards',
     'Draw 1 card',
     'Discard down to your hand size of 8 cards',
   ]);
 });
 
-test('the opening hands at the table as The Gathering starts for Roland Banks and Daisy Walker', async ({
+test('the opening hands at the table as The Gathering starts, asked once for each investigator', async ({
   page,
   pictureOf,
 }) => {
@@ -639,12 +618,9 @@ test('the opening hands at the table as The Gathering starts for Roland Banks an
     'Draw your opening hand of 5 cards set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
     'Take a mulligan if you like set aside any of them, draw as many again, then shuffle them back',
   ];
-  await expect(atTheTable.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText(
-    openingHand,
-  );
-  await expect(atTheTable.getByRole('group', { name: 'Daisy Walker' }).locator('label')).toHaveText(
-    openingHand,
-  );
+  await expect(
+    atTheTable.getByRole('group', { name: 'Each investigator' }).locator('label'),
+  ).toHaveText(openingHand);
 });
 
 test('Roland Banks’ willpower test before a token is drawn, the draw button in its place', async ({
@@ -775,6 +751,35 @@ test('a reminder put on the Ghoul Priest from its ⋮ More tray on a phone, list
   await expect(remind).toHaveCount(0);
 
   await expect(details.getByText('Cannot be evaded this round.')).toBeVisible();
+});
+
+test('a reminder on the Ghoul Priest that comes back when it attacks, read from the words, the rarer moments in a menu', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'Remind of Ghoul Priest', exact: true }));
+  await resumeImportedGame(
+    page,
+    'Roland Banks threatened',
+    rolandThreatenedExport('Roland Banks threatened'),
+  );
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
+  await roland.getByRole('button', { name: 'Details of Ghoul Priest' }).click();
+  const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
+  if (isMobile) {
+    await details.getByRole('button', { name: 'More ways to adjust Ghoul Priest' }).click();
+  }
+  await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
+  const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest', exact: true });
+
+  await remind
+    .getByRole('textbox', { name: 'Your words' })
+    .fill('After Ghoul Priest attacks: Roland takes 1 more horror.');
+
+  await expect(remind.getByRole('radio', { name: 'Attacks' })).toBeChecked();
+  await expect(remind.getByRole('combobox', { name: 'More moments' })).toContainText('Evaded');
 });
 
 test("the Ghoul Priest's ways to fight opened from its details: as an action, without one, or by card effect", async ({
