@@ -46,7 +46,7 @@ import { handleTestSkill } from './skill_tests';
 import { requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected, requirePositiveAmount, requireTokenDelta } from './rejection';
-import { isClosedToEnemy, isRestricted, isRestrictedFor } from './restrictions';
+import { cluesLeftToDiscover, isClosedToEnemy, isRestrictedFor } from './restrictions';
 import type { Decision, GameState } from './state';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requestDecision } from './decisions';
@@ -59,7 +59,8 @@ import { withTokenDelta } from './tokens';
  * unengaged enemies at the destination then engage (`arrivalEngagements`),
  * whether the move is an action or a card effect, unless the effect avoids
  * engagement (`avoidEngagement`). Rejected into a location a card forbids moving into
- * (`isRestricted`, the Parlor's barrier), whatever the move. An unrevealed destination's cost to
+ * (`isRestricted`, the Parlor's barrier), whatever the move, and for an investigator a card forbids
+ * to move (`isRestrictedFor` `self`, Lost in the Wilds). An unrevealed destination's cost to
  * enter (`enterCostPayment`, Underground Cistern's clues as a group) is paid first, by any move.
  * A location with a test to move out of it (`CardStats.leaveTest`, Twisting Paths) asks it
  * first, after the action's cost and any attack of opportunity: a pass resumes the move
@@ -71,6 +72,16 @@ export function handleMoveInvestigator(
   cmd: MoveInvestigator,
 ): Event[] {
   const from = activeInvestigator(state, cmd.investigatorId).locationId;
+  // Only here, not in `investigatorMoveEvents`: being placed on the map is no move, a swap is
+  // none for card effects (RR "Switch and Swap"), and an effect that removes the location moves
+  // its investigators anyway, as "cannot move" never leaves one at no location (FAQ 1.21).
+  if (from !== undefined && isRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self'))
+    throw new CommandRejected({
+      code: 'restrictedFor',
+      cannot: 'move',
+      what: 'self',
+      investigatorId: cmd.investigatorId,
+    });
   const location =
     from === undefined || cmd.leaveTested ? undefined : requireCard(state.cards, from);
   const leaveTest =
@@ -147,8 +158,8 @@ export function handleSpendResources(state: GameState, cmd: SpendResources): Tok
 }
 
 /**
- * `DrawCards`, `SearchDeck`, `PlayCard`, `DiscardFromHand`, `DiscardAsset`, `HealAsset` and
- * `DamageAsset`: the engine holds no player cards, so it hands the command to the players (`CommandDeferred`), for an
+ * `DrawCards`, `SearchDeck`, `PlayCard`, `DiscardFromHand`, `DiscardAsset`, `HealAsset`,
+ * `DamageAsset` and `ShuffleAssetIntoDeck`: the engine holds no player cards, so it hands the command to the players (`CommandDeferred`), for an
  * active investigator. Support for player cards would handle them here instead. `ReadCodexEntry`
  * goes the same way, because the campaign guide's text is not in the app.
  */
@@ -387,8 +398,9 @@ export function handleSetLeadInvestigator(
 
 /**
  * `DiscoverClues`: moves `amount` clues from the investigator's own location to them. Rejected for
- * an investigator a card forbids to discover clues (`isRestrictedFor`, The Masked Hunter) and at a
- * location where no clue may be discovered (`isRestricted`, In Pursuit of the Living). A card's
+ * an investigator a card forbids to discover clues (`isRestrictedFor`, The Masked Hunter), at a
+ * location where no clue may be discovered (In Pursuit of the Living) and for more clues than a
+ * limit each round leaves them there (`cluesLeftToDiscover`, Deep Dark). A card's
  * discovery (`source`) and an investigation's are `cardDiscovery` instead.
  */
 export function handleDiscoverClues(
@@ -408,7 +420,7 @@ export function handleDiscoverClues(
     });
   requirePositiveAmount(cmd.amount);
   const location = requireCard(state.cards, cmd.locationId);
-  if (isRestricted(ctx, state, location, 'discoverClues', investigator.id))
+  if (cluesLeftToDiscover(ctx, state, location, investigator.id) < cmd.amount)
     throw new CommandRejected({
       code: 'restricted',
       cannot: 'discoverClues',
@@ -434,8 +446,9 @@ export function handleDiscoverClues(
 
 /**
  * "Discover 1 clue at a location", asked by a card or an investigation: at any location, as many clues as it has up to
- * `amount`, and none for an investigator who may not discover clues or at a location where none may
- * be, as an effect does what it can.
+ * `amount` and as many as a limit each round leaves them there (Deep Dark), and none for an
+ * investigator who may not discover clues or at a location where none may be, as an effect does
+ * what it can.
  */
 function cardDiscovery(
   ctx: EngineContext,
@@ -445,13 +458,12 @@ function cardDiscovery(
   const investigator = activeInvestigator(state, cmd.investigatorId);
   requirePositiveAmount(cmd.amount);
   const location = requireCard(state.cards, cmd.locationId);
-  const amount = Math.min(cmd.amount, location.tokens.clue ?? 0);
-  if (
-    amount === 0 ||
-    isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues') ||
-    isRestricted(ctx, state, location, 'discoverClues', investigator.id)
-  )
-    return [];
+  const amount = Math.min(
+    cmd.amount,
+    location.tokens.clue ?? 0,
+    cluesLeftToDiscover(ctx, state, location, investigator.id),
+  );
+  if (amount === 0 || isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues')) return [];
   return discoverCluesEvents(investigator.id, location.id, amount);
 }
 

@@ -350,7 +350,7 @@ export interface MapAdded {
 
 /**
  * The location `cardId` is drawn in cell `at` of map `mapId` (`GameMap.layout`).
- * Produced by `PutLocationIntoPlay`, after the location's `CardMoved`.
+ * Produced by `PutLocationIntoPlay`, after the location's `CardMoved`, and by `MoveLocationOnMap`.
  */
 export interface LayoutCellSet {
   type: 'LayoutCellSet';
@@ -756,10 +756,10 @@ export interface AbilityEffectSkipped {
 }
 
 /**
- * The investigator discovered `amount` clues at `locationId`. Only a record
- * for the log and for "after you discover clues" abilities: the clues move
- * with the `TokensChanged` before it, and the
- * reducer ignores this event. Produced by `DiscoverClues`.
+ * The investigator discovered `amount` clues at `locationId`, for the log and for "after you
+ * discover clues" abilities: the clues move with the `TokensChanged` before it. The reducer only
+ * records it in `GameMeta.cluesDiscovered` for the round (Deep Dark's clue each round), cleared as
+ * the round ends. Produced by `DiscoverClues`.
  */
 export interface CluesDiscovered {
   type: 'CluesDiscovered';

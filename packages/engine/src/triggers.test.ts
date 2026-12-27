@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   direct,
+  enemyValueOf,
+  plusDifficultyPer,
+  tokensOn,
   eachInZone,
   encounterDeck,
   encounterDiscard,
@@ -101,6 +104,7 @@ import {
   placeDoomOnAgenda,
   removeDoomFromAgenda,
   placeDoomOnSelf,
+  afterAnEnemyHereLeavesPlay,
   putLocationIntoPlay,
   putMapIntoPlay,
   revealLocation,
@@ -147,6 +151,12 @@ import {
   type Zone,
   placeCluesOn,
   moveTokens,
+  flipCluesToDoom,
+  whenInvestigatedWithoutSucceedingBy,
+  type SkillTestResult,
+  aLocation,
+  onChosen,
+  randomCard,
 } from './index';
 import { agendaThresholdDecision } from './doom';
 import { requireInvestigator } from './investigators';
@@ -156,6 +166,7 @@ import {
   rejectionFrom,
   resolveRevelation,
   runFrom,
+  cluesAndDoomOn,
   stateAfter,
   tokensOf,
 } from '../test/utils';
@@ -980,6 +991,54 @@ describe('trigger bus', () => {
     );
   });
 
+  describe('abilities when an investigation does not succeed by enough', () => {
+    const vault = instanceId('vault');
+    /**
+     * "Forced – When you investigate the vault and do not succeed by at least 2: Before resolving
+     * any other effects from this skill test, flip 1 of the clues on the vault to its doom side."
+     */
+    const vaultCard = blankLocation('vault', {
+      abilities: [...whenInvestigatedWithoutSucceedingBy(2, flipCluesToDoom(self(), 1))],
+    });
+    /** Alice in the vault, which holds 2 clues, on her turn. */
+    const aliceInTheVault = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(vault, vaultCard, { revealed: true, clues: 2 })
+          .withInvestigator(alice, { locationId: vault })
+          .withTurnOf(alice),
+      );
+
+    it.each([
+      { result: 'fail', vaultClues: 1, vaultDoom: 1, aliceClues: 0 },
+      { result: 'pass', vaultClues: 1, vaultDoom: 0, aliceClues: 1 },
+      { result: { succeededBy: 0 }, vaultClues: 0, vaultDoom: 1, aliceClues: 1 },
+      { result: { succeededBy: 1 }, vaultClues: 0, vaultDoom: 1, aliceClues: 1 },
+      { result: { succeededBy: 2 }, vaultClues: 1, vaultDoom: 0, aliceClues: 1 },
+    ] satisfies { result: SkillTestResult; [key: string]: unknown }[])(
+      'leaves $vaultClues clues and $vaultDoom doom on the vault when alice investigates it: $result',
+      ({ result, vaultClues, vaultDoom, aliceClues }) => {
+        const table = aliceInTheVault();
+
+        table.investigate(alice, { result });
+
+        expect(cluesAndDoomOn(table.state, vault)).toEqual({
+          clue: vaultClues,
+          doom: vaultDoom,
+        });
+        expect(tokensOf(table.state, alice).clue).toBe(aliceClues);
+      },
+    );
+
+    it("asks alice's investigation of the vault for the margin it passed by", () => {
+      const table = aliceInTheVault();
+
+      table.investigate(alice, { result: 'open' });
+
+      expect(table.board.decisions[0]?.asksMargin).toEqual(['pass']);
+    });
+  });
+
   describe('abilities after an engagement or a clue discovery', () => {
     const lurker = instanceId('lurker');
     const bob = investigatorId('bob');
@@ -1267,6 +1326,80 @@ describe('trigger bus', () => {
         expect(tokensOf(after, carol).horror).toBe(0);
       },
     );
+  });
+
+  describe('abilities after an enemy at their location leaves play', () => {
+    const ruins = instanceId('ruins');
+    const ghoul = instanceId('ghoul');
+    const curse = instanceId('curse');
+    /** "Forced – After an enemy in the ruins leaves play: Place 1 doom on the ruins." */
+    const ruinsCard = blankLocation('ruins', {
+      abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],
+    });
+
+    // Alice is in the ruins, the cellar next door is empty.
+    it.each<{ name: string; card: InstanceId; zone: Zone; command: Command; doom: number }>([
+      {
+        name: 'an enemy in the ruins is defeated',
+        card: ghoul,
+        zone: atLocation(ruins),
+        command: { type: 'DefeatEnemy', enemyId: ghoul },
+        doom: 1,
+      },
+      {
+        name: 'an enemy engaged with alice is set aside',
+        card: ghoul,
+        zone: engagedWith(alice),
+        command: { type: 'MoveCard', cardId: ghoul, to: setAside },
+        doom: 1,
+      },
+      {
+        name: 'an enemy in the ruins is discarded',
+        card: ghoul,
+        zone: atLocation(ruins),
+        command: { type: 'MoveCard', cardId: ghoul, to: encounterDiscard },
+        doom: 1,
+      },
+      {
+        name: 'an enemy in the cellar is defeated',
+        card: ghoul,
+        zone: atLocation(cellar),
+        command: { type: 'DefeatEnemy', enemyId: ghoul },
+        doom: 0,
+      },
+      {
+        name: 'a treachery attached to the ruins is discarded',
+        card: curse,
+        zone: attachedTo(ruins),
+        command: { type: 'MoveCard', cardId: curse, to: encounterDiscard },
+        doom: 0,
+      },
+      {
+        name: 'an enemy moves from the ruins to the cellar',
+        card: ghoul,
+        zone: atLocation(ruins),
+        command: { type: 'MoveCard', cardId: ghoul, to: atLocation(cellar) },
+        doom: 0,
+      },
+    ])('places $doom doom on the ruins when $name', ({ card, zone, command, doom }) => {
+      const { context, state } = newGame()
+        .withLocation(ruins, ruinsCard, { revealed: true })
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withInvestigator(alice, { locationId: ruins })
+        .withCard(
+          card,
+          card === curse
+            ? blankTreachery('curse')
+            : blankEnemy('ghoul', { keywords: [{ name: 'aloof' }] }),
+          zone,
+        )
+        .withTurnOf(alice)
+        .start();
+
+      const after = stateAfter(context, state, command);
+
+      expect(after.cards[ruins]?.tokens.doom ?? 0).toBe(doom);
+    });
   });
 
   describe('putting a revealed card back on a deck', () => {
@@ -3836,6 +3969,186 @@ describe("a card test's outcomes, resolved after the answer", () => {
   });
 });
 
+describe('a location chosen once for several effects (onChosen)', () => {
+  const shrine = instanceId('shrine');
+  const crypt = instanceId('crypt');
+  const bob = investigatorId('bob');
+  /** "Choose a location with at least 1 investigator. Place 1 doom on it. Each investigator there takes 1 horror." */
+  const omenCard = blankTreachery('omen', {
+    abilities: [
+      whenRevealed(
+        onChosen(
+          aLocation({ investigators: { min: 1 } }),
+          placeDoomOn(thatCard(), 1),
+          takeHorror(1, eachInvestigator({ at: thatCard() })),
+        ),
+      ),
+    ],
+  });
+  /** Alice in the hall, bob in the shrine, nobody in the crypt; alice drew the omen. */
+  const omenDrawn = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+        .withLocation(crypt, blankLocation('crypt'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: shrine })
+        .withCard(instanceId('omen'), omenCard, encounterDeck),
+    );
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('omen'));
+    return table;
+  };
+
+  it('asks alice, its drawer, once, among the hall and the shrine where investigators are', () => {
+    const table = omenDrawn();
+
+    expect(table.state.pending).toMatchObject([
+      {
+        id: decisionId('pick:omen'),
+        decider: { kind: 'investigator', investigatorId: alice },
+        options: [{ id: hall }, { id: shrine }],
+      },
+    ]);
+  });
+
+  it('puts the doom and the horror both where alice chose: the shrine and bob', () => {
+    const table = omenDrawn();
+
+    table.answer(instanceId('omen'), 'shrine');
+    table.takeWounds(bob);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[shrine]?.tokens.doom).toBe(1);
+    expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+      0, 1,
+    ]);
+  });
+
+  it('puts the doom and the horror on the hall, which the seeded game picks at random, asking nobody', () => {
+    const randomOmen = blankTreachery('random_omen', {
+      abilities: [
+        whenRevealed(
+          onChosen(
+            randomCard(eachInPlay({ typeCode: 'location', investigators: { min: 1 } })),
+            placeDoomOn(thatCard(), 1),
+            takeHorror(1, eachInvestigator({ at: thatCard() })),
+          ),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: shrine })
+        .withCard(instanceId('random_omen'), randomOmen, encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('random_omen'));
+    table.takeWounds(alice);
+
+    expect(table.state.pending).toEqual([]);
+    expect([table.state.cards[hall]?.tokens.doom, table.state.cards[shrine]?.tokens.doom]).toEqual([
+      1,
+      undefined,
+    ]);
+    expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+      1, 0,
+    ]);
+  });
+
+  it('reads the state each effect before it left: the test counts the doom just placed, 2 + 1', () => {
+    const cultist = instanceId('cultist');
+    /** "+1 fight for each doom on it." */
+    const doomFedCultist = blankEnemy('doom_fed_cultist', {
+      fight: 2,
+      modifiers: [{ value: 'fight', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } }],
+    });
+    /** "Place 1 doom on the nearest enemy and test [willpower] (X), where X is its fight." */
+    const shadowCard = blankTreachery('shadow', {
+      abilities: [
+        whenRevealed(
+          onChosen(
+            nearestEnemy(),
+            placeDoomOn(thatCard(), 1),
+            skillTest('willpower', 0, {
+              difficultyChanges: [plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))],
+            }),
+          ),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(cultist, doomFedCultist, atLocation(hall))
+        .withCard(instanceId('shadow'), shadowCard, encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('shadow'));
+
+    expect(table.state.cards[cultist]?.tokens.doom).toBe(1);
+    expect(table.state.pending).toMatchObject([
+      { skillTest: { skill: 'willpower', difficulty: 3 } },
+    ]);
+  });
+
+  it('asks nothing when only one location qualifies: alice and bob share the hall', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(instanceId('omen'), omenCard, encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('omen'));
+    table.takeWounds(alice);
+    table.takeWounds(bob);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[hall]?.tokens.doom).toBe(1);
+    expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+      1, 1,
+    ]);
+  });
+
+  it('does nothing when no location holds the investigators it asks for', () => {
+    const lonelyOmen = blankTreachery('lonely_omen', {
+      abilities: [
+        whenRevealed(
+          onChosen(aLocation({ investigators: { min: 2 } }), placeDoomOn(thatCard(), 1)),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: shrine })
+        .withCard(instanceId('lonely_omen'), lonelyOmen, encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('lonely_omen'));
+
+    expect(table.state.pending).toEqual([]);
+    expect([table.state.cards[hall]?.tokens.doom, table.state.cards[shrine]?.tokens.doom]).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+});
+
 describe('a picked card the effect neither moves to nor attaches', () => {
   const shrine = instanceId('shrine');
   const lantern = instanceId('lantern');
@@ -4747,6 +5060,45 @@ describe('each investigator with a card in their threat area', () => {
     table.takeWounds(bob);
 
     expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 1, carol: 0 });
+  });
+});
+
+describe('each other investigator at a location with a trait', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const ruins = instanceId('ruins');
+  const volley = instanceId('volley');
+  /** "Take 1 horror. Each other investigator at an [[Ancient]] location takes 1 horror too." */
+  const volleyCard = blankTreachery('volley', {
+    abilities: [
+      whenRevealed(takeHorror(1)),
+      forEachInvestigator(whenRevealed(takeHorror(1)), {
+        others: true,
+        atLocationWith: { trait: trait('Ancient') },
+      }),
+    ],
+  });
+
+  it('frightens alice once in the Ancient ruins, bob there too, and not carol in the plain hall', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(ruins, blankLocation('ruins', { traits: [trait('Ancient')] }), {
+          revealed: true,
+        })
+        .withCard(volley, volleyCard, encounterDeck)
+        .withInvestigator(alice, { locationId: ruins })
+        .withInvestigator(bob, { locationId: ruins })
+        .withInvestigator(carol, { locationId: hall })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(volley);
+    table.takeWounds(alice);
+    table.takeWounds(bob);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 1, carol: 0 });
   });
 });
 

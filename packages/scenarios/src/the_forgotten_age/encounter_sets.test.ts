@@ -1,17 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
+  blankEnemy,
+  blankLocation,
+  blankTreachery,
   byName,
   cardDbFrom,
   encounterDeck,
   encounterDiscard,
+  explore,
+  explorationDeck,
   instanceId,
   investigatorId,
+  effectiveValue,
   newGame,
+  nextToDeck,
   PlayTable,
+  takeOneClue,
   threatAreaOf,
+  trait,
   victoryDisplay,
+  type InstanceId,
 } from '@arkham/engine';
-import { cardIn, pendingIds, tokensOf } from '@arkham/engine/test/utils';
+import { cardIn, pendingIds, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_DECISIONS,
@@ -326,6 +337,639 @@ describe('The Forgotten Age shared treacheries', () => {
       );
 
       expect(table.state.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
+    });
+  });
+
+  describe('Lost in Time', () => {
+    /** Alice drew Lost in Time and resolves it, so she says whether she controls an asset. */
+    const drawn = () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          instanceId('lost_in_time'),
+          cardOf(FORGOTTEN_AGE_CODES.lostInTime),
+          encounterDeck,
+        ),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Lost in Time'));
+      return table;
+    };
+
+    it.each([
+      { pick: 'asset', handedOver: [{ type: 'ShuffleAssetIntoDeck', investigatorId: alice }] },
+      { pick: 'hand', handedOver: [{ type: 'DiscardFromHand', investigatorId: alice, amount: 3 }] },
+    ])('hands $handedOver.0.type to the players when alice picks $pick', ({ pick, handedOver }) => {
+      const table = drawn();
+
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.lostInTime,
+        `scenario.theForgottenAge.lostInTime.${pick}`,
+      );
+      const deferred = table.events.flatMap((event) =>
+        event.type === 'CommandDeferred' ? [event.command] : [],
+      );
+
+      expect(deferred).toMatchObject(handedOver);
+    });
+  });
+
+  describe('Shadowed', () => {
+    const shadowed = instanceId('shadowed');
+    const nearCultist = instanceId('near_cultist');
+    const farCultist = instanceId('far_cultist');
+    const surgeCard = instanceId('surge_card');
+    const ridge = instanceId('ridge');
+    /** A Cultist enemy with fight 3. */
+    const cultistCard = blankEnemy('cultist', { traits: [trait('Cultist')], fight: 3 });
+    /**
+     * Alice at the camp, next to the ridge, draws Shadowed; `cultists` are where the Cultist
+     * enemies stand. A Pit Viper for a surge and another card lie below it.
+     */
+    const aliceDraws = (cultists: { near?: true; far?: true }) => {
+      let game = newGame()
+        .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+        .withLocation(ridge, blankLocation('ridge'), { revealed: true })
+        .withConnection(camp, ridge)
+        .withInvestigator(alice, { locationId: camp })
+        .withCard(shadowed, cardOf(FORGOTTEN_AGE_CODES.shadowed), encounterDeck)
+        .withCard(surgeCard, cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+        .withCard(instanceId('deck_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck);
+      if (cultists.near) game = game.withCard(nearCultist, cultistCard, atLocation(camp));
+      if (cultists.far) game = game.withCard(farCultist, cultistCard, atLocation(ridge));
+      const table = PlayTable.start(game);
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Shadowed'));
+      return table;
+    };
+
+    it('gives alice 1 horror and surges when no Cultist enemy is in play', () => {
+      const table = aliceDraws({});
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(1);
+      expect(table.state.cards[surgeCard]?.zone).not.toEqual(encounterDeck);
+    });
+
+    it('places 1 doom on the nearer Cultist and tests alice’s willpower against its fight', () => {
+      const table = aliceDraws({ near: true, far: true });
+
+      expect([
+        table.state.cards[nearCultist]?.tokens.doom,
+        table.state.cards[farCultist]?.tokens.doom,
+      ]).toEqual([1, undefined]);
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+
+    it('gives alice 2 horror when she fails the test', () => {
+      const table = aliceDraws({ far: true });
+
+      table.resolveTest({ failedBy: 1 });
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(2);
+    });
+
+    it('tests alice against a Brotherhood Cultist’s fight 2 plus the doom it just gained, 3', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(shadowed, cardOf(FORGOTTEN_AGE_CODES.shadowed), encounterDeck)
+          .withCard(
+            instanceId('brotherhood_cultist'),
+            cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist),
+            atLocation(camp),
+          ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Shadowed'));
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+  });
+
+  describe('Brotherhood Cultist', () => {
+    it('has fight and evade 4 with 2 doom on it, 1 more each per doom', () => {
+      const brotherhoodCultist = instanceId('brotherhood_cultist');
+      const { context, state } = newGame()
+        .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+        .withInvestigator(alice, { locationId: camp })
+        .withCard(
+          brotherhoodCultist,
+          cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist),
+          atLocation(camp),
+          { tokens: { doom: 2 } },
+        )
+        .start();
+      const cultist = state.cards[brotherhoodCultist]!;
+
+      expect([
+        effectiveValue(context, state, cultist, 'fight'),
+        effectiveValue(context, state, cultist, 'evade'),
+      ]).toEqual([4, 4]);
+    });
+  });
+
+  describe('Final Mistake', () => {
+    it.each([
+      { doomOnCamp: 0, difficulty: 2 },
+      { doomOnCamp: 2, difficulty: 4 },
+    ])(
+      'tests alice’s agility against $difficulty with $doomOnCamp doom on the camp',
+      ({ doomOnCamp, difficulty }) => {
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), {
+              revealed: true,
+              doom: doomOnCamp,
+            })
+            .withInvestigator(alice, { locationId: camp })
+            .withCard(
+              instanceId('final_mistake'),
+              cardOf(FORGOTTEN_AGE_CODES.finalMistake),
+              encounterDeck,
+            ),
+        );
+
+        table.drawEncounterCard(alice);
+        table.resolveRevelation(byName('Final Mistake'));
+
+        expect(table.state.pending).toMatchObject([
+          { skillTest: { skill: 'agility', difficulty } },
+        ]);
+      },
+    );
+
+    it('deals alice 2 damage when she fails', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          instanceId('final_mistake'),
+          cardOf(FORGOTTEN_AGE_CODES.finalMistake),
+          encounterDeck,
+        ),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Final Mistake'));
+
+      table.resolveTest('fail');
+      table.takeWounds(alice);
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 2, bob: 0 });
+    });
+  });
+
+  describe('Lost in the Wilds', () => {
+    const lostInTheWilds = instanceId('lost_in_the_wilds');
+    const clearing = instanceId('clearing');
+
+    /**
+     * Alice, on her turn at the camp with bob, drew Lost in the Wilds and failed its willpower
+     * test by 2. A clearing (circle) connects to the camp.
+     */
+    const failedByTwo = () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withLocation(clearing, blankLocation('clearing', { symbol: 'circle' }), {
+            revealed: true,
+          })
+          .withScenarioDecks([explorationDeck])
+          .withCard(lostInTheWilds, cardOf(FORGOTTEN_AGE_CODES.lostInTheWilds), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Lost in the Wilds'));
+      table.resolveTest({ failedBy: 2 });
+      table.takeWounds(alice);
+      return table;
+    };
+
+    it('gives alice 1 horror for each of her 2 points and stays in her threat area', () => {
+      const table = failedByTwo();
+
+      expect(table.board.perInvestigator('horror')).toEqual({ alice: 2, bob: 0 });
+      expect(table.state.cards[lostInTheWilds]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it.each([
+      { verb: 'move', act: (table: PlayTable) => table.moveTo(alice, clearing) },
+      { verb: 'explore', act: (table: PlayTable) => table.play(explore(alice, explorationDeck)) },
+    ])('keeps alice from trying to $verb', ({ verb, act }) => {
+      const table = failedByTwo();
+
+      expect(() => act(table)).toThrow(
+        expect.objectContaining({
+          rejection: expect.objectContaining({ code: 'restrictedFor', cannot: verb, what: 'self' }),
+        }),
+      );
+    });
+
+    it('is discarded as alice ends her turn', () => {
+      const table = failedByTwo();
+
+      table.endTurn(alice);
+
+      expect(table.state.cards[lostInTheWilds]?.zone).toEqual(encounterDiscard);
+    });
+
+    it('is discarded without horror when alice passes', () => {
+      // A second card keeps the encounter deck from running out, which would shuffle the discard back.
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(lostInTheWilds, cardOf(FORGOTTEN_AGE_CODES.lostInTheWilds), encounterDeck)
+          .withCard(instanceId('deck_card'), blankTreachery('deck_card'), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Lost in the Wilds'));
+      table.resolveTest('pass');
+
+      expect(table.state.cards[lostInTheWilds]?.zone).toEqual(encounterDiscard);
+      expect(table.board.perInvestigator('horror')).toEqual({ alice: 0, bob: 0 });
+    });
+  });
+
+  describe('A Tear in Time', () => {
+    /**
+     * Alice, on her turn with `actionsLeft` of her 3 actions left, drew A Tear in Time and failed
+     * its willpower test by 2.
+     */
+    const failedByTwo = ({ actionsLeft }: { actionsLeft: number }) => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(
+            instanceId('a_tear_in_time'),
+            cardOf(FORGOTTEN_AGE_CODES.aTearInTime),
+            encounterDeck,
+          )
+          .withTurnOf(alice),
+      );
+      if (actionsLeft < 3) table.spendAction(alice, 3 - actionsLeft);
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('A Tear in Time'));
+      table.resolveTest({ failedBy: 2 });
+      return table;
+    };
+
+    it('costs alice 1 action and 1 horror when she picks one of each for her 2 points', () => {
+      const table = failedByTwo({ actionsLeft: 3 });
+
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.aTearInTime,
+        'scenario.theForgottenAge.aTearInTime.action',
+      );
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.aTearInTime,
+        'scenario.theForgottenAge.aTearInTime.horror',
+      );
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).actions).toBe(2);
+      expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 0 });
+    });
+
+    it('offers alice only horror for her second point after she lost her last action on the first', () => {
+      const table = failedByTwo({ actionsLeft: 1 });
+
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.aTearInTime,
+        'scenario.theForgottenAge.aTearInTime.action',
+      );
+
+      expect(table.board.investigator(alice).actions).toBe(0);
+      expect(table.state.pending).toMatchObject([
+        { id: FORGOTTEN_AGE_DECISIONS.aTearInTime, options: [{ id: 'horror' }] },
+      ]);
+    });
+  });
+
+  describe('Entombed', () => {
+    const entombed = instanceId('entombed');
+    /** Alice, on her turn at the camp, drew Entombed and resolved it. */
+    const drawn = () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(entombed, cardOf(FORGOTTEN_AGE_CODES.entombed), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Entombed'));
+      return table;
+    };
+    /** Alice uses Entombed's action, testing `skill`. */
+    const tryToEscape = (table: PlayTable, skill: 'agility' | 'combat') => {
+      table.useCardAction(alice, byName('Entombed'));
+      table.answerDecision(FORGOTTEN_AGE_DECISIONS.entombed, `skill.${skill}`);
+    };
+
+    it('goes to alice’s threat area and forbids her to disengage or move', () => {
+      const table = drawn();
+
+      expect(table.state.cards[entombed]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.board.perInvestigator('forbidden')).toEqual({
+        alice: { self: ['move', 'disengage'] },
+        bob: undefined,
+      });
+    });
+
+    it('tests alice against 2 after she failed twice this round, once with each skill', () => {
+      const table = drawn();
+      tryToEscape(table, 'agility');
+      table.resolveTest('fail');
+      tryToEscape(table, 'combat');
+      table.resolveTest('fail');
+
+      tryToEscape(table, 'agility');
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'agility', difficulty: 2 } },
+      ]);
+    });
+
+    it('is discarded when alice escapes', () => {
+      const table = drawn();
+
+      tryToEscape(table, 'agility');
+      table.resolveTest('pass');
+
+      expect(table.state.cards[entombed]?.zone).toEqual(encounterDiscard);
+    });
+
+    it('drops the resource of alice’s failed try when the round ends', () => {
+      const table = drawn();
+      tryToEscape(table, 'agility');
+      table.resolveTest('fail');
+
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+      table.nextPhase();
+      table.nextPhase();
+
+      expect(table.events).toContainEqual(expect.objectContaining({ type: 'RoundEnded' }));
+      expect(table.state.cards[entombed]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.state.cards[entombed]?.tokens).toEqual({});
+    });
+  });
+
+  describe('Ill Omen', () => {
+    const canyon = instanceId('canyon');
+
+    it('places 1 doom on the canyon and 1 horror on bob alone when alice, its drawer, chooses the canyon', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withLocation(canyon, cardOf(FORGOTTEN_AGE_CODES.riverCanyon), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withInvestigator(bob, { locationId: canyon })
+          .withCard(instanceId('ill_omen'), cardOf(FORGOTTEN_AGE_CODES.illOmen), encounterDeck),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Ill Omen'));
+      table.answer(byName('Ill Omen'), 'River Canyon', { for: alice });
+      table.takeWounds(bob);
+
+      expect(table.state.cards[canyon]?.tokens.doom).toBe(1);
+      expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+        0, 1,
+      ]);
+    });
+  });
+
+  describe('Curse of Yig', () => {
+    const curse = instanceId('curse_of_yig');
+
+    it('goes to alice’s threat area and gives her -1 combat and -1 health', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, {
+            locationId: camp,
+            skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
+            health: 8,
+          })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), encounterDeck),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Curse of Yig'));
+
+      expect(table.state.cards[curse]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.board.investigator(alice)).toMatchObject({
+        skillValues: { combat: 2 },
+        health: 7,
+      });
+    });
+
+    it('tests alice’s willpower against 3 with a Pit Viper’s 1 vengeance point in the victory display', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), threatAreaOf(alice))
+          .withCard(instanceId('pit_viper'), cardOf(FORGOTTEN_AGE_CODES.pitViper), victoryDisplay)
+          .withTurnOf(alice),
+      );
+
+      table.useCardAction(alice, byName('Curse of Yig'));
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+
+    it('is discarded when alice passes its test', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), threatAreaOf(alice))
+          .withTurnOf(alice),
+      );
+
+      table.useCardAction(alice, byName('Curse of Yig'));
+      table.resolveTest('pass');
+
+      expect(table.state.cards[curse]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
+  describe('Arrows from the Trees', () => {
+    const arrows = instanceId('arrows_from_the_trees');
+    const ruins = instanceId('ruins');
+    const prefix = 'scenario.theForgottenAge.arrowsFromTheTrees';
+    /** Alice at the camp draws Arrows from the Trees; bob stands in the Ancient ruins or at the camp. */
+    const aliceDrawsWithBobIn = (bobAt: 'ruins' | 'camp') => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withLocation(ruins, blankLocation('ruins', { traits: [trait('Ancient')] }), {
+            revealed: true,
+          })
+          .withInvestigator(alice, { locationId: camp })
+          .withInvestigator(bob, { locationId: bobAt === 'ruins' ? ruins : camp })
+          .withCard(arrows, cardOf(FORGOTTEN_AGE_CODES.arrowsFromTheTrees), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Arrows from the Trees'));
+      return table;
+    };
+
+    it('deals alice 3 damage for her 2 allies and bob in the Ancient ruins 1 for none', () => {
+      const table = aliceDrawsWithBobIn('ruins');
+
+      table.answerDecision(FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees, `${prefix}.allies2`);
+      table.takeWounds(alice);
+      table.answerDecision(FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees, `${prefix}.allies0`);
+      table.takeWounds(bob);
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 3, bob: 1 });
+    });
+
+    it('spares bob at the camp, not an Ancient location', () => {
+      const table = aliceDrawsWithBobIn('camp');
+
+      table.answerDecision(FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees, `${prefix}.allies0`);
+      table.takeWounds(alice);
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 0 });
+      expect(pendingIds(table.state)).toEqual([]);
+    });
+  });
+
+  describe('Deep Dark', () => {
+    const ruins = instanceId('ruins');
+    const firstDark = instanceId('first_deep_dark');
+    const secondDark = instanceId('second_deep_dark');
+    /** Alice and bob in the ruins (3 clues), `copies` of Deep Dark next to the agenda deck; alice's turn. */
+    const aliceInTheDark = (copies: readonly InstanceId[]) => {
+      let game = newGame()
+        .withLocation(ruins, blankLocation('ruins'), { revealed: true, clues: 3 })
+        .withInvestigator(alice, { locationId: ruins })
+        .withInvestigator(bob, { locationId: ruins })
+        .withTurnOf(alice);
+      for (const copy of copies)
+        game = game.withCard(copy, cardOf(FORGOTTEN_AGE_CODES.deepDark), nextToDeck('agenda'));
+      return game;
+    };
+
+    it('goes next to the agenda deck when alice draws it', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          firstDark,
+          cardOf(FORGOTTEN_AGE_CODES.deepDark),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(table.state.cards[firstDark]?.zone).toEqual(nextToDeck('agenda'));
+    });
+
+    it('lets alice discover only 1 clue in the ruins this round', () => {
+      const table = PlayTable.start(aliceInTheDark([firstDark]));
+      table.play(takeOneClue(ruins, alice));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
+    it('counts the clue alice took in the ruins before she drew it that round', () => {
+      const table = PlayTable.start(
+        aliceInTheDark([]).withCard(firstDark, cardOf(FORGOTTEN_AGE_CODES.deepDark), encounterDeck),
+      );
+      table.play(takeOneClue(ruins, alice));
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
+    it('discards only one of its two copies as the round ends', () => {
+      const table = PlayTable.start(aliceInTheDark([firstDark, secondDark]));
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+
+      table.nextPhase();
+      table.nextPhase();
+
+      expect([table.state.cards[firstDark]?.zone, table.state.cards[secondDark]?.zone]).toEqual([
+        encounterDiscard,
+        nextToDeck('agenda'),
+      ]);
+    });
+  });
+
+  describe('Voice of the Jungle', () => {
+    const voice = instanceId('voice_of_the_jungle');
+    /** Alice on her turn at the camp, Voice of the Jungle in her threat area with `explorationMarks` resources on it. */
+    const aliceHeardVoiceWith = (explorationMarks: number) =>
+      PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(voice, cardOf(FORGOTTEN_AGE_CODES.voiceOfTheJungle), threatAreaOf(alice), {
+            tokens: explorationMarks === 0 ? {} : { resource: explorationMarks },
+          })
+          .withTurnOf(alice),
+      );
+
+    it('goes to alice’s threat area when she draws it', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          voice,
+          cardOf(FORGOTTEN_AGE_CODES.voiceOfTheJungle),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Voice of the Jungle'));
+
+      expect(table.state.cards[voice]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it('gives alice 1 horror as she ends a turn in which she did not explore', () => {
+      const table = aliceHeardVoiceWith(0);
+
+      table.endTurn(alice);
+      table.takeWounds(alice);
+
+      expect(tokensOf(table.state, alice).horror).toBe(1);
+    });
+
+    it('spares alice the horror after a successful exploration marked it, and clears the mark', () => {
+      const table = aliceHeardVoiceWith(1);
+
+      table.endTurn(alice);
+
+      expect(tokensOf(table.state, alice).horror).toBe(0);
+      expect(table.state.cards[voice]?.tokens).toEqual({});
+    });
+
+    it('is discarded when alice passes its willpower test', () => {
+      const table = aliceHeardVoiceWith(0);
+
+      table.useCardAction(alice, byName('Voice of the Jungle'));
+      table.resolveTest('pass');
+
+      expect(table.state.cards[voice]?.zone).toEqual(encounterDiscard);
     });
   });
 

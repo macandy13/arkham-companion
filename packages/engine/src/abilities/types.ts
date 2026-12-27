@@ -136,7 +136,9 @@ export type WindowEvent =
   /**
    * "After a successful exploration ends" (`ExplorationEnded`): the location an Explore found is in
    * play and its explorer, whom the window names, has moved to it. Every card in play hears it, as
-   * the Return to The Forgotten Age scenario cards next to the agenda deck do.
+   * the Return to The Forgotten Age scenario cards next to the agenda deck do, and with `of:
+   * 'yours'` the explorer's own cards (their threat area, then their location): Voice of the
+   * Jungle's "if you did not successfully explore this turn".
    */
   | { on: 'explored' }
   /**
@@ -160,6 +162,14 @@ export type WindowEvent =
    * him. A move within play opens nothing.
    */
   | { on: 'enteredPlay' }
+  /**
+   * A card at a location left play (`CardMoved` from in play to out of play: discarded, set aside,
+   * shuffled away, into the victory display; or `EnemyDefeated`), heard by the cards at that
+   * location, the location card included (`here`), naming it: "Forced – After an enemy in
+   * Underground Ruins leaves play: Place 1 doom on Underground Ruins", with `filter` for the
+   * enemy. An engaged enemy leaves from its investigator's location.
+   */
+  | { on: 'leftPlay' }
   /**
    * The card, not itself a location, came to a location it was not at before, heard by the card
    * and naming that location: it moved there (`CardMoved`, a hunter's step), was put into play
@@ -245,6 +255,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'eliminated':
       return 'currentActOrAgenda';
     case 'succeeded':
+    case 'leftPlay':
       return 'here';
     default:
       return 'self';
@@ -347,7 +358,8 @@ type EachInZoneRef = {
  * is engaged with, controls or has in their threat area): "if Lita Chantler is at your location".
  * With `connectedTo`, only those at a location connecting to the one it names (`neighbours`):
  * "a connecting location"; none while it names none. With `empty`, only those at a location with
- * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `holding`, only
+ * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `investigators`,
+ * only those at a location with that many investigators. With `holding`, only
  * those holding a number of tokens in range: "the number of locations with doom on them" (The
  * Doom of Eztli). With `beneathIt`, only those with a number of cards beneath them in range: "each
  * location in play with no encounter card underneath it" (Blood on the Altar's skull).
@@ -357,6 +369,8 @@ export type EachInPlayRef = {
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
   empty?: true;
+  /** Only those at a location with a number of investigators in range ("where there is at least 1 investigator"). */
+  investigators?: StatRange;
   holding?: { token: TokenKind } & StatRange;
   beneathIt?: StatRange;
 } & CardFilter;
@@ -393,6 +407,11 @@ export type EachInvestigatorRef = {
   threatenedBy?: CardFilter;
   /** Only those no card forbids to spend clues (`clueSpenders`), who pay a group clue spend. */
   maySpendClues?: true;
+  /**
+   * "Each other investigator": all but the one the window names (the drawer), as Arrows from the
+   * Trees' "Each other investigator at an [[Ancient]] location must also resolve that effect".
+   */
+  others?: true;
 };
 
 /**
@@ -526,6 +545,7 @@ export type AbilityCommand =
           | 'DiscardAsset'
           | 'HealAsset'
           | 'DamageAsset'
+          | 'ShuffleAssetIntoDeck'
           | 'ReadCodexEntry'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
@@ -560,6 +580,7 @@ export type AbilityCommand =
           | 'FlipBackOver'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'
+          | 'ShuffleScenarioDeck'
           | 'DiscardEncounterCardsUntil'
           | 'PlaceRandomKey'
           | 'PlaceBreachesAtRandom'
@@ -583,6 +604,7 @@ export type AbilityCommand =
   | AbilityByMargin
   | AbilityChoice
   | AbilityRepeat
+  | AbilityOnChosen
   | AbilityDividedWounds;
 
 /**
@@ -601,6 +623,19 @@ interface AbilityRepeat {
   type: 'Repeat';
   repeatCount: TokenX;
   commands: readonly AbilityCommand[];
+}
+
+/**
+ * "Choose a location where there is at least 1 investigator. Place 1 doom on that location. Each
+ * investigator at the chosen location takes 1 horror." (Ill Omen): one card `pick` names, chosen
+ * once, then `commands` for it, each naming it as `thatCard()` (`onChosen`). A `pick` in a single
+ * effect would ask again for every effect; this asks once. Only card data has it: each option of
+ * the choice resolves the commands in turn, after the answer.
+ */
+interface AbilityOnChosen {
+  type: 'OnChosen';
+  pick: Extract<RelativeCard, { ref: 'pick' }>;
+  commands: readonly AbilityEffect[];
 }
 
 /**
@@ -744,11 +779,12 @@ export type AbilityCondition =
    */
   | { kind: 'campaignMode' }
   /**
-   * The test that opened the window (`succeeded`) succeeded by at least `min` ("by 2 or more").
-   * It counts only with a margin the players confirm, which the test then asks for
+   * The test that opened the window (`succeeded`, or `tested` with a pass) succeeded by at least
+   * `min` ("by 2 or more", Margaret Liu) and at most `max` ("do not succeed by at least 2", Grand
+   * Chamber). It counts only with a margin the players confirm, which the test then asks for
    * (`passMarginMatters`).
    */
-  | { kind: 'margin'; min: number }
+  | { kind: 'margin'; min?: number; max?: number }
   /**
    * The test that opened the window (`tested`) revealed at least one of `tokens` ("after you
    * reveal a [skull], [cultist], [tablet] or [auto_fail] symbol", Bathroom). Holds only for
@@ -825,12 +861,18 @@ export type TokenX =
  *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
  * - `counter`: the count of the scenario card's counter `name` (`GameState.counters`), 0 while
  *   the game keeps none ("X is the current depth level", The Depths of Yoth).
+ * - `vengeance`: the vengeance points in the victory display (`vengeanceInDisplay`): "+1
+ *   difficulty for each vengeance point in the victory display" (Curse of Yig).
+ * - `enemyValue`: the fight or evade of each enemy `of` names, with its modifiers
+ *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
   | { kind: 'groupClues'; location?: CardCode }
-  | { kind: 'counter'; name: CounterName };
+  | { kind: 'counter'; name: CounterName }
+  | { kind: 'vengeance' }
+  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

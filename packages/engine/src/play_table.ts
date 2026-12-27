@@ -43,10 +43,11 @@ import type { GameBuilder } from './game_builder';
 
 /**
  * How the players report a skill test they resolve at the table: it passes,
- * fails, or fails by `failedBy` (sent as the fail answer's `margin`, which a
- * per-point test deals).
+ * fails, fails by `failedBy` (sent as the fail answer's `margin`, which a
+ * per-point test deals) or passes by `succeededBy` (the pass answer's `margin`, which a card
+ * with "succeed by 2 or more" reads).
  */
-export type SkillTestResult = 'pass' | 'fail' | { failedBy: number };
+export type SkillTestResult = 'pass' | 'fail' | { failedBy: number } | { succeededBy: number };
 
 /**
  * Where the phase assistant stopped after `PlayTable.nextPhase()`. `step` is
@@ -825,10 +826,7 @@ export class PlayTable {
     this.resolveTestDecision(decision, result, amount);
   }
 
-  /**
-   * `result` as the answer to a test: `pass`, `fail`, or a fail with the
-   * `margin` it failed by.
-   */
+  /** `result` as the answer to a test: `pass`, `fail`, or either with its `margin`. */
   private resolveTestDecision(
     decision: Decision,
     result: SkillTestResult,
@@ -840,7 +838,9 @@ export class PlayTable {
       decisionId: decision.id,
       ...(typeof result === 'string'
         ? { optionId: result }
-        : { optionId: 'fail', margin: result.failedBy }),
+        : 'failedBy' in result
+          ? { optionId: 'fail', margin: result.failedBy }
+          : { optionId: 'pass', margin: result.succeededBy }),
       ...(amount === undefined ? {} : { amount }),
       ...(revealed === undefined ? {} : { revealed }),
     });

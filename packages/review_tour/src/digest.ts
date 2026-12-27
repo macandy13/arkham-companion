@@ -117,8 +117,10 @@ function renderEntry(repo: string, pr: MergedPr): string {
   return `<section class="entry">${parts.join('')}</section>`;
 }
 
-// A PR without a tour (opened by hand, or before tours existed) still gets an entry: the
-// description's first paragraph stands in for "what changes".
+// A PR without a tour (one that merges without the owner, or opened by hand) still gets an entry
+// from its plain description (coding guidelines §7): its "**The problem:**" and "**What
+// changes:**" paragraphs, or else its first paragraph as what changes. The attribution block and
+// the `Closes #n` line are no description.
 function tourLead(pr: MergedPr): { problem?: string; concept: string } {
   try {
     const tour = parseTour(pr.body);
@@ -129,6 +131,31 @@ function tourLead(pr: MergedPr): { problem?: string; concept: string } {
       error,
     );
   }
-  const firstParagraph = pr.body.split(/\n\s*\n/)[0]?.trim() ?? '';
-  return { concept: firstParagraph === '' ? 'No description.' : firstParagraph };
+  const paragraphs = pr.body
+    .split(/\n\s*\n/)
+    .map((paragraph) =>
+      paragraph
+        .split('\n')
+        .filter((line) => !NO_DESCRIPTION.some((pattern) => pattern.test(line.trim())))
+        .join('\n')
+        .trim(),
+    )
+    .filter((paragraph) => paragraph !== '');
+  const labelled = (label: string): string | undefined => {
+    const prefix = `**${label}:**`;
+    return paragraphs
+      .find((paragraph) => paragraph.startsWith(prefix))
+      ?.slice(prefix.length)
+      .trim();
+  };
+  const problem = labelled('The problem');
+  const concept = labelled('What changes') ?? paragraphs[0] ?? 'No description.';
+  return problem === undefined ? { concept } : { problem, concept };
 }
+
+/** Lines of a plain description that say nothing about the change: comments, attribution, links to the issue. */
+const NO_DESCRIPTION: readonly RegExp[] = [
+  /^<!--.*-->$/,
+  /^_Requested by /,
+  /^(Closes|Fixes|Part of) #\d+/,
+];

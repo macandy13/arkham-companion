@@ -38,11 +38,9 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
       return whichCurrent(ctx, state, cmd, deck, current);
   }
   const from = resolveHolder(state, cmd.from, cmd.token);
-  const to = resolveHolder(
-    state,
-    doomHolderWithoutAgenda(ctx, state, cmd.to, cmd.token),
-    cmd.token,
-  );
+  // A flip ("flip 1 of the clues on it to its doom side") lands as another kind of token.
+  const token = cmd.as ?? cmd.token;
+  const to = resolveHolder(state, doomHolderWithoutAgenda(ctx, state, cmd.to, token), token);
   const wanted = wantedAmount(state, cmd, to);
   if (wanted !== 'all') {
     // Topping up a full holder, or counting a token nobody holds, moves nothing.
@@ -53,22 +51,22 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   }
   const held = heldBy(state, from, cmd.token);
   const moved = wanted === 'all' ? held : Math.min(wanted, held);
-  if (moved === 0 || to.kind === 'absent' || sameHolder(from, to)) return [];
+  if (moved === 0 || to.kind === 'absent' || (token === cmd.token && sameHolder(from, to)))
+    return [];
   const doomInstead =
-    to.kind === 'card' && cmd.token === 'doom'
+    to.kind === 'card' && token === 'doom'
       ? cardStats(ctx.cards, to.card.code).doomInstead
       : undefined;
   if (doomInstead !== undefined) return handlePlaceBreachesAtRandom(ctx, state, doomInstead);
-  if (cmd.token === 'breach' && to.kind === 'card' && isLocationInPlay(state, to.card.id))
+  if (token === 'breach' && to.kind === 'card' && isLocationInPlay(state, to.card.id))
     return [
-      ...changed(from, 'breach', -moved),
+      ...changed(from, cmd.token, -moved),
       ...placeBreachEvents(ctx, state, to.card.id, moved),
     ];
-  if (to.kind === 'card' && !canHold(ctx, state, to.card, cmd.token, from.kind === 'pool'))
-    return [];
-  if (to.kind === 'investigator' && (cmd.token === 'damage' || cmd.token === 'horror')) {
+  if (to.kind === 'card' && !canHold(ctx, state, to.card, token, from.kind === 'pool')) return [];
+  if (to.kind === 'investigator' && (token === 'damage' || token === 'horror')) {
     // Wounds on an investigator can defeat them, with the clean-up of any defeat.
-    const wounds = { damage: 0, horror: 0, [cmd.token]: moved };
+    const wounds = { damage: 0, horror: 0, [token]: moved };
     return [
       ...changed(from, cmd.token, -moved),
       ...woundEvents(ctx, state, to.investigator, wounds),
@@ -76,8 +74,8 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   }
   return [
     ...changed(from, cmd.token, -moved),
-    ...changed(to, cmd.token, moved),
-    ...defeatOf(ctx, state, to, cmd.token, moved),
+    ...changed(to, token, moved),
+    ...defeatOf(ctx, state, to, token, moved),
   ];
 }
 
@@ -177,7 +175,7 @@ function wantedAmount(state: GameState, cmd: MoveTokens, to: ResolvedHolder): nu
   const { playerCount } = state.meta;
   if (cmd.amount === 'all') return 'all';
   if (typeof cmd.amount === 'object' && 'upTo' in cmd.amount)
-    return resolveAmount(cmd.amount.upTo, playerCount) - heldBy(state, to, cmd.token);
+    return resolveAmount(cmd.amount.upTo, playerCount) - heldBy(state, to, cmd.as ?? cmd.token);
   if (typeof cmd.amount === 'object' && 'countOf' in cmd.amount)
     return state.cards[cmd.amount.on]?.tokens[cmd.amount.countOf] ?? 0;
   return resolveAmount(cmd.amount, playerCount);

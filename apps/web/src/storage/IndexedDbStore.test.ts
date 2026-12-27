@@ -70,9 +70,17 @@ let store: IndexedDbStore;
 beforeEach(() => {
   store = new IndexedDbStore(`test-${n++}`);
 });
+// Under `isolate: false` a spy left on `Date.now` would reach every later test file.
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('IndexedDbStore', () => {
   it('creates games with UUIDs and lists them, newest update first', async () => {
+    // A clock that moves on with every read: on a fast run, creating B and updating A fell in the
+    // same millisecond, and the tie listed them in either order.
+    let clock = 1_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => clock++);
     const a = await store.createGame({ title: 'A' });
     const b = await store.createGame({ title: 'B' });
     expect(a).toMatch(/^[0-9a-f-]{36}$/);

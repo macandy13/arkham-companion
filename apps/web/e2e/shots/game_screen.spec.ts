@@ -1001,7 +1001,7 @@ test(
 );
 
 test(
-  'The encounter deck searched, its cards laid out with a draw for Roland Banks',
+  'The encounter deck searched for Ghoul cards, the matches with a draw for Roland Banks',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
     await resumeImportedGame(page, 'Search the deck', studyCluesTakenExport('Search the deck'));
@@ -1014,8 +1014,9 @@ test(
       .getByRole('dialog', { name: 'Encounter deck' })
       .getByRole('tab', { name: /^Search · / })
       .click();
-
     const search = page.getByRole('dialog', { name: 'Encounter deck' });
+    await search.getByRole('searchbox', { name: 'Name or trait' }).fill('ghoul');
+
     await expect(search.getByRole('button', { name: 'Draw for Roland Banks' })).toBeVisible();
     await expect(search.getByRole('button', { name: 'Shuffle the deck' })).toBeVisible();
   },
@@ -1036,6 +1037,25 @@ test(
     await deck.getByRole('button', { name: /^Turn over the next card/ }).click();
 
     await expect(deck.getByRole('button', { name: /^Leave the 2 cards looked at/ })).toBeVisible();
+  },
+);
+
+test(
+  'The encounter deck in the header with its top card face up and 2 looked at, after the Draw tab',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    await resumeImportedGame(page, 'Looked at', studyCluesTakenExport('Looked at'));
+    const encounter = page.getByRole('region', { name: 'Encounter deck' });
+    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+    if (isMobile) await encounter.click();
+    await encounter.getByRole('button', { name: /cards? left in the encounter deck/ }).click();
+    const deck = page.getByRole('dialog', { name: 'Encounter deck' });
+    await deck.getByRole('button', { name: /^Turn over the next card/ }).click();
+    await deck.getByRole('button', { name: /^Turn over the next card/ }).click();
+
+    await deck.getByRole('button', { name: 'Close' }).click();
+
+    await expect(encounter.getByText('2 looked at')).toBeVisible();
   },
 );
 

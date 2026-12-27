@@ -1,4 +1,4 @@
-import { groupBy, uniqueBy } from '@arkham/util';
+import { mostFirst, uniqueBy } from '@arkham/util';
 import type { CardTexts } from './card_texts';
 import { searchFilterKey, searchFiltersOf, type SearchFilter } from './encounter_search';
 import {
@@ -7,6 +7,7 @@ import {
   type TokenHolder,
   type TokenPlacement,
 } from './placed_tokens';
+import { cardTriggerKey, reminderTriggerOf, type CardTrigger } from './reminder_trigger';
 import { stageMovesOf, type StageMove } from './stage_moves';
 
 /**
@@ -25,6 +26,13 @@ export interface TableProfile {
    * token bubbles count from none like the usual ones instead of leaving to the place row.
    */
   tokens: Readonly<Record<TokenHolder, ReadonlySet<PlacedToken>>>;
+  /**
+   * The moments its cards' lines wait for (`reminderTriggerOf` over each line), the most printed
+   * first, each printed on at least two lines: the Remind dialog's Comes back pills put these first
+   * where a card names none of its own. One line alone doesn't lift a rare moment over a holder's
+   * usual ones.
+   */
+  triggers: readonly CardTrigger[];
 }
 
 /** The profile of a game whose cards ask for nothing in particular (or whose texts are unknown). */
@@ -32,13 +40,15 @@ export const EMPTY_TABLE_PROFILE: TableProfile = {
   searches: [],
   moves: new Set(),
   tokens: { enemy: new Set(), location: new Set() },
+  triggers: [],
 };
 
 /**
  * The table profile of a scenario from the texts of its cards (encounter cards, agendas, acts,
  * locations, both sides each): every search target its cards name, the one most cards ask for
  * first (a card counts once, whichever sides ask), ties in the order the cards come; every place
- * by the act or agenda they put cards; and the tokens they place on enemies and locations.
+ * by the act or agenda they put cards; the tokens they place on enemies and locations; and the
+ * moments their lines wait for, the most printed first.
  */
 export function tableProfileOf(texts: readonly CardTexts[]): TableProfile {
   const sides = texts
@@ -52,13 +62,19 @@ export function tableProfileOf(texts: readonly CardTexts[]): TableProfile {
     ),
   );
   return {
-    searches: groupBy(found, searchFilterKey)
-      .sort((a, b) => b.items.length - a.items.length)
-      .flatMap(({ items: [first] }) => (first === undefined ? [] : [first])),
+    searches: mostFirst(found, searchFilterKey),
     moves: new Set(sides.flatMap(stageMovesOf)),
     tokens: { enemy: tokensOn('enemy', placements), location: tokensOn('location', placements) },
+    triggers: mostFirst(
+      sides.flatMap((side) => side.split('\n').flatMap((line) => reminderTriggerOf(line) ?? [])),
+      cardTriggerKey,
+      { atLeast: REPEATED },
+    ),
   };
 }
+
+/** How many lines must wait for a moment before the profile counts it (`TableProfile.triggers`). */
+const REPEATED = 2;
 
 /** The kinds of token `placements` put on `holder`. */
 function tokensOn(holder: TokenHolder, placements: readonly TokenPlacement[]): Set<PlacedToken> {

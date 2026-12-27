@@ -266,7 +266,6 @@ export function apply(state: GameState, event: Event): GameState {
     case 'RevelationResolved':
     case 'AbilityEffectSkipped':
     case 'CommandDeferred':
-    case 'CluesDiscovered':
     case 'SkillTestResolved':
     case 'EnemyAttacked':
     case 'EnemyEvaded':
@@ -295,6 +294,14 @@ export function apply(state: GameState, event: Event): GameState {
           steps: event.steps,
         },
       };
+    case 'CluesDiscovered': {
+      const { investigatorId, locationId, amount } = event;
+      const discovered = [
+        ...(state.meta.cluesDiscovered ?? []),
+        { investigatorId, locationId, amount },
+      ];
+      return { ...state, meta: { ...state.meta, cluesDiscovered: discovered } };
+    }
     case 'PhaseStepsChanged':
       return { ...state, meta: { ...state.meta, steps: event.steps } };
     case 'RoundEnded':
@@ -303,7 +310,10 @@ export function apply(state: GameState, event: Event): GameState {
         meta: {
           ...withoutModifiersEndingAt(
             withoutRemindersEndingAt(
-              withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+              withoutKey(
+                withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+                'cluesDiscovered',
+              ),
               'round',
             ),
             'round',

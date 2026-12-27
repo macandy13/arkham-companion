@@ -9,10 +9,13 @@ import {
   firstDifference,
   matchingFirst,
   takeWhile,
+  isSubsequence,
   nonEmptySubsets,
   range,
   rotateTo,
   groupBy,
+  inOrderOf,
+  mostFirst,
   runsBy,
   unique,
   uniqueBy,
@@ -174,6 +177,42 @@ describe('groupBy', () => {
   });
 });
 
+describe('inOrderOf', () => {
+  it.each<{ case: string; preferred: string[]; ordered: string[] }>([
+    {
+      case: 'the preferred keys first, the rest after in their order',
+      preferred: ['fight', 'draw'],
+      ordered: ['fight', 'draw', 'move', 'evade'],
+    },
+    {
+      case: 'a preferred key no item has',
+      preferred: ['rest', 'evade'],
+      ordered: ['evade', 'move', 'draw', 'fight'],
+    },
+    { case: 'no preference', preferred: [], ordered: ['move', 'draw', 'fight', 'evade'] },
+  ])('puts $case', ({ preferred, ordered }) => {
+    const steps = ['move', 'draw', 'fight', 'evade'];
+
+    expect(inOrderOf(steps, preferred, (step) => step)).toEqual(ordered);
+  });
+});
+
+describe('mostFirst', () => {
+  it.each<{ case: string; atLeast?: number; first: string[] }>([
+    {
+      case: 'each once, the most often first, ties in first order',
+      first: ['move', 'draw', 'fight'],
+    },
+    { case: 'only those that come twice', atLeast: 2, first: ['move', 'draw'] },
+  ])('keeps $case', ({ atLeast, first }) => {
+    const steps = ['draw', 'move', 'fight', 'move', 'draw', 'move'];
+
+    expect(mostFirst(steps, (step) => step, atLeast === undefined ? {} : { atLeast })).toEqual(
+      first,
+    );
+  });
+});
+
 describe('runsBy', () => {
   it('cuts neighbours with the same key into one run, and a returning key into a new one', () => {
     const steps = ['move-hall', 'move-attic', 'draw-ghoul', 'move-cellar'];
@@ -306,5 +345,17 @@ describe('takeWhile', () => {
     { items: [], kept: ['first'], expected: [] },
   ])('keeps the leading items of $items found in $kept', ({ items, kept, expected }) => {
     expect(takeWhile(items, (item) => kept.includes(item))).toEqual(expected);
+  });
+});
+
+describe('isSubsequence', () => {
+  it.each<{ items: string[]; pool: string[]; expected: boolean }>([
+    { items: ['first', 'third'], pool: ['first', 'second', 'third'], expected: true },
+    { items: ['third', 'first'], pool: ['first', 'second', 'third'], expected: false },
+    { items: ['first', 'fourth'], pool: ['first', 'second', 'third'], expected: false },
+    { items: [], pool: ['first'], expected: true },
+    { items: ['first'], pool: [], expected: false },
+  ])('$items within $pool is $expected', ({ items, pool, expected }) => {
+    expect(isSubsequence(items, pool)).toBe(expected);
   });
 });

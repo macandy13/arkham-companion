@@ -12,7 +12,7 @@ import {
 } from '@arkham/engine';
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
-import { doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
+import { chamberOfTimeEntersPlay, doomOfEztliCards, templeActs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of Return to The Doom of Eztli's own set. */
 const RETURN_TO_THE_DOOM_OF_EZTLI_SET = encounterSetCode('return_to_the_doom_of_eztli');
@@ -47,8 +47,7 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * supplies" ability (the Entryway's torches, Sealed Passage's Key of Eztli, Mosaic Chamber's
  * canteen, Tomb of the Ancients' rope, Ancient Hall's compass, Grand Chamber's map), the Throne
  * Room's Mysterious Scepter (the players record it in their supplies) and its vengeance while it
- * has doom, Snake Pit's Pit Vipers, Ancient Hall's doom as it enters play and its flips, the
- * Chamber of Time's relic and doom as it enters play, and the Harbinger's +2 fight, resources and
+ * has doom, Snake Pit's Pit Vipers, Ancient Hall's doom as it enters play and its flips, and the Harbinger's +2 fight, resources and
  * vanishing.
  */
 const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
@@ -165,6 +164,7 @@ const returnToTheDoomOfEztliOwnCardDefs: readonly CardStats[] = [
     vengeance: 2,
     symbol: 'hourglass',
     connectsTo: ['tilde', 'triangle', 't'],
+    abilities: [chamberOfTimeEntersPlay],
   }),
 ];
 

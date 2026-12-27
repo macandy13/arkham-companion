@@ -17,6 +17,91 @@
   padding-block-start: var(--space-3);
 }
 
+/*
+ * The deck search's controls (MF.21d): the field, the quick filters' pill rows and the two boxes,
+ * wrapping as the page's width allows, so a phone keeps most of its height for the cards.
+ */
+#board dialog[data-dialog='encounter'] > article > [role='tabpanel'] > form[role='search'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > input[type='search'] {
+  flex: 1 1 var(--encounter-search-min-width);
+}
+
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > fieldset[data-segmented] {
+  flex: 1 1 100%;
+}
+
+#board dialog[data-dialog='encounter'] > article > [role='tabpanel'] > form[role='search'] > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  color: var(--color-text);
+}
+
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > label
+  > input {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--form-mark-size);
+  height: var(--form-mark-size);
+  margin: 0;
+  border: var(--border-width-line) solid var(--color-ink);
+  border-radius: var(--tick-box-radius);
+  background: none;
+  appearance: none;
+}
+
+/* A ticked box carries the ink tick of the "At the table" lists (task_rows.css). */
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > label
+  > input:checked::before {
+  content: '✓';
+  color: var(--color-ink);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-subtitle);
+  line-height: var(--tick-box-line-height);
+}
+
+/* With only the generic row, its legend is read out but not shown: the pills say what they are. */
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > fieldset:only-of-type
+  > legend {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+}
+
 :is(
     #board dialog[data-dialog='encounter'] > article,
     #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
@@ -365,4 +450,51 @@
 
 #board dialog[data-dialog='encounter'] li[data-part='pile'] > button:enabled {
   box-shadow: var(--turn-glow);
+}
+
+/*
+ * The encounter deck in the header while the players know its top cards (MF.21e): the top card
+ * face up over the card art pattern, and how many they looked at on a band along its foot.
+ */
+#board > header [data-card='encounter'] > [data-part='top'] {
+  position: absolute;
+  inset: 0;
+  background: var(--card-art-pattern), var(--color-surface);
+}
+
+#board > header [data-card='encounter'] > [data-part='top'] > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#board > header [data-card='encounter'] > [data-part='top']:not([data-picture]) > img {
+  visibility: hidden;
+}
+
+#board > header [data-card='encounter'] > [data-part='looked'] {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding-block: var(--space-1);
+  background: var(--color-scrim);
+  color: var(--color-text);
+  font-size: var(--font-size-note);
+  text-align: center;
+}
+
+/*
+ * Face up, the count shrinks to the discard pile's small disc in the top corner, so it covers
+ * neither the picture nor the band.
+ */
+#board > header [data-card='encounter']:has(> [data-part='top']) > [data-token='cards'] {
+  inset-inline: auto var(--space-1);
+  inset-block: var(--space-1) auto;
+  width: var(--pile-count-size);
+  height: var(--pile-count-size);
+  margin: 0;
+}
+
+#board > header [data-card='encounter']:has(> [data-part='top']) > [data-token='cards'] > data {
+  font-size: var(--font-size-note);
 }
