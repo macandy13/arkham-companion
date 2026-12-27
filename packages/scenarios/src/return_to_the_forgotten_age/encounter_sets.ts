@@ -131,6 +131,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
+    revelationWounds: [{ damage: 0, horror: 1 }],
   }),
   build.treachery({
     code: '53075',
@@ -142,6 +143,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '53076',
@@ -152,6 +154,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: '53077',
@@ -202,6 +205,7 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 2 }],
+    revelationWounds: [{ damage: 2, horror: 0 }],
   }),
   build.enemy({
     code: '53071',
@@ -237,5 +241,6 @@ export const returnToTheForgottenAgeEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'intellect', difficulty: 4 }],
+    revelationWounds: [],
   }),
 ];

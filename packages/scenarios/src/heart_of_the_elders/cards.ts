@@ -157,6 +157,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 3 }],
+    revelationWounds: [{ damage: 1, horror: 0 }],
   }),
   build.treachery({
     ...heartSet,
@@ -167,6 +168,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.location({
     code: codes.timeWrackedWoods,
@@ -224,6 +226,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 4 }],
+    revelationWounds: [],
   }),
 ];
 

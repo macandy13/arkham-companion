@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GameToken, type GameTokenKind } from '../tokens/GameToken';
 import { TokenGhost } from './TokenGhost';
@@ -22,11 +22,21 @@ import type { HeaderCardKind } from './useDetailView';
  * `'pool'` (the detail view opens on it, the tokens finger-sized again), as a tap on a header card
  * does (`HeaderSlot`). In the phone's map view the header steps aside but the pool stays, a row
  * under the map at full size, so its tokens drag onto the map (`GameHeader`'s `poolUnderMap`).
+ * `bag` ends the pool's tokens (MF.7, the header's `ChaosBagButton`), so the bag and the tokens
+ * share one place instead of taking a corner each. It keeps its own tap everywhere: on the compact
+ * header it opens its dialog, not the pool's detail view.
  */
-export function TokenPool({ onOpen }: { onOpen?: ((place: HeaderCardKind) => void) | undefined }) {
+export function TokenPool({
+  onOpen,
+  bag,
+}: {
+  onOpen?: ((place: HeaderCardKind) => void) | undefined;
+  bag?: ReactNode;
+}) {
   const { busy } = usePlay();
   const { t } = useTranslation();
   const id = useId();
+  const bagPlace = useRef<HTMLDivElement>(null);
   const doom = usePoolDrag('doom');
   const clue = usePoolDrag('clue');
   const damage = usePoolDrag('damage');
@@ -48,6 +58,8 @@ export function TokenPool({ onOpen }: { onOpen?: ((place: HeaderCardKind) => voi
       onClickCapture={
         onOpen &&
         ((event) => {
+          // The bag's dialog lives inside its place too, so a tap anywhere in it stays the bag's.
+          if (event.target instanceof Node && bagPlace.current?.contains(event.target)) return;
           event.stopPropagation();
           onOpen('pool');
         })
@@ -62,6 +74,11 @@ export function TokenPool({ onOpen }: { onOpen?: ((place: HeaderCardKind) => voi
           drag={busy || onOpen ? undefined : drag.handlers}
         />
       ))}
+      {bag && (
+        <div data-part="pool-bag" ref={bagPlace}>
+          {bag}
+        </div>
+      )}
       {tokens.map(
         ({ kind, drag }) => drag.at && <TokenGhost key={kind} kind={kind} at={drag.at} />,
       )}

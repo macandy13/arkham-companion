@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { toCardCode } from '@arkham/carddata';
 import {
   blankLocation,
+  blankPlayerAsset,
   blankTreachery,
   cardCode,
   encounterDeck,
   instanceId,
   investigatorId,
+  fixed,
   newGame,
   PlayTable,
+  putAssetIntoPlay,
   type CardStats,
   type UsualPlaces,
 } from '@arkham/engine';
@@ -27,15 +31,18 @@ const fogText = 'Attached location gets +2 shroud.';
 
 /**
  * Alder in the study has drawn Whispering Fog, a treachery the game runs no rules of, marked with
- * the places it usually goes (`usualPlaces`, none by default) and the tests its revelation asks
- * for (`revelationTests`, none by default).
+ * the places it usually goes (`usualPlaces`, none by default), the tests its revelation asks
+ * for (`revelationTests`, none by default) and the damage and horror it deals
+ * (`revelationWounds`, none by default).
  */
 const fogDrawn = ({
   usualPlaces,
   revelationTests,
+  revelationWounds,
 }: {
   usualPlaces?: UsualPlaces;
   revelationTests?: CardStats['revelationTests'];
+  revelationWounds?: CardStats['revelationWounds'];
 } = {}) => {
   const table = PlayTable.start(
     newGame()
@@ -47,6 +54,7 @@ const fogDrawn = ({
           byHand: true,
           ...(usualPlaces ? { usualPlaces } : {}),
           ...(revelationTests ? { revelationTests } : {}),
+          ...(revelationWounds ? { revelationWounds } : {}),
         }),
         encounterDeck,
       ),
@@ -224,5 +232,88 @@ describe('ByHandPage', () => {
       .map((button) => button.getAttribute('aria-label'))
       .filter((name) => name?.includes(' test ('));
     expect(offered).toEqual(taps);
+  });
+
+  it('puts the 1 damage and 1 horror Whispering Fog deals on Alder on one tap', async () => {
+    const table = fogDrawn({ revelationWounds: [{ damage: 1, horror: 1 }] });
+    renderFirstDecision(table);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Alder takes 1 damage and 1 horror' }));
+
+    await waitFor(() =>
+      expect(table.board.investigator(alder)).toMatchObject({ damage: 1, horror: 1 }),
+    );
+    expect(table.board.decisions).toHaveLength(1);
+  });
+
+  it.each<{ wounds: CardStats['revelationWounds']; taps: string[] }>([
+    { wounds: undefined, taps: ['Alder takes 1 damage', 'Alder takes 1 horror'] },
+    { wounds: [], taps: [] },
+    { wounds: [{ damage: 0, horror: 2, direct: true }], taps: ['Alder takes 2 direct horror'] },
+  ])('offers $taps for Whispering Fog dealing $wounds', ({ wounds, taps }) => {
+    renderFirstDecision(fogDrawn(wounds === undefined ? {} : { revelationWounds: wounds }));
+
+    const adjust = screen.getByRole('region', { name: 'Adjust' });
+    const offered = within(adjust)
+      .getAllByRole('button')
+      .map((button) => button.getAttribute('aria-label'))
+      .filter((name) => name?.startsWith('Alder takes'));
+    expect(offered).toEqual(taps);
+  });
+
+  describe('with an ally', () => {
+    /**
+     * Whispering Fog, dealing `wounds`, drawn by Alder, who controls the fake hound (3 health,
+     * 1 sanity).
+     */
+    const fogDrawnWithHound = (wounds: NonNullable<CardStats['revelationWounds']>) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withInvestigator(alder, { name: 'Alder', locationId: study })
+          .withCardData(blankPlayerAsset('fake_hound', { health: fixed(3), sanity: 1 }))
+          .withCard(
+            fog,
+            blankTreachery('Whispering Fog', {
+              byHand: true,
+              revelationWounds: wounds,
+            }),
+            encounterDeck,
+          )
+          .withTurnOf(alder),
+      );
+      table.play(putAssetIntoPlay(alder, toCardCode('fake_hound')));
+      table.drawEncounterCard(alder);
+      return table;
+    };
+
+    it('lets the players put the damage Whispering Fog deals Alder on the fake hound', async () => {
+      const table = fogDrawnWithHound([{ damage: 1, horror: 1 }]);
+      renderFirstDecision(table);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Alder takes 1 damage and 1 horror' }));
+      const placement = screen.getByRole('dialog', { name: 'Place the damage and horror' });
+      fireEvent.click(within(placement).getByRole('button', { name: 'More damage on fake_hound' }));
+      fireEvent.click(within(placement).getByRole('button', { name: 'Done' }));
+
+      await waitFor(() =>
+        expect(table.board.investigator(alder)).toMatchObject({ damage: 0, horror: 1 }),
+      );
+      const [hound] = table.board.cardsIn({ kind: 'playArea', investigatorId: alder });
+      expect(hound && table.board.tokensOn(hound.id)).toEqual({ damage: 1 });
+      expect(table.board.decisions).toHaveLength(1);
+    });
+
+    it('puts the 2 direct damage Whispering Fog deals on Alder without asking about the hound', async () => {
+      const table = fogDrawnWithHound([{ damage: 2, horror: 0, direct: true }]);
+      renderFirstDecision(table);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Alder takes 2 direct damage' }));
+
+      expect(screen.queryByRole('dialog', { name: 'Place the damage and horror' })).toBeNull();
+      await waitFor(() =>
+        expect(table.board.investigator(alder)).toMatchObject({ damage: 2, horror: 0 }),
+      );
+    });
   });
 });

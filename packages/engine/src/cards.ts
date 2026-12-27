@@ -379,6 +379,25 @@ export interface CardStats {
    * which the players set to the card's.
    */
   revelationTests?: readonly RevelationTest[];
+  /**
+   * The damage and horror the revelation of a drawn treachery the game runs no rules of (`byHand`)
+   * makes the drawer take, one entry per "take …" of the text (its outcomes and choices too), read
+   * from its printed text when it is entered (carddata's `revelationWounds`, held to ArkhamDB by
+   * the scenarios' check): its by-hand page offers each as one tap. Empty for a card that deals
+   * none; absent, as on a card nobody read yet, the page offers 1 damage and 1 horror.
+   */
+  revelationWounds?: readonly RevelationWounds[];
+}
+
+/**
+ * Damage and horror a revelation deals the drawer in one go ("take 1 damage and 1 horror",
+ * `CardStats.revelationWounds`); `direct` when the drawer can't assign them to assets ("take 1
+ * direct horror").
+ */
+export interface RevelationWounds {
+  damage: number;
+  horror: number;
+  direct?: true;
 }
 
 /**

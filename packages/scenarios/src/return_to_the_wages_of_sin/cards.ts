@@ -124,6 +124,7 @@ export const returnToTheWagesOfSinCardDefs: readonly CardStats[] = [
     name: 'Witchweed',
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
     traits: ['Curse'],
     quantity: 2,
     keywords: [{ name: 'peril' }],

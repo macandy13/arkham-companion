@@ -210,3 +210,12 @@ export function nonEmptySubsets<T>(items: readonly T[]): T[][] {
     .map((missing) => items.length - missing)
     .flatMap((size) => combinations(items, size));
 }
+
+/**
+ * The leading items of `items` that all satisfy `keep`, up to the first that doesn't: the cards
+ * still on top of a deck in a row. Total: an empty list, or one whose first item fails, yields `[]`.
+ */
+export function takeWhile<T>(items: readonly T[], keep: (item: T) => boolean): T[] {
+  const end = items.findIndex((item) => !keep(item));
+  return items.slice(0, end === -1 ? items.length : end);
+}

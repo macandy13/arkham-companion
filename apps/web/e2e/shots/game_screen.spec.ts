@@ -975,6 +975,24 @@ test(
 );
 
 test(
+  'The encounter deck’s top two cards turned over on the Draw tab, the pile beside them',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    await resumeImportedGame(page, 'Top cards', studyCluesTakenExport('Top cards'));
+    const encounter = page.getByRole('region', { name: 'Encounter deck' });
+    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+    if (isMobile) await encounter.click();
+    await encounter.getByRole('button', { name: /cards? left in the encounter deck$/ }).click();
+    const deck = page.getByRole('dialog', { name: 'Encounter deck' });
+
+    await deck.getByRole('button', { name: /^Turn over the next card/ }).click();
+    await deck.getByRole('button', { name: /^Turn over the next card/ }).click();
+
+    await expect(deck.getByRole('button', { name: /^Leave the 2 cards looked at/ })).toBeVisible();
+  },
+);
+
+test(
   'A Time counter added on the scenario card and raised to 1 in its bubble',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
@@ -1461,14 +1479,14 @@ test('Extraplanar Visions asking Roland Banks for a skill and the cards in his h
   await expect(decision.getByRole('button', { name: 'Done' })).toBeVisible();
 });
 
-test('the chaos bag at the header’s left end, the token pool at its right, on a phone tapped open', async ({
+test('the token pool ending on the chaos bag as a pile of tokens, on a phone tapped open', async ({
   page,
   isMobile,
   pictureOf,
 }) => {
   pictureOf(headerSlots(page));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-  const pool = page.getByRole('region', { name: 'Token pool' });
+  const pool = page.getByRole('region', { name: 'Tokens' });
 
   // The phone's compact header shows the pool small; a tap expands the header on it.
   if (isMobile) await pool.click();
@@ -1526,7 +1544,7 @@ test('the menu’s End the scenario asking with which resolution, Resolution 2 p
   await expect(end.getByRole('button', { name: 'End the scenario' })).toBeVisible();
 });
 
-/** Opens the chaos bag from the bag at the header's left end and returns its region. */
+/** Opens the chaos bag from the bag at the end of the token pool and returns its region. */
 async function openChaosBag(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: /^Chaos bag, \d+ tokens?$/ }).click();
   return page.getByRole('dialog', { name: 'Chaos bag' }).getByRole('region', { name: 'Chaos bag' });

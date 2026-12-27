@@ -39,17 +39,17 @@ test('expand the header in place and swipe through its cards on a phone', async 
     await expect(page.getByRole('region', { name: 'Act' })).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('figure', { name: 'House' })).toBeInViewport();
     await expect(page.getByRole('region', { name: 'Roland Banks', exact: true })).toBeInViewport();
-    // The header's places: chaos bag, encounter deck, agenda, act, scenario, victory display and token pool.
-    await expect(cardDots).toHaveCount(7);
-    await expect(cardDots.nth(3)).toHaveAttribute('data-current');
+    // The header's places: encounter deck, agenda, act, scenario, victory display and token pool.
+    await expect(cardDots).toHaveCount(6);
+    await expect(cardDots.nth(2)).toHaveAttribute('data-current');
   });
 
   await test.step('Swipe back to the agenda', async () => {
     await page
       .locator('#board > header')
-      .evaluate((header) => header.scrollTo({ left: 2 * header.clientWidth }));
+      .evaluate((header) => header.scrollTo({ left: header.clientWidth }));
     await expect(page.getByRole('region', { name: 'Agenda' })).toBeInViewport({ ratio: 1 });
-    await expect(cardDots.nth(2)).toHaveAttribute('data-current');
+    await expect(cardDots.nth(1)).toHaveAttribute('data-current');
   });
 
   await test.step('Open the map on the whole screen', async () => {
@@ -210,7 +210,7 @@ test('open a location in the map row and move on from it on a phone', async ({ p
   });
 
   await test.step('Drag horror from the token pool under it onto its card, as a card places it', async () => {
-    const pool = page.getByRole('region', { name: 'Token pool' });
+    const pool = page.getByRole('region', { name: 'Tokens' });
     const card = shown.getByRole('group', { name: 'The card of Hallway' });
     await dragTo(page, pool.getByRole('img', { name: 'Horror from the pool' }), card);
     await expect(card.getByRole('img', { name: '1 horror' })).toBeVisible();
