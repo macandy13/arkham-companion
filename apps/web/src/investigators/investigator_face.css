@@ -431,12 +431,12 @@
  * prints (frame, shield, plates, skill chain, page and its text). The banner's scan drops back to
  * its place (`art.lift` in INVESTIGATOR_FACE, `--investigator-art-lift`), so its plates and skills
  * lie under the HTML's places, and the banner keeps its page strip, as the counters would
- * otherwise sit on the printed abilities. The name and printed skill values stay for screen
- * readers but show only from the scan; a boosted skill's value covers only the printed number, in
+ * otherwise sit on the printed abilities. The name stays for screen readers but shows only from
+ * the scan. Every skill's value covers the printed number, boosted or not, so the four look alike:
  * a patch of the plate's paper that fades at its edges, so the printed skill icon beside it stays
- * visible (`--investigator-printed-value-*`), set in the book serif closest to the printed
- * digits. The counters stay live over the scan, on the whole card where it prints health and
- * sanity. The phone's strip has no printed counterpart and keeps its drawing.
+ * visible (`--investigator-printed-value-*`), the value set in the book serif closest to the
+ * printed digits. The counters stay live over the scan, on the whole card where it prints health
+ * and sanity. The phone's strip has no printed counterpart and keeps its drawing.
  */
 :root[data-card-theme='pictures']
   #investigators
@@ -483,17 +483,7 @@
   [data-card='investigator'][data-picture]:not([data-shape='strip'])
   > ul
   > li
-  > button:first-child:not(:has(> data + data))
-  > data {
-  visibility: hidden;
-}
-
-:root[data-card-theme='pictures']
-  #investigators
-  [data-card='investigator'][data-picture]:not([data-shape='strip'])
-  > ul
-  > li
-  > button:first-child:has(> data + data) {
+  > button:first-child {
   background: radial-gradient(
     ellipse calc(var(--investigator-printed-value-cover-x) * var(--scan-unit))
       calc(var(--investigator-printed-value-cover-y) * var(--scan-unit)) at
@@ -509,7 +499,7 @@
   [data-card='investigator'][data-picture]:not([data-shape='strip'])
   > ul
   > li
-  > button:first-child:has(> data + data)
+  > button:first-child
   > data:first-child {
   font-family: var(--font-family-label);
   font-weight: normal;
