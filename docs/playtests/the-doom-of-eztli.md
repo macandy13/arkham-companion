@@ -47,7 +47,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Entombed goes to the drawer's threat area: they can't move, and an enemy they evade exhausts but stays engaged. Its action tests agility or combat (4), 1 lower for each failed try this round (shown as resources on the card); a pass discards it.
 - [ ] Curse of Yig goes to the drawer's threat area with -1 combat and -1 health (its Serpent trait is the players' to remember); its willpower (2) action gets +1 for each vengeance point in the victory display and discards it on a pass.
 - [ ] Deep Dark goes next to the agenda deck: each investigator discovers at most 1 clue at each location each round (the app refuses a second one), and one copy is discarded at the end of each round.
-- [ ] Snakescourge goes to the drawer's threat area (surging if they are poisoned) and is discarded at the end of the round; its blanked Item assets are kept to at the table.
+- [ ] Snakescourge goes to the drawer's threat area (surging if they are poisoned) and is discarded at the end of the round; while it is there, the drawer treats their non-weakness Item assets as blank at the table.
 - [ ] Final Mistake tests agility (2), +1 for each doom on the drawer's location, and deals 2 damage on a fail.
 - [ ] Ill Omen asks the drawer for a location with an investigator (it asks only when investigators stand at more than one location), places 1 doom there and deals 1 horror to each investigator there.
 - [ ] Ancestral Fear (peril: nobody else may help) asks its drawer alone: 1 doom on their location and the card to the discard pile, or the card to the victory display; then it surges.
