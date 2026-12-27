@@ -225,6 +225,7 @@ describe('MapBoard', () => {
       newGame()
         .withLocation(attic, blankLocation('attic', { actions: [resignAction()], victory: 1 }), {
           revealed: true,
+          clues: 2,
         })
         .withInvestigator(alder),
     );
@@ -240,6 +241,27 @@ describe('MapBoard', () => {
       .querySelectorAll('li');
     expect(resign?.textContent).toBe(' Resign.');
     expect(within(victory!).getByRole('img').getAttribute('aria-label')).toBe('Victory 1');
+  });
+
+  it("marks the attic's victory pill cleared once no clues are left on it", () => {
+    const attic = instanceId('attic');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(attic, blankLocation('attic', { victory: 1 }), { revealed: true, clues: 0 })
+        .withInvestigator(alder),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    const victory = within(tile('attic'))
+      .getByRole('list', { name: 'Abilities and reminders' })
+      .querySelector('li');
+    expect(within(victory!).getByRole('img').getAttribute('aria-label')).toBe('Victory 1, cleared');
+    expect(victory!.dataset.cleared).toBe('true');
   });
 
   it("prints one action symbol for each of the library's two actions its ability costs", () => {

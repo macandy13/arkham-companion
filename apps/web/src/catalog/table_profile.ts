@@ -1,6 +1,12 @@
 import { createContext, useContext, useMemo } from 'react';
-import { EMPTY_TABLE_PROFILE, tableProfileOf, type TableProfile } from '@arkham/carddata';
-import type { BoardView } from '@arkham/engine';
+import {
+  EMPTY_TABLE_PROFILE,
+  tableProfileOf,
+  type TableProfile,
+  type TokenHolder,
+} from '@arkham/carddata';
+import { unique } from '@arkham/util';
+import type { BoardView, TokenKind } from '@arkham/engine';
 import type { CardTextLookup } from './cardTexts';
 
 /**
@@ -33,4 +39,16 @@ export function useTableProfileOf(
         : tableProfileOf(board.cardCodes.flatMap((code) => texts(code) ?? [])),
     [board, texts],
   );
+}
+
+/**
+ * The token kinds a `holder`'s bubble counts from none (`TokenBubble.usual`): its own `usual` ones,
+ * then the kinds the scenario's cards place on that kind of card (`TableProfile.tokens`), such as
+ * clues on an enemy, so they take one tap like the usual ones.
+ */
+export function useUsualTokens(
+  usual: readonly TokenKind[],
+  holder: TokenHolder,
+): readonly TokenKind[] {
+  return unique([...usual, ...useTableProfile().tokens[holder]]);
 }

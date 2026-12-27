@@ -12,6 +12,7 @@ import {
   PlayTable,
   type CardCode,
 } from '@arkham/engine';
+import { EMPTY_TABLE_PROFILE } from '@arkham/carddata';
 import { TableProfileContext, useTableProfile, useTableProfileOf } from './table_profile';
 
 afterEach(cleanup);
@@ -56,7 +57,7 @@ describe('useTableProfileOf', () => {
 describe('useTableProfile', () => {
   it('gives the profile the play screen provides', () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
-      <TableProfileContext value={{ searches: [{ kind: 'nonElite' }] }}>
+      <TableProfileContext value={{ ...EMPTY_TABLE_PROFILE, searches: [{ kind: 'nonElite' }] }}>
         {children}
       </TableProfileContext>
     );

@@ -143,7 +143,7 @@ import {
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
 import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
-import { clearedLocations, victoryPoints } from './victory';
+import { clearedLocations, isCleared, victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import { assetLimits, type AssetLimits } from './assets';
 import type {
@@ -349,6 +349,12 @@ export type LocationView = LocationViewBase &
          * as a keyword chip in its text box. Absent when it prints none.
          */
         victory?: number;
+        /**
+         * Set once it has no clues left and prints victory or vengeance (`isCleared`): it goes to
+         * the victory display as the scenario ends, and `BoardView.victoryPoints` counts it
+         * already, so the map marks its Victory as earned. Absent otherwise.
+         */
+        cleared?: true;
       }
     | { revealed: false }
   );
@@ -2070,6 +2076,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
           ...listIfAny('printedActions', printedActions(actions ?? [])),
           ...listIfAny('triggers', locationTriggers(ctx, state, location, stats)),
           ...(victory === undefined ? {} : { victory }),
+          ...(isCleared(ctx, location) && { cleared: true as const }),
         }
       : { revealed: false as const }),
     clues: location.tokens.clue ?? 0,
