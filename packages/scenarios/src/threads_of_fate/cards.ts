@@ -1,4 +1,5 @@
 import {
+  actDecksInPlay,
   cardCode,
   cardDbFrom,
   cardImagePath,
@@ -9,6 +10,8 @@ import {
   fixed,
   gainClues,
   ifThereAre,
+  ifValue,
+  placeDoomOnAgenda,
   resignAction,
   resolutionId,
   shuffleEncounterDiscard,
@@ -137,15 +140,16 @@ function backedBy(act: CardStats, back: string): CardStats {
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the agendas' Resign, agendas 1 and 2
  * shuffling the encounter discard pile into the deck as they advance, agenda 3 defeating everyone
- * with 1 mental trauma as it advances, the stage 1 and 2 acts' clue spends at their location, the
- * last act 3 of all leading to Resolution 1. The
- * three act decks run side by side (`ScenarioDefinition.furtherActDecks`). By hand, from the
- * cards' details: the agendas' extra doom when fewer act decks are in play, the reverse sides of the acts (an act whose reverse side is a card of its own puts that
- * set-aside card into play; the others attach Alejandro Vela or the Relic of Ages, spawn enemies
- * and remember Ichtaca's prey or destinations), the objectives of the acts that advance with clues
- * on a Bystander or a card leaving play, the Black Cave's no-clues condition, the Police Station's and Train
- * Tracks' actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders'
- * Parleys, the Elite versions' switch, and the shroud and health the stage 3 acts add.
+ * with 1 mental trauma as it advances, agendas 1 and 2 placing 1 doom on the next agenda (2 from
+ * agenda 2) when fewer act decks are left in play, the stage 1 and 2 acts' clue spends at their
+ * location, the last act 3 of all leading to Resolution 1. The three act decks run side by side
+ * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the reverse sides of
+ * the acts (an act whose reverse side is a card of its own puts that set-aside card into play; the
+ * others attach Alejandro Vela or the Relic of Ages, spawn enemies and remember Ichtaca's prey or
+ * destinations), the objectives of the acts that advance with clues on a Bystander or a card
+ * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
+ * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the Elite
+ * versions' switch, and the shroud and health the stage 3 acts add.
  * "Easttown is connected to …" (and Northside's, Downtown's) is a connection the investigators
  * add by hand for a location that comes into play later (#2182).
  */
@@ -156,7 +160,11 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     doom: 6,
     actions: [resignAction()],
-    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    passesTokensOn: ['doom'],
+    abilities: [
+      whenAdvanced(shuffleEncounterDiscard()),
+      ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1))),
+    ],
   }),
   build.agenda({
     code: codes.behindTheCurtain,
@@ -164,7 +172,12 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     doom: 6,
     actions: [resignAction()],
-    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    passesTokensOn: ['doom'],
+    abilities: [
+      whenAdvanced(shuffleEncounterDiscard()),
+      ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1))),
+      ifValue(actDecksInPlay(), { max: 1 }, whenAdvanced(placeDoomOnAgenda(2))),
+    ],
   }),
   build.agenda({
     code: codes.hiddenEntanglements,

@@ -593,13 +593,46 @@ describe('Threads of Fate agendas', () => {
   });
 });
 
-describe('Threads of Fate act 3s', () => {
-  /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
-  function completeDeck(game: GameState, number?: 2 | 3): GameState {
-    const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-    return stateAfter(ctx, game, advance, advance, advance);
-  }
+/** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
+function completeDeck(game: GameState, number?: 2 | 3): GameState {
+  const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
+  return stateAfter(ctx, game, advance, advance, advance);
+}
 
+describe('Threads of Fate agendas with fewer act decks', () => {
+  const advanceAgenda = { type: 'Advance', deck: 'agenda' } as const;
+  const agendaDoom = (game: GameState) => game.cards[game.agenda.current!]?.tokens.doom ?? 0;
+
+  it.each<{ decks: string; game: () => GameState; doom: number }>([
+    { decks: 'all 3 act decks', game: () => started(), doom: 0 },
+    { decks: '2 act decks, the first completed', game: () => completeDeck(started()), doom: 1 },
+    {
+      decks: '1 act deck, the first two completed',
+      game: () => completeDeck(completeDeck(started()), 2),
+      doom: 0,
+    },
+  ])('places $doom doom on agenda 2 as agenda 1 advances with $decks in play', ({ game, doom }) => {
+    const advanced = stateAfter(ctx, game(), advanceAgenda);
+
+    expect(agendaDoom(advanced)).toBe(doom);
+  });
+
+  it.each<{ decks: string; game: () => GameState; doom: number }>([
+    { decks: 'all 3 act decks', game: () => started(), doom: 0 },
+    { decks: '2 act decks, the first completed', game: () => completeDeck(started()), doom: 1 },
+    {
+      decks: '1 act deck, the first two completed',
+      game: () => completeDeck(completeDeck(started()), 2),
+      doom: 2,
+    },
+  ])('places $doom doom on agenda 3 as agenda 2 advances with $decks in play', ({ game, doom }) => {
+    const advanced = stateAfter(ctx, game(), advanceAgenda, advanceAgenda);
+
+    expect(agendaDoom(advanced)).toBe(doom);
+  });
+});
+
+describe('Threads of Fate act 3s', () => {
   it('lets the game go on when an act deck is completed beside the others', () => {
     const game = completeDeck(started());
 

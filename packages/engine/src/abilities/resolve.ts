@@ -27,6 +27,7 @@ import {
   cardsIn,
   cardsInZone,
   cardsInZones,
+  currentCardIds,
   currentCard,
   type CardFilter,
   locationOfCard,
@@ -520,6 +521,8 @@ function quantities(
         const enemy = state.cards[id as InstanceId];
         return enemy === undefined ? [] : [effectiveValue(ctx, state, enemy, quantity.value)];
       });
+    case 'actDecks':
+      return [currentCardIds(state, 'act').length];
     default:
       return assertNever(quantity);
   }

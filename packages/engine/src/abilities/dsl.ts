@@ -2047,6 +2047,15 @@ export function vengeancePoints(): Quantity {
 }
 
 /**
+ * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
+ * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
+ * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.
+ */
+export function actDecksInPlay(): Quantity {
+  return { kind: 'actDecks' };
+}
+
+/**
  * The fight or evade of the enemy `of` names, modifiers included, for a test's difficulty: "test
  * [willpower] (X), where X is that enemy's fight value" is a test of 0 with
  * `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` (Shadowed).

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  actDecksInPlay,
+  blankAct,
   direct,
   atLocation,
   blankAgenda,
@@ -512,6 +514,40 @@ describe('a condition on the tokens on a named card', () => {
 
     expect(tokensOf(after, alice).horror).toBe(horror);
   });
+});
+
+describe('a condition on the act decks in play', () => {
+  /** "Revelation – If there are only 2 act decks in play, take 1 horror." */
+  const omenCard = blankTreachery('omen', {
+    abilities: [ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenRevealed(direct(takeHorror(1))))],
+  });
+  const aliceInTheHall = newGame()
+    .withLocation(hall, blankLocation('hall'))
+    .withInvestigator(alice, { locationId: hall })
+    .withCard(omen, omenCard, encounterDeck);
+  /** An act on top of the first act deck (`deck` 1) or of the further deck `deck`. */
+  const actOfDeck = (game: typeof aliceInTheHall, deck: 1 | 2 | 3) =>
+    game.withAct(
+      instanceId(`act_of_deck_${deck}`),
+      blankAct(`act_of_deck_${deck}`),
+      deck === 1 ? undefined : deck,
+    );
+
+  it.each<{ decks: readonly (1 | 2 | 3)[]; horror: number }>([
+    { decks: [1], horror: 0 },
+    { decks: [1, 2], horror: 1 },
+    { decks: [2, 3], horror: 1 },
+    { decks: [1, 2, 3], horror: 0 },
+  ])(
+    'gives alice $horror horror with an act in each of the act decks $decks',
+    ({ decks, horror }) => {
+      const { context, state } = decks.reduce(actOfDeck, aliceInTheHall).start();
+
+      const after = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
+
+      expect(tokensOf(after, alice).horror).toBe(horror);
+    },
+  );
 });
 
 describe('an effect on each card in play at your location', () => {
