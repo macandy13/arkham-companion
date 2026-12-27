@@ -138,14 +138,29 @@ export function holderKind(board: BoardView, holder: ReminderHolder): HolderKind
  * The moments a holder of `kind` offers when its card's words name `named` (`reminderTriggerOf`
  * over its lines): only those the holder hears, as the card says when it acts, three as one tap each; a card
  * whose words name none (or the table, an investigator) gets the kind's three most printed and
- * every other one it hears in the ⋯ menu.
+ * every other one it hears in the ⋯ menu, those the scenario's cards wait for most (`scenario`,
+ * `TableProfile.triggers`, MF.22d) first, so a scenario that ends things at the end of the
+ * enemy phase offers that as one tap.
  */
-export function offeredMoments(kind: HolderKind, named: readonly CardTrigger[]): OfferedMoments {
-  const heard = MOMENTS[kind].filter((moment) =>
-    named.some((trigger) => triggerKey(asReminderTrigger(trigger)) === triggerKey(moment)),
-  );
+export function offeredMoments(
+  kind: HolderKind,
+  named: readonly CardTrigger[],
+  scenario: readonly CardTrigger[] = [],
+): OfferedMoments {
+  const heard = MOMENTS[kind].filter((moment) => namesMoment(named, moment));
   if (heard.length > 0) return { pills: heard.slice(0, PILLS), more: heard.slice(PILLS) };
-  return { pills: MOMENTS[kind].slice(0, PILLS), more: MOMENTS[kind].slice(PILLS) };
+  const keys = scenario.map((trigger) => triggerKey(asReminderTrigger(trigger)));
+  const rank = (moment: ReminderTrigger) => {
+    const at = keys.indexOf(triggerKey(moment));
+    return at === -1 ? keys.length : at;
+  };
+  const ordered = [...MOMENTS[kind]].sort((a, b) => rank(a) - rank(b));
+  return { pills: ordered.slice(0, PILLS), more: ordered.slice(PILLS) };
+}
+
+/** Whether one of `triggers` is `moment`. */
+function namesMoment(triggers: readonly CardTrigger[], moment: ReminderTrigger): boolean {
+  return triggers.some((trigger) => triggerKey(asReminderTrigger(trigger)) === triggerKey(moment));
 }
 
 /**

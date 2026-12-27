@@ -69,4 +69,17 @@ describe('tableProfileOf', () => {
 
     expect(profile.tokens).toEqual({ enemy: new Set(['clue']), location: new Set(['damage']) });
   });
+
+  it('lists the moments its cards wait for, the most printed first', () => {
+    const profile = tableProfileOf([
+      { text: '<b>Forced</b> – At the end of the round: Discard this card.' },
+      {
+        text: '<b>Forced</b> – At the end of the enemy phase: Ready this enemy.\n<b>Forced</b> – At the end of the round: Place 1 doom on it.',
+      },
+      { text: '<b>Forced</b> – At the end of the enemy phase: Take 1 horror.' },
+      { text: 'At the end of the round: Gain 1 resource.' },
+    ]);
+
+    expect(profile.triggers).toEqual([{ on: 'roundEnds' }, { on: 'phaseEnds', phase: 'enemy' }]);
+  });
 });

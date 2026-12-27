@@ -7,6 +7,7 @@ import {
   type TokenHolder,
   type TokenPlacement,
 } from './placed_tokens';
+import { reminderTriggerOf, type CardTrigger } from './reminder_trigger';
 import { stageMovesOf, type StageMove } from './stage_moves';
 
 /**
@@ -25,6 +26,11 @@ export interface TableProfile {
    * token bubbles count from none like the usual ones instead of leaving to the place row.
    */
   tokens: Readonly<Record<TokenHolder, ReadonlySet<PlacedToken>>>;
+  /**
+   * The moments its cards' lines wait for (`reminderTriggerOf` over each line), the most printed
+   * first: the Remind dialog's Comes back pills put these first where a card names none of its own.
+   */
+  triggers: readonly CardTrigger[];
 }
 
 /** The profile of a game whose cards ask for nothing in particular (or whose texts are unknown). */
@@ -32,13 +38,15 @@ export const EMPTY_TABLE_PROFILE: TableProfile = {
   searches: [],
   moves: new Set(),
   tokens: { enemy: new Set(), location: new Set() },
+  triggers: [],
 };
 
 /**
  * The table profile of a scenario from the texts of its cards (encounter cards, agendas, acts,
  * locations, both sides each): every search target its cards name, the one most cards ask for
  * first (a card counts once, whichever sides ask), ties in the order the cards come; every place
- * by the act or agenda they put cards; and the tokens they place on enemies and locations.
+ * by the act or agenda they put cards; the tokens they place on enemies and locations; and the
+ * moments their lines wait for, the most printed first.
  */
 export function tableProfileOf(texts: readonly CardTexts[]): TableProfile {
   const sides = texts
@@ -52,12 +60,26 @@ export function tableProfileOf(texts: readonly CardTexts[]): TableProfile {
     ),
   );
   return {
-    searches: groupBy(found, searchFilterKey)
-      .sort((a, b) => b.items.length - a.items.length)
-      .flatMap(({ items: [first] }) => (first === undefined ? [] : [first])),
+    searches: mostFirst(found, searchFilterKey),
     moves: new Set(sides.flatMap(stageMovesOf)),
     tokens: { enemy: tokensOn('enemy', placements), location: tokensOn('location', placements) },
+    triggers: mostFirst(
+      sides.flatMap((side) => side.split('\n').flatMap((line) => reminderTriggerOf(line) ?? [])),
+      triggerKeyOf,
+    ),
   };
+}
+
+/** `items` without repeats, the one that comes most often first, ties in their first order. */
+function mostFirst<T>(items: readonly T[], keyOf: (item: T) => string): T[] {
+  return groupBy(items, keyOf)
+    .sort((a, b) => b.items.length - a.items.length)
+    .flatMap(({ items: [first] }) => (first === undefined ? [] : [first]));
+}
+
+/** A key that is the same for equal triggers, for counting them. */
+function triggerKeyOf(trigger: CardTrigger): string {
+  return JSON.stringify(trigger, Object.keys(trigger).sort());
 }
 
 /** The kinds of token `placements` put on `holder`. */
