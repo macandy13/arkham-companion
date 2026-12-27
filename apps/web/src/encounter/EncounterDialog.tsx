@@ -19,6 +19,8 @@ import {
   drawPickedCard,
   drawTopCard,
   explore,
+  move,
+  moveToPlace,
   shuffleEncounterDeck,
   shuffleEncounterDiscard,
   shuffleScenarioDeck,
@@ -30,6 +32,7 @@ import { CardDialog } from '../screens/CardDialog';
 import { CardStrip } from '../screens/CardStrip';
 import { PileCardActions, type RandomPick } from './PileCardActions';
 import { ActionButton, ActionGroup } from '../screens/ActionRow';
+import { SplitAction } from '../screens/SplitAction';
 import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
 import { CardZoom } from '../screens/CardZoom';
@@ -128,7 +131,9 @@ function drawersOf(board: BoardView): BoardView['investigators'] {
  *   turn it is, the Explore action each card in play offers them (`exploreActionsOf`), counted off
  *   like any action and marked with the action arrow like an action row's button (`data-cost`),
  *   and beside it "Explore by a card effect for …"; anyone else, or the turn investigator where no
- *   card offers one, explores as a card effect makes them, which costs no action. A draw closes
+ *   card offers one, explores as a card effect makes them, which costs no action. Both are off
+ *   for an investigator at a location where a card forbids exploring (`LocationView.forbidden`,
+ *   Overgrowth). A draw closes
  *   the dialog, so the card resolves in front of the players (its decisions in the decision
  *   dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard
  *   pile are both empty. Then Shuffle the deck, and for a deck with a discard pile, shuffle that
@@ -191,6 +196,7 @@ function DeckDialog({
     random: RandomPick | undefined,
     drawFrom: Zone,
     children: ReactNode,
+    cardActions?: ReactNode,
   ) => (
     <PileCardActions
       board={board}
@@ -211,6 +217,7 @@ function DeckDialog({
         endSearch();
         onPutIntoPlay(picked);
       }}
+      cardActions={cardActions}
     >
       {children}
     </PileCardActions>
@@ -231,7 +238,9 @@ function DeckDialog({
             deck={deck}
             drawers={drawers}
             onClose={onClose}
-            moves={(card, children) => moves(card, undefined, deck.zone, children)}
+            moves={(card, children, cardActions) =>
+              moves(card, undefined, deck.zone, children, cardActions)
+            }
           />
         )}
         {tab === 'search' && (
@@ -296,8 +305,9 @@ function DeckDialog({
  * the cards looked at lie top card first; they stay in the deck and are only looked at. The cards
  * looked at are the ones still on top in a row (`takeWhile`), so one the players discard, draw
  * or put at the bottom leaves the row. Choosing one shows its actions (`moves`: a Draw for each
- * investigator, Adjust) with a Looked at group: On top ends the look and leaves them where they
- * are, Shuffle shuffles them back in with the deck. Leaving the tab or closing the dialog leaves
+ * investigator, Spawn, Move, and Left and Right) in a group titled with its name, then a Looked at
+ * group for all of them: On top ends the look and leaves them where they are, Shuffle shuffles
+ * them back in with the deck. Leaving the tab or closing the dialog leaves
  * them on top in their order too, as nothing moved them. Until a card is turned over, the tab
  * shows the deck's own buttons (`DeckButtons`). The exploration deck has no pile to turn over,
  * since its cards are only ever explored.
@@ -313,7 +323,7 @@ function DrawTab({
   deck: OpenDeck;
   drawers: BoardView['investigators'];
   onClose: () => void;
-  moves: (card: EncounterCardView, children: ReactNode) => ReactNode;
+  moves: (card: EncounterCardView, children: ReactNode, cardActions?: ReactNode) => ReactNode;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -328,6 +338,7 @@ function DrawTab({
   const turned = takeWhile(deck.cards, (card) => lookedAt.includes(card.id));
   const next = deck.cards[turned.length];
   const left = deck.cards.length - turned.length;
+  const discardZone = deck.discard?.zone;
   const pile = (
     <li data-part="pile" ref={showPile}>
       <button
@@ -369,12 +380,43 @@ function DrawTab({
         moves(
           card,
           <ActionGroup title={t('encounter.actions.lookedAt')}>
-            <ActionButton
+            <SplitAction
               icon="turnOver"
               caption={t('encounter.actions.onTop')}
-              name={t('encounter.lookedAtOnTop', { count: turned.length })}
+              waysName={t('encounter.lookedAtWays', { count: turned.length })}
+              primary={{
+                key: 'top',
+                name: t('encounter.lookedAtOnTop', { count: turned.length }),
+                onPick: () => setLookedAt([]),
+              }}
+              ways={[
+                {
+                  key: 'bottom',
+                  name: t('encounter.lookedAtToBottom', { count: turned.length }),
+                  onPick: () => {
+                    setLookedAt([]);
+                    // Top card first, so they keep their order at the bottom.
+                    void actions.perform(
+                      ...turned.map((each) => move(each.id, deck.zone, 'bottom')),
+                    );
+                  },
+                },
+                ...(discardZone
+                  ? [
+                      {
+                        key: 'discard',
+                        name: t('encounter.lookedAtDiscard', { count: turned.length }),
+                        onPick: () => {
+                          setLookedAt([]);
+                          void actions.perform(
+                            ...turned.map((each) => move(each.id, discardZone, 'top')),
+                          );
+                        },
+                      },
+                    ]
+                  : []),
+              ]}
               disabled={busy}
-              onClick={() => setLookedAt([])}
             />
             <ActionButton
               icon="shuffle"
@@ -387,9 +429,50 @@ function DrawTab({
               }}
             />
           </ActionGroup>,
+          turned.length > 1 && <ReorderButtons card={card} turned={turned} zone={deck.zone} />,
         )
       }
     />
+  );
+}
+
+/**
+ * Left and Right for a card looked at (`DrawTab`), for "return them in any order": the row lies
+ * top card first, so each moves `card` one place nearer the top or the bottom among the cards
+ * looked at, as a performed `MoveCard` to that place in its own deck (`zone`), so one undo takes
+ * a move back. The row follows, as it shows the deck's top cards in their order; the first card
+ * has no Left and the last no Right. They sit in the chosen card's group, as they move only it.
+ */
+function ReorderButtons({
+  card,
+  turned,
+  zone,
+}: {
+  card: EncounterCardView;
+  turned: readonly EncounterCardView[];
+  zone: Zone;
+}) {
+  const { actions, busy } = usePlay();
+  const { t } = useTranslation();
+  const at = turned.findIndex((each) => each.id === card.id);
+  const moveTo = (index: number) => void actions.perform(moveToPlace(card.id, zone, index));
+  return (
+    <>
+      <ActionButton
+        icon="left"
+        caption={t('encounter.actions.left')}
+        name={t('encounter.moveLeft', { card: card.name })}
+        disabled={busy || at <= 0}
+        onClick={() => moveTo(at - 1)}
+      />
+      <ActionButton
+        icon="right"
+        caption={t('encounter.actions.right')}
+        name={t('encounter.moveRight', { card: card.name })}
+        disabled={busy || at >= turned.length - 1}
+        onClick={() => moveTo(at + 1)}
+      />
+    </>
   );
 }
 
@@ -421,7 +504,14 @@ function DeckButtons({
             ? exploreActionsOf(board, investigator.id, deck.explores)
             : [];
           const name = investigator.name;
-          const disabled = busy || !deck.drawable;
+          const at = board.locationOf(investigator.id);
+          // The engine offers no Explore action here; "cannot" also forbids the explore a card
+          // effect makes, which costs no action and so has no offer to drop.
+          const cannotExplore =
+            deck.explores !== undefined &&
+            at !== undefined &&
+            board.location(at).forbidden?.includes('explore') === true;
+          const disabled = busy || !deck.drawable || cannotExplore;
           // Beside an Explore action, the explore that costs none is told apart as a card's.
           const exploresByCard = offers.length > 0 ? 'exploreByCardFor' : 'exploreFor';
           const costFreeLabel = `encounter.${deck.explores ? exploresByCard : 'drawFor'}` as const;
@@ -674,8 +764,8 @@ const STRIP_CARDS_SHOWN = 5;
 /**
  * One pile as a row of its cards, top card first, like the threat area's: past
  * `STRIP_CARDS_SHOWN` cards the row scrolls by whole cards, with a swipe or its arrows
- * (`CardStrip`). The card tapped (the top card at first) shows its name, victory points and the
- * actions on it (`moves`) under the row; a card the players tapped opens full screen to read on their next tap on it (`CardZoom`),
+ * (`CardStrip`). The card tapped (the top card at first) shows its victory points and the
+ * actions on it (`moves`, headed by its name) under the row; a card the players tapped opens full screen to read on their next tap on it (`CardZoom`),
  * since the row's cards are too small for their text, above all on a phone. Empty, it says so instead.
  * When the pile holds more than one card of the chosen card's type, `moves` gets a pick of one of
  * those at random ("a set-aside location at random", MH.7b, `useRandomPick`); the row then
@@ -738,15 +828,18 @@ function PileStrip({
         ))}
         {after}
       </CardStrip>
-      <section aria-label={chosen.name}>
-        <h3>
-          {chosen.name}
+      {(chosen.victory !== undefined || chosen.id === picked) && (
+        <section>
           {chosen.victory !== undefined && (
-            <data value={chosen.victory}>{t('encounter.victory', { count: chosen.victory })}</data>
+            <p>
+              <data value={chosen.victory}>
+                {t('encounter.victory', { count: chosen.victory })}
+              </data>
+            </p>
           )}
-        </h3>
-        {chosen.id === picked && <p>{t('encounter.pickedAtRandom')}</p>}
-      </section>
+          {chosen.id === picked && <p>{t('encounter.pickedAtRandom')}</p>}
+        </section>
+      )}
       {moves(
         chosen,
         sameType.length > 1

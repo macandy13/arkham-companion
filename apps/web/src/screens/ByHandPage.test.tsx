@@ -167,7 +167,7 @@ describe('ByHandPage', () => {
   });
 
   it("puts Whispering Fog into Alder's threat area on one tap, and it waits for Done", async () => {
-    const table = fogDrawn();
+    const table = fogDrawn({ usualPlaces: { threatArea: true, location: false } });
     renderFirstDecision(table);
 
     fireEvent.click(screen.getByRole('button', { name: "Into Alder's threat area" }));
@@ -180,7 +180,11 @@ describe('ByHandPage', () => {
 
   it('starts picking a location on the map to attach Whispering Fog to on one tap', () => {
     const picks: MapPick[] = [];
-    renderFirstDecision(fogDrawn(), fogText, (pick) => picks.push(pick));
+    renderFirstDecision(
+      fogDrawn({ usualPlaces: { threatArea: false, location: true } }),
+      fogText,
+      (pick) => picks.push(pick),
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Attach to a location' }));
 
@@ -188,10 +192,13 @@ describe('ByHandPage', () => {
   });
 
   it.each<{ marked: UsualPlaces | undefined; taps: string[] }>([
-    { marked: undefined, taps: ["Into Alder's threat area", 'Attach to a location'] },
+    { marked: undefined, taps: [] },
     { marked: { threatArea: true, location: false }, taps: ["Into Alder's threat area"] },
     { marked: { threatArea: false, location: true }, taps: ['Attach to a location'] },
-    { marked: { location: true }, taps: ['Attach to a location', "Into Alder's threat area"] },
+    {
+      marked: { threatArea: true, location: true },
+      taps: ['Attach to a location', "Into Alder's threat area"],
+    },
     { marked: { threatArea: false, location: false }, taps: [] },
     {
       marked: { threatArea: false, location: false, nextToAgenda: true },
@@ -236,7 +243,7 @@ describe('ByHandPage', () => {
   });
 
   it.each<{ tests: CardStats['revelationTests']; taps: string[] }>([
-    { tests: undefined, taps: ['Willpower test (X)'] },
+    { tests: undefined, taps: [] },
     { tests: [], taps: [] },
     {
       tests: [
@@ -270,7 +277,7 @@ describe('ByHandPage', () => {
   });
 
   it.each<{ wounds: CardStats['revelationWounds']; taps: string[] }>([
-    { wounds: undefined, taps: ['Alder takes 1 damage', 'Alder takes 1 horror'] },
+    { wounds: undefined, taps: [] },
     { wounds: [], taps: [] },
     { wounds: [{ damage: 0, horror: 2, direct: true }], taps: ['Alder takes 2 direct horror'] },
   ])('offers $taps for Whispering Fog dealing $wounds', ({ wounds, taps }) => {

@@ -27,9 +27,6 @@ import {
   type HolderKind,
 } from './reminderTriggers';
 
-/** How long a reminder can last, shortest first, as the dialog offers them. */
-const ENDS: readonly ReminderEnd[] = ['turn', 'phase', 'round', 'scenario'];
-
 /** A place a reminder can go, as the Remind dialog's On row offers it, under its label. */
 export interface HolderChoice {
   key: string;
@@ -190,18 +187,16 @@ interface RemindFormProps {
 }
 
 /**
- * What to remind of, and until when (MH.4c), written like a form of the campaign guide as
- * Settings is (`form[data-rows]`, base.css): a row per subject under its label in spaced capitals.
+ * What to remind of (MH.4c), written like a form of the campaign guide as Settings is
+ * (`form[data-rows]`, base.css): a row per subject under its label in spaced capitals.
  * What: one of `choices` as choice rows (MI.3: its caption, the card's text under it as the card
  * draws it), or a few words of the players' own on the last row, after a pen, when no line says
- * it; the first line picked if there is any. Until:
- * pills for the end of the turn (only `duringTurn`, as the engine takes no turn reminder between
- * turns), the phase, the round, or none before the players remove it. Until the players pick one,
- * the end follows the picked line's own words (`lastingEndOf`: "until the end of the round", or
- * none for a constant ability), and the round for words of their own, as most lasting effects say.
- * Comes back (`WhenRow`, MF.20): the moment the reminder pops up at instead, starting on the one
- * the picked words name ("At the end of your turn:", `reminderTriggerOf`) when its holder (`kind`)
- * hears it; with one picked the Until row goes and the reminder lasts until removed. `children`
+ * it; the first line picked if there is any. Comes back (`WhenRow`, MF.20): the moment the
+ * reminder pops up at, starting on the one the picked words name ("At the end of your turn:",
+ * `reminderTriggerOf`) when its holder (`kind`) hears it. No row asks how long it lasts: a
+ * reminder that comes back lasts until removed, and one that doesn't ends as its line says
+ * (`lastingEndOf`: "until the end of the round", the round where it says the turn outside one),
+ * or lasts until removed for a constant ability or the players' own words. `children`
  * come first, rows for what else the reminder needs: where it goes when it isn't a card's
  * (`RemindersDialog`). A plain form, not a question before something is
  * removed (`ConfirmDialog`), so Remind is the brass primary. Its title is the dialog's or the
@@ -218,10 +213,8 @@ function RemindForm({
 }: RemindFormProps) {
   const { t } = useTranslation();
   const whatId = useId();
-  const untilId = useId();
   const [line, setLine] = useState<string | undefined>(choices[0]?.text);
   const [words, setWords] = useState('');
-  const [pickedEnd, setPickedEnd] = useState<ReminderEnd>();
   const [pickedWhen, setPickedWhen] = useState<ReminderTrigger | 'none'>();
   const read = startingTrigger(kind, reminderTriggerOf(line ?? words, cardName));
   const moments = offeredMoments(
@@ -229,7 +222,7 @@ function RemindForm({
     choices.flatMap(({ text }) => reminderTriggerOf(text, cardName) ?? []),
   );
   const when = pickedWhen === 'none' ? undefined : (pickedWhen ?? read);
-  const ends = pickedEnd ?? (line === undefined ? 'round' : endOfLine(line, duringTurn));
+  const ends = line === undefined ? 'scenario' : endOfLine(line, duringTurn);
   const own = line === undefined;
   return (
     <form
@@ -285,24 +278,6 @@ function RemindForm({
         picked={when}
         onPick={(trigger) => setPickedWhen(trigger ?? 'none')}
       />
-      {when === undefined && (
-        <section>
-          <h3 id={untilId}>{t('reminders.until')}</h3>
-          <fieldset aria-labelledby={untilId} data-segmented>
-            {ENDS.filter((end) => end !== 'turn' || duringTurn).map((end) => (
-              <label key={end}>
-                <input
-                  type="radio"
-                  name="reminder-ends"
-                  checked={end === ends}
-                  onChange={() => setPickedEnd(end)}
-                />
-                {t(`reminders.endsShort.${end}`)}
-              </label>
-            ))}
-          </fieldset>
-        </section>
-      )}
       <footer>
         <button type="button" onClick={onCancel}>
           {t('games.cancel')}

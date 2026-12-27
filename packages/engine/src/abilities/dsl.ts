@@ -931,6 +931,19 @@ export function healAsset(
   return { type: 'HealAsset', investigatorId: who, stat, amount, trait: assetTrait };
 }
 
+/**
+ * "Deal 5 damage to an [[Ally]] asset you control" (`DamageAsset`), left to the players:
+ * `damageAsset('damage', 5, trait('Ally'))` (Snake Bite).
+ */
+export function damageAsset(
+  stat: WoundKind,
+  amount: number,
+  assetTrait: Trait,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DamageAsset', investigatorId: who, stat, amount, trait: assetTrait };
+}
+
 /** "Gain N clues from the token pool" (Northside): a `MoveTokens` from the pool. */
 export function gainClues(amount: number, who: InvestigatorId): MoveTokens;
 export function gainClues(amount: number, who?: RelativeInvestigator): AbilityEffect;
@@ -1179,12 +1192,20 @@ export function loseResources(
  * player order: `takeHorror(1, eachInvestigator({ at: itsLocation() }))`; with `notAt`, each one
  * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
- * group clue spend.
+ * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
+ * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison).
  */
 export function eachInvestigator(
   filter: Pick<
     EachInvestigatorRef,
-    'at' | 'notAt' | 'holding' | 'engagedWith' | 'measuring' | 'controlling' | 'maySpendClues'
+    | 'at'
+    | 'notAt'
+    | 'holding'
+    | 'engagedWith'
+    | 'measuring'
+    | 'controlling'
+    | 'threatenedBy'
+    | 'maySpendClues'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };

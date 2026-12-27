@@ -273,8 +273,8 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
     await expect(seeker.getByRole('img', { name: /reminder/ })).toBeVisible();
   });
 
-  await test.step('One tap opens Fake Seeker’s willpower test, as nobody read its tests', async () => {
-    await byHand.getByRole('button', { name: 'Willpower test (X)' }).click();
+  await test.step('One tap opens Fake Seeker’s willpower test, as its revelation prints', async () => {
+    await byHand.getByRole('button', { name: 'Willpower test (3)' }).click();
     const calculator = page.getByRole('dialog', { name: 'Skill test' });
     await expect(calculator.getByRole('region', { name: 'Difficulty' })).toBeVisible();
     await page.keyboard.press('Escape');
@@ -282,12 +282,13 @@ test('do a drawn weakness treachery by hand', async ({ page }) => {
     await expect(byHand).toBeVisible();
   });
 
-  await test.step('One tap gives Fake Seeker 1 horror, as nobody read what it deals', async () => {
+  await test.step('One tap gives Fake Seeker the 1 horror a failed test deals', async () => {
     await byHand.getByRole('button', { name: 'Fake Seeker takes 1 horror' }).click();
     await expect(byHand).toBeVisible();
   });
 
-  await test.step('One tap puts it into Fake Seeker’s threat area', async () => {
+  await test.step('Move to… puts it into Fake Seeker’s threat area, which its text never names', async () => {
+    await byHand.getByRole('button', { name: 'Move Fake Paranoia to…' }).click();
     await byHand.getByRole('button', { name: "Into Fake Seeker's threat area" }).click();
     await expect(
       seeker.getByRole('list', { name: 'Threat area' }).getByText('Fake Paranoia'),

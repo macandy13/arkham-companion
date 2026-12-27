@@ -6,6 +6,7 @@ import {
   PlayTable,
   replay,
   TableError,
+  undoLastGroup,
   type AgendaView,
   type BoardView,
   type GameState,
@@ -24,8 +25,8 @@ import { describeStep, playStep, type Step } from './steps';
  * than a refusal or a misused table, `refusal` a refusal marked `never`, `invariants` a state
  * `checkInvariants` rejects, `rules` a step that breaks a rule an oracle checks (`brokenRule`),
  * `replay` an event log that no longer replays to the live state, `undo` a step that undo right
- * after it does not take back exactly, `determinism` a run whose second play logs other events
- * than its first, `resume` a run that logs other events when resumed from its log partway, and
+ * after it does not take back exactly, `determinism` a run whose steps log other events when
+ * played again, `resume` a run that logs other events when resumed from its log partway, and
  * `liveness` a game that gets stuck: an offered answer refused, a "Next" that changes nothing, a
  * game past the round cap (`pastRoundCap`).
  */
@@ -157,8 +158,8 @@ export function playRun(run: Run, { stepCap = STEP_CAP, roundCap = ROUND_CAP } =
 }
 
 /**
- * Plays `run` twice (`playRun`) and adds the whole-game checks: both plays must log the same
- * events in the same undo groups (`determinism`), and so must a table resumed from the log
+ * Plays `run` (`playRun`) and adds the whole-game checks: its steps played again on a fresh table
+ * must log the same events in the same undo groups (`determinism`), and so must a table resumed from the log
  * partway (`resumeDifference`). Returns the first play, with the finding if any.
  */
 export function checkRun(
@@ -167,20 +168,36 @@ export function checkRun(
 ): RunResult {
   const first = playRun(run, options);
   if (first.finding) return first;
-  const second = playRun(run, options);
-  const at = firstDifference(first.log, second.log, isDeepStrictEqual);
   const failed = (check: CheckId, message: string): RunResult => ({
     ...first,
     end: 'finding',
     finding: { check, step: first.steps.length, message, boardBefore: setUpTable(run).formatted() },
   });
-  if (at !== undefined)
-    return failed(
-      'determinism',
-      `the second play of the run logs another event at ${at}: ${JSON.stringify(second.log[at])} instead of ${JSON.stringify(first.log[at])}`,
-    );
+  const replayed = replayDifference(first);
+  if (replayed !== undefined) return failed('determinism', replayed);
   const resumed = resumeDifference(first);
   return resumed === undefined ? first : failed('resume', resumed);
+}
+
+/**
+ * Plays the steps of the first play again on a fresh table of its run, without the bot and the step
+ * checks, and returns how its log differs from the first play's, or `undefined`. The bot only
+ * picks the steps and the first play checked each one, so this is what proves the engine logs the
+ * same game for the same steps, at a fraction of a second play's cost.
+ */
+function replayDifference({ run, steps, log }: RunResult): string | undefined {
+  const table = setUpTable(run);
+  for (const [index, step] of steps.entries()) {
+    try {
+      playStep(table, step);
+    } catch (error) {
+      return `played again on a fresh table, the game refused step ${index} (${describeStep(step)}) it played the first time: ${error instanceof Error ? error.message : String(error)}`;
+    }
+  }
+  const at = firstDifference(log, table.entries, isDeepStrictEqual);
+  return at === undefined
+    ? undefined
+    : `played again on a fresh table, the run logs another event at ${at}: ${JSON.stringify(table.entries[at])} instead of ${JSON.stringify(log[at])}`;
 }
 
 /**
@@ -298,14 +315,21 @@ export function checkedStep(table: PlayTable, step: Step): StepOutcome {
       'rules',
       `${describeStep(step)} broke ${broken.oracle.id} (docs/rules/${broken.oracle.rules}): ${broken.message}`,
     );
-  if (!isDeepStrictEqual(replay(table.events), table.state))
+  const before = replayedLogs.get(table);
+  const replayed = replayedLog(table, before);
+  if (!isDeepStrictEqual(replayed.state, table.state))
     return failed(
       'replay',
       `after ${describeStep(step)} the event log no longer replays to the live state`,
     );
+  replayedLogs.set(table, replayed);
   // Undo after an undo would take back an older step, not this one; a step that logged nothing
   // has nothing to take back.
-  if (step.verb !== 'undo' && table.events.length > logged && !undoesTo(table, stateBefore))
+  if (
+    step.verb !== 'undo' &&
+    table.events.length > logged &&
+    !undoesTo(table, stateBefore, startsWith(table, before, logged) ? logged : undefined)
+  )
     return failed(
       'undo',
       `undo right after ${describeStep(step)} does not give back the state before it`,
@@ -314,11 +338,53 @@ export function checkedStep(table: PlayTable, step: Step): StepOutcome {
 }
 
 /**
+ * A prefix of a table's log replayed: its `length`, its last entry (to tell whether the log still
+ * starts with it) and the state it replays to.
+ */
+interface ReplayedLog {
+  readonly length: number;
+  readonly last: LoggedEvent | undefined;
+  readonly state: GameState;
+}
+
+/**
+ * The log of each table as `checkedStep` last replayed it, once the replay matched the live
+ * state. A table's log only grows between steps, except by undo, so the next check replays only
+ * the events added since: the reducer is pure, so that ends in the same state as replaying the
+ * whole log, and a game of a few thousand events no longer replays it all on every step.
+ */
+const replayedLogs = new WeakMap<PlayTable, ReplayedLog>();
+
+/** Whether `table`'s log starts with the replayed `prefix`, `length` entries long. */
+function startsWith(table: PlayTable, prefix: ReplayedLog | undefined, length: number): boolean {
+  return prefix?.length === length && table.entries[length - 1] === prefix.last;
+}
+
+/** `table`'s whole log replayed, from `before` when the log still starts with that prefix. */
+function replayedLog(table: PlayTable, before: ReplayedLog | undefined): ReplayedLog {
+  const { entries } = table;
+  const state =
+    before !== undefined && startsWith(table, before, before.length)
+      ? replay(
+          entries.slice(before.length).map(({ event }) => event),
+          before.state,
+        )
+      : replay(entries.map(({ event }) => event));
+  return { length: entries.length, last: entries.at(-1), state };
+}
+
+/**
  * Whether undo right after the last step gives back `before`. It undoes on a table resumed from
  * the log, so the game goes on from the step it played. Only its passing side has a test: an
  * engine whose undo misses a step cannot be built for one.
+ *
+ * `replayedBefore` is the length of the log before the step when that log is known to replay to
+ * `before` (the previous step's replay check). Undo replays what it keeps of the log, so when it
+ * keeps exactly that log it gives back `before`, and nothing needs replaying.
  */
-function undoesTo(table: PlayTable, before: GameState): boolean {
+function undoesTo(table: PlayTable, before: GameState, replayedBefore?: number): boolean {
+  if (replayedBefore !== undefined && undoLastGroup(table.entries).kept.length === replayedBefore)
+    return true;
   const copy = PlayTable.resume(table.ctx, table.entries);
   copy.undo();
   return isDeepStrictEqual(copy.state, before);

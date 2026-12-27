@@ -4716,6 +4716,40 @@ describe('each investigator holding a number of tokens', () => {
   });
 });
 
+describe('each investigator with a card in their threat area', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const venom = instanceId('venom');
+  const bobsPoison = instanceId('bobs_poison');
+  const carolsCurse = instanceId('carols_curse');
+  /** "Each investigator who is poisoned takes 1 damage." */
+  const venomCard = blankTreachery('venom', {
+    abilities: [
+      whenRevealed(takeDamage(1, eachInvestigator({ threatenedBy: { code: cardCode('poison') } }))),
+    ],
+  });
+
+  it('damages bob with a Poison in his threat area, not carol with a Curse or alice with none', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withCard(venom, venomCard, encounterDeck)
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: hall })
+        .withInvestigator(carol, { locationId: hall })
+        .withCard(bobsPoison, blankTreachery('poison'), threatAreaOf(bob))
+        .withCard(carolsCurse, blankTreachery('curse'), threatAreaOf(carol))
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(venom);
+    table.takeWounds(bob);
+
+    expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 1, carol: 0 });
+  });
+});
+
 describe('abilities after an enemy is defeated at their location', () => {
   const study = instanceId('study');
   const cellar = instanceId('cellar');

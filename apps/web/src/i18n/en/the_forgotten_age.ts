@@ -20,6 +20,11 @@ export const theForgottenAgeTexts = {
         poisoned: 'Put a set-aside Poisoned weakness into play in your threat area',
         draw: 'Draw the top 2 cards of the encounter deck',
       },
+      snakeBite: {
+        prompt: '{{card}}: you must either',
+        ally: 'Deal 5 damage to an Ally asset you control',
+        direct: 'Take 1 direct damage',
+      },
     },
     theUntamedWilds: {
       resolution: {

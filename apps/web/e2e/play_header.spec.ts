@@ -231,7 +231,6 @@ test('remind of a lasting effect on the table from the status row', async ({ pag
     await reminders.getByRole('button', { name: 'Remind…' }).click();
     await expect(remind.getByRole('radio', { name: 'Table' })).toBeChecked();
     await remind.getByRole('textbox', { name: 'Your words' }).fill('Time 3');
-    await remind.getByRole('radio', { name: 'Until removed' }).check();
     await remind.getByRole('button', { name: 'Remind' }).click();
   });
 
