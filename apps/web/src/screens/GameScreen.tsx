@@ -404,7 +404,12 @@ export function GameScreen({
                       onPicking={onPicking}
                     />
                   )}
-                  <ResolutionPrompt key={open.gameId} store={store} open={open} />
+                  <ResolutionPrompt
+                    // A new end, after an undo took the last one back, asks again after "Not yet".
+                    key={`${open.gameId}-${board.ended}`}
+                    store={store}
+                    open={open}
+                  />
                   <StepPages
                     // Its own key beside the resolution's: two siblings with one key mix them up.
                     key={`steps-${open.gameId}`}
