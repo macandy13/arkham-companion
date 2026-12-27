@@ -927,14 +927,7 @@ describe('Threads of Fate act 2 Elite versions', () => {
     },
   );
 
-  it.each<{
-    act: string;
-    code: CardCode;
-    choices: SwitchingAct['choices'];
-    deck?: 2;
-    elite: CardCode;
-    asset: CardCode;
-  }>([
+  it.each<Omit<SwitchingAct, 'bystander' | 'location'> & { asset: CardCode }>([
     {
       act: "Harlan's Curse (cursed)",
       code: codes.harlansCurseCursed,
