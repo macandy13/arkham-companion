@@ -371,7 +371,7 @@ describe('The Forgotten Age shared treacheries', () => {
     const words = instanceId('words_of_power');
     const cultist = instanceId('brotherhood_cultist');
 
-    it('goes to alice’s threat area and forbids her clues while a Brotherhood Cultist with doom is engaged with her', () => {
+    it('goes to alice’s threat area and forbids her clues and damage while a Brotherhood Cultist with doom is engaged with her', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
