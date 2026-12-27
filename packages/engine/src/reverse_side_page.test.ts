@@ -259,6 +259,24 @@ describe("an advancing agenda's reverse side, read before the game runs it", () 
     expect(after.agenda.current).toBe(lockedDoors);
   });
 
+  it('refuses a by-hand step while the players read the back', () => {
+    const { context, state } = game.start();
+    const reading = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    const rejection = rejectionFrom(context, reading, {
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2,
+      from: 'pool',
+      to: { card: hall },
+    });
+
+    expect(rejection).toEqual({
+      code: 'decisionPending',
+      decisionId: 'readReverseSide:locked_doors',
+    });
+  });
+
   it('opens only the page of a back the game runs nothing of', () => {
     const { context, state } = newGame()
       .withReverseSidesRead()
