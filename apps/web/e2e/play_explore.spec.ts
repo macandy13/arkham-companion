@@ -42,7 +42,7 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       .click();
   });
 
-  await test.step('then Snake Bite, done by hand too, and explores a third time', async () => {
+  await test.step('then Snake Bite, done by hand, and explores a third time', async () => {
     await page
       .getByRole('dialog', { name: 'Do Snake Bite by hand' })
       .getByRole('button', { name: 'Done' })
