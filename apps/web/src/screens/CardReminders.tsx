@@ -8,6 +8,7 @@ import {
 } from '@arkham/engine';
 import { cardText, plainCardText } from '../catalog/cardText';
 import { usePlay } from './PlayContext';
+import { triggerKey } from './reminderTriggers';
 
 /**
  * The reminders on the card `cardId` (`BoardView.remindersOn`, MH.4c) on its page, under a small
@@ -30,17 +31,22 @@ export function CardReminders({ board, cardId }: { board: BoardView; cardId: Ins
 /**
  * Reminders as a list, shared by a card's page (`CardReminders`) and the header's list
  * (`RemindersDialog`): each its words drawn as card text and how long it lasts, with a button that
- * removes it (a performed `RemoveReminder`). Nothing is pressed while a step is queued.
+ * removes it (a performed `RemoveReminder`). A reminder that comes back at a moment (MF.20) says
+ * which instead, as it lasts until removed. Nothing is pressed while a step is queued.
  */
 export function ReminderList({ reminders }: { reminders: readonly WordedReminder[] }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
   return (
     <ul>
-      {reminders.map(({ id, text, ends }) => (
+      {reminders.map(({ id, text, ends, trigger }) => (
         <li key={id}>
           <p>{cardText(text)}</p>
-          <p>{t(`reminders.ends.${ends}`)}</p>
+          <p>
+            {trigger === undefined
+              ? t(`reminders.ends.${ends}`)
+              : t('reminders.comesBack', { moment: t(`reminders.moment.${triggerKey(trigger)}`) })}
+          </p>
           <button
             type="button"
             data-icon="delete"

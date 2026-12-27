@@ -71,6 +71,26 @@ const TEST_WORD = /\btests?\s+/gi;
 const SKILL_ICON = /\s*(?:,\s*)?(?:or\s+)?\[(willpower|intellect|combat|agility)\]/iy;
 const DIFFICULTY = /\s*\((\d+|X)\)/iy;
 const OR_NEXT = /\s*or\s+(?=\[)/iy;
+// Only a "take" the drawer does: an order ("Take 2 horror", "If you fail, take …"), "you take" or
+// one that hits each investigator, or each at the drawer's location. "An investigator with …
+// takes" or "each investigator who is poisoned takes" may well spare the drawer.
+const TAKE_WORD =
+  /(?:^|[-–—.,:;!"”]\s*|\b(?:you|then|and|or|either|must|fails?)\s+|\beach investigator(?: at your location)?\s+)takes?\s+/gi;
+const PLACE_WORD = /\bplaces?\s+/gi;
+const NEXT_TO_AGENDA = /\bnext to the agenda deck\b/gi;
+const ADD_OR_PLACE = /\b(?:add|place)s?\s+/gi;
+const VICTORY_DISPLAY = /\b(?:to|in|into) the victory display\b/i;
+// "a"/"an" card, a count of tokens ("1 strength"), or every card of a kind: not the card itself.
+const OTHER_OBJECT = /^(?:an?|each|all|\d+|X)\s/i;
+const SET_ITSELF_ASIDE = /\b[Ss]et\s+(?:it|this (?:card|treachery)|[A-Z][^,;]{0,40}?)\s+aside\b/;
+const DOOM_PLACED = /(\d+)\s+doom\s+on\s+(the current agenda|your location)\b/iy;
+const WOUND_AMOUNT = /(\d+)\s+(direct\s+)?(damage|horror)\b/iy;
+const AND_NEXT = /\s+and\s+(?=\d)/iy;
+const OR_NEXT_WOUND = /\s+or\s+(?=\d)/iy;
+// "Take 1 damage, plus 1 additional damage for each …": an amount the card works out.
+const PLUS_MORE = /,?\s+plus\b/iy;
+// A line after the revelation's that goes on with its outcome ("If you reveal …, take 1 damage.").
+const IF_LINE = /^if you\b/i;
 
 /**
  * The keywords of a card, read from the ArkhamDB rules text. ArkhamDB prints
@@ -142,6 +162,112 @@ export function revelationTests(text: string | undefined): PrintedTest[] {
 }
 
 /**
+ * Damage and horror a revelation deals the drawer in one go ("take 2 horror", "take 1 damage and 1
+ * horror", "take 1 direct damage"): the amounts, both whole numbers, and whether they are direct
+ * (the drawer can't assign them to assets).
+ */
+export interface PrintedWounds {
+  damage: number;
+  horror: number;
+  direct?: true;
+}
+
+/**
+ * The damage and horror the revelation of `text` makes the drawer take, one entry per "take …",
+ * in its order and without repeats: what its outcomes deal ("If you fail, take 2 horror"), each
+ * choice ("You must either (choose one): - Take 2 horror."), and the amount of one point of a
+ * "for each point you fail by, take 1 damage", which the players repeat. An amount the text works
+ * out ("take X horror", "take damage equal to …", "take 1 damage, plus …") is left out, as are
+ * wounds of other abilities and those that need not hit the drawer ("An investigator with … takes
+ * 2 damage"). "Take 2 damage or 2 horror" is two entries, one per choice.
+ */
+export function revelationWounds(text: string | undefined): PrintedWounds[] {
+  const wounds = revelationLines(text).flatMap((line) =>
+    [...line.matchAll(TAKE_WORD)].flatMap((found) =>
+      woundChoicesAt(line, found.index + found[0].length),
+    ),
+  );
+  return uniqueBy(wounds, ({ damage, horror, direct }) => `${damage}:${horror}:${direct ?? ''}`);
+}
+
+/**
+ * The wounds written from `at` on: an amount of damage or horror, and another after "and" ("1
+ * damage and 1 horror"). Read with sticky patterns, step by step, like `testsAt`.
+ */
+function woundChoicesAt(line: string, at: number): PrintedWounds[] {
+  const choices: PrintedWounds[] = [];
+  let from = at;
+  for (;;) {
+    const taken = woundsAt(line, from);
+    if (taken === undefined) return [];
+    if (taken.wounds !== undefined) choices.push(taken.wounds);
+    OR_NEXT_WOUND.lastIndex = taken.end;
+    if (!OR_NEXT_WOUND.test(line)) return choices;
+    from = OR_NEXT_WOUND.lastIndex;
+  }
+}
+
+/**
+ * The wounds of one "1 damage and 1 horror" from `at` and where it ends, or none when the text
+ * works the amount out ("…, plus 1 additional damage for each …"). A run that mixes direct and
+ * other wounds counts as direct, so it never opens the split with allies; no card prints one.
+ */
+function woundsAt(
+  line: string,
+  at: number,
+): { wounds: PrintedWounds | undefined; end: number } | undefined {
+  const wounds = { damage: 0, horror: 0 };
+  let direct = false;
+  let from = at;
+  let end = at;
+  for (;;) {
+    WOUND_AMOUNT.lastIndex = from;
+    const amount = WOUND_AMOUNT.exec(line);
+    if (!amount) break;
+    const kind = amount[3]?.toLowerCase() === 'horror' ? 'horror' : 'damage';
+    wounds[kind] += Number(amount[1]);
+    direct ||= amount[2] !== undefined;
+    end = WOUND_AMOUNT.lastIndex;
+    AND_NEXT.lastIndex = end;
+    if (!AND_NEXT.test(line)) break;
+    from = AND_NEXT.lastIndex;
+  }
+  if (wounds.damage + wounds.horror === 0) return undefined;
+  PLUS_MORE.lastIndex = end;
+  if (PLUS_MORE.test(line)) return { wounds: undefined, end };
+  return { wounds: direct ? { ...wounds, direct: true } : wounds, end };
+}
+
+/**
+ * Doom a revelation places in one go ("place 1 doom on the current agenda"): the amount and where,
+ * the current agenda or the drawer's location.
+ */
+export interface PrintedDoom {
+  doom: number;
+  on: 'agenda' | 'location';
+}
+
+/**
+ * The doom the revelation of `text` places on the current agenda or on "your location", one entry
+ * per "place …", in its order and without repeats. Doom on an enemy, an asset or a card named by
+ * title is left out: the players place it with the tokens, as the page has no pick of those.
+ */
+export function revelationDoom(text: string | undefined): PrintedDoom[] {
+  const doom = revelationLines(text).flatMap((line) =>
+    [...line.matchAll(PLACE_WORD)].flatMap((found) => {
+      DOOM_PLACED.lastIndex = found.index + found[0].length;
+      const placed = DOOM_PLACED.exec(line);
+      if (!placed) return [];
+      const on: PrintedDoom['on'] = placed[2]?.toLowerCase().endsWith('agenda')
+        ? 'agenda'
+        : 'location';
+      return [{ doom: Number(placed[1]), on }];
+    }),
+  );
+  return uniqueBy(doom, ({ doom: amount, on }) => `${amount}:${on}`);
+}
+
+/**
  * The lines of the text's revelation: the one it starts on ("Revelation - …", "(Day [day])
  * Revelation - …") and the bulleted ones that follow it, its choices ("You must either (choose
  * one): - Take 2 horror. - Test [willpower] (X) …").
@@ -150,7 +276,9 @@ function revelationLines(text: string | undefined): string[] {
   const lines: string[] = [];
   let inRevelation = false;
   for (const line of plainLines(text ?? '')) {
-    inRevelation = REVELATION_LINE.test(line) || (inRevelation && BULLET_LINE.test(line));
+    inRevelation =
+      REVELATION_LINE.test(line) ||
+      (inRevelation && (BULLET_LINE.test(line) || IF_LINE.test(line)));
     if (inRevelation) lines.push(line);
   }
   return lines;
@@ -181,6 +309,15 @@ function testsAt(line: string, at: number): PrintedTest[] {
   return OR_NEXT.test(line) ? [...tests, ...testsAt(line, OR_NEXT.lastIndex)] : tests;
 }
 
+/**
+ * The sentences of the text's revelation (`revelationLines`): a place another ability gives the
+ * card later ("Forced - After you explore …: Add X to the victory display") is not where it goes
+ * when drawn.
+ */
+function revelationSentences(text: string | undefined): string[] {
+  return revelationLines(text).join(' ').split('.');
+}
+
 /** The text's sentences, without markup, across its lines. */
 function sentencesOf(text: string | undefined): string[] {
   return plainLines(text ?? '')
@@ -206,6 +343,39 @@ export function attachesToLocation(text: string | undefined): boolean {
     const end = TARGET_END.exec(target);
     return LOCATION_WORD.test(end ? target.slice(0, end.index) : target);
   });
+}
+
+/**
+ * Whether the text puts the card into play next to the agenda deck ("Put X into play next to the
+ * agenda deck") in its revelation, a place its by-hand page then offers as one tap
+ * (`CardStats.usualPlaces`).
+ */
+export function entersNextToAgenda(text: string | undefined): boolean {
+  return revelationSentences(text).some(
+    (sentence) => followedBy(sentence, PUT_WORD, NEXT_TO_AGENDA) && !putsAnotherCard(sentence),
+  );
+}
+
+/**
+ * Whether the text adds the card itself to the victory display ("Add X to the victory display",
+ * "Place this card in the victory display"), not another card or tokens ("add 1 strength").
+ */
+export function entersVictoryDisplay(text: string | undefined): boolean {
+  return revelationSentences(text).some((sentence) =>
+    [...sentence.matchAll(ADD_OR_PLACE)].some((found) => {
+      const rest = sentence.slice(found.index + found[0].length);
+      const place = VICTORY_DISPLAY.exec(rest);
+      return place !== null && !OTHER_OBJECT.test(rest.slice(0, place.index));
+    }),
+  );
+}
+
+/**
+ * Whether the text sets the card aside ("set it aside", "Set X aside, out of play"): its object is
+ * "it", "this card" or a title, which starts with a capital, not "each" or "all".
+ */
+export function setsItselfAside(text: string | undefined): boolean {
+  return revelationSentences(text).some((sentence) => SET_ITSELF_ASIDE.test(sentence));
 }
 
 /**

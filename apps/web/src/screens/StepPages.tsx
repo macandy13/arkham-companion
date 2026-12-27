@@ -6,8 +6,9 @@ import type { GameLogSource } from '../state/appStore';
 import type { SkippedEffect } from '../state/gameSession';
 import { automaticChanges, type AutomaticChanges } from '../log/gameLog';
 import { LineText } from '../log/LineText';
-import { DrawnCardLines } from '../encounter/DrawnCardLines';
+import { DrawnCardPage } from '../encounter/DrawnCardPage';
 import type { DrawnCard } from '../encounter/drawnCards';
+import { CardDialog } from './CardDialog';
 import { ModalDialog } from './ModalDialog';
 import { TaskRows } from './TaskRows';
 import { TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
@@ -15,15 +16,15 @@ import './step_pages.css';
 
 /**
  * One page of the step's dialog: what the game did by itself, what the players do at the table
- * with their own cards, then the encounter cards it drew, last since putting one into play plays a
- * step of its own (see `StepPages`).
+ * with their own cards, then a page per encounter card it drew, last since putting one into play
+ * plays a step of its own (see `StepPages`).
  */
 type StepPage =
   | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
-  | { readonly kind: 'drawn'; readonly cards: readonly DrawnCard[] }
+  | { readonly kind: 'drawn'; readonly drawn: DrawnCard }
   | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] };
 
-/** How a page shows in the row of pips over the kicker: a card's outline for the cards drawn, else a dot. */
+/** How a page shows in the row of pips over the kicker: a card's outline for a card drawn, else a dot. */
 const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
   changes: 'page',
   drawn: 'card',
@@ -39,7 +40,8 @@ const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
  *
  * The pages are what the game did by itself (`automaticChanges`, ticked rows "Done by the app",
  * worked out from the log, so only a step played while the screen is open shows them), the jobs
- * at the table and the encounter cards drawn (the last step's notices, `OpenGame.notices`,
+ * at the table and a page per encounter card drawn (MO.2: the card beside the page, dealt in as
+ * a revelation's, the investigator it was drawn for in the kicker; the last step's notices, `OpenGame.notices`,
  * which the store keeps across a reload until Done dismisses them). It waits while a decision is
  * open, as the players answer the game's questions first, and then tells what the step did and
  * what answering it did, together.
@@ -114,7 +116,7 @@ export function StepPages({
     // The drawn cards last: Put into play on one plays a step of its own, which replaces this
     // step's notices, so a page after it would be lost unread.
     ...(skipped.length > 0 ? [{ kind: 'tasks', effects: skipped } as const] : []),
-    ...(drawn.length > 0 ? [{ kind: 'drawn', cards: drawn } as const] : []),
+    ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
   ];
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
     told,
@@ -146,13 +148,70 @@ export function StepPages({
 
   const last = index === pages.length - 1;
   const next = () => (last ? done() : setTurned({ told, page: index + 1 }));
-  const kicker = page.kind === 'tasks' ? t(tableTasksKicker(page.effects)) : phaseOf(board, t);
-  const title = {
-    changes: t('changes.label'),
-    drawn: t('encounter.drawnLabel'),
-    tasks: t('tableTasks.title'),
-  }[page.kind];
+  const pips = pages.length > 1 && (
+    <ol
+      data-part="pips"
+      aria-label={t('stepPages.position', { page: index + 1, of: pages.length })}
+    >
+      {pages.map(({ kind }, at) => (
+        <li
+          key={at}
+          data-pip={PIP_OF[kind]}
+          {...(at === index && { 'aria-current': 'step' })}
+          {...(at < index && { 'data-seen': true })}
+        />
+      ))}
+    </ol>
+  );
+  const form = (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        next();
+      }}
+    >
+      {page.kind !== 'drawn' && <PageBody page={page} board={board} />}
+      <footer>
+        {canUndo && (
+          <button type="button" disabled={busy} onClick={onUndo}>
+            {t('header.undo')}
+          </button>
+        )}
+        <button type="submit">{t(last ? 'stepPages.done' : 'stepPages.continue')}</button>
+      </footer>
+    </form>
+  );
 
+  if (page.kind === 'drawn') {
+    const { card, drawnFor } = page.drawn;
+    const phase = phaseOf(board, t);
+    return (
+      <CardDialog
+        // A new dialog for each card, so each deals in as it is turned to.
+        key={`${told}-${index}`}
+        name="step"
+        card={board.cardFace(card.id)}
+        justDrawn
+        above={pips}
+        kicker={
+          drawnFor === undefined
+            ? phase
+            : t('stepPages.drawnFor', { phase, name: board.investigator(drawnFor).name })
+        }
+        title={card.name}
+        onCancel={(event) => {
+          event.preventDefault();
+          next();
+        }}
+      >
+        <DrawnCardPage board={board} drawn={page.drawn} onPutIntoPlay={onPutIntoPlay} />
+        {form}
+      </CardDialog>
+    );
+  }
+
+  const kicker = page.kind === 'tasks' ? t(tableTasksKicker(page.effects)) : phaseOf(board, t);
+  const title = { changes: t('changes.label'), tasks: t('tableTasks.title') }[page.kind];
   return (
     <ModalDialog
       // A new dialog for each step told, so it opens afresh on the first page.
@@ -163,54 +222,23 @@ export function StepPages({
       {...(closing && { 'data-closes-after': closesAfter })}
       onCancel={next}
     >
-      {pages.length > 1 && (
-        <ol
-          data-part="pips"
-          aria-label={t('stepPages.position', { page: index + 1, of: pages.length })}
-        >
-          {pages.map(({ kind }, at) => (
-            <li
-              key={at}
-              data-pip={PIP_OF[kind]}
-              {...(at === index && { 'aria-current': 'step' })}
-              {...(at < index && { 'data-seen': true })}
-            />
-          ))}
-        </ol>
-      )}
+      {pips}
       <hgroup>
         <p>{kicker}</p>
         <h2 id="step-page-title">{title}</h2>
       </hgroup>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          next();
-        }}
-      >
-        <PageBody page={page} board={board} onPutIntoPlay={onPutIntoPlay} />
-        <footer>
-          {canUndo && (
-            <button type="button" disabled={busy} onClick={onUndo}>
-              {t('header.undo')}
-            </button>
-          )}
-          <button type="submit">{t(last ? 'stepPages.done' : 'stepPages.continue')}</button>
-        </footer>
-      </form>
+      {form}
     </ModalDialog>
   );
 }
 
-/** What one page says: its rows of what the app did, its cards drawn or its jobs at the table. */
+/** What a page without a card says: its rows of what the app did, or its jobs at the table. */
 function PageBody({
   page,
   board,
-  onPutIntoPlay,
 }: {
-  page: StepPage;
+  page: Exclude<StepPage, { kind: 'drawn' }>;
   board: BoardView;
-  onPutIntoPlay: (card: EncounterCardView) => void;
 }): ReactNode {
   const { t } = useTranslation();
   switch (page.kind) {
@@ -228,8 +256,6 @@ function PageBody({
           <p data-part="correct">{t('changes.correct')}</p>
         </>
       );
-    case 'drawn':
-      return <DrawnCardLines board={board} drawn={page.cards} onPutIntoPlay={onPutIntoPlay} />;
     case 'tasks':
       return <TableTaskGroups board={board} effects={page.effects} />;
   }

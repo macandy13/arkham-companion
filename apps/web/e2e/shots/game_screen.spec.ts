@@ -310,6 +310,28 @@ test('the house map in the card pictures style, the clues left on each card', as
   await expect(page.locator('[data-card="scenario"]')).toHaveAttribute('data-picture', 'shown');
 });
 
+test('Roland Banks’ boosted skills on his card picture, the printed skill icons left uncovered', async ({
+  page,
+  pictureOf,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'The phone draws its own strip in every card style, not the card picture.');
+  const roland = page.getByRole('region', { name: 'Roland Banks', exact: true });
+  pictureOf(roland.getByRole('article'));
+  await page.goto('/#/settings');
+  await page.getByLabel('Card style').selectOption('Card pictures');
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await roland.getByRole('button', { name: /^Combat/ }).dblclick();
+  const bubble = page.getByRole('complementary', { name: 'Roland Banks · Combat boost' });
+  await bubble.getByRole('button', { name: 'Raise the Combat boost' }).click();
+  await bubble.getByRole('button', { name: 'Raise the Combat boost' }).click();
+  await page.keyboard.press('Escape');
+
+  await expect(roland.getByRole('button', { name: 'Combat 6, boosted +2' })).toBeVisible();
+  await expect(roland.getByRole('article')).toHaveAttribute('data-picture', 'shown');
+});
+
 test('the house map in the Eldritch card style', async ({ page, pictureOf, isMobile }) => {
   test.skip(isMobile, ONE_PICTURE_PER_LOOK);
   pictureOf(page.getByRole('region', { name: 'Map' }));
@@ -753,6 +775,35 @@ test('a reminder put on the Ghoul Priest from its ⋮ More tray on a phone, list
   await expect(remind).toHaveCount(0);
 
   await expect(details.getByText('Cannot be evaded this round.')).toBeVisible();
+});
+
+test('a reminder on the Ghoul Priest that comes back when it attacks, read from the words, the rarer moments in a menu', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'Remind of Ghoul Priest', exact: true }));
+  await resumeImportedGame(
+    page,
+    'Roland Banks threatened',
+    rolandThreatenedExport('Roland Banks threatened'),
+  );
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
+  await roland.getByRole('button', { name: 'Details of Ghoul Priest' }).click();
+  const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
+  if (isMobile) {
+    await details.getByRole('button', { name: 'More ways to adjust Ghoul Priest' }).click();
+  }
+  await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
+  const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest', exact: true });
+
+  await remind
+    .getByRole('textbox', { name: 'Your words' })
+    .fill('After Ghoul Priest attacks: Roland takes 1 more horror.');
+
+  await expect(remind.getByRole('radio', { name: 'Attacks' })).toBeChecked();
+  await expect(remind.getByRole('combobox', { name: 'More moments' })).toContainText('Evaded');
 });
 
 test("the Ghoul Priest's ways to fight opened from its details: as an action, without one, or by card effect", async ({
@@ -1479,14 +1530,14 @@ test('Extraplanar Visions asking Roland Banks for a skill and the cards in his h
   await expect(decision.getByRole('button', { name: 'Done' })).toBeVisible();
 });
 
-test('the chaos bag at the header’s left end, the token pool at its right, on a phone tapped open', async ({
+test('the token pool ending on the chaos bag as a pile of tokens, on a phone tapped open', async ({
   page,
   isMobile,
   pictureOf,
 }) => {
   pictureOf(headerSlots(page));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-  const pool = page.getByRole('region', { name: 'Token pool' });
+  const pool = page.getByRole('region', { name: 'Tokens' });
 
   // The phone's compact header shows the pool small; a tap expands the header on it.
   if (isMobile) await pool.click();
@@ -1544,7 +1595,7 @@ test('the menu’s End the scenario asking with which resolution, Resolution 2 p
   await expect(end.getByRole('button', { name: 'End the scenario' })).toBeVisible();
 });
 
-/** Opens the chaos bag from the bag at the header's left end and returns its region. */
+/** Opens the chaos bag from the bag at the end of the token pool and returns its region. */
 async function openChaosBag(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: /^Chaos bag, \d+ tokens?$/ }).click();
   return page.getByRole('dialog', { name: 'Chaos bag' }).getByRole('region', { name: 'Chaos bag' });

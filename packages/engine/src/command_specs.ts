@@ -311,7 +311,8 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
     handle: handleAdjustInvestigator,
   },
-  TakeDamageAndHorror: { handle: handleTakeDamageAndHorror },
+  // The by-hand page's one-tap wounds of a drawn card (`CardStats.revelationWounds`).
+  TakeDamageAndHorror: { handle: handleTakeDamageAndHorror, byHand: true },
   TakeDividedWounds: { handle: (_ctx, state, command) => handleTakeDividedWounds(state, command) },
   DefeatInvestigator: {
     handle: handleDefeatInvestigator,

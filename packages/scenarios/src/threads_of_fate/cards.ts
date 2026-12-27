@@ -7,6 +7,7 @@ import {
   eachInZone,
   endScenario,
   fixed,
+  gainClues,
   ifThereAre,
   resignAction,
   resolutionId,
@@ -142,8 +143,8 @@ function backedBy(act: CardStats, back: string): CardStats {
  * cards' details: the agendas' extra doom when fewer act decks are in play, the reverse sides of the acts (an act whose reverse side is a card of its own puts that
  * set-aside card into play; the others attach Alejandro Vela or the Relic of Ages, spawn enemies
  * and remember Ichtaca's prey or destinations), the objectives of the acts that advance with clues
- * on a Bystander or a card leaving play, the Black Cave's no-clues condition, Velma's Diner's,
- * the Police Station's and Train Tracks' actions, the Town Hall's hand limit, the Bystanders'
+ * on a Bystander or a card leaving play, the Black Cave's no-clues condition, the Police Station's and Train
+ * Tracks' actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders'
  * Parleys, the Elite versions' switch, and the shroud and health the stage 3 acts add.
  * "Easttown is connected to …" (and Northside's, Downtown's) is a connection the investigators
  * add by hand for a location that comes into play later (#2182).
@@ -384,6 +385,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     shroud: 2,
     cluesPerInvestigator: 0,
     connectsTo: ['moon'],
+    actions: [{ actions: 3, limit: { per: 'game' }, effects: [gainClues(2)] }],
   }),
   build.location({
     code: codes.curiositieShoppe,
@@ -453,6 +455,8 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+    revelationWounds: [{ damage: 1, horror: 1 }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04145',
@@ -462,6 +466,8 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04146',
@@ -471,6 +477,8 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   {
     ...storyAsset(codes.ichtaca, 'Ichtaca', ['Ally', 'Eztli', 'Wayfarer']),

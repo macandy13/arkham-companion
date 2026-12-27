@@ -146,6 +146,10 @@
   --color-face-setting: #211910;
   --color-face-ornament: #c8c3a1;
   --color-face-plate: #ebe2ca;
+  /* The paper of the skill plates printed on an investigator's card picture. */
+  --color-scan-plate: #e4dcc3;
+  /* The digits printed on an investigator's heart and brain. */
+  --color-scan-symbol-number: #fff;
   --color-face-plate-shade: #cbbd9c;
   --color-face-page: #fbf8ef;
   --color-face-page-shade: #d6c9ae;
@@ -627,13 +631,15 @@
   --layout-header-card-height: 8rem;
   /* With a second agenda or act deck in the header, its cards are this tall so the row still fits. */
   --layout-header-card-height-crowded: 5.5rem;
-  /* The chaos bag at the header's left end (ChaosBagButton) is this tall: our drawing of a cloth bag. */
-  --header-bag-height: 4rem;
-  /* The chaos bag and the token pool's tokens as small placeholders in the phone's compact header (GameHeader). */
-  --compact-bag-height: 2.5rem;
+  /* The token pool's tokens as small placeholders in the phone's compact header (GameHeader). */
   --compact-pool-token-size: 1rem;
+  /* The chaos bag's "?" token in the bag dialog, dark like the cloth of the bag. */
   --color-bag-cloth: #3b2a1d;
-  --bag-cord-width: 3.5;
+  /*
+   * The chaos bag in the token pool (ChaosBagButton) is a pile of three chaos tokens as big as a
+   * pool token, each this share of it, overlapping.
+   */
+  --pool-bag-token-share: 0.66;
   /* The big doom and clue tokens on the agenda and act, with a light rim like the printed tokens. */
   --header-token-size: 4.5rem;
   --header-token-border-width: 3px;
@@ -699,6 +705,18 @@
   --investigator-skill-value-width: 28;
   --investigator-skill-size: 24;
   --investigator-boost-size: 11;
+  /*
+   * A skill value on a card picture: where the scan prints the value on its plate (its centre
+   * from the value button's corner) and the half-size of the paper patch that covers it, which
+   * stops short of the skill icon right of it, solid to its stop and fading beyond.
+   */
+  --investigator-printed-value-x: 14;
+  --investigator-printed-value-y: 18.5;
+  --investigator-printed-value-cover-x: 8.5;
+  --investigator-printed-value-cover-y: 10;
+  --investigator-printed-value-cover-solid: 85%;
+  /* The printed digits' size, which the book serif matches a little smaller than the drawing's. */
+  --investigator-printed-value-size: 21;
   --investigator-counters-y: 92;
   --investigator-clues-x: 256;
   --investigator-health-x: 298;
@@ -724,7 +742,6 @@
   --investigator-token-count-size: 15;
   --investigator-token-number-size: 11;
   --investigator-symbol-size: 36;
-  --investigator-symbol-cover: 1.2;
   --investigator-symbol-number-size: 24;
   /* The spiral and rules on the investigator card's notebook page, in scan units. */
   --face-spiral-width: 1.4px;
@@ -1116,7 +1133,7 @@
  * (measured on Roland Banks' scan), so the damage and horror taken sit on the printed maximum.
  */
 :root[data-card-theme='pictures'] [data-card='investigator'][data-shape='full'][data-picture] {
-  --investigator-counters-y: 277;
+  --investigator-counters-y: 257;
   --investigator-health-x: 306;
   --investigator-sanity-x: 350;
 }
@@ -1258,8 +1275,8 @@
 
 /*
  * Two agenda or act decks side by side (Black Stars Rise) make the header's row two cards longer:
- * on a header wide enough to hold the chaos bag and the token pool apart, the cards shrink so the
- * row still fits between them. A narrower header wraps its row instead.
+ * on a header as wide as a landscape tablet, with the token pool apart in its corner, the cards
+ * shrink so the row still fits beside it. A narrower header wraps its row instead.
  */
 @media (min-width: 64rem) {
   #board:has(> header > [data-slot='agenda'] ~ [data-slot='agenda']),
@@ -1297,7 +1314,7 @@
     --layout-header-card-height: var(--layout-detail-card-height);
   }
 
-  /* The compact header's four cards leave room for the chaos bag and the token pool at its ends. */
+  /* The compact header's four cards leave room for the token pool at the row's end. */
   #board:not([data-view='cards']) {
     --layout-header-card-height: 4.25rem;
   }

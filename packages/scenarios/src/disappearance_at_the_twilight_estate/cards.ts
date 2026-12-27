@@ -153,6 +153,8 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   build.enemy({
     code: '05100',
@@ -191,8 +193,10 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     traits: ['Omen', 'Spectral'],
     quantity: 2,
     byHand: true,
-    usualPlaces: { threatArea: false, location: false },
+    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
     revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   build.enemy({
     code: '05103',
@@ -216,6 +220,8 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 3 }],
+    revelationWounds: [{ damage: 1, horror: 0 }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '05105',
@@ -226,6 +232,8 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '05106',
@@ -237,6 +245,8 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '05107',
@@ -245,8 +255,10 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     traits: ['Terror', 'Spectral'],
     quantity: 3,
     byHand: true,
-    usualPlaces: { threatArea: false, location: false },
+    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
     revelationTests: [{ skill: 'willpower', difficulty: 4 }],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '05108',
@@ -258,6 +270,8 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
   }),
   // Chilling Cold is the Core Set's set, as The Gathering plays it.
   ...theGatheringCardDefs.filter((card) => card.encounterCode === sets.chillingCold),

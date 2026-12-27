@@ -4,6 +4,7 @@ import { CATALOG_FORMAT } from '@arkham/carddata';
 import { isPreviewBuild } from './about/buildInfo';
 import { App } from './App';
 import { loadCatalog } from './catalog/loadCatalog';
+import { keepAppUpToDate } from './pwa/appUpdates';
 import { sharedCatalog } from './catalog/useCatalog';
 import { catalogSoakAssetCards } from './catalog/soakAssetCards';
 import { catalogWeaknessCards } from './catalog/weaknessCards';
@@ -52,6 +53,13 @@ const startup: StartupTasks = {
   games: () => store.getState().refresh(),
   cards: cachedCatalog,
 };
+
+keepAppUpToDate({
+  serviceWorker: navigator.serviceWorker,
+  page: document,
+  reload: () => location.reload(),
+  every: (check, milliseconds) => setInterval(check, milliseconds),
+});
 
 void initI18n(settings.uiLanguage).then(() => {
   applySettings(settings);

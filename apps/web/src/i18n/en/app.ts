@@ -341,7 +341,7 @@ export const appTexts = {
     reference: 'Chaos tokens',
     referenceSide: { easyStandard: 'Easy / Standard', hardExpert: 'Hard / Expert' },
     victory: 'Victory',
-    pool: 'Token pool',
+    pool: 'Tokens',
     poolDoom: 'Doom from the pool',
     poolClue: 'Clue from the pool',
     poolDamage: 'Damage from the pool',
@@ -391,14 +391,11 @@ export const appTexts = {
     exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
-    drawnLabel: 'Encounter cards drawn',
     move: {
-      label: 'Put {{card}}',
       spawn: 'Spawn',
       putIntoPlay: 'Put into play',
     },
     went: '{{card}}: {{place}}',
-    wentFor: '{{card}} for {{name}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
     place: {
@@ -567,6 +564,7 @@ export const appTexts = {
   },
   stepPages: {
     position: 'Page {{page}} of {{of}}',
+    drawnFor: '{{phase}} · drawn for {{name}}',
     continue: 'Continue',
     done: 'Done',
     doneByTheApp: 'Done by the app',
@@ -1043,6 +1041,46 @@ export const appTexts = {
       round: 'Until the end of the round',
       scenario: 'Until we remove it',
     },
+    when: 'Comes back',
+    whenNone: 'No',
+    moreMoments: 'More moments',
+    comesBack: 'Comes back: {{moment}}',
+    moment: {
+      turnEnds: 'Turn end',
+      roundEnds: 'Round end',
+      turnBegins: 'Turn start',
+      phaseEnds: {
+        mythos: 'Mythos phase end',
+        investigation: 'Investigation phase end',
+        enemy: 'Enemy phase end',
+      },
+      entered: 'Entered',
+      explored: 'Exploration',
+      attacked: 'Attacks',
+      defeated: 'Defeated',
+      engaged: 'Engages',
+      evaded: 'Evaded',
+      tested: {
+        fight: {
+          pass: 'Fight passed',
+          fail: 'Fight failed',
+        },
+        evade: {
+          pass: 'Evasion passed',
+          fail: 'Evasion failed',
+        },
+        investigate: {
+          pass: 'Investigated',
+          fail: 'Investigation failed',
+        },
+      },
+      succeeded: 'Test passed here',
+      cluesDiscovered: 'Clues discovered',
+      tokensPlaced: {
+        doom: 'Doom placed',
+      },
+      advanced: 'Advances',
+    },
     endsShort: {
       turn: 'Turn',
       phase: 'Phase',
@@ -1093,6 +1131,9 @@ export const appTexts = {
     discardCaption: 'Discard',
     threatAreaCaption: 'Threat area',
     locationCaption: 'Attach',
+    nextToAgendaCaption: 'By agenda',
+    victoryDisplayCaption: 'Victory',
+    setAsideCaption: 'Set aside',
     ways: 'Move {{card}} to…',
     discard: 'Discard {{card}}',
     deck: {
@@ -1512,6 +1553,15 @@ export const appTexts = {
     reminderAgain: 'Ask again next time',
     reminderRemove: 'Remove the reminder',
     reminderDiscard: 'Discard the card',
+    woundsDamage: '{{count}} damage',
+    woundsHorror: '{{count}} horror',
+    woundsDirectDamage: '{{count}} direct damage',
+    woundsDirectHorror: '{{count}} direct horror',
+    woundsBoth: '{{damage}} and {{horror}}',
+    woundsBothCaption: '{{damage}} + {{horror}}',
+    woundsName: '{{investigator}} takes {{wounds}}',
+    doomCaption: '{{count}} doom',
+    doomName: 'Place {{count}} doom on {{target}}',
     byHandHint: 'The app doesn’t run this card.',
     agendaReverseSide: 'The agenda {{card}} advances',
     actReverseSide: 'The act {{card}} advances',
@@ -1596,6 +1646,10 @@ export const appTexts = {
     begin: 'Read the interlude {{name}}',
   },
   resolution: {
+    inLog: {
+      text: 'This scenario’s resolution is already in the campaign log, written before the game went on. Go on from the log.',
+      open: 'Open the campaign log',
+    },
     written: {
       label: 'Written into the log',
       text: {

@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BoardView, EncounterCardView, InvestigatorId } from '@arkham/engine';
+import type { BoardView, CardPlaceView, EncounterCardView, InvestigatorId } from '@arkham/engine';
 import { ActionButton, ActionGroup } from '../screens/ActionRow';
 import { SplitAction, type ActionWay } from '../screens/SplitAction';
 import { usePlay } from '../screens/PlayContext';
 import { MoveToAction } from '../screens/MoveToAction';
-import { putsIntoPlay } from './CardMoves';
 
 /** A pile's pick of one of its cards at random, as the chosen card's Random pill offers it. */
 export interface RandomPick {
@@ -99,4 +98,21 @@ export function PileCardActions({
       {children}
     </footer>
   );
+}
+
+/** Where an enemy already is on the map, so it spawns no more. */
+const ON_MAP: ReadonlySet<CardPlaceView['kind']> = new Set(['atLocation', 'engaged']);
+
+/**
+ * How `card` comes onto the map, if it is off it: an enemy spawns, a location is put into play;
+ * undefined for a card on the map or of another type, which moves like any card.
+ */
+function putsIntoPlay(
+  board: BoardView,
+  card: EncounterCardView,
+): 'spawn' | 'putIntoPlay' | undefined {
+  if (card.type === 'enemy' && !ON_MAP.has(board.placeOf(card.id).kind)) return 'spawn';
+  if (card.type === 'location' && !board.locations.some(({ id }) => id === card.id))
+    return 'putIntoPlay';
+  return undefined;
 }

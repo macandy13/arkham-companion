@@ -344,7 +344,7 @@ export const appTexts = {
     reference: 'Chaosmarker',
     referenceSide: { easyStandard: 'Leicht / Standard', hardExpert: 'Schwer / Experte' },
     victory: 'Sieg',
-    pool: 'Vorrat',
+    pool: 'Marker',
     poolDoom: 'Verderben aus dem Vorrat',
     poolClue: 'Hinweis aus dem Vorrat',
     poolDamage: 'Schaden aus dem Vorrat',
@@ -394,14 +394,11 @@ export const appTexts = {
     exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
-    drawnLabel: 'Gezogene Begegnungskarten',
     move: {
-      label: '{{card}} platzieren',
       spawn: 'Erscheinen lassen',
       putIntoPlay: 'Ins Spiel bringen',
     },
     went: '{{card}}: {{place}}',
-    wentFor: '{{card}} für {{name}}: {{place}}',
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
@@ -569,6 +566,7 @@ export const appTexts = {
   },
   stepPages: {
     position: 'Seite {{page}} von {{of}}',
+    drawnFor: '{{phase}} · gezogen für {{name}}',
     continue: 'Weiter',
     done: 'Fertig',
     doneByTheApp: 'Von der App erledigt',
@@ -1056,6 +1054,46 @@ export const appTexts = {
       round: 'Bis zum Ende der Runde',
       scenario: 'Bis wir sie entfernen',
     },
+    when: 'Kommt zurück',
+    whenNone: 'Nein',
+    moreMoments: 'Weitere Zeitpunkte',
+    comesBack: 'Kommt zurück: {{moment}}',
+    moment: {
+      turnEnds: 'Zugende',
+      roundEnds: 'Rundenende',
+      turnBegins: 'Zugbeginn',
+      phaseEnds: {
+        mythos: 'Ende der Mythosphase',
+        investigation: 'Ende der Ermittlungsphase',
+        enemy: 'Ende der Gegnerphase',
+      },
+      entered: 'Betreten',
+      explored: 'Erkundung',
+      attacked: 'Greift an',
+      defeated: 'Besiegt',
+      engaged: 'Stellt',
+      evaded: 'Entkommen',
+      tested: {
+        fight: {
+          pass: 'Kampf gelungen',
+          fail: 'Kampf misslungen',
+        },
+        evade: {
+          pass: 'Entkommen gelungen',
+          fail: 'Entkommen misslungen',
+        },
+        investigate: {
+          pass: 'Untersucht',
+          fail: 'Untersuchung misslungen',
+        },
+      },
+      succeeded: 'Probe hier bestanden',
+      cluesDiscovered: 'Hinweise entdeckt',
+      tokensPlaced: {
+        doom: 'Verderben platziert',
+      },
+      advanced: 'Rückt vor',
+    },
     endsShort: {
       turn: 'Zug',
       phase: 'Phase',
@@ -1106,6 +1144,9 @@ export const appTexts = {
     discardCaption: 'Ablegen',
     threatAreaCaption: 'Bedrohung',
     locationCaption: 'Anlegen',
+    nextToAgendaCaption: 'Zur Agenda',
+    victoryDisplayCaption: 'Siegpunkte',
+    setAsideCaption: 'Beiseite',
     ways: '{{card}} legen nach …',
     discard: '{{card}} ablegen',
     deck: {
@@ -1526,6 +1567,15 @@ export const appTexts = {
     reminderAgain: 'Beim nächsten Mal wieder fragen',
     reminderRemove: 'Erinnerung entfernen',
     reminderDiscard: 'Karte abwerfen',
+    woundsDamage: '{{count}} Schaden',
+    woundsHorror: '{{count}} Horror',
+    woundsDirectDamage: '{{count}} direkten Schaden',
+    woundsDirectHorror: '{{count}} direkten Horror',
+    woundsBoth: '{{damage}} und {{horror}}',
+    woundsBothCaption: '{{damage}} + {{horror}}',
+    woundsName: '{{investigator}} nimmt {{wounds}}',
+    doomCaption: '{{count}} Verderben',
+    doomName: '{{count}} Verderben auf {{target}} legen',
     byHandHint: 'Die App führt diese Karte nicht aus.',
     agendaReverseSide: 'Die Agenda {{card}} rückt vor',
     actReverseSide: 'Der Akt {{card}} rückt vor',
@@ -1610,6 +1660,10 @@ export const appTexts = {
     begin: 'Zwischenspiel {{name}} lesen',
   },
   resolution: {
+    inLog: {
+      text: 'Die Auflösung dieses Szenarios steht schon im Kampagnenlogbuch, geschrieben, bevor das Spiel weiterging. Mach im Logbuch weiter.',
+      open: 'Kampagnenlogbuch öffnen',
+    },
     written: {
       label: 'Ins Logbuch geschrieben',
       text: {
