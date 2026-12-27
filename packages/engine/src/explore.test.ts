@@ -146,6 +146,7 @@ describe('Explore', () => {
       code: 'restricted',
       cannot: 'explore',
       locationId: camp,
+      cardId: instanceId('brush'),
     });
   });
 

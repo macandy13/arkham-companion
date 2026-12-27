@@ -53,6 +53,7 @@ import {
   handleGainSurge,
   handleResolveRevelation,
   handleResolveRevelationOf,
+  handleChangeDrawer,
   handleShuffleEncounterDeck,
   handleShuffleScenarioDeck,
   handleCoverLocation,
@@ -392,6 +393,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (ctx, state, command) => handleResolveRevelation(ctx, state, command),
   },
   ResolveRevelationOf: { handle: handleResolveRevelationOf },
+  ChangeDrawer: { handle: handleChangeDrawer, allowedWhilePending: true },
   ShuffleEncounterDiscard: {
     handle: (ctx, state, cmd) => handleShuffleEncounterDiscard(ctx, state, cmd),
   },

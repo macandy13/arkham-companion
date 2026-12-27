@@ -221,7 +221,7 @@ describe('The Miskatonic Museum act 1', () => {
 
     expect(
       rejectionFrom(ctx, state, { type: 'MoveInvestigator', investigatorId: tank, to: halls }),
-    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: halls });
+    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: halls, cardId: halls });
   });
 
   it('reveals the Museum Halls and makes Night at the Museum the act as it advances', () => {

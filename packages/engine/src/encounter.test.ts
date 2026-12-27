@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addReminder,
   direct,
+  gainSurge,
   atLocation,
   attachedTo,
   attachToLocation,
@@ -11,6 +12,8 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  boardView,
+  changeDrawer,
   checkInvariants,
   CommandRejected,
   drawBeneathYourLocation,
@@ -1739,5 +1742,189 @@ describe('a drawn card the game runs no rules of, done by hand', () => {
       code: 'decisionPending',
       decisionId: 'byHand:fog_card',
     });
+  });
+});
+
+describe('ChangeDrawer: another investigator is considered to have drawn the card', () => {
+  const bob = investigatorId('bob');
+  /** `burning_treachery` deals its drawer 1 damage; `burning_surge` too, and has surge. */
+  const burningTreachery = blankTreachery('burning_treachery', {
+    abilities: [whenRevealed(direct(takeDamage(1)))],
+  });
+  const burningSurge = blankTreachery('burning_surge', {
+    keywords: [{ name: 'surge' }],
+    abilities: [whenRevealed(direct(takeDamage(1)))],
+  });
+  const burningPeril = blankTreachery('burning_peril', {
+    keywords: [{ name: 'peril' }],
+    abilities: [whenRevealed(direct(takeDamage(1)))],
+  });
+  const fogByHand = blankTreachery('fog_by_hand', { byHand: true });
+  /** Alice and bob in the hall. */
+  const aliceAndBobInHall = aliceInHall.withInvestigator(bob, { locationId: hall });
+  const bobTakesOver = (card: string) => changeDrawer(instanceId(card), bob);
+
+  it("asks bob the burning card's question and deals him its damage, not alice", () => {
+    const { context, state } = aliceAndBobInHall
+      .withCard(instanceId('burning_card'), burningTreachery, encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const asked = stateAfter(context, state, draw, bobTakesOver('burning_card'));
+    const after = stateAfter(context, asked, resolveRevelation('burning_card'));
+
+    expect(asked.pending).toEqual([
+      expect.objectContaining({
+        id: 'revelation:burning_card',
+        decider: { kind: 'investigator', investigatorId: bob },
+      }),
+    ]);
+    expect(after.investigators.map(({ id, tokens }) => [id, tokens.damage ?? 0])).toEqual([
+      [alice, 0],
+      [bob, 1],
+    ]);
+    expect(idsIn(after, encounterDiscard)).toEqual(['burning_card']);
+  });
+
+  it('puts the lingering card into the threat area of bob once he resolves it', () => {
+    const { context, state } = aliceAndBobInHall
+      .withCard(instanceId('lingering_card'), lingeringTreachery, encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      draw,
+      bobTakesOver('lingering_card'),
+      resolveRevelation('lingering_card'),
+    );
+
+    expect(idsIn(after, threatAreaOf(bob))).toEqual(['lingering_card']);
+    expect(idsIn(after, threatAreaOf(alice))).toEqual([]);
+  });
+
+  it('draws the surge card for bob once his surge card is resolved', () => {
+    const { context, state } = aliceAndBobInHall
+      .withCard(instanceId('surge_card'), burningSurge, encounterDeck)
+      .withCard(instanceId('after_surge'), plainTreachery, encounterDeck)
+      .withCard(instanceId('bottom_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const { events } = runFrom(context, state, [
+      draw,
+      bobTakesOver('surge_card'),
+      resolveRevelation('surge_card'),
+    ]);
+
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: 'EncounterCardDrawn',
+        cardId: 'after_surge',
+        investigatorId: bob,
+      }),
+    );
+  });
+
+  it('shows the by-hand page of the fog card to bob, and discards it once he is done', () => {
+    const { context, state } = aliceAndBobInHall
+      .withCard(instanceId('fog_card'), fogByHand, encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const waiting = stateAfter(context, state, draw, bobTakesOver('fog_card'));
+    const after = stateAfter(context, waiting, answer('byHand:fog_card', 'done'));
+
+    expect(waiting.pending).toEqual([
+      expect.objectContaining({
+        id: 'byHand:fog_card',
+        kind: 'byHand',
+        decider: { kind: 'investigator', investigatorId: bob },
+      }),
+    ]);
+    expect(idsIn(after, encounterDiscard)).toEqual(['fog_card']);
+  });
+
+  it.each([
+    { drawn: 'the burning card', card: burningTreachery, choices: [bob] },
+    { drawn: 'the fog card done by hand', card: fogByHand, choices: [bob] },
+    { drawn: 'a card with peril', card: burningPeril, choices: undefined },
+  ])('offers $choices to take over $drawn from alice', ({ card, choices }) => {
+    const { context, state } = aliceAndBobInHall
+      .withCard(instanceId('drawn_card'), card, encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const asked = stateAfter(context, state, draw);
+
+    expect(boardView(context, asked).decisions[0]?.drawerChoices).toEqual(choices);
+  });
+
+  it('offers nobody to take over the burning card from alice when she plays alone', () => {
+    const { context, state } = aliceInHall
+      .withCard(instanceId('drawn_card'), burningTreachery, encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const asked = stateAfter(context, state, draw);
+
+    expect(boardView(context, asked).decisions[0]?.drawerChoices).toBeUndefined();
+  });
+
+  it('draws the next card for bob when the card he took over gains surge as it resolves', () => {
+    const gainingSurge = blankTreachery('gaining_surge', {
+      abilities: [whenRevealed(gainSurge())],
+    });
+    const { context, state } = aliceAndBobInHall
+      .withCard(instanceId('gaining_card'), gainingSurge, encounterDeck)
+      .withCard(instanceId('after_surge'), plainTreachery, encounterDeck)
+      .withCard(instanceId('bottom_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const { events } = runFrom(context, state, [
+      draw,
+      bobTakesOver('gaining_card'),
+      resolveRevelation('gaining_card'),
+    ]);
+
+    expect(events).toContainEqual(
+      expect.objectContaining({
+        type: 'EncounterCardDrawn',
+        cardId: 'after_surge',
+        investigatorId: bob,
+      }),
+    );
+  });
+
+  it.each([
+    {
+      refusal: 'a card with peril',
+      drawn: burningPeril,
+      to: bob,
+      rejection: { code: 'perilDraw', cardId: 'drawn_card' },
+    },
+    {
+      refusal: 'alice, who drew it',
+      drawn: burningTreachery,
+      to: alice,
+      rejection: { code: 'alreadyDrawer', cardId: 'drawn_card', investigatorId: alice },
+    },
+    {
+      refusal: 'a card that asked nothing and is discarded already',
+      drawn: plainTreachery,
+      to: bob,
+      rejection: { code: 'notResolving', cardId: 'drawn_card' },
+    },
+  ])('refuses $refusal', ({ drawn, to, rejection }) => {
+    const { context, state } = aliceAndBobInHall
+      .withCard(instanceId('drawn_card'), drawn, encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .start();
+
+    const asked = stateAfter(context, state, draw);
+
+    expect(rejectionFrom(context, asked, changeDrawer(instanceId('drawn_card'), to))).toEqual(
+      rejection,
+    );
   });
 });

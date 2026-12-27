@@ -8,7 +8,7 @@ import { activeInvestigator } from './investigators';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
-import { isClosedToEnemy, isRestricted, isRestrictedFor } from './restrictions';
+import { isClosedToEnemy, isRestrictedFor, requireNotRestricted } from './restrictions';
 import type { GameState } from './state';
 
 /**
@@ -38,8 +38,7 @@ export function investigatorMoveEvents(
     !neighbours(ctx, state, investigator.locationId).includes(cmd.to)
   )
     throw new CommandRejected({ code: 'notConnected', from: investigator.locationId, to: cmd.to });
-  if (isRestricted(ctx, state, destination, 'moveInto', investigator.id))
-    throw new CommandRejected({ code: 'restricted', cannot: 'moveInto', locationId: cmd.to });
+  requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
 
   const paid = cmd.paidAtTable
     ? []

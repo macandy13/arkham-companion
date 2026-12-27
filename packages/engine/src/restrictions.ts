@@ -2,7 +2,7 @@ import { includesAny, sum, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay, isBlank } from './doom';
 import { enemiesAt } from './enemies';
-import type { InvestigatorId } from './ids';
+import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator } from './investigators';
 import {
   cardsInZones,
@@ -13,6 +13,7 @@ import {
   traitsOf,
   type CardFilter,
 } from './lookup';
+import { CommandRejected } from './rejection';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
 import type { CardInstance, GameState, TokenKind } from './state';
 
@@ -260,13 +261,49 @@ export function isRestricted(
   cannot: LocationRestriction,
   by?: InvestigatorId,
 ): boolean {
-  return cardsInPlay(state).some((source) =>
+  return restrictingCard(ctx, state, location, cannot, by) !== undefined;
+}
+
+/**
+ * The card in play whose "cannot" forbids `cannot` at `location` (`isRestricted`), so a refusal
+ * can name it (`Rejection` `restricted`): the Parlor for its barrier, an Overgrowth attached
+ * there. `undefined` when no card forbids it.
+ */
+export function restrictingCard(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+  cannot: LocationRestriction,
+  by?: InvestigatorId,
+): CardInstance | undefined {
+  return cardsInPlay(state).find((source) =>
     activeRestrictions(ctx, state, source).some(
       (restriction) =>
         forbidsAt(ctx, state, source, restriction, cannot, location, by) &&
         holdsFor(state, restriction, location, by),
     ),
   );
+}
+
+/**
+ * Refuses `cannot` at `location` (`Rejection` `restricted`) while a card forbids it
+ * (`isRestricted`), naming that card, so the screen can say which one.
+ */
+export function requireNotRestricted(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+  cannot: LocationRestriction,
+  by?: InvestigatorId,
+): void {
+  const card = restrictingCard(ctx, state, location, cannot, by);
+  if (card !== undefined)
+    throw new CommandRejected({
+      code: 'restricted',
+      cannot,
+      locationId: location.id,
+      cardId: card.id,
+    });
 }
 
 /**
@@ -514,24 +551,92 @@ export function isRestrictedFor<N extends RestrictedNoun>(
   what: N,
   on?: CardInstance,
 ): boolean {
-  const forbids = (restriction: InvestigatorRestriction): boolean =>
+  return (
+    restrictingCardFor(ctx, state, investigator, cannot, what, on) !== undefined ||
+    lastingRestrictionsOf(state, investigator).some((restriction) =>
+      forbidsStep(ctx, state, restriction, cannot, what, on),
+    )
+  );
+}
+
+/**
+ * The card in play whose "cannot" forbids `investigator` to do `cannot` to `what`
+ * (`isRestrictedFor`), so a refusal can name it (`Rejection` `restrictedFor`): Entombed in their
+ * threat area for a move. `undefined` when no card in play forbids it, also when only an effect
+ * lasting this round does (`GameMeta.lastingRestrictions`), whose card may have left play.
+ */
+export function restrictingCardFor<N extends RestrictedNoun>(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  cannot: RestrictedVerbs[N],
+  what: N,
+  on?: CardInstance,
+): CardInstance | undefined {
+  return cardsInPlay(state).find((source) =>
+    activeRestrictions(ctx, state, source).some(
+      (restriction) =>
+        'what' in restriction &&
+        forbidsStep(ctx, state, restriction, cannot, what, on) &&
+        binds(ctx, state, source, restriction.of, investigator) &&
+        (restriction.whileEnemyHereWith === undefined ||
+          holdsHere(ctx, state, investigator, restriction.whileEnemyHereWith, on)),
+    ),
+  );
+}
+
+/**
+ * Refuses `cannot` to `what` for `investigator` (`Rejection` `restrictedFor`) while a card or an
+ * effect lasting this round forbids it (`isRestrictedFor`), naming the card in play that does
+ * (`restrictingCardFor`), so the screen can say which one.
+ */
+export function requireNotRestrictedFor<N extends RestrictedNoun>(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  cannot: RestrictedVerbs[N],
+  what: N,
+  on?: CardInstance,
+): void {
+  if (!isRestrictedFor(ctx, state, investigator, cannot, what, on)) return;
+  const card: InstanceId | undefined = restrictingCardFor(
+    ctx,
+    state,
+    investigator,
+    cannot,
+    what,
+    on,
+  )?.id;
+  // A generic `N` does not narrow the `ForbiddenStep` union; `cannot` is one of `what`'s verbs.
+  const step = { cannot, what } as ForbiddenStep;
+  throw new CommandRejected({
+    code: 'restrictedFor',
+    ...step,
+    investigatorId: investigator,
+    ...(card !== undefined && { cardId: card }),
+  });
+}
+
+/**
+ * Whether `restriction` forbids `cannot` to `what` (`isRestrictedFor`), whoever it binds: a
+ * `cards` one only where it names every card, an `actions` one narrowed by `with` only for a
+ * matching card `on`.
+ */
+function forbidsStep<N extends RestrictedNoun>(
+  ctx: EngineContext,
+  state: GameState,
+  restriction: InvestigatorRestriction,
+  cannot: RestrictedVerbs[N],
+  what: N,
+  on: CardInstance | undefined,
+): boolean {
+  return (
     restriction.what === what &&
     restriction.cannot.some((verb) => verb === cannot) &&
     (restriction.what !== 'cards' || namesEveryCard(restriction.cards, cannot)) &&
     (restriction.what !== 'actions' ||
       restriction.with === undefined ||
-      (on !== undefined && matchesCard(ctx, state, on, restriction.with)));
-  return (
-    cardsInPlay(state).some((source) =>
-      activeRestrictions(ctx, state, source).some(
-        (restriction) =>
-          'what' in restriction &&
-          forbids(restriction) &&
-          binds(ctx, state, source, restriction.of, investigator) &&
-          (restriction.whileEnemyHereWith === undefined ||
-            holdsHere(ctx, state, investigator, restriction.whileEnemyHereWith, on)),
-      ),
-    ) || lastingRestrictionsOf(state, investigator).some((restriction) => forbids(restriction))
+      (on !== undefined && matchesCard(ctx, state, on, restriction.with)))
   );
 }
 

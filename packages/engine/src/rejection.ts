@@ -118,10 +118,22 @@ export type Rejection =
   | { code: 'investigatorNotActive'; investigatorId: InvestigatorId }
   /** `MoveInvestigator` to a location that is not a neighbour of the current one. */
   | { code: 'notConnected'; from: InstanceId; to: InstanceId }
-  /** A move into or an investigation of a location a card in play forbids it at (`isRestricted`). */
-  | { code: 'restricted'; cannot: LocationRestriction; locationId: InstanceId }
-  /** A clue discovery or spend, or a card played, that a card in play forbids the investigator (`isRestrictedFor`). */
-  | ({ code: 'restrictedFor'; investigatorId: InvestigatorId } & ForbiddenStep)
+  /**
+   * A move into or an investigation of a location a card in play forbids it at (`isRestricted`),
+   * with that card (`cardId`, `restrictingCard`) where the handler names it, so the screen can say
+   * which card it is.
+   */
+  | { code: 'restricted'; cannot: LocationRestriction; locationId: InstanceId; cardId?: InstanceId }
+  /**
+   * A move, clue discovery or spend, or a card played, that a card in play forbids the investigator
+   * (`isRestrictedFor`), with that card (`cardId`, `restrictingCardFor`) where it is known; none for
+   * an effect lasting this round, whose card may have left play.
+   */
+  | ({
+      code: 'restrictedFor';
+      investigatorId: InvestigatorId;
+      cardId?: InstanceId;
+    } & ForbiddenStep)
   /** `MoveInvestigator` to the location the investigator is already at. */
   | { code: 'alreadyAtLocation'; investigatorId: InvestigatorId; locationId: InstanceId }
   /** A removed location's investigators and enemies would move onto that same location. */
@@ -224,6 +236,12 @@ export type Rejection =
   | { code: 'notResolving'; cardId: InstanceId }
   /** `ResolveRevelationOf` for a drawn card resolving, whose revelation `ResolveRevelation` answers. */
   | { code: 'resolvingRevelation'; cardId: InstanceId }
+  /** `ChangeDrawer` of a drawn card with peril: the cards that hand a draw over take non-peril ones. */
+  | { code: 'perilDraw'; cardId: InstanceId }
+  /** `ChangeDrawer` of a weakness drawn from a player deck, which is no encounter card yet. */
+  | { code: 'weaknessDraw'; cardId: InstanceId }
+  /** `ChangeDrawer` to the investigator who drew the card already. */
+  | { code: 'alreadyDrawer'; cardId: InstanceId; investigatorId: InvestigatorId }
   /**
    * `BlankCard` for a card that is not in play, whose text box has nothing to blank, or
    * `ExhaustCard`/`ReadyCard` for one out of play, or `AddReminder` on one, where the reminder
@@ -643,6 +661,12 @@ function describe(r: Rejection): string {
       return `${r.cardId} is not a drawn card resolving`;
     case 'resolvingRevelation':
       return `${r.cardId} is a drawn card resolving; answer its own revelation`;
+    case 'perilDraw':
+      return `${r.cardId} has peril; nobody else can resolve it`;
+    case 'weaknessDraw':
+      return `${r.cardId} is a weakness; nobody else can resolve it`;
+    case 'alreadyDrawer':
+      return `${r.investigatorId} drew ${r.cardId} already`;
     case 'aloofNotEngaged':
       return `${r.cardId} is aloof and must be engaged before it can be attacked`;
     case 'locationUnrevealed':
