@@ -1,5 +1,5 @@
 {
-  "head": "6463c9124e591891a72cd41367e9fd4c619b44c2",
+  "head": "a6e8d2b2568d1500aded06a686449b06194ef432",
   "behaviours": [
     {
       "texts": [
@@ -22,6 +22,20 @@
       "test": "game_screen.spec.ts › Trapped’s back as it advances, with Done and Keep this card",
       "tablet": {
         "after": "after-spotlight-5270e11b7df01d3e6458-a704806f7b663d4fe798-0-5.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-2e00fddf3dfda22c01eb-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-2e00fddf3dfda22c01eb-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "Check the card: adjust by hand anything of it the app didn’t do, then Done."
+      ],
+      "test": "game_screen.spec.ts › Trapped’s back as it advances, with Done and Keep this card",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-a704806f7b663d4fe798-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-a704806f7b663d4fe798-0-end.png"
       },
       "phone": {
         "before": "before-spotlight-phone-5270e11b7df01d3e6458-2e00fddf3dfda22c01eb-0-end.png",
