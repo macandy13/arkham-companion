@@ -298,6 +298,15 @@ export function removeLocation({
 }
 
 /**
+ * Puts `card` at place `index` (0 = top) of the deck or pile `to`, for cards the players return to
+ * a deck "in any order": a card already in `to` moves to that place among the others (`MoveCard`
+ * with `index`).
+ */
+export function moveToPlace(card: InstanceId, to: Zone, index: number): MoveCard {
+  return { type: 'MoveCard', cardId: card, to, index };
+}
+
+/**
  * The investigator draws the card `card` the players picked in `from` (a searched deck, a
  * discard pile) and resolves it as an encounter card (`DrawCard` with `pick`).
  */
