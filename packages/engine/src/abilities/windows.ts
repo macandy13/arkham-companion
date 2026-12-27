@@ -295,7 +295,8 @@ export function windowsOpenedBy(
             investigatorId,
             self,
             ...(revealed && { revealed }),
-            ...(margin === undefined ? {} : { margin }),
+            // The `margin` condition reads how much a test succeeded by, never a fail margin.
+            ...(outcome === 'pass' && margin !== undefined ? { margin } : {}),
           },
           'self',
         ),

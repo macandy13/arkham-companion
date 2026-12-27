@@ -1003,6 +1003,7 @@ describe('trigger bus', () => {
 
     it.each([
       { result: 'fail', vaultClues: 1, vaultDoom: 1, aliceClues: 0 },
+      { result: 'pass', vaultClues: 1, vaultDoom: 0, aliceClues: 1 },
       { result: { succeededBy: 0 }, vaultClues: 0, vaultDoom: 1, aliceClues: 1 },
       { result: { succeededBy: 1 }, vaultClues: 0, vaultDoom: 1, aliceClues: 1 },
       { result: { succeededBy: 2 }, vaultClues: 1, vaultDoom: 0, aliceClues: 1 },

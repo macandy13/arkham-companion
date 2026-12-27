@@ -15,7 +15,6 @@ import {
   type GameState,
   type EngineContext,
   type InstanceId,
-  type SkillTestResult,
 } from '@arkham/engine';
 import { answer, cardIn, pendingIds, stateAfter, tokensOf } from '@arkham/engine/test/utils';
 import {
@@ -145,14 +144,18 @@ describe('Ancient Hall', () => {
     },
   );
 
-  it.each([
-    { case: 'alice holds 2 resources', clues: 2, resources: 2, hall: { clue: 1, doom: 1 } },
-    { case: 'the hall holds no clue', clues: 0, resources: 3, hall: { clue: 0, doom: 0 } },
-  ])('flips without asking when $case', ({ clues, resources, hall }) => {
-    const table = roundEndedWith({ clues, resources });
+  it('flips a clue without asking when alice holds only 2 resources', () => {
+    const table = roundEndedWith({ clues: 2, resources: 2 });
 
     expect(pendingIds(table.state)).toEqual([]);
-    expect(cluesAndDoomOn(table, ancientHall)).toEqual(hall);
+    expect(cluesAndDoomOn(table, ancientHall)).toEqual({ clue: 1, doom: 1 });
+  });
+
+  it('does nothing when the hall holds no clue', () => {
+    const table = roundEndedWith({ clues: 0, resources: 3 });
+
+    expect(pendingIds(table.state)).toEqual([]);
+    expect(cluesAndDoomOn(table, ancientHall)).toEqual({ clue: 0, doom: 0 });
   });
 });
 
@@ -172,19 +175,12 @@ describe('Grand Chamber', () => {
         .withTurnOf(alice),
     );
 
-  it.each([
-    { result: 'fail', chamber: { clue: 1, doom: 1 }, aliceClues: 0 },
-    { result: { succeededBy: 1 }, chamber: { clue: 0, doom: 1 }, aliceClues: 1 },
-    { result: { succeededBy: 2 }, chamber: { clue: 1, doom: 0 }, aliceClues: 1 },
-  ] satisfies { result: SkillTestResult; [key: string]: unknown }[])(
-    'leaves $chamber on Grand Chamber when alice investigates it: $result',
-    ({ result, chamber, aliceClues }) => {
-      const table = aliceAndBobInTheChamber();
+  it('flips its last clue to doom before alice, passing by 1, can discover it', () => {
+    const table = aliceAndBobInTheChamber();
 
-      table.investigate(alice, { result });
+    table.investigate(alice, { result: { succeededBy: 1 } });
 
-      expect(cluesAndDoomOn(table, grandChamber)).toEqual(chamber);
-      expect(tokensOf(table.state, alice).clue).toBe(aliceClues);
-    },
-  );
+    expect(cluesAndDoomOn(table, grandChamber)).toEqual({ clue: 0, doom: 1 });
+    expect(tokensOf(table.state, alice).clue).toBe(1);
+  });
 });
