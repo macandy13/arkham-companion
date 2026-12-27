@@ -56,6 +56,9 @@
   - A treachery shuffled back into the encounter deck leaves play: it goes into the deck, which is then shuffled.
     Test: [`packages/engine/src/player_effects.test.ts › shuffleIntoEncounterDeck › puts the curse from alice’s threat area into the encounter deck and shuffles it`](../../packages/engine/src/player_effects.test.ts#L144)
   - The app does this whenever an effect moves a card out of play (to the discard, a deck, the victory display, set aside, out of the game or beneath a card); a correction by hand moves the card alone.
+  - "After an enemy in [this location] leaves play" (Underground Ruins) fires whichever way it leaves: defeated, discarded or set aside (the Harbinger of Valusia vanishing), and for an enemy engaged with an investigator there, as it is at its investigator's location ([Engaged](https://arkhamdb.com/rules#Engaged)). Moving to another location is no leaving play.
+    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy at their location leaves play › places $doom doom on the ruins when $name`](../../packages/engine/src/triggers.test.ts#L1378)
+    Test: [`packages/scenarios/src/the_doom_of_eztli/cards.test.ts › Underground Ruins › takes 1 doom as the Harbinger engaged with alice there vanishes`](../../packages/scenarios/src/the_doom_of_eztli/cards.test.ts#L331)
 - An unrevealed location has only its unrevealed side's text. Its revealed side's abilities ("each enemy at this location gets +1 fight") apply once it is revealed. This is our reading of "do not read the revealed side" (Grimoire, Location Cards); no rule says it in one sentence.
   Test: [`packages/engine/src/board_view.test.ts › locations › the cellar's forced ability › does not show on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L721)
   Test: [`packages/engine/src/board_view.test.ts › locations › the parlor's printed actions › are not printed on its unrevealed side`](../../packages/engine/src/board_view.test.ts#L671)
@@ -147,7 +150,7 @@
     Test: [`packages/engine/src/reminders_due.test.ts › a reminder on an investigator or the table › asks the lead about the table’s reminder at the end of the round, with no card to discard`](../../packages/engine/src/reminders_due.test.ts#L307)
     Test: [`packages/engine/src/reminders_due.test.ts › a reminder on a location or an enemy › asks the lead about the hall, a card without abilities, as the investigation phase ends`](../../packages/engine/src/reminders_due.test.ts#L161)
   - "After you reveal a [skull], [cultist], [tablet], or [auto_fail] symbol while investigating" (Bathroom) hears every token the investigation revealed, on a pass or a fail, also one revealed after a bless or curse. The [Rules Reference](https://arkhamdb.com/rules#Forced_Abilities) resolves it right after the reveal (ST.3); the app applies it after the test's outcome instead, before its results, as nothing in the test uses the actions or the turn (our reading). The investigation's results still apply: the clue is discovered after the turn ended. It hears only tokens the app drew; with a real bag the players apply it.
-    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after revealing a token while investigating › gives alice $horror horror for $case`](../../packages/engine/src/triggers.test.ts#L832)
+    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after revealing a token while investigating › gives alice $horror horror for $case`](../../packages/engine/src/triggers.test.ts#L833)
     Test: [`packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts › Return to the Gathering location and enemy abilities › ends tank’s turn after a skull while investigating the Bathroom, after the clue`](../../packages/scenarios/src/return_to_the_gathering/return_to_the_gathering.test.ts#L401)
   - An enemy's health and the damage and horror of its attack are modified values too (Mask of Umôrdhoth's "+2 health", Unnatural Strength's "deals +1 damage"): damage defeats the enemy at its modified health, every attack deals the modified damage and horror, and the board shows them.
     Test: [`packages/engine/src/modifiers.test.ts › enemy health and attack modifiers › a ghoul (health 3) with $name is defeated by 3 damage: $defeated`](../../packages/engine/src/modifiers.test.ts#L311)
@@ -185,15 +188,15 @@
   - and the current agenda's and act's by any investigator.
   - An unrevealed location offers none, as it has only its unrevealed side's text.
 - A [reaction ability](https://arkhamdb.com/rules#Triggered_Abilities) ("[reaction] After you discover clues here: …") is optional: the investigator it names ("you", the one who met its condition) may use it or pass.
-  Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › asks alice, who discovered the clue, to use the bank's reaction or pass`](../../packages/engine/src/triggers.test.ts#L3519)
-  Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › gives alice $resources resources when she answers $answered`](../../packages/engine/src/triggers.test.ts#L3538)
+  Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › asks alice, who discovered the clue, to use the bank's reaction or pass`](../../packages/engine/src/triggers.test.ts#L3594)
+  Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › gives alice $resources resources when she answers $answered`](../../packages/engine/src/triggers.test.ts#L3613)
   - It may be used once each time its condition is met, within its limit.
-    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › offers it to alice again after she passed`](../../packages/engine/src/triggers.test.ts#L3569)
-    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › rejects a second use by alice in the same round`](../../packages/engine/src/triggers.test.ts#L3622)
+    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › offers it to alice again after she passed`](../../packages/engine/src/triggers.test.ts#L3644)
+    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › rejects a second use by alice in the same round`](../../packages/engine/src/triggers.test.ts#L3697)
   - A location's reaction, like its actions above, is open only to investigators at that location.
-    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › offers the vault reaction at the end of her turn to alice $where: $asked`](../../packages/engine/src/triggers.test.ts#L3603)
+    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › offers the vault reaction at the end of her turn to alice $where: $asked`](../../packages/engine/src/triggers.test.ts#L3678)
   - [Forced abilities](timing-of-forced-effects.md) on the same timing point resolve before reactions to it.
-    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L3578)
+    Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L3653)
 - [Limits](https://arkhamdb.com/rules#Limits_and_Maximums): "(Limit once per turn/round/phase/game.)" counts each investigator's uses apart, "(Group limit once per game.)" everyone's together; "twice per round" allows two.
   Test: [`packages/engine/src/card_actions.test.ts › action limits › rejects a second use in the same turn with a limit once per $per`](../../packages/engine/src/card_actions.test.ts#L423)
   Test: [`packages/scenarios/src/threads_of_fate/cards.test.ts › Velma's Diner › refuses alice a second time in the game, but lets bob use it once`](../../packages/scenarios/src/threads_of_fate/cards.test.ts#L31)
@@ -231,10 +234,10 @@
   - Attacks of opportunity come after the costs are paid; the engine pays the action itself before them, but the card's clue or resource cost after them for now.
   - Card rulings: [Costs of card actions and basic actions](cards/action-costs.md).
 - An effect's target must be one it would change ([Target](https://arkhamdb.com/rules#Target)): "heal 1 horror from an investigator at this location" offers only those with horror, and heals the only one without asking.
-  Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when bob there has no horror to heal`](../../packages/engine/src/triggers.test.ts#L3679)
-  Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when she is the only one there`](../../packages/engine/src/triggers.test.ts#L3707)
+  Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when bob there has no horror to heal`](../../packages/engine/src/triggers.test.ts#L3754)
+  Test: [`packages/engine/src/triggers.test.ts › an effect on an investigator the window investigator picks › heals alice without asking when she is the only one there`](../../packages/engine/src/triggers.test.ts#L3782)
 - "You must either A or B" (and "the lead investigator must decide") offers only the options that can change the game state ([Must](https://arkhamdb.com/rules#Must)):
-  Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › offers alice with $clues clues only the options that can be resolved`](../../packages/engine/src/triggers.test.ts#L3008)
+  Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › offers alice with $clues clues only the options that can be resolved`](../../packages/engine/src/triggers.test.ts#L3083)
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Arkham Woods (Quiet Glade) › lets alice pick only the horror when she has no damage`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L278)
   - with no clues, "spend 1 clue or take 2 damage" leaves only the damage,
   - and with no damage the Quiet Glade's "heal 1 damage or 1 horror" leaves only the horror.
@@ -255,5 +258,5 @@
     Test: [`packages/scenarios/src/heart_of_the_elders/cards.test.ts › Ants! › asks alice to discard once for each of the 2 points she failed by`](../../packages/scenarios/src/heart_of_the_elders/cards.test.ts#L18)
   - An option done at the table (no effect the engine runs) always stays.
   - With neither possible, nothing happens ([Effects](https://arkhamdb.com/rules#Effects): resolve as much as you are able).
-    Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › asks nothing when alice can resolve no option`](../../packages/engine/src/triggers.test.ts#L3025)
+    Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › asks nothing when alice can resolve no option`](../../packages/engine/src/triggers.test.ts#L3100)
   - An option that resolves only in part is still allowed by the rule; the engine drops it for now (no Night of the Zealot card has one).

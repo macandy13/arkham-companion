@@ -101,6 +101,7 @@ import {
   placeDoomOnAgenda,
   removeDoomFromAgenda,
   placeDoomOnSelf,
+  afterAnEnemyHereLeavesPlay,
   putLocationIntoPlay,
   putMapIntoPlay,
   revealLocation,
@@ -1319,6 +1320,80 @@ describe('trigger bus', () => {
         expect(tokensOf(after, carol).horror).toBe(0);
       },
     );
+  });
+
+  describe('abilities after an enemy at their location leaves play', () => {
+    const ruins = instanceId('ruins');
+    const ghoul = instanceId('ghoul');
+    const curse = instanceId('curse');
+    /** "Forced – After an enemy in the ruins leaves play: Place 1 doom on the ruins." */
+    const ruinsCard = blankLocation('ruins', {
+      abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],
+    });
+
+    // Alice is in the ruins, the cellar next door is empty.
+    it.each<{ name: string; card: InstanceId; zone: Zone; command: Command; doom: number }>([
+      {
+        name: 'an enemy in the ruins is defeated',
+        card: ghoul,
+        zone: atLocation(ruins),
+        command: { type: 'DefeatEnemy', enemyId: ghoul },
+        doom: 1,
+      },
+      {
+        name: 'an enemy engaged with alice is set aside',
+        card: ghoul,
+        zone: engagedWith(alice),
+        command: { type: 'MoveCard', cardId: ghoul, to: setAside },
+        doom: 1,
+      },
+      {
+        name: 'an enemy in the ruins is discarded',
+        card: ghoul,
+        zone: atLocation(ruins),
+        command: { type: 'MoveCard', cardId: ghoul, to: encounterDiscard },
+        doom: 1,
+      },
+      {
+        name: 'an enemy in the cellar is defeated',
+        card: ghoul,
+        zone: atLocation(cellar),
+        command: { type: 'DefeatEnemy', enemyId: ghoul },
+        doom: 0,
+      },
+      {
+        name: 'a treachery attached to the ruins is discarded',
+        card: curse,
+        zone: attachedTo(ruins),
+        command: { type: 'MoveCard', cardId: curse, to: encounterDiscard },
+        doom: 0,
+      },
+      {
+        name: 'an enemy moves from the ruins to the cellar',
+        card: ghoul,
+        zone: atLocation(ruins),
+        command: { type: 'MoveCard', cardId: ghoul, to: atLocation(cellar) },
+        doom: 0,
+      },
+    ])('places $doom doom on the ruins when $name', ({ card, zone, command, doom }) => {
+      const { context, state } = newGame()
+        .withLocation(ruins, ruinsCard, { revealed: true })
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withInvestigator(alice, { locationId: ruins })
+        .withCard(
+          card,
+          card === curse
+            ? blankTreachery('curse')
+            : blankEnemy('ghoul', { keywords: [{ name: 'aloof' }] }),
+          zone,
+        )
+        .withTurnOf(alice)
+        .start();
+
+      const after = stateAfter(context, state, command);
+
+      expect(after.cards[ruins]?.tokens.doom ?? 0).toBe(doom);
+    });
   });
 
   describe('putting a revealed card back on a deck', () => {

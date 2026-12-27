@@ -186,6 +186,7 @@ export {
   afterAttacking,
   afterEvaded,
   afterEvadingSuccessfully,
+  afterAnEnemyHereLeavesPlay,
   afterSucceedingHere,
   whenInvestigatedWithoutSucceedingBy,
   flipCluesToDoom,

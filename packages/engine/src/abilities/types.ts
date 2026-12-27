@@ -161,6 +161,14 @@ export type WindowEvent =
    */
   | { on: 'enteredPlay' }
   /**
+   * A card at a location left play (`CardMoved` from in play to out of play: discarded, set aside,
+   * shuffled away, into the victory display; or `EnemyDefeated`), heard by the cards at that
+   * location, the location card included (`here`), naming it: "Forced – After an enemy in
+   * Underground Ruins leaves play: Place 1 doom on Underground Ruins", with `filter` for the
+   * enemy. An engaged enemy leaves from its investigator's location.
+   */
+  | { on: 'leftPlay' }
+  /**
    * The card, not itself a location, came to a location it was not at before, heard by the card
    * and naming that location: it moved there (`CardMoved`, a hunter's step), was put into play
    * there (a spawn, which the Core Set Rulebook counts as entering), or was engaged with an
@@ -245,6 +253,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'eliminated':
       return 'currentActOrAgenda';
     case 'succeeded':
+    case 'leftPlay':
       return 'here';
     default:
       return 'self';

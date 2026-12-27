@@ -127,6 +127,15 @@ export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A forced ability on a location "after an enemy in [this location] leaves play", written
+ * `afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))` (Underground Ruins): defeated, discarded or
+ * set aside, from the location or engaged with an investigator there.
+ */
+export function afterAnEnemyHereLeavesPlay(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'leftPlay', filter: { typeCode: 'enemy' } }, effects };
+}
+
+/**
  * A forced ability "after [this card] enters a location" (`enteredLocation`): Witness of Chaos's
  * `whenEntersLocation(placeBreachesOn(thisLocation(), 1))`, where `thisLocation()` is the location
  * it entered.
