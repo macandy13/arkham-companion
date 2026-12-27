@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   blankEnemy,
   blankLocation,
+  engagedWith,
   instanceId,
   investigatorId,
   newGame,
@@ -87,6 +88,21 @@ describe('vengeance of a location that counts as in the victory display while an
       expect(vengeancePoints(context, state)).toBe(atTheEnd);
     },
   );
+
+  it('counts the ruins, with their clue, while the ghoul there is engaged with alice', () => {
+    const { context, state } = newGame()
+      .withLocation(
+        ruins,
+        blankLocation('ruins', { vengeance: 1, vengeanceWhileEnemyHere: true }),
+        { revealed: true, clues: 1 },
+      )
+      .withInvestigator(alice, { locationId: ruins })
+      .withCard(instanceId('ghoul'), blankEnemy('ghoul'), engagedWith(alice))
+      .start();
+
+    expect(vengeanceInDisplay(context, state)).toBe(1);
+    expect(vengeancePoints(context, state)).toBe(1);
+  });
 
   it('counts the cleared ruins with a ghoul there once at the end', () => {
     const { context, state } = newGame()
