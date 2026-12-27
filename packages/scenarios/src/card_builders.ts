@@ -337,6 +337,8 @@ export interface EnemyOptions {
   negativeTokensDoubledWhile?: TestedAction;
   /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */
   attackDiscard?: AttackDiscard;
+  /** "Can retaliate while exhausted" (Harbinger of Valusia, `CardStats.retaliatesWhileExhausted`). */
+  retaliatesWhileExhausted?: true;
   /** "Treat Lodge Enforcer's location as if its printed text box were blank (except for Traits)" (`CardStats.blanksLocation`). */
   blanksLocation?: CardStats['blanksLocation'];
 }

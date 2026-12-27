@@ -1,11 +1,11 @@
 import { assertNever } from '@arkham/util';
 import { findInvestigator, requireInvestigator } from './investigators';
-import type { EngineContext } from './cards';
+import type { CardStats, EngineContext } from './cards';
 import type { DealEnemyAttack, EnemyAttacks } from './commands';
 import { requestDecision } from './decisions';
 import { enemyAttackEvents, enemyAttackValues, readyEngagedEnemies } from './enemies';
 import type { DecisionRequested, Event } from './events';
-import { attackDecision } from './forced_attacks';
+import { attackDecision, type KeywordAttackKind } from './forced_attacks';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { handleEnemyPhaseAttack } from './phases';
 import { requireCard } from './lookup';
@@ -104,20 +104,27 @@ function forcedAttackEvents(ctx: EngineContext, state: GameState, cmd: DealEnemy
 
 /**
  * `EnemyAttacks`: the `cardAttack` decision for the attacked investigator (the keyword's, for a
- * keyword attack), unless the enemy is off the table, exhausted for a keyword attack, or the
- * investigator no longer active, which leaves nothing to attack (see the command).
+ * keyword attack), unless the enemy is off the table, exhausted for a keyword attack (unless it
+ * `retaliatesWhileExhausted`), or the investigator no longer active, which leaves nothing to
+ * attack (see the command).
  */
 export function handleEnemyAttacks(
   ctx: EngineContext,
   state: GameState,
   cmd: EnemyAttacks,
 ): DecisionRequested[] {
-  const { enemy } = enemyOf(ctx, state, cmd.enemyId);
+  const { enemy, stats } = enemyOf(ctx, state, cmd.enemyId);
   const investigator = requireInvestigator(state, cmd.investigatorId);
   if (investigator.status !== 'active' || !isEnemyOnTable(enemy)) return [];
-  if (cmd.kind !== undefined && enemy.exhausted) return [];
+  if (cmd.kind !== undefined && enemy.exhausted && !attacksWhileExhausted(cmd.kind, stats))
+    return [];
   return requestDecision(
     state,
     attackDecision(ctx, state, cmd.kind ?? 'cardAttack', enemy.id, investigator.id),
   );
+}
+
+/** Whether an exhausted enemy still makes this keyword attack ("can retaliate while exhausted"). */
+function attacksWhileExhausted(kind: KeywordAttackKind, stats: CardStats): boolean {
+  return kind === 'retaliate' && stats.retaliatesWhileExhausted === true;
 }

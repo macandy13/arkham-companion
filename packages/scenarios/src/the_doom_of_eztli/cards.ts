@@ -274,7 +274,7 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * in a line with Reposition (from then on act 3 connects each location only to its neighbours in
  * the line), act 3's +1 evade and objective, the locations' forced abilities but those of Burial
  * Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time and Underground Ruins (whose
- * vengeance also counts while an enemy is there) and the Harbinger retaliating while exhausted.
+ * vengeance also counts while an enemy is there). The Harbinger retaliates while exhausted too.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -335,6 +335,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     horror: 2,
     vengeance: 5,
     keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'retaliate' }],
+    retaliatesWhileExhausted: true,
     abilities: [
       // At ST.6, before the attack's damage (RR "Skill Test Results and Advanced Timing"), so a
       // vanishing attack deals none and a lethal one can still make it vanish.

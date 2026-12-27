@@ -190,6 +190,25 @@ describe('retaliate', () => {
 
     expect(after.pending).toEqual([]);
   });
+
+  it('asks alice to resolve the attack of an exhausted enemy that can retaliate while exhausted', () => {
+    /** Like the Harbinger of Valusia: "can retaliate while exhausted". */
+    const tirelessGhoul = blankEnemy('tireless_ghoul', {
+      fight: 4,
+      health: fixed(3),
+      damage: 1,
+      horror: 2,
+      keywords: [{ name: 'retaliate' }],
+      retaliatesWhileExhausted: true,
+    });
+    const { context, state } = aliceAndBobInStudy
+      .withCard(enemy, tirelessGhoul, engagedWith(alice))
+      .start();
+
+    const after = stateAfter(context, state, exhaustCard, aliceFights, answer(fightTest, 'fail'));
+
+    expect(after.pending).toEqual([attackOnAlice('retaliate', 'decision.attackCancelled')]);
+  });
 });
 
 describe('alert', () => {
