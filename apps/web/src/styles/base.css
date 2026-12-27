@@ -593,8 +593,11 @@ fieldset[data-choices] > div > [data-part='key']::before {
   content: '✎';
 }
 
-/* The line to write one's own words on (a reminder's), in the row's middle column. */
-fieldset[data-choices] input[type='text'] {
+/*
+ * The line to write one's own words on: a reminder's, in the row's middle column, and the game
+ * log's own entry (game_log.css).
+ */
+:is(fieldset[data-choices], #board dialog[data-dialog='log'] > article > form) input[type='text'] {
   width: 100%;
   min-height: var(--touch-target);
   padding: 0;
@@ -834,6 +837,39 @@ hgroup[data-part='app-title'] > p {
   color: var(--color-text-muted);
   font-family: var(--font-family-label);
   font-style: italic;
+}
+
+/*
+ * A dialog's views as tabs (ViewTabs: the chaos bag's, the encounter deck's): one rule under the
+ * row, the chosen tab underlined in brass and bold, the others muted. On a phone they sit closer.
+ */
+#app dialog[data-shell] [role='tablist'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  border-block-end: var(--border-width) solid var(--color-card-line);
+}
+
+#app dialog[data-shell] [role='tab'] {
+  min-height: var(--touch-target);
+  padding: 0;
+  border: none;
+  border-block-end: var(--focus-ring-width) solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--color-ink-muted);
+}
+
+#app dialog[data-shell] [role='tab'][aria-selected='true'] {
+  border-block-end-color: var(--color-accent-deep);
+  color: var(--color-ink);
+  font-weight: bold;
+}
+
+@media (orientation: portrait) and (max-width: 40rem) {
+  #app dialog[data-shell] [role='tablist'] {
+    gap: var(--space-4);
+  }
 }
 
 dialog::backdrop {

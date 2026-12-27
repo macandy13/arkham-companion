@@ -101,9 +101,10 @@ test('shuffle the encounter discard pile back into the encounter deck', async ({
 
   await test.step('Shuffle the discard pile into the encounter deck', async () => {
     await page
-      .getByRole('dialog', { name: 'Discard pile (1)' })
+      .getByRole('dialog', { name: 'Encounter deck' })
       .getByRole('button', { name: 'Shuffle the discard pile into the encounter deck' })
       .click();
+    await page.keyboard.press('Escape');
   });
 
   await test.step('The discard pile is empty and the deck holds 25 cards', async () => {
@@ -129,7 +130,7 @@ test('move Dissonant Voices from the discard pile into Roland Banks’ threat ar
   });
 
   await test.step('Put Dissonant Voices, the top card, into Roland Banks’ threat area', async () => {
-    const pile = page.getByRole('dialog', { name: 'Discard pile (1)' });
+    const pile = page.getByRole('dialog', { name: 'Encounter deck' });
     await pile.getByRole('button', { name: 'Move Dissonant Voices to…' }).click();
     await pile.getByRole('button', { name: "Into Roland Banks's threat area" }).click();
   });
@@ -168,7 +169,7 @@ test('attach Dissonant Voices from the discard pile to the Hallway', async ({
   });
 
   await test.step('Pick Attach to a location: the map asks for the location', async () => {
-    const pile = page.getByRole('dialog', { name: 'Discard pile (1)' });
+    const pile = page.getByRole('dialog', { name: 'Encounter deck' });
     await pile.getByRole('button', { name: 'Move Dissonant Voices to…' }).click();
     await pile.getByRole('button', { name: 'Attach to a location' }).click();
     await expect(page.getByRole('status', { name: 'Choose a location to attach to' })).toHaveText(
@@ -215,19 +216,19 @@ test('spawn the set-aside Ghoul Priest in the Attic', async ({ page, pictureOf }
   });
 });
 
-// Journey: the mythos phase places the agenda's third doom and asks at once whether it advances;
-// the notice of the doom waits under that question and is still there once it is answered.
-test('see what the mythos phase did once the dialog it opens is answered', async ({
+// Journey: the mythos phase places the agenda's third doom and asks whether it advances; the
+// players answer first, then the page tells the doom.
+test('see what the mythos phase did once the question it raises is answered', async ({
   page,
   pictureOf,
 }) => {
-  pictureOf(page.getByRole('status', { name: 'What the game did' }));
+  pictureOf(page.getByRole('dialog', { name: 'What the game did' }));
   await test.step('Resume a game in the upkeep of round 3 and go on to the mythos phase', async () => {
     await resumeImportedGame(page, 'Fourth mythos', beforeFourthMythosExport('Fourth mythos'));
     await page.getByRole('button', { name: 'Next' }).click();
   });
 
-  await test.step('Answer the agenda’s question; the doom notice is still there', async () => {
+  await test.step('Answer the agenda’s question; then the doom is told', async () => {
     const question = page.getByRole('dialog', {
       name: "Does the agenda What's Going On?! advance?",
     });
@@ -235,9 +236,11 @@ test('see what the mythos phase did once the dialog it opens is answered', async
       .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
       .click();
     await expect(question).toBeHidden();
-    await expect(page.getByRole('status', { name: 'What the game did' })).toContainText(
-      "1 doom on What's Going On?!",
-    );
+    await expect(
+      page
+        .getByRole('dialog', { name: 'What the game did' })
+        .getByRole('checkbox', { name: /1 doom on What's Going On\?!/ }),
+    ).toBeChecked();
   });
 });
 
@@ -258,6 +261,10 @@ test('hold the agenda with a card as it would advance', async ({ page, pictureOf
       .getByRole('button', { name: 'Not until the end of the phase (a card stops it)' })
       .click();
     await expect(question).toBeHidden();
+    await page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByRole('button', { name: 'Done' })
+      .click();
   });
 
   await test.step("The agenda What's Going On?! stays, and the game log says why", async () => {
@@ -318,13 +325,13 @@ test(
         .click();
       await page
         .getByRole('dialog', { name: 'Spectral encounter deck' })
-        .getByRole('button', { name: 'Search the deck' })
+        .getByRole('tab', { name: 'Search · 20' })
         .click();
     });
 
     await test.step('Discard Trapped Spirits, the top card', async () => {
       await page
-        .getByRole('dialog', { name: 'Searching the Spectral encounter deck (20)' })
+        .getByRole('dialog', { name: 'Spectral encounter deck' })
         .getByRole('button', { name: 'Discard Trapped Spirits' })
         .click();
     });

@@ -1008,6 +1008,17 @@
 }
 
 /*
+ * A location's Victory once no clues are left on it (`LocationView.cleared`): brass like a reminder,
+ * with a check after the points, as the players have earned them and only the scenario's end moves
+ * the card to the victory display.
+ */
+#map svg [data-card='location'] [data-part='pills'] > li[data-cleared] {
+  border-color: var(--color-face-reminder-rim);
+  background: var(--color-face-reminder);
+  color: var(--color-face-reminder-ink);
+}
+
+/*
  * Empty space in the Cosmos (`EmptySpaceTile`): a facedown card in the tile's place, dark under
  * the revealed tiles' hatch, its caption faint, so it reads as a card back and not a location.
  */

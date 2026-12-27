@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RELIANCES, type Reliance } from '@arkham/engine';
+import type { PlayerEffect } from '../state/gameActions';
 import type { GameLogSource } from '../state/appStore';
 import { CardDialog } from '../screens/CardDialog';
 import { ConfirmDialog } from '../screens/ConfirmDialog';
@@ -8,6 +9,16 @@ import { useBackCloses } from '../screens/useBackCloses';
 import { LineText } from './LineText';
 import { gameLog, logSections, type LogSection, type LogStep } from './gameLog';
 import './game_log.css';
+
+/**
+ * How the players write a note of their own into the game log (`WriteNote`): `note` turns the
+ * words into the step, `onWrite` performs it, and `busy` holds Write while a step is under way.
+ */
+export interface LogEntryWriting {
+  readonly busy: boolean;
+  readonly note: (words: string) => PlayerEffect;
+  readonly onWrite: (note: PlayerEffect) => void;
+}
 
 /**
  * The game log (M3.8): every step of the open game (`gameLog`) in the order played,
@@ -19,7 +30,9 @@ import './game_log.css';
  * a tablet at the wide dialog width, the whole screen of a phone held upright, its steps scrolling
  * inside under the scenario's name (`scenario`) and the title (game_log.css). Above the steps the
  * players choose how much they rely on the helpers (`reliance`), as the log is where they see what
- * the app did. The back gesture closes it too (`useBackCloses`).
+ * the app did. Under the steps the players write a note of their own (`writing`, `EntryForm`), such
+ * as a problem they found, kept with its time in the game and in an exported game. The steps scroll to the end again whenever a new one comes in, so the entry shows. The back
+ * gesture closes it too (`useBackCloses`).
  */
 export function GameLogDialog({
   log,
@@ -27,6 +40,7 @@ export function GameLogDialog({
   reliance,
   onRelianceChange,
   onGoBack,
+  writing,
   onClose,
 }: {
   log: GameLogSource;
@@ -39,15 +53,18 @@ export function GameLogDialog({
   reliance?: Reliance;
   onRelianceChange?: (reliance: Reliance) => void;
   onGoBack?: (stepId: string) => void;
+  /** Without it the log only reads. */
+  writing?: LogEntryWriting;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const steps = useRef<HTMLOListElement>(null);
-  useEffect(() => {
-    if (steps.current) steps.current.scrollTop = steps.current.scrollHeight;
-  }, []);
   const close = useBackCloses(onClose);
   const sections = logSections(gameLog(t, log.ctx, log.state, log));
+  const newest = sections.at(-1)?.steps.at(-1)?.id;
+  useEffect(() => {
+    if (steps.current) steps.current.scrollTop = steps.current.scrollHeight;
+  }, [newest]);
   const [goingBack, setGoingBack] = useState<LogStep>();
   const goBack = onGoBack && setGoingBack;
 
@@ -86,6 +103,7 @@ export function GameLogDialog({
           <Section key={section.steps[0]?.id} section={section} onGoBack={goBack} />
         ))}
       </ol>
+      {writing && <EntryForm writing={writing} />}
       {onGoBack && goingBack && (
         <ConfirmDialog
           kicker={t('terms.gameLog')}
@@ -101,6 +119,42 @@ export function GameLogDialog({
         </ConfirmDialog>
       )}
     </CardDialog>
+  );
+}
+
+/**
+ * The line the players write a note on and Write, which writes it into the game log at this moment
+ * and clears the line; Enter writes it too. Write waits for words.
+ */
+function EntryForm({ writing }: { writing: LogEntryWriting }) {
+  const { t } = useTranslation();
+  const [text, setText] = useState('');
+  // Blank words make no note; the engine would refuse it (`blankNote`).
+  const note = writing.busy || text.trim() === '' ? undefined : writing.note(text);
+  const write = () => {
+    if (!note) return;
+    writing.onWrite(note);
+    setText('');
+  };
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        write();
+      }}
+    >
+      <input
+        type="text"
+        aria-label={t('log.writeNote')}
+        placeholder={t('log.notePlaceholder')}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      {/* A plain button: the log has no central action that would earn the brass. */}
+      <button type="button" disabled={note === undefined} onClick={write}>
+        {t('log.write')}
+      </button>
+    </form>
   );
 }
 

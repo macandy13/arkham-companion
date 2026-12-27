@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   addChaosToken,
@@ -15,10 +15,11 @@ import {
   type SealedToken,
   tokenCounts,
 } from '@arkham/engine';
-import { cycledIndex, keptWithin } from '@arkham/util';
+import { keptWithin } from '@arkham/util';
 import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
 import { ChaosBagDraw } from './ChaosBagDraw';
 import { useDismiss } from './useDismiss';
+import { ViewTabs } from './ViewTabs';
 import './chaos_bag.css';
 import { usePlay } from './PlayContext';
 
@@ -55,7 +56,6 @@ interface TrayToken {
 export function ChaosBag({ board }: { board: BoardView }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const tabsId = useId();
   const lastsId = useId();
   const [lasts, setLasts] = useState<ChaosBagChangeLasts>('scenario');
   const [adding, setAdding] = useState(false);
@@ -93,44 +93,15 @@ export function ChaosBag({ board }: { board: BoardView }) {
     sealed: t('chaosBag.sealedCount', { count: board.sealedTokens.length }),
     draw: t('chaosBag.draw'),
   };
-  const tabId = (each: BagView) => `${tabsId}-${each}`;
-  const panelId = `${tabsId}-panel`;
-  // The tabs pattern (WAI-ARIA), as the map's tabs: the row is one stop for Tab, the arrow keys
-  // choose the view and move the focus with it, Home and End go to the first and last.
-  const onTabKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const at = VIEWS.indexOf(view);
-    const next: Record<string, number> = {
-      ArrowRight: cycledIndex(at, 1, VIEWS.length),
-      ArrowLeft: cycledIndex(at, -1, VIEWS.length),
-      Home: 0,
-      End: VIEWS.length - 1,
-    };
-    const index = next[event.key];
-    const chosenView = index === undefined ? undefined : VIEWS[index];
-    if (!chosenView) return;
-    event.preventDefault();
-    setView(chosenView);
-    document.getElementById(tabId(chosenView))?.focus();
-  };
   return (
     <section aria-label={t('chaosBag.title')} data-part="chaos-bag">
-      <div role="tablist" aria-label={t('chaosBag.views')} onKeyDown={onTabKey}>
-        {VIEWS.map((each) => (
-          <button
-            key={each}
-            type="button"
-            role="tab"
-            id={tabId(each)}
-            aria-selected={each === view}
-            aria-controls={panelId}
-            tabIndex={each === view ? 0 : -1}
-            onClick={() => setView(each)}
-          >
-            {tabLabel[each]}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={panelId} aria-labelledby={tabId(view)}>
+      <ViewTabs
+        label={t('chaosBag.views')}
+        views={VIEWS}
+        labels={tabLabel}
+        view={view}
+        onChoose={setView}
+      >
         {view === 'draw' && (
           <ChaosBagDraw
             board={board}
@@ -265,7 +236,7 @@ export function ChaosBag({ board }: { board: BoardView }) {
               ))}
             </ul>
           ))}
-      </div>
+      </ViewTabs>
     </section>
   );
 }

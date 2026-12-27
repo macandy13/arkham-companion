@@ -443,7 +443,8 @@ function shroudBadgeCentre(disc: Point): Point {
  * it costs, or the free symbol, and its name ("Resign."); each forced or reaction ability a pill can
  * say whole (`LocationView.triggers`) as its glyph chain (`TriggerChip`, the Cellar's forced
  * exclamation mark, entering, then the damage it deals); its Victory n, the one location keyword
- * the app tracks; then a brass label per reminder the players put on it (MH.4d: "Smoke-filled"),
+ * the app tracks, turned brass with a check once no clues are left (`cleared`), as the points are
+ * then earned; then a brass label per reminder the players put on it (MH.4d: "Smoke-filled"),
  * which its details list and remove (`CardReminders`). A pill is no button: a tap on it is the
  * tile's, which opens the details, where the actions are taken. HTML in a `foreignObject`, like the
  * enemy card's text, so a long name wraps.
@@ -456,13 +457,14 @@ function LocationPills({
   reminders: readonly WordedReminder[];
 }) {
   const { t } = useTranslation();
-  const { actions, triggers, victory } = location.revealed
+  const { actions, triggers, victory, cleared } = location.revealed
     ? {
         actions: location.printedActions ?? [],
         triggers: location.triggers ?? [],
         victory: location.victory,
+        cleared: location.cleared ?? false,
       }
-    : { actions: [], triggers: [], victory: undefined };
+    : { actions: [], triggers: [], victory: undefined, cleared: false };
   if (actions.length + triggers.length + reminders.length === 0 && victory === undefined) {
     return null;
   }
@@ -480,10 +482,14 @@ function LocationPills({
           </li>
         ))}
         {victory !== undefined && (
-          <li data-type="keyword">
-            <span role="img" aria-label={t('map.victory', { points: victory })}>
+          <li data-type="keyword" data-cleared={cleared || undefined}>
+            <span
+              role="img"
+              aria-label={t(cleared ? 'map.victoryCleared' : 'map.victory', { points: victory })}
+            >
               <span data-symbol="victory" />
               {victory}
+              {cleared && <span data-symbol="success" />}
             </span>
           </li>
         )}

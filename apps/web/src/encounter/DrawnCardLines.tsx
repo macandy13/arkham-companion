@@ -6,7 +6,7 @@ import { CardMoves } from './CardMoves';
 import type { DrawnCard } from './drawnCards';
 
 /**
- * The step slip's lines (`StepSlip`) telling which encounter cards the last step drew and where
+ * The lines on the step dialog's drawn-cards page (`StepPages`) telling which encounter cards the last step drew and where
  * each went (a `drawnCards` notice in `OpenGame.notices`): "Crypt Chill for Roland Banks: discard
  * pile". A card drawn without a dialog is seen nowhere else. A tap on a line opens the places the
  * players can put that card (`CardMoves`), for when the engine left part of its revelation to them.

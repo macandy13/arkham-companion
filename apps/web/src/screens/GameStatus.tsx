@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useReturnHere } from './AppBar';
 import { NavLink } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
-import { type BoardView, endScenario, ROUND_PHASES } from '@arkham/engine';
+import { type BoardView, endScenario, ROUND_PHASES, writeNote } from '@arkham/engine';
 import type { AppState, OpenGame } from '../state/appStore';
 import { GameLogDialog } from '../log/GameLogDialog';
 import { EndScenarioDialog } from './EndScenarioDialog';
@@ -27,7 +27,9 @@ import { turnIsTheStep } from '../investigators/turnSteps';
  * Next is the row's primary (`data-primary`, the brass pill) unless an investigator's turn is the
  * step at hand (`turnIsTheStep`, MI.13): then their panel's Start turn or End is the one brass step
  * and Next an outlined pill. Its buttons wait while a step is queued (`OpenGame.busy`), since a second tap would act
- * on whatever the first one leaves open; the log opens meanwhile, only its going back waits.
+ * on whatever the first one leaves open; the log opens meanwhile, only its going back and writing
+ * wait. The log takes the players' own notes (`WriteNote`), also while a question is asked or
+ * after the game ended, as a note reports what the players see.
  * `board` is the open game's `OpenGame.board`.
  */
 export function GameStatus({
@@ -83,6 +85,7 @@ export function GameStatus({
           reliance={open.reliance}
           onRelianceChange={(reliance) => void store.getState().setReliance(reliance)}
           onGoBack={busy ? undefined : (step) => void actions.undoTo(step)}
+          writing={{ busy, note: writeNote, onWrite: (note) => void actions.perform(note) }}
           onClose={() => setLogOpen(false)}
         />
       )}

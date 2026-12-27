@@ -309,7 +309,7 @@ test('the discard pile of seven cards on its wide page, the top card chosen, scr
 
   await page.getByRole('button', { name: /^Encounter discard pile, 7 cards, / }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'Discard pile (7)' });
+  const dialog = page.getByRole('dialog', { name: 'Encounter deck' });
   await expect(dialog.getByRole('button', { name: 'Later cards' })).toBeVisible();
   await expect(dialog.getByRole('button', { pressed: true })).toBeVisible();
 });

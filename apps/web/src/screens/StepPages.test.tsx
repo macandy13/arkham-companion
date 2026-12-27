@@ -1,0 +1,457 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  blankAgenda,
+  blankLocation,
+  blankTreachery,
+  byName,
+  fixed,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+  type Reliance,
+} from '@arkham/engine';
+import { initI18n } from '../i18n';
+import type { SkippedEffect } from '../state/gameSession';
+import type { DrawnCard } from '../encounter/drawnCards';
+import { StepPages } from './StepPages';
+
+const study = instanceId('study');
+const roland = investigatorId('roland');
+
+/**
+ * The step's dialog for what `table` holds now: its log, as the app store hands it over, for
+ * players relying on the helpers as much as `reliance`, with the cards drawn and jobs at the table
+ * named at the call (none unless given).
+ */
+const pagesFor = (
+  table: PlayTable,
+  {
+    reliance = 'display' as Reliance,
+    drawn = [] as readonly DrawnCard[],
+    skipped = [] as readonly SkippedEffect[],
+    onUndo = () => {},
+    canUndo = true,
+    toldElsewhere = false,
+    onDismissDrawn = () => {},
+    onDismissTasks = () => {},
+    busy = false,
+    held = false,
+    picking = false,
+  } = {},
+) => (
+  <StepPages
+    board={table.board}
+    log={{ ctx: table.ctx, state: table.state, entries: [...table.entries], stepTimes: new Map() }}
+    reliance={reliance}
+    drawn={drawn}
+    skipped={skipped}
+    onPutIntoPlay={() => {}}
+    onDismissDrawn={onDismissDrawn}
+    onDismissTasks={onDismissTasks}
+    onUndo={onUndo}
+    canUndo={canUndo}
+    busy={busy}
+    held={held}
+    toldElsewhere={toldElsewhere}
+    picking={picking}
+  />
+);
+
+/** The rows of what the app did on the page shown, as the players read them. */
+const doneRows = () =>
+  within(screen.getByRole('group', { name: 'Done by the app' }))
+    .getAllByRole('checkbox')
+    .map((row) => row.closest('label')?.textContent);
+
+describe('StepPages', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  /**
+   * Roland Banks in the Study, his turn ended and the enemy phase begun: the next step is the
+   * upkeep, in which he draws 1 card (told at the table) and gains 1 resource.
+   */
+  const beforeUpkeep = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+        .withTurnOf(roland),
+    );
+    table.endTurn(byName('Roland Banks'));
+    table.nextPhase();
+    return table;
+  };
+
+  describe('what the game did', () => {
+    it('lists it as rows ticked by the app, under the round and phase', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      const page = screen.getByRole('dialog', { name: 'What the game did' });
+      expect(page.querySelector('hgroup > p')?.textContent).toBe('Round 1, Upkeep');
+      expect(doneRows()).toEqual(['Roland Banks gains 1 resource (upkeep phase)']);
+      expect(within(page).getByRole('checkbox')).toHaveProperty('disabled', true);
+    });
+
+    it('tells how to set a wrong change right', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      expect(screen.getByText('Not right? Undo, or adjust it by hand.')).toBeTruthy();
+    });
+
+    it('starts afresh for a step played while the last page still shows', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      expect(doneRows()).toEqual(['1 doom on What Lurks Below (mythos phase)']);
+    });
+
+    it.each<{ reliance: Reliance; shown: boolean }>([
+      { reliance: 'display', shown: true },
+      { reliance: 'assist', shown: true },
+      { reliance: 'auto', shown: false },
+    ])(
+      "shows the upkeep's resource to players relying on the helpers as $reliance: $shown",
+      ({ reliance, shown }) => {
+        const table = beforeUpkeep();
+        const { rerender } = render(pagesFor(table, { reliance }));
+
+        table.nextPhase();
+        rerender(pagesFor(table, { reliance }));
+
+        expect(screen.queryByRole('dialog', { name: 'What the game did' }) !== null).toBe(shown);
+      },
+    );
+
+    it('waits while a question is open, the players answering it first', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('tells the step once its question is answered by a step that tells nothing', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { reliance: 'assist' }));
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'assist', held: true }));
+
+      // The mythos phase's doom is not told to players relying on the helpers to assist.
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'assist' }));
+
+      expect(doneRows()).toEqual(['Roland Banks gains 1 resource (upkeep phase)']);
+    });
+
+    it('tells what the answer did after what the step did, on one page', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true }));
+
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      expect(doneRows()).toEqual([
+        'Roland Banks gains 1 resource (upkeep phase)',
+        '1 doom on What Lurks Below (mythos phase)',
+      ]);
+    });
+
+    it('tells the asking step again once its question, back after Undo, is answered anew', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true }));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      table.undo();
+      rerender(pagesFor(table, { held: true }));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      expect(doneRows()).toEqual([
+        'Roland Banks gains 1 resource (upkeep phase)',
+        '1 doom on What Lurks Below (mythos phase)',
+      ]);
+    });
+
+    it('closes the whole moment, the step and its answer, on Done', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true }));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it("keeps the step's jobs at the table through answering its question", () => {
+      const table = beforeUpkeep();
+      const rolandsDraw: SkippedEffect[] = [
+        { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
+      ];
+      const { rerender } = render(pagesFor(table, { reliance: 'auto' }));
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'auto', held: true, skipped: rolandsDraw }));
+
+      // The answer is a step of its own, whose notices hold no jobs.
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'auto' }));
+
+      expect(screen.getByRole('dialog', { name: 'At the table' })).toBeTruthy();
+    });
+
+    it('goes with the next step played on the board, even one that tells nothing', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { reliance: 'assist' }));
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'assist' }));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'assist' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('leaves the changes to a decision page that tells them, and drops them once it is answered', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { held: true, toldElsewhere: true }));
+      const whileAsked = screen.queryByRole('dialog');
+
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'assist' }));
+
+      expect(whileAsked).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('stays quiet about the step the game opened at', () => {
+      const table = beforeUpkeep();
+      table.nextPhase();
+
+      render(pagesFor(table));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('stays quiet about the earlier step that Undo goes back to', () => {
+      const table = beforeUpkeep();
+      table.nextPhase();
+      table.nextPhase();
+      const { rerender } = render(pagesFor(table));
+
+      table.undo();
+      rerender(pagesFor(table));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+  });
+
+  describe('its footer', () => {
+    it('closes on Done, the only page being the last', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('takes the step back with its Undo', () => {
+      const table = beforeUpkeep();
+      const undo = vi.fn();
+      const { rerender } = render(pagesFor(table, { onUndo: undo }));
+      table.nextPhase();
+      rerender(pagesFor(table, { onUndo: undo }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
+      expect(undo).toHaveBeenCalledOnce();
+    });
+
+    it('offers no Undo while there is no step to take back', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study }),
+      );
+
+      render(
+        pagesFor(table, {
+          canUndo: false,
+          skipped: [{ kind: 'openingHand', investigatorId: roland, investigator: 'Roland Banks' }],
+        }),
+      );
+
+      expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    });
+
+    it('keeps Undo waiting while a step is still being played', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { busy: true }));
+
+      expect(screen.getByRole('button', { name: 'Undo' })).toHaveProperty('disabled', true);
+    });
+  });
+
+  describe('with a card drawn and a job at the table in the same step', () => {
+    /** The upkeep's step drew Crypt Chill for Roland Banks and leaves him his upkeep draw. */
+    const crypt = instanceId('crypt_chill');
+    const upkeepWithCryptChill = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withCard(crypt, blankTreachery('Crypt Chill'), { kind: 'encounterDiscard' })
+          .withTurnOf(roland),
+      );
+      table.endTurn(byName('Roland Banks'));
+      table.nextPhase();
+      return table;
+    };
+    const cryptChillDrawn = (table: PlayTable): DrawnCard[] => [
+      {
+        card: table.board.encounterCard(crypt),
+        drawnFor: roland,
+        place: { kind: 'encounterDiscard' },
+      },
+    ];
+    const rolandsUpkeep: SkippedEffect[] = [
+      { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
+    ];
+
+    it('shows one page each, in order, with a pip per page: a card for the cards drawn, last', () => {
+      const table = upkeepWithCryptChill();
+      const { rerender } = render(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { drawn: cryptChillDrawn(table), skipped: rolandsUpkeep }));
+
+      const pips = screen.getByRole('list', { name: 'Page 1 of 3' });
+      expect([...pips.children].map((pip) => pip.getAttribute('data-pip'))).toEqual([
+        'page',
+        'page',
+        'card',
+      ]);
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+    });
+
+    it('turns to the next page with Continue, then closes on Done and clears each notice', () => {
+      const table = upkeepWithCryptChill();
+      const onDismissDrawn = vi.fn();
+      const onDismissTasks = vi.fn();
+      const props = () => ({
+        drawn: cryptChillDrawn(table),
+        skipped: rolandsUpkeep,
+        onDismissDrawn,
+        onDismissTasks,
+      });
+      const { rerender } = render(pagesFor(table, props()));
+      table.nextPhase();
+      rerender(pagesFor(table, props()));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      const tasksPage = screen.getByRole('dialog', { name: 'At the table' });
+      expect(tasksPage.querySelector('hgroup > p')?.textContent).toBe('Upkeep phase');
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      const drawnPage = screen.getByRole('dialog', { name: 'Encounter cards drawn' });
+      expect(
+        within(drawnPage).getByText('Crypt Chill for Roland Banks: discard pile'),
+      ).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(onDismissDrawn).toHaveBeenCalledOnce();
+      expect(onDismissTasks).toHaveBeenCalledOnce();
+    });
+
+    it('steps aside while the players pick a place on the map, and comes back if they call it off', () => {
+      const table = upkeepWithCryptChill();
+      const props = { drawn: cryptChillDrawn(table), skipped: rolandsUpkeep };
+      const { rerender } = render(pagesFor(table, props));
+      table.nextPhase();
+      rerender(pagesFor(table, props));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+      rerender(pagesFor(table, { ...props, picking: true }));
+      const whilePicking = screen.queryByRole('dialog');
+      rerender(pagesFor(table, props));
+
+      expect(whilePicking).toBeNull();
+      expect(screen.getByRole('dialog', { name: 'Encounter cards drawn' })).toBeTruthy();
+    });
+
+    it('shows the jobs alone, without pips, when nothing else happened', () => {
+      const table = upkeepWithCryptChill();
+
+      render(pagesFor(table, { skipped: rolandsUpkeep }));
+
+      expect(screen.getByRole('dialog', { name: 'At the table' })).toBeTruthy();
+      expect(screen.queryByRole('list', { name: /^Page/ })).toBeNull();
+    });
+
+    it.each([
+      {
+        effects: [
+          { kind: 'openingHand', investigatorId: roland, investigator: 'Roland Banks' },
+        ] as SkippedEffect[],
+        kicker: 'Setup',
+      },
+      {
+        effects: [
+          {
+            kind: 'deferred',
+            card: 'Crypt Chill',
+            investigator: 'Roland Banks',
+            command: { type: 'DrawCards', investigatorId: roland, amount: 1 },
+          },
+        ] as SkippedEffect[],
+        kicker: 'Do this by hand',
+      },
+    ])('names why the jobs are asked in their kicker: $kicker', ({ effects, kicker }) => {
+      const table = upkeepWithCryptChill();
+
+      render(pagesFor(table, { skipped: effects }));
+
+      const page = screen.getByRole('dialog', { name: 'At the table' });
+      expect(page.querySelector('hgroup > p')?.textContent).toBe(kicker);
+    });
+  });
+});

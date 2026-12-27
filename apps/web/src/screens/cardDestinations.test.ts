@@ -31,6 +31,7 @@ import {
   type Zone,
 } from '@arkham/engine';
 import {
+  splitByProfile,
   cardDestinations,
   destinationEffects,
   type CardDestination,
@@ -253,5 +254,34 @@ describe('destinationEffects', () => {
     },
   ])('puts dissonant_voices $destination.to with $effects.0.type', ({ destination, effects }) => {
     expect(destinationEffects(voices, destination)).toEqual(effects);
+  });
+});
+
+describe('splitByProfile', () => {
+  const beneathTheAct: CardDestination = { to: 'beneath', host: 'act', id: ritual };
+  const beneathTheAgenda: CardDestination = { to: 'beneath', host: 'agenda', id: midnight };
+  const nextToTheAct: CardDestination = { to: 'nextToDeck', deck: 'act' };
+  const nextToTheAgenda: CardDestination = { to: 'nextToDeck', deck: 'agenda' };
+  const places: CardDestination[] = [
+    { to: 'discard' },
+    { to: 'victoryDisplay' },
+    beneathTheAct,
+    beneathTheAgenda,
+    nextToTheAct,
+    nextToTheAgenda,
+  ];
+
+  it('keeps every place by the act or agenda for More places when the cards use none', () => {
+    expect(splitByProfile(places, new Set())).toEqual({
+      listed: [{ to: 'discard' }, { to: 'victoryDisplay' }],
+      more: [beneathTheAct, beneathTheAgenda, nextToTheAct, nextToTheAgenda],
+    });
+  });
+
+  it('lists the places by the act or agenda that the cards use', () => {
+    expect(splitByProfile(places, new Set(['nextToAgenda', 'beneathAct']))).toEqual({
+      listed: [{ to: 'discard' }, { to: 'victoryDisplay' }, beneathTheAct, nextToTheAgenda],
+      more: [beneathTheAgenda, nextToTheAct],
+    });
   });
 });

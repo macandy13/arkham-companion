@@ -768,6 +768,29 @@ describe('locations', () => {
     });
   });
 
+  describe('whether a location with victory is cleared', () => {
+    const attic = instanceId('attic');
+
+    it.each([
+      { case: 'no clues left', clues: 0, cleared: true },
+      { case: 'clues left', clues: 2, cleared: false },
+    ])('reads $cleared with $case', ({ clues, cleared }) => {
+      const { context, state } = newGame()
+        .withLocation(attic, blankLocation('attic', { victory: 1 }), { revealed: true, clues })
+        .start();
+
+      expect('cleared' in boardView(context, state).location(attic)).toBe(cleared);
+    });
+
+    it('reads a location without victory or vengeance as never cleared', () => {
+      const { context, state } = newGame()
+        .withLocation(attic, blankLocation('attic'), { revealed: true, clues: 0 })
+        .start();
+
+      expect(boardView(context, state).location(attic)).not.toHaveProperty('cleared');
+    });
+  });
+
   it.each([
     {
       printed: 'a fixed clue value',

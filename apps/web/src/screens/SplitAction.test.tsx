@@ -106,4 +106,31 @@ describe('SplitAction', () => {
     expect(afterScroll).not.toBeNull();
     expect(screen.queryByRole('list')).toBeNull();
   });
+
+  it('keeps the rarer ways behind its last line until that is tapped', () => {
+    const picked = vi.fn<(way: string) => void>();
+    render(
+      <SplitAction
+        icon="move"
+        caption="Move"
+        waysName="Move voices to…"
+        ways={[{ key: 'discard', name: 'Discard voices', onPick: () => picked('discard') }]}
+        more={{
+          name: 'More places…',
+          ways: [{ key: 'beneath', name: 'Beneath the act', onPick: () => picked('beneath') }],
+        }}
+        disabled={false}
+      />,
+    );
+
+    tap('Move voices to…');
+    const before = menuLines();
+    tap('More places…');
+    const after = menuLines();
+    tap('Beneath the act');
+
+    expect(before).toEqual(['Discard voices', 'More places…']);
+    expect(after).toEqual(['Discard voices', 'Beneath the act']);
+    expect(picked).toHaveBeenCalledWith('beneath');
+  });
 });

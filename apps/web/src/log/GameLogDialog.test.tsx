@@ -8,6 +8,7 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  writeNote,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import { GameLogDialog } from './GameLogDialog';
@@ -174,5 +175,58 @@ describe('GameLogDialog', () => {
     );
 
     expect(screen.queryByRole('button', { name: 'Go back here' })).toBeNull();
+  });
+
+  describe('the players’ own note', () => {
+    const logOf = (table: PlayTable) => ({
+      ctx: table.ctx,
+      state: table.state,
+      entries: table.entries,
+      stepTimes: new Map(),
+    });
+    const leoFoundTheRelic = writeNote('Leo found the relic');
+    const writing = (onWrite: () => void) => ({ busy: false, note: writeNote, onWrite });
+
+    it('writes the typed note and clears the line', () => {
+      const onWrite = vi.fn();
+      render(
+        <GameLogDialog
+          log={logOf(PlayTable.start(rolandsTurn))}
+          writing={writing(onWrite)}
+          onClose={() => {}}
+        />,
+      );
+      const line = screen.getByRole<HTMLInputElement>('textbox', {
+        name: 'Write a note in the game log',
+      });
+
+      fireEvent.change(line, { target: { value: 'Leo found the relic' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Write' }));
+
+      expect(onWrite).toHaveBeenCalledWith(leoFoundTheRelic);
+      expect(line.value).toBe('');
+    });
+
+    it('holds Write for blank words', () => {
+      render(
+        <GameLogDialog
+          log={logOf(PlayTable.start(rolandsTurn))}
+          writing={writing(() => {})}
+          onClose={() => {}}
+        />,
+      );
+
+      fireEvent.change(screen.getByRole('textbox', { name: 'Write a note in the game log' }), {
+        target: { value: '   ' },
+      });
+
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Write' }).disabled).toBe(true);
+    });
+
+    it('offers no line to write on without a way to write', () => {
+      render(<GameLogDialog log={logOf(PlayTable.start(rolandsTurn))} onClose={() => {}} />);
+
+      expect(screen.queryByRole('textbox')).toBeNull();
+    });
   });
 });

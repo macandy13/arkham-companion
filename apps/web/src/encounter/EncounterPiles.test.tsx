@@ -86,7 +86,7 @@ describe('EncounterPiles', () => {
     expect(discard).toHaveProperty('disabled', true);
   });
 
-  it('opens the discard pile on the page of the encounter deck, a row of its cards, top card first and chosen', () => {
+  it('opens the discard pile on the Discard pile tab of the encounter deck, a row of its cards, top card first and chosen', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -109,8 +109,8 @@ describe('EncounterPiles', () => {
       }),
     );
 
-    const dialog = within(screen.getByRole('dialog', { name: 'Discard pile (2)' }));
-    expect(dialog.getByText('Encounter deck')).toBeTruthy();
+    const dialog = within(screen.getByRole('dialog', { name: 'Encounter deck' }));
+    expect(dialog.getByRole('tab', { name: 'Discard pile · 2', selected: true })).toBeTruthy();
     const row = within(dialog.getByRole('list', { name: 'Discard pile' }));
     expect(row.getAllByRole('button').map((card) => card.getAttribute('aria-label'))).toEqual([
       'Rotting Remains',
@@ -295,7 +295,7 @@ describe('EncounterPiles', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('shuffles Rotting Remains and Swarm of Rats from the discard pile into the deck with Ancient Evils and closes the dialog', async () => {
+  it('shuffles Rotting Remains and Swarm of Rats from the discard pile into the deck with Ancient Evils, back on the Draw tab', async () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -334,7 +334,7 @@ describe('EncounterPiles', () => {
     expect(table.events).toContainEqual(
       expect.objectContaining({ type: 'DeckShuffled', zone: { kind: 'encounterDeck' } }),
     );
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('tab', { name: 'Draw', selected: true })).toBeTruthy();
   });
 
   it('puts a card from the discard pile into a threat area as one step', async () => {
@@ -492,10 +492,8 @@ describe('SecondEncounterPiles', () => {
     fireEvent.click(
       screen.getByRole('button', { name: '2 cards left in the Spectral encounter deck' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Search the deck' }));
-    const search = within(
-      screen.getByRole('dialog', { name: 'Searching the Spectral encounter deck (2)' }),
-    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Search · 2' }));
+    const search = within(screen.getByRole('dialog', { name: 'Spectral encounter deck' }));
     expect(
       within(search.getByRole('list', { name: 'Spectral encounter deck' }))
         .getAllByRole('button')
@@ -518,7 +516,7 @@ describe('SecondEncounterPiles', () => {
         name: 'Spectral discard pile, 1 card, Ghostly Presence on top',
       }),
     );
-    const dialog = within(screen.getByRole('dialog', { name: 'Spectral discard pile (1)' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Spectral encounter deck' }));
 
     fireEvent.click(dialog.getByRole('button', { name: 'Draw for Alder' }));
     await act(async () => {});
@@ -621,11 +619,20 @@ describe('ScenarioDeckPile', () => {
     expect(deckView(table).cards.map((card) => card.name)).toEqual(['Ruth Turner']);
   });
 
+  it('offers the Cultist deck only Draw and Search, as it has no discard pile', () => {
+    const dialog = openDeck(cultistDeckTable());
+
+    expect(dialog.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Draw',
+      'Search · 2',
+    ]);
+  });
+
   it('searches the Cultist deck top first and shuffles it when the search ends', async () => {
     const table = cultistDeckTable();
     const dialog = openDeck(table);
-    fireEvent.click(dialog.getByRole('button', { name: 'Search the deck' }));
-    const search = within(screen.getByRole('dialog', { name: 'Searching the Cultist deck (2)' }));
+    fireEvent.click(dialog.getByRole('tab', { name: 'Search · 2' }));
+    const search = within(screen.getByRole('dialog', { name: 'Cultist deck' }));
     expect(
       within(search.getByRole('list', { name: 'Cultist deck' }))
         .getAllByRole('button')
@@ -1013,8 +1020,8 @@ describe('HeaderPile', () => {
         </PlayingOn>,
       );
       fireEvent.click(screen.getByRole('button', { name: '2 cards left in the encounter deck' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Search the deck' }));
-      return within(screen.getByRole('dialog', { name: 'Searching the encounter deck (2)' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'Search · 2' }));
+      return within(screen.getByRole('dialog', { name: 'Encounter deck' }));
     };
 
     it('lays the deck out top first', () => {
@@ -1040,7 +1047,7 @@ describe('HeaderPile', () => {
       expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
     });
 
-    it('shuffles the deck to end the search, back on the deck view', async () => {
+    it('shuffles the deck to end the search, back on the Draw tab', async () => {
       const table = searchable();
       const dialog = searchDeck(table);
 
@@ -1048,7 +1055,7 @@ describe('HeaderPile', () => {
       await act(async () => {});
 
       expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
-      expect(screen.getByRole('button', { name: 'Search the deck' })).toBeTruthy();
+      expect(screen.getByRole('tab', { name: 'Draw', selected: true })).toBeTruthy();
     });
 
     it('shuffles the deck and hands Rotting Remains to onPutIntoPlay, to attach it from under Ancient Evils', async () => {
@@ -1063,7 +1070,7 @@ describe('HeaderPile', () => {
         </PlayingOn>,
       );
       fireEvent.click(screen.getByRole('button', { name: '2 cards left in the encounter deck' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Search the deck' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'Search · 2' }));
       fireEvent.click(screen.getByRole('button', { name: 'Rotting Remains' }));
       fireEvent.click(screen.getByRole('button', { name: 'Move Rotting Remains to…' }));
 
@@ -1073,6 +1080,27 @@ describe('HeaderPile', () => {
       expect(attaching).toEqual(['Rotting Remains']);
       expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
       expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('keeps the search open and the deck unshuffled when Ancient Evils is discarded from it', async () => {
+      const table = searchable();
+      const dialog = searchDeck(table);
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Discard Ancient Evils' }));
+      await act(async () => {});
+
+      expect(table.events.map((event) => event.type)).not.toContain('DeckShuffled');
+      expect(screen.getByRole('tab', { name: /^Search · /, selected: true })).toBeTruthy();
+    });
+
+    it('shuffles the deck when the players leave the search for the Discard pile tab', async () => {
+      const table = searchable();
+      const dialog = searchDeck(table);
+
+      fireEvent.click(dialog.getByRole('tab', { name: 'Discard pile · 0' }));
+      await act(async () => {});
+
+      expect(table.events.map((event) => event.type)).toContain('DeckShuffled');
     });
 
     it('shuffles the deck when the search is closed', async () => {
@@ -1122,5 +1150,6 @@ describe('HeaderPile', () => {
         cardId: instanceId('rotting_remains'),
       }),
     );
+    expect(table.events.map((event) => event.type)).not.toContain('DeckShuffled');
   });
 });

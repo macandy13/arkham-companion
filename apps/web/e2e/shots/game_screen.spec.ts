@@ -406,6 +406,21 @@ test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills u
   await expect(pills.getByRole('listitem', { name: 'Reminder: Smoke-filled' })).toBeVisible();
 });
 
+test('the Attic cleared of its clues, its Victory 1 pill turned brass with a check', async ({
+  page,
+  pictureOf,
+}) => {
+  const attic = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Attic' });
+  pictureOf(attic);
+  await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
+
+  await expect(
+    attic
+      .getByRole('list', { name: 'Abilities and reminders' })
+      .getByRole('img', { name: 'Victory 1, cleared' }),
+  ).toBeVisible();
+});
+
 test('Obscuring Fog attached to the Hallway, named on a strip tucked under the tile’s foot', async ({
   page,
   pictureOf,
@@ -547,28 +562,25 @@ test('the game log after two rounds, scrolled to the newest step under its round
   ).toBeVisible();
 });
 
-test("the upkeep's notice of what the game did, its cause and how to set it right", async ({
+test("the upkeep's first page, what the game did ticked with its cause and how to set it right", async ({
   page,
   pictureOf,
 }) => {
-  pictureOf(page.getByRole('status', { name: 'What the game did' }));
+  pictureOf(page.getByRole('dialog', { name: 'What the game did' }));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page
-    .getByRole('dialog', { name: 'At the table' })
-    .getByRole('button', { name: 'Done' })
-    .click();
 
-  const changes = page.getByRole('status', { name: 'What the game did' });
-  await expect(changes.getByRole('listitem')).toHaveText([
-    'Roland Banks gains 1 resource (upkeep phase)',
-  ]);
+  const changes = page.getByRole('dialog', { name: 'What the game did' });
+  await expect(changes.getByRole('list', { name: 'Page 1 of 2' })).toBeVisible();
+  await expect(
+    changes.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
+  ).toBeChecked();
 });
 
-test("the upkeep's jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8", async ({
+test("the upkeep's second page, the jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8", async ({
   page,
   pictureOf,
 }) => {
@@ -578,6 +590,10 @@ test("the upkeep's jobs at the table for Roland Banks: ready his cards, draw 1, 
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
+  await page
+    .getByRole('dialog', { name: 'What the game did' })
+    .getByRole('button', { name: 'Continue' })
+    .click();
 
   const roland = page
     .getByRole('dialog', { name: 'At the table' })
@@ -856,7 +872,7 @@ test("Frozen in Fear's details in Roland Banks' threat area, its text box blank 
   ).toBeVisible();
 });
 
-test("Frozen in Fear's details with its Move to menu open: the encounter deck, set aside, the victory display, out of the game, beneath the act or agenda", async ({
+test("Frozen in Fear's details with its Move to menu open: the encounter deck, set aside, the victory display, out of the game, then More places for the act or agenda", async ({
   page,
 }) => {
   await resumeImportedGame(
@@ -871,6 +887,7 @@ test("Frozen in Fear's details with its Move to menu open: the encounter deck, s
   await details.getByRole('button', { name: 'Move Frozen in Fear to…' }).click();
 
   await expect(details.getByRole('button', { name: 'Into the victory display' })).toBeVisible();
+  await expect(details.getByRole('button', { name: 'More places…' })).toBeVisible();
 });
 
 test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as Tough Crowd lies', async ({
@@ -888,6 +905,8 @@ test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as 
   await roland.getByRole('button', { name: 'Read Frozen in Fear' }).first().click();
   const details = page.getByRole('dialog', { name: 'Frozen in Fear' });
   await details.getByRole('button', { name: 'Move Frozen in Fear to…' }).click();
+  // No card of this game puts a card next to the agenda deck, so the menu keeps it behind More places.
+  await details.getByRole('button', { name: 'More places…' }).click();
 
   await details.getByRole('button', { name: 'Next to the agenda deck' }).click();
   // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
@@ -975,10 +994,10 @@ test(
 
     await page
       .getByRole('dialog', { name: 'Encounter deck' })
-      .getByRole('button', { name: 'Search the deck' })
+      .getByRole('tab', { name: /^Search · / })
       .click();
 
-    const search = page.getByRole('dialog', { name: /^Searching the encounter deck/ });
+    const search = page.getByRole('dialog', { name: 'Encounter deck' });
     await expect(search.getByRole('button', { name: 'Draw for Roland Banks' })).toBeVisible();
     await expect(search.getByRole('button', { name: 'Shuffle the deck' })).toBeVisible();
   },
