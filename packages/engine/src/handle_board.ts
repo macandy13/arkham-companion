@@ -17,6 +17,7 @@ import { isNonNegativeInteger } from '@arkham/util';
 import type {
   AddConnection,
   AddMap,
+  MoveLocationOnMap,
   PlaceEmptySpace,
   RemoveEmptySpace,
   PutLocationIntoPlay,
@@ -154,6 +155,22 @@ export function handlePutLocationIntoPlay(
     investigatorId: card.exploredBy,
   };
   return [...placed, ...revealed, ...moves, ended];
+}
+
+/**
+ * `MoveLocationOnMap`: a location on a map takes a free cell of that map, keeping all it holds,
+ * since only where the map draws it changes. A cell with empty space is no free cell: nothing can
+ * enter empty space, and moving a location is no new location entering play that covers it.
+ */
+export function handleMoveLocationOnMap(state: GameState, cmd: MoveLocationOnMap): Event[] {
+  const location = requireCard(state.cards, cmd.locationId);
+  if (location.zone.kind !== 'location')
+    throw new CommandRejected({ code: 'notALocation', cardId: location.id });
+  const { mapId } = location.zone;
+  validateGridCell(location.id, cmd.at);
+  if (locationAtCell(state, mapId, cmd.at) !== undefined || hasEmptySpace(state, mapId, cmd.at))
+    throw cellOccupied(mapId, cmd.at);
+  return [{ type: 'LayoutCellSet', mapId, cardId: location.id, at: cmd.at }];
 }
 
 function cellOccupied(mapId: MapId, { column, row }: GridCell): CommandRejected {

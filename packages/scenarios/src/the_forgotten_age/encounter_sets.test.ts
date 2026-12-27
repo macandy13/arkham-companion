@@ -607,6 +607,31 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Ill Omen', () => {
+    const canyon = instanceId('canyon');
+
+    it('places 1 doom on the canyon and 1 horror on bob alone when alice, its drawer, chooses the canyon', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withLocation(canyon, cardOf(FORGOTTEN_AGE_CODES.riverCanyon), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withInvestigator(bob, { locationId: canyon })
+          .withCard(instanceId('ill_omen'), cardOf(FORGOTTEN_AGE_CODES.illOmen), encounterDeck),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Ill Omen'));
+      table.answer(byName('Ill Omen'), 'River Canyon', { for: alice });
+      table.takeWounds(bob);
+
+      expect(table.state.cards[canyon]?.tokens.doom).toBe(1);
+      expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+        0, 1,
+      ]);
+    });
+  });
+
   describe('Overgrowth', () => {
     const overgrowth = instanceId('overgrowth');
     /** Alice, on her turn at the camp, drew Overgrowth and resolved it. */
