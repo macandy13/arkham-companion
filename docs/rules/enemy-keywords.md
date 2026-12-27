@@ -15,21 +15,22 @@ Card rulings: [Children of Blood](cards/children-of-blood.md) (Predator).
   - A failed attack against it hits no other investigator.
   - Investigators who become engaged mid-attack are added to its targets, and if it exhausts early its remaining attacks are skipped.
 - [Retaliate](https://arkhamdb.com/rules#Retaliate): when an investigator fails an attack (combat test) against it while it is ready, it attacks that investigator after the test's results. It doesn't exhaust, and engagement doesn't matter.
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of the ready retaliate enemy she failed to hit`](../../packages/engine/src/forced_attacks.test.ts#L97)
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals the attack and leaves the enemy ready`](../../packages/engine/src/forced_attacks.test.ts#L107)
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › first deals the failed attack to bob, who is engaged with the enemy, then attacks alice`](../../packages/engine/src/forced_attacks.test.ts#L160)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of the ready retaliate enemy she failed to hit`](../../packages/engine/src/forced_attacks.test.ts#L107)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals the attack and leaves the enemy ready`](../../packages/engine/src/forced_attacks.test.ts#L117)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › first deals the failed attack to bob, who is engaged with the enemy, then attacks alice`](../../packages/engine/src/forced_attacks.test.ts#L170)
 - [Alert](https://arkhamdb.com/rules#Alert): when an investigator fails an evade (evasion test) against it while it is ready, it attacks after the test's results. It doesn't exhaust, and engagement doesn't matter.
-  Test: [`packages/engine/src/forced_attacks.test.ts › alert › asks alice to resolve the attack of the alert enemy she failed to evade`](../../packages/engine/src/forced_attacks.test.ts#L215)
-  Test: [`packages/engine/src/forced_attacks.test.ts › alert › deals the attack, and the enemy stays ready and engaged with alice`](../../packages/engine/src/forced_attacks.test.ts#L225)
+  Test: [`packages/engine/src/forced_attacks.test.ts › alert › asks alice to resolve the attack of the alert enemy she failed to evade`](../../packages/engine/src/forced_attacks.test.ts#L216)
+  Test: [`packages/engine/src/forced_attacks.test.ts › alert › deals the attack, and the enemy stays ready and engaged with alice`](../../packages/engine/src/forced_attacks.test.ts#L226)
   - The [2026 Core rulebook](https://images-cdn.fantasyflightgames.com/filer_public/0e/d0/0ed09507-1705-47ed-a630-cd15885cabb0/ahc100_rulebook-web.pdf) (keyword glossary: "fails an evasion test targeting a ready enemy with the alert keyword") names "ready"; the older Rules Reference text leaves it out.
-    Test: [`packages/engine/src/forced_attacks.test.ts › alert › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L247)
+    Test: [`packages/engine/src/forced_attacks.test.ts › alert › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L254)
 - An exhausted enemy makes no keyword, attack-of-opportunity or enemy-phase attack (2026 Core rulebook: exhausted enemies "do not perform attacks of opportunity" and do not attack in the enemy phase; retaliate and alert name a ready enemy). Any of these attacks can be cancelled by a card ([Cancel](https://arkhamdb.com/rules#Cancel)).
   Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › does not ask when the engaged enemy is exhausted`](../../packages/engine/src/attacks_of_opportunity.test.ts#L348)
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L186)
-  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals nothing when the players cancel the attack`](../../packages/engine/src/forced_attacks.test.ts#L144)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L196)
+  Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals nothing when the players cancel the attack`](../../packages/engine/src/forced_attacks.test.ts#L154)
   - A card can lift this for retaliate: the Harbinger of Valusia (The Doom of Eztli) "can retaliate while exhausted" (`CardStats.retaliatesWhileExhausted`). Alert still needs it ready.
-    Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of an exhausted enemy that can retaliate while exhausted`](../../packages/engine/src/forced_attacks.test.ts#L194)
+    Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of an exhausted enemy that can retaliate while exhausted`](../../packages/engine/src/forced_attacks.test.ts#L204)
     Test: [`packages/scenarios/src/the_doom_of_eztli/cards.test.ts › Harbinger of Valusia › retaliates while exhausted when alice fails to attack it`](../../packages/scenarios/src/the_doom_of_eztli/cards.test.ts#L329)
+    Test: [`packages/engine/src/forced_attacks.test.ts › alert › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L254)
 - [Elusive](https://arkhamdb.com/rules#Elusive) (also on Core Set (2026) cards, e.g. Bat Horror): after it attacks or is attacked while ready, it disengages, moves to a connecting location (without investigators if possible) and exhausts.
   Test: [`packages/engine/src/elusive.test.ts › an elusive enemy after it attacks or is attacked › retreats after it attacks`](../../packages/engine/src/elusive.test.ts#L198)
   Test: [`packages/engine/src/elusive.test.ts › RetreatEnemy › moves to the connecting location without investigators, disengaged and exhausted`](../../packages/engine/src/elusive.test.ts#L43)
