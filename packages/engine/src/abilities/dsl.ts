@@ -2047,6 +2047,15 @@ export function vengeancePoints(): Quantity {
 }
 
 /**
+ * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
+ * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
+ * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.
+ */
+export function actDecksInPlay(): Quantity {
+  return { kind: 'actDecks' };
+}
+
+/**
  * The fight or evade of the enemy `of` names, modifiers included, for a test's difficulty: "test
  * [willpower] (X), where X is that enemy's fight value" is a test of 0 with
  * `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` (Shadowed).
@@ -2470,6 +2479,15 @@ export function putLocationIntoPlay(
       to: location,
     })),
   ];
+}
+
+/**
+ * "For the remainder of the game, Black Cave and Town Hall are connected to one another": an edge
+ * between the only copies of `one` and `other`, stored on map `mapId` (`AddConnection`), for two
+ * locations no printed symbol connects.
+ */
+export function connectedToOneAnother(mapId: MapId, one: CardCode, other: CardCode): AbilityEffect {
+  return { type: 'AddConnection', mapId, from: onlyCopy(one), to: onlyCopy(other) };
 }
 
 /**

@@ -174,6 +174,15 @@ export const test = base.extend<
 
 export { expect };
 
+/**
+ * Why a shot is photographed on the tablet only (`test.skip(isMobile, SAME_ON_A_PHONE)`): its
+ * subject uses no phone layout of its own, so the phone picture would show the same components
+ * at a smaller size, and the phone run cost E2E time without catching anything the tablet
+ * picture misses. Card dialogs share the phone's bottom sheet, which a few shots still picture. The skip
+ * also leaves these specs out of the PR preview's phone spotlight, which then shows the tablet.
+ */
+export const SAME_ON_A_PHONE = 'Shows no phone layout of its own; the tablet picture covers it.';
+
 /** A box on the screen, in CSS pixels, as `page.screenshot`'s `clip` takes it. */
 interface Box {
   readonly x: number;

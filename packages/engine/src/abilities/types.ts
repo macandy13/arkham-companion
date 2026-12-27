@@ -883,6 +883,8 @@ export type TokenX =
  *   difficulty for each vengeance point in the victory display" (Curse of Yig).
  * - `enemyValue`: the fight or evade of each enemy `of` names, with its modifiers
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
+ * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
+ *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
@@ -890,7 +892,8 @@ export type Quantity =
   | { kind: 'groupClues'; location?: CardCode }
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
-  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard };
+  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
+  | { kind: 'actDecks' };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):
