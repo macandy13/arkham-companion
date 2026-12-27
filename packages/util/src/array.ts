@@ -237,17 +237,6 @@ export function combinations<T>(items: readonly T[], count: number): T[][] {
   );
 }
 
-/**
- * Every group of `items`, from none to all of them, each in the items' order: the empty group
- * first, then each new item added to every group before it. `2^n` groups, so meant for short lists.
- */
-export function subsets<T>(items: readonly T[]): T[][] {
-  return items.reduce<T[][]>(
-    (groups, item) => [...groups, ...groups.map((group) => [...group, item])],
-    [[]],
-  );
-}
-
 /** `value` as a list: itself when it is one, else a list of just it ("a zone or several zones"). */
 export function asArray<T>(value: T | readonly T[]): readonly T[] {
   return isList(value) ? value : [value];

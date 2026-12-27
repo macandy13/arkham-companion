@@ -457,19 +457,28 @@ describe('MoveHunters order', () => {
     });
     /**
      * The trailing hunter at a is 2 from alice at b (through p) and 2 from bob at c (through q).
-     * Both Ghouls at g, next to alice, step to h1 on their way g - h1 - h2 - c to bob. While
-     * either is still at g, alice is nearest to a Ghoul; once both are at h1, alice and bob are
+     * Both Ghouls at g, next to alice, take their first step on the only short way to bob. While
+     * either is still at g, alice is nearest to a Ghoul; once both have stepped, alice and bob are
      * both 2 away, and the trailing hunter would ask whom it hunts.
      */
-    const { context, state } = places('a', 'p', 'q', 'b', 'c', 'g', 'h1', 'h2')
+    const { context, state } = places(
+      'a',
+      'p',
+      'q',
+      'b',
+      'c',
+      'g',
+      'ghouls_first_step',
+      'ghouls_second_step',
+    )
       .withConnection(instanceId('a'), instanceId('p'))
       .withConnection(instanceId('p'), instanceId('b'))
       .withConnection(instanceId('a'), instanceId('q'))
       .withConnection(instanceId('q'), instanceId('c'))
       .withConnection(instanceId('g'), instanceId('b'))
-      .withConnection(instanceId('g'), instanceId('h1'))
-      .withConnection(instanceId('h1'), instanceId('h2'))
-      .withConnection(instanceId('h2'), instanceId('c'))
+      .withConnection(instanceId('g'), instanceId('ghouls_first_step'))
+      .withConnection(instanceId('ghouls_first_step'), instanceId('ghouls_second_step'))
+      .withConnection(instanceId('ghouls_second_step'), instanceId('c'))
       .withInvestigator(alice, { locationId: instanceId('b') })
       .withInvestigator(bob, { locationId: instanceId('c') })
       .withCard(ghoulTrailer, trailingHunter, at('a'))
@@ -481,6 +490,21 @@ describe('MoveHunters order', () => {
 
     expect(after.pending.map((decision) => decision.id)).toEqual(['hunterOrder']);
     expect(zoneOf(after, ghoulTrailer)).toEqual(at('a'));
+  });
+
+  it('asks for the order of more than six hunters without comparing them', () => {
+    const hunterNames = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+    /** Seven plain hunters at a, all heading for the empty b on their way to alice at c. */
+    const { context, state } = hunterNames
+      .reduce(
+        (game, name) => game.withCard(instanceId(`hunter_${name}`), hunterGhoul, at('a')),
+        line('a', 'b', 'c').withInvestigator(alice, { locationId: instanceId('c') }),
+      )
+      .start();
+
+    const after = stateAfter(context, state, moveHunters);
+
+    expect(after.pending.map((decision) => decision.id)).toEqual(['hunterOrder']);
   });
 
   it('rejects another hunter move while the order question is open', () => {

@@ -1,4 +1,4 @@
-import { deepEqual, subsets } from '@arkham/util';
+import { deepEqual, nonEmptySubsets } from '@arkham/util';
 import type { EngineContext } from './cards';
 import { cardHasKeyword } from './card_keywords';
 import type { MoveEnemy, MoveHunters } from './commands';
@@ -107,7 +107,7 @@ const MAX_COMPARED_HUNTERS = 6;
  */
 function orderMatters(ctx: EngineContext, state: GameState, movers: readonly Mover[]): boolean {
   if (movers.length > MAX_COMPARED_HUNTERS) return true;
-  return subsets(movers).some((moved) => {
+  return [[], ...nonEmptySubsets(movers)].some((moved) => {
     const after = replay(
       moved.flatMap(({ events }) => events),
       state,
