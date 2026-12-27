@@ -680,6 +680,54 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Snakescourge', () => {
+    const snakescourge = instanceId('snakescourge');
+    const nextCard = instanceId('next_card');
+    /**
+     * Alice, poisoned or not, draws Snakescourge; below it lie a Pit Viper for a surge and another
+     * card so the deck isn't empty.
+     */
+    const aliceDraws = (poisoned: boolean) => {
+      let game = aliceAndBobAtCamp()
+        .withCard(snakescourge, cardOf(FORGOTTEN_AGE_CODES.snakescourge), encounterDeck)
+        .withCard(nextCard, cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+        .withCard(instanceId('deck_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+        .withTurnOf(alice);
+      if (poisoned)
+        game = game.withCard(
+          instanceId('alices_poison'),
+          cardOf(FORGOTTEN_AGE_CODES.poisoned),
+          threatAreaOf(alice),
+        );
+      const table = PlayTable.start(game);
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Snakescourge'));
+      return table;
+    };
+
+    it.each([
+      { who: 'a poisoned alice', poisoned: true, surges: true },
+      { who: 'alice, not poisoned', poisoned: false, surges: false },
+    ])('goes to the threat area of $who, surging: $surges', ({ poisoned, surges }) => {
+      const table = aliceDraws(poisoned);
+
+      expect(table.state.cards[snakescourge]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.state.cards[nextCard]?.zone.kind !== 'encounterDeck').toBe(surges);
+    });
+
+    it('is discarded as the round ends', () => {
+      const table = aliceDraws(false);
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+
+      table.nextPhase();
+      table.nextPhase();
+
+      expect(table.state.cards[snakescourge]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
   describe('Deep Dark', () => {
     const ruins = instanceId('ruins');
     const firstDark = instanceId('first_deep_dark');
