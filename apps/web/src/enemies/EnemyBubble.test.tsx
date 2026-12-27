@@ -4,12 +4,14 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { EMPTY_TABLE_PROFILE } from '@arkham/carddata';
 import {
   blankEnemy,
+  cardCode,
   blankLocation,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
 } from '@arkham/engine';
+import { CardTextsContext } from '../catalog/cardTexts';
 import { TableProfileContext } from '../catalog/table_profile';
 import { initI18n } from '../i18n';
 import { PlayingOn } from '../state/gameActions.test_support';
@@ -43,7 +45,13 @@ describe('EnemyBubble', () => {
             tokens: { enemy: new Set(cluesOnEnemies ? ['clue'] : []), location: new Set() },
           }}
         >
-          <EnemyBubble enemy={fanatic} tokens={{}} anchor={document.body} onClose={() => {}} />
+          <EnemyBubble
+            enemy={fanatic}
+            code={cardCode('fanatic')}
+            tokens={{}}
+            anchor={document.body}
+            onClose={() => {}}
+          />
         </TableProfileContext>
       </PlayingOn>,
     );
@@ -60,5 +68,40 @@ describe('EnemyBubble', () => {
 
     expect(screen.queryByRole('region', { name: 'Clues' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Add a clue' })).toBeDefined();
+  });
+
+  /** The bubble of a serpent in the study whose own card text is `text`. */
+  const renderSerpent = (text: string) => {
+    const study = instanceId('study');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(investigatorId('alder'), { locationId: study })
+        .withCard(instanceId('serpent'), blankEnemy('serpent'), {
+          kind: 'atLocation',
+          locationId: study,
+        }),
+    );
+    const [serpent] = table.board.enemiesAt(study);
+    if (!serpent) throw new Error('no serpent on the map');
+    render(
+      <PlayingOn table={table}>
+        <CardTextsContext value={(code) => (code === cardCode('serpent') ? { text } : undefined)}>
+          <EnemyBubble
+            enemy={serpent}
+            code={cardCode('serpent')}
+            tokens={{}}
+            anchor={document.body}
+            onClose={() => {}}
+          />
+        </CardTextsContext>
+      </PlayingOn>,
+    );
+  };
+
+  it('counts resources from none where the enemy’s own text places them on it', () => {
+    renderSerpent('<b>Forced</b> - After serpent is evaded: Place 1 resource on it.');
+
+    expect(screen.getByRole('region', { name: 'Resources' })).toBeDefined();
   });
 });
