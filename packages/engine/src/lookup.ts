@@ -9,7 +9,14 @@ import {
   type EngineContext,
   type Trait,
 } from './cards';
-import { cardName, instanceId, type CardCode, type CardName, type InstanceId } from './ids';
+import {
+  cardName,
+  instanceId,
+  type CardCode,
+  type CardMark,
+  type CardName,
+  type InstanceId,
+} from './ids';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
 import { zoneKey, type ScenarioDeck, type Zone } from './zone';
@@ -237,6 +244,8 @@ export function theOnlyCopy(state: GameState, code: CardCode): InstanceId | unde
  */
 export interface CardFilter {
   code?: CardCode;
+  /** Only cards the players are to remember as `marked` (`MarkCard`): "each of 'Ichtaca's prey'". */
+  marked?: CardMark;
   name?: string | readonly string[];
   trait?: Trait;
   withoutTrait?: Trait;
@@ -299,6 +308,18 @@ export function traitsOf(
  * for nothing but its code.
  */
 export function matchesCard(
+  ctx: EngineContext,
+  state: GameState,
+  card: CardInstance,
+  filter: CardFilter,
+): boolean {
+  const { marked, ...rest } = filter;
+  if (marked !== undefined && card.flags[marked] !== true) return false;
+  return matchesPrint(ctx, state, card, rest);
+}
+
+/** Whether `card` is printed as `filter` says, read with what blanks it. */
+function matchesPrint(
   ctx: EngineContext,
   state: GameState,
   card: CardInstance,

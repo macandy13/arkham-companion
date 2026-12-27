@@ -30,6 +30,8 @@ import {
   stateAfter,
 } from '@arkham/engine/test/utils';
 import {
+  ICHTACAS_DESTINATION,
+  ICHTACAS_PREY,
   THREADS_OF_FATE_MAP,
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
@@ -955,6 +957,66 @@ describe('Threads of Fate act 2 Elite versions', () => {
         kind: 'attachedTo',
         hostId: instanceId(`${elite}#1`),
       });
+    },
+  );
+});
+
+describe("Threads of Fate: Ichtaca's prey and destinations", () => {
+  const maria = instanceId(`${codes.conspiratorMariaDeSilva}#1`);
+  const strangeRelicsAdvanced = () =>
+    advanceActs(
+      startedWithActs([codes.strangeRelicsConspirator], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      2,
+      3,
+    );
+
+  it("remembers the Elite Maria DeSilva as Ichtaca's prey as Strange Relics (conspirator) advances", () => {
+    const advanced = strangeRelicsAdvanced();
+
+    expect(advanced.cards[maria]?.flags[ICHTACAS_PREY]).toBe(true);
+  });
+
+  it('completes Ichtaca’s act deck once Maria, the only prey, is defeated, letting the game go on', () => {
+    const advanced = strangeRelicsAdvanced();
+
+    const defeated = execute(ctx, advanced, { type: 'DefeatEnemy', enemyId: maria }).state;
+
+    expect(codesIn(defeated, { kind: 'actDeck', number: 3 })).toEqual([]);
+    expect(defeated.meta.ended).toBeUndefined();
+  });
+
+  it.each<{
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    places: string;
+    destinations: CardCode[];
+  }>([
+    {
+      act: 'The Cave of Darkness (tunnels)',
+      code: codes.theCaveOfDarknessTunnels,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.letHerGo' },
+      places: 'the Town Hall',
+      destinations: [codes.townHall],
+    },
+    {
+      act: 'Strange Relics (destinations)',
+      code: codes.strangeRelicsDestinations,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+      places: 'Downtown and Rivertown',
+      destinations: [arkham.downtownFirstBank, arkham.rivertown],
+    },
+  ])(
+    "remembers $places as Ichtaca's destinations as $act advances",
+    ({ code, choices, destinations }) => {
+      const advanced = advanceActs(startedWithActs([code], choices), 2, 3);
+
+      const marked = Object.values(advanced.cards)
+        .filter((card) => card.flags[ICHTACAS_DESTINATION] === true)
+        .map((card) => card.code);
+      expect(marked).toEqual(destinations);
     },
   );
 });

@@ -5,6 +5,7 @@ import type { AbilityCommand } from './abilities';
 import type { ActionPaidFor, DeckNumber, PlayerCardCommand, StageDeck } from './commands';
 import type {
   CardCode,
+  CardMark,
   CounterName,
   DecisionId,
   InstanceId,
@@ -110,6 +111,7 @@ export type Event =
   | EnemyEvaded
   | EnemyDefeated
   | ExhaustChanged
+  | CardMarked
   | PhaseChanged
   | PhaseStepsChanged
   | RoundEnded
@@ -894,6 +896,13 @@ export interface EnemyDefeated {
    * enemy] is defeated" ability.
    */
   locationId: InstanceId;
+}
+
+/** The players are to remember `mark` about a card (`MarkCard`). */
+export interface CardMarked {
+  type: 'CardMarked';
+  cardId: InstanceId;
+  mark: CardMark;
 }
 
 /** A card was exhausted or readied. Produced by `ExhaustCard` and `ReadyCard`. */
