@@ -168,36 +168,36 @@ export function checkRun(
 ): RunResult {
   const first = playRun(run, options);
   if (first.finding) return first;
-  const second = replayedSteps(run, first.steps);
-  const at = firstDifference(first.log, second, isDeepStrictEqual);
   const failed = (check: CheckId, message: string): RunResult => ({
     ...first,
     end: 'finding',
     finding: { check, step: first.steps.length, message, boardBefore: setUpTable(run).formatted() },
   });
-  if (at !== undefined)
-    return failed(
-      'determinism',
-      `the second play of the run logs another event at ${at}: ${JSON.stringify(second[at])} instead of ${JSON.stringify(first.log[at])}`,
-    );
+  const replayed = replayDifference(first);
+  if (replayed !== undefined) return failed('determinism', replayed);
   const resumed = resumeDifference(first);
   return resumed === undefined ? first : failed('resume', resumed);
 }
 
 /**
- * The log of `steps` played again on a fresh table of `run`, without the bot and the step checks:
- * the bot only picks the steps, and the first play checked each one, so this is what proves the
- * engine logs the same game for the same steps, at a fraction of a second play's cost. A step the
- * replay refuses ends it, so the logs differ from there.
+ * Plays the steps of `played` again on a fresh table of its run, without the bot and the step
+ * checks, and returns how its log differs from the first play's, or `undefined`. The bot only
+ * picks the steps and the first play checked each one, so this is what proves the engine logs the
+ * same game for the same steps, at a fraction of a second play's cost.
  */
-function replayedSteps(run: Run, steps: readonly Step[]): readonly LoggedEvent[] {
+function replayDifference({ run, steps, log }: RunResult): string | undefined {
   const table = setUpTable(run);
-  try {
-    steps.forEach((step) => playStep(table, step));
-  } catch (error) {
-    if (!(error instanceof CommandRejected || error instanceof TableError)) throw error;
+  for (const [index, step] of steps.entries()) {
+    try {
+      playStep(table, step);
+    } catch (error) {
+      return `played again on a fresh table, the game refused step ${index} (${describeStep(step)}) it played the first time: ${error instanceof Error ? error.message : String(error)}`;
+    }
   }
-  return table.entries;
+  const at = firstDifference(log, table.entries, isDeepStrictEqual);
+  return at === undefined
+    ? undefined
+    : `played again on a fresh table, the run logs another event at ${at}: ${JSON.stringify(table.entries[at])} instead of ${JSON.stringify(log[at])}`;
 }
 
 /**
