@@ -919,7 +919,8 @@ export type TokenMoveAmount =
  * The one command for tokens changing holder by a card's effect: "place 1 doom on the current
  * agenda" (from the pool), "remove all doom from it" (to the pool), "move all doom from each
  * [[Cultist]] enemy to the current agenda", "move all damage on that enemy to Mother", "take
- * control of 1 of the clues on Constance Dumaine". Moves as many as `from` holds, and none from
+ * control of 1 of the clues on Constance Dumaine", and the flip of a token to its other side
+ * ("flip 1 of the clues on it to its doom side", `as`). Moves as many as `from` holds, and none from
  * or to a card out of play or an investigator out of the scenario, since a card effect does as
  * much as it can (Rules Reference, "Effects"). Damage moves only onto a card with health and
  * horror only onto one with sanity (FAQ, October 2024); no damage, dealt or moved, lands on an
@@ -939,6 +940,12 @@ export interface MoveTokens {
   amount: TokenMoveAmount;
   from: TokenHolder;
   to: TokenHolder;
+  /**
+   * The kind the tokens become as they land, for a flip: "flip 1 of the clues on Ancient Hall to
+   * its doom side" moves a clue from the location to the same location `as` doom. Without it they
+   * stay `token`.
+   */
+  as?: TokenKind;
 }
 /** The two decks of stage cards a scenario advances through (`Advance`). */
 export type StageDeck = 'agenda' | 'act';

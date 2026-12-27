@@ -744,11 +744,12 @@ export type AbilityCondition =
    */
   | { kind: 'campaignMode' }
   /**
-   * The test that opened the window (`succeeded`) succeeded by at least `min` ("by 2 or more").
-   * It counts only with a margin the players confirm, which the test then asks for
+   * The test that opened the window (`succeeded`, or `tested` with a pass) succeeded by at least
+   * `min` ("by 2 or more", Margaret Liu) and at most `max` ("do not succeed by at least 2", Grand
+   * Chamber). It counts only with a margin the players confirm, which the test then asks for
    * (`passMarginMatters`).
    */
-  | { kind: 'margin'; min: number }
+  | { kind: 'margin'; min?: number; max?: number }
   /**
    * The test that opened the window (`tested`) revealed at least one of `tokens` ("after you
    * reveal a [skull], [cultist], [tablet] or [auto_fail] symbol", Bathroom). Holds only for

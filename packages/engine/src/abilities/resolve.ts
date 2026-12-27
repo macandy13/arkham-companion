@@ -343,7 +343,11 @@ export function conditionHolds(
     case 'phase':
       return state.meta.phase === condition.phase;
     case 'margin':
-      return opened?.margin !== undefined && opened.margin >= condition.min;
+      return (
+        opened?.margin !== undefined &&
+        opened.margin >= (condition.min ?? 0) &&
+        opened.margin <= (condition.max ?? Number.POSITIVE_INFINITY)
+      );
     case 'revealedToken':
       return opened?.revealed?.some((token) => condition.tokens.includes(token)) ?? false;
     case 'turn': {

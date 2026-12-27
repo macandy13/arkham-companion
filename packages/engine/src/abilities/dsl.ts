@@ -264,6 +264,27 @@ export function afterSucceedingHere(
   };
 }
 
+/**
+ * "When you investigate [this location] and do not succeed by at least N: before resolving any
+ * other effects from this skill test, …" (Grand Chamber): the investigate test of the card
+ * failed, or passed by less than `by`, at ST.6 before its results (`tested`). Two abilities, one
+ * per outcome; the pass one asks how much the test passed by (`passMarginMatters`). Written
+ * `...whenInvestigatedWithoutSucceedingBy(2, flipCluesToDoom(self(), 1))`.
+ */
+export function whenInvestigatedWithoutSucceedingBy(
+  by: number,
+  ...effects: AbilityEffect[]
+): Ability[] {
+  return [
+    { window: { on: 'tested', action: 'investigate', outcome: 'fail' }, effects },
+    {
+      window: { on: 'tested', action: 'investigate', outcome: 'pass' },
+      condition: { kind: 'margin', max: by - 1 },
+      effects,
+    },
+  ];
+}
+
 /** A forced ability "after you discover clues at [this location]", written `afterDiscoveringClues(placeDoomOnSelf(1))`. */
 export function afterDiscoveringClues(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'cluesDiscovered' }, effects };
@@ -1348,6 +1369,15 @@ export function placeResourcesOn(card: InstanceId, amount: number): MoveTokens;
 export function placeResourcesOn(card: RelativeCard, amount: number): AbilityEffect;
 export function placeResourcesOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
   return tokenMove('resource', amount, 'pool', { card });
+}
+
+/**
+ * "Flip 1 of the clues on Ancient Hall to its doom side": `amount` clues on `card` turn into
+ * doom on the same card (`MoveTokens` `as`), as many as it holds, written
+ * `flipCluesToDoom(self(), 1)`.
+ */
+export function flipCluesToDoom(card: RelativeCard, amount: number): AbilityEffect {
+  return { ...tokenMove('clue', amount, { card }, { card }), as: 'doom' };
 }
 
 /** "Place N doom on the current agenda": doom from the token pool (`MoveTokens`). */

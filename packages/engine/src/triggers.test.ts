@@ -147,6 +147,9 @@ import {
   type Zone,
   placeCluesOn,
   moveTokens,
+  flipCluesToDoom,
+  whenInvestigatedWithoutSucceedingBy,
+  type SkillTestResult,
 } from './index';
 import { agendaThresholdDecision } from './doom';
 import { requireInvestigator } from './investigators';
@@ -978,6 +981,54 @@ describe('trigger bus', () => {
         expect(boardView(context, asked).decisions[0]?.asksMargin).toEqual(asks);
       },
     );
+  });
+
+  describe('abilities when an investigation does not succeed by enough', () => {
+    const vault = instanceId('vault');
+    /**
+     * "Forced – When you investigate the vault and do not succeed by at least 2: Before resolving
+     * any other effects from this skill test, flip 1 of the clues on the vault to its doom side."
+     */
+    const vaultCard = blankLocation('vault', {
+      abilities: [...whenInvestigatedWithoutSucceedingBy(2, flipCluesToDoom(self(), 1))],
+    });
+    /** Alice in the vault, which holds 2 clues, on her turn. */
+    const aliceInTheVault = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(vault, vaultCard, { revealed: true, clues: 2 })
+          .withInvestigator(alice, { locationId: vault })
+          .withTurnOf(alice),
+      );
+
+    it.each([
+      { result: 'fail', vaultClues: 1, vaultDoom: 1, aliceClues: 0 },
+      { result: { succeededBy: 0 }, vaultClues: 0, vaultDoom: 1, aliceClues: 1 },
+      { result: { succeededBy: 1 }, vaultClues: 0, vaultDoom: 1, aliceClues: 1 },
+      { result: { succeededBy: 2 }, vaultClues: 1, vaultDoom: 0, aliceClues: 1 },
+    ] satisfies { result: SkillTestResult; [key: string]: unknown }[])(
+      'leaves $vaultClues clues and $vaultDoom doom on the vault when alice investigates it: $result',
+      ({ result, vaultClues, vaultDoom, aliceClues }) => {
+        const table = aliceInTheVault();
+
+        table.investigate(alice, { result });
+
+        const tokensOnVault = table.state.cards[vault]?.tokens;
+        expect({ clue: tokensOnVault?.clue ?? 0, doom: tokensOnVault?.doom ?? 0 }).toEqual({
+          clue: vaultClues,
+          doom: vaultDoom,
+        });
+        expect(tokensOf(table.state, alice).clue).toBe(aliceClues);
+      },
+    );
+
+    it("asks alice's investigation of the vault for the margin it passed by", () => {
+      const table = aliceInTheVault();
+
+      table.investigate(alice, { result: 'open' });
+
+      expect(table.board.decisions[0]?.asksMargin).toEqual(['pass']);
+    });
   });
 
   describe('abilities after an engagement or a clue discovery', () => {

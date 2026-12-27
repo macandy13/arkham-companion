@@ -5,7 +5,14 @@ import type { CardMoved, Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
 import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
-import type { ChaosToken, Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
+import type {
+  CardInstance,
+  ChaosToken,
+  Decision,
+  GameState,
+  SkillTestOutcome,
+  TestedAction,
+} from '../state';
 import type { Zone } from '../zone';
 import { type ListenerScope, type WindowEvent, isEndingPhase } from './types';
 
@@ -274,7 +281,7 @@ export function windowsOpenedBy(
       return openFor(ctx, state, discovered, 'self');
     }
     case 'SkillTestResolved': {
-      const { action, subject, outcome, investigatorId, revealed } = event;
+      const { action, subject, outcome, investigatorId, revealed, margin } = event;
       const succeeded = outcome === 'pass' ? succeededWindows(ctx, state, event) : [];
       if (subject === undefined) return succeeded;
       const self = [subject, ...cardsInZone(state, { kind: 'attachedTo', hostId: subject })];
@@ -282,7 +289,14 @@ export function windowsOpenedBy(
         openFor(
           ctx,
           state,
-          { window, subjectId: subject, investigatorId, self, ...(revealed && { revealed }) },
+          {
+            window,
+            subjectId: subject,
+            investigatorId,
+            self,
+            ...(revealed && { revealed }),
+            ...(margin === undefined ? {} : { margin }),
+          },
           'self',
         ),
       );
@@ -440,10 +454,11 @@ function testLocation(
 }
 
 /**
- * Whether how much the skill test `decision` passes by matters to a card at its location: one
- * there has a `succeeded` ability with a `margin` condition (Margaret Liu's "by 2 or more"), so
- * the answer says the margin (`DecisionView.asksMargin`), as a threshold counts only with a
- * margin the players confirm.
+ * Whether how much the skill test `decision` passes by matters to a card: one at its location has
+ * a `succeeded` ability with a `margin` condition (Margaret Liu's "by 2 or more"), or the card
+ * tested or one attached to it has a passed `tested` one (Grand Chamber's "do not succeed by at
+ * least 2"). The answer then says the margin (`DecisionView.asksMargin`), as a threshold counts
+ * only with a margin the players confirm.
  */
 export function passMarginMatters(
   ctx: EngineContext,
@@ -452,11 +467,30 @@ export function passMarginMatters(
 ): boolean {
   if (decision.decider.kind !== 'investigator') return false;
   const where = testLocation(state, decision.subject, decision.decider.investigatorId);
-  if (where === undefined) return false;
-  return cardsWhoseLocationIs(state, where).some((card) =>
-    (cardStats(ctx.cards, card.code).abilities ?? []).some(
-      (ability) => ability.window.on === 'succeeded' && ability.condition?.kind === 'margin',
-    ),
+  const here = where === undefined ? [] : cardsWhoseLocationIs(state, where);
+  const tested =
+    decision.subject === undefined
+      ? []
+      : [
+          decision.subject,
+          ...cardsInZone(state, { kind: 'attachedTo', hostId: decision.subject }),
+        ].flatMap((id) => state.cards[id] ?? []);
+  return (
+    here.some((card) => hasMarginAbility(ctx, card, 'succeeded')) ||
+    tested.some((card) => hasMarginAbility(ctx, card, 'tested'))
+  );
+}
+
+function hasMarginAbility(
+  ctx: EngineContext,
+  card: CardInstance,
+  on: 'succeeded' | 'tested',
+): boolean {
+  return (cardStats(ctx.cards, card.code).abilities ?? []).some(
+    ({ window, condition }) =>
+      window.on === on &&
+      (window.on !== 'tested' || window.outcome === 'pass') &&
+      condition?.kind === 'margin',
   );
 }
 

@@ -8,7 +8,17 @@ import {
   exploreAction,
   explorationDeck,
   move,
+  atEndOfRound,
+  eachInvestigator,
+  flipCluesToDoom,
+  ifValue,
+  leadDecides,
+  loseResources,
   perInvestigator,
+  self,
+  thereAre,
+  tokensOn,
+  whenInvestigatedWithoutSucceedingBy,
   placeDoomOnSelf,
   resignAction,
   resolutionId,
@@ -75,6 +85,17 @@ export const BURIAL_PIT_DECISION = decisionId('theDoomOfEztli.burialPit');
 
 const burialPitKey = 'scenario.theDoomOfEztli.burialPit';
 
+/** Id of the question Ancient Hall asks at the end of the round: flip a clue, or pay to cancel. */
+export const ANCIENT_HALL_DECISION = decisionId('theDoomOfEztli.ancientHall');
+
+const ancientHallKey = 'scenario.theDoomOfEztli.ancientHall';
+
+/** The investigators at Ancient Hall who can pay the 3 resources that cancel its flip. */
+const ancientHallPayers = eachInvestigator({
+  at: self(),
+  holding: { token: 'resource', min: 3 },
+});
+
 const sets = DOOM_OF_EZTLI_SETS;
 const codes = DOOM_OF_EZTLI_CODES;
 const build = setBuilders(sets.eztli);
@@ -120,7 +141,7 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * 1's chalk check (without chalk the players move the act to the victory display), act 2's
  * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
  * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
- * abilities but Burial Pit's, Underground Ruins counting as in the victory display for vengeance while an enemy is
+ * abilities but Burial Pit's, Ancient Hall's and Grand Chamber's, Underground Ruins counting as in the victory display for vengeance while an enemy is
  * there (the players add its vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
@@ -183,6 +204,27 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 'square',
     connectsTo: ['circle', 'star', 'diamond'],
+    // "Any investigator at Ancient Hall may spend 3 resources to cancel this effect": who pays is
+    // the group's choice, and the lead decides for it (Rules Reference, "Choices").
+    abilities: [
+      ifValue(
+        tokensOn(self(), 'clue'),
+        { min: 1 },
+        atEndOfRound(
+          leadDecides(ANCIENT_HALL_DECISION, `${ancientHallKey}.prompt`, [
+            { id: 'flip', label: `${ancientHallKey}.flip`, effects: [flipCluesToDoom(self(), 1)] },
+            {
+              id: 'cancel',
+              label: `${ancientHallKey}.cancel`,
+              when: thereAre(ancientHallPayers, { min: 1 }),
+              effects: [
+                loseResources(3, { ref: 'pick', among: ancientHallPayers, chooser: 'lead' }),
+              ],
+            },
+          ]),
+        ),
+      ),
+    ],
   }),
   build.location({
     code: codes.grandChamber,
@@ -194,6 +236,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'star',
     connectsTo: ['circle', 'square', 'triangle'],
+    abilities: [...whenInvestigatedWithoutSucceedingBy(2, flipCluesToDoom(self(), 1))],
   }),
   build.location({
     code: codes.burialPit,

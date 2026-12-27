@@ -45,6 +45,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The Harbinger of Valusia's resources and vanishing are done by hand.
 - [ ] Ancestral Fear (peril: nobody else may help) asks its drawer alone: 1 doom on their location and the card to the discard pile, or the card to the victory display; then it surges.
 - [ ] Burial Pit, put into play by exploring, asks its explorer once they stand in it: draw 2 encounter cards, draw 1 and place 1 doom on it, or place 2 doom on it.
+- [ ] Ancient Hall, at the end of each round while it has clues, flips 1 of them to doom; when an investigator there holds 3 resources, the lead is asked first whether one of them pays the 3 to cancel it.
+- [ ] Grand Chamber, investigated and failed or passed by less than 2, flips 1 of its clues to doom before the investigation discovers one; a pass asks for its margin.
 - [ ] Underground Ruins counts for vengeance while an enemy is there: add it to Yig's Fury by hand.
 
 **The end**
