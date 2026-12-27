@@ -873,6 +873,91 @@ describe('Threads of Fate act 2 reverse sides', () => {
   });
 });
 
+describe('Threads of Fate act 2 Elite versions', () => {
+  /** An act 2 of act deck `deck` (the first when left out) whose back is a Bystander's Elite. */
+  type SwitchingAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2 | 3;
+    bystander: CardCode;
+    elite: CardCode;
+    location: CardCode;
+  };
+
+  it.each<SwitchingAct>([
+    {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      bystander: codes.harlanEarnstone,
+      elite: codes.cursedHarlanEarnstone,
+      location: arkham.easttown,
+    },
+    {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      bystander: codes.henryDeveau,
+      elite: codes.conspiratorHenryDeveau,
+      location: codes.velmasDiner,
+    },
+    {
+      act: 'Strange Relics (conspirator)',
+      code: codes.strangeRelicsConspirator,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+      deck: 3,
+      bystander: codes.mariaDeSilva,
+      elite: codes.conspiratorMariaDeSilva,
+      location: codes.curiositieShoppe,
+    },
+  ])(
+    'spawns the Elite in place of the Bystander, which leaves the game, as $act advances',
+    ({ code, choices, deck, bystander, elite, location }) => {
+      const game = advanceActs(startedWithActs([code], choices), 1, deck);
+
+      const advanced = advanceActs(game, 1, deck);
+
+      expect(advanced.cards[instanceId(`${elite}#1`)]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: instanceId(`${location}#1`),
+      });
+      expect(advanced.cards[instanceId(`${bystander}#1`)]?.zone).toEqual({ kind: 'outOfGame' });
+    },
+  );
+
+  it.each<Omit<SwitchingAct, 'bystander' | 'location'> & { asset: CardCode }>([
+    {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      elite: codes.cursedHarlanEarnstone,
+      asset: codes.relicOfAges,
+    },
+    {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      elite: codes.conspiratorHenryDeveau,
+      asset: codes.alejandroVela,
+    },
+  ])(
+    'attaches its story asset to the Elite as $act advances',
+    ({ code, choices, deck, elite, asset }) => {
+      const game = advanceActs(startedWithActs([code], choices), 1, deck);
+
+      const advanced = advanceActs(game, 1, deck);
+
+      expect(advanced.cards[instanceId(`${asset}#1`)]?.zone).toEqual({
+        kind: 'attachedTo',
+        hostId: instanceId(`${elite}#1`),
+      });
+    },
+  );
+});
+
 /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
 function completeDeck(game: GameState, number?: 2 | 3): GameState {
   const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;

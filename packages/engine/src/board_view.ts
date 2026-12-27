@@ -147,7 +147,7 @@ import {
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
 import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
-import { clearedLocations, isCleared, victoryPoints } from './victory';
+import { clearedLocations, isCleared, vengeancePoints, victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import { assetLimits, type AssetLimits } from './assets';
 import type {
@@ -801,6 +801,8 @@ export interface EncounterCardView {
   /** The picture of its front (`CardStats.imageSrc`), when the card data has one. */
   image?: CardImagePath;
   victory?: number;
+  /** Its printed "Vengeance X" (The Forgotten Age), 0 included (`CardStats.vengeance`). */
+  vengeance?: number;
 }
 
 /**
@@ -1396,6 +1398,16 @@ export class BoardView {
    */
   get victoryPoints(): number {
     return victoryPoints(this.ctx, this.state);
+  }
+
+  /**
+   * The vengeance points the players have gathered so far (`vengeancePoints`): the cards in the
+   * victory display and the cleared locations that print vengeance, which join it as the scenario
+   * ends, as `victoryPoints` counts victory. It is what the resolution adds to Yig's Fury; the
+   * skull token and Curse of Yig count only the display itself during play (`vengeanceInDisplay`).
+   */
+  get vengeancePoints(): number {
+    return vengeancePoints(this.ctx, this.state);
   }
 
   /** The encounter card being resolved, if a revelation waits for the players (`ResolvingCardView`). */
@@ -2461,7 +2473,7 @@ function queuedPlacementOf(
 }
 
 function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCardView {
-  const { name, typeCode, traits, imageSrc, victory } = cardStats(ctx.cards, card.code);
+  const { name, typeCode, traits, imageSrc, victory, vengeance } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     code: card.code,
@@ -2470,6 +2482,7 @@ function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCar
     traits,
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(victory === undefined ? {} : { victory }),
+    ...(vengeance === undefined ? {} : { vengeance }),
   };
 }
 

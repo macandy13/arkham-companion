@@ -867,6 +867,114 @@ describe('HeaderPile', () => {
     expect(parlor.querySelector('data')?.value).toBe('1');
   });
 
+  it('shows the vengeance in the victory display on a second disc', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withCard(instanceId('pit_viper'), blankEnemy('Pit Viper', { vengeance: 1 }), {
+          kind: 'victoryDisplay',
+        })
+        .withCard(instanceId('ichtaca'), blankEnemy('Ichtaca', { victory: 1, vengeance: 2 }), {
+          kind: 'victoryDisplay',
+        }),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    const pile = screen.getByRole('button', {
+      name: 'Victory display, 1 victory point, 3 vengeance points',
+    });
+    expect(pile.querySelector<HTMLDataElement>('data[data-part="vengeance"]')?.value).toBe('3');
+  });
+
+  it('opens the victory display on its 2 vengeance points, the cleared ruin’s included and listed', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withLocation(instanceId('ruins'), blankLocation('Overgrown Ruins', { vengeance: 1 }), {
+          revealed: true,
+          clues: 0,
+        })
+        .withCard(instanceId('pit_viper'), blankEnemy('Pit Viper', { vengeance: 1 }), {
+          kind: 'victoryDisplay',
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Victory display, 0 victory points, 2 vengeance points' }),
+    );
+
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Victory display: 0 victory points, 2 vengeance points' }),
+    );
+    const cleared = within(dialog.getByRole('region', { name: 'Locations without clues' }));
+    expect(
+      cleared.getByText(
+        'The skull token and Curse of Yig count their vengeance only once they are there.',
+      ),
+    ).toBeTruthy();
+    const ruins = cleared.getByRole('listitem');
+    expect(ruins.textContent).toMatch(/^Overgrown Ruins/);
+    expect(ruins.querySelector('data')?.value).toBe('1');
+  });
+
+  it('opens the victory display while only a cleared Throne Room gives it vengeance', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withLocation(instanceId('throne_room'), blankLocation('Throne Room', { vengeance: 1 }), {
+          revealed: true,
+          clues: 0,
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Victory display, 0 victory points, 1 vengeance point' }),
+    );
+
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Victory display: 0 victory points, 1 vengeance point' }),
+    );
+    expect(dialog.getByRole('region', { name: 'Locations without clues' })).toBeTruthy();
+  });
+
+  it('shows the card tapped in the victory display with its vengeance points', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withCard(instanceId('pit_viper'), blankEnemy('Pit Viper', { vengeance: 1 }), {
+          kind: 'victoryDisplay',
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Victory display, 0 victory points, 1 vengeance point' }),
+    );
+    const dialog = within(screen.getByRole('dialog'));
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Pit Viper' }));
+
+    expect(dialog.getByText('1 vengeance point')).toHaveProperty('value', '1');
+  });
+
   it('opens the victory display while only a location without clues earns its points', () => {
     const table = PlayTable.start(
       newGame()

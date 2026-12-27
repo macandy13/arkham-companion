@@ -28,9 +28,10 @@ export const TileLevelContext = createContext<TileLevel>('middle');
  * middle one; a tile drawn at least `nearFrom` wide rises to the near level (on a phone's small
  * map area rarely: its location mode prints the text), and only one narrower than `middleBelow`
  * returns to the middle one. Each band between two widths keeps the level the tile had, so a zoom
- * that stops near an edge doesn't flicker between two levels.
+ * that stops near an edge doesn't flicker between two levels. The map's fit grows a tile up to
+ * `nearFrom` at most (`MapBoard`'s `MAX_FIT`).
  */
-const TILE_LEVEL_WIDTH = {
+export const TILE_LEVEL_WIDTH = {
   farBelow: 130,
   middleFrom: 150,
   middleBelow: 320,
@@ -82,8 +83,12 @@ export function useTileLevel(
   return { level, measure };
 }
 
-/** How wide a tile of the drawing `svg`, `drawingWidth` units wide, is drawn on the screen. */
+/**
+ * How wide a tile of the drawing `svg`, `drawingWidth` units wide, is drawn on the screen, to a
+ * hundredth of a pixel: the fit stops a tile at exactly `nearFrom`, and a browser zoom can measure
+ * that as 359.999, which would drop the fitted map to the middle level.
+ */
 function drawnTileWidth(svg: SVGSVGElement | null, drawingWidth: number): number {
   if (!svg || drawingWidth <= 0) return 0;
-  return (svg.getBoundingClientRect().width / drawingWidth) * TILE.width;
+  return Math.round((svg.getBoundingClientRect().width / drawingWidth) * TILE.width * 100) / 100;
 }
