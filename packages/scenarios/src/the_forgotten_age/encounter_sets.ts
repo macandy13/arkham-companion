@@ -1,5 +1,7 @@
 import {
   aLocation,
+  afterYouExploreSuccessfully,
+  ifValue,
   attachTo,
   cardCode,
   damageAsset,
@@ -75,6 +77,7 @@ export const FORGOTTEN_AGE_CODES = {
   templeOfTheFang: cardCode('04074'),
   overgrownRuins: cardCode('04075'),
   overgrowth: cardCode('04076'),
+  voiceOfTheJungle: cardCode('04077'),
   pitViper: cardCode('04078'),
   snakeBite: cardCode('04080'),
   lostInTheWilds: cardCode('04081'),
@@ -223,15 +226,20 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     restrictions: [{ cannot: 'explore', of: 'host' }],
   }),
   build.treachery({
-    code: '04077',
+    code: codes.voiceOfTheJungle,
     name: 'Voice of the Jungle',
     traits: ['Power'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "At the end of your turn, if you did not successfully explore this turn: Take 1 horror." A
+    // successful exploration leaves 1 resource on the card; the turn's end deals the horror only
+    // without one, then clears them, so the table sees that the turn's exploration counted.
+    abilities: [
+      whenRevealed(putIntoThreatArea()),
+      afterYouExploreSuccessfully(placeResourcesOnSelf(1)),
+      ifValue(tokensOn(self(), 'resource'), { max: 0 }, atEndOfTurn(takeHorror(1))),
+      atEndOfTurn(removeResourcesFromSelf('all')),
+    ],
+    actions: [{ effects: [skillTest('willpower', 3, { onPass: [discardSelf()] })] }],
   }),
   build.enemy({
     code: codes.pitViper,

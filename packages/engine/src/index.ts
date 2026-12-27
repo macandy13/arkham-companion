@@ -183,6 +183,7 @@ export {
   shuffleSelfIntoEncounterDeck,
   afterDiscoveringClues,
   afterSuccessfulExploration,
+  afterYouExploreSuccessfully,
   afterAttacking,
   afterEvaded,
   afterEvadingSuccessfully,

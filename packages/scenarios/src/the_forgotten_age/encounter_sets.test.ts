@@ -632,6 +632,63 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Voice of the Jungle', () => {
+    const voice = instanceId('voice_of_the_jungle');
+    /** Alice on her turn at the camp, Voice of the Jungle in her threat area holding `marks`. */
+    const aliceHeldBy = (marks: number) =>
+      PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(voice, cardOf(FORGOTTEN_AGE_CODES.voiceOfTheJungle), threatAreaOf(alice), {
+            tokens: marks === 0 ? {} : { resource: marks },
+          })
+          .withTurnOf(alice),
+      );
+
+    it('goes to alice’s threat area when she draws it', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          voice,
+          cardOf(FORGOTTEN_AGE_CODES.voiceOfTheJungle),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Voice of the Jungle'));
+
+      expect(table.state.cards[voice]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it('gives alice 1 horror as she ends a turn in which she did not explore', () => {
+      const table = aliceHeldBy(0);
+
+      table.endTurn(alice);
+      table.takeWounds(alice);
+
+      expect(tokensOf(table.state, alice).horror).toBe(1);
+    });
+
+    it('spares alice the horror after a successful exploration marked it, and clears the mark', () => {
+      const table = aliceHeldBy(1);
+
+      table.endTurn(alice);
+
+      expect(tokensOf(table.state, alice).horror).toBe(0);
+      expect(table.state.cards[voice]?.tokens).toEqual({});
+    });
+
+    it('is discarded when alice passes its willpower test', () => {
+      const table = aliceHeldBy(0);
+
+      table.useCardAction(alice, byName('Voice of the Jungle'));
+      table.resolveTest('pass');
+
+      expect(table.state.cards[voice]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
   describe('Overgrowth', () => {
     const overgrowth = instanceId('overgrowth');
     /** Alice, on her turn at the camp, drew Overgrowth and resolved it. */
