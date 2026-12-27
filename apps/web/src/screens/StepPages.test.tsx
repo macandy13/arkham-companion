@@ -463,6 +463,28 @@ describe('StepPages', () => {
         'Discard down to your hand size of 8 cards',
       ]);
     });
+
+    it('asks for the discard to hand size once Roland drew, even for players who see no resource line', () => {
+      const table = rolandBeforeTheUpkeep();
+      const { rerender } = render(pagesFor(table, { reliance: 'auto' }));
+      table.nextPhase();
+      rerender(pagesFor(table, { reliance: 'auto', skipped: rolandsDraw, onAnswer: () => {} }));
+
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Upkeep phase' })).getByRole('button', {
+          name: 'Done',
+        }),
+      );
+      const [drawnAnswer] = table.board.decisions[0]!.options;
+      table.answerOnly(drawnAnswer!);
+      rerender(pagesFor(table, { reliance: 'auto' }));
+
+      expect(
+        within(screen.getByRole('dialog', { name: 'Upkeep phase' }))
+          .getAllByRole('checkbox')
+          .map((row) => row.closest('label')?.textContent),
+      ).toEqual(['Discard down to your hand size of 8 cards']);
+    });
   });
 
   describe('with a card drawn and a job at the table in the same step', () => {

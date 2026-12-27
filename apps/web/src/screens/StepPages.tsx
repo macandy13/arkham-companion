@@ -144,10 +144,13 @@ export function StepPages({
       ? { ...effect, part: 'draw' as const }
       : effect,
   );
+  // Known by the step that answers the upkeep's Done, not by its resource lines alone, as players
+  // relying on the helpers to do it all see no such line and still discard to hand size.
+  const [handSizeAt, setHandSizeAt] = useState<number>();
   const gained =
     board.confirmsUpkeepDraws &&
     skipped.length === 0 &&
-    changes?.lines.some((line) => line.step === 'drawAndGain') === true;
+    (handSizeAt === told || changes?.lines.some((line) => line.step === 'drawAndGain') === true);
   const handSizes: SkippedEffect[] = board.investigators
     .filter((investigator) => investigator.status === 'active')
     .map((investigator) => ({
@@ -163,7 +166,9 @@ export function StepPages({
         ...(onlyUpkeep
           ? [{ kind: 'upkeep', ...(changes && { changes }), effects: upkeepEffects } as const]
           : []),
-        ...(changes && gained ? [{ kind: 'upkeep', changes, effects: handSizes } as const] : []),
+        ...(gained
+          ? [{ kind: 'upkeep', ...(changes && { changes }), effects: handSizes } as const]
+          : []),
         ...(changes && !onlyUpkeep && !gained ? [{ kind: 'changes', changes } as const] : []),
         // The drawn cards last: Put into play on one plays a step of its own, which replaces this
         // step's notices, so a page after it would be lost unread.
@@ -193,6 +198,7 @@ export function StepPages({
     // as the question before the answer lands, and the dialog would ask it again meanwhile.
     if (skippedNow.length > 0 && onAnswer === undefined) onDismissTasks();
     setTurned({ told, page: 0 });
+    setHandSizeAt(onAnswer === undefined ? undefined : told + 1);
     onAnswer?.();
   };
   const closeNow = useRef(done);
