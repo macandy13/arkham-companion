@@ -1,4 +1,29 @@
 {
-  "head": "65c674f23b9e0994c5eae94a8c3666eee341b001",
-  "behaviours": []
+  "head": "6bbe8856ec06713f52ba0f0e1c1ad38ad465af93",
+  "behaviours": [
+    {
+      "texts": [
+        "{{card}}: you must decide",
+        "Each investigator loses 2 resources",
+        "Each investigator takes 1 damage",
+        "Each investigator chooses and discards an asset they control"
+      ],
+      "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
+      "tablet": {
+        "before": "before-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-15.png",
+        "after": "after-spotlight-b3b126661566acec5415-d010b665d3ebf6ab85c7-0-15.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_explore.spec.ts › explore in his turn for one of his actions",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_explore.spec.ts_explore-in-his-turn-for-one-of-his-actions.png",
+        "after": "after-golden-flow-picture_play_explore.spec.ts_explore-in-his-turn-for-one-of-his-actions.png"
+      },
+      "phone": {}
+    }
+  ]
 }
