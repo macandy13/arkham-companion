@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  blankLocation,
+  explore,
+  mapId,
+  newGame,
+  placeLocation,
+  setAside,
   boardView,
   PlayTable,
   campaign,
@@ -29,6 +35,7 @@ import {
 } from '@arkham/engine';
 import {
   answer,
+  cardIn,
   codesIn,
   daisyMember,
   makeCampaignLog,
@@ -395,5 +402,42 @@ describe('Turn Back Time resolutions', () => {
       'MarkInsane',
       'EndCampaign',
     ]);
+  });
+});
+
+describe('Turn Back Time’s Chamber of Time', () => {
+  const alice = investigatorId('alice');
+  const camp = instanceId('camp');
+  const chamberOfTime = instanceId('chamber_of_time');
+  const relicOfAges = instanceId('relic_of_ages');
+
+  it('takes the set-aside Relic of Ages (Repossess the Past) as alice puts it into play by exploring', () => {
+    const { context, state } = newGame()
+      .withLocation(camp, blankLocation('camp', { symbol: 'star', connectsTo: ['hourglass'] }), {
+        revealed: true,
+      })
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withCard(
+        relicOfAges,
+        cardIn(turnBackTimeCards, TURN_BACK_TIME_CODES.relicOfAgesRepossessThePast),
+        setAside,
+      )
+      .withCard(
+        chamberOfTime,
+        cardIn(turnBackTimeCards, TURN_BACK_TIME_CODES.chamberOfTime),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      explore(alice, explorationDeck),
+      placeLocation(chamberOfTime, mapId('main'), { column: 1, row: 0 }),
+    );
+
+    expect(after.cards[relicOfAges]?.zone).toEqual({ kind: 'attachedTo', hostId: chamberOfTime });
+    expect(after.cards[chamberOfTime]?.tokens.doom).toBe(1);
   });
 });
