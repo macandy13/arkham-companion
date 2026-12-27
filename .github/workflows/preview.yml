@@ -13,6 +13,17 @@ name: PR preview
 on:
   pull_request:
     types: [opened, reopened, synchronize, closed]
+    # Only PRs that wait for the owner (the merge gate's OWNER_PATHS, packages/merge_gate/src/gate.ts,
+    # whose test holds this list to it; GitHub reads only a PR's first 300 changed files here):
+    # every other PR merges on the session's verdict, and nobody reads its review aids.
+    paths:
+      - 'apps/web/e2e/__screenshots__/**'
+      - '.github/**'
+      - '.claude/**'
+      - 'packages/merge_gate/**'
+      - 'packages/pr_facts/src/owner_review.ts'
+      - 'CLAUDE.md'
+      - 'REVIEW.md'
 
 permissions:
   contents: write

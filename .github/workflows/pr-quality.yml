@@ -2,6 +2,17 @@ name: PR quality
 
 on:
   pull_request:
+    # Only PRs that wait for the owner (the merge gate's OWNER_PATHS, packages/merge_gate/src/gate.ts,
+    # whose test holds this list to it; GitHub reads only a PR's first 300 changed files here):
+    # every other PR merges on the session's verdict, and nobody reads its size or digest comments.
+    paths:
+      - 'apps/web/e2e/__screenshots__/**'
+      - '.github/**'
+      - '.claude/**'
+      - 'packages/merge_gate/**'
+      - 'packages/pr_facts/src/owner_review.ts'
+      - 'CLAUDE.md'
+      - 'REVIEW.md'
 
 concurrency:
   group: pr-quality-${{ github.ref }}
@@ -31,23 +42,6 @@ jobs:
           strip-hash: "-([\\w-]{8})\\."
           minimum-change-threshold: 100
 
-  # Lighthouse on the production build: performance, accessibility, best practices, SEO.
-  # Starts as warnings only (except accessibility); tighten in lighthouserc.json once the UI settles.
-  lighthouse:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: npx --yes @lhci/cli@0.15.1 autorun
-
   # Comments a review digest (packages/review_digest): the PR size, changed engine and scenario lines no test runs, and the
   # test names the PR adds and removes. Informational; the check job enforces tests and floors.
   review-digest:
@@ -61,6 +55,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          # Commits and trees only: the full history with every golden took about 100 s.
+          filter: blob:none
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:

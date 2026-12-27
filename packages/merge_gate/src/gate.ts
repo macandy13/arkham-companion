@@ -90,9 +90,11 @@ export type GateOutcome =
 /**
  * Changes the owner always sees: screenshot goldens, and everything that decides what this gate
  * lets through (the workflows, the gate's own code, the session setup and the review rules the
- * verdict stands for), so the gate can't be loosened without them.
+ * verdict stands for), so the gate can't be loosened without them. The `paths` of `preview.yml`,
+ * `review-tour.yml` and `pr-quality.yml` list the same prefixes, so only these PRs get the review
+ * aids (`gate.test.ts` holds them to this list).
  */
-const OWNER_PATHS: readonly { readonly prefix: string; readonly what: string }[] = [
+export const OWNER_PATHS: readonly { readonly prefix: string; readonly what: string }[] = [
   { prefix: GOLDENS_DIR, what: 'changes a screenshot golden' },
   { prefix: '.github/', what: 'changes the GitHub automation' },
   { prefix: 'packages/merge_gate/', what: 'changes the merge gate' },
