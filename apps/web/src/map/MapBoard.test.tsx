@@ -125,7 +125,7 @@ describe('MapBoard', () => {
     expect(within(tile('attic')).getByText('Unrevealed')).toBeTruthy();
   });
 
-  it('lets the fitted drawing of a lone location grow to twice its drawn size, which the stylesheet shrinks to the area', () => {
+  it('sizes the drawing of a lone location at twice its user units, the largest its fit grows', () => {
     const table = PlayTable.start(
       newGame()
         .withMap(mapId('main'), { name: 'Study alone' })
