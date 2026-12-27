@@ -401,6 +401,10 @@ function resolveQueuedStep(
       const commands = resolveEffect(ctx, state, step.effect, step.opened).flatMap((command) =>
         withResolvableOptions(resolution, command),
       );
+      // An effect deferred to resolve after the ones before it (`OnChosen` naming one card) is
+      // queued in order, so each reads the state the one before it left.
+      if (commands.some((command) => command.type === 'ResolveEffect'))
+        return commands.map(followUpStep);
       const [command, ...more] = commands;
       if (command && more.length === 0) {
         spend(budget);

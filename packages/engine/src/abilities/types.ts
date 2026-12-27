@@ -863,13 +863,16 @@ export type TokenX =
  *   the game keeps none ("X is the current depth level", The Depths of Yoth).
  * - `vengeance`: the vengeance points in the victory display (`vengeanceInDisplay`): "+1
  *   difficulty for each vengeance point in the victory display" (Curse of Yig).
+ * - `enemyValue`: the fight or evade of each enemy `of` names, with its modifiers
+ *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
   | { kind: 'groupClues'; location?: CardCode }
   | { kind: 'counter'; name: CounterName }
-  | { kind: 'vengeance' };
+  | { kind: 'vengeance' }
+  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):
