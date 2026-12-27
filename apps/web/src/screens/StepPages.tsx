@@ -68,6 +68,7 @@ export function StepPages({
   toldElsewhere = false,
   picking = false,
   closesAfter,
+  onAnswer,
 }: {
   board: BoardView;
   /** The game's log, whose last steps tell the changes; none for a game without one. */
@@ -108,6 +109,11 @@ export function StepPages({
    * (`Settings.pagesClose`); none waits for Done. Jobs and cards drawn always wait.
    */
   closesAfter?: number;
+  /**
+   * The open question the pages answer as they close: the upkeep draw's (`isUpkeepDraw`), whose
+   * answer gives the resources, so the players' Done on the upkeep's jobs says they drew.
+   */
+  onAnswer?: () => void;
 }) {
   const { t } = useTranslation();
   const [{ changes, skipped, drawn }, clearTold, told] = useToldStep(
@@ -145,6 +151,7 @@ export function StepPages({
     if (drawnNow.length > 0) onDismissDrawn();
     if (skippedNow.length > 0) onDismissTasks();
     setTurned({ told, page: 0 });
+    onAnswer?.();
   };
   const closeNow = useRef(done);
   useEffect(() => {

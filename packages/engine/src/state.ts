@@ -331,7 +331,12 @@ export type PhaseStep =
   | { id: 'enemiesAttack'; attacks?: DueAttack[] }
   | { id: 'resetActions' }
   | { id: 'readyExhausted' }
-  | { id: 'drawAndGain' }
+  /**
+   * Where the players confirm upkeep draws (`GameMeta.confirmsUpkeepDraws`), `drawn` once the
+   * investigators drew and `asked` once the step asked them so (`upkeepDrawDecision`); the
+   * resources follow when the answer goes on with it.
+   */
+  | { id: 'drawAndGain'; drawn?: true; asked?: true }
   | { id: 'endRound' };
 
 /**
@@ -744,6 +749,12 @@ export interface GameMeta {
    * `SetupOptions.readsReverseSides`.
    */
   readsReverseSides?: true;
+  /**
+   * The players say they have drawn in the upkeep before the game gives the resources
+   * (`upkeepDrawDecision`), as each investigator draws, then gains (Rules Reference 4.4); set by
+   * `ScenarioStarted` from `SetupOptions.confirmsUpkeepDraws`.
+   */
+  confirmsUpkeepDraws?: true;
   /**
    * Set by `ScenarioEnded`, with or without a resolution. Kept apart from
    * `resolution` because a scenario in which every investigator was

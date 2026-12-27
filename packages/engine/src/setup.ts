@@ -588,6 +588,13 @@ interface SeatedSetupOptions {
    * as engine and scenario tests and the play tester expect.
    */
   readsReverseSides?: true;
+  /**
+   * The players say they have drawn in the upkeep before the game gives the resources
+   * (`upkeepDrawDecision`): the app's games do, as a card drawn there can matter before the
+   * resource comes. Left out, the step draws and gains at once, as engine and scenario tests and
+   * the play tester expect.
+   */
+  confirmsUpkeepDraws?: true;
 }
 
 /** A standalone scenario: the players pick the difficulty, and the bag is the scenario's for it. */
@@ -734,6 +741,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
     ...(options.readsReverseSides && { readsReverseSides: true }),
+    ...(options.confirmsUpkeepDraws && { confirmsUpkeepDraws: true }),
     ...(draft.campaignChaosTokens.length > 0 && { campaignChaosTokens: draft.campaignChaosTokens }),
     ...(draft.campaignChaosTokensRemoved.length > 0 && {
       campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,

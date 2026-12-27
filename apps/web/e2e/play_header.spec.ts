@@ -120,7 +120,11 @@ test(
   { tag: '@flow' },
   async ({ page }) => {
     await test.step('Resume the game on Roland Banks’ first turn, the house open', async () => {
-      await resumeImportedGame(page, 'Two rounds', houseOpenedExport('Two rounds'));
+      await resumeImportedGame(
+        page,
+        'Two rounds',
+        houseOpenedExport('Two rounds', { confirmsUpkeepDraws: true }),
+      );
       await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Investigation');
     });
@@ -133,15 +137,18 @@ test(
       }
     });
 
-    await test.step('The upkeep tells it gave Roland Banks 1 resource and asks him to draw 1 card', async () => {
+    await test.step('The upkeep asks Roland Banks to draw 1 card, and gives him 1 resource only once he did', async () => {
       const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
-      await expect(
-        upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
-      ).toBeChecked();
-      await expect(upkeep).toContainText('Not right? Undo, or adjust it by hand.');
       await expect(upkeep).toContainText('Draw 1 card');
+      await expect(upkeep.getByRole('checkbox', { name: /gains 1 resource/ })).toHaveCount(0);
       await upkeep.getByRole('button', { name: 'Done' }).click();
       await expect(upkeep).toBeHidden();
+      const gained = page.getByRole('dialog', { name: 'What the game did' });
+      await expect(
+        gained.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
+      ).toBeChecked();
+      await gained.getByRole('button', { name: 'Done' }).click();
+      await expect(gained).toBeHidden();
     });
 
     await test.step('Start round 2: its doom is told before Dissonant Voices, drawn for Roland Banks, who resolves it', async () => {
@@ -186,6 +193,10 @@ test(
     await test.step('Round 3 begins once the upkeep is done at the table', async () => {
       await page
         .getByRole('dialog', { name: 'Upkeep phase' })
+        .getByRole('button', { name: 'Done' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'What the game did' })
         .getByRole('button', { name: 'Done' })
         .click();
       await page.getByRole('button', { name: 'Next' }).click();

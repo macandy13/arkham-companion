@@ -141,6 +141,8 @@ export interface ScenarioStarted {
   campaign?: CampaignLog;
   /** Sets `GameMeta.readsReverseSides`. */
   readsReverseSides?: true;
+  /** Sets `GameMeta.confirmsUpkeepDraws`. */
+  confirmsUpkeepDraws?: true;
 }
 
 /** A zone (usually the encounter deck) was shuffled using the state's RNG. */

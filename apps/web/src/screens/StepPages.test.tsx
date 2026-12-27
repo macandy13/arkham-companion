@@ -44,6 +44,7 @@ const pagesFor = (
     held = false,
     picking = false,
     closesAfter = undefined as number | undefined,
+    onAnswer = undefined as (() => void) | undefined,
   } = {},
 ) => (
   <PlayingOn table={table}>
@@ -68,6 +69,7 @@ const pagesFor = (
       toldElsewhere={toldElsewhere}
       picking={picking}
       closesAfter={closesAfter}
+      {...(onAnswer && { onAnswer })}
     />
   </PlayingOn>
 );
@@ -457,6 +459,34 @@ describe('StepPages', () => {
         ),
       ).toHaveProperty('checked', true);
       expect(screen.queryByRole('list', { name: /^Page/ })).toBeNull();
+    });
+
+    it('says the investigators drew with Done, then tells the resources the answer gave on a page of their own', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withUpkeepDrawsConfirmed()
+          .withTurnOf(roland),
+      );
+      table.endTurn(byName('Roland Banks'));
+      table.nextPhase();
+      const onAnswer = vi.fn();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { skipped: rolandsUpkeep, onAnswer }));
+
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Upkeep phase' })).getByRole('button', {
+          name: 'Done',
+        }),
+      );
+      table.answerOnly(table.board.decisions[0]!.options[0]!);
+      rerender(pagesFor(table));
+
+      expect(onAnswer).toHaveBeenCalledOnce();
+      expect(doneRows()).toContain('Roland Banks gains 1 resource (upkeep phase)');
     });
 
     it('turns to the next page with Continue, then closes on Done and clears each notice', () => {

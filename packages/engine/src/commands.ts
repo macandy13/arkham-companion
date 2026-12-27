@@ -232,6 +232,8 @@ export interface StartScenario {
   counters?: readonly ScenarioCounter[];
   /** Whether the players read each reverse side before the deck goes on (`SetupOptions.readsReverseSides`). */
   readsReverseSides?: true;
+  /** Whether the players confirm the upkeep draw before they gain (`SetupOptions.confirmsUpkeepDraws`). */
+  confirmsUpkeepDraws?: true;
 }
 
 /** Manual correction by the players ("assistant, not referee"). */

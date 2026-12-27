@@ -1,6 +1,7 @@
 import { placeDoomOnAgenda } from './abilities';
 import type { EngineContext } from './cards';
-import type { InstanceId } from './ids';
+import type { ChoiceView } from './board_view';
+import { decisionId, type InstanceId } from './ids';
 import type { Command, DealEnemyAttack } from './commands';
 import { enemyAttackEvents, enemyAttackList } from './enemies';
 import { attackDecision } from './forced_attacks';
@@ -18,7 +19,7 @@ import { canDrawEncounter, encounterDraw } from './handle_encounter';
 import { cardsInPlay } from './doom';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
-import type { DueAttack, GameState, Phase, PhaseStep, PhaseStepId } from './state';
+import type { Decision, DueAttack, GameState, Phase, PhaseStep, PhaseStepId } from './state';
 import { actionsResetEvents, assertTurnsTaken } from './turns';
 
 /** The phase that follows each phase; the first round starts with investigation (no mythos). */
@@ -118,6 +119,8 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
       const ended: Event = { type: 'RoundEnded', round: state.meta.round };
       return { events: [done, ended], commands: [] };
     }
+    case 'drawAndGain':
+      return drawAndGainPlan(state, step, rest);
     default:
       return { events: [done], commands: stepCommands(ctx, state, step) };
   }
@@ -276,7 +279,7 @@ function stepsOf(state: GameState, phase: Phase): PhaseStep[] {
 function stepCommands(
   ctx: EngineContext,
   state: GameState,
-  step: Exclude<PhaseStep, { id: 'enemiesAttack' | 'resetActions' | 'endRound' }>,
+  step: Exclude<PhaseStep, { id: 'enemiesAttack' | 'resetActions' | 'endRound' | 'drawAndGain' }>,
 ): Command[] {
   switch (step.id) {
     case 'placeDoom':
@@ -295,24 +298,98 @@ function stepCommands(
       return cardsInPlay(state)
         .filter((card) => card.exhausted)
         .map((card) => ({ type: 'ReadyCard', cardId: card.id }));
-    case 'drawAndGain':
-      // Every investigator draws, then every one gains. The draw is deferred to the players
-      // (`CommandDeferred`), as they hold the decks; it still goes through the engine so the log
-      // and the changes notice remind them of it.
-      return [
-        ...playerOrder(state).map((inv): Command => ({
-          type: 'DrawCards',
-          investigatorId: inv.id,
-          amount: 1,
-        })),
-        ...playerOrder(state).map((inv): Command => ({
-          type: 'AdjustInvestigator',
-          investigatorId: inv.id,
-          token: 'resource',
-          delta: 1,
-        })),
-      ];
   }
+}
+
+/**
+ * Upkeep step 4.4: every investigator draws, then every one gains. The draw is deferred to the
+ * players (`CommandDeferred`), as they hold the decks; it still goes through the engine so the log
+ * and the step's dialog remind them of it. Where the players confirm the draw
+ * (`GameMeta.confirmsUpkeepDraws`), the step stays current, marked `drawn`, then asks them
+ * (`upkeepDrawDecision`), marked `asked`, and gives the resources once the answer goes on with it,
+ * so a card drawn there comes before them.
+ */
+function drawAndGainPlan(
+  state: GameState,
+  step: Extract<PhaseStep, { id: 'drawAndGain' }>,
+  rest: PhaseStep[],
+): StepPlan {
+  const done: PhaseStepsChanged = { type: 'PhaseStepsChanged', steps: rest };
+  const gains = upkeepGains(state);
+  if (state.meta.confirmsUpkeepDraws !== true)
+    return { events: [done], commands: [...upkeepDraws(state), ...gains] };
+  if (step.drawn !== true) {
+    const drawn: PhaseStepsChanged = {
+      type: 'PhaseStepsChanged',
+      steps: [{ id: 'drawAndGain', drawn: true }, ...rest],
+    };
+    return { events: [drawn], commands: upkeepDraws(state) };
+  }
+  if (step.asked !== true) {
+    const asked: PhaseStepsChanged = {
+      type: 'PhaseStepsChanged',
+      steps: [{ id: 'drawAndGain', drawn: true, asked: true }, ...rest],
+    };
+    return { events: [asked, ...requestDecision(state, upkeepDrawDecision(state))], commands: [] };
+  }
+  return { events: [done], commands: gains };
+}
+
+/** Each investigator's upkeep draw, in player order. */
+function upkeepDraws(state: GameState): Command[] {
+  return playerOrder(state).map((inv) => ({
+    type: 'DrawCards',
+    investigatorId: inv.id,
+    amount: 1,
+  }));
+}
+
+/** Each investigator's upkeep resource, in player order. */
+function upkeepGains(state: GameState): Command[] {
+  return playerOrder(state).map((inv) => ({
+    type: 'AdjustInvestigator',
+    investigatorId: inv.id,
+    token: 'resource',
+    delta: 1,
+  }));
+}
+
+/** The label of the one answer of the upkeep draw's question: the investigators drew. */
+const UPKEEP_DRAWN = 'decision.upkeepDrawn';
+
+/**
+ * Whether the decision `choice` shows is the upkeep draw's question (`upkeepDrawDecision`), which
+ * the play screen answers with the upkeep's own page rather than a dialog of its own.
+ */
+export function isUpkeepDraw(choice: Pick<ChoiceView, 'options' | 'labels'>): boolean {
+  const [drawn] = choice.options;
+  return (
+    choice.options.length === 1 && drawn !== undefined && choice.labels?.[drawn] === UPKEEP_DRAWN
+  );
+}
+
+/**
+ * The question of upkeep step 4.4 once the investigators drew (`drawAndGainPlan`): the players say
+ * they have drawn, and the answer goes on with the step (`drawAndGainPlan`), which gives each
+ * investigator their resource, and ends the round.
+ */
+function upkeepDrawDecision(state: GameState): Decision {
+  return {
+    id: decisionId(`upkeepDraw:${state.meta.round}`),
+    kind: 'confirm',
+    prompt: 'decision.upkeepDraw',
+    decider: { kind: 'group' },
+    options: [
+      {
+        id: 'drawn',
+        label: UPKEEP_DRAWN,
+        // Phase steps wait for the next Next once a decision stops them; this answer is the
+        // players' go-ahead already, so it goes on with the step: the resources, as the rule's
+        // doing rather than the players', then the end of the round.
+        commands: [{ type: 'NextPhase' }],
+      },
+    ],
+  };
 }
 
 /** The attacks of `enemyAttackList` as step 3.3 lists them. */

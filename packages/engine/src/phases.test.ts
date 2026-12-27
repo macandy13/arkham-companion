@@ -658,6 +658,42 @@ describe('upkeep phase', () => {
     expect(draws).toEqual(['alice draws', 'bob draws', 'alice gains', 'bob gains']);
   });
 
+  describe('at a table whose players confirm the upkeep draw', () => {
+    /** Alice with no resources, at a table that confirms the upkeep draw before the resource. */
+    const aliceConfirmingDraws = table
+      .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } })
+      .withUpkeepDrawsConfirmed();
+
+    it('asks once alice drew, and gives her resource only with the answer (4.4)', () => {
+      const { context, state } = aliceConfirmingDraws.start();
+      const enemy = stateAfter(context, state, next, ...turnsOf(alice));
+
+      const drawn = runFrom(context, enemy, [next, next]);
+      const gained = stateAfter(context, drawn.state, answer('upkeepDraw:1', 'drawn'));
+
+      expect(drawn.events.filter((event) => event.type === 'CommandDeferred')).toEqual([
+        {
+          type: 'CommandDeferred',
+          command: { type: 'DrawCards', investigatorId: alice, amount: 1 },
+        },
+      ]);
+      expect(drawn.state.pending.map((decision) => decision.id)).toEqual(['upkeepDraw:1']);
+      expect(heldTokens(drawn.state.investigators[0]!, 'resource')).toBe(0);
+      expect(heldTokens(gained.investigators[0]!, 'resource')).toBe(1);
+    });
+
+    it('ends the round with the answer (4.6), so the next Next starts round 2', () => {
+      const { context, state } = aliceConfirmingDraws.start();
+      const drawn = stateAfter(context, state, next, ...turnsOf(alice), next, next);
+
+      const ended = stateAfter(context, drawn, answer('upkeepDraw:1', 'drawn'));
+      const mythos = stateAfter(context, ended, next);
+
+      expect(ended.meta).toMatchObject({ round: 1, phase: 'upkeep', steps: [], turnsTaken: [] });
+      expect(mythos.meta).toMatchObject({ round: 2, phase: 'mythos' });
+    });
+  });
+
   it('leaves a defeated investigator out of the upkeep draw (4.4)', () => {
     const { context, state: started } = table
       .withInvestigator(alice, { locationId: hall })

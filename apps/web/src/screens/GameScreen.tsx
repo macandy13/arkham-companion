@@ -7,6 +7,7 @@ import type { StoreApi } from 'zustand/vanilla';
 import { assertNever, keyOf } from '@arkham/util';
 import {
   attachedTo,
+  isUpkeepDraw,
   move,
   type DecisionId,
   type EncounterCardView,
@@ -163,6 +164,8 @@ export function GameScreen({
   }
   const { board } = open;
   const [decision] = board.decisions;
+  // The upkeep draw's question is the upkeep page itself: its Done says the investigators drew.
+  const upkeepDraw = decision !== undefined && isUpkeepDraw(decision) ? decision : undefined;
   // A drawn card's revelation that asks shows what the step did before the draw (the mythos
   // phase's doom), so the players read it before the card rather than after its question.
   const beforeTheDraw = decision !== undefined && board.resolving !== undefined;
@@ -407,7 +410,7 @@ export function GameScreen({
                       onClose={focused ? undefined : detail.close}
                     />
                   )}
-                  {decision && !hosted && (
+                  {decision && !hosted && !upkeepDraw && (
                     <DecisionDialog
                       key={pending}
                       board={board}
@@ -437,12 +440,16 @@ export function GameScreen({
                     busy={open.busy}
                     // The questions come first, but in the setup: the opening hands come before the
                     // scenario's own setup (Rules Reference, Setup), which may discard from them.
-                    held={decision !== undefined && board.phase !== 'setup'}
+                    held={decision !== undefined && board.phase !== 'setup' && !upkeepDraw}
                     toldElsewhere={
                       decision?.kind === 'reverseSide' || (beforeTheDraw && doneByApp.length > 0)
                     }
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
+                    {...(upkeepDraw && {
+                      onAnswer: () =>
+                        void store.getState().actions.answer(upkeepDraw.options[0] ?? ''),
+                    })}
                     onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}
                     onDismissTasks={() => store.getState().dismissNotice('skippedEffects')}
                   />
