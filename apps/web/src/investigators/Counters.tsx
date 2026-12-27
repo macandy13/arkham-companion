@@ -68,8 +68,7 @@ export function Counters({
   // A clue moved to or from the location waits while the game asks something, unless the question
   // waits for steps by hand; resources, damage, horror and doom are paid meanwhile (`AdjustInvestigator`).
   const [asking] = board.decisions;
-  const cluesWait =
-    asking !== undefined && asking.kind !== 'byHand' && asking.kind !== 'reverseSide';
+  const cluesWait = asking !== undefined && asking.takesStepsByHand !== true;
   const bubbles: Record<StatKind, Bubble> = {
     health: {
       label: t('investigators.health'),

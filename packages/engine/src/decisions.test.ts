@@ -33,7 +33,14 @@ import {
   takeHorror,
 } from './index';
 import { cardOptionLabels, sameDecider } from './decisions';
-import { answer, rejectionFrom, stateAfter, tokensOf, withPendingDecisions } from '../test/utils';
+import {
+  answer,
+  investigatorOf,
+  rejectionFrom,
+  stateAfter,
+  tokensOf,
+  withPendingDecisions,
+} from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -217,6 +224,20 @@ describe('pending decisions', () => {
       investigatorId: alice,
       decisionId: 'pick_reward',
     });
+  });
+
+  it('takes horror that defeats the investigator while a drawn card waits for the players by hand', () => {
+    const { context: paying, state: aliceOneHorrorFromInsanity } = hallAndCellars
+      .withInvestigator(alice, { locationId: hall, sanity: 5, tokens: { horror: 4 } })
+      .start();
+    const drawnCardByHand = stateAfter(paying, aliceOneHorrorFromInsanity, {
+      type: 'RequestDecision',
+      decision: { ...pickReward, id: decisionId('do_it_by_hand'), kind: 'byHand' },
+    });
+
+    const after = stateAfter(paying, drawnCardByHand, adjustStat('horror', 1, alice));
+
+    expect(investigatorOf(after, alice).status).toBe('defeated');
   });
 
   // The hall connects to both cellars on the builder's main map (`hallAndCellars`, top of file).

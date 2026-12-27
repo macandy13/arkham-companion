@@ -96,7 +96,7 @@ export function DetailsDialog({
   drawn,
   whole,
   actor,
-  counters = false,
+  showsActorCounters = false,
   kicker,
   title,
   onClose,
@@ -109,7 +109,7 @@ export function DetailsDialog({
    * card, whose abilities spend its owner's resources. An enemy's engaged investigator stays a
    * name only. A hosted decision always shows its decider's.
    */
-  counters?: boolean;
+  showsActorCounters?: boolean;
   /** The card in play the details are about, whose decisions keep it beside the page. */
   card?: CardFaceView;
   onClose: () => void;
@@ -131,7 +131,7 @@ export function DetailsDialog({
         drawn={drawn}
         whole={whole}
         {...(actor ? { actor } : {})}
-        {...(counters ? { board } : {})}
+        {...(showsActorCounters ? { board } : {})}
         kicker={kicker}
         title={title}
         onCancel={onClose}

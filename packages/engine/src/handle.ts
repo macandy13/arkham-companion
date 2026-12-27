@@ -31,7 +31,13 @@ import { exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
 import { CommandRejected, type Rejection } from './rejection';
-import { actorOf, type GameState, type HeldAction, type QueuedStep } from './state';
+import {
+  actorOf,
+  waitsForStepsByHand,
+  type GameState,
+  type HeldAction,
+  type QueuedStep,
+} from './state';
 import { followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
 
 /**
@@ -206,7 +212,8 @@ function isByHandStep<C extends Command>(
   // made by hand, so it waits like any other.
   const takenAsAction = 'asAction' in command && command.asAction !== undefined;
   return (
-    (pending?.kind === 'byHand' || pending?.kind === 'reverseSide') &&
+    pending !== undefined &&
+    waitsForStepsByHand(pending.kind) &&
     spec.byHand === true &&
     !takenAsAction
   );
