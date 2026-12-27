@@ -519,10 +519,14 @@ describe('RemoveLocation', () => {
       expect(after.cards[rat]?.zone).toEqual({ kind: 'encounterDiscard' });
     });
 
-    it('moves alice to the hall with the rat still engaged, as an encounter card forbids her to disengage', () => {
+    it('moves alice to the hall with the rat still engaged when an encounter card forbids her to disengage and a player card keeps enemies out', () => {
+      const playerBarricade = blankAsset('player_barricade', {
+        restrictions: [{ cannot: 'enemiesMoveInto', of: 'host', exceptTraits: [trait('Elite')] }],
+      });
       const { context, state } = newGame()
         .withLocation(study, studyCard, { revealed: true })
-        .withLocation(hall, barricadedHall, { revealed: true })
+        .withLocation(hall, blankLocation('plain_hall'), { revealed: true })
+        .withCard(instanceId('player_barricade'), playerBarricade, attachedTo(hall))
         .withInvestigator(alice, { locationId: study })
         .withCard(rat, blankEnemy('rat'), engagedWith(alice))
         .withCard(

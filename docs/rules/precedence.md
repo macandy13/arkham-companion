@@ -1,8 +1,8 @@
 # Precedence
 
 - [Golden rules](https://arkhamdb.com/rules#The_Golden_Rules): card text beats the Rules Reference, which beats Learn to Play.
-- [Silver rule](https://arkhamdb.com/rules#The_Silver_Rule): when an encounter card and a player card contradict each other in a way that can't be reconciled, the encounter card wins; between two encounter cards the lead investigator decides. Entombed's "You cannot disengage" keeps an enemy engaged that Barricade would leave behind ([Restrictions](cards/restrictions.md)).
-  Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › moves alice to the hall with the rat still engaged, as an encounter card forbids her to disengage`](../../packages/engine/src/board.test.ts#L522)
+- [Silver rule](https://arkhamdb.com/rules#The_Silver_Rule): when an encounter card and a player card contradict each other in a way that can't be reconciled, the encounter card wins; between two encounter cards or two player cards the lead investigator decides. Entombed's "You cannot disengage" keeps an enemy engaged that Barricade would leave behind ([Restrictions](cards/restrictions.md)).
+  Test: [`packages/engine/src/board.test.ts › RemoveLocation › into a hall a card keeps enemies out of, as Barricade does › moves alice to the hall with the rat still engaged when an encounter card forbids her to disengage and a player card keeps enemies out`](../../packages/engine/src/board.test.ts#L522)
 - [Grim rule](https://arkhamdb.com/rules#The_Grim_Rule): if a rules question can't be answered, resolve it in the way worst for the investigators. This is a table fallback, not something the engine models.
 - [Choices](https://arkhamdb.com/rules#Choices_and_the_Grim_Rule), [lead investigator](https://arkhamdb.com/rules#Lead_Investigator): when the group must choose between valid options (ties for hunter movement, prey, the spawn location of an enemy no investigator spawns, order of simultaneous forced effects), the lead investigator decides.
   - The app turns each such choice into a `Decision`.

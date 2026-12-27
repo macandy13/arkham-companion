@@ -464,7 +464,7 @@ describe('a treachery whose investigator cannot disengage (Entombed)', () => {
           type: 'EngageEnemy',
           investigatorId: bob,
           enemyId: ghoul,
-          source: { cardId: instanceId('entombed') },
+          source: { cardId: instanceId('lure'), window: 'revealed' },
         }),
       exhausted: false,
     },
