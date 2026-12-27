@@ -61,6 +61,19 @@ type ChaosDraw = (typeof CHAOS_DRAWS)[number];
 export const SCREEN_MODES = ['stayOn', 'deviceTimeout'] as const;
 type ScreenMode = (typeof SCREEN_MODES)[number];
 
+/**
+ * Whether the step's pages close by themselves when they only tell what the game did (MO.6,
+ * `StepPages`): `never` waits for Done, `after10` and `after30` close after that many seconds.
+ * Pages with jobs at the table or cards drawn always wait, as they ask the players to act.
+ */
+export const PAGE_CLOSINGS = ['never', 'after10', 'after30'] as const;
+export type PageClosing = (typeof PAGE_CLOSINGS)[number];
+
+/** The seconds a page closing by itself waits, none for one that waits for Done. */
+export function closingSeconds(closing: PageClosing): number | undefined {
+  return { never: undefined, after10: 10, after30: 30 }[closing];
+}
+
 /** What the card theme replaced: the old "Card pictures" setting, read once into the new one. */
 const CARD_LOOK_THEMES: Readonly<Record<string, CardTheme>> = {
   frames: 'exact',
@@ -86,6 +99,7 @@ export interface Settings {
    */
   readonly reliance: Reliance;
   readonly screen: ScreenMode;
+  readonly pagesClose: PageClosing;
 }
 
 /** Defaults for a fresh device; a dark table because the app is used at a dim one. */
@@ -99,6 +113,7 @@ export const DEFAULT_SETTINGS: Settings = {
   chaosDraw: 'app',
   reliance: DEFAULT_RELIANCE,
   screen: 'stayOn',
+  pagesClose: 'never',
 };
 
 /**
@@ -137,6 +152,7 @@ function parseSettings(value: unknown): Settings {
     chaosDraw: oneOf(CHAOS_DRAWS, raw.chaosDraw) ?? DEFAULT_SETTINGS.chaosDraw,
     reliance: oneOf(RELIANCES, raw.reliance) ?? DEFAULT_SETTINGS.reliance,
     screen: oneOf(SCREEN_MODES, raw.screen) ?? DEFAULT_SETTINGS.screen,
+    pagesClose: oneOf(PAGE_CLOSINGS, raw.pagesClose) ?? DEFAULT_SETTINGS.pagesClose,
   };
 }
 

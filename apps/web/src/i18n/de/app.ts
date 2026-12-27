@@ -1372,6 +1372,10 @@ export const appTexts = {
     reliance: 'Hilfen',
     relianceNote:
       'Neue Spiele und Kampagnen beginnen damit. Der Spielverlauf eines Spiels ändert es nur für dieses Spiel.',
+    pagesClose: 'Was das Spiel tat, schließt von selbst',
+    pageClosings: { never: 'Nie', after10: 'Nach 10 s', after30: 'Nach 30 s' },
+    pagesCloseNote:
+      'Eine Seite, die nur erzählt, was das Spiel tat, schließt nach dieser Zeit von selbst. Aufgaben am Tisch und gezogene Karten warten immer auf Fertig.',
     chaosDrawNote:
       'Mit eurem eigenen Beutel zeigt die Fertigkeitsprobe keinen Ziehen-Knopf, nur euren Wert für den Marker, den ihr zieht.',
     tokenSet: 'Markerset',

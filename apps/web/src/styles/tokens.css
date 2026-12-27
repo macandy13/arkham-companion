@@ -287,6 +287,11 @@
   --step-dot-size: 0.5rem;
   /* A card drawn among the step dialog's pips (StepPages): a dot stood upright like a card. */
   --step-pip-card-height: 0.7rem;
+  /* The countdown of step pages closing by themselves: its line, and its two times, which match
+     the seconds of Settings.pagesClose (closingSeconds). */
+  --step-pages-countdown-height: 3px;
+  --step-pages-closes-short: 10s;
+  --step-pages-closes-long: 30s;
   /* The radio mark on a ruled line of the settings form ("What the app tells you", MD.3g). */
   --form-mark-size: 1.125rem;
   /* Minimum size of anything tappable, for use on a shared tablet. */
