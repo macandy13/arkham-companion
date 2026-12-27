@@ -141,6 +141,40 @@ describe('AllyRows', () => {
     ).toEqual(['fake_hound', 'fake_vest']);
   });
 
+  it.each([
+    {
+      tapped: 'its name',
+      target: 'Read fake_hound',
+      role: 'button',
+    },
+    {
+      tapped: 'its health left',
+      target: '3 of 3 health left',
+      role: 'img',
+    },
+    {
+      tapped: 'its sanity left',
+      target: '1 of 1 sanity left',
+      role: 'img',
+    },
+  ] as const)(
+    'a double tap on $tapped opens the Fake Hound’s bubble, where Add damage places one damage on it',
+    async ({ target, role }) => {
+      const table = aliceInStudy();
+      table.play(putAssetIntoPlay(alice, toCardCode('fake_hound')));
+      const [hound] = table.board.cardsIn({ kind: 'playArea', investigatorId: alice });
+      renderBar(table, [fakeHound]);
+
+      const tapped = screen.getByRole(role, { name: target });
+      fireEvent.click(tapped);
+      fireEvent.click(tapped);
+      const bubble = screen.getByRole('complementary', { name: 'fake_hound' });
+      fireEvent.click(within(bubble).getByRole('button', { name: 'Add damage' }));
+
+      await expect.poll(() => table.board.tokensOn(hound!.id).damage).toBe(1);
+    },
+  );
+
   it('shows no rows while alice controls no ally, and offers putting one into play on her whole card', () => {
     renderBar(aliceInStudy(), [fakeHound]);
 
