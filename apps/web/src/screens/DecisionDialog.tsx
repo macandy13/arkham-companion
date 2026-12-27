@@ -212,7 +212,7 @@ function AnswerPage({
         ...(placed === undefined
           ? {}
           : {
-              amounts: { ...amounts.amounts, damage: placed.damage, horror: placed.horror },
+              amounts: { ...amounts.amounts, ...keptWounds(counts[option], placed) },
               assets: placed.assets,
             }),
         ...(option === suggested?.outcome ? { margin: suggested.margin } : {}),
@@ -484,6 +484,21 @@ function defaultCounts(ranges: Record<string, DecisionCounts> = {}): Counts {
         }),
       ),
     ]),
+  );
+}
+
+/**
+ * The wounds of a placement that stay on the investigator, for the kinds the option counts: a card
+ * that deals only damage asks no horror, and the engine refuses a count it didn't ask for.
+ */
+function keptWounds(
+  counts: Counts[string] = {},
+  placed: WoundPlacement,
+): DecisionAmounts['amounts'] {
+  return Object.fromEntries(
+    (['damage', 'horror'] as const)
+      .filter((kind) => counts[kind] !== undefined)
+      .map((kind) => [kind, placed[kind]]),
   );
 }
 

@@ -5,6 +5,7 @@ import {
   atLocation,
   blankAct,
   blankEnemy,
+  blankPlayerAsset,
   blankTreachery,
   byName,
   decisionId,
@@ -31,7 +32,9 @@ import {
   zoneOf,
   takeDamage,
   takeHorror,
+  putAssetIntoPlay,
 } from '@arkham/engine';
+import { toCardCode } from '@arkham/carddata';
 import { initI18n } from '../i18n';
 import { DecisionDialog } from './DecisionDialog';
 import { actionsOn, PlayingOn } from '../state/gameActions.test_support';
@@ -917,6 +920,53 @@ describe('DecisionDialog', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Done' }));
 
       expect(table.board.investigator(alder).damage).toBe(2);
+    });
+  });
+
+  describe('a failed test that deals only damage, with an ally', () => {
+    /**
+     * Alder, who controls the fake hound (3 health, 1 sanity), draws "Test agility (2). If you
+     * fail, take 2 damage." and fails.
+     */
+    const finalMistakeFailed = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study', { name: 'Study' }), { revealed: true })
+          .withInvestigator(alder, { name: 'Alder', locationId: study })
+          .withCardData(blankPlayerAsset('fake_hound', { health: fixed(3), sanity: 1 }))
+          .withCard(
+            instanceId('final_mistake'),
+            blankTreachery('Final Mistake', {
+              abilities: [whenRevealed(skillTest('agility', 2, { onFail: [takeDamage(2)] }))],
+            }),
+            { kind: 'encounterDeck' },
+          )
+          .withTurnOf(alder),
+      );
+      table.play(putAssetIntoPlay(alder, toCardCode('fake_hound')));
+      table.drawEncounterCard(alder);
+      table.resolveRevelation(byName('Final Mistake'));
+      table.resolveTest({ failedBy: 1 });
+      return table;
+    };
+
+    it('puts the 2 damage on the fake hound and closes the question', async () => {
+      const table = finalMistakeFailed();
+      renderFirstDecision(table);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+      const placement = screen.getByRole('dialog', { name: 'Place the damage and horror' });
+      const moreOnHound = within(placement).getByRole('button', {
+        name: 'More damage on fake_hound',
+      });
+      fireEvent.click(moreOnHound);
+      fireEvent.click(moreOnHound);
+      fireEvent.click(within(placement).getByRole('button', { name: 'Done' }));
+
+      await waitFor(() => expect(table.board.decisions).toEqual([]));
+      expect(table.board.investigator(alder)).toMatchObject({ damage: 0, horror: 0 });
+      const [hound] = table.board.cardsIn({ kind: 'playArea', investigatorId: alder });
+      expect(hound && table.board.tokensOn(hound.id)).toEqual({ damage: 2 });
     });
   });
 
