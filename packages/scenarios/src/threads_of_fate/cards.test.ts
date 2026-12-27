@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { byName, instanceId, investigatorId, newGame, PlayTable } from '@arkham/engine';
-import { cardIn, tokensOf } from '@arkham/engine/test/utils';
+import { cardIn, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
 import { THREADS_OF_FATE_CODES, threadsOfFateCards } from './cards';
 
 describe("Velma's Diner", () => {
@@ -33,7 +33,9 @@ describe("Velma's Diner", () => {
     table.useCardAction(alice, byName("Velma's Diner"));
     table.adjustActions(alice, 3);
 
-    expect(() => table.useCardAction(alice, byName("Velma's Diner"))).toThrow(/has used action 0/);
+    expect(rejectionOf(() => table.useCardAction(alice, byName("Velma's Diner")))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
     table.endTurn(alice);
     table.startTurn(bob);
     table.useCardAction(bob, byName("Velma's Diner"));

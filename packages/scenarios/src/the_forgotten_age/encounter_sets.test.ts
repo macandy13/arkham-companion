@@ -176,6 +176,26 @@ describe('The Forgotten Age shared treacheries', () => {
       expect(table.state.cards[secondCard]?.zone).not.toEqual(encounterDeck);
     });
 
+    it('offers alice only drawing when she is already Poisoned', () => {
+      const table = PlayTable.start(
+        serpentsCallOnTop()
+          .withCard(
+            instanceId('alices_poisoned'),
+            cardOf(FORGOTTEN_AGE_CODES.poisoned),
+            threatAreaOf(alice),
+          )
+          .withCard(poisoned, cardOf(FORGOTTEN_AGE_CODES.poisoned), { kind: 'setAside' }),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName("Serpent's Call"));
+      const asked = table.state.pending.find(
+        ({ id }) => id === FORGOTTEN_AGE_DECISIONS.serpentsCall,
+      );
+
+      expect(asked?.options.map(({ id }) => id)).toEqual(['draw']);
+    });
+
     it("puts the set-aside Poisoned into alice's threat area when she picks it", () => {
       const table = drawn();
 
