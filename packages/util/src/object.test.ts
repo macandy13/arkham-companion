@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addCount,
+  deepEqual,
   keyOf,
   listIfAny,
   mapValues,
@@ -105,6 +106,51 @@ describe('shallowEqual', () => {
     },
   ])('compares two objects with $name', ({ a, b, equal }) => {
     expect(shallowEqual<object>(a, b)).toBe(equal);
+  });
+});
+
+describe('deepEqual', () => {
+  it.each([
+    {
+      name: 'equal nested objects in another key order',
+      a: { at: { row: 0, column: 1 } },
+      b: { at: { column: 1, row: 0 } },
+      equal: true,
+    },
+    {
+      name: 'equal lists of objects',
+      a: [{ type: 'CardMoved' }],
+      b: [{ type: 'CardMoved' }],
+      equal: true,
+    },
+    {
+      name: 'a different nested value',
+      a: { at: { row: 0 } },
+      b: { at: { row: 1 } },
+      equal: false,
+    },
+    {
+      name: 'lists in another order',
+      a: ['attic', 'cellar'],
+      b: ['cellar', 'attic'],
+      equal: false,
+    },
+    {
+      name: 'a list and an object with the same keys',
+      a: ['attic'],
+      b: { 0: 'attic' },
+      equal: false,
+    },
+    {
+      name: 'a key only one of them has',
+      a: { kind: 'won' },
+      b: { kind: 'won', round: 2 },
+      equal: false,
+    },
+    { name: 'null and an empty object', a: null, b: {}, equal: false },
+    { name: 'equal numbers', a: 2, b: 2, equal: true },
+  ])('compares $name', ({ a, b, equal }) => {
+    expect(deepEqual(a, b)).toBe(equal);
   });
 });
 
