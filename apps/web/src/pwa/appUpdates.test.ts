@@ -12,6 +12,7 @@ function fakeBrowser({ controlled, visible }: { controlled: boolean; visible: bo
   const update = vi.fn(() => Promise.resolve());
   const reload = vi.fn();
   let timer = () => {};
+  let interval = 0;
   const page = {
     visibilityState: (visible ? 'visible' : 'hidden') as DocumentVisibilityState,
     addEventListener: (_type: string, listener: () => void) => pageListeners.push(listener),
@@ -25,8 +26,8 @@ function fakeBrowser({ controlled, visible }: { controlled: boolean; visible: bo
     page,
     reload,
     every: (check, milliseconds) => {
-      expect(milliseconds).toBe(UPDATE_CHECK_INTERVAL_MS);
       timer = check;
+      interval = milliseconds;
     },
   });
   return {
@@ -38,6 +39,7 @@ function fakeBrowser({ controlled, visible }: { controlled: boolean; visible: bo
     },
     newVersionTakesOver: () => workerListeners.forEach((listener) => listener()),
     timer: () => timer(),
+    interval: () => interval,
   };
 }
 
@@ -58,8 +60,8 @@ describe('keepAppUpToDate', () => {
 
     browser.timer();
 
-    await Promise.resolve();
-    await Promise.resolve();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(browser.interval()).toBe(UPDATE_CHECK_INTERVAL_MS);
     expect(browser.update).toHaveBeenCalledTimes(checks);
   });
 
@@ -88,6 +90,16 @@ describe('keepAppUpToDate', () => {
     browser.switchTo('hidden');
 
     expect(browser.reload).not.toHaveBeenCalled();
+  });
+
+  it('reloads for a later deploy after the first install', () => {
+    const browser = fakeBrowser({ controlled: false, visible: false });
+
+    browser.newVersionTakesOver();
+    expect(browser.reload).not.toHaveBeenCalled();
+
+    browser.newVersionTakesOver();
+    expect(browser.reload).toHaveBeenCalledOnce();
   });
 
   it('leaves the players switching apps alone while no new version came', () => {

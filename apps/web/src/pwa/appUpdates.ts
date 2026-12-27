@@ -30,14 +30,15 @@ export interface AppUpdateHost {
  * behind. So the app asks for a new deploy whenever the players come back to it and every
  * `UPDATE_CHECK_INTERVAL_MS` while it is in front. The service worker takes over as soon as it
  * is installed (`registerType: 'autoUpdate'` in vite.config.ts), but the page reloads only once
- * the players have left it: a reload in front of them would throw away an open dialog. The game
- * itself is saved after every step, so the reload loses nothing.
+ * the players have left it: a reload in front of them would throw away an open dialog. A game is
+ * saved after every step, so it loses nothing; only a form left half filled in, such as the new
+ * game wizard, may start over.
  */
 export function keepAppUpToDate(host: AppUpdateHost): void {
   const { serviceWorker, page } = host;
   if (!serviceWorker) return;
   // The first service worker takes over a page that had none; that is an install, not an update.
-  const wasControlled = serviceWorker.controller !== null;
+  let controlled = serviceWorker.controller !== null;
   let newVersionWaiting = false;
 
   const checkForUpdate = () => {
@@ -50,7 +51,10 @@ export function keepAppUpToDate(host: AppUpdateHost): void {
   };
 
   serviceWorker.addEventListener('controllerchange', () => {
-    if (!wasControlled) return;
+    if (!controlled) {
+      controlled = true;
+      return;
+    }
     if (page.visibilityState === 'hidden') host.reload();
     else newVersionWaiting = true;
   });
