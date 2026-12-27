@@ -411,8 +411,11 @@ describe('The Forgotten Age shared treacheries', () => {
   });
 
   describe('A Tear in Time', () => {
-    /** Alice, on her turn with 3 actions, drew A Tear in Time and failed its willpower test by 2. */
-    const failedByTwo = () => {
+    /**
+     * Alice, on her turn with `actionsLeft` of her 3 actions left, drew A Tear in Time and failed
+     * its willpower test by 2.
+     */
+    const failedByTwo = ({ actionsLeft }: { actionsLeft: number }) => {
       const table = PlayTable.start(
         aliceAndBobAtCamp()
           .withCard(
@@ -422,6 +425,7 @@ describe('The Forgotten Age shared treacheries', () => {
           )
           .withTurnOf(alice),
       );
+      if (actionsLeft < 3) table.spendAction(alice, 3 - actionsLeft);
       table.drawEncounterCard(alice);
       table.resolveRevelation(byName('A Tear in Time'));
       table.resolveTest({ failedBy: 2 });
@@ -429,7 +433,7 @@ describe('The Forgotten Age shared treacheries', () => {
     };
 
     it('costs alice 1 action and 1 horror when she picks one of each for her 2 points', () => {
-      const table = failedByTwo();
+      const table = failedByTwo({ actionsLeft: 3 });
 
       table.answerDecision(
         FORGOTTEN_AGE_DECISIONS.aTearInTime,
@@ -443,6 +447,20 @@ describe('The Forgotten Age shared treacheries', () => {
 
       expect(table.board.investigator(alice).actions).toBe(2);
       expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 0 });
+    });
+
+    it('offers alice only horror for her second point after she lost her last action on the first', () => {
+      const table = failedByTwo({ actionsLeft: 1 });
+
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.aTearInTime,
+        'scenario.theForgottenAge.aTearInTime.action',
+      );
+
+      expect(table.board.investigator(alice).actions).toBe(0);
+      expect(table.state.pending).toMatchObject([
+        { id: FORGOTTEN_AGE_DECISIONS.aTearInTime, options: [{ id: 'horror' }] },
+      ]);
     });
   });
 
