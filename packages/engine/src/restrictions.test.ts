@@ -317,6 +317,55 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
   });
 });
 
+describe('a treachery whose investigator cannot move (Lost in the Wilds)', () => {
+  const bob = investigatorId('bob');
+  /** A treachery that forbids the investigator whose threat area holds it to move or explore. */
+  const lostCard = blankTreachery('lost', {
+    restrictions: [{ cannot: ['move', 'explore'], what: 'self', of: 'threatArea' }],
+  });
+  /** Alice and bob in the revealed hall next to the revealed parlor, the treachery on alice. */
+  const lostOnAlice = aliceNextToParlor(true)
+    .withInvestigator(bob, { locationId: hall })
+    .withCard(instanceId('lost'), lostCard, threatAreaOf(alice));
+
+  it.each([
+    { move: 'the move action', command: { asAction: true } as const },
+    { move: 'a card effect that ignores connections', command: { ignoreConnections: true } },
+  ])('rejects $move for alice', ({ command }) => {
+    const { context, state } = lostOnAlice.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'MoveInvestigator',
+        investigatorId: alice,
+        to: parlor,
+        ...command,
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'move', what: 'self', investigatorId: alice });
+  });
+
+  it('lets bob move to the parlor', () => {
+    const { context, state } = lostOnAlice.start();
+
+    const moved = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: bob,
+      to: parlor,
+    });
+
+    expect(investigatorOf(moved, bob).locationId).toBe(parlor);
+  });
+
+  it('shows the move and the explore forbidden on alice only', () => {
+    const table = PlayTable.start(lostOnAlice);
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      alice: { self: ['move', 'explore'] },
+      bob: undefined,
+    });
+  });
+});
+
 describe('a location whose investigators cannot take draw actions (the Guest Hall)', () => {
   const bob = investigatorId('bob');
   const guestHall = instanceId('guest_hall');

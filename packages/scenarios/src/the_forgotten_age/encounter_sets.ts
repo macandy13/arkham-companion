@@ -16,6 +16,8 @@ import {
   placeDoomOn,
   setAside,
   skillTest,
+  putIntoThreatArea,
+  atEndOfTurn,
   skillTestOfEither,
   takeDamage,
   thereAre,
@@ -112,8 +114,9 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * exploration deck and come into play revealed. Rules are printed values, keywords, the
  * revelations of Low on Supplies, Ancestral Fear, Serpent's Call, Snake Bite, Lost in Time and
  * A Tear in Time, whose choices the drawer makes, Final Mistake's test, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
- * keeps everyone at its location from exploring until a combat or intellect (4) test discards it;
- * every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
+ * keeps everyone at its location from exploring until a combat or intellect (4) test discards it,
+ * and Lost in the Wilds, whose failed test costs 1 horror per point and keeps its drawer from
+ * moving or exploring until the end of their turn; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
  * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
  * the Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are
  * played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
@@ -288,11 +291,15 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.expedition,
     traits: ['Blunder'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 0, horror: 1 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          onFail: [forEachPoint(takeHorror(1)), putIntoThreatArea()],
+        }),
+      ),
+      atEndOfTurn(discardSelf()),
+    ],
+    restrictions: [{ cannot: ['move', 'explore'], what: 'self', of: 'threatArea' }],
   }),
   build.treachery({
     code: codes.lowOnSupplies,

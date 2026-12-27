@@ -8,7 +8,7 @@ import { activeInvestigator } from './investigators';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
-import { isClosedToEnemy, isRestricted } from './restrictions';
+import { isClosedToEnemy, isRestricted, isRestrictedFor } from './restrictions';
 import type { GameState } from './state';
 
 /**
@@ -38,6 +38,17 @@ export function investigatorMoveEvents(
     !neighbours(ctx, state, investigator.locationId).includes(cmd.to)
   )
     throw new CommandRejected({ code: 'notConnected', from: investigator.locationId, to: cmd.to });
+  // Being placed on the map is no move, so "you cannot move" doesn't keep anyone off it.
+  if (
+    investigator.locationId !== undefined &&
+    isRestrictedFor(ctx, state, investigator.id, 'move', 'self')
+  )
+    throw new CommandRejected({
+      code: 'restrictedFor',
+      cannot: 'move',
+      what: 'self',
+      investigatorId: investigator.id,
+    });
   if (isRestricted(ctx, state, destination, 'moveInto', investigator.id))
     throw new CommandRejected({ code: 'restricted', cannot: 'moveInto', locationId: cmd.to });
 
