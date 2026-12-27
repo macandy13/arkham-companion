@@ -1,5 +1,12 @@
 import {
   actDecksInPlay,
+  refillEncounterDeck,
+  you,
+  discardEncounterCardsUntil,
+  discardEncounterTop,
+  forEachInvestigator,
+  forEachCard,
+  eachInvestigator,
   cardMark,
   eachInPlay,
   remember,
@@ -219,6 +226,68 @@ export const ICHTACAS_PREY = cardMark('ichtacasPrey');
  */
 export const ICHTACAS_DESTINATION = cardMark('ichtacasDestination');
 
+/**
+ * "One at a time, in player order, each investigator discards the top card of the encounter deck.
+ * Each investigator who discards a treachery card must draw that card": the card just discarded
+ * is the top of the discard pile, drawn from there when it is a treachery. A deck emptied on the
+ * way is refilled once all have discarded, not between them (FAQ on Smite the Wicked: not while an
+ * effect resolves).
+ */
+const eachDiscardsAndDrawsATreachery: readonly Ability[] = [
+  forEachInvestigator(
+    whenAdvanced(discardEncounterTop(1), {
+      type: 'DrawCard',
+      investigatorId: you(),
+      from: encounterDiscard,
+      pick: { card: eachInZone(encounterDiscard, { top: 1, typeCode: 'treachery' }) },
+    }),
+  ),
+  whenAdvanced(refillEncounterDeck()),
+];
+
+/**
+ * "Discard cards from the top of the encounter deck until a [[Cultist]] enemy is discarded (2
+ * [[Cultist]] enemies instead if there are 2 or fewer act decks remaining). Spawn those enemies in
+ * Black Cave. Until the end of the scenario, remember that those enemies are 'Ichtaca's prey'"
+ * (The Cave of Darkness), after the encounter discard pile was shuffled into the deck.
+ */
+function cultistsBecomePrey(count: 1 | 2) {
+  const cultist = { trait: trait('Cultist'), typeCode: 'enemy' } as const;
+  return whenAdvanced(
+    discardEncounterCardsUntil(cultist, count),
+    forEachCard(
+      eachInZone(encounterDiscard, { ...cultist, first: fixed(count) }),
+      spawnEnemyAt(thatCard(), onlyCopy(codes.blackCave)),
+      remember(thatCard(), ICHTACAS_PREY),
+    ),
+    refillEncounterDeck(),
+  );
+}
+
+/**
+ * "If there are 2 or fewer act decks in play, search the encounter deck for 1 Acolyte (2 Acolytes
+ * instead if there are 3 or 4 investigators in the game). Spawn each searched-for Acolyte in the
+ * Curiositie Shoppe" (Harlan's Curse, safekeeping); the searched deck is shuffled (RR "Search").
+ */
+function acolytesSearched(count: 1 | 2, investigators: Parameters<typeof thereAre>[1]): Ability {
+  return {
+    ...whenAdvanced(
+      forEachCard(
+        eachInZone(encounterDeck, { name: 'Acolyte', typeCode: 'enemy', first: fixed(count) }),
+        spawnEnemyAt(thatCard(), onlyCopy(codes.curiositieShoppe)),
+      ),
+      shuffleEncounterDeck(),
+    ),
+    condition: {
+      kind: 'allOf',
+      conditions: [
+        { kind: 'valueOf', value: actDecksInPlay(), max: 2 },
+        thereAre(eachInvestigator(), investigators),
+      ],
+    },
+  };
+}
+
 /** "Advance" on an act of Ichtaca's deck, the third (`furtherActDecks`): it advances its own deck. */
 const advanceIchtacasDeck: AbilityEffect = { type: 'Advance', deck: 'act', number: 3 };
 
@@ -346,13 +415,14 @@ function backedBy(act: CardStats, back: string): CardStats {
  * connecting the Black Cave to the Town Hall, switching a Bystander for its Elite version (with
  * the Relic or Alejandro attached to Harlan or Henry), or spawning a Brotherhood Cultist or a
  * Hunting Nightgaunt farthest from all investigators with the Relic or Alejandro on it,
- * remembering Maria DeSilva as Ichtaca's prey or the Town Hall, Downtown and Rivertown as her
+ * remembering Maria DeSilva, or the Cultists The Cave of Darkness discards from the encounter deck
+ * and spawns in the Black Cave, as Ichtaca's prey or the Town Hall, Downtown and Rivertown as her
  * destinations (`ICHTACAS_PREY`, `ICHTACAS_DESTINATION`), The Brotherhood Is Revealed advancing
  * once its last prey is defeated, Strange Occurrences once each destination is revealed and
- * cleared of clues, the last act 3 of all leading to Resolution 1. The three act decks run side by side
+ * cleared of clues, each investigator discarding the top encounter card and drawing it if a
+ * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the last act 3 of all leading to Resolution 1. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
- * 2s' and the act 3s' reverse sides (Acolytes searched for, encounter cards discarded and drawn,
- * the Cultists of The Cave of Darkness remembered as prey, a Hunting Nightgaunt already in play
+ * 2s' and the act 3s' reverse sides (a Hunting Nightgaunt already in play
  * moved instead of one spawned, Ichtaca taken control of), Strange Occurrences' surge, the objectives of the acts that advance with clues on a Bystander or a card
  * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
  * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the
@@ -455,7 +525,11 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.harlansCurseSafekeeping,
     name: "Harlan's Curse",
     stage: 2,
-    abilities: [attaches(codes.relicOfAges, codes.curiositieShoppe)],
+    abilities: [
+      attaches(codes.relicOfAges, codes.curiositieShoppe),
+      acolytesSearched(1, { max: 2 }),
+      acolytesSearched(2, { min: 3 }),
+    ],
   }),
   build.act({
     code: codes.harlansCurseCursed,
@@ -595,6 +669,11 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.blackCave,
+    abilities: [
+      whenAdvanced(shuffleEncounterDiscard()),
+      ifValue(actDecksInPlay(), { min: 3 }, cultistsBecomePrey(1)),
+      ifValue(actDecksInPlay(), { max: 2 }, cultistsBecomePrey(2)),
+    ],
   }),
   build.act({
     code: codes.theCaveOfDarknessTunnels,
@@ -608,6 +687,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
         remember(onlyCopy(codes.townHall), ICHTACAS_DESTINATION),
         connectedToOneAnother(THREADS_OF_FATE_MAP, codes.blackCave, codes.townHall),
       ),
+      ...eachDiscardsAndDrawsATreachery,
     ],
   }),
   backedBy(
@@ -634,6 +714,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
         remember(onlyCopy(MIDNIGHT_MASKS_CODES.downtownFirstBank), ICHTACAS_DESTINATION),
         remember(onlyCopy(MIDNIGHT_MASKS_CODES.rivertown), ICHTACAS_DESTINATION),
       ),
+      ...eachDiscardsAndDrawsATreachery,
     ],
   }),
   build.act({
