@@ -149,6 +149,8 @@ A PR is reviewed on a phone, in one sitting, from the review tour in its descrip
 
 ### Writing the description
 
+Only a PR that waits for the owner has a review tour: one that changes a screenshot golden, `.github/`, `.claude/`, the merge gate, `CLAUDE.md` or `REVIEW.md` (the gate's `OWNER_PATHS`); the preview, the tour and the digest run only for these. Every other PR merges on the session's verdicts without a reader, so its description is short and plain: `Closes #n`, then three paragraphs starting `**The problem:**`, `**What changes:**` and `**How we know it works:**`, a few whole sentences each, without a tour block (the daily "Merged without you" digest reads the first two). The rest of this section is about the tour.
+
 The reviewer reads the review tour, not the diff: the problem first, then what changes, the questions, and a short tour of only the code that carries the change, each stop with its lines and, for UI, its goldens before and after. `review-tour.yml` writes the tour into the description itself, below the tour block ([automation.md, "Review tour"](automation.md#review-tour)). Most PRs should take a minute. Use `.github/pull_request_template.md`.
 
 - **The body is the tour.** `Closes #n`, the tour block, and one folded "Everything else" box; the workflow adds the readable tour between `<!-- tour:start -->` and `<!-- tour:end -->` below the block. Don't write the problem or the solution again above the block, and don't edit between the tour markers: the next run rewrites them (a body edit may send them back as they were). The required attribution block stays above everything. Never attribute a reason to a person ("Andy asked/chose/wanted …"); give the reason itself.

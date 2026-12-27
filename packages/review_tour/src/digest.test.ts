@@ -99,6 +99,29 @@ describe('renderDigest', () => {
     expect(page).toContain('<p>The gate posted no status on its head.</p>');
   });
 
+  it("reads the problem and the change from a plain description's labelled paragraphs", () => {
+    const pr = mergedPr({
+      body: [
+        '<!-- claude-projects-attribution: {"github_login":"macandy13"} -->',
+        '_Requested by **Andy** · [project thread](https://claude.ai/code)_',
+        '',
+        'Closes #1499',
+        '',
+        '**The problem:** hunters walk through barricades.',
+        '',
+        '**What changes:** hunters now go round a barricaded location.',
+      ].join('\n'),
+    });
+
+    const page = renderDigest({ repo, date: '2026-11-27', prs: [pr] });
+
+    expect(page).toContain('<h3>The problem</h3><p>hunters walk through barricades.</p>');
+    expect(page).toContain(
+      '<h3>What changes</h3><p>hunters now go round a barricaded location.</p>',
+    );
+    expect(page).not.toContain('Requested by');
+  });
+
   it('says so when nothing merged without the owner', () => {
     const page = renderDigest({ repo, date: '2026-11-27', prs: [] });
 

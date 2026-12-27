@@ -83,28 +83,46 @@ jobs:
     # render fonts differently.
     runs-on: ubuntu-24.04
     steps:
+      # On a PR, the merge commit, whose first parent is the base: its diff is what the PR changes.
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+        with:
+          fetch-depth: 2
+      # A required check must report, so a PR that changes nothing the app is built from (docs, the
+      # play tester, the review tools) passes at once; main always runs, as its cache is the PRs'.
+      - id: changed
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ] ||
+            git diff --name-only HEAD^1 HEAD | grep -qE '^(apps/web/|packages/(engine|scenarios|carddata|util)/|pnpm-lock.yaml$|pnpm-workspace.yaml$|package.json$|tsconfig[^/]*\.json$|\.github/(workflows/ci.yml$|actions/))'; then
+            echo "app=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changed.outputs.app == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.changed.outputs.app == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - if: steps.changed.outputs.app == 'true'
+        run: pnpm install --frozen-lockfile
       # Chromium's headless shell without apt, as in .github/actions/e2e_setup (see there). This job also runs
       # on main, so its cache is the one every PR's preview and E2E job restore.
-      - id: playwright
+      - if: steps.changed.outputs.app == 'true'
+        id: playwright
         run: |
           echo "version=$(pnpm --filter @arkham/web exec playwright --version | awk '{ print $2 }')" >> "$GITHUB_OUTPUT"
           echo "image=$ImageOS" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v6
+      - if: steps.changed.outputs.app == 'true'
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-shell-${{ steps.playwright.outputs.image }}-${{ steps.playwright.outputs.version }}
-      - timeout-minutes: 5
+      - if: steps.changed.outputs.app == 'true'
+        timeout-minutes: 5
         run: pnpm --filter @arkham/web exec playwright install --only-shell chromium
       # Every picture against its committed golden (apps/web/e2e/__screenshots__, made by
       # update-screenshots.yml on this same runner image).
-      - run: pnpm e2e --workers=100%
+      - if: steps.changed.outputs.app == 'true'
+        run: pnpm e2e --workers=100%
         env:
           GOLDENS: '1'
       - uses: actions/upload-artifact@v7

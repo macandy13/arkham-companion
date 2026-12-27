@@ -19,6 +19,16 @@ name: Review tour
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, edited, synchronize, closed]
+    # Only PRs that wait for the owner (the merge gate's OWNER_PATHS, packages/merge_gate/src/gate.ts):
+    # every other PR merges on the session's verdict, and nobody reads its review aids.
+    paths:
+      - 'apps/web/e2e/__screenshots__/**'
+      - '.github/**'
+      - '.claude/**'
+      - 'packages/merge_gate/**'
+      - 'packages/pr_facts/src/owner_review.ts'
+      - 'CLAUDE.md'
+      - 'REVIEW.md'
   workflow_run:
     workflows: [PR preview]
     types: [completed]
@@ -82,6 +92,8 @@ jobs:
         with:
           ref: ${{ steps.pr.outputs.head }}
           fetch-depth: ${{ github.event.action == 'closed' && 1 || 0 }}
+          # Commits and trees only: the tour diffs two commits, and the goldens' history is large.
+          filter: blob:none
       - if: steps.pr.outputs.skip != 'true' && github.event.action != 'closed'
         uses: actions/setup-node@v7
         with:
