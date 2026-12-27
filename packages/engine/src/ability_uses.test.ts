@@ -219,7 +219,7 @@ describe('a forced ability limited for all copies of its card (Max)', () => {
   const darkCard = blankTreachery('dark', {
     abilities: [limited(atEndOfRound(discardSelf()), { per: 'round', max: true })],
   });
-  /** Two copies of the dark card next to the agenda deck, alice in the hall on her turn. */
+  /** Two copies of the dark card next to the agenda deck, after alice ended her turn in the hall in round 1. */
   const twoCopiesInPlay = () => {
     const table = PlayTable.start(
       newGame()

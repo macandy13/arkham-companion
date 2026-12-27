@@ -677,6 +677,21 @@ describe('The Forgotten Age shared treacheries', () => {
       });
     });
 
+    it('counts the clue alice took in the ruins before she drew it that round', () => {
+      const table = PlayTable.start(
+        aliceInTheDark([]).withCard(firstDark, cardOf(FORGOTTEN_AGE_CODES.deepDark), encounterDeck),
+      );
+      table.play(takeOneClue(ruins, alice));
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
     it('discards only one of its two copies as the round ends', () => {
       const table = PlayTable.start(aliceInTheDark([firstDark, secondDark]));
       table.endTurn(alice);

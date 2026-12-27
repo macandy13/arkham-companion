@@ -289,11 +289,11 @@ export function cluesLeftToDiscover(
  */
 function holdsFor(
   state: GameState,
-  restriction: LocationCardRestriction | EnemyLocationRestriction | EnemyCardRestriction,
+  restriction: LocationCardRestriction,
   location: CardInstance,
   by: InvestigatorId | undefined,
 ): boolean {
-  if (!('cluesEachRound' in restriction) || restriction.cluesEachRound === undefined) return true;
+  if (restriction.cluesEachRound === undefined) return true;
   return by !== undefined && cluesLeftUnder(state, restriction, location, by) === 0;
 }
 
