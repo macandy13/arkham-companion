@@ -1,4 +1,5 @@
 import {
+  attachTo,
   cardCode,
   damageAsset,
   decisionId,
@@ -15,14 +16,15 @@ import {
   placeDoomOn,
   setAside,
   skillTest,
+  skillTestOfEither,
   takeDamage,
   thereAre,
   threatAreaOf,
   trait,
   whenRevealed,
   you,
-  youMustEither,
   yourLocation,
+  youMustEither,
   type CardStats,
 } from '@arkham/engine';
 import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
@@ -82,6 +84,7 @@ export const FORGOTTEN_AGE_DECISIONS = {
   ancestralFear: decisionId('theForgottenAge.ancestralFear'),
   serpentsCall: decisionId('theForgottenAge.serpentsCall'),
   snakeBite: decisionId('theForgottenAge.snakeBite'),
+  overgrowth: decisionId('theForgottenAge.overgrowth'),
 } as const;
 
 const choiceKey = 'scenario.theForgottenAge';
@@ -97,11 +100,12 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
  * exploration deck and come into play revealed. Rules are printed values, keywords, the
  * revelations of Low on Supplies, Ancestral Fear, Serpent's Call and Snake Bite, whose choices
- * the drawer makes, and Creeping Poison's damage to each poisoned investigator; every other
- * treachery is marked `byHand`; the locations' forced abilities and costs ("check your
- * supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and the
- * Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are played
- * from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
+ * the drawer makes, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
+ * keeps everyone at its location from exploring until a combat or intellect (4) test discards it;
+ * every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
+ * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
+ * the Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are
+ * played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -184,11 +188,17 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Obstacle'],
     quantity: 2,
     limit: 'onePerLocation',
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(attachTo(yourLocation()))],
+    actions: [
+      {
+        effects: [
+          skillTestOfEither(FORGOTTEN_AGE_DECISIONS.overgrowth, ['combat', 'intellect'], 4, {
+            onPass: [discardSelf()],
+          }),
+        ],
+      },
+    ],
+    restrictions: [{ cannot: 'explore', of: 'host' }],
   }),
   build.treachery({
     code: '04077',

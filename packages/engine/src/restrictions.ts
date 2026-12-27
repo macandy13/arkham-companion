@@ -21,11 +21,18 @@ import type { CardInstance, GameState } from './state';
  *   investigated").
  * - `discoverClues`: no clue is discovered there, by an investigation, a card or taking one ("Clues
  *   cannot be discovered at non-[[Spectral]] locations", In Pursuit of the Living).
+ * - `explore`: no investigator there may explore ("You cannot explore at attached location",
+ *   Overgrowth), by the Explore action or a card.
  */
 export type LocationRestriction = (typeof LOCATION_RESTRICTIONS)[number];
 
 /** Every `LocationRestriction`, in the order a `LocationView.forbidden` lists them. */
-export const LOCATION_RESTRICTIONS = ['moveInto', 'investigate', 'discoverClues'] as const;
+export const LOCATION_RESTRICTIONS = [
+  'moveInto',
+  'investigate',
+  'discoverClues',
+  'explore',
+] as const;
 
 /**
  * Every verb a "cannot" can forbid an investigator, by the noun it acts on
