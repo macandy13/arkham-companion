@@ -31,6 +31,11 @@ export const ENEMY_FACE = {
   medallion: { x: 148, y: 226, radius: 14, plateWidth: 50 },
   /** The attack's hearts left of the medallion and brains right of it, the nearest first. */
   attack: { heartX: 114, brainX: 187, y: 232, step: 18, stagger: 5 },
+  /**
+   * The tokens a card placed on it (its doom, then the kinds in `otherTokens`), a row centred on
+   * the art below the lens, `step` apart, as large as a location card's (`LOCATION_CARD_FACE`).
+   */
+  tokens: { y: 330, step: 46, radius: 22 },
   heartScale: 0.52,
   brainScale: 0.62,
   footer: 16,

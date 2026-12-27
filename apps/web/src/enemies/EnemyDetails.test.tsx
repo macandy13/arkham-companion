@@ -336,6 +336,27 @@ describe('EnemyDetails', () => {
     expect(table.board.enemiesEngagedWith(alder)).toMatchObject([{ damage: 2 }]);
   });
 
+  it('shows the resources on the ghoul on its card, and adds one from the bubble a double tap on the card opens', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, { locationId: study })
+        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alder), { tokens: { resource: 1 } }),
+    );
+    renderGhoulDetails(table);
+    // The card's art is decoration, so it has no role to find it by.
+    const card = screen.getByRole('dialog', { hidden: true }).querySelector('[data-card="enemy"]');
+    if (!card) throw new Error('the dialog draws no ghoul card');
+    const onCard = screen.getByRole('img', { hidden: true, name: '1 resource' });
+
+    fireEvent.click(card);
+    fireEvent.click(card);
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Add a resource' }));
+
+    expect(onCard).toBeDefined();
+    await expect.poll(() => table.board.tokensOn(ghoul).resource).toBe(2);
+  });
+
   it.each([
     { button: 'Disengage', enemies: [{ name: 'ghoul', at: 'study' }] },
     { button: 'Defeat', enemies: [] },

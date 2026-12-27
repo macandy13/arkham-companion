@@ -142,6 +142,28 @@ test("the Ghoul Priest's details in the card pictures style, its damage on the p
   await expect(card).toHaveAttribute('data-picture', 'shown');
 });
 
+test("the Ghoul Priest's details with 2 resources placed on its card from the bubble a double tap opens", async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Roland Banks threatened',
+    rolandThreatenedExport('Roland Banks threatened'),
+  );
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
+  await roland.getByRole('button', { name: 'Details of Ghoul Priest' }).click();
+  const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
+
+  await details.locator('svg[data-card="enemy"]').dblclick();
+  const bubble = page.getByRole('complementary', { name: 'Ghoul Priest' });
+  await bubble.getByRole('button', { name: 'Add a resource' }).click();
+  await bubble.getByRole('button', { name: 'Add a resource' }).click();
+  await page.keyboard.press('Escape');
+
+  await expect(details.getByRole('img', { name: '2 resources' })).toBeVisible();
+});
+
 test('Roland Banks’ combat boosted by 2, as an ally in play gives it', async ({ page }) => {
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const roland = page.getByRole('region', { name: 'Roland Banks' });

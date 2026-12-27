@@ -236,7 +236,8 @@ function WaitingCard({ card }: { card: CardFaceView }) {
 
 /**
  * The card a dialog is about: its drawing (`drawn`), or its picture once it has loaded; until
- * then, and for good without one, its name on the card's pattern says what it is.
+ * then, and for good without one, its name on the card's pattern says what it is. A tap on the
+ * drawing opens the card zoom once no second tap came, as a double tap belongs to the drawing.
  */
 function SubjectCard({
   card,
@@ -251,9 +252,12 @@ function SubjectCard({
 }) {
   const { t } = useTranslation();
   const label = t('cardZoom.open', { name: card.name });
+  // A double tap on a drawing opens the bubble of its tokens (an enemy's), so a tap opens the zoom
+  // only once no second tap came.
+  const open = useDoubleTap<HTMLButtonElement>(ignoreDoubleTap, onOpen);
   if (drawn !== undefined)
     return (
-      <button type="button" data-part="subject" aria-label={label} onClick={onOpen}>
+      <button type="button" data-part="subject" aria-label={label} onClick={open}>
         {drawn}
       </button>
     );
@@ -318,7 +322,10 @@ function WholeCard({
   );
 }
 
-/** A double tap on a whole card belongs to its drawing (`WholeCard`), so the card ignores it. */
+/**
+ * A double tap on a dialog's card belongs to its drawing (`WholeCard`, `SubjectCard`), so the card
+ * ignores it.
+ */
 function ignoreDoubleTap(): void {}
 
 /** The subject card as its picture, or its name on the card's pattern until that has loaded. */
