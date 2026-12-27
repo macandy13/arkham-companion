@@ -432,8 +432,9 @@
  * its place (`art.lift` in INVESTIGATOR_FACE, `--investigator-art-lift`), so its plates and skills
  * lie under the HTML's places, and the banner keeps its page strip, as the counters would
  * otherwise sit on the printed abilities. The name and printed skill values stay for screen
- * readers but show only from the scan; a boosted skill keeps its value on a plate of its own, as
- * the printed one is no longer what it is. The counters stay live over the scan, on the whole
+ * readers but show only from the scan; a boosted skill's value covers only the printed number, in
+ * a patch of the plate's paper that fades at its edges, so the printed skill icon beside it stays
+ * visible (`--investigator-printed-value-*`). The counters stay live over the scan, on the whole
  * card where it prints health and sanity. The phone's strip has no printed counterpart and keeps
  * its drawing.
  */
@@ -447,8 +448,8 @@
 
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-shape='full']
-  svg
+  [data-card='investigator'][data-picture][data-shape='full']
+  svg[data-face='investigator']
   > image {
   transform: none;
 }
@@ -493,7 +494,28 @@
   > ul
   > li
   > button:first-child:has(> data + data) {
-  background: var(--color-face-plate);
+  background: radial-gradient(
+    ellipse calc(var(--investigator-printed-value-cover-x) * var(--scan-unit))
+      calc(var(--investigator-printed-value-cover-y) * var(--scan-unit)) at
+      calc(var(--investigator-printed-value-x) * var(--scan-unit))
+      calc(var(--investigator-printed-value-y) * var(--scan-unit)),
+    var(--color-scan-plate) 85%,
+    transparent
+  );
+}
+
+:root[data-card-theme='pictures']
+  #investigators
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  > ul
+  > li
+  > button:first-child:has(> data + data)
+  > data:first-child {
+  translate: calc(
+      (var(--investigator-printed-value-x) - var(--investigator-skill-value-width) / 2) *
+        var(--scan-unit)
+    )
+    0;
 }
 
 :root[data-card-theme='pictures']
