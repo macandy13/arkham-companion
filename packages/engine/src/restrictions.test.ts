@@ -449,33 +449,55 @@ describe('a treachery whose investigator cannot disengage (Entombed)', () => {
   it.each([
     {
       breaks: 'a card effect that disengages it',
-      command: disengageEnemy(ghoul),
+      act: (table: PlayTable) => table.play(disengageEnemy(ghoul)),
       exhausted: false,
     },
     {
       breaks: 'a forced move to the parlor',
-      command: { type: 'MoveEnemy', enemyId: ghoul, to: parlor, forced: true } as const,
+      act: (table: PlayTable) => table.moveEnemy(ghoul, parlor, { forced: true }),
+      exhausted: false,
+    },
+    {
+      breaks: 'a card that makes it engage bob',
+      act: (table: PlayTable) =>
+        table.play({
+          type: 'EngageEnemy',
+          investigatorId: bob,
+          enemyId: ghoul,
+          source: { cardId: instanceId('entombed') },
+        }),
       exhausted: false,
     },
     {
       breaks: 'an elusive retreat, which only exhausts it',
-      command: { type: 'RetreatEnemy', enemyId: ghoul } as const,
+      act: (table: PlayTable) => table.play({ type: 'RetreatEnemy', enemyId: ghoul }),
       exhausted: true,
     },
-  ])('keeps the ghoul engaged with alice through $breaks', ({ command, exhausted }) => {
+  ])('keeps the ghoul engaged with alice through $breaks', ({ act, exhausted }) => {
     const table = PlayTable.start(entombedAlice);
 
-    table.play(command);
+    act(table);
 
     expect(table.state.cards[ghoul]).toMatchObject({ exhausted, zone: engagedWith(alice) });
   });
 
   it('refuses bob engaging the ghoul away from alice', () => {
-    const { context, state } = entombedAlice.start();
+    const table = PlayTable.start(entombedAlice);
 
-    expect(
-      rejectionFrom(context, state, { type: 'EngageEnemy', investigatorId: bob, enemyId: ghoul }),
-    ).toEqual({ code: 'restrictedFor', cannot: 'disengage', what: 'self', investigatorId: alice });
+    expect(rejectionOf(() => table.engage(bob, ghoul))).toEqual({
+      code: 'restrictedFor',
+      cannot: 'disengage',
+      what: 'self',
+      investigatorId: alice,
+    });
+  });
+
+  it('frees the ghoul when alice is defeated, so it engages bob in the hall', () => {
+    const table = PlayTable.start(entombedAlice);
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(engagedWith(bob));
   });
 
   it('lets bob evade and disengage from the rat', () => {

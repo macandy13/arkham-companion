@@ -280,7 +280,6 @@ export function handleRetreatEnemy(
 ): Event[] {
   const enemy = state.cards[cmd.enemyId];
   if (enemy === undefined || !isEnemyOnTable(enemy) || enemy.exhausted) return [];
-  // Engaged with someone who cannot disengage, it exhausts but neither disengages nor moves.
   if (boundTo(ctx, state, enemy) !== undefined) return [exhaustChange(enemy.id, true)];
   const settled: Event[] = [
     ...(enemy.zone.kind === 'engaged' ? [disengaged(state, enemy)] : []),

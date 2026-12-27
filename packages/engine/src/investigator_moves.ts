@@ -8,7 +8,7 @@ import { activeInvestigator } from './investigators';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
-import { isClosedToEnemy, isRestricted } from './restrictions';
+import { isClosedToEnemy, isRestricted, isRestrictedFor } from './restrictions';
 import type { GameState } from './state';
 
 /**
@@ -45,9 +45,11 @@ export function investigatorMoveEvents(
     ? []
     : enterCostPayment(ctx, state, investigator, destination, cmd.spend);
   const from = investigator.locationId;
-  // Barricade FAQ: an engaged enemy that cannot move into the destination disengages and stays.
+  // Barricade FAQ: an engaged enemy that cannot move into the destination disengages and stays,
+  // unless an encounter card forbids the investigator to disengage (Entombed), which wins over
+  // the player card (Rules Reference, "The Silver Rule"), so the enemy comes along.
   const leftBehind: Event[] =
-    from === undefined
+    from === undefined || isRestrictedFor(ctx, state, investigator.id, 'disengage', 'self')
       ? []
       : cardsInZone(state, { kind: 'engaged', investigatorId: investigator.id })
           .map((id) => requireCard(state.cards, id))
