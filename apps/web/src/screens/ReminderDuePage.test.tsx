@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, within, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   addReminder,
@@ -117,8 +117,7 @@ describe('ReminderDuePage', () => {
     table.endTurn(alice);
     renderFirstDecision(table);
 
-    expect(screen.getAllByRole('button', { name: /next time|Remove|Discard|Done/ })).toEqual([
-      screen.getByRole('button', { name: 'Done' }),
-    ]);
+    const answers = within(screen.getByRole('list', { name: 'Answers' })).getAllByRole('button');
+    expect(answers.map((answer) => answer.textContent)).toEqual(['1Done']);
   });
 });
