@@ -42,6 +42,7 @@ import {
   placeDoomOnAgenda,
   resignAction,
   resolutionId,
+  shuffleEncounterDeck,
   shuffleEncounterDiscard,
   trait,
   whenAdvanced,
@@ -193,8 +194,8 @@ function switchesWithElite(bystander: CardCode, elite: CardCode, asset?: CardCod
 
 /**
  * "Search <zones> for a <name> and spawn it in the location farthest from all investigators. Heal
- * all damage from each <name> in play": the first copy found spawns there, then each one on the
- * table heals.
+ * all damage from each <name> in play": the first copy found spawns there, the encounter deck is
+ * shuffled as it was searched (RR "Search"), then each copy on the table heals.
  */
 function spawnsFarthest(name: string, zones: readonly Templated<Zone>[]) {
   return whenAdvanced(
@@ -202,6 +203,7 @@ function spawnsFarthest(name: string, zones: readonly Templated<Zone>[]) {
       eachInZone(zones, { name, typeCode: 'enemy', first: fixed(1) }),
       locationFarthestFromAllInvestigators(),
     ),
+    shuffleEncounterDeck(),
     healAllDamage(eachEnemy({ name })),
   );
 }
@@ -281,11 +283,11 @@ function backedBy(act: CardStats, back: string): CardStats {
  * act 3 of all leading to Resolution 1. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
  * 2s' and the act 3s' reverse sides (Acolytes searched for, encounter cards discarded and drawn,
- * Ichtaca's prey or destinations
- * remembered), the objectives of the acts that advance with clues on a Bystander or a card
+ * Ichtaca's prey or destinations remembered, a Hunting Nightgaunt already in play moved instead
+ * of one spawned), the objectives of the acts that advance with clues on a Bystander or a card
  * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
- * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the cursed
- * Harlan's Forced ability, and the shroud and health the stage 3 acts add.
+ * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the
+ * cursed Harlan's Forced ability, and the shroud and health the stage 3 acts add.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
  */
@@ -440,6 +442,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
         encounterDiscard,
         victoryDisplay,
         setAside,
+        outOfGame,
       ]),
       attachesToFarthest(codes.alejandroVela, huntingNightgaunt),
     ],

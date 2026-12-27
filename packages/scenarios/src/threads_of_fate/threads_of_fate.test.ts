@@ -31,6 +31,7 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   THREADS_OF_FATE_MAP,
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   MIDNIGHT_MASKS_CODES,
   THREADS_OF_FATE_CODES,
@@ -959,7 +960,7 @@ describe('Threads of Fate act 2 Elite versions', () => {
 });
 
 describe('Threads of Fate act 2 spawns farthest from all investigators', () => {
-  const cultist = cardCode('04095');
+  const cultist = FORGOTTEN_AGE_CODES.brotherhoodCultist;
   const nightgaunt = cardCode('01172');
   /** An act 2 of act deck `deck` (the first when left out) that spawns `enemy` with `asset` on it. */
   type SpawningAct = {
@@ -1004,6 +1005,32 @@ describe('Threads of Fate act 2 spawns farthest from all investigators', () => {
       });
     },
   );
+
+  it.each<Omit<SpawningAct, 'enemy' | 'asset'>>([
+    {
+      act: 'At the Exhibit (cultist)',
+      code: codes.atTheExhibitCultist,
+      choices: { records: relicWithAlejandro },
+    },
+    {
+      act: 'At the Station (Nightgaunt)',
+      code: codes.atTheStationNightgaunt,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+    },
+  ])('shuffles the encounter deck it searched as $act advances', ({ code, choices, deck }) => {
+    const game = advanceActs(startedWithActs([code], choices), 1, deck);
+
+    const { events } = execute(ctx, game, {
+      type: 'Advance',
+      deck: 'act',
+      ...(deck && { number: deck }),
+    });
+
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: { kind: 'encounterDeck' } }),
+    );
+  });
 
   it('heals the damage of a Brotherhood Cultist already in Easttown as At the Exhibit spawns another', () => {
     const inEasttown = instanceId(`${cultist}#2`);
