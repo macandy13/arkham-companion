@@ -1,4 +1,4 @@
-import { includesAny, withoutEmptyLists } from '@arkham/util';
+import { includesAny, sum, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay, isBlank } from './doom';
 import type { InvestigatorId } from './ids';
@@ -156,6 +156,14 @@ export type LocationCardRestriction = {
   cannot: LocationRestriction;
   /** Printed on a location's unrevealed side: it holds only while the location is unrevealed. */
   unrevealed?: true;
+  /**
+   * A `discoverClues` that holds only for an investigator who already discovered this many clues
+   * at the location this round (`GameMeta.cluesDiscovered`): Deep Dark's "No more than 1 clue may
+   * be discovered from each location by each investigator each round" is `{ cannot:
+   * 'discoverClues', of: 'eachLocation', matching: {}, cluesEachRound: 1 }`. A discovery of more
+   * clues than are left to them gets only those (`cluesLeftToDiscover`).
+   */
+  cluesEachRound?: number;
 } & (
   | { of: RestrictedLocation | 'inFrontOfOthers' }
   | {
@@ -245,11 +253,86 @@ export function isRestricted(
   return cardsInPlay(state).some((source) =>
     activeRestrictions(ctx, state, source).some(
       (restriction) =>
-        'of' in restriction &&
-        !('what' in restriction) &&
-        restriction.cannot === cannot &&
-        namesLocation(ctx, state, source, restriction, location, by),
+        forbidsAt(ctx, state, source, restriction, cannot, location, by) &&
+        holdsFor(state, restriction, location, by),
     ),
+  );
+}
+
+/**
+ * How many more clues `by` may discover at `location` this round under the cards in play: none
+ * while a "cannot discover" holds there, the fewest a `cluesEachRound` limit leaves them (Deep
+ * Dark), `Infinity` otherwise.
+ */
+export function cluesLeftToDiscover(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+  by: InvestigatorId,
+): number {
+  return Math.min(
+    Infinity,
+    ...cardsInPlay(state).flatMap((source) =>
+      activeRestrictions(ctx, state, source).flatMap((restriction) =>
+        forbidsAt(ctx, state, source, restriction, 'discoverClues', location, by)
+          ? [cluesLeftUnder(state, restriction, location, by)]
+          : [],
+      ),
+    ),
+  );
+}
+
+/**
+ * Whether a location restriction holds for `by` now: always, unless it limits the clues each
+ * investigator discovers there each round (`cluesEachRound`); such a limit holds once `by` has
+ * reached it, and for nobody when no investigator is named.
+ */
+function holdsFor(
+  state: GameState,
+  restriction: LocationCardRestriction,
+  location: CardInstance,
+  by: InvestigatorId | undefined,
+): boolean {
+  if (restriction.cluesEachRound === undefined) return true;
+  return by !== undefined && cluesLeftUnder(state, restriction, location, by) === 0;
+}
+
+/** The clues `by` may still discover at `location` under one `discoverClues` restriction. */
+function cluesLeftUnder(
+  state: GameState,
+  restriction: LocationCardRestriction,
+  location: CardInstance,
+  by: InvestigatorId,
+): number {
+  if (restriction.cluesEachRound === undefined) return 0;
+  const discovered = sum(
+    (state.meta.cluesDiscovered ?? [])
+      .filter(
+        ({ investigatorId, locationId }) => investigatorId === by && locationId === location.id,
+      )
+      .map(({ amount }) => amount),
+  );
+  return Math.max(0, restriction.cluesEachRound - discovered);
+}
+
+/**
+ * Whether `restriction`, printed on `source`, is a location's `cannot` that names `location` for
+ * investigator `by`: what `isRestricted` and `cluesLeftToDiscover` both ask first.
+ */
+function forbidsAt(
+  ctx: EngineContext,
+  state: GameState,
+  source: CardInstance,
+  restriction: CardRestriction,
+  cannot: LocationRestriction,
+  location: CardInstance,
+  by: InvestigatorId | undefined,
+): restriction is LocationCardRestriction {
+  return (
+    'of' in restriction &&
+    !('what' in restriction) &&
+    restriction.cannot === cannot &&
+    namesLocation(ctx, state, source, restriction, location, by)
   );
 }
 

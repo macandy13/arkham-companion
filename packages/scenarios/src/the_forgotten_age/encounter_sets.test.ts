@@ -11,11 +11,14 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  nextToDeck,
   PlayTable,
+  takeOneClue,
   threatAreaOf,
   victoryDisplay,
+  type InstanceId,
 } from '@arkham/engine';
-import { cardIn, pendingIds, tokensOf } from '@arkham/engine/test/utils';
+import { cardIn, pendingIds, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_DECISIONS,
@@ -687,6 +690,79 @@ describe('The Forgotten Age shared treacheries', () => {
       table.resolveTest('pass');
 
       expect(table.state.cards[curse]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
+  describe('Deep Dark', () => {
+    const ruins = instanceId('ruins');
+    const firstDark = instanceId('first_deep_dark');
+    const secondDark = instanceId('second_deep_dark');
+    /** Alice and bob in the ruins (3 clues), `copies` of Deep Dark next to the agenda deck; alice's turn. */
+    const aliceInTheDark = (copies: readonly InstanceId[]) => {
+      let game = newGame()
+        .withLocation(ruins, blankLocation('ruins'), { revealed: true, clues: 3 })
+        .withInvestigator(alice, { locationId: ruins })
+        .withInvestigator(bob, { locationId: ruins })
+        .withTurnOf(alice);
+      for (const copy of copies)
+        game = game.withCard(copy, cardOf(FORGOTTEN_AGE_CODES.deepDark), nextToDeck('agenda'));
+      return game;
+    };
+
+    it('goes next to the agenda deck when alice draws it', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          firstDark,
+          cardOf(FORGOTTEN_AGE_CODES.deepDark),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(table.state.cards[firstDark]?.zone).toEqual(nextToDeck('agenda'));
+    });
+
+    it('lets alice discover only 1 clue in the ruins this round', () => {
+      const table = PlayTable.start(aliceInTheDark([firstDark]));
+      table.play(takeOneClue(ruins, alice));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
+    it('counts the clue alice took in the ruins before she drew it that round', () => {
+      const table = PlayTable.start(
+        aliceInTheDark([]).withCard(firstDark, cardOf(FORGOTTEN_AGE_CODES.deepDark), encounterDeck),
+      );
+      table.play(takeOneClue(ruins, alice));
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
+    it('discards only one of its two copies as the round ends', () => {
+      const table = PlayTable.start(aliceInTheDark([firstDark, secondDark]));
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+
+      table.nextPhase();
+      table.nextPhase();
+
+      expect([table.state.cards[firstDark]?.zone, table.state.cards[secondDark]?.zone]).toEqual([
+        encounterDiscard,
+        nextToDeck('agenda'),
+      ]);
     });
   });
 

@@ -1,5 +1,8 @@
 import {
   aLocation,
+  limited,
+  move,
+  nextToDeck,
   afterYouExploreSuccessfully,
   ifValue,
   attachTo,
@@ -574,11 +577,14 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.ruins,
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(move(self(), nextToDeck('agenda'))),
+      // "Discard 1 copy of Deep Dark from play. (Max once per round.)": one copy fires for all.
+      limited(atEndOfRound(discardSelf()), { per: 'round', max: true }),
+    ],
+    restrictions: [
+      { cannot: 'discoverClues', of: 'eachLocation', matching: {}, cluesEachRound: 1 },
+    ],
   }),
   build.enemy({
     code: '04098',

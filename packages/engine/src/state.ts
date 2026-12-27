@@ -731,6 +731,13 @@ export interface AmountRange {
   max?: number;
 }
 
+/** One discovery of clues this round (`GameMeta.cluesDiscovered`): who, where and how many. */
+export interface ClueDiscovery {
+  investigatorId: InvestigatorId;
+  locationId: InstanceId;
+  amount: number;
+}
+
 /** Scenario-wide bookkeeping: identity, randomness and turn structure. */
 export interface GameMeta {
   scenarioId: ScenarioId;
@@ -781,6 +788,13 @@ export interface GameMeta {
    * (`InvestigatorRestricted`); cleared when the round ends. None when absent.
    */
   lastingRestrictions?: LastingRestriction[];
+  /**
+   * The clues discovered this round, one entry per discovery (`CluesDiscovered`), so a limit on
+   * the clues each investigator may discover at each location each round (`LocationCardRestriction
+   * .cluesEachRound`, Deep Dark) knows how many they took there; cleared when the round ends. None
+   * when absent.
+   */
+  cluesDiscovered?: ClueDiscovery[];
   /**
    * What effects change for a while (`ModifierAdded`), oldest first; each is cleared as its
    * duration ends or its card leaves play (`lasting_modifiers.ts`). None when absent.

@@ -154,6 +154,7 @@ function forcedSteps(
   if (ability.limit === undefined) return steps;
   const { investigatorId } = opened;
   if (!abilityWithinLimit(state, card, index, ability.limit, investigatorId)) return [];
+  if (ability.limit.max === true && !isFirstCopyInPlay(ctx, state, card)) return [];
   const use: AbilityEffect = {
     type: 'UseAbility',
     cardId: { ref: 'self' },
@@ -169,6 +170,19 @@ function forcedSteps(
   const isChange = (event: Event): boolean => event.type !== 'AbilityUsed';
   if (steps.length === 0 || !stepsChangeState(ctx, state, dryRun, isChange)) return [];
   return [{ effect: use, opened }, ...steps];
+}
+
+/**
+ * Whether `card` is the first copy of its card in play that isn't blank: of several copies whose
+ * "Max" ability (`UsageLimit.max`) hears the same window, only that one fires, as their uses are
+ * recorded only once the first has resolved. Every copy of the one card with a Max (Deep Dark,
+ * at the end of the round) hears the windows the others do.
+ */
+function isFirstCopyInPlay(ctx: EngineContext, state: GameState, card: CardInstance): boolean {
+  const first = cardsInPlay(state).find(
+    (other) => other.code === card.code && !isBlank(ctx, state, other),
+  );
+  return first?.id === card.id;
 }
 
 /** The queued step that resolves `effect` of an ability in `opened`. */
