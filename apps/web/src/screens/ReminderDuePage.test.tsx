@@ -70,29 +70,28 @@ describe('ReminderDuePage', () => {
     ).toBeDefined();
   });
 
-  it('asks again next time unless the players pick otherwise', async () => {
+  it('asks again next time with the brass answer, keeping the reminder', async () => {
     const table = dreadCameBack();
     renderFirstDecision(table);
 
-    const again = screen.getByRole<HTMLInputElement>('radio', { name: 'Ask again next time' });
+    const again = screen.getByRole('button', { name: 'Ask again next time' });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+      fireEvent.click(again);
     });
 
-    expect(again.checked).toBe(true);
+    expect(again.hasAttribute('data-suggested')).toBe(true);
     expect(table.board.decisions).toEqual([]);
     expect(table.board.remindersOn({ card: dread })).toMatchObject([
       { text: 'Test willpower (3)' },
     ]);
   });
 
-  it('discards Gnawing Dread when the players pick Discard the card', async () => {
+  it('discards Gnawing Dread when the players answer Discard the card', async () => {
     const table = dreadCameBack();
     renderFirstDecision(table);
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Discard the card' }));
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Discard the card' }));
     });
 
     expect(table.board.decisions).toEqual([]);
@@ -118,7 +117,8 @@ describe('ReminderDuePage', () => {
     table.endTurn(alice);
     renderFirstDecision(table);
 
-    expect(screen.queryByRole('radio')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeDefined();
+    expect(screen.getAllByRole('button', { name: /next time|Remove|Discard|Done/ })).toEqual([
+      screen.getByRole('button', { name: 'Done' }),
+    ]);
   });
 });

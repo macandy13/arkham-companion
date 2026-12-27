@@ -1026,7 +1026,6 @@ export const appTexts = {
     line: 'Zeile {{number}}',
     ownWordsHint: 'Ein paar Worte …',
     words: 'Eure Worte',
-    until: 'Bis',
     confirm: 'Erinnern',
     heading: 'Erinnerungen',
     remove: 'Erinnerung „{{text}}“ entfernen',
@@ -1038,7 +1037,6 @@ export const appTexts = {
     },
     when: 'Kommt zurück',
     whenNone: 'Nein',
-    then: 'Danach',
     moreMoments: 'Weitere Zeitpunkte',
     comesBack: 'Kommt zurück: {{moment}}',
     moment: {
@@ -1076,12 +1074,6 @@ export const appTexts = {
         doom: 'Verderben platziert',
       },
       advanced: 'Rückt vor',
-    },
-    endsShort: {
-      turn: 'Zug',
-      phase: 'Phase',
-      round: 'Runde',
-      scenario: 'Bis entfernt',
     },
   },
   cardSides: {

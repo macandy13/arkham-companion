@@ -799,7 +799,7 @@ test('the reminder on Dissonant Voices coming back as Roland Banks ends his turn
   const due = page.getByRole('dialog', { name: 'At the table' });
 
   await expect(due.getByText('Turn end')).toBeVisible();
-  await expect(due.getByRole('radio', { name: 'Ask again next time' })).toBeChecked();
+  await expect(due.getByRole('button', { name: 'Ask again next time' })).toBeVisible();
 });
 
 test("the Ghoul Priest's ways to fight opened from its details: as an action, without one, or by card effect", async ({
@@ -1553,7 +1553,6 @@ test('a new reminder for the table from the status row, its words typed, until r
   const remind = page.getByRole('dialog', { name: 'New reminder' });
 
   await remind.getByRole('textbox', { name: 'Your words' }).fill('Time 3');
-  await remind.getByRole('radio', { name: 'Until removed' }).check();
 
   await expect(remind.getByRole('radio', { name: 'Table' })).toBeChecked();
 });
