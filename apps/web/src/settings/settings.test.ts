@@ -73,11 +73,17 @@ describe('settings storage', () => {
   });
 
   it.each([
-    { closing: 'never', seconds: undefined },
     { closing: 'after10', seconds: 10 },
     { closing: 'after30', seconds: 30 },
-  ] as const)('closes pages set to $closing after $seconds seconds', ({ closing, seconds }) => {
-    expect(closingSeconds(closing)).toBe(seconds);
+  ] as const)(
+    'waits $seconds seconds before closing pages set to $closing',
+    ({ closing, seconds }) => {
+      expect(closingSeconds(closing)).toBe(seconds);
+    },
+  );
+
+  it('gives no seconds to pages set never to close, which wait for Done', () => {
+    expect(closingSeconds('never')).toBeUndefined();
   });
 
   it.each([

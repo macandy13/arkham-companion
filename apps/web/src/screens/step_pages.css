@@ -79,6 +79,7 @@
   transform-origin: left;
 }
 
+/* One rule per time `closingSeconds` offers, as `data-closes-after` names it in seconds. */
 @media (prefers-reduced-motion: no-preference) {
   #board dialog[data-dialog='step'][data-closes-after='10']::after {
     animation: step-pages-countdown var(--step-pages-closes-short) linear forwards;
