@@ -227,7 +227,10 @@
   visibility: hidden;
 }
 
-/* The chosen card: its name with its victory points, then where the players can put it. */
+/*
+ * The chosen card's notes: its victory points and whether it was picked at random. Its name heads
+ * its group of the action row below, so it isn't repeated here.
+ */
 :is(
     #board dialog[data-dialog='encounter'] > article,
     #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
@@ -241,12 +244,8 @@
     #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
   )
   > section
-  > h3 {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  > p {
   margin: 0 0 var(--space-1);
-  font-size: var(--font-size-body);
 }
 
 :is(
@@ -254,7 +253,7 @@
     #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
   )
   > section
-  > h3
+  > p
   > data {
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
@@ -262,7 +261,7 @@
 
 /*
  * The victory display's locations without clues, which join it at the scenario's end: a note, then
- * one line per location, its victory points muted after its name like the chosen card's.
+ * one line per location, its victory points muted after its name like the chosen card's note.
  */
 :is(
     #board dialog[data-dialog='encounter'] > article,

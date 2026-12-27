@@ -68,6 +68,22 @@ describe('weaknessCardStats', () => {
     expect(stats.abilities).toEqual(abilities);
     expect(stats.byHand).toEqual(byHand);
   });
+  it("keeps a by-hand treachery's pills as its text gives them", () => {
+    const amnesia = weakness({
+      name: 'Fake Amnesia',
+      usualPlaces: { threatArea: false, location: false },
+      revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+      revelationWounds: [{ damage: 0, horror: 2 }],
+      revelationDoom: [],
+    });
+
+    expect(weaknessCardStats(amnesia)).toMatchObject({
+      usualPlaces: { threatArea: false, location: false },
+      revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+      revelationWounds: [{ damage: 0, horror: 2 }],
+      revelationDoom: [],
+    });
+  });
 });
 
 describe('catalogWeaknessCards', () => {

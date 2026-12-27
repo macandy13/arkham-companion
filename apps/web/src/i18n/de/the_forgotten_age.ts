@@ -25,6 +25,11 @@ export const theForgottenAgeTexts = {
           'Bringe eine beiseitegelegte Schwäche Poisoned in deinen Bedrohungsbereich ins Spiel',
         draw: 'Ziehe die obersten 2 Karten des Begegnungsdecks',
       },
+      snakeBite: {
+        prompt: '{{card}}: Du musst entweder',
+        ally: 'Füge einer Verbündeten-Vorteilskarte, die du kontrollierst, 5 Schaden zu',
+        direct: 'Erleide 1 direkten Schaden',
+      },
     },
     theUntamedWilds: {
       resolution: {

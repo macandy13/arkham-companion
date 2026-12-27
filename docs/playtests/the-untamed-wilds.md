@@ -61,7 +61,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] A Pit Viper or Boa Constrictor defeated goes to the victory display (vengeance, no victory).
 - [ ] The Eztli Guardian's spawn ("any empty location, Ancient if able") and its attacks on connecting locations are done by hand.
 - [ ] Low on Supplies (perilous) asks its drawer to pick: each investigator loses 2 resources, takes 1 damage, or discards an asset by hand.
-- [ ] Each other treachery of the scenario waits on the "do this by hand" page; Creeping Poison surges.
+- [ ] Creeping Poison damages each investigator with a Poisoned weakness, then surges. Snake Bite tests agility (3); on a fail its drawer picks 5 damage to an ally (done at the table) or 1 direct damage and the Poisoned weakness. Each other treachery of the scenario waits on the "do this by hand" page.
 
 **The end**
 

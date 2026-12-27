@@ -196,6 +196,7 @@ export const appTexts = {
       play: '{{investigator}} spielt eine Karte',
       search: '{{investigator}} durchsucht das eigene Deck',
       healAsset: '{{investigator}} heilt eine Vorteilskarte',
+      damageAsset: '{{investigator}} fügt einer Vorteilskarte Schaden zu',
       codex: '{{investigator}} liest Codex-Eintrag {{entry}}',
       randomWeakness:
         '{{investigator}} nimmt eine zufällige Basis-Schwäche ({{trait}}) auf die Hand',
@@ -447,11 +448,22 @@ export const appTexts = {
       pile: 'Stapel',
       lookedAt: 'Angesehen',
       onTop: 'Oben',
+      left: 'Links',
+      right: 'Rechts',
     },
     turnOver_one: 'Nächste Karte aufdecken, noch {{count}} Karte',
     turnOver_other: 'Nächste Karte aufdecken, noch {{count}} Karten',
     cardsLeft_one: 'Noch {{count}} Karte',
     cardsLeft_other: 'Noch {{count}} Karten',
+    moveLeft: '{{card}} nach links legen, eine Stelle nach oben',
+    moveRight: '{{card}} nach rechts legen, eine Stelle nach unten',
+    lookedAtWays_one: 'Wohin die angesehene Karte kommt',
+    lookedAtWays_other: 'Wohin die {{count}} angesehenen Karten kommen',
+    lookedAtToBottom_one: 'Die angesehene Karte unter das Deck legen',
+    lookedAtToBottom_other:
+      'Die {{count}} angesehenen Karten in dieser Reihenfolge unter das Deck legen',
+    lookedAtDiscard_one: 'Die angesehene Karte ablegen',
+    lookedAtDiscard_other: 'Die {{count}} angesehenen Karten ablegen',
     lookedAtOnTop_one: 'Die angesehene Karte oben auf dem Deck lassen',
     lookedAtOnTop_other:
       'Die {{count}} angesehenen Karten in dieser Reihenfolge oben auf dem Deck lassen',
@@ -582,6 +594,10 @@ export const appTexts = {
         'Heile {{amount}} Schaden von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
       healAssetHorror:
         'Heile {{amount}} Horror von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
+      damageAssetDamage:
+        'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
+      damageAssetHorror:
+        'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
       randomWeakness:
         'Suche in der Sammlung eine zufällige Basis-Schwäche mit dem Merkmal {{trait}} und nimm sie auf die Hand',
@@ -1034,7 +1050,6 @@ export const appTexts = {
     line: 'Zeile {{number}}',
     ownWordsHint: 'Ein paar Worte …',
     words: 'Eure Worte',
-    until: 'Bis',
     confirm: 'Erinnern',
     heading: 'Erinnerungen',
     remove: 'Erinnerung „{{text}}“ entfernen',
@@ -1083,12 +1098,6 @@ export const appTexts = {
         doom: 'Verderben platziert',
       },
       advanced: 'Rückt vor',
-    },
-    endsShort: {
-      turn: 'Zug',
-      phase: 'Phase',
-      round: 'Runde',
-      scenario: 'Bis entfernt',
     },
   },
   cardSides: {

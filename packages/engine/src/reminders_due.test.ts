@@ -60,7 +60,7 @@ const curseRemindsAtTurnEnd = () => {
 };
 
 describe('a reminder that comes back at the end of a turn', () => {
-  it('asks alice about the curse in her threat area as her turn ends', () => {
+  it('asks alice about the curse in her threat area as her turn ends, naming the moment', () => {
     const table = curseRemindsAtTurnEnd();
 
     table.endTurn(alice);
@@ -71,6 +71,7 @@ describe('a reminder that comes back at the end of a turn', () => {
         subject: curse,
         prompt: 'Test willpower (3)',
         decider: { kind: 'investigator', investigatorId: alice },
+        moment: { on: 'turnEnds' },
         options: [{ id: 'again' }, { id: 'remove' }, { id: 'discard', target: curse }],
       },
     ]);

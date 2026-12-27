@@ -19,8 +19,8 @@ const WHOSE = String.raw`(?:the|this|that|your|their|the active investigator's|t
  * when a forced ability fires, not how long anything lasts, so it doesn't count. Durations a
  * reminder can't end at (the next turn, a skill test, the current act, the rest of the campaign)
  * fall back to until removed on purpose. With several durations the shortest wins. English card
- * text only; text in another language lasts until removed. Either way it is only where the
- * reminder's dialog starts: the players change it there.
+ * text only; text in another language lasts until removed. The Remind dialog asks no end, so
+ * this decides when a reminder of the text ends.
  */
 export function lastingEndOf(text: string): LastingEnd {
   const words = text.toLowerCase().replaceAll('’', "'");

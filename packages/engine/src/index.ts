@@ -339,6 +339,7 @@ export {
   checkDoomThreshold,
   discardAsset,
   healAsset,
+  damageAsset,
   codex,
   takeRandomBasicWeakness,
   discardAtRandom,
