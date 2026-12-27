@@ -12,6 +12,9 @@
  *                                        default), each game from the log the one before wrote;
  *                                        their games count and are recorded like the others, and
  *                                        a campaign log that fails its checks is printed
+ *   pnpm playtest --shard 2/4            plays only every 4th run from the 2nd (and so the
+ *                                        campaigns and committed records), so 4 processes split
+ *                                        one seed's runs between the cores
  *   pnpm playtest --style wild           plays only runs of that play style (`realistic` or
  *                                        `wild`; both by default, by their shares)
  *   pnpm playtest --nightly              also writes `summary.md` (the job summary, with the
@@ -50,7 +53,7 @@ import {
   type RunRecord,
   type TesterVersion,
 } from './record';
-import { PLAY_STYLE_NAMES, runsFrom, type PlayStyle } from './run';
+import { PLAY_STYLE_NAMES, runsFrom, shardOf, type PlayStyle } from './run';
 import { describeStep } from './steps';
 import { findingReport, gameExport, gameExportPath, reportPath } from './report';
 import { shrink } from './shrink';
@@ -70,6 +73,7 @@ const { values } = parseArgs({
     baseline: { type: 'string' },
     model: { type: 'string' },
     scenario: { type: 'string' },
+    shard: { type: 'string', default: '1/1' },
   },
 });
 
@@ -91,9 +95,10 @@ else process.exitCode = values.replay === undefined ? playGames() : replayRecord
 function playGames(): number {
   const games = Number(values.games);
   const seed = Number(values.seed);
-  const campaigns = campaignRunsFrom(seed, Number(values.campaigns), styles(values.style)).map(
-    (run) => playCampaign(run),
-  );
+  const shard = shardOf(values.shard);
+  const campaigns = campaignRunsFrom(seed, Number(values.campaigns), styles(values.style))
+    .filter(shard)
+    .map((run) => playCampaign(run));
   const brokenLogs = campaigns.filter(({ logFinding }) => logFinding !== undefined);
   for (const { run, logFinding } of brokenLogs)
     console.log(`Campaign ${run.campaign}, seed ${run.seed}: ${logFinding}`);
@@ -102,7 +107,9 @@ function playGames(): number {
       `Campaign ${run.campaign}, seed ${run.seed}: stopped replaying ${stoppedReplaying}`,
     );
   const results = [
-    ...runsFrom(seed, games, styles(values.style)).map((run) => checkRun(run)),
+    ...runsFrom(seed, games, styles(values.style))
+      .filter(shard)
+      .map((run) => checkRun(run)),
     ...campaigns.flatMap(({ games: played }) => played),
   ];
   const summary = summarise(results);
@@ -111,7 +118,9 @@ function playGames(): number {
   const failing = results.flatMap((result) =>
     result.finding ? [recordOf(shrink(result), tester)] : [],
   );
-  const comeBack = committedRecords().filter(({ record }) => replaySteps(record).finding);
+  const comeBack = committedRecords()
+    .filter(shard)
+    .filter(({ record }) => replaySteps(record).finding);
   for (const { file } of comeBack) console.log(`${file} fails again`);
   const out =
     values.out === undefined
