@@ -169,6 +169,7 @@ describe('pending decisions', () => {
     expect(after.pending).toHaveLength(1);
   });
 
+  // The hall connects to both cellars on the builder's main map (`hallAndCellars`, top of file).
   it.each<{
     name: string;
     command: Command;
