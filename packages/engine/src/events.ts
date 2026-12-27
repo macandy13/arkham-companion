@@ -754,10 +754,10 @@ export interface AbilityEffectSkipped {
 }
 
 /**
- * The investigator discovered `amount` clues at `locationId`. Only a record
- * for the log and for "after you discover clues" abilities: the clues move
- * with the `TokensChanged` before it, and the
- * reducer ignores this event. Produced by `DiscoverClues`.
+ * The investigator discovered `amount` clues at `locationId`, for the log and for "after you
+ * discover clues" abilities: the clues move with the `TokensChanged` before it. The reducer only
+ * records it in `GameMeta.cluesDiscovered` for the round (Deep Dark's clue each round), cleared as
+ * the round ends. Produced by `DiscoverClues`.
  */
 export interface CluesDiscovered {
   type: 'CluesDiscovered';
