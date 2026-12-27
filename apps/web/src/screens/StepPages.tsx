@@ -95,7 +95,7 @@ export function StepPages({
   held?: boolean;
   /**
    * Whether the open decision's page tells the step's changes itself (an advancing card's back,
-   * `ReverseSidePage`): the pages drop them once it is answered, so no change is told twice.
+   * `ReverseSidePage`, or a revelation's question with what came before the draw, `BeforeTheDraw`): the pages drop them once it is answered, so no change is told twice.
    */
   toldElsewhere?: boolean;
   /**
