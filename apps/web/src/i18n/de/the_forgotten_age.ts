@@ -25,6 +25,11 @@ export const theForgottenAgeTexts = {
           'Bringe eine beiseitegelegte Schwäche Poisoned in deinen Bedrohungsbereich ins Spiel',
         draw: 'Ziehe die obersten 2 Karten des Begegnungsdecks',
       },
+      aTearInTime: {
+        prompt: '{{card}}: Für diesen Punkt, um den du versagt hast, musst du entweder',
+        action: '1 Aktion verlieren',
+        horror: '1 Horror nehmen',
+      },
       lostInTime: {
         prompt: '{{card}}: Kontrollierst du eine Nicht-Story-Vorteilskarte?',
         asset:

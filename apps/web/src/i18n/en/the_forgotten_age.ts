@@ -20,6 +20,11 @@ export const theForgottenAgeTexts = {
         poisoned: 'Put a set-aside Poisoned weakness into play in your threat area',
         draw: 'Draw the top 2 cards of the encounter deck',
       },
+      aTearInTime: {
+        prompt: '{{card}}: for this point you failed by, you must either',
+        action: 'Lose 1 action',
+        horror: 'Take 1 horror',
+      },
       lostInTime: {
         prompt: '{{card}}: do you control a non-story asset?',
         asset:
