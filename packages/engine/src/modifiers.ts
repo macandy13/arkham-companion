@@ -146,7 +146,16 @@ type ModifierChange =
       of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
       by: ModifierAmount;
     }
-  | { value: EnemyValue; of: Exclude<CardScope, 'currentAgenda'>; by: ModifierAmount }
+  | {
+      value: EnemyValue;
+      of: Exclude<CardScope, 'currentAgenda'>;
+      by: ModifierAmount;
+      /**
+       * Only the enemies of the scope this matches ("each [[Serpent]] enemy gets +1 evade",
+       * Escape the Ruins: `{ of: 'eachEnemy', matching: { trait: trait('Serpent') } }`).
+       */
+      matching?: CardFilter;
+    }
   | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
   | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
@@ -424,13 +433,19 @@ function names(
     case 'damage':
     case 'horror':
     case 'doomThreshold':
-      return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
+      return (
+        subject.kind === 'card' &&
+        namesCard(ctx, state, source, modifier.of, subject.card) &&
+        matchesModifier(ctx, state, modifier, subject.card)
+      );
     // An enemy's health and an investigator's share the word; the scope says whose it is.
     case 'health':
       return isInvestigatorScope(modifier.of)
         ? subject.kind === 'investigator' &&
             binds(ctx, state, source, modifier.of, subject.investigatorId)
-        : subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
+        : subject.kind === 'card' &&
+            namesCard(ctx, state, source, modifier.of, subject.card) &&
+            matchesModifier(ctx, state, modifier, subject.card);
     case 'willpower':
     case 'intellect':
     case 'combat':
@@ -452,6 +467,20 @@ function names(
     default:
       return assertNever(modifier);
   }
+}
+
+/** Whether `card` is one an enemy modifier's `matching` filter lets through; any card without one. */
+function matchesModifier(
+  ctx: EngineContext,
+  state: GameState,
+  modifier: Modifier,
+  card: CardInstance,
+): boolean {
+  return (
+    !('matching' in modifier) ||
+    modifier.matching === undefined ||
+    matchesCard(ctx, state, card, modifier.matching)
+  );
 }
 
 /** Whether a cost modifier names a location (`LocationActionCostModifier`), not investigators. */
