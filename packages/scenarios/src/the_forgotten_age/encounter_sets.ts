@@ -134,10 +134,9 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * A Tear in Time, whose choices the drawer makes, Final Mistake's test, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
  * keeps everyone at its location from exploring until a combat or intellect (4) test discards it,
  * and Lost in the Wilds, whose failed test costs 1 horror per point and keeps its drawer from
- * moving or exploring until the end of their turn; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
+ * moving or exploring until the end of their turn, Shadowed's doom and test on the nearest Cultist, and the Brotherhood Cultist's +1 fight and evade per doom; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
  * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
- * the doom the Brotherhood Cultist gains as it is attacked (its +1 fight and evade per doom are modelled) are
- * played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
+ * the doom the Brotherhood Cultist gains as it is attacked are played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({

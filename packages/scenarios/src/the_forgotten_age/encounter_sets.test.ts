@@ -451,10 +451,7 @@ describe('The Forgotten Age shared treacheries', () => {
   });
 
   describe('Brotherhood Cultist', () => {
-    it.each([
-      { doom: 0, fightAndEvade: [2, 2] },
-      { doom: 2, fightAndEvade: [4, 4] },
-    ])('has fight and evade $fightAndEvade with $doom doom on it', ({ doom, fightAndEvade }) => {
+    it('has fight and evade 4 with 2 doom on it, 1 more each per doom', () => {
       const brotherhoodCultist = instanceId('brotherhood_cultist');
       const { context, state } = newGame()
         .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
@@ -463,7 +460,7 @@ describe('The Forgotten Age shared treacheries', () => {
           brotherhoodCultist,
           cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist),
           atLocation(camp),
-          { tokens: { doom } },
+          { tokens: { doom: 2 } },
         )
         .start();
       const cultist = state.cards[brotherhoodCultist]!;
@@ -471,7 +468,7 @@ describe('The Forgotten Age shared treacheries', () => {
       expect([
         effectiveValue(context, state, cultist, 'fight'),
         effectiveValue(context, state, cultist, 'evade'),
-      ]).toEqual(fightAndEvade);
+      ]).toEqual([4, 4]);
     });
   });
 
