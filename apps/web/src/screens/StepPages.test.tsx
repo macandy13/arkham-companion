@@ -20,6 +20,7 @@ import type { SkippedEffect } from '../state/gameSession';
 import type { DrawnCard } from '../encounter/drawnCards';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { StepPages } from './StepPages';
+import type { AutomaticChanges } from '../log/gameLog';
 
 const study = instanceId('study');
 const roland = investigatorId('roland');
@@ -45,6 +46,8 @@ const pagesFor = (
     picking = false,
     closesAfter = undefined as number | undefined,
     onAnswer = undefined as (() => void) | undefined,
+    before = undefined as AutomaticChanges | undefined,
+    onReadBefore = undefined as (() => void) | undefined,
   } = {},
 ) => (
   <PlayingOn table={table}>
@@ -70,6 +73,8 @@ const pagesFor = (
       picking={picking}
       closesAfter={closesAfter}
       {...(onAnswer && { onAnswer })}
+      {...(before && { before })}
+      {...(onReadBefore && { onReadBefore })}
     />
   </PlayingOn>
 );
@@ -167,6 +172,24 @@ describe('StepPages', () => {
       rerender(pagesFor(table, { held: true }));
 
       expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('tells what came before an open question on a page of its own, Done saying it was read', () => {
+      const table = beforeUpkeep();
+      const onReadBefore = vi.fn();
+      const doomBeforeTheDraw: AutomaticChanges = {
+        step: 'mythos phase',
+        lines: [
+          { event: 'TokensChanged', text: '1 doom on What Lurks Below', cause: 'mythos phase' },
+        ],
+      };
+      render(pagesFor(table, { held: true, before: doomBeforeTheDraw, onReadBefore }));
+
+      const page = screen.getByRole('dialog', { name: 'What the game did' });
+      expect(doneRows()).toEqual(['1 doom on What Lurks Below (mythos phase)']);
+      fireEvent.click(within(page).getByRole('button', { name: 'Done' }));
+
+      expect(onReadBefore).toHaveBeenCalledOnce();
     });
 
     it('tells the step once its question is answered by a step that tells nothing', () => {

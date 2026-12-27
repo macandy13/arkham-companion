@@ -10,6 +10,7 @@ import {
   isUpkeepDraw,
   move,
   type DecisionId,
+  type Reliance,
   type EncounterCardView,
   gameId as toGameId,
   type InstanceId,
@@ -111,6 +112,8 @@ export function GameScreen({
   // A decision that puts a card in a map cell starts on the map; raising its dialog keeps it up.
   const [raisedFor, setRaisedFor] = useState<DecisionId>();
   const [hosted, setHosted] = useState(false);
+  /** The question whose page of what came before it (`before`) the players have read. */
+  const [readBefore, setReadBefore] = useState<DecisionId>();
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
@@ -164,20 +167,19 @@ export function GameScreen({
   }
   const { board } = open;
   const [decision] = board.decisions;
-  // A drawn card's revelation that asks shows what the step did before the draw (the mythos
-  // phase's doom), so the players read it before the card rather than after its question.
-  const beforeTheDraw = decision !== undefined && board.resolving !== undefined;
-  const doneByApp =
-    (decision?.kind === 'reverseSide' || beforeTheDraw) && pending !== undefined && open.log
-      ? (changesAsking(
-          t,
-          open.log.ctx,
-          open.log.state,
-          open.log.entries,
-          pending,
-          decision?.kind === 'reverseSide' ? 'display' : open.reliance,
-        )?.lines ?? [])
-      : [];
+  const changesBefore = (reliance: Reliance) =>
+    pending !== undefined && open.log
+      ? changesAsking(t, open.log.ctx, open.log.state, open.log.entries, pending, reliance)
+      : undefined;
+  const doneByApp = decision?.kind === 'reverseSide' ? (changesBefore('display')?.lines ?? []) : [];
+  // What the step did before a drawn card's question (the mythos phase's doom) is a page of its
+  // own ahead of the question, so the players read it before the card rather than after its
+  // question, and the question's dialog tells only the card.
+  const before =
+    decision !== undefined && board.resolving !== undefined && readBefore !== pending
+      ? changesBefore(open.reliance)
+      : undefined;
+  const readsBefore = before !== undefined && before.lines.length > 0;
   const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
   const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;
   const attaching = open.picking?.kind === 'attach' ? open.picking.card : undefined;
@@ -418,7 +420,7 @@ export function GameScreen({
                       onClose={focused ? undefined : detail.close}
                     />
                   )}
-                  {decision && !hosted && !upkeepDraw && (
+                  {decision && !hosted && !upkeepDraw && !readsBefore && (
                     <DecisionDialog
                       key={pending}
                       board={board}
@@ -450,10 +452,12 @@ export function GameScreen({
                     // scenario's own setup (Rules Reference, Setup), which may discard from them.
                     held={decision !== undefined && board.phase !== 'setup' && !upkeepDraw}
                     toldElsewhere={
-                      decision?.kind === 'reverseSide' || (beforeTheDraw && doneByApp.length > 0)
+                      decision?.kind === 'reverseSide' ||
+                      (board.resolving !== undefined && readBefore === pending)
                     }
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
+                    {...(readsBefore && { before, onReadBefore: () => setReadBefore(pending) })}
                     {...(drawnAnswer !== undefined && {
                       onAnswer: () => void store.getState().actions.answer(drawnAnswer),
                     })}

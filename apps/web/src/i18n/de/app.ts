@@ -1476,7 +1476,6 @@ export const appTexts = {
   decision: {
     upkeepDraw: 'Jeder Ermittler zieht 1 Karte',
     upkeepDrawn: 'Gezogen',
-    beforeTheDraw: 'Vor dem Ziehen',
     decides: '{{name}} entscheidet',
     options: 'Antworten',
     fromTheGame: 'aus dem Spiel',

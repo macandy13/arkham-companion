@@ -69,6 +69,8 @@ export function StepPages({
   picking = false,
   closesAfter,
   onAnswer,
+  before,
+  onReadBefore,
 }: {
   board: BoardView;
   /** The game's log, whose last steps tell the changes; none for a game without one. */
@@ -95,7 +97,8 @@ export function StepPages({
   held?: boolean;
   /**
    * Whether the open decision's page tells the step's changes itself (an advancing card's back,
-   * `ReverseSidePage`, or a revelation's question with what came before the draw, `BeforeTheDraw`): the pages drop them once it is answered, so no change is told twice.
+   * `ReverseSidePage`, or the page of what came before a drawn card's question, `before`): the
+   * pages drop them once it is answered, so no change is told twice.
    */
   toldElsewhere?: boolean;
   /**
@@ -114,6 +117,13 @@ export function StepPages({
    * answer gives the resources, so the players' Done on the upkeep's jobs says they drew.
    */
   onAnswer?: () => void;
+  /**
+   * What the step did before the open question about a drawn card (the mythos phase's doom), told
+   * on a page of its own ahead of the question though the pages wait for it; Done says it was
+   * read (`onReadBefore`), and the question's dialog follows.
+   */
+  before?: AutomaticChanges;
+  onReadBefore?: () => void;
 }) {
   const { t } = useTranslation();
   const [{ changes, skipped, drawn }, clearTold, told] = useToldStep(
@@ -126,16 +136,20 @@ export function StepPages({
   // The upkeep happens to every investigator at once, so what the app did and what the players
   // do in it are one page (MO.3), not two.
   const onlyUpkeep = skipped.length > 0 && skipped.every(({ kind }) => kind === 'upkeep');
-  const pages: StepPage[] = [
-    ...(onlyUpkeep
-      ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const]
-      : []),
-    ...(changes && !onlyUpkeep ? [{ kind: 'changes', changes } as const] : []),
-    // The drawn cards last: Put into play on one plays a step of its own, which replaces this
-    // step's notices, so a page after it would be lost unread.
-    ...(skipped.length > 0 && !onlyUpkeep ? [{ kind: 'tasks', effects: skipped } as const] : []),
-    ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
-  ];
+  const pages: StepPage[] = before
+    ? [{ kind: 'changes', changes: before }]
+    : [
+        ...(onlyUpkeep
+          ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const]
+          : []),
+        ...(changes && !onlyUpkeep ? [{ kind: 'changes', changes } as const] : []),
+        // The drawn cards last: Put into play on one plays a step of its own, which replaces this
+        // step's notices, so a page after it would be lost unread.
+        ...(skipped.length > 0 && !onlyUpkeep
+          ? [{ kind: 'tasks', effects: skipped } as const]
+          : []),
+        ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
+      ];
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
     told,
     page: 0,
@@ -143,10 +157,14 @@ export function StepPages({
   // A new step told starts on its first page.
   const index = Math.min(turned.told === told ? turned.page : 0, pages.length - 1);
   const page = pages[index];
-  const shown = page !== undefined && !picking && !held;
+  const shown = page !== undefined && !picking && (!held || before !== undefined);
   const closing =
     shown && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
+    if (before !== undefined) {
+      onReadBefore?.();
+      return;
+    }
     clearTold();
     if (drawnNow.length > 0) onDismissDrawn();
     // An answer's step replaces the notices; dismissing the jobs first would drop the upkeep page

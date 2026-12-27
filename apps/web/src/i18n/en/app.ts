@@ -1461,7 +1461,6 @@ export const appTexts = {
   decision: {
     upkeepDraw: 'Each investigator draws 1 card',
     upkeepDrawn: 'Drawn',
-    beforeTheDraw: 'Before the draw',
     decides: '{{name}} decides',
     options: 'Answers',
     fromTheGame: 'from the game',

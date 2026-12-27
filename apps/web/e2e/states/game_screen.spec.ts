@@ -477,6 +477,11 @@ test('Grasping Hands failed by 2 with no token drawn in the app, its margin of f
   page,
 }) => {
   await resumeImportedGame(page, 'Grasping Hands', graspingHandsDrawnExport('Grasping Hands'));
+  // What the mythos phase did before the draw comes first, on a page of its own.
+  await page
+    .getByRole('dialog', { name: 'What the game did' })
+    .getByRole('button', { name: 'Done' })
+    .click();
   const decision = page.getByRole('dialog', { name: 'Test for Grasping Hands' });
 
   await decision.getByRole('button', { name: 'Failed' }).click();
