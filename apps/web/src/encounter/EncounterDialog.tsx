@@ -1,4 +1,4 @@
-import { Fragment, useId, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   encounterDeck,
@@ -24,7 +24,7 @@ import {
   shuffleScenarioDeck,
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
-import { matchingFirst } from '@arkham/util';
+import { matchingFirst, takeWhile } from '@arkham/util';
 import { useCardPicture } from '../catalog/cardImages';
 import { CardDialog } from '../screens/CardDialog';
 import { CardStrip } from '../screens/CardStrip';
@@ -34,6 +34,8 @@ import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
 import { CardZoom } from '../screens/CardZoom';
 import { ViewTabs } from '../screens/ViewTabs';
+import { Token } from '../screens/Token';
+import { EncounterBack } from './EncounterBack';
 import type { PlayerEffect } from '../state/gameActions';
 
 /**
@@ -224,7 +226,13 @@ function DeckDialog({
         onChoose={choose}
       >
         {tab === 'draw' && (
-          <DrawTab board={board} deck={deck} drawers={drawers} onClose={onClose} />
+          <DrawTab
+            board={board}
+            deck={deck}
+            drawers={drawers}
+            onClose={onClose}
+            moves={(card, children) => moves(card, undefined, deck.zone, children)}
+          />
         )}
         {tab === 'search' && (
           <PileStrip
@@ -283,10 +291,114 @@ function DeckDialog({
 }
 
 /**
- * The deck page's Draw tab (`DeckDialog`): the count, a draw (or explore) per active investigator,
- * Shuffle the deck, and for a deck with a discard pile a shuffle of that pile into it.
+ * The deck page's Draw tab (`DeckDialog`, MF.21b): the deck as a face-down pile at the end of a
+ * row, for "look at the top N cards". A tap on the pile turns over its next card, left of it, so
+ * the cards looked at lie top card first; they stay in the deck and are only looked at. The cards
+ * looked at are the ones still on top in a row (`takeWhile`), so one the players discard, draw
+ * or put at the bottom leaves the row. Choosing one shows its actions (`moves`: a Draw for each
+ * investigator, Adjust) with a Looked at group: On top ends the look and leaves them where they
+ * are, Shuffle shuffles them back in with the deck. Leaving the tab or closing the dialog leaves
+ * them on top in their order too, as nothing moved them. Until a card is turned over, the tab
+ * shows the deck's own buttons (`DeckButtons`). The exploration deck has no pile to turn over,
+ * since its cards are only ever explored.
  */
 function DrawTab({
+  board,
+  deck,
+  drawers,
+  onClose,
+  moves,
+}: {
+  board: BoardView;
+  deck: OpenDeck;
+  drawers: BoardView['investigators'];
+  onClose: () => void;
+  moves: (card: EncounterCardView, children: ReactNode) => ReactNode;
+}) {
+  const { actions, busy } = usePlay();
+  const { t } = useTranslation();
+  const [lookedAt, setLookedAt] = useState<readonly InstanceId[]>([]);
+  // On a phone the row shows two cards; scrolled to its end, the card just turned over and the
+  // pile stay in sight for the next tap.
+  const showPile = useCallback((pile: HTMLLIElement | null) => {
+    pile?.scrollIntoView?.({ block: 'nearest', inline: 'end' });
+  }, []);
+  const buttons = <DeckButtons board={board} deck={deck} drawers={drawers} onClose={onClose} />;
+  if (deck.explores) return buttons;
+  const turned = takeWhile(deck.cards, (card) => lookedAt.includes(card.id));
+  const next = deck.cards[turned.length];
+  const left = deck.cards.length - turned.length;
+  const pile = (
+    <li data-part="pile" ref={showPile}>
+      <button
+        type="button"
+        data-card="encounter"
+        aria-label={t('encounter.turnOver', { count: left })}
+        disabled={next === undefined}
+        onClick={() => next && setLookedAt([...turned.map((card) => card.id), next.id])}
+      >
+        <EncounterBack />
+        <Token kind="cards" count={left} label={t('encounter.cardsLeft', { count: left })} />
+      </button>
+    </li>
+  );
+  if (turned.length === 0)
+    return (
+      <>
+        <CardStrip
+          label={deck.title}
+          shown={STRIP_CARDS_SHOWN}
+          earlierLabel={t('encounter.earlierCards')}
+          laterLabel={t('encounter.laterCards')}
+        >
+          {pile}
+        </CardStrip>
+        {buttons}
+      </>
+    );
+  return (
+    <PileStrip
+      // A new card turned over is the one the players want to see, so the row starts on it.
+      key={turned.length}
+      board={board}
+      title={deck.title}
+      cards={turned}
+      firstChosen={turned.at(-1)?.id}
+      after={pile}
+      moves={(card) =>
+        moves(
+          card,
+          <ActionGroup title={t('encounter.actions.lookedAt')}>
+            <ActionButton
+              icon="turnOver"
+              caption={t('encounter.actions.onTop')}
+              name={t('encounter.lookedAtOnTop', { count: turned.length })}
+              disabled={busy}
+              onClick={() => setLookedAt([])}
+            />
+            <ActionButton
+              icon="shuffle"
+              caption={t('encounter.actions.shuffle')}
+              name={t('encounter.shuffleDeck')}
+              disabled={busy}
+              onClick={() => {
+                setLookedAt([]);
+                void actions.perform(deck.shuffle);
+              }}
+            />
+          </ActionGroup>,
+        )
+      }
+    />
+  );
+}
+
+/**
+ * The deck's own buttons on the Draw tab (`DrawTab`) while no card is turned over: the count, a
+ * draw (or explore) per active investigator, Shuffle the deck, and for a deck with a discard pile
+ * a shuffle of that pile into it.
+ */
+function DeckButtons({
   board,
   deck,
   drawers,
@@ -574,15 +686,21 @@ function PileStrip({
   title,
   cards,
   moves,
+  firstChosen,
+  after,
 }: {
   board: BoardView;
   title: string;
   cards: readonly EncounterCardView[];
   moves: (card: EncounterCardView, random: RandomPick | undefined) => ReactNode;
+  /** The card chosen at first, the top card when absent. */
+  firstChosen?: InstanceId | undefined;
+  /** An item after the cards in the row: the Draw tab's face-down pile. */
+  after?: ReactNode;
 }) {
   const { t } = useTranslation();
   const random = useRandomPick(board);
-  const [chosenId, setChosenId] = useState(cards[0]?.id);
+  const [chosenId, setChosenId] = useState(firstChosen ?? cards[0]?.id);
   const [zoomed, setZoomed] = useState(false);
   // Only a card the players tapped opens on the next tap: the top card is chosen without one, and a
   // first tap on it should only choose it, as on any other card.
@@ -618,6 +736,7 @@ function PileStrip({
             }}
           />
         ))}
+        {after}
       </CardStrip>
       <section aria-label={chosen.name}>
         <h3>

@@ -26,6 +26,7 @@ import {
   neighbours,
   newGame,
   outOfGame,
+  placeTokens,
   putIntoPlayConnectedToYourLocation,
   putIntoThreatArea,
   replay,
@@ -35,6 +36,7 @@ import {
   setAside,
   skillTest,
   takeDamage,
+  woundsByHand,
   threatAreaOf,
   trait,
   whenRevealed,
@@ -1677,6 +1679,24 @@ describe('a drawn card the game runs no rules of, done by hand', () => {
     expect(after.meta.reminders).toMatchObject([
       { on: { card: 'hall' }, text: 'Attached location gets +2 shroud.', ends: 'scenario' },
     ]);
+  });
+
+  it('puts the 1 damage and 1 horror alice takes by hand on her while it waits', () => {
+    const { context, state } = drawnFog.start();
+
+    const after = stateAfter(context, state, draw, woundsByHand(alice, { damage: 1, horror: 1 }));
+
+    expect(after.investigators[0]?.tokens).toMatchObject({ damage: 1, horror: 1 });
+    expect(after.pending.map(({ id }) => id)).toEqual(['byHand:fog_card']);
+  });
+
+  it('places the 1 doom alice puts on the hall by hand while it waits', () => {
+    const { context, state } = drawnFog.start();
+
+    const after = stateAfter(context, state, draw, placeTokens(hall, 'doom', 1));
+
+    expect(after.cards[hall]?.tokens).toMatchObject({ doom: 1 });
+    expect(after.pending.map(({ id }) => id)).toEqual(['byHand:fog_card']);
   });
 
   it('draws again for a surge card only after alice is done', () => {

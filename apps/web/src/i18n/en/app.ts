@@ -341,7 +341,7 @@ export const appTexts = {
     reference: 'Chaos tokens',
     referenceSide: { easyStandard: 'Easy / Standard', hardExpert: 'Hard / Expert' },
     victory: 'Victory',
-    pool: 'Token pool',
+    pool: 'Tokens',
     poolDoom: 'Doom from the pool',
     poolClue: 'Clue from the pool',
     poolDamage: 'Damage from the pool',
@@ -391,14 +391,11 @@ export const appTexts = {
     exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
-    drawnLabel: 'Encounter cards drawn',
     move: {
-      label: 'Put {{card}}',
       spawn: 'Spawn',
       putIntoPlay: 'Put into play',
     },
     went: '{{card}}: {{place}}',
-    wentFor: '{{card}} for {{name}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
     place: {
@@ -444,7 +441,15 @@ export const appTexts = {
       search: 'Search',
       shuffle: 'Shuffle',
       pile: 'Pile',
+      lookedAt: 'Looked at',
+      onTop: 'On top',
     },
+    turnOver_one: 'Turn over the next card, {{count}} card left',
+    turnOver_other: 'Turn over the next card, {{count}} cards left',
+    cardsLeft_one: '{{count}} card left',
+    cardsLeft_other: '{{count}} cards left',
+    lookedAtOnTop_one: 'Leave the card looked at on top of the deck',
+    lookedAtOnTop_other: 'Leave the {{count}} cards looked at on top of the deck, in this order',
     views: 'Views of the deck',
     tab: { draw: 'Draw', search: 'Search · {{count}}', discard: 'Discard pile · {{count}}' },
     shuffleDeck: 'Shuffle the deck',
@@ -548,6 +553,7 @@ export const appTexts = {
   },
   stepPages: {
     position: 'Page {{page}} of {{of}}',
+    drawnFor: '{{phase}} · drawn for {{name}}',
     continue: 'Continue',
     done: 'Done',
     doneByTheApp: 'Done by the app',
@@ -1107,6 +1113,9 @@ export const appTexts = {
     discardCaption: 'Discard',
     threatAreaCaption: 'Threat area',
     locationCaption: 'Attach',
+    nextToAgendaCaption: 'By agenda',
+    victoryDisplayCaption: 'Victory',
+    setAsideCaption: 'Set aside',
     ways: 'Move {{card}} to…',
     discard: 'Discard {{card}}',
     deck: {
@@ -1393,6 +1402,10 @@ export const appTexts = {
     reliance: 'Helpers',
     relianceNote:
       "New games and campaigns start with this. A game's own log changes it for that game alone.",
+    pagesClose: 'What the game did closes by itself',
+    pageClosings: { never: 'Never', after10: 'After 10 s', after30: 'After 30 s' },
+    pagesCloseNote:
+      'A page that only tells what the game did closes by itself after this time. Jobs at the table and cards drawn always wait for Done.',
     chaosDrawNote:
       'With your own bag the skill test shows no Draw button, only your total to hold against the token you draw.',
     tokenSet: 'Token set',
@@ -1522,6 +1535,15 @@ export const appTexts = {
     reminderAgain: 'Ask again next time',
     reminderRemove: 'Remove the reminder',
     reminderDiscard: 'Discard the card',
+    woundsDamage: '{{count}} damage',
+    woundsHorror: '{{count}} horror',
+    woundsDirectDamage: '{{count}} direct damage',
+    woundsDirectHorror: '{{count}} direct horror',
+    woundsBoth: '{{damage}} and {{horror}}',
+    woundsBothCaption: '{{damage}} + {{horror}}',
+    woundsName: '{{investigator}} takes {{wounds}}',
+    doomCaption: '{{count}} doom',
+    doomName: 'Place {{count}} doom on {{target}}',
     byHandHint: 'The app doesn’t run this card.',
     agendaReverseSide: 'The agenda {{card}} advances',
     actReverseSide: 'The act {{card}} advances',
@@ -1606,6 +1628,10 @@ export const appTexts = {
     begin: 'Read the interlude {{name}}',
   },
   resolution: {
+    inLog: {
+      text: 'This scenario’s resolution is already in the campaign log, written before the game went on. Go on from the log.',
+      open: 'Open the campaign log',
+    },
     written: {
       label: 'Written into the log',
       text: {

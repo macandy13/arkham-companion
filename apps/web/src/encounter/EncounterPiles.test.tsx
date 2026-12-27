@@ -120,7 +120,7 @@ describe('EncounterPiles', () => {
     expect(dialog.getByRole('region', { name: 'Rotting Remains' })).toBeTruthy();
   });
 
-  it('opens the deck with its count and none of the piles', () => {
+  it('opens the deck with its count and the deck face down, no card turned over', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -141,7 +141,11 @@ describe('EncounterPiles', () => {
 
     const dialog = within(screen.getByRole('dialog', { name: 'Encounter deck' }));
     expect(dialog.getByText('1 card left in the encounter deck')).toBeTruthy();
-    expect(dialog.queryByRole('list')).toBeNull();
+    expect(
+      within(dialog.getByRole('list', { name: 'Encounter deck' }))
+        .getAllByRole('button')
+        .map((button) => button.ariaLabel),
+    ).toEqual(['Turn over the next card, 1 card left']);
   });
 
   describe("on Brook's turn, with Alder and Brook in the Study", () => {
@@ -998,6 +1002,96 @@ describe('HeaderPile', () => {
     expect(
       within(dialog.getByRole('region', { name: chosen! })).getByText('Picked at random.'),
     ).toBeTruthy();
+  });
+
+  describe('looking at the top cards of the encounter deck, Ancient Evils on top of Rotting Remains on top of Swarm of Rats', () => {
+    const lookedAt = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study, name: 'Alder' })
+          .withCard(instanceId('ancient_evils'), blankTreachery('Ancient Evils'), {
+            kind: 'encounterDeck',
+          })
+          .withCard(instanceId('rotting_remains'), blankTreachery('Rotting Remains'), {
+            kind: 'encounterDeck',
+          })
+          .withCard(instanceId('swarm_of_rats'), blankEnemy('Swarm of Rats'), {
+            kind: 'encounterDeck',
+          }),
+      );
+    const turnOverTwo = (table: PlayTable) => {
+      render(
+        <PlayingOn table={table}>
+          <EncounterPiles board={table.board} onPutIntoPlay={() => {}} />
+        </PlayingOn>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: '3 cards left in the encounter deck' }));
+      const dialog = within(screen.getByRole('dialog', { name: 'Encounter deck' }));
+      fireEvent.click(
+        dialog.getByRole('button', { name: 'Turn over the next card, 3 cards left' }),
+      );
+      fireEvent.click(
+        dialog.getByRole('button', { name: 'Turn over the next card, 2 cards left' }),
+      );
+      return dialog;
+    };
+
+    it('turns over Ancient Evils, then Rotting Remains, left of the pile, choosing the one turned last', () => {
+      const dialog = turnOverTwo(lookedAt());
+
+      const row = within(dialog.getByRole('list', { name: 'Encounter deck' }));
+      expect(row.getAllByRole('button').map((button) => button.ariaLabel)).toEqual([
+        'Ancient Evils',
+        'Rotting Remains',
+        'Turn over the next card, 1 card left',
+      ]);
+      expect(row.getByRole('button', { name: 'Rotting Remains', pressed: true })).toBeTruthy();
+    });
+
+    it('draws Rotting Remains for Alder from under Ancient Evils, without a shuffle', async () => {
+      const table = lookedAt();
+      const dialog = turnOverTwo(table);
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Draw for Alder' }));
+      await act(async () => {});
+
+      expect(table.board.encounter.deck.map((card) => card.name)).toEqual([
+        'Ancient Evils',
+        'Swarm of Rats',
+      ]);
+      expect(table.events.map((event) => event.type)).not.toContain('DeckShuffled');
+    });
+
+    it('leaves both cards on top in their order with On top, back on the deck buttons', async () => {
+      const table = lookedAt();
+      const dialog = turnOverTwo(table);
+
+      fireEvent.click(
+        dialog.getByRole('button', {
+          name: 'Leave the 2 cards looked at on top of the deck, in this order',
+        }),
+      );
+      await act(async () => {});
+
+      expect(table.events.map((event) => event.type)).not.toContain('DeckShuffled');
+      expect(
+        dialog.getByRole('button', { name: 'Turn over the next card, 3 cards left' }),
+      ).toBeTruthy();
+      expect(dialog.getByRole('button', { name: 'Draw for Alder' })).toBeTruthy();
+    });
+
+    it('shuffles both cards back into the deck with Shuffle', async () => {
+      const table = lookedAt();
+      const dialog = turnOverTwo(table);
+
+      fireEvent.click(dialog.getByRole('button', { name: 'Shuffle the deck' }));
+      await act(async () => {});
+
+      expect(table.events).toContainEqual(
+        expect.objectContaining({ type: 'DeckShuffled', zone: { kind: 'encounterDeck' } }),
+      );
+    });
   });
 
   describe('searching the encounter deck, Ancient Evils on top of Rotting Remains', () => {

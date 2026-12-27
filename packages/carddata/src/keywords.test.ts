@@ -2,10 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { normaliseCard } from './schema';
 import {
   attachesToLocation,
+  entersNextToAgenda,
   entersThreatArea,
+  entersVictoryDisplay,
   offersThreatArea,
   parseKeywords,
+  revelationDoom,
   revelationTests,
+  revelationWounds,
+  setsItselfAside,
 } from './keywords';
 
 // Hand-written fake texts in ArkhamDB's markup – never real card text.
@@ -317,5 +322,104 @@ describe('revelationTests', () => {
     ['Forced - When you leave attached location: Test [agility] (4).', []],
   ])('reads %j as %j', (text, expected) => {
     expect(revelationTests(text)).toEqual(expected);
+  });
+});
+
+describe('revelationWounds', () => {
+  it.each([
+    ['Revelation - Take 2 horror.', [{ damage: 0, horror: 2 }]],
+    [
+      'Revelation - Test [agility] (3). If you fail, take 1 damage and 1 horror.',
+      [{ damage: 1, horror: 1 }],
+    ],
+    ['Revelation - Take 1 direct horror.', [{ damage: 0, horror: 1, direct: true }]],
+    [
+      'Revelation - You must either (choose one):\n- Take 2 damage.\n- Take 2 horror.',
+      [
+        { damage: 2, horror: 0 },
+        { damage: 0, horror: 2 },
+      ],
+    ],
+    [
+      'Revelation - Test [agility] (3). For each point you fail by, take 1 damage.',
+      [{ damage: 1, horror: 0 }],
+    ],
+    ['Revelation - Each investigator at your location takes 1 horror.', [{ damage: 0, horror: 1 }]],
+    ['Revelation - Each investigator takes 1 damage.', [{ damage: 1, horror: 0 }]],
+    ['Revelation - An investigator with a Fake in their threat area takes 2 damage.', []],
+    ['Revelation - Each investigator who is cursed takes 1 horror.', []],
+    [
+      'Revelation - Test [willpower] (3). If you fail, take 2 damage or 2 horror.',
+      [
+        { damage: 2, horror: 0 },
+        { damage: 0, horror: 2 },
+      ],
+    ],
+    [
+      'Revelation - Reveal a fake token.\nIf you reveal a fake symbol, take 2 horror.',
+      [{ damage: 0, horror: 2 }],
+    ],
+    [
+      'Revelation - Put Fake next to the agenda deck.\nIf there are 3 copies of Fake next to the agenda deck, each investigator takes 3 horror.',
+      [],
+    ],
+    ['Revelation - Take 1 damage, plus 1 additional damage for each fake you control.', []],
+    ['Revelation - Take X horror, where X is the number of cards in your hand.', []],
+    ['Revelation - Take damage equal to half your alarm level.', []],
+    ['Revelation - Put Fake into play in your threat area.\n[action]: Take 1 horror.', []],
+  ])('reads %j as %j', (text, expected) => {
+    expect(revelationWounds(text)).toEqual(expected);
+  });
+});
+
+describe('revelationDoom', () => {
+  it.each([
+    ['Revelation - Place 1 doom on the current agenda.', [{ doom: 1, on: 'agenda' }]],
+    [
+      'Revelation - Test [willpower] (3). If you fail, place 2 doom on the current agenda (this may cause it to advance).',
+      [{ doom: 2, on: 'agenda' }],
+    ],
+    ['Revelation - Place 1 doom on your location.', [{ doom: 1, on: 'location' }]],
+    ['Revelation - Place 1 doom on the nearest [[Cultist]] enemy.', []],
+    [
+      'Revelation - Put Fake into play in your threat area.\n[action]: Place 1 doom on the current agenda.',
+      [],
+    ],
+  ])('reads %j as %j', (text, expected) => {
+    expect(revelationDoom(text)).toEqual(expected);
+  });
+});
+
+describe('the rarer usual places', () => {
+  it.each([
+    ['Revelation - Put Fake into play next to the agenda deck.', 'next to the agenda', true],
+    [
+      'Revelation - You must either take 1 damage, or put Fake into play next to the agenda deck.',
+      'next to the agenda',
+      true,
+    ],
+    [
+      'Forced - When the round ends: put Fake into play next to the agenda deck.',
+      'next to the agenda',
+      false,
+    ],
+    ['Revelation - Place Fake in the victory display.', 'victory display', true],
+    ['Revelation - Add this card to the victory display.', 'victory display', true],
+    ['Revelation - Add 1 strength to the abyss.', 'victory display', false],
+    [
+      'Revelation - Take 1 horror.\nForced - After you explore: Add Fake to the victory display.',
+      'victory display',
+      false,
+    ],
+    ['Revelation - Set Fake aside, out of play.', 'set aside', true],
+    ['Revelation - If you fail, set it aside.', 'set aside', true],
+    ['Revelation - Search for a set-aside Fake and put it into play.', 'set aside', false],
+  ])('reads %j as putting it %s: %s', (text, place, expected) => {
+    const reader = {
+      'next to the agenda': entersNextToAgenda,
+      'victory display': entersVictoryDisplay,
+      'set aside': setsItselfAside,
+    }[place];
+    expect(reader?.(text)).toBe(expected);
   });
 });

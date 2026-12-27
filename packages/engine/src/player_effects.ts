@@ -1,6 +1,7 @@
 import type { StoryValue } from './campaign/campaign_log';
 import type {
   AddConnection,
+  AssetWounds,
   AddReminder,
   AdjustInvestigator,
   Adjustment,
@@ -41,9 +42,11 @@ import type {
   UncoverLocation,
   StageDeck,
   SwapPlaces,
+  TakeDamageAndHorror,
   TakeKeys,
 } from './commands';
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId, ReminderId } from './ids';
+import type { RevelationWounds } from './cards';
 import type { Key, KeyPlace } from './keys';
 import type { GridCell } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
@@ -75,6 +78,28 @@ export function adjustStat(
   investigator: InvestigatorId,
 ): AdjustInvestigator {
   return { type: 'AdjustInvestigator', investigatorId: investigator, token, delta };
+}
+
+/**
+ * The investigator takes a drawn card's damage and horror (`RevelationWounds`), as its by-hand page
+ * places them with one tap (`TakeDamageAndHorror`): asked by no card, so the engine asks nothing.
+ * With `assets`, the players already split the wounds with their allies (`PlaceWoundsDialog`):
+ * `damage` and `horror` are then what stays on the investigator, placed as direct wounds so that
+ * nothing is asked again, even when the allies took all of it.
+ */
+export function woundsByHand(
+  investigator: InvestigatorId,
+  { damage, horror, direct }: RevelationWounds,
+  assets?: readonly AssetWounds[],
+): TakeDamageAndHorror {
+  return {
+    type: 'TakeDamageAndHorror',
+    investigatorId: investigator,
+    damage,
+    horror,
+    ...(direct || assets !== undefined ? { direct: true } : {}),
+    ...(assets === undefined ? {} : { assets }),
+  };
 }
 
 /** "[Investigator] evaded it": the enemy is evaded by them as a card effect evades it (`EvadeEnemy`). */

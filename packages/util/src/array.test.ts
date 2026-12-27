@@ -8,6 +8,7 @@ import {
   keptWithin,
   firstDifference,
   matchingFirst,
+  takeWhile,
   nonEmptySubsets,
   range,
   rotateTo,
@@ -289,5 +290,21 @@ describe('combinations', () => {
     { items: ['a', 'b'], count: 0, chosen: [[]] },
   ])('chooses $count of $items as $chosen', ({ items, count, chosen }) => {
     expect(combinations(items, count)).toEqual(chosen);
+  });
+});
+
+describe('takeWhile', () => {
+  it.each<{ items: string[]; kept: string[]; expected: string[] }>([
+    {
+      items: ['first', 'second', 'third'],
+      kept: ['first', 'second'],
+      expected: ['first', 'second'],
+    },
+    { items: ['first', 'second', 'third'], kept: ['first', 'third'], expected: ['first'] },
+    { items: ['first', 'second'], kept: ['first', 'second'], expected: ['first', 'second'] },
+    { items: ['first', 'second'], kept: ['second'], expected: [] },
+    { items: [], kept: ['first'], expected: [] },
+  ])('keeps the leading items of $items found in $kept', ({ items, kept, expected }) => {
+    expect(takeWhile(items, (item) => kept.includes(item))).toEqual(expected);
   });
 });
