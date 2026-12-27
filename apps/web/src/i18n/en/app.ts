@@ -154,6 +154,7 @@ export const appTexts = {
     drawn: '{{investigator}} draws {{card}}',
     explored: '{{investigator}} explores and finds {{card}}',
     surge: '{{card}} gains surge',
+    drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
     locationsPickedAtRandom: 'Random locations: {{names}}',
@@ -1050,6 +1051,11 @@ export const appTexts = {
     toSetAside: 'Set aside',
     toCard: 'On {{card}}',
     toInvestigator: 'To {{investigator}}',
+  },
+  handOver: {
+    caption: 'Hand over',
+    to: 'Hand over to {{name}}',
+    ways: 'Who resolves {{card}} instead',
   },
   reminders: {
     open: 'Reminders',

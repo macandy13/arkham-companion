@@ -154,6 +154,7 @@ export const appTexts = {
     drawn: '{{investigator}} zieht {{card}}',
     explored: '{{investigator}} erkundet und findet {{card}}',
     surge: '{{card}} erhält Nachrücken',
+    drawerChanged: '{{card}} gilt als von {{investigator}} gezogen',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
     locationsPickedAtRandom: 'Zufällige Orte: {{names}}',
@@ -1065,6 +1066,11 @@ export const appTexts = {
     toSetAside: 'Beiseitelegen',
     toCard: 'Auf {{card}}',
     toInvestigator: 'Zu {{investigator}}',
+  },
+  handOver: {
+    caption: 'Übergeben',
+    to: 'Übergeben an {{name}}',
+    ways: 'Wer {{card}} stattdessen abhandelt',
   },
   reminders: {
     open: 'Erinnerungen',

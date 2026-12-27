@@ -95,6 +95,7 @@ export type Event =
   | EncounterCardDrawn
   | EnemySpawnBlocked
   | SurgeGained
+  | DrawerChanged
   | RevelationResolved
   | CardActionUsed
   | AbilityUsed
@@ -692,6 +693,20 @@ export interface RevelationResolved {
   cardId: InstanceId;
   investigatorId: InvestigatorId;
   cancelled?: true;
+}
+
+/**
+ * The drawn card `cardId` is drawn by `investigatorId` from now on, instead of `from`
+ * (`ChangeDrawer`): `decision`, its revelation question or by-hand page asked of them, replaces the
+ * pending one of the same id, and the queued placement of the card and its printed surge draw are
+ * theirs (`GameMeta.queue`). The `EncounterCardDrawn` before it still names who turned it over.
+ */
+export interface DrawerChanged {
+  type: 'DrawerChanged';
+  cardId: InstanceId;
+  from: InvestigatorId;
+  investigatorId: InvestigatorId;
+  decision: Decision;
 }
 
 /**

@@ -124,6 +124,7 @@ import {
 } from './scenario';
 import { NAMED_AMOUNTS, TOKEN_KINDS, type ScenarioTokenKind } from './state';
 import { clueSpendersAt, defaultCluePayments, requireInvestigator } from './investigators';
+import { drawerChoices } from './handle_encounter';
 import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
@@ -693,6 +694,11 @@ export interface DecisionView extends ChoiceView {
    */
   waiting?: readonly CardFaceView[];
   for?: InvestigatorId;
+  /**
+   * The investigators who may take over the drawn card this question or by-hand page is about,
+   * "considered to have drawn that encounter card, instead" (`drawerChoices`, `ChangeDrawer`).
+   */
+  drawerChoices?: readonly InvestigatorId[];
   test?: SkillTest;
   /** The basic action a skill test belongs to (`SkillTest.action`), which says what its pass `amount` counts. */
   action?: TestedAction;
@@ -2291,6 +2297,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...(card === undefined ? {} : { card }),
     ...listIfAny('waiting', waiting),
     ...(decision.decider.kind === 'investigator' ? { for: decision.decider.investigatorId } : {}),
+    ...listIfAny('drawerChoices', drawerChoices(ctx, state, decision)),
     ...(decision.skillTest ? { test: decision.skillTest } : {}),
     ...(decision.moment ? { moment: decision.moment } : {}),
     ...(decision.skillTest?.action && decision.subject ? { testSubject: decision.subject } : {}),
