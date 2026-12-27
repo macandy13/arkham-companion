@@ -1,0 +1,64 @@
+/** How often a running app asks for a new deploy while it stays in front. */
+export const UPDATE_CHECK_INTERVAL_MS = 15 * 60 * 1000;
+
+/** The parts of the browser `keepAppUpToDate` uses, so a test can hand it fakes. */
+export interface AppUpdateHost {
+  /** `navigator.serviceWorker`; missing where the browser has none (tests, an insecure origin). */
+  readonly serviceWorker?: {
+    /** The service worker serving this page, `null` before the first install. */
+    readonly controller: unknown;
+    getRegistration(): Promise<{ update(): Promise<unknown> } | undefined>;
+    addEventListener(type: 'controllerchange', listener: () => void): void;
+  };
+  /** `document`, whose visibility tells when the players switch to the app and away from it. */
+  readonly page: {
+    readonly visibilityState: DocumentVisibilityState;
+    addEventListener(type: 'visibilitychange', listener: () => void): void;
+  };
+  /** Loads the page again, from the new service worker's files. */
+  readonly reload: () => void;
+  /** `setInterval`. */
+  readonly every: (check: () => void, milliseconds: number) => void;
+}
+
+/**
+ * Brings an installed copy of the app to the latest deploy (`deploy.yml`, every merge to main)
+ * without the players closing it twice.
+ *
+ * A browser looks for a new service worker only when the app is opened, and the new files show
+ * on the open after that, so an app that lives in the background of a phone stayed hours
+ * behind. So the app asks for a new deploy whenever the players come back to it and every
+ * `UPDATE_CHECK_INTERVAL_MS` while it is in front. The service worker takes over as soon as it
+ * is installed (`registerType: 'autoUpdate'` in vite.config.ts), but the page reloads only once
+ * the players have left it: a reload in front of them would throw away an open dialog. The game
+ * itself is saved after every step, so the reload loses nothing.
+ */
+export function keepAppUpToDate(host: AppUpdateHost): void {
+  const { serviceWorker, page } = host;
+  if (!serviceWorker) return;
+  // The first service worker takes over a page that had none; that is an install, not an update.
+  const wasControlled = serviceWorker.controller !== null;
+  let newVersionWaiting = false;
+
+  const checkForUpdate = () => {
+    serviceWorker
+      .getRegistration()
+      .then((registration) => registration?.update())
+      .catch((error: unknown) => {
+        console.warn('Could not look for a new version of the app; trying again later.', error);
+      });
+  };
+
+  serviceWorker.addEventListener('controllerchange', () => {
+    if (!wasControlled) return;
+    if (page.visibilityState === 'hidden') host.reload();
+    else newVersionWaiting = true;
+  });
+  page.addEventListener('visibilitychange', () => {
+    if (page.visibilityState === 'visible') checkForUpdate();
+    else if (newVersionWaiting) host.reload();
+  });
+  host.every(() => {
+    if (page.visibilityState === 'visible') checkForUpdate();
+  }, UPDATE_CHECK_INTERVAL_MS);
+}
