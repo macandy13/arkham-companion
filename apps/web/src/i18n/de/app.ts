@@ -713,6 +713,7 @@ export const appTexts = {
     doom: 'Verderben {{count}}',
     printedAction: '{{action}}.',
     victory: 'Sieg {{points}}',
+    victoryCleared: 'Sieg {{points}}, ohne Hinweise',
     abilities: 'Fähigkeiten und Erinnerungen',
     cardText: 'Kartentext',
     victoryText: 'Sieg {{points}}.',

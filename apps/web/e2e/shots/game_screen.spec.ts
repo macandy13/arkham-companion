@@ -406,6 +406,21 @@ test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills u
   await expect(pills.getByRole('listitem', { name: 'Reminder: Smoke-filled' })).toBeVisible();
 });
 
+test('the Attic cleared of its clues, its Victory 1 pill turned brass with a check', async ({
+  page,
+  pictureOf,
+}) => {
+  const attic = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Attic' });
+  pictureOf(attic);
+  await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
+
+  await expect(
+    attic
+      .getByRole('list', { name: 'Abilities and reminders' })
+      .getByRole('img', { name: 'Victory 1, cleared' }),
+  ).toBeVisible();
+});
+
 test('Obscuring Fog attached to the Hallway, named on a strip tucked under the tile’s foot', async ({
   page,
   pictureOf,
