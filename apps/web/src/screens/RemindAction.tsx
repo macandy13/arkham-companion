@@ -219,11 +219,10 @@ function RemindForm({
   const [pickedWhen, setPickedWhen] = useState<ReminderTrigger | 'none'>();
   const read = startingTrigger(kind, reminderTriggerOf(line ?? words, cardName));
   const { triggers } = useTableProfile();
-  const moments = offeredMoments(
-    kind,
-    choices.flatMap(({ text }) => reminderTriggerOf(text, cardName) ?? []),
-    triggers,
-  );
+  const moments = offeredMoments(kind, {
+    named: choices.flatMap(({ text }) => reminderTriggerOf(text, cardName) ?? []),
+    scenario: triggers,
+  });
   const when = pickedWhen === 'none' ? undefined : (pickedWhen ?? read);
   const ends = line === undefined ? 'scenario' : endOfLine(line, duringTurn);
   const own = line === undefined;

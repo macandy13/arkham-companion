@@ -7,7 +7,7 @@ import {
   type TokenHolder,
   type TokenPlacement,
 } from './placed_tokens';
-import { reminderTriggerOf, type CardTrigger } from './reminder_trigger';
+import { cardTriggerKey, reminderTriggerOf, type CardTrigger } from './reminder_trigger';
 import { stageMovesOf, type StageMove } from './stage_moves';
 
 /**
@@ -28,7 +28,9 @@ export interface TableProfile {
   tokens: Readonly<Record<TokenHolder, ReadonlySet<PlacedToken>>>;
   /**
    * The moments its cards' lines wait for (`reminderTriggerOf` over each line), the most printed
-   * first: the Remind dialog's Comes back pills put these first where a card names none of its own.
+   * first, each printed on at least two lines: the Remind dialog's Comes back pills put these first
+   * where a card names none of its own. One line alone doesn't lift a rare moment over a holder's
+   * usual ones.
    */
   triggers: readonly CardTrigger[];
 }
@@ -63,23 +65,24 @@ export function tableProfileOf(texts: readonly CardTexts[]): TableProfile {
     searches: mostFirst(found, searchFilterKey),
     moves: new Set(sides.flatMap(stageMovesOf)),
     tokens: { enemy: tokensOn('enemy', placements), location: tokensOn('location', placements) },
-    triggers: mostFirst(
+    triggers: groupBy(
       sides.flatMap((side) => side.split('\n').flatMap((line) => reminderTriggerOf(line) ?? [])),
-      triggerKeyOf,
-    ),
+      cardTriggerKey,
+    )
+      .filter(({ items }) => items.length >= REPEATED)
+      .sort((a, b) => b.items.length - a.items.length)
+      .flatMap(({ items: [first] }) => (first === undefined ? [] : [first])),
   };
 }
+
+/** How many lines must wait for a moment before the profile counts it (`TableProfile.triggers`). */
+const REPEATED = 2;
 
 /** `items` without repeats, the one that comes most often first, ties in their first order. */
 function mostFirst<T>(items: readonly T[], keyOf: (item: T) => string): T[] {
   return groupBy(items, keyOf)
     .sort((a, b) => b.items.length - a.items.length)
     .flatMap(({ items: [first] }) => (first === undefined ? [] : [first]));
-}
-
-/** A key that is the same for equal triggers, for counting them. */
-function triggerKeyOf(trigger: CardTrigger): string {
-  return JSON.stringify(trigger, Object.keys(trigger).sort());
 }
 
 /** The kinds of token `placements` put on `holder`. */

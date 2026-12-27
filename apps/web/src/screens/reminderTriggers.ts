@@ -1,4 +1,4 @@
-import type { CardTrigger } from '@arkham/carddata';
+import { cardTriggerKey, type CardTrigger } from '@arkham/carddata';
 import type { BoardView, ReminderHolder, ReminderTrigger } from '@arkham/engine';
 
 /**
@@ -144,8 +144,10 @@ export function holderKind(board: BoardView, holder: ReminderHolder): HolderKind
  */
 export function offeredMoments(
   kind: HolderKind,
-  named: readonly CardTrigger[],
-  scenario: readonly CardTrigger[] = [],
+  {
+    named,
+    scenario = [],
+  }: { named: readonly CardTrigger[]; scenario?: readonly CardTrigger[] | undefined },
 ): OfferedMoments {
   const heard = MOMENTS[kind].filter((moment) => namesMoment(named, moment));
   if (heard.length > 0) return { pills: heard.slice(0, PILLS), more: heard.slice(PILLS) };
@@ -168,15 +170,7 @@ function namesMoment(triggers: readonly CardTrigger[], moment: ReminderTrigger):
  * window, then its phase, action, outcome or token, as `tested.investigate.fail`.
  */
 export function triggerKey(trigger: ReminderTrigger): string {
-  return [
-    trigger.on,
-    'phase' in trigger ? trigger.phase : undefined,
-    'action' in trigger ? trigger.action : undefined,
-    'outcome' in trigger ? trigger.outcome : undefined,
-    'token' in trigger ? trigger.token : undefined,
-  ]
-    .filter((part) => part !== undefined)
-    .join('.');
+  return cardTriggerKey(trigger);
 }
 
 /**

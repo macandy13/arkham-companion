@@ -98,7 +98,7 @@ describe('offeredMoments', () => {
   ])(
     'offers $kind naming $named the pills $pills, $inMenu in the menu',
     ({ kind, named, pills, inMenu }) => {
-      const offered = offeredMoments(kind, named);
+      const offered = offeredMoments(kind, { named });
 
       expect(offered.pills).toEqual(pills);
       expect(offered.more).toEqual(inMenu === undefined ? [] : expect.arrayContaining([inMenu]));
@@ -132,6 +132,6 @@ describe('offeredMoments for a scenario', () => {
       pills: [{ on: 'roundEnds' }],
     },
   ])('offers a threat area card $case', ({ named, scenario, pills }) => {
-    expect(offeredMoments('threatArea', named, scenario).pills).toEqual(pills);
+    expect(offeredMoments('threatArea', { named, scenario }).pills).toEqual(pills);
   });
 });
