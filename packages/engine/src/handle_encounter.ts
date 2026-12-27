@@ -21,6 +21,7 @@ import type {
   GainSurge,
   ResolveRevelation,
   ResolveRevelationOf,
+  ChangeDrawer,
   UncoverLocation,
 } from './commands';
 import type {
@@ -28,6 +29,7 @@ import type {
   DeckShuffled,
   EncounterCardDrawn,
   DecisionRequested,
+  DrawerChanged,
   Event,
   ExplorationEnded,
   RevelationResolved,
@@ -36,7 +38,12 @@ import type {
 } from './events';
 import { cardOptionLabels, requestDecision } from './decisions';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
-import { activeInvestigator, isActiveInvestigator, findInvestigator } from './investigators';
+import {
+  activeInvestigator,
+  activeInvestigators,
+  isActiveInvestigator,
+  findInvestigator,
+} from './investigators';
 import { hasKeyword } from './keywords';
 import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } from './lookup';
 import { shownSymbols } from './board';
@@ -343,6 +350,60 @@ export function handleResolveRevelationOf(
       { type: 'DecisionRequested', decision: byHandDecision(cmd.cardId, cmd.investigatorId) },
     ];
   return [{ type: 'RevelationResolved', cardId: cmd.cardId, investigatorId: cmd.investigatorId }];
+}
+
+/**
+ * `ChangeDrawer`: the drawn card's open revelation question or by-hand page is asked of the new
+ * drawer instead (`revelationDecision`, `byHandDecision`), who then also places it and surges for
+ * it (`DrawerChanged`). Peril forbids it: "other investigators cannot … play cards or trigger
+ * abilities" while the card resolves (Rules Reference, "Peril"), and every card that hands a draw
+ * over is one of those.
+ */
+export function handleChangeDrawer(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: ChangeDrawer,
+): DrawerChanged[] {
+  const { cardId } = cmd;
+  const card = requireCard(state.cards, cardId);
+  const asked = state.pending.find(
+    (decision) =>
+      decision.subject === cardId && (isRevelationDecision(decision) || decision.kind === 'byHand'),
+  );
+  if (card.zone.kind !== 'resolving' || asked?.decider.kind !== 'investigator')
+    throw new CommandRejected({ code: 'notResolving', cardId });
+  if (hasKeyword(cardStats(ctx.cards, card.code), 'peril'))
+    throw new CommandRejected({ code: 'perilDraw', cardId });
+  const from = asked.decider.investigatorId;
+  const investigatorId = activeInvestigator(state, cmd.investigatorId).id;
+  if (investigatorId === from)
+    throw new CommandRejected({ code: 'alreadyDrawer', cardId, investigatorId });
+  const decision =
+    asked.kind === 'byHand'
+      ? byHandDecision(cardId, investigatorId)
+      : revelationDecision(cardId, investigatorId);
+  return [{ type: 'DrawerChanged', cardId, from, investigatorId, decision }];
+}
+
+/**
+ * Who may take over the drawn card `decision` asks about (`ChangeDrawer`): every other
+ * investigator still in the game, while it waits for its revelation question or by-hand page and
+ * has no peril; none for any other decision. The play screen offers them as Hand over.
+ */
+export function drawerChoices(
+  ctx: EngineContext,
+  state: GameState,
+  decision: Decision,
+): InvestigatorId[] {
+  const { decider, subject } = decision;
+  if (decider.kind !== 'investigator' || subject === undefined) return [];
+  if (!isRevelationDecision(decision) && decision.kind !== 'byHand') return [];
+  const card = state.cards[subject];
+  if (card?.zone.kind !== 'resolving') return [];
+  if (hasKeyword(cardStats(ctx.cards, card.code), 'peril')) return [];
+  return activeInvestigators(state)
+    .map(({ id }) => id)
+    .filter((id) => id !== decider.investigatorId);
 }
 
 /** What every `revelationDecision`'s id starts with, before the card's instance id. */

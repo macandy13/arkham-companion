@@ -213,6 +213,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
         about: 'Crypt Chill',
         card: expect.objectContaining({ name: 'Crypt Chill' }),
         for: daisy,
+        drawerChoices: [roland, wendy],
         options: ['resolve revelation', 'cancel revelation'],
         labels: {
           'resolve revelation': 'decision.resolveRevelation',

@@ -22,6 +22,7 @@ import type {
   ConnectionChanged,
   DeckShuffled,
   DecisionRequested,
+  DrawerChanged,
   Defeat,
   EnemyDefeated,
   EnemyDisengaged,
@@ -169,6 +170,8 @@ export function apply(state: GameState, event: Event): GameState {
       return applyCardMoved(state, event);
     case 'SurgeGained':
       return updateCard(state, event.cardId, (card) => ({ ...card, gainedSurge: true }));
+    case 'DrawerChanged':
+      return applyDrawerChanged(state, event);
     case 'CardActionUsed': {
       const use = { action: event.action, ...currentUse(state, event.investigatorId) };
       return updateCard(state, event.cardId, (card) => ({
@@ -706,6 +709,27 @@ function applyLocationPutInFrontOf(state: GameState, e: LocationPutInFrontOf): G
 function applyScenarioEnded(state: GameState, e: ScenarioEnded): GameState {
   const resolution = e.resolution === undefined ? {} : { resolution: e.resolution };
   return { ...state, meta: { ...state.meta, ended: true, ...resolution } };
+}
+
+/**
+ * The new drawer's question replaces the old one, and the card's queued placement and the printed
+ * surge queued right after it (`placeDrawnCard`'s continuations) are theirs.
+ */
+function applyDrawerChanged(state: GameState, e: DrawerChanged): GameState {
+  const pending = state.pending.map((d) => (d.id === e.decision.id ? e.decision : d));
+  const queue = state.meta.queue ?? [];
+  const placing = queue.findIndex(
+    (step) => step.kind === 'placeDrawnCard' && step.drawn.cardId === e.cardId,
+  );
+  if (placing === -1) return { ...state, pending };
+  const changed = queue.map((step, index) => {
+    if (index === placing && step.kind === 'placeDrawnCard')
+      return { ...step, drawn: { ...step.drawn, investigatorId: e.investigatorId } };
+    if (index === placing + 1 && step.kind === 'surge' && step.draw.investigatorId === e.from)
+      return { ...step, draw: { ...step.draw, investigatorId: e.investigatorId } };
+    return step;
+  });
+  return { ...state, pending, meta: { ...state.meta, queue: changed } };
 }
 
 /** Drops pending decisions about a card that has advanced or left play, so none outlives its subject. */
