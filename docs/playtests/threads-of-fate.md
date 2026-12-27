@@ -34,7 +34,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **The three act decks**
 
-- [ ] Each act 1 spends its clues at its own location (Miskatonic University, Easttown, Rivertown or Northside) and turns into its reverse-side card.
+- [ ] Each act 1 spends its clues at its own location (Miskatonic University, Easttown, Rivertown or Northside) and turns into its reverse-side card: the Eztli Exhibit, the Arkham Police Station (connected from Easttown) or the Black Cave goes onto the map below Arkham's locations; Harlan Earnstone comes into play in Easttown, Henry Deveau in Velma's Diner, Maria DeSilva in the Curiositie Shoppe.
 - [ ] The act 2s that spend clues at the Eztli Exhibit, the Police Station or the Black Cave let you advance there; the others advance by hand.
 - [ ] Completing an act 3 removes that deck; the game goes on while another act deck is in play.
 - [ ] Completing the last act deck in play ends the game with Resolution 1.
