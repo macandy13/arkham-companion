@@ -692,14 +692,14 @@ describe('The Forgotten Age shared treacheries', () => {
 
   describe('Voice of the Jungle', () => {
     const voice = instanceId('voice_of_the_jungle');
-    /** Alice on her turn at the camp, Voice of the Jungle in her threat area holding `marks`. */
-    const aliceHeldBy = (marks: number) =>
+    /** Alice on her turn at the camp, Voice of the Jungle in her threat area with `explorationMarks` resources on it. */
+    const aliceHeardVoiceWith = (explorationMarks: number) =>
       PlayTable.start(
         newGame()
           .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
           .withInvestigator(alice, { locationId: camp })
           .withCard(voice, cardOf(FORGOTTEN_AGE_CODES.voiceOfTheJungle), threatAreaOf(alice), {
-            tokens: marks === 0 ? {} : { resource: marks },
+            tokens: explorationMarks === 0 ? {} : { resource: explorationMarks },
           })
           .withTurnOf(alice),
       );
@@ -720,7 +720,7 @@ describe('The Forgotten Age shared treacheries', () => {
     });
 
     it('gives alice 1 horror as she ends a turn in which she did not explore', () => {
-      const table = aliceHeldBy(0);
+      const table = aliceHeardVoiceWith(0);
 
       table.endTurn(alice);
       table.takeWounds(alice);
@@ -729,7 +729,7 @@ describe('The Forgotten Age shared treacheries', () => {
     });
 
     it('spares alice the horror after a successful exploration marked it, and clears the mark', () => {
-      const table = aliceHeldBy(1);
+      const table = aliceHeardVoiceWith(1);
 
       table.endTurn(alice);
 
@@ -738,7 +738,7 @@ describe('The Forgotten Age shared treacheries', () => {
     });
 
     it('is discarded when alice passes its willpower test', () => {
-      const table = aliceHeldBy(0);
+      const table = aliceHeardVoiceWith(0);
 
       table.useCardAction(alice, byName('Voice of the Jungle'));
       table.resolveTest('pass');
