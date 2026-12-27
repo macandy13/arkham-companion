@@ -1,5 +1,5 @@
 {
-  "head": "207f44743c3e275852ca068792f358256629b8d3",
+  "head": "6c527b740d70d6787834e278dec9839f0a081c1b",
   "behaviours": [
     {
       "texts": [
@@ -9,8 +9,8 @@
       ],
       "test": "play_encounter.spec.ts › hold the agenda with a card as it would advance",
       "tablet": {
-        "before": "before-spotlight-3020df8183d7c3eed251-bc5a6734042fe5be78bd-0-7.png",
-        "after": "after-spotlight-3020df8183d7c3eed251-bc5a6734042fe5be78bd-0-7.png"
+        "before": "before-spotlight-3020df8183d7c3eed251-bc5a6734042fe5be78bd-0-8.png",
+        "after": "after-spotlight-3020df8183d7c3eed251-bc5a6734042fe5be78bd-0-8.png"
       },
       "phone": {
         "before": "before-spotlight-phone-cfb164258a84d005e9f8-77d326dac4aa10a2f6c3-0-14.png",
