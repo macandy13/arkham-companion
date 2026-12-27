@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings';
+import { closingSeconds, DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings';
 
 const KEY = 'arkham-companion.settings';
 
@@ -26,6 +26,7 @@ describe('settings storage', () => {
       chaosDraw: 'table',
       reliance: 'auto',
       screen: 'deviceTimeout',
+      pagesClose: 'after30',
     } as const;
 
     saveSettings(settings);
@@ -64,10 +65,19 @@ describe('settings storage', () => {
         chaosDraw: 'nobody',
         reliance: 'telepathy',
         screen: 'blank',
+        pagesClose: 'later',
       }),
     );
 
     expect(loadSettings()).toEqual({ ...DEFAULT_SETTINGS, enemyTokens: 'initials' });
+  });
+
+  it.each([
+    { closing: 'never', seconds: undefined },
+    { closing: 'after10', seconds: 10 },
+    { closing: 'after30', seconds: 30 },
+  ] as const)('closes pages set to $closing after $seconds seconds', ({ closing, seconds }) => {
+    expect(closingSeconds(closing)).toBe(seconds);
   });
 
   it.each([

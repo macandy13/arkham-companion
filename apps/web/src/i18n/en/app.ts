@@ -1355,6 +1355,10 @@ export const appTexts = {
     reliance: 'Helpers',
     relianceNote:
       "New games and campaigns start with this. A game's own log changes it for that game alone.",
+    pagesClose: 'What the game did closes by itself',
+    pageClosings: { never: 'Never', after10: 'After 10 s', after30: 'After 30 s' },
+    pagesCloseNote:
+      'A page that only tells what the game did closes by itself after this time. Jobs at the table and cards drawn always wait for Done.',
     chaosDrawNote:
       'With your own bag the skill test shows no Draw button, only your total to hold against the token you draw.',
     tokenSet: 'Token set',

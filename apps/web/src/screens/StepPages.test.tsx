@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   blankAgenda,
@@ -40,6 +40,7 @@ const pagesFor = (
     busy = false,
     held = false,
     picking = false,
+    closesAfter = undefined as number | undefined,
   } = {},
 ) => (
   <StepPages
@@ -57,6 +58,7 @@ const pagesFor = (
     held={held}
     toldElsewhere={toldElsewhere}
     picking={picking}
+    closesAfter={closesAfter}
   />
 );
 
@@ -327,6 +329,53 @@ describe('StepPages', () => {
       rerender(pagesFor(table, { busy: true }));
 
       expect(screen.getByRole('button', { name: 'Undo' })).toHaveProperty('disabled', true);
+    });
+  });
+
+  describe('set to close by itself', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('closes the page of what the game did after the seconds set, as if Done', () => {
+      vi.useFakeTimers();
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { closesAfter: 10 }));
+      table.nextPhase();
+      rerender(pagesFor(table, { closesAfter: 10 }));
+      const before = screen.queryByRole('dialog', { name: 'What the game did' });
+
+      act(() => vi.advanceTimersByTime(10_000));
+
+      expect(before).not.toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('waits for Done when the pages ask the players to act at the table', () => {
+      vi.useFakeTimers();
+      const table = beforeUpkeep();
+      const rolandsDraw: SkippedEffect[] = [
+        { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
+      ];
+      const { rerender } = render(pagesFor(table, { closesAfter: 10 }));
+      table.nextPhase();
+      rerender(pagesFor(table, { closesAfter: 10, skipped: rolandsDraw }));
+
+      act(() => vi.advanceTimersByTime(30_000));
+
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+    });
+
+    it('waits for Done when set never to close', () => {
+      vi.useFakeTimers();
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      act(() => vi.advanceTimersByTime(60_000));
+
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
     });
   });
 

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, EncounterCardView, Reliance } from '@arkham/engine';
@@ -59,6 +59,7 @@ export function StepPages({
   held = false,
   toldElsewhere = false,
   picking = false,
+  closesAfter,
 }: {
   board: BoardView;
   /** The game's log, whose last steps tell the changes; none for a game without one. */
@@ -94,6 +95,11 @@ export function StepPages({
    * the same page; a pick made is a step of its own, which tells its own pages.
    */
   picking?: boolean;
+  /**
+   * Seconds after which pages that only tell what the game did close by themselves, as if Done
+   * (`Settings.pagesClose`); none waits for Done. Jobs and cards drawn always wait.
+   */
+  closesAfter?: number;
 }) {
   const { t } = useTranslation();
   const [{ changes, skipped, drawn }, clearTold, told] = useToldStep(
@@ -117,15 +123,27 @@ export function StepPages({
   // A new step told starts on its first page.
   const index = Math.min(turned.told === told ? turned.page : 0, pages.length - 1);
   const page = pages[index];
-  // The questions come first: the players read what happened once the game stops asking.
-  if (page === undefined || picking || held) return null;
-
+  const shown = page !== undefined && !picking && !held;
+  const closing =
+    shown && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
     clearTold();
     if (drawnNow.length > 0) onDismissDrawn();
     if (skippedNow.length > 0) onDismissTasks();
     setTurned({ told, page: 0 });
   };
+  const closeNow = useRef(done);
+  useEffect(() => {
+    closeNow.current = done;
+  });
+  useEffect(() => {
+    if (!closing) return;
+    const timer = setTimeout(() => closeNow.current(), closesAfter * 1000);
+    return () => clearTimeout(timer);
+  }, [closing, closesAfter, told]);
+  // The questions come first: the players read what happened once the game stops asking.
+  if (!shown) return null;
+
   const last = index === pages.length - 1;
   const next = () => (last ? done() : setTurned({ told, page: index + 1 }));
   const kicker = page.kind === 'tasks' ? t(tableTasksKicker(page.effects)) : phaseOf(board, t);
@@ -142,6 +160,7 @@ export function StepPages({
       aria-labelledby="step-page-title"
       data-dialog="step"
       data-page={page.kind}
+      {...(closing && { 'data-closes-after': closesAfter })}
       onCancel={next}
     >
       {pages.length > 1 && (

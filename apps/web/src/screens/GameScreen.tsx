@@ -43,6 +43,7 @@ import { MapStrip } from './MapStrip';
 import { RejectionToast } from './RejectionToast';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
+import { closingSeconds, loadSettings } from '../settings/settings';
 import { StepPages } from './StepPages';
 import { MoveNotice } from './MoveNotice';
 import { ExploredLocationPrompts } from '../encounter/ExploredLocationPrompts';
@@ -110,6 +111,8 @@ export function GameScreen({
   const [raisedFor, setRaisedFor] = useState<DecisionId>();
   const [hosted, setHosted] = useState(false);
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
+  // Read once: the setting changes only on the Settings screen, which the board is left for.
+  const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
   // The pawn's last dragged move, with the log's length right after it (`MoveNotice`).
   const [dragged, setDragged] = useState<{ move: DraggedMove; entries: number }>();
   const boardElement = useRef<HTMLDivElement>(null);
@@ -422,6 +425,7 @@ export function GameScreen({
                     held={decision !== undefined && board.phase !== 'setup'}
                     toldElsewhere={decision?.kind === 'reverseSide'}
                     picking={open.picking !== undefined}
+                    closesAfter={closesAfter}
                     onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}
                     onDismissTasks={() => store.getState().dismissNotice('skippedEffects')}
                   />
