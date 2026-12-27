@@ -927,11 +927,11 @@ describe('HeaderPile', () => {
     expect(ruins.querySelector('data')?.value).toBe('1');
   });
 
-  it('opens the victory display while only a cleared ruin gives it vengeance', () => {
+  it('opens the victory display while only a cleared Throne Room gives it vengeance', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
-        .withLocation(instanceId('ruins'), blankLocation('Throne Room', { vengeance: 1 }), {
+        .withLocation(instanceId('throne_room'), blankLocation('Throne Room', { vengeance: 1 }), {
           revealed: true,
           clues: 0,
         }),
