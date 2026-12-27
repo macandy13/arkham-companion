@@ -891,7 +891,7 @@ describe('HeaderPile', () => {
     expect(pile.querySelector<HTMLDataElement>('data[data-part="vengeance"]')?.value).toBe('3');
   });
 
-  it('opens the victory display on its vengeance, the cleared ruin’s named for the end', () => {
+  it('opens the victory display on its 1 vengeance point and lists the cleared ruin’s vengeance for the end', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
