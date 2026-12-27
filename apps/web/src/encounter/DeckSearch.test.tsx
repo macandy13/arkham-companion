@@ -90,37 +90,20 @@ describe('searching the encounter deck by name, trait or quick filter', () => {
     ).toBeTruthy();
   });
 
-  it.each([
-    ['Enemies', ['Ghoul Priest', 'Ravenous Ghoul']],
-    ['Treacheries', ['Ancient Evils']],
-    ['Non-Elite enemies', ['Ravenous Ghoul']],
-    ['Top 9', ['Ancient Evils', 'Ghoul Priest', 'Ravenous Ghoul']],
-  ])('finds the cards of the quick filter %s, sorted by name', (filter, cards) => {
+  it('finds the cards of the quick filter picked, Non-Elite enemies finding Ravenous Ghoul', () => {
     const dialog = searchDeck(ghoulTable());
-
-    fireEvent.click(dialog.getByRole('radio', { name: filter }));
-
-    expect(found(dialog)).toEqual(cards);
-  });
-
-  it.each([
-    ['part of a name, any case', 'PRIEST', ['Ghoul Priest']],
-    ['a trait', 'ghoul', ['Ghoul Priest', 'Ravenous Ghoul']],
-  ])('finds the cards by %s', (_, text, cards) => {
-    const dialog = searchDeck(ghoulTable());
-
-    typeIn(dialog, text);
-
-    expect(found(dialog)).toEqual(cards);
-  });
-
-  it('narrows a typed trait by the quick filter picked', () => {
-    const dialog = searchDeck(ghoulTable());
-    typeIn(dialog, 'ghoul');
 
     fireEvent.click(dialog.getByRole('radio', { name: 'Non-Elite enemies' }));
 
     expect(found(dialog)).toEqual(['Ravenous Ghoul']);
+  });
+
+  it('finds the cards whose name or trait holds the text typed, Ghoul Priest for priest', () => {
+    const dialog = searchDeck(ghoulTable());
+
+    typeIn(dialog, 'priest');
+
+    expect(found(dialog)).toEqual(['Ghoul Priest']);
   });
 
   it('says so when no card matches', () => {

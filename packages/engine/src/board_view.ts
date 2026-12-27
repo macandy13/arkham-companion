@@ -785,8 +785,8 @@ export interface EncounterCardView {
   name: CardName;
   type: CardType;
   /**
-   * Its printed traits, for the deck search's filters ("a [[Ghoul]] enemy", MF.21d): what the card
-   * prints, not what an effect blanks, as a search reads the card where it lies face down.
+   * Its printed traits, for the deck search's filters ("a [[Ghoul]] enemy", MF.21d): every pile this
+   * view lists is out of play, where no effect changes a card (RR "In Play and Out of Play").
    */
   traits: readonly Trait[];
   /** The picture of its front (`CardStats.imageSrc`), when the card data has one. */

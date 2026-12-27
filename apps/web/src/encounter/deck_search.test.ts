@@ -40,13 +40,7 @@ describe('deckSearchMatches', () => {
       true,
       ['Swarm of Rats', 'Ravenous Ghoul', 'Ghoul Minion'],
     ],
-    [
-      'looks only at the deck’s top two for Top 2, not the discard pile',
-      { kind: 'top', count: 2 },
-      '',
-      true,
-      ['Swarm of Rats', 'Ancient Evils'],
-    ],
+    ['matches part of a name in any case', undefined, 'RATS', false, ['Swarm of Rats']],
     [
       'matches the text in a trait and the filter together',
       { kind: 'type', type: 'enemy' },
@@ -68,6 +62,26 @@ describe('deckSearchMatches', () => {
     const found = deckSearchMatches(deck, discard, { text, filter }, inDeckOrder);
 
     expect(found.map((each) => each.name)).toEqual(names);
+  });
+});
+
+describe('deckSearchMatches with Top 2', () => {
+  it('looks only at the deck’s top two cards, never the discard pile', () => {
+    const deck = [
+      card('Swarm of Rats', 'enemy'),
+      card('Ancient Evils', 'treachery'),
+      card('Ravenous Ghoul', 'enemy'),
+    ];
+    const discard = [card('Ghoul Minion', 'enemy')];
+
+    const found = deckSearchMatches(
+      deck,
+      discard,
+      { text: '', filter: { kind: 'top', count: 2 } },
+      true,
+    );
+
+    expect(found.map((each) => each.name)).toEqual(['Swarm of Rats', 'Ancient Evils']);
   });
 });
 

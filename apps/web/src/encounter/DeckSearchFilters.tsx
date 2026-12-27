@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { assertNever } from '@arkham/util';
 import { searchFilterKey, type SearchFilter } from '@arkham/carddata';
 import { genericSearchesBeside, type DeckQuery } from './deck_search';
 
@@ -19,6 +20,8 @@ function filterLabel(t: TFunction, filter: SearchFilter): string {
       return t('encounter.search.nonElite');
     case 'top':
       return t('encounter.search.top', { count: filter.count });
+    default:
+      return assertNever(filter);
   }
 }
 

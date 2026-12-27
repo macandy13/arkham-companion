@@ -794,7 +794,11 @@ function SearchTab({
         board={board}
         title={deck.title}
         cards={found}
-        emptyNote={t(isAsking(query) ? 'encounter.search.noMatch' : 'encounter.search.hint')}
+        emptyNote={
+          inDeckOrder
+            ? undefined
+            : t(isAsking(query) ? 'encounter.search.noMatch' : 'encounter.search.hint')
+        }
         noteOf={(card) => (fromDiscard(card) ? t('encounter.search.inDiscard') : undefined)}
         moves={(card, random) =>
           moves(card, random, fromDiscard(card) && discard ? discard.zone : deck.zone)

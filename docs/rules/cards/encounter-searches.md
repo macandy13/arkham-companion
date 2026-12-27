@@ -61,16 +61,20 @@ The cards below search or dig through a deck, draw from a deck of their own, or 
 A search the players carry out by hand (the Search tab of the encounter dialog, of the encounter deck or a scenario deck such as the Cultist deck, for a card the app leaves to them):
 
 - The searcher may look at all cards in the searched area ([Search](https://arkhamdb.com/rules#Search)), so "Show all cards in deck order" shows the whole deck top first. On one shared screen every player sees them, a simplification for a cooperative table.
+  Test: [`apps/web/src/encounter/DeckSearch.test.tsx › searching the encounter deck by name, trait or quick filter › shows the whole deck top first with Show all cards in deck order`](../../../apps/web/src/encounter/DeckSearch.test.tsx#L117)
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › searching the encounter deck, Ancient Evils on top of Rotting Remains › lays the deck out top first`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L1223)
 - By default it shows only the cards the players ask for (part of a name or trait, or a quick filter such as Enemies or this scenario's "Ghoul enemies"), sorted by name, so a search for one card doesn't show the table the deck's order, which no rule asks for and later draws would give away. This is a convenience, not a rule.
   Test: [`apps/web/src/encounter/DeckSearch.test.tsx › searching the encounter deck by name, trait or quick filter › shows no card until the players ask, so the deck’s order stays hidden`](../../../apps/web/src/encounter/DeckSearch.test.tsx#L84)
-  Test: [`apps/web/src/encounter/DeckSearch.test.tsx › searching the encounter deck by name, trait or quick filter › finds the cards of the quick filter %s, sorted by name`](../../../apps/web/src/encounter/DeckSearch.test.tsx#L98)
+  Test: [`apps/web/src/encounter/deck_search.test.ts › deckSearchMatches › %s`](../../../apps/web/src/encounter/deck_search.test.ts#L58)
 - "Non-Elite enemies" finds the enemies without the Elite trait ("search the encounter deck for a non-[[Elite]] enemy").
-  Test: [`apps/web/src/encounter/DeckSearch.test.tsx › searching the encounter deck by name, trait or quick filter › narrows a typed trait by the quick filter picked`](../../../apps/web/src/encounter/DeckSearch.test.tsx#L117)
+  Test: [`packages/carddata/src/encounter_search.test.ts › matchesSearchFilter › $card.name against $filter gives $matches`](../../../packages/carddata/src/encounter_search.test.ts#L141)
 - "Top 9" searches only the deck's top nine cards and never the discard pile, since "search the top 9 cards of the encounter deck" names no pile.
-  Test: [`apps/web/src/encounter/deck_search.test.ts › deckSearchMatches › %s`](../../../apps/web/src/encounter/deck_search.test.ts#L64)
+  Test: [`apps/web/src/encounter/deck_search.test.ts › deckSearchMatches with Top 2 › looks only at the deck’s top two cards, never the discard pile`](../../../apps/web/src/encounter/deck_search.test.ts#L69)
 - "Also search the discard pile" adds the discard pile's cards to the ones found ("search the encounter deck and discard pile for …"), each marked as in the discard pile, and a draw takes such a card from the pile.
-  Test: [`apps/web/src/encounter/DeckSearch.test.tsx › searching the encounter deck by name, trait or quick filter › draws Ghoul Minion for Alder from the discard pile, leaving the deck’s three cards`](../../../apps/web/src/encounter/DeckSearch.test.tsx#L153)
+  Test: [`apps/web/src/encounter/DeckSearch.test.tsx › searching the encounter deck by name, trait or quick filter › adds Ghoul Minion from the discard pile with Also search the discard pile, marked as such`](../../../apps/web/src/encounter/DeckSearch.test.tsx#L125)
+  Test: [`apps/web/src/encounter/DeckSearch.test.tsx › searching the encounter deck by name, trait or quick filter › draws Ghoul Minion for Alder from the discard pile, leaving the deck’s three cards`](../../../apps/web/src/encounter/DeckSearch.test.tsx#L136)
+- A search reads each card's printed traits: decks and discard piles are out of play, so no effect has changed them ([In Play and Out of Play](https://arkhamdb.com/rules#In_Play_and_Out_of_Play)).
+  Test: [`packages/engine/src/board_view.test.ts › encounter piles › shows the Ghoul and Monster traits a deck card prints, for the deck search`](../../../packages/engine/src/board_view.test.ts#L1513)
 - A card the players pick from the deck or the discard pile is drawn and resolves like any draw.
   Test: [`packages/engine/src/encounter.test.ts › DrawCard of one named card › draws that card out of the discard pile, not the top of the deck`](../../../packages/engine/src/encounter.test.ts#L632)
   Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › HeaderPile › draws Rotting Remains for Alder from the discard pile, leaving Ancient Evils in the deck`](../../../apps/web/src/encounter/EncounterPiles.test.tsx#L1316)
