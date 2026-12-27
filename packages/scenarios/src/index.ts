@@ -412,7 +412,8 @@ export {
   threadsOfFateCards,
 } from './threads_of_fate/cards';
 export { threadsOfFateResolutions } from './threads_of_fate/resolutions';
-export { THREADS_OF_FATE_MAP, threadsOfFate } from './threads_of_fate/scenario';
+export { threadsOfFate } from './threads_of_fate/scenario';
+export { THREADS_OF_FATE_MAP } from './threads_of_fate/cards';
 export {
   BOUNDARY_BEYOND_CODES,
   BOUNDARY_BEYOND_RESOLUTIONS,
