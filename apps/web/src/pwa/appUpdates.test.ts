@@ -3,12 +3,13 @@ import { keepAppUpToDate, UPDATE_CHECK_INTERVAL_MS } from './appUpdates';
 
 /**
  * A browser the test drives by hand: `switchTo` makes the page visible or hidden and fires
- * `visibilitychange`, `newVersionTakesOver` fires `controllerchange`, `timer` runs the
- * periodic check.
+ * `visibilitychange`, `newVersionTakesOver` fires `controllerchange`, `codeFileFailsToLoad` fires
+ * `vite:preloadError`, `timer` runs the periodic check.
  */
 function fakeBrowser({ controlled, visible }: { controlled: boolean; visible: boolean }) {
   const pageListeners: (() => void)[] = [];
   const workerListeners: (() => void)[] = [];
+  const loadFailureListeners: (() => void)[] = [];
   const update = vi.fn(() => Promise.resolve());
   const reload = vi.fn();
   let timer = () => {};
@@ -24,6 +25,10 @@ function fakeBrowser({ controlled, visible }: { controlled: boolean; visible: bo
       addEventListener: (_type: string, listener: () => void) => workerListeners.push(listener),
     },
     page,
+    loader: {
+      addEventListener: (_type: string, listener: () => void) =>
+        loadFailureListeners.push(listener),
+    },
     reload,
     every: (check, milliseconds) => {
       timer = check;
@@ -38,6 +43,7 @@ function fakeBrowser({ controlled, visible }: { controlled: boolean; visible: bo
       pageListeners.forEach((listener) => listener());
     },
     newVersionTakesOver: () => workerListeners.forEach((listener) => listener()),
+    codeFileFailsToLoad: () => loadFailureListeners.forEach((listener) => listener()),
     timer: () => timer(),
     interval: () => interval,
   };
@@ -73,6 +79,23 @@ describe('keepAppUpToDate', () => {
 
     browser.switchTo('hidden');
     expect(browser.reload).toHaveBeenCalledOnce();
+  });
+
+  it('reloads in front of the players when the old version cannot load a file it needs, such as the export', () => {
+    const browser = fakeBrowser({ controlled: true, visible: true });
+
+    browser.newVersionTakesOver();
+    browser.codeFileFailsToLoad();
+
+    expect(browser.reload).toHaveBeenCalledOnce();
+  });
+
+  it('does not reload for a file that fails to load while the page is up to date', () => {
+    const browser = fakeBrowser({ controlled: true, visible: true });
+
+    browser.codeFileFailsToLoad();
+
+    expect(browser.reload).not.toHaveBeenCalled();
   });
 
   it('reloads at once when the new version arrives in the background', () => {
@@ -115,6 +138,7 @@ describe('keepAppUpToDate', () => {
 
     keepAppUpToDate({
       page: { visibilityState: 'visible', addEventListener: () => {} },
+      loader: { addEventListener: () => {} },
       reload,
       every: () => expect.fail('no check is scheduled without a service worker'),
     });
