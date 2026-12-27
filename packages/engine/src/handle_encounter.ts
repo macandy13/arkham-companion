@@ -67,7 +67,7 @@ import {
   type Zone,
   type ZoneOf,
 } from './zone';
-import { isRestricted, isRestrictedFor } from './restrictions';
+import { requireNotRestricted, requireNotRestrictedFor } from './restrictions';
 
 /**
  * `DrawCard`: draws one card into the `resolving` zone and turns it face up. The card is the top
@@ -502,15 +502,8 @@ export function handleShuffleEncounterDeck(
 export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore): Event[] {
   const explorer = activeInvestigator(state, cmd.investigatorId);
   const standing = explorer.locationId === undefined ? undefined : state.cards[explorer.locationId];
-  if (standing !== undefined && isRestricted(ctx, state, standing, 'explore', explorer.id))
-    throw new CommandRejected({ code: 'restricted', cannot: 'explore', locationId: standing.id });
-  if (isRestrictedFor(ctx, state, explorer.id, 'explore', 'self'))
-    throw new CommandRejected({
-      code: 'restrictedFor',
-      cannot: 'explore',
-      what: 'self',
-      investigatorId: explorer.id,
-    });
+  if (standing !== undefined) requireNotRestricted(ctx, state, standing, 'explore', explorer.id);
+  requireNotRestrictedFor(ctx, state, explorer.id, 'explore', 'self');
   const zone = scenarioDeck(cmd.deck);
   const deck = cardsInZone(state, zone);
   if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });
