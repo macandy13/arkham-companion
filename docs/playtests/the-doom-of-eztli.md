@@ -43,7 +43,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Enemies and treacheries**
 
-- [ ] The Harbinger of Valusia's resources and vanishing are done by hand.
+- [ ] The Harbinger of Valusia takes 1 resource after each successful attack or evasion; at 2 per investigator it is set aside with its damage, without its resources. Its retaliating while exhausted is done by hand.
 - [ ] Final Mistake tests agility (2), +1 for each doom on the drawer's location, and deals 2 damage on a fail.
 - [ ] Ancestral Fear (peril: nobody else may help) asks its drawer alone: 1 doom on their location and the card to the discard pile, or the card to the victory display; then it surges.
 - [ ] Burial Pit, put into play by exploring, asks its explorer once they stand in it: draw 2 encounter cards, draw 1 and place 1 doom on it, or place 2 doom on it.

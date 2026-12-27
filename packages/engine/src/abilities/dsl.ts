@@ -233,6 +233,16 @@ export function afterAttacking(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'attacked' }, effects };
 }
 
+/**
+ * A forced ability "after [this enemy] is successfully attacked", written
+ * `afterAttackedSuccessfully(placeResourcesOnSelf(1))` (Harbinger of Valusia): a passed fight
+ * against it ended, its damage dealt (`testEnded`, ST.8), so an attack that defeats it leaves
+ * nothing to fire.
+ */
+export function afterAttackedSuccessfully(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'testEnded', action: 'fight', outcome: 'pass' }, effects };
+}
+
 /** A forced ability "after [this enemy] is evaded", written `afterEvaded(move(self(), victoryDisplay))`. */
 export function afterEvaded(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'evaded' }, effects };
@@ -2459,6 +2469,15 @@ export function move(
     ...(end === 'top' && { index: 0 }),
     ...(end === 'shuffled' && { shuffled: true }),
   } as MoveCard & AbilityEffect;
+}
+
+/**
+ * "It vanishes (Set it aside, out of play. It keeps all damage tokens)": moves `card` to the
+ * set-aside zone (`MoveCard`) keeping the `keeps` tokens, which leaving play otherwise clears,
+ * written `setAsideKeeping(self(), ['damage'])` (Harbinger of Valusia).
+ */
+export function setAsideKeeping(card: RelativeCard, keeps: readonly TokenKind[]): AbilityEffect {
+  return { ...move(card, setAside), keeps } as MoveCard & AbilityEffect;
 }
 
 /** Where `move` puts a card in a deck or pile: on top, at the bottom, or shuffled in. */

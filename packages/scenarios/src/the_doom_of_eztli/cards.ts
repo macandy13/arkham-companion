@@ -5,7 +5,12 @@ import {
   cardDbFrom,
   decisionId,
   drawTopEncounterCards,
+  afterAttackedSuccessfully,
+  afterEvadingSuccessfully,
   defeatEachInvestigator,
+  placeResourcesOnSelf,
+  setAsideKeeping,
+  whenTokensOnSelf,
   encounterSetCode,
   exploreAction,
   explorationDeck,
@@ -159,13 +164,15 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * Entryway's Resign, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
  * everyone who hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber
  * of Time), act 1's Vengeance 1 once it is in the victory display and its reverse side, which
- * shuffles the set-aside Chamber of Time into the exploration deck. By hand, from the cards'
+ * shuffles the set-aside Chamber of Time into the exploration deck, and the Harbinger's resource
+ * after each successful attack or evasion, with its vanishing (set aside with its damage) at 2 per
+ * investigator. By hand, from the cards'
  * details: agenda 1's reverse side (the Harbinger spawns at the location with the most doom), act
  * 1's chalk check (without chalk the players move the act to the victory display), act 2's
  * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
  * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
  * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage and Chamber of Time, Underground Ruins counting as in the victory display for vengeance while an enemy is
- * there (the players add its vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
+ * there (the players add its vengeance to Yig's Fury) and the Harbinger retaliating while exhausted.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -217,6 +224,11 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     horror: 2,
     vengeance: 5,
     keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'retaliate' }],
+    abilities: [
+      afterAttackedSuccessfully(placeResourcesOnSelf(1)),
+      afterEvadingSuccessfully(placeResourcesOnSelf(1)),
+      whenTokensOnSelf('resource', perInvestigator(2), setAsideKeeping(self(), ['damage'])),
+    ],
   }),
   build.location({
     code: codes.ancientHall,

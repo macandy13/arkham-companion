@@ -3,6 +3,7 @@ import {
   blankLocation,
   blankTreachery,
   encounterDeck,
+  engagedWith,
   explore,
   explorationDeck,
   instanceId,
@@ -262,5 +263,49 @@ describe('Chamber of Time', () => {
 
     expect(after.cards[relicOfAges]?.zone).toEqual({ kind: 'attachedTo', hostId: chamberOfTime });
     expect(after.cards[chamberOfTime]?.tokens.doom).toBe(1);
+  });
+});
+
+describe('Harbinger of Valusia', () => {
+  const alice = investigatorId('alice');
+  const ancientHall = instanceId('ancient_hall');
+  const harbinger = instanceId('harbinger');
+
+  /** Alice alone at the Ancient Hall, engaged with the Harbinger, which holds `tokens`. */
+  const aliceFacingTheHarbinger = (tokens: { resource: number; damage: number }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(ancientHall, blankLocation('Ancient Hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: ancientHall })
+        .withCard(
+          harbinger,
+          cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.harbingerOfValusia),
+          engagedWith(alice),
+          { tokens },
+        )
+        .withTurnOf(alice),
+    );
+
+  it.each([
+    { action: 'attacks', act: (table: PlayTable) => table.fight(alice, harbinger) },
+    { action: 'evades', act: (table: PlayTable) => table.evade(alice, harbinger) },
+  ])('takes 1 resource after alice successfully $action it', ({ act }) => {
+    const table = aliceFacingTheHarbinger({ resource: 0, damage: 0 });
+
+    act(table);
+
+    expect(table.state.cards[harbinger]?.tokens.resource).toBe(1);
+  });
+
+  it('vanishes, keeping its damage but not its resources, once it holds 2 resources for alice alone', () => {
+    const table = aliceFacingTheHarbinger({ resource: 1, damage: 3 });
+
+    table.fight(alice, harbinger);
+
+    expect(table.state.cards[harbinger]).toMatchObject({
+      zone: setAside,
+      tokens: { damage: 4 },
+    });
+    expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(0);
   });
 });
