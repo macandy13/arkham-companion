@@ -755,8 +755,8 @@ const STRIP_CARDS_SHOWN = 5;
 /**
  * One pile as a row of its cards, top card first, like the threat area's: past
  * `STRIP_CARDS_SHOWN` cards the row scrolls by whole cards, with a swipe or its arrows
- * (`CardStrip`). The card tapped (the top card at first) shows its name, victory points and the
- * actions on it (`moves`) under the row; a card the players tapped opens full screen to read on their next tap on it (`CardZoom`),
+ * (`CardStrip`). The card tapped (the top card at first) shows its victory points and the
+ * actions on it (`moves`, headed by its name) under the row; a card the players tapped opens full screen to read on their next tap on it (`CardZoom`),
  * since the row's cards are too small for their text, above all on a phone. Empty, it says so instead.
  * When the pile holds more than one card of the chosen card's type, `moves` gets a pick of one of
  * those at random ("a set-aside location at random", MH.7b, `useRandomPick`); the row then
@@ -819,15 +819,18 @@ function PileStrip({
         ))}
         {after}
       </CardStrip>
-      <section>
-        <h3>
-          {chosen.name}
+      {(chosen.victory !== undefined || chosen.id === picked) && (
+        <section>
           {chosen.victory !== undefined && (
-            <data value={chosen.victory}>{t('encounter.victory', { count: chosen.victory })}</data>
+            <p>
+              <data value={chosen.victory}>
+                {t('encounter.victory', { count: chosen.victory })}
+              </data>
+            </p>
           )}
-        </h3>
-        {chosen.id === picked && <p>{t('encounter.pickedAtRandom')}</p>}
-      </section>
+          {chosen.id === picked && <p>{t('encounter.pickedAtRandom')}</p>}
+        </section>
+      )}
       {moves(
         chosen,
         sameType.length > 1

@@ -903,8 +903,8 @@ describe('HeaderPile', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'Ghoul Priest' }));
 
     expect(dialog.getByRole('button', { name: 'Ghoul Priest', pressed: true })).toBeTruthy();
-    const heading = dialog.getByRole('heading', { name: /^Ghoul Priest.*victory points$/ });
-    expect(heading.querySelector('data')?.value).toBe('2');
+    expect(dialog.getByRole('region', { name: 'Ghoul Priest' })).toBeTruthy();
+    expect(dialog.getByText('2 victory points')).toHaveProperty('value', '2');
   });
 
   it('opens the chosen card full screen to read when it is tapped again', () => {
