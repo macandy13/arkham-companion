@@ -1,0 +1,15 @@
+{
+  "head": "5e8644fd97cde79004b05fcc60d41e9158e74c70",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_encounter.spec.ts › read each card the mythos phase drew on its own page",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_encounter.spec.ts_read-each-card-the-mythos-phase-drew-on-its-own-page.png",
+        "after": "after-golden-flow-picture_play_encounter.spec.ts_read-each-card-the-mythos-phase-drew-on-its-own-page.png"
+      },
+      "phone": {}
+    }
+  ]
+}
