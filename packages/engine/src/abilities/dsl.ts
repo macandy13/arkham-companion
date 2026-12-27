@@ -1501,6 +1501,41 @@ export function farthestEnemy(filter: EnemyFilter = {}): PickedCard {
   };
 }
 
+/** RR "Farthest from all investigators": the most connections to the nearest investigator. */
+const FARTHEST_FROM_ALL = {
+  measure: { kind: 'distance', from: 'investigators' },
+  extreme: 'most',
+} as const;
+
+/**
+ * "The location farthest from all investigators" (`Selector`): of the locations in play, the one
+ * whose shortest distance to any active investigator is the highest; the lead investigator picks
+ * between equally far ones (RR "Farthest from all investigators"). Written
+ * `spawnEnemyAt(…, locationFarthestFromAllInvestigators())` (Threads of Fate, At the Exhibit).
+ */
+export function locationFarthestFromAllInvestigators(): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location' }),
+    best: FARTHEST_FROM_ALL,
+    chooser: 'lead',
+  };
+}
+
+/**
+ * "The [[Brotherhood Cultist]] farthest from all investigators" (`Selector`): of the enemies
+ * `filter` matches, the one at the location whose shortest distance to any active investigator is
+ * the highest; the lead investigator picks between equally far ones.
+ */
+export function enemyFarthestFromAllInvestigators(filter: EnemyFilter = {}): PickedCard {
+  return { ref: 'pick', among: eachEnemy(filter), best: FARTHEST_FROM_ALL, chooser: 'lead' };
+}
+
+/** "Heal all damage from each <enemy>": every damage token on each enemy `enemy` names. */
+export function healAllDamage(enemy: RelativeCard): AbilityEffect {
+  return tokenMove('damage', 'all', { card: enemy }, 'pool');
+}
+
 /**
  * "That enemy" a card was just attached to, or "attached enemy" (`host`): the card the card with
  * the ability is attached to as the effect resolves. `attachTo(farthestEnemy(cultist)),

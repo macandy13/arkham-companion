@@ -3,6 +3,19 @@ import {
   atLocation,
   attachedTo,
   connectedToOneAnother,
+  eachEnemy,
+  encounterDeck,
+  encounterDiscard,
+  enemyFarthestFromAllInvestigators,
+  healAllDamage,
+  locationFarthestFromAllInvestigators,
+  onChosen,
+  placeDoomOn,
+  thatCard,
+  victoryDisplay,
+  type AbilityEffect,
+  type Templated,
+  type Zone,
   locationOf,
   outOfGame,
   spawnEnemyAt,
@@ -29,6 +42,7 @@ import {
   placeDoomOnAgenda,
   resignAction,
   resolutionId,
+  shuffleEncounterDeck,
   shuffleEncounterDiscard,
   trait,
   whenAdvanced,
@@ -178,6 +192,36 @@ function switchesWithElite(bystander: CardCode, elite: CardCode, asset?: CardCod
   );
 }
 
+/**
+ * "Search <zones> for a <name> and spawn it in the location farthest from all investigators. Heal
+ * all damage from each <name> in play": the first copy found spawns there, the encounter deck is
+ * shuffled as it was searched (RR "Search"), then each copy on the table heals.
+ */
+function spawnsFarthest(name: string, zones: readonly Templated<Zone>[]) {
+  return whenAdvanced(
+    spawnEnemyAt(
+      eachInZone(zones, { name, typeCode: 'enemy', first: fixed(1) }),
+      locationFarthestFromAllInvestigators(),
+    ),
+    shuffleEncounterDeck(),
+    healAllDamage(eachEnemy({ name })),
+  );
+}
+
+/**
+ * "Attach the set-aside <asset> to the <name> farthest from all investigators", and the `effects`
+ * on that enemy too (`thatCard()`).
+ */
+function attachesToFarthest(asset: CardCode, name: string, ...effects: AbilityEffect[]) {
+  return whenAdvanced(
+    onChosen(
+      enemyFarthestFromAllInvestigators({ name }),
+      move(setAsideCopy(asset), attachedTo(thatCard())),
+      ...effects,
+    ),
+  );
+}
+
 /** The Town Hall waiting set aside: no act 2 has put it into play yet. */
 const townHallSetAside = eachInZone(setAside, { code: codes.townHall });
 
@@ -195,6 +239,8 @@ function attaches(asset: CardCode, location: CardCode) {
   return whenAdvanced(move(setAsideCopy(asset), attachedTo(onlyCopy(location))));
 }
 const build = setBuilders(sets.threadsOfFate);
+const brotherhoodCultist = 'Brotherhood Cultist';
+const huntingNightgaunt = 'Hunting Nightgaunt';
 const arkham = ['Arkham'];
 
 /**
@@ -230,16 +276,18 @@ function backedBy(act: CardStats, back: string): CardStats {
  * agenda 2) when fewer act decks are left in play, the stage 1 and 2 acts' clue spends at their
  * location, the act 1s' reverse sides putting their location onto the map (`THREADS_OF_FATE_CELLS`)
  * or their Bystander into play at its location, the act 2s' reverse sides putting the Town Hall
- * or the Train Tracks onto the map, attaching the Relic of Ages or Alejandro Vela to a location and
- * connecting the Black Cave to the Town Hall, or switching a Bystander for its Elite version (with
- * the Relic or Alejandro attached to Harlan or Henry), the last act 3 of all leading to Resolution 1. The
- * three act decks run side by side (`ScenarioDefinition.furtherActDecks`). By hand, from the
- * cards' details: the rest of the act 2s' and the act 3s' reverse sides (Acolytes searched for, enemies spawned farthest with the Relic or
- * Alejandro attached, encounter cards discarded and drawn, Ichtaca's prey or destinations
- * remembered), the objectives of the acts that advance with clues on a Bystander or a card
+ * or the Train Tracks onto the map, attaching the Relic of Ages or Alejandro Vela to a location,
+ * connecting the Black Cave to the Town Hall, switching a Bystander for its Elite version (with
+ * the Relic or Alejandro attached to Harlan or Henry), or spawning a Brotherhood Cultist or a
+ * Hunting Nightgaunt farthest from all investigators with the Relic or Alejandro on it, the last
+ * act 3 of all leading to Resolution 1. The three act decks run side by side
+ * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
+ * 2s' and the act 3s' reverse sides (Acolytes searched for, encounter cards discarded and drawn,
+ * Ichtaca's prey or destinations remembered, a Hunting Nightgaunt already in play moved instead
+ * of one spawned), the objectives of the acts that advance with clues on a Bystander or a card
  * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
- * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the cursed
- * Harlan's Forced ability, and the shroud and health the stage 3 acts add.
+ * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the
+ * cursed Harlan's Forced ability, and the shroud and health the stage 3 acts add.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
  */
@@ -320,6 +368,19 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.eztliExhibit,
+    abilities: [
+      spawnsFarthest(brotherhoodCultist, [encounterDeck, encounterDiscard, victoryDisplay]),
+      ifValue(
+        actDecksInPlay(),
+        { min: 3 },
+        attachesToFarthest(codes.relicOfAges, brotherhoodCultist),
+      ),
+      ifValue(
+        actDecksInPlay(),
+        { max: 2 },
+        attachesToFarthest(codes.relicOfAges, brotherhoodCultist, placeDoomOn(thatCard(), 1)),
+      ),
+    ],
   }),
   build.act({
     code: codes.harlansCurseSafekeeping,
@@ -375,6 +436,16 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.arkhamPoliceStation,
+    abilities: [
+      spawnsFarthest(huntingNightgaunt, [
+        encounterDeck,
+        encounterDiscard,
+        victoryDisplay,
+        setAside,
+        outOfGame,
+      ]),
+      attachesToFarthest(codes.alejandroVela, huntingNightgaunt),
+    ],
   }),
   backedBy(
     build.act({

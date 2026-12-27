@@ -31,6 +31,7 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   THREADS_OF_FATE_MAP,
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   MIDNIGHT_MASKS_CODES,
   THREADS_OF_FATE_CODES,
@@ -954,6 +955,145 @@ describe('Threads of Fate act 2 Elite versions', () => {
         kind: 'attachedTo',
         hostId: instanceId(`${elite}#1`),
       });
+    },
+  );
+});
+
+describe('Threads of Fate act 2 spawns farthest from all investigators', () => {
+  const cultist = FORGOTTEN_AGE_CODES.brotherhoodCultist;
+  const nightgaunt = cardCode('01172');
+  /** An act 2 of act deck `deck` (the first when left out) that spawns `enemy` with `asset` on it. */
+  type SpawningAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2;
+    enemy: CardCode;
+    asset: CardCode;
+  };
+  it.each<SpawningAct>([
+    {
+      act: 'At the Exhibit (cultist)',
+      code: codes.atTheExhibitCultist,
+      choices: { records: relicWithAlejandro },
+      enemy: cultist,
+      asset: codes.relicOfAges,
+    },
+    {
+      act: 'At the Station (Nightgaunt)',
+      code: codes.atTheStationNightgaunt,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      enemy: nightgaunt,
+      asset: codes.alejandroVela,
+    },
+  ])(
+    'spawns its enemy in the Curiositie Shoppe, farthest from Roland and Daisy in Rivertown, with its story asset, as $act advances',
+    ({ code, choices, deck, enemy, asset }) => {
+      const game = advanceActs(startedWithActs([code], choices), 1, deck);
+
+      const advanced = advanceActs(game, 1, deck);
+
+      const spawned = instanceId(`${enemy}#1`);
+      expect(advanced.cards[spawned]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: instanceId(`${codes.curiositieShoppe}#1`),
+      });
+      expect(advanced.cards[instanceId(`${asset}#1`)]?.zone).toEqual({
+        kind: 'attachedTo',
+        hostId: spawned,
+      });
+    },
+  );
+
+  it.each<Omit<SpawningAct, 'enemy' | 'asset'>>([
+    {
+      act: 'At the Exhibit (cultist)',
+      code: codes.atTheExhibitCultist,
+      choices: { records: relicWithAlejandro },
+    },
+    {
+      act: 'At the Station (Nightgaunt)',
+      code: codes.atTheStationNightgaunt,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+    },
+  ])('shuffles the encounter deck it searched as $act advances', ({ code, choices, deck }) => {
+    const game = advanceActs(startedWithActs([code], choices), 1, deck);
+
+    const { events } = execute(ctx, game, {
+      type: 'Advance',
+      deck: 'act',
+      ...(deck && { number: deck }),
+    });
+
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: { kind: 'encounterDeck' } }),
+    );
+  });
+
+  it.each<{ zone: string; to: Zone }>([
+    { zone: 'the encounter discard pile', to: { kind: 'encounterDiscard' } },
+    { zone: 'the victory display', to: { kind: 'victoryDisplay' } },
+    { zone: 'the set-aside cards', to: { kind: 'setAside' } },
+    { zone: 'the cards removed from the game', to: { kind: 'outOfGame' } },
+  ])(
+    'finds the Hunting Nightgaunt in $zone, the other one in Easttown, as At the Station advances',
+    ({ to }) => {
+      const searchedFor = instanceId(`${nightgaunt}#1`);
+      const game = stateAfter(
+        ctx,
+        advanceActs(
+          startedWithActs([codes.atTheStationNightgaunt], {
+            alejandro: 'scenario.threadsOfFate.setup.goToThePolice',
+          }),
+          1,
+          2,
+        ),
+        { type: 'MoveCard', cardId: searchedFor, to },
+        {
+          type: 'SpawnEnemy',
+          enemyId: instanceId(`${nightgaunt}#2`),
+          at: instanceId(`${arkham.easttown}#1`),
+        },
+      );
+
+      const advanced = advanceActs(game, 1, 2);
+
+      expect(advanced.cards[searchedFor]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: instanceId(`${codes.curiositieShoppe}#1`),
+      });
+    },
+  );
+
+  it('heals the damage of a Brotherhood Cultist already in Easttown as At the Exhibit spawns another', () => {
+    const inEasttown = instanceId(`${cultist}#2`);
+    const game = stateAfter(
+      ctx,
+      advanceActs(startedWithActs([codes.atTheExhibitCultist], { records: relicWithAlejandro }), 1),
+      { type: 'SpawnEnemy', enemyId: inEasttown, at: instanceId(`${arkham.easttown}#1`) },
+      { type: 'MoveTokens', token: 'damage', amount: 2, from: 'pool', to: { card: inEasttown } },
+    );
+
+    const advanced = advanceActs(game, 1);
+
+    expect(advanced.cards[inEasttown]?.tokens.damage ?? 0).toBe(0);
+  });
+
+  it.each<{ decks: string; otherDecks: (game: GameState) => GameState; doom: number }>([
+    { decks: 'all 3 act decks', otherDecks: (game) => game, doom: 0 },
+    { decks: '2 act decks', otherDecks: (game) => completeDeck(game, 3), doom: 1 },
+  ])(
+    'places $doom doom on the Brotherhood Cultist with the Relic as At the Exhibit advances with $decks in play',
+    ({ otherDecks, doom }) => {
+      const game = otherDecks(
+        startedWithActs([codes.atTheExhibitCultist], { records: relicWithAlejandro }),
+      );
+
+      const advanced = advanceActs(game, 2);
+
+      expect(advanced.cards[instanceId(`${cultist}#1`)]?.tokens.doom ?? 0).toBe(doom);
     },
   );
 });
