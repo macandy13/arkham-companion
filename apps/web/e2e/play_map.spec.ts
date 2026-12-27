@@ -501,6 +501,36 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page, pict
   });
 });
 
+// Journey: a card has the players move the placement of locations (The Doom of Eztli's act 2, Magic and Science) –
+// open the Parlor, tap Reposition, then tap the free place right of the Cellar.
+test('move the Parlor to another place on the map', async ({ page, pictureOf }) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  const house = page.getByRole('figure', { name: 'House' });
+  const room = (name: string) => house.getByRole('group', { name });
+  const top = async (name: string) => (await room(name).boundingBox())?.y ?? 0;
+
+  await test.step('Import a game in which the house is open and open the Parlor', async () => {
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await room('Parlor').click();
+  });
+
+  await test.step('Tap Reposition: the details close and the free places beside the rooms show', async () => {
+    await page
+      .getByRole('dialog', { name: 'Parlor' })
+      .getByRole('button', { name: 'Move Parlor to another place on the map' })
+      .click();
+    await expect(page.getByRole('status', { name: 'Choose a new place on the map' })).toHaveText(
+      /Tap the free place Parlor moves to/,
+    );
+  });
+
+  await test.step('Tap the free place right of the Cellar: the Parlor lies there now', async () => {
+    await page.getByRole('button', { name: 'Free place right of Cellar' }).click();
+    await expect(page.getByRole('button', { name: /^Free place/ })).toHaveCount(0);
+    await expect.poll(() => top('Parlor')).toBeCloseTo(await top('Cellar'), 0);
+  });
+});
+
 // Journey: a card fills the Hallway with smoke for the rest of the scenario – open its details, tap Remind,
 // type "Smoke-filled" until the players remove it, then remove the reminder once the card says it ends.
 test('remind of the smoke-filled Hallway and remove the reminder', async ({ page }) => {

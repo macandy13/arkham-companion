@@ -809,6 +809,12 @@ export const appTexts = {
       oneWay: { out: 'one way from here', in: 'one way to here' },
     },
     reveal: 'Reveal',
+    moveOnMap: {
+      caption: 'Reposition',
+      name: 'Move {{location}} to another place on the map',
+      label: 'Choose a new place on the map',
+      prompt: 'Tap the free place {{location}} moves to',
+    },
     remove: {
       caption: 'Remove',
       ways: 'Remove {{location}}, moving what is there to…',

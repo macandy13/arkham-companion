@@ -817,6 +817,12 @@ export const appTexts = {
       oneWay: { out: 'nur von hier aus', in: 'nur hierher' },
     },
     reveal: 'Aufdecken',
+    moveOnMap: {
+      caption: 'Versetzen',
+      name: '{{location}} an einen anderen Platz der Karte versetzen',
+      label: 'Neuen Platz auf der Karte wählen',
+      prompt: 'Tippe auf den freien Platz, an den {{location}} kommt',
+    },
     remove: {
       caption: 'Entfernen',
       ways: '{{location}} entfernen, was dort ist, bewegen nach…',
