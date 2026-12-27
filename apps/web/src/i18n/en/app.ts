@@ -1090,6 +1090,7 @@ export const appTexts = {
     playArea: "Into {{name}}'s play area",
     location: 'Attach to a location',
     playerDeck: "Shuffle back into {{name}}'s deck",
+    more: 'More places…',
   },
   cardDialog: {
     lower: 'Lower to reach the board',

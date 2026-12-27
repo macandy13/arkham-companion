@@ -362,3 +362,9 @@
   padding: 0;
   list-style: none;
 }
+
+/* The button that shows the rarer places in the row (CardMoves), set apart as a hint. */
+#board #notices menu button[data-more] {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
