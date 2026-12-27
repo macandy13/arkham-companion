@@ -509,6 +509,8 @@ function quantities(
       return [cluesHeldForObjective(ctx, state, quantity.location)];
     case 'counter':
       return [counterValue(state, quantity.name) ?? 0];
+    case 'vengeance':
+      return [vengeanceInDisplay(ctx, state)];
     default:
       return assertNever(quantity);
   }

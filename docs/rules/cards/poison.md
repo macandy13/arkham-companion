@@ -6,16 +6,16 @@ Source: the Poisoned weakness card (04102) and the cards that read it.
 ## Who is poisoned
 
 - Creeping Poison ("Each investigator who is poisoned takes 1 damage") damages each investigator with a Poisoned weakness in their threat area, the drawer too, and nobody else.
-  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Creeping Poison › damages only $poisoned, who is Poisoned, when alice draws it`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L231)
+  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Creeping Poison › damages only $poisoned, who is Poisoned, when alice draws it`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L239)
 - An effect on "each investigator with such a card in their threat area" reads the threat area as the effect resolves.
-  Test: [`packages/engine/src/triggers.test.ts › each investigator with a card in their threat area › damages bob with a Poison in his threat area, not carol with a Curse or alice with none`](../../../packages/engine/src/triggers.test.ts#L4732)
+  Test: [`packages/engine/src/triggers.test.ts › each investigator with a card in their threat area › damages bob with a Poison in his threat area, not carol with a Curse or alice with none`](../../../packages/engine/src/triggers.test.ts#L5004)
 
 ## Becoming poisoned
 
 - Snake Bite: on a failed agility (3) test its drawer must either deal 5 damage to an Ally asset they control, which the players carry out, or take 1 direct damage and, if they are not poisoned, put a set-aside Poisoned weakness into their threat area. The Poisoned belongs to the direct-damage option only. Passing does nothing.
-  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snake Bite › deals alice 1 direct damage and poisons her when she fails and picks direct damage`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L278)
-  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snake Bite › hands the 5 damage to her ally to the players and leaves alice unpoisoned when she picks her ally`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L291)
-  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snake Bite › leaves alice unhurt and unpoisoned when she passes`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L269)
+  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snake Bite › deals alice 1 direct damage and poisons her when she fails and picks direct damage`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L286)
+  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snake Bite › hands the 5 damage to her ally to the players and leaves alice unpoisoned when she picks her ally`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L299)
+  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snake Bite › leaves alice unhurt and unpoisoned when she passes`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L277)
   - Without an Ally, the ally option can't be chosen; the engine doesn't track assets, so the players keep to this at the table.
 - "If you are not poisoned, put a set-aside Poisoned weakness into play" does nothing for a poisoned investigator: a second Poisoned can't enter their threat area (Limit 1 per investigator, [Limits Pertaining to Play Areas](https://arkhamdb.com/rules#Limits_Pertaining_to_Play_Areas)).
-  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snake Bite › leaves the set-aside Poisoned where it is when alice is already Poisoned`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L308)
+  Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snake Bite › leaves the set-aside Poisoned where it is when alice is already Poisoned`](../../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L316)

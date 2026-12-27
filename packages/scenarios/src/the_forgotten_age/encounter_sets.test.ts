@@ -636,6 +636,64 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Curse of Yig', () => {
+    const curse = instanceId('curse_of_yig');
+
+    it('goes to alice’s threat area and gives her -1 combat and -1 health', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, {
+            locationId: camp,
+            skills: { willpower: 3, intellect: 3, combat: 3, agility: 3 },
+            health: 8,
+          })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), encounterDeck),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Curse of Yig'));
+
+      expect(table.state.cards[curse]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.board.investigator(alice)).toMatchObject({
+        skillValues: { combat: 2 },
+        health: 7,
+      });
+    });
+
+    it('tests alice’s willpower against 3 with a Pit Viper’s 1 vengeance point in the victory display', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), threatAreaOf(alice))
+          .withCard(instanceId('pit_viper'), cardOf(FORGOTTEN_AGE_CODES.pitViper), victoryDisplay)
+          .withTurnOf(alice),
+      );
+
+      table.useCardAction(alice, byName('Curse of Yig'));
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+
+    it('is discarded when alice passes its test', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(curse, cardOf(FORGOTTEN_AGE_CODES.curseOfYig), threatAreaOf(alice))
+          .withTurnOf(alice),
+      );
+
+      table.useCardAction(alice, byName('Curse of Yig'));
+      table.resolveTest('pass');
+
+      expect(table.state.cards[curse]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
   describe('Arrows from the Trees', () => {
     const arrows = instanceId('arrows_from_the_trees');
     const ruins = instanceId('ruins');
@@ -755,14 +813,14 @@ describe('The Forgotten Age shared treacheries', () => {
 
   describe('Voice of the Jungle', () => {
     const voice = instanceId('voice_of_the_jungle');
-    /** Alice on her turn at the camp, Voice of the Jungle in her threat area holding `marks`. */
-    const aliceHeldBy = (marks: number) =>
+    /** Alice on her turn at the camp, Voice of the Jungle in her threat area with `explorationMarks` resources on it. */
+    const aliceHeardVoiceWith = (explorationMarks: number) =>
       PlayTable.start(
         newGame()
           .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
           .withInvestigator(alice, { locationId: camp })
           .withCard(voice, cardOf(FORGOTTEN_AGE_CODES.voiceOfTheJungle), threatAreaOf(alice), {
-            tokens: marks === 0 ? {} : { resource: marks },
+            tokens: explorationMarks === 0 ? {} : { resource: explorationMarks },
           })
           .withTurnOf(alice),
       );
@@ -783,7 +841,7 @@ describe('The Forgotten Age shared treacheries', () => {
     });
 
     it('gives alice 1 horror as she ends a turn in which she did not explore', () => {
-      const table = aliceHeldBy(0);
+      const table = aliceHeardVoiceWith(0);
 
       table.endTurn(alice);
       table.takeWounds(alice);
@@ -792,7 +850,7 @@ describe('The Forgotten Age shared treacheries', () => {
     });
 
     it('spares alice the horror after a successful exploration marked it, and clears the mark', () => {
-      const table = aliceHeldBy(1);
+      const table = aliceHeardVoiceWith(1);
 
       table.endTurn(alice);
 
@@ -801,7 +859,7 @@ describe('The Forgotten Age shared treacheries', () => {
     });
 
     it('is discarded when alice passes its willpower test', () => {
-      const table = aliceHeldBy(0);
+      const table = aliceHeardVoiceWith(0);
 
       table.useCardAction(alice, byName('Voice of the Jungle'));
       table.resolveTest('pass');
