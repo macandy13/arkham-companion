@@ -136,7 +136,9 @@ export type WindowEvent =
   /**
    * "After a successful exploration ends" (`ExplorationEnded`): the location an Explore found is in
    * play and its explorer, whom the window names, has moved to it. Every card in play hears it, as
-   * the Return to The Forgotten Age scenario cards next to the agenda deck do.
+   * the Return to The Forgotten Age scenario cards next to the agenda deck do, and with `of:
+   * 'yours'` the explorer's own cards (their threat area, then their location): Voice of the
+   * Jungle's "if you did not successfully explore this turn".
    */
   | { on: 'explored' }
   /**

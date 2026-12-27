@@ -62,6 +62,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The Eztli Guardian's spawn ("any empty location, Ancient if able") and its attacks on connecting locations are done by hand.
 - [ ] Low on Supplies (perilous) asks its drawer to pick: each investigator loses 2 resources, takes 1 damage, or discards an asset by hand.
 - [ ] Creeping Poison damages each investigator with a Poisoned weakness, then surges. Overgrowth attaches to the explorer's location, where nobody can explore until its combat or intellect (4) action discards it. Snake Bite tests agility (3); on a fail its drawer picks 5 damage to an ally (done at the table) or 1 direct damage and the Poisoned weakness. Each other treachery of the scenario waits on the "do this by hand" page.
+- [ ] Voice of the Jungle goes to the drawer's threat area. At the end of their turn they take 1 horror unless they found a location by exploring that turn (a resource on the card marks it until the turn ends). Its willpower (3) action discards it on a pass.
 - [ ] Lost in the Wilds: a failed willpower (3) costs 1 horror per point and goes into the drawer's threat area; they can't move or explore (the app refuses both) until it is discarded at the end of their turn.
 
 **The end**

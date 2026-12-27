@@ -263,7 +263,15 @@ export function windowsOpenedBy(
     case 'ExplorationEnded': {
       const explored = { on: 'explored' } as const;
       const { cardId, investigatorId } = event;
-      return openFor(ctx, state, { window: explored, subjectId: cardId, investigatorId }, 'inPlay');
+      // A card in the explorer's threat area hears it as theirs ("if you did not successfully
+      // explore this turn", Voice of the Jungle).
+      return openFor(
+        ctx,
+        state,
+        { window: explored, subjectId: cardId, investigatorId },
+        'inPlay',
+        'yours',
+      );
     }
     case 'TurnStarted':
       return openFor(

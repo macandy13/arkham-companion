@@ -308,6 +308,16 @@ export function afterSuccessfulExploration(...effects: AbilityEffect[]): Ability
   return { window: { on: 'explored' }, effects };
 }
 
+/**
+ * A forced ability after the investigator whose threat area holds the card (or who stands at the
+ * location) ends a successful exploration: the `explored` window heard as theirs (`of: 'yours'`).
+ * Voice of the Jungle marks "you successfully explored this turn" with
+ * `afterYouExploreSuccessfully(placeResourcesOnSelf(1))`.
+ */
+export function afterYouExploreSuccessfully(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'explored', of: 'yours' }, effects };
+}
+
 /** A forced ability "at the end of the round", written `atEndOfRound(discardSelf())`. */
 export function atEndOfRound(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'roundEnds' }, effects };

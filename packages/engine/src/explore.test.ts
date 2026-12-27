@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   afterSuccessfulExploration,
+  afterYouExploreSuccessfully,
+  placeResourcesOnSelf,
+  threatAreaOf,
   blankLocation,
   blankScenarioCard,
   blankTreachery,
@@ -316,5 +319,35 @@ describe('After a successful exploration ends', () => {
     const after = stateAfter(context, state, aliceExplores);
 
     expect(idsIn(after, encounterDeck)).toEqual(['encounter_top']);
+  });
+});
+
+describe('After you explore successfully', () => {
+  const bob = investigatorId('bob');
+  /** A treachery that marks each successful exploration of the investigator it threatens. */
+  const voiceCard = blankTreachery('voice', {
+    abilities: [afterYouExploreSuccessfully(placeResourcesOnSelf(1))],
+  });
+  /** Alice and bob at the camp, each with the treachery, and the River Canyon to find. */
+  const bothThreatened = aliceAtCamp
+    .withInvestigator(bob, { locationId: camp })
+    .withCard(instanceId('alice_voice'), voiceCard, threatAreaOf(alice))
+    .withCard(instanceId('bob_voice'), voiceCard, threatAreaOf(bob))
+    .withCard(instanceId('river_canyon'), riverCanyon, exploration);
+
+  it('marks only the card in alice’s threat area once the River Canyon she found is in play', () => {
+    const { context, state } = bothThreatened.start();
+
+    const after = stateAfter(
+      context,
+      state,
+      aliceExplores,
+      placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+    );
+
+    expect([
+      after.cards[instanceId('alice_voice')]?.tokens.resource,
+      after.cards[instanceId('bob_voice')]?.tokens.resource,
+    ]).toEqual([1, undefined]);
   });
 });
