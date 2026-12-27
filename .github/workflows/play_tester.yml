@@ -37,11 +37,21 @@ jobs:
       # Fresh seeds from the date, so each night plays new games and a night can be replayed.
       - run: echo "SEED=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
       - name: Play
-        # Exits with 1 when a game fails, which the issues report; only a missing summary is a broken run.
+        # One shard per core of the runner, each with its own summary and findings: on one core the
+        # 700 games ran past the timeout every night. A shard exits with 1 when a game fails, which
+        # the issues report; only a missing summary is a broken run.
         run: |
-          pnpm playtest --games "$GAMES" --seed "$SEED" --out "$RUNS" --nightly || true
-          test -f "$RUNS/summary.md"
-          cat "$RUNS/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNS"
+          shards=$(nproc)
+          for shard in $(seq "$shards"); do
+            pnpm playtest --games "$GAMES" --seed "$SEED" --shard "$shard/$shards" \
+              --out "$RUNS/shard_$shard" --nightly > "$RUNS/shard_$shard.log" 2>&1 &
+          done
+          wait || true
+          for shard in $(seq "$shards"); do
+            test -f "$RUNS/shard_$shard/summary.md"
+            { echo "## Shard $shard of $shards"; cat "$RUNS/shard_$shard/summary.md"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done
       - name: Replay through the app
         # The web replay plays a few of the night's runs and the committed records through the app.
         run: |
@@ -79,10 +89,12 @@ jobs:
               gh issue create --title "$title" --label play-tester --body-file "$RUNS/issue.md"
             fi
           }
-          while read -r finding; do
-            file_issue "$(jq -r .signature <<< "$finding")" "failing games: $(jq -r .games <<< "$finding")" \
-              "$RUNS/$(jq -r .report <<< "$finding")" || echo "::warning::could not file $finding"
-          done < <(jq -c '.[]' "$RUNS/findings.json")
+          for shard in "$RUNS"/shard_*/; do
+            while read -r finding; do
+              file_issue "$(jq -r .signature <<< "$finding")" "failing games: $(jq -r .games <<< "$finding")" \
+                "$shard$(jq -r .report <<< "$finding")" || echo "::warning::could not file $finding"
+            done < <(jq -c '.[]' "${shard}findings.json")
+          done
           if [ ! -f "$RUNS/web_replay_status" ]; then
             file_issue 'the web replay differs from the table' 'the app replay failed' "$RUNS/web_replay.md" ||
               echo '::warning::could not file the web replay difference'
