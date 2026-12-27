@@ -9,6 +9,7 @@ import {
   instanceId,
   investigatorCode,
   investigatorId,
+  placeLocation,
   playAreaOf,
   PlayTable,
   resolutionId,
@@ -273,6 +274,42 @@ describe('The Doom of Eztli act 1', () => {
       }),
     );
   });
+});
+
+describe('The Doom of Eztli Underground Ruins', () => {
+  const undergroundRuins = instanceId(`${codes.undergroundRuins}#1`);
+
+  it.each<{ enemy: string; harbingerTo: Zone; fury: string[] }>([
+    {
+      enemy: 'the Harbinger there',
+      harbingerTo: { kind: 'atLocation', locationId: undergroundRuins },
+      fury: [`${story.yigsFury}: 1`],
+    },
+    { enemy: 'no enemy there', harbingerTo: { kind: 'setAside' }, fury: [] },
+  ])(
+    'adds $fury to Yig’s Fury for the ruins, still holding their 2 clues, with $enemy as R2 ends the game',
+    ({ harbingerTo, fury }) => {
+      const explored = stateAfter(
+        ctx,
+        started(),
+        placeLocation(undergroundRuins, TEMPLE_RUINS, { column: 2, row: 0 }),
+        { type: 'RevealLocation', locationId: undergroundRuins },
+        { type: 'MoveCard', cardId: instanceId(`${codes.harbingerOfValusia}#1`), to: harbingerTo },
+      );
+
+      const changes = campaign.proposeResolution(
+        ctx,
+        { ...explored, meta: { ...explored.meta, ended: true } },
+        doomOfEztliResolutions,
+        { kind: 'resolution', id: resolutionId('R2') },
+      );
+
+      expect(explored.cards[undergroundRuins]?.tokens.clue).toBe(2);
+      expect(resolutionSummary(changes).filter((line) => line.startsWith(story.yigsFury))).toEqual(
+        fury,
+      );
+    },
+  );
 });
 
 describe('The Doom of Eztli without a resolution', () => {
