@@ -16,6 +16,7 @@ import {
   takeOneClue,
   threatAreaOf,
   victoryDisplay,
+  type InstanceId,
 } from '@arkham/engine';
 import { cardIn, pendingIds, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
 import {
@@ -639,17 +640,16 @@ describe('The Forgotten Age shared treacheries', () => {
     const firstDark = instanceId('first_deep_dark');
     const secondDark = instanceId('second_deep_dark');
     /** Alice and bob in the ruins (3 clues), `copies` of Deep Dark next to the agenda deck; alice's turn. */
-    const aliceInTheDark = (copies: readonly (typeof firstDark)[]) =>
-      copies
-        .reduce(
-          (game, copy) =>
-            game.withCard(copy, cardOf(FORGOTTEN_AGE_CODES.deepDark), nextToDeck('agenda')),
-          newGame()
-            .withLocation(ruins, blankLocation('ruins'), { revealed: true, clues: 3 })
-            .withInvestigator(alice, { locationId: ruins })
-            .withInvestigator(bob, { locationId: ruins }),
-        )
+    const aliceInTheDark = (copies: readonly InstanceId[]) => {
+      let game = newGame()
+        .withLocation(ruins, blankLocation('ruins'), { revealed: true, clues: 3 })
+        .withInvestigator(alice, { locationId: ruins })
+        .withInvestigator(bob, { locationId: ruins })
         .withTurnOf(alice);
+      for (const copy of copies)
+        game = game.withCard(copy, cardOf(FORGOTTEN_AGE_CODES.deepDark), nextToDeck('agenda'));
+      return game;
+    };
 
     it('goes next to the agenda deck when alice draws it', () => {
       const table = PlayTable.start(

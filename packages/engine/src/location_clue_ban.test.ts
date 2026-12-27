@@ -143,6 +143,25 @@ describe('a card that lets each investigator discover only 1 clue at each locati
     expect(table.board.location(study).clues).toBe(2);
   });
 
+  it('leaves the hall its clues when alice passes an investigation there after taking her clue', () => {
+    const table = PlayTable.start(aliceAndBobInTheHall());
+    table.play(takeOneClue(hall, alice));
+
+    table.investigate(alice);
+
+    expect(table.board.location(hall).clues).toBe(2);
+  });
+
+  it('lets alice take a clue in the study after taking hers in the hall', () => {
+    const table = PlayTable.start(aliceAndBobInTheHall());
+    table.play(takeOneClue(hall, alice));
+    table.moveTo(alice, study);
+
+    table.play(takeOneClue(study, alice));
+
+    expect(table.board.location(study).clues).toBe(2);
+  });
+
   it('lists discovering clues as forbidden in the hall on alice’s turn once she took one there', () => {
     const table = PlayTable.start(aliceAndBobInTheHall());
 

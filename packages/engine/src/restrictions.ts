@@ -253,10 +253,7 @@ export function isRestricted(
   return cardsInPlay(state).some((source) =>
     activeRestrictions(ctx, state, source).some(
       (restriction) =>
-        'of' in restriction &&
-        !('what' in restriction) &&
-        restriction.cannot === cannot &&
-        namesLocation(ctx, state, source, restriction, location, by) &&
+        forbidsAt(ctx, state, source, restriction, cannot, location, by) &&
         holdsFor(state, restriction, location, by),
     ),
   );
@@ -277,10 +274,7 @@ export function cluesLeftToDiscover(
     Infinity,
     ...cardsInPlay(state).flatMap((source) =>
       activeRestrictions(ctx, state, source).flatMap((restriction) =>
-        'of' in restriction &&
-        !('what' in restriction) &&
-        restriction.cannot === 'discoverClues' &&
-        namesLocation(ctx, state, source, restriction, location, by)
+        forbidsAt(ctx, state, source, restriction, 'discoverClues', location, by)
           ? [cluesLeftUnder(state, restriction, location, by)]
           : [],
       ),
@@ -319,6 +313,27 @@ function cluesLeftUnder(
       .map(({ amount }) => amount),
   );
   return Math.max(0, restriction.cluesEachRound - discovered);
+}
+
+/**
+ * Whether `restriction`, printed on `source`, is a location's `cannot` that names `location` for
+ * investigator `by`: what `isRestricted` and `cluesLeftToDiscover` both ask first.
+ */
+function forbidsAt(
+  ctx: EngineContext,
+  state: GameState,
+  source: CardInstance,
+  restriction: CardRestriction,
+  cannot: LocationRestriction,
+  location: CardInstance,
+  by: InvestigatorId | undefined,
+): restriction is LocationCardRestriction {
+  return (
+    'of' in restriction &&
+    !('what' in restriction) &&
+    restriction.cannot === cannot &&
+    namesLocation(ctx, state, source, restriction, location, by)
+  );
 }
 
 /** Whether `restriction`, printed on `source`, holds at `location` for investigator `by`. */

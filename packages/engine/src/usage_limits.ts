@@ -18,7 +18,9 @@ export interface UsageLimit {
    * "(Max once per round.)": the limit holds for all copies of the card by title, not for each
    * (Rules Reference, "Max"), so their uses count together (`abilityWithinLimit`). Deep Dark's
    * forced "At the end of the round: Discard 1 copy of Deep Dark from play" discards one copy
-   * however many are in play. Only forced abilities have one yet.
+   * however many are in play. Copies are the instances of one card code, which is one title for
+   * every card that has a Max. Only triggered abilities read it (`abilityWithinLimit`): a card
+   * action or a cost modifier with one would count its own uses alone, and none has one.
    */
   readonly max?: true;
   /** "(Limit twice per round.)": the uses allowed in the period; once when absent. */
