@@ -15,7 +15,9 @@ const gatheringRun = (seed: number, difficulty: Run['difficulty'] = 'easy'): Run
   botSeed: seed,
 });
 
-describe('a baseline game', () => {
+// Each test plays a whole game: about 2 s on a laptop with coverage, but past Vitest's 5 s
+// default on a busy CI runner, where it failed a PR's check.
+describe('a baseline game', { timeout: 20_000 }, () => {
   it.each([
     { outcome: 'won through the act deck (R2)', seed: 37, end: 'R2', won: true, acts: 3 },
     { outcome: 'lost to the agenda deck (R3)', seed: 29, end: 'R3', won: false, acts: 1 },
