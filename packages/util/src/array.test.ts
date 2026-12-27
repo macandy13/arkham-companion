@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   combinations,
+  subsets,
   asArray,
   drawWithoutReplacement,
   duplicates,
@@ -346,6 +347,19 @@ describe('combinations', () => {
     { items: ['a', 'b'], count: 0, chosen: [[]] },
   ])('chooses $count of $items as $chosen', ({ items, count, chosen }) => {
     expect(combinations(items, count)).toEqual(chosen);
+  });
+});
+
+describe('subsets', () => {
+  it.each<{ items: string[]; groups: string[][] }>([
+    { items: [], groups: [[]] },
+    { items: ['a'], groups: [[], ['a']] },
+    {
+      items: ['a', 'b', 'c'],
+      groups: [[], ['a'], ['b'], ['a', 'b'], ['c'], ['a', 'c'], ['b', 'c'], ['a', 'b', 'c']],
+    },
+  ])('lists every group of $items', ({ items, groups }) => {
+    expect(subsets(items)).toEqual(groups);
   });
 });
 

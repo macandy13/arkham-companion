@@ -355,7 +355,7 @@ describe('MoveHunters order', () => {
       .withCard(second, hunterGhoul, at('b'))
       .start();
 
-  it('asks the lead investigator for the order when two hunters would move, and moves none', () => {
+  it("asks the lead for the order when one hunter's arrival sets off an ability, and moves none", () => {
     const { context, state } = twoHunters();
 
     const { state: after, events } = execute(context, state, moveHunters);
@@ -441,6 +441,46 @@ describe('MoveHunters order', () => {
     expect(after.pending.map((decision) => decision.id)).toEqual(['hunterOrder']);
     expect(zoneOf(after, ghoulTrailer)).toEqual(at('a'));
     expect(zoneOf(after, bobsGhoul)).toEqual(at('g'));
+  });
+
+  it("asks when a hunter's step changes only once two others have moved", () => {
+    const ghoulTrailer = instanceId('ghoul_trailer');
+    const firstGhoul = instanceId('first_ghoul');
+    const secondGhoul = instanceId('second_ghoul');
+    /** Hunts whichever investigator is nearest to another Ghoul enemy. */
+    const trailingHunter = blankEnemy('trailing_hunter', {
+      keywords: [{ name: 'hunter' }, { name: 'prey', detail: 'Nearest to another Ghoul enemy' }],
+    });
+    const bobOnlyGhoul = blankEnemy('bob_only_ghoul', {
+      keywords: [{ name: 'hunter' }, { name: 'prey', detail: 'Bob only' }],
+      traits: [trait('Ghoul')],
+    });
+    /**
+     * The trailing hunter at a is 2 from alice at b (through p) and 2 from bob at c (through q).
+     * Both Ghouls at g, next to alice, step to h1 on their way g - h1 - h2 - c to bob. While
+     * either is still at g, alice is nearest to a Ghoul; once both are at h1, alice and bob are
+     * both 2 away, and the trailing hunter would ask whom it hunts.
+     */
+    const { context, state } = places('a', 'p', 'q', 'b', 'c', 'g', 'h1', 'h2')
+      .withConnection(instanceId('a'), instanceId('p'))
+      .withConnection(instanceId('p'), instanceId('b'))
+      .withConnection(instanceId('a'), instanceId('q'))
+      .withConnection(instanceId('q'), instanceId('c'))
+      .withConnection(instanceId('g'), instanceId('b'))
+      .withConnection(instanceId('g'), instanceId('h1'))
+      .withConnection(instanceId('h1'), instanceId('h2'))
+      .withConnection(instanceId('h2'), instanceId('c'))
+      .withInvestigator(alice, { locationId: instanceId('b') })
+      .withInvestigator(bob, { locationId: instanceId('c') })
+      .withCard(ghoulTrailer, trailingHunter, at('a'))
+      .withCard(firstGhoul, bobOnlyGhoul, at('g'))
+      .withCard(secondGhoul, bobOnlyGhoul, at('g'))
+      .start();
+
+    const after = stateAfter(context, state, moveHunters);
+
+    expect(after.pending.map((decision) => decision.id)).toEqual(['hunterOrder']);
+    expect(zoneOf(after, ghoulTrailer)).toEqual(at('a'));
   });
 
   it('rejects another hunter move while the order question is open', () => {

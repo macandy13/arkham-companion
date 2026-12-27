@@ -1,4 +1,4 @@
-import { deepEqual } from '@arkham/util';
+import { deepEqual, subsets } from '@arkham/util';
 import type { EngineContext } from './cards';
 import { cardHasKeyword } from './card_keywords';
 import type { MoveEnemy, MoveHunters } from './commands';
@@ -86,23 +86,37 @@ interface Mover {
 }
 
 /**
+ * The most hunters whose orders `orderMatters` compares; with more it asks, as each extra hunter
+ * doubles the groups of hunters to try and such a crowd is rare at a table.
+ */
+const MAX_COMPARED_HUNTERS = 6;
+
+/**
  * Whether the order the hunters `movers` step in could change what happens. It can't when each
- * step is the same whichever other hunter moved before it, and no step asks anything or sets off
+ * step is the same whichever other hunters moved before it, and no step asks anything or sets off
  * an ability: two hunters heading into the same empty location, or one after the other down the
- * same corridor. Whom a hunter engages on arrival is part of its step, so a prey that reads the
- * other hunters' engagements makes the order matter. An ability on an arrival could do anything
+ * same corridor. Whom a hunter engages on arrival is part of its step, so a prey that reads where
+ * the other hunters are makes the order matter. An ability on an arrival could do anything
  * before the next hunter moves, and a hunter's own question waits for the players, so either
- * keeps the question, as does anything this check cannot compare.
+ * keeps the question, as does a crowd too large to compare.
+ *
+ * Each hunter's step is tried after every group of the others has moved, not just after each one
+ * alone: a step can change only once two others have moved (a prey nearest to two Ghouls). While
+ * every step stays the same, the table after a group is the same whatever order the group moved
+ * in, so trying each group once, in card order, covers every order.
  */
 function orderMatters(ctx: EngineContext, state: GameState, movers: readonly Mover[]): boolean {
-  if (movers.some(({ events }) => asksOrTriggers(ctx, state, events))) return true;
-  return movers.some((before) => {
-    const after = replay(before.events, state);
-    return movers.some(
-      (mover) =>
-        mover !== before &&
-        !deepEqual(handleMoveEnemy(ctx, after, huntStep(mover.hunter.id)), mover.events),
+  if (movers.length > MAX_COMPARED_HUNTERS) return true;
+  return subsets(movers).some((moved) => {
+    const after = replay(
+      moved.flatMap(({ events }) => events),
+      state,
     );
+    return movers.some((mover) => {
+      if (moved.includes(mover)) return false;
+      const events = handleMoveEnemy(ctx, after, huntStep(mover.hunter.id));
+      return asksOrTriggers(ctx, after, events) || !deepEqual(events, mover.events);
+    });
   });
 }
 
