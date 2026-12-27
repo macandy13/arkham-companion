@@ -16,7 +16,7 @@ import {
   threatAreaOf,
   victoryDisplay,
 } from '@arkham/engine';
-import { cardIn, pendingIds, rejectionFrom, tokensOf } from '@arkham/engine/test/utils';
+import { cardIn, pendingIds, tokensOf } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_DECISIONS,
@@ -371,42 +371,24 @@ describe('The Forgotten Age shared treacheries', () => {
     const words = instanceId('words_of_power');
     const cultist = instanceId('brotherhood_cultist');
 
-    it('goes to alice’s threat area when she draws it', () => {
+    it('goes to alice’s threat area and forbids her clues while a Brotherhood Cultist with doom is engaged with her', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
           .withInvestigator(alice, { locationId: camp })
-          .withCard(words, cardOf(FORGOTTEN_AGE_CODES.wordsOfPower), encounterDeck),
+          .withCard(words, cardOf(FORGOTTEN_AGE_CODES.wordsOfPower), encounterDeck)
+          .withCard(cultist, cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist), engagedWith(alice), {
+            tokens: { doom: 1 },
+          }),
       );
 
       table.drawEncounterCard(alice);
       table.resolveRevelation(byName('Words of Power'));
 
       expect(table.state.cards[words]?.zone).toEqual(threatAreaOf(alice));
-    });
-
-    it('refuses alice a clue at the camp while a Brotherhood Cultist with doom is engaged with her', () => {
-      const { context, state } = newGame()
-        .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true, clues: 1 })
-        .withInvestigator(alice, { locationId: camp })
-        .withCard(words, cardOf(FORGOTTEN_AGE_CODES.wordsOfPower), threatAreaOf(alice))
-        .withCard(cultist, cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist), engagedWith(alice), {
-          tokens: { doom: 1 },
-        })
-        .start();
-
-      expect(
-        rejectionFrom(context, state, {
-          type: 'DiscoverClues',
-          investigatorId: alice,
-          locationId: camp,
-          amount: 1,
-        }),
-      ).toEqual({
-        code: 'restrictedFor',
-        cannot: 'discover',
-        what: 'clues',
-        investigatorId: alice,
+      expect(table.board.investigator(alice).forbidden).toEqual({
+        clues: ['discover'],
+        enemies: ['damage'],
       });
     });
 

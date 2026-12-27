@@ -769,6 +769,21 @@ describe('a treachery that keeps its investigator from damaging enemies with doo
     ).toEqual({ code: 'restrictedFor', cannot: 'discover', what: 'clues', investigatorId: alice });
   });
 
+  it('leaves alice’s passed investigation in the hall without a clue while the cultist there has doom', () => {
+    const { context, state } = hexedAlice(1).start();
+
+    const investigated = stateAfter(context, state, {
+      type: 'DiscoverClues',
+      investigatorId: alice,
+      locationId: hall,
+      amount: 1,
+      investigation: true,
+    });
+
+    expect(tokensOf(investigated, alice).clue).toBe(0);
+    expect(investigated.cards[hall]?.tokens.clue).toBe(2);
+  });
+
   it.each([
     {
       who: 'alice',
@@ -780,7 +795,7 @@ describe('a treachery that keeps its investigator from damaging enemies with doo
     { who: 'bob', where: 'the hall', investigator: bob, location: hall, cultistDoom: 1 },
     {
       who: 'alice',
-      where: 'the parlor by a card effect',
+      where: 'the parlor by an investigation',
       investigator: alice,
       location: parlor,
       cultistDoom: 1,
