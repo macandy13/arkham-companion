@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of c4cb450, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of 2ecb7b3, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,7 +8,7 @@ _The goldens this PR changes, as of c4cb450, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2682/screencasts/the-upkeep-on-one-page-roland-banks-resource-ticked-as-done-by-the-app-then-his-jobs-at-the-table-desktop-before.png?v=c4cb450" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2682/screencasts/the-upkeep-on-one-page-roland-banks-resource-ticked-as-done-by-the-app-then-his-jobs-at-the-table-phone-before.png?v=c4cb450" alt="Phone before" width="180"></td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2682/screencasts/the-upkeep-on-one-page-roland-banks-resource-ticked-as-done-by-the-app-then-his-jobs-at-the-table-desktop-before.png?v=2ecb7b3" alt="Desktop before" width="560"></td><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2682/screencasts/the-upkeep-on-one-page-roland-banks-resource-ticked-as-done-by-the-app-then-his-jobs-at-the-table-phone-before.png?v=2ecb7b3" alt="Phone before" width="180"></td></tr>
 <tr><th>After</th><td>Removed</td><td>Removed</td></tr>
 </table>
 
@@ -16,8 +16,8 @@ _The goldens this PR changes, as of c4cb450, from the PR preview workflow; updat
 
 ### take the attack of an engaged enemy in the enemy phase
 
-![take the attack of an engaged enemy in the enemy phase](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2682/screencasts/take-the-attack-of-an-engaged-enemy-in-the-enemy-phase.gif?v=c4cb450)
+![take the attack of an engaged enemy in the enemy phase](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2682/screencasts/take-the-attack-of-an-engaged-enemy-in-the-enemy-phase.gif?v=2ecb7b3)
 
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2682/screencasts/player.html?flow=take-the-attack-of-an-engaged-enemy-in-the-enemy-phase&v=c4cb450&speed=0.25)
+[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-2682/screencasts/player.html?flow=take-the-attack-of-an-engaged-enemy-in-the-enemy-phase&v=2ecb7b3&speed=0.25)
 
 <!-- screencasts:end -->
