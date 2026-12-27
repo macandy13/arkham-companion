@@ -1,6 +1,16 @@
 {
-  "head": "4a8a1c5582dde7d67808f76fa344a6bad8a68511",
+  "head": "c482f8532c1afcea31a3368f084e313b032d8790",
   "behaviours": [
+    {
+      "texts": [],
+      "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_explore.spec.ts_explore-the-jungle-from-the-Expedition-Camp.png",
+        "after": "after-golden-flow-picture_play_explore.spec.ts_explore-the-jungle-from-the-Expedition-Camp.png"
+      },
+      "phone": {}
+    },
     {
       "texts": [],
       "test": "play_header.spec.ts › play the phases from the header",
@@ -18,16 +28,6 @@
       "tablet": {
         "before": "before-golden-flow-picture_play_map.spec.ts_put-the-set-aside-Attic-into-play-below-the-Study.png",
         "after": "after-golden-flow-picture_play_map.spec.ts_put-the-set-aside-Attic-into-play-below-the-Study.png"
-      },
-      "phone": {}
-    },
-    {
-      "texts": [],
-      "test": "play_phone.spec.ts › expand the investigators in place and swipe sideways between them on a phone",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-flow-picture_play_phone.spec.ts_expand-the-investigators-in-place-and-swipe-sideways-between-them-on-a-phone.png",
-        "after": "after-golden-flow-picture_play_phone.spec.ts_expand-the-investigators-in-place-and-swipe-sideways-between-them-on-a-phone.png"
       },
       "phone": {}
     }
