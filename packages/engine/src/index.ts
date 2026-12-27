@@ -307,6 +307,7 @@ export {
   locationWithMost,
   readySelf,
   readyCard,
+  remember,
   healEnemy,
   disengageEnemy,
   dealDamageTo,

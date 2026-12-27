@@ -27,6 +27,7 @@ import type { TraumaKind } from '../campaign/campaign_log';
 import {
   codexEntry,
   type CardCode,
+  type CardMark,
   type CounterName,
   type DecisionId,
   type InstanceId,
@@ -1710,6 +1711,14 @@ export function healEnemy(enemy: InstanceId, amount: number): MoveTokens;
 export function healEnemy(enemy: RelativeCard, amount: number): AbilityEffect;
 export function healEnemy(enemy: InstanceId | RelativeCard, amount: number): TokenMove {
   return tokenMove('damage', amount, { card: enemy }, 'pool');
+}
+
+/**
+ * "Until the end of the scenario, remember that those enemies are 'Ichtaca's prey'" (`MarkCard`):
+ * each card `card` names carries `mark`, found again by `CardFilter.marked`.
+ */
+export function remember(card: RelativeCard, mark: CardMark): AbilityEffect {
+  return { type: 'MarkCard', cardId: card, mark };
 }
 
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */

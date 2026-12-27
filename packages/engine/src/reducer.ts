@@ -284,6 +284,11 @@ export function apply(state: GameState, event: Event): GameState {
       return applyEnemyDefeated(state, event);
     case 'ExhaustChanged':
       return updateCard(state, event.cardId, (card) => ({ ...card, exhausted: event.exhausted }));
+    case 'CardMarked':
+      return updateCard(state, event.cardId, (card) => ({
+        ...card,
+        flags: { ...card.flags, [event.mark]: true },
+      }));
     case 'PhaseChanged':
       return {
         ...state,

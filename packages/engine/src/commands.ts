@@ -9,6 +9,7 @@ import type { ScaledValue, TokenAmount, Trait } from './cards';
 import type { CardFilter } from './lookup';
 import type {
   CardCode,
+  CardMark,
   CodexEntry,
   CounterName,
   DecisionId,
@@ -131,6 +132,7 @@ export type Command = AskedByCard &
     | ChangeDrawer
     | DefeatEnemy
     | ExhaustCard
+    | MarkCard
     | RetreatEnemy
     | EvadeEnemy
     | SwapPlaces
@@ -1755,6 +1757,17 @@ export interface RetreatEnemy {
 export interface ExhaustCard {
   type: 'ExhaustCard';
   cardId: InstanceId;
+}
+
+/**
+ * "Remember that <card> is <mark>" until the end of the scenario: the card carries `mark` wherever
+ * it goes (Threads of Fate's "Ichtaca's prey"), so a later card can find it (`CardFilter.marked`).
+ * Produces `CardMarked`, none when the card has the mark already.
+ */
+export interface MarkCard {
+  type: 'MarkCard';
+  cardId: InstanceId;
+  mark: CardMark;
 }
 
 /**

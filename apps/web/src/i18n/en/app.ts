@@ -154,6 +154,7 @@ export const appTexts = {
     drawn: '{{investigator}} draws {{card}}',
     explored: '{{investigator}} explores and finds {{card}}',
     surge: '{{card}} gains surge',
+    cardMarked: 'Remember: {{card}} is {{mark}}',
     drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
@@ -555,6 +556,11 @@ export const appTexts = {
     cosmos: 'Cosmos',
     potentialSacrifices: 'Potential sacrifices',
     sacrificed: 'Underneath the agenda deck',
+  },
+  /** What a card says to remember about a card (`CardMark`), as the log says it. */
+  cardMarks: {
+    ichtacasPrey: "Ichtaca's prey",
+    ichtacasDestination: "Ichtaca's destination",
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {

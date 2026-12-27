@@ -568,6 +568,7 @@ export type AbilityCommand =
           | 'EngageReadyEnemies'
           | 'ReadyCard'
           | 'ExhaustCard'
+          | 'MarkCard'
           | 'RetreatEnemy'
           | 'GainSurge'
           | 'UseAbility'
