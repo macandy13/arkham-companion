@@ -669,6 +669,9 @@ export const appTexts = {
     enemyCannotBeEngaged: 'Dieser Gegner kann gerade nicht in einen Kampf verwickelt werden.',
     alreadyRevealed: 'Dieser Ort ist bereits aufgedeckt.',
     notEnoughClues: 'Dort liegen nicht genug Hinweise.',
+    restricted: 'Ein Karteneffekt lässt das nicht zu.',
+    restrictedFor: 'Ein Karteneffekt lässt das nicht zu.',
+    forbiddenBy: '{{card}} lässt das nicht zu.',
   },
   about: {
     title: 'Über die App',

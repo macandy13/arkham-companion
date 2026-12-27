@@ -118,10 +118,22 @@ export type Rejection =
   | { code: 'investigatorNotActive'; investigatorId: InvestigatorId }
   /** `MoveInvestigator` to a location that is not a neighbour of the current one. */
   | { code: 'notConnected'; from: InstanceId; to: InstanceId }
-  /** A move into or an investigation of a location a card in play forbids it at (`isRestricted`). */
-  | { code: 'restricted'; cannot: LocationRestriction; locationId: InstanceId }
-  /** A clue discovery or spend, or a card played, that a card in play forbids the investigator (`isRestrictedFor`). */
-  | ({ code: 'restrictedFor'; investigatorId: InvestigatorId } & ForbiddenStep)
+  /**
+   * A move into or an investigation of a location a card in play forbids it at (`isRestricted`),
+   * with that card (`cardId`, `restrictingCard`) where the handler names it, so the screen can say
+   * which card it is.
+   */
+  | { code: 'restricted'; cannot: LocationRestriction; locationId: InstanceId; cardId?: InstanceId }
+  /**
+   * A move, clue discovery or spend, or a card played, that a card in play forbids the investigator
+   * (`isRestrictedFor`), with that card (`cardId`, `restrictingCardFor`) where it is known; none for
+   * an effect lasting this round, whose card may have left play.
+   */
+  | ({
+      code: 'restrictedFor';
+      investigatorId: InvestigatorId;
+      cardId?: InstanceId;
+    } & ForbiddenStep)
   /** `MoveInvestigator` to the location the investigator is already at. */
   | { code: 'alreadyAtLocation'; investigatorId: InvestigatorId; locationId: InstanceId }
   /** A removed location's investigators and enemies would move onto that same location. */

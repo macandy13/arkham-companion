@@ -46,7 +46,12 @@ import { handleTestSkill } from './skill_tests';
 import { requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected, requirePositiveAmount, requireTokenDelta } from './rejection';
-import { cluesLeftToDiscover, isClosedToEnemy, isRestrictedFor } from './restrictions';
+import {
+  cluesLeftToDiscover,
+  isClosedToEnemy,
+  isRestrictedFor,
+  requireNotRestrictedFor,
+} from './restrictions';
 import type { Decision, GameState } from './state';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requestDecision } from './decisions';
@@ -75,13 +80,7 @@ export function handleMoveInvestigator(
   // Only here, not in `investigatorMoveEvents`: being placed on the map is no move, a swap is
   // none for card effects (RR "Switch and Swap"), and an effect that removes the location moves
   // its investigators anyway, as "cannot move" never leaves one at no location (FAQ 1.21).
-  if (from !== undefined && isRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self'))
-    throw new CommandRejected({
-      code: 'restrictedFor',
-      cannot: 'move',
-      what: 'self',
-      investigatorId: cmd.investigatorId,
-    });
+  if (from !== undefined) requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self');
   const location =
     from === undefined || cmd.leaveTested ? undefined : requireCard(state.cards, from);
   const leaveTest =
@@ -178,16 +177,8 @@ export function deferToPlayers(
  * too; a card effect's draw is no draw action, so it still goes to the players.
  */
 export function handleDrawCards(ctx: EngineContext, state: GameState, cmd: DrawCards): Event[] {
-  if (
-    cmd.asAction !== undefined &&
-    isRestrictedFor(ctx, state, cmd.investigatorId, 'draw', 'actions')
-  )
-    throw new CommandRejected({
-      code: 'restrictedFor',
-      cannot: 'draw',
-      what: 'actions',
-      investigatorId: cmd.investigatorId,
-    });
+  if (cmd.asAction !== undefined)
+    requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'draw', 'actions');
   return deferToPlayers(ctx, state, cmd);
 }
 
@@ -199,13 +190,7 @@ export function handleDrawCards(ctx: EngineContext, state: GameState, cmd: DrawC
  * they hold.
  */
 export function handlePlayCard(ctx: EngineContext, state: GameState, cmd: PlayCard): Event[] {
-  if (isRestrictedFor(ctx, state, cmd.investigatorId, 'play', 'cards'))
-    throw new CommandRejected({
-      code: 'restrictedFor',
-      cannot: 'play',
-      what: 'cards',
-      investigatorId: cmd.investigatorId,
-    });
+  requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'play', 'cards');
   return [...costEvents(state, cmd), ...deferToPlayers(ctx, state, cmd)];
 }
 
@@ -412,13 +397,7 @@ export function handleDiscoverClues(
   if (!strict || cmd.investigation) return cardDiscovery(ctx, state, cmd);
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const location = requireCard(state.cards, cmd.locationId);
-  if (isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues', location))
-    throw new CommandRejected({
-      code: 'restrictedFor',
-      cannot: 'discover',
-      what: 'clues',
-      investigatorId: investigator.id,
-    });
+  requireNotRestrictedFor(ctx, state, investigator.id, 'discover', 'clues', location);
   requirePositiveAmount(cmd.amount);
   if (cluesLeftToDiscover(ctx, state, location, investigator.id) < cmd.amount)
     throw new CommandRejected({

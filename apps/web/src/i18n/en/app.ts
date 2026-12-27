@@ -663,6 +663,9 @@ export const appTexts = {
     enemyCannotBeEngaged: 'That enemy cannot be engaged now.',
     alreadyRevealed: 'That location is already revealed.',
     notEnoughClues: 'There are not enough clues there.',
+    restricted: 'A card’s effect doesn’t allow that.',
+    restrictedFor: 'A card’s effect doesn’t allow that.',
+    forbiddenBy: '{{card}} doesn’t allow that.',
   },
   about: {
     title: 'About',
