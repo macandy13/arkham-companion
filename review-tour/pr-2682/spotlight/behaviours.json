@@ -1,6 +1,17 @@
 {
-  "head": "7e8861c02788cf4c3baab0fd2103af5e6b761238",
+  "head": "156c1690fa265e597ca004f5cfc0799488155d33",
   "behaviours": [
+    {
+      "texts": [
+        "Each investigator draws 1 card",
+        "Drawn"
+      ],
+      "test": "play_header.spec.ts › play two rounds and reload in the middle of the mythos phase",
+      "tablet": {
+        "after": "after-spotlight-61e7ecae7e410513c2ab-0f927ed4bf5833895a5c-0-19.png"
+      },
+      "phone": {}
+    },
     {
       "texts": [
         "Before the draw"
