@@ -183,6 +183,12 @@ export interface CardStats {
    * question offers both ways (`attackDecision`), as the app doesn't track hands.
    */
   attackDiscard?: AttackDiscard;
+  /**
+   * Only on retaliate enemies: "can retaliate while exhausted" (Harbinger of Valusia). Its
+   * retaliate attack after a failed fight then comes whether it is ready or not
+   * (`handleEnemyAttacks`); alert still needs it ready.
+   */
+  retaliatesWhileExhausted?: true;
   victory?: number;
   /**
    * Vengeance X (The Forgotten Age): at the end of the scenario, this card in the victory display

@@ -328,6 +328,15 @@ describe('Harbinger of Valusia', () => {
 
     expect(table.state.cards[harbinger]).toMatchObject({ zone: setAside, tokens: { damage: 7 } });
   });
+
+  it('retaliates while exhausted when alice fails to attack it', () => {
+    const table = aliceFacingTheHarbinger({ resource: 0, damage: 0 });
+    table.play({ type: 'ExhaustCard', cardId: harbinger });
+
+    table.fight(alice, harbinger, { result: 'fail' });
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([`retaliate:${harbinger}`]);
+  });
 });
 
 describe('Underground Ruins', () => {
