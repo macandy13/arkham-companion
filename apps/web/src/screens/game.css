@@ -825,10 +825,6 @@
   mask-image: url('./icons/undo.svg');
 }
 
-#status button[data-icon='log']::before {
-  mask-image: url('./icons/log.svg');
-}
-
 #status button[data-icon='remind']::before {
   mask-image: url('./icons/remind.svg');
 }

@@ -373,6 +373,17 @@
   color: var(--color-stamp);
 }
 
+/* A game's log beside its scenario: a small round button in print ink, like the notes' buttons. */
+#campaign-scenarios li > button {
+  min-width: var(--button-compact);
+  min-height: var(--button-compact);
+  padding: 0;
+  border: var(--sheet-rule-width) solid currentcolor;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--color-print);
+}
+
 @media (orientation: portrait) and (max-width: 40rem) {
   #campaign-log {
     --campaign-log-columns: 2;

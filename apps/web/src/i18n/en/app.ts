@@ -1747,6 +1747,8 @@ export const appTexts = {
     noResolution: 'no resolution',
     resolution: 'R{{n}}',
     next: 'next',
+    gameLog: '$t(terms.gameLog) of {{scenario}}',
+    gameLogNumbered: '$t(terms.gameLog) {{n}} of {{scenario}}',
     continue: 'Continue {{scenario}}',
     notes: 'Campaign Notes',
     tally: '{{text}}: {{count}}',
