@@ -2,7 +2,14 @@ import {
   advanceAct,
   cardCode,
   cardDbFrom,
+  decisionId,
+  discardAsset,
+  discardAtRandom,
   encounterSetCode,
+  forEachPoint,
+  skillTest,
+  whenRevealed,
+  youMustEither,
   endScenario,
   exploreAction,
   fixed,
@@ -56,6 +63,11 @@ export const HEART_OF_THE_ELDERS_CODES = {
   ants: cardCode('04221'),
 } as const;
 
+/** Id of the choice Ants! asks for each point its drawer failed by. */
+export const ANTS_DECISION = decisionId('heartOfTheEldersPartOne.ants');
+
+const antsKey = 'scenario.heartOfTheEldersPartOne.ants';
+
 /** Part 1's resolution: R1 once the six pillars open the way into K'n-yan (act 2). */
 export const HEART_OF_THE_ELDERS_RESOLUTIONS = {
   enteredKnYan: resolutionId('R1'),
@@ -85,7 +97,7 @@ const sixPillars: Ability = whenTokensOnSelf('resource', fixed(6), advanceAct())
  * from the cards' details: agenda 1's lookout and the Mouth's compass action ("check your
  * supplies"), The Winged Serpent's and the Basilisks' forced abilities after a pillar token,
  * Apex Strangleweed's pocket knife, Time-Wracked Woods' action, Stone Altar's chaos token, and
- * the treacheries, which are marked `byHand`.
+ * the treacheries but Ants!, which are marked `byHand`.
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -223,10 +235,21 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     name: 'Ants!',
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 4 }],
-    revelationWounds: [],
+    abilities: [
+      whenRevealed(
+        skillTest('agility', 4, {
+          onFail: [
+            forEachPoint(
+              youMustEither(ANTS_DECISION, `${antsKey}.prompt`, [
+                { id: 'hand', label: `${antsKey}.hand`, effects: [discardAtRandom(1)] },
+                // A card of the play area is a player card: the players pick and discard it.
+                { id: 'playArea', label: `${antsKey}.playArea`, effects: [discardAsset()] },
+              ]),
+            ),
+          ],
+        }),
+      ),
+    ],
   }),
 ];
 
