@@ -1,0 +1,15 @@
+{
+  "head": "75c231ea61298a53f539f266e71b83c9b9c5e3ce",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "campaign_adjust.spec.ts › correct an investigator s column on the campaign log page",
+      "goldens": 3,
+      "tablet": {
+        "before": "before-golden-flow-picture_campaign_adjust.spec.ts_correct-an-investigator-s-column-on-the-campaign-log-page.png",
+        "after": "after-golden-flow-picture_campaign_adjust.spec.ts_correct-an-investigator-s-column-on-the-campaign-log-page.png"
+      },
+      "phone": {}
+    }
+  ]
+}
