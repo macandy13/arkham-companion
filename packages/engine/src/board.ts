@@ -1,4 +1,4 @@
-import { isNonNegativeInteger, unique } from '@arkham/util';
+import { groupBy, isNonNegativeInteger, neighbourPairs, unique } from '@arkham/util';
 import {
   cardStats,
   printedSymbols,
@@ -67,19 +67,61 @@ function printedConnections(ctx: EngineContext, state: GameState): Edge[] {
  * Every connection that holds now: the printed ones no effect cut (`uncutPrintedConnections`),
  * then the open ones the maps declare for what no card prints (`GameMap.connections`: card text
  * such as the Main Path's "is connected to each other Woods location", or an effect), less those
- * the printed ones already make.
+ * the printed ones already make; neither while a card has the players ignore all connections
+ * (`CardStats.ignoresConnections`), which leaves those other cards make (`connectsInRow`).
  */
 export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const printed = uncutPrintedConnections(ctx, state);
-  const declared = allConnections(state)
-    .map(({ edge }) => edge)
-    .filter((edge) => isConnectionOpen(state, edge));
+  const ignored = ignoresConnections(ctx, state);
+  const printed = ignored ? [] : uncutPrintedConnections(ctx, state);
+  const declared = ignored
+    ? []
+    : allConnections(state)
+        .map(({ edge }) => edge)
+        .filter((edge) => isConnectionOpen(state, edge));
   const made = [
     ...declared,
     ...inFrontConnections(ctx, state),
     ...adjacentConnections(ctx, state),
+    ...rowConnections(ctx, state),
   ].filter((edge) => !allowsEveryMove(printed, edge));
   return joinOpposites([...printed, ...made]);
+}
+
+/**
+ * Whether a card in play, not blank, has the players ignore all location connections
+ * (`CardStats.ignoresConnections`).
+ */
+function ignoresConnections(ctx: EngineContext, state: GameState): boolean {
+  return cardsInPlay(state).some(
+    (card) =>
+      cardStats(ctx.cards, card.code).ignoresConnections === true && !isBlank(ctx, state, card),
+  );
+}
+
+/**
+ * The connections a card such as The Doom of Eztli's act 3 makes along each row of the layout
+ * (`CardStats.connectsInRow`): one two-way edge between each location and the nearest one to its
+ * right in the same row of its map, none while no such card is in play. Derived from the layout,
+ * so a location the players reposition connects to its new neighbours at once.
+ */
+function rowConnections(ctx: EngineContext, state: GameState): Edge[] {
+  const connecting = cardsInPlay(state).some(
+    (card) => cardStats(ctx.cards, card.code).connectsInRow === true && !isBlank(ctx, state, card),
+  );
+  if (!connecting) return [];
+  return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
+    const placed = mapLocations(state, mapId).flatMap((id) => {
+      const at = map.layout[id];
+      return at ? [{ id, at }] : [];
+    });
+    return groupBy(placed, ({ at }) => at.row).flatMap(({ items }) =>
+      neighbourPairs([...items].sort((a, b) => a.at.column - b.at.column)).map(([left, right]) => ({
+        from: left.id,
+        to: right.id,
+        oneWay: false,
+      })),
+    );
+  });
 }
 
 /**

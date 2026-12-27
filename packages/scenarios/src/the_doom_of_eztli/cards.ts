@@ -203,7 +203,8 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * details: agenda 1's reverse side (the Harbinger spawns at the location with the most doom), act
  * 1's chalk check (without chalk the players move the act to the victory display), act 2's
  * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
- * out in a line), act 3's +1 evade and objective, the locations' forced
+ * out in a line with Reposition; from then on act 3 connects each location only to its neighbours
+ * in the line), act 3's +1 evade and objective, the locations' forced
  * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time
  * and Underground Ruins, Underground Ruins counting as in the victory display for vengeance while
  * an enemy is there (the players add its vengeance to Yig's Fury) and the Harbinger retaliating
@@ -226,7 +227,15 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
   ...templeActs(codes.chamberOfTime),
-  build.act({ code: codes.escapeTheRuins, name: 'Escape the Ruins', stage: 3 }),
+  {
+    ...build.act({ code: codes.escapeTheRuins, name: 'Escape the Ruins', stage: 3 }),
+    // Act 2's back: "Until the end of the scenario, ignore all location connections. Instead, each
+    // location is connected to each location to its left and right." Act 3 stays in play until
+    // the scenario ends, so it carries that lasting effect; the players lay the line out in one
+    // row of the map, so its row is the line.
+    connectsInRow: true,
+    ignoresConnections: true,
+  },
   build.location({
     code: codes.entryway,
     name: 'Entryway',
