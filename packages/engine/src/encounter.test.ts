@@ -1954,15 +1954,6 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
       expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(bob));
     });
 
-    it('keeps the hall foe in the hall, engaged with alice, as its spawn instruction says', () => {
-      const hallFoe = blankEnemy('hall_foe', { keywords: [{ name: 'spawn', detail: 'hall' }] });
-      const { context, drawn } = foeDrawnByAlice(hallFoe);
-
-      const after = stateAfter(context, drawn, bobTakesOver('foe_card'));
-
-      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
-    });
-
     it('leaves the doom of a foe that places doom as it enters play at 1, and none on the hall', () => {
       const doomFoe = blankEnemy('doom_foe', { abilities: [whenEntersPlay(placeDoomOnSelf(1))] });
       const hallCountingLeavers = blankLocation('hall', {
@@ -1989,6 +1980,11 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
     it.each([
       { drawn: 'the foe', foe: foeCard, choices: [bob] },
       { drawn: 'a foe with peril', foe: perilFoe, choices: [] },
+      {
+        drawn: 'a foe with a spawn instruction',
+        foe: blankEnemy('hall_foe', { keywords: [{ name: 'spawn', detail: 'hall' }] }),
+        choices: [],
+      },
     ])('offers $choices to take over $drawn from alice', ({ foe, choices }) => {
       const { context, drawn } = foeDrawnByAlice(foe);
 
@@ -2003,6 +1999,12 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
         foe: perilFoe,
         to: bob,
         rejection: { code: 'perilDraw', cardId: 'foe_card' },
+      },
+      {
+        refusal: 'a foe whose spawn instruction placed it in the hall',
+        foe: blankEnemy('hall_foe', { keywords: [{ name: 'spawn', detail: 'hall' }] }),
+        to: bob,
+        rejection: { code: 'spawnsByInstruction', cardId: 'foe_card' },
       },
       {
         refusal: 'alice, whom the foe is engaged with',

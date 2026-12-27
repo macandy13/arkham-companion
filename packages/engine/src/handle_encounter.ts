@@ -389,7 +389,10 @@ export function handleChangeDrawer(
  * `ChangeDrawer` of an enemy on the table: it is lifted into the `resolving` zone and spawns from
  * there for the new drawer, with no windows opening (`CommandSpec.firesNoTriggers`), since it
  * never left play. The engagement it had (`from`, if any) is who drew it; handing it to the
- * investigator it is engaged with already is refused. The engine takes it for any enemy on the
+ * investigator it is engaged with already is refused, and so is an enemy with a spawn instruction:
+ * the drawer only picks among its places, and a spawn choice's answer would open the windows this
+ * skips (Acolyte's doom twice). An effect that already resolved as it engaged the first drawer
+ * (Young Deep One's horror) stays theirs to move by hand. The engine takes it for any enemy on the
  * table, as a by-hand correction; the play screen offers it only on the enemy's page right after
  * its draw, the cards' "after … draws … but before resolving that card's effects".
  */
@@ -397,6 +400,8 @@ function enemyHandedOver(ctx: EngineContext, state: GameState, cmd: ChangeDrawer
   const { cardId } = cmd;
   const enemy = requireCard(state.cards, cardId);
   refuseHandOver(ctx, enemy);
+  if (hasKeyword(cardStats(ctx.cards, enemy.code), 'spawn'))
+    throw new CommandRejected({ code: 'spawnsByInstruction', cardId });
   const investigatorId = activeInvestigator(state, cmd.investigatorId).id;
   const from = enemy.zone.kind === 'engaged' ? enemy.zone.investigatorId : undefined;
   if (investigatorId === from)
@@ -464,8 +469,8 @@ export function drawerChoices(
 
 /**
  * Who may take over the enemy `cardId` that `drawer` drew (`ChangeDrawer`): every other
- * investigator still in the game, while the enemy is on the table, is no weakness from a player
- * deck and has no peril. The play screen offers them on the drawn enemy's page, right after the
+ * investigator still in the game, while the enemy is on the table, has no spawn instruction, is
+ * no weakness from a player deck and has no peril. The play screen offers them on the drawn enemy's page, right after the
  * draw, as the cards say "after another investigator draws".
  */
 export function enemyDrawerChoices(
@@ -476,6 +481,7 @@ export function enemyDrawerChoices(
 ): InvestigatorId[] {
   const enemy = state.cards[cardId];
   if (enemy === undefined || !isEnemyOnTable(enemy) || !handsOver(ctx, enemy)) return [];
+  if (hasKeyword(cardStats(ctx.cards, enemy.code), 'spawn')) return [];
   return othersThan(state, drawer);
 }
 

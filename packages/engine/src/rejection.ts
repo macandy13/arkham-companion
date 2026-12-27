@@ -240,6 +240,8 @@ export type Rejection =
   | { code: 'perilDraw'; cardId: InstanceId }
   /** `ChangeDrawer` of a weakness drawn from a player deck, which is no encounter card yet. */
   | { code: 'weaknessDraw'; cardId: InstanceId }
+  /** `ChangeDrawer` of an enemy on the table whose spawn instruction, not its drawer, placed it. */
+  | { code: 'spawnsByInstruction'; cardId: InstanceId }
   /** `ChangeDrawer` to the investigator who drew the card already. */
   | { code: 'alreadyDrawer'; cardId: InstanceId; investigatorId: InvestigatorId }
   /**
@@ -665,6 +667,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} has peril; nobody else can resolve it`;
     case 'weaknessDraw':
       return `${r.cardId} is a weakness; nobody else can resolve it`;
+    case 'spawnsByInstruction':
+      return `${r.cardId} spawned by its spawn instruction; handing it over moves nothing`;
     case 'alreadyDrawer':
       return `${r.investigatorId} drew ${r.cardId} already`;
     case 'aloofNotEngaged':

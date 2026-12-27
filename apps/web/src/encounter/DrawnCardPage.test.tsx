@@ -123,7 +123,7 @@ describe('DrawnCardPage', () => {
     expect(handed).toEqual(['River Canyon']);
   });
 
-  it('spawns the Ghoul Minion Alder drew engaged with Bea in the attic on her Hand over', async () => {
+  it('hands the Ghoul Minion Alder drew over to Bea on one tap', async () => {
     const ghoul = instanceId('ghoul');
     const attic = instanceId('attic');
     const bea = investigatorId('bea');
