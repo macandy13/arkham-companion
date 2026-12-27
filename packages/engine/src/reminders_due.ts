@@ -188,6 +188,7 @@ export function reminderDueDecision(
     ...(card && { subject: card.id }),
     prompt: reminder.text,
     decider,
+    moment: reminder.trigger,
     options,
   };
 }

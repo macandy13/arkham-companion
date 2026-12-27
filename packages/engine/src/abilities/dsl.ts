@@ -931,6 +931,19 @@ export function healAsset(
   return { type: 'HealAsset', investigatorId: who, stat, amount, trait: assetTrait };
 }
 
+/**
+ * "Deal 5 damage to an [[Ally]] asset you control" (`DamageAsset`), left to the players:
+ * `damageAsset('damage', 5, trait('Ally'))` (Snake Bite).
+ */
+export function damageAsset(
+  stat: WoundKind,
+  amount: number,
+  assetTrait: Trait,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DamageAsset', investigatorId: who, stat, amount, trait: assetTrait };
+}
+
 /** "Gain N clues from the token pool" (Northside): a `MoveTokens` from the pool. */
 export function gainClues(amount: number, who: InvestigatorId): MoveTokens;
 export function gainClues(amount: number, who?: RelativeInvestigator): AbilityEffect;

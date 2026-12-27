@@ -90,7 +90,6 @@ describe('RemindAction', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Your words' }), {
       target: { value: 'Darkened' },
     });
-    fireEvent.click(screen.getByRole('radio', { name: 'Until removed' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
     });
@@ -100,7 +99,7 @@ describe('RemindAction', () => {
     ]);
   });
 
-  it('starts on own words for a card without text, and offers no end of the turn between turns', () => {
+  it('starts on own words for a card without text, and asks no end', () => {
     renderRemindOn(aliceInCellar({ onHerTurn: false }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
@@ -108,8 +107,7 @@ describe('RemindAction', () => {
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Your own words' }).checked).toBe(
       true,
     );
-    expect(screen.queryByRole('radio', { name: 'Turn' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'Phase' })).toBeDefined();
+    expect(screen.queryByRole('group', { name: 'Until' })).toBeNull();
   });
 
   it('puts nothing on the cellar when the dialog is cancelled', () => {
@@ -144,31 +142,28 @@ describe('RemindAction, the moment a reminder comes back at', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
     const entered = screen.getByRole<HTMLInputElement>('radio', { name: 'Entered' });
-    const untilRow = screen.queryByRole('group', { name: 'Until' });
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
     });
 
     expect(entered.checked).toBe(true);
-    expect(untilRow).toBeNull();
     expect(table.board.remindersOn({ card: cellar })).toMatchObject([
       { trigger: { on: 'entered' }, ends: 'scenario' },
     ]);
   });
 
-  it('keeps the reminder quiet until its end when the players pick No', async () => {
+  it('keeps the reminder quiet until removed when the players pick No', async () => {
     const table = aliceInCellar({ onHerTurn: true });
     renderRemindOn(table, enterTheCellar);
 
     fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
     fireEvent.click(screen.getByRole('radio', { name: 'No' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Round' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
     });
 
     const [reminder] = table.board.remindersOn({ card: cellar });
-    expect(reminder).toMatchObject({ ends: 'round' });
+    expect(reminder).toMatchObject({ ends: 'scenario' });
     expect(reminder?.trigger).toBeUndefined();
   });
 

@@ -749,6 +749,11 @@ export function breachesOnHallwayExport(title: string): Buffer {
  * than the threat area shows, so a spec shows it full and scrolling.
  */
 export function rolandThreatenedExport(title: string): Buffer {
+  return exportOf(title, rolandThreatened(), 'roland_threatened');
+}
+
+/** Roland Banks threatened as above (`rolandThreatened`), and the treacheries in his threat area. */
+function rolandThreatened(): PlayTable {
   const table = houseOpened(theGathering);
   const ghoulPriest = cardIn(table, GATHERING_CODES.ghoulPriest);
   table.play({
@@ -771,7 +776,33 @@ export function rolandThreatenedExport(title: string): Buffer {
         to: { kind: 'threatArea', investigatorId: rolandId },
       },
     });
-  return exportOf(title, table, 'roland_threatened');
+  return table;
+}
+
+/**
+ * Roland Banks threatened (`rolandThreatenedExport`) with Frozen in Fear discarded, on his turn,
+ * with a reminder on Dissonant Voices in his threat area that comes back as his turn ends (MF.20):
+ * ending it shows its page.
+ */
+export function dissonantVoicesReminderExport(title: string): Buffer {
+  const table = rolandThreatened();
+  // Frozen in Fear's own test would come first as the turn ends; this scene shows only the reminder.
+  for (const frozen of Object.values(table.state.cards).filter(
+    ({ code }) => code === FROZEN_IN_FEAR,
+  ))
+    table.play({
+      type: 'ManualAdjust',
+      adjustment: { kind: 'moveCard', cardId: frozen.id, to: { kind: 'encounterDiscard' } },
+    });
+  table.play(
+    addReminder({
+      on: { card: cardIn(table, DISSONANT_VOICES) },
+      text: 'Test willpower (3), then decide',
+      ends: 'scenario',
+      trigger: { on: 'turnEnds' },
+    }),
+  );
+  return exportOf(title, table, 'dissonant_voices_reminder');
 }
 
 /** The invented catalog's two allies (`cards.json`), as the app adds them to a game's card data. */
@@ -865,7 +896,9 @@ export function ghoulMinionToSpawnExport(title: string): Buffer {
 }
 
 /** The Gathering's Dissonant Voices and Frozen in Fear, treacheries that go into the threat area; two copies each. */
-const THREAT_AREA_TREACHERIES: readonly CardCode[] = [cardCode('01165'), cardCode('01164')];
+const DISSONANT_VOICES = cardCode('01165');
+const FROZEN_IN_FEAR = cardCode('01164');
+const THREAT_AREA_TREACHERIES: readonly CardCode[] = [DISSONANT_VOICES, FROZEN_IN_FEAR];
 
 /** The card of `table`'s game with `code`; only for cards the game has one copy of. */
 /**

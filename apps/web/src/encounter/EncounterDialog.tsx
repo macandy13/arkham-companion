@@ -134,7 +134,9 @@ function drawersOf(board: BoardView): BoardView['investigators'] {
  *   turn it is, the Explore action each card in play offers them (`exploreActionsOf`), counted off
  *   like any action and marked with the action arrow like an action row's button (`data-cost`),
  *   and beside it "Explore by a card effect for …"; anyone else, or the turn investigator where no
- *   card offers one, explores as a card effect makes them, which costs no action. A draw closes
+ *   card offers one, explores as a card effect makes them, which costs no action. Both are off
+ *   for an investigator at a location where a card forbids exploring (`LocationView.forbidden`,
+ *   Overgrowth). A draw closes
  *   the dialog, so the card resolves in front of the players (its decisions in the decision
  *   dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard
  *   pile are both empty. Then Shuffle the deck, and for a deck with a discard pile, shuffle that
@@ -504,7 +506,14 @@ function DeckButtons({
             ? exploreActionsOf(board, investigator.id, deck.explores)
             : [];
           const name = investigator.name;
-          const disabled = busy || !deck.drawable;
+          const at = board.locationOf(investigator.id);
+          // The engine offers no Explore action here; "cannot" also forbids the explore a card
+          // effect makes, which costs no action and so has no offer to drop.
+          const cannotExplore =
+            deck.explores !== undefined &&
+            at !== undefined &&
+            board.location(at).forbidden?.includes('explore') === true;
+          const disabled = busy || !deck.drawable || cannotExplore;
           // Beside an Explore action, the explore that costs none is told apart as a card's.
           const exploresByCard = offers.length > 0 ? 'exploreByCardFor' : 'exploreFor';
           const costFreeLabel = `encounter.${deck.explores ? exploresByCard : 'drawFor'}` as const;

@@ -131,6 +131,21 @@ describe('Explore', () => {
     expect(rejectionFrom(context, state, aliceExplores)).toMatchObject({ code: 'nothingToDraw' });
   });
 
+  it('is refused while a treachery attached to the camp forbids exploring there', () => {
+    /** "You cannot explore at attached location." */
+    const brush = blankTreachery('brush', { restrictions: [{ cannot: 'explore', of: 'host' }] });
+    const { context, state } = aliceAtCamp
+      .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+      .withCard(instanceId('brush'), brush, { kind: 'attachedTo', hostId: camp })
+      .start();
+
+    expect(rejectionFrom(context, state, aliceExplores)).toEqual({
+      code: 'restricted',
+      cannot: 'explore',
+      locationId: camp,
+    });
+  });
+
   it('looks for the location its filter names instead of a connecting one', () => {
     const ancientRuins = blankLocation('ancient_ruins', { traits: [trait('Ancient')] });
     const { context, state } = aliceAtCamp

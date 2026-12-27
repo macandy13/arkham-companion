@@ -196,6 +196,7 @@ export const appTexts = {
       play: '{{investigator}} spielt eine Karte',
       search: '{{investigator}} durchsucht das eigene Deck',
       healAsset: '{{investigator}} heilt eine Vorteilskarte',
+      damageAsset: '{{investigator}} fügt einer Vorteilskarte Schaden zu',
       codex: '{{investigator}} liest Codex-Eintrag {{entry}}',
       randomWeakness:
         '{{investigator}} nimmt eine zufällige Basis-Schwäche ({{trait}}) auf die Hand',
@@ -609,6 +610,10 @@ export const appTexts = {
         'Heile {{amount}} Schaden von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
       healAssetHorror:
         'Heile {{amount}} Horror von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
+      damageAssetDamage:
+        'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
+      damageAssetHorror:
+        'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
       randomWeakness:
         'Suche in der Sammlung eine zufällige Basis-Schwäche mit dem Merkmal {{trait}} und nimm sie auf die Hand',
@@ -1061,7 +1066,6 @@ export const appTexts = {
     line: 'Zeile {{number}}',
     ownWordsHint: 'Ein paar Worte …',
     words: 'Eure Worte',
-    until: 'Bis',
     confirm: 'Erinnern',
     heading: 'Erinnerungen',
     remove: 'Erinnerung „{{text}}“ entfernen',
@@ -1110,12 +1114,6 @@ export const appTexts = {
         doom: 'Verderben platziert',
       },
       advanced: 'Rückt vor',
-    },
-    endsShort: {
-      turn: 'Zug',
-      phase: 'Phase',
-      round: 'Runde',
-      scenario: 'Bis entfernt',
     },
   },
   cardSides: {
@@ -1282,6 +1280,7 @@ export const appTexts = {
         moveInto: 'Kann nicht betreten werden',
         investigate: 'Hier kann nicht ermittelt werden',
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
+        explore: 'Hier kann niemand erkunden',
         enemiesMoveInto: 'Gegner können sich nicht hineinbewegen',
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
         enemiesSpawn: 'Gegner können hier nicht erscheinen',

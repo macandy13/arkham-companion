@@ -196,6 +196,7 @@ export const appTexts = {
       play: '{{investigator}} plays a card',
       search: '{{investigator}} searches their deck',
       healAsset: '{{investigator}} heals an asset',
+      damageAsset: '{{investigator}} deals damage to an asset',
       codex: '{{investigator}} reads codex entry {{entry}}',
       randomWeakness: '{{investigator}} takes a random basic {{trait}} weakness into their hand',
     },
@@ -607,6 +608,8 @@ export const appTexts = {
         'Heal {{amount}} damage from an asset with the trait {{trait}} at your location',
       healAssetHorror:
         'Heal {{amount}} horror from an asset with the trait {{trait}} at your location',
+      damageAssetDamage: 'Deal {{amount}} damage to an asset with the trait {{trait}} you control',
+      damageAssetHorror: 'Deal {{amount}} horror to an asset with the trait {{trait}} you control',
       codex: 'Read codex entry {{entry}} in the campaign guide',
       randomWeakness:
         'Search the collection for a random basic weakness with the trait {{trait}} and add it to your hand',
@@ -1048,7 +1051,6 @@ export const appTexts = {
     line: 'Line {{number}}',
     ownWordsHint: 'A few words…',
     words: 'Your words',
-    until: 'Until',
     confirm: 'Remind',
     heading: 'Reminders',
     remove: 'Remove the reminder “{{text}}”',
@@ -1097,12 +1099,6 @@ export const appTexts = {
         doom: 'Doom placed',
       },
       advanced: 'Advances',
-    },
-    endsShort: {
-      turn: 'Turn',
-      phase: 'Phase',
-      round: 'Round',
-      scenario: 'Until removed',
     },
   },
   cardSides: {
@@ -1269,6 +1265,7 @@ export const appTexts = {
         moveInto: 'Can’t be entered',
         investigate: 'Can’t be investigated',
         discoverClues: 'No clues can be discovered here',
+        explore: 'Nobody here can explore',
         enemiesMoveInto: 'Enemies can’t move in',
         enemiesMoveIntoExcept: 'Enemies can’t move in, except {{traits}} ones',
         enemiesSpawn: 'Enemies can’t spawn here',

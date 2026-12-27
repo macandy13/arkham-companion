@@ -747,6 +747,8 @@ function locationRestrictionText(cannot: LocationRestriction): string {
       return 'investigating';
     case 'discoverClues':
       return 'discovering clues at';
+    case 'explore':
+      return 'exploring at';
     default:
       return assertNever(cannot);
   }

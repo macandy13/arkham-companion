@@ -1,6 +1,9 @@
 import {
+  attachTo,
   cardCode,
+  damageAsset,
   decisionId,
+  direct,
   discardAsset,
   discardSelf,
   drawTopEncounterCards,
@@ -12,14 +15,16 @@ import {
   loseResources,
   placeDoomOn,
   setAside,
+  skillTest,
+  skillTestOfEither,
   takeDamage,
   thereAre,
   threatAreaOf,
   trait,
   whenRevealed,
   you,
-  youMustEither,
   yourLocation,
+  youMustEither,
   type CardStats,
 } from '@arkham/engine';
 import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
@@ -78,6 +83,8 @@ export const FORGOTTEN_AGE_DECISIONS = {
   lowOnSupplies: decisionId('theForgottenAge.lowOnSupplies'),
   ancestralFear: decisionId('theForgottenAge.ancestralFear'),
   serpentsCall: decisionId('theForgottenAge.serpentsCall'),
+  snakeBite: decisionId('theForgottenAge.snakeBite'),
+  overgrowth: decisionId('theForgottenAge.overgrowth'),
 } as const;
 
 const choiceKey = 'scenario.theForgottenAge';
@@ -92,12 +99,13 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * The shared sets' cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
  * exploration deck and come into play revealed. Rules are printed values, keywords, the
- * revelations of Low on Supplies, Ancestral Fear and Serpent's Call, whose choices the drawer
- * makes, and Creeping Poison's damage to each poisoned investigator; every other treachery is
- * marked `byHand`; the locations' forced abilities and costs ("check your supplies"), the
- * serpents' poison, the Agents of Yig's vengeance-scaled values and the Brotherhood Cultist's
- * doom (+1 fight and evade per doom, 1 doom as it is attacked) are played from the cards'
- * details (`docs/tasks/README.md`, the recipe's first pass).
+ * revelations of Low on Supplies, Ancestral Fear, Serpent's Call and Snake Bite, whose choices
+ * the drawer makes, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
+ * keeps everyone at its location from exploring until a combat or intellect (4) test discards it;
+ * every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
+ * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
+ * the Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are
+ * played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -180,11 +188,17 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Obstacle'],
     quantity: 2,
     limit: 'onePerLocation',
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(attachTo(yourLocation()))],
+    actions: [
+      {
+        effects: [
+          skillTestOfEither(FORGOTTEN_AGE_DECISIONS.overgrowth, ['combat', 'intellect'], 4, {
+            onPass: [discardSelf()],
+          }),
+        ],
+      },
+    ],
+    restrictions: [{ cannot: 'explore', of: 'host' }],
   }),
   build.treachery({
     code: '04077',
@@ -229,11 +243,33 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.serpents,
     traits: ['Hazard', 'Poison'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 3 }],
-    revelationWounds: [{ damage: 1, horror: 0, direct: true }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('agility', 3, {
+          onFail: [
+            youMustEither(FORGOTTEN_AGE_DECISIONS.snakeBite, `${choiceKey}.snakeBite.prompt`, [
+              // An asset is a player card: the players deal the damage to their ally.
+              {
+                id: 'ally',
+                label: `${choiceKey}.snakeBite.ally`,
+                effects: [damageAsset('damage', 5, trait('Ally'))],
+              },
+              {
+                id: 'direct',
+                label: `${choiceKey}.snakeBite.direct`,
+                // The Poisoned is part of this option, not of the ally one. "If you are not
+                // poisoned": a second Poisoned can't enter a threat area that holds one (Limit 1
+                // per investigator), so the move changes nothing for a poisoned investigator.
+                effects: [
+                  direct(takeDamage(1)),
+                  ...fromSetAside([codes.poisoned], threatAreaOf(you())),
+                ],
+              },
+            ]),
+          ],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.lostInTheWilds,

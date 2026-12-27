@@ -758,6 +758,30 @@ describe('ScenarioDeckPile', () => {
         expect(table.board.investigator(alder).actions).toBe(3);
       },
     );
+
+    it('offers no Explore action and turns off Explore for Alder and Brook while Overgrowth on the study forbids it', () => {
+      /** "You cannot explore at attached location." */
+      const overgrowth = blankTreachery('Overgrowth', {
+        restrictions: [{ cannot: 'explore', of: 'host' }],
+      });
+      const dialog = openExplorationDeck(
+        PlayTable.start(
+          aldersTurn.withCard(instanceId('overgrowth'), overgrowth, {
+            kind: 'attachedTo',
+            hostId: study,
+          }),
+        ),
+      );
+
+      expect(
+        dialog
+          .getAllByRole('button', { name: /^Explore/ })
+          .map((button) => [button.textContent, (button as HTMLButtonElement).disabled]),
+      ).toEqual([
+        ['Explore for Alder', true],
+        ['Explore for Brook', true],
+      ]);
+    });
   });
 });
 
