@@ -9,8 +9,6 @@ import {
   ifValue,
   eachInPlay,
   enemyValueOf,
-  gainSurge,
-  ifThereAre,
   forEachInvestigator,
   type AbilityEffect,
   attachTo,
