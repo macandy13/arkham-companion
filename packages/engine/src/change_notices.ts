@@ -145,6 +145,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'EnemySpawnBlocked':
     case 'RevelationResolved':
     case 'SurgeGained':
+    case 'CardMarked':
     case 'DrawerChanged':
       return 'encounter';
     case 'CommandDeferred':

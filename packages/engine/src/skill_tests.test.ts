@@ -1296,7 +1296,7 @@ describe('test difficulty from the table', () => {
     },
   );
 
-  it('adds 1 for each vengeance point in the victory display: 2 + 3 from a cleared ruin and a boa', () => {
+  it('adds 1 for each vengeance point in the victory display: 2 + 3 from a cleared ruin and a boa, none from a cleared temple still in play', () => {
     const perVengeanceTreachery = blankTreachery('per_vengeance_treachery', {
       abilities: [
         whenRevealed(
@@ -1313,6 +1313,13 @@ describe('test difficulty from the table', () => {
         victoryDisplay,
       )
       .withCard(instanceId('boa'), blankEnemy('boa', { vengeance: 2 }), victoryDisplay)
+      .withLocation(
+        instanceId('cleared_temple'),
+        blankLocation('cleared_temple', { vengeance: 1 }),
+        {
+          revealed: true,
+        },
+      )
       .start();
 
     const drawn = stateAfter(context, state, draw, resolveRevelation('drawn_treachery'));

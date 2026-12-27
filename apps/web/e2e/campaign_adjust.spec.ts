@@ -93,3 +93,38 @@ test('write, count and strike out notes on the campaign log page', async ({ page
     await expect(notes).not.toContainText('We found the key');
   });
 });
+
+// Journey: The Forgotten Age's Yig's Fury missed a vengeance point at the table; the players tap its
+// tally marks on the log page and correct the count in the − / + bubble, as they would trauma.
+test("correct Yig's Fury on The Forgotten Age's campaign log page", async ({ page, pictureOf }) => {
+  const sheet = page.getByRole('region', { name: "Yig's Fury" });
+  pictureOf(sheet);
+  await test.step('Start The Forgotten Age with Fake Seeker alone, landing on its log', async () => {
+    await page.goto('/#/new');
+    await page.getByRole('link', { name: 'New campaign' }).click();
+    await page.getByRole('radio', { name: 'The Forgotten Age', exact: true }).click();
+    await page.getByRole('button', { name: 'Next: Setup' }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page
+      .getByRole('list', { name: 'Investigators' })
+      .getByRole('button', { name: /Fake Seeker/ })
+      .click();
+    await page.getByRole('button', { name: 'Select', exact: true }).click();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Start game' }).click();
+    await expect(page).toHaveURL(/#\/campaign\/.+/);
+  });
+
+  await test.step("Yig's Fury gets two marks and gives one back in its bubble", async () => {
+    // A scroll closes the bubble, so the sheet is scrolled to before its marks are tapped.
+    await sheet.scrollIntoViewIfNeeded();
+    await sheet.getByRole('button', { name: "Yig's Fury: 0, change" }).click();
+    const bubble = page.getByRole('complementary', { name: "Yig's Fury" });
+    await bubble.getByRole('button', { name: "Raise Yig's Fury by 1" }).click();
+    await bubble.getByRole('button', { name: "Raise Yig's Fury by 1" }).click();
+    await bubble.getByRole('button', { name: "Lower Yig's Fury by 1" }).click();
+    await page.keyboard.press('Escape');
+
+    await expect(sheet.getByRole('button', { name: "Yig's Fury: 1, change" })).toBeVisible();
+  });
+});

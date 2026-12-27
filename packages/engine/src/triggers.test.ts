@@ -89,6 +89,8 @@ import {
   moveEnemyTowards,
   attachTo,
   farthestEnemy,
+  locationFarthestFromAllInvestigators,
+  enemyFarthestFromAllInvestigators,
   host,
   nearestToIt,
   newGame,
@@ -5255,6 +5257,113 @@ describe('abilities after an enemy is defeated at their location', () => {
     table.play({ type: 'DefeatEnemy', enemyId: victim });
 
     expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
+  });
+});
+
+describe('spawning at the location farthest from all investigators', () => {
+  const bob = investigatorId('bob');
+  const parlor = instanceId('parlor');
+  const attic = instanceId('attic');
+  const study = instanceId('study');
+  const garden = instanceId('garden');
+  const summons = instanceId('summons');
+  const ghoul = instanceId('ghoul');
+  /** "Spawn the set-aside ghoul at the location farthest from all investigators." */
+  const summonsCard = blankTreachery('summons', {
+    abilities: [
+      whenRevealed(
+        spawnEnemyAt(setAsideCopy(cardCode('ghoul')), locationFarthestFromAllInvestigators()),
+      ),
+    ],
+  });
+  /** Parlor – hall – cellar – attic – study – garden, the ghoul set aside. */
+  const house = () =>
+    newGame()
+      .withLocation(parlor, blankLocation('parlor'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(garden, blankLocation('garden'), { revealed: true })
+      .withConnection(parlor, hall)
+      .withConnection(hall, cellar)
+      .withConnection(cellar, attic)
+      .withConnection(attic, study)
+      .withConnection(study, garden)
+      .withCard(ghoul, blankEnemy('ghoul'), setAside);
+
+  it('spawns in the attic, 2 from both, not in the garden, farthest from alice but where bob stands', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(summons, summonsCard, encounterDeck)
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: garden })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(summons);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(attic));
+  });
+
+  it('asks the lead, alice, between the parlor and the garden, each 2 from the nearer of alice in the cellar and bob in the attic', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(summons, summonsCard, encounterDeck)
+        .withInvestigator(alice, { locationId: cellar })
+        .withInvestigator(bob, { locationId: attic })
+        .withTurnOf(bob),
+    );
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(summons);
+
+    expect(table.state.pending.map(({ decider }) => decider)).toEqual([{ kind: 'lead' }]);
+
+    table.answer(summons, 'garden');
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(garden));
+  });
+
+  it('spawns in a vault with no way to it rather than in the attic, 2 from both', () => {
+    const vault = instanceId('vault');
+    const table = PlayTable.start(
+      house()
+        .withCard(summons, summonsCard, encounterDeck)
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: garden })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(summons);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(vault));
+  });
+
+  it('attaches the curse to the cellar ghoul, 2 from alice in the parlor, not to the study ghoul next to bob in the garden', () => {
+    const curse = instanceId('curse');
+    const cellarGhoul = instanceId('cellar_ghoul');
+    const studyGhoul = instanceId('study_ghoul');
+    /** "Attach to the ghoul farthest from all investigators." */
+    const curseCard = blankTreachery('curse', {
+      abilities: [whenRevealed(attachTo(enemyFarthestFromAllInvestigators({ name: 'Ghoul' })))],
+    });
+    const table = PlayTable.start(
+      house()
+        .withCard(curse, curseCard, encounterDeck)
+        .withCard(cellarGhoul, blankEnemy('cellar_ghoul', { name: 'Ghoul' }), atLocation(cellar))
+        .withCard(studyGhoul, blankEnemy('study_ghoul', { name: 'Ghoul' }), atLocation(study))
+        .withInvestigator(alice, { locationId: parlor })
+        .withInvestigator(bob, { locationId: garden })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(curse);
+
+    expect(table.state.cards[curse]?.zone).toEqual(attachedTo(cellarGhoul));
   });
 });
 

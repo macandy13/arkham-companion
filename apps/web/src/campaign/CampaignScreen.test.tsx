@@ -599,6 +599,65 @@ describe('CampaignScreen', () => {
     expect(link.getAttribute('href')).toBe(`/game/${gameId}`);
   });
 
+  describe('after a game of The Gathering that was replayed in a second game', () => {
+    async function renderLogWithTwoGames() {
+      const { gameStore, campaignId } = await storeCampaign(() => [
+        {
+          type: 'ScenarioPlayed',
+          scenarioId: gathering,
+          outcome: { kind: 'resolution', id: resolutionId('R2') },
+          replayed: true,
+        },
+      ]);
+      for (const seed of [1, 2]) {
+        const gameId = await gameStore.createGame({ title: `The Gathering ${seed}`, campaignId });
+        await gameStore.appendEvents(gameId, [
+          {
+            type: 'ScenarioStarted',
+            scenarioId: gathering,
+            difficulty: 'standard',
+            seed,
+            investigators: [],
+            maps: {},
+            cards: [],
+            chaosBag: ['0'],
+          },
+        ]);
+      }
+      renderLog(gameStore, `/campaign/${campaignId}`);
+      return screen.findByRole('region', { name: 'Scenarios' });
+    }
+
+    it('offers the log of each game beside The Gathering, numbered in the order played', async () => {
+      const scenarios = await renderLogWithTwoGames();
+
+      const gatheringItem = within(scenarios).getByText('The Gathering').closest('li')!;
+      await waitFor(() =>
+        expect(
+          within(gatheringItem)
+            .getAllByRole('button')
+            .map((button) => button.getAttribute('aria-label')),
+        ).toEqual(['Game log 1 of The Gathering', 'Game log 2 of The Gathering']),
+      );
+      const masksItem = within(scenarios).getByText('The Midnight Masks').closest('li')!;
+      expect(within(masksItem).queryByRole('button')).toBeNull();
+    });
+
+    it('opens the first game’s log under the scenario’s name, only to read', async () => {
+      const scenarios = await renderLogWithTwoGames();
+
+      fireEvent.click(
+        await within(scenarios).findByRole('button', { name: 'Game log 1 of The Gathering' }),
+      );
+
+      const log = await screen.findByRole('dialog', { name: 'Game log' });
+      expect(within(log).getByText('The Gathering')).toBeTruthy();
+      expect(within(log).getByText('The scenario begins')).toBeTruthy();
+      expect(within(log).queryByRole('textbox')).toBeNull();
+      expect(within(log).queryByRole('button', { name: 'Go back here' })).toBeNull();
+    });
+  });
+
   describe('after The Gathering on Standard, in which Roland earned 5 experience and spent 2', () => {
     async function renderLogBeforeMasks() {
       const { gameStore, campaignId } = await storeCampaign(() => [

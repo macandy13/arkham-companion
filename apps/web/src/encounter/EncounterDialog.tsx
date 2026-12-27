@@ -585,7 +585,8 @@ function DeckButtons({
  * (`PileCardActions`), for a revelation the engine left to the players; Spawn or Put into play
  * closes the dialog and hands the card to `onPutIntoPlay`, so the players pick on the map the
  * location where the enemy spawns or the free place where the location goes. The victory display
- * titles itself with the points it is worth and lists the cleared locations that join it.
+ * titles itself with the points it is worth, and its vengeance while it has any, and lists the
+ * cleared locations that join it.
  */
 function PileDialog({
   board,
@@ -614,7 +615,7 @@ function PileDialog({
       kicker={t('header.encounterDeck')}
       title={
         pile === 'victoryDisplay'
-          ? t('encounter.victoryTotal', { pile: title, count: board.victoryPoints })
+          ? victoryTitle(board, title, t)
           : t('encounter.pile', { pile: title, count: cards.length })
       }
       onCancel={onClose}
@@ -644,28 +645,51 @@ function PileDialog({
 }
 
 /**
- * The victory display's cleared locations that print victory (`EncounterPilesView.clearedLocations`):
- * they stay on the map until the scenario ends and then go to the display, so the total in the
- * dialog's title counts them already. Each is named with its victory points, so the players see
- * where the total comes from. A location with only vengeance adds nothing to the total, so it is
- * left out; nothing shows while no location with victory is cleared.
+ * The victory display dialog's title: the victory points it is worth (`BoardView.victoryPoints`)
+ * and, while it has any, its vengeance points so far (`BoardView.vengeancePoints`).
+ */
+function victoryTitle(board: BoardView, pile: string, t: TFunction): string {
+  const victory = t('encounter.victoryTotal', { pile, count: board.victoryPoints });
+  const vengeance = board.vengeancePoints;
+  return vengeance > 0 ? t('encounter.vengeanceTotal', { victory, count: vengeance }) : victory;
+}
+
+/**
+ * The victory display's cleared locations that print victory or vengeance
+ * (`EncounterPilesView.clearedLocations`): they stay on the map until the scenario ends and then
+ * go to the display, so the victory total in the dialog's title counts them already. Each is named
+ * with its points, so the players see where the totals come from. Their vengeance is in the title's
+ * total too, but the skull token and Curse of Yig count it only once they are in the display, so a
+ * second note says so when one of them prints it; nothing shows while no such location is cleared.
  */
 function ClearedLocations({ locations }: { locations: readonly EncounterCardView[] }) {
   const { t } = useTranslation();
   const headingId = useId();
-  const scoring = locations.filter((location) => location.victory !== undefined);
+  const scoring = locations.filter(
+    (location) => location.victory !== undefined || location.vengeance !== undefined,
+  );
   if (scoring.length === 0) return null;
   return (
     <section data-part="cleared" aria-labelledby={headingId}>
       <h3 id={headingId}>{t('encounter.clearedLocations')}</h3>
       <p>{t('encounter.clearedLocationsNote')}</p>
+      {scoring.some((location) => location.vengeance !== undefined) && (
+        <p>{t('encounter.clearedVengeanceNote')}</p>
+      )}
       <ul>
         {scoring.map((location) => (
           <li key={location.id}>
             {location.name}
-            <data value={location.victory}>
-              {t('encounter.victory', { count: location.victory })}
-            </data>
+            {location.victory !== undefined && (
+              <data value={location.victory}>
+                {t('encounter.victory', { count: location.victory })}
+              </data>
+            )}
+            {location.vengeance !== undefined && (
+              <data value={location.vengeance}>
+                {t('encounter.vengeance', { count: location.vengeance })}
+              </data>
+            )}
           </li>
         ))}
       </ul>
@@ -832,7 +856,7 @@ const STRIP_CARDS_SHOWN = 5;
 /**
  * One pile as a row of its cards, top card first, like the threat area's: past
  * `STRIP_CARDS_SHOWN` cards the row scrolls by whole cards, with a swipe or its arrows
- * (`CardStrip`). The card tapped (the top card at first) shows its victory points and the
+ * (`CardStrip`). The card tapped (the top card at first) shows its victory and vengeance points and the
  * actions on it (`moves`, headed by its name) under the row; a card the players tapped opens full screen to read on their next tap on it (`CardZoom`),
  * since the row's cards are too small for their text, above all on a phone. Empty, it says so instead.
  * When the pile holds more than one card of the chosen card's type, `moves` gets a pick of one of
@@ -903,13 +927,23 @@ function PileStrip({
         ))}
         {after}
       </CardStrip>
-      {(chosen.victory !== undefined || chosen.id === picked || note !== undefined) && (
+      {(chosen.victory !== undefined ||
+        chosen.vengeance !== undefined ||
+        chosen.id === picked ||
+        note !== undefined) && (
         <section>
           {note !== undefined && <p>{note}</p>}
           {chosen.victory !== undefined && (
             <p>
               <data value={chosen.victory}>
                 {t('encounter.victory', { count: chosen.victory })}
+              </data>
+            </p>
+          )}
+          {chosen.vengeance !== undefined && (
+            <p>
+              <data value={chosen.vengeance}>
+                {t('encounter.vengeance', { count: chosen.vengeance })}
               </data>
             </p>
           )}

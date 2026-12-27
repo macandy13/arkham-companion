@@ -351,6 +351,12 @@ export interface AppState {
   /** Loads a campaign's log and its games for the campaign screen (`campaign`). */
   openCampaign(campaignId: CampaignId): Promise<void>;
   /**
+   * Reads a stored game's log without opening the game, so the campaign log can show how each of
+   * its scenarios went; the open game stays as it is. Resolves to nothing for a game that is not
+   * stored or whose scenario this build doesn't know.
+   */
+  readGameLog(gameId: GameId): Promise<GameLogSource | undefined>;
+  /**
    * Writes the open game's resolution into its campaign log as one undo step
    * (`campaign.applyResolution`): `outcome` is the resolution the players read, one of
    * `current.resolution.options`, and `confirmed` the commands they kept of its changes, as they
@@ -596,12 +602,18 @@ export function createAppStore(
     // bring it back: opening reads which notices were read while the dismissal is still storing.
     const dismissals: { readonly gameId: GameId; readonly notice: StepNotice }[] = [];
 
+    /** The rules `gameId` is played with, and its stored game, if this build knows its scenario. */
+    async function contextOf(gameId: GameId) {
+      const loaded = await gameStore.loadGame(gameId);
+      const entry = loaded && scenarios(loaded.state.meta.scenarioId);
+      const ctx = entry && contextFor(entry, await loadCatalogCards(catalogCards));
+      return { loaded, entry, ctx };
+    }
+
     async function open(gameId: GameId): Promise<void> {
       const dismissedBefore = dismissals.length;
-      const loaded = await gameStore.loadGame(gameId);
+      const { loaded, entry, ctx } = await contextOf(gameId);
       const state = loaded?.state ?? emptyState();
-      const entry = loaded && scenarios(state.meta.scenarioId);
-      const ctx = entry && contextFor(entry, await loadCatalogCards(catalogCards));
       session = ctx && (await GameSession.open(gameStore, gameId, ctx));
       for (const dismissed of dismissals.slice(dismissedBefore))
         if (dismissed.gameId === gameId) await session?.dismissNotice(dismissed.notice);
@@ -836,6 +848,10 @@ export function createAppStore(
       },
       openGame(gameId) {
         return enqueue(() => open(gameId));
+      },
+      async readGameLog(gameId) {
+        const { ctx } = await contextOf(gameId);
+        return ctx && logSourceOf(await GameSession.open(gameStore, gameId, ctx));
       },
       async openCampaign(campaignId) {
         // Forget the last campaign, so a missing one never shows while another loads.

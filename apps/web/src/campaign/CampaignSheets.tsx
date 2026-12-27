@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CounterBubble } from '../screens/CounterBubble';
 import {
@@ -47,7 +47,14 @@ export function CampaignSheets({
         busy={busy}
       />
       {sheets.map((sheet) => (
-        <Sheet key={sheet.record} sheet={sheet} log={log} storyKey={entry.storyKey} />
+        <Sheet
+          key={sheet.record}
+          sheet={sheet}
+          log={log}
+          storyKey={entry.storyKey}
+          onWrite={onWrite}
+          busy={busy}
+        />
       ))}
       <FallenInvestigators log={log} />
       <ChaosBag log={log} />
@@ -70,7 +77,8 @@ export function flagNoteKey(storyKey: string, record: string, value: boolean): s
  * `onWrite` the players keep their own entries on the page too (MF.9b): a ruled line under the
  * notes writes a line or starts a tally at 1 (`campaign.handWrittenRecord`), as a card's "record
  * in your campaign log" between scenarios asks; each hand-written line has a strike-out and each
- * tally − / +. The players add to the campaign's sheets but never change what a resolution wrote.
+ * tally − / +. The players add to the campaign's sheets but never change what a resolution wrote,
+ * except a tally sheet's count (`Sheet`).
  */
 function CampaignNotes({
   log,
@@ -184,8 +192,7 @@ function HandWrittenNote({
 
 /**
  * A tally the players keep themselves, with `onWrite`: its count is a button that opens the
- * board's − / + bubble (`CounterBubble`), as the game log's tallies do (`HandWrittenLog`); each tap
- * writes one step.
+ * board's − / + bubble (`TallyCount`), as the game log's tallies do (`HandWrittenLog`).
  */
 function HandWrittenTally({
   record,
@@ -200,6 +207,42 @@ function HandWrittenTally({
   readonly onWrite: WriteNote;
   readonly busy: boolean;
 }) {
+  return (
+    <li>
+      {text}
+      <TallyCount
+        record={record}
+        text={text}
+        count={count}
+        shown={count}
+        onWrite={onWrite}
+        busy={busy}
+      />
+    </li>
+  );
+}
+
+/**
+ * The count of the tally record `record`, `shown` as its number or its marks, as a button that
+ * opens the board's − / + bubble (`CounterBubble`); each tap writes one step. Hand-written tallies
+ * and the campaign's tally sheets (Yig's Fury) share it, so every count on the page is corrected
+ * the same way.
+ */
+function TallyCount({
+  record,
+  text,
+  count,
+  shown,
+  onWrite,
+  busy,
+}: {
+  readonly record: string;
+  readonly text: string;
+  readonly count: number;
+  readonly shown: ReactNode;
+  readonly onWrite: WriteNote;
+  readonly busy: boolean;
+}) {
   const { t } = useTranslation();
   const [anchor, setAnchor] = useState<Element>();
   const write = (next: number) => {
@@ -208,14 +251,13 @@ function HandWrittenTally({
     });
   };
   return (
-    <li>
-      {text}
+    <>
       <button
         type="button"
         aria-label={t('header.counterValue', { name: text, value: count })}
         onClick={(event) => setAnchor(event.currentTarget)}
       >
-        {count}
+        {shown}
       </button>
       {anchor && (
         <CounterBubble
@@ -236,7 +278,7 @@ function HandWrittenTally({
           onClose={() => setAnchor(undefined)}
         />
       )}
-    </li>
+    </>
   );
 }
 
@@ -370,15 +412,24 @@ function ChaosBag({ log }: { readonly log: CampaignLog }) {
   );
 }
 
-/** One of the campaign's own sheets, drawn by its kind. */
+/**
+ * One of the campaign's own sheets, drawn by its kind. With `onWrite` a tally sheet's marks are a
+ * button that opens its − / + bubble (`TallyCount`), as trauma's marks are in the investigators'
+ * columns, since a resolution's count may need correcting (a vengeance point missed at the table);
+ * its number stands beside the marks, so a sheet without marks still shows what to tap.
+ */
 function Sheet({
   sheet,
   log,
   storyKey,
+  onWrite,
+  busy,
 }: {
   readonly sheet: LogSheet;
   readonly log: CampaignLog;
   readonly storyKey: string;
+  readonly onWrite: WriteNote | undefined;
+  readonly busy: boolean;
 }) {
   const { t } = useTranslation();
   const titleId = `campaign-sheet-${sheet.record}`;
@@ -400,7 +451,23 @@ function Sheet({
       return (
         <section data-sheet={sheet.kind} aria-labelledby={titleId}>
           <h2 id={titleId}>{heading}</h2>
-          <Tally count={count} label={t('campaignLog.tally', { text: heading, count })} />
+          {onWrite ? (
+            <TallyCount
+              record={sheet.record}
+              text={heading}
+              count={count}
+              shown={
+                <>
+                  <Tally count={count} label={heading} />
+                  <data value={count}>{count}</data>
+                </>
+              }
+              onWrite={onWrite}
+              busy={busy}
+            />
+          ) : (
+            <Tally count={count} label={t('campaignLog.tally', { text: heading, count })} />
+          )}
         </section>
       );
     }

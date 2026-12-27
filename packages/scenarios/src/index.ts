@@ -406,6 +406,8 @@ export {
 export { doomOfEztliResolutions } from './the_doom_of_eztli/resolutions';
 export { TEMPLE_RUINS, theDoomOfEztli } from './the_doom_of_eztli/scenario';
 export {
+  ICHTACAS_DESTINATION,
+  ICHTACAS_PREY,
   THREADS_OF_FATE_CODES,
   THREADS_OF_FATE_RESOLUTIONS,
   threadsOfFateCardDefs,

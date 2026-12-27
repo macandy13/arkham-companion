@@ -46,7 +46,7 @@ import {
 } from './mapLayout';
 import { usePhone } from '../screens/usePhone';
 import type { ClueSpend } from '../state/gameActions';
-import { TileLevelContext, useTileLevel } from './tile_level';
+import { TILE_LEVEL_WIDTH, TileLevelContext, useTileLevel } from './tile_level';
 import { usePieceDrag } from './usePieceDrag';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
 import { investigatorAt } from '../investigators/dropTarget';
@@ -236,13 +236,22 @@ export interface DraggedMove {
 /** Furthest the players can zoom into a map, as a multiple of the drawing fitted to the area. */
 const MAX_ZOOM = 4;
 
+/**
+ * Largest the fitted drawing grows, in CSS pixels per SVG user unit: a map fills the area it
+ * fits, so a small one on a large screen uses the room instead of keeping its tiles at their
+ * drawn size, but its tiles stop at the first width of the near level, the first that shows the
+ * card's text (1.5, a tile 360 px wide); the players zoom in further themselves.
+ */
+const MAX_FIT = TILE_LEVEL_WIDTH.nearFrom / TILE.width;
+
 /** A piece being dragged on a map, with the location it is dragged from. */
 type DraggedPiece = TilePiece & { from: InstanceId };
 
 /**
  * One map as a figure: its name, zoom buttons and the SVG drawing, which the players pan with a
  * drag, zoom with the wheel or a pinch, and fit back with "Fit map". The drawing starts fitted to
- * the map area, and zooming out never goes below that, so the whole map is always one tap away.
+ * the map area, as large as it fits up to `MAX_FIT`, and zooming out never goes below that, so the
+ * whole map is always one tap away.
  * Pieces are dragged to play what the players do on the table:
  * - The pawn of the investigator whose turn it is, dropped on a connected location, takes the move
  *   action there (`GameActions.move`), which the engine counts off and refuses when too few
@@ -506,12 +515,12 @@ function MapDrawing({
         <ZoomControls />
         {phone && hasLanes && <FollowLane lane={follow && laneId(follow)} />}
         <TransformComponent>
-          {/* One user unit is one CSS pixel at most, so a small map keeps its tiles card-sized. */}
+          {/* The stylesheet shrinks it to the area, so these are only the largest the fit grows. */}
           <svg
             ref={svg}
             viewBox={viewBoxOf(drawing)}
-            width={drawing.width}
-            height={drawing.height}
+            width={drawing.width * MAX_FIT}
+            height={drawing.height * MAX_FIT}
             data-level={level}
           >
             <TileLevelContext value={level}>

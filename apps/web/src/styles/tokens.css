@@ -807,6 +807,8 @@
   /* Once it holds cards, a header pile fans its top cards this tall, with its count on a disc. */
   --layout-pile-height: 3.5rem;
   --pile-count-size: 1.5rem;
+  /* The victory display's vengeance disc (The Forgotten Age), apart from its green victory disc. */
+  --pile-vengeance-color: var(--color-card-agenda);
   /* A fanned pile reaches this far over its card's lower corner (negative: a margin that tucks it). */
   --pile-fan-tuck: -1.25rem;
   /* The turns of a fanned pile's top three cards, top card first. */

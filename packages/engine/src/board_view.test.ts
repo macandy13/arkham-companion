@@ -1735,6 +1735,47 @@ describe('victoryPoints', () => {
   });
 });
 
+describe('vengeancePoints', () => {
+  it('counts the vengeance of the victory display and of a cleared ruin still in play', () => {
+    const { context, state } = newGame()
+      .withLocation(instanceId('cleared_ruins'), blankLocation('cleared_ruins', { vengeance: 1 }), {
+        revealed: true,
+        clues: 0,
+      })
+      .withCard(instanceId('pit_viper'), blankEnemy('pit_viper', { vengeance: 1 }), {
+        kind: 'victoryDisplay',
+      })
+      .withCard(instanceId('serpent'), blankEnemy('serpent', { vengeance: 2 }), {
+        kind: 'victoryDisplay',
+      })
+      .start();
+
+    expect(boardView(context, state).vengeancePoints).toBe(4);
+  });
+});
+
+describe('the cleared locations’ vengeance', () => {
+  it('names the printed vengeance of a cleared ruin, which joins the display at the end', () => {
+    const { context, state } = newGame()
+      .withLocation(instanceId('cleared_ruins'), blankLocation('cleared_ruins', { vengeance: 1 }), {
+        revealed: true,
+        clues: 0,
+      })
+      .start();
+
+    expect(boardView(context, state).encounter.clearedLocations).toEqual([
+      {
+        id: 'cleared_ruins',
+        code: 'cleared_ruins',
+        name: 'cleared_ruins',
+        type: 'location',
+        traits: [],
+        vengeance: 1,
+      },
+    ]);
+  });
+});
+
 describe('the encounter card being resolved', () => {
   /** Alice in the study; the deck holds a perilous treachery that tests her willpower, then another card. */
   const aliceDraws = () =>

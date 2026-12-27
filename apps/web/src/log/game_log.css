@@ -1,19 +1,27 @@
 /*
  * The game log (GameLogDialog), a page of its own on the card shell: as tall as the screen allows
  * at the wide dialog width, the title fixed at its top and the rounds and phases scrolling under
- * it. On a phone held upright it fills the whole screen rather than rising as a sheet.
+ * it. On a phone held upright it fills the whole screen rather than rising as a sheet. The play
+ * screen (#board) and the campaign log (#campaign-log), which reads its games' logs, share it.
  */
-#board dialog[data-dialog='log'] {
+:is(#board, #campaign-log) dialog[data-dialog='log'] {
   --dialog-width: var(--dialog-width-wide);
 }
 
-#board dialog[data-dialog='log'] > article {
+/*
+ * A column, so the steps take the height left under the title and scroll there. The play screen's
+ * dialogs get it from game.css; the campaign log has no such rule, so the page says it here.
+ */
+:is(#board, #campaign-log) dialog[data-dialog='log'] > article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   block-size: calc(100dvh - var(--space-4));
   overflow: hidden;
 }
 
 /* How much the players rely on the helpers: a labelled choice between the title and the steps. */
-#board dialog[data-dialog='log'] > article > label {
+:is(#board, #campaign-log) dialog[data-dialog='log'] > article > label {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -22,13 +30,13 @@
 }
 
 /* The sections scroll on their own, under the title. */
-#board dialog[data-dialog='log'] > article > ol {
+:is(#board, #campaign-log) dialog[data-dialog='log'] > article > ol {
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;
 }
 
-#board dialog[data-dialog='log'] :is(ol, ul) {
+:is(#board, #campaign-log) dialog[data-dialog='log'] :is(ol, ul) {
   display: grid;
   margin: 0;
   padding: 0;
@@ -36,7 +44,7 @@
 }
 
 /* Plain list items, not the framed ones `#app > main ul > li` gives the home screen. */
-#board dialog[data-dialog='log'] li {
+:is(#board, #campaign-log) dialog[data-dialog='log'] li {
   display: block;
   padding: 0;
   border: none;
@@ -47,7 +55,7 @@
  * A round and phase heads its steps and stays on top while they scroll under it. Its first step's
  * time and way back sit at the heading line's end, clear of the rule beneath.
  */
-#board dialog[data-dialog='log'] header {
+:is(#board, #campaign-log) dialog[data-dialog='log'] header {
   position: sticky;
   top: 0;
   padding-block: var(--space-1) var(--space-2);
@@ -55,25 +63,25 @@
   background: var(--color-background);
 }
 
-#board dialog[data-dialog='log'] h3 {
+:is(#board, #campaign-log) dialog[data-dialog='log'] h3 {
   margin: 0;
   color: var(--color-text);
   font-size: var(--font-size-body);
 }
 
 /* A step: whose turn and when on one line, then its lines, a rule before the next step. */
-#board dialog[data-dialog='log'] header + ol > li {
+:is(#board, #campaign-log) dialog[data-dialog='log'] header + ol > li {
   display: grid;
   gap: var(--space-1);
   padding-block: var(--space-2);
 }
 
-#board dialog[data-dialog='log'] header + ol > li:not(:last-child) {
+:is(#board, #campaign-log) dialog[data-dialog='log'] header + ol > li:not(:last-child) {
   border-block-end: var(--border-width) solid var(--color-border);
 }
 
 /* A step's line and a section's heading line: the text first, the time and way back at the end. */
-#board dialog[data-dialog='log'] :is(header, header + ol > li > p) {
+:is(#board, #campaign-log) dialog[data-dialog='log'] :is(header, header + ol > li > p) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -81,16 +89,16 @@
   font-size: var(--font-size-note);
 }
 
-#board dialog[data-dialog='log'] header + ol > li > p {
+:is(#board, #campaign-log) dialog[data-dialog='log'] header + ol > li > p {
   margin: 0;
 }
 
-#board dialog[data-dialog='log'] header + ol > li > ul {
+:is(#board, #campaign-log) dialog[data-dialog='log'] header + ol > li > ul {
   gap: var(--space-1);
 }
 
 /* The time and going back sit at the line's end, whichever of them comes first. */
-#board
+:is(#board, #campaign-log)
   dialog[data-dialog='log']
   :is(header, header + ol > li > p)
   > :is(time, button:not(time ~ button)) {
@@ -98,7 +106,7 @@
 }
 
 /* Going back is a small button on its step's or its section's heading line, so it takes no row and the lines stay what the eye reads. */
-#board dialog[data-dialog='log'] :is(header, header + ol > li > p) > button {
+:is(#board, #campaign-log) dialog[data-dialog='log'] :is(header, header + ol > li > p) > button {
   min-height: var(--button-compact);
   font-size: var(--font-size-note);
 }
@@ -107,7 +115,7 @@
  * The players' note under the steps: the shared ruled line to write on (base.css), with Write at
  * its end.
  */
-#board dialog[data-dialog='log'] > article > form {
+:is(#board, #campaign-log) dialog[data-dialog='log'] > article > form {
   display: flex;
   gap: var(--space-2);
   align-items: center;
@@ -115,12 +123,12 @@
   border-block-start: var(--border-width) solid var(--color-accent);
 }
 
-#board dialog[data-dialog='log'] > article > form > input {
+:is(#board, #campaign-log) dialog[data-dialog='log'] > article > form > input {
   flex: 1;
   min-width: 0;
 }
 
-#board dialog[data-dialog='log'] > article > form > button {
+:is(#board, #campaign-log) dialog[data-dialog='log'] > article > form > button {
   min-height: var(--button-compact);
 }
 
@@ -130,13 +138,13 @@
  * the shell's sheet rules (card_dialog.css).
  */
 @media (orientation: portrait) and (max-width: 40rem) {
-  #board dialog[data-shell][data-dialog='log'][open] {
+  :is(#board, #campaign-log) dialog[data-shell][data-dialog='log'][open] {
     block-size: 100%;
     max-block-size: none;
     margin: 0;
   }
 
-  #board dialog[data-shell][data-dialog='log'] > article {
+  :is(#board, #campaign-log) dialog[data-shell][data-dialog='log'] > article {
     block-size: 100%;
     max-block-size: none;
     padding-block-start: calc(var(--space-3) + var(--safe-top));
@@ -145,12 +153,12 @@
   }
 
   /* Flush with the steps under it, as the × keeps to the right. */
-  #board dialog[data-shell][data-dialog='log'] > article > hgroup {
+  :is(#board, #campaign-log) dialog[data-shell][data-dialog='log'] > article > hgroup {
     padding-inline-start: 0;
   }
 }
 
 /* Why the game did a line by itself reads quieter than what it did. */
-#board dialog[data-dialog='log'] li > span {
+:is(#board, #campaign-log) dialog[data-dialog='log'] li > span {
   color: var(--color-text-muted);
 }
