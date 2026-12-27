@@ -719,10 +719,28 @@ function startedWithActs(
   throw new Error(`no seed from 1 to 8 builds act decks with ${acts.join(', ')}`);
 }
 
-/** Advances act deck `number` (1, the first, when left out) `times` times. */
+/**
+ * Advances act deck `number` (1, the first, when left out) `times` times. A back that has the
+ * investigators draw encounter cards (The Cave of Darkness, Strange Relics) may leave their
+ * revelations asking something: each is answered with its first option, as these tests are about
+ * the acts, not the cards drawn (the draws have tests of their own).
+ */
 function advanceActs(game: GameState, times: number, number?: 2 | 3): GameState {
   const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-  return stateAfter(ctx, game, ...Array.from({ length: times }, () => advance));
+  return Array.from({ length: times }).reduce<GameState>(
+    (advanced) => withDrawsAnswered(stateAfter(ctx, advanced, advance)),
+    game,
+  );
+}
+
+/** `game` with each pending decision answered with its first option, until none is left. */
+function withDrawsAnswered(game: GameState): GameState {
+  const asked = game.pending[0];
+  const option = asked?.options[0];
+  if (asked === undefined || option === undefined) return game;
+  return withDrawsAnswered(
+    stateAfter(ctx, game, { type: 'ResolveDecision', decisionId: asked.id, optionId: option.id }),
+  );
 }
 
 describe('Threads of Fate act 2 reverse sides', () => {
@@ -1082,6 +1100,104 @@ describe("Threads of Fate: Strange Occurrences, clearing Ichtaca's destinations"
   });
 });
 
+describe('Threads of Fate act 2 backs drawing and searching the encounter deck', () => {
+  const huntingShadow = instanceId('01135#1');
+  const cultist = instanceId(`${FORGOTTEN_AGE_CODES.brotherhoodCultist}#1`);
+  /** `cards` moved onto the top of the encounter deck, the first on top. */
+  const onTopOfTheDeck = (game: GameState, ...cards: InstanceId[]) =>
+    stateAfter(
+      ctx,
+      game,
+      ...cards.map(
+        (cardId, index) =>
+          ({ type: 'MoveCard', cardId, to: { kind: 'encounterDeck' }, index }) as const,
+      ),
+    );
+
+  it.each<{ act: string; code: CardCode; choices: Omit<Parameters<typeof started>[0], 'seed'> }>([
+    {
+      act: 'The Cave of Darkness (tunnels)',
+      code: codes.theCaveOfDarknessTunnels,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.letHerGo' },
+    },
+    {
+      act: 'Strange Relics (destinations)',
+      code: codes.strangeRelicsDestinations,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+    },
+  ])(
+    'has Roland discard the Brotherhood Cultist on top and Daisy draw the Hunting Shadow under it, its revelation hers to resolve, as $act advances',
+    ({ code, choices }) => {
+      const game = advanceActs(startedWithActs([code], choices), 1, 3);
+
+      const advanced = stateAfter(ctx, onTopOfTheDeck(game, cultist, huntingShadow), {
+        type: 'Advance',
+        deck: 'act',
+        number: 3,
+      });
+
+      expect(advanced.cards[cultist]?.zone).toEqual({ kind: 'encounterDiscard' });
+      expect(advanced.pending).toMatchObject([
+        { id: 'revelation:01135#1', decider: { investigatorId: daisy } },
+      ]);
+    },
+  );
+
+  it.each<{ decks: string; otherDecks: (game: GameState) => GameState; prey: number }>([
+    { decks: 'all 3 act decks', otherDecks: (game) => game, prey: 1 },
+    { decks: '2 act decks', otherDecks: (game) => completeDeck(game), prey: 2 },
+  ])(
+    "spawns $prey Cultist enemies in the Black Cave as Ichtaca's prey as The Cave of Darkness (prey) advances with $decks in play",
+    ({ otherDecks, prey }) => {
+      const game = otherDecks(
+        advanceActs(
+          startedWithActs([codes.theCaveOfDarknessPrey], {
+            ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+          }),
+          1,
+          3,
+        ),
+      );
+
+      const advanced = advanceActs(game, 1, 3);
+
+      const preyInTheCave = Object.values(advanced.cards).filter(
+        (card) =>
+          card.flags[ICHTACAS_PREY] === true &&
+          card.zone.kind === 'atLocation' &&
+          card.zone.locationId === instanceId(`${codes.blackCave}#1`),
+      );
+      expect(preyInTheCave).toHaveLength(prey);
+    },
+  );
+
+  it.each<{ decks: string; otherDecks: (game: GameState) => GameState; acolytes: number }>([
+    { decks: 'all 3 act decks', otherDecks: (game) => game, acolytes: 0 },
+    { decks: '2 act decks', otherDecks: (game) => completeDeck(game, 3), acolytes: 1 },
+  ])(
+    "spawns $acolytes Acolyte in the Curiositie Shoppe for Roland and Daisy as Harlan's Curse (safekeeping) advances with $decks in play",
+    ({ otherDecks, acolytes }) => {
+      const game = otherDecks(
+        advanceActs(
+          startedWithActs([codes.harlansCurseSafekeeping], {
+            records: { [story.gaveRelicToHarlan]: yes },
+          }),
+          1,
+        ),
+      );
+
+      const advanced = advanceActs(game, 1);
+
+      expect(
+        codesIn(advanced, {
+          kind: 'atLocation',
+          locationId: instanceId(`${codes.curiositieShoppe}#1`),
+        }).filter((code) => code === arkham.acolyte),
+      ).toHaveLength(acolytes);
+    },
+  );
+});
+
 describe('Threads of Fate act 2 spawns farthest from all investigators', () => {
   const cultist = FORGOTTEN_AGE_CODES.brotherhoodCultist;
   const nightgaunt = cardCode('01172');
@@ -1223,8 +1339,7 @@ describe('Threads of Fate act 2 spawns farthest from all investigators', () => {
 
 /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
 function completeDeck(game: GameState, number?: 2 | 3): GameState {
-  const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-  return stateAfter(ctx, game, advance, advance, advance);
+  return advanceActs(game, 3, number);
 }
 
 describe('Threads of Fate agendas with fewer act decks', () => {
