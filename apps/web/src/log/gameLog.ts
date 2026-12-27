@@ -200,7 +200,7 @@ function causeOf(t: TFunction, names: Names, cause: ChangeCause): string | undef
 /**
  * Events the screen already tells another way: where the game is (the phase tracker, the turn
  * controls), the encounter cards drawn (`DrawnCardLines`) and what the players do with their own
- * cards (`TableTasksDialog`).
+ * cards (`TableTaskGroups`), each on its own page of the step's dialog (`StepPages`).
  */
 const TOLD_ELSEWHERE: ReadonlySet<EventType> = new Set<EventType>([
   'PhaseChanged',
@@ -450,6 +450,8 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     }
     case 'CampaignStoryRecorded':
       return storyLine(t, event.key, event.value);
+    case 'NoteWritten':
+      return t('log.note', { text: event.text });
     case 'RevelationResolved':
       // Resolving is the usual answer, which the revelation's own effects already show.
       if (!event.cancelled) return undefined;

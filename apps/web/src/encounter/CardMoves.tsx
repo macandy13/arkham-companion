@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, CardPlaceView, EncounterCardView } from '@arkham/engine';
 import { usePlay } from '../screens/PlayContext';
-import { cardDestinations } from '../screens/cardDestinations';
+import { useTableProfile } from '../catalog/table_profile';
+import { cardDestinations, splitByProfile } from '../screens/cardDestinations';
 import { useDestinationName, useMoveTo } from '../screens/MoveToAction';
 
 /** Where an enemy already is on the map, so it spawns no more. */
@@ -16,7 +18,8 @@ const ON_MAP: ReadonlySet<CardPlaceView['kind']> = new Set(['atLocation', 'engag
  * location where the engine spawns and engages the enemy by the rules, the free place where the
  * location goes, or the location the treachery is attached to. The notice lists them open under
  * the card's line; a pile's chosen card shows them as an action row instead (`PileCardActions`).
- * Nothing is tapped while a step is queued (`usePlay().busy`).
+ * Nothing is tapped while a step is queued (`usePlay().busy`). Beneath and next to the act or agenda
+ * wait behind a last More places button unless the scenario's cards use them (`splitByProfile`).
  */
 export function CardMoves({
   board,
@@ -33,6 +36,8 @@ export function CardMoves({
   const nameOf = useDestinationName(board, face);
   const moveTo = useMoveTo(face);
   const putting = putsIntoPlay(board, card);
+  const [showsMore, setShowsMore] = useState(false);
+  const { listed, more } = splitByProfile(cardDestinations(board, face), useTableProfile().moves);
   return (
     <menu aria-label={t('encounter.move.label', { card: card.name })}>
       {putting && (
@@ -42,7 +47,7 @@ export function CardMoves({
           </button>
         </li>
       )}
-      {cardDestinations(board, face).map((destination) => (
+      {(showsMore ? [...listed, ...more] : listed).map((destination) => (
         <li key={JSON.stringify(destination)}>
           <button
             type="button"
@@ -55,6 +60,13 @@ export function CardMoves({
           </button>
         </li>
       ))}
+      {more.length > 0 && !showsMore && (
+        <li>
+          <button type="button" data-more disabled={busy} onClick={() => setShowsMore(true)}>
+            {t('moveTo.more')}
+          </button>
+        </li>
+      )}
     </menu>
   );
 }

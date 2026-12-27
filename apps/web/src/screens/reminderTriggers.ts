@@ -11,83 +11,106 @@ import type { BoardView, ReminderHolder, ReminderTrigger } from '@arkham/engine'
 export type HolderKind =
   'investigator' | 'threatArea' | 'enemy' | 'location' | 'agenda' | 'act' | 'table' | 'other';
 
-/** The moments one kind of holder offers: one tap each in the When row, the rest behind ⋯. */
-interface KindMoments {
-  readonly pills: readonly ReminderTrigger[];
-  readonly more: readonly ReminderTrigger[];
-}
-
 const MYTHOS_ENDS: ReminderTrigger = { on: 'phaseEnds', phase: 'mythos' };
 const INVESTIGATION_ENDS: ReminderTrigger = { on: 'phaseEnds', phase: 'investigation' };
 const ENEMY_PHASE_ENDS: ReminderTrigger = { on: 'phaseEnds', phase: 'enemy' };
 
 /**
- * The moments each kind of holder hears, the four most printed first (the timing census over the
+ * The moments each kind of holder hears, the most printed first (the timing census over the
  * encounter cards: the end of the turn and the round for a curse in a threat area, an attack and a
- * defeat for an enemy, entering and investigating for a location), the rest behind ⋯. Only
- * moments the holder hears: a curse in a threat area hears no other card's test, so it offers none.
+ * defeat for an enemy, entering and investigating for a location). Only moments the holder hears:
+ * a curse in a threat area hears no other card's test, so it offers none.
  */
-const MOMENTS: Readonly<Record<HolderKind, KindMoments>> = {
-  investigator: {
-    pills: [{ on: 'turnEnds' }, { on: 'roundEnds' }, { on: 'turnBegins' }, ENEMY_PHASE_ENDS],
-    more: [MYTHOS_ENDS, INVESTIGATION_ENDS, { on: 'entered' }, { on: 'explored' }],
-  },
-  threatArea: {
-    pills: [{ on: 'turnEnds' }, { on: 'roundEnds' }, { on: 'turnBegins' }, ENEMY_PHASE_ENDS],
-    more: [MYTHOS_ENDS, INVESTIGATION_ENDS, { on: 'explored' }],
-  },
-  enemy: {
-    pills: [{ on: 'attacked' }, { on: 'defeated' }, { on: 'engaged' }, ENEMY_PHASE_ENDS],
-    more: [
-      { on: 'evaded' },
-      { on: 'tested', action: 'fight', outcome: 'pass' },
-      { on: 'tested', action: 'fight', outcome: 'fail' },
-      { on: 'tested', action: 'evade', outcome: 'pass' },
-      { on: 'tested', action: 'evade', outcome: 'fail' },
-      { on: 'roundEnds' },
-      MYTHOS_ENDS,
-      INVESTIGATION_ENDS,
-    ],
-  },
-  location: {
-    pills: [
-      { on: 'entered' },
-      { on: 'tested', action: 'investigate', outcome: 'fail' },
-      { on: 'turnEnds' },
-      { on: 'roundEnds' },
-    ],
-    more: [
-      { on: 'tested', action: 'investigate', outcome: 'pass' },
-      { on: 'cluesDiscovered' },
-      { on: 'succeeded' },
-      MYTHOS_ENDS,
-      INVESTIGATION_ENDS,
-      ENEMY_PHASE_ENDS,
-      { on: 'explored' },
-    ],
-  },
-  agenda: {
-    pills: [
-      { on: 'roundEnds' },
-      { on: 'tokensPlaced', token: 'doom' },
-      { on: 'advanced' },
-      MYTHOS_ENDS,
-    ],
-    more: [INVESTIGATION_ENDS, ENEMY_PHASE_ENDS, { on: 'explored' }],
-  },
-  act: {
-    pills: [{ on: 'roundEnds' }, { on: 'advanced' }, MYTHOS_ENDS, INVESTIGATION_ENDS],
-    more: [ENEMY_PHASE_ENDS, { on: 'explored' }],
-  },
-  table: {
-    pills: [{ on: 'roundEnds' }, { on: 'turnEnds' }, { on: 'turnBegins' }, ENEMY_PHASE_ENDS],
-    more: [MYTHOS_ENDS, INVESTIGATION_ENDS, { on: 'explored' }],
-  },
-  other: {
-    pills: [{ on: 'roundEnds' }, MYTHOS_ENDS, INVESTIGATION_ENDS, ENEMY_PHASE_ENDS],
-    more: [{ on: 'explored' }],
-  },
+const MOMENTS: Readonly<Record<HolderKind, readonly ReminderTrigger[]>> = {
+  investigator: [
+    { on: 'turnEnds' },
+    { on: 'roundEnds' },
+    { on: 'turnBegins' },
+    ENEMY_PHASE_ENDS,
+    MYTHOS_ENDS,
+    INVESTIGATION_ENDS,
+    { on: 'entered' },
+    { on: 'explored' },
+  ],
+  threatArea: [
+    { on: 'turnEnds' },
+    { on: 'roundEnds' },
+    { on: 'turnBegins' },
+    ENEMY_PHASE_ENDS,
+    MYTHOS_ENDS,
+    INVESTIGATION_ENDS,
+    { on: 'explored' },
+  ],
+  enemy: [
+    { on: 'attacked' },
+    { on: 'defeated' },
+    { on: 'engaged' },
+    ENEMY_PHASE_ENDS,
+    { on: 'evaded' },
+    { on: 'tested', action: 'fight', outcome: 'pass' },
+    { on: 'tested', action: 'fight', outcome: 'fail' },
+    { on: 'tested', action: 'evade', outcome: 'pass' },
+    { on: 'tested', action: 'evade', outcome: 'fail' },
+    { on: 'roundEnds' },
+    MYTHOS_ENDS,
+    INVESTIGATION_ENDS,
+  ],
+  location: [
+    { on: 'entered' },
+    { on: 'tested', action: 'investigate', outcome: 'fail' },
+    { on: 'turnEnds' },
+    { on: 'roundEnds' },
+    { on: 'tested', action: 'investigate', outcome: 'pass' },
+    { on: 'cluesDiscovered' },
+    { on: 'succeeded' },
+    MYTHOS_ENDS,
+    INVESTIGATION_ENDS,
+    ENEMY_PHASE_ENDS,
+    { on: 'explored' },
+  ],
+  agenda: [
+    { on: 'roundEnds' },
+    { on: 'tokensPlaced', token: 'doom' },
+    { on: 'advanced' },
+    MYTHOS_ENDS,
+    INVESTIGATION_ENDS,
+    ENEMY_PHASE_ENDS,
+    { on: 'explored' },
+  ],
+  act: [
+    { on: 'roundEnds' },
+    { on: 'advanced' },
+    MYTHOS_ENDS,
+    INVESTIGATION_ENDS,
+    ENEMY_PHASE_ENDS,
+    { on: 'explored' },
+  ],
+  table: [
+    { on: 'roundEnds' },
+    { on: 'turnEnds' },
+    { on: 'turnBegins' },
+    ENEMY_PHASE_ENDS,
+    MYTHOS_ENDS,
+    INVESTIGATION_ENDS,
+    { on: 'explored' },
+  ],
+  other: [
+    { on: 'roundEnds' },
+    MYTHOS_ENDS,
+    INVESTIGATION_ENDS,
+    ENEMY_PHASE_ENDS,
+    { on: 'explored' },
+  ],
 };
+
+/** How many moments the When row offers as one tap each. */
+const PILLS = 3;
+
+/** The moments a Remind dialog offers: one tap each in the When row, the rest in its ⋯ menu. */
+export interface OfferedMoments {
+  readonly pills: readonly ReminderTrigger[];
+  readonly more: readonly ReminderTrigger[];
+}
 
 /**
  * The kind of holder `holder` is: the table, an investigator, or a card by its place and type (a
@@ -111,9 +134,18 @@ export function holderKind(board: BoardView, holder: ReminderHolder): HolderKind
   }
 }
 
-/** The moments a holder of `kind` offers, as one-tap pills and the rest behind ⋯. */
-export function momentsOf(kind: HolderKind): KindMoments {
-  return MOMENTS[kind];
+/**
+ * The moments a holder of `kind` offers when its card's words name `named` (`reminderTriggerOf`
+ * over its lines): only those the holder hears, as the card says when it acts, three as one tap each; a card
+ * whose words name none (or the table, an investigator) gets the kind's three most printed and
+ * every other one it hears in the ⋯ menu.
+ */
+export function offeredMoments(kind: HolderKind, named: readonly CardTrigger[]): OfferedMoments {
+  const heard = MOMENTS[kind].filter((moment) =>
+    named.some((trigger) => triggerKey(asReminderTrigger(trigger)) === triggerKey(moment)),
+  );
+  if (heard.length > 0) return { pills: heard.slice(0, PILLS), more: heard.slice(PILLS) };
+  return { pills: MOMENTS[kind].slice(0, PILLS), more: MOMENTS[kind].slice(PILLS) };
 }
 
 /**
@@ -149,7 +181,6 @@ export function startingTrigger(
   read: CardTrigger | undefined,
 ): ReminderTrigger | undefined {
   if (read === undefined) return undefined;
-  const { pills, more } = momentsOf(kind);
   const key = triggerKey(asReminderTrigger(read));
-  return [...pills, ...more].find((offered) => triggerKey(offered) === key);
+  return MOMENTS[kind].find((offered) => triggerKey(offered) === key);
 }

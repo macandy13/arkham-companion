@@ -3,7 +3,7 @@ import { houseOpenedExport, resumeImportedGame } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 
 // Journey: run the game clock from the header and the status row – read the agenda's doom and the
-// act's clues, correct the doom in the agenda's token bubble, move on a phase, see why a step is refused, go back to a step from the game log and take a step back,
+// act's clues, correct the doom in the agenda's token bubble, move on a phase, see why a step is refused, write a note in the game log, go back to a step from the game log and take a step back,
 // then back the game up from the menu.
 test('play the phases from the header', async ({ page }) => {
   await test.step('Start a quick game', async () => {
@@ -48,6 +48,18 @@ test('play the phases from the header', async ({ page }) => {
   await test.step('Dismiss the reason', async () => {
     await page.getByRole('button', { name: 'OK', exact: true }).click();
     await expect(page.getByRole('alert')).toBeHidden();
+  });
+
+  await test.step('Write a note of the table into the game log', async () => {
+    await page.getByRole('button', { name: 'Game log' }).click();
+    const log = page.getByRole('dialog', { name: 'Game log' });
+    await log
+      .getByRole('textbox', { name: 'Write a note in the game log' })
+      .fill('Roland found the relic');
+    await log.getByRole('button', { name: 'Write' }).click();
+    await expect(log.getByText('Note: Roland found the relic')).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(log).toBeHidden();
   });
 
   await test.step('Read the game log and go back to right after the doom correction', async () => {
@@ -121,33 +133,32 @@ test(
       }
     });
 
-    await test.step('The upkeep asks Roland Banks to draw 1 card at the table, done', async () => {
+    await test.step('The upkeep tells it gave Roland Banks 1 resource, then asks him to draw 1 card', async () => {
+      const changes = page.getByRole('dialog', { name: 'What the game did' });
+      await expect(
+        changes.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
+      ).toBeChecked();
+      await expect(changes).toContainText('Not right? Undo, or adjust it by hand.');
+      await changes.getByRole('button', { name: 'Continue' }).click();
       const atTheTable = page.getByRole('dialog', { name: 'At the table' });
       await expect(atTheTable).toContainText('Draw 1 card');
       await atTheTable.getByRole('button', { name: 'Done' }).click();
-    });
-
-    await test.step('It gave him 1 resource, and its notice goes on OK', async () => {
-      const changes = page.getByRole('status', { name: 'What the game did' });
-      await expect(changes.getByRole('listitem')).toHaveText([
-        'Roland Banks gains 1 resource (upkeep phase)',
-      ]);
-      await expect(changes).toContainText('Not right? Undo, or adjust it by hand.');
-      await changes.getByRole('button', { name: 'OK' }).click();
-      await expect(changes).toBeHidden();
+      await expect(atTheTable).toBeHidden();
     });
 
     await test.step('Start round 2: its mythos phase draws Dissonant Voices for Roland Banks, who resolves it', async () => {
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(page.getByRole('heading', { name: 'Round 2' })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Mythos');
-      await expect(
-        page.getByRole('status', { name: 'What the game did' }).getByRole('listitem'),
-      ).toHaveText("1 doom on What's Going On?! (mythos phase)");
       await page
         .getByRole('dialog', { name: 'Revelation of Dissonant Voices' })
         .getByRole('button', { name: 'Resolve' })
         .click();
+      const changes = page.getByRole('dialog', { name: 'What the game did' });
+      await expect(
+        changes.getByRole('checkbox', { name: /1 doom on What's Going On\?! \(mythos phase\)/ }),
+      ).toBeChecked();
+      await changes.getByRole('button', { name: 'Done' }).click();
       await expect(
         page
           .getByRole('region', { name: 'Roland Banks' })
@@ -175,6 +186,10 @@ test(
     });
 
     await test.step('Round 3 begins once the upkeep is done at the table', async () => {
+      await page
+        .getByRole('dialog', { name: 'What the game did' })
+        .getByRole('button', { name: 'Continue' })
+        .click();
       await page
         .getByRole('dialog', { name: 'At the table' })
         .getByRole('button', { name: 'Done' })

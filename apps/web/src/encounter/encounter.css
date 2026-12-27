@@ -1,20 +1,37 @@
 /*
- * The encounter dialog (EncounterDialog), a page of the card shell without a card: the deck's count
- * and a draw button per investigator, or a pile's cards as a row with the chosen card's moves
- * under it. The page of a pile with cards is as wide as the screen allows, up to
- * `--encounter-dialog-width`, so its cards show large; the shell keeps it a sheet on a phone.
+ * The encounter dialog (EncounterDialog), a page of the card shell without a card: a deck's page
+ * with its Draw, Search and Discard pile tabs (the deck's count and a draw button per investigator,
+ * or its cards as a row), or a pile's cards as a row, each row with the chosen card's moves under
+ * it. A deck's page and the page of a pile with cards are as wide as the screen allows, up to
+ * `--encounter-dialog-width`, so the cards show large and the page keeps its width from tab to tab;
+ * the shell keeps it a sheet on a phone. A tab's content takes the rules of the page's own, so the
+ * rules name both parents.
  */
-#board dialog[data-dialog='encounter']:has(> article > div[data-strip]) {
+#board dialog[data-dialog='encounter']:has(> article > :is(div[data-strip], [role='tablist'])) {
   --dialog-width: var(--encounter-dialog-width);
 }
 
-#board dialog[data-dialog='encounter'] > article > p {
+#board dialog[data-dialog='encounter'] > article > [role='tabpanel'] {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+}
+
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > p {
   margin: 0;
   color: var(--color-text-muted);
 }
 
 /* The draw buttons, one per investigator, wrapping when there are many. */
-#board dialog[data-dialog='encounter'] > article > footer {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > footer {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -25,13 +42,23 @@
  * words (one per action it costs), as the action row marks its buttons; a free one the
  * free-ability symbol. The card-effect Explore beside it carries none.
  */
-#board dialog[data-dialog='encounter'] > article > footer > button[data-cost] {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > footer
+  > button[data-cost] {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-#board dialog[data-dialog='encounter'] > article > footer > button[data-cost]::before {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > footer
+  > button[data-cost]::before {
   content: '';
   flex: none;
   inline-size: var(--action-mark-size);
@@ -40,21 +67,41 @@
   mask: url('../symbols/action.svg') center / contain no-repeat;
 }
 
-#board dialog[data-dialog='encounter'] > article > footer > button[data-cost='free']::before {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > footer
+  > button[data-cost='free']::before {
   mask-image: url('../symbols/free.svg');
 }
 
-#board dialog[data-dialog='encounter'] > article > footer > button[data-actions]::before {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > footer
+  > button[data-actions]::before {
   mask-position: left center;
   mask-size: var(--action-mark-size) var(--action-mark-size);
   mask-repeat: repeat-x;
 }
 
-#board dialog[data-dialog='encounter'] > article > footer > button[data-actions='2']::before {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > footer
+  > button[data-actions='2']::before {
   inline-size: calc(var(--action-mark-size) * 2);
 }
 
-#board dialog[data-dialog='encounter'] > article > footer > button[data-actions='3']::before {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > footer
+  > button[data-actions='3']::before {
   inline-size: calc(var(--action-mark-size) * 3);
 }
 
@@ -65,14 +112,23 @@
  * `--encounter-strip-card-max-width` each. The chosen card is ringed in the accent colour; its
  * name and moves sit under the row.
  */
-#board dialog[data-dialog='encounter'] > article > div {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > div[data-strip] {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
 }
 
-#board dialog[data-dialog='encounter'] > article > div > ul {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > div[data-strip]
+  > ul {
   display: flex;
   flex: 1 1 0;
   gap: var(--space-2);
@@ -96,7 +152,13 @@
   background: none;
 }
 
-#board dialog[data-dialog='encounter'] > article > div > ul > li {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > div[data-strip]
+  > ul
+  > li {
   flex: none;
   inline-size: calc(
     (100% - (var(--encounter-strip-cards-shown) - 1) * var(--space-2)) /
@@ -105,7 +167,14 @@
   scroll-snap-align: start;
 }
 
-#board dialog[data-dialog='encounter'] > article > div > ul > li > button {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > div[data-strip]
+  > ul
+  > li
+  > button {
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
@@ -119,22 +188,38 @@
   overflow: hidden;
 }
 
-#board dialog[data-dialog='encounter'] > article > div > ul > li > button[aria-pressed='true'] {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > div[data-strip]
+  > ul
+  > li
+  > button[aria-pressed='true'] {
   outline: var(--focus-ring-width) solid var(--color-accent);
   outline-offset: var(--border-width);
 }
 
-#board dialog[data-dialog='encounter'] > article > div > ul > li > button > img {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > div[data-strip]
+  > ul
+  > li
+  > button
+  > img {
   display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
 }
 
-#board
-  dialog[data-dialog='encounter']
-  > article
-  > div
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > div[data-strip]
   > ul
   > li:not([data-picture])
   > button
@@ -143,11 +228,20 @@
 }
 
 /* The chosen card: its name with its victory points, then where the players can put it. */
-#board dialog[data-dialog='encounter'] > article > section {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > section {
   display: block;
 }
 
-#board dialog[data-dialog='encounter'] > article > section > h3 {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > section
+  > h3 {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
@@ -155,7 +249,13 @@
   font-size: var(--font-size-body);
 }
 
-#board dialog[data-dialog='encounter'] > article > section > h3 > data {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > section
+  > h3
+  > data {
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
@@ -164,25 +264,46 @@
  * The victory display's locations without clues, which join it at the scenario's end: a note, then
  * one line per location, its victory points muted after its name like the chosen card's.
  */
-#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] > p {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > section[data-part='cleared']
+  > p {
   margin: 0 0 var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
 
-#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] > ul {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > section[data-part='cleared']
+  > ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] li {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > section[data-part='cleared']
+  li {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
 }
 
-#board dialog[data-dialog='encounter'] > article > section[data-part='cleared'] li > data {
+:is(
+    #board dialog[data-dialog='encounter'] > article,
+    #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
+  )
+  > section[data-part='cleared']
+  li
+  > data {
   color: var(--color-text-muted);
   font-size: var(--font-size-note);
 }
@@ -233,11 +354,17 @@
 }
 
 /* The places a drawn card can be put (CardMoves): a wrapping row of buttons under its line. */
-#board #notices menu {
+#board dialog[data-dialog='step'] menu {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
   margin: var(--space-1) 0 0;
   padding: 0;
   list-style: none;
+}
+
+/* The button that shows the rarer places in the row (CardMoves), set apart as a hint. */
+#board #notices menu button[data-more] {
+  color: var(--color-text-muted);
+  font-style: italic;
 }

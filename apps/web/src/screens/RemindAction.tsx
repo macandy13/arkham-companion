@@ -20,8 +20,9 @@ import { ModalDialog } from './ModalDialog';
 import { TurnedPage, usePageTurner } from './TurnedPage';
 import {
   holderKind,
-  momentsOf,
+  offeredMoments,
   startingTrigger,
+  type OfferedMoments,
   triggerKey,
   type HolderKind,
 } from './reminderTriggers';
@@ -181,7 +182,7 @@ interface RemindFormProps {
   /** The name of the card reminded of, as its text names itself ("After Gaunt Stalker attacks"). */
   cardName?: string;
   duringTurn: boolean;
-  /** What the reminder sits on, which decides the moments it can come back at (`momentsOf`). */
+  /** What the reminder sits on, which decides the moments it can come back at (`offeredMoments`). */
   kind: HolderKind;
   onRemind: Remind;
   onCancel: () => void;
@@ -223,6 +224,10 @@ function RemindForm({
   const [pickedEnd, setPickedEnd] = useState<ReminderEnd>();
   const [pickedWhen, setPickedWhen] = useState<ReminderTrigger | 'none'>();
   const read = startingTrigger(kind, reminderTriggerOf(line ?? words, cardName));
+  const moments = offeredMoments(
+    kind,
+    choices.flatMap(({ text }) => reminderTriggerOf(text, cardName) ?? []),
+  );
   const when = pickedWhen === 'none' ? undefined : (pickedWhen ?? read);
   const ends = pickedEnd ?? (line === undefined ? 'round' : endOfLine(line, duringTurn));
   const own = line === undefined;
@@ -275,7 +280,11 @@ function RemindForm({
           </div>
         </ChoiceRows>
       </section>
-      <WhenRow kind={kind} picked={when} onPick={(trigger) => setPickedWhen(trigger ?? 'none')} />
+      <WhenRow
+        moments={moments}
+        picked={when}
+        onPick={(trigger) => setPickedWhen(trigger ?? 'none')}
+      />
       {when === undefined && (
         <section>
           <h3 id={untilId}>{t('reminders.until')}</h3>
@@ -306,27 +315,28 @@ function RemindForm({
 
 /**
  * The Remind dialog's When row (MF.20): the moment the reminder comes back at, so the game asks
- * about it then (ask again, remove it, discard the card). None, then the four moments its holder
- * hears most often (`momentsOf`) as one tap each, and ⋯ for the rest, which shows them as more
- * pills; a moment picked among the rest stays shown. Only moments the holder hears are offered.
+ * about it then (ask again, remove it, discard the card). None, then the `moments` offered as one
+ * tap each (`offeredMoments`: the ones the card's words name, else the three its holder hears most
+ * often), and at their end a ⋯ menu of the rest when there are any; a moment picked from the menu, or read from
+ * the players' own words, is shown as a pill too.
  */
 function WhenRow({
-  kind,
+  moments,
   picked,
   onPick,
 }: {
-  kind: HolderKind;
+  moments: OfferedMoments;
   picked: ReminderTrigger | undefined;
   onPick: (trigger: ReminderTrigger | undefined) => void;
 }) {
   const { t } = useTranslation();
   const whenId = useId();
-  const [more, setMore] = useState(false);
-  const { pills, more: rest } = momentsOf(kind);
   const pickedKey = picked === undefined ? undefined : triggerKey(picked);
-  const shown = more
-    ? [...pills, ...rest]
-    : [...pills, ...rest.filter((trigger) => triggerKey(trigger) === pickedKey)];
+  const shown =
+    picked === undefined || moments.pills.some((pill) => triggerKey(pill) === pickedKey)
+      ? moments.pills
+      : [...moments.pills, picked];
+  const rest = moments.more.filter((trigger) => triggerKey(trigger) !== pickedKey);
   return (
     <section>
       <h3 id={whenId}>{t('reminders.when')}</h3>
@@ -355,15 +365,23 @@ function WhenRow({
           );
         })}
         {rest.length > 0 && (
-          <label>
-            <input
-              type="checkbox"
-              aria-label={t('reminders.moreMoments')}
-              checked={more}
-              onChange={() => setMore(!more)}
-            />
-            ⋯
-          </label>
+          <select
+            aria-label={t('reminders.moreMoments')}
+            value=""
+            onChange={(event) =>
+              onPick(rest.find((trigger) => triggerKey(trigger) === event.currentTarget.value))
+            }
+          >
+            <option value="">⋯</option>
+            {rest.map((trigger) => {
+              const key = triggerKey(trigger);
+              return (
+                <option key={key} value={key}>
+                  {t(`reminders.moment.${key}`)}
+                </option>
+              );
+            })}
+          </select>
         )}
       </fieldset>
     </section>

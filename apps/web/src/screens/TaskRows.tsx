@@ -35,8 +35,9 @@ type TaskRowsProps = { readonly tasks: readonly TableTask[] } & (
 
 /**
  * The jobs one investigator, or nobody in particular, does at the table (MF.4), as every dialog
- * that leaves something to the players lists them (`TableTasksDialog`, `ByHandPage`): ruled lines
- * like a printed checklist, each with a box to tick off at its start and its icon at its end, under the
+ * that leaves something to the players lists them (`TableTaskGroups`, `ByHandPage`, `StepPages`):
+ * ruled lines like a printed checklist, each with a box to tick off at its start and its icon at its
+ * end, under the
  * investigator's round portrait and name when the dialog names them nowhere else. The boxes are
  * only the players' own list: the game can't check the table, so ticking them answers nothing. A
  * job the app already did comes ticked for good (`TableTask.done`).
