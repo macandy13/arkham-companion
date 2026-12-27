@@ -183,12 +183,25 @@ export interface CardStats {
    * question offers both ways (`attackDecision`), as the app doesn't track hands.
    */
   attackDiscard?: AttackDiscard;
+  /**
+   * Only on retaliate enemies: "can retaliate while exhausted" (Harbinger of Valusia). Its
+   * retaliate attack after a failed fight then comes whether it is ready or not
+   * (`handleEnemyAttacks`); alert still needs it ready.
+   */
+  retaliatesWhileExhausted?: true;
   victory?: number;
   /**
    * Vengeance X (The Forgotten Age): at the end of the scenario, this card in the victory display
    * adds X to Yig's Fury (`addVengeance`, counted like victory points by `vengeancePoints`).
    */
   vengeance?: number;
+  /**
+   * Only on locations with `vengeance`: "While there is an enemy in Underground Ruins, Underground
+   * Ruins is considered to be in the victory display (for the purposes of counting vengeance)".
+   * With an enemy there it counts its vengeance in play (`vengeanceInDisplay`) and at the
+   * scenario's end (`vengeancePoints`), clues or not; its victory points still need it cleared.
+   */
+  vengeanceWhileEnemyHere?: true;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */
@@ -300,6 +313,21 @@ export interface CardStats {
    * it connects nothing.
    */
   connectsAdjacent?: true;
+  /**
+   * "Ignore all location connections. Instead, each location is connected to each location to its
+   * left and right" (The Doom of Eztli's act 2 back, Magic and Science): while the card is in play
+   * and not blank, neither the printed connections nor those the maps declare hold
+   * (`openConnections`), only those other cards make, such as `connectsInRow` on the same card.
+   */
+  ignoresConnections?: true;
+  /**
+   * "Each location is connected to each location to its left and right" (The Doom of Eztli's act 2
+   * back, once the locations lie in a straight line): while the card is in play and not blank,
+   * each location of a map is connected both ways to the nearest one on its left and on its right
+   * in the same layout row (`openConnections`), however far apart the players laid them; our
+   * reading, as the line would change nothing if every location reached every other one.
+   */
+  connectsInRow?: true;
   /**
    * "Treat the attached location as if its printed text box were blank (except for Traits)"
    * (Primordial Gateway), "Treat Lodge Enforcer's location as …" (Lodge Enforcer): while the card is

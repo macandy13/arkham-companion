@@ -31,22 +31,23 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Agenda 1, Something Stirs…; agenda 2, The Temple Warden**
 
 - [ ] Agenda 1 advancing leaves the doom on locations and removes the rest.
-- [ ] Agenda 1's back (the Harbinger spawns at the location with the most doom) and agenda 2's back (everyone who hasn't resigned is defeated) are done by hand.
+- [ ] As agenda 1 advances, the set-aside Harbinger spawns at the location with the most doom (the lead picks on a tie); as agenda 2 advances, everyone who hasn't resigned is defeated.
 
 **Act 1, Into the Ruins; act 2, Magic and Science; act 3, Escape the Ruins**
 
 - [ ] The acts' Explore action explores for the investigator taking it.
-- [ ] Act 1 advancing shuffles the Chamber of Time into the exploration deck. Without chalk, "Move to" puts the act in the victory display: its Vengeance 1 then counts for Yig's Fury.
+- [ ] Act 1 advancing shuffles the Chamber of Time into the exploration deck. The app then asks the lead about chalk: with chalk the act leaves the game, without it goes to the victory display, where its Vengeance 1 counts for Yig's Fury.
 - [ ] The Chamber of Time, put into play, takes the Relic of Ages attached and 1 doom.
-- [ ] Act 2's clues may be spent only in the Chamber of Time; its back (the Relic of Ages to an investigator there, the locations laid out in a line) is done by hand.
+- [ ] Act 2's clues may be spent only in the Chamber of Time; as it advances the lead picks an investigator there, who takes control of the Relic of Ages; laying the locations out in a line is done by hand.
 - [ ] Act 3's objective: once every undefeated investigator has resigned at the Entryway, the game ends.
 
 **Enemies and treacheries**
 
-- [ ] The Harbinger of Valusia takes 1 resource after each successful attack or evasion; at 2 per investigator it is set aside with its damage, without its resources. Its retaliating while exhausted is done by hand.
+- [ ] The Harbinger of Valusia takes 1 resource after each successful attack or evasion; at 2 per investigator it is set aside with its damage, without its resources. After a failed attack against it, it retaliates even while exhausted.
 - [ ] Entombed goes to the drawer's threat area: they can't move, and an enemy they evade exhausts but stays engaged. Its action tests agility or combat (4), 1 lower for each failed try this round (shown as resources on the card); a pass discards it.
 - [ ] Curse of Yig goes to the drawer's threat area with -1 combat and -1 health (its Serpent trait is the players' to remember); its willpower (2) action gets +1 for each vengeance point in the victory display and discards it on a pass.
 - [ ] Deep Dark goes next to the agenda deck: each investigator discovers at most 1 clue at each location each round (the app refuses a second one), and one copy is discarded at the end of each round.
+- [ ] Snakescourge goes to the drawer's threat area (surging if they are poisoned) and is discarded at the end of the round; while it is there, the drawer treats their non-weakness Item assets as blank at the table.
 - [ ] Final Mistake tests agility (2), +1 for each doom on the drawer's location, and deals 2 damage on a fail.
 - [ ] Ill Omen asks the drawer for a location with an investigator (it asks only when investigators stand at more than one location), places 1 doom there and deals 1 horror to each investigator there.
 - [ ] Ancestral Fear (peril: nobody else may help) asks its drawer alone: 1 doom on their location and the card to the discard pile, or the card to the victory display; then it surges.
@@ -56,7 +57,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Secret Passage asks whoever enters it: 1 damage and 1 horror, 1 doom on it, or nothing for a rope.
 - [ ] The Entryway's second action asks for torches: with them, the treacheries among the top 2 exploration cards are discarded; the deck is shuffled either way.
 - [ ] Underground Ruins takes 1 doom each time an enemy there (engaged with someone there too) leaves play: defeated, discarded or vanished.
-- [ ] Underground Ruins counts for vengeance while an enemy is there: add it to Yig's Fury by hand.
+- [ ] Underground Ruins counts for vengeance while an enemy is there: the app adds it to Yig's Fury at the end, clues or not.
 
 **The end**
 

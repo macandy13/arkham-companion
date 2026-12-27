@@ -29,9 +29,11 @@ import {
   placesWounds,
   type WoundPlacement,
 } from '../investigators/PlaceWoundsDialog';
+import { ActionGroup } from './ActionRow';
 import { ByHandPage } from './ByHandPage';
+import { HandOverAction } from './HandOverAction';
 import { SetupByHandPage } from './SetupByHandPage';
-import { ReverseSidePage } from './ReverseSidePage';
+import { ReadReverseSidePage, ReverseSidePage } from './ReverseSidePage';
 import { ReminderDuePage } from './ReminderDuePage';
 import { triggerKey } from './reminderTriggers';
 import { usePlay } from './PlayContext';
@@ -42,7 +44,8 @@ import { usePhone } from './usePhone';
  * (`CardDialog`): the card it is about beside the page (`DecisionView.card`), the investigator who
  * answers it in the kicker over the question in the players' words, the encounter card being
  * resolved, its text and keywords, if its revelation asked (`ResolvingCard`), for an
- * attack of opportunity the action that provoked it (`DecisionView.provokedBy`), the test of a skill test, and
+ * attack of opportunity the action that provoked it (`DecisionView.provokedBy`), for a drawn card's
+ * question before its revelation the Hand over pill (`HandOverAction`), the test of a skill test, and
  * one button per option, answered through `GameActions.answer` with the default
  * counts. A skill test one investigator takes also brings the test block of the skill test
  * dialog (`SkillTestBlock`): the players keep the test's skill, switch to another or add one (a
@@ -83,7 +86,7 @@ export function DecisionDialog({
     if (!to) onPicking?.(false);
   };
   const phone = usePhone();
-  const reverseSide = decision.kind === 'reverseSide';
+  const reverseSide = decision.kind === 'reverseSide' || decision.kind === 'readReverseSide';
   const { card } = decision;
   return (
     <CardDialog
@@ -150,6 +153,7 @@ export function DecisionPage({
   onPicking?: (picking: boolean) => void;
 }) {
   if (decision.kind === 'byHand') return <ByHandPage board={board} decision={decision} />;
+  if (decision.kind === 'readReverseSide') return <ReadReverseSidePage decision={decision} />;
   if (decision.kind === 'reverseSide') return <ReverseSidePage decision={decision} />;
   if (isSetupByHandStep(decision)) return <SetupByHandPage decision={decision} />;
   if (decision.moment) return <ReminderDuePage decision={decision} />;
@@ -292,6 +296,13 @@ function AnswerPage({
       {run && <DifficultyTerms board={board} trace={run.result.trace} />}
       {run && tested !== undefined && (
         <SkillTestBlock board={board} investigator={board.investigator(tested)} run={run} />
+      )}
+      {decision.drawerChoices && (
+        <footer>
+          <ActionGroup title={t('cardActions.adjust')}>
+            <HandOverAction board={board} decision={decision} />
+          </ActionGroup>
+        </footer>
       )}
       <form
         onSubmit={(event) => {

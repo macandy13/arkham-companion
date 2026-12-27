@@ -53,6 +53,7 @@ import {
   handleGainSurge,
   handleResolveRevelation,
   handleResolveRevelationOf,
+  handleChangeDrawer,
   handleShuffleEncounterDeck,
   handleShuffleScenarioDeck,
   handleCoverLocation,
@@ -278,15 +279,18 @@ const COMMAND_SPECS: CommandSpecs = {
   MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command), byHand: true },
   AddMap: { handle: handleAddMap },
   PutLocationIntoPlay: { handle: handlePutLocationIntoPlay, byHand: true },
+  // The map's layout and connections are the players' to fix whenever they are wrong, as a card
+  // says or a misread one needs, also while the game asks them something (an enemy phase attack).
   MoveLocationOnMap: {
     handle: (_ctx, state, command) => handleMoveLocationOnMap(state, command),
     byHand: true,
+    allowedWhilePending: true,
   },
   PlaceEmptySpace: { handle: (_ctx, state, command) => handlePlaceEmptySpace(state, command) },
   RemoveEmptySpace: { handle: (_ctx, state, command) => handleRemoveEmptySpace(state, command) },
   RemoveLocation: { handle: handleRemoveLocation, byHand: true },
-  AddConnection: { handle: handleAddConnection, byHand: true },
-  RemoveConnection: { handle: handleRemoveConnection, byHand: true },
+  AddConnection: { handle: handleAddConnection, byHand: true, allowedWhilePending: true },
+  RemoveConnection: { handle: handleRemoveConnection, byHand: true, allowedWhilePending: true },
   RevealLocation: { handle: handleRevealLocation, byHand: true },
   FlipCard: { handle: handleFlipCard, byHand: true },
   SwapCard: { handle: handleSwapCard, byHand: true },
@@ -389,6 +393,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (ctx, state, command) => handleResolveRevelation(ctx, state, command),
   },
   ResolveRevelationOf: { handle: handleResolveRevelationOf },
+  ChangeDrawer: { handle: handleChangeDrawer, allowedWhilePending: true },
   ShuffleEncounterDiscard: {
     handle: (ctx, state, cmd) => handleShuffleEncounterDiscard(ctx, state, cmd),
   },

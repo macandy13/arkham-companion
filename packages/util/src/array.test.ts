@@ -14,6 +14,7 @@ import {
   range,
   rotateTo,
   groupBy,
+  neighbourPairs,
   inOrderOf,
   mostFirst,
   runsBy,
@@ -174,6 +175,22 @@ describe('groupBy', () => {
 
   it('has no groups for no items', () => {
     expect(groupBy([], (step: string) => step)).toEqual([]);
+  });
+});
+
+describe('neighbourPairs', () => {
+  it.each<{ items: string[]; pairs: [string, string][] }>([
+    {
+      items: ['chamber', 'hall', 'entryway'],
+      pairs: [
+        ['chamber', 'hall'],
+        ['hall', 'entryway'],
+      ],
+    },
+    { items: ['chamber'], pairs: [] },
+    { items: [], pairs: [] },
+  ])('pairs $items as $pairs', ({ items, pairs }) => {
+    expect(neighbourPairs(items)).toEqual(pairs);
   });
 });
 

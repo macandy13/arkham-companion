@@ -14,17 +14,19 @@ export interface DragHandlers {
 export interface PieceDrag<Piece> {
   /**
    * The piece being dragged and where it is, in the drawing's coordinates (`at`) and on the screen
-   * (`client`, for a copy drawn over the whole page); absent while none is.
+   * (`client`, for a copy drawn over the whole page), with where in the drawing the press went
+   * down (`from`, so a dragged tile keeps the spot it was grabbed by); absent while none is.
    */
-  dragged?: { piece: Piece; at: Point; client: Point };
+  dragged?: { piece: Piece; at: Point; client: Point; from: Point };
   /** The handlers that make `piece` draggable. */
   handlers(piece: Piece): DragHandlers;
 }
 
 /**
- * Dragging pieces (pawns, enemy tokens, clues) across the map drawing `svg`. While the pointer is
- * down on a piece, `dragged` follows it; letting go calls `onDrop` with the piece and the point
- * (in the drawing and on the screen, for a drop outside the drawing), and the caller decides what
+ * Dragging pieces (pawns, enemy tokens, clues, a tile being repositioned) across the map drawing
+ * `svg`. While the pointer is down on a piece, `dragged` follows it; letting go calls `onDrop` with
+ * the piece and the point (in the drawing and on the screen, for a drop outside the drawing, and
+ * where in the drawing the press went down), and the caller decides what
  * a drop there means. Letting go about where it went down (`isTap`) is a tap instead, which calls
  * `onTap` with the piece and the event (whose element and time tell a double tap): when it returns true the tap was the piece's own, and the click it
  * makes goes no further, so the tile under the piece does not open as well. A drop that means
@@ -34,11 +36,12 @@ export interface PieceDrag<Piece> {
  */
 export function usePieceDrag<Piece>(
   svg: RefObject<SVGSVGElement | null>,
-  onDrop: (piece: Piece, point: Point, client: Point) => void,
+  onDrop: (piece: Piece, point: Point, client: Point, from: Point) => void,
   onTap: (piece: Piece, event: PointerEvent<SVGGElement>) => boolean,
 ): PieceDrag<Piece> {
-  const [dragged, setDragged] = useState<{ piece: Piece; at: Point; client: Point }>();
+  const [dragged, setDragged] = useState<{ piece: Piece; at: Point; client: Point; from: Point }>();
   const pressedAt = useRef<Point>(undefined);
+  const grabbedAt = useRef<Point>(undefined);
   const tapTaken = useRef(false);
   // The screen matrix includes the pan and zoom transform, so a point maps right at any zoom.
   const toDrawing = (event: PointerEvent<SVGGElement>): Point | undefined => {
@@ -50,7 +53,8 @@ export function usePieceDrag<Piece>(
   };
   const follow = (piece: Piece, event: PointerEvent<SVGGElement>) => {
     const at = toDrawing(event);
-    setDragged(at && { piece, at, client: { x: event.clientX, y: event.clientY } });
+    const from = grabbedAt.current ?? at;
+    setDragged(at && from && { piece, at, client: { x: event.clientX, y: event.clientY }, from });
   };
   return {
     dragged,
@@ -59,6 +63,7 @@ export function usePieceDrag<Piece>(
         // Captured, the piece keeps getting the pointer's moves once it leaves the piece.
         event.currentTarget.setPointerCapture(event.pointerId);
         pressedAt.current = { x: event.clientX, y: event.clientY };
+        grabbedAt.current = toDrawing(event);
         follow(piece, event);
       },
       onPointerMove(event) {
@@ -71,7 +76,7 @@ export function usePieceDrag<Piece>(
         tapTaken.current = pressed !== undefined && isTap(pressed, released) && onTap(piece, event);
         if (tapTaken.current) return;
         const point = toDrawing(event);
-        if (point) onDrop(piece, point, released);
+        if (point) onDrop(piece, point, released, grabbedAt.current ?? point);
       },
       onPointerCancel() {
         setDragged(undefined);

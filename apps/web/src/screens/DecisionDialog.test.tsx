@@ -33,6 +33,9 @@ import {
   takeDamage,
   takeHorror,
   putAssetIntoPlay,
+  placeBreachesOn,
+  thisLocation,
+  whenEntersLocation,
 } from '@arkham/engine';
 import { toCardCode } from '@arkham/carddata';
 import { initI18n } from '../i18n';
@@ -216,9 +219,11 @@ describe('DecisionDialog', () => {
     const attic = instanceId('attic');
     const studyGhoul = instanceId('study_ghoul');
     const hallwayGhoul = instanceId('hallway_ghoul');
+    /** Its breach on arrival is what makes the order of the two ghouls' steps worth asking. */
     const ghoulMinion = blankEnemy('ghoul_minion', {
       name: 'Ghoul Minion',
       keywords: [{ name: 'hunter' }],
+      abilities: [whenEntersLocation(placeBreachesOn(thisLocation(), 1))],
     });
     /** Study - Hallway - Attic with Alder in the Attic: both hunting ghouls have a step to take. */
     const table = PlayTable.start(

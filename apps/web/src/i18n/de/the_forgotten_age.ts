@@ -56,6 +56,16 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      intoTheRuins: {
+        prompt: '{{card}}: Prüft eure Vorräte',
+        chalk: 'Ein Ermittler hat Kreide: Entfernt diesen Akt aus dem Spiel',
+        none: 'Niemand hat Kreide: Legt diesen Akt in die Siegpunktanzeige (Rache 1)',
+      },
+      relicHolder: {
+        prompt: '{{card}}: Hat der Ermittler mit dem Relikt der Zeitalter aufgegeben?',
+        resigned: 'Er hat mit dem Relikt aufgegeben (Auflösung 1)',
+        defeated: 'Er wurde mit ihm besiegt (Auflösung 3)',
+      },
       entryway: {
         prompt: '{{card}}: Prüfe deine Vorräte',
         torches:
@@ -90,8 +100,6 @@ export const theForgottenAgeTexts = {
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
         goBackOrDestroy:
           'Entscheidet gemeinsam. Zurück hinein (Auflösung 4): Spielt „Das Verderben von Eztli“ ab seinem Aufbau neu; übernehmt nichts von dem oben fürs Kampagnenlogbuch Vorgeschlagenen, auch nicht die Striche unter Yigs Zorn, nur das Trauma dieses Spiels, und erhaltet keine Erfahrung; wer getötet oder wahnsinnig wurde, wählt einen neuen Ermittler; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Oder zerstört den Tempel (Auflösung 5): Notiert, dass ihr das Relikt der Zeitalter geborgen habt (ein Ermittler nimmt es in sein Deck, wo es nicht zur Deckgröße zählt); ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert, dass er noch lebt, mit seinem Schaden; macht für jeden Rachepunkt in der Siegpunktezone einen Strich unter Yigs Zorn und zehn weitere; jeder Ermittler erhält die Siegpunkte in der Siegpunktezone als Erfahrung; jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck.',
-        relicHolder:
-          'Hat der Ermittler mit dem Relikt der Zeitalter aufgegeben, wählt Auflösung 1. Wurde er besiegt, wählt Auflösung 3.',
       },
     },
     threadsOfFate: {

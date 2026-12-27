@@ -5,7 +5,9 @@ import {
   blankEnemy,
   blankLocation,
   checkInvariants,
+  connectLocations,
   decisionId,
+  disconnectLocations,
   encounterDeck,
   engagedWith,
   execute,
@@ -14,6 +16,8 @@ import {
   instanceId,
   investigatorId,
   leadDecides,
+  mapId,
+  moveLocationOnMap,
   newGame,
   skillTestDecision,
   whenAdvanced,
@@ -164,6 +168,41 @@ describe('pending decisions', () => {
     expect(after.cards[hall]?.tokens.clue).toBe(1);
     expect(after.pending).toHaveLength(1);
   });
+
+  // The hall connects to both cellars on the builder's main map (`hallAndCellars`, top of file).
+  it.each<{
+    name: string;
+    command: Command;
+    board: (state: GameState) => unknown;
+    expected: unknown;
+  }>([
+    {
+      name: 'a connection added',
+      command: connectLocations(cellarNorth, cellarSouth, mapId('main')),
+      board: (state) => state.board.maps[mapId('main')]?.connections,
+      expected: expect.arrayContaining([{ from: cellarNorth, to: cellarSouth, oneWay: false }]),
+    },
+    {
+      name: 'a connection cut',
+      command: disconnectLocations(hall, cellarSouth),
+      board: (state) => state.board.maps[mapId('main')]?.connections,
+      expected: [{ from: hall, to: cellarNorth, oneWay: false }],
+    },
+    {
+      name: 'a location moved to another place on its map',
+      command: moveLocationOnMap(hall, { column: 5, row: 5 }),
+      board: (state) => state.board.maps[mapId('main')]?.layout[hall],
+      expected: { column: 5, row: 5 },
+    },
+  ])(
+    "allows $name, as the map is the players' to fix at any time",
+    ({ command, board, expected }) => {
+      const after = stateAfter(context, asked, command);
+
+      expect(board(after)).toEqual(expected);
+      expect(after.pending.map(({ id }) => id)).toEqual(['pick_reward']);
+    },
+  );
 
   it('runs the commands of the chosen option and clears the decision in one event list', () => {
     const { state, events } = execute(context, asked, answer('pick_reward', 'gain_resource'));

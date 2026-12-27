@@ -8,6 +8,7 @@ import {
   CARD_OUTLINE,
   CountCircle,
   NightSky,
+  PlacedTokens,
   ScanImage,
   SetMedallion,
 } from '../catalog/cardFace';
@@ -16,7 +17,6 @@ import { printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import { sideTextOf } from '@arkham/carddata';
 import { useDoubleTap } from '../screens/useDoubleTap';
-import { heldTokens } from '../tokens/GameToken';
 import { CardPatterns } from './CardPatterns';
 import { Shroud } from './LocationTile';
 import { LOCATION_CARD_ART, LOCATION_CARD_FACE, LOCATION_CARD_FRAME } from './location_card_frame';
@@ -139,7 +139,12 @@ export function LocationCard({
         </foreignObject>
       )}
       {picture && <ScanImage picture={picture} clipPath={`url(#${clipId})`} />}
-      <LocationTokens location={location} />
+      <PlacedTokens
+        doom={location.doom}
+        other={location.otherTokens}
+        {...LOCATION_CARD_FACE.tokens}
+        radius={LOCATION_CARD_FACE.disc.radius}
+      />
     </svg>
   );
 }
@@ -198,29 +203,4 @@ function LocationName({ location }: { location: LocationView }) {
       />
     </>
   );
-}
-
-/**
- * The tokens a card placed on the location (its doom, then horror, damage and resources:
- * `LocationView.otherTokens`), a row of counts centred on the art above the page, over the card
- * picture too, since the picture does not show them.
- */
-function LocationTokens({ location }: { location: LocationView }) {
-  const { t } = useTranslation();
-  const tokens = [
-    ...(location.doom ? [['doom', location.doom] as const] : []),
-    ...heldTokens(location.otherTokens),
-  ];
-  const { y, step } = LOCATION_CARD_FACE.tokens;
-  const first = PORTRAIT_SCAN.width / 2 - ((tokens.length - 1) * step) / 2;
-  return tokens.map(([kind, count], index) => (
-    <CountCircle
-      key={kind}
-      kind={kind}
-      value={count}
-      label={kind === 'doom' ? t('map.doom', { count }) : t(`tokens.${kind}.count`, { count })}
-      centre={{ x: first + index * step, y }}
-      radius={LOCATION_CARD_FACE.disc.radius}
-    />
-  ));
 }

@@ -48,6 +48,7 @@ export type PlayerEffect = Extract<
       | 'AttachPlayerCard'
       | 'BlankCard'
       | 'ChangeChaosBag'
+      | 'ChangeDrawer'
       | 'DefeatEnemy'
       | 'DiscoverClues'
       | 'DisengageEnemy'

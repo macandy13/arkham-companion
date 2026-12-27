@@ -145,6 +145,43 @@ export function cluesToShareExport(title: string): Buffer {
 
 /**
  * An export file of a two-player game of The Gathering titled `title`, on Roland Banks' first
+ * turn, where Roland Banks has drawn Grasping Hands, moved by hand to the top of the encounter
+ * deck: its question before the revelation waits, and Daisy Walker could take it over.
+ */
+export function graspingHandsForTwoExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(daisy),
+      ]),
+      scenario: theGathering,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: daisyId, code: daisy.code },
+      ],
+      seed: 3,
+    },
+  );
+  table.nextPhase();
+  table.startTurn(rolandId);
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, cardCode('01162')),
+      to: { kind: 'encounterDeck' },
+      index: 0,
+    },
+  });
+  table.drawEncounterCard(rolandId);
+  return exportOf(title, table, 'grasping_hands_for_two');
+}
+
+/**
+ * An export file of a two-player game of The Gathering titled `title`, on Roland Banks' first
  * turn, with the house's rooms put into play in front of the investigators by hand, as The
  * Witching Hour's woods are: the Hallway and the Cellar in front of Roland Banks, the Attic in
  * front of Daisy Walker. The Gathering's act forbids no lane, so none is greyed.
