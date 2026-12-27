@@ -1,5 +1,5 @@
 {
-  "head": "9e5826feb9a940f254aa393d1bddb3b5620aa16f",
+  "head": "0f920bef27c680a5eeabe92bcd0ee6c184dfc49a",
   "behaviours": [
     {
       "texts": [
@@ -55,16 +55,13 @@
     },
     {
       "texts": [],
-      "test": "game_screen.spec.ts › The encounter deck searched its cards laid out with a draw for Roland Banks",
+      "test": "play_encounter.spec.ts › read each card the mythos phase drew on its own page",
       "goldens": 1,
       "tablet": {
-        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png",
-        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png"
+        "before": "before-golden-flow-picture_play_encounter.spec.ts_read-each-card-the-mythos-phase-drew-on-its-own-page.png",
+        "after": "after-golden-flow-picture_play_encounter.spec.ts_read-each-card-the-mythos-phase-drew-on-its-own-page.png"
       },
-      "phone": {
-        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png",
-        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png"
-      }
+      "phone": {}
     }
   ]
 }
