@@ -392,7 +392,7 @@ export interface CardStats {
    * the current agenda or the drawer's location, read from its printed text when it is entered
    * (carddata's `revelationDoom`, held to ArkhamDB by the scenarios' check): its by-hand page
    * offers each as one tap. Empty for a card that places none there; absent, as on a card nobody
-   * read yet, the page offers 1 doom on the agenda.
+   * read yet, the page offers none.
    */
   revelationDoom?: readonly RevelationDoom[];
 }
