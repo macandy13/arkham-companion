@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   blankAgenda,
+  atLocation,
   blankEnemy,
   blankLocation,
   blankTreachery,
@@ -110,6 +111,53 @@ describe('StepPages', () => {
     table.nextPhase();
     return table;
   };
+
+  describe('a page of the hunters’ moves', () => {
+    /** A hunter ghoul in the Hallway, next to the Study where Roland Banks ends his turn. */
+    const ghoulHunting = () => {
+      const hallway = instanceId('hallway');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withLocation(hallway, blankLocation('Hallway'), { revealed: true })
+          .withConnection(study, hallway)
+          .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withCard(
+            instanceId('ghoul'),
+            blankEnemy('Hunting Ghoul', { keywords: [{ name: 'hunter' }] }),
+            atLocation(hallway),
+          )
+          .withTurnOf(roland),
+      );
+      table.endTurn(byName('Roland Banks'));
+      return table;
+    };
+
+    it('names a page of only the hunters’ moves “Enemies move”', () => {
+      const table = ghoulHunting();
+      const { rerender } = render(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      expect(screen.getByRole('dialog', { name: 'Enemies move' })).toBeTruthy();
+      expect(doneRows()).toEqual([
+        'Hunting Ghoul moves to Study (hunters move)',
+        'Hunting Ghoul engages Roland Banks (hunters move)',
+      ]);
+    });
+
+    it('keeps “What the game did” for the changes of any other step, the upkeep’s', () => {
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table));
+
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+    });
+  });
 
   describe('what the game did', () => {
     it('lists it as rows ticked by the app, under the round and phase', () => {
