@@ -1114,7 +1114,10 @@ describe('appStore', () => {
         const cards = cardDbWith(start.ctx.cards, [trappedWithSecretRoom]);
         const secretRoomGathering = { ...start, ctx: { ...start.ctx, cards } };
 
-        /** Alder finds Trapped's 2 clues in the Study and spends them, which skips the reveal. */
+        /**
+         * Alder finds Trapped's 2 clues in the Study and spends them, and the players continue from
+         * its back, which skips the reveal.
+         */
         async function advancedTrapped(db: string) {
           const store = createAppStore(new IndexedDbStore(db), () => ({
             id: 'secret-room',
@@ -1132,6 +1135,8 @@ describe('appStore', () => {
           await store
             .getState()
             .actions.advanceAct([{ investigator: investigatorId('alder'), clues: 2 }]);
+          // The players read Trapped's back first; Continue lets the game run it.
+          await store.getState().actions.answer('continue');
           return store;
         }
 

@@ -9,7 +9,10 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  onlyCopy,
   PlayTable,
+  revealLocation,
+  whenAdvanced,
 } from '@arkham/engine';
 import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
@@ -135,5 +138,57 @@ describe('ReverseSidePage', () => {
 
     expect(table.board.decisions).toEqual([]);
     expect(table.events).toContainEqual({ type: 'StageCardFlippedBack', cardId: lockedDoors });
+  });
+});
+
+describe('ReadReverseSidePage', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  /**
+   * Alder in the study, at a table that reads each back, as Locked Doors has just advanced: its
+   * back, which the game runs, reveals the set-aside Cellar.
+   */
+  const lockedDoorsTurned = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withReverseSidesRead()
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withLocation(instanceId('cellar'), blankLocation('Cellar'))
+        .withInvestigator(investigatorId('alder'), { locationId: study })
+        .withAgenda(
+          lockedDoors,
+          blankAgenda('Locked Doors', fixed(3), {
+            abilities: [whenAdvanced(revealLocation(onlyCopy(cardCode('Cellar'))))],
+          }),
+        )
+        .withAgenda(theyAreComing, blankAgenda('They Are Coming', fixed(5))),
+    );
+    table.play({ type: 'Advance', deck: 'agenda' });
+    return table;
+  };
+
+  it('prints the back of Locked Doors to read before the game runs it, the Cellar still hidden', () => {
+    const table = lockedDoorsTurned();
+    renderFirstDecision(table);
+
+    expect(screen.getByRole('heading', { name: 'The agenda Locked Doors advances' })).toBeDefined();
+    expect(screen.getByText(lockedDoorsBack.backFlavor)).toBeDefined();
+    expect(screen.getByText(lockedDoorsBack.backText)).toBeDefined();
+    expect(table.state.cards[instanceId('cellar')]?.faceUp).toBe(false);
+  });
+
+  it('lets the game run the back on Continue, which reveals the Cellar and opens its second page', async () => {
+    const table = lockedDoorsTurned();
+    renderFirstDecision(table);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    });
+
+    expect(table.state.cards[instanceId('cellar')]?.faceUp).toBe(true);
+    expect(table.board.decisions.map(({ kind }) => kind)).toEqual(['reverseSide']);
   });
 });

@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sideTextOf } from '@arkham/carddata';
 import type { DecisionView } from '@arkham/engine';
-import { cardLines, printedText } from '../catalog/cardText';
+import { cardLines, printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import type { LogLine } from '../log/gameLog';
 import { usePlay } from './PlayContext';
@@ -14,6 +14,41 @@ import { TaskRows } from './TaskRows';
  * when the app ran none of the back's instructions.
  */
 export const DoneByAppContext = createContext<readonly LogLine[]>([]);
+
+/**
+ * The first page of an advancing agenda's or act's reverse side (the engine's `readReverseSide`
+ * decision), shown as it turns over, before the app runs what it can of it: its story and its
+ * instructions whole, from the card catalog, so the players know what is happening before any
+ * test or question the back asks; a line saying Continue lets the app do its part, then Undo and
+ * Continue, the brass primary. The second page (`ReverseSidePage`) follows once the app is done.
+ */
+export function ReadReverseSidePage({ decision }: { decision: DecisionView }) {
+  const { t } = useTranslation();
+  const { actions, busy } = usePlay();
+  const text = sideTextOf(useCardTexts(decision.card?.code), 'back');
+  const [next] = decision.options;
+  return (
+    <>
+      {printedLength(text) > 0 && (
+        <div data-part="text">{printedText(text, { flavorFirst: true })}</div>
+      )}
+      <p>{t('decision.readReverseSideHint')}</p>
+      <footer>
+        <button type="button" disabled={busy} onClick={() => void actions.undo()}>
+          {t('header.undo')}
+        </button>
+        <button
+          type="button"
+          data-primary
+          disabled={busy || next === undefined}
+          onClick={() => next !== undefined && void actions.answer(next)}
+        >
+          {t('decision.reverseSideContinue')}
+        </button>
+      </footer>
+    </>
+  );
+}
 
 /**
  * The page of an advancing agenda's or act's reverse side (the engine's `reverseSide` decision),

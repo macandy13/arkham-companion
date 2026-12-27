@@ -1573,6 +1573,9 @@ export const appTexts = {
     keepStageCard: 'Diese Karte behalten',
     doneByApp: 'Von der App erledigt',
     doneByAppNone: 'Die App hat nichts von dieser Karte erledigt: Handelt alles am Tisch ab.',
+    reverseSideContinue: 'Weiter',
+    readReverseSideHint:
+      'Lest sie zuerst vor. Weiter lässt die App ihren Teil erledigen, dann erledigt ihr den Rest.',
     reverseSideHint:
       'Lest sie vor und erledigt auf dem Spielfeld, was die App euch überlässt: Senkt diese Seite, um es zu erreichen. Fertig deckt die nächste Karte auf.',
     cardText: 'Kartentext',

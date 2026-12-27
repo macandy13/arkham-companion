@@ -1096,10 +1096,35 @@ test('Trapped’s back as it advances, with Done and Keep this card', async ({
     .click();
 
   const back = page.getByRole('dialog', { name: 'The act Trapped advances' });
+  await back.getByRole('button', { name: 'Continue' }).click();
   pictureOf(back);
   // The back's picture, which the players read the story and instructions from.
   await expect(back.locator('[data-part="subject"][data-picture="shown"]')).toBeVisible();
   await expect(back.getByRole('button', { name: 'Done' })).toBeVisible();
+});
+
+test('Trapped’s back to read as it turns over, before the game runs it', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Reverse side',
+    studyCluesTakenExport('Reverse side', { readsReverseSides: true }),
+  );
+  // A phone's compact header hides the act's plate; its detail view shows the act in full.
+  if (isMobile) await page.getByRole('region', { name: 'Act' }).click();
+
+  await page
+    .getByRole('region', { name: 'Act' })
+    .getByRole('button', { name: 'Advance', exact: true })
+    .click();
+
+  const back = page.getByRole('dialog', { name: 'The act Trapped advances' });
+  pictureOf(back);
+  await expect(back.locator('[data-part="subject"][data-picture="shown"]')).toBeVisible();
+  await expect(back.getByRole('button', { name: 'Continue' })).toBeVisible();
 });
 
 test('On a phone the expanded Barrier opens full screen to read from a tap', async ({

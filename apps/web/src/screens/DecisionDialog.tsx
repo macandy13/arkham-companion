@@ -31,7 +31,7 @@ import {
 } from '../investigators/PlaceWoundsDialog';
 import { ByHandPage } from './ByHandPage';
 import { SetupByHandPage } from './SetupByHandPage';
-import { ReverseSidePage } from './ReverseSidePage';
+import { ReadReverseSidePage, ReverseSidePage } from './ReverseSidePage';
 import { usePlay } from './PlayContext';
 import { usePhone } from './usePhone';
 
@@ -81,7 +81,7 @@ export function DecisionDialog({
     if (!to) onPicking?.(false);
   };
   const phone = usePhone();
-  const reverseSide = decision.kind === 'reverseSide';
+  const reverseSide = decision.kind === 'reverseSide' || decision.kind === 'readReverseSide';
   const { card } = decision;
   return (
     <CardDialog
@@ -141,6 +141,7 @@ export function DecisionPage({
   onPicking?: (picking: boolean) => void;
 }) {
   if (decision.kind === 'byHand') return <ByHandPage board={board} decision={decision} />;
+  if (decision.kind === 'readReverseSide') return <ReadReverseSidePage decision={decision} />;
   if (decision.kind === 'reverseSide') return <ReverseSidePage decision={decision} />;
   if (isSetupByHandStep(decision)) return <SetupByHandPage decision={decision} />;
   return <AnswerPage board={board} decision={decision} onPicking={onPicking} />;
