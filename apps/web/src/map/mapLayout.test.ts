@@ -325,8 +325,15 @@ describe('tile geometry', () => {
       ],
       box: { x: -276 - 21, y: -210, width: 21 + 276 + 240 + 21, height: 210 + 150 + 40 },
     },
+    {
+      cells: [
+        { column: 3, row: 6 },
+        { column: 6, row: 9 },
+      ],
+      box: { x: 276 - 21, y: 420, width: 21 + 276 + 240 + 21, height: 210 + 150 + 40 },
+    },
   ])(
-    'fits the drawing around $cells.length tiles, 21 for pieces on either side and 40 for two strips below',
+    'fits the drawing around $cells.length tiles from the first one, 21 for pieces on either side and 40 for two strips below',
     ({ cells, box }) => {
       expect(drawingBox(cells)).toEqual(box);
     },

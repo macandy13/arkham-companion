@@ -427,7 +427,7 @@ export interface FreePlace {
 /**
  * The free places a card step beside the tiles in `cells`, each once and named after the first
  * tile in map order it lies beside, where a location put into play by hand can go
- * (`PutLocationIntoPlay` with its cell). Cells left of or above the drawing's origin are left out,
+ * (`PutLocationIntoPlay` with its cell). Cells left of or above the grid's origin are left out,
  * as `tileCells` leaves them out. A location in front of an investigator goes into their lane
  * instead (`Lane.slot`), so the places lie beside the other tiles only and keep clear of the
  * lanes' heads and slots (`taken`).
@@ -457,7 +457,7 @@ export function freePlaces(
 /**
  * The first free cell a card step beside a placed location `id` connects to, in connection order,
  * or `undefined` when none of its neighbours has a place or every side is taken. Cells left of
- * or above the drawing's origin are not used, since the drawing starts there.
+ * or above the grid's origin are not used, as `freePlaces` offers none there.
  */
 function besideNeighbour(
   map: MapView,
@@ -511,17 +511,16 @@ export function tileOrigin({ column, row }: GridCell): Point {
 /**
  * The part of the drawing that holds every tile in `cells` with the pieces down the outer tiles'
  * sides and `strips` attached cards' strips under the last row (`stripsReach`; the map's
- * `MAP_STRIPS` by default). It starts left of the origin, where the first column's pieces stand
- * half off their tiles, and further left or up for a cell left of the first column or above the
- * first row.
+ * `MAP_STRIPS` by default). It starts at the leftmost column's tiles, less the pieces standing half
+ * off them, and at the top row's tiles, not at the grid's origin: a map whose cells start further
+ * in (a layout's empty rows, or locations moved into a line lower down) is fitted and centred on
+ * its tiles instead of on empty space.
  */
 export function drawingBox(cells: readonly GridCell[], strips: number = MAP_STRIPS): Box {
   const origins = cells.map(tileOrigin);
   if (origins.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
-  // A cell left of the first column or above the first row (where a Cosmos location may connect,
-  // the map shifting as it enters) widens the box that way.
-  const left = Math.min(0, ...origins.map(({ x }) => x));
-  const top = Math.min(0, ...origins.map(({ y }) => y));
+  const left = Math.min(...origins.map(({ x }) => x));
+  const top = Math.min(...origins.map(({ y }) => y));
   return {
     x: left - PIECE_OVERHANG,
     y: top,
