@@ -30,7 +30,7 @@ export interface Box extends Point {
  * locations, rather than the portrait card, whose lower half is a page of text the map does not
  * need. It is as tall as a card is wide (150, half an ArkhamDB scan's 300) and 8 : 5 wide, about
  * the art band's proportions on the printed card (`LOCATION_ART`). The drawing fits its box, growing
- * up to twice these sizes (`MapBoard`'s `MAX_FIT`). Rows
+ * up to 1.5 times these sizes (`MapBoard`'s `MAX_FIT`, the near level's first width). Rows
  * lie `rowGap` apart, wider than the `gap` between columns, since the cards attached to a location
  * hang below it in that gap (`stripsBox`), as players lay them under the location on the table. A
  * tile and either gap divide by `GRID_CELLS_PER_CARD`, so every cell starts on a whole unit.

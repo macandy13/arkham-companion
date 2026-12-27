@@ -28,9 +28,10 @@ export const TileLevelContext = createContext<TileLevel>('middle');
  * middle one; a tile drawn at least `nearFrom` wide rises to the near level (on a phone's small
  * map area rarely: its location mode prints the text), and only one narrower than `middleBelow`
  * returns to the middle one. Each band between two widths keeps the level the tile had, so a zoom
- * that stops near an edge doesn't flicker between two levels.
+ * that stops near an edge doesn't flicker between two levels. The map's fit grows a tile up to
+ * `nearFrom` at most (`MapBoard`'s `MAX_FIT`).
  */
-const TILE_LEVEL_WIDTH = {
+export const TILE_LEVEL_WIDTH = {
   farBelow: 130,
   middleFrom: 150,
   middleBelow: 320,

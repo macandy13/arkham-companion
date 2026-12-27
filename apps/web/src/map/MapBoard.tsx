@@ -35,6 +35,7 @@ import {
   LANE_PADDING,
   laneLayout,
   onPawn,
+  TILE,
   tileAt,
   tileOrigin,
   viewBoxOf,
@@ -44,7 +45,7 @@ import {
 } from './mapLayout';
 import { usePhone } from '../screens/usePhone';
 import type { ClueSpend } from '../state/gameActions';
-import { TileLevelContext, useTileLevel } from './tile_level';
+import { TILE_LEVEL_WIDTH, TileLevelContext, useTileLevel } from './tile_level';
 import { usePieceDrag } from './usePieceDrag';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
 import { investigatorAt } from '../investigators/dropTarget';
@@ -237,10 +238,10 @@ const MAX_ZOOM = 4;
 /**
  * Largest the fitted drawing grows, in CSS pixels per SVG user unit: a map fills the area it
  * fits, so a small one on a large screen uses the room instead of keeping its tiles at their
- * drawn size, but a lone location stops at twice that (a tile 480 px wide, the near level that
- * shows its text) rather than covering the screen.
+ * drawn size, but its tiles stop at the first width of the near level, the first that shows the
+ * card's text (1.5, a tile 360 px wide); the players zoom in further themselves.
  */
-const MAX_FIT = 2;
+const MAX_FIT = TILE_LEVEL_WIDTH.nearFrom / TILE.width;
 
 /** A piece being dragged on a map, with the location it is dragged from. */
 type DraggedPiece = TilePiece & { from: InstanceId };

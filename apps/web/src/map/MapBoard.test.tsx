@@ -125,7 +125,7 @@ describe('MapBoard', () => {
     expect(within(tile('attic')).getByText('Unrevealed')).toBeTruthy();
   });
 
-  it('sizes the drawing of a lone location at twice its user units, the largest its fit grows', () => {
+  it('sizes the drawing of a lone location so its tile is 360 px wide, the near level’s first width and the largest its fit grows', () => {
     const table = PlayTable.start(
       newGame()
         .withMap(mapId('main'), { name: 'Study alone' })
@@ -140,8 +140,9 @@ describe('MapBoard', () => {
 
     const drawing = screen.getByRole('figure', { name: 'Study alone' }).querySelector('svg');
     const [, , width, height] = (drawing?.getAttribute('viewBox') ?? '').split(' ').map(Number);
-    expect(Number(drawing?.getAttribute('width'))).toBe(2 * (width ?? 0));
-    expect(Number(drawing?.getAttribute('height'))).toBe(2 * (height ?? 0));
+    // A tile is 240 user units wide, so 1.5 CSS px per unit draws it 360 px wide.
+    expect(Number(drawing?.getAttribute('width'))).toBe(1.5 * (width ?? 0));
+    expect(Number(drawing?.getAttribute('height'))).toBe(1.5 * (height ?? 0));
   });
 
   // The Study prints a shroud of 2.
