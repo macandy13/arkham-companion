@@ -739,7 +739,7 @@ test('a reminder put on the Ghoul Priest from its ⋮ More tray on a phone, list
   await expect(details.getByText('Cannot be evaded this round.')).toBeVisible();
 });
 
-test('a reminder on the Ghoul Priest that comes back when it attacks, read from the words, more moments shown', async ({
+test('a reminder on the Ghoul Priest that comes back when it attacks, read from the words, the rarer moments in a menu', async ({
   page,
   isMobile,
   pictureOf,
@@ -763,10 +763,9 @@ test('a reminder on the Ghoul Priest that comes back when it attacks, read from 
   await remind
     .getByRole('textbox', { name: 'Your words' })
     .fill('After Ghoul Priest attacks: Roland takes 1 more horror.');
-  await remind.getByRole('checkbox', { name: 'More moments' }).check();
 
   await expect(remind.getByRole('radio', { name: 'Attacks' })).toBeChecked();
-  await expect(remind.getByRole('radio', { name: 'Evaded', exact: true })).toBeVisible();
+  await expect(remind.getByRole('combobox', { name: 'More moments' })).toContainText('Evaded');
 });
 
 test("the Ghoul Priest's ways to fight opened from its details: as an action, without one, or by card effect", async ({

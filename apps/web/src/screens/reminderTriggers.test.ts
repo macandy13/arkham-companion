@@ -14,7 +14,7 @@ import {
   threatAreaOf,
   type ReminderHolder,
 } from '@arkham/engine';
-import { holderKind, startingTrigger, type HolderKind } from './reminderTriggers';
+import { holderKind, offeredMoments, startingTrigger, type HolderKind } from './reminderTriggers';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -62,4 +62,40 @@ describe('startingTrigger', () => {
   ])('starts a reminder on $kind reading $read on $starts', ({ kind, read, starts }) => {
     expect(startingTrigger(kind, read)).toEqual(starts);
   });
+});
+
+describe('offeredMoments', () => {
+  it.each<{ kind: HolderKind; named: CardTrigger[]; pills: unknown[]; more: number }>([
+    { kind: 'enemy', named: [{ on: 'defeated' }], pills: [{ on: 'defeated' }], more: 0 },
+    {
+      kind: 'threatArea',
+      named: [{ on: 'roundEnds' }, { on: 'turnEnds' }],
+      pills: [{ on: 'turnEnds' }, { on: 'roundEnds' }],
+      more: 0,
+    },
+    {
+      kind: 'location',
+      named: [],
+      pills: [
+        { on: 'entered' },
+        { on: 'tested', action: 'investigate', outcome: 'fail' },
+        { on: 'turnEnds' },
+      ],
+      more: 8,
+    },
+    {
+      kind: 'threatArea',
+      named: [{ on: 'attacked' }],
+      pills: [{ on: 'turnEnds' }, { on: 'roundEnds' }, { on: 'turnBegins' }],
+      more: 4,
+    },
+  ])(
+    'offers $kind naming $named the pills $pills and $more more',
+    ({ kind, named, pills, more }) => {
+      const offered = offeredMoments(kind, named);
+
+      expect(offered.pills).toEqual(pills);
+      expect(offered.more).toHaveLength(more);
+    },
+  );
 });

@@ -485,6 +485,26 @@ fieldset[data-segmented]:has(> legend) > label {
   border: var(--border-width) solid var(--color-border);
 }
 
+/* The rest of a long choice as a menu at the pills' end, drawn like one more pill (the ⋯ of
+   the Remind dialog's moments), so the outline never wraps into an oval. */
+fieldset[data-segmented] > select {
+  width: var(--segment-height);
+  min-height: var(--segment-height);
+  padding-inline: 0;
+  border: 0;
+  appearance: none;
+  text-align: center;
+  text-align-last: center;
+  border-radius: var(--radius-pill);
+  background: none;
+  cursor: pointer;
+}
+
+/* With a menu at their end the pills stand closer, so the row stays one line in a dialog. */
+fieldset[data-segmented]:has(> select) > label {
+  padding-inline: var(--space-2);
+}
+
 fieldset[data-segmented] > label:has(:checked) {
   border-color: var(--color-text);
   background: var(--color-text);
