@@ -28,6 +28,7 @@ import {
   mythosDrawnExport,
   mythosDrawnStepsExport,
   pilesFilledExport,
+  pitViperDefeatedExport,
   twoDecksExport,
   victoryEarnedExport,
   studyCluesTakenExport,
@@ -977,6 +978,50 @@ test('the victory display opened on its total, the Ghoul Priest in it and the At
   await expect(dialog.getByRole('button', { name: 'Ghoul Priest', exact: true })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Locations without clues' })).toBeVisible();
   await expect(dialog.getByText('Attic')).toBeVisible();
+});
+
+test('the victory display in The Untamed Wilds with a Pit Viper in it: its 1 vengeance point on a second disc', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  pictureOf(headerSlots(page));
+  await resumeImportedGame(
+    page,
+    'Pit Viper defeated',
+    pitViperDefeatedExport('Pit Viper defeated'),
+  );
+  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
+  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
+
+  const pile = page
+    .getByRole('region', { name: 'Victory' })
+    .getByRole('button', { name: 'Victory display, 0 victory points, 1 vengeance point' });
+  await pile.scrollIntoViewIfNeeded();
+  await expect(pile).toBeVisible();
+});
+
+test('the victory display opened on its vengeance, the Pit Viper chosen with its vengeance point', async ({
+  page,
+  isMobile,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Pit Viper defeated',
+    pitViperDefeatedExport('Pit Viper defeated'),
+  );
+  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
+  const pile = page
+    .getByRole('region', { name: 'Victory' })
+    .getByRole('button', { name: 'Victory display, 0 victory points, 1 vengeance point' });
+  await pile.scrollIntoViewIfNeeded();
+
+  await pile.click();
+
+  const dialog = page.getByRole('dialog', {
+    name: 'Victory display: 0 victory points, 1 vengeance point',
+  });
+  await expect(dialog.getByText('1 vengeance point', { exact: true })).toBeVisible();
 });
 
 test(

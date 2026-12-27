@@ -146,7 +146,7 @@ import {
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
 import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
-import { clearedLocations, isCleared, victoryPoints } from './victory';
+import { clearedLocations, isCleared, vengeanceInDisplay, victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import { assetLimits, type AssetLimits } from './assets';
 import type {
@@ -795,6 +795,8 @@ export interface EncounterCardView {
   /** The picture of its front (`CardStats.imageSrc`), when the card data has one. */
   image?: CardImagePath;
   victory?: number;
+  /** Its printed "Vengeance X" (The Forgotten Age), 0 included (`CardStats.vengeance`). */
+  vengeance?: number;
 }
 
 /**
@@ -1390,6 +1392,15 @@ export class BoardView {
    */
   get victoryPoints(): number {
     return victoryPoints(this.ctx, this.state);
+  }
+
+  /**
+   * The vengeance points of the cards in the victory display now (`vengeanceInDisplay`), as the
+   * skull token and Curse of Yig count them during play. Unlike `victoryPoints`, the cleared
+   * locations are left out: their vengeance counts only once they are there, as the scenario ends.
+   */
+  get vengeanceInDisplay(): number {
+    return vengeanceInDisplay(this.ctx, this.state);
   }
 
   /** The encounter card being resolved, if a revelation waits for the players (`ResolvingCardView`). */
@@ -2454,7 +2465,7 @@ function queuedPlacementOf(
 }
 
 function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCardView {
-  const { name, typeCode, traits, imageSrc, victory } = cardStats(ctx.cards, card.code);
+  const { name, typeCode, traits, imageSrc, victory, vengeance } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     code: card.code,
@@ -2463,6 +2474,7 @@ function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCar
     traits,
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(victory === undefined ? {} : { victory }),
+    ...(vengeance === undefined ? {} : { vengeance }),
   };
 }
 
