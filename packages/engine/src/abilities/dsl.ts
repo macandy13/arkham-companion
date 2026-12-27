@@ -2461,5 +2461,14 @@ export function move(
   } as MoveCard & AbilityEffect;
 }
 
+/**
+ * "It vanishes (Set it aside, out of play. It keeps all damage tokens)": moves `card` to the
+ * set-aside zone (`MoveCard`) keeping the `keeps` tokens, which leaving play otherwise clears,
+ * written `setAsideKeeping(self(), ['damage'])` (Harbinger of Valusia).
+ */
+export function setAsideKeeping(card: RelativeCard, keeps: readonly TokenKind[]): AbilityEffect {
+  return { ...move(card, setAside), keeps } as MoveCard & AbilityEffect;
+}
+
 /** Where `move` puts a card in a deck or pile: on top, at the bottom, or shuffled in. */
 export type DeckEnd = 'top' | 'bottom' | 'shuffled';

@@ -20,7 +20,7 @@ import { shuffle } from './rng';
 import { engagementsOnceGrantsChange } from './engagement';
 import { discardPileOf } from './player_cards';
 import { CommandRejected, requireTokenDelta } from './rejection';
-import type { CardInstance, GameState } from './state';
+import { TOKEN_KINDS, type CardInstance, type GameState } from './state';
 import { attachedTo, type Zone } from './zone';
 import { actionsAdjusted } from './turns';
 
@@ -71,7 +71,11 @@ export function handleMoveCard(
   const readied: Event[] = card.exhausted
     ? [{ type: 'ExhaustChanged', cardId: card.id, exhausted: false }]
     : [];
-  const left = [...attachments, ...clearTokensEvents(card), ...readied, ...placed];
+  const cleared = clearTokensEvents(
+    card,
+    TOKEN_KINDS.filter((token) => !cmd.keeps?.includes(token)),
+  );
+  const left = [...attachments, ...cleared, ...readied, ...placed];
   return [...left, ...engagementsOnceGrantsChange(ctx, state, left)];
 }
 

@@ -235,6 +235,7 @@ export {
   youMustEither,
   moveEachInvestigatorTo,
   move,
+  setAsideKeeping,
   onlyCopy,
   placeDoomOnAgenda,
   addChaosToken,

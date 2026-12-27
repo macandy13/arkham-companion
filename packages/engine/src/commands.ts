@@ -262,6 +262,12 @@ export interface MoveCard {
    * so an empty scenario deck such as the exploration deck takes it).
    */
   shuffled?: true;
+  /**
+   * "Set it aside, out of play. It keeps all damage tokens" (Harbinger of Valusia): the tokens a
+   * card leaving play keeps, where every other token leaves it (RR "Leaves Play"). Without it,
+   * the card keeps none.
+   */
+  keeps?: readonly TokenKind[];
 }
 
 /**
