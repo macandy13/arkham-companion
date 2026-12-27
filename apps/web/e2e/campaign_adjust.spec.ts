@@ -96,7 +96,9 @@ test('write, count and strike out notes on the campaign log page', async ({ page
 
 // Journey: The Forgotten Age's Yig's Fury missed a vengeance point at the table; the players tap its
 // tally marks on the log page and correct the count in the − / + bubble, as they would trauma.
-test("correct Yig's Fury on The Forgotten Age's campaign log page", async ({ page }) => {
+test("correct Yig's Fury on The Forgotten Age's campaign log page", async ({ page, pictureOf }) => {
+  const sheet = page.getByRole('region', { name: "Yig's Fury" });
+  pictureOf(sheet);
   await test.step('Start The Forgotten Age with Fake Seeker alone, landing on its log', async () => {
     await page.goto('/#/new');
     await page.getByRole('link', { name: 'New campaign' }).click();
@@ -113,7 +115,6 @@ test("correct Yig's Fury on The Forgotten Age's campaign log page", async ({ pag
     await expect(page).toHaveURL(/#\/campaign\/.+/);
   });
 
-  const sheet = page.getByRole('region', { name: "Yig's Fury" });
   await test.step("Yig's Fury gets two marks and gives one back in its bubble", async () => {
     // A scroll closes the bubble, so the sheet is scrolled to before its marks are tapped.
     await sheet.scrollIntoViewIfNeeded();
