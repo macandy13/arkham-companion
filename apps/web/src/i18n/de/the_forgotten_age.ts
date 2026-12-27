@@ -38,6 +38,11 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      ancientHall: {
+        prompt: '{{card}}: Am Ende der Runde',
+        flip: '1 Hinweis auf ihr auf die Verderben-Seite drehen',
+        cancel: 'Ein Ermittler dort gibt 3 Ressourcen aus, um das Drehen zu verhindern',
+      },
       burialPit: {
         prompt: '{{card}}: Du musst',
         draw: 'Die obersten 2 Karten des Begegnungsdecks ziehen',

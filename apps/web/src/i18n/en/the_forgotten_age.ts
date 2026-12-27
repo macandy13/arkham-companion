@@ -33,6 +33,11 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      ancientHall: {
+        prompt: '{{card}}: at the end of the round',
+        flip: 'Flip 1 of its clues to its doom side',
+        cancel: 'An investigator there spends 3 resources to cancel the flip',
+      },
       burialPit: {
         prompt: '{{card}}: you must',
         draw: 'Draw the top 2 cards of the encounter deck',

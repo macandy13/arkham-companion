@@ -187,6 +187,8 @@ export {
   afterEvaded,
   afterEvadingSuccessfully,
   afterSucceedingHere,
+  whenInvestigatedWithoutSucceedingBy,
+  flipCluesToDoom,
   afterEnemyDefeatedHere,
   becomeActAndAgenda,
   replaceStageDeck,

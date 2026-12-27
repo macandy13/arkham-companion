@@ -10,12 +10,25 @@ import {
   mapId,
   newGame,
   placeLocation,
+  PlayTable,
   scenarioDeck,
   type GameState,
   type EngineContext,
 } from '@arkham/engine';
-import { answer, cardIn, pendingIds, stateAfter } from '@arkham/engine/test/utils';
-import { BURIAL_PIT_DECISION, DOOM_OF_EZTLI_CODES, doomOfEztliCards } from './cards';
+import {
+  answer,
+  cardIn,
+  cluesAndDoomOn,
+  pendingIds,
+  stateAfter,
+  tokensOf,
+} from '@arkham/engine/test/utils';
+import {
+  ANCIENT_HALL_DECISION,
+  BURIAL_PIT_DECISION,
+  DOOM_OF_EZTLI_CODES,
+  doomOfEztliCards,
+} from './cards';
 
 describe('Burial Pit', () => {
   const alice = investigatorId('alice');
@@ -83,4 +96,87 @@ describe('Burial Pit', () => {
       expect(drawnCards).toEqual(drawn);
     },
   );
+});
+
+describe('Ancient Hall', () => {
+  const alice = investigatorId('alice');
+  const ancientHall = instanceId('ancient_hall');
+  /**
+   * Alice in Ancient Hall, which holds `clues` clues; she ends her turn and the round runs to its
+   * end, where she holds `resources` resources (one fewer to start with, as the upkeep phase gives
+   * her 1).
+   */
+  const roundEndedWith = ({ clues, resources }: { clues: number; resources: number }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(ancientHall, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.ancientHall), {
+          revealed: true,
+          clues,
+        })
+        .withInvestigator(alice, { locationId: ancientHall, tokens: { resource: resources - 1 } }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+    return table;
+  };
+
+  it('asks the lead whether to flip a clue or have alice, holding 3 resources, cancel it', () => {
+    const table = roundEndedWith({ clues: 2, resources: 3 });
+
+    expect(pendingIds(table.state)).toEqual([ANCIENT_HALL_DECISION]);
+  });
+
+  it.each([
+    { pick: 'flip', hall: { clue: 1, doom: 1 }, resourcesLeft: 3 },
+    { pick: 'cancel', hall: { clue: 2, doom: 0 }, resourcesLeft: 0 },
+  ])(
+    'leaves $hall on Ancient Hall and alice $resourcesLeft resources when the lead picks $pick',
+    ({ pick, hall, resourcesLeft }) => {
+      const table = roundEndedWith({ clues: 2, resources: 3 });
+
+      table.answerDecision(ANCIENT_HALL_DECISION, `scenario.theDoomOfEztli.ancientHall.${pick}`);
+
+      expect(cluesAndDoomOn(table.state, ancientHall)).toEqual(hall);
+      expect(tokensOf(table.state, alice).resource).toBe(resourcesLeft);
+    },
+  );
+
+  it('flips a clue without asking when alice holds only 2 resources', () => {
+    const table = roundEndedWith({ clues: 2, resources: 2 });
+
+    expect(pendingIds(table.state)).toEqual([]);
+    expect(cluesAndDoomOn(table.state, ancientHall)).toEqual({ clue: 1, doom: 1 });
+  });
+
+  it('does nothing when the hall holds no clue', () => {
+    const table = roundEndedWith({ clues: 0, resources: 3 });
+
+    expect(pendingIds(table.state)).toEqual([]);
+    expect(cluesAndDoomOn(table.state, ancientHall)).toEqual({ clue: 0, doom: 0 });
+  });
+});
+
+describe('Grand Chamber', () => {
+  const alice = investigatorId('alice');
+  const grandChamber = instanceId('grand_chamber');
+
+  it('flips its only clue to doom before alice, passing by 1, can discover it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(grandChamber, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.grandChamber), {
+          revealed: true,
+          clues: 1,
+        })
+        .withInvestigator(alice, { locationId: grandChamber })
+        .withTurnOf(alice),
+    );
+
+    table.investigate(alice, { result: { succeededBy: 1 } });
+
+    expect(cluesAndDoomOn(table.state, grandChamber)).toEqual({ clue: 0, doom: 1 });
+    expect(tokensOf(table.state, alice).clue).toBe(0);
+  });
 });
