@@ -1211,35 +1211,51 @@ describe('Threads of Fate act 2 backs drawing and searching the encounter deck',
     expect(events.filter((event) => event.type === 'DeckShuffled')).toHaveLength(1);
   });
 
-  it('discards the whole encounter deck when no Cultist enemy is left in it, spawns no prey, then shuffles the discard pile back as The Cave of Darkness (prey) advances', () => {
-    const game = advanceActs(
-      startedWithActs([codes.theCaveOfDarknessPrey], {
-        ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
-      }),
-      1,
-      3,
+  it('discards the whole encounter deck for its 2 prey when only one Cultist enemy is left, spawns it, then shuffles the discard pile back as The Cave of Darkness (prey) advances with 2 act decks', () => {
+    const game = completeDeck(
+      advanceActs(
+        startedWithActs([codes.theCaveOfDarknessPrey], {
+          ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+        }),
+        1,
+        3,
+      ),
     );
-    const cultists = cardsInZones(
+    const [lastCultist, ...otherCultists] = cardsInZones(
       ctx,
       game,
       [{ kind: 'encounterDeck' }, { kind: 'encounterDiscard' }],
       { trait: trait('Cultist'), typeCode: 'enemy' },
-    );
-    const noCultistLeft = stateAfter(
+    ).map(({ id }) => id);
+    const oneCultistLeft = stateAfter(
       ctx,
       game,
-      ...cultists.map(
-        ({ id }) => ({ type: 'MoveCard', cardId: id, to: { kind: 'outOfGame' } }) as const,
+      ...otherCultists.map(
+        (cardId) => ({ type: 'MoveCard', cardId, to: { kind: 'outOfGame' } }) as const,
       ),
     );
 
-    const advanced = stateAfter(ctx, noCultistLeft, { type: 'Advance', deck: 'act', number: 3 });
+    const { state: advanced, events } = execute(ctx, oneCultistLeft, {
+      type: 'Advance',
+      deck: 'act',
+      number: 3,
+    });
 
-    expect(
-      Object.values(advanced.cards).filter((card) => card.flags[ICHTACAS_PREY] === true),
-    ).toEqual([]);
+    expect(advanced.cards[lastCultist!]).toMatchObject({
+      zone: { kind: 'atLocation', locationId: instanceId(`${codes.blackCave}#1`) },
+      flags: { [ICHTACAS_PREY]: true },
+    });
+    const spawned = events.findIndex(
+      (event) =>
+        event.type === 'CardMoved' &&
+        event.cardId === lastCultist &&
+        event.to.kind === 'atLocation',
+    );
+    const refilled = events
+      .map((event) => event.type === 'DeckShuffled' && event.zone.kind === 'encounterDeck')
+      .lastIndexOf(true);
+    expect(refilled).toBeGreaterThan(spawned);
     expect(idsIn(advanced, { kind: 'encounterDiscard' })).toEqual([]);
-    expect(idsIn(advanced, { kind: 'encounterDeck' }).length).toBeGreaterThan(0);
   });
 
   it('shuffles the encounter discard pile, with a Brotherhood Cultist in it, into the deck before The Cave of Darkness (prey) discards', () => {
