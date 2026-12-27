@@ -362,6 +362,108 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Final Mistake', () => {
+    it.each([
+      { doomOnCamp: 0, difficulty: 2 },
+      { doomOnCamp: 2, difficulty: 4 },
+    ])(
+      'tests alice’s agility against $difficulty with $doomOnCamp doom on the camp',
+      ({ doomOnCamp, difficulty }) => {
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), {
+              revealed: true,
+              doom: doomOnCamp,
+            })
+            .withInvestigator(alice, { locationId: camp })
+            .withCard(
+              instanceId('final_mistake'),
+              cardOf(FORGOTTEN_AGE_CODES.finalMistake),
+              encounterDeck,
+            ),
+        );
+
+        table.drawEncounterCard(alice);
+        table.resolveRevelation(byName('Final Mistake'));
+
+        expect(table.state.pending).toMatchObject([
+          { skillTest: { skill: 'agility', difficulty } },
+        ]);
+      },
+    );
+
+    it('deals alice 2 damage when she fails', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          instanceId('final_mistake'),
+          cardOf(FORGOTTEN_AGE_CODES.finalMistake),
+          encounterDeck,
+        ),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Final Mistake'));
+
+      table.resolveTest('fail');
+      table.takeWounds(alice);
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 2, bob: 0 });
+    });
+  });
+
+  describe('A Tear in Time', () => {
+    /**
+     * Alice, on her turn with `actionsLeft` of her 3 actions left, drew A Tear in Time and failed
+     * its willpower test by 2.
+     */
+    const failedByTwo = ({ actionsLeft }: { actionsLeft: number }) => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(
+            instanceId('a_tear_in_time'),
+            cardOf(FORGOTTEN_AGE_CODES.aTearInTime),
+            encounterDeck,
+          )
+          .withTurnOf(alice),
+      );
+      if (actionsLeft < 3) table.spendAction(alice, 3 - actionsLeft);
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('A Tear in Time'));
+      table.resolveTest({ failedBy: 2 });
+      return table;
+    };
+
+    it('costs alice 1 action and 1 horror when she picks one of each for her 2 points', () => {
+      const table = failedByTwo({ actionsLeft: 3 });
+
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.aTearInTime,
+        'scenario.theForgottenAge.aTearInTime.action',
+      );
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.aTearInTime,
+        'scenario.theForgottenAge.aTearInTime.horror',
+      );
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).actions).toBe(2);
+      expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 0 });
+    });
+
+    it('offers alice only horror for her second point after she lost her last action on the first', () => {
+      const table = failedByTwo({ actionsLeft: 1 });
+
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.aTearInTime,
+        'scenario.theForgottenAge.aTearInTime.action',
+      );
+
+      expect(table.board.investigator(alice).actions).toBe(0);
+      expect(table.state.pending).toMatchObject([
+        { id: FORGOTTEN_AGE_DECISIONS.aTearInTime, options: [{ id: 'horror' }] },
+      ]);
+    });
+  });
+
   describe('Overgrowth', () => {
     const overgrowth = instanceId('overgrowth');
     /** Alice, on her turn at the camp, drew Overgrowth and resolved it. */
