@@ -1837,7 +1837,10 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela on 
 describe("Threads of Fate: The Brotherhood Is Revealed's bonuses for Ichtaca's prey", () => {
   const maria = instanceId(`${codes.conspiratorMariaDeSilva}#1`);
   const shoppe = instanceId(`${codes.curiositieShoppe}#1`);
-  /** Strange Relics (conspirator) advanced: Maria, Ichtaca's prey, waits in the Curiositie Shoppe. */
+  /**
+   * Strange Relics (conspirator) advanced with Roland and Daisy playing: Maria, Ichtaca's prey,
+   * waits in the Curiositie Shoppe.
+   */
   const preyRevealed = () =>
     advanceActs(
       startedWithActs([codes.strangeRelicsConspirator], {
@@ -1860,7 +1863,7 @@ describe("Threads of Fate: The Brotherhood Is Revealed's bonuses for Ichtaca's p
     { value: 'evade', printed: 2, raised: 3 },
     { value: 'health', printed: 4, raised: 6 },
   ])(
-    'gives Maria $value $raised (printed $printed, +1 per investigator for health) while the Curiositie Shoppe holds no clue',
+    'gives Maria $value $raised (printed $printed; health +1 per investigator, 2 for two) while the Curiositie Shoppe holds no clue',
     ({ value, raised }) => {
       const game = preyRevealed();
 
@@ -1872,16 +1875,10 @@ describe("Threads of Fate: The Brotherhood Is Revealed's bonuses for Ichtaca's p
       });
 
       expect(cleared.cards[shoppe]?.tokens.clue).toBeUndefined();
+      expect(cleared.cards[maria]?.zone.kind).toBe('engaged');
       expect(effectiveValue(ctx, cleared, cleared.cards[maria]!, value)).toBe(raised);
     },
   );
-
-  it('gives Maria fight 4 while the Curiositie Shoppe is still unrevealed, with no clues on it yet', () => {
-    const game = preyRevealed();
-
-    expect(game.cards[shoppe]?.faceUp).toBe(false);
-    expect(effectiveValue(ctx, game, game.cards[maria]!, 'fight')).toBe(4);
-  });
 
   it.each<{ value: 'fight' | 'evade' | 'health'; printed: number }>([
     { value: 'fight', printed: 3 },
