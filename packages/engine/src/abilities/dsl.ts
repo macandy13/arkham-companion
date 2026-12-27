@@ -393,7 +393,7 @@ export function whenEachUndefeatedInvestigatorResigned(...effects: AbilityEffect
     window: { on: 'eliminated' },
     condition: {
       kind: 'allOf',
-      conditions: [thereAre(eachInvestigator(), { max: 0 }), { kind: 'left', status: 'resigned' }],
+      conditions: [thereAre(eachInvestigator(), { max: 0 }), left('resigned')],
     },
     effects,
   };
