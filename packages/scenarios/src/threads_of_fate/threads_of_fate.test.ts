@@ -819,33 +819,33 @@ describe('Threads of Fate act 2 reverse sides', () => {
 
   it.each<{
     townHall: string;
-    firstDeck: (game: GameState) => GameState;
+    otherDecks: (game: GameState) => GameState;
     decks: string;
     clues: number;
   }>([
-    { townHall: 'set aside', firstDeck: (game) => game, decks: 'all 3 act decks', clues: 0 },
+    { townHall: 'set aside', otherDecks: (game) => game, decks: 'all 3 act decks', clues: 0 },
     {
       townHall: 'in play from Friends in High Places',
-      firstDeck: (game) => advanceActs(game, 2, 2),
+      otherDecks: (game) => advanceActs(game, 2, 2),
       decks: 'all 3 act decks',
       clues: 2,
     },
     {
       townHall: 'set aside',
-      firstDeck: (game) => completeDeck(game, 3),
+      otherDecks: (game) => completeDeck(game, 3),
       decks: '2 act decks',
       clues: 2,
     },
     {
       townHall: 'in play from Friends in High Places',
-      firstDeck: (game) => completeDeck(advanceActs(game, 2, 2), 3),
+      otherDecks: (game) => completeDeck(advanceActs(game, 2, 2), 3),
       decks: '2 act decks',
       clues: 4,
     },
   ])(
-    'places $clues clues on the Town Hall as At the Exhibit advances with it $townHall and $decks in play',
-    ({ firstDeck, clues }) => {
-      const game = firstDeck(
+    'places $clues clues on the Town Hall for Roland and Daisy as At the Exhibit advances with it $townHall and $decks in play',
+    ({ otherDecks, clues }) => {
+      const game = otherDecks(
         startedWithActs([codes.atTheExhibitTownHall, codes.friendsInHighPlacesTownHall], {
           alejandro: 'scenario.threadsOfFate.setup.searchAlone',
         }),
@@ -857,7 +857,7 @@ describe('Threads of Fate act 2 reverse sides', () => {
     },
   );
 
-  it('connects the Black Cave and the Town Hall as The Cave of Darkness puts it into play', () => {
+  it('connects the Black Cave and the Town Hall both ways as The Cave of Darkness puts it into play', () => {
     const game = startedWithActs([codes.theCaveOfDarknessTunnels], {
       ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
     });
@@ -866,6 +866,9 @@ describe('Threads of Fate act 2 reverse sides', () => {
 
     expect(neighbours(ctx, advanced, instanceId(`${codes.blackCave}#1`))).toContain(
       instanceId(`${codes.townHall}#1`),
+    );
+    expect(neighbours(ctx, advanced, instanceId(`${codes.townHall}#1`))).toContain(
+      instanceId(`${codes.blackCave}#1`),
     );
   });
 });
