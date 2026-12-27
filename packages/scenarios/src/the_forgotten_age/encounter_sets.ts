@@ -1,5 +1,7 @@
 import {
   aLocation,
+  gainSurge,
+  ifThereAre,
   limited,
   move,
   nextToDeck,
@@ -7,8 +9,6 @@ import {
   ifValue,
   eachInPlay,
   enemyValueOf,
-  gainSurge,
-  ifThereAre,
   forEachInvestigator,
   type AbilityEffect,
   attachTo,
@@ -90,6 +90,7 @@ export const FORGOTTEN_AGE_CODES = {
   overgrowth: cardCode('04076'),
   voiceOfTheJungle: cardCode('04077'),
   shadowed: cardCode('04096'),
+  snakescourge: cardCode('04099'),
   pitViper: cardCode('04078'),
   snakeBite: cardCode('04080'),
   lostInTheWilds: cardCode('04081'),
@@ -631,16 +632,24 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     keywords: [prey('Poisoned investigator'), { name: 'retaliate' }],
   }),
   build.treachery({
-    code: '04099',
+    code: codes.snakescourge,
     name: 'Snakescourge',
     set: sets.venom,
     traits: ['Curse'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "Treat each of your non-weakness [[Item]] assets as if its text box were blank": assets are
+    // player cards, so the players keep to it at the table while the card is in their threat area.
+    abilities: [
+      // The surge is marked while the card is still the one being drawn, before it moves to the
+      // threat area; it resolves after the whole revelation either way (Rules Reference, "Surge").
+      ifThereAre(
+        eachInZone(threatAreaOf(you()), { code: codes.poisoned }),
+        { min: 1 },
+        whenRevealed(gainSurge()),
+      ),
+      whenRevealed(putIntoThreatArea()),
+      atEndOfRound(discardSelf()),
+    ],
   }),
   build.treachery({
     code: codes.serpentsCall,
