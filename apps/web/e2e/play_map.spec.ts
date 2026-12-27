@@ -501,7 +501,7 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page, pict
   });
 });
 
-// Journey: a card has the players move the placement of locations (The Doom of Eztli's act 2) –
+// Journey: a card has the players move the placement of locations (The Doom of Eztli's act 2, Magic and Science) –
 // open the Parlor, tap Reposition, then tap the free place right of the Cellar.
 test('move the Parlor to another place on the map', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));

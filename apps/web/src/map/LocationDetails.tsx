@@ -152,16 +152,16 @@ export function LocationContent({
  * investigator whose turn it is can do there (`locationActions`) and the actions the location's
  * card offers them (`CardActions`, such as the Parlor's Resign), then the Adjust group every
  * card's details share (`CardAdjustments`, MU.8, without Move to): Reveal for an unrevealed one,
- * Move on the map for one not in front of an investigator, which asks for a free place of its map
+ * Reposition for one not in front of an investigator, which asks for a free place of its map
  * (the `moveLocation` map pick, `MoveLocationOnMap`), as a card can have the players move the
- * placement of locations (The Doom of Eztli's act 2), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
+ * placement of locations (The Doom of Eztli's act 2, Magic and Science), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
  * as the location leaves play (`removeLocation`, MH.3c), then Turn over for one with a back of its own and Swap for
  * one with set-aside versions, and Remind (MH.4c, listed above the row by `CardReminders`), all as a
  * card can tell the players to
  * (its clues and doom change in its tile's − / + bubble,
  * `LocationBubble`). It reads the location fresh
  * from the board, so its counts follow each step. A move, a removal, an investigation or a card action calls
- * `onLeave` first, for a view that should step aside then, and so does Move on the map, as the map is
+ * `onLeave` first, for a view that should step aside then, and so does Reposition, as the map is
  * where its place is picked, except that an investigation calls
  * `onTest` instead when given, for a view that shows the test itself; Reveal, Turn over, Swap and a clue taken
  * do neither, since those often come several at a time. Nothing is tapped while a step is queued (`usePlay().busy`).

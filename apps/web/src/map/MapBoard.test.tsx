@@ -1922,6 +1922,19 @@ describe('MapBoard', () => {
       expect(picked).toEqual([{ map: 'main', place: { kind: 'cell', at: { column: 0, row: 3 } } }]);
     });
 
+    it('shows no free places while the players pick nothing', () => {
+      const table = studyAlone();
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(screen.queryByRole('button', { name: /^Free place/ })).toBeNull();
+    });
+  });
+
+  describe('choosing a new place for a location on the map', () => {
     it("shows free places only on the moved location's own map", () => {
       const cellar = instanceId('cellar');
       const table = PlayTable.start(
@@ -1945,15 +1958,23 @@ describe('MapBoard', () => {
       expect(screen.getByRole('button', { name: 'Free place below cellar' })).toBeTruthy();
     });
 
-    it('shows no free places while the players pick nothing', () => {
-      const table = studyAlone();
+    it('offers no free place on empty space beside the moved study', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'Cosmos', emptySpace: [{ column: 3, row: 0 }] })
+          .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+      );
       render(
         <PlayingOn table={table}>
-          <MapBoard board={table.board} />
+          <MapBoard board={table.board} onPickPlace={() => {}} moving={study} />
         </PlayingOn>,
       );
 
-      expect(screen.queryByRole('button', { name: /^Free place/ })).toBeNull();
+      expect(
+        screen
+          .getAllByRole('button', { name: /^Free place/ })
+          .map((place) => place.getAttribute('aria-label')),
+      ).toEqual(['Free place below study']);
     });
   });
 
