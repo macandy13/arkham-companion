@@ -8,6 +8,11 @@ export default defineConfig({
       'apps/*/scripts/**/*.test.ts',
     ],
     setupFiles: ['apps/web/src/test_setup.ts'],
+    // Test files share their worker's module cache instead of each importing the engine, the
+    // scenarios and a fresh jsdom again: setting those up, not the tests, took two thirds of a run
+    // (83 s locally, 40 s without). The files keep no module state between them, which a run with
+    // the files shuffled (`--sequence.shuffle.files`) shows.
+    isolate: false,
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**', 'apps/web/src/**', 'apps/web/scripts/**'],
