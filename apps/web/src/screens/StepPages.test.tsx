@@ -457,6 +457,24 @@ describe('StepPages', () => {
       expect(onAnswer).toHaveBeenCalledExactlyOnceWith([roland]);
     });
 
+    it('still lists his four upkeep jobs when no notice is left, as after an Undo back to the question', () => {
+      const table = rolandBeforeTheUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { skipped: [], onAnswer: () => {} }));
+
+      expect(
+        within(screen.getByRole('dialog', { name: 'Upkeep phase' }))
+          .getAllByRole('checkbox')
+          .map((row) => row.closest('label')?.textContent),
+      ).toEqual([
+        'Ready your exhausted cards',
+        'Draw 1 card',
+        'Gain 1 resource',
+        'Discard down to your hand size of 8 cards',
+      ]);
+    });
+
     it("warns once on Done with Roland's resource unticked, and goes on without it with the second", () => {
       const table = rolandBeforeTheUpkeep();
       const onAnswer = vi.fn();
