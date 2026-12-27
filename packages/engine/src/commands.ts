@@ -71,6 +71,7 @@ export type Command = AskedByCard &
     | DiscardFromHand
     | DiscardAsset
     | HealAsset
+    | DamageAsset
     | ReadCodexEntry
     | TakeRandomBasicWeakness
     | PlayCard
@@ -655,6 +656,19 @@ export interface HealAsset {
 }
 
 /**
+ * "Deal 5 damage to an [[Ally]] asset you control" (Snake Bite): the investigator deals `amount`
+ * of `stat` to an asset with `trait` they control. Assets are player cards, so it is left to the
+ * players like `HealAsset`.
+ */
+export interface DamageAsset {
+  type: 'DamageAsset';
+  investigatorId: InvestigatorId;
+  stat: WoundKind;
+  amount: number;
+  trait: Trait;
+}
+
+/**
  * "Search the collection for a random basic [[Madness]] weakness and add it to your hand" (The
  * Ritual Begins): the investigator takes a random basic weakness with `trait` from the players'
  * collection into hand. The collection is the players', so it is left to them like `DrawCards`.
@@ -688,6 +702,7 @@ export type PlayerCardCommand = AskedByCard &
     | DiscardFromHand
     | DiscardAsset
     | HealAsset
+    | DamageAsset
     | ReadCodexEntry
     | TakeRandomBasicWeakness
   );
@@ -705,6 +720,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DiscardFromHand':
     case 'DiscardAsset':
     case 'HealAsset':
+    case 'DamageAsset':
     case 'ReadCodexEntry':
     case 'TakeRandomBasicWeakness':
       return false;

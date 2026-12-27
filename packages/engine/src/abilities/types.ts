@@ -525,6 +525,7 @@ export type AbilityCommand =
           | 'DiscardFromHand'
           | 'DiscardAsset'
           | 'HealAsset'
+          | 'DamageAsset'
           | 'ReadCodexEntry'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
