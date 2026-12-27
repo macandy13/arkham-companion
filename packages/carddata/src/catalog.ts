@@ -73,10 +73,10 @@ export function printedInvestigatorOf(
  * lacks (2: the investigators' traits, ability and flavour texts), or an older copy may hold the
  * wrong data (3: languages without a host of their own cached English cards; 4: the weaknesses; 5: the
  * encounter cards and every card's game text; 6: every card's flavour text; 7: the player assets
- * with health or sanity), so
+ * with health or sanity; 8: the weaknesses' by-hand pills), so
  * the app fetches it in full once instead of revalidating the old copy.
  */
-export const CATALOG_FORMAT = 7;
+export const CATALOG_FORMAT = 8;
 
 /** Result of a refresh: `notModified` means the cached catalog is still current. */
 export type CatalogFetchResult = { status: 'notModified' } | { status: 'ok'; catalog: CardCatalog };

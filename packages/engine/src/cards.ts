@@ -375,8 +375,7 @@ export interface CardStats {
    * for, read from its printed text when it is entered (carddata's `revelationTests`, held to
    * ArkhamDB by the scenarios' check): its by-hand page opens each one in the skill test
    * calculator with one tap. Empty for a card that tests nothing; absent, as on a card nobody read
-   * yet (a player weakness from the catalog, #2591), the page offers a test of the drawer's willpower,
-   * which the players set to the card's.
+   * yet, the page offers none.
    */
   revelationTests?: readonly RevelationTest[];
   /**
@@ -384,7 +383,7 @@ export interface CardStats {
    * makes the drawer take, one entry per "take …" of the text (its outcomes and choices too), read
    * from its printed text when it is entered (carddata's `revelationWounds`, held to ArkhamDB by
    * the scenarios' check): its by-hand page offers each as one tap. Empty for a card that deals
-   * none; absent, as on a card nobody read yet, the page offers 1 damage and 1 horror.
+   * none; absent, as on a card nobody read yet, the page offers none.
    */
   revelationWounds?: readonly RevelationWounds[];
   /**
@@ -426,21 +425,16 @@ export interface RevelationTest {
 }
 
 /**
- * The places a drawn card's by-hand page offers as one tap each (`CardStats.usualPlaces`): `true`
- * where its text puts it there, `false` where it doesn't, so the page hides that tap. A place left
- * out, as on a card nobody read yet (a player weakness from the catalog), is offered, since a tap
- * there costs nothing to undo while a missing one means a hunt through Move to….
+ * The places a drawn card's by-hand page offers as one tap each (`CardStats.usualPlaces`): only
+ * the places marked `true`, where its text puts it there; `false` or left out, as on a card nobody
+ * read yet, the page offers none, so it never fills with guesses: Move to… still has each place.
  */
 export interface UsualPlaces {
   /** Into the drawer's threat area ("Put X into play in your threat area"). */
   threatArea?: boolean;
   /** Attached to a location, which the players then tap on the map ("Attach to your location"). */
   location?: boolean;
-  /**
-   * The rarer places below are offered only where the text puts the card there, so an unread
-   * card's page doesn't fill with them: Move to… still has each.
-   * Into play next to the agenda deck ("Put X into play next to the agenda deck").
-   */
+  /** Into play next to the agenda deck ("Put X into play next to the agenda deck"). */
   nextToAgenda?: true;
   /** Into the victory display ("Add X to the victory display"). */
   victoryDisplay?: true;
