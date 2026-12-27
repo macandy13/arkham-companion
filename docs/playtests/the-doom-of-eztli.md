@@ -44,6 +44,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Enemies and treacheries**
 
 - [ ] The Harbinger of Valusia takes 1 resource after each successful attack or evasion; at 2 per investigator it is set aside with its damage, without its resources. Its retaliating while exhausted is done by hand.
+- [ ] Curse of Yig goes to the drawer's threat area with -1 combat and -1 health (its Serpent trait is the players' to remember); its willpower (2) action gets +1 for each vengeance point in the victory display and discards it on a pass.
 - [ ] Final Mistake tests agility (2), +1 for each doom on the drawer's location, and deals 2 damage on a fail.
 - [ ] Ill Omen asks the drawer for a location with an investigator (it asks only when investigators stand at more than one location), places 1 doom there and deals 1 horror to each investigator there.
 - [ ] Ancestral Fear (peril: nobody else may help) asks its drawer alone: 1 doom on their location and the card to the discard pile, or the card to the victory display; then it surges.
