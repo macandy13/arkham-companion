@@ -526,6 +526,7 @@ export type AbilityCommand =
           | 'DiscardAsset'
           | 'HealAsset'
           | 'DamageAsset'
+          | 'ShuffleAssetIntoDeck'
           | 'ReadCodexEntry'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'

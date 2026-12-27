@@ -196,6 +196,7 @@ export const appTexts = {
       play: '{{investigator}} plays a card',
       search: '{{investigator}} searches their deck',
       healAsset: '{{investigator}} heals an asset',
+      shuffleAsset: '{{investigator}} shuffles an asset into their deck',
       damageAsset: '{{investigator}} deals damage to an asset',
       codex: '{{investigator}} reads codex entry {{entry}}',
       randomWeakness: '{{investigator}} takes a random basic {{trait}} weakness into their hand',
@@ -608,6 +609,8 @@ export const appTexts = {
         'Heal {{amount}} damage from an asset with the trait {{trait}} at your location',
       healAssetHorror:
         'Heal {{amount}} horror from an asset with the trait {{trait}} at your location',
+      shuffleAsset:
+        'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
       damageAssetDamage: 'Deal {{amount}} damage to an asset with the trait {{trait}} you control',
       damageAssetHorror: 'Deal {{amount}} horror to an asset with the trait {{trait}} you control',
       codex: 'Read codex entry {{entry}} in the campaign guide',

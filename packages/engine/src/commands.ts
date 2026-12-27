@@ -72,6 +72,7 @@ export type Command = AskedByCard &
     | DiscardAsset
     | HealAsset
     | DamageAsset
+    | ShuffleAssetIntoDeck
     | ReadCodexEntry
     | TakeRandomBasicWeakness
     | PlayCard
@@ -656,6 +657,16 @@ export interface HealAsset {
 }
 
 /**
+ * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
+ * asset to your investigator" (Lost in Time): the investigator does it with their own cards, so it
+ * is left to the players like `DiscardAsset`, the damage and horror they move included.
+ */
+export interface ShuffleAssetIntoDeck {
+  type: 'ShuffleAssetIntoDeck';
+  investigatorId: InvestigatorId;
+}
+
+/**
  * "Deal 5 damage to an [[Ally]] asset you control" (Snake Bite): the investigator deals `amount`
  * of `stat` to an asset with `trait` they control. Assets are player cards, so it is left to the
  * players like `HealAsset`.
@@ -703,6 +714,7 @@ export type PlayerCardCommand = AskedByCard &
     | DiscardAsset
     | HealAsset
     | DamageAsset
+    | ShuffleAssetIntoDeck
     | ReadCodexEntry
     | TakeRandomBasicWeakness
   );
@@ -721,6 +733,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DiscardAsset':
     case 'HealAsset':
     case 'DamageAsset':
+    case 'ShuffleAssetIntoDeck':
     case 'ReadCodexEntry':
     case 'TakeRandomBasicWeakness':
       return false;

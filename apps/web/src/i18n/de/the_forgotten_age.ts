@@ -25,6 +25,12 @@ export const theForgottenAgeTexts = {
           'Bringe eine beiseitegelegte Schwäche Poisoned in deinen Bedrohungsbereich ins Spiel',
         draw: 'Ziehe die obersten 2 Karten des Begegnungsdecks',
       },
+      lostInTime: {
+        prompt: '{{card}}: Kontrollierst du eine Nicht-Story-Vorteilskarte?',
+        asset:
+          'Mische eine Nicht-Story-Vorteilskarte, die du kontrollierst, in dein Deck und verschiebe ihren Schaden und Horror auf dich',
+        hand: 'Du kontrollierst keine: Wähle 3 Karten aus deiner Hand und lege sie ab',
+      },
       snakeBite: {
         prompt: '{{card}}: Du musst entweder',
         ally: 'Füge einer Verbündeten-Vorteilskarte, die du kontrollierst, 5 Schaden zu',

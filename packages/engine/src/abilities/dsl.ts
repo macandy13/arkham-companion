@@ -891,6 +891,16 @@ export function discardFromHand(
   return { type: 'DiscardFromHand', investigatorId: who, amount };
 }
 
+/**
+ * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
+ * asset to your investigator" (Lost in Time), left to the players (`ShuffleAssetIntoDeck`).
+ */
+export function shuffleAssetIntoDeck(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'ShuffleAssetIntoDeck', investigatorId: who };
+}
+
 /** "Choose and discard 1 asset you control" (Crypt Chill). */
 export function discardAsset(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },

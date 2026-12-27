@@ -329,6 +329,39 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Lost in Time', () => {
+    /** Alice drew Lost in Time and resolves it, so she says whether she controls an asset. */
+    const drawn = () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          instanceId('lost_in_time'),
+          cardOf(FORGOTTEN_AGE_CODES.lostInTime),
+          encounterDeck,
+        ),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Lost in Time'));
+      return table;
+    };
+
+    it.each([
+      { pick: 'asset', handedOver: [{ type: 'ShuffleAssetIntoDeck', investigatorId: alice }] },
+      { pick: 'hand', handedOver: [{ type: 'DiscardFromHand', investigatorId: alice, amount: 3 }] },
+    ])('hands $handedOver.0.type to the players when alice picks $pick', ({ pick, handedOver }) => {
+      const table = drawn();
+
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.lostInTime,
+        `scenario.theForgottenAge.lostInTime.${pick}`,
+      );
+      const deferred = table.events.flatMap((event) =>
+        event.type === 'CommandDeferred' ? [event.command] : [],
+      );
+
+      expect(deferred).toMatchObject(handedOver);
+    });
+  });
+
   describe('Overgrowth', () => {
     const overgrowth = instanceId('overgrowth');
     /** Alice, on her turn at the camp, drew Overgrowth and resolved it. */

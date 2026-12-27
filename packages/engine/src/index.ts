@@ -342,6 +342,7 @@ export {
   discardAsset,
   healAsset,
   damageAsset,
+  shuffleAssetIntoDeck,
   codex,
   takeRandomBasicWeakness,
   discardAtRandom,
