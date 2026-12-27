@@ -77,7 +77,7 @@ Card rulings: [Resolution order](cards/resolution-order.md), [Children of Blood]
 7. Apply results in an order the tester chooses (clue discovered, damage dealt, card effects), including "if this test succeeds/fails" effects.
    - Known gap: the engine applies them in a fixed order (the option's results as listed) instead of asking the tester (#1850).
    - "After you succeed/fail" abilities are not results: they trigger in step 6, before these (Rules Reference, "Skill Test Results and Advanced Timing").
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after a basic action's test › fires for the investigated location and its attachment, before the clue`](../../packages/engine/src/triggers.test.ts#L768)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after a basic action's test › fires for the investigated location and its attachment, before the clue`](../../packages/engine/src/triggers.test.ts#L769)
    - That includes "after you successfully investigate" and "after attached location is successfully investigated" (Obscuring Fog is discarded before the clue is discovered).
    - A card's own test ("After you fail this test") triggers them the same way, and its end (ST.8) comes after its results; an ability about an investigate, fight or evade action does not hear a card's test.
      Test: [`packages/engine/src/skill_tests.test.ts › windows of a card's own test › gives alice $horror horror and $damage damage when she answers $answered, not the investigate one`](../../packages/engine/src/skill_tests.test.ts#L938)
@@ -98,7 +98,7 @@ Player cards change revealed tokens (the app's `TestDraw`, ME.24):
 - A token treated as another resolves with the other's modifier and reference card effect, and counts as that token revealed for "after you reveal a [skull]" abilities (the Bathroom) too ([Jim Culver](https://arkhamdb.com/card/02004): an elder sign as a skull; his [Trumpet](https://arkhamdb.com/card/02012) reacts to a revealed skull, which is why one would treat it so; card text, no FAQ ruling on the Trumpet found). No card treats a bless or curse as another token; the engine returns those to their pool by what they are. The answer sends both lists (`ResolveDecision.revealed` and `resolved`).
   Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › treats a token as another and back as itself`](../../packages/engine/src/draw_tokens.test.ts#L241)
   Test: [`packages/engine/src/token_effects.test.ts › symbol token effects in a skill test › $name when alice fails`](../../packages/engine/src/token_effects.test.ts#L214)
-  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after revealing a token while investigating › gives alice $horror horror for $case`](../../packages/engine/src/triggers.test.ts#L831)
+  Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after revealing a token while investigating › gives alice $horror horror for $case`](../../packages/engine/src/triggers.test.ts#L832)
   Test: [`packages/engine/src/draw_tokens.test.ts › answeredTokens › $name`](../../packages/engine/src/draw_tokens.test.ts#L44)
 - Wendy Adams cancels a token, returns it to the bag and reveals a new one: the returned token can come out again ([card](https://arkhamdb.com/card/01005)). Lucky Dice ignores the token and reveals another, so the ignored one stays out ([card](https://arkhamdb.com/card/02230)).
   Test: [`packages/engine/src/draw_tokens.test.ts › a test draw › redrawToken $name`](../../packages/engine/src/draw_tokens.test.ts#L290)
@@ -128,7 +128,7 @@ Test: [`packages/engine/src/skill_modifiers.test.ts › skillTestSuggestion: bas
 Test: [`packages/scenarios/src/smoke_and_mirrors/cards.test.ts › Smoke and Mirrors card abilities › the suspects' reactions and Parleys › offers Margaret Liu's reaction after alice succeeds by $margin at her location: $asked`](../../packages/scenarios/src/smoke_and_mirrors/cards.test.ts#L511)
 
 "When you investigate Grand Chamber and do not succeed by at least 2" holds for a failed investigation and for one passed by 0 or 1; the pass asks for its margin like Margaret Liu's, and a pass with no margin confirmed flips nothing.
-Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when an investigation does not succeed by enough › leaves $vaultClues clues and $vaultDoom doom on the vault when alice investigates it: $result`](../../packages/engine/src/triggers.test.ts#L1011)
+Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when an investigation does not succeed by enough › leaves $vaultClues clues and $vaultDoom doom on the vault when alice investigates it: $result`](../../packages/engine/src/triggers.test.ts#L1012)
 Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when an investigation does not succeed by enough › asks alice's investigation of the vault for the margin it passed by`](../../packages/engine/src/triggers.test.ts#L1026)
 
 - "For each point you fail by" scales with it (Grasping Hands: 1 damage per point), so a fail by 0 (an auto-fail against difficulty 0) deals nothing. An effect that can be worked out at once is one effect ([For each](https://arkhamdb.com/rules#For_Each)): Grasping Hands failed by 3 is one "take 3 damage", not three wounds of 1.

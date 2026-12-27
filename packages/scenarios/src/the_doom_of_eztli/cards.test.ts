@@ -14,9 +14,15 @@ import {
   scenarioDeck,
   type GameState,
   type EngineContext,
-  type InstanceId,
 } from '@arkham/engine';
-import { answer, cardIn, pendingIds, stateAfter, tokensOf } from '@arkham/engine/test/utils';
+import {
+  answer,
+  cardIn,
+  cluesAndDoomOn,
+  pendingIds,
+  stateAfter,
+  tokensOf,
+} from '@arkham/engine/test/utils';
 import {
   ANCIENT_HALL_DECISION,
   BURIAL_PIT_DECISION,
@@ -92,12 +98,6 @@ describe('Burial Pit', () => {
   );
 });
 
-/** The clues and doom on `location`, none when it holds none. */
-function cluesAndDoomOn(table: PlayTable, location: InstanceId): { clue: number; doom: number } {
-  const tokens = table.state.cards[location]?.tokens;
-  return { clue: tokens?.clue ?? 0, doom: tokens?.doom ?? 0 };
-}
-
 describe('Ancient Hall', () => {
   const alice = investigatorId('alice');
   const ancientHall = instanceId('ancient_hall');
@@ -139,7 +139,7 @@ describe('Ancient Hall', () => {
 
       table.answerDecision(ANCIENT_HALL_DECISION, `scenario.theDoomOfEztli.ancientHall.${pick}`);
 
-      expect(cluesAndDoomOn(table, ancientHall)).toEqual(hall);
+      expect(cluesAndDoomOn(table.state, ancientHall)).toEqual(hall);
       expect(tokensOf(table.state, alice).resource).toBe(resourcesLeft);
     },
   );
@@ -148,39 +148,35 @@ describe('Ancient Hall', () => {
     const table = roundEndedWith({ clues: 2, resources: 2 });
 
     expect(pendingIds(table.state)).toEqual([]);
-    expect(cluesAndDoomOn(table, ancientHall)).toEqual({ clue: 1, doom: 1 });
+    expect(cluesAndDoomOn(table.state, ancientHall)).toEqual({ clue: 1, doom: 1 });
   });
 
   it('does nothing when the hall holds no clue', () => {
     const table = roundEndedWith({ clues: 0, resources: 3 });
 
     expect(pendingIds(table.state)).toEqual([]);
-    expect(cluesAndDoomOn(table, ancientHall)).toEqual({ clue: 0, doom: 0 });
+    expect(cluesAndDoomOn(table.state, ancientHall)).toEqual({ clue: 0, doom: 0 });
   });
 });
 
 describe('Grand Chamber', () => {
   const alice = investigatorId('alice');
-  const bob = investigatorId('bob');
   const grandChamber = instanceId('grand_chamber');
-  /** Alice and bob in Grand Chamber, which holds 2 clues (1 per investigator), on alice's turn. */
-  const aliceAndBobInTheChamber = () =>
-    PlayTable.start(
+
+  it('flips its only clue to doom before alice, passing by 1, can discover it', () => {
+    const table = PlayTable.start(
       newGame()
         .withLocation(grandChamber, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.grandChamber), {
           revealed: true,
+          clues: 1,
         })
         .withInvestigator(alice, { locationId: grandChamber })
-        .withInvestigator(bob, { locationId: grandChamber })
         .withTurnOf(alice),
     );
 
-  it('flips its last clue to doom before alice, passing by 1, can discover it', () => {
-    const table = aliceAndBobInTheChamber();
-
     table.investigate(alice, { result: { succeededBy: 1 } });
 
-    expect(cluesAndDoomOn(table, grandChamber)).toEqual({ clue: 0, doom: 1 });
-    expect(tokensOf(table.state, alice).clue).toBe(1);
+    expect(cluesAndDoomOn(table.state, grandChamber)).toEqual({ clue: 0, doom: 1 });
+    expect(tokensOf(table.state, alice).clue).toBe(0);
   });
 });

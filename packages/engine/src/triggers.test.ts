@@ -159,6 +159,7 @@ import {
   rejectionFrom,
   resolveRevelation,
   runFrom,
+  cluesAndDoomOn,
   stateAfter,
   tokensOf,
 } from '../test/utils';
@@ -1014,8 +1015,7 @@ describe('trigger bus', () => {
 
         table.investigate(alice, { result });
 
-        const tokensOnVault = table.state.cards[vault]?.tokens;
-        expect({ clue: tokensOnVault?.clue ?? 0, doom: tokensOnVault?.doom ?? 0 }).toEqual({
+        expect(cluesAndDoomOn(table.state, vault)).toEqual({
           clue: vaultClues,
           doom: vaultDoom,
         });
