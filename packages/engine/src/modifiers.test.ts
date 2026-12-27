@@ -183,6 +183,55 @@ describe('effectiveValue with a modifier of each enemy', () => {
   });
 });
 
+describe('effectiveValue with a modifier of each location or enemy a card is attached to', () => {
+  const relic = instanceId('relic');
+  /** A story asset the act's modifiers look for. */
+  const relicCard = blankAsset('relic');
+  /** An agenda giving the location the relic is attached to +2 shroud, and the enemy +2 health. */
+  const huntCard = blankAgenda('hunt', null, {
+    modifiers: [
+      { value: 'shroud', of: 'eachLocation', by: 2, matching: { hosting: relicCard.code } },
+      { value: 'health', of: 'eachEnemy', by: 2, matching: { hosting: relicCard.code } },
+    ],
+  });
+  const huntWithRelicOn = (host: typeof hall | typeof ghoul) =>
+    aliceInStudy
+      .withAgenda(instanceId('hunt'), huntCard)
+      .withCard(
+        ghoul,
+        blankEnemy('ghoul', { health: { fixed: 3, perInvestigator: 0 } }),
+        atLocation(hall),
+      )
+      .withCard(relic, relicCard, attachedTo(host))
+      .start();
+
+  it.each([
+    { location: 'the hall (shroud 1), which holds the relic', id: hall, shroud: 3 },
+    { location: 'the study (shroud 3), which does not', id: study, shroud: 3 },
+  ])('gives $location shroud $shroud', ({ id, shroud }) => {
+    const { context, state } = huntWithRelicOn(hall);
+
+    expect(effectiveValue(context, state, requireCard(state.cards, id), 'shroud')).toBe(shroud);
+  });
+
+  it.each([
+    { holder: 'the ghoul', host: ghoul, health: 5, hallShroud: 1 },
+    { holder: 'the hall', host: hall, health: 3, hallShroud: 3 },
+  ])(
+    'gives the ghoul (health 3) health $health and the hall shroud $hallShroud while $holder holds the relic',
+    ({ host, health, hallShroud }) => {
+      const { context, state } = huntWithRelicOn(host);
+
+      expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'health')).toBe(
+        health,
+      );
+      expect(effectiveValue(context, state, requireCard(state.cards, hall), 'shroud')).toBe(
+        hallShroud,
+      );
+    },
+  );
+});
+
 describe('effectiveValue with a modifier of the card itself', () => {
   it('adds the shroud a revealed location gives itself: 2 + 1', () => {
     const gloomyCard = blankLocation('gloomy', {

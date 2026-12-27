@@ -6,6 +6,7 @@ import {
   trait,
   cardsInZones,
   cardStats,
+  effectiveValue,
   emptyState,
   execute,
   instanceId,
@@ -1586,5 +1587,249 @@ describe('Threads of Fate act 3s', () => {
         `${story.forgedABondWithIchtaca}: true`,
       ]),
     );
+  });
+});
+
+describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela at a location', () => {
+  /** An act 2 of act deck `deck` (the first when left out) whose back attaches `held` to `location`. */
+  type HeldAtLocationAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2;
+    held: string;
+    location: CardCode;
+    printedShroud: number;
+  };
+  /** Roland moves straight to `location`, revealing it, and discovers all clues on it but `left`. */
+  const rolandClears = (game: GameState, location: InstanceId, left = 0) => {
+    const there = stateAfter(ctx, game, {
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: location,
+      ignoreConnections: true,
+    });
+    return stateAfter(ctx, there, {
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: location,
+      amount: (there.cards[location]?.tokens.clue ?? 0) - left,
+    });
+  };
+
+  it.each<HeldAtLocationAct>([
+    {
+      act: 'At the Exhibit (Town Hall)',
+      code: codes.atTheExhibitTownHall,
+      choices: { records: relicWithAlejandro },
+      held: 'the Relic',
+      location: codes.townHall,
+      printedShroud: 4,
+    },
+    {
+      act: "Harlan's Curse (safekeeping)",
+      code: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      location: codes.curiositieShoppe,
+      printedShroud: 2,
+    },
+    {
+      act: 'At the Station (Train Tracks)',
+      code: codes.atTheStationTrainTracks,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      held: 'Alejandro',
+      location: codes.trainTracks,
+      printedShroud: 3,
+    },
+    {
+      act: 'Friends in High Places (Town Hall)',
+      code: codes.friendsInHighPlacesTownHall,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      location: codes.townHall,
+      printedShroud: 4,
+    },
+  ])(
+    'gives $location +2 shroud while $held is attached to it, after $act',
+    ({ code, choices, deck, location, printedShroud }) => {
+      const game = startedWithActs([code], choices);
+
+      const advanced = advanceActs(game, 2, deck);
+
+      const place = advanced.cards[instanceId(`${location}#1`)]!;
+      expect(effectiveValue(ctx, advanced, place, 'shroud')).toBe(printedShroud + 2);
+    },
+  );
+
+  it.each<Omit<HeldAtLocationAct, 'printedShroud'>>([
+    {
+      act: 'At the Exhibit (Town Hall)',
+      code: codes.atTheExhibitTownHall,
+      choices: { records: relicWithAlejandro },
+      held: 'the Relic',
+      location: codes.townHall,
+    },
+    {
+      act: "Harlan's Curse (safekeeping)",
+      code: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      location: codes.curiositieShoppe,
+    },
+    {
+      act: 'At the Station (Train Tracks)',
+      code: codes.atTheStationTrainTracks,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      held: 'Alejandro',
+      location: codes.trainTracks,
+    },
+    {
+      act: 'Friends in High Places (Town Hall)',
+      code: codes.friendsInHighPlacesTownHall,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      location: codes.townHall,
+    },
+  ])(
+    'completes the act deck as Roland discovers the last clue on $location, where $held is, after $act',
+    ({ code, choices, deck, location }) => {
+      const game = advanceActs(startedWithActs([code], choices), 2, deck);
+
+      const cleared = rolandClears(game, instanceId(`${location}#1`));
+
+      expect(codesIn(game, { kind: 'actDeck', ...(deck && { number: deck }) })).toHaveLength(1);
+      expect(codesIn(cleared, { kind: 'actDeck', ...(deck && { number: deck }) })).toEqual([]);
+      expect(cleared.meta.ended).toBeUndefined();
+    },
+  );
+
+  it('completes the act deck as Find the Relic turns up with the Curiositie Shoppe, where Harlan kept the Relic, already cleared', () => {
+    const game = startedWithActs([codes.harlansCurseSafekeeping], {
+      records: { [story.gaveRelicToHarlan]: yes },
+    });
+    const cleared = rolandClears(game, instanceId(`${codes.curiositieShoppe}#1`));
+
+    const turnedUp = advanceActs(cleared, 2);
+
+    expect(codesIn(turnedUp, { kind: 'actDeck' })).toEqual([]);
+  });
+
+  it('leaves Find the Relic current while the Town Hall, where the Relic is, is unrevealed and so has no clues yet', () => {
+    const game = advanceActs(startedWithActs([codes.atTheExhibitTownHall]), 2);
+
+    const discovered = stateAfter(ctx, game, {
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: instanceId(`${arkham.rivertown}#1`),
+      amount: 1,
+    });
+
+    expect(discovered.cards[instanceId(`${codes.townHall}#1`)]?.tokens.clue).toBeUndefined();
+    expect(codesIn(discovered, { kind: 'actDeck' })).toEqual([codes.findTheRelic]);
+  });
+
+  it('leaves Find the Relic current while the Town Hall, where the Relic is, still holds a clue', () => {
+    const game = advanceActs(startedWithActs([codes.atTheExhibitTownHall]), 2);
+
+    const discovered = rolandClears(game, instanceId(`${codes.townHall}#1`), 1);
+
+    expect(discovered.cards[instanceId(`${codes.townHall}#1`)]?.tokens.clue).toBe(1);
+    expect(codesIn(discovered, { kind: 'actDeck' })).toEqual([codes.findTheRelic]);
+  });
+});
+
+describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela on an enemy', () => {
+  /** An act 2 of act deck `deck` (the first when left out) whose back attaches `held` to `elite`. */
+  type HeldByEnemyAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2;
+    held: string;
+    elite: CardCode;
+    printedHealth: number;
+  };
+
+  it.each<HeldByEnemyAct>([
+    {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      elite: codes.cursedHarlanEarnstone,
+      printedHealth: 2,
+    },
+    {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      elite: codes.conspiratorHenryDeveau,
+      printedHealth: 3,
+    },
+  ])(
+    'gives the Elite +2 health per investigator (4 for two) while $held is attached to it, after $act',
+    ({ code, choices, deck, elite, printedHealth }) => {
+      const game = startedWithActs([code], choices);
+
+      const advanced = advanceActs(game, 2, deck);
+
+      const enemy = advanced.cards[instanceId(`${elite}#1`)]!;
+      expect(effectiveValue(ctx, advanced, enemy, 'health')).toBe(printedHealth + 4);
+    },
+  );
+
+  it.each<Omit<HeldByEnemyAct, 'printedHealth'>>([
+    {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      elite: codes.cursedHarlanEarnstone,
+    },
+    {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      elite: codes.conspiratorHenryDeveau,
+    },
+  ])(
+    'completes the act deck as the Elite holding $held is defeated, after $act',
+    ({ code, choices, deck, elite }) => {
+      const game = advanceActs(startedWithActs([code], choices), 2, deck);
+
+      const defeated = stateAfter(ctx, game, {
+        type: 'DefeatEnemy',
+        enemyId: instanceId(`${elite}#1`),
+      });
+
+      expect(codesIn(game, { kind: 'actDeck', ...(deck && { number: deck }) })).toHaveLength(1);
+      expect(codesIn(defeated, { kind: 'actDeck', ...(deck && { number: deck }) })).toEqual([]);
+      expect(defeated.meta.ended).toBeUndefined();
+    },
+  );
+
+  it('leaves Recover the Relic current as Henry Deveau, holding Alejandro, not the Relic, is defeated', () => {
+    const game = startedWithActs([codes.harlansCurseCursed, codes.friendsInHighPlacesConspirator], {
+      records: { [story.gaveRelicToHarlan]: yes },
+      alejandro: 'scenario.threadsOfFate.setup.searchAlone',
+    });
+    const bothHeld = advanceActs(advanceActs(game, 2), 2, 2);
+
+    const defeated = stateAfter(ctx, bothHeld, {
+      type: 'DefeatEnemy',
+      enemyId: instanceId(`${codes.conspiratorHenryDeveau}#1`),
+    });
+
+    expect(codesIn(defeated, { kind: 'actDeck' })).toEqual([codes.recoverTheRelic]);
+    expect(codesIn(defeated, { kind: 'actDeck', number: 2 })).toEqual([]);
   });
 });
