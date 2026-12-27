@@ -113,7 +113,9 @@ describe('The Forgotten Age shared treacheries', () => {
      */
     const drawn = () => {
       const { context, state } = aliceAndBobAtCamp
-        .withCard(ancestralFear, cardOf('04093'), { kind: 'encounterDeck' })
+        .withCard(ancestralFear, cardOf(FORGOTTEN_AGE_CODES.ancestralFear), {
+          kind: 'encounterDeck',
+        })
         .withCard(instanceId('surge_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
           kind: 'encounterDeck',
         })
@@ -138,6 +140,7 @@ describe('The Forgotten Age shared treacheries', () => {
 
       expect(after.cards[camp]?.tokens.doom).toBe(1);
       expect(after.cards[ancestralFear]?.zone).toEqual({ kind: 'encounterDiscard' });
+      expect(after.cards[instanceId('surge_card')]?.zone).not.toEqual(encounterDeck);
     });
 
     it('goes to the victory display without doom when alice picks the victory display', () => {
@@ -160,7 +163,7 @@ describe('The Forgotten Age shared treacheries', () => {
     /** Alice drew Serpent's Call with a Poisoned set aside and two cards below it in the deck. */
     const drawn = () => {
       const { context, state } = aliceAndBobAtCamp
-        .withCard(serpentsCall, cardOf('04100'), { kind: 'encounterDeck' })
+        .withCard(serpentsCall, cardOf(FORGOTTEN_AGE_CODES.serpentsCall), { kind: 'encounterDeck' })
         .withCard(instanceId('second_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
           kind: 'encounterDeck',
         })
@@ -174,6 +177,23 @@ describe('The Forgotten Age shared treacheries', () => {
         state: stateAfter(context, state, draws(alice), resolveRevelation('serpents_call')),
       };
     };
+
+    it('draws the top 2 cards without asking when no Poisoned is left set aside', () => {
+      const { context, state } = aliceAndBobAtCamp
+        .withCard(serpentsCall, cardOf(FORGOTTEN_AGE_CODES.serpentsCall), { kind: 'encounterDeck' })
+        .withCard(instanceId('second_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
+          kind: 'encounterDeck',
+        })
+        .withCard(instanceId('third_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
+          kind: 'encounterDeck',
+        })
+        .start();
+
+      const after = stateAfter(context, state, draws(alice), resolveRevelation('serpents_call'));
+
+      expect(pendingIds(after)).not.toContain(FORGOTTEN_AGE_DECISIONS.serpentsCall);
+      expect(after.cards[instanceId('second_card')]?.zone).not.toEqual(encounterDeck);
+    });
 
     it("puts the set-aside Poisoned into alice's threat area when she picks it", () => {
       const { context, state } = drawn();

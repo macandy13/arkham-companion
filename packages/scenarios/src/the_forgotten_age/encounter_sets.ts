@@ -4,13 +4,16 @@ import {
   discardAsset,
   discardSelf,
   drawTopEncounterCards,
+  eachInZone,
   eachInvestigator,
   encounterSetCode,
   fixed,
   fromSetAside,
   loseResources,
   placeDoomOn,
+  setAside,
   takeDamage,
+  thereAre,
   threatAreaOf,
   trait,
   whenRevealed,
@@ -62,6 +65,8 @@ export const FORGOTTEN_AGE_CODES = {
   finalMistake: cardCode('04088'),
   entombed: cardCode('04089'),
   illOmen: cardCode('04092'),
+  ancestralFear: cardCode('04093'),
+  serpentsCall: cardCode('04100'),
   deepDark: cardCode('04094'),
   poisoned: cardCode('04102'),
   brotherhoodCultist: cardCode('04095'),
@@ -398,7 +403,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     revelationWounds: [],
   }),
   build.treachery({
-    code: '04093',
+    code: codes.ancestralFear,
     name: 'Ancestral Fear',
     set: sets.ruins,
     traits: ['Terror'],
@@ -455,7 +460,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     revelationWounds: [],
   }),
   build.treachery({
-    code: '04100',
+    code: codes.serpentsCall,
     name: "Serpent's Call",
     set: sets.venom,
     traits: ['Power'],
@@ -466,6 +471,8 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
           {
             id: 'poisoned',
             label: `${choiceKey}.serpentsCall.poisoned`,
+            // With every Poisoned in play it would change nothing, so the drawer must draw.
+            when: thereAre(eachInZone(setAside, { code: codes.poisoned }), { min: 1 }),
             effects: fromSetAside([codes.poisoned], threatAreaOf(you())),
           },
           {

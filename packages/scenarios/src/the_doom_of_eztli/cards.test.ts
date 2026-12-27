@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   blankLocation,
+  blankTreachery,
+  encounterDeck,
   explore,
   explorationDeck,
   instanceId,
@@ -21,7 +23,8 @@ describe('Burial Pit', () => {
   const burialPit = instanceId('burial_pit');
   /**
    * Alice at a camp printing Burial Pit's triangle explored and found it; she puts it onto the
-   * map, which asks her what it costs. Two blank cards wait in the encounter deck.
+   * map, which asks her what it costs. Three blank treacheries wait in the encounter deck, the
+   * third so the deck never runs out.
    */
   const placed = (): { context: EngineContext; state: GameState } => {
     const { context, state } = newGame()
@@ -30,6 +33,9 @@ describe('Burial Pit', () => {
       })
       .withInvestigator(alice, { locationId: camp })
       .withScenarioDecks([explorationDeck])
+      .withCard(instanceId('top_card'), blankTreachery('top_card'), encounterDeck)
+      .withCard(instanceId('second_card'), blankTreachery('second_card'), encounterDeck)
+      .withCard(instanceId('deck_card'), blankTreachery('deck_card'), encounterDeck)
       .withCard(
         burialPit,
         cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.burialPit),
@@ -53,14 +59,28 @@ describe('Burial Pit', () => {
     expect(pendingIds(state)).toEqual([BURIAL_PIT_DECISION]);
   });
 
-  it.each([
-    { optionId: 'doom', doom: 2 },
-    { optionId: 'mixed', doom: 1 },
-  ])('places $doom doom on Burial Pit when alice picks $optionId', ({ optionId, doom }) => {
-    const { context, state } = placed();
+  it('asks alice once she stands in Burial Pit, so a drawn enemy spawns there', () => {
+    const { state } = placed();
 
-    const after = stateAfter(context, state, answer(BURIAL_PIT_DECISION, optionId));
-
-    expect(after.cards[burialPit]?.tokens.doom).toBe(doom);
+    expect(state.investigators.find(({ id }) => id === alice)?.locationId).toBe(burialPit);
   });
+
+  it.each([
+    { optionId: 'doom', doom: 2, drawn: [] },
+    { optionId: 'mixed', doom: 1, drawn: ['top_card'] },
+    { optionId: 'draw', doom: 0, drawn: ['top_card', 'second_card'] },
+  ])(
+    'places $doom doom on Burial Pit and draws $drawn when alice picks $optionId',
+    ({ optionId, doom, drawn }) => {
+      const { context, state } = placed();
+
+      const after = stateAfter(context, state, answer(BURIAL_PIT_DECISION, optionId));
+      const stillInDeck = ['top_card', 'second_card'].filter(
+        (id) => after.cards[instanceId(id)]?.zone.kind === 'encounterDeck',
+      );
+
+      expect(after.cards[burialPit]?.tokens.doom ?? 0).toBe(doom);
+      expect(['top_card', 'second_card'].filter((id) => !stillInDeck.includes(id))).toEqual(drawn);
+    },
+  );
 });
