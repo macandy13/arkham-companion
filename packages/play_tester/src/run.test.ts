@@ -19,6 +19,7 @@ import { range, sum } from '@arkham/util';
 import {
   blankInvestigator,
   runsFrom,
+  inShard,
   scenarioContext,
   seatedInvestigator,
   SeededRandom,
@@ -233,5 +234,28 @@ describe('setting up a run', () => {
     expect(() => setUpTable({ ...run, seats: [cardName('Agnes Baker')] })).toThrow(
       'the play tester knows no investigator Agnes Baker',
     );
+  });
+});
+
+describe('splitting the runs between shards', () => {
+  const runs = ['first', 'second', 'third', 'fourth', 'fifth'];
+
+  it.each([
+    ['1/1', ['first', 'second', 'third', 'fourth', 'fifth']],
+    ['1/2', ['first', 'third', 'fifth']],
+    ['2/2', ['second', 'fourth']],
+    ['3/4', ['third']],
+  ])('shard %s plays %j', (shard, played) => {
+    expect(runs.filter(inShard(shard))).toEqual(played);
+  });
+
+  it('plays every run exactly once across all shards', () => {
+    const shards = ['1/3', '2/3', '3/3'].map((shard) => runs.filter(inShard(shard)));
+
+    expect(shards.flat().sort()).toEqual([...runs].sort());
+  });
+
+  it.each(['0/4', '5/4', 'two/4', '1'])('refuses the shard %s', (shard) => {
+    expect(() => inShard(shard)).toThrow('--shard takes <i>/<n>');
   });
 });

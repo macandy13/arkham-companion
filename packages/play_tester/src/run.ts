@@ -373,3 +373,16 @@ export class SeededRandom {
     return picked;
   }
 }
+
+/**
+ * Whether the run at an index belongs to `--shard <i>/<n>`: every n-th run from the i-th, so n
+ * processes started with shards 1 to n together play exactly the runs one process would, each on
+ * its own core.
+ */
+export function inShard(option: string): (_: unknown, index: number) => boolean {
+  const match = /^(\d+)\/(\d+)$/.exec(option);
+  const [part, parts] = [Number(match?.[1]), Number(match?.[2])];
+  if (!match || part < 1 || part > parts)
+    throw new Error(`--shard takes <i>/<n> with 1 ≤ i ≤ n, not ${option}`);
+  return (_, index) => index % parts === part - 1;
+}
