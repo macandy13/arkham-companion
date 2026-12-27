@@ -379,7 +379,7 @@ export class SeededRandom {
  * processes started with shards 1 to n together play exactly the runs one process would, each on
  * its own core.
  */
-export function shardOf(option: string): (_: unknown, index: number) => boolean {
+export function inShard(option: string): (_: unknown, index: number) => boolean {
   const match = /^(\d+)\/(\d+)$/.exec(option);
   const [part, parts] = [Number(match?.[1]), Number(match?.[2])];
   if (!match || part < 1 || part > parts)

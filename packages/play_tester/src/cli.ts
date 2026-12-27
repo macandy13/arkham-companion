@@ -53,7 +53,7 @@ import {
   type RunRecord,
   type TesterVersion,
 } from './record';
-import { PLAY_STYLE_NAMES, runsFrom, shardOf, type PlayStyle } from './run';
+import { PLAY_STYLE_NAMES, runsFrom, inShard, type PlayStyle } from './run';
 import { describeStep } from './steps';
 import { findingReport, gameExport, gameExportPath, reportPath } from './report';
 import { shrink } from './shrink';
@@ -95,7 +95,7 @@ else process.exitCode = values.replay === undefined ? playGames() : replayRecord
 function playGames(): number {
   const games = Number(values.games);
   const seed = Number(values.seed);
-  const shard = shardOf(values.shard);
+  const shard = inShard(values.shard);
   const campaigns = campaignRunsFrom(seed, Number(values.campaigns), styles(values.style))
     .filter(shard)
     .map((run) => playCampaign(run));
