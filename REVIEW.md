@@ -35,7 +35,7 @@ For the `pr-reviewer` subagent, which Claude sessions run on their branch before
 
 - Formatting and import order (Prettier and ESLint own them).
 - Lockfile, changelog, release manifest, and `docs/tasks/done/` archive edits.
-- Bundle size and Lighthouse numbers (their own jobs report them).
+- Bundle size (its own job reports it).
 - Test details that don't affect readability, such as the exact choice of example values.
 
 ## Summary format
