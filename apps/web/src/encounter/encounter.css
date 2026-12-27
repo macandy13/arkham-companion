@@ -17,6 +17,91 @@
   padding-block-start: var(--space-3);
 }
 
+/*
+ * The deck search's controls (MF.21d): the field, the quick filters' pill rows and the two boxes,
+ * wrapping as the page's width allows, so a phone keeps most of its height for the cards.
+ */
+#board dialog[data-dialog='encounter'] > article > [role='tabpanel'] > form[role='search'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > input[type='search'] {
+  flex: 1 1 var(--encounter-search-min-width);
+}
+
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > fieldset[data-segmented] {
+  flex: 1 1 100%;
+}
+
+#board dialog[data-dialog='encounter'] > article > [role='tabpanel'] > form[role='search'] > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  color: var(--color-text);
+}
+
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > label
+  > input {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--form-mark-size);
+  height: var(--form-mark-size);
+  margin: 0;
+  border: var(--border-width-line) solid var(--color-ink);
+  border-radius: var(--tick-box-radius);
+  background: none;
+  appearance: none;
+}
+
+/* A ticked box carries the ink tick of the "At the table" lists (task_rows.css). */
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > label
+  > input:checked::before {
+  content: '✓';
+  color: var(--color-ink);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-subtitle);
+  line-height: var(--tick-box-line-height);
+}
+
+/* With only the generic row, its legend is read out but not shown: the pills say what they are. */
+#board
+  dialog[data-dialog='encounter']
+  > article
+  > [role='tabpanel']
+  > form[role='search']
+  > fieldset:only-of-type
+  > legend {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+}
+
 :is(
     #board dialog[data-dialog='encounter'] > article,
     #board dialog[data-dialog='encounter'] > article > [role='tabpanel']
