@@ -386,6 +386,11 @@ export type EachInvestigatorRef = {
   measuring?: { stat: InvestigatorMeasure } & StatRange;
   /** Only the one in whose play area the card it names is ("while you control Lita Chantler"). */
   controlling?: RelativeCard;
+  /**
+   * Only those with a card in their threat area that the filter matches: "each investigator who
+   * is poisoned" is one with a Poisoned weakness there (The Forgotten Age, Creeping Poison).
+   */
+  threatenedBy?: CardFilter;
   /** Only those no card forbids to spend clues (`clueSpenders`), who pay a group clue spend. */
   maySpendClues?: true;
 };

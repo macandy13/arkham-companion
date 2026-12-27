@@ -598,6 +598,7 @@ export const appTexts = {
   },
   tableTasks: {
     title: 'Am Tisch',
+    each: 'Jeder Ermittler',
     byHand: 'Von Hand erledigen',
     upkeep: 'Unterhaltsphase',
     ready: 'Mache deine erschöpften Karten spielbereit',

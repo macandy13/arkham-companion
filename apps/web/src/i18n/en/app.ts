@@ -596,6 +596,7 @@ export const appTexts = {
   },
   tableTasks: {
     title: 'At the table',
+    each: 'Each investigator',
     byHand: 'Do this by hand',
     upkeep: 'Upkeep phase',
     ready: 'Ready your exhausted cards',

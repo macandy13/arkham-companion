@@ -222,4 +222,31 @@ describe('The Forgotten Age shared treacheries', () => {
       ]).not.toContainEqual(encounterDeck);
     });
   });
+
+  describe('Creeping Poison', () => {
+    it.each([
+      { poisoned: bob, expected: { alice: 0, bob: 1 } },
+      { poisoned: alice, expected: { alice: 1, bob: 0 } },
+    ])('damages only $poisoned, who is Poisoned, when alice draws it', ({ poisoned, expected }) => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(
+            instanceId('creeping_poison'),
+            cardOf(FORGOTTEN_AGE_CODES.creepingPoison),
+            encounterDeck,
+          )
+          .withCard(
+            instanceId('poisoned_weakness'),
+            cardOf(FORGOTTEN_AGE_CODES.poisoned),
+            threatAreaOf(poisoned),
+          ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Creeping Poison'));
+      table.takeWounds(poisoned);
+
+      expect(table.board.perInvestigator('damage')).toEqual(expected);
+    });
+  });
 });
