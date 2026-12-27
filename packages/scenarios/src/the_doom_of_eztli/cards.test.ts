@@ -59,7 +59,7 @@ describe('Burial Pit', () => {
     expect(pendingIds(state)).toEqual([BURIAL_PIT_DECISION]);
   });
 
-  it('asks alice once she stands in Burial Pit, so a drawn enemy spawns there', () => {
+  it('moves alice into Burial Pit before asking', () => {
     const { state } = placed();
 
     expect(state.investigators.find(({ id }) => id === alice)?.locationId).toBe(burialPit);
@@ -75,12 +75,12 @@ describe('Burial Pit', () => {
       const { context, state } = placed();
 
       const after = stateAfter(context, state, answer(BURIAL_PIT_DECISION, optionId));
-      const stillInDeck = ['top_card', 'second_card'].filter(
-        (id) => after.cards[instanceId(id)]?.zone.kind === 'encounterDeck',
+      const drawnCards = ['top_card', 'second_card'].filter(
+        (id) => after.cards[instanceId(id)]?.zone.kind !== 'encounterDeck',
       );
 
       expect(after.cards[burialPit]?.tokens.doom ?? 0).toBe(doom);
-      expect(['top_card', 'second_card'].filter((id) => !stillInDeck.includes(id))).toEqual(drawn);
+      expect(drawnCards).toEqual(drawn);
     },
   );
 });

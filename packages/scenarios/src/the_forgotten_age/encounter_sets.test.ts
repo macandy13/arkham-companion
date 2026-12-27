@@ -1,25 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
+  byName,
   cardDbFrom,
   encounterDeck,
   instanceId,
   investigatorId,
   newGame,
+  PlayTable,
   threatAreaOf,
   victoryDisplay,
-  type Command,
-  type InvestigatorId,
 } from '@arkham/engine';
-import {
-  answer,
-  cardIn,
-  pendingIds,
-  resolveRevelation,
-  runFrom,
-  stateAfter,
-  takeWounds,
-  tokensOf,
-} from '@arkham/engine/test/utils';
+import { cardIn, pendingIds, tokensOf } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_DECISIONS,
@@ -33,71 +24,70 @@ describe('The Forgotten Age shared treacheries', () => {
   const alice = investigatorId('alice');
   const bob = investigatorId('bob');
   const camp = instanceId('camp');
-  const draws = (who: InvestigatorId): Command => ({
-    type: 'DrawCard',
-    investigatorId: who,
-    from: encounterDeck,
-  });
   /** Alice and bob at the revealed Path of Thorns, each with 3 resources. */
-  const aliceAndBobAtCamp = newGame()
-    .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
-    .withInvestigator(alice, { locationId: camp, tokens: { resource: 3 } })
-    .withInvestigator(bob, { locationId: camp, tokens: { resource: 3 } });
+  const aliceAndBobAtCamp = () =>
+    newGame()
+      .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+      .withInvestigator(alice, { locationId: camp, tokens: { resource: 3 } })
+      .withInvestigator(bob, { locationId: camp, tokens: { resource: 3 } });
 
   describe('Low on Supplies', () => {
-    const lowOnSupplies = instanceId('low_on_supplies');
     /** Alice drew Low on Supplies and resolves it, so she must decide. */
     const drawn = () => {
-      const { context, state } = aliceAndBobAtCamp
-        .withCard(lowOnSupplies, cardOf(FORGOTTEN_AGE_CODES.lowOnSupplies), {
-          kind: 'encounterDeck',
-        })
-        .start();
-      return {
-        context,
-        state: stateAfter(context, state, draws(alice), resolveRevelation('low_on_supplies')),
-      };
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          instanceId('low_on_supplies'),
+          cardOf(FORGOTTEN_AGE_CODES.lowOnSupplies),
+          encounterDeck,
+        ),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Low on Supplies'));
+      return table;
     };
 
     it('asks alice, its drawer, to decide', () => {
-      const { state } = drawn();
+      const table = drawn();
 
-      expect(pendingIds(state)).toEqual([FORGOTTEN_AGE_DECISIONS.lowOnSupplies]);
+      expect(pendingIds(table.state)).toEqual([FORGOTTEN_AGE_DECISIONS.lowOnSupplies]);
     });
 
     it('takes 2 resources from alice and bob when alice picks resources', () => {
-      const { context, state } = drawn();
+      const table = drawn();
 
-      const after = stateAfter(
-        context,
-        state,
-        answer(FORGOTTEN_AGE_DECISIONS.lowOnSupplies, 'resources'),
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.lowOnSupplies,
+        'scenario.theForgottenAge.lowOnSupplies.resources',
       );
 
-      expect([tokensOf(after, alice).resource, tokensOf(after, bob).resource]).toEqual([1, 1]);
+      expect([tokensOf(table.state, alice).resource, tokensOf(table.state, bob).resource]).toEqual([
+        1, 1,
+      ]);
     });
 
     it('deals 1 damage to alice and bob when alice picks damage', () => {
-      const { context, state } = drawn();
+      const table = drawn();
 
-      const after = stateAfter(
-        context,
-        state,
-        answer(FORGOTTEN_AGE_DECISIONS.lowOnSupplies, 'damage'),
-        takeWounds('low_on_supplies', 'alice'),
-        takeWounds('low_on_supplies', 'bob'),
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.lowOnSupplies,
+        'scenario.theForgottenAge.lowOnSupplies.damage',
       );
+      table.takeWounds(alice);
+      table.takeWounds(bob);
 
-      expect([tokensOf(after, alice).damage, tokensOf(after, bob).damage]).toEqual([1, 1]);
+      expect([tokensOf(table.state, alice).damage, tokensOf(table.state, bob).damage]).toEqual([
+        1, 1,
+      ]);
     });
 
     it('leaves the assets alice and bob discard to the players when alice picks assets', () => {
-      const { context, state } = drawn();
+      const table = drawn();
 
-      const { events } = runFrom(context, state, [
-        answer(FORGOTTEN_AGE_DECISIONS.lowOnSupplies, 'asset'),
-      ]);
-      const deferred = events.flatMap((event) =>
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.lowOnSupplies,
+        'scenario.theForgottenAge.lowOnSupplies.asset',
+      );
+      const deferred = table.events.flatMap((event) =>
         event.type === 'CommandDeferred' ? [event.command.type] : [],
       );
 
@@ -107,119 +97,108 @@ describe('The Forgotten Age shared treacheries', () => {
 
   describe('Ancestral Fear', () => {
     const ancestralFear = instanceId('ancestral_fear');
+    const surgeCard = instanceId('surge_card');
     /**
      * Alice drew Ancestral Fear and resolved it: she must choose. Two Pit Vipers lie below it, one
      * for its surge and one so the deck isn't empty, which would shuffle the discard pile back in.
      */
     const drawn = () => {
-      const { context, state } = aliceAndBobAtCamp
-        .withCard(ancestralFear, cardOf(FORGOTTEN_AGE_CODES.ancestralFear), {
-          kind: 'encounterDeck',
-        })
-        .withCard(instanceId('surge_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
-          kind: 'encounterDeck',
-        })
-        .withCard(instanceId('deck_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
-          kind: 'encounterDeck',
-        })
-        .start();
-      return {
-        context,
-        state: stateAfter(context, state, draws(alice), resolveRevelation('ancestral_fear')),
-      };
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(ancestralFear, cardOf(FORGOTTEN_AGE_CODES.ancestralFear), encounterDeck)
+          .withCard(surgeCard, cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+          .withCard(instanceId('deck_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Ancestral Fear'));
+      return table;
     };
 
-    it('places 1 doom on the camp and discards itself when alice picks doom', () => {
-      const { context, state } = drawn();
+    it('places 1 doom on the camp and discards itself, then surges, when alice picks doom', () => {
+      const table = drawn();
 
-      const after = stateAfter(
-        context,
-        state,
-        answer(FORGOTTEN_AGE_DECISIONS.ancestralFear, 'doom'),
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.ancestralFear,
+        'scenario.theForgottenAge.ancestralFear.doom',
       );
 
-      expect(after.cards[camp]?.tokens.doom).toBe(1);
-      expect(after.cards[ancestralFear]?.zone).toEqual({ kind: 'encounterDiscard' });
-      expect(after.cards[instanceId('surge_card')]?.zone).not.toEqual(encounterDeck);
+      expect(table.state.cards[camp]?.tokens.doom).toBe(1);
+      expect(table.state.cards[ancestralFear]?.zone).toEqual({ kind: 'encounterDiscard' });
+      expect(table.state.cards[surgeCard]?.zone).not.toEqual(encounterDeck);
     });
 
     it('goes to the victory display without doom when alice picks the victory display', () => {
-      const { context, state } = drawn();
+      const table = drawn();
 
-      const after = stateAfter(
-        context,
-        state,
-        answer(FORGOTTEN_AGE_DECISIONS.ancestralFear, 'victory'),
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.ancestralFear,
+        'scenario.theForgottenAge.ancestralFear.victory',
       );
 
-      expect(after.cards[camp]?.tokens.doom ?? 0).toBe(0);
-      expect(after.cards[ancestralFear]?.zone).toEqual(victoryDisplay);
+      expect(table.state.cards[camp]?.tokens.doom ?? 0).toBe(0);
+      expect(table.state.cards[ancestralFear]?.zone).toEqual(victoryDisplay);
     });
   });
 
   describe("Serpent's Call", () => {
-    const serpentsCall = instanceId('serpents_call');
     const poisoned = instanceId('poisoned');
-    /** Alice drew Serpent's Call with a Poisoned set aside and two cards below it in the deck. */
+    const secondCard = instanceId('second_card');
+    const thirdCard = instanceId('third_card');
+    /** Alice and bob at camp with Serpent's Call on top of the encounter deck and two cards below. */
+    const serpentsCallOnTop = () =>
+      aliceAndBobAtCamp()
+        .withCard(
+          instanceId('serpents_call'),
+          cardOf(FORGOTTEN_AGE_CODES.serpentsCall),
+          encounterDeck,
+        )
+        .withCard(secondCard, cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+        .withCard(thirdCard, cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck);
+    /** Alice drew Serpent's Call with a Poisoned set aside and resolved it. */
     const drawn = () => {
-      const { context, state } = aliceAndBobAtCamp
-        .withCard(serpentsCall, cardOf(FORGOTTEN_AGE_CODES.serpentsCall), { kind: 'encounterDeck' })
-        .withCard(instanceId('second_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
-          kind: 'encounterDeck',
-        })
-        .withCard(instanceId('third_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
-          kind: 'encounterDeck',
-        })
-        .withCard(poisoned, cardOf(FORGOTTEN_AGE_CODES.poisoned), { kind: 'setAside' })
-        .start();
-      return {
-        context,
-        state: stateAfter(context, state, draws(alice), resolveRevelation('serpents_call')),
-      };
+      const table = PlayTable.start(
+        serpentsCallOnTop().withCard(poisoned, cardOf(FORGOTTEN_AGE_CODES.poisoned), {
+          kind: 'setAside',
+        }),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName("Serpent's Call"));
+      return table;
     };
 
     it('draws the top 2 cards without asking when no Poisoned is left set aside', () => {
-      const { context, state } = aliceAndBobAtCamp
-        .withCard(serpentsCall, cardOf(FORGOTTEN_AGE_CODES.serpentsCall), { kind: 'encounterDeck' })
-        .withCard(instanceId('second_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
-          kind: 'encounterDeck',
-        })
-        .withCard(instanceId('third_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), {
-          kind: 'encounterDeck',
-        })
-        .start();
+      const table = PlayTable.start(serpentsCallOnTop());
 
-      const after = stateAfter(context, state, draws(alice), resolveRevelation('serpents_call'));
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName("Serpent's Call"));
 
-      expect(pendingIds(after)).not.toContain(FORGOTTEN_AGE_DECISIONS.serpentsCall);
-      expect(after.cards[instanceId('second_card')]?.zone).not.toEqual(encounterDeck);
+      expect(pendingIds(table.state)).not.toContain(FORGOTTEN_AGE_DECISIONS.serpentsCall);
+      expect(table.state.cards[secondCard]?.zone).not.toEqual(encounterDeck);
     });
 
     it("puts the set-aside Poisoned into alice's threat area when she picks it", () => {
-      const { context, state } = drawn();
+      const table = drawn();
 
-      const after = stateAfter(
-        context,
-        state,
-        answer(FORGOTTEN_AGE_DECISIONS.serpentsCall, 'poisoned'),
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.serpentsCall,
+        'scenario.theForgottenAge.serpentsCall.poisoned',
       );
 
-      expect(after.cards[poisoned]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.state.cards[poisoned]?.zone).toEqual(threatAreaOf(alice));
     });
 
     it('draws the top 2 cards of the encounter deck when alice picks drawing', () => {
-      const { context, state } = drawn();
+      const table = drawn();
 
-      const after = stateAfter(
-        context,
-        state,
-        answer(FORGOTTEN_AGE_DECISIONS.serpentsCall, 'draw'),
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.serpentsCall,
+        'scenario.theForgottenAge.serpentsCall.draw',
       );
 
-      expect(after.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
+      expect(table.state.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
       expect([
-        after.cards[instanceId('second_card')]?.zone,
-        after.cards[instanceId('third_card')]?.zone,
+        table.state.cards[secondCard]?.zone,
+        table.state.cards[thirdCard]?.zone,
       ]).not.toContainEqual(encounterDeck);
     });
   });

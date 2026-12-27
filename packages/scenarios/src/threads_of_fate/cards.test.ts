@@ -1,47 +1,42 @@
 import { describe, expect, it } from 'vitest';
-import { instanceId, investigatorId, newGame, type UseCardAction } from '@arkham/engine';
-import { cardIn, rejectionFrom, stateAfter, tokensOf } from '@arkham/engine/test/utils';
+import { byName, instanceId, investigatorId, newGame, PlayTable } from '@arkham/engine';
+import { cardIn, tokensOf } from '@arkham/engine/test/utils';
 import { THREADS_OF_FATE_CODES, threadsOfFateCards } from './cards';
 
 describe("Velma's Diner", () => {
   const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
   const diner = instanceId('velmas_diner');
-  /** Alice spends three actions in the Diner on her turn. */
-  const listen: UseCardAction = {
-    type: 'UseCardAction',
-    investigatorId: alice,
-    cardId: diner,
-    action: 0,
-  };
-  /** Alice in the revealed Velma's Diner on her turn, with no clues. */
-  const aliceAtTheDiner = () =>
-    newGame()
-      .withLocation(diner, cardIn(threadsOfFateCards, THREADS_OF_FATE_CODES.velmasDiner), {
-        revealed: true,
-      })
-      .withInvestigator(alice, { locationId: diner })
-      .withTurnOf(alice)
-      .start();
+  /** Alice and bob in the revealed Velma's Diner, with no clues; alice's turn begins with 3 actions. */
+  const atTheDiner = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(diner, cardIn(threadsOfFateCards, THREADS_OF_FATE_CODES.velmasDiner), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: diner })
+        .withInvestigator(bob, { locationId: diner })
+        .withTurnOf(alice),
+    );
 
-  it('gives alice 2 clues from the token pool for all three of her actions', () => {
-    const { context, state } = aliceAtTheDiner();
+  it('gives alice 2 clues from the token pool for all 3 of her actions', () => {
+    const table = atTheDiner();
 
-    const after = stateAfter(context, state, listen);
+    table.useCardAction(alice, byName("Velma's Diner"));
 
-    expect(tokensOf(after, alice).clue).toBe(2);
-    expect(after.investigators.find(({ id }) => id === alice)?.actionsRemaining).toBe(0);
+    expect(tokensOf(table.state, alice).clue).toBe(2);
+    expect(table.board.investigator(alice).actions).toBe(0);
   });
 
-  it('refuses it a second time in the game', () => {
-    const { context, state } = aliceAtTheDiner();
-    const listened = stateAfter(context, state, listen, {
-      type: 'AdjustActions',
-      investigatorId: alice,
-      delta: 3,
-    });
+  it('refuses alice a second time in the game, but lets bob use it once', () => {
+    const table = atTheDiner();
+    table.useCardAction(alice, byName("Velma's Diner"));
+    table.adjustActions(alice, 3);
 
-    expect(rejectionFrom(context, listened, listen)).toMatchObject({
-      code: 'cardActionLimitReached',
-    });
+    expect(() => table.useCardAction(alice, byName("Velma's Diner"))).toThrow(/has used action 0/);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.useCardAction(bob, byName("Velma's Diner"));
+    expect(tokensOf(table.state, bob).clue).toBe(2);
   });
 });
