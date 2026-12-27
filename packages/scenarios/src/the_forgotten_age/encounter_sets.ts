@@ -26,6 +26,8 @@ import {
   yourLocation,
   youMustEither,
   type CardStats,
+  shuffleAssetIntoDeck,
+  discardFromHand,
 } from '@arkham/engine';
 import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
 
@@ -69,6 +71,7 @@ export const FORGOTTEN_AGE_CODES = {
   arrowsFromTheTrees: cardCode('04087'),
   finalMistake: cardCode('04088'),
   entombed: cardCode('04089'),
+  lostInTime: cardCode('04091'),
   illOmen: cardCode('04092'),
   ancestralFear: cardCode('04093'),
   serpentsCall: cardCode('04100'),
@@ -85,6 +88,7 @@ export const FORGOTTEN_AGE_DECISIONS = {
   serpentsCall: decisionId('theForgottenAge.serpentsCall'),
   snakeBite: decisionId('theForgottenAge.snakeBite'),
   overgrowth: decisionId('theForgottenAge.overgrowth'),
+  lostInTime: decisionId('theForgottenAge.lostInTime'),
 } as const;
 
 const choiceKey = 'scenario.theForgottenAge';
@@ -99,8 +103,8 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * The shared sets' cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
  * exploration deck and come into play revealed. Rules are printed values, keywords, the
- * revelations of Low on Supplies, Ancestral Fear, Serpent's Call and Snake Bite, whose choices
- * the drawer makes, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
+ * revelations of Low on Supplies, Ancestral Fear, Serpent's Call, Snake Bite and Lost in Time,
+ * whose choices the drawer makes, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
  * keeps everyone at its location from exploring until a combat or intellect (4) test discards it;
  * every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
  * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
@@ -426,16 +430,25 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '04091',
+    code: codes.lostInTime,
     name: 'Lost in Time',
     set: sets.flux,
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "If no asset is shuffled into your deck by this effect": the players know whether they
+    // control a non-story asset, the game doesn't, so the drawer answers which way it goes.
+    abilities: [
+      whenRevealed(
+        youMustEither(FORGOTTEN_AGE_DECISIONS.lostInTime, `${choiceKey}.lostInTime.prompt`, [
+          {
+            id: 'asset',
+            label: `${choiceKey}.lostInTime.asset`,
+            effects: [shuffleAssetIntoDeck()],
+          },
+          { id: 'hand', label: `${choiceKey}.lostInTime.hand`, effects: [discardFromHand(3)] },
+        ]),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.illOmen,

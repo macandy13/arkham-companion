@@ -20,6 +20,12 @@ export const theForgottenAgeTexts = {
         poisoned: 'Put a set-aside Poisoned weakness into play in your threat area',
         draw: 'Draw the top 2 cards of the encounter deck',
       },
+      lostInTime: {
+        prompt: '{{card}}: do you control a non-story asset?',
+        asset:
+          'Shuffle a non-story asset you control into your deck, moving its damage and horror to you',
+        hand: 'You control none: choose and discard 3 cards from your hand',
+      },
       snakeBite: {
         prompt: '{{card}}: you must either',
         ally: 'Deal 5 damage to an Ally asset you control',

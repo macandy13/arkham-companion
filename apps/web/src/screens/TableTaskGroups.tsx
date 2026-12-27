@@ -61,6 +61,8 @@ export function TableTaskGroups({
         };
       case 'DiscardAsset':
         return { kind: 'asset', text: t('skipped.deferred.discardAsset') };
+      case 'ShuffleAssetIntoDeck':
+        return { kind: 'asset', text: t('skipped.deferred.shuffleAsset') };
       case 'HealAsset':
         return {
           kind: 'asset',
