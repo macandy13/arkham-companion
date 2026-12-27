@@ -1,6 +1,11 @@
 import {
   actDecksInPlay,
   atLocation,
+  attachedTo,
+  connectedToOneAnother,
+  perInvestigator,
+  placeCluesOn,
+  setAside,
   GRID_CELLS_PER_CARD,
   mapId,
   move,
@@ -117,16 +122,20 @@ export const THREADS_OF_FATE_RESOLUTIONS = {
 /** Arkham, as Threads of Fate lays it out. */
 export const THREADS_OF_FATE_MAP = mapId('arkham');
 
+const cardHeight = GRID_CELLS_PER_CARD;
+
 /**
  * Where the locations the acts put into play go on the map, in the free places around Arkham's
- * seven (scenario.ts lays those out in half-card steps of two cells): the Police Station beside the
- * lower row, the Eztli Exhibit and the Black Cave in a row below it. The guide places them nowhere
- * in particular; the players can move them (Reposition).
+ * seven (scenario.ts lays those out in half-card steps of two cells): the Train Tracks below
+ * Northside, the Police Station beside the lower row, the Eztli Exhibit, the Town Hall and the
+ * Black Cave in a row below it. The guide places them nowhere in particular; the players can move
+ * them (Reposition).
  */
-const cardHeight = GRID_CELLS_PER_CARD;
 const THREADS_OF_FATE_CELLS = {
+  trainTracks: { column: 2, row: cardHeight },
   arkhamPoliceStation: { column: 14, row: cardHeight },
   eztliExhibit: { column: 4, row: 2 * cardHeight },
+  townHall: { column: 8, row: 2 * cardHeight },
   blackCave: { column: 12, row: 2 * cardHeight },
 } as const;
 
@@ -150,6 +159,23 @@ function putsIntoPlay(
 /** "Put <Bystander> into play in <location>": the act's reverse side, a set-aside story asset. */
 function putsBystanderIn(bystander: CardCode, location: CardCode) {
   return whenAdvanced(move(setAsideCopy(bystander), atLocation(onlyCopy(location))));
+}
+
+/** The Town Hall waiting set aside: no act 2 has put it into play yet. */
+const townHallSetAside = eachInZone(setAside, { code: codes.townHall });
+
+/**
+ * "Put the set-aside Town Hall location into play, if it is not already in play": three act 2s
+ * of different decks put it there, so the second and third find it in play and leave it.
+ */
+const townHallIntoPlay = ifThereAre(townHallSetAside, { min: 1 }, putsIntoPlay('townHall'));
+
+/** "Add 1 [per_investigator] clues to the Town Hall", which At the Exhibit does twice over. */
+const cluesOnTownHall = placeCluesOn(onlyCopy(codes.townHall), perInvestigator(1));
+
+/** "Attach the set-aside <story asset> to <location>": the Relic of Ages or Alejandro Vela. */
+function attaches(asset: CardCode, location: CardCode) {
+  return whenAdvanced(move(setAsideCopy(asset), attachedTo(onlyCopy(location))));
 }
 const build = setBuilders(sets.threadsOfFate);
 const arkham = ['Arkham'];
@@ -186,11 +212,14 @@ function backedBy(act: CardStats, back: string): CardStats {
  * with 1 mental trauma as it advances, agendas 1 and 2 placing 1 doom on the next agenda (2 from
  * agenda 2) when fewer act decks are left in play, the stage 1 and 2 acts' clue spends at their
  * location, the act 1s' reverse sides putting their location onto the map (`THREADS_OF_FATE_CELLS`)
- * or their Bystander into play at its location, the last act 3 of all leading to Resolution 1. The
+ * or their Bystander into play at its location, the act 2s' reverse sides putting the Town Hall
+ * or the Train Tracks onto the map, attaching the Relic of Ages or Alejandro Vela to a location and
+ * connecting the Black Cave to the Town Hall, the last act 3 of all leading to Resolution 1. The
  * three act decks run side by side (`ScenarioDefinition.furtherActDecks`). By hand, from the
- * cards' details: the reverse sides of the act 2s and 3s (the Train Tracks and the Elite
- * versions of the Bystanders coming into play; the others attach Alejandro Vela or the Relic of
- * Ages, spawn enemies and remember Ichtaca's prey or destinations), the objectives of the acts that advance with clues on a Bystander or a card
+ * cards' details: the rest of the act 2s' and the act 3s' reverse sides (the Elite versions of the
+ * Bystanders coming into play, Acolytes searched for, enemies spawned farthest with the Relic or
+ * Alejandro attached, encounter cards discarded and drawn, Ichtaca's prey or destinations
+ * remembered), the objectives of the acts that advance with clues on a Bystander or a card
  * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
  * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the Elite
  * versions' switch, and the shroud and health the stage 3 acts add.
@@ -261,6 +290,12 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.eztliExhibit,
+    abilities: [
+      ifThereAre(townHallSetAside, { max: 0 }, whenAdvanced(cluesOnTownHall)),
+      townHallIntoPlay,
+      attaches(codes.relicOfAges, codes.townHall),
+      ifValue(actDecksInPlay(), { max: 2 }, whenAdvanced(cluesOnTownHall)),
+    ],
   }),
   build.act({
     code: codes.atTheExhibitCultist,
@@ -269,7 +304,12 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     spentAt: codes.eztliExhibit,
   }),
-  build.act({ code: codes.harlansCurseSafekeeping, name: "Harlan's Curse", stage: 2 }),
+  build.act({
+    code: codes.harlansCurseSafekeeping,
+    name: "Harlan's Curse",
+    stage: 2,
+    abilities: [attaches(codes.relicOfAges, codes.curiositieShoppe)],
+  }),
   build.act({ code: codes.harlansCurseCursed, name: "Harlan's Curse", stage: 2 }),
   build.act({
     code: codes.findTheRelic,
@@ -319,6 +359,10 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       stage: 2,
       cluesPerInvestigator: 2,
       spentAt: codes.arkhamPoliceStation,
+      abilities: [
+        putsIntoPlay('trainTracks', [MIDNIGHT_MASKS_CODES.northside]),
+        attaches(codes.alejandroVela, codes.trainTracks),
+      ],
     }),
     codes.trainTracks,
   ),
@@ -326,6 +370,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.friendsInHighPlacesTownHall,
     name: 'Friends in High Places',
     stage: 2,
+    abilities: [townHallIntoPlay, attaches(codes.alejandroVela, codes.townHall)],
   }),
   backedBy(
     build.act({
@@ -382,6 +427,10 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.blackCave,
+    abilities: [
+      townHallIntoPlay,
+      whenAdvanced(connectedToOneAnother(THREADS_OF_FATE_MAP, codes.blackCave, codes.townHall)),
+    ],
   }),
   backedBy(
     build.act({ code: codes.strangeRelicsConspirator, name: 'Strange Relics', stage: 2 }),

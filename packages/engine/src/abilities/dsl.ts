@@ -2482,6 +2482,15 @@ export function putLocationIntoPlay(
 }
 
 /**
+ * "For the remainder of the game, Black Cave and Town Hall are connected to one another": an edge
+ * between the only copies of `one` and `other`, stored on map `mapId` (`AddConnection`), for two
+ * locations no printed symbol connects.
+ */
+export function connectedToOneAnother(mapId: MapId, one: CardCode, other: CardCode): AbilityEffect {
+  return { type: 'AddConnection', mapId, from: onlyCopy(one), to: onlyCopy(other) };
+}
+
+/**
  * "Revelation – Put The Hidden Chamber into play. The Hidden Chamber and the location from which
  * it was drawn are connected to one another" (Blood on the Altar): the drawn location joins map
  * `mapId` face up, as it was drawn, connected both ways to the drawer's location. That is the
