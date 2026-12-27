@@ -67,10 +67,25 @@ jobs:
           cache: pnpm
       - if: steps.changed.outputs.rules == 'true'
         run: pnpm install --frozen-lockfile
-      # 100 games take about 50 seconds; any finding, or a committed fixed bug that fails again, fails the job.
+      # The 100 games split into one shard per core of the runner (about a minute); any finding, or a
+      # committed fixed bug that fails again, fails the job. Each shard writes its own directory and
+      # log, printed in order once all are done.
       - if: steps.changed.outputs.rules == 'true'
         name: Play 100 games
-        run: pnpm playtest --games 100 --seed 1 --out "$RUNS"
+        run: |
+          shards=$(nproc)
+          pids=()
+          for shard in $(seq "$shards"); do
+            pnpm playtest --games 100 --seed 1 --shard "$shard/$shards" --out "$RUNS/shard_$shard" \
+              > "$RUNNER_TEMP/shard_$shard.log" 2>&1 &
+            pids+=($!)
+          done
+          failed=0
+          for i in "${!pids[@]}"; do
+            wait "${pids[$i]}" || failed=1
+            echo "::group::Shard $((i + 1)) of $shards"; cat "$RUNNER_TEMP/shard_$((i + 1)).log"; echo "::endgroup::"
+          done
+          exit "$failed"
       - if: failure() && steps.changed.outputs.rules == 'true'
         uses: actions/upload-artifact@v7
         with:

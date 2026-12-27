@@ -249,4 +249,82 @@ describe('The Forgotten Age shared treacheries', () => {
       expect(table.board.perInvestigator('damage')).toEqual(expected);
     });
   });
+
+  describe('Snake Bite', () => {
+    const snakeBite = instanceId('snake_bite');
+    const poisoned = instanceId('set_aside_poisoned');
+    /** Alice drew Snake Bite, a Poisoned weakness set aside, and she starts its agility test. */
+    const tested = () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(snakeBite, cardOf(FORGOTTEN_AGE_CODES.snakeBite), encounterDeck)
+          .withCard(poisoned, cardOf(FORGOTTEN_AGE_CODES.poisoned), { kind: 'setAside' }),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Snake Bite'));
+      return table;
+    };
+
+    it('leaves alice unhurt and unpoisoned when she passes', () => {
+      const table = tested();
+
+      table.resolveTest('pass');
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 0 });
+      expect(table.state.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
+    });
+
+    it('deals alice 1 direct damage and poisons her when she fails and picks direct damage', () => {
+      const table = tested();
+
+      table.resolveTest({ failedBy: 1 });
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.snakeBite,
+        'scenario.theForgottenAge.snakeBite.direct',
+      );
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 0 });
+      expect(table.state.cards[poisoned]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it('hands the 5 damage to her ally to the players and leaves alice unpoisoned when she picks her ally', () => {
+      const table = tested();
+
+      table.resolveTest({ failedBy: 1 });
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.snakeBite,
+        'scenario.theForgottenAge.snakeBite.ally',
+      );
+      const deferred = table.events.flatMap((event) =>
+        event.type === 'CommandDeferred' ? [event.command.type] : [],
+      );
+
+      expect(deferred).toEqual(['DamageAsset']);
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 0 });
+      expect(table.state.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
+    });
+
+    it('leaves the set-aside Poisoned where it is when alice is already Poisoned', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(snakeBite, cardOf(FORGOTTEN_AGE_CODES.snakeBite), encounterDeck)
+          .withCard(poisoned, cardOf(FORGOTTEN_AGE_CODES.poisoned), { kind: 'setAside' })
+          .withCard(
+            instanceId('alices_poisoned'),
+            cardOf(FORGOTTEN_AGE_CODES.poisoned),
+            threatAreaOf(alice),
+          ),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Snake Bite'));
+
+      table.resolveTest({ failedBy: 1 });
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.snakeBite,
+        'scenario.theForgottenAge.snakeBite.direct',
+      );
+
+      expect(table.state.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
+    });
+  });
 });

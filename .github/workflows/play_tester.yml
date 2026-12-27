@@ -22,7 +22,9 @@ concurrency:
 jobs:
   play:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 700 games on one core take about 20 minutes since the checks replay only new events. The
+    # night stays one process, so its statistics and findings cover all its games together.
+    timeout-minutes: 45
     env:
       GAMES: ${{ inputs.games || '700' }}
       RUNS: ${{ github.workspace }}/play_tester_runs

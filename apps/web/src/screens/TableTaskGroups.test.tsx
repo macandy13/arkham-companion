@@ -139,6 +139,16 @@ describe('TableTaskGroups', () => {
       text: 'Heal 1 horror from an asset with the trait Ally at your location',
     },
     {
+      command: {
+        type: 'DamageAsset',
+        investigatorId: roland,
+        stat: 'damage',
+        amount: 5,
+        trait: trait('Ally'),
+      },
+      text: 'Deal 5 damage to an asset with the trait Ally you control',
+    },
+    {
       command: { type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) },
       text: 'Read codex entry 6 in the campaign guide',
     },

@@ -1,3 +1,4 @@
+import type { ReminderTrigger } from './reminders_due';
 import type { Key, KeyPlace } from './keys';
 import type { LastingModifier } from './lasting_modifiers';
 import type { AbilityUse } from './usage_limits';
@@ -591,6 +592,11 @@ export interface Decision {
    * players' input (`suggestSkillTest`); the answer stays pass/fail either way.
    */
   suggestion?: SkillTestSuggestion;
+  /**
+   * Only for a reminder that came back (MF.20, `reminderDueDecision`): the moment it came back
+   * at, which its page names over the reminder's words.
+   */
+  moment?: ReminderTrigger;
   /**
    * The answers. Each carries the commands it triggers, so the mapping from
    * answer to consequence is data and any module (or scenario) can raise a

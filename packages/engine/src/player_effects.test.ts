@@ -3,6 +3,7 @@ import {
   adjustStat,
   advanceByHand,
   drawPickedCard,
+  moveToPlace,
   resetDeck,
   beneath,
   blankLocation,
@@ -81,6 +82,11 @@ describe('what the play screen performs, built by name', () => {
     {
       built: takeOneClue(hall, alice),
       expected: { type: 'DiscoverClues', investigatorId: alice, locationId: hall, amount: 1 },
+    },
+    // A card looked at moves to its new place among the deck's top cards.
+    {
+      built: moveToPlace(ghoul, encounterDeck, 1),
+      expected: { type: 'MoveCard', cardId: ghoul, to: encounterDeck, index: 1 },
     },
     // The searched card is named, so the shuffle that ends the search doesn't change which.
     {
