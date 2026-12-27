@@ -57,6 +57,7 @@ const startup: StartupTasks = {
 keepAppUpToDate({
   serviceWorker: navigator.serviceWorker,
   page: document,
+  loader: window,
   reload: () => location.reload(),
   every: (check, milliseconds) => setInterval(check, milliseconds),
 });
