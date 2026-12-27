@@ -54,14 +54,16 @@ export function ReadReverseSidePage({ decision }: { decision: DecisionView }) {
  * The page of an advancing agenda's or act's reverse side (the engine's `reverseSide` decision),
  * which the players read before the next card becomes current: the story it prints, from the card
  * catalog, then what the app did of its instructions as rows ticked already (`DoneByAppContext`;
- * a line saying so when it did nothing, as a scenario not automated yet runs none), then the
+ * or, where it did nothing, as a scenario not automated yet runs none, a line saying so and the
  * instructions themselves as the job left to the players at the table (`TaskRows`). Under them
  * Undo, Keep this card where the engine offers it (a reverse side that keeps the card with its
  * doom removed: `FlipBackOver`) and Done, the brass primary, which lets the deck go on. Meanwhile
  * the players lower the dialog and do on the board what the app doesn't, as the engine takes
  * those by-hand steps while the page waits (`CommandSpec.byHand`). The dialog shows the card's
- * back (`CardDialog`'s `side`), and its card zoom opens on the back too. The app can't tell which
- * printed line its changes carried out, so the instructions stay one row beside its own list.
+ * back (`CardDialog`'s `side`), and its card zoom opens on the back too. Where the app ran the
+ * back, its list stands for the instructions, with a line to adjust by hand what it missed: the
+ * players read them on the first page, and listing them again as a job asked them to redo what
+ * the app did. The instructions are the job only where the app ran nothing of the back.
  */
 export function ReverseSidePage({ decision }: { decision: DecisionView }) {
   const { t } = useTranslation();
@@ -76,33 +78,38 @@ export function ReverseSidePage({ decision }: { decision: DecisionView }) {
         <div data-part="text">{printedText({ flavor }, { flavorFirst: true })}</div>
       )}
       {doneByApp.length > 0 ? (
-        <TaskRows
-          legend={t('decision.doneByApp')}
-          tasks={doneByApp.map(({ text, cause }) => ({
-            kind: 'effect',
-            text,
-            // A rule or another card's ability can change the board in the same step (the mythos
-            // phase that advanced the agenda), so those name what did it; the back's own don't.
-            ...(cause !== undefined && cause !== decision.about && { from: cause }),
-            done: true,
-          }))}
-        />
+        <>
+          <TaskRows
+            legend={t('decision.doneByApp')}
+            tasks={doneByApp.map(({ text, cause }) => ({
+              kind: 'effect',
+              text,
+              // A rule or another card's ability can change the board in the same step (the mythos
+              // phase that advanced the agenda), so those name what did it; the back's own don't.
+              ...(cause !== undefined && cause !== decision.about && { from: cause }),
+              done: true,
+            }))}
+          />
+          <p>{t('decision.doneByAppAdjust')}</p>
+        </>
       ) : (
-        <p>{t('decision.doneByAppNone')}</p>
+        <>
+          <p>{t('decision.doneByAppNone')}</p>
+          <TaskRows
+            legend={t('tableTasks.title')}
+            tasks={[
+              text === undefined
+                ? {
+                    kind: 'effect',
+                    text: t('tableTasks.cardText'),
+                    from: t('tableTasks.cardTextNote'),
+                  }
+                : { kind: 'effect', text: cardLines(text), from: t('tableTasks.doIt') },
+            ]}
+          />
+          <p>{t('decision.reverseSideHint')}</p>
+        </>
       )}
-      <TaskRows
-        legend={t('tableTasks.title')}
-        tasks={[
-          text === undefined
-            ? { kind: 'effect', text: t('tableTasks.cardText'), from: t('tableTasks.cardTextNote') }
-            : {
-                kind: 'effect',
-                text: cardLines(text),
-                from: t(doneByApp.length > 0 ? 'tableTasks.restOfIt' : 'tableTasks.doIt'),
-              },
-        ]}
-      />
-      <p>{t('decision.reverseSideHint')}</p>
       <footer>
         <button type="button" disabled={busy} onClick={() => void actions.undo()}>
           {t('header.undo')}

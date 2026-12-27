@@ -621,7 +621,6 @@ export const appTexts = {
     handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
     cardText: 'Handelt ihren Text am Tisch ab',
     cardTextNote: 'mit euren Karten und auf dem Spielplan',
-    restOfIt: 'erledigt, was die App oben nicht getan hat',
     doIt: 'Handelt sie am Tisch ab',
     setup: 'Spielaufbau',
     openingHand: 'Ziehe deine Starthand von {{count}} Karten',
@@ -1581,6 +1580,8 @@ export const appTexts = {
     reverseSideDone: 'Fertig',
     keepStageCard: 'Diese Karte behalten',
     doneByApp: 'Von der App erledigt',
+    doneByAppAdjust:
+      'Das ist die ganze Karte. Fehlt etwas, passt es vor Fertig von Hand auf dem Spielfeld an.',
     doneByAppNone: 'Die App hat nichts von dieser Karte erledigt: Handelt alles am Tisch ab.',
     reverseSideContinue: 'Weiter',
     readReverseSideHint:

@@ -78,18 +78,22 @@ describe('ReverseSidePage', () => {
     expect(screen.getByText(lockedDoorsBack.backText)).toBeDefined();
   });
 
-  it('lists what the app did of the back as rows ticked for good, the instructions left to the table', () => {
+  it('lists what the app did of the back as rows ticked for good, without the instructions as a job', () => {
     renderFirstDecision(lockedDoorsAdvanced(), [
       { event: 'CardFlipped', text: 'Cellar is revealed', cause: 'Locked Doors' },
     ]);
     const done = within(screen.getByRole('group', { name: 'Done by the app' }));
-    const atTheTable = within(screen.getByRole('group', { name: 'At the table' }));
 
     const revealed = done.getByRole('checkbox', { name: 'Cellar is revealed' });
     expect(revealed).toHaveProperty('checked', true);
     expect(revealed).toHaveProperty('disabled', true);
-    expect(atTheTable.getByText(lockedDoorsBack.backText)).toBeDefined();
-    expect(atTheTable.getByText('do what the app hasn’t done above')).toBeDefined();
+    expect(screen.queryByRole('group', { name: 'At the table' })).toBeNull();
+    expect(screen.queryByText(lockedDoorsBack.backText)).toBeNull();
+    expect(
+      screen.getByText(
+        'That is all of this card. If anything is missing, adjust it on the board by hand before Done.',
+      ),
+    ).toBeDefined();
   });
 
   it('names what else made a change in the same step, but not the back itself', () => {
@@ -105,8 +109,9 @@ describe('ReverseSidePage', () => {
     ).toBeDefined();
   });
 
-  it('says the app did none of the back when it did nothing', () => {
+  it('says the app did none of the back when it did nothing, and leaves the instructions to the table', () => {
     renderFirstDecision(lockedDoorsAdvanced(), []);
+    const atTheTable = within(screen.getByRole('group', { name: 'At the table' }));
 
     expect(
       screen.getByText(
@@ -114,6 +119,8 @@ describe('ReverseSidePage', () => {
       ),
     ).toBeDefined();
     expect(screen.queryByRole('group', { name: 'Done by the app' })).toBeNull();
+    expect(atTheTable.getByText(lockedDoorsBack.backText)).toBeDefined();
+    expect(atTheTable.getByText('Do it at the table')).toBeDefined();
   });
 
   it('answers the page with Done', async () => {

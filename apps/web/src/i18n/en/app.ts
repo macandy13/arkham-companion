@@ -617,7 +617,6 @@ export const appTexts = {
     handSize: 'Discard down to your hand size of {{count}} cards',
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',
-    restOfIt: 'do what the app hasn’t done above',
     doIt: 'Do it at the table',
     setup: 'Setup',
     openingHand: 'Draw your opening hand of {{count}} cards',
@@ -1565,6 +1564,8 @@ export const appTexts = {
     reverseSideDone: 'Done',
     keepStageCard: 'Keep this card',
     doneByApp: 'Done by the app',
+    doneByAppAdjust:
+      'That is all of this card. If anything is missing, adjust it on the board by hand before Done.',
     doneByAppNone: 'The app did none of this card’s instructions: do all of them at the table.',
     reverseSideContinue: 'Continue',
     readReverseSideHint:
