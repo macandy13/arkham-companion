@@ -13,6 +13,7 @@ import {
   atLocation,
   threatAreaOf,
   type ReminderHolder,
+  type ReminderTrigger,
 } from '@arkham/engine';
 import { holderKind, offeredMoments, startingTrigger, type HolderKind } from './reminderTriggers';
 
@@ -65,13 +66,18 @@ describe('startingTrigger', () => {
 });
 
 describe('offeredMoments', () => {
-  it.each<{ kind: HolderKind; named: CardTrigger[]; pills: unknown[]; more: number }>([
-    { kind: 'enemy', named: [{ on: 'defeated' }], pills: [{ on: 'defeated' }], more: 0 },
+  it.each<{
+    kind: HolderKind;
+    named: CardTrigger[];
+    pills: ReminderTrigger[];
+    inMenu: ReminderTrigger | undefined;
+  }>([
+    { kind: 'enemy', named: [{ on: 'defeated' }], pills: [{ on: 'defeated' }], inMenu: undefined },
     {
       kind: 'threatArea',
       named: [{ on: 'roundEnds' }, { on: 'turnEnds' }],
       pills: [{ on: 'turnEnds' }, { on: 'roundEnds' }],
-      more: 0,
+      inMenu: undefined,
     },
     {
       kind: 'location',
@@ -81,21 +87,21 @@ describe('offeredMoments', () => {
         { on: 'tested', action: 'investigate', outcome: 'fail' },
         { on: 'turnEnds' },
       ],
-      more: 8,
+      inMenu: { on: 'tested', action: 'investigate', outcome: 'pass' },
     },
     {
       kind: 'threatArea',
       named: [{ on: 'attacked' }],
       pills: [{ on: 'turnEnds' }, { on: 'roundEnds' }, { on: 'turnBegins' }],
-      more: 4,
+      inMenu: { on: 'phaseEnds', phase: 'enemy' },
     },
   ])(
-    'offers $kind naming $named the pills $pills and $more more',
-    ({ kind, named, pills, more }) => {
+    'offers $kind naming $named the pills $pills, $inMenu in the menu',
+    ({ kind, named, pills, inMenu }) => {
       const offered = offeredMoments(kind, named);
 
       expect(offered.pills).toEqual(pills);
-      expect(offered.more).toHaveLength(more);
+      expect(offered.more).toEqual(inMenu === undefined ? [] : expect.arrayContaining([inMenu]));
     },
   );
 });

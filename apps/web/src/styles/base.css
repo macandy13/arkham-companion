@@ -453,7 +453,9 @@ fieldset[data-segmented] {
   margin: 0;
   padding: var(--space-1);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-pill);
+  /* Round like a pill on one line, a rounded box once the pills wrap: a pill radius would stretch
+     the outline into an oval. */
+  border-radius: calc(var(--segment-height) / 2 + var(--space-1) + var(--border-width));
 }
 
 fieldset[data-segmented]:has(> legend) {
@@ -486,7 +488,7 @@ fieldset[data-segmented]:has(> legend) > label {
 }
 
 /* The rest of a long choice as a menu at the pills' end, drawn like one more pill (the ⋯ of
-   the Remind dialog's moments), so the outline never wraps into an oval. */
+   the Remind dialog's moments), so the row holds only a few pills. */
 fieldset[data-segmented] > select {
   width: var(--segment-height);
   min-height: var(--segment-height);
