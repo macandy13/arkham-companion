@@ -70,8 +70,6 @@ test('the campaign log on the scenario card, with a recorded line and a Supplies
   test.skip(isMobile, SAME_ON_A_PHONE);
   await startCampaign(page, 'Fake Seeker');
   const scenario = page.getByRole('region', { name: 'Scenario' });
-  // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-  if (isMobile) await scenario.click();
   await scenario.getByRole('heading').getByRole('button').click();
   const card = page.getByRole('dialog', { name: /The Gathering/ });
 
@@ -94,8 +92,6 @@ test('a line to write in the campaign log, asked from the scenario card', async 
   pictureOf(page.getByRole('alertdialog', { name: 'Write a line in the campaign log' }));
   await startCampaign(page, 'Fake Seeker');
   const scenario = page.getByRole('region', { name: 'Scenario' });
-  // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-  if (isMobile) await scenario.click();
   await scenario.getByRole('heading').getByRole('button').click();
   await page
     .getByRole('dialog', { name: /The Gathering/ })

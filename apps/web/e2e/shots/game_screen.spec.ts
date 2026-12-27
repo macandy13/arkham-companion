@@ -786,9 +786,6 @@ test('a reminder on the Ghoul Priest that comes back when it attacks, read from 
   await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
   await roland.getByRole('button', { name: 'Details of Ghoul Priest' }).click();
   const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
-  if (isMobile) {
-    await details.getByRole('button', { name: 'More ways to adjust Ghoul Priest' }).click();
-  }
   await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
   const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest', exact: true });
 
@@ -994,8 +991,6 @@ test('the victory display opened on its total, the Ghoul Priest in it and the At
 }) => {
   test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
-  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
-  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
   const pile = page
     .getByRole('region', { name: 'Victory' })
     .getByRole('button', { name: 'Victory display, 3 victory points' });
@@ -1017,8 +1012,6 @@ test(
     await resumeImportedGame(page, 'Two mythos draws', mythosDrawnExport('Two mythos draws'));
     await page.getByRole('button', { name: 'Start turn' }).click();
     const deck = page.getByRole('region', { name: 'Encounter deck' });
-    // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
-    if (isMobile) await deck.click();
     await deck.getByRole('button', { name: '24 cards left in the encounter deck' }).click();
 
     await page.getByRole('button', { name: 'Draw for Roland Banks' }).click();
@@ -1036,8 +1029,6 @@ test(
     test.skip(isMobile, SAME_ON_A_PHONE);
     await resumeImportedGame(page, 'Search the deck', studyCluesTakenExport('Search the deck'));
     const encounter = page.getByRole('region', { name: 'Encounter deck' });
-    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-    if (isMobile) await encounter.click();
     await encounter.getByRole('button', { name: /cards? left in the encounter deck$/ }).click();
 
     await page
@@ -1058,8 +1049,6 @@ test(
     test.skip(isMobile, SAME_ON_A_PHONE);
     await resumeImportedGame(page, 'Top cards', studyCluesTakenExport('Top cards'));
     const encounter = page.getByRole('region', { name: 'Encounter deck' });
-    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-    if (isMobile) await encounter.click();
     await encounter.getByRole('button', { name: /cards? left in the encounter deck$/ }).click();
     const deck = page.getByRole('dialog', { name: 'Encounter deck' });
 
@@ -1077,8 +1066,6 @@ test(
     test.skip(isMobile, SAME_ON_A_PHONE);
     await resumeImportedGame(page, 'Scenario counter', studyCluesTakenExport('Scenario counter'));
     const scenario = page.getByRole('region', { name: 'Scenario' });
-    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-    if (isMobile) await scenario.click();
     await scenario.getByRole('heading').getByRole('button').click();
     const card = page.getByRole('dialog').filter({
       has: page.getByRole('button', { name: 'Add a counter' }),
@@ -1258,8 +1245,6 @@ test('The Gathering’s reference card opened to read', async ({ page, isMobile 
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const scenario = page.getByRole('region', { name: 'Scenario' });
 
-  // On a phone the first tap expands the header on the card, too narrow there for its rows.
-  if (isMobile) await scenario.locator('[data-card]').click();
   await scenario.getByRole('button', { name: 'The Gathering' }).click();
 
   await expect(
@@ -1307,8 +1292,6 @@ test('the scenario page listing where each key is: set aside, on a card or with 
   test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(page, 'Keys placed', keysPlacedExport('Keys placed'));
   const scenario = page.getByRole('region', { name: 'Scenario' });
-  // On a phone the first tap expands the header on the card, too narrow there for its rows.
-  if (isMobile) await scenario.locator('[data-card]').click();
   await scenario.getByRole('button', { name: 'The Gathering' }).click();
 
   const card = page.getByRole('dialog', { name: 'The Gathering' });
