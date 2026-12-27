@@ -13,6 +13,7 @@ import {
   instanceId,
   investigatorId,
   mapId,
+  moveLocationOnMap,
   neighbours,
   newGame,
   openConnections,
@@ -311,7 +312,6 @@ describe('MoveLocationOnMap', () => {
     newGame()
       .withLocation(study, studyCard, { revealed: true, clues: 2, at: { column: 0, row: 0 } })
       .withLocation(hall, hallCard, { revealed: true, at: { column: 3, row: 0 } })
-      .withLocation(cellar, cellarCard, { map: annex })
       .withMap(main, { emptySpace: [{ column: 0, row: 3 }] })
       .withInvestigator(alice, { locationId: study })
       .withCard(fire, blankTreachery('fire'), attachedTo(study))
@@ -321,7 +321,7 @@ describe('MoveLocationOnMap', () => {
     const { context, state: initial } = laidOut();
 
     const { state, events } = runFrom(context, initial, [
-      { type: 'MoveLocationOnMap', locationId: study, at: { column: 6, row: 0 } },
+      moveLocationOnMap(study, { column: 6, row: 0 }),
     ]);
 
     expect(events).toEqual([
