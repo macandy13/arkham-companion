@@ -1,17 +1,4 @@
 {
-  "head": "a13011d6b2038dd8ef84a4943f7d5b14f1b33660",
-  "behaviours": [
-    {
-      "texts": [
-        "Then"
-      ],
-      "test": "game_screen.spec.ts › the reminder on Dissonant Voices coming back as Roland Banks ends his turn, asking what then",
-      "tablet": {
-        "after": "after-spotlight-5270e11b7df01d3e6458-2ea42ff599a7ea5ed530-0-end.png"
-      },
-      "phone": {
-        "after": "after-spotlight-phone-5270e11b7df01d3e6458-953ce6be1f9461b63ba1-0-end.png"
-      }
-    }
-  ]
+  "head": "96d2249cc20d46d4daa40298f026e511907f474a",
+  "behaviours": []
 }
