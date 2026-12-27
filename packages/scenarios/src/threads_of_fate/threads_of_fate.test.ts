@@ -1064,7 +1064,7 @@ describe("Threads of Fate: Strange Occurrences, clearing Ichtaca's destinations"
     expect(codesIn(cleared, { kind: 'actDeck', number: 3 })).toEqual([codes.strangeOccurrences]);
   });
 
-  it('completes Ichtaca’s act deck as Roland discovers the last clue on Downtown and Rivertown', () => {
+  it('completes Ichtaca’s act deck as Roland discovers the last clue on Rivertown, with Daisy’s Downtown cleared', () => {
     const occurring = advanceActs(destinationsGame(), 2, 3);
 
     const cleared = clearDowntownAndRivertown(occurring);

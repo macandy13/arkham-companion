@@ -382,7 +382,7 @@ export type EachInPlayRef = {
   holding?: { token: TokenKind } & StatRange;
   beneathIt?: StatRange;
   /**
-   * Only revealed (face-up) cards, or with `false` only unrevealed ones: "no clues remaining on each
+   * Meant for locations: only revealed (face-up) ones, or with `false` only unrevealed ones: "no clues remaining on each
    * of 'Ichtaca's destinations'" isn't met by an unrevealed one, which has yet to get its clues.
    */
   revealed?: boolean;
