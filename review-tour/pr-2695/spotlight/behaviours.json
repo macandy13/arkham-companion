@@ -1,0 +1,17 @@
+{
+  "head": "47bfa03befaeb1dd07ca9f5b5e56a38a4f10b67d",
+  "behaviours": [
+    {
+      "texts": [
+        "{{count}} looked at"
+      ],
+      "test": "game_screen.spec.ts › The encounter deck in the header with its top card face up and 2 looked at, after the Draw tab",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-9424a36521a0f6680905-0-6.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-70f18b18ddee13e4daf3-0-7.png"
+      }
+    }
+  ]
+}
