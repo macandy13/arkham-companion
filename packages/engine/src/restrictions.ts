@@ -1,7 +1,9 @@
 import { includesAny, sum, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay, isBlank } from './doom';
+import { enemiesAt } from './enemies';
 import type { InvestigatorId } from './ids';
+import { findInvestigator } from './investigators';
 import {
   cardsInZones,
   isAtLocationMatching,
@@ -545,14 +547,9 @@ function holdsHere(
   token: TokenKind,
   on: CardInstance | undefined,
 ): boolean {
-  const here = state.investigators.find((seat) => seat.id === investigator)?.locationId;
+  const here = findInvestigator(state, investigator)?.locationId;
   if (here === undefined) return false;
-  const enemies = cardsInPlay(state).filter(
-    (card) =>
-      cardStats(ctx.cards, card.code).typeCode === 'enemy' &&
-      (card.tokens[token] ?? 0) > 0 &&
-      locationOfCard(state, card) === here,
-  );
+  const enemies = enemiesAt(ctx, state, here).filter((enemy) => (enemy.tokens[token] ?? 0) > 0);
   if (on === undefined || on.id === here) return enemies.length > 0;
   return enemies.some((enemy) => enemy.id === on.id);
 }

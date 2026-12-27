@@ -756,6 +756,18 @@ describe('a treachery that keeps its investigator from damaging enemies with doo
     expect(table.state.cards[enemy]?.tokens.damage).toBe(1);
   });
 
+  it.each([
+    { cultistDoom: 1, forbidden: { clues: ['discover'], enemies: ['damage'] } },
+    { cultistDoom: 0, forbidden: undefined },
+  ])(
+    'shows alice $forbidden forbidden with $cultistDoom doom on the cultist',
+    ({ cultistDoom, forbidden }) => {
+      const table = PlayTable.start(hexedAlice(cultistDoom));
+
+      expect(table.board.investigator(alice).forbidden).toEqual(forbidden);
+    },
+  );
+
   it('refuses alice a clue in the hall while the cultist there has doom', () => {
     const { context, state } = hexedAlice(1).start();
 
