@@ -603,6 +603,13 @@ export interface Decision {
    */
   moment?: ReminderTrigger;
   /**
+   * Whether the players may make their by-hand changes (`CommandSpec.byHand`) while it waits, as
+   * they may on a `byHand` or `reverseSide` page: the upkeep draw's question
+   * (`upkeepDrawDecision`), whose page gives each investigator the resource the players ticked,
+   * since a card can skip one.
+   */
+  byHandWhileOpen?: true;
+  /**
    * The answers. Each carries the commands it triggers, so the mapping from
    * answer to consequence is data and any module (or scenario) can raise a
    * decision.

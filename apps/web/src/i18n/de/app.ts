@@ -586,6 +586,10 @@ export const appTexts = {
   },
   stepPages: {
     afterTheDraw: 'Nach dem Ziehen',
+    noResource_one:
+      '{{names}} erhält in dieser Runde keine Ressource. Hake sie ab oder drücke noch einmal Fertig, um ohne sie weiterzumachen.',
+    noResource_other:
+      '{{names}} erhalten in dieser Runde keine Ressource. Hake sie ab oder drücke noch einmal Fertig, um ohne sie weiterzumachen.',
     position: 'Seite {{page}} von {{of}}',
     drawnFor: '{{phase}} · gezogen für {{name}}',
     continue: 'Weiter',
@@ -640,6 +644,7 @@ export const appTexts = {
     byHand: 'Von Hand erledigen',
     upkeep: 'Unterhaltsphase',
     ready: 'Mache deine erschöpften Karten spielbereit',
+    resource: 'Nimm 1 Ressource',
     handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
     cardText: 'Handelt ihren Text am Tisch ab',
     cardTextNote: 'mit euren Karten und auf dem Spielplan',

@@ -113,8 +113,8 @@ const currentPhase = (page: Page) =>
 
 // Journey, continued: play The Gathering on through two full rounds from Roland Banks' first turn,
 // and reload the page once round 2's mythos phase has drawn, the riskiest moment to lose the tab:
-// the game comes back exactly as it was. What the game does by itself, the upkeep's resource and
-// the mythos phase's doom, shows in a notice that stays until OK.
+// the game comes back exactly as it was. What the game does by itself, the mythos phase's doom,
+// shows in a notice that stays until OK; the upkeep's resource is ticked at the table.
 test(
   'play two rounds and reload in the middle of the mythos phase',
   { tag: '@flow' },
@@ -137,18 +137,24 @@ test(
       }
     });
 
-    await test.step('The upkeep asks Roland Banks to draw 1 card, then gives him 1 resource and asks him to discard to his hand size', async () => {
+    await test.step('The upkeep lists Roland Banks’ readying, draw, resource and hand size, and gives the resource he ticked once Done', async () => {
       const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
-      await expect(upkeep).toContainText('Draw 1 card');
-      await expect(upkeep).not.toContainText('hand size');
-      await expect(upkeep.getByRole('checkbox', { name: /gains 1 resource/ })).toHaveCount(0);
-      await upkeep.getByRole('button', { name: 'Done' }).click();
-      await expect(
-        upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
-      ).toBeChecked();
-      await expect(upkeep).toContainText('Discard down to your hand size of 8 cards');
+      const resources = page
+        .getByRole('region', { name: 'Roland Banks' })
+        .locator('[data-stat="resources"] data');
+      await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText(
+        [
+          'Ready your exhausted cards',
+          'Draw 1 card',
+          'Gain 1 resource',
+          'Discard down to your hand size of 8 cards',
+        ],
+      );
+      await upkeep.getByRole('checkbox', { name: 'Gain 1 resource' }).check();
+      await expect(resources).toHaveText('5');
       await upkeep.getByRole('button', { name: 'Done' }).click();
       await expect(upkeep).toBeHidden();
+      await expect(resources).toHaveText('6');
     });
 
     await test.step('Start round 2: its doom is told on its own page before Dissonant Voices, drawn for Roland Banks, who resolves it', async () => {
@@ -192,18 +198,16 @@ test(
       }
     });
 
-    await test.step('Round 3 begins once the upkeep is done at the table, its draw asked again in a dialog after Undo', async () => {
+    await test.step('Round 3 begins once the upkeep is done, after a warning that Roland Banks’ resource is not ticked', async () => {
       const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
       await upkeep.getByRole('button', { name: 'Done' }).click();
-      await expect(upkeep.getByRole('checkbox', { name: /gains 1 resource/ })).toBeChecked();
-      // Undo takes the resource back and asks again whether he drew, now in a dialog of its own.
-      await upkeep.getByRole('button', { name: 'Undo' }).click();
-      await page
-        .getByRole('dialog', { name: 'Each investigator draws 1 card' })
-        .getByRole('button', { name: 'Drawn' })
-        .click();
-      await expect(upkeep.getByRole('checkbox', { name: /gains 1 resource/ })).toBeChecked();
+      await expect(upkeep.getByRole('alert')).toHaveText(
+        'Roland Banks gains no resource this round. Tick it, or press Done again to go on without it.',
+      );
+      await upkeep.getByRole('checkbox', { name: 'Gain 1 resource' }).check();
+      await expect(upkeep.getByRole('alert')).toHaveCount(0);
       await upkeep.getByRole('button', { name: 'Done' }).click();
+      await expect(upkeep).toBeHidden();
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(page.getByRole('heading', { name: 'Round 3' })).toBeVisible();
     });

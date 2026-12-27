@@ -4,6 +4,7 @@ import {
   atLocation,
   blankAct,
   blankAsset,
+  gainResources,
   blankAgenda,
   blankEnemy,
   cardCode,
@@ -664,12 +665,12 @@ describe('upkeep phase', () => {
       .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } })
       .withUpkeepDrawsConfirmed();
 
-    it('asks once alice drew, and gives her resource only with the answer (4.4)', () => {
+    it('asks once alice drew, and gives her no resource by itself (4.4)', () => {
       const { context, state } = aliceConfirmingDraws.start();
       const enemy = stateAfter(context, state, next, ...turnsOf(alice));
 
       const drawn = runFrom(context, enemy, [next, next]);
-      const gained = stateAfter(context, drawn.state, answer('upkeepDraw:1', 'drawn'));
+      const answered = stateAfter(context, drawn.state, answer('upkeepDraw:1', 'drawn'));
 
       expect(drawn.events.filter((event) => event.type === 'CommandDeferred')).toEqual([
         {
@@ -678,8 +679,21 @@ describe('upkeep phase', () => {
         },
       ]);
       expect(drawn.state.pending.map((decision) => decision.id)).toEqual(['upkeepDraw:1']);
-      expect(heldTokens(drawn.state.investigators[0]!, 'resource')).toBe(0);
+      expect(heldTokens(answered.investigators[0]!, 'resource')).toBe(0);
+    });
+
+    it('takes the resource the players give alice while it asks, before the answer (4.4)', () => {
+      const { context, state } = aliceConfirmingDraws.start();
+      const drawn = stateAfter(context, state, next, ...turnsOf(alice), next, next);
+      const gained = stateAfter(
+        context,
+        drawn,
+        gainResources(1, alice),
+        answer('upkeepDraw:1', 'drawn'),
+      );
+
       expect(heldTokens(gained.investigators[0]!, 'resource')).toBe(1);
+      expect(gained.pending).toEqual([]);
     });
 
     it('ends the round with the answer (4.6), so the next Next starts round 2', () => {

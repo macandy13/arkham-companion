@@ -584,6 +584,10 @@ export const appTexts = {
   },
   stepPages: {
     afterTheDraw: 'After the draw',
+    noResource_one:
+      '{{names}} gains no resource this round. Tick it, or press Done again to go on without it.',
+    noResource_other:
+      '{{names}} gain no resource this round. Tick them, or press Done again to go on without them.',
     position: 'Page {{page}} of {{of}}',
     drawnFor: '{{phase}} · drawn for {{name}}',
     continue: 'Continue',
@@ -636,6 +640,7 @@ export const appTexts = {
     byHand: 'Do this by hand',
     upkeep: 'Upkeep phase',
     ready: 'Ready your exhausted cards',
+    resource: 'Gain 1 resource',
     handSize: 'Discard down to your hand size of {{count}} cards',
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',

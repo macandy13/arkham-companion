@@ -306,8 +306,9 @@ function stepCommands(
  * players (`CommandDeferred`), as they hold the decks; it still goes through the engine so the log
  * and the step's dialog remind them of it. Where the players confirm the draw
  * (`GameMeta.confirmsUpkeepDraws`), the step stays current, marked `drawn`, then asks them
- * (`upkeepDrawDecision`), marked `asked`, and gives the resources once the answer goes on with it,
- * so a card drawn there comes before them.
+ * (`upkeepDrawDecision`), marked `asked`, and the answer only goes on with it: the players give
+ * each investigator's resource by hand while the question waits, after the draw, as a card can
+ * skip one (the upkeep's page ticks it per investigator).
  */
 function drawAndGainPlan(
   state: GameState,
@@ -315,9 +316,8 @@ function drawAndGainPlan(
   rest: PhaseStep[],
 ): StepPlan {
   const done: PhaseStepsChanged = { type: 'PhaseStepsChanged', steps: rest };
-  const gains = upkeepGains(state);
   if (state.meta.confirmsUpkeepDraws !== true)
-    return { events: [done], commands: [...upkeepDraws(state), ...gains] };
+    return { events: [done], commands: [...upkeepDraws(state), ...upkeepGains(state)] };
   if (step.drawn !== true) {
     const drawn: PhaseStepsChanged = {
       type: 'PhaseStepsChanged',
@@ -332,7 +332,7 @@ function drawAndGainPlan(
     };
     return { events: [asked, ...requestDecision(state, upkeepDrawDecision(state))], commands: [] };
   }
-  return { events: [done], commands: gains };
+  return { events: [done], commands: [] };
 }
 
 /** Each investigator's upkeep draw, in player order. */
@@ -370,8 +370,8 @@ export function isUpkeepDraw(choice: Pick<ChoiceView, 'options' | 'labels'>): bo
 
 /**
  * The question of upkeep step 4.4 once the investigators drew (`drawAndGainPlan`): the players say
- * they have drawn, and the answer goes on with the step (`drawAndGainPlan`), which gives each
- * investigator their resource, and ends the round.
+ * they have drawn, giving each investigator their resource by hand while it waits
+ * (`byHandWhileOpen`), and the answer goes on with the step, which ends the round.
  */
 function upkeepDrawDecision(state: GameState): Decision {
   return {
@@ -379,13 +379,13 @@ function upkeepDrawDecision(state: GameState): Decision {
     kind: 'confirm',
     prompt: 'decision.upkeepDraw',
     decider: { kind: 'group' },
+    byHandWhileOpen: true,
     options: [
       {
         id: 'drawn',
         label: UPKEEP_DRAWN,
         // Phase steps wait for the next Next once a decision stops them; this answer is the
-        // players' go-ahead already, so it goes on with the step: the resources, as the rule's
-        // doing rather than the players', then the end of the round.
+        // players' go-ahead already, so it goes on with the step to the end of the round.
         commands: [{ type: 'NextPhase' }],
       },
     ],

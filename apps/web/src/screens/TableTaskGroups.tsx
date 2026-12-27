@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import {
   PRINTED_HAND_SIZE,
   type BoardView,
+  type InvestigatorId,
   type InvestigatorView,
   type PlayerCardCommand,
 } from '@arkham/engine';
@@ -32,18 +33,29 @@ interface TaskGroup {
  * cards. One block of jobs per investigator (`TaskRows`), the jobs for nobody in particular (an
  * effect skipped for a missing card) first. Jobs that every investigator listed has alike (MO.3,
  * the upkeep's for two or more) are listed once under "Each investigator", and each investigator's
- * block keeps only what differs (a hand size of their own). The upkeep's draw brings the upkeep's other steps done
- * with player cards (Rules Reference 4.3 to 4.5): readying their exhausted cards before it and
- * discarding down to their hand size after it. The scenario start asks each investigator for their
+ * block keeps only what differs (a hand size of their own). The upkeep's draw brings the upkeep's
+ * other steps done with player cards (Rules Reference 4.3 to 4.5): readying their exhausted cards
+ * before it and discarding down to their hand size after it. Where the page gives the resources
+ * the players tick (`resources`), each investigator's resource comes between the two, in the
+ * rules' order, and every investigator lists all their jobs, as a card can skip one's resource. The scenario start asks each investigator for their
  * opening hand of 5 and its one mulligan.
  */
 export function TableTaskGroups({
   board,
   effects,
+  resources,
 }: {
   board: BoardView;
   /** What the last step left to the players (`OpenGame.notices`' `skippedEffects`). */
   effects: readonly SkippedEffect[];
+  /**
+   * The upkeep's resources the page gives as it closes (`StepPages`' `onAnswer`): who is ticked
+   * to gain one, and what ticking an investigator's box does.
+   */
+  resources?: {
+    readonly gaining: ReadonlySet<InvestigatorId>;
+    readonly onTick: (investigator: InvestigatorId, ticked: boolean) => void;
+  };
 }) {
   const { t } = useTranslation();
 
@@ -110,23 +122,27 @@ export function TableTaskGroups({
   };
 
   const upkeepTasks = (
-    { draw, part }: Extract<SkippedEffect, { kind: 'upkeep' }>,
+    { investigatorId, draw }: Extract<SkippedEffect, { kind: 'upkeep' }>,
     investigator: InvestigatorView | undefined,
   ): TableTask[] => [
-    ...(part === 'handSize'
-      ? []
-      : [
-          { kind: 'ready', text: t('tableTasks.ready') } as const,
-          { kind: 'draw', text: t('skipped.deferred.draw', { count: draw }) } as const,
-        ]),
-    ...(part === 'draw'
-      ? []
-      : [
+    { kind: 'ready', text: t('tableTasks.ready') },
+    { kind: 'draw', text: t('skipped.deferred.draw', { count: draw }) },
+    ...(resources
+      ? [
           {
-            kind: 'discard',
-            text: t('tableTasks.handSize', { count: investigator?.handSize ?? PRINTED_HAND_SIZE }),
+            kind: 'resource',
+            text: t('tableTasks.resource'),
+            tick: {
+              ticked: resources.gaining.has(investigatorId),
+              onTick: (ticked: boolean) => resources.onTick(investigatorId, ticked),
+            },
           } as const,
-        ]),
+        ]
+      : []),
+    {
+      kind: 'discard',
+      text: t('tableTasks.handSize', { count: investigator?.handSize ?? PRINTED_HAND_SIZE }),
+    },
   ];
 
   const groups: TaskGroup[] = [];
@@ -177,7 +193,7 @@ export function TableTaskGroups({
     }
   }
 
-  const { shared, own } = sharedTasks(groups);
+  const { shared, own } = resources ? { shared: [], own: groups } : sharedTasks(groups);
   return (
     <>
       {own

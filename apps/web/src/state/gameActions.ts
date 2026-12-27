@@ -182,6 +182,12 @@ export interface GameActions {
    */
   answer(option: string, counts?: DecisionAmounts, then?: FollowUpAnswer): Promise<void>;
   /**
+   * Carries out `effects` while the first open decision waits, as one that takes by-hand changes
+   * allows (`Decision.byHandWhileOpen`: the upkeep's resources the players ticked), then picks its
+   * `option`, in one step.
+   */
+  answerAfter(effects: readonly PlayerEffect[], option: string): Promise<void>;
+  /**
    * The investigator whose turn it is takes the act's spend-clues action: the investigators spend
    * the clues listed with them (omitted, that investigator pays what they can and the others the
    * rest) and the act advances. `actId` names a further act deck's act; omitted, the first deck's.
@@ -284,6 +290,12 @@ export function gameActions(
         const asked = table.state.pending.find((each) => !before.some((old) => old.id === each.id));
         if (!asked) throw new CommandRejected({ code: 'noPendingDecision' });
         resolve(table, asked, then.option, then.counts);
+      }),
+    answerAfter: (effects, option) =>
+      play((table) => {
+        const decision = firstDecision(table.state);
+        for (const effect of effects) table.play(effect);
+        resolve(table, decision, option);
       }),
     advanceAct: (spend, actId) =>
       play((table) => {

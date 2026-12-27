@@ -585,7 +585,7 @@ test('the game log after two rounds, scrolled to the newest step under its round
   ).toBeVisible();
 });
 
-test("the upkeep on one page: Roland Banks' jobs at the table, his resource to come once he drew", async ({
+test("the upkeep on one page: Roland Banks' readying, draw, resource and hand size to tick", async ({
   page,
   pictureOf,
 }) => {
@@ -601,14 +601,15 @@ test("the upkeep on one page: Roland Banks' jobs at the table, his resource to c
   await page.getByRole('button', { name: 'Next' }).click();
 
   const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
-  await expect(upkeep.getByRole('checkbox', { name: /gains 1 resource/ })).toHaveCount(0);
   await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText([
     'Ready your exhausted cards',
     'Draw 1 card',
+    'Gain 1 resource',
+    'Discard down to your hand size of 8 cards',
   ]);
 });
 
-test('the upkeep once Roland Banks drew: his resource ticked as done by the app, then the discard to his hand size', async ({
+test("the upkeep's warning on Done with Roland Banks' resource unticked", async ({
   page,
   pictureOf,
 }) => {
@@ -623,14 +624,13 @@ test('the upkeep once Roland Banks drew: his resource ticked as done by the app,
   await page.getByRole('button', { name: 'Next' }).click();
 
   const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
+  await upkeep.getByRole('checkbox', { name: 'Ready your exhausted cards' }).check();
+  await upkeep.getByRole('checkbox', { name: 'Draw 1 card' }).check();
   await upkeep.getByRole('button', { name: 'Done' }).click();
 
-  await expect(
-    upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
-  ).toBeChecked();
-  await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText([
-    'Discard down to your hand size of 8 cards',
-  ]);
+  await expect(upkeep.getByRole('alert')).toHaveText(
+    'Roland Banks gains no resource this round. Tick it, or press Done again to go on without it.',
+  );
 });
 
 test('the opening hands at the table as The Gathering starts, asked once for each investigator', async ({

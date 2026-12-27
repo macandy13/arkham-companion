@@ -434,56 +434,47 @@ describe('StepPages', () => {
       { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
     ];
 
-    it('asks for the readying and the draw, then tells the resources with the discard to hand size after them', () => {
+    it('lists his readying, draw, resource and discard to hand size, and gives the resource he ticked with Done', () => {
       const table = rolandBeforeTheUpkeep();
       const onAnswer = vi.fn();
       const { rerender } = render(pagesFor(table));
       table.nextPhase();
       rerender(pagesFor(table, { skipped: rolandsDraw, onAnswer }));
       const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
-      expect(
-        within(upkeep)
-          .getAllByRole('checkbox')
-          .map((row) => row.closest('label')?.textContent),
-      ).toEqual(['Ready your exhausted cards', 'Draw 1 card']);
+      const rows = within(upkeep)
+        .getAllByRole('checkbox')
+        .map((row) => row.closest('label')?.textContent);
 
+      fireEvent.click(within(upkeep).getByRole('checkbox', { name: 'Gain 1 resource' }));
       fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
-      const [drawnAnswer] = table.board.decisions[0]!.options;
-      table.answerOnly(drawnAnswer!);
-      rerender(pagesFor(table));
 
-      expect(onAnswer).toHaveBeenCalledOnce();
-      const gained = screen.getByRole('dialog', { name: 'Upkeep phase' });
-      expect(
-        within(gained)
-          .getAllByRole('checkbox')
-          .map((row) => row.closest('label')?.textContent),
-      ).toEqual([
-        'Roland Banks gains 1 resource (upkeep phase)',
+      expect(rows).toEqual([
+        'Ready your exhausted cards',
+        'Draw 1 card',
+        'Gain 1 resource',
         'Discard down to your hand size of 8 cards',
       ]);
+      expect(onAnswer).toHaveBeenCalledExactlyOnceWith([roland]);
     });
 
-    it('asks for the discard to hand size once Roland drew, even for players who see no resource line', () => {
+    it("warns once on Done with Roland's resource unticked, and goes on without it with the second", () => {
       const table = rolandBeforeTheUpkeep();
-      const { rerender } = render(pagesFor(table, { reliance: 'auto' }));
+      const onAnswer = vi.fn();
+      const { rerender } = render(pagesFor(table));
       table.nextPhase();
-      rerender(pagesFor(table, { reliance: 'auto', skipped: rolandsDraw, onAnswer: () => {} }));
+      rerender(pagesFor(table, { skipped: rolandsDraw, onAnswer }));
+      const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
 
-      fireEvent.click(
-        within(screen.getByRole('dialog', { name: 'Upkeep phase' })).getByRole('button', {
-          name: 'Done',
-        }),
+      fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
+      const warning = within(upkeep).getByRole('alert').textContent;
+      const answeredAtFirst = onAnswer.mock.calls.length;
+      fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
+
+      expect(warning).toBe(
+        'Roland Banks gains no resource this round. Tick it, or press Done again to go on without it.',
       );
-      const [drawnAnswer] = table.board.decisions[0]!.options;
-      table.answerOnly(drawnAnswer!);
-      rerender(pagesFor(table, { reliance: 'auto' }));
-
-      expect(
-        within(screen.getByRole('dialog', { name: 'Upkeep phase' }))
-          .getAllByRole('checkbox')
-          .map((row) => row.closest('label')?.textContent),
-      ).toEqual(['Discard down to your hand size of 8 cards']);
+      expect(answeredAtFirst).toBe(0);
+      expect(onAnswer).toHaveBeenCalledExactlyOnceWith([]);
     });
   });
 

@@ -176,7 +176,7 @@ function checkpoint(resolution: Resolution): () => void {
  * Rejects a command from outside that its spec does not accept now: after
  * the scenario has ended (`allowedAfterEnd`) or while a decision is pending
  * (`allowedWhilePending`, or a by-hand step not taken as an action while a `byHand` or
- * `reverseSide` decision waits for those). Only
+ * `reverseSide` decision, or one that takes them (`Decision.byHandWhileOpen`), waits for those). Only
  * checked for commands from outside; the rest of a chain still resolves.
  */
 function assertAccepted<C extends Command>(
@@ -191,7 +191,9 @@ function assertAccepted<C extends Command>(
   // made by hand, so it waits like any other.
   const takenAsAction = 'asAction' in command && command.asAction !== undefined;
   const byHandStep =
-    (pending?.kind === 'byHand' || pending?.kind === 'reverseSide') &&
+    (pending?.kind === 'byHand' ||
+      pending?.kind === 'reverseSide' ||
+      pending?.byHandWhileOpen === true) &&
     spec.byHand === true &&
     !takenAsAction;
   if (pending !== undefined && !spec.allowedWhilePending && !byHandStep)
