@@ -1,16 +1,29 @@
 {
-  "head": "ac45c2f2528ce9f94efd10df5718b927038127f5",
+  "head": "367ce90528ae5f50057350dd2c8283cdcca5f9c8",
   "behaviours": [
     {
       "texts": [
-        "Each investigator draws 1 card",
-        "Drawn"
+        "Gain 1 resource"
       ],
-      "test": "play_header.spec.ts › play two rounds and reload in the middle of the mythos phase",
+      "test": "game_screen.spec.ts › the upkeep on one page: Roland Banks' readying, draw, resource and hand size to tick",
       "tablet": {
-        "after": "after-spotlight-61e7ecae7e410513c2ab-0f927ed4bf5833895a5c-0-20.png"
+        "after": "after-spotlight-5270e11b7df01d3e6458-af352fd49f284f2a9067-0-end.png"
       },
-      "phone": {}
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-3819e87bae0627e9a95a-0-7.png"
+      }
+    },
+    {
+      "texts": [
+        "{{names}} gains no resource this round. Tick it, or press Done again to go on without it."
+      ],
+      "test": "game_screen.spec.ts › the upkeep's warning on Done with Roland Banks' resource unticked",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-b241339bb464f7e57e57-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-3819e87bae0627e9a95a-0-end.png"
+      }
     },
     {
       "texts": [
