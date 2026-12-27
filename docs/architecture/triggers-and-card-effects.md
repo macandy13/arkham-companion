@@ -62,6 +62,7 @@ An `Ability` is:
     - the clues a group holds (`groupClues`, see The Barrier below);
     - the count of a scenario counter (`counterOf(name)`): "X is the current depth level" (The Depths of Yoth), 0 while the game keeps none; `changeCounter(name, by)` is the card effect that moves it (`ChangeScenarioCounter`, act 1b's "add 1 resource to the current depth level");
     - the vengeance points in the victory display (`vengeancePoints()`): Curse of Yig's `plusDifficultyPer(vengeancePoints())`;
+    - an enemy's fight or evade with its modifiers (`enemyValueOf(card, 'fight')`): Shadowed's test of 0 with `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` on the nearest Cultist it chose (`onChosen`);
   - `atLeast`, one value on the table at least another, each summed over what it names: `atLeast(statOf(you(), 'damage'), statOf(you(), 'horror'))`;
   - `phase`, the phase the game is in: `duringPhase('enemy', afterAttacking(discardAsset()))` for Hellhound's "after it attacks you during the enemy phase";
   - `margin`, how much the test the window follows succeeded by, at least `min` and at most `max`: `afterSucceedingHere({ by: 2 }, …)` for Margaret Liu's "after you succeed at a skill test by 2 or more at [her] location", `max: 1` for Grand Chamber's "do not succeed by at least 2". It counts only with a confirmed margin, so a test whose location holds a `succeeded` ability with it, or whose card holds a passed `tested` one, asks for its pass margin (`passMarginMatters`, `DecisionView.asksMargin`);

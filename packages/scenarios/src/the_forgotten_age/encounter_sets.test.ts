@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
+  blankEnemy,
   blankLocation,
   blankTreachery,
   byName,
@@ -13,6 +15,7 @@ import {
   newGame,
   PlayTable,
   threatAreaOf,
+  trait,
   victoryDisplay,
 } from '@arkham/engine';
 import { cardIn, pendingIds, tokensOf } from '@arkham/engine/test/utils';
@@ -363,6 +366,65 @@ describe('The Forgotten Age shared treacheries', () => {
       );
 
       expect(deferred).toMatchObject(handedOver);
+    });
+  });
+
+  describe('Shadowed', () => {
+    const shadowed = instanceId('shadowed');
+    const nearCultist = instanceId('near_cultist');
+    const farCultist = instanceId('far_cultist');
+    const surgeCard = instanceId('surge_card');
+    const ridge = instanceId('ridge');
+    /** A Cultist enemy with fight 3. */
+    const cultistCard = blankEnemy('cultist', { traits: [trait('Cultist')], fight: 3 });
+    /**
+     * Alice at the camp, next to the ridge, draws Shadowed; `cultists` are where the Cultist
+     * enemies stand. A Pit Viper for a surge and another card lie below it.
+     */
+    const aliceDraws = (cultists: { near?: true; far?: true }) => {
+      let game = newGame()
+        .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+        .withLocation(ridge, blankLocation('ridge'), { revealed: true })
+        .withConnection(camp, ridge)
+        .withInvestigator(alice, { locationId: camp })
+        .withCard(shadowed, cardOf(FORGOTTEN_AGE_CODES.shadowed), encounterDeck)
+        .withCard(surgeCard, cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+        .withCard(instanceId('deck_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck);
+      if (cultists.near) game = game.withCard(nearCultist, cultistCard, atLocation(camp));
+      if (cultists.far) game = game.withCard(farCultist, cultistCard, atLocation(ridge));
+      const table = PlayTable.start(game);
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Shadowed'));
+      return table;
+    };
+
+    it('gives alice 1 horror and surges when no Cultist enemy is in play', () => {
+      const table = aliceDraws({});
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(1);
+      expect(table.state.cards[surgeCard]?.zone).not.toEqual(encounterDeck);
+    });
+
+    it('places 1 doom on the nearer Cultist and tests alice’s willpower against its fight', () => {
+      const table = aliceDraws({ near: true, far: true });
+
+      expect([
+        table.state.cards[nearCultist]?.tokens.doom,
+        table.state.cards[farCultist]?.tokens.doom,
+      ]).toEqual([1, undefined]);
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+
+    it('gives alice 2 horror when she fails the test', () => {
+      const table = aliceDraws({ far: true });
+
+      table.resolveTest({ failedBy: 1 });
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(2);
     });
   });
 

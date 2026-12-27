@@ -15,7 +15,7 @@ import { limitReached } from '../placement';
 import { abilityWithinLimit } from '../ability_uses';
 import { enemiesAt, enemiesMatching } from '../enemies';
 import { investigatorsAt, isEmptyLocation } from '../engagement';
-import { investigatorMeasure } from '../modifiers';
+import { effectiveValue, investigatorMeasure } from '../modifiers';
 import {
   findInvestigator,
   isActiveInvestigator,
@@ -497,6 +497,11 @@ function quantities(
       return [counterValue(state, quantity.name) ?? 0];
     case 'vengeance':
       return [vengeanceInDisplay(ctx, state)];
+    case 'enemyValue':
+      return namedIds(ctx, state, quantity.of, refs).flatMap((id) => {
+        const enemy = state.cards[id as InstanceId];
+        return enemy === undefined ? [] : [effectiveValue(ctx, state, enemy, quantity.value)];
+      });
     default:
       return assertNever(quantity);
   }

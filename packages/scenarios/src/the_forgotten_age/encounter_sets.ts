@@ -1,5 +1,9 @@
 import {
   aLocation,
+  eachInPlay,
+  enemyValueOf,
+  gainSurge,
+  ifThereAre,
   attachTo,
   cardCode,
   damageAsset,
@@ -76,6 +80,7 @@ export const FORGOTTEN_AGE_CODES = {
   templeOfTheFang: cardCode('04074'),
   overgrownRuins: cardCode('04075'),
   overgrowth: cardCode('04076'),
+  shadowed: cardCode('04096'),
   pitViper: cardCode('04078'),
   snakeBite: cardCode('04080'),
   lostInTheWilds: cardCode('04081'),
@@ -110,6 +115,20 @@ export const FORGOTTEN_AGE_DECISIONS = {
 } as const;
 
 const choiceKey = 'scenario.theForgottenAge';
+
+/** Every [[Cultist]] enemy in play, for Shadowed's "If there are no [[Cultist]] enemies in play". */
+const cultistEnemies = eachInPlay({ typeCode: 'enemy', trait: trait('Cultist') });
+
+/**
+ * "The [[Cultist]] enemy nearest to you": the drawer picks among those equally near (Rules
+ * Reference, "Choices": a choice the card gives "you").
+ */
+const nearestCultist = {
+  ref: 'pick',
+  among: cultistEnemies,
+  best: { measure: { kind: 'distance' }, extreme: 'fewest' },
+  chooser: 'you',
+} as const;
 
 const sets = FORGOTTEN_AGE_SETS;
 const codes = FORGOTTEN_AGE_CODES;
@@ -636,19 +655,28 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'hunter' }],
   }),
   build.treachery({
-    code: '04096',
+    code: codes.shadowed,
     name: 'Shadowed',
     set: sets.pnakoticBrotherhood,
     traits: ['Scheme'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower' }],
-    revelationWounds: [
-      { damage: 0, horror: 1 },
-      { damage: 0, horror: 2 },
+    abilities: [
+      ifThereAre(cultistEnemies, { max: 0 }, whenRevealed(takeHorror(1), gainSurge())),
+      ifThereAre(
+        cultistEnemies,
+        { min: 1 },
+        whenRevealed(
+          onChosen(
+            nearestCultist,
+            placeDoomOn(thatCard(), 1),
+            skillTest('willpower', 0, {
+              difficultyChanges: [plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))],
+              onFail: [takeHorror(2)],
+            }),
+          ),
+        ),
+      ),
     ],
-    revelationDoom: [],
   }),
   build.treachery({
     code: '04097',
