@@ -1,0 +1,37 @@
+{
+  "head": "b65abe40ba0e0ab90c4207314ded48149384091f",
+  "behaviours": [
+    {
+      "texts": [
+        "Earlier",
+        "Move {{card}} one place nearer the top",
+        "Later",
+        "Move {{card}} one place nearer the bottom",
+        "Where the {{count}} cards looked at go"
+      ],
+      "test": "game_screen.spec.ts › The encounter deck’s top two cards turned over on the Draw tab, the pile beside them",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-394cf73f118fb61dc168-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-394cf73f118fb61dc168-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-fcf49659c506b5d370d8-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-fcf49659c506b5d370d8-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "Where the card looked at goes"
+      ],
+      "test": "game_screen.spec.ts › The encounter deck’s top two cards turned over on the Draw tab, the pile beside them",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-394cf73f118fb61dc168-0-6.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-394cf73f118fb61dc168-0-6.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-fcf49659c506b5d370d8-0-7.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-fcf49659c506b5d370d8-0-7.png"
+      }
+    }
+  ]
+}
