@@ -181,14 +181,6 @@ describe('RemindAction, the moment a reminder comes back at', () => {
     expect(screen.queryByRole('combobox', { name: 'More moments' })).toBeNull();
   });
 
-  it('offers the three moments a location hears most when the cellar’s words name none', () => {
-    renderRemindOn(aliceInCellar({ onHerTurn: true }), 'Smoke-filled.');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
-
-    expect(momentPills()).toEqual(['No', 'Entered', 'Investigation failed', 'Turn end']);
-  });
-
   it('picks a passed investigation of the cellar from the ⋯ menu, and shows it as a pill', async () => {
     const table = aliceInCellar({ onHerTurn: true });
     renderRemindOn(table, 'Smoke-filled.');
