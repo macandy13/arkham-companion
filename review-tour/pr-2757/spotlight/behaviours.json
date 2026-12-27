@@ -1,0 +1,18 @@
+{
+  "head": "43ff84dd0bef69fe4e08e0a698097f3f4234ca31",
+  "behaviours": [
+    {
+      "texts": [
+        "{{victory}}, {{count}} vengeance point",
+        "{{count}} vengeance point"
+      ],
+      "test": "game_screen.spec.ts › the victory display in The Untamed Wilds with a Pit Viper in it: its 1 vengeance point on a second disc",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-eaa0b927443d4eabb94b-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-49d31e3a72552da40401-0-end.png"
+      }
+    }
+  ]
+}
