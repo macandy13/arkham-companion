@@ -52,6 +52,7 @@ export function CardDetails({
       card={card}
       drawn={card.type === 'treachery' ? <TreacheryCard card={card} /> : undefined}
       actor={owner}
+      counters
       kicker={t(`cardDetails.${heldIn}`, { name: owner.name })}
       title={card.name}
       onClose={close}

@@ -670,6 +670,8 @@ export const appTexts = {
       damage: '{{investigator}} cannot damage enemies.',
     },
     decisionPending: 'Answer the open decision first.',
+    defeatWhileDecisionPending:
+      'Answer the open decision first: this would defeat the investigator.',
     noPendingDecision: 'There is no open decision to answer.',
     notTheDecider: 'Someone else decides this, not {{answeredBy}}.',
     attackNotDue: '{{enemy}} does not attack {{investigator}} now.',

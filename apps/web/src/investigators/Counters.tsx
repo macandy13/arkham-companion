@@ -65,6 +65,11 @@ export function Counters({
   const [open, setOpen] = useState<{ kind: StatKind; anchor: Element }>();
   const at = board.locationOf(id);
   const cluesAt = at === undefined ? 0 : board.location(at).clues;
+  // A clue moved to or from the location waits while the game asks something, unless the question
+  // waits for steps by hand; resources, damage, horror and doom are paid meanwhile (`AdjustInvestigator`).
+  const [asking] = board.decisions;
+  const cluesWait =
+    asking !== undefined && asking.kind !== 'byHand' && asking.kind !== 'reverseSide';
   const bubbles: Record<StatKind, Bubble> = {
     health: {
       label: t('investigators.health'),
@@ -85,9 +90,9 @@ export function Counters({
       value: investigator.clues,
       lower: {
         label: t('investigators.placeClue'),
-        disabled: off || at === undefined || investigator.clues === 0,
+        disabled: off || cluesWait || at === undefined || investigator.clues === 0,
       },
-      raise: { label: t('investigators.takeClue'), disabled: off || cluesAt === 0 },
+      raise: { label: t('investigators.takeClue'), disabled: off || cluesWait || cluesAt === 0 },
       onStep: (delta) =>
         void (delta < 0
           ? actions.perform(placeYourClues(1, id))

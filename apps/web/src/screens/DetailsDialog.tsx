@@ -96,6 +96,7 @@ export function DetailsDialog({
   drawn,
   whole,
   actor,
+  counters = false,
   kicker,
   title,
   onClose,
@@ -103,6 +104,12 @@ export function DetailsDialog({
 }: {
   board: BoardView;
   hosted: HostedDecision;
+  /**
+   * Whether the details' own page shows the actor's counters (`CardDialog`'s `board`): a held
+   * card, whose abilities spend its owner's resources. An enemy's engaged investigator stays a
+   * name only. A hosted decision always shows its decider's.
+   */
+  counters?: boolean;
   /** The card in play the details are about, whose decisions keep it beside the page. */
   card?: CardFaceView;
   onClose: () => void;
@@ -124,6 +131,7 @@ export function DetailsDialog({
         drawn={drawn}
         whole={whole}
         {...(actor ? { actor } : {})}
+        {...(counters ? { board } : {})}
         kicker={kicker}
         title={title}
         onCancel={onClose}
@@ -142,6 +150,7 @@ export function DetailsDialog({
       drawn={own ? drawn : undefined}
       whole={own && whole}
       {...decisionHeading(t, board, view)}
+      board={board}
       onCancel={(event) => event.preventDefault()}
       lowered={loweredFor === id || picking}
       onLower={(to) => {

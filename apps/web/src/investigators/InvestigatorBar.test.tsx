@@ -11,6 +11,7 @@ import {
   blankTreachery,
   cardImagePath,
   dealDamageTo,
+  decisionId,
   engagedWith,
   explorationDeck,
   exploreAction,
@@ -820,6 +821,40 @@ describe('InvestigatorBar', () => {
 
       expect(within(bubble()).getByRole('button', { name: off })).toHaveProperty('disabled', true);
     });
+
+    it.each([
+      { counter: '1', button: 'Take a clue from their location', off: true },
+      { counter: '1', button: 'Place a clue on their location', off: true },
+      { counter: '3', button: 'Spend a resource', off: false },
+      { counter: '4/6', button: 'Take horror', off: false },
+    ])(
+      'while the game asks alder something, "$button" on the counter "$counter" is off: $off, as only payments are taken then',
+      ({ counter, button, off }) => {
+        const table = PlayTable.start(alderInStudy);
+        table.play({
+          type: 'RequestDecision',
+          decision: {
+            id: decisionId('pick_reward'),
+            kind: 'chooseOption',
+            prompt: 'Pick a reward',
+            decider: { kind: 'investigator', investigatorId: alder },
+            options: [{ id: 'nothing', label: 'Nothing', commands: [] }],
+          },
+        });
+        render(
+          <PlayingOn table={table}>
+            <InvestigatorBar board={table.board} />
+          </PlayingOn>,
+        );
+
+        doubleTap(within(panel('alder')).getByRole('img', { name: counter }));
+
+        expect(within(bubble()).getByRole('button', { name: button })).toHaveProperty(
+          'disabled',
+          off,
+        );
+      },
+    );
 
     it('keeps its buttons off while a step is queued', () => {
       const table = PlayTable.start(alderInStudy);

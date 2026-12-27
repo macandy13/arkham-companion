@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  adjustStat,
   atLocation,
   blankAct,
   blankEnemy,
@@ -167,6 +168,55 @@ describe('pending decisions', () => {
 
     expect(after.cards[hall]?.tokens.clue).toBe(1);
     expect(after.pending).toHaveLength(1);
+  });
+
+  it.each<{ name: string; command: Command; token: 'resource' | 'horror'; expected: number }>([
+    {
+      name: 'a resource spent on a card such as Hyperawareness',
+      command: adjustStat('resource', -1, alice),
+      token: 'resource',
+      expected: 2,
+    },
+    {
+      name: 'horror taken as a cost',
+      command: adjustStat('horror', 1, alice),
+      token: 'horror',
+      expected: 1,
+    },
+  ])(
+    'allows $name, as players pay costs while the game asks them something',
+    ({ command, token, expected }) => {
+      const { context: paying, state: aliceWithThreeResources } = hallAndCellars
+        .withInvestigator(alice, { locationId: hall, sanity: 5, tokens: { resource: 3 } })
+        .start();
+      const testPending = stateAfter(paying, aliceWithThreeResources, {
+        type: 'RequestDecision',
+        decision: pickReward,
+      });
+
+      const after = stateAfter(paying, testPending, command);
+
+      expect(tokensOf(after, alice)[token]).toBe(expected);
+      expect(after.pending.map((decision) => decision.id)).toEqual(['pick_reward']);
+    },
+  );
+
+  it('rejects horror that would defeat the investigator while a decision is pending', () => {
+    const { context: paying, state: aliceOneHorrorFromInsanity } = hallAndCellars
+      .withInvestigator(alice, { locationId: hall, sanity: 5, tokens: { horror: 4 } })
+      .start();
+    const testPending = stateAfter(paying, aliceOneHorrorFromInsanity, {
+      type: 'RequestDecision',
+      decision: pickReward,
+    });
+
+    const rejection = rejectionFrom(paying, testPending, adjustStat('horror', 1, alice));
+
+    expect(rejection).toEqual({
+      code: 'defeatWhileDecisionPending',
+      investigatorId: alice,
+      decisionId: 'pick_reward',
+    });
   });
 
   // The hall connects to both cellars on the builder's main map (`hallAndCellars`, top of file).
@@ -645,7 +695,7 @@ describe('pending decision invariants', () => {
     placeDoomOn(hall, 1),
     { type: 'MoveHunters' },
     { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
-    gainResource,
+    gainClues(1, alice),
     { type: 'RevealLocation', locationId: hall },
     { type: 'Advance', deck: 'agenda' },
   ];
