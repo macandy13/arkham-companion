@@ -947,10 +947,10 @@ test(
 
     await page
       .getByRole('dialog', { name: 'Encounter deck' })
-      .getByRole('button', { name: 'Search the deck' })
+      .getByRole('tab', { name: /^Search · / })
       .click();
 
-    const search = page.getByRole('dialog', { name: /^Searching the encounter deck/ });
+    const search = page.getByRole('dialog', { name: 'Encounter deck' });
     await expect(search.getByRole('button', { name: 'Draw for Roland Banks' })).toBeVisible();
     await expect(search.getByRole('button', { name: 'Shuffle the deck' })).toBeVisible();
   },

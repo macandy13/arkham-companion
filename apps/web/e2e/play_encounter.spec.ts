@@ -101,9 +101,10 @@ test('shuffle the encounter discard pile back into the encounter deck', async ({
 
   await test.step('Shuffle the discard pile into the encounter deck', async () => {
     await page
-      .getByRole('dialog', { name: 'Discard pile (1)' })
+      .getByRole('dialog', { name: 'Encounter deck' })
       .getByRole('button', { name: 'Shuffle the discard pile into the encounter deck' })
       .click();
+    await page.keyboard.press('Escape');
   });
 
   await test.step('The discard pile is empty and the deck holds 25 cards', async () => {
@@ -129,7 +130,7 @@ test('move Dissonant Voices from the discard pile into Roland Banks’ threat ar
   });
 
   await test.step('Put Dissonant Voices, the top card, into Roland Banks’ threat area', async () => {
-    const pile = page.getByRole('dialog', { name: 'Discard pile (1)' });
+    const pile = page.getByRole('dialog', { name: 'Encounter deck' });
     await pile.getByRole('button', { name: 'Move Dissonant Voices to…' }).click();
     await pile.getByRole('button', { name: "Into Roland Banks's threat area" }).click();
   });
@@ -168,7 +169,7 @@ test('attach Dissonant Voices from the discard pile to the Hallway', async ({
   });
 
   await test.step('Pick Attach to a location: the map asks for the location', async () => {
-    const pile = page.getByRole('dialog', { name: 'Discard pile (1)' });
+    const pile = page.getByRole('dialog', { name: 'Encounter deck' });
     await pile.getByRole('button', { name: 'Move Dissonant Voices to…' }).click();
     await pile.getByRole('button', { name: 'Attach to a location' }).click();
     await expect(page.getByRole('status', { name: 'Choose a location to attach to' })).toHaveText(
@@ -324,13 +325,13 @@ test(
         .click();
       await page
         .getByRole('dialog', { name: 'Spectral encounter deck' })
-        .getByRole('button', { name: 'Search the deck' })
+        .getByRole('tab', { name: 'Search · 20' })
         .click();
     });
 
     await test.step('Discard Trapped Spirits, the top card', async () => {
       await page
-        .getByRole('dialog', { name: 'Searching the Spectral encounter deck (20)' })
+        .getByRole('dialog', { name: 'Spectral encounter deck' })
         .getByRole('button', { name: 'Discard Trapped Spirits' })
         .click();
     });
