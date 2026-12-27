@@ -1,15 +1,19 @@
 {
-  "head": "5e8644fd97cde79004b05fcc60d41e9158e74c70",
+  "head": "4e38ea54df1db4f6b60e5eb8bf67ebfce1f7be01",
   "behaviours": [
     {
-      "texts": [],
-      "test": "play_encounter.spec.ts › read each card the mythos phase drew on its own page",
-      "goldens": 1,
+      "texts": [
+        "Done"
+      ],
+      "test": "campaign_adjust.spec.ts › correct an investigator's column on the campaign log page",
       "tablet": {
-        "before": "before-golden-flow-picture_play_encounter.spec.ts_read-each-card-the-mythos-phase-drew-on-its-own-page.png",
-        "after": "after-golden-flow-picture_play_encounter.spec.ts_read-each-card-the-mythos-phase-drew-on-its-own-page.png"
+        "before": "before-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-10.png",
+        "after": "after-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-10.png"
       },
-      "phone": {}
+      "phone": {
+        "before": "before-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-10.png",
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-10.png"
+      }
     }
   ]
 }
