@@ -145,10 +145,16 @@ type ModifierChange =
       value: LocationValue;
       of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
       by: ModifierAmount;
+      /**
+       * Only the locations of the scope this matches ("while Relic of Ages is attached to a
+       * location, that location gets +2 shroud", Find the Relic:
+       * `{ of: 'eachLocation', matching: { hosting: relicOfAges } }`).
+       */
+      matching?: CardFilter;
     }
   | {
       value: EnemyValue;
-      of: Exclude<CardScope, 'currentAgenda'>;
+      of: Exclude<CardScope, 'eachLocation' | 'currentAgenda'>;
       by: ModifierAmount;
       /**
        * Only the enemies of the scope this matches ("each [[Serpent]] enemy gets +1 evade",

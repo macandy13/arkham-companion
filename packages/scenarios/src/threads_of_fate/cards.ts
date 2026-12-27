@@ -328,6 +328,64 @@ const destinationsCleared: readonly Ability[] = [
 ];
 
 /**
+ * The act 3s of the Relic's and Alejandro's decks, each about the story asset `held` its act 2
+ * attached somewhere. The location version: "While <held> is attached to a location, that location
+ * gets +2 shroud. Objective – If <held> is attached to a location with no remaining clues, advance",
+ * checked as the act turns up and after each clue discovered. The location must be revealed: an
+ * unrevealed one has yet to get its clues, as with Ichtaca's destinations.
+ */
+function heldAtALocation(held: CardCode, advance: AbilityEffect): Partial<CardStats> {
+  const cleared = thereAre(
+    eachInPlay({
+      typeCode: 'location',
+      hosting: held,
+      revealed: true,
+      holding: { token: 'clue', max: 0 },
+    }),
+    { min: 1 },
+  );
+  return {
+    modifiers: [{ value: 'shroud', of: 'eachLocation', by: 2, matching: { hosting: held } }],
+    abilities: [
+      { window: { on: 'becameCurrent' }, condition: cleared, effects: [advance] },
+      {
+        window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+        condition: cleared,
+        effects: [advance],
+      },
+      lastActOfAll,
+    ],
+  };
+}
+
+/**
+ * The enemy version: "While <held> is attached to an enemy, that enemy gets +2 [per_investigator]
+ * health. Objective – If the enemy <held> is attached to leaves play, advance." Only its defeat is
+ * heard: a defeated enemy keeps its attachments, so the window still finds the one holding it. An
+ * enemy taken out of play another way leaves the act to be advanced by hand.
+ */
+function heldByAnEnemy(held: CardCode, advance: AbilityEffect): Partial<CardStats> {
+  return {
+    modifiers: [
+      { value: 'health', of: 'eachEnemy', by: perInvestigator(2), matching: { hosting: held } },
+    ],
+    abilities: [
+      {
+        window: { on: 'defeated', of: 'currentActOrAgenda', filter: { hosting: held } },
+        effects: [advance],
+      },
+      lastActOfAll,
+    ],
+  };
+}
+
+/** "Advance" on an act of the Relic's deck, the first one. */
+const advanceRelicDeck: AbilityEffect = { type: 'Advance', deck: 'act' };
+
+/** "Advance" on an act of Alejandro's deck, the second one (`furtherActDecks`). */
+const advanceAlejandrosDeck: AbilityEffect = { type: 'Advance', deck: 'act', number: 2 };
+
+/**
  * "Search <zones> for a <name> and spawn it in the location farthest from all investigators. Heal
  * all damage from each <name> in play": the first copy found spawns there, the encounter deck is
  * shuffled as it was searched (RR "Search"), then each copy on the table heals.
@@ -420,13 +478,16 @@ function backedBy(act: CardStats, back: string): CardStats {
  * destinations (`ICHTACAS_PREY`, `ICHTACAS_DESTINATION`), The Brotherhood Is Revealed advancing
  * once its last prey is defeated, Strange Occurrences once each destination is revealed and
  * cleared of clues, each investigator discarding the top encounter card and drawing it if a
- * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the last act 3 of all leading to Resolution 1. The three act decks run side by side
+ * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the act 3s of the
+ * Relic's and Alejandro's decks adding +2 shroud to the location or +2 health per investigator to
+ * the enemy holding them and advancing once that location is cleared or that enemy defeated, the
+ * last act 3 of all leading to Resolution 1. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
  * 2s' and the act 3s' reverse sides (a Hunting Nightgaunt already in play
- * moved instead of one spawned, Ichtaca taken control of), Strange Occurrences' surge, the objectives of the acts that advance with clues on a Bystander or a card
- * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
+ * moved instead of one spawned, Ichtaca taken control of), Strange Occurrences' surge, the objectives of the acts that advance with clues on a Bystander, the act 3s'
+ * objectives when the enemy holding the Relic or Alejandro leaves play without being defeated, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
  * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the
- * cursed Harlan's Forced ability, and the shroud and health the stage 3 acts add.
+ * and the cursed Harlan's Forced ability.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
  */
@@ -543,18 +604,14 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.act({
-    code: codes.findTheRelic,
-    name: 'Find the Relic',
-    stage: 3,
-    abilities: [lastActOfAll],
-  }),
-  build.act({
-    code: codes.recoverTheRelic,
-    name: 'Recover the Relic',
-    stage: 3,
-    abilities: [lastActOfAll],
-  }),
+  {
+    ...build.act({ code: codes.findTheRelic, name: 'Find the Relic', stage: 3 }),
+    ...heldAtALocation(codes.relicOfAges, advanceRelicDeck),
+  },
+  {
+    ...build.act({ code: codes.recoverTheRelic, name: 'Recover the Relic', stage: 3 }),
+    ...heldByAnEnemy(codes.relicOfAges, advanceRelicDeck),
+  },
   backedBy(
     build.act({
       code: codes.searchForAlejandro,
@@ -629,18 +686,14 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     }),
     codes.conspiratorHenryDeveau,
   ),
-  build.act({
-    code: codes.alejandrosPrison,
-    name: "Alejandro's Prison",
-    stage: 3,
-    abilities: [lastActOfAll],
-  }),
-  build.act({
-    code: codes.alejandrosPlight,
-    name: "Alejandro's Plight",
-    stage: 3,
-    abilities: [lastActOfAll],
-  }),
+  {
+    ...build.act({ code: codes.alejandrosPrison, name: "Alejandro's Prison", stage: 3 }),
+    ...heldAtALocation(codes.alejandroVela, advanceAlejandrosDeck),
+  },
+  {
+    ...build.act({ code: codes.alejandrosPlight, name: "Alejandro's Plight", stage: 3 }),
+    ...heldByAnEnemy(codes.alejandroVela, advanceAlejandrosDeck),
+  },
   backedBy(
     build.act({
       code: codes.trialOfTheHuntress,

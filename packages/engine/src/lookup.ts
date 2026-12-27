@@ -19,7 +19,7 @@ import {
 } from './ids';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState } from './state';
-import { zoneKey, type ScenarioDeck, type Zone } from './zone';
+import { attachedTo, zoneKey, type ScenarioDeck, type Zone } from './zone';
 
 /**
  * The card with id `cardId`; throws `CommandRejected` (`unknownCard`) if there
@@ -240,14 +240,23 @@ export function theOnlyCopy(state: GameState, code: CardCode): InstanceId | unde
  * ("each non-Elite enemy"), those of type `typeCode`, and with `unique` only unique ones. A field
  * left out matches every card. The one description of a card's print: references filter with it
  * (`eachInZone`, `eachInPlay`, and with what the table adds `eachEnemy` and `locationWith`), and so
- * does a matched encounter draw (`DrawPick`). One exception to the print: `marked`, what the players
+ * does a matched encounter draw (`DrawPick`). Two exceptions to the print: `marked`, what the players
  * remember about the card (`MarkCard`), as it stays with the card in every zone, in play or not,
- * so every reference over zones can ask for it, which the table-only extensions could not.
+ * so every reference over zones can ask for it, which the table-only extensions could not; and
+ * `hosting`, the cards attached to it, which a constant ability reads to find the card it changes
+ * ("the enemy the Relic of Ages is attached to"), as a modifier's scope can take a filter but no
+ * reference.
  */
 export interface CardFilter {
   code?: CardCode;
   /** Only cards the players are to remember as `marked` (`MarkCard`): "each of 'Ichtaca's prey'". */
   marked?: CardMark;
+  /**
+   * Only cards with a copy of this code attached to them: "while Relic of Ages is attached to an
+   * enemy, that enemy gets +2 health per investigator" (Recover the Relic). A defeated enemy keeps
+   * its attachments with it (`EnemyDefeated`), so its `defeated` window still finds them.
+   */
+  hosting?: CardCode;
   name?: string | readonly string[];
   trait?: Trait;
   withoutTrait?: Trait;
@@ -304,6 +313,11 @@ export function traitsOf(
   return isBlankedByReminder(state, card) ? [] : cardStats(ctx.cards, card.code).traits;
 }
 
+/** Whether a copy of `code` is attached to `card` (`CardFilter.hosting`). */
+function hosts(state: GameState, card: CardInstance, code: CardCode): boolean {
+  return cardsInZone(state, attachedTo(card.id)).some((id) => state.cards[id]?.code === code);
+}
+
 /**
  * Whether `card` has what `filter` asks to be printed on it, by the names effects find it by
  * (`namesOf`) and without the traits of a text box a reminder blanks (`isBlankedByReminder`). A card the `CardDb` lacks shows no print, so it matches only a filter that asks
@@ -315,8 +329,9 @@ export function matchesCard(
   card: CardInstance,
   filter: CardFilter,
 ): boolean {
-  const { marked, ...rest } = filter;
+  const { marked, hosting, ...rest } = filter;
   if (marked !== undefined && card.flags[marked] !== true) return false;
+  if (hosting !== undefined && !hosts(state, card, hosting)) return false;
   return matchesPrint(ctx, state, card, rest);
 }
 
