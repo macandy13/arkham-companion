@@ -14,12 +14,15 @@ import {
   investigatorId,
   effectiveValue,
   newGame,
+  nextToDeck,
   PlayTable,
+  takeOneClue,
   threatAreaOf,
   trait,
   victoryDisplay,
+  type InstanceId,
 } from '@arkham/engine';
-import { cardIn, pendingIds, tokensOf } from '@arkham/engine/test/utils';
+import { cardIn, pendingIds, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_DECISIONS,
@@ -793,6 +796,136 @@ describe('The Forgotten Age shared treacheries', () => {
       table.resolveTest('pass');
 
       expect(table.state.cards[curse]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
+  describe('Deep Dark', () => {
+    const ruins = instanceId('ruins');
+    const firstDark = instanceId('first_deep_dark');
+    const secondDark = instanceId('second_deep_dark');
+    /** Alice and bob in the ruins (3 clues), `copies` of Deep Dark next to the agenda deck; alice's turn. */
+    const aliceInTheDark = (copies: readonly InstanceId[]) => {
+      let game = newGame()
+        .withLocation(ruins, blankLocation('ruins'), { revealed: true, clues: 3 })
+        .withInvestigator(alice, { locationId: ruins })
+        .withInvestigator(bob, { locationId: ruins })
+        .withTurnOf(alice);
+      for (const copy of copies)
+        game = game.withCard(copy, cardOf(FORGOTTEN_AGE_CODES.deepDark), nextToDeck('agenda'));
+      return game;
+    };
+
+    it('goes next to the agenda deck when alice draws it', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          firstDark,
+          cardOf(FORGOTTEN_AGE_CODES.deepDark),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(table.state.cards[firstDark]?.zone).toEqual(nextToDeck('agenda'));
+    });
+
+    it('lets alice discover only 1 clue in the ruins this round', () => {
+      const table = PlayTable.start(aliceInTheDark([firstDark]));
+      table.play(takeOneClue(ruins, alice));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
+    it('counts the clue alice took in the ruins before she drew it that round', () => {
+      const table = PlayTable.start(
+        aliceInTheDark([]).withCard(firstDark, cardOf(FORGOTTEN_AGE_CODES.deepDark), encounterDeck),
+      );
+      table.play(takeOneClue(ruins, alice));
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
+    it('discards only one of its two copies as the round ends', () => {
+      const table = PlayTable.start(aliceInTheDark([firstDark, secondDark]));
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+
+      table.nextPhase();
+      table.nextPhase();
+
+      expect([table.state.cards[firstDark]?.zone, table.state.cards[secondDark]?.zone]).toEqual([
+        encounterDiscard,
+        nextToDeck('agenda'),
+      ]);
+    });
+  });
+
+  describe('Voice of the Jungle', () => {
+    const voice = instanceId('voice_of_the_jungle');
+    /** Alice on her turn at the camp, Voice of the Jungle in her threat area with `explorationMarks` resources on it. */
+    const aliceHeardVoiceWith = (explorationMarks: number) =>
+      PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(voice, cardOf(FORGOTTEN_AGE_CODES.voiceOfTheJungle), threatAreaOf(alice), {
+            tokens: explorationMarks === 0 ? {} : { resource: explorationMarks },
+          })
+          .withTurnOf(alice),
+      );
+
+    it('goes to alice’s threat area when she draws it', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          voice,
+          cardOf(FORGOTTEN_AGE_CODES.voiceOfTheJungle),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Voice of the Jungle'));
+
+      expect(table.state.cards[voice]?.zone).toEqual(threatAreaOf(alice));
+    });
+
+    it('gives alice 1 horror as she ends a turn in which she did not explore', () => {
+      const table = aliceHeardVoiceWith(0);
+
+      table.endTurn(alice);
+      table.takeWounds(alice);
+
+      expect(tokensOf(table.state, alice).horror).toBe(1);
+    });
+
+    it('spares alice the horror after a successful exploration marked it, and clears the mark', () => {
+      const table = aliceHeardVoiceWith(1);
+
+      table.endTurn(alice);
+
+      expect(tokensOf(table.state, alice).horror).toBe(0);
+      expect(table.state.cards[voice]?.tokens).toEqual({});
+    });
+
+    it('is discarded when alice passes its willpower test', () => {
+      const table = aliceHeardVoiceWith(0);
+
+      table.useCardAction(alice, byName('Voice of the Jungle'));
+      table.resolveTest('pass');
+
+      expect(table.state.cards[voice]?.zone).toEqual(encounterDiscard);
     });
   });
 

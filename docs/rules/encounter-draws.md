@@ -93,7 +93,7 @@ For each draw:
    - A card that gains surge while it resolves (False Lead: "if you have no clues, False Lead gains surge") surges like one with printed surge; one with both surges once (our reading, no explicit ruling exists).
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws $drawn for alice with $clues clues`](../../packages/engine/src/triggers.test.ts#L4374)
      Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws only once more for a card with printed surge that also gains it`](../../packages/engine/src/triggers.test.ts#L4533)
-     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Shadowed › gives alice 1 horror and surges when no Cultist enemy is in play`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L402)
+     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Shadowed › gives alice 1 horror and surges when no Cultist enemy is in play`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L405)
    - Great Willow ("After an investigator at this location succeeds at a skill test on a treachery: That treachery gains surge", group limit once per round) gives surge to the treachery being resolved, so only a revelation's test counts; a passed test on a treachery already in a threat area can't surge and spends no use of the limit (our reading, no explicit ruling exists).
      Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Great Willow) › the testing treachery alice draws there $as on a $outcome`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L140)
      Test: [`packages/scenarios/src/return_to_the_devourer_below/cards.test.ts › Arkham Woods (Great Willow) › gives surge only once a round: the second testing treachery passed does not surge`](../../packages/scenarios/src/return_to_the_devourer_below/cards.test.ts#L154)
@@ -125,7 +125,7 @@ Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled 
 Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled into an empty encounter deck › leaves the one set-aside card set aside`](../../packages/engine/src/scenario_effects.test.ts#L277)
 Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled into an empty encounter deck › shuffles two set-aside cards in, as they are not a single card`](../../packages/engine/src/scenario_effects.test.ts#L288)
 Test: [`packages/engine/src/scenario_effects.test.ts › a single card shuffled into an empty encounter deck › shuffles the card in when the players move it by hand`](../../packages/engine/src/scenario_effects.test.ts#L304)
-Test: [`packages/engine/src/explore.test.ts › After a successful exploration ends › shuffles the top encounter card into the exploration deck that finding the last location emptied`](../../packages/engine/src/explore.test.ts#L270)
+Test: [`packages/engine/src/explore.test.ts › After a successful exploration ends › shuffles the top encounter card into the exploration deck that finding the last location emptied`](../../packages/engine/src/explore.test.ts#L273)
 Not modelled yet: an effect naming several set-aside cards of which only one copy is left still shuffles that one card into an empty deck (the engine counts the cards named, not the copies found); no scenario card is known to hit this (#1784).
 
 ## A second encounter deck

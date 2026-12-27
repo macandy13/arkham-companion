@@ -1,5 +1,10 @@
 import {
   aLocation,
+  limited,
+  move,
+  nextToDeck,
+  afterYouExploreSuccessfully,
+  ifValue,
   eachInPlay,
   enemyValueOf,
   gainSurge,
@@ -81,6 +86,7 @@ export const FORGOTTEN_AGE_CODES = {
   templeOfTheFang: cardCode('04074'),
   overgrownRuins: cardCode('04075'),
   overgrowth: cardCode('04076'),
+  voiceOfTheJungle: cardCode('04077'),
   shadowed: cardCode('04096'),
   pitViper: cardCode('04078'),
   snakeBite: cardCode('04080'),
@@ -232,15 +238,20 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     restrictions: [{ cannot: 'explore', of: 'host' }],
   }),
   build.treachery({
-    code: '04077',
+    code: codes.voiceOfTheJungle,
     name: 'Voice of the Jungle',
     traits: ['Power'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "At the end of your turn, if you did not successfully explore this turn: Take 1 horror." A
+    // successful exploration leaves 1 resource on the card; the turn's end deals the horror only
+    // without one, then clears them, so the table sees that the turn's exploration counted.
+    abilities: [
+      whenRevealed(putIntoThreatArea()),
+      afterYouExploreSuccessfully(placeResourcesOnSelf(1)),
+      ifValue(tokensOn(self(), 'resource'), { max: 0 }, atEndOfTurn(takeHorror(1))),
+      atEndOfTurn(removeResourcesFromSelf('all')),
+    ],
+    actions: [{ effects: [skillTest('willpower', 3, { onPass: [discardSelf()] })] }],
   }),
   build.enemy({
     code: codes.pitViper,
@@ -574,11 +585,14 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.ruins,
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(move(self(), nextToDeck('agenda'))),
+      // "Discard 1 copy of Deep Dark from play. (Max once per round.)": one copy fires for all.
+      limited(atEndOfRound(discardSelf()), { per: 'round', max: true }),
+    ],
+    restrictions: [
+      { cannot: 'discoverClues', of: 'eachLocation', matching: {}, cluesEachRound: 1 },
+    ],
   }),
   build.enemy({
     code: '04098',
