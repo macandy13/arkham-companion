@@ -5,6 +5,7 @@ import type { AbilityCommand } from './abilities';
 import type { ActionPaidFor, DeckNumber, PlayerCardCommand, StageDeck } from './commands';
 import type {
   CardCode,
+  CardMark,
   CounterName,
   DecisionId,
   InstanceId,
@@ -95,6 +96,7 @@ export type Event =
   | EncounterCardDrawn
   | EnemySpawnBlocked
   | SurgeGained
+  | DrawerChanged
   | RevelationResolved
   | CardActionUsed
   | AbilityUsed
@@ -109,6 +111,7 @@ export type Event =
   | EnemyEvaded
   | EnemyDefeated
   | ExhaustChanged
+  | CardMarked
   | PhaseChanged
   | PhaseStepsChanged
   | RoundEnded
@@ -697,6 +700,20 @@ export interface RevelationResolved {
 }
 
 /**
+ * The drawn card `cardId` is drawn by `investigatorId` from now on, instead of `from`
+ * (`ChangeDrawer`): `decision`, its revelation question or by-hand page asked of them, replaces the
+ * pending one of the same id, and the queued placement of the card and its printed surge draw are
+ * theirs (`GameMeta.queue`). The `EncounterCardDrawn` before it still names who turned it over.
+ */
+export interface DrawerChanged {
+  type: 'DrawerChanged';
+  cardId: InstanceId;
+  from: InvestigatorId;
+  investigatorId: InvestigatorId;
+  decision: Decision;
+}
+
+/**
  * The drawn card `cardId` gained surge while it resolved
  * (`CardInstance.gainedSurge`). Produced by `GainSurge`.
  */
@@ -881,6 +898,13 @@ export interface EnemyDefeated {
    * enemy] is defeated" ability.
    */
   locationId: InstanceId;
+}
+
+/** The players are to remember `mark` about a card (`MarkCard`). */
+export interface CardMarked {
+  type: 'CardMarked';
+  cardId: InstanceId;
+  mark: CardMark;
 }
 
 /** A card was exhausted or readied. Produced by `ExhaustCard` and `ReadyCard`. */

@@ -227,9 +227,10 @@
 
 /*
  * A field of the column the players correct by hand is the handwriting itself, a button that opens
- * its − / + bubble (ColumnBubble) but looks like the entry it changes.
+ * its − / + bubble (ColumnBubble) but looks like the entry it changes; so are a tally sheet's marks.
  */
-#campaign-investigators dd > button {
+#campaign-investigators dd > button,
+#campaign-log > [data-sheet='tally'] > button {
   min-width: var(--button-compact);
   min-height: var(--button-compact);
   padding: 0;
@@ -287,6 +288,19 @@
   stroke: currentcolor;
   stroke-width: var(--sheet-ink-width);
   stroke-linecap: round;
+}
+
+/* A tally sheet the players correct: its number in pen after the marks, so 0 shows too. */
+#campaign-log > [data-sheet='tally'] > button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#campaign-log > [data-sheet='tally'] data {
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-hand);
+  color: var(--color-pen);
 }
 
 /* The napkin: a script title and the scenarios drawn as boxed names one under the other. */
@@ -357,6 +371,17 @@
 
 #campaign-scenarios li[aria-current] > span {
   color: var(--color-stamp);
+}
+
+/* A game's log beside its scenario: a small round button in print ink, like the notes' buttons. */
+#campaign-scenarios li > button {
+  min-width: var(--button-compact);
+  min-height: var(--button-compact);
+  padding: 0;
+  border: var(--sheet-rule-width) solid currentcolor;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--color-print);
 }
 
 @media (orientation: portrait) and (max-width: 40rem) {

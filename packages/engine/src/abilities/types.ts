@@ -24,6 +24,7 @@ import type {
   SkillName,
   SkillTestOutcome,
   TokenKind,
+  InvestigatorStatus,
 } from '../state';
 import type { Zone } from '../zone';
 import type { LogCondition } from '../campaign/campaign_log';
@@ -456,7 +457,9 @@ interface Selector<Among> {
  *   number away. Without that location every candidate is as near as any other, so the players
  *   choose among them all. With `from: 'self'` it counts from the location of the card with the
  *   ability instead (`selfLocation`): "toward Rivertown or Main Path" on an enemy heads for the
- *   one nearer to it.
+ *   one nearer to it. With `from: 'investigators'` it counts to the nearest active investigator
+ *   (RR "Farthest from all investigators": the candidate whose shortest distance to any
+ *   investigator is the highest is farthest from them all).
  * - `stat`: an investigator's counter, remaining health or sanity, or skill with its lasting
  *   boosts (`InvestigatorMeasure`): "Highest [combat]", "Most clues".
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
@@ -470,7 +473,7 @@ interface Selector<Among> {
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
   | { kind: 'column' }
-  | { kind: 'distance'; from?: 'self' }
+  | { kind: 'distance'; from?: 'self' | 'investigators' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
   | { kind: 'distanceToOther'; of: EachEnemyRef };
 
@@ -565,6 +568,7 @@ export type AbilityCommand =
           | 'EngageReadyEnemies'
           | 'ReadyCard'
           | 'ExhaustCard'
+          | 'MarkCard'
           | 'RetreatEnemy'
           | 'GainSurge'
           | 'UseAbility'
@@ -737,6 +741,17 @@ export type AbilityOption = Pick<DecisionOption, 'id' | 'label' | 'amounts' | 's
 export type AbilityEffect = Templated<AbilityCommand>;
 
 /**
+ * How the investigators left the game, as an objective or a resolution asks it: at least one of
+ * them `resigned` or was `defeated`, or with `each` all of them ("if each investigator was
+ * defeated"). The Doom of Eztli reads its Investigator Defeat section when anyone was defeated.
+ */
+export interface LeftCondition {
+  readonly kind: 'left';
+  readonly status: Exclude<InvestigatorStatus, 'active'>;
+  readonly each?: true;
+}
+
+/**
  * What must hold when the window opens for an ability to fire ("If it is act 3, …"), for a card
  * action to be offered and taken ("During your turn:", `CardAction.condition`, read in the
  * action's window), or for a resolution step to apply (`ResolutionStep` `when`, read on the
@@ -804,6 +819,12 @@ export type AbilityCondition =
   /** `condition` does not hold. */
   | { kind: 'not'; condition: AbilityCondition }
   /**
+   * How the investigators who left the scenario left it (`LeftCondition`): at least one, or with
+   * `each` all of them, resigned or were defeated ("each undefeated investigator has resigned",
+   * with no one still in; "if each investigator was defeated", in a resolution).
+   */
+  | LeftCondition
+  /**
    * What the game's copy of the campaign log answers, as setup and interludes ask it ("if the
    * Ghoul Priest is still alive"); a standalone game answers as an empty log. Or the game's
    * difficulty ("2 instead if playing on Hard or Expert difficulty"), or whether a team member
@@ -865,6 +886,8 @@ export type TokenX =
  *   difficulty for each vengeance point in the victory display" (Curse of Yig).
  * - `enemyValue`: the fight or evade of each enemy `of` names, with its modifiers
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
+ * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
+ *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
@@ -872,7 +895,8 @@ export type Quantity =
   | { kind: 'groupClues'; location?: CardCode }
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
-  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard };
+  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
+  | { kind: 'actDecks' };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

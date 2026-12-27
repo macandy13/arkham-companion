@@ -19,6 +19,7 @@ import {
   type MapId,
   type PutLocationIntoPlay,
   spawnEnemyAt,
+  moveLocationOnMap,
   placeLocation,
   placeLocationInFrontOf,
 } from '@arkham/engine';
@@ -190,6 +191,7 @@ export function GameScreen({
   const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
   const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;
   const attaching = open.picking?.kind === 'attach' ? open.picking.card : undefined;
+  const relocating = open.picking?.kind === 'moveLocation' ? open.picking.location : undefined;
   // A location goes into a free place on the map, a treachery onto a location, an enemy spawns at one.
   const putIntoPlay = (card: EncounterCardView) =>
     store
@@ -245,7 +247,7 @@ export function GameScreen({
   const focusId = detailTarget?.row === 'map' ? detailTarget.location : undefined;
   // A location that left play, or a location to pick on the map, brings the whole map back.
   const focused =
-    spawning || placing || attaching || picking || mover
+    spawning || placing || attaching || relocating || picking || mover
       ? undefined
       : board.locations.find(({ id }) => id === focusId);
   const showLocation =
@@ -358,8 +360,18 @@ export function GameScreen({
                                   .getState()
                                   .actions.perform(placementOf(placing.id, mapId, place));
                               }
-                            : undefined
+                            : relocating
+                              ? (_mapId, place) => {
+                                  // Only the location's own map offers places, and no lane.
+                                  if (place.kind !== 'cell') return;
+                                  store.getState().cancelPick();
+                                  void store
+                                    .getState()
+                                    .actions.perform(moveLocationOnMap(relocating.id, place.at));
+                                }
+                              : undefined
                         }
+                        moving={relocating?.id}
                         answerPlaces={
                           pickingPlaces && decision
                             ? {
@@ -511,6 +523,13 @@ export function GameScreen({
                         onCancel={() => store.getState().cancelPick()}
                       />
                     )}
+                    {relocating && (
+                      <MapPickPrompt
+                        label={t('location.moveOnMap.label')}
+                        prompt={t('location.moveOnMap.prompt', { location: relocating.name })}
+                        onCancel={() => store.getState().cancelPick()}
+                      />
+                    )}
                     {attaching && (
                       <MapPickPrompt
                         label={t('encounter.attachLabel')}
@@ -528,6 +547,7 @@ export function GameScreen({
                     {open.rejection && (
                       <RejectionToast
                         rejection={open.rejection}
+                        board={board}
                         onDismiss={() => store.getState().dismissRejection()}
                       />
                     )}

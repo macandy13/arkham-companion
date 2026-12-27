@@ -144,6 +144,34 @@ describe('effectiveValue with a modifier of each enemy', () => {
     expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(fight);
   });
 
+  it.each([
+    {
+      enemy: 'the serpent',
+      card: blankEnemy('serpent', { fight: 3, traits: [trait('Serpent')] }),
+      fight: 4,
+    },
+    { enemy: 'the ghoul', card: blankEnemy('ghoul', { fight: 3 }), fight: 3 },
+  ])(
+    'gives $enemy (fight 3) fight $fight from an agenda raising only each Serpent enemy',
+    ({ card, fight }) => {
+      const { context, state } = aliceInStudy
+        .withAgenda(
+          ritual,
+          blankAgenda('ritual', null, {
+            modifiers: [
+              { value: 'fight', of: 'eachEnemy', by: 1, matching: { trait: trait('Serpent') } },
+            ],
+          }),
+        )
+        .withCard(instanceId('enemy'), card, atLocation(hall))
+        .start();
+
+      expect(
+        effectiveValue(context, state, requireCard(state.cards, instanceId('enemy')), 'fight'),
+      ).toBe(fight);
+    },
+  );
+
   it('gives nothing while the agenda waits under the current one: the ghoul keeps fight 3', () => {
     const { context, state } = aliceInStudy
       .withAgenda(instanceId('first_agenda'), blankAgenda('first_agenda', null))

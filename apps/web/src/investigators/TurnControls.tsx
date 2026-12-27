@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import {
   BASE_ACTIONS_PER_TURN,
   correctActions,
+  type ActView,
   type BoardView,
   type InvestigatorView,
 } from '@arkham/engine';
 import { range } from '@arkham/util';
 import { cardActionLabel } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
+import { AdvanceBeforeRoundEnds, actToAdvanceBeforeRoundEnds } from './AdvanceBeforeRoundEnds';
 import { PlayCardDialog } from './PlayCardDialog';
 import { usePlay } from '../screens/PlayContext';
 import { CounterBubble } from '../screens/CounterBubble';
@@ -31,7 +33,9 @@ const BASIC_ACTIONS = ['investigate', 'takeResource', 'drawCard', 'playCard'] as
  * `PlayCardDialog`), investigate off where a card forbids it
  * (`LocationView.forbidden`, Locked Door) and play while a card forbids them to
  * play or draw (`InvestigatorView.forbidden`, Dissonant Voices, the Guest Hall); then a button per card action the cards offer them (`BoardView.cardActions`, named by its
- * designator and card: "Resign · Parlor"; one with a group clue cost asks who pays, `useCluePayment`) and End, as in the prototype's turn row. Before it,
+ * designator and card: "Resign · Parlor"; one with a group clue cost asks who pays, `useCluePayment`) and End, as in the prototype's turn row.
+ * End on the round's last turn first asks whether to advance the act when the group holds its
+ * clues (`AdvanceBeforeRoundEnds`), as the clues can't be spent once no turn runs. Before it,
  * when the players may pick them next (`canStart`: the investigation phase, no turn in progress,
  * not taken this round), "Start turn", since the players choose the order. "Start turn" and End
  * are the turn's own steps, its primary buttons (`data-primary`, base.css); the rest are
@@ -53,6 +57,7 @@ export function TurnControls({
   const { t } = useTranslation();
   const { dialog, pay } = useCluePayment(board);
   const [playing, setPlaying] = useState(false);
+  const [askingToAdvance, setAskingToAdvance] = useState<ActView>();
   const [bubbleAt, setBubbleAt] = useState<Element>();
   const tapPips = useDoubleTap<HTMLUListElement>((pips) => {
     if (!busy) setBubbleAt(pips);
@@ -113,11 +118,22 @@ export function TurnControls({
         aria-label={t('investigators.endTurn')}
         data-primary
         disabled={busy}
-        onClick={() => void actions.endTurn()}
+        onClick={() => {
+          const act = actToAdvanceBeforeRoundEnds(board, investigator);
+          if (act === undefined) void actions.endTurn();
+          else setAskingToAdvance(act);
+        }}
       >
         {t('investigators.end')}
       </button>
       {dialog}
+      {askingToAdvance && (
+        <AdvanceBeforeRoundEnds
+          board={board}
+          act={askingToAdvance}
+          onClose={() => setAskingToAdvance(undefined)}
+        />
+      )}
       {bubbleAt && (
         <CounterBubble
           anchor={bubbleAt}

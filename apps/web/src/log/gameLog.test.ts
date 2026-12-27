@@ -895,10 +895,11 @@ describe('changesAsking', () => {
       (line) => line.text,
     );
 
-  it('tells what the back of Locked Doors did as it advanced', () => {
+  it('tells what the back of Locked Doors did once the players read it and continued', () => {
     const table = PlayTable.start(lockedDoorsAhead);
 
     table.play({ type: 'Advance', deck: 'agenda' });
+    table.answerOnly('reverse side continue');
 
     expect(changesAskingPage(table)).toEqual(['Cellar is revealed']);
   });
@@ -906,6 +907,7 @@ describe('changesAsking', () => {
   it('still tells what the back did once the players took a step by hand while the page waits', () => {
     const table = PlayTable.start(lockedDoorsAhead);
     table.play({ type: 'Advance', deck: 'agenda' });
+    table.answerOnly('reverse side continue');
 
     table.play({ type: 'MoveTokens', token: 'clue', amount: 2, from: 'pool', to: { card: study } });
 

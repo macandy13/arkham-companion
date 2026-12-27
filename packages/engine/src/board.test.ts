@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  blankAct,
   attachedTo,
   blankAsset,
   blankEnemy,
@@ -22,6 +23,7 @@ import {
   replay,
   shortestPaths,
   trait,
+  type CardStats,
   type Command,
   type InstanceId,
   type Rejection,
@@ -305,6 +307,60 @@ describe('PutLocationIntoPlay', () => {
   });
 });
 
+describe('a card that has the players ignore all connections (ignoresConnections)', () => {
+  /**
+   * Study, hall and cellar on main: study and hall connected by their printed symbols, hall and
+   * cellar by a connection the map declares; an act in play that ignores all connections.
+   */
+  const ignoring = (act: CardStats) =>
+    newGame()
+      .withAct(instanceId('act'), act)
+      .withLocation(study, blankLocation('study', { symbol: 'circle', connectsTo: ['square'] }))
+      .withLocation(hall, blankLocation('hall', { symbol: 'square', connectsTo: ['circle'] }))
+      .withLocation(cellar, cellarCard)
+      .withConnection(hall, cellar)
+      .start();
+
+  it.each([
+    {
+      name: 'an act that ignores them',
+      act: blankAct('lost_ways', { ignoresConnections: true }),
+      hall: [],
+    },
+    { name: 'an ordinary act', act: blankAct('plain_act'), hall: [cellar, study] },
+  ])('leaves the hall connected to $hall under $name', ({ act, hall: connected }) => {
+    const { context, state } = ignoring(act);
+
+    expect([...neighbours(context, state, hall)].sort()).toEqual(connected);
+  });
+});
+
+describe('a card that connects each location to its neighbours in its row (connectsInRow)', () => {
+  /**
+   * An act connecting rows: study at column 0, hall at column 6 and cellar at column 3 of row 0,
+   * the attic alone in row 3 below the study.
+   */
+  const rows = () =>
+    newGame()
+      .withAct(instanceId('act'), blankAct('line_act', { connectsInRow: true }))
+      .withLocation(study, studyCard, { at: { column: 0, row: 0 } })
+      .withLocation(hall, hallCard, { at: { column: 6, row: 0 } })
+      .withLocation(cellar, cellarCard, { at: { column: 3, row: 0 } })
+      .withLocation(attic, atticCard, { at: { column: 0, row: 3 } })
+      .start();
+
+  it.each([
+    { from: study, connected: [cellar] },
+    { from: cellar, connected: [hall, study] },
+    { from: hall, connected: [cellar] },
+    { from: attic, connected: [] },
+  ])('connects $from to $connected', ({ from, connected }) => {
+    const { context, state } = rows();
+
+    expect([...neighbours(context, state, from)].sort()).toEqual(connected);
+  });
+});
+
 describe('MoveLocationOnMap', () => {
   const alice = investigatorId('alice');
   const fire = instanceId('fire');
@@ -476,7 +532,7 @@ describe('RemoveLocation', () => {
 
     expect(
       rejectionFrom(context, state, { type: 'RemoveLocation', locationId: study, moveTo: parlor }),
-    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor });
+    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor, cardId: parlor });
   });
 
   describe('with nowhere to move to, as The Essex County Express removes its train cars', () => {

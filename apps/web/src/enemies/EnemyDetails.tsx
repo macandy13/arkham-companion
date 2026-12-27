@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   type BoardView,
@@ -16,6 +17,7 @@ import { AttachedCards } from '../screens/AttachedCards';
 import { CardReminders } from '../screens/CardReminders';
 import { DetailsDialog, useDecisionHost } from '../screens/DetailsDialog';
 import { useBackCloses } from '../screens/useBackCloses';
+import { EnemyBubble } from './EnemyBubble';
 import { EnemyCard } from './EnemyCard';
 import { healthLeft } from './enemyHealth';
 import './enemies.css';
@@ -26,7 +28,8 @@ import { CardStats } from '../screens/CardStats';
 /**
  * One enemy in full, opened by a tap on its card or its map token, on the card shell
  * (`DetailsDialog`): the enemy drawn as its card beside the page (`EnemyCard`, from
- * `BoardView.enemyStats`), whom it is engaged with in the kicker, its fight, health left of its
+ * `BoardView.enemyStats`, with the tokens on it; a double tap opens their bubble, `EnemyBubble`, as on
+ * its map token), whom it is engaged with in the kicker, its fight, health left of its
  * health for the player count and evade on the page, the cards attached to it with Discard and
  * Attach a card (`AttachedCards`), and under them one row of what the players
  * can do to it. On an investigator's turn, in one Actions group, the basic actions the rules
@@ -61,6 +64,7 @@ export function EnemyDetails({
   const { t } = useTranslation();
   const close = useBackCloses(onClose);
   const hosted = useDecisionHost();
+  const [bubble, setBubble] = useState<Element>();
   const step = (play: () => Promise<void>, then: 'close' | 'stay' | 'host') => () => {
     if (then === 'close') close();
     if (then === 'host') hosted.host();
@@ -90,7 +94,20 @@ export function EnemyDetails({
       hosted={hosted}
       name="enemy"
       card={board.cardFace(enemy.id)}
-      drawn={<EnemyCard enemy={enemy} stats={stats} />}
+      drawn={
+        <>
+          <EnemyCard enemy={enemy} stats={stats} onDoubleTap={busy ? undefined : setBubble} />
+          {bubble && (
+            <EnemyBubble
+              enemy={enemy}
+              code={board.cardFace(enemy.id).code}
+              tokens={board.tokensOn(enemy.id)}
+              anchor={bubble}
+              onClose={() => setBubble(undefined)}
+            />
+          )}
+        </>
+      }
       {...(engaged
         ? { actor: engaged, kicker: t('enemy.engagedWith', { name: engaged.name }) }
         : {})}

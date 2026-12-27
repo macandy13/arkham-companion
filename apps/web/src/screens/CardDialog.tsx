@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
   type SyntheticEvent,
 } from 'react';
@@ -236,7 +237,8 @@ function WaitingCard({ card }: { card: CardFaceView }) {
 
 /**
  * The card a dialog is about: its drawing (`drawn`), or its picture once it has loaded; until
- * then, and for good without one, its name on the card's pattern says what it is.
+ * then, and for good without one, its name on the card's pattern says what it is. A tap on the
+ * drawing opens the card zoom once no second tap came, as a double tap belongs to the drawing.
  */
 function SubjectCard({
   card,
@@ -251,9 +253,10 @@ function SubjectCard({
 }) {
   const { t } = useTranslation();
   const label = t('cardZoom.open', { name: card.name });
+  const open = useDoubleTap<HTMLButtonElement>(ignoreDoubleTap, onOpen);
   if (drawn !== undefined)
     return (
-      <button type="button" data-part="subject" aria-label={label} onClick={onOpen}>
+      <button type="button" data-part="subject" aria-label={label} onClick={withinCard(open)}>
         {drawn}
       </button>
     );
@@ -311,15 +314,31 @@ function WholeCard({
       data-picture={shown}
       aria-label={label}
       title={label}
-      onClick={turn}
+      onClick={withinCard(turn)}
     >
       {content}
     </button>
   );
 }
 
-/** A double tap on a whole card belongs to its drawing (`WholeCard`), so the card ignores it. */
+/**
+ * A double tap on a dialog's card belongs to its drawing (`WholeCard`, `SubjectCard`), so the card
+ * ignores it.
+ */
 function ignoreDoubleTap(): void {}
+
+/**
+ * `onClick` for taps on the card's own elements only: the bubble a double tap on its drawing opens
+ * is a portal elsewhere in the page, but React still passes its clicks up through the card, where a
+ * tap on its + would count as a tap on the card.
+ */
+function withinCard(
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void,
+): (event: MouseEvent<HTMLButtonElement>) => void {
+  return (event) => {
+    if (event.currentTarget.contains(event.target as Node)) onClick(event);
+  };
+}
 
 /** The subject card as its picture, or its name on the card's pattern until that has loaded. */
 function PictureCard({

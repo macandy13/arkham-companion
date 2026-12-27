@@ -41,6 +41,7 @@ import { DOUBLE_TAP_MS } from '../screens/useDoubleTap';
 import { tapOnce } from '../screens/useDoubleTap.test_support';
 import type { Point } from './mapLayout';
 import { PlayingOn } from '../state/gameActions.test_support';
+import type { MapPick } from '../state/appStore';
 import { boardWhere, investigatorWhere, locationWhere } from '../state/boardWhere.test_support';
 
 const study = instanceId('study');
@@ -122,6 +123,26 @@ describe('MapBoard', () => {
     expect(tokensOf('hallway')).toEqual([]);
     expect(within(tile('hallway')).getByText('Unrevealed')).toBeTruthy();
     expect(within(tile('attic')).getByText('Unrevealed')).toBeTruthy();
+  });
+
+  it('sizes the drawing of a lone location so its tile is 360 px wide, the near level’s first width and the largest its fit grows', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withMap(mapId('main'), { name: 'Study alone' })
+        .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    const drawing = screen.getByRole('figure', { name: 'Study alone' }).querySelector('svg');
+    const [, , width, height] = (drawing?.getAttribute('viewBox') ?? '').split(' ').map(Number);
+    // A tile is 240 user units wide, so 1.5 CSS px per unit draws it 360 px wide.
+    expect(Number(drawing?.getAttribute('width'))).toBe(1.5 * (width ?? 0));
+    expect(Number(drawing?.getAttribute('height'))).toBe(1.5 * (height ?? 0));
   });
 
   // The Study prints a shroud of 2.
@@ -1933,6 +1954,99 @@ describe('MapBoard', () => {
     });
   });
 
+  describe('choosing a new place for a location on the map', () => {
+    it("shows free places only on the moved location's own map", () => {
+      const cellar = instanceId('cellar');
+      const table = PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'House' })
+          .withMap(mapId('annex'), { name: 'Annex' })
+          .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } })
+          .withLocation(cellar, blankLocation('cellar'), {
+            map: mapId('annex'),
+            at: { column: 0, row: 0 },
+          }),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onPickPlace={() => {}} moving={cellar} />
+        </PlayingOn>,
+      );
+
+      expect(screen.queryByRole('button', { name: /^Free place/ })).toBeNull();
+      fireEvent.click(screen.getByRole('tab', { name: 'Annex' }));
+      expect(screen.getByRole('button', { name: 'Free place below cellar' })).toBeTruthy();
+    });
+
+    it.each([
+      { case: 'two card steps right', to: { x: 652, y: 50 }, picked: [{ column: 6, row: 0 }] },
+      { case: 'nowhere, as a tap', to: { x: 100, y: 50 }, picked: [] },
+    ])('moves the study dragged $case', ({ to, picked }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'House' })
+          .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+      );
+      const places: unknown[] = [];
+      render(
+        <PlayingOn table={table}>
+          <MapBoard
+            board={table.board}
+            onPickPlace={(_map, place) => place.kind === 'cell' && places.push(place.at)}
+            moving={study}
+          />
+        </PlayingOn>,
+      );
+
+      fireEvent.pointerDown(tile('study'), { pointerId: 1, clientX: 100, clientY: 50 });
+      fireEvent.pointerMove(tile('study'), { pointerId: 1, clientX: to.x, clientY: to.y });
+      fireEvent.pointerUp(tile('study'), { pointerId: 1, clientX: to.x, clientY: to.y });
+
+      expect(places).toEqual(picked);
+    });
+
+    it('drags the moved study as a whole, not the clues on it', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'House' })
+          .withLocation(study, blankLocation('study'), {
+            at: { column: 0, row: 0 },
+            revealed: true,
+            clues: 2,
+          })
+          .withInvestigator(alder, { locationId: study })
+          .withTurnOf(alder),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onPickPlace={() => {}} moving={study} />
+        </PlayingOn>,
+      );
+
+      const clues = within(tile('study')).getByRole('img', { name: 'Clues 2' });
+      expect(clues.closest('[data-drag]')?.getAttribute('data-drag')).toBe('tile');
+    });
+
+    it('offers no free place on empty space beside the moved study', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withMap(mapId('main'), { name: 'Cosmos', emptySpace: [{ column: 3, row: 0 }] })
+          .withLocation(study, blankLocation('study'), { at: { column: 0, row: 0 } }),
+      );
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} onPickPlace={() => {}} moving={study} />
+        </PlayingOn>,
+      );
+
+      expect(
+        screen
+          .getAllByRole('button', { name: /^Free place/ })
+          .map((place) => place.getAttribute('aria-label')),
+      ).toEqual(['Free place below study']);
+    });
+  });
+
   describe('empty space in the Cosmos', () => {
     it('draws a facedown card in each cell of empty space beside the study', () => {
       const table = PlayTable.start(
@@ -2262,6 +2376,7 @@ describe('MapBoard', () => {
           'Investigate · 1 action',
           'Ways to investigate',
           'Take a clue, no test',
+          'Move study to another place on the map',
           'Remove study, moving what is there to…',
           'Put a reminder on study',
           'Attach a card',
@@ -2275,6 +2390,7 @@ describe('MapBoard', () => {
           'Move here · 1 action',
           'Ways to move here',
           'Reveal',
+          'Move hallway to another place on the map',
           'Remove hallway, moving what is there to…',
           'Put a reminder on hallway',
           'Attach a card',
@@ -2287,6 +2403,7 @@ describe('MapBoard', () => {
           'No location',
           'Ways to move here',
           'Reveal',
+          'Move attic to another place on the map',
           'Remove attic, moving what is there to…',
           'Put a reminder on attic',
           'Attach a card',
@@ -2617,6 +2734,7 @@ describe('MapBoard', () => {
         'Close',
         'study · attic',
         'Reveal',
+        'Move hallway to another place on the map',
         'Remove hallway, moving what is there to…',
         'Put a reminder on hallway',
         'Attach a card',
@@ -2638,6 +2756,22 @@ describe('MapBoard', () => {
           .getAllByRole('button')
           .map((item) => item.textContent),
       ).toEqual(['Move everything to hallway', 'Move everything to attic']);
+    });
+
+    it('closes and asks for a free place on the map to move the study to', () => {
+      const table = aldersTurn();
+      const picks: MapPick[] = [];
+      render(
+        <PlayingOn table={table} pickOnMap={(pick) => picks.push(pick)}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      tap('Move study to another place on the map');
+
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(picks).toEqual([{ kind: 'moveLocation', location: { id: study, name: 'study' } }]);
     });
 
     it('removes the study, moving alder to the hallway', async () => {

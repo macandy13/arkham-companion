@@ -1,5 +1,7 @@
 import {
   aLocation,
+  gainSurge,
+  ifThereAre,
   limited,
   move,
   nextToDeck,
@@ -7,8 +9,6 @@ import {
   ifValue,
   eachInPlay,
   enemyValueOf,
-  gainSurge,
-  ifThereAre,
   forEachInvestigator,
   type AbilityEffect,
   attachTo,
@@ -90,6 +90,7 @@ export const FORGOTTEN_AGE_CODES = {
   overgrowth: cardCode('04076'),
   voiceOfTheJungle: cardCode('04077'),
   shadowed: cardCode('04096'),
+  snakescourge: cardCode('04099'),
   pitViper: cardCode('04078'),
   snakeBite: cardCode('04080'),
   lostInTheWilds: cardCode('04081'),
@@ -109,6 +110,7 @@ export const FORGOTTEN_AGE_CODES = {
   deepDark: cardCode('04094'),
   poisoned: cardCode('04102'),
   brotherhoodCultist: cardCode('04095'),
+  wordsOfPower: cardCode('04097'),
 } as const;
 
 /** Ids of the choices the shared sets' treacheries ask their drawer. */
@@ -157,7 +159,7 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
  * exploration deck and come into play revealed. Rules are printed values, keywords, the
  * revelations of Low on Supplies, Ancestral Fear, Serpent's Call, Snake Bite, Lost in Time and
- * A Tear in Time, whose choices the drawer makes, Final Mistake's test, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
+ * A Tear in Time, whose choices the drawer makes, Final Mistake's test, Words of Power, which keeps its investigator from damaging enemies with doom at their location and discovering clues there until two actions discard it, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
  * keeps everyone at its location from exploring until a combat or intellect (4) test discards it,
  * and Lost in the Wilds, whose failed test costs 1 horror per point and keeps its drawer from
  * moving or exploring until the end of their turn, Shadowed's doom and test on the nearest Cultist, and the Brotherhood Cultist's +1 fight and evade per doom; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
@@ -630,16 +632,24 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     keywords: [prey('Poisoned investigator'), { name: 'retaliate' }],
   }),
   build.treachery({
-    code: '04099',
+    code: codes.snakescourge,
     name: 'Snakescourge',
     set: sets.venom,
     traits: ['Curse'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "Treat each of your non-weakness [[Item]] assets as if its text box were blank": assets are
+    // player cards, so the players keep to it at the table while the card is in their threat area.
+    abilities: [
+      // The surge is marked while the card is still the one being drawn, before it moves to the
+      // threat area; it resolves after the whole revelation either way (Rules Reference, "Surge").
+      ifThereAre(
+        eachInZone(threatAreaOf(you()), { code: codes.poisoned }),
+        { min: 1 },
+        whenRevealed(gainSurge()),
+      ),
+      whenRevealed(putIntoThreatArea()),
+      atEndOfRound(discardSelf()),
+    ],
   }),
   build.treachery({
     code: codes.serpentsCall,
@@ -708,16 +718,17 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '04097',
+    code: codes.wordsOfPower,
     name: 'Words of Power',
     set: sets.pnakoticBrotherhood,
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea())],
+    restrictions: [
+      { cannot: ['damage'], what: 'enemies', of: 'threatArea', whileEnemyHereWith: 'doom' },
+      { cannot: ['discover'], what: 'clues', of: 'threatArea', whileEnemyHereWith: 'doom' },
+    ],
+    actions: [{ actions: 2, effects: [discardSelf()] }],
   }),
   // A weakness the scenarios put into a threat area from set aside, never drawn as an encounter
   // card: "You are poisoned" has no effect of its own, and other cards read it.

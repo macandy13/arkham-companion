@@ -63,6 +63,11 @@ export interface AgendaOptions {
   keepsLocationDoom?: true;
   /** "Do not remove doom from enemies when this agenda advances" (`CardStats.keepsEnemyDoom`). */
   keepsEnemyDoom?: true;
+  /**
+   * The tokens it hands on to the next agenda as it advances (`CardStats.passesTokensOn`): the doom
+   * its reverse side places "on agenda 2a as it is revealed" (Threads of Fate's Three Fates).
+   */
+  passesTokensOn?: CardStats['passesTokensOn'];
 }
 
 /** Card stats for a hand-entered agenda of `set`, with both printed sides. */
@@ -79,6 +84,7 @@ function agenda({
   pictures,
   keepsLocationDoom,
   keepsEnemyDoom,
+  passesTokensOn,
 }: AgendaOptions): CardStats {
   return {
     ...singleCard(code, name, set, pictures),
@@ -91,6 +97,7 @@ function agenda({
     ...(restrictions ? { restrictions } : {}),
     ...(keepsLocationDoom ? { keepsLocationDoom } : {}),
     ...(keepsEnemyDoom ? { keepsEnemyDoom } : {}),
+    ...(passesTokensOn ? { passesTokensOn } : {}),
   };
 }
 
@@ -221,6 +228,8 @@ export interface LocationOptions {
   victory?: number;
   /** Its vengeance points (The Forgotten Age), counted for Yig's Fury in the victory display. */
   vengeance?: number;
+  /** Counts as in the victory display for vengeance while an enemy is there (Underground Ruins). */
+  vengeanceWhileEnemyHere?: true;
   abilities?: Ability[];
   /** Its action abilities, such as `resignAction()`. */
   actions?: readonly CardAction[];
@@ -258,6 +267,7 @@ function location({
   traits = [],
   victory,
   vengeance,
+  vengeanceWhileEnemyHere,
   abilities,
   actions,
   symbol,
@@ -283,6 +293,7 @@ function location({
     ...(investigatedWith === undefined ? {} : { investigatedWith }),
     ...(victory === undefined ? {} : { victory }),
     ...(vengeance === undefined ? {} : { vengeance }),
+    ...(vengeanceWhileEnemyHere === undefined ? {} : { vengeanceWhileEnemyHere }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),
     ...(symbol === undefined ? {} : { symbol }),
@@ -333,6 +344,8 @@ export interface EnemyOptions {
   negativeTokensDoubledWhile?: TestedAction;
   /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */
   attackDiscard?: AttackDiscard;
+  /** "Can retaliate while exhausted" (Harbinger of Valusia, `CardStats.retaliatesWhileExhausted`). */
+  retaliatesWhileExhausted?: true;
   /** "Treat Lodge Enforcer's location as if its printed text box were blank (except for Traits)" (`CardStats.blanksLocation`). */
   blanksLocation?: CardStats['blanksLocation'];
 }

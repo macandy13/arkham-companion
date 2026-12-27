@@ -24,7 +24,6 @@ import {
   type ProposedChange,
   type StepProposal,
   type StepReader,
-  type LeftCondition,
   type StepTarget,
 } from './campaign_step';
 import { CampaignCommandRejected } from './campaign_rejection';
@@ -312,10 +311,7 @@ function gameReader(
 ): StepReader<'game'> {
   return {
     outcome: () => outcome,
-    holds: (condition) =>
-      condition.kind === 'left'
-        ? leftAs(game, condition)
-        : conditionHolds(ctx, game, condition, undefined),
+    holds: (condition) => conditionHolds(ctx, game, condition, undefined),
     targets: (to) => targetInvestigators(game, to).map((investigator) => investigator.code),
     tableXp: (step) =>
       (step.victoryDisplay ? victoryPoints(ctx, game) : 0) +
@@ -331,12 +327,6 @@ function gameReader(
       return member ? suppliesOf(member, supply) : 0;
     },
   };
-}
-
-/** Whether one, or with `each` every one, of the game's investigators left as `condition` says. */
-function leftAs(game: GameState, condition: LeftCondition): boolean {
-  const left = (investigator: Investigator) => investigator.status === condition.status;
-  return condition.each ? game.investigators.every(left) : game.investigators.some(left);
 }
 
 function targetInvestigators(game: GameState, target: StepTarget): Investigator[] {

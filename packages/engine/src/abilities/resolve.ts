@@ -17,6 +17,7 @@ import { enemiesAt, enemiesMatching } from '../enemies';
 import { investigatorsAt, isEmptyLocation } from '../engagement';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
 import {
+  activeInvestigators,
   findInvestigator,
   isActiveInvestigator,
   playerOrder,
@@ -27,6 +28,7 @@ import {
   cardsIn,
   cardsInZone,
   cardsInZones,
+  currentCardIds,
   currentCard,
   type CardFilter,
   locationOfCard,
@@ -379,6 +381,10 @@ export function conditionHolds(
       return condition.conditions.some((each) => conditionHolds(ctx, state, each, opened));
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
+    case 'left': {
+      const left = ({ status }: Investigator) => status === condition.status;
+      return condition.each ? state.investigators.every(left) : state.investigators.some(left);
+    }
     case 'story':
     case 'difficulty':
     case 'earnedCard':
@@ -516,6 +522,8 @@ function quantities(
         const enemy = state.cards[id as InstanceId];
         return enemy === undefined ? [] : [effectiveValue(ctx, state, enemy, quantity.value)];
       });
+    case 'actDecks':
+      return [currentCardIds(state, 'act').length];
     default:
       return assertNever(quantity);
   }
@@ -942,6 +950,17 @@ function measureOf(
     case 'tokens':
       return card?.tokens[measure.token] ?? 0;
     case 'distance': {
+      if (measure.from === 'investigators') {
+        const to = card === undefined ? undefined : locationOfCard(state, card);
+        if (to === undefined) return Infinity;
+        return Math.min(
+          ...activeInvestigators(state).map((investigator) =>
+            investigator.locationId === undefined
+              ? Infinity
+              : distance(ctx, state, investigator.locationId, to),
+          ),
+        );
+      }
       const from =
         measure.from === 'self'
           ? refs.selfLocation

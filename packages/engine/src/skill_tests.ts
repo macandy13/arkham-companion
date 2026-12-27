@@ -13,7 +13,7 @@ import { cardHasKeyword } from './card_keywords';
 import { requireCard } from './lookup';
 import { requireLocationInPlay } from './board';
 import { CommandRejected, requirePositiveAmount } from './rejection';
-import { isEnemyRestricted, isRestricted } from './restrictions';
+import { isEnemyRestricted, isRestricted, isRestrictedFor } from './restrictions';
 import { withSuggestion } from './skill_modifiers';
 import type {
   AmountRange,
@@ -117,7 +117,8 @@ export function handleInvestigate(
  * `Fight`: a combat test against the fight value of an enemy at the
  * investigator's location (anywhere with `atAnyLocation`). A pass deals `damage` (1 for the basic
  * attack) and what cards add to it (`attackDamageBonus`) unless the players confirm another amount, and never more than 1 to an enemy that
- * cannot take more than 1 damage from an attack; a fail deals it to the other investigator
+ * cannot take more than 1 damage from an attack, and none to one a card keeps the attacker from
+ * damaging (`isRestrictedFor` `damage` `enemies`, Words of Power); a fail deals it to the other investigator
  * the enemy is engaged with, if any (`FailedAttack`). Retaliate and elusive act after these
  * results, when the test ends (`keywordAbilities`).
  */
@@ -139,24 +140,31 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
   requirePositiveAmount(damage);
   const dealt = damage + attackDamageBonus(ctx, state, investigator, enemy);
   const capped = isEnemyRestricted(ctx, state, enemy, 'moreThan1DamagePerAttack');
+  // "You cannot damage those enemies" (Words of Power): the attack still tests, and its pass
+  // deals nothing.
+  const unharmed = isRestrictedFor(ctx, state, investigator.id, 'damage', 'enemies', enemy);
   return skillTest(ctx, state, {
     investigator,
     id: `fight:${investigator.id}:${enemy.id}`,
     prompt: 'decision.fight',
     subject: enemy.id,
     test: { ...testAgainst(ctx, state, 'combat', enemy, 'fight'), action: 'fight' },
-    passAmount: capped ? { default: 1, min: 1, max: 1 } : { default: dealt, min: 1 },
+    ...(unharmed
+      ? {}
+      : { passAmount: capped ? { default: 1, min: 1, max: 1 } : { default: dealt, min: 1 } }),
     outcomes: {
       // The damage is the players' answer, so it is written out: the DSL factories take numbers.
-      onPass: [
-        {
-          type: 'MoveTokens',
-          token: 'damage',
-          amount: { answer: 'amount' },
-          from: 'pool',
-          to: { card: enemy.id },
-        },
-      ],
+      onPass: unharmed
+        ? []
+        : [
+            {
+              type: 'MoveTokens',
+              token: 'damage',
+              amount: { answer: 'amount' },
+              from: 'pool',
+              to: { card: enemy.id },
+            },
+          ],
       onFail: [
         { type: 'FailedAttack', investigatorId: investigator.id, enemyId: enemy.id, damage },
       ],

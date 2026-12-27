@@ -406,13 +406,16 @@ export {
 export { doomOfEztliResolutions } from './the_doom_of_eztli/resolutions';
 export { TEMPLE_RUINS, theDoomOfEztli } from './the_doom_of_eztli/scenario';
 export {
+  ICHTACAS_DESTINATION,
+  ICHTACAS_PREY,
   THREADS_OF_FATE_CODES,
   THREADS_OF_FATE_RESOLUTIONS,
   threadsOfFateCardDefs,
   threadsOfFateCards,
 } from './threads_of_fate/cards';
 export { threadsOfFateResolutions } from './threads_of_fate/resolutions';
-export { THREADS_OF_FATE_MAP, threadsOfFate } from './threads_of_fate/scenario';
+export { threadsOfFate } from './threads_of_fate/scenario';
+export { THREADS_OF_FATE_MAP } from './threads_of_fate/cards';
 export {
   BOUNDARY_BEYOND_CODES,
   BOUNDARY_BEYOND_RESOLUTIONS,

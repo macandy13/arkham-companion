@@ -27,6 +27,7 @@ import type { TraumaKind } from '../campaign/campaign_log';
 import {
   codexEntry,
   type CardCode,
+  type CardMark,
   type CounterName,
   type DecisionId,
   type InstanceId,
@@ -89,6 +90,7 @@ import type {
   StatRange,
   Templated,
   TokenX,
+  LeftCondition,
 } from './types';
 
 /**
@@ -378,6 +380,24 @@ export function whenEachInvestigatorIsAt(
     { ...whenAnInvestigatorEnters(location, ...effects), condition },
     { window: { on: 'eliminated' }, condition, effects },
   ];
+}
+
+/**
+ * "Objective – If each undefeated investigator has resigned, advance": `effects` resolve as the
+ * last investigator still in leaves, once at least one of them resigned (the others were
+ * defeated). The scenario then goes on to what the objective does, its act advancing with its
+ * back's resolution, instead of ending with no resolution as nobody is left
+ * (`investigatorLeavesEvents`). Written `whenEachUndefeatedInvestigatorResigned(advanceAct())`.
+ */
+export function whenEachUndefeatedInvestigatorResigned(...effects: AbilityEffect[]): Ability {
+  return {
+    window: { on: 'eliminated' },
+    condition: {
+      kind: 'allOf',
+      conditions: [thereAre(eachInvestigator(), { max: 0 }), left('resigned')],
+    },
+    effects,
+  };
 }
 
 /**
@@ -1482,6 +1502,41 @@ export function farthestEnemy(filter: EnemyFilter = {}): PickedCard {
   };
 }
 
+/** RR "Farthest from all investigators": the most connections to the nearest investigator. */
+const FARTHEST_FROM_ALL = {
+  measure: { kind: 'distance', from: 'investigators' },
+  extreme: 'most',
+} as const;
+
+/**
+ * "The location farthest from all investigators" (`Selector`): of the locations in play, the one
+ * whose shortest distance to any active investigator is the highest; the lead investigator picks
+ * between equally far ones (RR "Farthest from all investigators"). Written
+ * `spawnEnemyAt(…, locationFarthestFromAllInvestigators())` (Threads of Fate, At the Exhibit).
+ */
+export function locationFarthestFromAllInvestigators(): PickedCard {
+  return {
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location' }),
+    best: FARTHEST_FROM_ALL,
+    chooser: 'lead',
+  };
+}
+
+/**
+ * "The [[Brotherhood Cultist]] farthest from all investigators" (`Selector`): of the enemies
+ * `filter` matches, the one at the location whose shortest distance to any active investigator is
+ * the highest; the lead investigator picks between equally far ones.
+ */
+export function enemyFarthestFromAllInvestigators(filter: EnemyFilter = {}): PickedCard {
+  return { ref: 'pick', among: eachEnemy(filter), best: FARTHEST_FROM_ALL, chooser: 'lead' };
+}
+
+/** "Heal all damage from each <enemy>": every damage token on each enemy `enemy` names. */
+export function healAllDamage(enemy: RelativeCard): AbilityEffect {
+  return tokenMove('damage', 'all', { card: enemy }, 'pool');
+}
+
 /**
  * "That enemy" a card was just attached to, or "attached enemy" (`host`): the card the card with
  * the ability is attached to as the effect resolves. `attachTo(farthestEnemy(cultist)),
@@ -1656,6 +1711,14 @@ export function healEnemy(enemy: InstanceId, amount: number): MoveTokens;
 export function healEnemy(enemy: RelativeCard, amount: number): AbilityEffect;
 export function healEnemy(enemy: InstanceId | RelativeCard, amount: number): TokenMove {
   return tokenMove('damage', amount, { card: enemy }, 'pool');
+}
+
+/**
+ * "Until the end of the scenario, remember that those enemies are 'Ichtaca's prey'" (`MarkCard`):
+ * each card `card` names carries `mark`, found again by `CardFilter.marked`.
+ */
+export function remember(card: RelativeCard, mark: CardMark): AbilityEffect {
+  return { type: 'MarkCard', cardId: card, mark };
 }
 
 /** "Ready it" (`ReadyCard`), an enemy or an asset; a card that is ready already stays as it is. */
@@ -1946,6 +2009,17 @@ export function ifCondition(condition: AbilityCondition, ability: Ability): Abil
   return { ...ability, condition };
 }
 
+/**
+ * "An investigator resigned" or "was defeated": at least one, or with `each` all of them, left the
+ * game that way (`LeftCondition`), written `left('defeated')`.
+ */
+export function left(
+  status: LeftCondition['status'],
+  { each }: { each?: true } = {},
+): AbilityCondition {
+  return { kind: 'left', status, ...(each ? { each } : {}) };
+}
+
 /** "Not …": holds while `condition` does not. */
 export function not(condition: AbilityCondition): AbilityCondition {
   return { kind: 'not', condition };
@@ -2014,6 +2088,15 @@ export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
  */
 export function vengeancePoints(): Quantity {
   return { kind: 'vengeance' };
+}
+
+/**
+ * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
+ * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
+ * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.
+ */
+export function actDecksInPlay(): Quantity {
+  return { kind: 'actDecks' };
 }
 
 /**
@@ -2440,6 +2523,15 @@ export function putLocationIntoPlay(
       to: location,
     })),
   ];
+}
+
+/**
+ * "For the remainder of the game, Black Cave and Town Hall are connected to one another": an edge
+ * between the only copies of `one` and `other`, stored on map `mapId` (`AddConnection`), for two
+ * locations no printed symbol connects.
+ */
+export function connectedToOneAnother(mapId: MapId, one: CardCode, other: CardCode): AbilityEffect {
+  return { type: 'AddConnection', mapId, from: onlyCopy(one), to: onlyCopy(other) };
 }
 
 /**

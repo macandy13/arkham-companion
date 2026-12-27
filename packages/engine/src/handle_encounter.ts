@@ -21,6 +21,7 @@ import type {
   GainSurge,
   ResolveRevelation,
   ResolveRevelationOf,
+  ChangeDrawer,
   UncoverLocation,
 } from './commands';
 import type {
@@ -28,6 +29,7 @@ import type {
   DeckShuffled,
   EncounterCardDrawn,
   DecisionRequested,
+  DrawerChanged,
   Event,
   ExplorationEnded,
   RevelationResolved,
@@ -36,7 +38,12 @@ import type {
 } from './events';
 import { cardOptionLabels, requestDecision } from './decisions';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
-import { activeInvestigator, isActiveInvestigator, findInvestigator } from './investigators';
+import {
+  activeInvestigator,
+  activeInvestigators,
+  isActiveInvestigator,
+  findInvestigator,
+} from './investigators';
 import { hasKeyword } from './keywords';
 import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } from './lookup';
 import { shownSymbols } from './board';
@@ -67,7 +74,7 @@ import {
   type Zone,
   type ZoneOf,
 } from './zone';
-import { isRestricted, isRestrictedFor } from './restrictions';
+import { requireNotRestricted, requireNotRestrictedFor } from './restrictions';
 
 /**
  * `DrawCard`: draws one card into the `resolving` zone and turns it face up. The card is the top
@@ -345,6 +352,61 @@ export function handleResolveRevelationOf(
   return [{ type: 'RevelationResolved', cardId: cmd.cardId, investigatorId: cmd.investigatorId }];
 }
 
+/**
+ * `ChangeDrawer`: the drawn card's open revelation question or by-hand page is asked of the new
+ * drawer instead (`revelationDecision`, `byHandDecision`), who then also places it and surges for
+ * it (`DrawerChanged`). Every card that hands a draw over takes only "a non-peril encounter card",
+ * so peril refuses it, and a weakness from a player deck is no encounter card yet when they are
+ * played (FAQ on "Let me handle this!"), so it is refused too.
+ */
+export function handleChangeDrawer(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: ChangeDrawer,
+): DrawerChanged[] {
+  const { cardId } = cmd;
+  const card = requireCard(state.cards, cardId);
+  const asked = state.pending.find(
+    (decision) =>
+      decision.subject === cardId && (isRevelationDecision(decision) || decision.kind === 'byHand'),
+  );
+  if (card.zone.kind !== 'resolving' || asked?.decider.kind !== 'investigator')
+    throw new CommandRejected({ code: 'notResolving', cardId });
+  if (card.owner !== undefined) throw new CommandRejected({ code: 'weaknessDraw', cardId });
+  if (hasKeyword(cardStats(ctx.cards, card.code), 'peril'))
+    throw new CommandRejected({ code: 'perilDraw', cardId });
+  const from = asked.decider.investigatorId;
+  const investigatorId = activeInvestigator(state, cmd.investigatorId).id;
+  if (investigatorId === from)
+    throw new CommandRejected({ code: 'alreadyDrawer', cardId, investigatorId });
+  const decision =
+    asked.kind === 'byHand'
+      ? byHandDecision(cardId, investigatorId)
+      : revelationDecision(cardId, investigatorId);
+  return [{ type: 'DrawerChanged', cardId, from, investigatorId, decision }];
+}
+
+/**
+ * Who may take over the drawn card `decision` asks about (`ChangeDrawer`): every other
+ * investigator still in the game, while it waits for its revelation question or by-hand page, is
+ * no weakness from a player deck and has no peril; none for any other decision. The play screen offers them as Hand over.
+ */
+export function drawerChoices(
+  ctx: EngineContext,
+  state: GameState,
+  decision: Decision,
+): InvestigatorId[] {
+  const { decider, subject } = decision;
+  if (decider.kind !== 'investigator' || subject === undefined) return [];
+  if (!isRevelationDecision(decision) && decision.kind !== 'byHand') return [];
+  const card = state.cards[subject];
+  if (card?.zone.kind !== 'resolving' || card.owner !== undefined) return [];
+  if (hasKeyword(cardStats(ctx.cards, card.code), 'peril')) return [];
+  return activeInvestigators(state)
+    .map(({ id }) => id)
+    .filter((id) => id !== decider.investigatorId);
+}
+
 /** What every `revelationDecision`'s id starts with, before the card's instance id. */
 const REVELATION_ID_PREFIX = 'revelation:';
 
@@ -502,15 +564,8 @@ export function handleShuffleEncounterDeck(
 export function handleExplore(ctx: EngineContext, state: GameState, cmd: Explore): Event[] {
   const explorer = activeInvestigator(state, cmd.investigatorId);
   const standing = explorer.locationId === undefined ? undefined : state.cards[explorer.locationId];
-  if (standing !== undefined && isRestricted(ctx, state, standing, 'explore', explorer.id))
-    throw new CommandRejected({ code: 'restricted', cannot: 'explore', locationId: standing.id });
-  if (isRestrictedFor(ctx, state, explorer.id, 'explore', 'self'))
-    throw new CommandRejected({
-      code: 'restrictedFor',
-      cannot: 'explore',
-      what: 'self',
-      investigatorId: explorer.id,
-    });
+  if (standing !== undefined) requireNotRestricted(ctx, state, standing, 'explore', explorer.id);
+  requireNotRestrictedFor(ctx, state, explorer.id, 'explore', 'self');
   const zone = scenarioDeck(cmd.deck);
   const deck = cardsInZone(state, zone);
   if (deck.length === 0) throw new CommandRejected({ code: 'nothingToDraw', zone });

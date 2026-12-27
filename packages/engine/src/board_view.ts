@@ -124,6 +124,7 @@ import {
 } from './scenario';
 import { NAMED_AMOUNTS, TOKEN_KINDS, type ScenarioTokenKind } from './state';
 import { clueSpendersAt, defaultCluePayments, requireInvestigator } from './investigators';
+import { drawerChoices } from './handle_encounter';
 import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
@@ -146,7 +147,7 @@ import {
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
 import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
-import { clearedLocations, isCleared, victoryPoints } from './victory';
+import { clearedLocations, isCleared, vengeancePoints, victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import { assetLimits, type AssetLimits } from './assets';
 import type {
@@ -693,6 +694,11 @@ export interface DecisionView extends ChoiceView {
    */
   waiting?: readonly CardFaceView[];
   for?: InvestigatorId;
+  /**
+   * The investigators who may take over the drawn card this question or by-hand page is about,
+   * "considered to have drawn that encounter card, instead" (`drawerChoices`, `ChangeDrawer`).
+   */
+  drawerChoices?: readonly InvestigatorId[];
   test?: SkillTest;
   /** The basic action a skill test belongs to (`SkillTest.action`), which says what its pass `amount` counts. */
   action?: TestedAction;
@@ -795,6 +801,8 @@ export interface EncounterCardView {
   /** The picture of its front (`CardStats.imageSrc`), when the card data has one. */
   image?: CardImagePath;
   victory?: number;
+  /** Its printed "Vengeance X" (The Forgotten Age), 0 included (`CardStats.vengeance`). */
+  vengeance?: number;
 }
 
 /**
@@ -1395,6 +1403,16 @@ export class BoardView {
    */
   get victoryPoints(): number {
     return victoryPoints(this.ctx, this.state);
+  }
+
+  /**
+   * The vengeance points the players have gathered so far (`vengeancePoints`): the cards in the
+   * victory display and the cleared locations that print vengeance, which join it as the scenario
+   * ends, as `victoryPoints` counts victory. It is what the resolution adds to Yig's Fury; the
+   * skull token and Curse of Yig count only the display itself during play (`vengeanceInDisplay`).
+   */
+  get vengeancePoints(): number {
+    return vengeancePoints(this.ctx, this.state);
   }
 
   /** The encounter card being resolved, if a revelation waits for the players (`ResolvingCardView`). */
@@ -2296,6 +2314,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
     ...(card === undefined ? {} : { card }),
     ...listIfAny('waiting', waiting),
     ...(decision.decider.kind === 'investigator' ? { for: decision.decider.investigatorId } : {}),
+    ...listIfAny('drawerChoices', drawerChoices(ctx, state, decision)),
     ...(decision.skillTest ? { test: decision.skillTest } : {}),
     ...(decision.moment ? { moment: decision.moment } : {}),
     ...(decision.skillTest?.action && decision.subject ? { testSubject: decision.subject } : {}),
@@ -2459,7 +2478,7 @@ function queuedPlacementOf(
 }
 
 function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCardView {
-  const { name, typeCode, traits, imageSrc, victory } = cardStats(ctx.cards, card.code);
+  const { name, typeCode, traits, imageSrc, victory, vengeance } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     code: card.code,
@@ -2468,6 +2487,7 @@ function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCar
     traits,
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(victory === undefined ? {} : { victory }),
+    ...(vengeance === undefined ? {} : { vengeance }),
   };
 }
 

@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures/test';
+import { expect, SAME_ON_A_PHONE, test } from '../fixtures/test';
 import {
   fakeSeeker,
   gatheringKilledEvents,
@@ -10,7 +10,8 @@ import { houseOpenedExport, importGame } from '../fixtures/saved_games';
 // Situations on the home screen, each photographed as it ends; corner cases are in
 // `e2e/states/` (coding guidelines §3).
 
-test('the welcome page on a first start, with nothing stored', async ({ page }) => {
+test('the welcome page on a first start, with nothing stored', async ({ page, isMobile }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await page.goto('/#/');
 
   await expect(page.getByRole('article')).toContainText('unofficial fan project');
@@ -37,7 +38,8 @@ test('the shelf with a campaign waiting for its second chapter beside a game of 
   await expect(page.locator('#shelf > li > svg > svg[data-picture="shown"]')).toHaveCount(3);
 });
 
-test('the question before a saved game is deleted', async ({ page }) => {
+test('the question before a saved game is deleted', async ({ page, isMobile }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await importGame(page, houseOpenedExport('The house is open'));
 
   await page.getByRole('button', { name: 'More for The house is open' }).click();

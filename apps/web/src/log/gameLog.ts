@@ -419,6 +419,16 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       });
     case 'SurgeGained':
       return t('log.surge', { card: names.card(event.cardId) });
+    case 'CardMarked':
+      return t('log.cardMarked', {
+        card: names.card(event.cardId),
+        mark: t(`cardMarks.${event.mark}`),
+      });
+    case 'DrawerChanged':
+      return t('log.drawerChanged', {
+        investigator: names.investigator(event.investigatorId),
+        card: names.card(event.cardId),
+      });
     case 'EnemySpawnBlocked':
       return t('log.spawnBlocked', {
         enemy: names.card(event.enemyId),

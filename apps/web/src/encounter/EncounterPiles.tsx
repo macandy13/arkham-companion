@@ -179,8 +179,8 @@ export function ScenarioDeckPile({ deck, ...props }: PileProps & { deck: Scenari
 /**
  * One of the header's piles fanned (`PileFan`): the encounter discard pile at the deck's corner,
  * the set-aside cards at the scenario card's, the cards beneath the act at the act's, or the victory display in its own slot with the
- * victory points earned so far (`BoardView.victoryPoints`) on its disc. A tap opens the encounter
- * dialog on it.
+ * victory points earned so far (`BoardView.victoryPoints`) on its disc and its vengeance so far
+ * (`BoardView.vengeancePoints`) on a second one. A tap opens the encounter dialog on it.
  */
 export function HeaderPile({ pile, ...props }: PileProps & { pile: HeaderPileKind }) {
   const { t } = useTranslation();
@@ -188,20 +188,32 @@ export function HeaderPile({ pile, ...props }: PileProps & { pile: HeaderPileKin
   const { board } = props;
   const cards = board.encounter[pile];
   const value = pile === 'victoryDisplay' ? board.victoryPoints : cards.length;
-  const label = pileLabel(pile, cards, value, t);
+  const vengeance = pile === 'victoryDisplay' ? board.vengeancePoints : 0;
+  const label = pileLabel(pile, cards, value, vengeance, t);
   return (
     <>
-      <PileFan pile={pile} cards={cards} value={value} label={label} onOpen={() => setOpen(true)} />
+      <PileFan
+        pile={pile}
+        cards={cards}
+        value={value}
+        vengeance={vengeance}
+        label={label}
+        onOpen={() => setOpen(true)}
+      />
       {open && <EncounterDialog {...props} start={pile} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-/** What a screen reader hears for a header pile: its name, its count or points, the top discard. */
+/**
+ * What a screen reader hears for a header pile: its name, its count or points, the top discard,
+ * and the victory display's vengeance points while it has any.
+ */
 function pileLabel(
   pile: HeaderPileKind,
   cards: readonly EncounterCardView[],
   value: number,
+  vengeance: number,
   t: TFunction,
 ): string {
   switch (pile) {
@@ -211,8 +223,11 @@ function pileLabel(
         ? t('header.encounterDiscardTop', { count: cards.length, card: top.name })
         : t('header.encounterDiscard');
     }
+    case 'victoryDisplay': {
+      const victory = t('header.victoryDisplay', { count: value });
+      return vengeance > 0 ? t('header.victoryVengeance', { victory, count: vengeance }) : victory;
+    }
     case 'setAside':
-    case 'victoryDisplay':
     case 'beneathAct':
     case 'nextToAct':
     case 'nextToAgenda':

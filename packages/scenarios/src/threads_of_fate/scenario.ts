@@ -1,7 +1,6 @@
 import {
   eachEnemy,
   GRID_CELLS_PER_CARD,
-  mapId,
   scenarioId,
   tokensOn,
   trait,
@@ -18,16 +17,13 @@ import { referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { MIDNIGHT_MASKS_CODES } from '../the_midnight_masks/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
-import { THREADS_OF_FATE_CODES, THREADS_OF_FATE_SETS } from './cards';
+import { THREADS_OF_FATE_CODES, THREADS_OF_FATE_MAP, THREADS_OF_FATE_SETS } from './cards';
 import { threadsOfFateResolutions } from './resolutions';
 
 const codes = THREADS_OF_FATE_CODES;
 const arkhamCodes = MIDNIGHT_MASKS_CODES;
 const sets = THREADS_OF_FATE_SETS;
 const story = FORGOTTEN_AGE_STORY;
-
-/** Arkham, as Threads of Fate lays it out. */
-export const THREADS_OF_FATE_MAP = mapId('arkham');
 
 /**
  * The guide lays Arkham out in half-card steps: five locations along the top, Miskatonic

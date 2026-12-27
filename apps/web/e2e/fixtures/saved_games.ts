@@ -30,6 +30,7 @@ import {
   beforeTheBlackThrone,
   blackThroneCards,
   DEVOURER_BELOW_CODES,
+  FORGOTTEN_AGE_CODES,
   GATHERING_CODES,
   laboratoryAssistant,
   MIDNIGHT_MASKS_CODES,
@@ -48,7 +49,9 @@ import {
   theGatheringHouse,
   theMidnightMasks,
   theMidnightMasksCards,
+  theUntamedWilds,
   theWagesOfSin,
+  untamedWildsCards,
   wagesOfSinCards,
 } from '@arkham/scenarios';
 import { serialiseGameExport } from '../../src/storage/gameExport';
@@ -149,6 +152,43 @@ export function cluesToShareExport(title: string): Buffer {
       delta: 3,
     });
   return exportOf(title, table, 'clues_to_share');
+}
+
+/**
+ * An export file of a two-player game of The Gathering titled `title`, on Roland Banks' first
+ * turn, where Roland Banks has drawn Grasping Hands, moved by hand to the top of the encounter
+ * deck: its question before the revelation waits, and Daisy Walker could take it over.
+ */
+export function graspingHandsForTwoExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(daisy),
+      ]),
+      scenario: theGathering,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: daisyId, code: daisy.code },
+      ],
+      seed: 3,
+    },
+  );
+  table.nextPhase();
+  table.startTurn(rolandId);
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, cardCode('01162')),
+      to: { kind: 'encounterDeck' },
+      index: 0,
+    },
+  });
+  table.drawEncounterCard(rolandId);
+  return exportOf(title, table, 'grasping_hands_for_two');
 }
 
 /**
@@ -970,6 +1010,32 @@ export function wagesOfSinStartedExport(title: string): Buffer {
   );
   table.nextPhase();
   return exportOf(title, table, 'wages_of_sin_started');
+}
+
+/**
+ * An export file of a solo game of The Untamed Wilds titled `title`, set up from the hand-entered
+ * scenario cards with seed 3, with a Pit Viper (Vengeance 1) moved by hand from the encounter deck
+ * into the victory display: the display holds 1 vengeance point and no victory points.
+ */
+export function pitViperDefeatedExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(untamedWildsCards, [investigatorCardStats(roland)]),
+      scenario: theUntamedWilds,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  table.nextPhase();
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, FORGOTTEN_AGE_CODES.pitViper),
+      to: { kind: 'victoryDisplay' },
+      index: 0,
+    },
+  });
+  return exportOf(title, table, 'pit_viper_defeated');
 }
 
 /**

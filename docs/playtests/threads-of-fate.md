@@ -29,13 +29,17 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **The agendas**
 
-- [ ] Agendas 1 and 2 shuffle the encounter discard pile into the encounter deck as they advance; the extra doom they call for with fewer than three act decks in play goes on the next agenda by hand.
+- [ ] Agendas 1 and 2 shuffle the encounter discard pile into the encounter deck as they advance. With only 2 act decks in play, agenda 1 puts 1 doom on agenda 2 and agenda 2 puts 1 on agenda 3; with only 1, agenda 2 puts 2 on agenda 3.
 - [ ] Agenda 3 advancing defeats each investigator still playing, and each suffers 1 mental trauma.
 
 **The three act decks**
 
-- [ ] Each act 1 spends its clues at its own location (Miskatonic University, Easttown, Rivertown or Northside) and turns into its reverse-side card.
+- [ ] Each act 1 spends its clues at its own location (Miskatonic University, Easttown, Rivertown or Northside) and turns into its reverse-side card: the Eztli Exhibit, the Arkham Police Station (connected from Easttown) or the Black Cave goes onto the map below Arkham's locations; Harlan Earnstone comes into play in Easttown, Henry Deveau in Velma's Diner, Maria DeSilva in the Curiositie Shoppe.
 - [ ] The act 2s that spend clues at the Eztli Exhibit, the Police Station or the Black Cave let you advance there; the others advance by hand.
+- [ ] An act 2 that brings the Town Hall or the Train Tracks puts it onto the map below Arkham's locations (the Town Hall only once, and At the Exhibit adds 1 clue per investigator when it is already there, 1 more with 2 or fewer act decks), attaches the Relic of Ages or Alejandro Vela to it (the Relic to the Curiositie Shoppe for Harlan's Curse), and connects Northside to the Train Tracks or the Black Cave to the Town Hall.
+- [ ] An act 2 whose back is Harlan Earnstone, Henry Deveau or Maria DeSilva as an enemy puts that enemy where the Bystander was and removes the Bystander from the game; the Relic of Ages goes onto Harlan, Alejandro Vela onto Henry.
+- [ ] At the Exhibit (cultist) and At the Station (Nightgaunt) spawn a Brotherhood Cultist or a Hunting Nightgaunt at the location farthest from all investigators (the lead picks between equally far ones), heal every copy in play, and attach the Relic of Ages (with 1 doom when 2 or fewer act decks are left) or Alejandro Vela to the copy farthest from everyone.
+- [ ] Strange Relics with Maria DeSilva as an enemy remembers her as Ichtaca's prey, and The Cave of Darkness (tunnels) and Strange Relics (destinations) remember the Town Hall or Downtown and Rivertown as Ichtaca's destinations: the game log says so. Defeating Maria then completes The Brotherhood Is Revealed.
 - [ ] Completing an act 3 removes that deck; the game goes on while another act deck is in play.
 - [ ] Completing the last act deck in play ends the game with Resolution 1.
 

@@ -25,6 +25,7 @@ import type {
   MoveTokens,
   PickAtRandom,
   MoveLocationOnMap,
+  ChangeDrawer,
   PutLocationIntoPlay,
   PlaceEmptySpace,
   RemoveEmptySpace,
@@ -416,6 +417,14 @@ export function writeNote(text: string): WriteNote {
  */
 export function placeLocation(location: InstanceId, map: MapId, at: GridCell): PutLocationIntoPlay {
   return { type: 'PutLocationIntoPlay', locationId: location, mapId: map, at };
+}
+
+/**
+ * `investigator` takes over the drawn card `card` before it resolves, "considered to have drawn
+ * that encounter card, instead" ("Let me handle this!", "You handle this one!"): `ChangeDrawer`.
+ */
+export function changeDrawer(card: InstanceId, investigator: InvestigatorId): ChangeDrawer {
+  return { type: 'ChangeDrawer', cardId: card, investigatorId: investigator };
 }
 
 /**

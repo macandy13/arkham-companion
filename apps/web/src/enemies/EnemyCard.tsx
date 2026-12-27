@@ -10,6 +10,7 @@ import {
   Heart,
   NightSky,
   OrnamentLine,
+  PlacedTokens,
   SetMedallion,
   ArtWindow,
   ScanImage,
@@ -18,6 +19,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { cardText } from '../catalog/cardText';
 import type { Point } from '../map/mapLayout';
 import { shrinkAround, useShrinkToFit } from '../map/useShrinkToFit';
+import { useDoubleTap } from '../screens/useDoubleTap';
 import { ENEMY_FACE, ENEMY_FRAME } from './enemyCardFrame';
 import { healthLeft } from './enemyHealth';
 
@@ -37,8 +39,20 @@ type Stat = 'fight' | 'health' | 'evade';
  * good offline). In the card pictures theme the whole picture lies over the drawing once loaded,
  * under the damage count alone; the drawing stays beneath it, so it keeps naming the card and its
  * values to assistive technology. The texts are HTML in `foreignObject`s, so they wrap and stay paragraphs.
+ * The tokens a card placed on it (its doom, then `otherTokens`: the resources on the Harbinger of
+ * Valusia) lie in a row on the art, over the picture too, as on a location's card. With
+ * `onDoubleTap` a double tap on it calls it with the card (the bubble of its tokens, as on its map
+ * token).
  */
-export function EnemyCard({ enemy, stats }: { enemy: MapEnemyView; stats: EnemyStatsView }) {
+export function EnemyCard({
+  enemy,
+  stats,
+  onDoubleTap,
+}: {
+  enemy: MapEnemyView;
+  stats: EnemyStatsView;
+  onDoubleTap?: ((card: SVGSVGElement) => void) | undefined;
+}) {
   const { t } = useTranslation();
   const clipId = useId();
   const plateId = useId();
@@ -47,6 +61,7 @@ export function EnemyCard({ enemy, stats }: { enemy: MapEnemyView; stats: EnemyS
   const name = useRef<SVGTextElement>(null);
   const scale = useShrinkToFit(name, ENEMY_FACE.name.width, enemy.name);
   const picture = useCardPicture(stats.image);
+  const tap = useDoubleTap<SVGSVGElement>((element) => onDoubleTap?.(element));
   const { width, height } = PORTRAIT_SCAN;
   const art = { x: 0, ...ENEMY_FACE.art, width };
   const damage = enemy.damage ?? 0;
@@ -71,6 +86,7 @@ export function EnemyCard({ enemy, stats }: { enemy: MapEnemyView; stats: EnemyS
       viewBox={`0 0 ${width} ${height}`}
       data-card="enemy"
       data-picture={picture?.shown ? 'shown' : undefined}
+      onClick={onDoubleTap ? tap : undefined}
     >
       <defs>
         <clipPath id={clipId}>
@@ -166,6 +182,7 @@ export function EnemyCard({ enemy, stats }: { enemy: MapEnemyView; stats: EnemyS
           centre={ENEMY_FACE.damage}
         />
       )}
+      <PlacedTokens doom={enemy.doom} other={enemy.otherTokens} {...ENEMY_FACE.tokens} />
     </svg>
   );
 }

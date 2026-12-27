@@ -31,11 +31,13 @@ import { LaneShade, MapLane } from './MapLane';
 import {
   connectionEnds,
   drawingBox,
+  dropCell,
   freePlaces,
   LANE_PADDING,
   laneLayout,
   onPawn,
   tileAt,
+  TILE,
   tileOrigin,
   viewBoxOf,
   type Box,
@@ -44,7 +46,7 @@ import {
 } from './mapLayout';
 import { usePhone } from '../screens/usePhone';
 import type { ClueSpend } from '../state/gameActions';
-import { TileLevelContext, useTileLevel } from './tile_level';
+import { TILE_LEVEL_WIDTH, TileLevelContext, useTileLevel } from './tile_level';
 import { usePieceDrag } from './usePieceDrag';
 import { piecePlaces, useGlides, type PiecePlace } from './glides';
 import { investigatorAt } from '../investigators/dropTarget';
@@ -73,6 +75,7 @@ export function MapBoard({
   onPick,
   pickable,
   onPickPlace,
+  moving,
   answerPlaces,
   onOpenLocation,
   onDragMove,
@@ -92,6 +95,12 @@ export function MapBoard({
    * (`MapLane`); a tap on one picks it, with the map it is on.
    */
   onPickPlace?: (mapId: MapId, place: PlacePick) => void;
+  /**
+   * The location the players move to another place (`onPickPlace`) rather than put into play:
+   * only its own map shows free places, since it stays on that map, and no lane takes it, as a lane
+   * is where a location enters play in front of an investigator.
+   */
+  moving?: InstanceId | undefined;
   /**
    * While the players answer a decision whose options put a card in a map cell (`DecisionView.places`:
    * where a location drawn from the Cosmos connects), those cells show lit, each with what it
@@ -123,6 +132,7 @@ export function MapBoard({
         onPick={onPick}
         pickable={pickable}
         onPickPlace={onPickPlace}
+        moving={moving}
         answerPlaces={answerPlaces}
         onOpenLocation={onOpenLocation}
         onDragMove={onDragMove}
@@ -176,6 +186,7 @@ export function MapBoard({
           onPick={onPick}
           pickable={pickable}
           onPickPlace={onPickPlace}
+          moving={moving}
           answerPlaces={answerPlaces}
           onOpenLocation={onOpenLocation}
           follow={follow}
@@ -225,13 +236,22 @@ export interface DraggedMove {
 /** Furthest the players can zoom into a map, as a multiple of the drawing fitted to the area. */
 const MAX_ZOOM = 4;
 
+/**
+ * Largest the fitted drawing grows, in CSS pixels per SVG user unit: a map fills the area it
+ * fits, so a small one on a large screen uses the room instead of keeping its tiles at their
+ * drawn size, but its tiles stop at the first width of the near level, the first that shows the
+ * card's text (1.5, a tile 360 px wide); the players zoom in further themselves.
+ */
+const MAX_FIT = TILE_LEVEL_WIDTH.nearFrom / TILE.width;
+
 /** A piece being dragged on a map, with the location it is dragged from. */
 type DraggedPiece = TilePiece & { from: InstanceId };
 
 /**
  * One map as a figure: its name, zoom buttons and the SVG drawing, which the players pan with a
  * drag, zoom with the wheel or a pinch, and fit back with "Fit map". The drawing starts fitted to
- * the map area, and zooming out never goes below that, so the whole map is always one tap away.
+ * the map area, as large as it fits up to `MAX_FIT`, and zooming out never goes below that, so the
+ * whole map is always one tap away.
  * Pieces are dragged to play what the players do on the table:
  * - The pawn of the investigator whose turn it is, dropped on a connected location, takes the move
  *   action there (`GameActions.move`), which the engine counts off and refuses when too few
@@ -274,6 +294,7 @@ function MapDrawing({
   onPick,
   pickable,
   onPickPlace,
+  moving,
   answerPlaces,
   onOpenLocation,
   onDragMove,
@@ -284,6 +305,7 @@ function MapDrawing({
   onPick?: (location: InstanceId) => void;
   pickable?: readonly InstanceId[] | undefined;
   onPickPlace?: ((mapId: MapId, place: PlacePick) => void) | undefined;
+  moving?: InstanceId | undefined;
   answerPlaces?: AnswerPlaces | undefined;
   onOpenLocation?: (location: InstanceId) => void;
   onDragMove?: ((move: DraggedMove) => void) | undefined;
@@ -299,6 +321,10 @@ function MapDrawing({
   const svg = useRef<SVGSVGElement>(null);
   const phone = usePhone();
   const hasLanes = map.locations.some(({ inFrontOf }) => inFrontOf !== undefined);
+  const laneSlots = onPickPlace !== undefined && moving === undefined;
+  const placesHere =
+    onPickPlace !== undefined &&
+    (moving === undefined || map.locations.some(({ id }) => id === moving));
   // Each investigator something lies in front of has a lane, whether still in the game or not,
   // and while a location is put into play so does every investigator still in the game, who may
   // take it in front of them (only they get a slot).
@@ -306,7 +332,7 @@ function MapDrawing({
     ({ id, status }) =>
       hasLanes &&
       (map.locations.some(({ inFrontOf }) => inFrontOf === id) ||
-        (onPickPlace !== undefined && status === 'active')),
+        (laneSlots && status === 'active')),
   );
   const { cells, lanes } = laneLayout(map, {
     direction: phone ? 'columns' : 'rows',
@@ -331,12 +357,12 @@ function MapDrawing({
   // A step of play, so not while one is queued or while picking a location or a place.
   const stepping = !busy && !onPick && !onPickPlace && !answerPlaces;
   const lit = answerPlaces?.places.filter(({ mapId }) => mapId === map.id) ?? [];
-  const free = onPickPlace
-    ? freePlaces(
-        map,
-        cells,
-        lanes.flatMap(({ head, slot }) => [head, slot]),
-      )
+  // A location put into play covers empty space, but one moved on the map can't enter it.
+  const free = placesHere
+    ? freePlaces(map, cells, [
+        ...lanes.flatMap(({ head, slot }) => [head, slot]),
+        ...(moving === undefined ? [] : map.emptySpace),
+      ])
     : [];
   // A lane is out of reach for the investigator whose turn it is while a card forbids moving
   // into every location in it, which the engine checks for them (`LocationView.forbidden`); one
@@ -355,6 +381,31 @@ function MapDrawing({
     const centre = pawnCentre(places, investigator);
     return centre !== undefined && onPawn(centre, point);
   };
+  // The tile being repositioned drags anywhere: it lands in the nearest free cell (`dropCell`),
+  // kept clear of the other tiles, the lanes and empty space, which a moved location can't enter.
+  const landing = (id: InstanceId, point: Point, from: Point): GridCell | undefined => {
+    const cell = cells[id];
+    if (!cell) return undefined;
+    const origin = tileOrigin(cell);
+    const others = Object.entries(cells).flatMap(([other, at]) => (other === id ? [] : [at]));
+    const at = dropCell(
+      { x: origin.x + point.x - from.x, y: origin.y + point.y - from.y },
+      others,
+      [...lanes.flatMap(({ head, slot }) => [head, slot]), ...map.emptySpace],
+    );
+    return at && (at.column !== cell.column || at.row !== cell.row) ? at : undefined;
+  };
+  const tileDrag = usePieceDrag<InstanceId>(
+    svg,
+    (id, point, _client, from) => {
+      const at = landing(id, point, from);
+      if (at) onPickPlace?.(map.id, { kind: 'cell', at });
+    },
+    // A tap on the tile being moved is no drop: the players pick a place by dragging or tapping one.
+    () => true,
+  );
+  const landingCell =
+    tileDrag.dragged && landing(tileDrag.dragged.piece, tileDrag.dragged.at, tileDrag.dragged.from);
   const drag = usePieceDrag<DraggedPiece>(
     svg,
     (piece, point, client) => {
@@ -442,7 +493,7 @@ function MapDrawing({
       ...map.emptySpace,
       ...free.map(({ cell }) => cell),
       ...lit.map(({ at }) => at),
-      ...lanes.flatMap(({ head, slot }) => (onPickPlace ? [head, slot] : [head])),
+      ...lanes.flatMap(({ head, slot }) => (laneSlots ? [head, slot] : [head])),
     ]),
     lanes,
   );
@@ -464,12 +515,12 @@ function MapDrawing({
         <ZoomControls />
         {phone && hasLanes && <FollowLane lane={follow && laneId(follow)} />}
         <TransformComponent>
-          {/* One user unit is one CSS pixel at most, so a small map keeps its tiles card-sized. */}
+          {/* The stylesheet shrinks it to the area, so these are only the largest the fit grows. */}
           <svg
             ref={svg}
             viewBox={viewBoxOf(drawing)}
-            width={drawing.width}
-            height={drawing.height}
+            width={drawing.width * MAX_FIT}
+            height={drawing.height * MAX_FIT}
             data-level={level}
           >
             <TileLevelContext value={level}>
@@ -503,8 +554,8 @@ function MapDrawing({
                         owner={owner}
                         blockedFor={blockedFor(lane) ? mover : undefined}
                         onPick={
-                          onPickPlace && owner.status === 'active'
-                            ? () => onPickPlace(map.id, { kind: 'lane', inFrontOf: owner.id })
+                          laneSlots && owner.status === 'active'
+                            ? () => onPickPlace?.(map.id, { kind: 'lane', inFrontOf: owner.id })
                             : undefined
                         }
                       />,
@@ -522,38 +573,57 @@ function MapDrawing({
               ))}
               {map.locations.flatMap((location) => {
                 const cell = cells[location.id];
-                return cell
+                const dragging =
+                  tileDrag.dragged?.piece === location.id ? tileDrag.dragged : undefined;
+                const origin = cell && tileOrigin(cell);
+                const tile = cell && origin && (
+                  <LocationTile
+                    key={location.id}
+                    location={location}
+                    attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
+                    remindersOn={(holder) => board.remindersOn(holder)}
+                    page={board.cardFace(location.id)}
+                    enemies={map.enemies[location.id] ?? []}
+                    investigators={board.investigatorsAt(location.id)}
+                    turnOrder={board}
+                    pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
+                    onOpen={() => {
+                      // A tile is no place to put a location, so a tap on it waits for one.
+                      if (!onPickPlace) (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
+                    }}
+                    onDoubleTap={
+                      stepping
+                        ? (anchor) => setBubble({ location: location.id, anchor })
+                        : undefined
+                    }
+                    // The tile being moved drags as a whole, so its pieces stay put until it lands.
+                    dragOf={(piece) =>
+                      moving !== location.id && draggable(piece)
+                        ? drag.handlers({ ...piece, from: location.id })
+                        : undefined
+                    }
+                    x={origin.x + (dragging ? dragging.at.x - dragging.from.x : 0)}
+                    y={origin.y + (dragging ? dragging.at.y - dragging.from.y : 0)}
+                  />
+                );
+                if (!tile) return [];
+                return moving === location.id && placesHere
                   ? [
-                      <LocationTile
-                        key={location.id}
-                        location={location}
-                        attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
-                        remindersOn={(holder) => board.remindersOn(holder)}
-                        page={board.cardFace(location.id)}
-                        enemies={map.enemies[location.id] ?? []}
-                        investigators={board.investigatorsAt(location.id)}
-                        turnOrder={board}
-                        pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
-                        onOpen={() => {
-                          // A tile is no place to put a location, so a tap on it waits for one.
-                          if (!onPickPlace)
-                            (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
-                        }}
-                        onDoubleTap={
-                          stepping
-                            ? (anchor) => setBubble({ location: location.id, anchor })
-                            : undefined
-                        }
-                        dragOf={(piece) =>
-                          draggable(piece)
-                            ? drag.handlers({ ...piece, from: location.id })
-                            : undefined
-                        }
-                        {...tileOrigin(cell)}
-                      />,
+                      <g key={location.id} data-drag="tile" {...tileDrag.handlers(location.id)}>
+                        {tile}
+                      </g>,
                     ]
-                  : [];
+                  : [tile];
               })}
+              {landingCell && (
+                <g
+                  data-landing
+                  aria-hidden="true"
+                  transform={`translate(${tileOrigin(landingCell).x} ${tileOrigin(landingCell).y})`}
+                >
+                  <rect width={TILE.width} height={TILE.height} />
+                </g>
+              )}
               {free.map((place) => (
                 <FreePlaceTile
                   key={`${place.cell.column}:${place.cell.row}`}
@@ -605,6 +675,7 @@ function MapDrawing({
       {bubbleEnemy && enemyBubble && (
         <EnemyBubble
           enemy={bubbleEnemy}
+          code={board.cardFace(bubbleEnemy.id).code}
           tokens={board.tokensOn(bubbleEnemy.id)}
           anchor={enemyBubble.anchor}
           onClose={() => setEnemyBubble(undefined)}

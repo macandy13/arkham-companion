@@ -40,9 +40,7 @@ test('play the phases from the header', async ({ page }) => {
 
   await test.step('Try to move on before anyone took a turn', async () => {
     await page.getByRole('button', { name: 'Next' }).click();
-    await expect(page.getByRole('alert')).toContainText(
-      'Every investigator must take a turn first.',
-    );
+    await expect(page.getByRole('alert')).toContainText('First Fake Seeker must take a turn.');
   });
 
   await test.step('Dismiss the reason', async () => {

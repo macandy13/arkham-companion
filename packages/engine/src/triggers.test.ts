@@ -89,6 +89,8 @@ import {
   moveEnemyTowards,
   attachTo,
   farthestEnemy,
+  locationFarthestFromAllInvestigators,
+  enemyFarthestFromAllInvestigators,
   host,
   nearestToIt,
   newGame,
@@ -130,6 +132,7 @@ import {
   whenEnemyDefeated,
   whenAnInvestigatorEnters,
   whenEachInvestigatorIsAt,
+  whenEachUndefeatedInvestigatorResigned,
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
@@ -148,6 +151,8 @@ import {
   type ChaosToken,
   type Command,
   type InstanceId,
+  type InvestigatorId,
+  type ResolutionId,
   type Zone,
   placeCluesOn,
   moveTokens,
@@ -2580,6 +2585,82 @@ describe('objectives on each investigator being at a location', () => {
     const { state } = execute(context, started, { type: 'Advance', deck: 'agenda' });
 
     expect(state.act.current).toBe(act1);
+  });
+});
+
+describe('objectives on each undefeated investigator having resigned', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const escaped = resolutionId('escaped');
+  /** "If each undefeated investigator has resigned, advance." Its back reads "(→escaped)". */
+  const escapeAct = blankAct('escape_act', {
+    abilities: [
+      whenEachUndefeatedInvestigatorResigned(advanceAct()),
+      whenAdvanced(endScenario(escaped)),
+    ],
+  });
+  /** "When this agenda advances, each investigator who has not resigned is defeated." */
+  const defeatingAgenda = blankAgenda('defeating_agenda', fixed(3), {
+    abilities: [whenAdvanced(defeatEachInvestigator())],
+  });
+  /** Alice, bob and carol in the hall, the escape act current and the only act left. */
+  const aliceBobAndCarolInTheHall = () =>
+    newGame()
+      .withAgenda(agenda1, defeatingAgenda)
+      .withAgenda(agenda2, secondAgendaCard)
+      .withAct(act1, escapeAct)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withInvestigator(carol, { locationId: hall })
+      .start();
+  const resign = (investigator: InvestigatorId): Command => ({
+    type: 'Resign',
+    investigatorId: investigator,
+    immediately: true,
+  });
+  const defeat = (investigator: InvestigatorId): Command => ({
+    type: 'DefeatInvestigator',
+    investigatorId: investigator,
+  });
+  const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+
+  it.each<{ name: string; commands: Command[]; ended: boolean; resolution?: ResolutionId }>([
+    {
+      name: 'goes on while alice is still in after bob and carol resigned',
+      commands: [resign(bob), resign(carol)],
+      ended: false,
+    },
+    {
+      name: 'advances and ends with its back as alice resigns last',
+      commands: [resign(bob), resign(carol), resign(alice)],
+      ended: true,
+      resolution: escaped,
+    },
+    {
+      name: 'advances and ends with its back as alice, the last, is defeated after the others resigned',
+      commands: [resign(bob), resign(carol), defeat(alice)],
+      ended: true,
+      resolution: escaped,
+    },
+    {
+      name: 'advances once as the agenda defeats alice and bob together after carol resigned',
+      commands: [resign(carol), advanceAgenda],
+      ended: true,
+      resolution: escaped,
+    },
+    {
+      name: 'ends without a resolution as all three are defeated',
+      commands: [defeat(bob), defeat(carol), defeat(alice)],
+      ended: true,
+    },
+  ])('$name', ({ commands, ended, resolution }) => {
+    const { context, state: started } = aliceBobAndCarolInTheHall();
+
+    const state = stateAfter(context, started, ...commands);
+
+    expect(state.meta.ended ?? false).toBe(ended);
+    expect(state.meta.resolution).toBe(resolution);
   });
 });
 
@@ -5176,6 +5257,113 @@ describe('abilities after an enemy is defeated at their location', () => {
     table.play({ type: 'DefeatEnemy', enemyId: victim });
 
     expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
+  });
+});
+
+describe('spawning at the location farthest from all investigators', () => {
+  const bob = investigatorId('bob');
+  const parlor = instanceId('parlor');
+  const attic = instanceId('attic');
+  const study = instanceId('study');
+  const garden = instanceId('garden');
+  const summons = instanceId('summons');
+  const ghoul = instanceId('ghoul');
+  /** "Spawn the set-aside ghoul at the location farthest from all investigators." */
+  const summonsCard = blankTreachery('summons', {
+    abilities: [
+      whenRevealed(
+        spawnEnemyAt(setAsideCopy(cardCode('ghoul')), locationFarthestFromAllInvestigators()),
+      ),
+    ],
+  });
+  /** Parlor – hall – cellar – attic – study – garden, the ghoul set aside. */
+  const house = () =>
+    newGame()
+      .withLocation(parlor, blankLocation('parlor'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(garden, blankLocation('garden'), { revealed: true })
+      .withConnection(parlor, hall)
+      .withConnection(hall, cellar)
+      .withConnection(cellar, attic)
+      .withConnection(attic, study)
+      .withConnection(study, garden)
+      .withCard(ghoul, blankEnemy('ghoul'), setAside);
+
+  it('spawns in the attic, 2 from both, not in the garden, farthest from alice but where bob stands', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(summons, summonsCard, encounterDeck)
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: garden })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(summons);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(attic));
+  });
+
+  it('asks the lead, alice, between the parlor and the garden, each 2 from the nearer of alice in the cellar and bob in the attic', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(summons, summonsCard, encounterDeck)
+        .withInvestigator(alice, { locationId: cellar })
+        .withInvestigator(bob, { locationId: attic })
+        .withTurnOf(bob),
+    );
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(summons);
+
+    expect(table.state.pending.map(({ decider }) => decider)).toEqual([{ kind: 'lead' }]);
+
+    table.answer(summons, 'garden');
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(garden));
+  });
+
+  it('spawns in a vault with no way to it rather than in the attic, 2 from both', () => {
+    const vault = instanceId('vault');
+    const table = PlayTable.start(
+      house()
+        .withCard(summons, summonsCard, encounterDeck)
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: garden })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(summons);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(vault));
+  });
+
+  it('attaches the curse to the cellar ghoul, 2 from alice in the parlor, not to the study ghoul next to bob in the garden', () => {
+    const curse = instanceId('curse');
+    const cellarGhoul = instanceId('cellar_ghoul');
+    const studyGhoul = instanceId('study_ghoul');
+    /** "Attach to the ghoul farthest from all investigators." */
+    const curseCard = blankTreachery('curse', {
+      abilities: [whenRevealed(attachTo(enemyFarthestFromAllInvestigators({ name: 'Ghoul' })))],
+    });
+    const table = PlayTable.start(
+      house()
+        .withCard(curse, curseCard, encounterDeck)
+        .withCard(cellarGhoul, blankEnemy('cellar_ghoul', { name: 'Ghoul' }), atLocation(cellar))
+        .withCard(studyGhoul, blankEnemy('study_ghoul', { name: 'Ghoul' }), atLocation(study))
+        .withInvestigator(alice, { locationId: parlor })
+        .withInvestigator(bob, { locationId: garden })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(curse);
+
+    expect(table.state.cards[curse]?.zone).toEqual(attachedTo(cellarGhoul));
   });
 });
 

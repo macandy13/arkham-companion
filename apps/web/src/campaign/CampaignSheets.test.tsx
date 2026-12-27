@@ -39,6 +39,37 @@ describe('CampaignSheets', () => {
     expect(screen.getByRole('img', { name: 'tallyTest.yigsFury: 3' })).toBeTruthy();
   });
 
+  it.each([
+    { action: 'raises Yig’s Fury to 4', button: 'Raise tallyTest.yigsFury by 1', count: 4 },
+    { action: 'lowers Yig’s Fury to 2', button: 'Lower tallyTest.yigsFury by 1', count: 2 },
+  ])('$action from 3 in the − / + bubble its marks open', ({ button, count }) => {
+    const [anyCampaign] = campaignCatalog;
+    if (!anyCampaign) throw new Error('No campaign to lay the sheet out in');
+    const onWrite = vi.fn<(key: string, value: StoryValue) => Promise<void>>(() =>
+      Promise.resolve(),
+    );
+    render(
+      <CampaignSheets
+        log={{ ...campaign.createEmptyLog(), story: { yigsFury: { kind: 'count', value: 3 } } }}
+        entry={{
+          ...anyCampaign,
+          storyKey: 'tallyTest',
+          definition: {
+            ...anyCampaign.definition,
+            log: { notes: [], sheets: [{ kind: 'tally', record: 'yigsFury' }] },
+          },
+        }}
+        onWrite={onWrite}
+      />,
+    );
+
+    // `tallyTest` has no texts, so the sheet's name falls back to the i18n key itself.
+    fireEvent.click(screen.getByRole('button', { name: 'tallyTest.yigsFury: 3, change' }));
+    fireEvent.click(screen.getByRole('button', { name: button }));
+
+    expect(onWrite).toHaveBeenCalledWith('yigsFury', { kind: 'count', value: count });
+  });
+
   describe('hand-written notes on a log with the line "We found the key" and the tally "Doubt" at 2', () => {
     const log: CampaignLog = {
       ...campaign.createEmptyLog(),
