@@ -271,6 +271,7 @@ export {
   tokensOn,
   counterOf,
   vengeancePoints,
+  enemyValueOf,
   changeCounter,
   ifThereAre,
   thereAre,

@@ -2014,6 +2014,15 @@ export function vengeancePoints(): Quantity {
   return { kind: 'vengeance' };
 }
 
+/**
+ * The fight or evade of the enemy `of` names, modifiers included, for a test's difficulty: "test
+ * [willpower] (X), where X is that enemy's fight value" is a test of 0 with
+ * `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` (Shadowed).
+ */
+export function enemyValueOf(of: RelativeCard, value: 'fight' | 'evade'): Quantity {
+  return { kind: 'enemyValue', value, of };
+}
+
 /** The count of the scenario card's counter `name`, for `ifValue` and a modifier's X. */
 export function counterOf(name: CounterName): Quantity {
   return { kind: 'counter', name };

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   direct,
+  enemyValueOf,
+  plusDifficultyPer,
+  tokensOn,
   eachInZone,
   encounterDeck,
   encounterDiscard,
@@ -4055,6 +4058,44 @@ describe('a location chosen once for several effects (onChosen)', () => {
     ]);
     expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
       1, 0,
+    ]);
+  });
+
+  it('reads the state each effect before it left: the test counts the doom just placed, 2 + 1', () => {
+    const cultist = instanceId('cultist');
+    /** "+1 fight for each doom on it." */
+    const doomFedCultist = blankEnemy('doom_fed_cultist', {
+      fight: 2,
+      modifiers: [{ value: 'fight', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } }],
+    });
+    /** "Place 1 doom on the nearest enemy and test [willpower] (X), where X is its fight." */
+    const shadowCard = blankTreachery('shadow', {
+      abilities: [
+        whenRevealed(
+          onChosen(
+            nearestEnemy(),
+            placeDoomOn(thatCard(), 1),
+            skillTest('willpower', 0, {
+              difficultyChanges: [plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))],
+            }),
+          ),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(cultist, doomFedCultist, atLocation(hall))
+        .withCard(instanceId('shadow'), shadowCard, encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('shadow'));
+
+    expect(table.state.cards[cultist]?.tokens.doom).toBe(1);
+    expect(table.state.pending).toMatchObject([
+      { skillTest: { skill: 'willpower', difficulty: 3 } },
     ]);
   });
 
