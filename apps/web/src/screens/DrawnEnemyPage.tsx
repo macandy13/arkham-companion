@@ -16,11 +16,12 @@ import { usePlay } from './PlayContext';
 export function DrawnEnemyPage({ board, decision }: { board: BoardView; decision: DecisionView }) {
   const { t } = useTranslation();
   const { actions, busy } = usePlay();
+  const { card } = decision;
   const [spawn] = decision.options;
   return (
     <>
-      {board.resolving && (
-        <ResolvingCard board={board} card={board.resolving} decider={decision.for} />
+      {card && (
+        <ResolvingCard board={board} card={board.resolvingCard(card.id)} decider={decision.for} />
       )}
       {decision.drawerChoices && (
         <footer>

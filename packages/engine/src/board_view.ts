@@ -1401,7 +1401,15 @@ export class BoardView {
   /** The encounter card being resolved, if a revelation waits for the players (`ResolvingCardView`). */
   get resolving(): ResolvingCardView | undefined {
     const [id] = cardsInZone(this.state, resolvingZone);
-    if (id === undefined) return undefined;
+    return id === undefined ? undefined : this.resolvingCard(id);
+  }
+
+  /**
+   * The encounter card `id` in the `resolving` zone (`ResolvingCardView`), which need not be the
+   * first there: a drawn enemy's page (`drawnEnemyDecision`) shows the enemy, not the treachery
+   * whose revelation drew it.
+   */
+  resolvingCard(id: InstanceId): ResolvingCardView {
     const card = requireCard(this.state.cards, id);
     const printed = cardStats(this.ctx.cards, card.code).keywords ?? [];
     const surged = card.gainedSurge && !printed.some(({ name }) => name === 'surge');

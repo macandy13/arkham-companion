@@ -43,6 +43,7 @@ import {
   threatAreaOf,
   trait,
   whenRevealed,
+  searchAndDraw,
   you,
   type Command,
   type Event,
@@ -1974,6 +1975,44 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
       const after = stateAfter(context, drawn, bobTakesOver('foe_card'), spawnFoe);
 
       expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+    });
+
+    it('draws the next card for bob once the surge foe he took over spawns engaged with him', () => {
+      const { context, drawn } = foeDrawnByAlice(surgeFoe);
+
+      const { state: after, events } = runFrom(context, drawn, [
+        bobTakesOver('foe_card'),
+        spawnFoe,
+      ]);
+
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(bob));
+      expect(events).toContainEqual(
+        expect.objectContaining({
+          type: 'EncounterCardDrawn',
+          cardId: 'next_card',
+          investigatorId: bob,
+        }),
+      );
+    });
+
+    it('keeps the chanting card resolving while the foe its revelation drew waits, then discards it once the foe spawns', () => {
+      const chanting = blankTreachery('chanting', {
+        abilities: [whenRevealed(searchAndDraw({ typeCode: 'enemy' }))],
+      });
+      const { context, state } = aliceInHall
+        .withDrawnEnemiesShown()
+        .withCard(instanceId('chanting_card'), chanting, encounterDeck)
+        .withCard(instanceId('foe_card'), foeCard, encounterDeck)
+        .withCard(instanceId('bottom_card'), plainTreachery, encounterDeck)
+        .start();
+
+      const waiting = stateAfter(context, state, draw, resolveRevelation('chanting_card'));
+      const after = stateAfter(context, waiting, spawnFoe);
+
+      expect(waiting.pending.map(({ id }) => id)).toEqual(['drawnEnemy:foe_card']);
+      expect(idsIn(waiting, { kind: 'resolving' })).toEqual(['chanting_card', 'foe_card']);
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+      expect(idsIn(after, encounterDiscard)).toEqual(['chanting_card']);
     });
 
     it('spawns the foe at once at a table that does not see drawn enemies first', () => {
