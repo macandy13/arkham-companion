@@ -459,16 +459,6 @@ describe('The Forgotten Age shared treacheries', () => {
       );
     });
 
-    it('lets bob move to the clearing', () => {
-      const table = failedByTwo();
-      table.endTurn(alice);
-      table.startTurn(bob);
-
-      table.moveTo(bob, clearing);
-
-      expect(table.board.locationOf(bob)).toBe(clearing);
-    });
-
     it('is discarded as alice ends her turn', () => {
       const table = failedByTwo();
 

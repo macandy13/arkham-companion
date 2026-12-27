@@ -16,6 +16,9 @@ import {
   newGame,
   parleyAction,
   resignAction,
+  removeLocation,
+  explore,
+  explorationDeck,
   PlayTable,
   setAside,
   type Zone,
@@ -342,6 +345,41 @@ describe('a treachery whose investigator cannot move (Lost in the Wilds)', () =>
         ...command,
       }),
     ).toEqual({ code: 'restrictedFor', cannot: 'move', what: 'self', investigatorId: alice });
+  });
+
+  it('moves alice to the parlor anyway when a card removes the hall', () => {
+    const { context, state } = lostOnAlice.start();
+
+    const moved = stateAfter(context, state, removeLocation({ location: hall, moveTo: parlor }));
+
+    expect(investigatorOf(moved, alice).locationId).toBe(parlor);
+  });
+
+  it('places alice, who has no location yet, on the map', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice)
+      .withCard(instanceId('lost'), lostCard, threatAreaOf(alice))
+      .start();
+
+    const placed = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: hall,
+    });
+
+    expect(investigatorOf(placed, alice).locationId).toBe(hall);
+  });
+
+  it('rejects alice exploring by a card effect', () => {
+    const { context, state } = lostOnAlice.withScenarioDecks([explorationDeck]).start();
+
+    expect(rejectionFrom(context, state, explore(alice, explorationDeck))).toEqual({
+      code: 'restrictedFor',
+      cannot: 'explore',
+      what: 'self',
+      investigatorId: alice,
+    });
   });
 
   it('lets bob move to the parlor', () => {
