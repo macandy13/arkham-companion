@@ -696,6 +696,180 @@ describe('Threads of Fate act 1 reverse sides', () => {
   );
 });
 
+/**
+ * The first of the games `started` with `choices` and seeds 1 to 8 whose act decks hold each of
+ * `acts`: the act 2s are picked at random, so the seed decides which version a deck holds.
+ */
+function startedWithActs(
+  acts: readonly CardCode[],
+  choices: Omit<Parameters<typeof started>[0], 'seed'> = {},
+): GameState {
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const game = started({ ...choices, seed });
+    const inDecks = ([undefined, 2, 3] as const).flatMap((number) =>
+      codesIn(game, { kind: 'actDeck', ...(number && { number }) }),
+    );
+    if (acts.every((act) => inDecks.includes(act))) return game;
+  }
+  throw new Error(`no seed from 1 to 8 builds act decks with ${acts.join(', ')}`);
+}
+
+/** Advances act deck `number` (1, the first, when left out) `times` times. */
+function advanceActs(game: GameState, times: number, number?: 2 | 3): GameState {
+  const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
+  return stateAfter(ctx, game, ...Array.from({ length: times }, () => advance));
+}
+
+describe('Threads of Fate act 2 reverse sides', () => {
+  /** An act 2 of act deck `deck` (the first when left out), and what its back attaches where. */
+  type AttachingAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2 | 3;
+    asset: CardCode;
+    location: CardCode;
+  };
+  it.each<AttachingAct>([
+    {
+      act: 'At the Exhibit (Town Hall)',
+      code: codes.atTheExhibitTownHall,
+      choices: { records: relicWithAlejandro },
+      asset: codes.relicOfAges,
+      location: codes.townHall,
+    },
+    {
+      act: "Harlan's Curse (safekeeping)",
+      code: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      asset: codes.relicOfAges,
+      location: codes.curiositieShoppe,
+    },
+    {
+      act: 'At the Station (Train Tracks)',
+      code: codes.atTheStationTrainTracks,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      asset: codes.alejandroVela,
+      location: codes.trainTracks,
+    },
+    {
+      act: 'Friends in High Places (Town Hall)',
+      code: codes.friendsInHighPlacesTownHall,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      asset: codes.alejandroVela,
+      location: codes.townHall,
+    },
+  ])(
+    'attaches its story asset to its location in play as $act advances',
+    ({ code, choices, deck, asset, location }) => {
+      const game = advanceActs(startedWithActs([code], choices), 1, deck);
+
+      const advanced = advanceActs(game, 1, deck);
+
+      const host = instanceId(`${location}#1`);
+      expect(advanced.cards[host]?.zone).toEqual({ kind: 'location', mapId: THREADS_OF_FATE_MAP });
+      expect(advanced.cards[instanceId(`${asset}#1`)]?.zone).toEqual({
+        kind: 'attachedTo',
+        hostId: host,
+      });
+    },
+  );
+
+  it.each<{ act: string } & Omit<AttachingAct, 'act' | 'asset'> & { cell: GridCell }>([
+    {
+      act: 'At the Exhibit (Town Hall)',
+      code: codes.atTheExhibitTownHall,
+      choices: { records: relicWithAlejandro },
+      location: codes.townHall,
+      cell: { column: 8, row: 6 },
+    },
+    {
+      act: 'At the Station (Train Tracks)',
+      code: codes.atTheStationTrainTracks,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      location: codes.trainTracks,
+      cell: { column: 2, row: 3 },
+    },
+  ])(
+    'puts its location into its free place on the map as $act advances',
+    ({ code, choices, deck, location, cell }) => {
+      const game = startedWithActs([code], choices);
+
+      const advanced = advanceActs(game, 2, deck);
+
+      const placed = instanceId(`${location}#1`);
+      expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[placed]).toEqual(cell);
+    },
+  );
+
+  it('connects Northside to the Train Tracks as At the Station puts them into play', () => {
+    const game = startedWithActs([codes.atTheStationTrainTracks], {
+      alejandro: 'scenario.threadsOfFate.setup.goToThePolice',
+    });
+
+    const advanced = advanceActs(game, 2, 2);
+
+    expect(neighbours(ctx, advanced, instanceId(`${arkham.northside}#1`))).toContain(
+      instanceId(`${codes.trainTracks}#1`),
+    );
+  });
+
+  it.each<{
+    townHall: string;
+    firstDeck: (game: GameState) => GameState;
+    decks: string;
+    clues: number;
+  }>([
+    { townHall: 'set aside', firstDeck: (game) => game, decks: 'all 3 act decks', clues: 0 },
+    {
+      townHall: 'in play from Friends in High Places',
+      firstDeck: (game) => advanceActs(game, 2, 2),
+      decks: 'all 3 act decks',
+      clues: 2,
+    },
+    {
+      townHall: 'set aside',
+      firstDeck: (game) => completeDeck(game, 3),
+      decks: '2 act decks',
+      clues: 2,
+    },
+    {
+      townHall: 'in play from Friends in High Places',
+      firstDeck: (game) => completeDeck(advanceActs(game, 2, 2), 3),
+      decks: '2 act decks',
+      clues: 4,
+    },
+  ])(
+    'places $clues clues on the Town Hall as At the Exhibit advances with it $townHall and $decks in play',
+    ({ firstDeck, clues }) => {
+      const game = firstDeck(
+        startedWithActs([codes.atTheExhibitTownHall, codes.friendsInHighPlacesTownHall], {
+          alejandro: 'scenario.threadsOfFate.setup.searchAlone',
+        }),
+      );
+
+      const advanced = advanceActs(game, 2);
+
+      expect(advanced.cards[instanceId(`${codes.townHall}#1`)]?.tokens.clue ?? 0).toBe(clues);
+    },
+  );
+
+  it('connects the Black Cave and the Town Hall as The Cave of Darkness puts it into play', () => {
+    const game = startedWithActs([codes.theCaveOfDarknessTunnels], {
+      ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+    });
+
+    const advanced = advanceActs(game, 2, 3);
+
+    expect(neighbours(ctx, advanced, instanceId(`${codes.blackCave}#1`))).toContain(
+      instanceId(`${codes.townHall}#1`),
+    );
+  });
+});
+
 /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
 function completeDeck(game: GameState, number?: 2 | 3): GameState {
   const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;

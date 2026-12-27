@@ -251,6 +251,7 @@ export {
   removeDoomFrom,
   removeDoomFromAgenda,
   placeCluesOn,
+  connectedToOneAnother,
   placeCluesOnSelf,
   placeCluesOnSelfUpTo,
   nearestEnemy,
