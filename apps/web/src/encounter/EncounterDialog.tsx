@@ -585,7 +585,7 @@ function DeckButtons({
  * (`PileCardActions`), for a revelation the engine left to the players; Spawn or Put into play
  * closes the dialog and hands the card to `onPutIntoPlay`, so the players pick on the map the
  * location where the enemy spawns or the free place where the location goes. The victory display
- * titles itself with the points it is worth, and its vengeance now while it has any, and lists the
+ * titles itself with the points it is worth, and its vengeance while it has any, and lists the
  * cleared locations that join it.
  */
 function PileDialog({
@@ -646,11 +646,11 @@ function PileDialog({
 
 /**
  * The victory display dialog's title: the victory points it is worth (`BoardView.victoryPoints`)
- * and, while it has any, the vengeance points in it now (`BoardView.vengeanceInDisplay`).
+ * and, while it has any, its vengeance points so far (`BoardView.vengeancePoints`).
  */
 function victoryTitle(board: BoardView, pile: string, t: TFunction): string {
   const victory = t('encounter.victoryTotal', { pile, count: board.victoryPoints });
-  const vengeance = board.vengeanceInDisplay;
+  const vengeance = board.vengeancePoints;
   return vengeance > 0 ? t('encounter.vengeanceTotal', { victory, count: vengeance }) : victory;
 }
 
@@ -658,9 +658,9 @@ function victoryTitle(board: BoardView, pile: string, t: TFunction): string {
  * The victory display's cleared locations that print victory or vengeance
  * (`EncounterPilesView.clearedLocations`): they stay on the map until the scenario ends and then
  * go to the display, so the victory total in the dialog's title counts them already. Each is named
- * with its points, so the players see where the totals come from. Their vengeance counts only once
- * they are there ("Vengeance X"), as the skull token reads the display now, so a second note says
- * so when one of them prints it; nothing shows while no such location is cleared.
+ * with its points, so the players see where the totals come from. Their vengeance is in the title's
+ * total too, but the skull token and Curse of Yig count it only once they are in the display, so a
+ * second note says so when one of them prints it; nothing shows while no such location is cleared.
  */
 function ClearedLocations({ locations }: { locations: readonly EncounterCardView[] }) {
   const { t } = useTranslation();

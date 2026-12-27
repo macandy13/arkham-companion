@@ -437,7 +437,8 @@ export const appTexts = {
     clearedLocations: 'Orte ohne Hinweise',
     clearedLocationsNote:
       'Sie kommen am Ende des Szenarios in die Siegpunktanzeige und zählen schon mit.',
-    clearedVengeanceNote: 'Ihre Rache zählt erst ab dann.',
+    clearedVengeanceNote:
+      'Für das Schädel-Symbol und den Fluch von Yig zählt ihre Rache erst dann.',
     pickedAtRandom: 'Zufällig gewählt.',
     pickAtRandom: {
       enemy: 'Einen der {{count}} Gegner zufällig wählen',

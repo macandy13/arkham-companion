@@ -433,7 +433,8 @@ export const appTexts = {
     clearedLocations: 'Locations without clues',
     clearedLocationsNote:
       'They go to the victory display when the scenario ends and already count.',
-    clearedVengeanceNote: 'Their vengeance counts only from then on.',
+    clearedVengeanceNote:
+      'The skull token and Curse of Yig count their vengeance only once they are there.',
     pickedAtRandom: 'Picked at random.',
     pickAtRandom: {
       enemy: 'Pick one of the {{count}} enemies at random',

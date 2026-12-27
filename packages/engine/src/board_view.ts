@@ -147,7 +147,7 @@ import {
 import { skillTestOdds, type SkillTestOdds } from './skill_test_odds';
 import { boardAsRevealed } from './revealed_board';
 import { revealRules } from './token_effects';
-import { clearedLocations, isCleared, vengeanceInDisplay, victoryPoints } from './victory';
+import { clearedLocations, isCleared, vengeancePoints, victoryPoints } from './victory';
 import { cardKeywords } from './card_keywords';
 import { assetLimits, type AssetLimits } from './assets';
 import type {
@@ -1401,12 +1401,13 @@ export class BoardView {
   }
 
   /**
-   * The vengeance points of the cards in the victory display now (`vengeanceInDisplay`), as the
-   * skull token and Curse of Yig count them during play. Unlike `victoryPoints`, the cleared
-   * locations are left out: their vengeance counts only once they are there, as the scenario ends.
+   * The vengeance points the players have gathered so far (`vengeancePoints`): the cards in the
+   * victory display and the cleared locations that print vengeance, which join it as the scenario
+   * ends, as `victoryPoints` counts victory. It is what the resolution adds to Yig's Fury; the
+   * skull token and Curse of Yig count only the display itself during play (`vengeanceInDisplay`).
    */
-  get vengeanceInDisplay(): number {
-    return vengeanceInDisplay(this.ctx, this.state);
+  get vengeancePoints(): number {
+    return vengeancePoints(this.ctx, this.state);
   }
 
   /** The encounter card being resolved, if a revelation waits for the players (`ResolvingCardView`). */

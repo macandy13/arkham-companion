@@ -1735,8 +1735,8 @@ describe('victoryPoints', () => {
   });
 });
 
-describe('vengeanceInDisplay', () => {
-  it('counts the vengeance of the victory display now, not that of a cleared ruin still in play', () => {
+describe('vengeancePoints', () => {
+  it('counts the vengeance of the victory display and of a cleared ruin still in play', () => {
     const { context, state } = newGame()
       .withLocation(instanceId('cleared_ruins'), blankLocation('cleared_ruins', { vengeance: 1 }), {
         revealed: true,
@@ -1750,7 +1750,7 @@ describe('vengeanceInDisplay', () => {
       })
       .start();
 
-    expect(boardView(context, state).vengeanceInDisplay).toBe(3);
+    expect(boardView(context, state).vengeancePoints).toBe(4);
   });
 });
 

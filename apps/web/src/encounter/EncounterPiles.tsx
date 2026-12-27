@@ -179,8 +179,8 @@ export function ScenarioDeckPile({ deck, ...props }: PileProps & { deck: Scenari
 /**
  * One of the header's piles fanned (`PileFan`): the encounter discard pile at the deck's corner,
  * the set-aside cards at the scenario card's, the cards beneath the act at the act's, or the victory display in its own slot with the
- * victory points earned so far (`BoardView.victoryPoints`) on its disc and its vengeance now
- * (`BoardView.vengeanceInDisplay`) on a second one. A tap opens the encounter dialog on it.
+ * victory points earned so far (`BoardView.victoryPoints`) on its disc and its vengeance so far
+ * (`BoardView.vengeancePoints`) on a second one. A tap opens the encounter dialog on it.
  */
 export function HeaderPile({ pile, ...props }: PileProps & { pile: HeaderPileKind }) {
   const { t } = useTranslation();
@@ -188,7 +188,7 @@ export function HeaderPile({ pile, ...props }: PileProps & { pile: HeaderPileKin
   const { board } = props;
   const cards = board.encounter[pile];
   const value = pile === 'victoryDisplay' ? board.victoryPoints : cards.length;
-  const vengeance = pile === 'victoryDisplay' ? board.vengeanceInDisplay : 0;
+  const vengeance = pile === 'victoryDisplay' ? board.vengeancePoints : 0;
   const label = pileLabel(pile, cards, value, vengeance, t);
   return (
     <>

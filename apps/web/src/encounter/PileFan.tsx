@@ -28,7 +28,7 @@ export function PileFan({
   pile: HeaderPileKind | 'secondDiscard';
   cards: readonly EncounterCardView[];
   value: number;
-  /** The victory display's vengeance points now (`BoardView.vengeanceInDisplay`); 0 shows none. */
+  /** The victory display's vengeance points so far (`BoardView.vengeancePoints`); 0 shows none. */
   vengeance?: number;
   label: string;
   onOpen: () => void;
@@ -39,7 +39,7 @@ export function PileFan({
       type="button"
       aria-label={label}
       data-pile={pile}
-      disabled={cards.length === 0 && value === 0}
+      disabled={cards.length === 0 && value === 0 && vengeance === 0}
       onClick={onOpen}
     >
       {fanned.length > 0 && (

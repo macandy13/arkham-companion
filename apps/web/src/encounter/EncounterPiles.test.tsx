@@ -891,7 +891,7 @@ describe('HeaderPile', () => {
     expect(pile.querySelector<HTMLDataElement>('data[data-part="vengeance"]')?.value).toBe('3');
   });
 
-  it('opens the victory display on its 1 vengeance point and lists the cleared ruin’s vengeance for the end', () => {
+  it('opens the victory display on its 2 vengeance points, the cleared ruin’s included and listed', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
@@ -910,17 +910,46 @@ describe('HeaderPile', () => {
     );
 
     fireEvent.click(
+      screen.getByRole('button', { name: 'Victory display, 0 victory points, 2 vengeance points' }),
+    );
+
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Victory display: 0 victory points, 2 vengeance points' }),
+    );
+    const cleared = within(dialog.getByRole('region', { name: 'Locations without clues' }));
+    expect(
+      cleared.getByText(
+        'The skull token and Curse of Yig count their vengeance only once they are there.',
+      ),
+    ).toBeTruthy();
+    const ruins = cleared.getByRole('listitem');
+    expect(ruins.textContent).toMatch(/^Overgrown Ruins/);
+    expect(ruins.querySelector('data')?.value).toBe('1');
+  });
+
+  it('opens the victory display while only a cleared ruin gives it vengeance', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withLocation(instanceId('ruins'), blankLocation('Throne Room', { vengeance: 1 }), {
+          revealed: true,
+          clues: 0,
+        }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="victoryDisplay" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    fireEvent.click(
       screen.getByRole('button', { name: 'Victory display, 0 victory points, 1 vengeance point' }),
     );
 
     const dialog = within(
       screen.getByRole('dialog', { name: 'Victory display: 0 victory points, 1 vengeance point' }),
     );
-    const cleared = within(dialog.getByRole('region', { name: 'Locations without clues' }));
-    expect(cleared.getByText('Their vengeance counts only from then on.')).toBeTruthy();
-    const ruins = cleared.getByRole('listitem');
-    expect(ruins.textContent).toMatch(/^Overgrown Ruins/);
-    expect(ruins.querySelector('data')?.value).toBe('1');
+    expect(dialog.getByRole('region', { name: 'Locations without clues' })).toBeTruthy();
   });
 
   it('shows the card tapped in the victory display with its vengeance points', () => {
