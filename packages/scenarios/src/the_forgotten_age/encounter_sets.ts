@@ -7,6 +7,10 @@ import {
   nextToDeck,
   afterYouExploreSuccessfully,
   ifValue,
+  eachInPlay,
+  enemyValueOf,
+  gainSurge,
+  ifThereAre,
   forEachInvestigator,
   type AbilityEffect,
   attachTo,
@@ -49,6 +53,8 @@ import {
   forEachPoint,
   loseActions,
   takeHorror,
+  vengeancePoints,
+  nearestEnemy,
   onChosen,
   thatCard,
 } from '@arkham/engine';
@@ -85,6 +91,7 @@ export const FORGOTTEN_AGE_CODES = {
   overgrownRuins: cardCode('04075'),
   overgrowth: cardCode('04076'),
   voiceOfTheJungle: cardCode('04077'),
+  shadowed: cardCode('04096'),
   snakescourge: cardCode('04099'),
   pitViper: cardCode('04078'),
   snakeBite: cardCode('04080'),
@@ -122,6 +129,9 @@ export const FORGOTTEN_AGE_DECISIONS = {
 
 const choiceKey = 'scenario.theForgottenAge';
 
+/** Every [[Cultist]] enemy in play, for Shadowed's "If there are no [[Cultist]] enemies in play". */
+const cultistEnemies = eachInPlay({ typeCode: 'enemy', trait: trait('Cultist') });
+
 /**
  * Arrows from the Trees' "Take 1 damage, plus 1 additional damage for each [[Ally]] asset you
  * control": assets are player cards the app doesn't hold, so the investigator the window names
@@ -153,10 +163,9 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * A Tear in Time, whose choices the drawer makes, Final Mistake's test, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
  * keeps everyone at its location from exploring until a combat or intellect (4) test discards it,
  * and Lost in the Wilds, whose failed test costs 1 horror per point and keeps its drawer from
- * moving or exploring until the end of their turn; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
+ * moving or exploring until the end of their turn, Shadowed's doom and test on the nearest Cultist, and the Brotherhood Cultist's +1 fight and evade per doom; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
  * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
- * the Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are
- * played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
+ * the doom the Brotherhood Cultist gains as it is attacked are played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -403,11 +412,24 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.agentsOfYig,
     traits: ['Curse'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea())],
+    // "You get -1 [combat], -1 health, and gain the [[Serpent]] trait." Investigators carry no
+    // traits in the engine and no encounter card reads a Serpent investigator, so the trait is left
+    // to the players.
+    modifiers: [
+      { value: 'combat', of: 'threatArea', by: -1 },
+      { value: 'health', of: 'threatArea', by: -1 },
+    ],
+    actions: [
+      {
+        effects: [
+          skillTest('willpower', 2, {
+            difficultyChanges: [plusDifficultyPer(vengeancePoints())],
+            onPass: [discardSelf()],
+          }),
+        ],
+      },
+    ],
   }),
   build.enemy({
     code: '04086',
@@ -667,21 +689,34 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 2,
     keywords: [{ name: 'hunter' }],
+    modifiers: [
+      { value: 'fight', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+      { value: 'evade', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+    ],
   }),
   build.treachery({
-    code: '04096',
+    code: codes.shadowed,
     name: 'Shadowed',
     set: sets.pnakoticBrotherhood,
     traits: ['Scheme'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower' }],
-    revelationWounds: [
-      { damage: 0, horror: 1 },
-      { damage: 0, horror: 2 },
+    abilities: [
+      ifThereAre(cultistEnemies, { max: 0 }, whenRevealed(takeHorror(1), gainSurge())),
+      ifThereAre(
+        cultistEnemies,
+        { min: 1 },
+        whenRevealed(
+          onChosen(
+            nearestEnemy({ trait: trait('Cultist') }),
+            placeDoomOn(thatCard(), 1),
+            skillTest('willpower', 0, {
+              difficultyChanges: [plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))],
+              onFail: [takeHorror(2)],
+            }),
+          ),
+        ),
+      ),
     ],
-    revelationDoom: [],
   }),
   build.treachery({
     code: '04097',
