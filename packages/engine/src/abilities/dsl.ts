@@ -89,6 +89,7 @@ import type {
   StatRange,
   Templated,
   TokenX,
+  LeftCondition,
 } from './types';
 
 /**
@@ -378,6 +379,24 @@ export function whenEachInvestigatorIsAt(
     { ...whenAnInvestigatorEnters(location, ...effects), condition },
     { window: { on: 'eliminated' }, condition, effects },
   ];
+}
+
+/**
+ * "Objective – If each undefeated investigator has resigned, advance": `effects` resolve as the
+ * last investigator still in leaves, once at least one of them resigned (the others were
+ * defeated). The scenario then goes on to what the objective does, its act advancing with its
+ * back's resolution, instead of ending with no resolution as nobody is left
+ * (`investigatorLeavesEvents`). Written `whenEachUndefeatedInvestigatorResigned(advanceAct())`.
+ */
+export function whenEachUndefeatedInvestigatorResigned(...effects: AbilityEffect[]): Ability {
+  return {
+    window: { on: 'eliminated' },
+    condition: {
+      kind: 'allOf',
+      conditions: [thereAre(eachInvestigator(), { max: 0 }), left('resigned')],
+    },
+    effects,
+  };
 }
 
 /**
@@ -1944,6 +1963,17 @@ export function duringAgenda(agendas: readonly CardCode[], ability: Ability): Ab
  */
 export function ifCondition(condition: AbilityCondition, ability: Ability): Ability {
   return { ...ability, condition };
+}
+
+/**
+ * "An investigator resigned" or "was defeated": at least one, or with `each` all of them, left the
+ * game that way (`LeftCondition`), written `left('defeated')`.
+ */
+export function left(
+  status: LeftCondition['status'],
+  { each }: { each?: true } = {},
+): AbilityCondition {
+  return { kind: 'left', status, ...(each ? { each } : {}) };
 }
 
 /** "Not …": holds while `condition` does not. */

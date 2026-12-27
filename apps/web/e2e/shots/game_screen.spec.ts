@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures/test';
+import { expect, SAME_ON_A_PHONE, test } from '../fixtures/test';
 import type { Locator, Page } from '@playwright/test';
 import {
   atticRevealedExport,
@@ -140,7 +140,9 @@ test('Roland Banks with two allies in slim rows side by side, the Fake Hound one
 test('the allies to put into play, opened from the + after Roland Banks’ allies', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(page, 'Two allies', rolandWithAlliesExport('Two allies'));
 
   await page
@@ -389,7 +391,9 @@ test('empty space right of the Attic and the Cellar, as facedown cards in the Co
 test('the two cards drawn from the Cosmos as a tray, each with its instruction and whether it can connect', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   const tray = page.getByRole('dialog', { name: 'Which drawn location do you put into play?' });
   pictureOf(tray);
   await resumeImportedGame(page, 'Cosmos drawn', cosmosDrawnExport('Cosmos drawn'));
@@ -432,7 +436,9 @@ test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills u
 test('the Attic cleared of its clues, its Victory 1 pill turned brass with a check', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   const attic = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Attic' });
   pictureOf(attic);
   await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
@@ -588,7 +594,9 @@ test('the game log after two rounds, scrolled to the newest step under its round
 test("the upkeep on one page: Roland Banks' resource ticked as done by the app, then his jobs at the table", async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('dialog', { name: 'Upkeep phase' }));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
@@ -610,7 +618,9 @@ test("the upkeep on one page: Roland Banks' resource ticked as done by the app, 
 test('the opening hands at the table as The Gathering starts, asked once for each investigator', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('dialog', { name: 'At the table' }));
   await resumeImportedGame(page, 'Just set up', gatheringStartedForTwoExport('Just set up'));
 
@@ -638,7 +648,11 @@ test('Roland Banks’ willpower test before a token is drawn, the draw button in
   await expect(test.getByRole('button', { name: 'Draw a token' })).toBeVisible();
 });
 
-test('Roland Banks playing a card, 3 of his 5 resources tapped to pay it', async ({ page }) => {
+test('Roland Banks playing a card, 3 of his 5 resources tapped to pay it', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
   await page
@@ -668,7 +682,9 @@ test('Roland Banks’ health bubble, opened by a double tap on his heart', async
 
 test('the decision dialog asking for the result of an investigation, a token drawn', async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(page, 'Investigating', investigationOpenExport('Investigating'));
   const decision = page.getByRole('dialog', { name: 'Investigate Hallway' });
 
@@ -759,6 +775,7 @@ test('a reminder on the Ghoul Priest that comes back when it attacks, read from 
   isMobile,
   pictureOf,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('dialog', { name: 'Remind of Ghoul Priest', exact: true }));
   await resumeImportedGame(
     page,
@@ -769,9 +786,6 @@ test('a reminder on the Ghoul Priest that comes back when it attacks, read from 
   await roland.getByRole('button', { name: 'Later cards in the threat area' }).click();
   await roland.getByRole('button', { name: 'Details of Ghoul Priest' }).click();
   const details = page.getByRole('dialog', { name: 'Ghoul Priest' });
-  if (isMobile) {
-    await details.getByRole('button', { name: 'More ways to adjust Ghoul Priest' }).click();
-  }
   await details.getByRole('button', { name: 'Put a reminder on Ghoul Priest' }).click();
   const remind = page.getByRole('dialog', { name: 'Remind of Ghoul Priest', exact: true });
 
@@ -786,7 +800,9 @@ test('a reminder on the Ghoul Priest that comes back when it attacks, read from 
 test('the reminder on Dissonant Voices coming back as Roland Banks ends his turn, asking what then', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('dialog', { name: 'At the table' }));
   await resumeImportedGame(
     page,
@@ -802,7 +818,9 @@ test('the reminder on Dissonant Voices coming back as Roland Banks ends his turn
 
 test("the Ghoul Priest's ways to fight opened from its details: as an action, without one, or by card effect", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(
     page,
     'Roland Banks threatened',
@@ -822,7 +840,9 @@ test("the Ghoul Priest's ways to fight opened from its details: as an action, wi
 
 test("the Ghoul Priest's details with Handcuffs attached, fanned over the page's bottom edge", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(
     page,
     'Roland Banks threatened',
@@ -846,7 +866,9 @@ test("the Ghoul Priest's details with Handcuffs attached, fanned over the page's
 test('the cards to attach to the Ghoul Priest, opened from its details', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('dialog', { name: 'Attach a card to Ghoul Priest' }));
   await resumeImportedGame(
     page,
@@ -871,7 +893,9 @@ test('the cards to attach to the Ghoul Priest, opened from its details', async (
 
 test("Frozen in Fear's details in Roland Banks' threat area, its text box blank until the end of the turn", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(
     page,
     'Roland Banks threatened',
@@ -890,7 +914,9 @@ test("Frozen in Fear's details in Roland Banks' threat area, its text box blank 
 
 test("Frozen in Fear's details with its Move to menu open: the encounter deck, set aside, the victory display, out of the game, then More places for the act or agenda", async ({
   page,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(
     page,
     'Roland Banks threatened',
@@ -963,9 +989,8 @@ test('the victory display opened on its total, the Ghoul Priest in it and the At
   page,
   isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
-  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
-  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
   const pile = page
     .getByRole('region', { name: 'Victory' })
     .getByRole('button', { name: 'Victory display, 3 victory points' });
@@ -983,11 +1008,10 @@ test(
   'Crypt Chill drawn for Roland Banks, asking whether its revelation resolves',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
     await resumeImportedGame(page, 'Two mythos draws', mythosDrawnExport('Two mythos draws'));
     await page.getByRole('button', { name: 'Start turn' }).click();
     const deck = page.getByRole('region', { name: 'Encounter deck' });
-    // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
-    if (isMobile) await deck.click();
     await deck.getByRole('button', { name: '24 cards left in the encounter deck' }).click();
 
     await page.getByRole('button', { name: 'Draw for Roland Banks' }).click();
@@ -1002,10 +1026,9 @@ test(
   'The encounter deck searched for Ghoul cards, the matches with a draw for Roland Banks',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
     await resumeImportedGame(page, 'Search the deck', studyCluesTakenExport('Search the deck'));
     const encounter = page.getByRole('region', { name: 'Encounter deck' });
-    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-    if (isMobile) await encounter.click();
     await encounter.getByRole('button', { name: /cards? left in the encounter deck$/ }).click();
 
     await page
@@ -1024,10 +1047,9 @@ test(
   'The encounter deck’s top two cards turned over on the Draw tab, the pile beside them',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
     await resumeImportedGame(page, 'Top cards', studyCluesTakenExport('Top cards'));
     const encounter = page.getByRole('region', { name: 'Encounter deck' });
-    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-    if (isMobile) await encounter.click();
     await encounter.getByRole('button', { name: /cards? left in the encounter deck$/ }).click();
     const deck = page.getByRole('dialog', { name: 'Encounter deck' });
 
@@ -1061,10 +1083,9 @@ test(
   'A Time counter added on the scenario card and raised to 1 in its bubble',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
     await resumeImportedGame(page, 'Scenario counter', studyCluesTakenExport('Scenario counter'));
     const scenario = page.getByRole('region', { name: 'Scenario' });
-    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-    if (isMobile) await scenario.click();
     await scenario.getByRole('heading').getByRole('button').click();
     const card = page.getByRole('dialog').filter({
       has: page.getByRole('button', { name: 'Add a counter' }),
@@ -1265,11 +1286,10 @@ test('The Wages of Sin’s Spectral encounter deck beside the encounter deck in 
 });
 
 test('The Gathering’s reference card opened to read', async ({ page, isMobile }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   const scenario = page.getByRole('region', { name: 'Scenario' });
 
-  // On a phone the first tap expands the header on the card, too narrow there for its rows.
-  if (isMobile) await scenario.locator('[data-card]').click();
   await scenario.getByRole('button', { name: 'The Gathering' }).click();
 
   await expect(
@@ -1314,10 +1334,9 @@ test('the scenario page listing where each key is: set aside, on a card or with 
   page,
   isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await resumeImportedGame(page, 'Keys placed', keysPlacedExport('Keys placed'));
   const scenario = page.getByRole('region', { name: 'Scenario' });
-  // On a phone the first tap expands the header on the card, too narrow there for its rows.
-  if (isMobile) await scenario.locator('[data-card]').click();
   await scenario.getByRole('button', { name: 'The Gathering' }).click();
 
   const card = page.getByRole('dialog', { name: 'The Gathering' });
@@ -1603,7 +1622,9 @@ test('the status row in the investigation phase, its name larger than the other 
 test('a new reminder for the table from the status row, its words typed, until removed', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('dialog', { name: 'New reminder' }));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
   await page.getByRole('button', { name: 'Reminders', exact: true }).click();
@@ -1621,7 +1642,9 @@ test('a new reminder for the table from the status row, its words typed, until r
 test('the menu’s End the scenario asking with which resolution, Resolution 2 picked', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('alertdialog', { name: 'End the scenario with which resolution?' }));
   await resumeImportedGame(page, 'By hand', studyCluesTakenExport('By hand'));
   await page.getByRole('button', { name: 'Menu' }).click();

@@ -1,3 +1,4 @@
+import { abilitySteps, windowsOpenedBy } from './abilities';
 import { keysControlledBy, setAsideKey, type KeyPlace } from './keys';
 import type { EngineContext } from './cards';
 import { arrivalEngagements } from './engagement';
@@ -42,7 +43,9 @@ const NEW_LEAD_DECISION = decisionId('newLeadInvestigator');
  *    the game and the tokens sealed on those cards go back into the chaos bag.
  * 3. The enemies left unengaged engage another investigator at that location,
  *    as any ready unengaged enemy does (Rules Reference, "Enemy Engagement").
- * 4. If nobody is left, the scenario ends without a resolution.
+ * 4. If nobody is left, the scenario ends without a resolution, unless the current act or agenda
+ *    has an objective that this departure meets ("If each undefeated investigator has resigned,
+ *    advance"): the game then goes on to the objective, whose act ends it as it advances.
  * 5. If they were the lead investigator, the group picks a new one: not here
  *    but in a `newLeadInvestigator` step (`newLeadInvestigatorEvents`) that `triggeredSteps`
  *    queues after the departure, so an effect on several investigators
@@ -79,8 +82,24 @@ export function investigatorLeavesEvents(
       : arrivalEngagements(ctx, cleared, investigator.locationId);
   const after = replay(engagements, cleared);
   const nobodyLeft = activeInvestigators(after).length === 0;
-  if (nobodyLeft) return [...events, ...engagements, { type: 'ScenarioEnded' }];
+  if (nobodyLeft && !objectiveMetAsLastLeaves(ctx, after, left))
+    return [...events, ...engagements, { type: 'ScenarioEnded' }];
   return [...events, ...engagements, ...reaskedNewLead(after)];
+}
+
+/**
+ * Whether an objective of the current act or agenda fires as `left`, the last investigator still
+ * in, leaves (`whenEachUndefeatedInvestigatorResigned`). Its window is the one `triggeredSteps`
+ * opens for the departure, so the objective that keeps the game going is the one that then runs.
+ */
+function objectiveMetAsLastLeaves(
+  ctx: EngineContext,
+  after: GameState,
+  left: InvestigatorDefeated | InvestigatorResigned,
+): boolean {
+  return windowsOpenedBy(ctx, after, left, [left]).some(
+    (opened) => abilitySteps(ctx, after, opened).length > 0,
+  );
 }
 
 /**
