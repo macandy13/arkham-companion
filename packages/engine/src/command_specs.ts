@@ -29,7 +29,7 @@ import {
   pickedOutcome,
 } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
-import { handleRecordCampaignStory } from './handle_story';
+import { handleRecordCampaignStory, handleWriteNote } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
 import type { Event } from './events';
 import { handleAttachPlayerCard } from './player_cards';
@@ -365,6 +365,12 @@ const COMMAND_SPECS: CommandSpecs = {
   RecordCampaignStory: {
     byHand: true,
     handle: (_ctx, state, command) => handleRecordCampaignStory(state, command),
+  },
+  WriteNote: {
+    handle: (_ctx, _state, command) => handleWriteNote(command),
+    // A note records what the players see, often a question on screen or the end of the game.
+    allowedWhilePending: true,
+    allowedAfterEnd: true,
   },
   RemoveScenarioCounter: {
     byHand: true,
