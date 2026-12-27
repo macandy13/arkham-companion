@@ -383,7 +383,7 @@ describe('Entryway', () => {
     return table;
   };
 
-  it('discards only the treachery among the top 2 cards when alice has torches', () => {
+  it('discards only the treachery among the top 2 cards when alice has torches, then shuffles the exploration deck', () => {
     const table = aliceChecksForTorches();
 
     table.answerDecision(ENTRYWAY_DECISION, 'scenario.theDoomOfEztli.entryway.torches');
@@ -391,14 +391,22 @@ describe('Entryway', () => {
     expect(table.state.cards[topTrap]?.zone).toEqual(encounterDiscard);
     expect(table.state.cards[sidePassage]?.zone).toEqual(scenarioDeck(explorationDeck));
     expect(table.state.cards[thirdTrap]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
+    });
   });
 
-  it('leaves the exploration deck alone and still costs alice the action when she has none', () => {
+  it('discards nothing but still shuffles the exploration deck and costs alice the action when she has no torches', () => {
     const table = aliceChecksForTorches();
 
     table.answerDecision(ENTRYWAY_DECISION, 'scenario.theDoomOfEztli.entryway.none');
 
     expect(table.state.cards[topTrap]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
+    });
     expect(table.board.investigator(alice).actions).toBe(2);
   });
 });

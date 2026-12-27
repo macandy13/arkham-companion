@@ -114,7 +114,8 @@ const entrywayKey = 'scenario.theDoomOfEztli.entryway';
  * The Entryway's "[action]: Check your supplies. If you have torches, look at the top 2 cards of
  * the exploration deck. Discard each treachery looked at by this effect. Shuffle the exploration
  * deck." The app doesn't know who carries what into the ruins, so the torches are an answer, as
- * the rope is on Secret Passage; the action is spent either way.
+ * the rope is on Secret Passage; the action is spent and the deck shuffled either way, as the
+ * shuffle is a sentence of its own.
  */
 const checkForTorches: CardAction = {
   effects: [
@@ -124,11 +125,11 @@ const checkForTorches: CardAction = {
         label: `${entrywayKey}.torches`,
         effects: [
           discard(eachInZone(scenarioDeck(explorationDeck), { top: 2, typeCode: 'treachery' })),
-          shuffleScenarioDeck(explorationDeck),
         ],
       },
       { id: 'none', label: `${entrywayKey}.none`, effects: [] },
     ]),
+    shuffleScenarioDeck(explorationDeck),
   ],
 };
 
