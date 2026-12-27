@@ -356,7 +356,8 @@ type EachInZoneRef = {
  * is engaged with, controls or has in their threat area): "if Lita Chantler is at your location".
  * With `connectedTo`, only those at a location connecting to the one it names (`neighbours`):
  * "a connecting location"; none while it names none. With `empty`, only those at a location with
- * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `holding`, only
+ * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `investigators`,
+ * only those at a location with that many investigators. With `holding`, only
  * those holding a number of tokens in range: "the number of locations with doom on them" (The
  * Doom of Eztli). With `beneathIt`, only those with a number of cards beneath them in range: "each
  * location in play with no encounter card underneath it" (Blood on the Altar's skull).
@@ -366,6 +367,8 @@ export type EachInPlayRef = {
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
   empty?: true;
+  /** Only those at a location with a number of investigators in range ("where there is at least 1 investigator"). */
+  investigators?: StatRange;
   holding?: { token: TokenKind } & StatRange;
   beneathIt?: StatRange;
 } & CardFilter;
@@ -594,6 +597,7 @@ export type AbilityCommand =
   | AbilityByMargin
   | AbilityChoice
   | AbilityRepeat
+  | AbilityOnChosen
   | AbilityDividedWounds;
 
 /**
@@ -612,6 +616,19 @@ interface AbilityRepeat {
   type: 'Repeat';
   repeatCount: TokenX;
   commands: readonly AbilityCommand[];
+}
+
+/**
+ * "Choose a location where there is at least 1 investigator. Place 1 doom on that location. Each
+ * investigator at the chosen location takes 1 horror." (Ill Omen): one card `pick` names, chosen
+ * once, then `commands` for it, each naming it as `thatCard()` (`onChosen`). A `pick` in a single
+ * effect would ask again for every effect; this asks once. Only card data has it: each option of
+ * the choice resolves the commands in turn, after the answer.
+ */
+interface AbilityOnChosen {
+  type: 'OnChosen';
+  pick: Extract<RelativeCard, { ref: 'pick' }>;
+  commands: readonly AbilityEffect[];
 }
 
 /**
