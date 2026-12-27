@@ -434,9 +434,9 @@
  * otherwise sit on the printed abilities. The name and printed skill values stay for screen
  * readers but show only from the scan; a boosted skill's value covers only the printed number, in
  * a patch of the plate's paper that fades at its edges, so the printed skill icon beside it stays
- * visible (`--investigator-printed-value-*`). The counters stay live over the scan, on the whole
- * card where it prints health and sanity. The phone's strip has no printed counterpart and keeps
- * its drawing.
+ * visible (`--investigator-printed-value-*`), set in the book serif closest to the printed
+ * digits. The counters stay live over the scan, on the whole card where it prints health and
+ * sanity. The phone's strip has no printed counterpart and keeps its drawing.
  */
 :root[data-card-theme='pictures']
   #investigators
@@ -511,6 +511,8 @@
   > li
   > button:first-child:has(> data + data)
   > data:first-child {
+  font-family: var(--font-family-label);
+  font-weight: normal;
   translate: calc(
       (var(--investigator-printed-value-x) - var(--investigator-skill-value-width) / 2) *
         var(--scan-unit)
