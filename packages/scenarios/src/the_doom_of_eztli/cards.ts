@@ -1,4 +1,6 @@
 import {
+  afterEntering,
+  attachedTo,
   cardCode,
   cardDbFrom,
   decisionId,
@@ -20,6 +22,8 @@ import {
   tokensOn,
   whenInvestigatedWithoutSucceedingBy,
   placeDoomOnSelf,
+  takeDamageAndHorror,
+  type Ability,
   resignAction,
   resolutionId,
   scenarioDeck,
@@ -33,6 +37,7 @@ import {
   type CardStats,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
+import { DEPTHS_OF_YOTH_CODES } from '../the_depths_of_yoth/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import {
   FORGOTTEN_AGE_SETS,
@@ -84,6 +89,24 @@ export const DOOM_OF_EZTLI_RESOLUTIONS = {
 export const BURIAL_PIT_DECISION = decisionId('theDoomOfEztli.burialPit');
 
 const burialPitKey = 'scenario.theDoomOfEztli.burialPit';
+
+/** Id of the choice Secret Passage asks the investigator who entered it. */
+export const SECRET_PASSAGE_DECISION = decisionId('theDoomOfEztli.secretPassage');
+
+const secretPassageKey = 'scenario.theDoomOfEztli.secretPassage';
+
+/**
+ * "Forced – After Chamber of Time enters play: Attach the set-aside Relic of Ages asset to Chamber
+ * of Time. Place 1 doom on Chamber of Time.", printed alike on Return to The Doom of Eztli's
+ * Chamber of Time. The set-aside Relic of Ages is this scenario's, or in Turn Back Time The
+ * Depths of Yoth's (Repossess the Past); only one is ever set aside, and a move of a copy that
+ * isn't there is left out.
+ */
+export const chamberOfTimeEntersPlay: Ability = whenEntersPlay(
+  move(setAsideCopy(DOOM_OF_EZTLI_CODES.relicOfAges), attachedTo(self())),
+  move(setAsideCopy(DEPTHS_OF_YOTH_CODES.relicOfAgesRepossessThePast), attachedTo(self())),
+  placeDoomOnSelf(1),
+);
 
 /** Id of the question Ancient Hall asks at the end of the round: flip a clue, or pay to cancel. */
 export const ANCIENT_HALL_DECISION = decisionId('theDoomOfEztli.ancientHall');
@@ -141,7 +164,7 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * 1's chalk check (without chalk the players move the act to the victory display), act 2's
  * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
  * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
- * abilities but Burial Pit's, Ancient Hall's and Grand Chamber's, Underground Ruins counting as in the victory display for vengeance while an enemy is
+ * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage and Chamber of Time, Underground Ruins counting as in the victory display for vengeance while an enemy is
  * there (the players add its vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
@@ -284,6 +307,21 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'double_slash',
     connectsTo: ['diamond', 'triangle', 'hourglass'],
+    // "Check your supplies. If you or an investigator at Secret Passage has a rope, ignore this
+    // effect": the app doesn't know who carries what into the ruins, so the rope is an answer.
+    abilities: [
+      afterEntering(
+        youMustEither(SECRET_PASSAGE_DECISION, `${secretPassageKey}.prompt`, [
+          {
+            id: 'wounds',
+            label: `${secretPassageKey}.wounds`,
+            effects: [takeDamageAndHorror({ damage: 1, horror: 1 })],
+          },
+          { id: 'doom', label: `${secretPassageKey}.doom`, effects: [placeDoomOnSelf(1)] },
+          { id: 'rope', label: `${secretPassageKey}.rope`, effects: [] },
+        ]),
+      ),
+    ],
   }),
   build.location({
     code: codes.chamberOfTime,
@@ -296,6 +334,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     vengeance: 2,
     symbol: 'hourglass',
     connectsTo: ['double_slash'],
+    abilities: [chamberOfTimeEntersPlay],
   }),
 ];
 

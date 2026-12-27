@@ -33,6 +33,12 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      secretPassage: {
+        prompt: '{{card}}: you must',
+        wounds: 'Take 1 damage and 1 horror',
+        doom: 'Place 1 doom on Secret Passage',
+        rope: 'You or an investigator there has a rope: ignore this',
+      },
       ancientHall: {
         prompt: '{{card}}: at the end of the round',
         flip: 'Flip 1 of its clues to its doom side',

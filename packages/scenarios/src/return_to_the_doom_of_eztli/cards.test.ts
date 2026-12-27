@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { cardIn } from '@arkham/engine/test/utils';
-import { returnToTheDoomOfEztliCards } from './cards';
+import {
+  blankLocation,
+  explore,
+  explorationDeck,
+  instanceId,
+  investigatorId,
+  mapId,
+  newGame,
+  placeLocation,
+  scenarioDeck,
+  setAside,
+} from '@arkham/engine';
+import { cardIn, stateAfter } from '@arkham/engine/test/utils';
+import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES, returnToTheDoomOfEztliCards } from './cards';
 
 describe('Return to The Doom of Eztli card data', () => {
   it.each([
@@ -73,5 +86,42 @@ describe('Return to The Doom of Eztli card data', () => {
       kind: 'spendClues',
       location: '53027',
     });
+  });
+});
+
+describe('Return to Chamber of Time', () => {
+  const alice = investigatorId('alice');
+  const camp = instanceId('camp');
+  const chamberOfTime = instanceId('chamber_of_time');
+  const relicOfAges = instanceId('relic_of_ages');
+
+  it('takes the set-aside Relic of Ages and 1 doom as alice puts it into play by exploring', () => {
+    const { context, state } = newGame()
+      .withLocation(camp, blankLocation('camp', { symbol: 'star', connectsTo: ['hourglass'] }), {
+        revealed: true,
+      })
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withCard(
+        relicOfAges,
+        cardIn(returnToTheDoomOfEztliCards, DOOM_OF_EZTLI_CODES.relicOfAges),
+        setAside,
+      )
+      .withCard(
+        chamberOfTime,
+        cardIn(returnToTheDoomOfEztliCards, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.chamberOfTime),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      explore(alice, explorationDeck),
+      placeLocation(chamberOfTime, mapId('main'), { column: 1, row: 0 }),
+    );
+
+    expect(after.cards[relicOfAges]?.zone).toEqual({ kind: 'attachedTo', hostId: chamberOfTime });
+    expect(after.cards[chamberOfTime]?.tokens.doom).toBe(1);
   });
 });
