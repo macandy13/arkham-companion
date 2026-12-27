@@ -14,7 +14,9 @@ const DeckLooksContext = createContext<DeckLooks | undefined>(undefined);
  * Keeps what the players looked at on each deck's Draw tab (MF.21e) for as long as the header is
  * shown, not only while the dialog is open: the cards turned over stay face up after a draw or
  * when the dialog closes, and the deck in the header shows the top one (`EncounterPiles`). The look
- * is the screen's own knowledge, never the game's: an undo or a shuffle ends it (`cardsLookedAt`).
+ * is the screen's own knowledge, never the game's: it lasts while the looked-at cards stay on top
+ * and the cards under them keep their order (`cardsLookedAt`), so an undo that puts a drawn card
+ * back brings it back too.
  */
 export function DeckLooksProvider({ children }: { children: ReactNode }) {
   const [looks, setLooks] = useState<ReadonlyMap<ZoneKey, DeckLook>>(new Map());

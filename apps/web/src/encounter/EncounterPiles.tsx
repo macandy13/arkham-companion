@@ -32,7 +32,8 @@ export interface PileProps {
  * with the cards left on a round token on its medallion, like the agenda's doom, and its discard
  * pile fanned at its lower right corner (`HeaderPile`). While the players know its top cards from
  * the Draw tab (MF.21e, `useDeckLook`), the top one lies face up instead, with how many they
- * looked at, as a card turned over on the table stays so. The deck opens the encounter dialog
+ * looked at, as a card turned over on the table stays so; the other decks (a second encounter deck,
+ * a scenario deck) keep their looks in the dialog only and lie face down here. The deck opens the encounter dialog
  * (`EncounterDialog`) on its Draw tab, which draws with the open game's actions unless a step is
  * queued.
  */

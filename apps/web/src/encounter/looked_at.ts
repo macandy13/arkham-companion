@@ -23,7 +23,9 @@ export function lookAt(ids: readonly InstanceId[], deck: readonly InstanceId[]):
  * The cards of `look` still lying on top of `deck` (top first), in a row from the top: a card the
  * players drew, discarded or put at the bottom leaves the row, and one they moved among the others
  * keeps its place in it. A deck whose other cards no longer lie in the order they had (a shuffle,
- * or a card put into it) ends the look, as the players no longer know its top.
+ * or a card put into it) ends the look, as the players no longer know its top. The board tells no
+ * shuffle apart from the order it leaves, so a shuffle that happens to keep that order (a deck of
+ * one or two cards under the look) keeps the look as well.
  */
 export function cardsLookedAt(look: DeckLook, deck: readonly InstanceId[]): InstanceId[] {
   const others = deck.filter((id) => !look.ids.includes(id));
