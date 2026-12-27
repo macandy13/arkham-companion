@@ -1,0 +1,35 @@
+{
+  "head": "2473d69549b16af1fb66a77fc8306593164c2fa2",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_header.spec.ts › play the phases from the header",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_header.spec.ts_play-the-phases-from-the-header.png",
+        "after": "after-golden-flow-picture_play_header.spec.ts_play-the-phases-from-the-header.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › put the set aside Attic into play below the Study",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_put-the-set-aside-Attic-into-play-below-the-Study.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_put-the-set-aside-Attic-into-play-below-the-Study.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_phone.spec.ts › expand the investigators in place and swipe sideways between them on a phone",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_phone.spec.ts_expand-the-investigators-in-place-and-swipe-sideways-between-them-on-a-phone.png",
+        "after": "after-golden-flow-picture_play_phone.spec.ts_expand-the-investigators-in-place-and-swipe-sideways-between-them-on-a-phone.png"
+      },
+      "phone": {}
+    }
+  ]
+}
