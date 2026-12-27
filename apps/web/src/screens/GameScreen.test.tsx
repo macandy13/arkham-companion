@@ -131,7 +131,7 @@ describe('GameScreen header', () => {
     fireEvent.click(button('Next'));
 
     const toast = await screen.findByRole('alert', { name: 'Not possible' });
-    expect(toast.textContent).toContain('Every investigator must take a turn first.');
+    expect(toast.textContent).toContain('First Alder must take a turn.');
     fireEvent.click(button('OK'));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
