@@ -43,6 +43,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Act 3 also advances by hand when the investigators in the Templo Mayor spend 2 clues per investigator.
 - [ ] Defeating Padma Amrita advances act 3, which ends the game with Resolution 1; agenda 3 advancing ends it with Resolution 2.
 
+**Treacheries**
+
+- [ ] Words of Power goes into the drawer's threat area. While an enemy with doom is at their location (engaged or not), their passed attack on it deals no damage and they can't discover clues there; two actions discard it.
+
 **The end**
 
 - [ ] The log counts the paths known (Tenochtitlán locations in the victory display, at act 2 also those in play without clues); each earns 1 experience.

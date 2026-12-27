@@ -410,7 +410,8 @@ export function handleDiscoverClues(
 ): (TokensChanged | CluesDiscovered)[] {
   if (!strict || cmd.investigation) return cardDiscovery(ctx, state, cmd);
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  if (isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues'))
+  const location = requireCard(state.cards, cmd.locationId);
+  if (isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues', location))
     throw new CommandRejected({
       code: 'restrictedFor',
       cannot: 'discover',
@@ -418,7 +419,6 @@ export function handleDiscoverClues(
       investigatorId: investigator.id,
     });
   requirePositiveAmount(cmd.amount);
-  const location = requireCard(state.cards, cmd.locationId);
   if (isRestricted(ctx, state, location, 'discoverClues', investigator.id))
     throw new CommandRejected({
       code: 'restricted',
@@ -459,7 +459,7 @@ function cardDiscovery(
   const amount = Math.min(cmd.amount, location.tokens.clue ?? 0);
   if (
     amount === 0 ||
-    isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues') ||
+    isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues', location) ||
     isRestricted(ctx, state, location, 'discoverClues', investigator.id)
   )
     return [];
