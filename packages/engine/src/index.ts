@@ -382,6 +382,7 @@ export {
   forEachCard,
   placeResourcesOn,
   placeResourcesOnSelf,
+  removeResourcesFromSelf,
 } from './abilities';
 export type {
   Ability,

@@ -7,6 +7,10 @@ import {
   direct,
   discardAsset,
   discardSelf,
+  atEndOfRound,
+  self,
+  placeResourcesOnSelf,
+  removeResourcesFromSelf,
   drawTopEncounterCards,
   eachInZone,
   eachInvestigator,
@@ -100,6 +104,7 @@ export const FORGOTTEN_AGE_DECISIONS = {
   serpentsCall: decisionId('theForgottenAge.serpentsCall'),
   snakeBite: decisionId('theForgottenAge.snakeBite'),
   overgrowth: decisionId('theForgottenAge.overgrowth'),
+  entombed: decisionId('theForgottenAge.entombed'),
   lostInTime: decisionId('theForgottenAge.lostInTime'),
   aTearInTime: decisionId('theForgottenAge.aTearInTime'),
 } as const;
@@ -445,11 +450,22 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.traps,
     traits: ['Trap'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "If you fail, reduce the difficulty of this test by 1 until the end of the round": each
+    // fail leaves 1 resource on the card, each takes 1 off the difficulty, and the round's end
+    // clears them, so the table sees the reduction as it does with a token in the physical game.
+    abilities: [whenRevealed(putIntoThreatArea()), atEndOfRound(removeResourcesFromSelf('all'))],
+    actions: [
+      {
+        effects: [
+          skillTestOfEither(FORGOTTEN_AGE_DECISIONS.entombed, ['agility', 'combat'], 4, {
+            difficultyChanges: [plusDifficultyPer(tokensOn(self(), 'resource'), -1)],
+            onPass: [discardSelf()],
+            onFail: [placeResourcesOnSelf(1)],
+          }),
+        ],
+      },
+    ],
+    restrictions: [{ cannot: ['disengage', 'move'], what: 'self', of: 'threatArea' }],
   }),
   build.treachery({
     code: codes.aTearInTime,
