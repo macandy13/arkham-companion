@@ -39,6 +39,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Completing an act 3 removes that deck; the game goes on while another act deck is in play.
 - [ ] Completing the last act deck in play ends the game with Resolution 1.
 
+**Treacheries**
+
+- [ ] Shadowed: with no Cultist enemy in play the drawer takes 1 horror and draws again; otherwise the nearest Cultist (the lead picks among equally near ones) gets 1 doom and the drawer tests willpower against its fight counting that doom, taking 2 horror on a fail. A Brotherhood Cultist shows +1 fight and evade for each doom on it.
+
 **The end**
 
 - [ ] Each completed deck records its good outcome (found the relic, rescued Alejandro, forged a bond with Ichtaca), each one still in play its bad outcome.

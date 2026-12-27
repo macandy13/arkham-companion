@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  atLocation,
+  blankEnemy,
   blankLocation,
   blankTreachery,
   byName,
@@ -11,12 +13,17 @@ import {
   explorationDeck,
   instanceId,
   investigatorId,
+  effectiveValue,
   newGame,
+  nextToDeck,
   PlayTable,
+  takeOneClue,
   threatAreaOf,
+  trait,
   victoryDisplay,
+  type InstanceId,
 } from '@arkham/engine';
-import { cardIn, pendingIds, tokensOf } from '@arkham/engine/test/utils';
+import { cardIn, pendingIds, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_DECISIONS,
@@ -364,6 +371,108 @@ describe('The Forgotten Age shared treacheries', () => {
       );
 
       expect(deferred).toMatchObject(handedOver);
+    });
+  });
+
+  describe('Shadowed', () => {
+    const shadowed = instanceId('shadowed');
+    const nearCultist = instanceId('near_cultist');
+    const farCultist = instanceId('far_cultist');
+    const surgeCard = instanceId('surge_card');
+    const ridge = instanceId('ridge');
+    /** A Cultist enemy with fight 3. */
+    const cultistCard = blankEnemy('cultist', { traits: [trait('Cultist')], fight: 3 });
+    /**
+     * Alice at the camp, next to the ridge, draws Shadowed; `cultists` are where the Cultist
+     * enemies stand. A Pit Viper for a surge and another card lie below it.
+     */
+    const aliceDraws = (cultists: { near?: true; far?: true }) => {
+      let game = newGame()
+        .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+        .withLocation(ridge, blankLocation('ridge'), { revealed: true })
+        .withConnection(camp, ridge)
+        .withInvestigator(alice, { locationId: camp })
+        .withCard(shadowed, cardOf(FORGOTTEN_AGE_CODES.shadowed), encounterDeck)
+        .withCard(surgeCard, cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+        .withCard(instanceId('deck_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck);
+      if (cultists.near) game = game.withCard(nearCultist, cultistCard, atLocation(camp));
+      if (cultists.far) game = game.withCard(farCultist, cultistCard, atLocation(ridge));
+      const table = PlayTable.start(game);
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Shadowed'));
+      return table;
+    };
+
+    it('gives alice 1 horror and surges when no Cultist enemy is in play', () => {
+      const table = aliceDraws({});
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(1);
+      expect(table.state.cards[surgeCard]?.zone).not.toEqual(encounterDeck);
+    });
+
+    it('places 1 doom on the nearer Cultist and tests alice’s willpower against its fight', () => {
+      const table = aliceDraws({ near: true, far: true });
+
+      expect([
+        table.state.cards[nearCultist]?.tokens.doom,
+        table.state.cards[farCultist]?.tokens.doom,
+      ]).toEqual([1, undefined]);
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+
+    it('gives alice 2 horror when she fails the test', () => {
+      const table = aliceDraws({ far: true });
+
+      table.resolveTest({ failedBy: 1 });
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(2);
+    });
+
+    it('tests alice against a Brotherhood Cultist’s fight 2 plus the doom it just gained, 3', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(shadowed, cardOf(FORGOTTEN_AGE_CODES.shadowed), encounterDeck)
+          .withCard(
+            instanceId('brotherhood_cultist'),
+            cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist),
+            atLocation(camp),
+          ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Shadowed'));
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+  });
+
+  describe('Brotherhood Cultist', () => {
+    it('has fight and evade 4 with 2 doom on it, 1 more each per doom', () => {
+      const brotherhoodCultist = instanceId('brotherhood_cultist');
+      const { context, state } = newGame()
+        .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+        .withInvestigator(alice, { locationId: camp })
+        .withCard(
+          brotherhoodCultist,
+          cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist),
+          atLocation(camp),
+          { tokens: { doom: 2 } },
+        )
+        .start();
+      const cultist = state.cards[brotherhoodCultist]!;
+
+      expect([
+        effectiveValue(context, state, cultist, 'fight'),
+        effectiveValue(context, state, cultist, 'evade'),
+      ]).toEqual([4, 4]);
     });
   });
 
@@ -729,6 +838,79 @@ describe('The Forgotten Age shared treacheries', () => {
       table.resolveTest('pass');
 
       expect(table.state.cards[curse]?.zone).toEqual(encounterDiscard);
+    });
+  });
+
+  describe('Deep Dark', () => {
+    const ruins = instanceId('ruins');
+    const firstDark = instanceId('first_deep_dark');
+    const secondDark = instanceId('second_deep_dark');
+    /** Alice and bob in the ruins (3 clues), `copies` of Deep Dark next to the agenda deck; alice's turn. */
+    const aliceInTheDark = (copies: readonly InstanceId[]) => {
+      let game = newGame()
+        .withLocation(ruins, blankLocation('ruins'), { revealed: true, clues: 3 })
+        .withInvestigator(alice, { locationId: ruins })
+        .withInvestigator(bob, { locationId: ruins })
+        .withTurnOf(alice);
+      for (const copy of copies)
+        game = game.withCard(copy, cardOf(FORGOTTEN_AGE_CODES.deepDark), nextToDeck('agenda'));
+      return game;
+    };
+
+    it('goes next to the agenda deck when alice draws it', () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp().withCard(
+          firstDark,
+          cardOf(FORGOTTEN_AGE_CODES.deepDark),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(table.state.cards[firstDark]?.zone).toEqual(nextToDeck('agenda'));
+    });
+
+    it('lets alice discover only 1 clue in the ruins this round', () => {
+      const table = PlayTable.start(aliceInTheDark([firstDark]));
+      table.play(takeOneClue(ruins, alice));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
+    it('counts the clue alice took in the ruins before she drew it that round', () => {
+      const table = PlayTable.start(
+        aliceInTheDark([]).withCard(firstDark, cardOf(FORGOTTEN_AGE_CODES.deepDark), encounterDeck),
+      );
+      table.play(takeOneClue(ruins, alice));
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Deep Dark'));
+
+      expect(rejectionOf(() => table.play(takeOneClue(ruins, alice)))).toEqual({
+        code: 'restricted',
+        cannot: 'discoverClues',
+        locationId: ruins,
+      });
+    });
+
+    it('discards only one of its two copies as the round ends', () => {
+      const table = PlayTable.start(aliceInTheDark([firstDark, secondDark]));
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+
+      table.nextPhase();
+      table.nextPhase();
+
+      expect([table.state.cards[firstDark]?.zone, table.state.cards[secondDark]?.zone]).toEqual([
+        encounterDiscard,
+        nextToDeck('agenda'),
+      ]);
     });
   });
 

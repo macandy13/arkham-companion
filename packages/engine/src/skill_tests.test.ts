@@ -36,6 +36,7 @@ import {
   you,
   yourLocation,
   vengeancePoints,
+  enemyValueOf,
   victoryDisplay,
   zoneKey,
   type CardStats,
@@ -1318,6 +1319,31 @@ describe('test difficulty from the table', () => {
 
     expect(drawn.pending).toMatchObject([
       { id: 'test:drawn_treachery', skillTest: { difficulty: 5 } },
+    ]);
+  });
+
+  it('adds the fight of the ghoul it names, 4, to a test of 0', () => {
+    const fightFourGhoul = blankEnemy('fight_four_ghoul', { fight: 4 });
+    /** "Test [willpower] (X), where X is the ghoul's fight value." */
+    const ghoulFightTreachery = blankTreachery('ghoul_fight_treachery', {
+      abilities: [
+        whenRevealed(
+          skillTest('willpower', 0, {
+            difficultyChanges: [plusDifficultyPer(enemyValueOf(eachEnemy(), 'fight'))],
+          }),
+        ),
+      ],
+    });
+    const { context, state } = studyNextToHallway
+      .withInvestigator(alice, { locationId: study })
+      .withCard(drawnTreachery, ghoulFightTreachery, { kind: 'encounterDeck' })
+      .withCard(ghoul, fightFourGhoul, atLocation(hallway))
+      .start();
+
+    const drawn = stateAfter(context, state, draw, resolveRevelation('drawn_treachery'));
+
+    expect(drawn.pending).toMatchObject([
+      { id: 'test:drawn_treachery', skillTest: { difficulty: 4 } },
     ]);
   });
 });

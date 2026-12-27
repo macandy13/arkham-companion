@@ -15,7 +15,7 @@ import { limitReached } from '../placement';
 import { abilityWithinLimit } from '../ability_uses';
 import { enemiesAt, enemiesMatching } from '../enemies';
 import { investigatorsAt, isEmptyLocation } from '../engagement';
-import { investigatorMeasure } from '../modifiers';
+import { effectiveValue, investigatorMeasure } from '../modifiers';
 import {
   findInvestigator,
   isActiveInvestigator,
@@ -154,6 +154,7 @@ function forcedSteps(
   if (ability.limit === undefined) return steps;
   const { investigatorId } = opened;
   if (!abilityWithinLimit(state, card, index, ability.limit, investigatorId)) return [];
+  if (ability.limit.max === true && !isFirstCopyInPlay(ctx, state, card)) return [];
   const use: AbilityEffect = {
     type: 'UseAbility',
     cardId: { ref: 'self' },
@@ -169,6 +170,19 @@ function forcedSteps(
   const isChange = (event: Event): boolean => event.type !== 'AbilityUsed';
   if (steps.length === 0 || !stepsChangeState(ctx, state, dryRun, isChange)) return [];
   return [{ effect: use, opened }, ...steps];
+}
+
+/**
+ * Whether `card` is the first copy of its card in play that isn't blank: of several copies whose
+ * "Max" ability (`UsageLimit.max`) hears the same window, only that one fires, as their uses are
+ * recorded only once the first has resolved. Every copy of the one card with a Max (Deep Dark,
+ * at the end of the round) hears the windows the others do.
+ */
+function isFirstCopyInPlay(ctx: EngineContext, state: GameState, card: CardInstance): boolean {
+  const first = cardsInPlay(state).find(
+    (other) => other.code === card.code && !isBlank(ctx, state, other),
+  );
+  return first?.id === card.id;
 }
 
 /** The queued step that resolves `effect` of an ability in `opened`. */
@@ -497,6 +511,11 @@ function quantities(
       return [counterValue(state, quantity.name) ?? 0];
     case 'vengeance':
       return [vengeanceInDisplay(ctx, state)];
+    case 'enemyValue':
+      return namedIds(ctx, state, quantity.of, refs).flatMap((id) => {
+        const enemy = state.cards[id as InstanceId];
+        return enemy === undefined ? [] : [effectiveValue(ctx, state, enemy, quantity.value)];
+      });
     default:
       return assertNever(quantity);
   }
@@ -623,9 +642,9 @@ export function resolveEffect(
 }
 
 /**
- * The commands of an `OnChosen` effect: with one candidate, its commands for it right away, as a
- * `Repeat` resolves; with several, one choice whose options resolve the commands for their card
- * in turn after the answer (`ResolveEffect`), so a later command sees what an earlier one did.
+ * The commands of an `OnChosen` effect, deferred (`ResolveEffect`) and queued in order so a later
+ * command sees what an earlier one did: with one candidate, its commands for it at once; with
+ * several, one choice whose options hold the commands for their card, resolved after the answer.
  */
 function onChosen(
   ctx: EngineContext,
@@ -643,8 +662,9 @@ function onChosen(
     ...opened,
     thatCardId: id as InstanceId,
   });
-  if (others.length === 0)
-    return effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, forCard(first)));
+  // Deferred even without a choice, so each effect reads the state the one before it left:
+  // Shadowed's test reads the fight of the Cultist it just placed doom on.
+  if (others.length === 0) return deferred(effect.commands, forCard(first));
   const commandsFor = (id: InstanceId | InvestigatorId): Command[] =>
     deferred(effect.commands, forCard(id));
   if (effect.pick.chooser === 'random') return [randomPick(effect.pick, candidates, commandsFor)];
