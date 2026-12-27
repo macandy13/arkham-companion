@@ -5,6 +5,7 @@ import {
   fogInvestigationExport,
   ghoulPriestInCellarExport,
   graspingHandsDrawnExport,
+  graspingHandsForTwoExport,
   graveyardTestExport,
   tangledThicketRevealedExport,
   corpseRiddenClearingRevealedExport,
@@ -485,6 +486,24 @@ test('Grasping Hands failed by 2 with no token drawn in the app, its margin of f
   await expect(
     decision.getByRole('region', { name: 'Margin of failure' }).locator('data'),
   ).toHaveText('2');
+});
+
+test('Grasping Hands drawn by Roland Banks, handed over to Daisy Walker, her test waiting', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Hand over', graspingHandsForTwoExport('Hand over'));
+  const question = page.getByRole('dialog', { name: 'Revelation of Grasping Hands' });
+  await expect(question.getByText('Roland Banks decides')).toBeVisible();
+
+  await question
+    .getByRole('region', { name: 'Adjust' })
+    .getByRole('button', { name: 'Hand over to Daisy Walker' })
+    .click();
+  await expect(question.getByText('Daisy Walker decides')).toBeVisible();
+  await question.getByRole('button', { name: 'Resolve' }).click();
+
+  const daisysTest = page.getByRole('dialog', { name: 'Test for Grasping Hands' });
+  await expect(daisysTest.getByText('Daisy Walker decides')).toBeVisible();
 });
 
 test('the Graveyard’s failed willpower test, its choice under the Failed row', async ({ page }) => {
