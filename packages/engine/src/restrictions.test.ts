@@ -19,6 +19,7 @@ import {
   removeLocation,
   explore,
   explorationDeck,
+  fixed,
   disengageEnemy,
   PlayTable,
   setAside,
@@ -698,5 +699,130 @@ describe('an enemy that forbids Parley with Cultists at and next to its location
       'cultist resign',
       'ghoul parley',
     ]);
+  });
+});
+
+describe('a treachery that keeps its investigator from damaging enemies with doom and discovering clues where they are (Words of Power)', () => {
+  const bob = investigatorId('bob');
+  const doomedCultist = instanceId('doomed_cultist');
+  const plainGhoul = instanceId('plain_ghoul');
+  /** "If there are 1 or more enemies at your location with doom on them, you cannot damage those enemies or discover clues at your location." */
+  const hexCard = blankTreachery('hex', {
+    restrictions: [
+      { cannot: ['damage'], what: 'enemies', of: 'threatArea', whileEnemyHereWith: 'doom' },
+      { cannot: ['discover'], what: 'clues', of: 'threatArea', whileEnemyHereWith: 'doom' },
+    ],
+  });
+  /**
+   * Alice and bob in the hall (2 clues) next to the parlor (2 clues), the hex on alice, engaged
+   * with a cultist with `cultistDoom` doom and a ghoul with none. Alice's turn.
+   */
+  const hexedAlice = (cultistDoom: number) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 2 })
+      .withLocation(parlor, blankLocation('parlor'), { revealed: true, clues: 2 })
+      .withConnection(hall, parlor)
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(instanceId('hex'), hexCard, threatAreaOf(alice))
+      .withCard(doomedCultist, blankEnemy('cultist', { health: fixed(3) }), engagedWith(alice), {
+        tokens: { doom: cultistDoom },
+      })
+      .withCard(plainGhoul, blankEnemy('ghoul', { health: fixed(3) }), engagedWith(alice))
+      .withTurnOf(alice);
+
+  it('lets alice pass her fight against the cultist with 1 doom but deals it no damage', () => {
+    const table = PlayTable.start(hexedAlice(1));
+
+    table.fight(alice, doomedCultist);
+
+    expect(table.state.cards[doomedCultist]?.tokens.damage).toBeUndefined();
+  });
+
+  it.each([
+    { attacker: 'alice', target: 'the ghoul without doom', enemy: plainGhoul, cultistDoom: 1 },
+    {
+      attacker: 'alice',
+      target: 'the cultist once it has no doom',
+      enemy: doomedCultist,
+      cultistDoom: 0,
+    },
+    { attacker: 'bob', target: 'the cultist with 1 doom', enemy: doomedCultist, cultistDoom: 1 },
+  ])('lets $attacker deal 1 damage to $target', ({ attacker, enemy, cultistDoom }) => {
+    const table = PlayTable.start(hexedAlice(cultistDoom).withTurnOf(investigatorId(attacker)));
+
+    table.fight(investigatorId(attacker), enemy);
+
+    expect(table.state.cards[enemy]?.tokens.damage).toBe(1);
+  });
+
+  it.each([
+    { cultistDoom: 1, forbidden: { clues: ['discover'], enemies: ['damage'] } },
+    { cultistDoom: 0, forbidden: undefined },
+  ])(
+    'shows alice $forbidden forbidden with $cultistDoom doom on the cultist',
+    ({ cultistDoom, forbidden }) => {
+      const table = PlayTable.start(hexedAlice(cultistDoom));
+
+      expect(table.board.investigator(alice).forbidden).toEqual(forbidden);
+    },
+  );
+
+  it('refuses alice a clue in the hall while the cultist there has doom', () => {
+    const { context, state } = hexedAlice(1).start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'DiscoverClues',
+        investigatorId: alice,
+        locationId: hall,
+        amount: 1,
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'discover', what: 'clues', investigatorId: alice });
+  });
+
+  it('leaves alice’s passed investigation in the hall without a clue while the cultist there has doom', () => {
+    const { context, state } = hexedAlice(1).start();
+
+    const investigated = stateAfter(context, state, {
+      type: 'DiscoverClues',
+      investigatorId: alice,
+      locationId: hall,
+      amount: 1,
+      investigation: true,
+    });
+
+    expect(tokensOf(investigated, alice).clue).toBe(0);
+    expect(investigated.cards[hall]?.tokens.clue).toBe(2);
+  });
+
+  it.each([
+    {
+      who: 'alice',
+      where: 'the hall once the cultist has no doom',
+      investigator: alice,
+      location: hall,
+      cultistDoom: 0,
+    },
+    { who: 'bob', where: 'the hall', investigator: bob, location: hall, cultistDoom: 1 },
+    {
+      who: 'alice',
+      where: 'the parlor by an investigation',
+      investigator: alice,
+      location: parlor,
+      cultistDoom: 1,
+    },
+  ])('lets $who discover a clue in $where', ({ investigator, location, cultistDoom }) => {
+    const { context, state } = hexedAlice(cultistDoom).start();
+
+    const discovered = stateAfter(context, state, {
+      type: 'DiscoverClues',
+      investigatorId: investigator,
+      locationId: location,
+      amount: 1,
+      investigation: true,
+    });
+
+    expect(tokensOf(discovered, investigator).clue).toBe(1);
   });
 });

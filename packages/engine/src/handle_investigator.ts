@@ -411,7 +411,8 @@ export function handleDiscoverClues(
 ): (TokensChanged | CluesDiscovered)[] {
   if (!strict || cmd.investigation) return cardDiscovery(ctx, state, cmd);
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  if (isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues'))
+  const location = requireCard(state.cards, cmd.locationId);
+  if (isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues', location))
     throw new CommandRejected({
       code: 'restrictedFor',
       cannot: 'discover',
@@ -419,7 +420,6 @@ export function handleDiscoverClues(
       investigatorId: investigator.id,
     });
   requirePositiveAmount(cmd.amount);
-  const location = requireCard(state.cards, cmd.locationId);
   if (cluesLeftToDiscover(ctx, state, location, investigator.id) < cmd.amount)
     throw new CommandRejected({
       code: 'restricted',
@@ -463,7 +463,8 @@ function cardDiscovery(
     location.tokens.clue ?? 0,
     cluesLeftToDiscover(ctx, state, location, investigator.id),
   );
-  if (amount === 0 || isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues')) return [];
+  if (amount === 0 || isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues', location))
+    return [];
   return discoverCluesEvents(investigator.id, location.id, amount);
 }
 
