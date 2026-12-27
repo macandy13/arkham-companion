@@ -475,7 +475,7 @@ function names(
   }
 }
 
-/** Whether `card` is one an enemy modifier's `matching` filter lets through; any card without one. */
+/** Whether `card` is one an enemy or location modifier's `matching` filter lets through; any card without one. */
 function matchesModifier(
   ctx: EngineContext,
   state: GameState,

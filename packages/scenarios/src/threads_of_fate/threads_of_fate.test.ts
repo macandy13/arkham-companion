@@ -1664,14 +1664,13 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela at 
     },
   );
 
-  it.each<HeldAtLocationAct>([
+  it.each<Omit<HeldAtLocationAct, 'printedShroud'>>([
     {
       act: 'At the Exhibit (Town Hall)',
       code: codes.atTheExhibitTownHall,
       choices: { records: relicWithAlejandro },
       held: 'the Relic',
       location: codes.townHall,
-      printedShroud: 4,
     },
     {
       act: "Harlan's Curse (safekeeping)",
@@ -1679,7 +1678,6 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela at 
       choices: { records: { [story.gaveRelicToHarlan]: yes } },
       held: 'the Relic',
       location: codes.curiositieShoppe,
-      printedShroud: 2,
     },
     {
       act: 'At the Station (Train Tracks)',
@@ -1688,7 +1686,6 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela at 
       deck: 2,
       held: 'Alejandro',
       location: codes.trainTracks,
-      printedShroud: 3,
     },
     {
       act: 'Friends in High Places (Town Hall)',
@@ -1697,7 +1694,6 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela at 
       deck: 2,
       held: 'Alejandro',
       location: codes.townHall,
-      printedShroud: 4,
     },
   ])(
     'completes the act deck as Roland discovers the last clue on $location, where $held is, after $act',
@@ -1721,6 +1717,20 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela at 
     const turnedUp = advanceActs(cleared, 2);
 
     expect(codesIn(turnedUp, { kind: 'actDeck' })).toEqual([]);
+  });
+
+  it('leaves Find the Relic current while the Town Hall, where the Relic is, is unrevealed and so has no clues yet', () => {
+    const game = advanceActs(startedWithActs([codes.atTheExhibitTownHall]), 2);
+
+    const discovered = stateAfter(ctx, game, {
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: instanceId(`${arkham.rivertown}#1`),
+      amount: 1,
+    });
+
+    expect(discovered.cards[instanceId(`${codes.townHall}#1`)]?.tokens.clue).toBeUndefined();
+    expect(codesIn(discovered, { kind: 'actDeck' })).toEqual([codes.findTheRelic]);
   });
 
   it('leaves Find the Relic current while the Town Hall, where the Relic is, still holds a clue', () => {
@@ -1775,14 +1785,13 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela on 
     },
   );
 
-  it.each<HeldByEnemyAct>([
+  it.each<Omit<HeldByEnemyAct, 'printedHealth'>>([
     {
       act: "Harlan's Curse (cursed)",
       code: codes.harlansCurseCursed,
       choices: { records: { [story.gaveRelicToHarlan]: yes } },
       held: 'the Relic',
       elite: codes.cursedHarlanEarnstone,
-      printedHealth: 2,
     },
     {
       act: 'Friends in High Places (conspirator)',
@@ -1791,7 +1800,6 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela on 
       deck: 2,
       held: 'Alejandro',
       elite: codes.conspiratorHenryDeveau,
-      printedHealth: 3,
     },
   ])(
     'completes the act deck as the Elite holding $held is defeated, after $act',

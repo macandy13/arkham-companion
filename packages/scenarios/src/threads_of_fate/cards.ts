@@ -486,7 +486,7 @@ function backedBy(act: CardStats, back: string): CardStats {
  * 2s' and the act 3s' reverse sides (a Hunting Nightgaunt already in play
  * moved instead of one spawned, Ichtaca taken control of), Strange Occurrences' surge, the objectives of the acts that advance with clues on a Bystander, the act 3s'
  * objectives when the enemy holding the Relic or Alejandro leaves play without being defeated, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
- * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the
+ * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys
  * and the cursed Harlan's Forced ability.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
