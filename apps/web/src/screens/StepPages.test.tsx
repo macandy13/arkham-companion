@@ -391,6 +391,45 @@ describe('StepPages', () => {
     });
   });
 
+  describe('at a table whose players say they drew in the upkeep', () => {
+    /** Roland Banks' upkeep, its draw left to him and his resource waiting for his answer. */
+    const rolandsUpkeepAsked = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withUpkeepDrawsConfirmed()
+          .withTurnOf(roland),
+      );
+      table.endTurn(byName('Roland Banks'));
+      table.nextPhase();
+      return table;
+    };
+    const rolandsDraw: SkippedEffect[] = [
+      { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
+    ];
+
+    it('says the investigators drew with Done, then tells the resources the answer gave on a page of their own', () => {
+      const table = rolandsUpkeepAsked();
+      const onAnswer = vi.fn();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { skipped: rolandsDraw, onAnswer }));
+      const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
+      expect(within(upkeep).queryByRole('checkbox', { name: /gains 1 resource/ })).toBeNull();
+
+      fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
+      const [drawnAnswer] = table.board.decisions[0]!.options;
+      table.answerOnly(drawnAnswer!);
+      rerender(pagesFor(table));
+
+      expect(onAnswer).toHaveBeenCalledOnce();
+      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+      expect(doneRows()).toContain('Roland Banks gains 1 resource (upkeep phase)');
+    });
+  });
+
   describe('with a card drawn and a job at the table in the same step', () => {
     /** The upkeep's step drew Crypt Chill for Roland Banks and leaves him his upkeep draw. */
     const crypt = instanceId('crypt_chill');
@@ -459,34 +498,6 @@ describe('StepPages', () => {
         ),
       ).toHaveProperty('checked', true);
       expect(screen.queryByRole('list', { name: /^Page/ })).toBeNull();
-    });
-
-    it('says the investigators drew with Done, then tells the resources the answer gave on a page of their own', () => {
-      const table = PlayTable.start(
-        newGame()
-          .withLocation(study, blankLocation('Study'), { revealed: true })
-          .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
-          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
-          .withUpkeepDrawsConfirmed()
-          .withTurnOf(roland),
-      );
-      table.endTurn(byName('Roland Banks'));
-      table.nextPhase();
-      const onAnswer = vi.fn();
-      const { rerender } = render(pagesFor(table));
-      table.nextPhase();
-      rerender(pagesFor(table, { skipped: rolandsUpkeep, onAnswer }));
-
-      fireEvent.click(
-        within(screen.getByRole('dialog', { name: 'Upkeep phase' })).getByRole('button', {
-          name: 'Done',
-        }),
-      );
-      table.answerOnly(table.board.decisions[0]!.options[0]!);
-      rerender(pagesFor(table));
-
-      expect(onAnswer).toHaveBeenCalledOnce();
-      expect(doneRows()).toContain('Roland Banks gains 1 resource (upkeep phase)');
     });
 
     it('turns to the next page with Continue, then closes on Done and clears each notice', () => {

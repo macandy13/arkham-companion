@@ -164,8 +164,6 @@ export function GameScreen({
   }
   const { board } = open;
   const [decision] = board.decisions;
-  // The upkeep draw's question is the upkeep page itself: its Done says the investigators drew.
-  const upkeepDraw = decision !== undefined && isUpkeepDraw(decision) ? decision : undefined;
   // A drawn card's revelation that asks shows what the step did before the draw (the mythos
   // phase's doom), so the players read it before the card rather than after its question.
   const beforeTheDraw = decision !== undefined && board.resolving !== undefined;
@@ -230,6 +228,16 @@ export function GameScreen({
     dragged && dragged.entries === (open.log?.entries.length ?? 0) ? dragged.move : undefined;
   const drawn = noticeOf(open, 'drawnCards');
   const skipped = noticeOf(open, 'skippedEffects');
+  // The upkeep draw's question is the upkeep page itself, its Done saying the investigators drew,
+  // while that page shows the upkeep's jobs; once they are gone (Undo back to the step clears
+  // them) the decision dialog asks it, so the question never waits unseen.
+  const [drawnAnswer] =
+    decision !== undefined &&
+    isUpkeepDraw(decision) &&
+    skipped?.effects.some(({ kind }) => kind === 'upkeep') === true
+      ? decision.options
+      : [];
+  const upkeepDraw = drawnAnswer !== undefined;
   const focusId = detailTarget?.row === 'map' ? detailTarget.location : undefined;
   // A location that left play, or a location to pick on the map, brings the whole map back.
   const focused =
@@ -446,9 +454,8 @@ export function GameScreen({
                     }
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
-                    {...(upkeepDraw && {
-                      onAnswer: () =>
-                        void store.getState().actions.answer(upkeepDraw.options[0] ?? ''),
+                    {...(drawnAnswer !== undefined && {
+                      onAnswer: () => void store.getState().actions.answer(drawnAnswer),
                     })}
                     onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}
                     onDismissTasks={() => store.getState().dismissNotice('skippedEffects')}

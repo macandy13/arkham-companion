@@ -195,6 +195,15 @@ test(
         .getByRole('dialog', { name: 'Upkeep phase' })
         .getByRole('button', { name: 'Done' })
         .click();
+      // Undo takes the resource back and asks again whether he drew, now in a dialog of its own.
+      await page
+        .getByRole('dialog', { name: 'What the game did' })
+        .getByRole('button', { name: 'Undo' })
+        .click();
+      await page
+        .getByRole('dialog', { name: 'Each investigator draws 1 card' })
+        .getByRole('button', { name: 'Drawn' })
+        .click();
       await page
         .getByRole('dialog', { name: 'What the game did' })
         .getByRole('button', { name: 'Done' })
