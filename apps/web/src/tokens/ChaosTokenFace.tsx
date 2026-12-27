@@ -9,9 +9,11 @@ import './chaos_tokens.css';
  * symbol, its name kept for screen readers only (`chaos_tokens.css`). The faces are our own
  * drawings, from `design/design_language/tokens/gen_chaos_files.py` in the project library. Used
  * wherever a chaos token shows: the skill test's drawn tokens, the chaos bag and the campaign log.
- * The stylesheet where it is used sets its size (`--chaos-token-size`).
+ * The stylesheet where it is used sets its size (`--chaos-token-size`). `named={false}` draws the
+ * face alone, as decoration inside a control whose own name says what it is (the header's chaos
+ * bag): a name inside would count as visible text that the control's name lacks.
  */
-export function ChaosTokenFace({ token }: { token: ChaosToken }) {
+export function ChaosTokenFace({ token, named = true }: { token: ChaosToken; named?: boolean }) {
   const { t } = useTranslation();
-  return <span data-chaos-face={token}>{t(`chaosToken.${token}`)}</span>;
+  return <span data-chaos-face={token}>{named && t(`chaosToken.${token}`)}</span>;
 }
