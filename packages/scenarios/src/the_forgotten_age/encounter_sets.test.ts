@@ -538,6 +538,84 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Entombed', () => {
+    const entombed = instanceId('entombed');
+    /** Alice, on her turn at the camp, drew Entombed and resolved it. */
+    const drawn = () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(entombed, cardOf(FORGOTTEN_AGE_CODES.entombed), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Entombed'));
+      return table;
+    };
+    /** Alice uses Entombed's action, testing `skill`. */
+    const tryToEscape = (table: PlayTable, skill: 'agility' | 'combat') => {
+      table.useCardAction(alice, byName('Entombed'));
+      table.answerDecision(FORGOTTEN_AGE_DECISIONS.entombed, `skill.${skill}`);
+    };
+
+    it('goes to alice’s threat area and forbids her to disengage or move', () => {
+      const table = drawn();
+
+      expect(table.state.cards[entombed]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.board.perInvestigator('forbidden')).toEqual({
+        alice: { self: ['move', 'disengage'] },
+        bob: undefined,
+      });
+    });
+
+    it('tests alice against 4 on her first try', () => {
+      const table = drawn();
+
+      tryToEscape(table, 'combat');
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'combat', difficulty: 4 } },
+      ]);
+    });
+
+    it('tests alice against 2 after she failed twice this round, once with each skill', () => {
+      const table = drawn();
+      tryToEscape(table, 'agility');
+      table.resolveTest('fail');
+      tryToEscape(table, 'combat');
+      table.resolveTest('fail');
+
+      tryToEscape(table, 'agility');
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'agility', difficulty: 2 } },
+      ]);
+    });
+
+    it('is discarded when alice escapes', () => {
+      const table = drawn();
+
+      tryToEscape(table, 'agility');
+      table.resolveTest('pass');
+
+      expect(table.state.cards[entombed]?.zone).toEqual(encounterDiscard);
+    });
+
+    it('drops the resource of alice’s failed try when the round ends', () => {
+      const table = drawn();
+      tryToEscape(table, 'agility');
+      table.resolveTest('fail');
+
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+      table.nextPhase();
+      table.nextPhase();
+
+      expect(table.state.cards[entombed]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.state.cards[entombed]?.tokens).toEqual({});
+    });
+  });
+
   describe('Overgrowth', () => {
     const overgrowth = instanceId('overgrowth');
     /** Alice, on her turn at the camp, drew Overgrowth and resolved it. */

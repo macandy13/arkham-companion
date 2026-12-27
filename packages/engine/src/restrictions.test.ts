@@ -419,6 +419,49 @@ describe('a treachery whose investigator cannot move (Lost in the Wilds)', () =>
   });
 });
 
+describe('a treachery whose investigator cannot disengage (Entombed)', () => {
+  const bob = investigatorId('bob');
+  const ghoul = instanceId('ghoul');
+  const rat = instanceId('rat');
+  /** A treachery that forbids the investigator whose threat area holds it to disengage. */
+  const entombedCard = blankTreachery('entombed', {
+    restrictions: [{ cannot: ['disengage'], what: 'self', of: 'threatArea' }],
+  });
+  /** Alice entombed in the hall with a ghoul engaged with her; bob there with a rat on him. */
+  const entombedAlice = () =>
+    PlayTable.start(
+      aliceNextToParlor(true)
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(instanceId('entombed'), entombedCard, threatAreaOf(alice))
+        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice))
+        .withCard(rat, blankEnemy('rat'), engagedWith(bob)),
+    );
+
+  it('exhausts the ghoul alice evades but keeps it engaged with her', () => {
+    const table = entombedAlice();
+
+    table.evade(alice, ghoul);
+
+    expect(table.state.cards[ghoul]).toMatchObject({ exhausted: true, zone: engagedWith(alice) });
+  });
+
+  it('keeps the ghoul engaged with alice when a card effect disengages it', () => {
+    const table = entombedAlice();
+
+    table.play({ type: 'DisengageEnemy', enemyId: ghoul });
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(engagedWith(alice));
+  });
+
+  it('lets bob evade and disengage from the rat', () => {
+    const table = entombedAlice();
+
+    table.evade(bob, rat);
+
+    expect(table.state.cards[rat]).toMatchObject({ exhausted: true, zone: atLocation(hall) });
+  });
+});
+
 describe('a location whose investigators cannot take draw actions (the Guest Hall)', () => {
   const bob = investigatorId('bob');
   const guestHall = instanceId('guest_hall');

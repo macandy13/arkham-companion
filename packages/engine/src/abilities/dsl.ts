@@ -1391,6 +1391,15 @@ export function placeResourcesOn(card: InstanceId | RelativeCard, amount: number
 }
 
 /**
+ * Resources back from the card with the ability to the token pool (`MoveTokens`), as many as it
+ * holds: `removeResourcesFromSelf('all')`. A card that counts its own uses with resources clears
+ * them this way (Entombed, "until the end of the round").
+ */
+export function removeResourcesFromSelf(amount: number | 'all'): AbilityEffect {
+  return tokenMove('resource', amount, { card: { ref: 'self' } }, 'pool');
+}
+
+/**
  * "Flip 1 of the clues on Ancient Hall to its doom side": `amount` clues on `card` turn into
  * doom on the same card (`MoveTokens` `as`), as many as it holds, written
  * `flipCluesToDoom(self(), 1)`.

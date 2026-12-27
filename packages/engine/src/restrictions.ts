@@ -42,14 +42,16 @@ export const LOCATION_RESTRICTIONS = [
  * `cards: play, commit`, the Guest Hall's "cannot take draw actions" `actions: draw` (the basic
  * action only; a card effect still draws), Narôgath's "cannot Parley with Cultist enemies"
  * `actions: parley` (a card action with the Parley designator, `parleyAction`, on a card the
- * restriction's `with` matches). A new "cannot" (healing horror, gaining resources)
+ * restriction's `with` matches), Lost in the Wilds' "You cannot move or explore" `self: move,
+ * explore` and Entombed's "You cannot disengage from enemies or move" `self: disengage, move` (an
+ * evaded enemy still exhausts but stays engaged). A new "cannot" (healing horror, gaining resources)
  * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
   actions: ['draw', 'parley'],
-  self: ['move', 'explore'],
+  self: ['move', 'explore', 'disengage'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */

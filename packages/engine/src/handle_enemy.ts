@@ -1,4 +1,4 @@
-import { isClosedToEnemy, isEnemyRestricted } from './restrictions';
+import { isClosedToEnemy, isEnemyRestricted, isRestrictedFor } from './restrictions';
 import { requireLocationInPlay } from './board';
 import { type EngineContext } from './cards';
 import type {
@@ -92,6 +92,8 @@ export function handleDisengageEnemy(
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
   if (enemy.zone.kind !== 'engaged')
     throw new CommandRejected({ code: 'notEngaged', cardId: enemy.id });
+  // "You cannot disengage from enemies" (Entombed): a card's disengage does nothing for them.
+  if (isRestrictedFor(ctx, state, enemy.zone.investigatorId, 'disengage', 'self')) return [];
   return [disengaged(state, enemy)];
 }
 
@@ -230,14 +232,19 @@ export function handleDefeatEnemy(
 
 /**
  * `EvadeEnemy`: an exhausted enemy stays exhausted and one engaged with
- * someone else stays engaged, but either is still evaded, so the window opens.
+ * someone else stays engaged, as does one engaged with an investigator who cannot disengage, but
+ * each is still evaded, so the window opens.
  */
 export function handleEvadeEnemy(ctx: EngineContext, state: GameState, cmd: EvadeEnemy): Event[] {
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
   const investigator = activeInvestigator(state, cmd.investigatorId);
   return [
     ...(enemy.exhausted ? [] : [exhaustChange(enemy.id, true)]),
-    ...(isEngagedWith(enemy, investigator) ? [disengaged(state, enemy)] : []),
+    // "You cannot disengage from enemies" (Entombed): the evaded enemy still exhausts, but stays engaged.
+    ...(isEngagedWith(enemy, investigator) &&
+    !isRestrictedFor(ctx, state, investigator.id, 'disengage', 'self')
+      ? [disengaged(state, enemy)]
+      : []),
     {
       type: 'EnemyEvaded',
       enemyId: enemy.id,
