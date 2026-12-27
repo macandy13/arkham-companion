@@ -4,6 +4,9 @@ import {
   afterTokensPlaced,
   atEndOfRound,
   blankLocation,
+  blankTreachery,
+  discardSelf,
+  encounterDiscard,
   direct,
   forEachInvestigator,
   heal,
@@ -11,6 +14,7 @@ import {
   investigatorId,
   limited,
   newGame,
+  nextToDeck,
   placeDoomOnSelf,
   PlayTable,
   takeHorror,
@@ -203,5 +207,42 @@ describe('a limited forced ability that would change nothing', () => {
     table.nextPhase();
 
     expect(table.state.cards[shrine]?.tokens.doom).toBe(2);
+  });
+});
+
+describe('a forced ability limited for all copies of its card (Max)', () => {
+  const alice = investigatorId('alice');
+  const hall = instanceId('hall');
+  const firstDark = instanceId('first_dark');
+  const secondDark = instanceId('second_dark');
+  /** Like Deep Dark: "Forced – At the end of the round: Discard 1 copy of this card from play. (Max once per round.)" */
+  const darkCard = blankTreachery('dark', {
+    abilities: [limited(atEndOfRound(discardSelf()), { per: 'round', max: true })],
+  });
+  /** Two copies of the dark card next to the agenda deck, alice in the hall on her turn. */
+  const twoCopiesInPlay = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(firstDark, darkCard, nextToDeck('agenda'))
+        .withCard(secondDark, darkCard, nextToDeck('agenda')),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    return table;
+  };
+
+  it('discards only the first copy as the first round ends', () => {
+    const table = twoCopiesInPlay();
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect([table.state.cards[firstDark]?.zone, table.state.cards[secondDark]?.zone]).toEqual([
+      encounterDiscard,
+      nextToDeck('agenda'),
+    ]);
   });
 });

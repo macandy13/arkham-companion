@@ -89,3 +89,79 @@ describe('an act that bans discovering clues at locations without the Spectral t
     expect(table.board.location(at).forbidden).toEqual(forbidden);
   });
 });
+
+describe('a card that lets each investigator discover only 1 clue at each location each round', () => {
+  const bob = investigatorId('bob');
+  const hall = instanceId('hall');
+  const study = instanceId('study');
+  /** An act like Deep Dark: "No more than 1 clue may be discovered from each location by each investigator each round." */
+  const deepDarkAct = blankAct('deep_dark_act', {
+    restrictions: [
+      { cannot: 'discoverClues', of: 'eachLocation', matching: {}, cluesEachRound: 1 },
+    ],
+  });
+  /** The act current, alice and bob in the hall (3 clues), the study (3 clues) next door; alice's turn. */
+  const aliceAndBobInTheHall = (studyCard: CardStats = blankLocation('study')) =>
+    newGame()
+      .withAct(instanceId('act'), deepDarkAct)
+      .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 3 })
+      .withLocation(study, studyCard, { revealed: true, clues: 3 })
+      .withConnection(hall, study)
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withTurnOf(alice);
+
+  it('refuses alice a second clue in the hall this round', () => {
+    const { context, state } = aliceAndBobInTheHall().start();
+
+    const tookOne = stateAfter(context, state, takeOneClue(hall, alice));
+
+    expect(rejectionFrom(context, tookOne, takeOneClue(hall, alice))).toEqual({
+      code: 'restricted',
+      cannot: 'discoverClues',
+      locationId: hall,
+    });
+  });
+
+  it('lets bob take his own clue in the hall after alice took hers', () => {
+    const { context, state } = aliceAndBobInTheHall().start();
+
+    const after = stateAfter(context, state, takeOneClue(hall, alice), takeOneClue(hall, bob));
+
+    expect(after.cards[hall]?.tokens.clue).toBe(1);
+  });
+
+  it('gives alice only 1 of the 2 clues the study says she discovers as she enters it', () => {
+    /** "After you enter the study: discover 2 clues here." */
+    const rewardingStudy = blankLocation('study', {
+      abilities: [afterEntering(discoverClues(2))],
+    });
+    const table = PlayTable.start(aliceAndBobInTheHall(rewardingStudy));
+
+    table.moveTo(alice, study);
+
+    expect(table.board.location(study).clues).toBe(2);
+  });
+
+  it('lists discovering clues as forbidden in the hall on alice’s turn once she took one there', () => {
+    const table = PlayTable.start(aliceAndBobInTheHall());
+
+    table.play(takeOneClue(hall, alice));
+
+    expect(table.board.location(hall).forbidden).toEqual(['discoverClues']);
+  });
+
+  it('lets alice take a clue in the hall again once the round has ended', () => {
+    const table = PlayTable.start(aliceAndBobInTheHall());
+    table.play(takeOneClue(hall, alice));
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    table.nextPhase();
+    table.nextPhase();
+
+    table.play(takeOneClue(hall, alice));
+
+    expect(table.board.location(hall).clues).toBe(1);
+  });
+});

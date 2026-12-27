@@ -8,12 +8,19 @@ import type { GameState, Phase } from './state';
  * uses apart; a group limit counts everyone's together. One type for the limits of one card, so card
  * actions, triggered abilities (forced and reactions, `Ability.limit`) and the first actions of a
  * round that a cost modifier raises (`ActionCostModifier.limit`) count them alike (`withinLimit`).
- * "The first time … each round" is the same limit, `{ per: 'round' }`. A "Max" across all copies
- * of a card isn't one, and no scenario card has one yet.
+ * "The first time … each round" is the same limit, `{ per: 'round' }`. A "Max" counts the uses of
+ * every copy of the card together (`max`).
  */
 export interface UsageLimit {
   readonly per: UsagePeriod;
   readonly group?: true;
+  /**
+   * "(Max once per round.)": the limit holds for all copies of the card by title, not for each
+   * (Rules Reference, "Max"), so their uses count together (`abilityWithinLimit`). Deep Dark's
+   * forced "At the end of the round: Discard 1 copy of Deep Dark from play" discards one copy
+   * however many are in play. Only forced abilities have one yet.
+   */
+  readonly max?: true;
   /** "(Limit twice per round.)": the uses allowed in the period; once when absent. */
   readonly times?: number;
 }

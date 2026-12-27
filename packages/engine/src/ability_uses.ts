@@ -46,7 +46,8 @@ export function handleUseAbility(
 /**
  * Whether `limit` lets `investigatorId` (nobody, for a forced ability whose window names no one)
  * trigger ability number `ability` of `card` once more, counting its earlier uses
- * (`CardInstance.abilityUses`).
+ * (`CardInstance.abilityUses`), and for a "Max" (`UsageLimit.max`) those of every copy of the card,
+ * wherever it is now.
  */
 export function abilityWithinLimit(
   state: GameState,
@@ -55,6 +56,12 @@ export function abilityWithinLimit(
   limit: UsageLimit | undefined,
   investigatorId: InvestigatorId | undefined,
 ): boolean {
-  const uses = (card.abilityUses ?? []).filter((use) => use.ability === ability);
+  const copies =
+    limit?.max === true
+      ? Object.values(state.cards).filter((other) => other.code === card.code)
+      : [card];
+  const uses = copies.flatMap((copy) =>
+    (copy.abilityUses ?? []).filter((use) => use.ability === ability),
+  );
   return withinLimit(state, uses, limit, investigatorId);
 }

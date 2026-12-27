@@ -46,7 +46,7 @@ import { handleTestSkill } from './skill_tests';
 import { requireCard } from './lookup';
 import { replay } from './reducer';
 import { CommandRejected, requirePositiveAmount, requireTokenDelta } from './rejection';
-import { isClosedToEnemy, isRestricted, isRestrictedFor } from './restrictions';
+import { cluesLeftToDiscover, isClosedToEnemy, isRestrictedFor } from './restrictions';
 import type { Decision, GameState } from './state';
 import { decisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requestDecision } from './decisions';
@@ -398,8 +398,9 @@ export function handleSetLeadInvestigator(
 
 /**
  * `DiscoverClues`: moves `amount` clues from the investigator's own location to them. Rejected for
- * an investigator a card forbids to discover clues (`isRestrictedFor`, The Masked Hunter) and at a
- * location where no clue may be discovered (`isRestricted`, In Pursuit of the Living). A card's
+ * an investigator a card forbids to discover clues (`isRestrictedFor`, The Masked Hunter), at a
+ * location where no clue may be discovered (In Pursuit of the Living) and for more clues than a
+ * limit each round leaves them there (`cluesLeftToDiscover`, Deep Dark). A card's
  * discovery (`source`) and an investigation's are `cardDiscovery` instead.
  */
 export function handleDiscoverClues(
@@ -419,7 +420,7 @@ export function handleDiscoverClues(
     });
   requirePositiveAmount(cmd.amount);
   const location = requireCard(state.cards, cmd.locationId);
-  if (isRestricted(ctx, state, location, 'discoverClues', investigator.id))
+  if (cluesLeftToDiscover(ctx, state, location, investigator.id) < cmd.amount)
     throw new CommandRejected({
       code: 'restricted',
       cannot: 'discoverClues',
@@ -445,8 +446,9 @@ export function handleDiscoverClues(
 
 /**
  * "Discover 1 clue at a location", asked by a card or an investigation: at any location, as many clues as it has up to
- * `amount`, and none for an investigator who may not discover clues or at a location where none may
- * be, as an effect does what it can.
+ * `amount` and as many as a limit each round leaves them there (Deep Dark), and none for an
+ * investigator who may not discover clues or at a location where none may be, as an effect does
+ * what it can.
  */
 function cardDiscovery(
   ctx: EngineContext,
@@ -456,13 +458,12 @@ function cardDiscovery(
   const investigator = activeInvestigator(state, cmd.investigatorId);
   requirePositiveAmount(cmd.amount);
   const location = requireCard(state.cards, cmd.locationId);
-  const amount = Math.min(cmd.amount, location.tokens.clue ?? 0);
-  if (
-    amount === 0 ||
-    isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues') ||
-    isRestricted(ctx, state, location, 'discoverClues', investigator.id)
-  )
-    return [];
+  const amount = Math.min(
+    cmd.amount,
+    location.tokens.clue ?? 0,
+    cluesLeftToDiscover(ctx, state, location, investigator.id),
+  );
+  if (amount === 0 || isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues')) return [];
   return discoverCluesEvents(investigator.id, location.id, amount);
 }
 
