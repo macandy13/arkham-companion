@@ -150,7 +150,7 @@ export function StepPages({
   // is played.
   const [answeredAt, setAnsweredAt] = useState<number>();
   const asksUpkeep = onAnswer !== undefined && answeredAt !== told;
-  const upkeeps: SkippedEffect[] = board.investigators
+  const upkeeps: Extract<SkippedEffect, { kind: 'upkeep' }>[] = board.investigators
     .filter((investigator) => investigator.status === 'active')
     .map(({ id, name }) => ({
       kind: 'upkeep',
