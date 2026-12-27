@@ -584,50 +584,29 @@ test('the game log after two rounds, scrolled to the newest step under its round
   ).toBeVisible();
 });
 
-test("the upkeep's first page, what the game did ticked with its cause and how to set it right", async ({
+test("the upkeep on one page: Roland Banks' resource ticked as done by the app, then his jobs at the table", async ({
   page,
   pictureOf,
 }) => {
-  pictureOf(page.getByRole('dialog', { name: 'What the game did' }));
+  pictureOf(page.getByRole('dialog', { name: 'Upkeep phase' }));
   await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
 
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
-  const changes = page.getByRole('dialog', { name: 'What the game did' });
-  await expect(changes.getByRole('list', { name: 'Page 1 of 2' })).toBeVisible();
+  const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
   await expect(
-    changes.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
+    upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
   ).toBeChecked();
-});
-
-test("the upkeep's second page, the jobs at the table for Roland Banks: ready his cards, draw 1, discard down to 8", async ({
-  page,
-  pictureOf,
-}) => {
-  pictureOf(page.getByRole('dialog', { name: 'At the table' }));
-  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-
-  await page.getByRole('button', { name: 'End turn' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page
-    .getByRole('dialog', { name: 'What the game did' })
-    .getByRole('button', { name: 'Continue' })
-    .click();
-
-  const roland = page
-    .getByRole('dialog', { name: 'At the table' })
-    .getByRole('group', { name: 'Roland Banks' });
-  await expect(roland.locator('label')).toHaveText([
+  await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText([
     'Ready your exhausted cards',
     'Draw 1 card',
     'Discard down to your hand size of 8 cards',
   ]);
 });
 
-test('the opening hands at the table as The Gathering starts for Roland Banks and Daisy Walker', async ({
+test('the opening hands at the table as The Gathering starts, asked once for each investigator', async ({
   page,
   pictureOf,
 }) => {
@@ -639,12 +618,9 @@ test('the opening hands at the table as The Gathering starts for Roland Banks an
     'Draw your opening hand of 5 cards set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
     'Take a mulligan if you like set aside any of them, draw as many again, then shuffle them back',
   ];
-  await expect(atTheTable.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText(
-    openingHand,
-  );
-  await expect(atTheTable.getByRole('group', { name: 'Daisy Walker' }).locator('label')).toHaveText(
-    openingHand,
-  );
+  await expect(
+    atTheTable.getByRole('group', { name: 'Each investigator' }).locator('label'),
+  ).toHaveText(openingHand);
 });
 
 test('Roland Banks’ willpower test before a token is drawn, the draw button in its place', async ({
