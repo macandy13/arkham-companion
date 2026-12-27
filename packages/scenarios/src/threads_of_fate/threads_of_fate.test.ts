@@ -28,6 +28,7 @@ import {
   makeCampaignLog,
   resolutionSummary,
   rolandMember,
+  wendyMember,
   runFrom,
   stateAfter,
 } from '@arkham/engine/test/utils';
@@ -44,7 +45,7 @@ import {
   threadsOfFateCards,
   threadsOfFateResolutions,
 } from '../index';
-import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+import { daisyWalker, rolandBanks, wendyAdams, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(threadsOfFateCards, zealotInvestigatorCards),
@@ -55,6 +56,7 @@ const arkham = MIDNIGHT_MASKS_CODES;
 const story = FORGOTTEN_AGE_STORY;
 const roland = investigatorId('roland');
 const daisy = investigatorId('daisy');
+const wendy = investigatorId('wendy');
 const yes = { kind: 'flag', value: true } as const;
 /** The players' answers to the setup's question about Alejandro. */
 type AlejandroChoice =
@@ -83,6 +85,7 @@ function started({
   ownPath,
   alejandro = 'scenario.threadsOfFate.setup.searchAlone',
   chaosBag,
+  withWendy = false,
   seed = 1,
 }: {
   records?: StoryRecords;
@@ -91,6 +94,8 @@ function started({
   ichtaca?: IchtacaChoice;
   ownPath?: OwnPathChoice;
   alejandro?: AlejandroChoice;
+  /** Wendy Adams takes a third seat. */
+  withWendy?: boolean;
   seed?: number;
 } = {}): GameState {
   const member: CampaignInvestigator = { ...rolandMember, earnedCards };
@@ -99,9 +104,10 @@ function started({
     investigators: [
       { id: roland, code: rolandBanks.code },
       { id: daisy, code: daisyWalker.code },
+      ...(withWendy ? [{ id: wendy, code: wendyAdams.code }] : []),
     ],
     campaign: makeCampaignLog({
-      investigators: [member, daisyMember],
+      investigators: [member, daisyMember, ...(withWendy ? [wendyMember] : [])],
       story: records,
       ...(chaosBag && { chaosBag }),
       scenarioIds: [threadsOfFate.id],
@@ -728,17 +734,17 @@ function startedWithActs(
 function advanceActs(game: GameState, times: number, number?: 2 | 3): GameState {
   const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
   return Array.from({ length: times }).reduce<GameState>(
-    (advanced) => withDrawsAnswered(stateAfter(ctx, advanced, advance)),
+    (advanced) => withDecisionsAnswered(stateAfter(ctx, advanced, advance)),
     game,
   );
 }
 
 /** `game` with each pending decision answered with its first option, until none is left. */
-function withDrawsAnswered(game: GameState): GameState {
+function withDecisionsAnswered(game: GameState): GameState {
   const asked = game.pending[0];
   const option = asked?.options[0];
   if (asked === undefined || option === undefined) return game;
-  return withDrawsAnswered(
+  return withDecisionsAnswered(
     stateAfter(ctx, game, { type: 'ResolveDecision', decisionId: asked.id, optionId: option.id }),
   );
 }
@@ -1101,6 +1107,14 @@ describe("Threads of Fate: Strange Occurrences, clearing Ichtaca's destinations"
 });
 
 describe('Threads of Fate act 2 backs drawing and searching the encounter deck', () => {
+  /** Harlan's Curse (safekeeping) with the other act decks `otherDecks` leaves, for `investigators`. */
+  type HarlansCurseRow = {
+    decks: string;
+    otherDecks: (game: GameState) => GameState;
+    investigators: string;
+    withWendy: boolean;
+    acolytes: number;
+  };
   const huntingShadow = instanceId('01135#1');
   const cultist = instanceId(`${FORGOTTEN_AGE_CODES.brotherhoodCultist}#1`);
   /** `cards` moved onto the top of the encounter deck, the first on top. */
@@ -1143,6 +1157,53 @@ describe('Threads of Fate act 2 backs drawing and searching the encounter deck',
     },
   );
 
+  it('has Roland draw the Hunting Shadow on top and resolve it before Daisy discards the Brotherhood Cultist under it', () => {
+    const game = advanceActs(
+      startedWithActs([codes.strangeRelicsDestinations], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      1,
+      3,
+    );
+
+    const advanced = stateAfter(ctx, onTopOfTheDeck(game, huntingShadow, cultist), {
+      type: 'Advance',
+      deck: 'act',
+      number: 3,
+    });
+
+    expect(advanced.pending).toMatchObject([
+      { id: 'revelation:01135#1', decider: { investigatorId: roland } },
+    ]);
+    expect(advanced.cards[cultist]?.zone).toEqual({ kind: 'encounterDeck' });
+  });
+
+  it('shuffles the encounter discard pile, with a Brotherhood Cultist in it, into the deck before The Cave of Darkness (prey) discards', () => {
+    const game = advanceActs(
+      startedWithActs([codes.theCaveOfDarknessPrey], {
+        ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      }),
+      1,
+      3,
+    );
+    const discarded = stateAfter(ctx, game, {
+      type: 'MoveCard',
+      cardId: cultist,
+      to: { kind: 'encounterDiscard' },
+    });
+
+    const { events } = execute(ctx, discarded, { type: 'Advance', deck: 'act', number: 3 });
+
+    const shuffled = events.findIndex(
+      (event) => event.type === 'DeckShuffled' && event.zone.kind === 'encounterDeck',
+    );
+    const firstDiscard = events.findIndex(
+      (event) => event.type === 'CardMoved' && event.to.kind === 'encounterDiscard',
+    );
+    expect(shuffled).toBeGreaterThanOrEqual(0);
+    expect(shuffled).toBeLessThan(firstDiscard);
+  });
+
   it.each<{ decks: string; otherDecks: (game: GameState) => GameState; prey: number }>([
     { decks: 'all 3 act decks', otherDecks: (game) => game, prey: 1 },
     { decks: '2 act decks', otherDecks: (game) => completeDeck(game), prey: 2 },
@@ -1171,16 +1232,54 @@ describe('Threads of Fate act 2 backs drawing and searching the encounter deck',
     },
   );
 
-  it.each<{ decks: string; otherDecks: (game: GameState) => GameState; acolytes: number }>([
-    { decks: 'all 3 act decks', otherDecks: (game) => game, acolytes: 0 },
-    { decks: '2 act decks', otherDecks: (game) => completeDeck(game, 3), acolytes: 1 },
+  it("shuffles the encounter deck it searched for Acolytes as Harlan's Curse (safekeeping) advances with 2 act decks in play", () => {
+    const game = completeDeck(
+      advanceActs(
+        startedWithActs([codes.harlansCurseSafekeeping], {
+          records: { [story.gaveRelicToHarlan]: yes },
+        }),
+        1,
+      ),
+      3,
+    );
+
+    const { events } = execute(ctx, game, { type: 'Advance', deck: 'act' });
+
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: { kind: 'encounterDeck' } }),
+    );
+  });
+
+  it.each<HarlansCurseRow>([
+    {
+      decks: 'all 3 act decks',
+      otherDecks: (game) => game,
+      investigators: 'Roland and Daisy',
+      withWendy: false,
+      acolytes: 0,
+    },
+    {
+      decks: '2 act decks',
+      otherDecks: (game) => completeDeck(game, 3),
+      investigators: 'Roland and Daisy',
+      withWendy: false,
+      acolytes: 1,
+    },
+    {
+      decks: '2 act decks',
+      otherDecks: (game) => completeDeck(game, 3),
+      investigators: 'Roland, Daisy and Wendy',
+      withWendy: true,
+      acolytes: 2,
+    },
   ])(
-    "spawns $acolytes Acolyte in the Curiositie Shoppe for Roland and Daisy as Harlan's Curse (safekeeping) advances with $decks in play",
-    ({ otherDecks, acolytes }) => {
+    "spawns $acolytes Acolytes in the Curiositie Shoppe for $investigators as Harlan's Curse (safekeeping) advances with $decks in play",
+    ({ otherDecks, withWendy, acolytes }) => {
       const game = otherDecks(
         advanceActs(
           startedWithActs([codes.harlansCurseSafekeeping], {
             records: { [story.gaveRelicToHarlan]: yes },
+            withWendy,
           }),
           1,
         ),

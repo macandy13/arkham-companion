@@ -1,5 +1,6 @@
 import {
   actDecksInPlay,
+  refillEncounterDeck,
   you,
   discardEncounterCardsUntil,
   discardEncounterTop,
@@ -231,7 +232,9 @@ export const ICHTACAS_DESTINATION = cardMark('ichtacasDestination');
  * is the top of the discard pile, drawn from there when it is a treachery.
  */
 const eachDiscardsAndDrawsATreachery = forEachInvestigator(
-  whenAdvanced(discardEncounterTop(1), {
+  // Each investigator's discard is a step of its own, so a deck the one before emptied is refilled
+  // first (RR "Encounter Deck").
+  whenAdvanced(refillEncounterDeck(), discardEncounterTop(1), {
     type: 'DrawCard',
     investigatorId: you(),
     from: encounterDiscard,
