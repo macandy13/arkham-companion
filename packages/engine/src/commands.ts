@@ -54,6 +54,7 @@ export type Command = AskedByCard &
     | MoveCard
     | AddMap
     | PutLocationIntoPlay
+    | MoveLocationOnMap
     | PlaceEmptySpace
     | RemoveEmptySpace
     | RemoveLocation
@@ -72,6 +73,7 @@ export type Command = AskedByCard &
     | DiscardAsset
     | HealAsset
     | DamageAsset
+    | ShuffleAssetIntoDeck
     | ReadCodexEntry
     | TakeRandomBasicWeakness
     | PlayCard
@@ -261,6 +263,12 @@ export interface MoveCard {
    * so an empty scenario deck such as the exploration deck takes it).
    */
   shuffled?: true;
+  /**
+   * "Set it aside, out of play. It keeps all damage tokens" (Harbinger of Valusia): the tokens a
+   * card leaving play keeps, where every other token leaves it (RR "Leaves Play"). Without it,
+   * the card keeps none.
+   */
+  keeps?: readonly TokenKind[];
 }
 
 /**
@@ -315,6 +323,21 @@ export interface PutLocationIntoPlay {
    * Hour), who must be in the game; `CardInstance.inFrontOf`.
    */
   inFrontOf?: InvestigatorId;
+}
+
+/**
+ * Moves the location `locationId`, in play on a map, to the free layout cell `at` of the same map
+ * ("Move the placement of each location to form a straight line", The Doom of Eztli's act 2): only
+ * where the map draws it changes, so its tokens, attachments and the pieces there go with it.
+ * Connections follow the printed symbols and the declared edges, not the layout, so they stay
+ * unless a card connects adjacent locations (`CardStats.connectsAdjacent`). A cell another location
+ * holds is refused, and so is one holding empty space, which a location put into play would cover
+ * but nothing can enter (`handleMoveLocationOnMap`). Produces `LayoutCellSet`.
+ */
+export interface MoveLocationOnMap {
+  type: 'MoveLocationOnMap';
+  locationId: InstanceId;
+  at: GridCell;
 }
 
 /**
@@ -656,6 +679,16 @@ export interface HealAsset {
 }
 
 /**
+ * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
+ * asset to your investigator" (Lost in Time): the investigator does it with their own cards, so it
+ * is left to the players like `DiscardAsset`, the damage and horror they move included.
+ */
+export interface ShuffleAssetIntoDeck {
+  type: 'ShuffleAssetIntoDeck';
+  investigatorId: InvestigatorId;
+}
+
+/**
  * "Deal 5 damage to an [[Ally]] asset you control" (Snake Bite): the investigator deals `amount`
  * of `stat` to an asset with `trait` they control. Assets are player cards, so it is left to the
  * players like `HealAsset`.
@@ -703,6 +736,7 @@ export type PlayerCardCommand = AskedByCard &
     | DiscardAsset
     | HealAsset
     | DamageAsset
+    | ShuffleAssetIntoDeck
     | ReadCodexEntry
     | TakeRandomBasicWeakness
   );
@@ -721,6 +755,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DiscardAsset':
     case 'HealAsset':
     case 'DamageAsset':
+    case 'ShuffleAssetIntoDeck':
     case 'ReadCodexEntry':
     case 'TakeRandomBasicWeakness':
       return false;
@@ -919,7 +954,8 @@ export type TokenMoveAmount =
  * The one command for tokens changing holder by a card's effect: "place 1 doom on the current
  * agenda" (from the pool), "remove all doom from it" (to the pool), "move all doom from each
  * [[Cultist]] enemy to the current agenda", "move all damage on that enemy to Mother", "take
- * control of 1 of the clues on Constance Dumaine". Moves as many as `from` holds, and none from
+ * control of 1 of the clues on Constance Dumaine", and the flip of a token to its other side
+ * ("flip 1 of the clues on it to its doom side", `as`). Moves as many as `from` holds, and none from
  * or to a card out of play or an investigator out of the scenario, since a card effect does as
  * much as it can (Rules Reference, "Effects"). Damage moves only onto a card with health and
  * horror only onto one with sanity (FAQ, October 2024); no damage, dealt or moved, lands on an
@@ -939,6 +975,12 @@ export interface MoveTokens {
   amount: TokenMoveAmount;
   from: TokenHolder;
   to: TokenHolder;
+  /**
+   * The kind the tokens become as they land, for a flip: "flip 1 of the clues on Ancient Hall to
+   * its doom side" moves a clue from the location to the same location `as` doom. Without it they
+   * stay `token`.
+   */
+  as?: TokenKind;
 }
 /** The two decks of stage cards a scenario advances through (`Advance`). */
 export type StageDeck = 'agenda' | 'act';

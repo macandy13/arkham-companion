@@ -35,6 +35,9 @@ import {
   whenRevealed,
   you,
   yourLocation,
+  vengeancePoints,
+  enemyValueOf,
+  victoryDisplay,
   zoneKey,
   type CardStats,
   type Command,
@@ -1292,6 +1295,57 @@ describe('test difficulty from the table', () => {
       ]);
     },
   );
+
+  it('adds 1 for each vengeance point in the victory display: 2 + 3 from a cleared ruin and a boa', () => {
+    const perVengeanceTreachery = blankTreachery('per_vengeance_treachery', {
+      abilities: [
+        whenRevealed(
+          skillTest('willpower', 2, { difficultyChanges: [plusDifficultyPer(vengeancePoints())] }),
+        ),
+      ],
+    });
+    const { context, state } = studyNextToHallway
+      .withInvestigator(alice, { locationId: study })
+      .withCard(drawnTreachery, perVengeanceTreachery, { kind: 'encounterDeck' })
+      .withCard(
+        instanceId('cleared_ruin'),
+        blankLocation('cleared_ruin', { vengeance: 1 }),
+        victoryDisplay,
+      )
+      .withCard(instanceId('boa'), blankEnemy('boa', { vengeance: 2 }), victoryDisplay)
+      .start();
+
+    const drawn = stateAfter(context, state, draw, resolveRevelation('drawn_treachery'));
+
+    expect(drawn.pending).toMatchObject([
+      { id: 'test:drawn_treachery', skillTest: { difficulty: 5 } },
+    ]);
+  });
+
+  it('adds the fight of the ghoul it names, 4, to a test of 0', () => {
+    const fightFourGhoul = blankEnemy('fight_four_ghoul', { fight: 4 });
+    /** "Test [willpower] (X), where X is the ghoul's fight value." */
+    const ghoulFightTreachery = blankTreachery('ghoul_fight_treachery', {
+      abilities: [
+        whenRevealed(
+          skillTest('willpower', 0, {
+            difficultyChanges: [plusDifficultyPer(enemyValueOf(eachEnemy(), 'fight'))],
+          }),
+        ),
+      ],
+    });
+    const { context, state } = studyNextToHallway
+      .withInvestigator(alice, { locationId: study })
+      .withCard(drawnTreachery, ghoulFightTreachery, { kind: 'encounterDeck' })
+      .withCard(ghoul, fightFourGhoul, atLocation(hallway))
+      .start();
+
+    const drawn = stateAfter(context, state, draw, resolveRevelation('drawn_treachery'));
+
+    expect(drawn.pending).toMatchObject([
+      { id: 'test:drawn_treachery', skillTest: { difficulty: 4 } },
+    ]);
+  });
 });
 
 describe('card-driven skill test', () => {

@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   decideGate,
+  OWNER_PATHS,
   type CommitSha,
   type GateOutcome,
   type GatePolicy,
@@ -365,4 +367,26 @@ describe('decideGate', () => {
 
     expect(outcome.kind).toBe('waiting');
   });
+});
+
+describe('the workflows that run only for PRs waiting for the owner', () => {
+  // A path filter that drifts from OWNER_PATHS would quietly leave such a PR without its tour.
+  const ownerFilters = OWNER_PATHS.map(({ prefix }) =>
+    prefix.endsWith('/') ? `${prefix}**` : prefix,
+  );
+
+  it.each(['preview.yml', 'review-tour.yml', 'pr-quality.yml'])(
+    '%s filters its pull requests by exactly the owner paths',
+    (workflow) => {
+      const text = readFileSync(
+        new URL(`../../../.github/workflows/${workflow}`, import.meta.url),
+        'utf8',
+      );
+      const filter = /^ {4}paths:\n((?: {6}- '[^']+'\n)+)/m.exec(text)?.[1] ?? '';
+
+      const paths = [...filter.matchAll(/'([^']+)'/g)].map(([, path]) => path);
+
+      expect([...paths].sort()).toEqual([...ownerFilters].sort());
+    },
+  );
 });

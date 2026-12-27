@@ -1,15 +1,39 @@
 import {
+  afterEntering,
+  attachedTo,
   cardCode,
   cardDbFrom,
   decisionId,
   drawTopEncounterCards,
+  afterAnEnemyHereLeavesPlay,
+  afterTest,
+  afterEvadingSuccessfully,
   defeatEachInvestigator,
+  discard,
+  eachInZone,
+  shuffleScenarioDeck,
+  type CardAction,
+  placeResourcesOnSelf,
+  setAsideKeeping,
+  whenTokensOnSelf,
   encounterSetCode,
   exploreAction,
   explorationDeck,
   move,
+  atEndOfRound,
+  eachInvestigator,
+  flipCluesToDoom,
+  ifValue,
+  leadDecides,
+  loseResources,
   perInvestigator,
+  self,
+  thereAre,
+  tokensOn,
+  whenInvestigatedWithoutSucceedingBy,
   placeDoomOnSelf,
+  takeDamageAndHorror,
+  type Ability,
   resignAction,
   resolutionId,
   scenarioDeck,
@@ -23,6 +47,7 @@ import {
   type CardStats,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
+import { DEPTHS_OF_YOTH_CODES } from '../the_depths_of_yoth/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import {
   FORGOTTEN_AGE_SETS,
@@ -75,6 +100,63 @@ export const BURIAL_PIT_DECISION = decisionId('theDoomOfEztli.burialPit');
 
 const burialPitKey = 'scenario.theDoomOfEztli.burialPit';
 
+/** Id of the choice Secret Passage asks the investigator who entered it. */
+export const SECRET_PASSAGE_DECISION = decisionId('theDoomOfEztli.secretPassage');
+
+const secretPassageKey = 'scenario.theDoomOfEztli.secretPassage';
+
+/** Id of the question the Entryway's action asks its taker: torches or not. */
+export const ENTRYWAY_DECISION = decisionId('theDoomOfEztli.entryway');
+
+const entrywayKey = 'scenario.theDoomOfEztli.entryway';
+
+/**
+ * The Entryway's "[action]: Check your supplies. If you have torches, look at the top 2 cards of
+ * the exploration deck. Discard each treachery looked at by this effect. Shuffle the exploration
+ * deck." The app doesn't know who carries what into the ruins, so the torches are an answer, as
+ * the rope is on Secret Passage; the action is spent and the deck shuffled either way, as the
+ * shuffle is a sentence of its own.
+ */
+const checkForTorches: CardAction = {
+  effects: [
+    youMustEither(ENTRYWAY_DECISION, `${entrywayKey}.prompt`, [
+      {
+        id: 'torches',
+        label: `${entrywayKey}.torches`,
+        effects: [
+          discard(eachInZone(scenarioDeck(explorationDeck), { top: 2, typeCode: 'treachery' })),
+        ],
+      },
+      { id: 'none', label: `${entrywayKey}.none`, effects: [] },
+    ]),
+    shuffleScenarioDeck(explorationDeck),
+  ],
+};
+
+/**
+ * "Forced – After Chamber of Time enters play: Attach the set-aside Relic of Ages asset to Chamber
+ * of Time. Place 1 doom on Chamber of Time.", printed alike on Return to The Doom of Eztli's
+ * Chamber of Time. The set-aside Relic of Ages is this scenario's, or in Turn Back Time The
+ * Depths of Yoth's (Repossess the Past); only one is ever set aside, and a move of a copy that
+ * isn't there is left out.
+ */
+export const chamberOfTimeEntersPlay: Ability = whenEntersPlay(
+  move(setAsideCopy(DOOM_OF_EZTLI_CODES.relicOfAges), attachedTo(self())),
+  move(setAsideCopy(DEPTHS_OF_YOTH_CODES.relicOfAgesRepossessThePast), attachedTo(self())),
+  placeDoomOnSelf(1),
+);
+
+/** Id of the question Ancient Hall asks at the end of the round: flip a clue, or pay to cancel. */
+export const ANCIENT_HALL_DECISION = decisionId('theDoomOfEztli.ancientHall');
+
+const ancientHallKey = 'scenario.theDoomOfEztli.ancientHall';
+
+/** The investigators at Ancient Hall who can pay the 3 resources that cancel its flip. */
+const ancientHallPayers = eachInvestigator({
+  at: self(),
+  holding: { token: 'resource', min: 3 },
+});
+
 const sets = DOOM_OF_EZTLI_SETS;
 const codes = DOOM_OF_EZTLI_CODES;
 const build = setBuilders(sets.eztli);
@@ -112,16 +194,20 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the acts' Explore action, the
- * Entryway's Resign, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
+ * Entryway's Resign and torches check, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
  * everyone who hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber
  * of Time), act 1's Vengeance 1 once it is in the victory display and its reverse side, which
- * shuffles the set-aside Chamber of Time into the exploration deck. By hand, from the cards'
+ * shuffles the set-aside Chamber of Time into the exploration deck, and the Harbinger's resource
+ * after each successful attack or evasion, with its vanishing (set aside with its damage) at 2 per
+ * investigator. By hand, from the cards'
  * details: agenda 1's reverse side (the Harbinger spawns at the location with the most doom), act
  * 1's chalk check (without chalk the players move the act to the victory display), act 2's
  * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
- * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
- * abilities but Burial Pit's, Underground Ruins counting as in the victory display for vengeance while an enemy is
- * there (the players add its vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
+ * out in a line), act 3's +1 evade and objective, the locations' forced
+ * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time
+ * and Underground Ruins, Underground Ruins counting as in the victory display for vengeance while
+ * an enemy is there (the players add its vengeance to Yig's Fury) and the Harbinger retaliating
+ * while exhausted.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -149,7 +235,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'circle',
     connectsTo: ['square', 'star'],
-    actions: [resignAction()],
+    actions: [resignAction(), checkForTorches],
   }),
   {
     code: codes.relicOfAges,
@@ -173,6 +259,13 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     horror: 2,
     vengeance: 5,
     keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'retaliate' }],
+    abilities: [
+      // At ST.6, before the attack's damage (RR "Skill Test Results and Advanced Timing"), so a
+      // vanishing attack deals none and a lethal one can still make it vanish.
+      afterTest('fight', 'pass', placeResourcesOnSelf(1)),
+      afterEvadingSuccessfully(placeResourcesOnSelf(1)),
+      whenTokensOnSelf('resource', perInvestigator(2), setAsideKeeping(self(), ['damage'])),
+    ],
   }),
   build.location({
     code: codes.ancientHall,
@@ -183,6 +276,27 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 'square',
     connectsTo: ['circle', 'star', 'diamond'],
+    // "Any investigator at Ancient Hall may spend 3 resources to cancel this effect": who pays is
+    // the group's choice, and the lead decides for it (Rules Reference, "Choices").
+    abilities: [
+      ifValue(
+        tokensOn(self(), 'clue'),
+        { min: 1 },
+        atEndOfRound(
+          leadDecides(ANCIENT_HALL_DECISION, `${ancientHallKey}.prompt`, [
+            { id: 'flip', label: `${ancientHallKey}.flip`, effects: [flipCluesToDoom(self(), 1)] },
+            {
+              id: 'cancel',
+              label: `${ancientHallKey}.cancel`,
+              when: thereAre(ancientHallPayers, { min: 1 }),
+              effects: [
+                loseResources(3, { ref: 'pick', among: ancientHallPayers, chooser: 'lead' }),
+              ],
+            },
+          ]),
+        ),
+      ),
+    ],
   }),
   build.location({
     code: codes.grandChamber,
@@ -194,6 +308,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'star',
     connectsTo: ['circle', 'square', 'triangle'],
+    abilities: [...whenInvestigatedWithoutSucceedingBy(2, flipCluesToDoom(self(), 1))],
   }),
   build.location({
     code: codes.burialPit,
@@ -230,6 +345,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     vengeance: 1,
     symbol: 'diamond',
     connectsTo: ['square', 'triangle', 'double_slash'],
+    abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],
   }),
   build.location({
     code: codes.secretPassage,
@@ -241,6 +357,21 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'double_slash',
     connectsTo: ['diamond', 'triangle', 'hourglass'],
+    // "Check your supplies. If you or an investigator at Secret Passage has a rope, ignore this
+    // effect": the app doesn't know who carries what into the ruins, so the rope is an answer.
+    abilities: [
+      afterEntering(
+        youMustEither(SECRET_PASSAGE_DECISION, `${secretPassageKey}.prompt`, [
+          {
+            id: 'wounds',
+            label: `${secretPassageKey}.wounds`,
+            effects: [takeDamageAndHorror({ damage: 1, horror: 1 })],
+          },
+          { id: 'doom', label: `${secretPassageKey}.doom`, effects: [placeDoomOnSelf(1)] },
+          { id: 'rope', label: `${secretPassageKey}.rope`, effects: [] },
+        ]),
+      ),
+    ],
   }),
   build.location({
     code: codes.chamberOfTime,
@@ -253,6 +384,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     vengeance: 2,
     symbol: 'hourglass',
     connectsTo: ['double_slash'],
+    abilities: [chamberOfTimeEntersPlay],
   }),
 ];
 

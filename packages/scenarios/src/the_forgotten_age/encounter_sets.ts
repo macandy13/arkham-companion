@@ -1,4 +1,16 @@
 import {
+  aLocation,
+  limited,
+  move,
+  nextToDeck,
+  afterYouExploreSuccessfully,
+  ifValue,
+  eachInPlay,
+  enemyValueOf,
+  gainSurge,
+  ifThereAre,
+  forEachInvestigator,
+  type AbilityEffect,
   attachTo,
   cardCode,
   damageAsset,
@@ -6,6 +18,10 @@ import {
   direct,
   discardAsset,
   discardSelf,
+  atEndOfRound,
+  self,
+  placeResourcesOnSelf,
+  removeResourcesFromSelf,
   drawTopEncounterCards,
   eachInZone,
   eachInvestigator,
@@ -16,6 +32,8 @@ import {
   placeDoomOn,
   setAside,
   skillTest,
+  putIntoThreatArea,
+  atEndOfTurn,
   skillTestOfEither,
   takeDamage,
   thereAre,
@@ -26,6 +44,17 @@ import {
   yourLocation,
   youMustEither,
   type CardStats,
+  shuffleAssetIntoDeck,
+  discardFromHand,
+  plusDifficultyPer,
+  tokensOn,
+  forEachPoint,
+  loseActions,
+  takeHorror,
+  vengeancePoints,
+  nearestEnemy,
+  onChosen,
+  thatCard,
 } from '@arkham/engine';
 import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
 
@@ -59,6 +88,8 @@ export const FORGOTTEN_AGE_CODES = {
   templeOfTheFang: cardCode('04074'),
   overgrownRuins: cardCode('04075'),
   overgrowth: cardCode('04076'),
+  voiceOfTheJungle: cardCode('04077'),
+  shadowed: cardCode('04096'),
   pitViper: cardCode('04078'),
   snakeBite: cardCode('04080'),
   lostInTheWilds: cardCode('04081'),
@@ -69,6 +100,8 @@ export const FORGOTTEN_AGE_CODES = {
   arrowsFromTheTrees: cardCode('04087'),
   finalMistake: cardCode('04088'),
   entombed: cardCode('04089'),
+  aTearInTime: cardCode('04090'),
+  lostInTime: cardCode('04091'),
   illOmen: cardCode('04092'),
   ancestralFear: cardCode('04093'),
   serpentsCall: cardCode('04100'),
@@ -76,6 +109,7 @@ export const FORGOTTEN_AGE_CODES = {
   deepDark: cardCode('04094'),
   poisoned: cardCode('04102'),
   brotherhoodCultist: cardCode('04095'),
+  wordsOfPower: cardCode('04097'),
 } as const;
 
 /** Ids of the choices the shared sets' treacheries ask their drawer. */
@@ -85,9 +119,33 @@ export const FORGOTTEN_AGE_DECISIONS = {
   serpentsCall: decisionId('theForgottenAge.serpentsCall'),
   snakeBite: decisionId('theForgottenAge.snakeBite'),
   overgrowth: decisionId('theForgottenAge.overgrowth'),
+  entombed: decisionId('theForgottenAge.entombed'),
+  arrowsFromTheTrees: decisionId('theForgottenAge.arrowsFromTheTrees'),
+  lostInTime: decisionId('theForgottenAge.lostInTime'),
+  aTearInTime: decisionId('theForgottenAge.aTearInTime'),
 } as const;
 
 const choiceKey = 'scenario.theForgottenAge';
+
+/** Every [[Cultist]] enemy in play, for Shadowed's "If there are no [[Cultist]] enemies in play". */
+const cultistEnemies = eachInPlay({ typeCode: 'enemy', trait: trait('Cultist') });
+
+/**
+ * Arrows from the Trees' "Take 1 damage, plus 1 additional damage for each [[Ally]] asset you
+ * control": assets are player cards the app doesn't hold, so the investigator the window names
+ * says how many allies they control, from none to three; one with more takes the rest by hand.
+ */
+function arrowsFromTheTrees(): AbilityEffect {
+  return youMustEither(
+    FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees,
+    `${choiceKey}.arrowsFromTheTrees.prompt`,
+    [0, 1, 2, 3].map((allies) => ({
+      id: `allies${allies}`,
+      label: `${choiceKey}.arrowsFromTheTrees.allies${allies}`,
+      effects: [takeDamage(1 + allies)],
+    })),
+  );
+}
 
 const sets = FORGOTTEN_AGE_SETS;
 const codes = FORGOTTEN_AGE_CODES;
@@ -99,13 +157,13 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * The shared sets' cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
  * exploration deck and come into play revealed. Rules are printed values, keywords, the
- * revelations of Low on Supplies, Ancestral Fear, Serpent's Call and Snake Bite, whose choices
- * the drawer makes, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
- * keeps everyone at its location from exploring until a combat or intellect (4) test discards it;
- * every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
+ * revelations of Low on Supplies, Ancestral Fear, Serpent's Call, Snake Bite, Lost in Time and
+ * A Tear in Time, whose choices the drawer makes, Final Mistake's test, Words of Power, which keeps its investigator from damaging enemies with doom at their location and discovering clues there until two actions discard it, Creeping Poison's damage to each poisoned investigator, and Overgrowth, which
+ * keeps everyone at its location from exploring until a combat or intellect (4) test discards it,
+ * and Lost in the Wilds, whose failed test costs 1 horror per point and keeps its drawer from
+ * moving or exploring until the end of their turn, Shadowed's doom and test on the nearest Cultist, and the Brotherhood Cultist's +1 fight and evade per doom; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
  * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
- * the Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are
- * played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
+ * the doom the Brotherhood Cultist gains as it is attacked are played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -201,15 +259,20 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     restrictions: [{ cannot: 'explore', of: 'host' }],
   }),
   build.treachery({
-    code: '04077',
+    code: codes.voiceOfTheJungle,
     name: 'Voice of the Jungle',
     traits: ['Power'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "At the end of your turn, if you did not successfully explore this turn: Take 1 horror." A
+    // successful exploration leaves 1 resource on the card; the turn's end deals the horror only
+    // without one, then clears them, so the table sees that the turn's exploration counted.
+    abilities: [
+      whenRevealed(putIntoThreatArea()),
+      afterYouExploreSuccessfully(placeResourcesOnSelf(1)),
+      ifValue(tokensOn(self(), 'resource'), { max: 0 }, atEndOfTurn(takeHorror(1))),
+      atEndOfTurn(removeResourcesFromSelf('all')),
+    ],
+    actions: [{ effects: [skillTest('willpower', 3, { onPass: [discardSelf()] })] }],
   }),
   build.enemy({
     code: codes.pitViper,
@@ -277,11 +340,15 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.expedition,
     traits: ['Blunder'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 0, horror: 1 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          onFail: [forEachPoint(takeHorror(1)), putIntoThreatArea()],
+        }),
+      ),
+      atEndOfTurn(discardSelf()),
+    ],
+    restrictions: [{ cannot: ['move', 'explore'], what: 'self', of: 'threatArea' }],
   }),
   build.treachery({
     code: codes.lowOnSupplies,
@@ -343,11 +410,24 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.agentsOfYig,
     traits: ['Curse'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea())],
+    // "You get -1 [combat], -1 health, and gain the [[Serpent]] trait." Investigators carry no
+    // traits in the engine and no encounter card reads a Serpent investigator, so the trait is left
+    // to the players.
+    modifiers: [
+      { value: 'combat', of: 'threatArea', by: -1 },
+      { value: 'health', of: 'threatArea', by: -1 },
+    ],
+    actions: [
+      {
+        effects: [
+          skillTest('willpower', 2, {
+            difficultyChanges: [plusDifficultyPer(vengeancePoints())],
+            onPass: [discardSelf()],
+          }),
+        ],
+      },
+    ],
   }),
   build.enemy({
     code: '04086',
@@ -372,11 +452,13 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.guardiansOfTime,
     traits: ['Scheme'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(arrowsFromTheTrees()),
+      forEachInvestigator(whenRevealed(arrowsFromTheTrees()), {
+        others: true,
+        atLocationWith: { trait: trait('Ancient') },
+      }),
+    ],
   }),
   build.treachery({
     code: codes.creepingPoison,
@@ -395,11 +477,14 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.traps,
     traits: ['Trap'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 2 }],
-    revelationWounds: [{ damage: 2, horror: 0 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('agility', 2, {
+          difficultyChanges: [plusDifficultyPer(tokensOn(yourLocation(), 'doom'))],
+          onFail: [takeDamage(2)],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.entombed,
@@ -407,35 +492,76 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.traps,
     traits: ['Trap'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "If you fail, reduce the difficulty of this test by 1 until the end of the round": each
+    // fail leaves 1 resource on the card, each takes 1 off the difficulty, and the round's end
+    // clears them, so the table sees the reduction as it does with a token in the physical game.
+    abilities: [whenRevealed(putIntoThreatArea()), atEndOfRound(removeResourcesFromSelf('all'))],
+    actions: [
+      {
+        effects: [
+          skillTestOfEither(FORGOTTEN_AGE_DECISIONS.entombed, ['agility', 'combat'], 4, {
+            difficultyChanges: [plusDifficultyPer(tokensOn(self(), 'resource'), -1)],
+            onPass: [discardSelf()],
+            onFail: [placeResourcesOnSelf(1)],
+          }),
+        ],
+      },
+    ],
+    restrictions: [{ cannot: ['disengage', 'move'], what: 'self', of: 'threatArea' }],
   }),
   build.treachery({
-    code: '04090',
+    code: codes.aTearInTime,
     name: 'A Tear in Time',
     set: sets.flux,
     traits: ['Hex'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 0, horror: 1 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          onFail: [
+            forEachPoint(
+              youMustEither(
+                FORGOTTEN_AGE_DECISIONS.aTearInTime,
+                `${choiceKey}.aTearInTime.prompt`,
+                [
+                  {
+                    id: 'action',
+                    label: `${choiceKey}.aTearInTime.action`,
+                    effects: [loseActions(1)],
+                  },
+                  {
+                    id: 'horror',
+                    label: `${choiceKey}.aTearInTime.horror`,
+                    effects: [takeHorror(1)],
+                  },
+                ],
+              ),
+            ),
+          ],
+        }),
+      ),
+    ],
   }),
   build.treachery({
-    code: '04091',
+    code: codes.lostInTime,
     name: 'Lost in Time',
     set: sets.flux,
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "If no asset is shuffled into your deck by this effect": the players know whether they
+    // control a non-story asset, the game doesn't, so the drawer answers which way it goes.
+    abilities: [
+      whenRevealed(
+        youMustEither(FORGOTTEN_AGE_DECISIONS.lostInTime, `${choiceKey}.lostInTime.prompt`, [
+          {
+            id: 'asset',
+            label: `${choiceKey}.lostInTime.asset`,
+            effects: [shuffleAssetIntoDeck()],
+          },
+          { id: 'hand', label: `${choiceKey}.lostInTime.hand`, effects: [discardFromHand(3)] },
+        ]),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.illOmen,
@@ -444,11 +570,15 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Omen', 'Terror'],
     quantity: 2,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        onChosen(
+          aLocation({ investigators: { min: 1 } }),
+          placeDoomOn(thatCard(), 1),
+          takeHorror(1, eachInvestigator({ at: thatCard() })),
+        ),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.ancestralFear,
@@ -478,11 +608,14 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.ruins,
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(move(self(), nextToDeck('agenda'))),
+      // "Discard 1 copy of Deep Dark from play. (Max once per round.)": one copy fires for all.
+      limited(atEndOfRound(discardSelf()), { per: 'round', max: true }),
+    ],
+    restrictions: [
+      { cannot: 'discoverClues', of: 'eachLocation', matching: {}, cluesEachRound: 1 },
+    ],
   }),
   build.enemy({
     code: '04098',
@@ -546,33 +679,47 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 2,
     keywords: [{ name: 'hunter' }],
+    modifiers: [
+      { value: 'fight', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+      { value: 'evade', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+    ],
   }),
   build.treachery({
-    code: '04096',
+    code: codes.shadowed,
     name: 'Shadowed',
     set: sets.pnakoticBrotherhood,
     traits: ['Scheme'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower' }],
-    revelationWounds: [
-      { damage: 0, horror: 1 },
-      { damage: 0, horror: 2 },
+    abilities: [
+      ifThereAre(cultistEnemies, { max: 0 }, whenRevealed(takeHorror(1), gainSurge())),
+      ifThereAre(
+        cultistEnemies,
+        { min: 1 },
+        whenRevealed(
+          onChosen(
+            nearestEnemy({ trait: trait('Cultist') }),
+            placeDoomOn(thatCard(), 1),
+            skillTest('willpower', 0, {
+              difficultyChanges: [plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))],
+              onFail: [takeHorror(2)],
+            }),
+          ),
+        ),
+      ),
     ],
-    revelationDoom: [],
   }),
   build.treachery({
-    code: '04097',
+    code: codes.wordsOfPower,
     name: 'Words of Power',
     set: sets.pnakoticBrotherhood,
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea())],
+    restrictions: [
+      { cannot: ['damage'], what: 'enemies', of: 'threatArea', whileEnemyHereWith: 'doom' },
+      { cannot: ['discover'], what: 'clues', of: 'threatArea', whileEnemyHereWith: 'doom' },
+    ],
+    actions: [{ actions: 2, effects: [discardSelf()] }],
   }),
   // A weakness the scenarios put into a threat area from set aside, never drawn as an encounter
   // card: "You are poisoned" has no effect of its own, and other cards read it.

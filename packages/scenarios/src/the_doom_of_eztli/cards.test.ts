@@ -3,6 +3,8 @@ import {
   blankLocation,
   blankTreachery,
   encounterDeck,
+  encounterDiscard,
+  engagedWith,
   explore,
   explorationDeck,
   instanceId,
@@ -10,12 +12,28 @@ import {
   mapId,
   newGame,
   placeLocation,
+  PlayTable,
   scenarioDeck,
+  setAside,
   type GameState,
   type EngineContext,
 } from '@arkham/engine';
-import { answer, cardIn, pendingIds, stateAfter } from '@arkham/engine/test/utils';
-import { BURIAL_PIT_DECISION, DOOM_OF_EZTLI_CODES, doomOfEztliCards } from './cards';
+import {
+  answer,
+  cardIn,
+  cluesAndDoomOn,
+  pendingIds,
+  stateAfter,
+  tokensOf,
+} from '@arkham/engine/test/utils';
+import {
+  ANCIENT_HALL_DECISION,
+  BURIAL_PIT_DECISION,
+  ENTRYWAY_DECISION,
+  SECRET_PASSAGE_DECISION,
+  DOOM_OF_EZTLI_CODES,
+  doomOfEztliCards,
+} from './cards';
 
 describe('Burial Pit', () => {
   const alice = investigatorId('alice');
@@ -83,4 +101,312 @@ describe('Burial Pit', () => {
       expect(drawnCards).toEqual(drawn);
     },
   );
+});
+
+describe('Ancient Hall', () => {
+  const alice = investigatorId('alice');
+  const ancientHall = instanceId('ancient_hall');
+  /**
+   * Alice in Ancient Hall, which holds `clues` clues; she ends her turn and the round runs to its
+   * end, where she holds `resources` resources (one fewer to start with, as the upkeep phase gives
+   * her 1).
+   */
+  const roundEndedWith = ({ clues, resources }: { clues: number; resources: number }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(ancientHall, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.ancientHall), {
+          revealed: true,
+          clues,
+        })
+        .withInvestigator(alice, { locationId: ancientHall, tokens: { resource: resources - 1 } }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+    return table;
+  };
+
+  it('asks the lead whether to flip a clue or have alice, holding 3 resources, cancel it', () => {
+    const table = roundEndedWith({ clues: 2, resources: 3 });
+
+    expect(pendingIds(table.state)).toEqual([ANCIENT_HALL_DECISION]);
+  });
+
+  it.each([
+    { pick: 'flip', hall: { clue: 1, doom: 1 }, resourcesLeft: 3 },
+    { pick: 'cancel', hall: { clue: 2, doom: 0 }, resourcesLeft: 0 },
+  ])(
+    'leaves $hall on Ancient Hall and alice $resourcesLeft resources when the lead picks $pick',
+    ({ pick, hall, resourcesLeft }) => {
+      const table = roundEndedWith({ clues: 2, resources: 3 });
+
+      table.answerDecision(ANCIENT_HALL_DECISION, `scenario.theDoomOfEztli.ancientHall.${pick}`);
+
+      expect(cluesAndDoomOn(table.state, ancientHall)).toEqual(hall);
+      expect(tokensOf(table.state, alice).resource).toBe(resourcesLeft);
+    },
+  );
+
+  it('flips a clue without asking when alice holds only 2 resources', () => {
+    const table = roundEndedWith({ clues: 2, resources: 2 });
+
+    expect(pendingIds(table.state)).toEqual([]);
+    expect(cluesAndDoomOn(table.state, ancientHall)).toEqual({ clue: 1, doom: 1 });
+  });
+
+  it('does nothing when the hall holds no clue', () => {
+    const table = roundEndedWith({ clues: 0, resources: 3 });
+
+    expect(pendingIds(table.state)).toEqual([]);
+    expect(cluesAndDoomOn(table.state, ancientHall)).toEqual({ clue: 0, doom: 0 });
+  });
+});
+
+describe('Grand Chamber', () => {
+  const alice = investigatorId('alice');
+  const grandChamber = instanceId('grand_chamber');
+
+  it('flips its only clue to doom before alice, passing by 1, can discover it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(grandChamber, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.grandChamber), {
+          revealed: true,
+          clues: 1,
+        })
+        .withInvestigator(alice, { locationId: grandChamber })
+        .withTurnOf(alice),
+    );
+
+    table.investigate(alice, { result: { succeededBy: 1 } });
+
+    expect(cluesAndDoomOn(table.state, grandChamber)).toEqual({ clue: 0, doom: 1 });
+    expect(tokensOf(table.state, alice).clue).toBe(0);
+  });
+});
+
+describe('Secret Passage', () => {
+  const alice = investigatorId('alice');
+  const hall = instanceId('hall');
+  const secretPassage = instanceId('secret_passage');
+  /** Alice in a hall next to the revealed Secret Passage moves in on her turn. */
+  const aliceEntered = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(secretPassage, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.secretPassage), {
+          revealed: true,
+        })
+        .withConnection(hall, secretPassage)
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+    table.moveTo(alice, secretPassage);
+    return table;
+  };
+
+  it('asks alice, who entered it, to take wounds, place doom or show a rope', () => {
+    const table = aliceEntered();
+
+    expect(pendingIds(table.state)).toEqual([SECRET_PASSAGE_DECISION]);
+  });
+
+  it('gives alice 1 damage and 1 horror when she picks the wounds', () => {
+    const table = aliceEntered();
+
+    table.answerDecision(SECRET_PASSAGE_DECISION, 'scenario.theDoomOfEztli.secretPassage.wounds');
+    table.takeWounds(alice);
+
+    expect(tokensOf(table.state, alice)).toMatchObject({ damage: 1, horror: 1 });
+    expect(cluesAndDoomOn(table.state, secretPassage).doom).toBe(0);
+  });
+
+  it.each([
+    { pick: 'doom', doom: 1 },
+    { pick: 'rope', doom: 0 },
+  ])('places $doom doom on it and no wounds on alice when she picks $pick', ({ pick, doom }) => {
+    const table = aliceEntered();
+
+    table.answerDecision(SECRET_PASSAGE_DECISION, `scenario.theDoomOfEztli.secretPassage.${pick}`);
+
+    expect(cluesAndDoomOn(table.state, secretPassage).doom).toBe(doom);
+    expect(tokensOf(table.state, alice)).toMatchObject({ damage: 0, horror: 0 });
+  });
+});
+
+describe('Chamber of Time', () => {
+  const alice = investigatorId('alice');
+  const camp = instanceId('camp');
+  const chamberOfTime = instanceId('chamber_of_time');
+  const relicOfAges = instanceId('relic_of_ages');
+
+  it('takes the set-aside Relic of Ages and 1 doom as alice puts it into play by exploring', () => {
+    const { context, state } = newGame()
+      .withLocation(camp, blankLocation('camp', { symbol: 'star', connectsTo: ['hourglass'] }), {
+        revealed: true,
+      })
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withCard(relicOfAges, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.relicOfAges), setAside)
+      .withCard(
+        chamberOfTime,
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.chamberOfTime),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      explore(alice, explorationDeck),
+      placeLocation(chamberOfTime, mapId('main'), { column: 1, row: 0 }),
+    );
+
+    expect(after.cards[relicOfAges]?.zone).toEqual({ kind: 'attachedTo', hostId: chamberOfTime });
+    expect(after.cards[chamberOfTime]?.tokens.doom).toBe(1);
+  });
+});
+
+describe('Harbinger of Valusia', () => {
+  const alice = investigatorId('alice');
+  const ancientHall = instanceId('ancient_hall');
+  const harbinger = instanceId('harbinger');
+
+  /** Alice alone at the Ancient Hall, engaged with the Harbinger (health 10 for her), which holds `tokens`. */
+  const aliceFacingTheHarbinger = (tokens: { resource: number; damage: number }) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(ancientHall, blankLocation('Ancient Hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: ancientHall })
+        .withCard(
+          harbinger,
+          cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.harbingerOfValusia),
+          engagedWith(alice),
+          { tokens },
+        )
+        .withTurnOf(alice),
+    );
+
+  it.each([
+    { action: 'attacks', act: (table: PlayTable) => table.fight(alice, harbinger) },
+    { action: 'evades', act: (table: PlayTable) => table.evade(alice, harbinger) },
+  ])('takes 1 resource after alice successfully $action it', ({ act }) => {
+    const table = aliceFacingTheHarbinger({ resource: 0, damage: 0 });
+
+    act(table);
+
+    expect(table.state.cards[harbinger]?.tokens.resource).toBe(1);
+  });
+
+  it('takes no resource when alice fails to evade it', () => {
+    const table = aliceFacingTheHarbinger({ resource: 0, damage: 0 });
+
+    table.evade(alice, harbinger, { result: 'fail' });
+
+    expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(0);
+  });
+
+  it('vanishes with its 3 damage, without the attack’s damage or its resources, at its second resource for alice alone', () => {
+    const table = aliceFacingTheHarbinger({ resource: 1, damage: 3 });
+
+    table.fight(alice, harbinger);
+
+    expect(table.state.cards[harbinger]).toMatchObject({ zone: setAside, tokens: { damage: 3 } });
+    expect(table.state.cards[harbinger]?.tokens.resource ?? 0).toBe(0);
+  });
+
+  it('vanishes instead of being defeated by alice’s 3-damage attack on its last 3 health', () => {
+    const table = aliceFacingTheHarbinger({ resource: 1, damage: 7 });
+
+    table.fight(alice, harbinger, { damage: 3 });
+
+    expect(table.state.cards[harbinger]).toMatchObject({ zone: setAside, tokens: { damage: 7 } });
+  });
+});
+
+describe('Underground Ruins', () => {
+  const alice = investigatorId('alice');
+  const undergroundRuins = instanceId('underground_ruins');
+  const harbinger = instanceId('harbinger');
+
+  it('takes 1 doom as the Harbinger engaged with alice there vanishes', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          undergroundRuins,
+          cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.undergroundRuins),
+          { revealed: true },
+        )
+        .withInvestigator(alice, { locationId: undergroundRuins })
+        .withCard(
+          harbinger,
+          cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.harbingerOfValusia),
+          engagedWith(alice),
+          { tokens: { resource: 1 } },
+        )
+        .withTurnOf(alice),
+    );
+
+    table.evade(alice, harbinger);
+
+    expect(table.state.cards[harbinger]?.zone).toEqual(setAside);
+    expect(cluesAndDoomOn(table.state, undergroundRuins).doom).toBe(1);
+  });
+});
+
+describe('Entryway', () => {
+  const alice = investigatorId('alice');
+  const entryway = instanceId('entryway');
+  const topTrap = instanceId('top_trap');
+  const sidePassage = instanceId('side_passage');
+  const thirdTrap = instanceId('third_trap');
+
+  /**
+   * Alice at the Entryway takes its torches action. The exploration deck holds, from the top, a
+   * treachery, a location and another treachery.
+   */
+  const aliceChecksForTorches = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(entryway, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.entryway), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: entryway })
+        .withScenarioDecks([explorationDeck])
+        .withCard(topTrap, blankTreachery('top_trap'), scenarioDeck(explorationDeck))
+        .withCard(sidePassage, blankLocation('side_passage'), scenarioDeck(explorationDeck))
+        .withCard(thirdTrap, blankTreachery('third_trap'), scenarioDeck(explorationDeck))
+        .withTurnOf(alice),
+    );
+    table.useCardAction(alice, entryway, 1);
+    return table;
+  };
+
+  it('discards only the treachery among the top 2 cards when alice has torches, then shuffles the exploration deck', () => {
+    const table = aliceChecksForTorches();
+
+    table.answerDecision(ENTRYWAY_DECISION, 'scenario.theDoomOfEztli.entryway.torches');
+
+    expect(table.state.cards[topTrap]?.zone).toEqual(encounterDiscard);
+    expect(table.state.cards[sidePassage]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.state.cards[thirdTrap]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
+    });
+  });
+
+  it('discards nothing but still shuffles the exploration deck and costs alice the action when she has no torches', () => {
+    const table = aliceChecksForTorches();
+
+    table.answerDecision(ENTRYWAY_DECISION, 'scenario.theDoomOfEztli.entryway.none');
+
+    expect(table.state.cards[topTrap]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.events.at(-1)).toMatchObject({
+      type: 'DeckShuffled',
+      zone: scenarioDeck(explorationDeck),
+    });
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
 });

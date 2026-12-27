@@ -98,10 +98,40 @@ describe('offeredMoments', () => {
   ])(
     'offers $kind naming $named the pills $pills, $inMenu in the menu',
     ({ kind, named, pills, inMenu }) => {
-      const offered = offeredMoments(kind, named);
+      const offered = offeredMoments(kind, { named });
 
       expect(offered.pills).toEqual(pills);
       expect(offered.more).toEqual(inMenu === undefined ? [] : expect.arrayContaining([inMenu]));
     },
   );
+});
+
+describe('offeredMoments for a scenario', () => {
+  it.each<{
+    case: string;
+    named: CardTrigger[];
+    scenario: CardTrigger[];
+    pills: ReminderTrigger[];
+  }>([
+    {
+      case: "the scenario's most printed moments first, then the kind's usual ones",
+      named: [],
+      scenario: [{ on: 'phaseEnds', phase: 'enemy' }, { on: 'explored' }],
+      pills: [{ on: 'phaseEnds', phase: 'enemy' }, { on: 'explored' }, { on: 'turnEnds' }],
+    },
+    {
+      case: 'none of the scenario’s moments where the holder hears none of them',
+      named: [],
+      scenario: [{ on: 'attacked' }],
+      pills: [{ on: 'turnEnds' }, { on: 'roundEnds' }, { on: 'turnBegins' }],
+    },
+    {
+      case: 'only the card’s own moments where its words name one',
+      named: [{ on: 'roundEnds' }],
+      scenario: [{ on: 'phaseEnds', phase: 'enemy' }],
+      pills: [{ on: 'roundEnds' }],
+    },
+  ])('offers a threat area card $case', ({ named, scenario, pills }) => {
+    expect(offeredMoments('threatArea', { named, scenario }).pills).toEqual(pills);
+  });
 });

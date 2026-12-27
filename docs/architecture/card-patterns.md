@@ -20,6 +20,8 @@ A "cannot" is a `CardStats.restrictions` entry, never an ability.
   `restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', of: 'threatArea' }]`.
 - Dissonant Voices, "You cannot play assets or events":
   `restrictions: [{ cannot: ['play'], what: 'cards', of: 'threatArea', cards: { types: ['asset', 'event'] } }]`.
+- Words of Power, "If there are 1 or more enemies at your location with doom on them, you cannot damage those enemies or discover clues at your location": one restriction per noun, each held only while such an enemy is there (`whileEnemyHereWith`), which also narrows "those enemies" and "your location":
+  `restrictions: [{ cannot: ['damage'], what: 'enemies', of: 'threatArea', whileEnemyHereWith: 'doom' }, { cannot: ['discover'], what: 'clues', of: 'threatArea', whileEnemyHereWith: 'doom' }]`.
 
 ## Modifiers
 

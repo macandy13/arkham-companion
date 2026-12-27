@@ -136,6 +136,38 @@ export function groupBy<T, K>(
 }
 
 /**
+ * `items` in the order their key (`keyOf`) has in `preferred`, those whose key it lacks after them
+ * in their own order. Total: `items` as they are for an empty `preferred`.
+ */
+export function inOrderOf<T, K>(
+  items: readonly T[],
+  preferred: readonly K[],
+  keyOf: (item: T) => K,
+): T[] {
+  const rank = (item: T) => {
+    const at = preferred.indexOf(keyOf(item));
+    return at === -1 ? preferred.length : at;
+  };
+  return [...items].sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * `items` without repeats by `keyOf`, the one that comes most often first, ties in the order each
+ * first appears; with `atLeast`, only those that come at least that often. Total: empty for an
+ * empty list.
+ */
+export function mostFirst<T, K>(
+  items: readonly T[],
+  keyOf: (item: T) => K,
+  { atLeast = 1 }: { atLeast?: number } = {},
+): T[] {
+  return groupBy(items, keyOf)
+    .filter((group) => group.items.length >= atLeast)
+    .sort((a, b) => b.items.length - a.items.length)
+    .flatMap(({ items: [first] }) => (first === undefined ? [] : [first]));
+}
+
+/**
  * The first index at which `first` and `second` differ by `equals`, a list that ends early
  * counting as a difference there; `undefined` when they are equal. Total: two empty lists are equal.
  */
@@ -218,4 +250,19 @@ export function nonEmptySubsets<T>(items: readonly T[]): T[][] {
 export function takeWhile<T>(items: readonly T[], keep: (item: T) => boolean): T[] {
   const end = items.findIndex((item) => !keep(item));
   return items.slice(0, end === -1 ? items.length : end);
+}
+
+/**
+ * Whether every item of `items` occurs in `pool` in the same order, with gaps allowed: the cards
+ * left under a deck's top still in the order they had, as after draws and discards but not after a
+ * shuffle. An empty `items` always is.
+ */
+export function isSubsequence<T>(items: readonly T[], pool: readonly T[]): boolean {
+  let at = 0;
+  for (const item of items) {
+    at = pool.indexOf(item, at);
+    if (at < 0) return false;
+    at += 1;
+  }
+  return true;
 }

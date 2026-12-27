@@ -1,7 +1,9 @@
-import { includesAny, withoutEmptyLists } from '@arkham/util';
+import { includesAny, sum, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay, isBlank } from './doom';
+import { enemiesAt } from './enemies';
 import type { InvestigatorId } from './ids';
+import { findInvestigator } from './investigators';
 import {
   cardsInZones,
   isAtLocationMatching,
@@ -12,7 +14,7 @@ import {
   type CardFilter,
 } from './lookup';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
-import type { CardInstance, GameState } from './state';
+import type { CardInstance, GameState, TokenKind } from './state';
 
 /**
  * What a constant "cannot" ability forbids at a location (`LocationCardRestriction.cannot`):
@@ -42,13 +44,18 @@ export const LOCATION_RESTRICTIONS = [
  * `cards: play, commit`, the Guest Hall's "cannot take draw actions" `actions: draw` (the basic
  * action only; a card effect still draws), Narôgath's "cannot Parley with Cultist enemies"
  * `actions: parley` (a card action with the Parley designator, `parleyAction`, on a card the
- * restriction's `with` matches). A new "cannot" (healing horror, gaining resources)
+ * restriction's `with` matches), Lost in the Wilds' "You cannot move or explore" `self: move,
+ * explore`, Entombed's "You cannot disengage from enemies or move" `self: disengage, move` (an
+ * evaded enemy still exhausts but stays engaged) and Words of Power's "you cannot damage those
+ * enemies" `enemies: damage` (the attack of a passed fight deals none). A new "cannot" (healing horror, gaining resources)
  * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
   actions: ['draw', 'parley'],
+  self: ['move', 'explore', 'disengage'],
+  enemies: ['damage'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -153,6 +160,14 @@ export type LocationCardRestriction = {
   cannot: LocationRestriction;
   /** Printed on a location's unrevealed side: it holds only while the location is unrevealed. */
   unrevealed?: true;
+  /**
+   * A `discoverClues` that holds only for an investigator who already discovered this many clues
+   * at the location this round (`GameMeta.cluesDiscovered`): Deep Dark's "No more than 1 clue may
+   * be discovered from each location by each investigator each round" is `{ cannot:
+   * 'discoverClues', of: 'eachLocation', matching: {}, cluesEachRound: 1 }`. A discovery of more
+   * clues than are left to them gets only those (`cluesLeftToDiscover`).
+   */
+  cluesEachRound?: number;
 } & (
   | { of: RestrictedLocation | 'inFrontOfOthers' }
   | {
@@ -187,16 +202,23 @@ export interface PlayerCardFilter {
 export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
   | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
-  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter };
+  | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter }
+  | { cannot: readonly RestrictedVerbs['self'][]; what: 'self' }
+  | { cannot: readonly RestrictedVerbs['enemies'][]; what: 'enemies' };
 
 /**
  * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
  * `of: 'threatArea'`, so it binds the investigator it is engaged with. With `whileReady` it holds
- * only while its card is ready ("While Narôgath is ready, …"), not while it is exhausted.
+ * only while its card is ready ("While Narôgath is ready, …"), not while it is exhausted. With
+ * `whileEnemyHereWith` it holds only while an enemy with that token on it is at the investigator's
+ * location, and only there: Words of Power's "If there are 1 or more enemies at your location with
+ * doom on them, you cannot damage those enemies or discover clues at your location" forbids
+ * damaging just those enemies and discovering clues at that location, not elsewhere.
  */
 export type InvestigatorCardRestriction = InvestigatorRestriction & {
   of: InvestigatorScope;
   whileReady?: true;
+  whileEnemyHereWith?: TokenKind;
 };
 
 /**
@@ -241,11 +263,86 @@ export function isRestricted(
   return cardsInPlay(state).some((source) =>
     activeRestrictions(ctx, state, source).some(
       (restriction) =>
-        'of' in restriction &&
-        !('what' in restriction) &&
-        restriction.cannot === cannot &&
-        namesLocation(ctx, state, source, restriction, location, by),
+        forbidsAt(ctx, state, source, restriction, cannot, location, by) &&
+        holdsFor(state, restriction, location, by),
     ),
+  );
+}
+
+/**
+ * How many more clues `by` may discover at `location` this round under the cards in play: none
+ * while a "cannot discover" holds there, the fewest a `cluesEachRound` limit leaves them (Deep
+ * Dark), `Infinity` otherwise.
+ */
+export function cluesLeftToDiscover(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+  by: InvestigatorId,
+): number {
+  return Math.min(
+    Infinity,
+    ...cardsInPlay(state).flatMap((source) =>
+      activeRestrictions(ctx, state, source).flatMap((restriction) =>
+        forbidsAt(ctx, state, source, restriction, 'discoverClues', location, by)
+          ? [cluesLeftUnder(state, restriction, location, by)]
+          : [],
+      ),
+    ),
+  );
+}
+
+/**
+ * Whether a location restriction holds for `by` now: always, unless it limits the clues each
+ * investigator discovers there each round (`cluesEachRound`); such a limit holds once `by` has
+ * reached it, and for nobody when no investigator is named.
+ */
+function holdsFor(
+  state: GameState,
+  restriction: LocationCardRestriction,
+  location: CardInstance,
+  by: InvestigatorId | undefined,
+): boolean {
+  if (restriction.cluesEachRound === undefined) return true;
+  return by !== undefined && cluesLeftUnder(state, restriction, location, by) === 0;
+}
+
+/** The clues `by` may still discover at `location` under one `discoverClues` restriction. */
+function cluesLeftUnder(
+  state: GameState,
+  restriction: LocationCardRestriction,
+  location: CardInstance,
+  by: InvestigatorId,
+): number {
+  if (restriction.cluesEachRound === undefined) return 0;
+  const discovered = sum(
+    (state.meta.cluesDiscovered ?? [])
+      .filter(
+        ({ investigatorId, locationId }) => investigatorId === by && locationId === location.id,
+      )
+      .map(({ amount }) => amount),
+  );
+  return Math.max(0, restriction.cluesEachRound - discovered);
+}
+
+/**
+ * Whether `restriction`, printed on `source`, is a location's `cannot` that names `location` for
+ * investigator `by`: what `isRestricted` and `cluesLeftToDiscover` both ask first.
+ */
+function forbidsAt(
+  ctx: EngineContext,
+  state: GameState,
+  source: CardInstance,
+  restriction: CardRestriction,
+  cannot: LocationRestriction,
+  location: CardInstance,
+  by: InvestigatorId | undefined,
+): restriction is LocationCardRestriction {
+  return (
+    'of' in restriction &&
+    !('what' in restriction) &&
+    restriction.cannot === cannot &&
+    namesLocation(ctx, state, source, restriction, location, by)
   );
 }
 
@@ -417,7 +514,7 @@ export function isRestrictedFor<N extends RestrictedNoun>(
   what: N,
   on?: CardInstance,
 ): boolean {
-  const forbids = (restriction: InvestigatorRestriction) =>
+  const forbids = (restriction: InvestigatorRestriction): boolean =>
     restriction.what === what &&
     restriction.cannot.some((verb) => verb === cannot) &&
     (restriction.what !== 'cards' || namesEveryCard(restriction.cards, cannot)) &&
@@ -430,10 +527,31 @@ export function isRestrictedFor<N extends RestrictedNoun>(
         (restriction) =>
           'what' in restriction &&
           forbids(restriction) &&
-          binds(ctx, state, source, restriction.of, investigator),
+          binds(ctx, state, source, restriction.of, investigator) &&
+          (restriction.whileEnemyHereWith === undefined ||
+            holdsHere(ctx, state, investigator, restriction.whileEnemyHereWith, on)),
       ),
     ) || lastingRestrictionsOf(state, investigator).some((restriction) => forbids(restriction))
   );
+}
+
+/**
+ * Whether a restriction `whileEnemyHereWith` `token` holds for `investigator` about `on`: an enemy
+ * with `token` on it is at their location, `on` (a location or an enemy, when the check names one)
+ * is that location or one of those enemies.
+ */
+function holdsHere(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  token: TokenKind,
+  on: CardInstance | undefined,
+): boolean {
+  const here = findInvestigator(state, investigator)?.locationId;
+  if (here === undefined) return false;
+  const enemies = enemiesAt(ctx, state, here).filter((enemy) => (enemy.tokens[token] ?? 0) > 0);
+  if (on === undefined || on.id === here) return enemies.length > 0;
+  return enemies.some((enemy) => enemy.id === on.id);
 }
 
 /** What effects forbid `investigator` until the round ends (`LastingRestriction`), oldest first. */
@@ -459,6 +577,8 @@ export function forbiddenFor(
     clues: verbs('clues'),
     cards: verbs('cards'),
     actions: verbs('actions'),
+    self: verbs('self'),
+    enemies: verbs('enemies'),
   };
   return withoutEmptyLists(byNoun);
 }

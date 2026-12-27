@@ -20,10 +20,28 @@ export const theForgottenAgeTexts = {
         poisoned: 'Put a set-aside Poisoned weakness into play in your threat area',
         draw: 'Draw the top 2 cards of the encounter deck',
       },
+      aTearInTime: {
+        prompt: '{{card}}: for this point you failed by, you must either',
+        action: 'Lose 1 action',
+        horror: 'Take 1 horror',
+      },
+      lostInTime: {
+        prompt: '{{card}}: do you control a non-story asset?',
+        asset:
+          'Shuffle a non-story asset you control into your deck, moving its damage and horror to you',
+        hand: 'You control none: choose and discard 3 cards from your hand',
+      },
       snakeBite: {
         prompt: '{{card}}: you must either',
         ally: 'Deal 5 damage to an Ally asset you control',
         direct: 'Take 1 direct damage',
+      },
+      arrowsFromTheTrees: {
+        prompt: '{{card}}: how many Ally assets do you control?',
+        allies0: 'None: take 1 damage',
+        allies1: '1 Ally: take 2 damage',
+        allies2: '2 Allies: take 3 damage',
+        allies3: '3 Allies: take 4 damage',
       },
     },
     theUntamedWilds: {
@@ -33,6 +51,23 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      entryway: {
+        prompt: '{{card}}: check your supplies',
+        torches:
+          'You have torches: discard each treachery among the top 2 cards of the exploration deck, then shuffle it',
+        none: 'You have no torches',
+      },
+      secretPassage: {
+        prompt: '{{card}}: you must',
+        wounds: 'Take 1 damage and 1 horror',
+        doom: 'Place 1 doom on Secret Passage',
+        rope: 'You or an investigator there has a rope: ignore this',
+      },
+      ancientHall: {
+        prompt: '{{card}}: at the end of the round',
+        flip: 'Flip 1 of its clues to its doom side',
+        cancel: 'An investigator there spends 3 resources to cancel the flip',
+      },
       burialPit: {
         prompt: '{{card}}: you must',
         draw: 'Draw the top 2 cards of the encounter deck',

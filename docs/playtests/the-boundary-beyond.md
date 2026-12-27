@@ -20,6 +20,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The encounter deck holds The Boundary Beyond, Temporal Flux and Poisons, plus the Pnakotic Brotherhood and the Dark Cult with 2 or more cultist tokens in the bag, else Yig's Venom and the Guardians of Time with 2 or more tablet tokens, else the Pnakotic Brotherhood and the Guardians of Time.
 - [ ] Moving an investigator to Coyoacán right after setup is the by-hand choice of where to begin.
 - [ ] The exploration deck holds the twelve Ancient locations, Window to Another Time, Timeline Destabilization, A Tear in Time and Lost in Time.
+- [ ] A Tear in Time tests willpower (3) and asks for each point failed by: lose 1 action or take 1 horror.
+- [ ] Lost in Time asks its drawer whether they control a non-story asset: shuffle one into their deck (moving its damage and horror onto the investigator by hand), or discard 3 cards from hand; both are handed to the players.
 
 **Exploring**
 
@@ -40,6 +42,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Act 2 or agenda 2 advancing makes each investigator lose their clues.
 - [ ] Act 3 also advances by hand when the investigators in the Templo Mayor spend 2 clues per investigator.
 - [ ] Defeating Padma Amrita advances act 3, which ends the game with Resolution 1; agenda 3 advancing ends it with Resolution 2.
+
+**Treacheries**
+
+- [ ] Words of Power goes into the drawer's threat area. While an enemy with doom is at their location (engaged or not), their passed attack on it deals no damage and they can't discover clues there; two actions discard it.
 
 **The end**
 

@@ -589,13 +589,16 @@ export function cardActionsOfferedTo(
 }
 
 /**
- * Whether a card at `investigator`'s location forbids exploring there (Overgrowth): an Explore
- * action is then not offered, as `Explore` would be refused (`handleExplore`).
+ * Whether a card at `investigator`'s location forbids exploring there (Overgrowth), or one binding
+ * them forbids them to explore anywhere (Lost in the Wilds): an Explore action is then not offered, as `Explore` would be refused (`handleExplore`).
  */
 function cannotExploreHere(ctx: EngineContext, state: GameState, investigator: Investigator) {
   const here =
     investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
-  return here !== undefined && isRestricted(ctx, state, here, 'explore', investigator.id);
+  return (
+    (here !== undefined && isRestricted(ctx, state, here, 'explore', investigator.id)) ||
+    isRestrictedFor(ctx, state, investigator.id, 'explore', 'self')
+  );
 }
 
 /**

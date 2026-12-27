@@ -532,6 +532,15 @@ describe('MoveCard out of play', () => {
     expect(state.cards[ghoul]?.tokens).toEqual({});
   });
 
+  it('sets the ghoul aside with its 3 damage when the move keeps damage', () => {
+    const { state } = run(context, [
+      table.startCommand(),
+      { type: 'MoveCard', cardId: ghoul, to: setAside, keeps: ['damage'] },
+    ]);
+
+    expect(state.cards[ghoul]).toMatchObject({ zone: setAside, tokens: { damage: 3 } });
+  });
+
   it('moves the ghoul beneath the hall without its damage, as cards beneath another are out of play', () => {
     const { state } = run(context, [
       table.startCommand(),

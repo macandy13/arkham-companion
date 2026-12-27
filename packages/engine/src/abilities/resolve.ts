@@ -14,8 +14,8 @@ import { distance, neighbours } from '../board';
 import { limitReached } from '../placement';
 import { abilityWithinLimit } from '../ability_uses';
 import { enemiesAt, enemiesMatching } from '../enemies';
-import { isEmptyLocation } from '../engagement';
-import { investigatorMeasure } from '../modifiers';
+import { investigatorsAt, isEmptyLocation } from '../engagement';
+import { effectiveValue, investigatorMeasure } from '../modifiers';
 import {
   findInvestigator,
   isActiveInvestigator,
@@ -154,6 +154,7 @@ function forcedSteps(
   if (ability.limit === undefined) return steps;
   const { investigatorId } = opened;
   if (!abilityWithinLimit(state, card, index, ability.limit, investigatorId)) return [];
+  if (ability.limit.max === true && !isFirstCopyInPlay(ctx, state, card)) return [];
   const use: AbilityEffect = {
     type: 'UseAbility',
     cardId: { ref: 'self' },
@@ -171,6 +172,19 @@ function forcedSteps(
   return [{ effect: use, opened }, ...steps];
 }
 
+/**
+ * Whether `card` is the first copy of its card in play that isn't blank: of several copies whose
+ * "Max" ability (`UsageLimit.max`) hears the same window, only that one fires, as their uses are
+ * recorded only once the first has resolved. Every copy of the one card with a Max (Deep Dark,
+ * at the end of the round) hears the windows the others do.
+ */
+function isFirstCopyInPlay(ctx: EngineContext, state: GameState, card: CardInstance): boolean {
+  const first = cardsInPlay(state).find(
+    (other) => other.code === card.code && !isBlank(ctx, state, other),
+  );
+  return first?.id === card.id;
+}
+
 /** The queued step that resolves `effect` of an ability in `opened`. */
 function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
   return { kind: 'ability', effect, opened, origin: effectOrigin(effect) };
@@ -178,10 +192,10 @@ function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
 
 /**
  * The command a rejection of `effect`'s step names (`QueuedStep.origin`): the effect's own, or
- * `ResolveEffect` for a `Repeat`, which no command type stands for.
+ * `ResolveEffect` for a `Repeat` or an `OnChosen`, which no command type stands for.
  */
 export function effectOrigin(effect: AbilityEffect): Command['type'] {
-  return effect.type === 'Repeat' ? 'ResolveEffect' : effect.type;
+  return effect.type === 'Repeat' || effect.type === 'OnChosen' ? 'ResolveEffect' : effect.type;
 }
 
 /**
@@ -343,7 +357,11 @@ export function conditionHolds(
     case 'phase':
       return state.meta.phase === condition.phase;
     case 'margin':
-      return opened?.margin !== undefined && opened.margin >= condition.min;
+      return (
+        opened?.margin !== undefined &&
+        opened.margin >= (condition.min ?? 0) &&
+        opened.margin <= (condition.max ?? Number.POSITIVE_INFINITY)
+      );
     case 'revealedToken':
       return opened?.revealed?.some((token) => condition.tokens.includes(token)) ?? false;
     case 'turn': {
@@ -491,6 +509,13 @@ function quantities(
       return [cluesHeldForObjective(ctx, state, quantity.location)];
     case 'counter':
       return [counterValue(state, quantity.name) ?? 0];
+    case 'vengeance':
+      return [vengeanceInDisplay(ctx, state)];
+    case 'enemyValue':
+      return namedIds(ctx, state, quantity.of, refs).flatMap((id) => {
+        const enemy = state.cards[id as InstanceId];
+        return enemy === undefined ? [] : [effectiveValue(ctx, state, enemy, quantity.value)];
+      });
     default:
       return assertNever(quantity);
   }
@@ -576,6 +601,7 @@ export function resolveEffect(
     return repeatsOf(ctx, state, effect.repeatCount, opened).flatMap((each) =>
       effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, each)),
     );
+  if (effect.type === 'OnChosen') return onChosen(ctx, state, effect, opened);
   const offered = withOfferedOptions(ctx, state, effect, opened);
   if (Array.isArray(offered))
     return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
@@ -613,6 +639,41 @@ export function resolveEffect(
   if (others.length === 0) return commandsFor(first);
   if (picked.chooser === 'random') return [randomPick(picked, candidates, commandsFor)];
   return [pickDecision(ctx, state, opened.cardId, offered, picked, you, candidates, commandsFor)];
+}
+
+/**
+ * The commands of an `OnChosen` effect, deferred (`ResolveEffect`) and queued in order so a later
+ * command sees what an earlier one did: with one candidate, its commands for it at once; with
+ * several, one choice whose options hold the commands for their card, resolved after the answer.
+ */
+function onChosen(
+  ctx: EngineContext,
+  state: GameState,
+  effect: Extract<AbilityEffect, { type: 'OnChosen' }>,
+  opened: OpenedWindow,
+): Command[] {
+  const refs = windowRefs(ctx, state, opened);
+  const you = refs.windowInvestigator;
+  if (effect.pick.chooser === 'you' && you === undefined) return [];
+  const candidates = candidatesFor(ctx, state, effect.pick, opened.cardId, refs);
+  const [first, ...others] = candidates;
+  if (first === undefined) return [];
+  const forCard = (id: InstanceId | InvestigatorId): OpenedWindow => ({
+    ...opened,
+    thatCardId: id as InstanceId,
+  });
+  // Deferred even without a choice, so each effect reads the state the one before it left:
+  // Shadowed's test reads the fight of the Cultist it just placed doom on.
+  if (others.length === 0) return deferred(effect.commands, forCard(first));
+  const commandsFor = (id: InstanceId | InvestigatorId): Command[] =>
+    deferred(effect.commands, forCard(id));
+  if (effect.pick.chooser === 'random') return [randomPick(effect.pick, candidates, commandsFor)];
+  // The question names what happens to the chosen card by the first effect, as the card's text
+  // does ("Place 1 doom on that location"); the rest follows from it.
+  const asked = effect.commands[0] ?? effect;
+  return [
+    pickDecision(ctx, state, opened.cardId, asked, effect.pick, you, candidates, commandsFor),
+  ];
 }
 
 /**
@@ -1109,6 +1170,7 @@ function eachId(
             (each.threatenedBy === undefined ||
               isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
             (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
+            (!each.others || inv.id !== refs.windowInvestigator) &&
             (measuring === undefined ||
               inRange(
                 investigatorMeasure(ctx, state, inv, measuring.stat),
@@ -1174,6 +1236,12 @@ function eachId(
               (location !== undefined && connecting.includes(location))) &&
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
+            (each.investigators === undefined ||
+              inRange(
+                location === undefined ? 0 : investigatorsAt(state, location).length,
+                each.investigators,
+                state.meta.playerCount,
+              )) &&
             (each.holding === undefined ||
               inRange(
                 heldTokens(card, each.holding.token),

@@ -22,3 +22,12 @@ export function idsIn(state: GameState, zone: Zone): string[] {
 export function drawnCards(events: readonly Event[]): InstanceId[] {
   return events.flatMap((event) => (event.type === 'EncounterCardDrawn' ? [event.cardId] : []));
 }
+
+/**
+ * The clues and doom on the card `id` in `state`, 0 for a kind it holds none of
+ * (`CardInstance.tokens` leaves those out), for a flip of clues to doom (Ancient Hall).
+ */
+export function cluesAndDoomOn(state: GameState, id: InstanceId): { clue: number; doom: number } {
+  const tokens = state.cards[id]?.tokens;
+  return { clue: tokens?.clue ?? 0, doom: tokens?.doom ?? 0 };
+}

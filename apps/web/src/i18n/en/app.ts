@@ -196,6 +196,7 @@ export const appTexts = {
       play: '{{investigator}} plays a card',
       search: '{{investigator}} searches their deck',
       healAsset: '{{investigator}} heals an asset',
+      shuffleAsset: '{{investigator}} shuffles an asset into their deck',
       damageAsset: '{{investigator}} deals damage to an asset',
       codex: '{{investigator}} reads codex entry {{entry}}',
       randomWeakness: '{{investigator}} takes a random basic {{trait}} weakness into their hand',
@@ -464,10 +465,28 @@ export const appTexts = {
     lookedAtOnTop_other: 'Leave the {{count}} cards looked at on top of the deck, in this order',
     views: 'Views of the deck',
     tab: { draw: 'Draw', search: 'Search · {{count}}', discard: 'Discard pile · {{count}}' },
+    search: {
+      label: 'Search the deck',
+      text: 'Name or trait',
+      scenario: 'This scenario',
+      quick: 'Quick filters',
+      any: 'Any card',
+      type: { enemy: 'Enemies', treachery: 'Treacheries' },
+      traitOf: { enemy: '{{trait}} enemies', treachery: '{{trait}} treacheries' },
+      nonElite: 'Non-Elite enemies',
+      top: 'Top {{count}}',
+      withDiscard: 'Also search the discard pile',
+      inDeckOrder: 'Show all cards in deck order',
+      hint: 'Type a name or trait, or pick a filter. The deck’s order stays hidden.',
+      noMatch: 'No card matches.',
+      inDiscard: 'In the discard pile.',
+    },
     shuffleDeck: 'Shuffle the deck',
     shuffleDiscardIntoDeck: 'Shuffle the discard pile into the encounter deck',
     draw: 'Draw {{card}}',
     empty: 'No cards',
+    looked_one: '{{count}} looked at',
+    looked_other: '{{count}} looked at',
     earlierCards: 'Earlier cards',
     laterCards: 'Later cards',
     spawnLabel: 'Choose a spawn location',
@@ -592,6 +611,8 @@ export const appTexts = {
         'Heal {{amount}} damage from an asset with the trait {{trait}} at your location',
       healAssetHorror:
         'Heal {{amount}} horror from an asset with the trait {{trait}} at your location',
+      shuffleAsset:
+        'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
       damageAssetDamage: 'Deal {{amount}} damage to an asset with the trait {{trait}} you control',
       damageAssetHorror: 'Deal {{amount}} horror to an asset with the trait {{trait}} you control',
       codex: 'Read codex entry {{entry}} in the campaign guide',
@@ -788,6 +809,12 @@ export const appTexts = {
       oneWay: { out: 'one way from here', in: 'one way to here' },
     },
     reveal: 'Reveal',
+    moveOnMap: {
+      caption: 'Reposition',
+      name: 'Move {{location}} to another place on the map',
+      label: 'Choose a new place on the map',
+      prompt: 'Tap the free place {{location}} moves to',
+    },
     remove: {
       caption: 'Remove',
       ways: 'Remove {{location}}, moving what is there to…',
@@ -970,6 +997,14 @@ export const appTexts = {
     },
     lower: 'Less {{what}}',
     raise: 'More {{what}}',
+  },
+  advanceBeforeRoundEnds: {
+    kicker: '{{card}} · last turn of the round',
+    title: 'Advance {{card}} first?',
+    why_one:
+      'The group holds the {{count}} clue it needs. Clues advance an act only during a turn, so once this turn ends the act waits for the next round.',
+    why_other:
+      'The group holds the {{count}} clues it needs. Clues advance an act only during a turn, so once this turn ends the act waits for the next round.',
   },
   cluePayment: {
     title: 'Who pays the clues?',

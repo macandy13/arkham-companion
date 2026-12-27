@@ -86,7 +86,8 @@ export function AllyRows({
 
 /**
  * One ally's row: a tap on its name opens it on the card shell (`CardDetails`), as a small card's
- * tap does; a double tap opens the − / + bubble of its damage and horror (`TokenBubble`), whose
+ * tap does; a double tap on it or on the health or sanity left opens the − / + bubble of its
+ * damage and horror (`TokenBubble`), as an investigator's counters do, whose
  * steps place them from the pool or take them back, so a wound the players put on it by hand
  * counts like one the app placed (the engine defeats it at its health or sanity, `AssetDefeated`).
  * The row is the tokens' drop place too (`data-token-card`), so a token dragged from the pool
@@ -128,10 +129,22 @@ function AllyRow({
         {card.name}
       </button>
       {health !== undefined && (
-        <Left kind="damage" left={health - damage} max={health} low={healthLow} />
+        <Left
+          kind="damage"
+          left={health - damage}
+          max={health}
+          low={healthLow}
+          onDoubleTap={setBubbleAnchor}
+        />
       )}
       {sanity !== undefined && (
-        <Left kind="horror" left={sanity - horror} max={sanity} low={sanityLow} />
+        <Left
+          kind="horror"
+          left={sanity - horror}
+          max={sanity}
+          low={sanityLow}
+          onDoubleTap={setBubbleAnchor}
+        />
       )}
       {bubbleAnchor && (
         <TokenBubble
@@ -162,23 +175,28 @@ function AllyRow({
 /**
  * What is left of an ally's health (`damage`) or sanity (`horror`): the token's face, the count
  * left and the printed value after it ("2/3"), named in words for screen readers; the count turns
- * red while it is `low`, one wound from defeat.
+ * red while it is `low`, one wound from defeat. A double tap on it opens the ally's bubble
+ * (`onDoubleTap`), where the players look for its damage and horror rather than on its name.
  */
 function Left({
   kind,
   left,
   max,
   low,
+  onDoubleTap,
 }: {
   kind: 'damage' | 'horror';
   left: number;
   max: number;
   low: boolean;
+  onDoubleTap: (value: HTMLElement) => void;
 }) {
   const { t } = useTranslation();
+  const tap = useDoubleTap<HTMLElement>(onDoubleTap);
   return (
     <span
       role="img"
+      onClick={tap}
       aria-label={t(`allies.${kind}Left`, { left, max })}
       data-left={kind}
       data-low={low || undefined}

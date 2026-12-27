@@ -7,8 +7,12 @@ import type {
   ScenarioDeckView,
   SecondEncounterPilesView,
 } from '@arkham/engine';
+import { encounterDeck } from '@arkham/engine';
 import { Token } from '../screens/Token';
+import { useCardPicture } from '../catalog/cardImages';
 import { EncounterBack } from './EncounterBack';
+import { useDeckLook } from './DeckLooks';
+import { cardsLookedAt } from './looked_at';
 import { EncounterDialog, type HeaderPileKind } from './EncounterDialog';
 import { PileFan } from './PileFan';
 import './encounter.css';
@@ -26,17 +30,28 @@ export interface PileProps {
 /**
  * The encounter deck in the header (`BoardView.encounter`): an upright card back (`EncounterBack`)
  * with the cards left on a round token on its medallion, like the agenda's doom, and its discard
- * pile fanned at its lower right corner (`HeaderPile`). The deck opens the encounter dialog (`EncounterDialog`) on its draw
- * buttons, which draw with the open game's actions unless a step is queued.
+ * pile fanned at its lower right corner (`HeaderPile`). While the players know its top cards from
+ * the Draw tab (MF.21e, `useDeckLook`), the top one lies face up instead, with how many they
+ * looked at, as a card turned over on the table stays so; the other decks (a second encounter deck,
+ * a scenario deck) keep their looks in the dialog only and lie face down here. The deck opens the encounter dialog
+ * (`EncounterDialog`) on its Draw tab, which draws with the open game's actions unless a step is
+ * queued.
  */
 export function EncounterPiles(props: PileProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { deckCount } = props.board.encounter;
+  const { deckCount, deck } = props.board.encounter;
+  const [look] = useDeckLook(encounterDeck);
+  const known = cardsLookedAt(
+    look,
+    deck.map((card) => card.id),
+  );
+  const top = known.length > 0 ? deck[0] : undefined;
   return (
     <>
       <button type="button" data-card="encounter" onClick={() => setOpen(true)}>
-        <EncounterBack />
+        {top ? <FaceUpTop card={top} /> : <EncounterBack />}
+        {top && <span data-part="looked">{t('encounter.looked', { count: known.length })}</span>}
         <Token
           kind="cards"
           count={deckCount}
@@ -46,6 +61,26 @@ export function EncounterPiles(props: PileProps) {
       <HeaderPile pile="discard" {...props} />
       {open && <EncounterDialog {...props} start="deck" onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/**
+ * The deck's top card face up in the header (`EncounterPiles`), named for screen readers, its
+ * picture over the card art pattern until it loads or when it has none.
+ */
+function FaceUpTop({ card }: { card: EncounterCardView }) {
+  const picture = useCardPicture(card.image);
+  return (
+    <span
+      role="img"
+      aria-label={card.name}
+      data-part="top"
+      data-picture={picture?.shown ? 'shown' : undefined}
+    >
+      {picture && (
+        <img src={picture.url} alt="" onLoad={picture.onLoad} onError={picture.onError} />
+      )}
+    </span>
   );
 }
 

@@ -1,4 +1,5 @@
-import type { CardTrigger } from '@arkham/carddata';
+import { cardTriggerKey, type CardTrigger } from '@arkham/carddata';
+import { inOrderOf } from '@arkham/util';
 import type { BoardView, ReminderHolder, ReminderTrigger } from '@arkham/engine';
 
 /**
@@ -138,30 +139,36 @@ export function holderKind(board: BoardView, holder: ReminderHolder): HolderKind
  * The moments a holder of `kind` offers when its card's words name `named` (`reminderTriggerOf`
  * over its lines): only those the holder hears, as the card says when it acts, three as one tap each; a card
  * whose words name none (or the table, an investigator) gets the kind's three most printed and
- * every other one it hears in the ⋯ menu.
+ * every other one it hears in the ⋯ menu, those the scenario's cards wait for most (`scenario`,
+ * `TableProfile.triggers`, MF.22d) first, so a scenario that ends things at the end of the
+ * enemy phase offers that as one tap.
  */
-export function offeredMoments(kind: HolderKind, named: readonly CardTrigger[]): OfferedMoments {
-  const heard = MOMENTS[kind].filter((moment) =>
-    named.some((trigger) => triggerKey(asReminderTrigger(trigger)) === triggerKey(moment)),
-  );
+export function offeredMoments(
+  kind: HolderKind,
+  {
+    named,
+    scenario = [],
+  }: { named: readonly CardTrigger[]; scenario?: readonly CardTrigger[] | undefined },
+): OfferedMoments {
+  const heard = MOMENTS[kind].filter((moment) => namesMoment(named, moment));
   if (heard.length > 0) return { pills: heard.slice(0, PILLS), more: heard.slice(PILLS) };
-  return { pills: MOMENTS[kind].slice(0, PILLS), more: MOMENTS[kind].slice(PILLS) };
+  const ordered = inOrderOf(MOMENTS[kind], scenario.map(cardTriggerKey), triggerKey);
+  return { pills: ordered.slice(0, PILLS), more: ordered.slice(PILLS) };
+}
+
+/** Whether one of `triggers` is `moment`. */
+function namesMoment(triggers: readonly CardTrigger[], moment: ReminderTrigger): boolean {
+  return triggers.some((trigger) => cardTriggerKey(trigger) === triggerKey(moment));
 }
 
 /**
  * A key naming `trigger`, for its translation (`reminders.moment.<key>`) and to compare two: the
- * window, then its phase, action, outcome or token, as `tested.investigate.fail`.
+ * window, then its phase, action, outcome or token, as `tested.investigate.fail`. The engine's
+ * trigger keyed the same way as card data's (`cardTriggerKey`), so the moments the screen offers
+ * and the ones card text names compare as equal; the screen's callers keep this one name.
  */
 export function triggerKey(trigger: ReminderTrigger): string {
-  return [
-    trigger.on,
-    'phase' in trigger ? trigger.phase : undefined,
-    'action' in trigger ? trigger.action : undefined,
-    'outcome' in trigger ? trigger.outcome : undefined,
-    'token' in trigger ? trigger.token : undefined,
-  ]
-    .filter((part) => part !== undefined)
-    .join('.');
+  return cardTriggerKey(trigger);
 }
 
 /**

@@ -1553,6 +1553,18 @@ describe('the agenda’s explore action', () => {
     expect(table.board.cardActions(alice)).toEqual([]);
   });
 
+  it('offers alice no explore action while a treachery in her threat area forbids her to explore', () => {
+    /** "You cannot move or explore." */
+    const lost = blankTreachery('lost', {
+      restrictions: [{ cannot: ['move', 'explore'], what: 'self', of: 'threatArea' }],
+    });
+    const table = PlayTable.start(
+      aliceAtCampWithTheAgenda.withCard(instanceId('lost'), lost, threatAreaOf(alice)),
+    );
+
+    expect(table.board.cardActions(alice)).toEqual([]);
+  });
+
   it('provokes an attack of opportunity from the ghoul engaged with alice before she explores', () => {
     const { context, state } = aliceAtCampWithTheAgenda
       .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))

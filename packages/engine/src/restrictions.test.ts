@@ -16,6 +16,11 @@ import {
   newGame,
   parleyAction,
   resignAction,
+  removeLocation,
+  explore,
+  explorationDeck,
+  fixed,
+  disengageEnemy,
   PlayTable,
   setAside,
   type Zone,
@@ -317,6 +322,194 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
   });
 });
 
+describe('a treachery whose investigator cannot move (Lost in the Wilds)', () => {
+  const bob = investigatorId('bob');
+  /** A treachery that forbids the investigator whose threat area holds it to move or explore. */
+  const lostCard = blankTreachery('lost', {
+    restrictions: [{ cannot: ['move', 'explore'], what: 'self', of: 'threatArea' }],
+  });
+  /** Alice and bob in the revealed hall next to the revealed parlor, the treachery on alice. */
+  const lostOnAlice = aliceNextToParlor(true)
+    .withInvestigator(bob, { locationId: hall })
+    .withCard(instanceId('lost'), lostCard, threatAreaOf(alice));
+
+  it.each([
+    { move: 'the move action', command: { asAction: true } as const },
+    { move: 'a card effect that ignores connections', command: { ignoreConnections: true } },
+  ])('rejects $move for alice', ({ command }) => {
+    const { context, state } = lostOnAlice.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'MoveInvestigator',
+        investigatorId: alice,
+        to: parlor,
+        ...command,
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'move', what: 'self', investigatorId: alice });
+  });
+
+  it('moves alice to the parlor anyway when a card removes the hall', () => {
+    const { context, state } = lostOnAlice.start();
+
+    const moved = stateAfter(context, state, removeLocation({ location: hall, moveTo: parlor }));
+
+    expect(investigatorOf(moved, alice).locationId).toBe(parlor);
+  });
+
+  it('places alice, who has no location yet, on the map', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice)
+      .withCard(instanceId('lost'), lostCard, threatAreaOf(alice))
+      .start();
+
+    const placed = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: hall,
+    });
+
+    expect(investigatorOf(placed, alice).locationId).toBe(hall);
+  });
+
+  it('swaps alice with a ghoul in the parlor, as a swap is no move for card effects', () => {
+    const ghoul = instanceId('ghoul');
+    const { context, state } = lostOnAlice
+      .withCard(ghoul, blankEnemy('ghoul'), atLocation(parlor))
+      .start();
+
+    const swapped = stateAfter(context, state, {
+      type: 'SwapPlaces',
+      investigatorId: alice,
+      enemyId: ghoul,
+    });
+
+    expect(investigatorOf(swapped, alice).locationId).toBe(parlor);
+  });
+
+  it('rejects alice exploring by a card effect', () => {
+    const { context, state } = lostOnAlice.withScenarioDecks([explorationDeck]).start();
+
+    expect(rejectionFrom(context, state, explore(alice, explorationDeck))).toEqual({
+      code: 'restrictedFor',
+      cannot: 'explore',
+      what: 'self',
+      investigatorId: alice,
+    });
+  });
+
+  it('lets bob move to the parlor', () => {
+    const { context, state } = lostOnAlice.start();
+
+    const moved = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: bob,
+      to: parlor,
+    });
+
+    expect(investigatorOf(moved, bob).locationId).toBe(parlor);
+  });
+
+  it('shows the move and the explore forbidden on alice only', () => {
+    const table = PlayTable.start(lostOnAlice);
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      alice: { self: ['move', 'explore'] },
+      bob: undefined,
+    });
+  });
+});
+
+describe('a treachery whose investigator cannot disengage (Entombed)', () => {
+  const bob = investigatorId('bob');
+  const ghoul = instanceId('ghoul');
+  const rat = instanceId('rat');
+  /** A treachery that forbids the investigator whose threat area holds it to disengage. */
+  const entombedCard = blankTreachery('entombed', {
+    restrictions: [{ cannot: ['disengage'], what: 'self', of: 'threatArea' }],
+  });
+  /** Alice entombed in the hall with a ghoul engaged with her; bob there with a rat on him. */
+  const entombedAlice = aliceNextToParlor(true)
+    .withInvestigator(bob, { locationId: hall })
+    .withCard(instanceId('entombed'), entombedCard, threatAreaOf(alice))
+    .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice))
+    .withCard(rat, blankEnemy('rat'), engagedWith(bob));
+
+  it('exhausts and evades the ghoul alice evades but keeps it engaged with her', () => {
+    const table = PlayTable.start(entombedAlice);
+
+    table.evade(alice, ghoul);
+
+    expect(table.state.cards[ghoul]).toMatchObject({ exhausted: true, zone: engagedWith(alice) });
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'EnemyEvaded', enemyId: ghoul, successful: true }),
+    );
+  });
+
+  it.each([
+    {
+      breaks: 'a card effect that disengages it',
+      act: (table: PlayTable) => table.play(disengageEnemy(ghoul)),
+      exhausted: false,
+    },
+    {
+      breaks: 'a forced move to the parlor',
+      act: (table: PlayTable) => table.moveEnemy(ghoul, parlor, { forced: true }),
+      exhausted: false,
+    },
+    {
+      breaks: 'a card that makes it engage bob',
+      act: (table: PlayTable) =>
+        table.play({
+          type: 'EngageEnemy',
+          investigatorId: bob,
+          enemyId: ghoul,
+          source: { cardId: instanceId('lure'), window: 'revealed' },
+        }),
+      exhausted: false,
+    },
+    {
+      breaks: 'an elusive retreat, which only exhausts it',
+      act: (table: PlayTable) => table.play({ type: 'RetreatEnemy', enemyId: ghoul }),
+      exhausted: true,
+    },
+  ])('keeps the ghoul engaged with alice through $breaks', ({ act, exhausted }) => {
+    const table = PlayTable.start(entombedAlice);
+
+    act(table);
+
+    expect(table.state.cards[ghoul]).toMatchObject({ exhausted, zone: engagedWith(alice) });
+  });
+
+  it('refuses bob engaging the ghoul away from alice', () => {
+    const table = PlayTable.start(entombedAlice);
+
+    expect(rejectionOf(() => table.engage(bob, ghoul))).toEqual({
+      code: 'restrictedFor',
+      cannot: 'disengage',
+      what: 'self',
+      investigatorId: alice,
+    });
+  });
+
+  it('frees the ghoul when alice is defeated, so it engages bob in the hall', () => {
+    const table = PlayTable.start(entombedAlice);
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(engagedWith(bob));
+  });
+
+  it('lets bob evade and disengage from the rat', () => {
+    const table = PlayTable.start(entombedAlice);
+
+    table.evade(bob, rat);
+
+    expect(table.state.cards[rat]).toMatchObject({ exhausted: true, zone: atLocation(hall) });
+  });
+});
+
 describe('a location whose investigators cannot take draw actions (the Guest Hall)', () => {
   const bob = investigatorId('bob');
   const guestHall = instanceId('guest_hall');
@@ -506,5 +699,130 @@ describe('an enemy that forbids Parley with Cultists at and next to its location
       'cultist resign',
       'ghoul parley',
     ]);
+  });
+});
+
+describe('a treachery that keeps its investigator from damaging enemies with doom and discovering clues where they are (Words of Power)', () => {
+  const bob = investigatorId('bob');
+  const doomedCultist = instanceId('doomed_cultist');
+  const plainGhoul = instanceId('plain_ghoul');
+  /** "If there are 1 or more enemies at your location with doom on them, you cannot damage those enemies or discover clues at your location." */
+  const hexCard = blankTreachery('hex', {
+    restrictions: [
+      { cannot: ['damage'], what: 'enemies', of: 'threatArea', whileEnemyHereWith: 'doom' },
+      { cannot: ['discover'], what: 'clues', of: 'threatArea', whileEnemyHereWith: 'doom' },
+    ],
+  });
+  /**
+   * Alice and bob in the hall (2 clues) next to the parlor (2 clues), the hex on alice, engaged
+   * with a cultist with `cultistDoom` doom and a ghoul with none. Alice's turn.
+   */
+  const hexedAlice = (cultistDoom: number) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true, clues: 2 })
+      .withLocation(parlor, blankLocation('parlor'), { revealed: true, clues: 2 })
+      .withConnection(hall, parlor)
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(instanceId('hex'), hexCard, threatAreaOf(alice))
+      .withCard(doomedCultist, blankEnemy('cultist', { health: fixed(3) }), engagedWith(alice), {
+        tokens: { doom: cultistDoom },
+      })
+      .withCard(plainGhoul, blankEnemy('ghoul', { health: fixed(3) }), engagedWith(alice))
+      .withTurnOf(alice);
+
+  it('lets alice pass her fight against the cultist with 1 doom but deals it no damage', () => {
+    const table = PlayTable.start(hexedAlice(1));
+
+    table.fight(alice, doomedCultist);
+
+    expect(table.state.cards[doomedCultist]?.tokens.damage).toBeUndefined();
+  });
+
+  it.each([
+    { attacker: 'alice', target: 'the ghoul without doom', enemy: plainGhoul, cultistDoom: 1 },
+    {
+      attacker: 'alice',
+      target: 'the cultist once it has no doom',
+      enemy: doomedCultist,
+      cultistDoom: 0,
+    },
+    { attacker: 'bob', target: 'the cultist with 1 doom', enemy: doomedCultist, cultistDoom: 1 },
+  ])('lets $attacker deal 1 damage to $target', ({ attacker, enemy, cultistDoom }) => {
+    const table = PlayTable.start(hexedAlice(cultistDoom).withTurnOf(investigatorId(attacker)));
+
+    table.fight(investigatorId(attacker), enemy);
+
+    expect(table.state.cards[enemy]?.tokens.damage).toBe(1);
+  });
+
+  it.each([
+    { cultistDoom: 1, forbidden: { clues: ['discover'], enemies: ['damage'] } },
+    { cultistDoom: 0, forbidden: undefined },
+  ])(
+    'shows alice $forbidden forbidden with $cultistDoom doom on the cultist',
+    ({ cultistDoom, forbidden }) => {
+      const table = PlayTable.start(hexedAlice(cultistDoom));
+
+      expect(table.board.investigator(alice).forbidden).toEqual(forbidden);
+    },
+  );
+
+  it('refuses alice a clue in the hall while the cultist there has doom', () => {
+    const { context, state } = hexedAlice(1).start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'DiscoverClues',
+        investigatorId: alice,
+        locationId: hall,
+        amount: 1,
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'discover', what: 'clues', investigatorId: alice });
+  });
+
+  it('leaves alice’s passed investigation in the hall without a clue while the cultist there has doom', () => {
+    const { context, state } = hexedAlice(1).start();
+
+    const investigated = stateAfter(context, state, {
+      type: 'DiscoverClues',
+      investigatorId: alice,
+      locationId: hall,
+      amount: 1,
+      investigation: true,
+    });
+
+    expect(tokensOf(investigated, alice).clue).toBe(0);
+    expect(investigated.cards[hall]?.tokens.clue).toBe(2);
+  });
+
+  it.each([
+    {
+      who: 'alice',
+      where: 'the hall once the cultist has no doom',
+      investigator: alice,
+      location: hall,
+      cultistDoom: 0,
+    },
+    { who: 'bob', where: 'the hall', investigator: bob, location: hall, cultistDoom: 1 },
+    {
+      who: 'alice',
+      where: 'the parlor by an investigation',
+      investigator: alice,
+      location: parlor,
+      cultistDoom: 1,
+    },
+  ])('lets $who discover a clue in $where', ({ investigator, location, cultistDoom }) => {
+    const { context, state } = hexedAlice(cultistDoom).start();
+
+    const discovered = stateAfter(context, state, {
+      type: 'DiscoverClues',
+      investigatorId: investigator,
+      locationId: location,
+      amount: 1,
+      investigation: true,
+    });
+
+    expect(tokensOf(discovered, investigator).clue).toBe(1);
   });
 });

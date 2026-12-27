@@ -25,10 +25,28 @@ export const theForgottenAgeTexts = {
           'Bringe eine beiseitegelegte Schwäche Poisoned in deinen Bedrohungsbereich ins Spiel',
         draw: 'Ziehe die obersten 2 Karten des Begegnungsdecks',
       },
+      aTearInTime: {
+        prompt: '{{card}}: Für diesen Punkt, um den du versagt hast, musst du entweder',
+        action: '1 Aktion verlieren',
+        horror: '1 Horror nehmen',
+      },
+      lostInTime: {
+        prompt: '{{card}}: Kontrollierst du eine Nicht-Story-Vorteilskarte?',
+        asset:
+          'Mische eine Nicht-Story-Vorteilskarte, die du kontrollierst, in dein Deck und verschiebe ihren Schaden und Horror auf dich',
+        hand: 'Du kontrollierst keine: Wähle 3 Karten aus deiner Hand und lege sie ab',
+      },
       snakeBite: {
         prompt: '{{card}}: Du musst entweder',
         ally: 'Füge einer Verbündeten-Vorteilskarte, die du kontrollierst, 5 Schaden zu',
         direct: 'Erleide 1 direkten Schaden',
+      },
+      arrowsFromTheTrees: {
+        prompt: '{{card}}: Wie viele Verbündeten-Vorteilskarten kontrollierst du?',
+        allies0: 'Keine: Erleide 1 Schaden',
+        allies1: '1 Verbündeter: Erleide 2 Schaden',
+        allies2: '2 Verbündete: Erleide 3 Schaden',
+        allies3: '3 Verbündete: Erleide 4 Schaden',
       },
     },
     theUntamedWilds: {
@@ -38,6 +56,23 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      entryway: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        torches:
+          'Du hast Fackeln: Wirf jede Verratskarte unter den obersten 2 Karten des Erkundungsdecks ab und mische es dann',
+        none: 'Du hast keine Fackeln',
+      },
+      secretPassage: {
+        prompt: '{{card}}: Du musst',
+        wounds: '1 Schaden und 1 Horror nehmen',
+        doom: '1 Verderben auf Secret Passage legen',
+        rope: 'Du oder ein Ermittler dort hat ein Seil: dies ignorieren',
+      },
+      ancientHall: {
+        prompt: '{{card}}: Am Ende der Runde',
+        flip: '1 Hinweis auf ihr auf die Verderben-Seite drehen',
+        cancel: 'Ein Ermittler dort gibt 3 Ressourcen aus, um das Drehen zu verhindern',
+      },
       burialPit: {
         prompt: '{{card}}: Du musst',
         draw: 'Die obersten 2 Karten des Begegnungsdecks ziehen',

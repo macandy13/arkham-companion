@@ -127,6 +127,15 @@ export function whenEntersPlay(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A forced ability on a location "after an enemy in [this location] leaves play", written
+ * `afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))` (Underground Ruins): defeated, discarded or
+ * set aside, from the location or engaged with an investigator there.
+ */
+export function afterAnEnemyHereLeavesPlay(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'leftPlay', filter: { typeCode: 'enemy' } }, effects };
+}
+
+/**
  * A forced ability "after [this card] enters a location" (`enteredLocation`): Witness of Chaos's
  * `whenEntersLocation(placeBreachesOn(thisLocation(), 1))`, where `thisLocation()` is the location
  * it entered.
@@ -264,6 +273,27 @@ export function afterSucceedingHere(
   };
 }
 
+/**
+ * "When you investigate [this location] and do not succeed by at least N: before resolving any
+ * other effects from this skill test, …" (Grand Chamber): the investigate test of the card
+ * failed, or passed by less than `by`, at ST.6 before its results (`tested`). Two abilities, one
+ * per outcome; the pass one asks how much the test passed by (`passMarginMatters`). Written
+ * `...whenInvestigatedWithoutSucceedingBy(2, flipCluesToDoom(self(), 1))`.
+ */
+export function whenInvestigatedWithoutSucceedingBy(
+  by: number,
+  ...effects: AbilityEffect[]
+): Ability[] {
+  return [
+    { window: { on: 'tested', action: 'investigate', outcome: 'fail' }, effects },
+    {
+      window: { on: 'tested', action: 'investigate', outcome: 'pass' },
+      condition: { kind: 'margin', max: by - 1 },
+      effects,
+    },
+  ];
+}
+
 /** A forced ability "after you discover clues at [this location]", written `afterDiscoveringClues(placeDoomOnSelf(1))`. */
 export function afterDiscoveringClues(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'cluesDiscovered' }, effects };
@@ -276,6 +306,16 @@ export function afterDiscoveringClues(...effects: AbilityEffect[]): Ability {
  */
 export function afterSuccessfulExploration(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'explored' }, effects };
+}
+
+/**
+ * A forced ability after the investigator whose threat area holds the card (or who stands at the
+ * location) ends a successful exploration: the `explored` window heard as theirs (`of: 'yours'`).
+ * Voice of the Jungle marks "you successfully explored this turn" with
+ * `afterYouExploreSuccessfully(placeResourcesOnSelf(1))`.
+ */
+export function afterYouExploreSuccessfully(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'explored', of: 'yours' }, effects };
 }
 
 /** A forced ability "at the end of the round", written `atEndOfRound(discardSelf())`. */
@@ -627,6 +667,26 @@ export function anyLocation(filter: CardFilter = {}): PickedCard {
 }
 
 /**
+ * "Choose a location where there is at least 1 investigator": one of the locations in play
+ * `filter` matches, picked by the investigator the window names (`Selector` `you`), as a
+ * treachery's drawer chooses; none when none matches, so the effect is left out. Written
+ * `onChosen(aLocation({ investigators: { min: 1 } }), …)` (Ill Omen).
+ */
+export function aLocation(filter: Omit<EachInPlayRef, 'ref' | 'typeCode'> = {}): PickedCard {
+  return { ref: 'pick', among: eachInPlay({ ...filter, typeCode: 'location' }), chooser: 'you' };
+}
+
+/**
+ * "Choose a location … Place 1 doom on that location. Each investigator at the chosen location
+ * takes 1 horror.": the card `pick` names, chosen once, then `effects` for it, each naming it as
+ * `thatCard()`, in turn (`AbilityOnChosen`). Written `onChosen(aLocation(…), placeDoomOn(thatCard(),
+ * 1), takeHorror(1, eachInvestigator({ at: thatCard() })))` (Ill Omen).
+ */
+export function onChosen(pick: PickedCard, ...effects: AbilityEffect[]): AbilityEffect {
+  return { type: 'OnChosen', pick, commands: effects };
+}
+
+/**
  * "Choose one of them at random": one of the cards `among` names, picked by the game with its
  * seeded RNG, so nobody chooses (`Selector` `random`, `ResolveAtRandom`); none when `among` names
  * none, so the effect is left out. Written `moveCard(randomCard(eachInZone(…)), …)` (Blood on the
@@ -868,6 +928,16 @@ export function discardFromHand(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'DiscardFromHand', investigatorId: who, amount };
+}
+
+/**
+ * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
+ * asset to your investigator" (Lost in Time), left to the players (`ShuffleAssetIntoDeck`).
+ */
+export function shuffleAssetIntoDeck(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'ShuffleAssetIntoDeck', investigatorId: who };
 }
 
 /** "Choose and discard 1 asset you control" (Crypt Chill). */
@@ -1206,6 +1276,8 @@ export function eachInvestigator(
     | 'controlling'
     | 'threatenedBy'
     | 'maySpendClues'
+    | 'atLocationWith'
+    | 'others'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -1348,6 +1420,24 @@ export function placeResourcesOn(card: InstanceId, amount: number): MoveTokens;
 export function placeResourcesOn(card: RelativeCard, amount: number): AbilityEffect;
 export function placeResourcesOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
   return tokenMove('resource', amount, 'pool', { card });
+}
+
+/**
+ * Resources back from the card with the ability to the token pool (`MoveTokens`), as many as it
+ * holds: `removeResourcesFromSelf('all')`. A card that counts its own uses with resources clears
+ * them this way (Entombed, "until the end of the round").
+ */
+export function removeResourcesFromSelf(amount: number | 'all'): AbilityEffect {
+  return tokenMove('resource', amount, { card: { ref: 'self' } }, 'pool');
+}
+
+/**
+ * "Flip 1 of the clues on Ancient Hall to its doom side": `amount` clues on `card` turn into
+ * doom on the same card (`MoveTokens` `as`), as many as it holds, written
+ * `flipCluesToDoom(self(), 1)`.
+ */
+export function flipCluesToDoom(card: RelativeCard, amount: number): AbilityEffect {
+  return { ...tokenMove('clue', amount, { card }, { card }), as: 'doom' };
 }
 
 /** "Place N doom on the current agenda": doom from the token pool (`MoveTokens`). */
@@ -1918,6 +2008,23 @@ export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
   return { kind: 'tokens', token, on };
 }
 
+/**
+ * The vengeance points in the victory display, for `ifValue`, a modifier's X and a test's
+ * difficulty: `plusDifficultyPer(vengeancePoints())` (Curse of Yig).
+ */
+export function vengeancePoints(): Quantity {
+  return { kind: 'vengeance' };
+}
+
+/**
+ * The fight or evade of the enemy `of` names, modifiers included, for a test's difficulty: "test
+ * [willpower] (X), where X is that enemy's fight value" is a test of 0 with
+ * `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` (Shadowed).
+ */
+export function enemyValueOf(of: RelativeCard, value: 'fight' | 'evade'): Quantity {
+  return { kind: 'enemyValue', value, of };
+}
+
 /** The count of the scenario card's counter `name`, for `ifValue` and a modifier's X. */
 export function counterOf(name: CounterName): Quantity {
   return { kind: 'counter', name };
@@ -1973,9 +2080,14 @@ export function forEachEnemy(filter: EachEnemyFilter, ability: Ability): Ability
  * "Each investigator must test [willpower] (4). Each investigator who fails takes 1 direct
  * horror": `ability`'s effects resolve once for each active investigator, naming them, written
  * `forEachInvestigator(whenAdvanced(skillTest('willpower', 4, { onFail: [takeHorror(1)] })))`.
+ * With `filter`, only for the investigators it names (`eachInvestigator`): `{ others: true,
+ * atLocationWith: { trait: ancient } }` is "each other investigator at an [[Ancient]] location".
  */
-export function forEachInvestigator(ability: Ability): Ability {
-  return { ...ability, forEach: eachInvestigator() };
+export function forEachInvestigator(
+  ability: Ability,
+  filter: Parameters<typeof eachInvestigator>[0] = {},
+): Ability {
+  return { ...ability, forEach: eachInvestigator(filter) };
 }
 
 /**
@@ -2419,6 +2531,15 @@ export function move(
     ...(end === 'top' && { index: 0 }),
     ...(end === 'shuffled' && { shuffled: true }),
   } as MoveCard & AbilityEffect;
+}
+
+/**
+ * "It vanishes (Set it aside, out of play. It keeps all damage tokens)": moves `card` to the
+ * set-aside zone (`MoveCard`) keeping the `keeps` tokens, which leaving play otherwise clears,
+ * written `setAsideKeeping(self(), ['damage'])` (Harbinger of Valusia).
+ */
+export function setAsideKeeping(card: RelativeCard, keeps: readonly TokenKind[]): AbilityEffect {
+  return { ...move(card, setAside), keeps } as MoveCard & AbilityEffect;
 }
 
 /** Where `move` puts a card in a deck or pile: on top, at the bottom, or shuffled in. */

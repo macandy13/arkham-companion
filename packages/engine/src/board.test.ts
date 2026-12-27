@@ -6,6 +6,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  threatAreaOf,
   engagedWith,
   checkInvariants,
   emptyState,
@@ -13,6 +14,7 @@ import {
   instanceId,
   investigatorId,
   mapId,
+  moveLocationOnMap,
   neighbours,
   newGame,
   openConnections,
@@ -303,6 +305,64 @@ describe('PutLocationIntoPlay', () => {
   });
 });
 
+describe('MoveLocationOnMap', () => {
+  const alice = investigatorId('alice');
+  const fire = instanceId('fire');
+  /** Study in cell 0,0 with alice, 2 clues and Fire! attached; hall in cell 3,0; empty space in cell 0,3. */
+  const laidOut = () =>
+    newGame()
+      .withLocation(study, studyCard, { revealed: true, clues: 2, at: { column: 0, row: 0 } })
+      .withLocation(hall, hallCard, { revealed: true, at: { column: 3, row: 0 } })
+      .withMap(main, { emptySpace: [{ column: 0, row: 3 }] })
+      .withInvestigator(alice, { locationId: study })
+      .withCard(fire, blankTreachery('fire'), attachedTo(study))
+      .start();
+
+  it('moves a location to a free cell of its map, keeping what is there', () => {
+    const { context, state: initial } = laidOut();
+
+    const { state, events } = runFrom(context, initial, [
+      moveLocationOnMap(study, { column: 6, row: 0 }),
+    ]);
+
+    expect(events).toEqual([
+      { type: 'LayoutCellSet', mapId: main, cardId: study, at: { column: 6, row: 0 } },
+    ]);
+    expect(state.board.maps[main]?.layout[study]).toEqual({ column: 6, row: 0 });
+    expect(state.cards[study]?.tokens.clue).toBe(2);
+    expect(state.cards[fire]?.zone).toEqual(attachedTo(study));
+    expect(state.investigators.find(({ id }) => id === alice)?.locationId).toBe(study);
+    expect(replay(events, initial)).toEqual(state);
+  });
+
+  it.each<{ name: string; command: Command; rejection: Rejection }>([
+    {
+      name: 'a cell another location holds',
+      command: { type: 'MoveLocationOnMap', locationId: study, at: { column: 3, row: 0 } },
+      rejection: { code: 'cellOccupied', mapId: main, column: 3, row: 0 },
+    },
+    {
+      name: 'a cell holding empty space',
+      command: { type: 'MoveLocationOnMap', locationId: study, at: { column: 0, row: 3 } },
+      rejection: { code: 'cellOccupied', mapId: main, column: 0, row: 3 },
+    },
+    {
+      name: 'a cell off the grid',
+      command: { type: 'MoveLocationOnMap', locationId: study, at: { column: -3, row: 0 } },
+      rejection: { code: 'invalidGridCell', cardId: study, column: -3, row: 0 },
+    },
+    {
+      name: 'a card that is not a location in play',
+      command: { type: 'MoveLocationOnMap', locationId: fire, at: { column: 6, row: 0 } },
+      rejection: { code: 'notALocation', cardId: fire },
+    },
+  ])('rejects $name', ({ command, rejection }) => {
+    const { context, state } = laidOut();
+
+    expect(rejectionFrom(context, state, command)).toEqual(rejection);
+  });
+});
+
 describe('RemoveLocation', () => {
   const alice = investigatorId('alice');
   const bob = investigatorId('bob');
@@ -516,6 +576,31 @@ describe('RemoveLocation', () => {
 
       expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(hall);
       expect(after.cards[rat]?.zone).toEqual({ kind: 'encounterDiscard' });
+    });
+
+    it('moves alice to the hall with the rat still engaged when an encounter card forbids her to disengage and a player card keeps enemies out', () => {
+      const playerBarricade = blankAsset('player_barricade', {
+        restrictions: [{ cannot: 'enemiesMoveInto', of: 'host', exceptTraits: [trait('Elite')] }],
+      });
+      const { context, state } = newGame()
+        .withLocation(study, studyCard, { revealed: true })
+        .withLocation(hall, blankLocation('plain_hall'), { revealed: true })
+        .withCard(instanceId('player_barricade'), playerBarricade, attachedTo(hall))
+        .withInvestigator(alice, { locationId: study })
+        .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+        .withCard(
+          instanceId('entombed'),
+          blankTreachery('entombed', {
+            restrictions: [{ cannot: ['disengage'], what: 'self', of: 'threatArea' }],
+          }),
+          threatAreaOf(alice),
+        )
+        .start();
+
+      const after = stateAfter(context, state, removeStudyToHall);
+
+      expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(hall);
+      expect(after.cards[rat]?.zone).toEqual(engagedWith(alice));
     });
 
     it('discards the ghoul alone in the study, as it has nowhere to go', () => {

@@ -37,14 +37,25 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] The acts' Explore action explores for the investigator taking it.
 - [ ] Act 1 advancing shuffles the Chamber of Time into the exploration deck. Without chalk, "Move to" puts the act in the victory display: its Vengeance 1 then counts for Yig's Fury.
+- [ ] The Chamber of Time, put into play, takes the Relic of Ages attached and 1 doom.
 - [ ] Act 2's clues may be spent only in the Chamber of Time; its back (the Relic of Ages to an investigator there, the locations laid out in a line) is done by hand.
 - [ ] Act 3's objective: once every undefeated investigator has resigned at the Entryway, the game ends.
 
 **Enemies and treacheries**
 
-- [ ] The Harbinger of Valusia's resources and vanishing are done by hand.
+- [ ] The Harbinger of Valusia takes 1 resource after each successful attack or evasion; at 2 per investigator it is set aside with its damage, without its resources. Its retaliating while exhausted is done by hand.
+- [ ] Entombed goes to the drawer's threat area: they can't move, and an enemy they evade exhausts but stays engaged. Its action tests agility or combat (4), 1 lower for each failed try this round (shown as resources on the card); a pass discards it.
+- [ ] Curse of Yig goes to the drawer's threat area with -1 combat and -1 health (its Serpent trait is the players' to remember); its willpower (2) action gets +1 for each vengeance point in the victory display and discards it on a pass.
+- [ ] Deep Dark goes next to the agenda deck: each investigator discovers at most 1 clue at each location each round (the app refuses a second one), and one copy is discarded at the end of each round.
+- [ ] Final Mistake tests agility (2), +1 for each doom on the drawer's location, and deals 2 damage on a fail.
+- [ ] Ill Omen asks the drawer for a location with an investigator (it asks only when investigators stand at more than one location), places 1 doom there and deals 1 horror to each investigator there.
 - [ ] Ancestral Fear (peril: nobody else may help) asks its drawer alone: 1 doom on their location and the card to the discard pile, or the card to the victory display; then it surges.
 - [ ] Burial Pit, put into play by exploring, asks its explorer once they stand in it: draw 2 encounter cards, draw 1 and place 1 doom on it, or place 2 doom on it.
+- [ ] Ancient Hall, at the end of each round while it has clues, flips 1 of them to doom; when an investigator there holds 3 resources, the lead is asked first whether one of them pays the 3 to cancel it.
+- [ ] Grand Chamber, investigated and failed or passed by less than 2, flips 1 of its clues to doom before the investigation discovers one; a pass asks for its margin.
+- [ ] Secret Passage asks whoever enters it: 1 damage and 1 horror, 1 doom on it, or nothing for a rope.
+- [ ] The Entryway's second action asks for torches: with them, the treacheries among the top 2 exploration cards are discarded; the deck is shuffled either way.
+- [ ] Underground Ruins takes 1 doom each time an enemy there (engaged with someone there too) leaves play: defeated, discarded or vanished.
 - [ ] Underground Ruins counts for vengeance while an enemy is there: add it to Yig's Fury by hand.
 
 **The end**

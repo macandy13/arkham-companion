@@ -1,4 +1,4 @@
-import { isClosedToEnemy, isEnemyRestricted } from './restrictions';
+import { isClosedToEnemy, isEnemyRestricted, isRestrictedFor } from './restrictions';
 import { requireLocationInPlay } from './board';
 import { type EngineContext } from './cards';
 import type {
@@ -18,7 +18,7 @@ import type { EnemyDefeated, EnemyDisengaged, EnemyEngaged, Event } from './even
 import { exhaustChange } from './exhaustion';
 import { enemyDefeatedEvent, enemyOf, isEngagedWith, isEnemyOnTable, locationOf } from './enemies';
 import { activeInvestigator, requireInvestigator } from './investigators';
-import type { InstanceId } from './ids';
+import type { InstanceId, InvestigatorId } from './ids';
 import { cardHasKeyword } from './card_keywords';
 import { moveCardEvent } from './placement';
 import { replay } from './reducer';
@@ -50,6 +50,14 @@ export function handleEngageEnemy(
       cardId: enemy.id,
       investigatorId: investigator.id,
     });
+  const heldBy = boundTo(ctx, state, enemy);
+  if (heldBy !== undefined)
+    throw new CommandRejected({
+      code: 'restrictedFor',
+      cannot: 'disengage',
+      what: 'self',
+      investigatorId: heldBy,
+    });
   const enemyLocation = locationOf(state, enemy);
   if (enemyLocation !== investigator.locationId)
     throw new CommandRejected({
@@ -77,13 +85,17 @@ function cardEngagement(ctx: EngineContext, state: GameState, cmd: EngageEnemy):
     investigator.status !== 'active' ||
     cardHasKeyword(ctx, state, enemy, 'massive') ||
     isEnemyRestricted(ctx, state, enemy, 'engaged') ||
-    isEngagedWith(enemy, investigator)
+    isEngagedWith(enemy, investigator) ||
+    boundTo(ctx, state, enemy) !== undefined
   )
     return [];
   return [{ type: 'EnemyEngaged', enemyId: enemy.id, investigatorId: investigator.id }];
 }
 
-/** `DisengageEnemy`: the enemy stays at the location of the investigator it was engaged with. */
+/**
+ * `DisengageEnemy`: the enemy stays at the location of the investigator it was engaged with; nothing
+ * while that investigator cannot disengage (`boundTo`).
+ */
 export function handleDisengageEnemy(
   ctx: EngineContext,
   state: GameState,
@@ -92,6 +104,7 @@ export function handleDisengageEnemy(
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
   if (enemy.zone.kind !== 'engaged')
     throw new CommandRejected({ code: 'notEngaged', cardId: enemy.id });
+  if (boundTo(ctx, state, enemy) !== undefined) return [];
   return [disengaged(state, enemy)];
 }
 
@@ -100,7 +113,8 @@ export function handleDisengageEnemy(
  * `to` must be a location; it need not be revealed or connected. An enemy already there stays as
  * it is, engaged or not: the effect has nothing to do, which is not a mistake worth refusing. Nor
  * is a location closed to it (`isClosedToEnemy`, Barricade): it stays where it is. With `toward`
- * it takes one step of its way there (`stepToward`).
+ * it takes one step of its way there (`stepToward`). An enemy engaged with an investigator who
+ * cannot disengage stays (`boundTo`).
  */
 export function handleMoveEnemy(ctx: EngineContext, state: GameState, cmd: MoveEnemy): Event[] {
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
@@ -114,6 +128,7 @@ export function handleMoveEnemy(ctx: EngineContext, state: GameState, cmd: MoveE
       cardId: enemy.id,
       investigatorId: enemy.zone.investigatorId,
     });
+  if (boundTo(ctx, state, enemy) !== undefined) return [];
   if (cmd.toward === undefined) return arrive(ctx, state, enemy, cmd.to, cmd);
   return stepToward(ctx, state, enemy, { ...cmd, toward: cmd.toward });
 }
@@ -230,14 +245,17 @@ export function handleDefeatEnemy(
 
 /**
  * `EvadeEnemy`: an exhausted enemy stays exhausted and one engaged with
- * someone else stays engaged, but either is still evaded, so the window opens.
+ * someone else stays engaged, as does one engaged with an investigator who cannot disengage, but
+ * each is still evaded, so the window opens.
  */
 export function handleEvadeEnemy(ctx: EngineContext, state: GameState, cmd: EvadeEnemy): Event[] {
   const { enemy } = onTableEnemyOf(ctx, state, cmd.enemyId);
   const investigator = activeInvestigator(state, cmd.investigatorId);
   return [
     ...(enemy.exhausted ? [] : [exhaustChange(enemy.id, true)]),
-    ...(isEngagedWith(enemy, investigator) ? [disengaged(state, enemy)] : []),
+    ...(isEngagedWith(enemy, investigator) && boundTo(ctx, state, enemy) === undefined
+      ? [disengaged(state, enemy)]
+      : []),
     {
       type: 'EnemyEvaded',
       enemyId: enemy.id,
@@ -257,7 +275,8 @@ function onTableEnemyOf(ctx: EngineContext, state: GameState, enemyId: InstanceI
 /**
  * `RetreatEnemy`: the elusive retreat. It disengages and exhausts, then steps away from the
  * investigators (`MoveEnemy`), so it engages nobody where it arrives; with no connecting location
- * open to it (`isClosedToEnemy`: Barricade, or an enemy that cannot move) it stays.
+ * open to it (`isClosedToEnemy`: Barricade, or an enemy that cannot move) it stays. Engaged with an
+ * investigator who cannot disengage (`boundTo`), it only exhausts.
  */
 export function handleRetreatEnemy(
   ctx: EngineContext,
@@ -266,6 +285,7 @@ export function handleRetreatEnemy(
 ): Event[] {
   const enemy = state.cards[cmd.enemyId];
   if (enemy === undefined || !isEnemyOnTable(enemy) || enemy.exhausted) return [];
+  if (boundTo(ctx, state, enemy) !== undefined) return [exhaustChange(enemy.id, true)];
   const settled: Event[] = [
     ...(enemy.zone.kind === 'engaged' ? [disengaged(state, enemy)] : []),
     exhaustChange(enemy.id, true),
@@ -276,6 +296,25 @@ export function handleRetreatEnemy(
     toward: 'awayFromInvestigators',
   };
   return [...settled, ...handleMoveEnemy(ctx, replay(settled, state), away)];
+}
+
+/**
+ * The investigator `enemy` is engaged with when a card forbids them to disengage ("You cannot
+ * disengage from enemies", Entombed). "Cannot" is absolute (Rules Reference, "Cannot"), and the FAQ
+ * on Entombed with Ethereal Form keeps the engagement against an enemy-side effect too, so every
+ * break of it is refused or left out: their evasion and a card's disengage, an elusive retreat
+ * (which exhausts only), another investigator's engage and a forced move of the enemy.
+ */
+function boundTo(
+  ctx: EngineContext,
+  state: GameState,
+  enemy: CardInstance,
+): InvestigatorId | undefined {
+  if (enemy.zone.kind !== 'engaged') return undefined;
+  const { investigatorId } = enemy.zone;
+  return isRestrictedFor(ctx, state, investigatorId, 'disengage', 'self')
+    ? investigatorId
+    : undefined;
 }
 
 function disengaged(state: GameState, enemy: CardInstance): EnemyDisengaged {

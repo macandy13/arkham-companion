@@ -73,6 +73,7 @@ export function MapBoard({
   onPick,
   pickable,
   onPickPlace,
+  moving,
   answerPlaces,
   onOpenLocation,
   onDragMove,
@@ -92,6 +93,12 @@ export function MapBoard({
    * (`MapLane`); a tap on one picks it, with the map it is on.
    */
   onPickPlace?: (mapId: MapId, place: PlacePick) => void;
+  /**
+   * The location the players move to another place (`onPickPlace`) rather than put into play:
+   * only its own map shows free places, since it stays on that map, and no lane takes it, as a lane
+   * is where a location enters play in front of an investigator.
+   */
+  moving?: InstanceId | undefined;
   /**
    * While the players answer a decision whose options put a card in a map cell (`DecisionView.places`:
    * where a location drawn from the Cosmos connects), those cells show lit, each with what it
@@ -123,6 +130,7 @@ export function MapBoard({
         onPick={onPick}
         pickable={pickable}
         onPickPlace={onPickPlace}
+        moving={moving}
         answerPlaces={answerPlaces}
         onOpenLocation={onOpenLocation}
         onDragMove={onDragMove}
@@ -176,6 +184,7 @@ export function MapBoard({
           onPick={onPick}
           pickable={pickable}
           onPickPlace={onPickPlace}
+          moving={moving}
           answerPlaces={answerPlaces}
           onOpenLocation={onOpenLocation}
           follow={follow}
@@ -274,6 +283,7 @@ function MapDrawing({
   onPick,
   pickable,
   onPickPlace,
+  moving,
   answerPlaces,
   onOpenLocation,
   onDragMove,
@@ -284,6 +294,7 @@ function MapDrawing({
   onPick?: (location: InstanceId) => void;
   pickable?: readonly InstanceId[] | undefined;
   onPickPlace?: ((mapId: MapId, place: PlacePick) => void) | undefined;
+  moving?: InstanceId | undefined;
   answerPlaces?: AnswerPlaces | undefined;
   onOpenLocation?: (location: InstanceId) => void;
   onDragMove?: ((move: DraggedMove) => void) | undefined;
@@ -299,6 +310,10 @@ function MapDrawing({
   const svg = useRef<SVGSVGElement>(null);
   const phone = usePhone();
   const hasLanes = map.locations.some(({ inFrontOf }) => inFrontOf !== undefined);
+  const laneSlots = onPickPlace !== undefined && moving === undefined;
+  const placesHere =
+    onPickPlace !== undefined &&
+    (moving === undefined || map.locations.some(({ id }) => id === moving));
   // Each investigator something lies in front of has a lane, whether still in the game or not,
   // and while a location is put into play so does every investigator still in the game, who may
   // take it in front of them (only they get a slot).
@@ -306,7 +321,7 @@ function MapDrawing({
     ({ id, status }) =>
       hasLanes &&
       (map.locations.some(({ inFrontOf }) => inFrontOf === id) ||
-        (onPickPlace !== undefined && status === 'active')),
+        (laneSlots && status === 'active')),
   );
   const { cells, lanes } = laneLayout(map, {
     direction: phone ? 'columns' : 'rows',
@@ -331,12 +346,12 @@ function MapDrawing({
   // A step of play, so not while one is queued or while picking a location or a place.
   const stepping = !busy && !onPick && !onPickPlace && !answerPlaces;
   const lit = answerPlaces?.places.filter(({ mapId }) => mapId === map.id) ?? [];
-  const free = onPickPlace
-    ? freePlaces(
-        map,
-        cells,
-        lanes.flatMap(({ head, slot }) => [head, slot]),
-      )
+  // A location put into play covers empty space, but one moved on the map can't enter it.
+  const free = placesHere
+    ? freePlaces(map, cells, [
+        ...lanes.flatMap(({ head, slot }) => [head, slot]),
+        ...(moving === undefined ? [] : map.emptySpace),
+      ])
     : [];
   // A lane is out of reach for the investigator whose turn it is while a card forbids moving
   // into every location in it, which the engine checks for them (`LocationView.forbidden`); one
@@ -442,7 +457,7 @@ function MapDrawing({
       ...map.emptySpace,
       ...free.map(({ cell }) => cell),
       ...lit.map(({ at }) => at),
-      ...lanes.flatMap(({ head, slot }) => (onPickPlace ? [head, slot] : [head])),
+      ...lanes.flatMap(({ head, slot }) => (laneSlots ? [head, slot] : [head])),
     ]),
     lanes,
   );
@@ -503,8 +518,8 @@ function MapDrawing({
                         owner={owner}
                         blockedFor={blockedFor(lane) ? mover : undefined}
                         onPick={
-                          onPickPlace && owner.status === 'active'
-                            ? () => onPickPlace(map.id, { kind: 'lane', inFrontOf: owner.id })
+                          laneSlots && owner.status === 'active'
+                            ? () => onPickPlace?.(map.id, { kind: 'lane', inFrontOf: owner.id })
                             : undefined
                         }
                       />,

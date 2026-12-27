@@ -196,6 +196,7 @@ export const appTexts = {
       play: '{{investigator}} spielt eine Karte',
       search: '{{investigator}} durchsucht das eigene Deck',
       healAsset: '{{investigator}} heilt eine Vorteilskarte',
+      shuffleAsset: '{{investigator}} mischt eine Vorteilskarte in sein Deck',
       damageAsset: '{{investigator}} fügt einer Vorteilskarte Schaden zu',
       codex: '{{investigator}} liest Codex-Eintrag {{entry}}',
       randomWeakness:
@@ -469,10 +470,28 @@ export const appTexts = {
       'Die {{count}} angesehenen Karten in dieser Reihenfolge oben auf dem Deck lassen',
     views: 'Ansichten des Decks',
     tab: { draw: 'Ziehen', search: 'Durchsuchen · {{count}}', discard: 'Ablagestapel · {{count}}' },
+    search: {
+      label: 'Das Deck durchsuchen',
+      text: 'Name oder Merkmal',
+      scenario: 'Dieses Szenario',
+      quick: 'Schnellfilter',
+      any: 'Jede Karte',
+      type: { enemy: 'Gegner', treachery: 'Verratskarten' },
+      traitOf: { enemy: '{{trait}}-Gegner', treachery: '{{trait}}-Verratskarten' },
+      nonElite: 'Nicht-Elite-Gegner',
+      top: 'Oberste {{count}}',
+      withDiscard: 'Auch den Ablagestapel durchsuchen',
+      inDeckOrder: 'Alle Karten in Deckreihenfolge zeigen',
+      hint: 'Gib einen Namen oder ein Merkmal ein oder wähle einen Filter. Die Reihenfolge des Decks bleibt verborgen.',
+      noMatch: 'Keine Karte passt.',
+      inDiscard: 'Im Ablagestapel.',
+    },
     shuffleDeck: 'Deck mischen',
     shuffleDiscardIntoDeck: 'Ablagestapel ins Begegnungsdeck mischen',
     draw: '{{card}} ziehen',
     empty: 'Keine Karten',
+    looked_one: '{{count}} angesehen',
+    looked_other: '{{count}} angesehen',
     earlierCards: 'Frühere Karten',
     laterCards: 'Spätere Karten',
     spawnLabel: 'Erscheinungsort wählen',
@@ -594,6 +613,8 @@ export const appTexts = {
         'Heile {{amount}} Schaden von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
       healAssetHorror:
         'Heile {{amount}} Horror von einer Vorteilskarte mit dem Merkmal {{trait}} an deinem Ort',
+      shuffleAsset:
+        'Mische eine Nicht-Story-Vorteilskarte, die du kontrollierst, in dein Deck und verschiebe ihren Schaden und Horror auf deinen Ermittler',
       damageAssetDamage:
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
       damageAssetHorror:
@@ -796,6 +817,12 @@ export const appTexts = {
       oneWay: { out: 'nur von hier aus', in: 'nur hierher' },
     },
     reveal: 'Aufdecken',
+    moveOnMap: {
+      caption: 'Versetzen',
+      name: '{{location}} an einen anderen Platz der Karte versetzen',
+      label: 'Neuen Platz auf der Karte wählen',
+      prompt: 'Tippe auf den freien Platz, an den {{location}} kommt',
+    },
     remove: {
       caption: 'Entfernen',
       ways: '{{location}} entfernen, was dort ist, bewegen nach…',
@@ -983,6 +1010,14 @@ export const appTexts = {
     },
     lower: 'Weniger {{what}}',
     raise: 'Mehr {{what}}',
+  },
+  advanceBeforeRoundEnds: {
+    kicker: '{{card}} · letzter Zug der Runde',
+    title: '{{card}} zuerst voranbringen?',
+    why_one:
+      'Die Gruppe hat den {{count}} Hinweis, den es braucht. Hinweise bringen einen Akt nur während eines Zuges voran, nach diesem Zug wartet der Akt also bis zur nächsten Runde.',
+    why_other:
+      'Die Gruppe hat die {{count}} Hinweise, die es braucht. Hinweise bringen einen Akt nur während eines Zuges voran, nach diesem Zug wartet der Akt also bis zur nächsten Runde.',
   },
   cluePayment: {
     title: 'Wer zahlt die Hinweise?',
