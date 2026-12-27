@@ -407,6 +407,11 @@ export type EachInvestigatorRef = {
   threatenedBy?: CardFilter;
   /** Only those no card forbids to spend clues (`clueSpenders`), who pay a group clue spend. */
   maySpendClues?: true;
+  /**
+   * "Each other investigator": all but the one the window names (the drawer), as Arrows from the
+   * Trees' "Each other investigator at an [[Ancient]] location must also resolve that effect".
+   */
+  others?: true;
 };
 
 /**

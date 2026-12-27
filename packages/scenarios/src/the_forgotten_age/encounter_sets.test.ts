@@ -841,6 +841,50 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Arrows from the Trees', () => {
+    const arrows = instanceId('arrows_from_the_trees');
+    const ruins = instanceId('ruins');
+    const prefix = 'scenario.theForgottenAge.arrowsFromTheTrees';
+    /** Alice at the camp draws Arrows from the Trees; bob stands in the Ancient ruins or at the camp. */
+    const aliceDrawsWithBobIn = (bobAt: 'ruins' | 'camp') => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withLocation(ruins, blankLocation('ruins', { traits: [trait('Ancient')] }), {
+            revealed: true,
+          })
+          .withInvestigator(alice, { locationId: camp })
+          .withInvestigator(bob, { locationId: bobAt === 'ruins' ? ruins : camp })
+          .withCard(arrows, cardOf(FORGOTTEN_AGE_CODES.arrowsFromTheTrees), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Arrows from the Trees'));
+      return table;
+    };
+
+    it('deals alice 3 damage for her 2 allies and bob in the Ancient ruins 1 for none', () => {
+      const table = aliceDrawsWithBobIn('ruins');
+
+      table.answerDecision(FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees, `${prefix}.allies2`);
+      table.takeWounds(alice);
+      table.answerDecision(FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees, `${prefix}.allies0`);
+      table.takeWounds(bob);
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 3, bob: 1 });
+    });
+
+    it('spares bob at the camp, not an Ancient location', () => {
+      const table = aliceDrawsWithBobIn('camp');
+
+      table.answerDecision(FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees, `${prefix}.allies0`);
+      table.takeWounds(alice);
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 0 });
+      expect(pendingIds(table.state)).toEqual([]);
+    });
+  });
+
   describe('Deep Dark', () => {
     const ruins = instanceId('ruins');
     const firstDark = instanceId('first_deep_dark');
