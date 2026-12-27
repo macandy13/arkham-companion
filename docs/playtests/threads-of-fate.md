@@ -29,7 +29,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **The agendas**
 
-- [ ] Agendas 1 and 2 shuffle the encounter discard pile into the encounter deck as they advance; the extra doom they call for with fewer than three act decks in play goes on the next agenda by hand.
+- [ ] Agendas 1 and 2 shuffle the encounter discard pile into the encounter deck as they advance. With only 2 act decks in play, agenda 1 puts 1 doom on agenda 2 and agenda 2 puts 1 on agenda 3; with only 1, agenda 2 puts 2 on agenda 3.
 - [ ] Agenda 3 advancing defeats each investigator still playing, and each suffers 1 mental trauma.
 
 **The three act decks**

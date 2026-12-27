@@ -63,6 +63,11 @@ export interface AgendaOptions {
   keepsLocationDoom?: true;
   /** "Do not remove doom from enemies when this agenda advances" (`CardStats.keepsEnemyDoom`). */
   keepsEnemyDoom?: true;
+  /**
+   * The tokens it hands on to the next agenda as it advances (`CardStats.passesTokensOn`): the doom
+   * its reverse side places "on agenda 2a as it is revealed" (Threads of Fate's Three Fates).
+   */
+  passesTokensOn?: CardStats['passesTokensOn'];
 }
 
 /** Card stats for a hand-entered agenda of `set`, with both printed sides. */
@@ -79,6 +84,7 @@ function agenda({
   pictures,
   keepsLocationDoom,
   keepsEnemyDoom,
+  passesTokensOn,
 }: AgendaOptions): CardStats {
   return {
     ...singleCard(code, name, set, pictures),
@@ -91,6 +97,7 @@ function agenda({
     ...(restrictions ? { restrictions } : {}),
     ...(keepsLocationDoom ? { keepsLocationDoom } : {}),
     ...(keepsEnemyDoom ? { keepsEnemyDoom } : {}),
+    ...(passesTokensOn ? { passesTokensOn } : {}),
   };
 }
 
