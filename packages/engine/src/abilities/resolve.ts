@@ -27,6 +27,7 @@ import {
   cardsIn,
   cardsInZone,
   cardsInZones,
+  currentCardIds,
   currentCard,
   type CardFilter,
   locationOfCard,
@@ -379,6 +380,10 @@ export function conditionHolds(
       return condition.conditions.some((each) => conditionHolds(ctx, state, each, opened));
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
+    case 'left': {
+      const left = ({ status }: Investigator) => status === condition.status;
+      return condition.each ? state.investigators.every(left) : state.investigators.some(left);
+    }
     case 'story':
     case 'difficulty':
     case 'earnedCard':
@@ -516,6 +521,8 @@ function quantities(
         const enemy = state.cards[id as InstanceId];
         return enemy === undefined ? [] : [effectiveValue(ctx, state, enemy, quantity.value)];
       });
+    case 'actDecks':
+      return [currentCardIds(state, 'act').length];
     default:
       return assertNever(quantity);
   }

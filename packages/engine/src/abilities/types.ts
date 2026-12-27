@@ -24,6 +24,7 @@ import type {
   SkillName,
   SkillTestOutcome,
   TokenKind,
+  InvestigatorStatus,
 } from '../state';
 import type { Zone } from '../zone';
 import type { LogCondition } from '../campaign/campaign_log';
@@ -737,6 +738,17 @@ export type AbilityOption = Pick<DecisionOption, 'id' | 'label' | 'amounts' | 's
 export type AbilityEffect = Templated<AbilityCommand>;
 
 /**
+ * How the investigators left the game, as an objective or a resolution asks it: at least one of
+ * them `resigned` or was `defeated`, or with `each` all of them ("if each investigator was
+ * defeated"). The Doom of Eztli reads its Investigator Defeat section when anyone was defeated.
+ */
+export interface LeftCondition {
+  readonly kind: 'left';
+  readonly status: Exclude<InvestigatorStatus, 'active'>;
+  readonly each?: true;
+}
+
+/**
  * What must hold when the window opens for an ability to fire ("If it is act 3, …"), for a card
  * action to be offered and taken ("During your turn:", `CardAction.condition`, read in the
  * action's window), or for a resolution step to apply (`ResolutionStep` `when`, read on the
@@ -804,6 +816,12 @@ export type AbilityCondition =
   /** `condition` does not hold. */
   | { kind: 'not'; condition: AbilityCondition }
   /**
+   * How the investigators who left the scenario left it (`LeftCondition`): at least one, or with
+   * `each` all of them, resigned or were defeated ("each undefeated investigator has resigned",
+   * with no one still in; "if each investigator was defeated", in a resolution).
+   */
+  | LeftCondition
+  /**
    * What the game's copy of the campaign log answers, as setup and interludes ask it ("if the
    * Ghoul Priest is still alive"); a standalone game answers as an empty log. Or the game's
    * difficulty ("2 instead if playing on Hard or Expert difficulty"), or whether a team member
@@ -865,6 +883,8 @@ export type TokenX =
  *   difficulty for each vengeance point in the victory display" (Curse of Yig).
  * - `enemyValue`: the fight or evade of each enemy `of` names, with its modifiers
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
+ * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
+ *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
@@ -872,7 +892,8 @@ export type Quantity =
   | { kind: 'groupClues'; location?: CardCode }
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
-  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard };
+  | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
+  | { kind: 'actDecks' };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

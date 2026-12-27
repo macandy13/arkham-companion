@@ -1,7 +1,8 @@
 import { useId, useMemo } from 'react';
-import type { CardFaceView, EncounterSetCode } from '@arkham/engine';
+import { useTranslation } from 'react-i18next';
+import type { CardFaceView, CardTokens, EncounterSetCode } from '@arkham/engine';
 import type { Point } from '../map/mapLayout';
-import type { GameTokenKind } from '../tokens/GameToken';
+import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { SvgGameToken } from '../tokens/SvgGameToken';
 import { type CountChange, deltaText, useCountChange } from '../screens/countChange';
 import '../symbols/sets.css';
@@ -521,3 +522,37 @@ const BRAIN = {
   detail:
     'M-7 -4 C-5 -6.4 -3 -3 -1 -5.2 C1 -7.4 3 -4 5 -6.2 C6.4 -7.6 8 -5 8.6 -4 M-8.4 1 C-6.2 -1.2 -4 2.2 -2 0 C0 -2.2 2 1 4 -1 C6 -3 8 0.2 9.6 -1.6 M-6.6 4.4 C-4.4 2.4 -2.2 5.2 0 3.2 C1.6 1.8 3 3.8 5 3 M-2.6 -8.2 C-3.6 -6.4 -1.4 -5.4 -2 -3.2 M3.8 -9.2 C2.8 -6.8 5 -5.6 4.2 -3.4',
 } as const;
+
+/**
+ * The tokens a card placed on a card in play (its `doom`, then the kinds in `other`: a location's
+ * horror, the resources on the Harbinger of Valusia), a row of counts (`CountCircle`) centred on
+ * the card at `y`, `step` apart, drawn over the card picture too, since the picture does not show
+ * them. The location and enemy cards draw it on their art (`LocationCard`, `EnemyCard`).
+ */
+export function PlacedTokens({
+  doom,
+  other,
+  y,
+  step,
+  radius,
+}: {
+  doom: number | undefined;
+  other: CardTokens | undefined;
+  y: number;
+  step: number;
+  radius: number;
+}) {
+  const { t } = useTranslation();
+  const tokens = [...(doom ? [['doom', doom] as const] : []), ...heldTokens(other)];
+  const first = PORTRAIT_SCAN.width / 2 - ((tokens.length - 1) * step) / 2;
+  return tokens.map(([kind, count], index) => (
+    <CountCircle
+      key={kind}
+      kind={kind}
+      value={count}
+      label={kind === 'doom' ? t('map.doom', { count }) : t(`tokens.${kind}.count`, { count })}
+      centre={{ x: first + index * step, y }}
+      radius={radius}
+    />
+  ));
+}

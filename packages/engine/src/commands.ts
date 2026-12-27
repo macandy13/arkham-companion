@@ -1826,8 +1826,9 @@ export type MoveEnemy = {
  * investigator (enemy phase; the phase assistant of M1.10 issues it), each with
  * a `MoveEnemy` toward its prey. Hunters with an investigator at their location,
  * without a route or with a pending decision stay. When two or more hunters
- * would move, the lead investigator chooses the order (`hunterOrder`
- * decision, see `handleMoveHunters`) and nothing moves yet. Produces
+ * would move and their order can change the outcome, the lead investigator
+ * chooses the order (`hunterOrder` decision, see `handleMoveHunters`) and
+ * nothing moves yet; otherwise they move in card order. Produces
  * `CardMoved` per moving hunter, then `EnemyEngaged` or `DecisionRequested`,
  * or only the `hunterOrder` `DecisionRequested`.
  */

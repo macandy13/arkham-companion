@@ -1,4 +1,17 @@
 import {
+  actDecksInPlay,
+  atLocation,
+  attachedTo,
+  connectedToOneAnother,
+  perInvestigator,
+  placeCluesOn,
+  setAside,
+  GRID_CELLS_PER_CARD,
+  mapId,
+  move,
+  onlyCopy,
+  putLocationIntoPlay,
+  setAsideCopy,
   cardCode,
   cardDbFrom,
   cardImagePath,
@@ -9,11 +22,14 @@ import {
   fixed,
   gainClues,
   ifThereAre,
+  ifValue,
+  placeDoomOnAgenda,
   resignAction,
   resolutionId,
   shuffleEncounterDiscard,
   trait,
   whenAdvanced,
+  type CardCode,
   type CardDb,
   type CardStats,
   type EncounterSetCode,
@@ -103,8 +119,64 @@ export const THREADS_OF_FATE_RESOLUTIONS = {
   backAtYourHouse: resolutionId('R1'),
 } as const;
 
+/** Arkham, as Threads of Fate lays it out. */
+export const THREADS_OF_FATE_MAP = mapId('arkham');
+
+const cardHeight = GRID_CELLS_PER_CARD;
+
+/**
+ * Where the locations the acts put into play go on the map, in the free places around Arkham's
+ * seven (scenario.ts lays those out in half-card steps of two cells): the Train Tracks below
+ * Northside, the Police Station beside the lower row, the Eztli Exhibit, the Town Hall and the
+ * Black Cave in a row below it. The guide places them nowhere in particular; the players can move
+ * them (Reposition).
+ */
+const THREADS_OF_FATE_CELLS = {
+  trainTracks: { column: 2, row: cardHeight },
+  arkhamPoliceStation: { column: 14, row: cardHeight },
+  eztliExhibit: { column: 4, row: 2 * cardHeight },
+  townHall: { column: 8, row: 2 * cardHeight },
+  blackCave: { column: 12, row: 2 * cardHeight },
+} as const;
+
 const sets = THREADS_OF_FATE_SETS;
 const codes = THREADS_OF_FATE_CODES;
+const cells = THREADS_OF_FATE_CELLS;
+
+/** "Put the <location> into play": the act's reverse side, a set-aside location of its own. */
+function putsIntoPlay(
+  location: keyof typeof THREADS_OF_FATE_CELLS & keyof typeof THREADS_OF_FATE_CODES,
+  connectedTo: readonly CardCode[] = [],
+) {
+  return whenAdvanced(
+    ...putLocationIntoPlay(codes[location], THREADS_OF_FATE_MAP, {
+      at: cells[location],
+      connectedTo,
+    }),
+  );
+}
+
+/** "Put <Bystander> into play in <location>": the act's reverse side, a set-aside story asset. */
+function putsBystanderIn(bystander: CardCode, location: CardCode) {
+  return whenAdvanced(move(setAsideCopy(bystander), atLocation(onlyCopy(location))));
+}
+
+/** The Town Hall waiting set aside: no act 2 has put it into play yet. */
+const townHallSetAside = eachInZone(setAside, { code: codes.townHall });
+
+/**
+ * "Put the set-aside Town Hall location into play, if it is not already in play": three act 2s
+ * of different decks put it there, so the second and third find it in play and leave it.
+ */
+const townHallIntoPlay = ifThereAre(townHallSetAside, { min: 1 }, putsIntoPlay('townHall'));
+
+/** "Add 1 [per_investigator] clues to the Town Hall", which At the Exhibit does twice over. */
+const cluesOnTownHall = placeCluesOn(onlyCopy(codes.townHall), perInvestigator(1));
+
+/** "Attach the set-aside <story asset> to <location>": the Relic of Ages or Alejandro Vela. */
+function attaches(asset: CardCode, location: CardCode) {
+  return whenAdvanced(move(setAsideCopy(asset), attachedTo(onlyCopy(location))));
+}
 const build = setBuilders(sets.threadsOfFate);
 const arkham = ['Arkham'];
 
@@ -137,17 +209,22 @@ function backedBy(act: CardStats, back: string): CardStats {
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the agendas' Resign, agendas 1 and 2
  * shuffling the encounter discard pile into the deck as they advance, agenda 3 defeating everyone
- * with 1 mental trauma as it advances, the stage 1 and 2 acts' clue spends at their location, the
- * last act 3 of all leading to Resolution 1. The
+ * with 1 mental trauma as it advances, agendas 1 and 2 placing 1 doom on the next agenda (2 from
+ * agenda 2) when fewer act decks are left in play, the stage 1 and 2 acts' clue spends at their
+ * location, the act 1s' reverse sides putting their location onto the map (`THREADS_OF_FATE_CELLS`)
+ * or their Bystander into play at its location, the act 2s' reverse sides putting the Town Hall
+ * or the Train Tracks onto the map, attaching the Relic of Ages or Alejandro Vela to a location and
+ * connecting the Black Cave to the Town Hall, the last act 3 of all leading to Resolution 1. The
  * three act decks run side by side (`ScenarioDefinition.furtherActDecks`). By hand, from the
- * cards' details: the agendas' extra doom when fewer act decks are in play, the reverse sides of the acts (an act whose reverse side is a card of its own puts that
- * set-aside card into play; the others attach Alejandro Vela or the Relic of Ages, spawn enemies
- * and remember Ichtaca's prey or destinations), the objectives of the acts that advance with clues
- * on a Bystander or a card leaving play, the Black Cave's no-clues condition, the Police Station's and Train
- * Tracks' actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders'
- * Parleys, the Elite versions' switch, and the shroud and health the stage 3 acts add.
- * "Easttown is connected to …" (and Northside's, Downtown's) is a connection the investigators
- * add by hand for a location that comes into play later (#2182).
+ * cards' details: the rest of the act 2s' and the act 3s' reverse sides (the Elite versions of the
+ * Bystanders coming into play, Acolytes searched for, enemies spawned farthest with the Relic or
+ * Alejandro attached, encounter cards discarded and drawn, Ichtaca's prey or destinations
+ * remembered), the objectives of the acts that advance with clues on a Bystander or a card
+ * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
+ * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the Elite
+ * versions' switch, and the shroud and health the stage 3 acts add.
+ * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
+ * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
  */
 const threadsOfFateOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -156,7 +233,11 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     doom: 6,
     actions: [resignAction()],
-    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    passesTokensOn: ['doom'],
+    abilities: [
+      whenAdvanced(shuffleEncounterDiscard()),
+      ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1))),
+    ],
   }),
   build.agenda({
     code: codes.behindTheCurtain,
@@ -164,7 +245,12 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     doom: 6,
     actions: [resignAction()],
-    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    passesTokensOn: ['doom'],
+    abilities: [
+      whenAdvanced(shuffleEncounterDiscard()),
+      ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1))),
+      ifValue(actDecksInPlay(), { max: 1 }, whenAdvanced(placeDoomOnAgenda(2))),
+    ],
   }),
   build.agenda({
     code: codes.hiddenEntanglements,
@@ -183,6 +269,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       stage: 1,
       cluesPerInvestigator: 1,
       spentAt: MIDNIGHT_MASKS_CODES.miskatonicUniversity,
+      abilities: [putsIntoPlay('eztliExhibit')],
     }),
     codes.eztliExhibit,
   ),
@@ -193,6 +280,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       stage: 1,
       cluesPerInvestigator: 2,
       spentAt: MIDNIGHT_MASKS_CODES.miskatonicUniversity,
+      abilities: [putsBystanderIn(codes.harlanEarnstone, MIDNIGHT_MASKS_CODES.easttown)],
     }),
     codes.harlanEarnstone,
   ),
@@ -202,6 +290,12 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.eztliExhibit,
+    abilities: [
+      ifThereAre(townHallSetAside, { max: 0 }, whenAdvanced(cluesOnTownHall)),
+      townHallIntoPlay,
+      attaches(codes.relicOfAges, codes.townHall),
+      ifValue(actDecksInPlay(), { max: 2 }, whenAdvanced(cluesOnTownHall)),
+    ],
   }),
   build.act({
     code: codes.atTheExhibitCultist,
@@ -210,7 +304,12 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     spentAt: codes.eztliExhibit,
   }),
-  build.act({ code: codes.harlansCurseSafekeeping, name: "Harlan's Curse", stage: 2 }),
+  build.act({
+    code: codes.harlansCurseSafekeeping,
+    name: "Harlan's Curse",
+    stage: 2,
+    abilities: [attaches(codes.relicOfAges, codes.curiositieShoppe)],
+  }),
   build.act({ code: codes.harlansCurseCursed, name: "Harlan's Curse", stage: 2 }),
   build.act({
     code: codes.findTheRelic,
@@ -231,6 +330,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       stage: 1,
       cluesPerInvestigator: 1,
       spentAt: MIDNIGHT_MASKS_CODES.easttown,
+      abilities: [putsBystanderIn(codes.henryDeveau, codes.velmasDiner)],
     }),
     codes.henryDeveau,
   ),
@@ -241,6 +341,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       stage: 1,
       cluesPerInvestigator: 1,
       spentAt: MIDNIGHT_MASKS_CODES.easttown,
+      abilities: [putsIntoPlay('arkhamPoliceStation', [MIDNIGHT_MASKS_CODES.easttown])],
     }),
     codes.arkhamPoliceStation,
   ),
@@ -258,6 +359,10 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       stage: 2,
       cluesPerInvestigator: 2,
       spentAt: codes.arkhamPoliceStation,
+      abilities: [
+        putsIntoPlay('trainTracks', [MIDNIGHT_MASKS_CODES.northside]),
+        attaches(codes.alejandroVela, codes.trainTracks),
+      ],
     }),
     codes.trainTracks,
   ),
@@ -265,6 +370,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.friendsInHighPlacesTownHall,
     name: 'Friends in High Places',
     stage: 2,
+    abilities: [townHallIntoPlay, attaches(codes.alejandroVela, codes.townHall)],
   }),
   backedBy(
     build.act({
@@ -293,6 +399,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       stage: 1,
       cluesPerInvestigator: 2,
       spentAt: MIDNIGHT_MASKS_CODES.rivertown,
+      abilities: [putsIntoPlay('blackCave')],
     }),
     codes.blackCave,
   ),
@@ -303,6 +410,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       stage: 1,
       cluesPerInvestigator: 1,
       spentAt: MIDNIGHT_MASKS_CODES.northside,
+      abilities: [putsBystanderIn(codes.mariaDeSilva, codes.curiositieShoppe)],
     }),
     codes.mariaDeSilva,
   ),
@@ -319,6 +427,10 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.blackCave,
+    abilities: [
+      townHallIntoPlay,
+      whenAdvanced(connectedToOneAnother(THREADS_OF_FATE_MAP, codes.blackCave, codes.townHall)),
+    ],
   }),
   backedBy(
     build.act({ code: codes.strangeRelicsConspirator, name: 'Strange Relics', stage: 2 }),

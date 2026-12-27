@@ -89,6 +89,7 @@ import type {
   StatRange,
   Templated,
   TokenX,
+  LeftCondition,
 } from './types';
 
 /**
@@ -378,6 +379,24 @@ export function whenEachInvestigatorIsAt(
     { ...whenAnInvestigatorEnters(location, ...effects), condition },
     { window: { on: 'eliminated' }, condition, effects },
   ];
+}
+
+/**
+ * "Objective – If each undefeated investigator has resigned, advance": `effects` resolve as the
+ * last investigator still in leaves, once at least one of them resigned (the others were
+ * defeated). The scenario then goes on to what the objective does, its act advancing with its
+ * back's resolution, instead of ending with no resolution as nobody is left
+ * (`investigatorLeavesEvents`). Written `whenEachUndefeatedInvestigatorResigned(advanceAct())`.
+ */
+export function whenEachUndefeatedInvestigatorResigned(...effects: AbilityEffect[]): Ability {
+  return {
+    window: { on: 'eliminated' },
+    condition: {
+      kind: 'allOf',
+      conditions: [thereAre(eachInvestigator(), { max: 0 }), left('resigned')],
+    },
+    effects,
+  };
 }
 
 /**
@@ -1946,6 +1965,17 @@ export function ifCondition(condition: AbilityCondition, ability: Ability): Abil
   return { ...ability, condition };
 }
 
+/**
+ * "An investigator resigned" or "was defeated": at least one, or with `each` all of them, left the
+ * game that way (`LeftCondition`), written `left('defeated')`.
+ */
+export function left(
+  status: LeftCondition['status'],
+  { each }: { each?: true } = {},
+): AbilityCondition {
+  return { kind: 'left', status, ...(each ? { each } : {}) };
+}
+
 /** "Not …": holds while `condition` does not. */
 export function not(condition: AbilityCondition): AbilityCondition {
   return { kind: 'not', condition };
@@ -2014,6 +2044,15 @@ export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
  */
 export function vengeancePoints(): Quantity {
   return { kind: 'vengeance' };
+}
+
+/**
+ * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
+ * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
+ * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.
+ */
+export function actDecksInPlay(): Quantity {
+  return { kind: 'actDecks' };
 }
 
 /**
@@ -2440,6 +2479,15 @@ export function putLocationIntoPlay(
       to: location,
     })),
   ];
+}
+
+/**
+ * "For the remainder of the game, Black Cave and Town Hall are connected to one another": an edge
+ * between the only copies of `one` and `other`, stored on map `mapId` (`AddConnection`), for two
+ * locations no printed symbol connects.
+ */
+export function connectedToOneAnother(mapId: MapId, one: CardCode, other: CardCode): AbilityEffect {
+  return { type: 'AddConnection', mapId, from: onlyCopy(one), to: onlyCopy(other) };
 }
 
 /**

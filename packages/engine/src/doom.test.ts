@@ -602,6 +602,29 @@ describe('threshold check', () => {
   });
 });
 
+describe('an agenda that hands the doom its reverse side places on to the next agenda', () => {
+  /** "Place 1 doom on agenda 2a as it is revealed" (Threads of Fate's Three Fates). */
+  const handingAgendaCard = blankAgenda('handing_agenda', fixed(3), {
+    passesTokensOn: ['doom'],
+    abilities: [whenAdvanced(placeDoomOnAgenda(1))],
+  });
+
+  it('puts 1 doom on agenda 2, not the 3 that made agenda 1 advance', () => {
+    const { context, state } = newGame()
+      .withAgenda(agenda1, handingAgendaCard)
+      .withAgenda(agenda2, secondAgendaCard)
+      .withLocation(hall, hallCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+    const doomed = stateAfter(context, state, placeDoomOnAgenda(3));
+
+    const next = stateAfter(context, doomed, { type: 'Advance', deck: 'agenda' });
+
+    expect(next.agenda.current).toBe(agenda2);
+    expect(next.cards[agenda2]!.tokens.doom).toBe(1);
+  });
+});
+
 describe('Advance the agenda', () => {
   const { context, state: started } = aliceAlone.start();
   const state = stateAfter(context, started, placeDoomOnAgenda(2), placeDoomOn(ghoul, 1), {

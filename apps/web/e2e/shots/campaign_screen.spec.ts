@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures/test';
+import { expect, SAME_ON_A_PHONE, test } from '../fixtures/test';
 import { stepInvestigatorCounter } from '../fixtures/counter_bubble';
 import { startCampaign } from '../fixtures/wizard';
 
@@ -15,7 +15,11 @@ test('the log of a campaign just started', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Scenarios' })).toContainText('The Gathering');
 });
 
-test('the resolution of a game its only investigator lost to horror', async ({ page }) => {
+test('the resolution of a game its only investigator lost to horror', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await startCampaign(page, 'Fake Seeker');
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
   await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
@@ -26,7 +30,9 @@ test('the resolution of a game its only investigator lost to horror', async ({ p
 test('what the resolution writes into the log, the jobs at the table to tick off', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   const dialog = page.locator('#resolution');
   pictureOf(dialog);
   await startCampaign(page, 'Fake Seeker');
@@ -39,7 +45,8 @@ test('what the resolution writes into the log, the jobs at the table to tick off
   ).not.toHaveCount(0);
 });
 
-test('the setup preview of The Midnight Masks', async ({ page }) => {
+test('the setup preview of The Midnight Masks', async ({ page, isMobile }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await startCampaign(page, 'Fake Seeker');
   await expect(page.getByRole('region', { name: 'Fake Seeker' })).toBeVisible();
   await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 8);
@@ -60,10 +67,9 @@ test('the campaign log on the scenario card, with a recorded line and a Supplies
   page,
   isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   await startCampaign(page, 'Fake Seeker');
   const scenario = page.getByRole('region', { name: 'Scenario' });
-  // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-  if (isMobile) await scenario.click();
   await scenario.getByRole('heading').getByRole('button').click();
   const card = page.getByRole('dialog', { name: /The Gathering/ });
 
@@ -82,11 +88,10 @@ test('a line to write in the campaign log, asked from the scenario card', async 
   isMobile,
   pictureOf,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('alertdialog', { name: 'Write a line in the campaign log' }));
   await startCampaign(page, 'Fake Seeker');
   const scenario = page.getByRole('region', { name: 'Scenario' });
-  // The phone's compact header opens its detail view on a tap first, where the card takes taps.
-  if (isMobile) await scenario.click();
   await scenario.getByRole('heading').getByRole('button').click();
   await page
     .getByRole('dialog', { name: /The Gathering/ })
@@ -103,7 +108,9 @@ test('a line to write in the campaign log, asked from the scenario card', async 
 test("the experience bubble of an investigator's column on the log page, with 1 experience earned", async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   const bubble = page.getByRole('complementary', { name: 'Fake Seeker · Experience' });
   pictureOf(bubble);
   await startCampaign(page, 'Fake Seeker');
@@ -119,7 +126,9 @@ test("the experience bubble of an investigator's column on the log page, with 1 
 test('the campaign notes with a line and a tally the players wrote on the log page', async ({
   page,
   pictureOf,
+  isMobile,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   const notes = page.getByRole('region', { name: 'Campaign Notes' });
   pictureOf(notes);
   await startCampaign(page, 'Fake Seeker');
