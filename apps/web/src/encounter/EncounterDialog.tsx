@@ -505,8 +505,8 @@ function DeckButtons({
             : [];
           const name = investigator.name;
           const at = board.locationOf(investigator.id);
-          // The engine no longer offers the Explore action there; "cannot" also forbids the
-          // explore a card effect makes, which costs no action and has no offer to drop.
+          // The engine offers no Explore action here; "cannot" also forbids the explore a card
+          // effect makes, which costs no action and so has no offer to drop.
           const cannotExplore =
             deck.explores !== undefined &&
             at !== undefined &&
