@@ -344,8 +344,8 @@ test('take the attack of an engaged enemy in the enemy phase', async ({ page }) 
 });
 
 // Journey: in The Wages of Sin a card tells the players to discard the top card of the Spectral
-// encounter deck – search that deck beside the encounter deck and discard Trapped Spirits, its top
-// card: being Spectral, it goes to the Spectral discard pile, not the standard one.
+// encounter deck – search that deck beside the encounter deck for Trapped Spirits and discard it,
+// its top card: being Spectral, it goes to the Spectral discard pile, not the standard one.
 test(
   'discard Trapped Spirits off the Spectral encounter deck onto the Spectral discard pile',
   { tag: '@flow' },
@@ -364,6 +364,10 @@ test(
         .getByRole('dialog', { name: 'Spectral encounter deck' })
         .getByRole('tab', { name: 'Search · 20' })
         .click();
+      await page
+        .getByRole('dialog', { name: 'Spectral encounter deck' })
+        .getByRole('searchbox', { name: 'Name or trait' })
+        .fill('Trapped Spirits');
     });
 
     await test.step('Discard Trapped Spirits, the top card', async () => {

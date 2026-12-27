@@ -780,13 +780,18 @@ export type DecisionCounts = Partial<Record<'amount' | NamedAmount, AmountRange>
 
 /**
  * One card in an encounter pile (`EncounterPilesView`): its id and code to act on it, its printed
- * name and type, the picture of its front and its victory points where it prints them.
+ * name, type and traits, the picture of its front and its victory points where it prints them.
  */
 export interface EncounterCardView {
   id: InstanceId;
   code: CardCode;
   name: CardName;
   type: CardType;
+  /**
+   * Its printed traits, for the deck search's filters ("a [[Ghoul]] enemy", MF.21d): every pile this
+   * view lists is out of play, where no effect changes a card (RR "In Play and Out of Play").
+   */
+  traits: readonly Trait[];
   /** The picture of its front (`CardStats.imageSrc`), when the card data has one. */
   image?: CardImagePath;
   victory?: number;
@@ -2449,12 +2454,13 @@ function queuedPlacementOf(
 }
 
 function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCardView {
-  const { name, typeCode, imageSrc, victory } = cardStats(ctx.cards, card.code);
+  const { name, typeCode, traits, imageSrc, victory } = cardStats(ctx.cards, card.code);
   return {
     id: card.id,
     code: card.code,
     name: cardName(name),
     type: typeCode,
+    traits,
     ...(imageSrc === undefined ? {} : { image: imageSrc }),
     ...(victory === undefined ? {} : { victory }),
   };

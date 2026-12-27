@@ -13,6 +13,8 @@ import {
   range,
   rotateTo,
   groupBy,
+  inOrderOf,
+  mostFirst,
   runsBy,
   unique,
   uniqueBy,
@@ -171,6 +173,42 @@ describe('groupBy', () => {
 
   it('has no groups for no items', () => {
     expect(groupBy([], (step: string) => step)).toEqual([]);
+  });
+});
+
+describe('inOrderOf', () => {
+  it.each<{ case: string; preferred: string[]; ordered: string[] }>([
+    {
+      case: 'the preferred keys first, the rest after in their order',
+      preferred: ['fight', 'draw'],
+      ordered: ['fight', 'draw', 'move', 'evade'],
+    },
+    {
+      case: 'a preferred key no item has',
+      preferred: ['rest', 'evade'],
+      ordered: ['evade', 'move', 'draw', 'fight'],
+    },
+    { case: 'no preference', preferred: [], ordered: ['move', 'draw', 'fight', 'evade'] },
+  ])('puts $case', ({ preferred, ordered }) => {
+    const steps = ['move', 'draw', 'fight', 'evade'];
+
+    expect(inOrderOf(steps, preferred, (step) => step)).toEqual(ordered);
+  });
+});
+
+describe('mostFirst', () => {
+  it.each<{ case: string; atLeast?: number; first: string[] }>([
+    {
+      case: 'each once, the most often first, ties in first order',
+      first: ['move', 'draw', 'fight'],
+    },
+    { case: 'only those that come twice', atLeast: 2, first: ['move', 'draw'] },
+  ])('keeps $case', ({ atLeast, first }) => {
+    const steps = ['draw', 'move', 'fight', 'move', 'draw', 'move'];
+
+    expect(mostFirst(steps, (step) => step, atLeast === undefined ? {} : { atLeast })).toEqual(
+      first,
+    );
   });
 });
 

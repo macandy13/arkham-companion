@@ -22,6 +22,27 @@ export type CardTrigger =
   | { on: 'advanced' }
   | { on: 'explored' };
 
+/** The parts of a trigger its key names (`cardTriggerKey`), each absent where the window has none. */
+interface TriggerParts {
+  readonly on: string;
+  readonly phase?: string;
+  readonly action?: string;
+  readonly outcome?: string;
+  readonly token?: string;
+}
+
+/**
+ * A key naming `trigger`, the same for equal triggers: the window, then its phase, action, outcome
+ * or token, as `tested.investigate.fail`. The web app names its moments' translations by it
+ * (`reminders.moment.<key>`) and the table profile counts triggers by it. It reads the parts by
+ * name, so the engine's `ReminderTrigger` fits as well.
+ */
+export function cardTriggerKey(trigger: TriggerParts): string {
+  return [trigger.on, trigger.phase, trigger.action, trigger.outcome, trigger.token]
+    .filter((part) => part !== undefined)
+    .join('.');
+}
+
 /** The phases whose end a reminder can wait for; the upkeep phase's end is the round's. */
 const ENDING_PHASES = ['mythos', 'investigation', 'enemy'] as const;
 
