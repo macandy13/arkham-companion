@@ -51,6 +51,11 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      intoTheRuins: {
+        prompt: '{{card}}: check your supplies',
+        chalk: 'An investigator has chalk: remove this act from the game',
+        none: 'Nobody has chalk: place this act in the victory display (Vengeance 1)',
+      },
       entryway: {
         prompt: '{{card}}: check your supplies',
         torches:

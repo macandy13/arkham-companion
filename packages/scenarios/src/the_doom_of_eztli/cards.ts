@@ -11,7 +11,12 @@ import {
   defeatEachInvestigator,
   discard,
   eachInZone,
+  eachInPlay,
+  outOfGame,
+  playAreaOf,
   shuffleScenarioDeck,
+  spawnEnemyAt,
+  victoryDisplay,
   type CardAction,
   placeResourcesOnSelf,
   setAsideKeeping,
@@ -20,6 +25,7 @@ import {
   exploreAction,
   explorationDeck,
   move,
+  onlyCopy,
   atEndOfRound,
   eachInvestigator,
   flipCluesToDoom,
@@ -37,6 +43,7 @@ import {
   resignAction,
   resolutionId,
   scenarioDeck,
+  setAside,
   setAsideCopy,
   trait,
   whenAdvanced,
@@ -45,6 +52,8 @@ import {
   type CardCode,
   type CardDb,
   type CardStats,
+  type RelativeCard,
+  type RelativeInvestigator,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import { DEPTHS_OF_YOTH_CODES } from '../the_depths_of_yoth/cards';
@@ -157,10 +166,66 @@ const ancientHallPayers = eachInvestigator({
   holding: { token: 'resource', min: 3 },
 });
 
+/**
+ * "The location with the most doom" of agenda 1's reverse side, the lead investigator picking
+ * among equally many (Rules Reference, "Choices"). Unlike `locationWithMost`, it doesn't ask
+ * whether a card may attach there: the Harbinger spawns, it doesn't attach.
+ */
+const locationWithMostDoom: RelativeCard = {
+  ref: 'pick',
+  among: eachInPlay({ typeCode: 'location' }),
+  best: { measure: { kind: 'tokens', token: 'doom' }, extreme: 'most' },
+  chooser: 'lead',
+};
+
+/**
+ * Agenda 1's reverse side: "Spawn the set-aside Harbinger of Valusia at the location with the most
+ * doom." Found by name, as Return to The Doom of Eztli and Return to Turn Back Time set aside their
+ * new Harbinger instead and play this agenda.
+ */
+const harbingerSpawns: Ability = whenAdvanced(
+  spawnEnemyAt(
+    eachInZone(setAside, { name: 'Harbinger of Valusia', typeCode: 'enemy' }),
+    locationWithMostDoom,
+  ),
+);
+
 const sets = DOOM_OF_EZTLI_SETS;
 const codes = DOOM_OF_EZTLI_CODES;
 const build = setBuilders(sets.eztli);
 const ancientRuins = ['Ancient', 'Ruins'];
+
+/** Id of the question act 1's reverse side asks the lead investigator: chalk or not. */
+export const INTO_THE_RUINS_DECISION = decisionId('theDoomOfEztli.intoTheRuins');
+
+const intoTheRuinsKey = 'scenario.theDoomOfEztli.intoTheRuins';
+
+/**
+ * Act 1's reverse side: "Check your supplies. If any investigator has chalk, remove this act from
+ * the game. Otherwise, place this act in the victory display. It gains Vengeance 1." The app
+ * doesn't know who carries what into the ruins and the act names nobody, so the lead investigator
+ * answers for the group; the act's printed Vengeance 1 counts only in the victory
+ * display.
+ */
+const checkForChalk: Ability = whenAdvanced(
+  leadDecides(INTO_THE_RUINS_DECISION, `${intoTheRuinsKey}.prompt`, [
+    { id: 'chalk', label: `${intoTheRuinsKey}.chalk`, effects: [move(self(), outOfGame)] },
+    { id: 'none', label: `${intoTheRuinsKey}.none`, effects: [move(self(), victoryDisplay)] },
+  ]),
+);
+
+/**
+ * Act 2's reverse side: "Choose an investigator in the Chamber of Time to take control of the
+ * Relic of Ages." The act names nobody to choose, so the lead investigator decides for the group
+ * (Rules Reference, "Choices"). The relic waits attached to the chamber since it entered play.
+ */
+function relicKeeper(chamberOfTime: CardCode): RelativeInvestigator {
+  return {
+    ref: 'pick',
+    among: eachInvestigator({ at: onlyCopy(chamberOfTime) }),
+    chooser: 'lead',
+  };
+}
 
 /**
  * Acts 1 and 2, whose rules name the Chamber of Time: act 1's reverse side shuffles the set-aside
@@ -178,6 +243,7 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
       actions: [exploreAction()],
       abilities: [
         whenAdvanced(move(setAsideCopy(chamberOfTime), scenarioDeck(explorationDeck), 'shuffled')),
+        checkForChalk,
       ],
     }),
     build.act({
@@ -187,6 +253,9 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
       cluesPerInvestigator: 2,
       spentAt: chamberOfTime,
       actions: [exploreAction()],
+      abilities: [
+        whenAdvanced(move(onlyCopy(codes.relicOfAges), playAreaOf(relicKeeper(chamberOfTime)))),
+      ],
     }),
   ];
 }
@@ -194,20 +263,18 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. Rules are printed values, keywords, the acts' Explore action, the
- * Entryway's Resign and torches check, agenda 1 keeping the doom on locations as it advances, agenda 2 defeating
- * everyone who hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber
- * of Time), act 1's Vengeance 1 once it is in the victory display and its reverse side, which
- * shuffles the set-aside Chamber of Time into the exploration deck, and the Harbinger's resource
+ * Entryway's Resign and torches check, agenda 1 keeping the doom on locations as it advances and
+ * spawning the Harbinger at the location with the most doom, agenda 2 defeating everyone who
+ * hasn't resigned as it advances, the acts' clue spends (act 2's only at the Chamber of Time), act
+ * 1's reverse side, which shuffles the set-aside Chamber of Time into the exploration deck and asks
+ * about chalk (its Vengeance 1 counts once it is in the victory display), act 2's reverse side
+ * giving the Relic of Ages to an investigator in the Chamber of Time, and the Harbinger's resource
  * after each successful attack or evasion, with its vanishing (set aside with its damage) at 2 per
- * investigator. By hand, from the cards'
- * details: agenda 1's reverse side (the Harbinger spawns at the location with the most doom), act
- * 1's chalk check (without chalk the players move the act to the victory display), act 2's
- * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
- * out in a line with Reposition; from then on act 3 connects each location only to its neighbours
- * in the line), act 3's +1 evade and objective, the locations' forced
- * abilities but those of Burial Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time
- * and Underground Ruins (whose vengeance also counts while an enemy is there) and the Harbinger
- * retaliating while exhausted.
+ * investigator. By hand, from the cards' details: act 2's reverse side laying the locations out
+ * in a line with Reposition (from then on act 3 connects each location only to its neighbours in
+ * the line), act 3's +1 evade and objective, the locations' forced abilities but those of Burial
+ * Pit, Ancient Hall, Grand Chamber, Secret Passage, Chamber of Time and Underground Ruins (whose
+ * vengeance also counts while an enemy is there) and the Harbinger retaliating while exhausted.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -216,6 +283,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     doom: { fixed: 6, perInvestigator: 1 },
     keepsLocationDoom: true,
+    abilities: [harbingerSpawns],
   }),
   build.agenda({
     code: codes.theTempleWarden,
