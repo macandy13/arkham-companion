@@ -19,6 +19,8 @@ import {
   drawPickedCard,
   drawTopCard,
   explore,
+  move,
+  moveToPlace,
   shuffleEncounterDeck,
   shuffleEncounterDiscard,
   shuffleScenarioDeck,
@@ -30,6 +32,7 @@ import { CardDialog } from '../screens/CardDialog';
 import { CardStrip } from '../screens/CardStrip';
 import { PileCardActions, type RandomPick } from './PileCardActions';
 import { ActionButton, ActionGroup } from '../screens/ActionRow';
+import { SplitAction } from '../screens/SplitAction';
 import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
 import { CardZoom } from '../screens/CardZoom';
@@ -328,6 +331,7 @@ function DrawTab({
   const turned = takeWhile(deck.cards, (card) => lookedAt.includes(card.id));
   const next = deck.cards[turned.length];
   const left = deck.cards.length - turned.length;
+  const discardZone = deck.discard?.zone;
   const pile = (
     <li data-part="pile" ref={showPile}>
       <button
@@ -369,12 +373,44 @@ function DrawTab({
         moves(
           card,
           <ActionGroup title={t('encounter.actions.lookedAt')}>
-            <ActionButton
+            {turned.length > 1 && <ReorderButtons card={card} turned={turned} zone={deck.zone} />}
+            <SplitAction
               icon="turnOver"
               caption={t('encounter.actions.onTop')}
-              name={t('encounter.lookedAtOnTop', { count: turned.length })}
+              waysName={t('encounter.lookedAtWays', { count: turned.length })}
+              primary={{
+                key: 'top',
+                name: t('encounter.lookedAtOnTop', { count: turned.length }),
+                onPick: () => setLookedAt([]),
+              }}
+              ways={[
+                {
+                  key: 'bottom',
+                  name: t('encounter.lookedAtToBottom', { count: turned.length }),
+                  onPick: () => {
+                    setLookedAt([]);
+                    // Top card first, so they keep their order at the bottom.
+                    void actions.perform(
+                      ...turned.map((each) => move(each.id, deck.zone, 'bottom')),
+                    );
+                  },
+                },
+                ...(discardZone
+                  ? [
+                      {
+                        key: 'discard',
+                        name: t('encounter.lookedAtDiscard', { count: turned.length }),
+                        onPick: () => {
+                          setLookedAt([]);
+                          void actions.perform(
+                            ...turned.map((each) => move(each.id, discardZone, 'top')),
+                          );
+                        },
+                      },
+                    ]
+                  : []),
+              ]}
               disabled={busy}
-              onClick={() => setLookedAt([])}
             />
             <ActionButton
               icon="shuffle"
@@ -390,6 +426,46 @@ function DrawTab({
         )
       }
     />
+  );
+}
+
+/**
+ * Earlier and Later for a card looked at (`DrawTab`), for "return them in any order": each moves
+ * `card` one place nearer the top or the bottom among the cards looked at, as a performed
+ * `MoveCard` to that place in its own deck (`zone`), so one undo takes a move back. The row
+ * follows, as it shows the deck's top cards in their order; the first card has no Earlier and
+ * the last no Later.
+ */
+function ReorderButtons({
+  card,
+  turned,
+  zone,
+}: {
+  card: EncounterCardView;
+  turned: readonly EncounterCardView[];
+  zone: Zone;
+}) {
+  const { actions, busy } = usePlay();
+  const { t } = useTranslation();
+  const at = turned.findIndex((each) => each.id === card.id);
+  const moveTo = (index: number) => void actions.perform(moveToPlace(card.id, zone, index));
+  return (
+    <>
+      <ActionButton
+        icon="earlier"
+        caption={t('encounter.actions.earlier')}
+        name={t('encounter.moveEarlier', { card: card.name })}
+        disabled={busy || at <= 0}
+        onClick={() => moveTo(at - 1)}
+      />
+      <ActionButton
+        icon="later"
+        caption={t('encounter.actions.later')}
+        name={t('encounter.moveLater', { card: card.name })}
+        disabled={busy || at >= turned.length - 1}
+        onClick={() => moveTo(at + 1)}
+      />
+    </>
   );
 }
 

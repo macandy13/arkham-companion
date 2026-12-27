@@ -37,6 +37,8 @@ export type ActionIcon =
   | 'blank'
   | 'remind'
   | 'shuffle'
+  | 'earlier'
+  | 'later'
   | 'turnOver'
   | 'swapVersion'
   | 'advance'

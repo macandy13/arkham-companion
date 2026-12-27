@@ -516,6 +516,41 @@
   mask-image: url('./icons/shuffle.svg');
 }
 
+/* A card looked at moves one place nearer the top or the bottom of its deck (DrawTab). */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='earlier']::before {
+  mask-image: url('./icons/back.svg');
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='later']::before {
+  mask-image: url('./icons/forward.svg');
+}
+
 #board
   :is(
     :is(

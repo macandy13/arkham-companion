@@ -1081,6 +1081,92 @@ describe('HeaderPile', () => {
       expect(dialog.getByRole('button', { name: 'Draw for Alder' })).toBeTruthy();
     });
 
+    it('moves Rotting Remains above Ancient Evils with Earlier, leaving Swarm of Rats below', async () => {
+      const table = lookedAt();
+      const dialog = turnOverTwo(table);
+      fireEvent.click(dialog.getByRole('button', { name: 'Rotting Remains' }));
+
+      fireEvent.click(
+        dialog.getByRole('button', { name: 'Move Rotting Remains one place nearer the top' }),
+      );
+      await act(async () => {});
+
+      expect(table.board.encounter.deck.map((card) => card.name)).toEqual([
+        'Rotting Remains',
+        'Ancient Evils',
+        'Swarm of Rats',
+      ]);
+    });
+
+    it('moves Ancient Evils below Rotting Remains with Later', async () => {
+      const table = lookedAt();
+      const dialog = turnOverTwo(table);
+      fireEvent.click(dialog.getByRole('button', { name: 'Ancient Evils' }));
+
+      fireEvent.click(
+        dialog.getByRole('button', { name: 'Move Ancient Evils one place nearer the bottom' }),
+      );
+      await act(async () => {});
+
+      expect(table.board.encounter.deck.map((card) => card.name)).toEqual([
+        'Rotting Remains',
+        'Ancient Evils',
+        'Swarm of Rats',
+      ]);
+    });
+
+    it.each([
+      [
+        'Ancient Evils, the top card, has no Earlier',
+        'Ancient Evils',
+        'Move Ancient Evils one place nearer the top',
+      ],
+      [
+        'Rotting Remains, the last card looked at, has no Later',
+        'Rotting Remains',
+        'Move Rotting Remains one place nearer the bottom',
+      ],
+    ])('%s', (_, card, move) => {
+      const dialog = turnOverTwo(lookedAt());
+      fireEvent.click(dialog.getByRole('button', { name: card }));
+
+      expect(dialog.getByRole('button', { name: move })).toHaveProperty('disabled', true);
+    });
+
+    it('puts both cards at the bottom in their order, under Swarm of Rats', async () => {
+      const table = lookedAt();
+      const dialog = turnOverTwo(table);
+      fireEvent.click(dialog.getByRole('button', { name: 'Where the 2 cards looked at go' }));
+
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Put the 2 cards looked at at the bottom of the deck, in this order',
+        }),
+      );
+      await act(async () => {});
+
+      expect(table.board.encounter.deck.map((card) => card.name)).toEqual([
+        'Swarm of Rats',
+        'Ancient Evils',
+        'Rotting Remains',
+      ]);
+    });
+
+    it('discards both cards, leaving Swarm of Rats in the deck', async () => {
+      const table = lookedAt();
+      const dialog = turnOverTwo(table);
+      fireEvent.click(dialog.getByRole('button', { name: 'Where the 2 cards looked at go' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Discard the 2 cards looked at' }));
+      await act(async () => {});
+
+      expect(table.board.encounter.deck.map((card) => card.name)).toEqual(['Swarm of Rats']);
+      expect(table.board.encounter.discard.map((card) => card.name).sort()).toEqual([
+        'Ancient Evils',
+        'Rotting Remains',
+      ]);
+    });
+
     it('shuffles both cards back into the deck with Shuffle', async () => {
       const table = lookedAt();
       const dialog = turnOverTwo(table);
