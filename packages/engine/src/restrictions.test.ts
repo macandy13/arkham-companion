@@ -19,6 +19,7 @@ import {
   removeLocation,
   explore,
   explorationDeck,
+  disengageEnemy,
   PlayTable,
   setAside,
   type Zone,
@@ -428,33 +429,57 @@ describe('a treachery whose investigator cannot disengage (Entombed)', () => {
     restrictions: [{ cannot: ['disengage'], what: 'self', of: 'threatArea' }],
   });
   /** Alice entombed in the hall with a ghoul engaged with her; bob there with a rat on him. */
-  const entombedAlice = () =>
-    PlayTable.start(
-      aliceNextToParlor(true)
-        .withInvestigator(bob, { locationId: hall })
-        .withCard(instanceId('entombed'), entombedCard, threatAreaOf(alice))
-        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice))
-        .withCard(rat, blankEnemy('rat'), engagedWith(bob)),
-    );
+  const entombedAlice = aliceNextToParlor(true)
+    .withInvestigator(bob, { locationId: hall })
+    .withCard(instanceId('entombed'), entombedCard, threatAreaOf(alice))
+    .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice))
+    .withCard(rat, blankEnemy('rat'), engagedWith(bob));
 
-  it('exhausts the ghoul alice evades but keeps it engaged with her', () => {
-    const table = entombedAlice();
+  it('exhausts and evades the ghoul alice evades but keeps it engaged with her', () => {
+    const table = PlayTable.start(entombedAlice);
 
     table.evade(alice, ghoul);
 
     expect(table.state.cards[ghoul]).toMatchObject({ exhausted: true, zone: engagedWith(alice) });
+    expect(table.events).toContainEqual(
+      expect.objectContaining({ type: 'EnemyEvaded', enemyId: ghoul, successful: true }),
+    );
   });
 
-  it('keeps the ghoul engaged with alice when a card effect disengages it', () => {
-    const table = entombedAlice();
+  it.each([
+    {
+      breaks: 'a card effect that disengages it',
+      command: disengageEnemy(ghoul),
+      exhausted: false,
+    },
+    {
+      breaks: 'a forced move to the parlor',
+      command: { type: 'MoveEnemy', enemyId: ghoul, to: parlor, forced: true } as const,
+      exhausted: false,
+    },
+    {
+      breaks: 'an elusive retreat, which only exhausts it',
+      command: { type: 'RetreatEnemy', enemyId: ghoul } as const,
+      exhausted: true,
+    },
+  ])('keeps the ghoul engaged with alice through $breaks', ({ command, exhausted }) => {
+    const table = PlayTable.start(entombedAlice);
 
-    table.play({ type: 'DisengageEnemy', enemyId: ghoul });
+    table.play(command);
 
-    expect(table.state.cards[ghoul]?.zone).toEqual(engagedWith(alice));
+    expect(table.state.cards[ghoul]).toMatchObject({ exhausted, zone: engagedWith(alice) });
+  });
+
+  it('refuses bob engaging the ghoul away from alice', () => {
+    const { context, state } = entombedAlice.start();
+
+    expect(
+      rejectionFrom(context, state, { type: 'EngageEnemy', investigatorId: bob, enemyId: ghoul }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'disengage', what: 'self', investigatorId: alice });
   });
 
   it('lets bob evade and disengage from the rat', () => {
-    const table = entombedAlice();
+    const table = PlayTable.start(entombedAlice);
 
     table.evade(bob, rat);
 

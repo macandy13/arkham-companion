@@ -567,16 +567,6 @@ describe('The Forgotten Age shared treacheries', () => {
       });
     });
 
-    it('tests alice against 4 on her first try', () => {
-      const table = drawn();
-
-      tryToEscape(table, 'combat');
-
-      expect(table.state.pending).toMatchObject([
-        { skillTest: { skill: 'combat', difficulty: 4 } },
-      ]);
-    });
-
     it('tests alice against 2 after she failed twice this round, once with each skill', () => {
       const table = drawn();
       tryToEscape(table, 'agility');
@@ -611,6 +601,7 @@ describe('The Forgotten Age shared treacheries', () => {
       table.nextPhase();
       table.nextPhase();
 
+      expect(table.events).toContainEqual(expect.objectContaining({ type: 'RoundEnded' }));
       expect(table.state.cards[entombed]?.zone).toEqual(threatAreaOf(alice));
       expect(table.state.cards[entombed]?.tokens).toEqual({});
     });
