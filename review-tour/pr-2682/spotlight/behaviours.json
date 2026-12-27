@@ -1,0 +1,33 @@
+{
+  "head": "884581bdb24a894fc0a34150fa5bd4d73be86032",
+  "behaviours": [
+    {
+      "texts": [
+        "Before the draw"
+      ],
+      "test": "game_screen.spec.ts › Grasping Hands failed by 2 with no token drawn in the app, its margin of failure on the Failed row",
+      "tablet": {
+        "before": "before-spotlight-a67bb132fb446797a059-c9b50ad70fdbddaa4b53-0-4.png",
+        "after": "after-spotlight-a67bb132fb446797a059-c9b50ad70fdbddaa4b53-0-4.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-f6dfb3a7de4ec4876a63-0-4.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-f6dfb3a7de4ec4876a63-0-4.png"
+      }
+    },
+    {
+      "texts": [
+        "After the draw"
+      ],
+      "test": "game_screen.spec.ts › the upkeep on one page: Roland Banks' resource ticked as done by the app, then his jobs at the table",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-942982eb987cbb6f09af-0-end.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-942982eb987cbb6f09af-0-end.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-5270e11b7df01d3e6458-35fdee7bfa4b240b1ddb-0-end.png",
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-35fdee7bfa4b240b1ddb-0-end.png"
+      }
+    }
+  ]
+}
