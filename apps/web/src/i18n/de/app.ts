@@ -1608,6 +1608,10 @@ export const appTexts = {
     begin: 'Zwischenspiel {{name}} lesen',
   },
   resolution: {
+    inLog: {
+      text: 'Die Auflösung dieses Szenarios steht schon im Kampagnenlogbuch, geschrieben, bevor das Spiel weiterging. Mach im Logbuch weiter.',
+      open: 'Kampagnenlogbuch öffnen',
+    },
     written: {
       label: 'Ins Logbuch geschrieben',
       text: {

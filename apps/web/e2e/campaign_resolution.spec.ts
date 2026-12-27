@@ -5,8 +5,9 @@ import { startCampaign } from './fixtures/wizard';
 // Journey: the players record a line in the campaign log during a campaign's first game, which
 // ends when its only investigator is driven out by horror; the players confirm the resolution the
 // game reached, check what it writes into the campaign log (their line included) and write it,
-// read it there, take it back with Undo and write it again, then set up the next scenario from
-// the log.
+// read it there, take it back with Undo and write it again. Back in the game they take its end
+// back and end it again: the log has it already, so the game sends them to the log, where they set
+// up the next scenario.
 test('write a scenario resolution into the campaign log', async ({ page }) => {
   await test.step('Start a campaign with Fake Seeker alone', async () => {
     await startCampaign(page, 'Fake Seeker');
@@ -75,6 +76,18 @@ test('write a scenario resolution into the campaign log', async ({ page }) => {
     await dialog.getByRole('button', { name: 'Write into the log' }).click();
     await written.getByRole('button', { name: 'OK' }).click();
     await expect(written).toBeHidden();
+    await expect(page.getByRole('region', { name: 'Scenarios' })).toContainText('no resolution');
+  });
+
+  await test.step('Played on after it was written, the game sends the players to the log', async () => {
+    await page.goBack();
+    const inLog = page.locator('#resolution');
+    await expect(inLog).toContainText('resolution is already in the campaign log');
+    await inLog.getByRole('button', { name: 'Not yet' }).click();
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await stepInvestigatorCounter(page, 'Fake Seeker', 'sanity', 'Take horror', 1);
+    await inLog.getByRole('button', { name: 'Open the campaign log' }).click();
+    await expect(page).toHaveURL(/#\/campaign\/.+/);
     await expect(page.getByRole('region', { name: 'Scenarios' })).toContainText('no resolution');
   });
 

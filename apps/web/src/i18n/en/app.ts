@@ -1594,6 +1594,10 @@ export const appTexts = {
     begin: 'Read the interlude {{name}}',
   },
   resolution: {
+    inLog: {
+      text: 'This scenario’s resolution is already in the campaign log, written before the game went on. Go on from the log.',
+      open: 'Open the campaign log',
+    },
     written: {
       label: 'Written into the log',
       text: {
