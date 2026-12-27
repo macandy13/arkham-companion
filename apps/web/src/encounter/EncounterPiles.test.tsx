@@ -903,9 +903,8 @@ describe('HeaderPile', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'Ghoul Priest' }));
 
     expect(dialog.getByRole('button', { name: 'Ghoul Priest', pressed: true })).toBeTruthy();
-    const chosen = dialog.getByRole('region', { name: 'Ghoul Priest' });
-    expect(within(chosen).getByRole('heading', { name: /^Ghoul Priest/ })).toBeTruthy();
-    expect(chosen.querySelector('data')?.value).toBe('2');
+    const heading = dialog.getByRole('heading', { name: /^Ghoul Priest.*victory points$/ });
+    expect(heading.querySelector('data')?.value).toBe('2');
   });
 
   it('opens the chosen card full screen to read when it is tapped again', () => {
@@ -999,9 +998,7 @@ describe('HeaderPile', () => {
 
     const chosen = dialog.getByRole('button', { pressed: true }).ariaLabel;
     expect(['Cellar', 'Attic']).toContain(chosen);
-    expect(
-      within(dialog.getByRole('region', { name: chosen! })).getByText('Picked at random.'),
-    ).toBeTruthy();
+    expect(dialog.getByText('Picked at random.')).toBeTruthy();
   });
 
   describe('looking at the top cards of the encounter deck, Ancient Evils on top of Rotting Remains on top of Swarm of Rats', () => {
@@ -1049,6 +1046,17 @@ describe('HeaderPile', () => {
       expect(row.getByRole('button', { name: 'Rotting Remains', pressed: true })).toBeTruthy();
     });
 
+    it('groups Rotting Remains’s own buttons under its name, apart from the Looked at buttons', () => {
+      const dialog = turnOverTwo(lookedAt());
+
+      const captions = (group: string) =>
+        within(dialog.getByRole('region', { name: group }))
+          .getAllByRole('button')
+          .map((button) => button.textContent);
+      expect(captions('Rotting Remains')).toEqual(['Draw', 'Discard', '', 'Left', 'Right']);
+      expect(captions('Looked at')).toEqual(['On top', '', 'Shuffle']);
+    });
+
     it('draws Rotting Remains for Alder from under Ancient Evils, without a shuffle', async () => {
       const table = lookedAt();
       const dialog = turnOverTwo(table);
@@ -1081,13 +1089,13 @@ describe('HeaderPile', () => {
       expect(dialog.getByRole('button', { name: 'Draw for Alder' })).toBeTruthy();
     });
 
-    it('moves Rotting Remains above Ancient Evils with Earlier, leaving Swarm of Rats below', async () => {
+    it('moves Rotting Remains above Ancient Evils with Left, leaving Swarm of Rats below', async () => {
       const table = lookedAt();
       const dialog = turnOverTwo(table);
       fireEvent.click(dialog.getByRole('button', { name: 'Rotting Remains' }));
 
       fireEvent.click(
-        dialog.getByRole('button', { name: 'Move Rotting Remains one place nearer the top' }),
+        dialog.getByRole('button', { name: 'Move Rotting Remains left, one place nearer the top' }),
       );
       await act(async () => {});
 
@@ -1098,13 +1106,15 @@ describe('HeaderPile', () => {
       ]);
     });
 
-    it('moves Ancient Evils below Rotting Remains with Later', async () => {
+    it('moves Ancient Evils below Rotting Remains with Right', async () => {
       const table = lookedAt();
       const dialog = turnOverTwo(table);
       fireEvent.click(dialog.getByRole('button', { name: 'Ancient Evils' }));
 
       fireEvent.click(
-        dialog.getByRole('button', { name: 'Move Ancient Evils one place nearer the bottom' }),
+        dialog.getByRole('button', {
+          name: 'Move Ancient Evils right, one place nearer the bottom',
+        }),
       );
       await act(async () => {});
 
@@ -1117,14 +1127,14 @@ describe('HeaderPile', () => {
 
     it.each([
       [
-        'Ancient Evils, the top card, has no Earlier',
+        'Ancient Evils, the top card, has no Left',
         'Ancient Evils',
-        'Move Ancient Evils one place nearer the top',
+        'Move Ancient Evils left, one place nearer the top',
       ],
       [
-        'Rotting Remains, the last card looked at, has no Later',
+        'Rotting Remains, the last card looked at, has no Right',
         'Rotting Remains',
-        'Move Rotting Remains one place nearer the bottom',
+        'Move Rotting Remains right, one place nearer the bottom',
       ],
     ])('%s', (_, card, move) => {
       const dialog = turnOverTwo(lookedAt());

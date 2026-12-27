@@ -530,7 +530,7 @@
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
-  button[data-icon='earlier']::before {
+  button[data-icon='left']::before {
   mask-image: url('./icons/back.svg');
 }
 
@@ -547,7 +547,7 @@
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
-  button[data-icon='later']::before {
+  button[data-icon='right']::before {
   mask-image: url('./icons/forward.svg');
 }
 

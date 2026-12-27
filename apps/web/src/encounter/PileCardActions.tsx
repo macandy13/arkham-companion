@@ -22,11 +22,12 @@ export interface PileDraw {
 
 /**
  * The chosen card of an encounter pile's actions, as the details windows' action row shows a
- * card's (`ActionGroup`, icon pills with one-word captions, the rarer ways behind a ⋮): Draw, a
- * pill per active investigator folded into one split pill (`draw`, the deck search and the
- * discard pile only); then Adjust: Spawn or Put into play for an enemy or location off the map,
+ * card's (`ActionGroup`, icon pills with one-word captions, the rarer ways behind a ⋮), in one
+ * group titled with the card's name, so the players see which buttons act on that card alone:
+ * Draw, a pill per active investigator folded into one split pill (`draw`, the deck search and
+ * the discard pile only); Spawn or Put into play for an enemy or location off the map,
  * Move (`MoveToAction`: a tap discards it, its menu lists every other place), and Random when
- * the pile holds more cards of its type (`onPickAtRandom`, MH.7b). Spawn, Put into play and Attach
+ * the pile holds more cards of its type (`onPickAtRandom`, MH.7b), then `cardActions`. Spawn, Put into play and Attach
  * to a location hand the card to `onPutIntoPlay`, for the players to tap the location on the map;
  * any other move keeps the pile open, as the players may look on. `children` are more groups
  * of the same row, the deck search's Shuffle. Nothing is pressed while a step is queued
@@ -38,6 +39,7 @@ export function PileCardActions({
   draw,
   onPickAtRandom,
   onPutIntoPlay,
+  cardActions,
   children,
 }: {
   board: BoardView;
@@ -45,6 +47,9 @@ export function PileCardActions({
   draw?: PileDraw | undefined;
   onPickAtRandom?: RandomPick | undefined;
   onPutIntoPlay: (card: EncounterCardView) => void;
+  /** More buttons on the chosen card, after its own: the Draw tab's Left and Right. */
+  cardActions?: ReactNode;
+  /** Groups for more than the chosen card: the deck's or the pile's, or all the cards looked at. */
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -59,8 +64,8 @@ export function PileCardActions({
   const [firstDraw, ...otherDraws] = drawWays;
   return (
     <footer>
-      {firstDraw && (
-        <ActionGroup title={t('encounter.actions.draw')}>
+      <ActionGroup title={card.name}>
+        {firstDraw && (
           <SplitAction
             icon="cardAction"
             caption={t('encounter.actions.draw')}
@@ -69,9 +74,7 @@ export function PileCardActions({
             ways={otherDraws}
             disabled={busy}
           />
-        </ActionGroup>
-      )}
-      <ActionGroup title={t('cardActions.adjust')}>
+        )}
         {putting && (
           <ActionButton
             icon="move"
@@ -91,6 +94,7 @@ export function PileCardActions({
             onClick={onPickAtRandom.onPick}
           />
         )}
+        {cardActions}
       </ActionGroup>
       {children}
     </footer>

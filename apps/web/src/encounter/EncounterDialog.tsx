@@ -194,6 +194,7 @@ function DeckDialog({
     random: RandomPick | undefined,
     drawFrom: Zone,
     children: ReactNode,
+    cardActions?: ReactNode,
   ) => (
     <PileCardActions
       board={board}
@@ -214,6 +215,7 @@ function DeckDialog({
         endSearch();
         onPutIntoPlay(picked);
       }}
+      cardActions={cardActions}
     >
       {children}
     </PileCardActions>
@@ -234,7 +236,9 @@ function DeckDialog({
             deck={deck}
             drawers={drawers}
             onClose={onClose}
-            moves={(card, children) => moves(card, undefined, deck.zone, children)}
+            moves={(card, children, cardActions) =>
+              moves(card, undefined, deck.zone, children, cardActions)
+            }
           />
         )}
         {tab === 'search' && (
@@ -299,8 +303,9 @@ function DeckDialog({
  * the cards looked at lie top card first; they stay in the deck and are only looked at. The cards
  * looked at are the ones still on top in a row (`takeWhile`), so one the players discard, draw
  * or put at the bottom leaves the row. Choosing one shows its actions (`moves`: a Draw for each
- * investigator, Adjust) with a Looked at group: On top ends the look and leaves them where they
- * are, Shuffle shuffles them back in with the deck. Leaving the tab or closing the dialog leaves
+ * investigator, Adjust, and Left and Right) in a group titled with its name, then a Looked at
+ * group for all of them: On top ends the look and leaves them where they are, Shuffle shuffles
+ * them back in with the deck. Leaving the tab or closing the dialog leaves
  * them on top in their order too, as nothing moved them. Until a card is turned over, the tab
  * shows the deck's own buttons (`DeckButtons`). The exploration deck has no pile to turn over,
  * since its cards are only ever explored.
@@ -316,7 +321,7 @@ function DrawTab({
   deck: OpenDeck;
   drawers: BoardView['investigators'];
   onClose: () => void;
-  moves: (card: EncounterCardView, children: ReactNode) => ReactNode;
+  moves: (card: EncounterCardView, children: ReactNode, cardActions?: ReactNode) => ReactNode;
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
@@ -373,7 +378,6 @@ function DrawTab({
         moves(
           card,
           <ActionGroup title={t('encounter.actions.lookedAt')}>
-            {turned.length > 1 && <ReorderButtons card={card} turned={turned} zone={deck.zone} />}
             <SplitAction
               icon="turnOver"
               caption={t('encounter.actions.onTop')}
@@ -423,6 +427,7 @@ function DrawTab({
               }}
             />
           </ActionGroup>,
+          turned.length > 1 && <ReorderButtons card={card} turned={turned} zone={deck.zone} />,
         )
       }
     />
@@ -430,11 +435,11 @@ function DrawTab({
 }
 
 /**
- * Earlier and Later for a card looked at (`DrawTab`), for "return them in any order": each moves
- * `card` one place nearer the top or the bottom among the cards looked at, as a performed
- * `MoveCard` to that place in its own deck (`zone`), so one undo takes a move back. The row
- * follows, as it shows the deck's top cards in their order; the first card has no Earlier and
- * the last no Later.
+ * Left and Right for a card looked at (`DrawTab`), for "return them in any order": the row lies
+ * top card first, so each moves `card` one place nearer the top or the bottom among the cards
+ * looked at, as a performed `MoveCard` to that place in its own deck (`zone`), so one undo takes
+ * a move back. The row follows, as it shows the deck's top cards in their order; the first card
+ * has no Left and the last no Right. They sit in the chosen card's group, as they move only it.
  */
 function ReorderButtons({
   card,
@@ -452,16 +457,16 @@ function ReorderButtons({
   return (
     <>
       <ActionButton
-        icon="earlier"
-        caption={t('encounter.actions.earlier')}
-        name={t('encounter.moveEarlier', { card: card.name })}
+        icon="left"
+        caption={t('encounter.actions.left')}
+        name={t('encounter.moveLeft', { card: card.name })}
         disabled={busy || at <= 0}
         onClick={() => moveTo(at - 1)}
       />
       <ActionButton
-        icon="later"
-        caption={t('encounter.actions.later')}
-        name={t('encounter.moveLater', { card: card.name })}
+        icon="right"
+        caption={t('encounter.actions.right')}
+        name={t('encounter.moveRight', { card: card.name })}
         disabled={busy || at >= turned.length - 1}
         onClick={() => moveTo(at + 1)}
       />
@@ -814,7 +819,7 @@ function PileStrip({
         ))}
         {after}
       </CardStrip>
-      <section aria-label={chosen.name}>
+      <section>
         <h3>
           {chosen.name}
           {chosen.victory !== undefined && (
