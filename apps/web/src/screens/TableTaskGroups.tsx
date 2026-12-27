@@ -69,6 +69,16 @@ export function TableTaskGroups({
             { amount: command.amount, trait: command.trait },
           ),
         };
+      case 'DamageAsset':
+        return {
+          kind: 'asset',
+          text: t(
+            command.stat === 'damage'
+              ? 'skipped.deferred.damageAssetDamage'
+              : 'skipped.deferred.damageAssetHorror',
+            { amount: command.amount, trait: command.trait },
+          ),
+        };
       case 'ReadCodexEntry':
         return { kind: 'codex', text: t('skipped.deferred.codex', { entry: command.entry }) };
       case 'TakeRandomBasicWeakness':
