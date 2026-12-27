@@ -190,7 +190,7 @@ test(
       }
     });
 
-    await test.step('Round 3 begins once the upkeep is done at the table', async () => {
+    await test.step('Round 3 begins once the upkeep is done at the table, its draw asked again in a dialog after Undo', async () => {
       await page
         .getByRole('dialog', { name: 'Upkeep phase' })
         .getByRole('button', { name: 'Done' })

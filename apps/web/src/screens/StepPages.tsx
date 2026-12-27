@@ -149,7 +149,9 @@ export function StepPages({
   const done = () => {
     clearTold();
     if (drawnNow.length > 0) onDismissDrawn();
-    if (skippedNow.length > 0) onDismissTasks();
+    // An answer's step replaces the notices; dismissing the jobs first would drop the upkeep page
+    // as the question before the answer lands, and the dialog would ask it again meanwhile.
+    if (skippedNow.length > 0 && onAnswer === undefined) onDismissTasks();
     setTurned({ told, page: 0 });
     onAnswer?.();
   };

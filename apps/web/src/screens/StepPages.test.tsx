@@ -392,8 +392,8 @@ describe('StepPages', () => {
   });
 
   describe('at a table whose players say they drew in the upkeep', () => {
-    /** Roland Banks' upkeep, its draw left to him and his resource waiting for his answer. */
-    const rolandsUpkeepAsked = () => {
+    /** Roland Banks in the enemy phase, at a table that says it drew before the upkeep's resource. */
+    const rolandBeforeTheUpkeep = () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(study, blankLocation('Study'), { revealed: true })
@@ -406,12 +406,13 @@ describe('StepPages', () => {
       table.nextPhase();
       return table;
     };
+    /** Roland Banks' draw, the job the upkeep leaves him. */
     const rolandsDraw: SkippedEffect[] = [
       { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
     ];
 
     it('says the investigators drew with Done, then tells the resources the answer gave on a page of their own', () => {
-      const table = rolandsUpkeepAsked();
+      const table = rolandBeforeTheUpkeep();
       const onAnswer = vi.fn();
       const { rerender } = render(pagesFor(table));
       table.nextPhase();
