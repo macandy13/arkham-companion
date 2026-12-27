@@ -1035,7 +1035,6 @@ export const appTexts = {
     line: 'Line {{number}}',
     ownWordsHint: 'A few words…',
     words: 'Your words',
-    until: 'Until',
     confirm: 'Remind',
     heading: 'Reminders',
     remove: 'Remove the reminder “{{text}}”',
@@ -1084,12 +1083,6 @@ export const appTexts = {
         doom: 'Doom placed',
       },
       advanced: 'Advances',
-    },
-    endsShort: {
-      turn: 'Turn',
-      phase: 'Phase',
-      round: 'Round',
-      scenario: 'Until removed',
     },
   },
   cardSides: {

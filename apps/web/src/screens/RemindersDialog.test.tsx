@@ -71,7 +71,7 @@ describe('RemindersButton', () => {
     expect(screen.getByText(/^No reminders\./)).toBeTruthy();
   });
 
-  it('reminds alice of "No resources" until the end of the round', async () => {
+  it('reminds alice of "No resources" until the players remove it', async () => {
     const table = aliceInCellar();
     renderRemindersOn(table);
     fireEvent.click(screen.getByRole('button', { name: 'Reminders' }));
@@ -87,7 +87,7 @@ describe('RemindersButton', () => {
     });
 
     expect(table.board.remindersOn({ investigator: alice })).toMatchObject([
-      { text: 'No resources', ends: 'round' },
+      { text: 'No resources', ends: 'scenario' },
     ]);
   });
 
