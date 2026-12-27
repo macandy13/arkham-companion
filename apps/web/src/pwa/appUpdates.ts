@@ -17,7 +17,7 @@ export interface AppUpdateHost {
   };
   /**
    * `window`, where Vite reports a code file of the page that failed to load (`vite:preloadError`):
-   * the export or import code, which loads only when it is used.
+   * such as the export or import code, which loads only when it is used.
    */
   readonly loader: {
     addEventListener(type: 'vite:preloadError', listener: () => void): void;
