@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankEnemy,
   blankLocation,
   blankTreachery,
   encounterDeck,
   encounterDiscard,
   engagedWith,
+  effectiveValue,
   explore,
   explorationDeck,
   instanceId,
@@ -570,4 +572,50 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
 
     expect(advanced.cards[relicOfAges]?.zone).toEqual({ kind: 'playArea', investigatorId: bob });
   });
+});
+
+describe('Escape the Ruins, act 3', () => {
+  const alice = investigatorId('alice');
+  const hall = instanceId('hall');
+  const harbinger = instanceId('harbinger');
+  const ghoul = instanceId('ghoul');
+
+  /**
+   * Act 3 in play, alice in the hall with the Harbinger (evade 3) and a ghoul (evade 2) in the
+   * parlor, and a card worth `vengeance` vengeance points in the victory display.
+   */
+  const withVengeance = (vengeance: number) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(instanceId('parlor'), blankLocation('parlor'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withAct(
+        instanceId('escape_the_ruins'),
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.escapeTheRuins),
+      )
+      .withCard(harbinger, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.harbingerOfValusia), {
+        kind: 'atLocation',
+        locationId: instanceId('parlor'),
+      })
+      .withCard(ghoul, blankEnemy('ghoul', { evade: 2 }), {
+        kind: 'atLocation',
+        locationId: instanceId('parlor'),
+      })
+      .withCard(instanceId('serpent_in_display'), blankEnemy('serpent_in_display', { vengeance }), {
+        kind: 'victoryDisplay',
+      })
+      .start();
+
+  it.each([
+    { vengeance: 3, harbingerEvade: 4, ghoulEvade: 2 },
+    { vengeance: 2, harbingerEvade: 3, ghoulEvade: 2 },
+  ])(
+    'gives the Harbinger (evade 3) evade $harbingerEvade and the ghoul (evade 2) $ghoulEvade with $vengeance vengeance points in the victory display',
+    ({ vengeance, harbingerEvade, ghoulEvade }) => {
+      const { context, state } = withVengeance(vengeance);
+
+      expect(effectiveValue(context, state, state.cards[harbinger]!, 'evade')).toBe(harbingerEvade);
+      expect(effectiveValue(context, state, state.cards[ghoul]!, 'evade')).toBe(ghoulEvade);
+    },
+  );
 });
