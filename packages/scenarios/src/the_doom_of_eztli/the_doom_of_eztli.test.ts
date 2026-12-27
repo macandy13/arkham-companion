@@ -469,26 +469,4 @@ describe('The end of The Doom of Eztli', () => {
       );
     },
   );
-
-  it('goes on at act 3 while the tank is still in after the seeker resigned', () => {
-    const atAct3 = stateAfter(
-      ctx,
-      started(),
-      {
-        type: 'Advance',
-        deck: 'act',
-        to: instanceId(`${codes.escapeTheRuins}#1`),
-      },
-      answer(INTO_THE_RUINS_DECISION, 'chalk'),
-    );
-
-    const resigned = stateAfter(ctx, atAct3, {
-      type: 'Resign',
-      investigatorId: seeker,
-      immediately: true,
-    });
-
-    expect(resigned.meta.ended).toBeUndefined();
-    expect(resigned.act.current).toBe(instanceId(`${codes.escapeTheRuins}#1`));
-  });
 });

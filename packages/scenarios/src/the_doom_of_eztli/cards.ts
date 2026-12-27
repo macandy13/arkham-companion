@@ -1,10 +1,10 @@
 import {
   advanceAct,
+  left,
   afterEntering,
   endScenario,
   not,
   whenEachUndefeatedInvestigatorResigned,
-  type AbilityCondition,
   attachedTo,
   cardCode,
   cardDbFrom,
@@ -275,7 +275,7 @@ const relicHolderKey = 'scenario.theDoomOfEztli.relicHolder';
  * Reference, "Investigator Elimination"), as act 2's back gave it to an investigator.
  */
 const relicLeftTheGame = thereAre(eachInZone(outOfGame, { code: codes.relicOfAges }), { min: 1 });
-const someoneDefeated: AbilityCondition = { kind: 'left', status: 'defeated' };
+const someoneDefeated = left('defeated');
 
 /**
  * Act 3, "Objective – If each undefeated investigator has resigned, advance.", and its back: "If

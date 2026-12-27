@@ -89,6 +89,7 @@ import type {
   StatRange,
   Templated,
   TokenX,
+  LeftCondition,
 } from './types';
 
 /**
@@ -1962,6 +1963,17 @@ export function duringAgenda(agendas: readonly CardCode[], ability: Ability): Ab
  */
 export function ifCondition(condition: AbilityCondition, ability: Ability): Ability {
   return { ...ability, condition };
+}
+
+/**
+ * "An investigator resigned" or "was defeated": at least one, or with `each` all of them, left the
+ * game that way (`LeftCondition`), written `left('defeated')`.
+ */
+export function left(
+  status: LeftCondition['status'],
+  { each }: { each?: true } = {},
+): AbilityCondition {
+  return { kind: 'left', status, ...(each ? { each } : {}) };
 }
 
 /** "Not …": holds while `condition` does not. */

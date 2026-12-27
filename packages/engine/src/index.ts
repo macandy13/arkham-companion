@@ -232,6 +232,7 @@ export {
   atStage,
   ifCondition,
   not,
+  left,
   endScenario,
   leadDecides,
   youMustEither,
