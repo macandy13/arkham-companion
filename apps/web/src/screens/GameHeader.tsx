@@ -1,3 +1,4 @@
+import { DeckLooksProvider } from '../encounter/DeckLooks';
 import { useTranslation } from 'react-i18next';
 import { type BoardView, type EncounterCardView } from '@arkham/engine';
 import {
@@ -58,52 +59,59 @@ export function GameHeader({
   const piles: PileProps = { board, onPutIntoPlay };
 
   return (
-    <header>
-      <HeaderSlot label={t('header.encounterDeck')} card="encounter" onOpen={onOpenCard}>
-        <EncounterPiles {...piles} />
-      </HeaderSlot>
-      {board.encounter.secondDeck && (
-        <HeaderSlot label={t(`encounterDecks.${board.encounter.secondDeck.name}.label`)}>
-          <SecondEncounterPiles second={board.encounter.secondDeck} {...piles} />
+    <DeckLooksProvider>
+      <header>
+        <HeaderSlot label={t('header.encounterDeck')} card="encounter" onOpen={onOpenCard}>
+          <EncounterPiles {...piles} />
         </HeaderSlot>
-      )}
-      {board.encounter.scenarioDecks.map((deck) => (
-        <HeaderSlot key={deck.deck} label={t(`scenarioDecks.${deck.deck}`)}>
-          <ScenarioDeckPile deck={deck} {...piles} />
+        {board.encounter.secondDeck && (
+          <HeaderSlot label={t(`encounterDecks.${board.encounter.secondDeck.name}.label`)}>
+            <SecondEncounterPiles second={board.encounter.secondDeck} {...piles} />
+          </HeaderSlot>
+        )}
+        {board.encounter.scenarioDecks.map((deck) => (
+          <HeaderSlot key={deck.deck} label={t(`scenarioDecks.${deck.deck}`)}>
+            <ScenarioDeckPile deck={deck} {...piles} />
+          </HeaderSlot>
+        ))}
+        {/* Keyed by deck, not card, so an open card's dialog outlives the advance it starts. */}
+        {board.agendas.map((agenda) => (
+          <AgendaStatus
+            key={agenda.number ?? 1}
+            board={board}
+            agenda={agenda}
+            full={full}
+            piles={piles}
+            onOpen={onOpenCard}
+          />
+        ))}
+        {board.acts.map((act) => (
+          <ActStatus
+            key={act.number ?? 1}
+            board={board}
+            act={act}
+            full={full}
+            piles={piles}
+            onOpen={onOpenCard}
+          />
+        ))}
+        <HeaderSlot label={t('header.scenario')} card="scenario" onOpen={onOpenCard}>
+          <ScenarioStatus
+            open={open}
+            board={board}
+            printed={printedReference}
+            opens={!onOpenCard}
+          />
+          <HeaderPile pile="setAside" {...piles} />
         </HeaderSlot>
-      ))}
-      {/* Keyed by deck, not card, so an open card's dialog outlives the advance it starts. */}
-      {board.agendas.map((agenda) => (
-        <AgendaStatus
-          key={agenda.number ?? 1}
-          board={board}
-          agenda={agenda}
-          full={full}
-          piles={piles}
-          onOpen={onOpenCard}
+        <HeaderSlot label={t('header.victory')}>
+          <HeaderPile pile="victoryDisplay" {...piles} />
+        </HeaderSlot>
+        <TokenPool
+          onOpen={poolUnderMap ? undefined : onOpenCard}
+          bag={<ChaosBagButton board={board} />}
         />
-      ))}
-      {board.acts.map((act) => (
-        <ActStatus
-          key={act.number ?? 1}
-          board={board}
-          act={act}
-          full={full}
-          piles={piles}
-          onOpen={onOpenCard}
-        />
-      ))}
-      <HeaderSlot label={t('header.scenario')} card="scenario" onOpen={onOpenCard}>
-        <ScenarioStatus open={open} board={board} printed={printedReference} opens={!onOpenCard} />
-        <HeaderPile pile="setAside" {...piles} />
-      </HeaderSlot>
-      <HeaderSlot label={t('header.victory')}>
-        <HeaderPile pile="victoryDisplay" {...piles} />
-      </HeaderSlot>
-      <TokenPool
-        onOpen={poolUnderMap ? undefined : onOpenCard}
-        bag={<ChaosBagButton board={board} />}
-      />
-    </header>
+      </header>
+    </DeckLooksProvider>
   );
 }

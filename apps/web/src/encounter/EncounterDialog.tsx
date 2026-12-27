@@ -42,6 +42,8 @@ import { EncounterBack } from './EncounterBack';
 import { DeckSearchFilters } from './DeckSearchFilters';
 import { deckSearchMatches, isAsking, type DeckQuery } from './deck_search';
 import { useTableProfile } from '../catalog/table_profile';
+import { useDeckLook } from './DeckLooks';
+import { cardsLookedAt, lookAt } from './looked_at';
 import type { PlayerEffect } from '../state/gameActions';
 
 /**
@@ -309,8 +311,9 @@ function DeckDialog({
  * or put at the bottom leaves the row. Choosing one shows its actions (`moves`: a Draw for each
  * investigator, Spawn, Move, and Left and Right) in a group titled with its name, then a Looked at
  * group for all of them: On top ends the look and leaves them where they are, Shuffle shuffles
- * them back in with the deck. Leaving the tab or closing the dialog leaves
- * them on top in their order too, as nothing moved them. Until a card is turned over, the tab
+ * them back in with the deck. Leaving the tab or closing the dialog leaves them on top in their
+ * order too, as nothing moved them, and the look outlives the dialog (`useDeckLook`, MF.21e): the
+ * header shows the top card face up, and the tab opens on the same cards turned over. Until a card is turned over, the tab
  * shows the deck's own buttons (`DeckButtons`). The exploration deck has no pile to turn over,
  * since its cards are only ever explored.
  */
@@ -329,7 +332,10 @@ function DrawTab({
 }) {
   const { actions, busy } = usePlay();
   const { t } = useTranslation();
-  const [lookedAt, setLookedAt] = useState<readonly InstanceId[]>([]);
+  const [look, setLook] = useDeckLook(deck.zone);
+  const deckIds = deck.cards.map((card) => card.id);
+  const lookedAt = cardsLookedAt(look, deckIds);
+  const setLookedAt = (ids: readonly InstanceId[]) => setLook(lookAt(ids, deckIds));
   // On a phone the row shows two cards; scrolled to its end, the card just turned over and the
   // pile stay in sight for the next tap.
   const showPile = useCallback((pile: HTMLLIElement | null) => {

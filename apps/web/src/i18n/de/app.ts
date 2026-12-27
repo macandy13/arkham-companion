@@ -489,6 +489,8 @@ export const appTexts = {
     shuffleDiscardIntoDeck: 'Ablagestapel ins Begegnungsdeck mischen',
     draw: '{{card}} ziehen',
     empty: 'Keine Karten',
+    looked_one: '{{count}} angesehen',
+    looked_other: '{{count}} angesehen',
     earlierCards: 'Frühere Karten',
     laterCards: 'Spätere Karten',
     spawnLabel: 'Erscheinungsort wählen',

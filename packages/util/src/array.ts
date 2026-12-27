@@ -219,3 +219,18 @@ export function takeWhile<T>(items: readonly T[], keep: (item: T) => boolean): T
   const end = items.findIndex((item) => !keep(item));
   return items.slice(0, end === -1 ? items.length : end);
 }
+
+/**
+ * Whether every item of `items` occurs in `pool` in the same order, with gaps allowed: the cards
+ * left under a deck's top still in the order they had, as after draws and discards but not after a
+ * shuffle. An empty `items` always is.
+ */
+export function isSubsequence<T>(items: readonly T[], pool: readonly T[]): boolean {
+  let at = 0;
+  for (const item of items) {
+    at = pool.indexOf(item, at);
+    if (at < 0) return false;
+    at += 1;
+  }
+  return true;
+}

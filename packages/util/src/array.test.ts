@@ -9,6 +9,7 @@ import {
   firstDifference,
   matchingFirst,
   takeWhile,
+  isSubsequence,
   nonEmptySubsets,
   range,
   rotateTo,
@@ -306,5 +307,17 @@ describe('takeWhile', () => {
     { items: [], kept: ['first'], expected: [] },
   ])('keeps the leading items of $items found in $kept', ({ items, kept, expected }) => {
     expect(takeWhile(items, (item) => kept.includes(item))).toEqual(expected);
+  });
+});
+
+describe('isSubsequence', () => {
+  it.each<{ items: string[]; pool: string[]; expected: boolean }>([
+    { items: ['first', 'third'], pool: ['first', 'second', 'third'], expected: true },
+    { items: ['third', 'first'], pool: ['first', 'second', 'third'], expected: false },
+    { items: ['first', 'fourth'], pool: ['first', 'second', 'third'], expected: false },
+    { items: [], pool: ['first'], expected: true },
+    { items: ['first'], pool: [], expected: false },
+  ])('$items within $pool is $expected', ({ items, pool, expected }) => {
+    expect(isSubsequence(items, pool)).toBe(expected);
   });
 });

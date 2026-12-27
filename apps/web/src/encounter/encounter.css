@@ -451,3 +451,50 @@
 #board dialog[data-dialog='encounter'] li[data-part='pile'] > button:enabled {
   box-shadow: var(--turn-glow);
 }
+
+/*
+ * The encounter deck in the header while the players know its top cards (MF.21e): the top card
+ * face up over the card art pattern, and how many they looked at on a band along its foot.
+ */
+#board > header [data-card='encounter'] > [data-part='top'] {
+  position: absolute;
+  inset: 0;
+  background: var(--card-art-pattern), var(--color-surface);
+}
+
+#board > header [data-card='encounter'] > [data-part='top'] > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#board > header [data-card='encounter'] > [data-part='top']:not([data-picture]) > img {
+  visibility: hidden;
+}
+
+#board > header [data-card='encounter'] > [data-part='looked'] {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding-block: var(--space-1);
+  background: var(--color-scrim);
+  color: var(--color-text);
+  font-size: var(--font-size-note);
+  text-align: center;
+}
+
+/*
+ * Face up, the count shrinks to the discard pile's small disc in the top corner, so it covers
+ * neither the picture nor the band.
+ */
+#board > header [data-card='encounter']:has(> [data-part='top']) > [data-token='cards'] {
+  inset-inline: auto var(--space-1);
+  inset-block: var(--space-1) auto;
+  width: var(--pile-count-size);
+  height: var(--pile-count-size);
+  margin: 0;
+}
+
+#board > header [data-card='encounter']:has(> [data-part='top']) > [data-token='cards'] > data {
+  font-size: var(--font-size-note);
+}
