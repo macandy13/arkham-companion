@@ -180,7 +180,7 @@ export function checkRun(
 }
 
 /**
- * Plays the steps of `played` again on a fresh table of its run, without the bot and the step
+ * Plays the steps of the first play again on a fresh table of its run, without the bot and the step
  * checks, and returns how its log differs from the first play's, or `undefined`. The bot only
  * picks the steps and the first play checked each one, so this is what proves the engine logs the
  * same game for the same steps, at a fraction of a second play's cost.
