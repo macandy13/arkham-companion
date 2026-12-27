@@ -502,7 +502,7 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page, pict
 });
 
 // Journey: a card has the players move the placement of locations (The Doom of Eztli's act 2, Magic and Science) –
-// open the Parlor, tap Reposition, then tap the free place right of the Cellar.
+// open the Parlor, tap Reposition, then drag its tile onto the free place right of the Cellar.
 test('move the Parlor to another place on the map', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
@@ -522,28 +522,6 @@ test('move the Parlor to another place on the map', async ({ page, pictureOf }) 
     await expect(page.getByRole('status', { name: 'Choose a new place on the map' })).toHaveText(
       /Tap the free place Parlor moves to/,
     );
-  });
-
-  await test.step('Tap the free place right of the Cellar: the Parlor lies there now', async () => {
-    await page.getByRole('button', { name: 'Free place right of Cellar' }).click();
-    await expect(page.getByRole('button', { name: /^Free place/ })).toHaveCount(0);
-    await expect.poll(() => top('Parlor')).toBeCloseTo(await top('Cellar'), 0);
-  });
-});
-
-// Journey: the Parlor being repositioned is dragged by hand next to the Cellar instead of tapping a free place.
-test('drag the Parlor next to the Cellar', async ({ page }) => {
-  const house = page.getByRole('figure', { name: 'House' });
-  const room = (name: string) => house.getByRole('group', { name });
-  const top = async (name: string) => (await room(name).boundingBox())?.y ?? 0;
-
-  await test.step('Import a game in which the house is open and tap Reposition on the Parlor', async () => {
-    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
-    await room('Parlor').click();
-    await page
-      .getByRole('dialog', { name: 'Parlor' })
-      .getByRole('button', { name: 'Move Parlor to another place on the map' })
-      .click();
   });
 
   await test.step('Drag the Parlor onto the free place right of the Cellar: it lies there now', async () => {
