@@ -416,7 +416,7 @@ describe('Entryway', () => {
   });
 });
 
-describe('Escape the Ruins', () => {
+describe('Escape the Ruins, act 3, its line of locations', () => {
   const chamberOfTime = instanceId('chamber_of_time');
   const hall = instanceId('hall');
   const entryway = instanceId('entryway');
@@ -575,7 +575,7 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
   });
 });
 
-describe('Escape the Ruins, act 3', () => {
+describe('Escape the Ruins, act 3, its evade for Serpents', () => {
   const alice = investigatorId('alice');
   const hall = instanceId('hall');
   const harbinger = instanceId('harbinger');
