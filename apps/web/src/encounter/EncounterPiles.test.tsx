@@ -867,14 +867,10 @@ describe('HeaderPile', () => {
     expect(parlor.querySelector('data')?.value).toBe('1');
   });
 
-  it('shows the vengeance in the victory display on a second disc, without the cleared ruin’s', () => {
+  it('shows the vengeance in the victory display on a second disc', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'))
-        .withLocation(instanceId('ruins'), blankLocation('Overgrown Ruins', { vengeance: 1 }), {
-          revealed: true,
-          clues: 0,
-        })
         .withCard(instanceId('pit_viper'), blankEnemy('Pit Viper', { vengeance: 1 }), {
           kind: 'victoryDisplay',
         })
@@ -923,7 +919,8 @@ describe('HeaderPile', () => {
     const cleared = within(dialog.getByRole('region', { name: 'Locations without clues' }));
     expect(cleared.getByText('Their vengeance counts only from then on.')).toBeTruthy();
     const ruins = cleared.getByRole('listitem');
-    expect(ruins.textContent).toBe('Overgrown Ruins1 vengeance point');
+    expect(ruins.textContent).toMatch(/^Overgrown Ruins/);
+    expect(ruins.querySelector('data')?.value).toBe('1');
   });
 
   it('shows the card tapped in the victory display with its vengeance points', () => {

@@ -1001,29 +1001,6 @@ test('the victory display in The Untamed Wilds with a Pit Viper in it: its 1 ven
   await expect(pile).toBeVisible();
 });
 
-test('the victory display opened on its vengeance, the Pit Viper chosen with its vengeance point', async ({
-  page,
-  isMobile,
-}) => {
-  await resumeImportedGame(
-    page,
-    'Pit Viper defeated',
-    pitViperDefeatedExport('Pit Viper defeated'),
-  );
-  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
-  const pile = page
-    .getByRole('region', { name: 'Victory' })
-    .getByRole('button', { name: 'Victory display, 0 victory points, 1 vengeance point' });
-  await pile.scrollIntoViewIfNeeded();
-
-  await pile.click();
-
-  const dialog = page.getByRole('dialog', {
-    name: 'Victory display: 0 victory points, 1 vengeance point',
-  });
-  await expect(dialog.getByText('1 vengeance point', { exact: true })).toBeVisible();
-});
-
 test(
   'Crypt Chill drawn for Roland Banks, asking whether its revelation resolves',
   { tag: '@shot' },

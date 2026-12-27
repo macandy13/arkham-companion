@@ -1752,7 +1752,9 @@ describe('vengeanceInDisplay', () => {
 
     expect(boardView(context, state).vengeanceInDisplay).toBe(3);
   });
+});
 
+describe('the cleared locations’ vengeance', () => {
   it('names the printed vengeance of a cleared ruin, which joins the display at the end', () => {
     const { context, state } = newGame()
       .withLocation(instanceId('cleared_ruins'), blankLocation('cleared_ruins', { vengeance: 1 }), {
