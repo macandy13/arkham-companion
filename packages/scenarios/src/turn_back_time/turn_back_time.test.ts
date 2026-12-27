@@ -301,7 +301,7 @@ describe('Turn Back Time act 2', () => {
     expect(state.cards[relic]?.zone).toEqual(playAreaOf(daisy));
   });
 
-  it('gives the Relic of Ages to Roland even after the players attached it to the Chamber by hand, as the Chamber’s forced ability says', () => {
+  it('gives the Relic of Ages to Roland after the Chamber’s forced ability attached it there', () => {
     const attached = stateAfter(ctx, rolandInTheChamber(), {
       type: 'MoveCard',
       cardId: relic,
