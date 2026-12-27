@@ -3,9 +3,11 @@ import type { BoardView, CardName, InstanceId } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import { usePlay } from './PlayContext';
 import { SplitAction, type ActionWay } from './SplitAction';
+import { useTableProfile } from '../catalog/table_profile';
 import {
   cardDestinations,
   destinationEffects,
+  splitByProfile,
   type CardDestination,
   type MovedCard,
 } from './cardDestinations';
@@ -17,7 +19,9 @@ import {
  * every card instead of a button per move keeps the group short and the same on every card.
  * `onDone` runs as a place is picked, for a view that closes then. `onAttach` takes Attach to a
  * location instead of the map pick, for an encounter pile that hands the card on (`onPutIntoPlay`).
- * Nothing is picked while a step is queued (`usePlay().busy`).
+ * Nothing is picked while a step is queued (`usePlay().busy`). Beneath and next to the act or
+ * agenda wait behind the menu's More places line unless the scenario's cards use them
+ * (`splitByProfile`, MF.22b).
  */
 export function MoveToAction({
   board,
@@ -34,9 +38,10 @@ export function MoveToAction({
   const { busy } = usePlay();
   const nameOf = useDestinationName(board, card);
   const moveTo = useMoveTo(card);
-  const destinations = cardDestinations(board, card);
-  const discards = destinations[0]?.to === 'discard';
-  const ways: ActionWay[] = destinations.map((destination) => ({
+  const { moves } = useTableProfile();
+  const { listed, more } = splitByProfile(cardDestinations(board, card), moves);
+  const discards = listed[0]?.to === 'discard';
+  const wayTo = (destination: CardDestination): ActionWay => ({
     key: JSON.stringify(destination),
     name: nameOf(destination),
     onPick: () => {
@@ -44,7 +49,8 @@ export function MoveToAction({
       if (destination.to === 'location' && onAttach) onAttach();
       else moveTo(destination);
     },
-  }));
+  });
+  const ways = listed.map(wayTo);
   const [first, ...rest] = ways;
   return (
     <SplitAction
@@ -53,6 +59,7 @@ export function MoveToAction({
       waysName={t('moveTo.ways', { card: card.name })}
       {...(discards && first ? { primary: first } : {})}
       ways={discards ? rest : ways}
+      more={{ name: t('moveTo.more'), ways: more.map(wayTo) }}
       disabled={busy}
     />
   );

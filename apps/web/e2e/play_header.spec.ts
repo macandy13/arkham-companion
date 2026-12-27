@@ -3,7 +3,7 @@ import { houseOpenedExport, resumeImportedGame } from './fixtures/saved_games';
 import { startQuickGame } from './fixtures/wizard';
 
 // Journey: run the game clock from the header and the status row – read the agenda's doom and the
-// act's clues, correct the doom in the agenda's token bubble, move on a phase, see why a step is refused, go back to a step from the game log and take a step back,
+// act's clues, correct the doom in the agenda's token bubble, move on a phase, see why a step is refused, write a note in the game log, go back to a step from the game log and take a step back,
 // then back the game up from the menu.
 test('play the phases from the header', async ({ page }) => {
   await test.step('Start a quick game', async () => {
@@ -48,6 +48,18 @@ test('play the phases from the header', async ({ page }) => {
   await test.step('Dismiss the reason', async () => {
     await page.getByRole('button', { name: 'OK', exact: true }).click();
     await expect(page.getByRole('alert')).toBeHidden();
+  });
+
+  await test.step('Write a note of the table into the game log', async () => {
+    await page.getByRole('button', { name: 'Game log' }).click();
+    const log = page.getByRole('dialog', { name: 'Game log' });
+    await log
+      .getByRole('textbox', { name: 'Write a note in the game log' })
+      .fill('Roland found the relic');
+    await log.getByRole('button', { name: 'Write' }).click();
+    await expect(log.getByText('Note: Roland found the relic')).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(log).toBeHidden();
   });
 
   await test.step('Read the game log and go back to right after the doom correction', async () => {

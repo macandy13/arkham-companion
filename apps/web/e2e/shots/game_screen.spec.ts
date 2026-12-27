@@ -406,6 +406,21 @@ test('the Attic revealed, its forced horror, Victory 1 and a reminder as pills u
   await expect(pills.getByRole('listitem', { name: 'Reminder: Smoke-filled' })).toBeVisible();
 });
 
+test('the Attic cleared of its clues, its Victory 1 pill turned brass with a check', async ({
+  page,
+  pictureOf,
+}) => {
+  const attic = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Attic' });
+  pictureOf(attic);
+  await resumeImportedGame(page, 'Victory earned', victoryEarnedExport('Victory earned'));
+
+  await expect(
+    attic
+      .getByRole('list', { name: 'Abilities and reminders' })
+      .getByRole('img', { name: 'Victory 1, cleared' }),
+  ).toBeVisible();
+});
+
 test('Obscuring Fog attached to the Hallway, named on a strip tucked under the tile’s foot', async ({
   page,
   pictureOf,
@@ -828,7 +843,7 @@ test("Frozen in Fear's details in Roland Banks' threat area, its text box blank 
   ).toBeVisible();
 });
 
-test("Frozen in Fear's details with its Move to menu open: the encounter deck, set aside, the victory display, out of the game, beneath the act or agenda", async ({
+test("Frozen in Fear's details with its Move to menu open: the encounter deck, set aside, the victory display, out of the game, then More places for the act or agenda", async ({
   page,
 }) => {
   await resumeImportedGame(
@@ -843,6 +858,7 @@ test("Frozen in Fear's details with its Move to menu open: the encounter deck, s
   await details.getByRole('button', { name: 'Move Frozen in Fear to…' }).click();
 
   await expect(details.getByRole('button', { name: 'Into the victory display' })).toBeVisible();
+  await expect(details.getByRole('button', { name: 'More places…' })).toBeVisible();
 });
 
 test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as Tough Crowd lies', async ({
@@ -860,6 +876,8 @@ test('Frozen in Fear moved next to the agenda deck, fanned beside the agenda as 
   await roland.getByRole('button', { name: 'Read Frozen in Fear' }).first().click();
   const details = page.getByRole('dialog', { name: 'Frozen in Fear' });
   await details.getByRole('button', { name: 'Move Frozen in Fear to…' }).click();
+  // No card of this game puts a card next to the agenda deck, so the menu keeps it behind More places.
+  await details.getByRole('button', { name: 'More places…' }).click();
 
   await details.getByRole('button', { name: 'Next to the agenda deck' }).click();
   // A phone's compact header shows the deck alone, and a tap expands the header on its piles.

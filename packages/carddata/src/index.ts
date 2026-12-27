@@ -16,6 +16,8 @@ export * from './card_texts';
 export * from './lasting_end';
 export * from './reminder_trigger';
 export * from './encounter_search';
+export * from './placed_tokens';
+export * from './stage_moves';
 export * from './table_profile';
 export * from './keywords';
 export * from './campaign_guides';

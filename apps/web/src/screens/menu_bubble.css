@@ -58,3 +58,9 @@
 :is(#app, body) [data-bubble='menu'] > ul > li > button:not(:disabled):hover {
   background: var(--color-menu-hover);
 }
+
+/* The line that opens an action's rarer ways in place (SplitAction `more`), set apart as a hint. */
+:is(#app, body) [data-bubble='menu'] > ul > li > button[data-more] {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
