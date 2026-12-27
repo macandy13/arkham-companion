@@ -6,12 +6,20 @@ import type { BoardView, InvestigatorView } from '@arkham/engine';
  * choose the order (`TurnControls`' Start turn).
  */
 export function canStartTurn(board: BoardView, investigator: InvestigatorView): boolean {
-  return (
-    board.phase === 'investigation' &&
-    board.turn === undefined &&
-    investigator.status === 'active' &&
-    investigator.turnTaken === undefined
-  );
+  return board.phase === 'investigation' && board.turn === undefined && hasTurnToTake(investigator);
+}
+
+/** Whether an investigator still takes a turn this round: active, and not taken one yet. */
+function hasTurnToTake(investigator: InvestigatorView): boolean {
+  return investigator.status === 'active' && investigator.turnTaken === undefined;
+}
+
+/**
+ * Whether the turn of `ending` is the round's last: no other investigator still takes one
+ * (`AdvanceBeforeRoundEnds`, asked before it ends).
+ */
+export function isLastTurnOfRound(board: BoardView, ending: InvestigatorView): boolean {
+  return !board.investigators.some((other) => other.id !== ending.id && hasTurnToTake(other));
 }
 
 /**

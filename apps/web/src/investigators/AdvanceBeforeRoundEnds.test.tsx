@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankAct,
   blankLocation,
+  decisionId,
   instanceId,
   investigatorId,
   newGame,
@@ -102,6 +103,32 @@ describe('End on the last turn of the round while the group holds the clues for 
         .withAct(instanceId('second_act'), blankAct('second_act'))
         .withInvestigator(alder, { locationId: study, tokens: { clue: 4 } })
         .withInvestigator(brook, { locationId: study })
+        .withTurnOf(alder),
+    );
+    renderDock(table);
+
+    fireEvent.click(screen.getByRole('button', { name: 'End turn' }));
+
+    await expect.poll(() => table.board.investigator(alder)).toMatchObject({ turnTaken: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('ends alder’s turn at once for an act whose clues are spent as the round ends, which asks then', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withAct(
+          instanceId('barrier_act'),
+          blankAct('barrier_act', {
+            advance: {
+              kind: 'spendCluesAtRoundEnd',
+              clues: perInvestigator(2),
+              decision: decisionId('barrier_at_round_end'),
+            },
+          }),
+        )
+        .withAct(instanceId('second_act'), blankAct('second_act'))
+        .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } })
         .withTurnOf(alder),
     );
     renderDock(table);

@@ -3,6 +3,7 @@ import type { ActView, BoardView, InvestigatorView } from '@arkham/engine';
 import { CardDialog } from '../screens/CardDialog';
 import { usePlay } from '../screens/PlayContext';
 import { useCluePayment } from '../screens/CluePaymentDialog';
+import { isLastTurnOfRound } from './turnSteps';
 
 /**
  * The act the group could still advance before the round's last turn ends, if this turn is that
@@ -15,10 +16,7 @@ export function actToAdvanceBeforeRoundEnds(
   board: BoardView,
   ending: InvestigatorView,
 ): ActView | undefined {
-  const turnsLeft = board.investigators.some(
-    (other) => other.id !== ending.id && other.status === 'active' && other.turnTaken === undefined,
-  );
-  if (turnsLeft) return undefined;
+  if (!isLastTurnOfRound(board, ending)) return undefined;
   return board.acts.find(
     ({ advance }) => advance?.kind === 'spendClues' && advance.held >= advance.threshold,
   );
