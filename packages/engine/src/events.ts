@@ -712,6 +712,10 @@ export interface DrawerChanged {
   decision?: Decision;
 }
 
+/**
+ * The drawn card `cardId` gained surge while it resolved
+ * (`CardInstance.gainedSurge`). Produced by `GainSurge`.
+ */
 export interface SurgeGained {
   type: 'SurgeGained';
   cardId: InstanceId;

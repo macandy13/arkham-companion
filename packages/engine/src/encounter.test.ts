@@ -43,6 +43,9 @@ import {
   threatAreaOf,
   trait,
   whenRevealed,
+  whenEntersPlay,
+  placeDoomOnSelf,
+  afterAnEnemyHereLeavesPlay,
   you,
   type Command,
   type Event,
@@ -1949,6 +1952,38 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
 
       expect(drawn.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
       expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(bob));
+    });
+
+    it('keeps the hall foe in the hall, engaged with alice, as its spawn instruction says', () => {
+      const hallFoe = blankEnemy('hall_foe', { keywords: [{ name: 'spawn', detail: 'hall' }] });
+      const { context, drawn } = foeDrawnByAlice(hallFoe);
+
+      const after = stateAfter(context, drawn, bobTakesOver('foe_card'));
+
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+    });
+
+    it('leaves the doom of a foe that places doom as it enters play at 1, and none on the hall', () => {
+      const doomFoe = blankEnemy('doom_foe', { abilities: [whenEntersPlay(placeDoomOnSelf(1))] });
+      const hallCountingLeavers = blankLocation('hall', {
+        abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],
+      });
+      const { context, state } = newGame()
+        .withLocation(hall, hallCountingLeavers)
+        .withLocation(attic, blankLocation('attic'))
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: attic })
+        .withCard(instanceId('foe_card'), doomFoe, encounterDeck)
+        .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+        .start();
+
+      const after = stateAfter(context, state, draw, bobTakesOver('foe_card'));
+
+      expect(after.cards[instanceId('foe_card')]).toMatchObject({
+        zone: engagedWith(bob),
+        tokens: { doom: 1 },
+      });
+      expect(after.cards[hall]?.tokens.doom ?? 0).toBe(0);
     });
 
     it.each([

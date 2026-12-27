@@ -386,9 +386,12 @@ export function handleChangeDrawer(
 }
 
 /**
- * `ChangeDrawer` of an enemy on the table: it leaves its place for the `resolving` zone and spawns
- * from there for the new drawer. The engagement it had (`from`, if any) is who drew it; handing it
- * to the investigator it is engaged with already is refused.
+ * `ChangeDrawer` of an enemy on the table: it is lifted into the `resolving` zone and spawns from
+ * there for the new drawer, with no windows opening (`CommandSpec.firesNoTriggers`), since it
+ * never left play. The engagement it had (`from`, if any) is who drew it; handing it to the
+ * investigator it is engaged with already is refused. The engine takes it for any enemy on the
+ * table, as a by-hand correction; the play screen offers it only on the enemy's page right after
+ * its draw, the cards' "after … draws … but before resolving that card's effects".
  */
 function enemyHandedOver(ctx: EngineContext, state: GameState, cmd: ChangeDrawer): Event[] {
   const { cardId } = cmd;
