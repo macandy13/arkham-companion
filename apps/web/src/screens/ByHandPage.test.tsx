@@ -279,7 +279,7 @@ describe('ByHandPage', () => {
   });
 
   it.each<{ doom: CardStats['revelationDoom']; taps: string[] }>([
-    { doom: undefined, taps: ['Place 1 doom on Midnight'] },
+    { doom: undefined, taps: [] },
     { doom: [], taps: [] },
     { doom: [{ doom: 2, on: 'location' }], taps: ['Place 2 doom on Study'] },
   ])('offers $taps for Whispering Fog placing $doom', ({ doom, taps }) => {

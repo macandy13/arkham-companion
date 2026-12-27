@@ -257,8 +257,10 @@ const UNREAD_CARD_WOUNDS: readonly RevelationWounds[] = [
  * The doom the drawn card's revelation places, one tap each: on the first agenda deck's current
  * agenda, or on the drawer's location (`placeTokens`, as a card effect places it). The card says
  * which (`CardFaceView.revelationDoom`, read from its printed text when it was entered): none for
- * a card that places none there, and 1 doom on the agenda for one nobody read. A place the board
- * lacks (no agenda, a drawer at no location) offers nothing.
+ * a card that places none there or nobody read (MF.23 drops the other pills' guesses too). It
+ * doesn't check the agenda's threshold: a card that says its doom can advance the agenda leaves
+ * that to the players' Advance. A place the board lacks (no agenda, a drawer at no location)
+ * offers nothing.
  */
 function UsualDoom({
   board,
@@ -276,7 +278,7 @@ function UsualDoom({
     const location = drawer && board.locationOf(drawer.id);
     return location && { id: location, name: board.cardFace(location).name };
   };
-  return (card.revelationDoom ?? UNREAD_CARD_DOOM).flatMap(({ doom, on }) => {
+  return (card.revelationDoom ?? []).flatMap(({ doom, on }) => {
     const target = targetOf(on);
     if (!target) return [];
     return [
@@ -291,9 +293,6 @@ function UsualDoom({
     ];
   });
 }
-
-/** The doom offered for a card nobody read (`CardStats.revelationDoom` absent): 1 on the agenda. */
-const UNREAD_CARD_DOOM: readonly RevelationDoom[] = [{ doom: 1, on: 'agenda' }];
 
 /** "1 damage", "2 direct horror", "1 damage and 1 horror": the wounds as the card words them. */
 function woundsText(t: TFunction, { damage, horror, direct }: RevelationWounds): string {
