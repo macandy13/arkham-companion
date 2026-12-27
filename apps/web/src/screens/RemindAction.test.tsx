@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, within, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankLocation,
@@ -121,6 +121,93 @@ describe('RemindAction', () => {
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(table.board.remindersOn({ card: cellar })).toEqual([]);
+  });
+});
+
+describe('RemindAction, the moment a reminder comes back at', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  const enterTheCellar = '<b>Forced</b> – After you enter the Cellar: Take 1 damage.';
+
+  /** The pills of the Comes back row, in order. */
+  const momentPills = () =>
+    within(screen.getByRole('group', { name: 'Comes back' }))
+      .getAllByRole('radio')
+      .map((radio) => radio.closest('label')?.textContent);
+
+  it('starts on Entered for the cellar’s "After you enter the Cellar", and the reminder waits for it', async () => {
+    const table = aliceInCellar({ onHerTurn: true });
+    renderRemindOn(table, enterTheCellar);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+    const entered = screen.getByRole<HTMLInputElement>('radio', { name: 'Entered' });
+    const untilRow = screen.queryByRole('group', { name: 'Until' });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+    });
+
+    expect(entered.checked).toBe(true);
+    expect(untilRow).toBeNull();
+    expect(table.board.remindersOn({ card: cellar })).toMatchObject([
+      { trigger: { on: 'entered' }, ends: 'scenario' },
+    ]);
+  });
+
+  it('keeps the reminder quiet until its end when the players pick No', async () => {
+    const table = aliceInCellar({ onHerTurn: true });
+    renderRemindOn(table, enterTheCellar);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Round' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+    });
+
+    const [reminder] = table.board.remindersOn({ card: cellar });
+    expect(reminder).toMatchObject({ ends: 'round' });
+    expect(reminder?.trigger).toBeUndefined();
+  });
+
+  it('offers only the moment the cellar’s words name, with no ⋯ menu', () => {
+    renderRemindOn(aliceInCellar({ onHerTurn: true }), enterTheCellar);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+
+    expect(momentPills()).toEqual(['No', 'Entered']);
+    expect(screen.queryByRole('combobox', { name: 'More moments' })).toBeNull();
+  });
+
+  it('picks a passed investigation of the cellar from the ⋯ menu, and shows it as a pill', async () => {
+    const table = aliceInCellar({ onHerTurn: true });
+    renderRemindOn(table, 'Smoke-filled.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'More moments' }), {
+      target: { value: 'tested.investigate.pass' },
+    });
+    const investigated = screen.getByRole<HTMLInputElement>('radio', { name: 'Investigated' });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Remind' }));
+    });
+
+    expect(investigated.checked).toBe(true);
+    expect(table.board.remindersOn({ card: cellar })).toMatchObject([
+      { trigger: { on: 'tested', action: 'investigate', outcome: 'pass' } },
+    ]);
+  });
+
+  it('offers the cellar’s own moments in the ⋯ menu, not an enemy’s attack', () => {
+    renderRemindOn(aliceInCellar({ onHerTurn: true }), 'Smoke-filled.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Put a reminder on Cellar' }));
+    const menu = screen.getByRole('combobox', { name: 'More moments' });
+
+    expect(within(menu).queryByRole('option', { name: 'Attacks' })).toBeNull();
+    expect(within(menu).getByRole('option', { name: 'Investigated' })).toBeDefined();
   });
 });
 

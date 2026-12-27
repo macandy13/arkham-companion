@@ -1179,12 +1179,20 @@ export function loseResources(
  * player order: `takeHorror(1, eachInvestigator({ at: itsLocation() }))`; with `notAt`, each one
  * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
- * group clue spend.
+ * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
+ * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison).
  */
 export function eachInvestigator(
   filter: Pick<
     EachInvestigatorRef,
-    'at' | 'notAt' | 'holding' | 'engagedWith' | 'measuring' | 'controlling' | 'maySpendClues'
+    | 'at'
+    | 'notAt'
+    | 'holding'
+    | 'engagedWith'
+    | 'measuring'
+    | 'controlling'
+    | 'threatenedBy'
+    | 'maySpendClues'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };

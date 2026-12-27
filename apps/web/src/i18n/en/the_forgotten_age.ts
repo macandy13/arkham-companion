@@ -3,6 +3,24 @@ import type { CampaignTexts } from '../index';
 /** The Forgotten Age's English strings: its name, its scenarios, the steps done by hand and its log. */
 export const theForgottenAgeTexts = {
   scenario: {
+    theForgottenAge: {
+      lowOnSupplies: {
+        prompt: '{{card}}: you must decide',
+        resources: 'Each investigator loses 2 resources',
+        damage: 'Each investigator takes 1 damage',
+        asset: 'Each investigator chooses and discards an asset they control',
+      },
+      ancestralFear: {
+        prompt: '{{card}}: you must either',
+        doom: 'Place 1 doom on your location and discard Ancestral Fear',
+        victory: 'Place Ancestral Fear in the victory display',
+      },
+      serpentsCall: {
+        prompt: '{{card}}: you must either',
+        poisoned: 'Put a set-aside Poisoned weakness into play in your threat area',
+        draw: 'Draw the top 2 cards of the encounter deck',
+      },
+    },
     theUntamedWilds: {
       resolution: {
         poisoned:
@@ -10,6 +28,12 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      burialPit: {
+        prompt: '{{card}}: you must',
+        draw: 'Draw the top 2 cards of the encounter deck',
+        mixed: 'Draw the top card of the encounter deck and place 1 doom on Burial Pit',
+        doom: 'Place 2 doom on Burial Pit',
+      },
       setup: {
         fromTheLog:
           "Read the first introduction if you had to wait for more supplies, otherwise the second. An investigator Low on Rations begins with 3 fewer resources. A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. After a replay (Resolution 4), place 1 doom on the Entryway for each time it was reached.",
@@ -85,6 +109,11 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartOne: {
+      ants: {
+        prompt: '{{card}}: for this point you failed by',
+        hand: 'Discard a random card from your hand',
+        playArea: 'Choose and discard a card from your play area',
+      },
       setup: {
         consult:
           'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck), or nobody: the investigator with that card begins the scenario with that card in play.',

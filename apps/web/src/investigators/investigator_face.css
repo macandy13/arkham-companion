@@ -502,6 +502,7 @@
   > button:first-child
   > data:first-child {
   font-family: var(--font-family-label);
+  font-size: calc(var(--investigator-printed-value-size) * var(--scan-unit));
   font-weight: normal;
   translate: calc(
       (var(--investigator-printed-value-x) - var(--investigator-skill-value-width) / 2) *
@@ -519,14 +520,41 @@
   scale: 1 var(--investigator-pictures-page-stretch);
 }
 
-/* On the whole card our heart and brain lie over the printed ones, a little larger to cover them. */
+/*
+ * Health and sanity show the printed heart and brain without their number (`PRINTED_ART` in
+ * Counters) in place of our drawing, the count left on them in the printed digits' white book
+ * serif, so they look like the card's own.
+ */
+#investigators [data-card='investigator'] dd > [data-printed] [data-printed-art] {
+  display: none;
+}
+
 :root[data-card-theme='pictures']
   #investigators
-  [data-card='investigator'][data-picture][data-shape='full']
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  dd
+  > [data-printed]
+  [data-printed-art] {
+  display: inline;
+}
+
+:root[data-card-theme='pictures']
+  #investigators
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
   dd
   > [data-printed]
   [data-symbol] {
-  transform-box: fill-box;
-  transform-origin: center;
-  scale: var(--investigator-symbol-cover);
+  display: none;
+}
+
+:root[data-card-theme='pictures']
+  #investigators
+  [data-card='investigator'][data-picture]:not([data-shape='strip'])
+  dd
+  > [data-printed]
+  > data {
+  color: var(--color-scan-symbol-number);
+  font-family: var(--font-family-label);
+  font-weight: normal;
+  text-shadow: none;
 }

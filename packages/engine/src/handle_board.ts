@@ -137,7 +137,13 @@ export function handlePutLocationIntoPlay(
     cmd.inFrontOf === undefined
       ? []
       : [{ type: 'LocationPutInFrontOf', cardId: card.id, investigatorId: cmd.inFrontOf }];
-  const placed = [moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }), ...cell, ...inFront];
+  // The explorer put it into play ("after you put Burial Pit into play by exploring"), so its
+  // `enteredPlay` window names them.
+  const moved: CardMoved = {
+    ...moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }),
+    ...(card.exploredBy !== undefined && { by: card.exploredBy }),
+  };
+  const placed = [moved, ...cell, ...inFront];
   if (card.exploredBy === undefined) return placed;
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);

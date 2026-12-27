@@ -2,13 +2,14 @@ import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { unique } from '@arkham/util';
-import { lastingEndOf } from '@arkham/carddata';
+import { lastingEndOf, reminderTriggerOf } from '@arkham/carddata';
 import {
   addReminder,
   type BoardView,
   type CardFaceView,
   type ReminderEnd,
   type ReminderHolder,
+  type ReminderTrigger,
 } from '@arkham/engine';
 import { cardText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
@@ -17,6 +18,14 @@ import { ActionButton } from './ActionRow';
 import { usePlay } from './PlayContext';
 import { ModalDialog } from './ModalDialog';
 import { TurnedPage, usePageTurner } from './TurnedPage';
+import {
+  holderKind,
+  offeredMoments,
+  startingTrigger,
+  type OfferedMoments,
+  triggerKey,
+  type HolderKind,
+} from './reminderTriggers';
 
 /** How long a reminder can last, shortest first, as the dialog offers them. */
 const ENDS: readonly ReminderEnd[] = ['turn', 'phase', 'round', 'scenario'];
@@ -69,9 +78,10 @@ export function RemindAction({
         <CardRemind
           card={card}
           duringTurn={board.turn !== undefined}
-          onRemind={(text, ends) => {
+          kind={holderKind(board, holder)}
+          onRemind={(text, ends, trigger) => {
             setOpen(false);
-            void actions.perform(addReminder({ on: holder, text, ends }));
+            void actions.perform(addReminder({ on: holder, text, ends, trigger }));
           }}
           onCancel={() => setOpen(false)}
         >
@@ -121,7 +131,8 @@ function CardRemind({
 }: {
   card: CardFaceView;
   duringTurn: boolean;
-  onRemind: (text: string, ends: ReminderEnd) => void;
+  kind: HolderKind;
+  onRemind: Remind;
   onCancel: () => void;
   children?: ReactNode;
 }) {
@@ -130,11 +141,19 @@ function CardRemind({
   const title = t('reminders.title', { card: card.name });
   const choices = cardChoices(useCardTexts(card.code), t);
   if (turner === null) {
-    return <RemindDialog title={title} choices={choices} onCancel={onCancel} {...rest} />;
+    return (
+      <RemindDialog
+        title={title}
+        choices={choices}
+        cardName={card.name}
+        onCancel={onCancel}
+        {...rest}
+      />
+    );
   }
   return (
     <TurnedPage turner={turner} title={title} onBack={onCancel}>
-      <RemindForm choices={choices} onCancel={onCancel} {...rest} />
+      <RemindForm choices={choices} cardName={card.name} onCancel={onCancel} {...rest} />
     </TurnedPage>
   );
 }
@@ -150,11 +169,22 @@ export function RemindDialog({ title, onCancel, ...form }: { title: string } & R
   );
 }
 
+/**
+ * What the players remind of, until when, and the moment it comes back at (MF.20): with a
+ * `trigger` the reminder pops up at that moment and lasts until they remove it (`ends` then
+ * `scenario`); without, it stays in view quietly until `ends`.
+ */
+type Remind = (text: string, ends: ReminderEnd, trigger?: ReminderTrigger) => void;
+
 /** What `RemindForm` offers and whom it tells. */
 interface RemindFormProps {
   choices: readonly ReminderChoice[];
+  /** The name of the card reminded of, as its text names itself ("After Gaunt Stalker attacks"). */
+  cardName?: string;
   duringTurn: boolean;
-  onRemind: (text: string, ends: ReminderEnd) => void;
+  /** What the reminder sits on, which decides the moments it can come back at (`offeredMoments`). */
+  kind: HolderKind;
+  onRemind: Remind;
   onCancel: () => void;
   children?: ReactNode;
 }
@@ -168,18 +198,37 @@ interface RemindFormProps {
  * pills for the end of the turn (only `duringTurn`, as the engine takes no turn reminder between
  * turns), the phase, the round, or none before the players remove it. Until the players pick one,
  * the end follows the picked line's own words (`lastingEndOf`: "until the end of the round", or
- * none for a constant ability), and the round for words of their own, as most lasting effects say. `children` come first, rows for what else the reminder needs: where it goes
- * when it isn't a card's (`RemindersDialog`). A plain form, not a question before something is
+ * none for a constant ability), and the round for words of their own, as most lasting effects say.
+ * Comes back (`WhenRow`, MF.20): the moment the reminder pops up at instead, starting on the one
+ * the picked words name ("At the end of your turn:", `reminderTriggerOf`) when its holder (`kind`)
+ * hears it; with one picked the Until row goes and the reminder lasts until removed. `children`
+ * come first, rows for what else the reminder needs: where it goes when it isn't a card's
+ * (`RemindersDialog`). A plain form, not a question before something is
  * removed (`ConfirmDialog`), so Remind is the brass primary. Its title is the dialog's or the
  * turned page's (`RemindDialog`, `CardRemind`).
  */
-function RemindForm({ choices, duringTurn, onRemind, onCancel, children }: RemindFormProps) {
+function RemindForm({
+  choices,
+  cardName,
+  duringTurn,
+  kind,
+  onRemind,
+  onCancel,
+  children,
+}: RemindFormProps) {
   const { t } = useTranslation();
   const whatId = useId();
   const untilId = useId();
   const [line, setLine] = useState<string | undefined>(choices[0]?.text);
   const [words, setWords] = useState('');
   const [pickedEnd, setPickedEnd] = useState<ReminderEnd>();
+  const [pickedWhen, setPickedWhen] = useState<ReminderTrigger | 'none'>();
+  const read = startingTrigger(kind, reminderTriggerOf(line ?? words, cardName));
+  const moments = offeredMoments(
+    kind,
+    choices.flatMap(({ text }) => reminderTriggerOf(text, cardName) ?? []),
+  );
+  const when = pickedWhen === 'none' ? undefined : (pickedWhen ?? read);
   const ends = pickedEnd ?? (line === undefined ? 'round' : endOfLine(line, duringTurn));
   const own = line === undefined;
   return (
@@ -187,7 +236,8 @@ function RemindForm({ choices, duringTurn, onRemind, onCancel, children }: Remin
       data-rows
       onSubmit={(event) => {
         event.preventDefault();
-        onRemind(line ?? words, ends);
+        if (when === undefined) onRemind(line ?? words, ends);
+        else onRemind(line ?? words, 'scenario', when);
       }}
     >
       {children}
@@ -230,22 +280,29 @@ function RemindForm({ choices, duringTurn, onRemind, onCancel, children }: Remin
           </div>
         </ChoiceRows>
       </section>
-      <section>
-        <h3 id={untilId}>{t('reminders.until')}</h3>
-        <fieldset aria-labelledby={untilId} data-segmented>
-          {ENDS.filter((end) => end !== 'turn' || duringTurn).map((end) => (
-            <label key={end}>
-              <input
-                type="radio"
-                name="reminder-ends"
-                checked={end === ends}
-                onChange={() => setPickedEnd(end)}
-              />
-              {t(`reminders.endsShort.${end}`)}
-            </label>
-          ))}
-        </fieldset>
-      </section>
+      <WhenRow
+        moments={moments}
+        picked={when}
+        onPick={(trigger) => setPickedWhen(trigger ?? 'none')}
+      />
+      {when === undefined && (
+        <section>
+          <h3 id={untilId}>{t('reminders.until')}</h3>
+          <fieldset aria-labelledby={untilId} data-segmented>
+            {ENDS.filter((end) => end !== 'turn' || duringTurn).map((end) => (
+              <label key={end}>
+                <input
+                  type="radio"
+                  name="reminder-ends"
+                  checked={end === ends}
+                  onChange={() => setPickedEnd(end)}
+                />
+                {t(`reminders.endsShort.${end}`)}
+              </label>
+            ))}
+          </fieldset>
+        </section>
+      )}
       <footer>
         <button type="button" onClick={onCancel}>
           {t('games.cancel')}
@@ -253,6 +310,81 @@ function RemindForm({ choices, duringTurn, onRemind, onCancel, children }: Remin
         <button type="submit">{t('reminders.confirm')}</button>
       </footer>
     </form>
+  );
+}
+
+/**
+ * The Remind dialog's When row (MF.20): the moment the reminder comes back at, so the game asks
+ * about it then (ask again, remove it, discard the card). None, then the `moments` offered as one
+ * tap each (`offeredMoments`: the ones the card's words name, else the three its holder hears most
+ * often), and at their end a ⋯ menu of the rest when there are any; a moment picked from the menu, or read from
+ * the players' own words, is shown as a pill too.
+ */
+function WhenRow({
+  moments,
+  picked,
+  onPick,
+}: {
+  moments: OfferedMoments;
+  picked: ReminderTrigger | undefined;
+  onPick: (trigger: ReminderTrigger | undefined) => void;
+}) {
+  const { t } = useTranslation();
+  const whenId = useId();
+  const pickedKey = picked === undefined ? undefined : triggerKey(picked);
+  const shown =
+    picked === undefined || moments.pills.some((pill) => triggerKey(pill) === pickedKey)
+      ? moments.pills
+      : [...moments.pills, picked];
+  const rest = moments.more.filter((trigger) => triggerKey(trigger) !== pickedKey);
+  return (
+    <section>
+      <h3 id={whenId}>{t('reminders.when')}</h3>
+      <fieldset aria-labelledby={whenId} data-segmented>
+        <label>
+          <input
+            type="radio"
+            name="reminder-when"
+            checked={picked === undefined}
+            onChange={() => onPick(undefined)}
+          />
+          {t('reminders.whenNone')}
+        </label>
+        {shown.map((trigger) => {
+          const key = triggerKey(trigger);
+          return (
+            <label key={key}>
+              <input
+                type="radio"
+                name="reminder-when"
+                checked={key === pickedKey}
+                onChange={() => onPick(trigger)}
+              />
+              {t(`reminders.moment.${key}`)}
+            </label>
+          );
+        })}
+        {rest.length > 0 && (
+          <select
+            aria-label={t('reminders.moreMoments')}
+            value=""
+            onChange={(event) =>
+              onPick(rest.find((trigger) => triggerKey(trigger) === event.currentTarget.value))
+            }
+          >
+            <option value="">⋯</option>
+            {rest.map((trigger) => {
+              const key = triggerKey(trigger);
+              return (
+                <option key={key} value={key}>
+                  {t(`reminders.moment.${key}`)}
+                </option>
+              );
+            })}
+          </select>
+        )}
+      </fieldset>
+    </section>
   );
 }
 

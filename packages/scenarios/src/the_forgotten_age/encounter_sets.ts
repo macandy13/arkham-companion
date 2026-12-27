@@ -1,4 +1,27 @@
-import { cardCode, encounterSetCode, fixed, trait, type CardStats } from '@arkham/engine';
+import {
+  cardCode,
+  decisionId,
+  discardAsset,
+  discardSelf,
+  drawTopEncounterCards,
+  eachInZone,
+  eachInvestigator,
+  encounterSetCode,
+  fixed,
+  fromSetAside,
+  loseResources,
+  placeDoomOn,
+  setAside,
+  takeDamage,
+  thereAre,
+  threatAreaOf,
+  trait,
+  whenRevealed,
+  you,
+  youMustEither,
+  yourLocation,
+  type CardStats,
+} from '@arkham/engine';
 import { picturesOf, prey, setBuilders, spawn } from '../card_builders';
 
 /**
@@ -42,10 +65,22 @@ export const FORGOTTEN_AGE_CODES = {
   finalMistake: cardCode('04088'),
   entombed: cardCode('04089'),
   illOmen: cardCode('04092'),
+  ancestralFear: cardCode('04093'),
+  serpentsCall: cardCode('04100'),
+  creepingPoison: cardCode('04101'),
   deepDark: cardCode('04094'),
   poisoned: cardCode('04102'),
   brotherhoodCultist: cardCode('04095'),
 } as const;
+
+/** Ids of the choices the shared sets' treacheries ask their drawer. */
+export const FORGOTTEN_AGE_DECISIONS = {
+  lowOnSupplies: decisionId('theForgottenAge.lowOnSupplies'),
+  ancestralFear: decisionId('theForgottenAge.ancestralFear'),
+  serpentsCall: decisionId('theForgottenAge.serpentsCall'),
+} as const;
+
+const choiceKey = 'scenario.theForgottenAge';
 
 const sets = FORGOTTEN_AGE_SETS;
 const codes = FORGOTTEN_AGE_CODES;
@@ -56,11 +91,13 @@ const ancientRuins = ['Ancient', 'Ruins'];
 /**
  * The shared sets' cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures. The Rainforest's locations are single-sided: they wait in the
- * exploration deck and come into play revealed. Only printed values and keywords are rules:
- * every treachery is marked `byHand`; the locations' forced abilities and costs ("check your
- * supplies"), the serpents' poison, the Agents of Yig's vengeance-scaled values and the
- * Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are played
- * from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
+ * exploration deck and come into play revealed. Rules are printed values, keywords, the
+ * revelations of Low on Supplies, Ancestral Fear and Serpent's Call, whose choices the drawer
+ * makes, and Creeping Poison's damage to each poisoned investigator; every other treachery is
+ * marked `byHand`; the locations' forced abilities and costs ("check your supplies"), the
+ * serpents' poison, the Agents of Yig's vengeance-scaled values and the Brotherhood Cultist's
+ * doom (+1 fight and evade per doom, 1 doom as it is attacked) are played from the cards'
+ * details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
   build.location({
@@ -217,11 +254,27 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Blunder'],
     quantity: 2,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [{ damage: 1, horror: 0 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        youMustEither(FORGOTTEN_AGE_DECISIONS.lowOnSupplies, `${choiceKey}.lowOnSupplies.prompt`, [
+          {
+            id: 'resources',
+            label: `${choiceKey}.lowOnSupplies.resources`,
+            effects: [loseResources(2, eachInvestigator())],
+          },
+          {
+            id: 'damage',
+            label: `${choiceKey}.lowOnSupplies.damage`,
+            effects: [takeDamage(1, eachInvestigator())],
+          },
+          {
+            id: 'asset',
+            label: `${choiceKey}.lowOnSupplies.asset`,
+            effects: [discardAsset(eachInvestigator())],
+          },
+        ]),
+      ),
+    ],
   }),
   build.enemy({
     code: codes.broodOfYig,
@@ -290,17 +343,15 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '04101',
+    code: codes.creepingPoison,
     name: 'Creeping Poison',
     set: sets.poison,
     traits: ['Poison'],
     quantity: 2,
     keywords: [{ name: 'surge' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(takeDamage(1, eachInvestigator({ threatenedBy: { code: codes.poisoned } }))),
+    ],
   }),
   build.treachery({
     code: codes.finalMistake,
@@ -364,18 +415,26 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '04093',
+    code: codes.ancestralFear,
     name: 'Ancestral Fear',
     set: sets.ruins,
     traits: ['Terror'],
     quantity: 2,
     vengeance: 1,
     keywords: [{ name: 'peril' }, { name: 'surge' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false, victoryDisplay: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [{ doom: 1, on: 'location' }],
+    abilities: [
+      whenRevealed(
+        youMustEither(FORGOTTEN_AGE_DECISIONS.ancestralFear, `${choiceKey}.ancestralFear.prompt`, [
+          {
+            id: 'doom',
+            label: `${choiceKey}.ancestralFear.doom`,
+            // Discarded, it leaves the resolving zone, so it doesn't go to the victory display.
+            effects: [placeDoomOn(yourLocation(), 1), discardSelf()],
+          },
+          { id: 'victory', label: `${choiceKey}.ancestralFear.victory`, effects: [] },
+        ]),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.deepDark,
@@ -415,16 +474,29 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '04100',
+    code: codes.serpentsCall,
     name: "Serpent's Call",
     set: sets.venom,
     traits: ['Power'],
     quantity: 1,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        youMustEither(FORGOTTEN_AGE_DECISIONS.serpentsCall, `${choiceKey}.serpentsCall.prompt`, [
+          {
+            id: 'poisoned',
+            label: `${choiceKey}.serpentsCall.poisoned`,
+            // With every Poisoned in play it would change nothing, so the drawer must draw.
+            when: thereAre(eachInZone(setAside, { code: codes.poisoned }), { min: 1 }),
+            effects: fromSetAside([codes.poisoned], threatAreaOf(you())),
+          },
+          {
+            id: 'draw',
+            label: `${choiceKey}.serpentsCall.draw`,
+            effects: [drawTopEncounterCards(2)],
+          },
+        ]),
+      ),
+    ],
   }),
   build.enemy({
     code: codes.brotherhoodCultist,

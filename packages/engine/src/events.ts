@@ -228,8 +228,8 @@ export interface CardMoved {
   index?: number;
   /**
    * The investigator who put it into play, when one did: the drawer of an enemy that spawns from
-   * their encounter draw ("after you spawn …", Disciple of the Devourer). The `enteredPlay` window
-   * names them.
+   * their encounter draw ("after you spawn …", Disciple of the Devourer), or the explorer of a
+   * location put into play from exploring (Burial Pit). The `enteredPlay` window names them.
    */
   by?: InvestigatorId;
 }

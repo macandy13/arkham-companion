@@ -10,7 +10,7 @@
   Test: [`packages/engine/src/setup.test.ts › compileSetup › copies identity, difficulty, seed and the chaos bag for the difficulty`](../../packages/engine/src/setup.test.ts#L76)
   Test: [`packages/engine/src/setup.test.ts › compileSetup in a campaign › takes the difficulty and the chaos bag from the log and passes the log on`](../../packages/engine/src/setup.test.ts#L834)
 - Each investigator gains 5 resources and draws 5 cards with one optional mulligan (the game holds no player cards, so the play screen only asks for the opening hand and mulligan at the table; weaknesses drawn now, mulligan replacements included, are set aside, replaced, and shuffled back afterwards);
-  Test: [`apps/web/src/screens/TableTaskGroups.test.tsx › TableTaskGroups › asks Roland Banks and Daisy Walker for their opening hands and mulligans as the game starts`](../../apps/web/src/screens/TableTaskGroups.test.tsx#L64)
+  Test: [`apps/web/src/screens/TableTaskGroups.test.tsx › TableTaskGroups › asks each investigator once for their opening hand and mulligan as the game starts`](../../apps/web/src/screens/TableTaskGroups.test.tsx#L64)
 - Then the scenario setup (locations, starting positions, set-aside cards, encounter deck);
   - A step for "N or more investigators" counts the investigators chosen for this scenario.
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L2504)

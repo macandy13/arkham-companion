@@ -133,17 +133,15 @@ test(
       }
     });
 
-    await test.step('The upkeep tells it gave Roland Banks 1 resource, then asks him to draw 1 card', async () => {
-      const changes = page.getByRole('dialog', { name: 'What the game did' });
+    await test.step('The upkeep tells it gave Roland Banks 1 resource and asks him to draw 1 card', async () => {
+      const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
       await expect(
-        changes.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
+        upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
       ).toBeChecked();
-      await expect(changes).toContainText('Not right? Undo, or adjust it by hand.');
-      await changes.getByRole('button', { name: 'Continue' }).click();
-      const atTheTable = page.getByRole('dialog', { name: 'At the table' });
-      await expect(atTheTable).toContainText('Draw 1 card');
-      await atTheTable.getByRole('button', { name: 'Done' }).click();
-      await expect(atTheTable).toBeHidden();
+      await expect(upkeep).toContainText('Not right? Undo, or adjust it by hand.');
+      await expect(upkeep).toContainText('Draw 1 card');
+      await upkeep.getByRole('button', { name: 'Done' }).click();
+      await expect(upkeep).toBeHidden();
     });
 
     await test.step('Start round 2: its mythos phase draws Dissonant Voices for Roland Banks, who resolves it', async () => {
@@ -187,11 +185,7 @@ test(
 
     await test.step('Round 3 begins once the upkeep is done at the table', async () => {
       await page
-        .getByRole('dialog', { name: 'What the game did' })
-        .getByRole('button', { name: 'Continue' })
-        .click();
-      await page
-        .getByRole('dialog', { name: 'At the table' })
+        .getByRole('dialog', { name: 'Upkeep phase' })
         .getByRole('button', { name: 'Done' })
         .click();
       await page.getByRole('button', { name: 'Next' }).click();
