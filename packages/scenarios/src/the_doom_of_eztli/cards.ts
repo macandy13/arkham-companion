@@ -1,18 +1,23 @@
 import {
   cardCode,
   cardDbFrom,
+  decisionId,
+  drawTopEncounterCards,
   defeatEachInvestigator,
   encounterSetCode,
   exploreAction,
   explorationDeck,
   move,
   perInvestigator,
+  placeDoomOnSelf,
   resignAction,
   resolutionId,
   scenarioDeck,
   setAsideCopy,
   trait,
   whenAdvanced,
+  whenEntersPlay,
+  youMustEither,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -65,6 +70,11 @@ export const DOOM_OF_EZTLI_RESOLUTIONS = {
   escapedWithoutTheRelic: resolutionId('R3'),
 } as const;
 
+/** Id of the choice Burial Pit asks the investigator who put it into play. */
+export const BURIAL_PIT_DECISION = decisionId('theDoomOfEztli.burialPit');
+
+const burialPitKey = 'scenario.theDoomOfEztli.burialPit';
+
 const sets = DOOM_OF_EZTLI_SETS;
 const codes = DOOM_OF_EZTLI_CODES;
 const build = setBuilders(sets.eztli);
@@ -110,7 +120,7 @@ export function templeActs(chamberOfTime: CardCode): CardStats[] {
  * 1's chalk check (without chalk the players move the act to the victory display), act 2's
  * reverse side (the Relic of Ages to an investigator in the Chamber of Time, the locations laid
  * out in a line), act 3's +1 evade and objective, the Entryway's torches, the locations' forced
- * abilities, Underground Ruins counting as in the victory display for vengeance while an enemy is
+ * abilities but Burial Pit's, Underground Ruins counting as in the victory display for vengeance while an enemy is
  * there (the players add its vengeance to Yig's Fury) and the Harbinger's resources and vanishing.
  */
 const doomOfEztliOwnCardDefs: readonly CardStats[] = [
@@ -195,6 +205,20 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'triangle',
     connectsTo: ['star', 'diamond', 'double_slash'],
+    // Only exploring puts it into play, so entering play is "put into play by exploring".
+    abilities: [
+      whenEntersPlay(
+        youMustEither(BURIAL_PIT_DECISION, `${burialPitKey}.prompt`, [
+          { id: 'draw', label: `${burialPitKey}.draw`, effects: [drawTopEncounterCards(2)] },
+          {
+            id: 'mixed',
+            label: `${burialPitKey}.mixed`,
+            effects: [drawTopEncounterCards(1), placeDoomOnSelf(1)],
+          },
+          { id: 'doom', label: `${burialPitKey}.doom`, effects: [placeDoomOnSelf(2)] },
+        ]),
+      ),
+    ],
   }),
   build.location({
     code: codes.undergroundRuins,

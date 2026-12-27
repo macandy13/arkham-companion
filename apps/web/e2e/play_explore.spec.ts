@@ -2,8 +2,8 @@ import { expect, test } from './fixtures/test';
 import { seatQuickGame } from './fixtures/wizard';
 
 // Journey: in The Untamed Wilds, the Fake Seeker explores the jungle from the Expedition Camp –
-// open the exploration deck from the header and explore for him; the two treacheries he finds
-// first are done by hand, then he finds the Path of Thorns, which waits in its own notice until the
+// open the exploration deck from the header and explore for him; he resolves the Low on Supplies he
+// finds first, losing 2 resources, does the Snake Bite after it by hand, then he finds the Path of Thorns, which waits in its own notice until the
 // players put it on a free place below the camp, and he stands there, the path connected to the camp.
 test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ page }) => {
   await test.step('Start The Untamed Wilds with the Fake Seeker', async () => {
@@ -21,9 +21,14 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       .click();
   });
 
-  await test.step('He finds Low on Supplies first: the players do it by hand', async () => {
+  await test.step('He finds Low on Supplies first and chooses to lose 2 resources', async () => {
     await page
-      .getByRole('dialog', { name: 'Do Low on Supplies by hand' })
+      .getByRole('dialog', { name: 'Revelation of Low on Supplies' })
+      .getByRole('button', { name: 'Resolve' })
+      .click();
+    await page.getByRole('button', { name: 'Each investigator loses 2 resources' }).click();
+    await page
+      .getByRole('dialog', { name: 'What the game did' })
       .getByRole('button', { name: 'Done' })
       .click();
   });
