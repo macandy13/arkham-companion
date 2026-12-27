@@ -371,6 +371,21 @@ describe('a treachery whose investigator cannot move (Lost in the Wilds)', () =>
     expect(investigatorOf(placed, alice).locationId).toBe(hall);
   });
 
+  it('swaps alice with a ghoul in the parlor, as a swap is no move for card effects', () => {
+    const ghoul = instanceId('ghoul');
+    const { context, state } = lostOnAlice
+      .withCard(ghoul, blankEnemy('ghoul'), atLocation(parlor))
+      .start();
+
+    const swapped = stateAfter(context, state, {
+      type: 'SwapPlaces',
+      investigatorId: alice,
+      enemyId: ghoul,
+    });
+
+    expect(investigatorOf(swapped, alice).locationId).toBe(parlor);
+  });
+
   it('rejects alice exploring by a card effect', () => {
     const { context, state } = lostOnAlice.withScenarioDecks([explorationDeck]).start();
 
