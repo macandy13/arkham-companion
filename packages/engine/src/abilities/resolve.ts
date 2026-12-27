@@ -24,6 +24,7 @@ import {
   maySpendClues,
 } from '../investigators';
 import {
+  cardsIn,
   cardsInZone,
   cardsInZones,
   currentCard,
@@ -47,7 +48,7 @@ import {
   type QueuedStep,
   type TestedAction,
 } from '../state';
-import { beneath, type Zone } from '../zone';
+import { beneath, threatAreaOf, type Zone } from '../zone';
 import { encounterPilesOf, type EncounterPiles } from '../encounter_decks';
 import {
   type Ability,
@@ -1105,6 +1106,8 @@ function eachId(
               inRange(heldTokens(inv, each.holding.token), each.holding, state.meta.playerCount)) &&
             (engagedId === undefined || inv.id === engagedId) &&
             (controllerId === undefined || inv.id === controllerId) &&
+            (each.threatenedBy === undefined ||
+              isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
             (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
             (measuring === undefined ||
               inRange(
@@ -1202,6 +1205,18 @@ function isAtLocationWith(
   const location =
     investigator.locationId === undefined ? undefined : state.cards[investigator.locationId];
   return location !== undefined && matchesCard(ctx, state, location, filter);
+}
+
+/** Whether a card `filter` matches is in `investigator`'s threat area. */
+function isThreatenedBy(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+  filter: CardFilter,
+): boolean {
+  return cardsIn(state, threatAreaOf(investigator.id)).some((card) =>
+    matchesCard(ctx, state, card, filter),
+  );
 }
 
 /** The locations connecting to `location` (`neighbours`); none while it names none. */
