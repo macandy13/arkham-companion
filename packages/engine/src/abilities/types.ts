@@ -136,7 +136,9 @@ export type WindowEvent =
   /**
    * "After a successful exploration ends" (`ExplorationEnded`): the location an Explore found is in
    * play and its explorer, whom the window names, has moved to it. Every card in play hears it, as
-   * the Return to The Forgotten Age scenario cards next to the agenda deck do.
+   * the Return to The Forgotten Age scenario cards next to the agenda deck do, and with `of:
+   * 'yours'` the explorer's own cards (their threat area, then their location): Voice of the
+   * Jungle's "if you did not successfully explore this turn".
    */
   | { on: 'explored' }
   /**
@@ -854,12 +856,15 @@ export type TokenX =
  *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
  * - `counter`: the count of the scenario card's counter `name` (`GameState.counters`), 0 while
  *   the game keeps none ("X is the current depth level", The Depths of Yoth).
+ * - `vengeance`: the vengeance points in the victory display (`vengeanceInDisplay`): "+1
+ *   difficulty for each vengeance point in the victory display" (Curse of Yig).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
   | { kind: 'groupClues'; location?: CardCode }
-  | { kind: 'counter'; name: CounterName };
+  | { kind: 'counter'; name: CounterName }
+  | { kind: 'vengeance' };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

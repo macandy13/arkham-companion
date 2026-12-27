@@ -45,6 +45,7 @@ import {
   forEachPoint,
   loseActions,
   takeHorror,
+  vengeancePoints,
   onChosen,
   thatCard,
 } from '@arkham/engine';
@@ -380,11 +381,24 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     set: sets.agentsOfYig,
     traits: ['Curse'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea())],
+    // "You get -1 [combat], -1 health, and gain the [[Serpent]] trait." Investigators carry no
+    // traits in the engine and no encounter card reads a Serpent investigator, so the trait is left
+    // to the players.
+    modifiers: [
+      { value: 'combat', of: 'threatArea', by: -1 },
+      { value: 'health', of: 'threatArea', by: -1 },
+    ],
+    actions: [
+      {
+        effects: [
+          skillTest('willpower', 2, {
+            difficultyChanges: [plusDifficultyPer(vengeancePoints())],
+            onPass: [discardSelf()],
+          }),
+        ],
+      },
+    ],
   }),
   build.enemy({
     code: '04086',
