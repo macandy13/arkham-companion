@@ -819,6 +819,8 @@
    */
   --encounter-strip-cards-shown: 5;
   --encounter-strip-card-max-width: 15rem;
+  /* The deck search's field: at least this wide, else its own line (MF.21d). */
+  --encounter-search-min-width: 14rem;
   --encounter-dialog-width: 85rem;
   /* A dragged map piece's copy, see-through so the tile under it stays readable. */
   --map-ghost-opacity: 0.6;

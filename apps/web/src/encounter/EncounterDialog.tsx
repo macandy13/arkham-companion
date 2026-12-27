@@ -39,6 +39,9 @@ import { CardZoom } from '../screens/CardZoom';
 import { ViewTabs } from '../screens/ViewTabs';
 import { Token } from '../screens/Token';
 import { EncounterBack } from './EncounterBack';
+import { DeckSearchFilters } from './DeckSearchFilters';
+import { deckSearchMatches, isAsking, type DeckQuery } from './deck_search';
+import { useTableProfile } from '../catalog/table_profile';
 import type { PlayerEffect } from '../state/gameActions';
 
 /**
@@ -136,7 +139,8 @@ function drawersOf(board: BoardView): BoardView['investigators'] {
  *   dialog); nothing is drawn while a step is queued (`usePlay().busy`) or when deck and discard
  *   pile are both empty. Then Shuffle the deck, and for a deck with a discard pile, shuffle that
  *   pile into it (`ShuffleEncounterDiscard`), for card effects the engine leaves to the players.
- * - Search lays the deck's cards out like a pile's, top first (MH.7c), each with a Draw for each
+ * - Search finds the deck's cards the players ask for (`SearchTab`, MF.21d), laid out like a
+ *   pile's (MH.7c), each with a Draw for each
  *   investigator (a performed `DrawCard` with that `pick`) besides its actions, and a Shuffle pill
  *   that ends the search on the Draw tab. Every other way out of the search (another tab, a draw,
  *   a Spawn or Put into play, closing the dialog) shuffles the deck too, since a searched deck is
@@ -242,16 +246,14 @@ function DeckDialog({
           />
         )}
         {tab === 'search' && (
-          <PileStrip
-            key="search"
+          <SearchTab
             board={board}
-            title={deck.title}
-            cards={deck.cards}
-            moves={(card, random) =>
+            deck={deck}
+            moves={(card, random, drawFrom) =>
               moves(
                 card,
                 random,
-                deck.zone,
+                drawFrom,
                 <ActionGroup title={t('encounter.actions.search')}>
                   <ActionButton
                     icon="shuffle"
@@ -747,6 +749,62 @@ function openDeck(board: BoardView, start: EncounterPile, t: TFunction): OpenDec
 }
 
 /**
+ * The deck page's Search tab (`DeckDialog`, MF.21d): the search's controls (`DeckSearchFilters`)
+ * over the cards found (`deckSearchMatches`). Nothing shows until the players type part of a name
+ * or trait or pick a quick filter, and found cards are sorted by name, so a search for one card
+ * doesn't give away the deck's order; "Show all cards in deck order" shows them in order, all of
+ * them while nothing is asked. With "Also search the discard pile" ticked, the pile's cards join the
+ * found ones, marked as such, and a draw takes such a card from the pile (`moves`' `drawFrom`).
+ * The quick filters put this scenario's own searches first (`useTableProfile().searches`).
+ */
+function SearchTab({
+  board,
+  deck,
+  moves,
+}: {
+  board: BoardView;
+  deck: OpenDeck;
+  moves: (card: EncounterCardView, random: RandomPick | undefined, drawFrom: Zone) => ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { searches } = useTableProfile();
+  const [query, setQuery] = useState<DeckQuery>({ text: '', filter: undefined });
+  const [withDiscard, setWithDiscard] = useState(false);
+  const [inDeckOrder, setInDeckOrder] = useState(false);
+  const { discard } = deck;
+  const searchedDiscard = withDiscard && discard ? discard.cards : [];
+  const fromDiscard = (card: EncounterCardView) => searchedDiscard.includes(card);
+  const found =
+    isAsking(query) || inDeckOrder
+      ? deckSearchMatches(deck.cards, searchedDiscard, query, inDeckOrder)
+      : [];
+  return (
+    <>
+      <DeckSearchFilters
+        query={query}
+        onQuery={setQuery}
+        scenario={searches}
+        withDiscard={discard && { checked: withDiscard, onChange: setWithDiscard }}
+        inDeckOrder={inDeckOrder}
+        onInDeckOrder={setInDeckOrder}
+      />
+      <PileStrip
+        // A new search starts on its first card found, not the card chosen among the last ones.
+        key={JSON.stringify([query, withDiscard, inDeckOrder])}
+        board={board}
+        title={deck.title}
+        cards={found}
+        emptyNote={t(isAsking(query) ? 'encounter.search.noMatch' : 'encounter.search.hint')}
+        noteOf={(card) => (fromDiscard(card) ? t('encounter.search.inDiscard') : undefined)}
+        moves={(card, random) =>
+          moves(card, random, fromDiscard(card) && discard ? discard.zone : deck.zone)
+        }
+      />
+    </>
+  );
+}
+
+/**
  * How many cards of a pile the dialog shows side by side; more scroll, a whole card at a time.
  * `--encounter-strip-cards-shown` in tokens.css sizes the row to match.
  */
@@ -769,6 +827,8 @@ function PileStrip({
   moves,
   firstChosen,
   after,
+  emptyNote,
+  noteOf,
 }: {
   board: BoardView;
   title: string;
@@ -778,6 +838,10 @@ function PileStrip({
   firstChosen?: InstanceId | undefined;
   /** An item after the cards in the row: the Draw tab's face-down pile. */
   after?: ReactNode;
+  /** What an empty row says instead of "empty": the deck search's hint before anything is asked. */
+  emptyNote?: string;
+  /** A note on a chosen card besides its victory points: a found card's "In the discard pile". */
+  noteOf?: (card: EncounterCardView) => string | undefined;
 }) {
   const { t } = useTranslation();
   const random = useRandomPick(board);
@@ -791,7 +855,8 @@ function PileStrip({
     cards.find((card) => card.id === picked) ??
     cards.find((card) => card.id === chosenId) ??
     cards[0];
-  if (chosen === undefined) return <p>{t('encounter.empty')}</p>;
+  if (chosen === undefined) return <p>{emptyNote ?? t('encounter.empty')}</p>;
+  const note = noteOf?.(chosen);
   const sameType = cards.filter((card) => card.type === chosen.type);
   return (
     <>
@@ -819,8 +884,9 @@ function PileStrip({
         ))}
         {after}
       </CardStrip>
-      {(chosen.victory !== undefined || chosen.id === picked) && (
+      {(chosen.victory !== undefined || chosen.id === picked || note !== undefined) && (
         <section>
+          {note !== undefined && <p>{note}</p>}
           {chosen.victory !== undefined && (
             <p>
               <data value={chosen.victory}>

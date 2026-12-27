@@ -1510,6 +1510,19 @@ describe('agenda and act', () => {
 });
 
 describe('encounter piles', () => {
+  it('shows the Ghoul and Monster traits a deck card prints, for the deck search', () => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'))
+      .withCard(
+        instanceId('ravenous_ghoul'),
+        blankEnemy('ravenous_ghoul', { traits: [trait('Ghoul'), trait('Monster')] }),
+        { kind: 'encounterDeck' },
+      )
+      .start();
+
+    expect(boardView(context, state).encounter.deck[0]?.traits).toEqual(['Ghoul', 'Monster']);
+  });
+
   it('counts and lists the deck, the discard pile top first, the set-aside cards, the victory display and the cards next to the agenda deck', () => {
     const { context, state } = newGame()
       .withLocation(study, blankLocation('study'))
@@ -1535,12 +1548,13 @@ describe('encounter piles', () => {
     expect(boardView(context, state).encounter).toEqual({
       deckCount: 2,
       deck: [
-        { id: 'deck_card', code: 'deck_card', name: 'deck_card', type: 'treachery' },
+        { id: 'deck_card', code: 'deck_card', name: 'deck_card', type: 'treachery', traits: [] },
         {
           id: 'other_deck_card',
           code: 'other_deck_card',
           name: 'other_deck_card',
           type: 'treachery',
+          traits: [],
         },
       ],
       discard: [
@@ -1549,11 +1563,18 @@ describe('encounter piles', () => {
           code: 'top_discard',
           name: 'top_discard',
           type: 'treachery',
+          traits: [],
           image: '/cards/top_discard.png',
         },
-        { id: 'lower_discard', code: 'lower_discard', name: 'lower_discard', type: 'enemy' },
+        {
+          id: 'lower_discard',
+          code: 'lower_discard',
+          name: 'lower_discard',
+          type: 'enemy',
+          traits: [],
+        },
       ],
-      setAside: [{ id: 'lita', code: 'lita', name: 'lita', type: 'asset' }],
+      setAside: [{ id: 'lita', code: 'lita', name: 'lita', type: 'asset', traits: [] }],
       explored: [],
       victoryDisplay: [
         {
@@ -1561,6 +1582,7 @@ describe('encounter piles', () => {
           code: 'ghoul_priest',
           name: 'ghoul_priest',
           type: 'enemy',
+          traits: [],
           victory: 2,
         },
       ],
@@ -1568,7 +1590,13 @@ describe('encounter piles', () => {
       beneathAct: [],
       nextToAct: [],
       nextToAgenda: [
-        { id: 'tough_crowd', code: 'tough_crowd', name: 'tough_crowd', type: 'treachery' },
+        {
+          id: 'tough_crowd',
+          code: 'tough_crowd',
+          name: 'tough_crowd',
+          type: 'treachery',
+          traits: [],
+        },
       ],
       scenarioDecks: [],
     });
@@ -1620,7 +1648,13 @@ describe('encounter piles', () => {
 
     expect(boardView(context, found).encounter.explored).toEqual([
       {
-        card: { id: 'river_canyon', code: 'river_canyon', name: 'river_canyon', type: 'location' },
+        card: {
+          id: 'river_canyon',
+          code: 'river_canyon',
+          name: 'river_canyon',
+          type: 'location',
+          traits: [],
+        },
         explorer: 'alice',
       },
     ]);
@@ -1643,14 +1677,28 @@ describe('encounter piles', () => {
       {
         deck: 'exploration',
         cards: [
-          { id: 'top_path', code: 'top_path', name: 'top_path', type: 'location' },
-          { id: 'lower_path', code: 'lower_path', name: 'lower_path', type: 'treachery' },
+          { id: 'top_path', code: 'top_path', name: 'top_path', type: 'location', traits: [] },
+          {
+            id: 'lower_path',
+            code: 'lower_path',
+            name: 'lower_path',
+            type: 'treachery',
+            traits: [],
+          },
         ],
       },
       { deck: 'unknown_places', cards: [] },
       {
         deck: 'cultist',
-        cards: [{ id: 'top_cultist', code: 'top_cultist', name: 'top_cultist', type: 'enemy' }],
+        cards: [
+          {
+            id: 'top_cultist',
+            code: 'top_cultist',
+            name: 'top_cultist',
+            type: 'enemy',
+            traits: [],
+          },
+        ],
       },
     ]);
   });
@@ -1682,7 +1730,7 @@ describe('victoryPoints', () => {
       .start();
 
     expect(boardView(context, state).encounter.clearedLocations).toEqual([
-      { id: 'parlor', code: 'parlor', name: 'parlor', type: 'location', victory: 1 },
+      { id: 'parlor', code: 'parlor', name: 'parlor', type: 'location', traits: [], victory: 1 },
     ]);
   });
 });
@@ -1717,6 +1765,7 @@ describe('the encounter card being resolved', () => {
       code: 'crypt_chill',
       name: 'crypt_chill',
       type: 'treachery',
+      traits: [],
       drawnBy: alice,
       keywords: [{ name: 'peril' }],
     });

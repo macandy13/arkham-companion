@@ -981,7 +981,7 @@ test(
 );
 
 test(
-  'The encounter deck searched, its cards laid out with a draw for Roland Banks',
+  'The encounter deck searched for Ghoul cards, the matches with a draw for Roland Banks',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
     await resumeImportedGame(page, 'Search the deck', studyCluesTakenExport('Search the deck'));
@@ -994,8 +994,9 @@ test(
       .getByRole('dialog', { name: 'Encounter deck' })
       .getByRole('tab', { name: /^Search · / })
       .click();
-
     const search = page.getByRole('dialog', { name: 'Encounter deck' });
+    await search.getByRole('searchbox', { name: 'Name or trait' }).fill('ghoul');
+
     await expect(search.getByRole('button', { name: 'Draw for Roland Banks' })).toBeVisible();
     await expect(search.getByRole('button', { name: 'Shuffle the deck' })).toBeVisible();
   },

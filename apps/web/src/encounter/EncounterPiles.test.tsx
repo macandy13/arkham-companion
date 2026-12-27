@@ -498,6 +498,7 @@ describe('SecondEncounterPiles', () => {
     );
     fireEvent.click(screen.getByRole('tab', { name: 'Search · 2' }));
     const search = within(screen.getByRole('dialog', { name: 'Spectral encounter deck' }));
+    fireEvent.click(search.getByRole('checkbox', { name: 'Show all cards in deck order' }));
     expect(
       within(search.getByRole('list', { name: 'Spectral encounter deck' }))
         .getAllByRole('button')
@@ -637,6 +638,7 @@ describe('ScenarioDeckPile', () => {
     const dialog = openDeck(table);
     fireEvent.click(dialog.getByRole('tab', { name: 'Search · 2' }));
     const search = within(screen.getByRole('dialog', { name: 'Cultist deck' }));
+    fireEvent.click(search.getByRole('checkbox', { name: 'Show all cards in deck order' }));
     expect(
       within(search.getByRole('list', { name: 'Cultist deck' }))
         .getAllByRole('button')
@@ -1204,6 +1206,7 @@ describe('HeaderPile', () => {
             kind: 'encounterDeck',
           }),
       );
+    /** Opens the Search tab with "Show all cards in deck order" ticked, so both cards show. */
     const searchDeck = (table: PlayTable) => {
       render(
         <PlayingOn table={table}>
@@ -1212,7 +1215,9 @@ describe('HeaderPile', () => {
       );
       fireEvent.click(screen.getByRole('button', { name: '2 cards left in the encounter deck' }));
       fireEvent.click(screen.getByRole('tab', { name: 'Search · 2' }));
-      return within(screen.getByRole('dialog', { name: 'Encounter deck' }));
+      const dialog = within(screen.getByRole('dialog', { name: 'Encounter deck' }));
+      fireEvent.click(dialog.getByRole('checkbox', { name: 'Show all cards in deck order' }));
+      return dialog;
     };
 
     it('lays the deck out top first', () => {
@@ -1262,7 +1267,9 @@ describe('HeaderPile', () => {
       );
       fireEvent.click(screen.getByRole('button', { name: '2 cards left in the encounter deck' }));
       fireEvent.click(screen.getByRole('tab', { name: 'Search · 2' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Rotting Remains' }));
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Name or trait' }), {
+        target: { value: 'rotting' },
+      });
       fireEvent.click(screen.getByRole('button', { name: 'Move Rotting Remains to…' }));
 
       fireEvent.click(screen.getByRole('button', { name: 'Attach to a location' }));
