@@ -18,8 +18,6 @@ import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { MIDNIGHT_MASKS_CODES } from '../the_midnight_masks/cards';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import { THREADS_OF_FATE_CODES, THREADS_OF_FATE_MAP, THREADS_OF_FATE_SETS } from './cards';
-
-export { THREADS_OF_FATE_MAP };
 import { threadsOfFateResolutions } from './resolutions';
 
 const codes = THREADS_OF_FATE_CODES;

@@ -595,40 +595,52 @@ describe('Threads of Fate agendas', () => {
 });
 
 describe('Threads of Fate act 1 reverse sides', () => {
-  it.each<{ act: string; game: () => GameState; deck?: 2 | 3; location: CardCode; cell: GridCell }>(
-    [
-      {
-        act: 'The Relic Is Missing!',
-        game: () => started(),
-        location: codes.eztliExhibit,
-        cell: { column: 4, row: 6 },
-      },
-      {
-        act: 'Missing Persons',
-        game: () => started({ alejandro: 'scenario.threadsOfFate.setup.goToThePolice' }),
-        deck: 2,
-        location: codes.arkhamPoliceStation,
-        cell: { column: 14, row: 3 },
-      },
-      {
-        act: 'Trial of the Huntress',
-        game: () => started({ ichtaca: 'scenario.threadsOfFate.setup.letHerGo' }),
-        deck: 3,
-        location: codes.blackCave,
-        cell: { column: 12, row: 6 },
-      },
-    ],
-  )('puts its location into play on the map as $act advances', ({ game, deck, location, cell }) => {
-    const advanced = stateAfter(ctx, game(), {
-      type: 'Advance',
-      deck: 'act',
-      ...(deck && { number: deck }),
-    });
+  /** An act 1 of act deck `deck` (the first when left out) in `game`, and what it puts into play. */
+  type PlacingAct = {
+    act: string;
+    game: () => GameState;
+    deck?: 2 | 3;
+    location: CardCode;
+    cell: GridCell;
+  };
+  it.each<PlacingAct>([
+    {
+      act: 'The Relic Is Missing!',
+      game: () => started(),
+      location: codes.eztliExhibit,
+      cell: { column: 4, row: 6 },
+    },
+    {
+      act: 'Missing Persons',
+      game: () => started({ alejandro: 'scenario.threadsOfFate.setup.goToThePolice' }),
+      deck: 2,
+      location: codes.arkhamPoliceStation,
+      cell: { column: 14, row: 3 },
+    },
+    {
+      act: 'Trial of the Huntress',
+      game: () => started({ ichtaca: 'scenario.threadsOfFate.setup.letHerGo' }),
+      deck: 3,
+      location: codes.blackCave,
+      cell: { column: 12, row: 6 },
+    },
+  ])(
+    'puts its location into play on the map as $act advances',
+    ({ game, deck, location, cell }) => {
+      const advanced = stateAfter(ctx, game(), {
+        type: 'Advance',
+        deck: 'act',
+        ...(deck && { number: deck }),
+      });
 
-    const placed = instanceId(`${location}#1`);
-    expect(advanced.cards[placed]?.zone).toEqual({ kind: 'location', mapId: THREADS_OF_FATE_MAP });
-    expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[placed]).toEqual(cell);
-  });
+      const placed = instanceId(`${location}#1`);
+      expect(advanced.cards[placed]?.zone).toEqual({
+        kind: 'location',
+        mapId: THREADS_OF_FATE_MAP,
+      });
+      expect(advanced.board.maps[THREADS_OF_FATE_MAP]?.layout[placed]).toEqual(cell);
+    },
+  );
 
   it('connects Easttown to the Arkham Police Station as Missing Persons puts it into play', () => {
     const game = started({ alejandro: 'scenario.threadsOfFate.setup.goToThePolice' });
@@ -655,14 +667,14 @@ describe('Threads of Fate act 1 reverse sides', () => {
     },
     {
       act: 'Search for Alejandro',
-      game: () => started(),
+      game: () => started({ alejandro: 'scenario.threadsOfFate.setup.searchAlone' }),
       deck: 2,
       bystander: codes.henryDeveau,
       location: codes.velmasDiner,
     },
     {
       act: "The Guardian's Inquiry",
-      game: () => started(),
+      game: () => started({ ichtaca: 'scenario.threadsOfFate.setup.stopHer' }),
       deck: 3,
       bystander: codes.mariaDeSilva,
       location: codes.curiositieShoppe,
