@@ -136,6 +136,22 @@ export function groupBy<T, K>(
 }
 
 /**
+ * `items` in the order their key (`keyOf`) has in `preferred`, those whose key it lacks after them
+ * in their own order. Total: `items` as they are for an empty `preferred`.
+ */
+export function inOrderOf<T, K>(
+  items: readonly T[],
+  preferred: readonly K[],
+  keyOf: (item: T) => K,
+): T[] {
+  const rank = (item: T) => {
+    const at = preferred.indexOf(keyOf(item));
+    return at === -1 ? preferred.length : at;
+  };
+  return [...items].sort((a, b) => rank(a) - rank(b));
+}
+
+/**
  * `items` without repeats by `keyOf`, the one that comes most often first, ties in the order each
  * first appears; with `atLeast`, only those that come at least that often. Total: empty for an
  * empty list.

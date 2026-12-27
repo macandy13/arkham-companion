@@ -13,6 +13,7 @@ import {
   range,
   rotateTo,
   groupBy,
+  inOrderOf,
   mostFirst,
   runsBy,
   unique,
@@ -172,6 +173,26 @@ describe('groupBy', () => {
 
   it('has no groups for no items', () => {
     expect(groupBy([], (step: string) => step)).toEqual([]);
+  });
+});
+
+describe('inOrderOf', () => {
+  it.each<{ case: string; preferred: string[]; ordered: string[] }>([
+    {
+      case: 'the preferred keys first, the rest after in their order',
+      preferred: ['fight', 'draw'],
+      ordered: ['fight', 'draw', 'move', 'evade'],
+    },
+    {
+      case: 'a preferred key no item has',
+      preferred: ['rest', 'evade'],
+      ordered: ['evade', 'move', 'draw', 'fight'],
+    },
+    { case: 'no preference', preferred: [], ordered: ['move', 'draw', 'fight', 'evade'] },
+  ])('puts $case', ({ preferred, ordered }) => {
+    const steps = ['move', 'draw', 'fight', 'evade'];
+
+    expect(inOrderOf(steps, preferred, (step) => step)).toEqual(ordered);
   });
 });
 

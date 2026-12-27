@@ -1,4 +1,5 @@
 import { cardTriggerKey, type CardTrigger } from '@arkham/carddata';
+import { inOrderOf } from '@arkham/util';
 import type { BoardView, ReminderHolder, ReminderTrigger } from '@arkham/engine';
 
 /**
@@ -151,12 +152,7 @@ export function offeredMoments(
 ): OfferedMoments {
   const heard = MOMENTS[kind].filter((moment) => namesMoment(named, moment));
   if (heard.length > 0) return { pills: heard.slice(0, PILLS), more: heard.slice(PILLS) };
-  const keys = scenario.map((trigger) => cardTriggerKey(trigger));
-  const rank = (moment: ReminderTrigger) => {
-    const at = keys.indexOf(triggerKey(moment));
-    return at === -1 ? keys.length : at;
-  };
-  const ordered = [...MOMENTS[kind]].sort((a, b) => rank(a) - rank(b));
+  const ordered = inOrderOf(MOMENTS[kind], scenario.map(cardTriggerKey), triggerKey);
   return { pills: ordered.slice(0, PILLS), more: ordered.slice(PILLS) };
 }
 
