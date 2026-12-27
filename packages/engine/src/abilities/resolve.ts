@@ -646,6 +646,8 @@ function onChosen(
   const commandsFor = (id: InstanceId | InvestigatorId): Command[] =>
     deferred(effect.commands, forCard(id));
   if (effect.pick.chooser === 'random') return [randomPick(effect.pick, candidates, commandsFor)];
+  // The question names what happens to the chosen card by the first effect, as the card's text
+  // does ("Place 1 doom on that location"); the rest follows from it.
   const asked = effect.commands[0] ?? effect;
   return [
     pickDecision(ctx, state, opened.cardId, asked, effect.pick, you, candidates, commandsFor),

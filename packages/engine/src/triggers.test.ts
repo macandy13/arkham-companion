@@ -3998,11 +3998,15 @@ describe('a location chosen once for several effects (onChosen)', () => {
     return table;
   };
 
-  it('asks alice once, among the hall and the shrine where investigators are', () => {
+  it('asks alice, its drawer, once, among the hall and the shrine where investigators are', () => {
     const table = omenDrawn();
 
     expect(table.state.pending).toMatchObject([
-      { id: decisionId('pick:omen'), options: [{ id: hall }, { id: shrine }] },
+      {
+        id: decisionId('pick:omen'),
+        decider: { kind: 'investigator', investigatorId: alice },
+        options: [{ id: hall }, { id: shrine }],
+      },
     ]);
   });
 
@@ -4019,7 +4023,7 @@ describe('a location chosen once for several effects (onChosen)', () => {
     ]);
   });
 
-  it('puts the doom and the horror on one location the game picks at random, asking nobody', () => {
+  it('puts the doom and the horror on the hall, which the seeded game picks at random, asking nobody', () => {
     const randomOmen = blankTreachery('random_omen', {
       abilities: [
         whenRevealed(
@@ -4042,15 +4046,38 @@ describe('a location chosen once for several effects (onChosen)', () => {
 
     table.drawEncounterCard(alice);
     table.resolveRevelation(instanceId('random_omen'));
-    const doomed = [hall, shrine].filter((id) => table.state.cards[id]?.tokens.doom === 1);
-    const thereInvestigator = doomed[0] === hall ? alice : bob;
-    table.takeWounds(thereInvestigator);
+    table.takeWounds(alice);
 
-    expect(doomed).toHaveLength(1);
     expect(table.state.pending).toEqual([]);
-    expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual(
-      thereInvestigator === alice ? [1, 0] : [0, 1],
+    expect([table.state.cards[hall]?.tokens.doom, table.state.cards[shrine]?.tokens.doom]).toEqual([
+      1,
+      undefined,
+    ]);
+    expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+      1, 0,
+    ]);
+  });
+
+  it('asks nothing when only one location qualifies: alice and bob share the hall', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(instanceId('omen'), omenCard, encounterDeck),
     );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(instanceId('omen'));
+    table.takeWounds(alice);
+    table.takeWounds(bob);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.cards[hall]?.tokens.doom).toBe(1);
+    expect([tokensOf(table.state, alice).horror, tokensOf(table.state, bob).horror]).toEqual([
+      1, 1,
+    ]);
   });
 
   it('does nothing when no location holds the investigators it asks for', () => {
