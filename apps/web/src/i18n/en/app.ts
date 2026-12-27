@@ -990,6 +990,14 @@ export const appTexts = {
     lower: 'Less {{what}}',
     raise: 'More {{what}}',
   },
+  advanceBeforeRoundEnds: {
+    kicker: '{{card}} · last turn of the round',
+    title: 'Advance {{card}} first?',
+    why_one:
+      'The group holds the {{count}} clue it needs. Clues advance an act only during a turn, so once this turn ends the act waits for the next round.',
+    why_other:
+      'The group holds the {{count}} clues it needs. Clues advance an act only during a turn, so once this turn ends the act waits for the next round.',
+  },
   cluePayment: {
     title: 'Who pays the clues?',
     total: '{{total}} of {{required}} clues chosen: tap a token to pay it or keep it',

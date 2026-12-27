@@ -75,6 +75,29 @@ test('advance the act by dragging a clue onto it', async ({ page, pictureOf }) =
   });
 });
 
+// Journey: Roland Banks, the only investigator, ends the round's last turn holding the 2 clues
+// Trapped needs. As clues advance an act only during a turn, End asks first: the players advance.
+test('asked to advance the act as the last turn of the round ends', async ({ page }) => {
+  const act = page.getByRole('region', { name: 'Act' });
+  const question = page.getByRole('dialog', { name: 'Advance Trapped first?' });
+
+  await test.step("Import a game on Roland Banks' first turn, holding the 2 clues Trapped needs", async () => {
+    await resumeImportedGame(page, 'Last turn', studyCluesTakenExport('Last turn'));
+    await expect(act.getByRole('img', { name: 'Clues 2 / 2' })).toBeVisible();
+  });
+
+  await test.step('End the turn: the app asks whether to advance Trapped first', async () => {
+    await page.getByRole('button', { name: 'End turn' }).click();
+    await expect(question).toContainText('The group holds the 2 clues it needs.');
+  });
+
+  await test.step('Advance: The Barrier is the act and the turn still runs', async () => {
+    await question.getByRole('button', { name: 'Advance' }).click();
+    await expect(act.getByText('The Barrier')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'End turn' })).toBeVisible();
+  });
+});
+
 // Journey: Trapped advances in a game started in the app, so the players read its back first: the
 // dialog shows the reverse side while Trapped stays the act, the players put a doom on the agenda
 // by hand from the lowered dialog's board, and Done turns to The Barrier.

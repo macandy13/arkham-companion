@@ -1003,6 +1003,14 @@ export const appTexts = {
     lower: 'Weniger {{what}}',
     raise: 'Mehr {{what}}',
   },
+  advanceBeforeRoundEnds: {
+    kicker: '{{card}} · letzter Zug der Runde',
+    title: '{{card}} zuerst voranbringen?',
+    why_one:
+      'Die Gruppe hat den {{count}} Hinweis, den es braucht. Hinweise bringen einen Akt nur während eines Zuges voran, nach diesem Zug wartet der Akt also bis zur nächsten Runde.',
+    why_other:
+      'Die Gruppe hat die {{count}} Hinweise, die es braucht. Hinweise bringen einen Akt nur während eines Zuges voran, nach diesem Zug wartet der Akt also bis zur nächsten Runde.',
+  },
   cluePayment: {
     title: 'Wer zahlt die Hinweise?',
     total:
