@@ -56,7 +56,7 @@ import { swipeAction } from './detailSwipe';
 import './game.css';
 import { PlayProvider } from './PlayContext';
 import { DoneByAppContext } from './ReverseSidePage';
-import { changesAsking } from '../log/gameLog';
+import { askingOf, changesAsking } from '../log/gameLog';
 
 /**
  * Route `/game/:id`: loads the game named in the URL (so deep links and reloads work)
@@ -112,8 +112,12 @@ export function GameScreen({
   // A decision that puts a card in a map cell starts on the map; raising its dialog keeps it up.
   const [raisedFor, setRaisedFor] = useState<DecisionId>();
   const [hosted, setHosted] = useState(false);
-  /** The question whose page of what came before it (`before`) the players have read. */
-  const [readBefore, setReadBefore] = useState<DecisionId>();
+  /**
+   * The asking of a question whose page of what came before it (`before`) the players have read,
+   * by its decision id and where the log requested it: a revelation's id comes back when its card
+   * is drawn again, which asks anew.
+   */
+  const [readBefore, setReadBefore] = useState<string>();
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
@@ -175,8 +179,10 @@ export function GameScreen({
   // What the step did before a drawn card's question (the mythos phase's doom) is a page of its
   // own ahead of the question, so the players read it before the card rather than after its
   // question, and the question's dialog tells only the card.
+  const asking =
+    pending !== undefined && open.log ? askingOf(open.log.entries, pending) : undefined;
   const before =
-    decision !== undefined && board.resolving !== undefined && readBefore !== pending
+    decision !== undefined && board.resolving !== undefined && readBefore !== asking
       ? changesBefore(open.reliance)
       : undefined;
   const readsBefore = before !== undefined && before.lines.length > 0;
@@ -453,11 +459,11 @@ export function GameScreen({
                     held={decision !== undefined && board.phase !== 'setup' && !upkeepDraw}
                     toldElsewhere={
                       decision?.kind === 'reverseSide' ||
-                      (board.resolving !== undefined && readBefore === pending)
+                      (board.resolving !== undefined && readBefore === asking)
                     }
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
-                    {...(readsBefore && { before, onReadBefore: () => setReadBefore(pending) })}
+                    {...(readsBefore && { before, onReadBefore: () => setReadBefore(asking) })}
                     {...(drawnAnswer !== undefined && {
                       onAnswer: () => void store.getState().actions.answer(drawnAnswer),
                     })}

@@ -256,6 +256,21 @@ export function automaticChanges(
 }
 
 /**
+ * Which asking of the decision `decision` is open: its id and where `entries` last requested it,
+ * so a question whose id comes back (a revelation's, as its card is drawn again) counts as a new
+ * one. `undefined` while the log holds no such request.
+ */
+export function askingOf(
+  entries: readonly LoggedEvent[],
+  decision: DecisionId,
+): string | undefined {
+  const at = entries.findLastIndex(
+    ({ event }) => event.type === 'DecisionRequested' && event.decision.id === decision,
+  );
+  return at < 0 ? undefined : `${decision}@${at}`;
+}
+
+/**
  * What the game did by itself in the step that asked the decision `decision` (an advancing card's
  * reverse side, `ReverseSidePage`; the page before a drawn card's question, `StepPages` `before`), however many
  * by-hand steps the players took since while it waits: `automaticChanges` of the log up to the
