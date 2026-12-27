@@ -428,6 +428,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.stalkedInTheDark,
@@ -437,6 +438,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.passageIntoTheVeil,
@@ -446,6 +448,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+    revelationWounds: [{ damage: 1, horror: 0, direct: true }],
   }),
   build.treachery({
     code: codes.ephemeralExhibits,
@@ -455,6 +458,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'intellect', difficulty: 3 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: codes.slitheringBehindYou,
@@ -464,6 +468,7 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
 ];
 

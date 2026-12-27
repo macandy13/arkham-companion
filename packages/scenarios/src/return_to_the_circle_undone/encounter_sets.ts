@@ -90,6 +90,10 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 2 }],
+    revelationWounds: [
+      { damage: 2, horror: 0 },
+      { damage: 0, horror: 2 },
+    ],
   }),
   build.treachery({
     code: '54063',
@@ -100,6 +104,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '54064',
@@ -110,6 +115,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '54065',
@@ -121,6 +127,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [{ damage: 1, horror: 1 }],
   }),
   build.treachery({
     code: '54066',
@@ -131,6 +138,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 2 }],
+    revelationWounds: [{ damage: 2, horror: 0 }],
   }),
   build.treachery({
     code: '54067',
@@ -141,6 +149,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: RETURN_TO_THE_CIRCLE_UNDONE_CODES.unstableEnergies,
@@ -151,6 +160,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: RETURN_TO_THE_CIRCLE_UNDONE_CODES.fromTheOtherSide,
@@ -161,6 +171,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 3 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '54070',
@@ -171,6 +182,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '54071',
@@ -181,6 +193,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 5 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '54072',
@@ -191,6 +204,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 5 }],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '54073',
@@ -201,6 +215,7 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: '54074',
@@ -224,5 +239,6 @@ export const returnToTheCircleUndoneEncounterCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
 ];

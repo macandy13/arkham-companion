@@ -248,6 +248,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.enemy({
     code: '05090',
@@ -282,6 +283,10 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+    revelationWounds: [
+      { damage: 0, horror: 1 },
+      { damage: 1, horror: 0 },
+    ],
   }),
   build.treachery({
     code: '05093',
@@ -292,6 +297,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '05094',
@@ -302,6 +308,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '05098',
@@ -312,6 +319,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
   build.treachery({
     code: '05099',
@@ -322,6 +330,7 @@ export const witchingHourCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 5 }],
+    revelationWounds: [],
   }),
 ];
 

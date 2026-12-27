@@ -8,8 +8,10 @@ import {
   offersThreatArea,
   parseKeywords,
   revelationTests,
+  revelationWounds,
   type Keyword,
   type PrintedTest,
+  type PrintedWounds,
 } from './keywords';
 
 /**
@@ -69,6 +71,8 @@ export interface CardDef {
   usualPlaces: { threatArea: boolean; location: boolean };
   /** The skill tests its revelation asks for (`revelationTests`), which the by-hand page offers (`CardStats.revelationTests`). */
   revelationTests: PrintedTest[];
+  /** The damage and horror its revelation deals (`revelationWounds`), which the by-hand page offers (`CardStats.revelationWounds`). */
+  revelationWounds: PrintedWounds[];
   imageSrc?: string;
   backImageSrc?: string;
 }
@@ -158,6 +162,7 @@ export function normaliseCard(raw: unknown): CardDef {
     entersThreatArea: entersThreatArea(r.text),
     usualPlaces: { threatArea: offersThreatArea(r.text), location: attachesToLocation(r.text) },
     revelationTests: revelationTests(r.text),
+    revelationWounds: revelationWounds(r.text),
     imageSrc: r.imagesrc,
     backImageSrc: r.backimagesrc,
   };

@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import type { CardDef } from '@arkham/carddata';
 // The cache's path lives with the Node-side fetch, not in the package index, which the browser loads.
 import { CACHE_DIR } from '@arkham/carddata/src/fetch';
-import type { CardStats, RevelationTest, ScaledValue, UsualPlaces } from '@arkham/engine';
+import type {
+  CardStats,
+  RevelationTest,
+  RevelationWounds,
+  ScaledValue,
+  UsualPlaces,
+} from '@arkham/engine';
 import { describe, expect, it } from 'vitest';
 import { coreSet2026PlayerCardDefs, coreSetPlayerCardDefs } from './player_cards';
 import { queenOfAshCardDefs } from './queen_of_ash/cards';
@@ -136,6 +142,8 @@ interface PrintedStats {
   usualPlaces?: UsualPlaces;
   /** The skill tests its revelation asks for (`CardStats.revelationTests`), entered and read alike (`revelationTests`). */
   revelationTests?: readonly RevelationTest[];
+  /** The damage and horror its revelation deals (`CardStats.revelationWounds`), entered and read alike (`revelationWounds`). */
+  revelationWounds?: readonly RevelationWounds[];
   /** The pictures' paths on arkhamdb.com, which the app fetches at runtime (`CardStats.imageSrc`). */
   imageSrc?: string;
   backImageSrc?: string;
@@ -217,6 +225,7 @@ function enteredStats(stats: CardStats): PrintedStats {
     keywords: (stats.keywords ?? []).map(keywordLine).sort(),
     usualPlaces: stats.usualPlaces,
     revelationTests: stats.revelationTests,
+    revelationWounds: stats.revelationWounds,
     imageSrc: stats.imageSrc,
     backImageSrc: stats.backImageSrc,
   };
@@ -266,6 +275,7 @@ function arkhamDbStats(def: CardDef, byHand: boolean): PrintedStats {
       .sort(),
     usualPlaces: byHand && def.typeCode === 'treachery' ? def.usualPlaces : undefined,
     revelationTests: byHand && def.typeCode === 'treachery' ? def.revelationTests : undefined,
+    revelationWounds: byHand && def.typeCode === 'treachery' ? def.revelationWounds : undefined,
     imageSrc: def.imageSrc,
     backImageSrc: def.backImageSrc,
   };

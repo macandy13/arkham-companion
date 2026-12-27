@@ -85,6 +85,7 @@ export type PlayerEffect = Extract<
       | 'SpawnEnemy'
       | 'SwapCard'
       | 'SwapPlaces'
+      | 'TakeDamageAndHorror'
       | 'TakeKeys';
   }
 >;

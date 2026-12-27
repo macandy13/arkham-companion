@@ -194,6 +194,7 @@ export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
+    revelationWounds: [],
   }),
 ];
 
