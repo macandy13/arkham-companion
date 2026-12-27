@@ -1,5 +1,5 @@
 {
-  "head": "884581bdb24a894fc0a34150fa5bd4d73be86032",
+  "head": "7e8861c02788cf4c3baab0fd2103af5e6b761238",
   "behaviours": [
     {
       "texts": [
@@ -19,14 +19,14 @@
       "texts": [
         "After the draw"
       ],
-      "test": "game_screen.spec.ts › the upkeep on one page: Roland Banks' resource ticked as done by the app, then his jobs at the table",
+      "test": "play_encounter.spec.ts › take the attack of an engaged enemy in the enemy phase",
       "tablet": {
-        "before": "before-spotlight-5270e11b7df01d3e6458-942982eb987cbb6f09af-0-end.png",
-        "after": "after-spotlight-5270e11b7df01d3e6458-942982eb987cbb6f09af-0-end.png"
+        "before": "before-spotlight-3020df8183d7c3eed251-0dedadbfb6884a4b80df-0-end.png",
+        "after": "after-spotlight-3020df8183d7c3eed251-0dedadbfb6884a4b80df-0-end.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-5270e11b7df01d3e6458-35fdee7bfa4b240b1ddb-0-end.png",
-        "after": "after-spotlight-phone-5270e11b7df01d3e6458-35fdee7bfa4b240b1ddb-0-end.png"
+        "before": "before-spotlight-phone-3020df8183d7c3eed251-eb1bed33af1ebdff42e8-0-end.png",
+        "after": "after-spotlight-phone-3020df8183d7c3eed251-eb1bed33af1ebdff42e8-0-end.png"
       }
     }
   ]
