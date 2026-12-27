@@ -75,9 +75,33 @@ test('advance the act by dragging a clue onto it', async ({ page, pictureOf }) =
   });
 });
 
+// Journey: Roland Banks, the only investigator, ends the round's last turn holding the 2 clues
+// Trapped needs. As clues advance an act only during a turn, End asks first: the players advance.
+test('asked to advance the act as the last turn of the round ends', async ({ page }) => {
+  const act = page.getByRole('region', { name: 'Act' });
+  const question = page.getByRole('dialog', { name: 'Advance Trapped first?' });
+
+  await test.step("Import a game on Roland Banks' first turn, holding the 2 clues Trapped needs", async () => {
+    await resumeImportedGame(page, 'Last turn', studyCluesTakenExport('Last turn'));
+    await expect(act.getByRole('img', { name: 'Clues 2 / 2' })).toBeVisible();
+  });
+
+  await test.step('End the turn: the app asks whether to advance Trapped first', async () => {
+    await page.getByRole('button', { name: 'End turn' }).click();
+    await expect(question).toContainText('The group holds the 2 clues it needs.');
+  });
+
+  await test.step('Advance: The Barrier is the act and the turn still runs', async () => {
+    await question.getByRole('button', { name: 'Advance' }).click();
+    await expect(act.getByText('The Barrier')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'End turn' })).toBeVisible();
+  });
+});
+
 // Journey: Trapped advances in a game started in the app, so the players read its back first: the
-// dialog shows the reverse side while Trapped stays the act, the players put a doom on the agenda
-// by hand from the lowered dialog's board, and Done turns to The Barrier.
+// dialog shows the reverse side before the game runs any of it, Continue lets the game put its
+// locations into play while Trapped stays the act, the players put a doom on the agenda by hand
+// from the lowered dialog's board, and Done turns to The Barrier.
 test('read the back of the act as it advances, then turn to the next act', async ({ page }) => {
   const act = page.getByRole('region', { name: 'Act' });
   const back = page.getByRole('dialog', { name: 'The act Trapped advances' });
@@ -91,10 +115,17 @@ test('read the back of the act as it advances, then turn to the next act', async
     await expect(act.getByRole('img', { name: 'Clues 2 / 2' })).toBeVisible();
   });
 
-  await test.step('Advance Trapped: its back opens, Trapped still the act', async () => {
+  await test.step('Advance Trapped: its back opens to read, the Hallway not in play yet', async () => {
     await act.getByRole('button', { name: 'Advance', exact: true }).click();
-    await expect(back).toBeVisible();
+    await expect(back.getByRole('button', { name: 'Continue' })).toBeVisible();
+    await expect(back.getByText('Each investigator lights a lantern.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Map' }).getByText('Hallway')).toHaveCount(0);
+  });
+
+  await test.step('Continue: the game runs the back, Trapped still the act', async () => {
+    await back.getByRole('button', { name: 'Continue' }).click();
     await expect(back.getByRole('button', { name: 'Keep this card' })).toBeVisible();
+    await expect(back.getByRole('group', { name: 'Done by the app' })).toBeVisible();
     await expect(act.getByText('The Barrier')).toHaveCount(0);
   });
 

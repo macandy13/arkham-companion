@@ -485,6 +485,8 @@ export const appTexts = {
     shuffleDiscardIntoDeck: 'Shuffle the discard pile into the encounter deck',
     draw: 'Draw {{card}}',
     empty: 'No cards',
+    looked_one: '{{count}} looked at',
+    looked_other: '{{count}} looked at',
     earlierCards: 'Earlier cards',
     laterCards: 'Later cards',
     spawnLabel: 'Choose a spawn location',
@@ -636,7 +638,6 @@ export const appTexts = {
     handSize: 'Discard down to your hand size of {{count}} cards',
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',
-    restOfIt: 'do what the app hasn’t done above',
     doIt: 'Do it at the table',
     setup: 'Setup',
     openingHand: 'Draw your opening hand of {{count}} cards',
@@ -807,6 +808,12 @@ export const appTexts = {
       oneWay: { out: 'one way from here', in: 'one way to here' },
     },
     reveal: 'Reveal',
+    moveOnMap: {
+      caption: 'Reposition',
+      name: 'Move {{location}} to another place on the map',
+      label: 'Choose a new place on the map',
+      prompt: 'Tap the free place {{location}} moves to',
+    },
     remove: {
       caption: 'Remove',
       ways: 'Remove {{location}}, moving what is there to…',
@@ -989,6 +996,14 @@ export const appTexts = {
     },
     lower: 'Less {{what}}',
     raise: 'More {{what}}',
+  },
+  advanceBeforeRoundEnds: {
+    kicker: '{{card}} · last turn of the round',
+    title: 'Advance {{card}} first?',
+    why_one:
+      'The group holds the {{count}} clue it needs. Clues advance an act only during a turn, so once this turn ends the act waits for the next round.',
+    why_other:
+      'The group holds the {{count}} clues it needs. Clues advance an act only during a turn, so once this turn ends the act waits for the next round.',
   },
   cluePayment: {
     title: 'Who pays the clues?',
@@ -1585,7 +1600,11 @@ export const appTexts = {
     reverseSideDone: 'Done',
     keepStageCard: 'Keep this card',
     doneByApp: 'Done by the app',
+    doneByAppAdjust: 'Check the card: adjust by hand anything of it the app didn’t do, then Done.',
     doneByAppNone: 'The app did none of this card’s instructions: do all of them at the table.',
+    reverseSideContinue: 'Continue',
+    readReverseSideHint:
+      'Read it out first. Continue lets the app do its part of it, then you do the rest.',
     reverseSideHint:
       'Read it out, then do on the board what the app leaves to you: lower this page to reach it. Done turns to the next card.',
     cardText: 'Card text',

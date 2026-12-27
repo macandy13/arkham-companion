@@ -9,7 +9,10 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  onlyCopy,
   PlayTable,
+  revealLocation,
+  whenAdvanced,
 } from '@arkham/engine';
 import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
@@ -75,18 +78,22 @@ describe('ReverseSidePage', () => {
     expect(screen.getByText(lockedDoorsBack.backText)).toBeDefined();
   });
 
-  it('lists what the app did of the back as rows ticked for good, the instructions left to the table', () => {
+  it('lists what the app did of the back as rows ticked for good, without the instructions as a job', () => {
     renderFirstDecision(lockedDoorsAdvanced(), [
       { event: 'CardFlipped', text: 'Cellar is revealed', cause: 'Locked Doors' },
     ]);
     const done = within(screen.getByRole('group', { name: 'Done by the app' }));
-    const atTheTable = within(screen.getByRole('group', { name: 'At the table' }));
 
     const revealed = done.getByRole('checkbox', { name: 'Cellar is revealed' });
     expect(revealed).toHaveProperty('checked', true);
     expect(revealed).toHaveProperty('disabled', true);
-    expect(atTheTable.getByText(lockedDoorsBack.backText)).toBeDefined();
-    expect(atTheTable.getByText('do what the app hasn’t done above')).toBeDefined();
+    expect(screen.queryByRole('group', { name: 'At the table' })).toBeNull();
+    expect(screen.queryByText(lockedDoorsBack.backText)).toBeNull();
+    expect(
+      screen.getByText(
+        'Check the card: adjust by hand anything of it the app didn’t do, then Done.',
+      ),
+    ).toBeDefined();
   });
 
   it('names what else made a change in the same step, but not the back itself', () => {
@@ -102,8 +109,21 @@ describe('ReverseSidePage', () => {
     ).toBeDefined();
   });
 
-  it('says the app did none of the back when it did nothing', () => {
+  it('leaves the instructions to the table when only the mythos phase changed the board', () => {
+    renderFirstDecision(lockedDoorsAdvanced(), [
+      { event: 'TokensChanged', text: '1 doom on They Are Coming', cause: 'mythos phase' },
+    ]);
+    const atTheTable = within(screen.getByRole('group', { name: 'At the table' }));
+
+    expect(
+      screen.getByRole('checkbox', { name: '1 doom on They Are Coming mythos phase' }),
+    ).toBeDefined();
+    expect(atTheTable.getByText(lockedDoorsBack.backText)).toBeDefined();
+  });
+
+  it('says the app did none of the back when it did nothing, and leaves the instructions to the table', () => {
     renderFirstDecision(lockedDoorsAdvanced(), []);
+    const atTheTable = within(screen.getByRole('group', { name: 'At the table' }));
 
     expect(
       screen.getByText(
@@ -111,6 +131,8 @@ describe('ReverseSidePage', () => {
       ),
     ).toBeDefined();
     expect(screen.queryByRole('group', { name: 'Done by the app' })).toBeNull();
+    expect(atTheTable.getByText(lockedDoorsBack.backText)).toBeDefined();
+    expect(atTheTable.getByText('Do it at the table')).toBeDefined();
   });
 
   it('answers the page with Done', async () => {
@@ -135,5 +157,57 @@ describe('ReverseSidePage', () => {
 
     expect(table.board.decisions).toEqual([]);
     expect(table.events).toContainEqual({ type: 'StageCardFlippedBack', cardId: lockedDoors });
+  });
+});
+
+describe('ReadReverseSidePage', () => {
+  beforeAll(async () => {
+    await initI18n('en');
+  });
+  afterEach(cleanup);
+
+  /**
+   * Alder in the study, at a table that reads each back, as Locked Doors has just advanced: its
+   * back, which the game runs, reveals the set-aside Cellar.
+   */
+  const lockedDoorsTurned = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withReverseSidesRead()
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withLocation(instanceId('cellar'), blankLocation('Cellar'))
+        .withInvestigator(investigatorId('alder'), { locationId: study })
+        .withAgenda(
+          lockedDoors,
+          blankAgenda('Locked Doors', fixed(3), {
+            abilities: [whenAdvanced(revealLocation(onlyCopy(cardCode('Cellar'))))],
+          }),
+        )
+        .withAgenda(theyAreComing, blankAgenda('They Are Coming', fixed(5))),
+    );
+    table.play({ type: 'Advance', deck: 'agenda' });
+    return table;
+  };
+
+  it('prints the back of Locked Doors to read before the game runs it, the Cellar still hidden', () => {
+    const table = lockedDoorsTurned();
+    renderFirstDecision(table);
+
+    expect(screen.getByRole('heading', { name: 'The agenda Locked Doors advances' })).toBeDefined();
+    expect(screen.getByText(lockedDoorsBack.backFlavor)).toBeDefined();
+    expect(screen.getByText(lockedDoorsBack.backText)).toBeDefined();
+    expect(table.state.cards[instanceId('cellar')]?.faceUp).toBe(false);
+  });
+
+  it('lets the game run the back on Continue, which reveals the Cellar and opens its second page', async () => {
+    const table = lockedDoorsTurned();
+    renderFirstDecision(table);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    });
+
+    expect(table.state.cards[instanceId('cellar')]?.faceUp).toBe(true);
+    expect(table.board.decisions.map(({ kind }) => kind)).toEqual(['reverseSide']);
   });
 });

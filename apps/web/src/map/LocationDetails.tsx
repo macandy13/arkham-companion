@@ -151,15 +151,18 @@ export function LocationContent({
  * (`Connections`), and under it one row of what the
  * investigator whose turn it is can do there (`locationActions`) and the actions the location's
  * card offers them (`CardActions`, such as the Parlor's Resign), then the Adjust group every
- * card's details share (`CardAdjustments`, MU.8, without Move to): Reveal for an unrevealed one and
- * Remove, whose menu names the other locations, connected ones first, where what stands there goes
+ * card's details share (`CardAdjustments`, MU.8, without Move to): Reveal for an unrevealed one,
+ * Reposition for one not in front of an investigator, which asks for a free place of its map
+ * (the `moveLocation` map pick, `MoveLocationOnMap`), as a card can have the players move the
+ * placement of locations (The Doom of Eztli's act 2, Magic and Science), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
  * as the location leaves play (`removeLocation`, MH.3c), then Turn over for one with a back of its own and Swap for
  * one with set-aside versions, and Remind (MH.4c, listed above the row by `CardReminders`), all as a
  * card can tell the players to
  * (its clues and doom change in its tile's − / + bubble,
  * `LocationBubble`). It reads the location fresh
  * from the board, so its counts follow each step. A move, a removal, an investigation or a card action calls
- * `onLeave` first, for a view that should step aside then, except that an investigation calls
+ * `onLeave` first, for a view that should step aside then, and so does Reposition, as the map is
+ * where its place is picked, except that an investigation calls
  * `onTest` instead when given, for a view that shows the test itself; Reveal, Turn over, Swap and a clue taken
  * do neither, since those often come several at a time. Nothing is tapped while a step is queued (`usePlay().busy`).
  */
@@ -177,7 +180,7 @@ function LocationPage({
   onLeave?: () => void;
   onTest?: () => void;
 }) {
-  const { actions, busy } = usePlay();
+  const { actions, busy, pickOnMap } = usePlay();
   const { t, i18n } = useTranslation();
   const offered = locationActions(board, location, actions);
   const printed = cardActionsOn(board, location.id);
@@ -340,6 +343,21 @@ function LocationPage({
                 name={t('location.reveal')}
                 disabled={busy}
                 onClick={() => void actions.perform(revealLocation(location.id))}
+              />
+            )}
+            {location.inFrontOf === undefined && (
+              <ActionButton
+                icon="move"
+                caption={t('location.moveOnMap.caption')}
+                name={t('location.moveOnMap.name', { location: location.name })}
+                disabled={busy}
+                onClick={() => {
+                  onLeave?.();
+                  pickOnMap({
+                    kind: 'moveLocation',
+                    location: { id: location.id, name: location.name },
+                  });
+                }}
               />
             )}
             {removal.length > 0 && (

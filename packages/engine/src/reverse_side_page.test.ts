@@ -50,11 +50,16 @@ describe("an advancing agenda's reverse side, read by the players", () => {
     .withAgenda(theyAreComing, blankAgenda('they_are_coming', fixed(5)))
     .withAct(trapped, blankAct('trapped'));
   const page = 'reverseSide:locked_doors';
+  /** Locked Doors advances and the players continue from reading its back, which then resolves. */
+  const advancedAndRead: Command[] = [
+    { type: 'Advance', deck: 'agenda' },
+    answer('readReverseSide:locked_doors', 'continue'),
+  ];
 
   it('keeps Locked Doors current and face down once its reverse side has resolved', () => {
     const { context, state } = game.start();
 
-    const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+    const after = stateAfter(context, state, ...advancedAndRead);
 
     expect(pendingIds(after)).toEqual([page]);
     expect(after.agenda.current).toBe(lockedDoors);
@@ -65,7 +70,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
   it('offers Done and Keep this card on the page', () => {
     const { context, state } = game.start();
 
-    const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+    const after = stateAfter(context, state, ...advancedAndRead);
 
     expect(after.pending[0]?.kind).toBe('reverseSide');
     expect(after.pending[0]?.options.map((option) => option.id)).toEqual(['done', 'keep']);
@@ -74,12 +79,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
   it('makes They Are Coming current once the players are done', () => {
     const { context, state } = game.start();
 
-    const after = stateAfter(
-      context,
-      state,
-      { type: 'Advance', deck: 'agenda' },
-      answer(page, 'done'),
-    );
+    const after = stateAfter(context, state, ...advancedAndRead, answer(page, 'done'));
 
     expect(after.pending).toEqual([]);
     expect(after.agenda.current).toBe(theyAreComing);
@@ -89,12 +89,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
   it('keeps Locked Doors current, face up, when the players keep the card', () => {
     const { context, state } = game.start();
 
-    const after = stateAfter(
-      context,
-      state,
-      { type: 'Advance', deck: 'agenda' },
-      answer(page, 'keep'),
-    );
+    const after = stateAfter(context, state, ...advancedAndRead, answer(page, 'keep'));
 
     expect(after.agenda.current).toBe(lockedDoors);
     expect(after.cards[lockedDoors]?.faceUp).toBe(true);
@@ -104,12 +99,13 @@ describe("an advancing agenda's reverse side, read by the players", () => {
   it('takes a by-hand step on the board while the page waits', () => {
     const { context, state } = game.start();
 
-    const after = stateAfter(
-      context,
-      state,
-      { type: 'Advance', deck: 'agenda' },
-      { type: 'MoveTokens', token: 'clue', amount: 2, from: 'pool', to: { card: hall } },
-    );
+    const after = stateAfter(context, state, ...advancedAndRead, {
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2,
+      from: 'pool',
+      to: { card: hall },
+    });
 
     expect(after.cards[hall]?.tokens.clue).toBe(2);
     expect(pendingIds(after)).toEqual([page]);
@@ -147,7 +143,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
   ])('$step while the page waits', ({ command, done, expected }) => {
     const { context, state } = game.start();
 
-    const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' }, command);
+    const after = stateAfter(context, state, ...advancedAndRead, command);
 
     expect(done(after)).toEqual(expected);
     expect(pendingIds(after)).toEqual([page]);
@@ -161,7 +157,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
     { step: 'advancing the act', command: { type: 'Advance', deck: 'act' } },
   ])('refuses $step while the page waits', ({ command }) => {
     const { context, state } = game.start();
-    const waiting = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+    const waiting = stateAfter(context, state, ...advancedAndRead);
 
     const rejection = rejectionFrom(context, waiting, command);
 
@@ -187,7 +183,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
     const revealed = stateAfter(
       context,
       state,
-      { type: 'Advance', deck: 'agenda' },
+      ...advancedAndRead,
       { type: 'RevealLocation', locationId: parlor },
       answer(page, 'done'),
     );
@@ -209,6 +205,105 @@ describe("an advancing agenda's reverse side, read by the players", () => {
 
     expect(after.pending).toEqual([]);
     expect(after.agenda.current).toBe(theyAreComing);
+  });
+});
+
+describe("an advancing agenda's reverse side, read before the game runs it", () => {
+  /**
+   * At a table that reads each back, Locked Doors' back asks the lead a question, They Are Coming
+   * waits behind it; Alder in the Hall.
+   */
+  const game = newGame()
+    .withReverseSidesRead()
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withInvestigator(alder, { locationId: hall })
+    .withAgenda(
+      lockedDoors,
+      blankAgenda('locked_doors', fixed(3), {
+        abilities: [
+          whenAdvanced(
+            leadDecides(decisionId('doorsQuestion'), 'doorsQuestion', [
+              { id: 'yes', label: 'yes', effects: [] },
+              { id: 'no', label: 'no', effects: [] },
+            ]),
+          ),
+        ],
+      }),
+    )
+    .withAgenda(theyAreComing, blankAgenda('they_are_coming', fixed(5)));
+
+  it("opens Locked Doors' back to read before its question, the card turned over", () => {
+    const { context, state } = game.start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(pendingIds(after)).toEqual(['readReverseSide:locked_doors']);
+    expect(after.pending[0]?.options.map((option) => option.id)).toEqual(['continue']);
+    expect(after.agenda.current).toBe(lockedDoors);
+    expect(after.cards[lockedDoors]?.faceUp).toBe(false);
+  });
+
+  it('asks the question of the back once the players continue, then shows its page', () => {
+    const { context, state } = game.start();
+    const read = stateAfter(
+      context,
+      state,
+      { type: 'Advance', deck: 'agenda' },
+      answer('readReverseSide:locked_doors', 'continue'),
+    );
+
+    const after = stateAfter(context, read, answer('doorsQuestion', 'yes'));
+
+    expect(pendingIds(read)).toEqual(['doorsQuestion']);
+    expect(pendingIds(after)).toEqual(['reverseSide:locked_doors']);
+    expect(after.agenda.current).toBe(lockedDoors);
+  });
+
+  it('refuses a by-hand step while the players read the back', () => {
+    const { context, state } = game.start();
+    const reading = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    const rejection = rejectionFrom(context, reading, {
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2,
+      from: 'pool',
+      to: { card: hall },
+    });
+
+    expect(rejection).toEqual({
+      code: 'decisionPending',
+      decisionId: 'readReverseSide:locked_doors',
+    });
+  });
+
+  it('opens only the page of a back the game runs nothing of', () => {
+    const { context, state } = newGame()
+      .withReverseSidesRead()
+      .withAgenda(lockedDoors, blankAgenda('locked_doors', fixed(3)))
+      .withAgenda(theyAreComing, blankAgenda('they_are_coming', fixed(5)))
+      .start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(pendingIds(after)).toEqual(['reverseSide:locked_doors']);
+  });
+
+  it('runs the back of the last agenda at once, as its abilities decide how the scenario ends', () => {
+    const { context, state } = newGame()
+      .withReverseSidesRead()
+      .withAgenda(
+        theyAreComing,
+        blankAgenda('they_are_coming', fixed(5), {
+          abilities: [whenAdvanced(endScenario(resolutionId('R1')))],
+        }),
+      )
+      .start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck: 'agenda' });
+
+    expect(after.pending).toEqual([]);
+    expect(after.meta.resolution).toBe('R1');
   });
 });
 
