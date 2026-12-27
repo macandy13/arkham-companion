@@ -348,7 +348,7 @@ describe('EnemyDetails', () => {
     // The card's art is decoration, so it has no role to find it by.
     const card = screen.getByRole('dialog', { hidden: true }).querySelector('[data-card="enemy"]');
     if (!card) throw new Error('the dialog draws no ghoul card');
-    const onCard = screen.queryByRole('img', { hidden: true, name: '1 resource' });
+    expect(screen.getByRole('img', { hidden: true, name: '1 resource' })).toBeDefined();
 
     fireEvent.click(card);
     fireEvent.click(card);
@@ -356,7 +356,6 @@ describe('EnemyDetails', () => {
     // A single tap in the bubble must not reach the card, whose tap opens the zoom after a pause.
     await new Promise((resolve) => setTimeout(resolve, DOUBLE_TAP_MS + 50));
 
-    expect(onCard).not.toBeNull();
     expect(table.board.tokensOn(ghoul).resource).toBe(2);
     expect(screen.queryByRole('link', { hidden: true, name: 'Open on ArkhamDB' })).toBeNull();
   });

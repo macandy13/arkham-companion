@@ -253,8 +253,6 @@ function SubjectCard({
 }) {
   const { t } = useTranslation();
   const label = t('cardZoom.open', { name: card.name });
-  // A double tap on a drawing opens the bubble of its tokens (an enemy's), so a tap opens the zoom
-  // only once no second tap came.
   const open = useDoubleTap<HTMLButtonElement>(ignoreDoubleTap, onOpen);
   if (drawn !== undefined)
     return (
