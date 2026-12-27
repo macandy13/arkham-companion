@@ -1264,6 +1264,7 @@ export const appTexts = {
         moveInto: 'Kann nicht betreten werden',
         investigate: 'Hier kann nicht ermittelt werden',
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
+        explore: 'Hier kann niemand erkunden',
         enemiesMoveInto: 'Gegner können sich nicht hineinbewegen',
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
         enemiesSpawn: 'Gegner können hier nicht erscheinen',

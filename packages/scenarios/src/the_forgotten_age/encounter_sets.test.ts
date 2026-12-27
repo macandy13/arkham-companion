@@ -3,6 +3,7 @@ import {
   byName,
   cardDbFrom,
   encounterDeck,
+  encounterDiscard,
   instanceId,
   investigatorId,
   newGame,
@@ -326,5 +327,44 @@ describe('The Forgotten Age shared treacheries', () => {
 
       expect(table.state.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
     });
+  });
+
+  describe('Overgrowth', () => {
+    const overgrowth = instanceId('overgrowth');
+    /** Alice, on her turn at the camp, drew Overgrowth and resolved it. */
+    const drawn = () => {
+      const table = PlayTable.start(
+        aliceAndBobAtCamp()
+          .withCard(overgrowth, cardOf(FORGOTTEN_AGE_CODES.overgrowth), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Overgrowth'));
+      return table;
+    };
+
+    it('attaches to the camp and forbids exploring there', () => {
+      const table = drawn();
+
+      expect(table.state.cards[overgrowth]?.zone).toEqual({ kind: 'attachedTo', hostId: camp });
+      expect(table.board.location(camp).forbidden).toEqual(['explore']);
+    });
+
+    it.each([
+      { skill: 'combat', passes: true, zone: encounterDiscard },
+      { skill: 'intellect', passes: true, zone: encounterDiscard },
+      { skill: 'combat', passes: false, zone: { kind: 'attachedTo', hostId: camp } },
+    ])(
+      'ends in $zone.kind when alice tests $skill on its action, passing: $passes',
+      ({ skill, passes, zone }) => {
+        const table = drawn();
+
+        table.useCardAction(alice, byName('Overgrowth'));
+        table.answerDecision(FORGOTTEN_AGE_DECISIONS.overgrowth, `skill.${skill}`);
+        table.resolveTest(passes ? 'pass' : 'fail');
+
+        expect(table.state.cards[overgrowth]?.zone).toEqual(zone);
+      },
+    );
   });
 });
