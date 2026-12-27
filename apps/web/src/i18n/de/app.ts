@@ -642,7 +642,6 @@ export const appTexts = {
     handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
     cardText: 'Handelt ihren Text am Tisch ab',
     cardTextNote: 'mit euren Karten und auf dem Spielplan',
-    restOfIt: 'erledigt, was die App oben nicht getan hat',
     doIt: 'Handelt sie am Tisch ab',
     setup: 'Spielaufbau',
     openingHand: 'Ziehe deine Starthand von {{count}} Karten',
@@ -1010,6 +1009,14 @@ export const appTexts = {
     },
     lower: 'Weniger {{what}}',
     raise: 'Mehr {{what}}',
+  },
+  advanceBeforeRoundEnds: {
+    kicker: '{{card}} · letzter Zug der Runde',
+    title: '{{card}} zuerst voranbringen?',
+    why_one:
+      'Die Gruppe hat den {{count}} Hinweis, den es braucht. Hinweise bringen einen Akt nur während eines Zuges voran, nach diesem Zug wartet der Akt also bis zur nächsten Runde.',
+    why_other:
+      'Die Gruppe hat die {{count}} Hinweise, die es braucht. Hinweise bringen einen Akt nur während eines Zuges voran, nach diesem Zug wartet der Akt also bis zur nächsten Runde.',
   },
   cluePayment: {
     title: 'Wer zahlt die Hinweise?',
@@ -1609,7 +1616,12 @@ export const appTexts = {
     reverseSideDone: 'Fertig',
     keepStageCard: 'Diese Karte behalten',
     doneByApp: 'Von der App erledigt',
+    doneByAppAdjust:
+      'Prüft die Karte: Was die App davon nicht erledigt hat, passt ihr von Hand an, dann Fertig.',
     doneByAppNone: 'Die App hat nichts von dieser Karte erledigt: Handelt alles am Tisch ab.',
+    reverseSideContinue: 'Weiter',
+    readReverseSideHint:
+      'Lest sie zuerst vor. Weiter lässt die App ihren Teil erledigen, dann erledigt ihr den Rest.',
     reverseSideHint:
       'Lest sie vor und erledigt auf dem Spielfeld, was die App euch überlässt: Senkt diese Seite, um es zu erreichen. Fertig deckt die nächste Karte auf.',
     cardText: 'Kartentext',

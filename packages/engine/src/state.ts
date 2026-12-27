@@ -437,7 +437,11 @@ export const CHAOS_TOKENS = [
   'blood',
 ] as const satisfies readonly ChaosToken[];
 
-/** The kinds of decision; the UI has one dialog per kind (M3.7). */
+/**
+ * The kinds of decision; the UI has one dialog per kind (M3.7). `readReverseSide` and
+ * `reverseSide` are the two pages of an advancing agenda's or act's back: read before the game
+ * runs it (`readReverseSideDecision`), then done by hand (`reverseSideDecision`).
+ */
 export type DecisionKind =
   | 'confirm'
   | 'chooseInvestigator'
@@ -446,6 +450,7 @@ export type DecisionKind =
   | 'chooseOption'
   | 'skillTestResult'
   | 'byHand'
+  | 'readReverseSide'
   | 'reverseSide';
 
 /**

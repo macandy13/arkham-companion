@@ -10,6 +10,7 @@ import {
   instanceId,
   investigatorId,
   mapId,
+  neighbours,
   newGame,
   placeLocation,
   PlayTable,
@@ -409,6 +410,48 @@ describe('Entryway', () => {
       zone: scenarioDeck(explorationDeck),
     });
     expect(table.board.investigator(alice).actions).toBe(2);
+  });
+});
+
+describe('Escape the Ruins', () => {
+  const chamberOfTime = instanceId('chamber_of_time');
+  const hall = instanceId('hall');
+  const entryway = instanceId('entryway');
+  /**
+   * Act 3 in play and the locations laid out in a line, the Chamber of Time left, a hall in the
+   * middle and the Entryway right, a card step of gap before it; the Chamber of Time and the
+   * Entryway print a connection to each other, the hall none.
+   */
+  const inALine = () =>
+    newGame()
+      .withAct(
+        instanceId('escape_the_ruins'),
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.escapeTheRuins),
+      )
+      .withLocation(
+        chamberOfTime,
+        blankLocation('chamber_of_time', { symbol: 'hourglass', connectsTo: ['circle'] }),
+        { revealed: true, at: { column: 0, row: 0 } },
+      )
+      .withLocation(hall, blankLocation('hall', { symbol: 'square' }), {
+        revealed: true,
+        at: { column: 3, row: 0 },
+      })
+      .withLocation(
+        entryway,
+        blankLocation('entryway', { symbol: 'circle', connectsTo: ['hourglass'] }),
+        { revealed: true, at: { column: 9, row: 0 } },
+      )
+      .start();
+
+  it.each([
+    { from: chamberOfTime, connected: [hall] },
+    { from: hall, connected: [chamberOfTime, entryway] },
+    { from: entryway, connected: [hall] },
+  ])('connects $from only to its neighbours in the line: $connected', ({ from, connected }) => {
+    const { context, state } = inALine();
+
+    expect([...neighbours(context, state, from)].sort()).toEqual([...connected].sort());
   });
 });
 

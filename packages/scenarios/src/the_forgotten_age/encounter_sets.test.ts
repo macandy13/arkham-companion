@@ -8,6 +8,7 @@ import {
   cardDbFrom,
   encounterDeck,
   encounterDiscard,
+  engagedWith,
   explore,
   explorationDeck,
   instanceId,
@@ -472,6 +473,47 @@ describe('The Forgotten Age shared treacheries', () => {
         effectiveValue(context, state, cultist, 'fight'),
         effectiveValue(context, state, cultist, 'evade'),
       ]).toEqual([4, 4]);
+    });
+  });
+
+  describe('Words of Power', () => {
+    const words = instanceId('words_of_power');
+    const cultist = instanceId('brotherhood_cultist');
+
+    it('goes to alice’s threat area and forbids her clues and damage while a Brotherhood Cultist with doom is engaged with her', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(words, cardOf(FORGOTTEN_AGE_CODES.wordsOfPower), encounterDeck)
+          .withCard(cultist, cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist), engagedWith(alice), {
+            tokens: { doom: 1 },
+          }),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Words of Power'));
+
+      expect(table.state.cards[words]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.board.investigator(alice).forbidden).toEqual({
+        clues: ['discover'],
+        enemies: ['damage'],
+      });
+    });
+
+    it('is discarded for 2 of alice’s actions', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(words, cardOf(FORGOTTEN_AGE_CODES.wordsOfPower), threatAreaOf(alice))
+          .withTurnOf(alice),
+      );
+
+      table.useCardAction(alice, byName('Words of Power'));
+
+      expect(table.state.cards[words]?.zone).toEqual(encounterDiscard);
+      expect(table.board.investigator(alice).actions).toBe(1);
     });
   });
 
