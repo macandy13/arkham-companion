@@ -240,7 +240,7 @@ describe('StepPages', () => {
       table.nextPhase();
       rerender(pagesFor(table, { reliance: 'auto' }));
 
-      expect(screen.getByRole('dialog', { name: 'At the table' })).toBeTruthy();
+      expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
     });
 
     it('goes with the next step played on the board, even one that tells nothing', () => {
@@ -373,7 +373,7 @@ describe('StepPages', () => {
 
       act(() => vi.advanceTimersByTime(30_000));
 
-      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+      expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
     });
 
     it('waits for Done when set never to close', () => {
@@ -416,20 +416,33 @@ describe('StepPages', () => {
       { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
     ];
 
-    it('shows one page each, in order, with a pip per page: a card for the cards drawn, last', () => {
+    it('shows the upkeep on one page, then the card drawn, with a pip each: a card for the card', () => {
       const table = upkeepWithCryptChill();
       const { rerender } = render(pagesFor(table));
 
       table.nextPhase();
       rerender(pagesFor(table, { drawn: cryptChillDrawn(table), skipped: rolandsUpkeep }));
 
-      const pips = screen.getByRole('list', { name: 'Page 1 of 3' });
+      const pips = screen.getByRole('list', { name: 'Page 1 of 2' });
       expect([...pips.children].map((pip) => pip.getAttribute('data-pip'))).toEqual([
-        'page',
         'page',
         'card',
       ]);
-      expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+      expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
+    });
+
+    it('tells what the upkeep did and the jobs it leaves on one page, under the round', () => {
+      const table = upkeepWithCryptChill();
+      const { rerender } = render(pagesFor(table));
+
+      table.nextPhase();
+      rerender(pagesFor(table, { skipped: rolandsUpkeep }));
+
+      const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
+      expect(upkeep.querySelector('hgroup > p')?.textContent).toBe('Round 1');
+      expect(doneRows()).toEqual(['Roland Banks gains 1 resource (upkeep phase)']);
+      expect(within(upkeep).getByRole('group', { name: 'Roland Banks' })).toBeTruthy();
+      expect(screen.queryByRole('list', { name: /^Page/ })).toBeNull();
     });
 
     it('turns to the next page with Continue, then closes on Done and clears each notice', () => {
@@ -446,9 +459,6 @@ describe('StepPages', () => {
       table.nextPhase();
       rerender(pagesFor(table, props()));
 
-      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-      const tasksPage = screen.getByRole('dialog', { name: 'At the table' });
-      expect(tasksPage.querySelector('hgroup > p')?.textContent).toBe('Upkeep phase');
       fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
       const drawnPage = screen.getByRole('dialog', { name: 'Crypt Chill' });
       expect(drawnPage.querySelector('hgroup > p')?.textContent).toMatch(
@@ -469,7 +479,6 @@ describe('StepPages', () => {
       const { rerender } = render(pagesFor(table, props));
       table.nextPhase();
       rerender(pagesFor(table, props));
-      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
       fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
 
       rerender(pagesFor(table, { ...props, picking: true }));
@@ -521,7 +530,7 @@ describe('StepPages', () => {
 
       render(pagesFor(table, { skipped: rolandsUpkeep }));
 
-      expect(screen.getByRole('dialog', { name: 'At the table' })).toBeTruthy();
+      expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
       expect(screen.queryByRole('list', { name: /^Page/ })).toBeNull();
     });
 

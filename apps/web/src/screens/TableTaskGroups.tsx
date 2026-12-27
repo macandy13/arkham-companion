@@ -30,7 +30,9 @@ interface TaskGroup {
  * The jobs of the "At the table" page (MF.4, a page of the step's dialog, `StepPages`): what the
  * players do with their own cards after a step, which the game can't do as it holds no player
  * cards. One block of jobs per investigator (`TaskRows`), the jobs for nobody in particular (an
- * effect skipped for a missing card) first. The upkeep's draw brings the upkeep's other steps done
+ * effect skipped for a missing card) first. Jobs that every investigator listed has alike (MO.3,
+ * the upkeep's for two or more) are listed once under "Each investigator", and each investigator's
+ * block keeps only what differs (a hand size of their own). The upkeep's draw brings the upkeep's other steps done
  * with player cards (Rules Reference 4.3 to 4.5): readying their exhausted cards before it and
  * discarding down to their hand size after it. The scenario start asks each investigator for their
  * opening hand of 5 and its one mulligan.
@@ -152,21 +154,58 @@ export function TableTaskGroups({
     }
   }
 
+  const { shared, own } = sharedTasks(groups);
   return (
     <>
-      {groups.map(({ key, investigator, name, tasks }) => (
-        <TaskRows
-          key={key}
-          {...(name === undefined
-            ? { label: t('tableTasks.byHand') }
-            : {
-                investigator: { name, ...(investigator?.image && { image: investigator.image }) },
-              })}
-          tasks={tasks}
-        />
-      ))}
+      {own
+        .filter(({ name }) => name === undefined)
+        .map(({ key, tasks }) => (
+          <TaskRows key={key} label={t('tableTasks.byHand')} tasks={tasks} />
+        ))}
+      {shared.length > 0 && <TaskRows legend={t('tableTasks.each')} tasks={shared} />}
+      {own.flatMap(({ key, investigator, name, tasks }) =>
+        name === undefined || tasks.length === 0
+          ? []
+          : [
+              <TaskRows
+                key={key}
+                investigator={{ name, ...(investigator?.image && { image: investigator.image }) }}
+                tasks={tasks}
+              />,
+            ],
+      )}
     </>
   );
+}
+
+/**
+ * The jobs every investigator's group has alike, written the same, and each group's jobs without
+ * them; none shared unless two or more investigators have jobs, as one investigator's are only
+ * their own.
+ */
+function sharedTasks(groups: readonly TaskGroup[]): {
+  shared: readonly TableTask[];
+  own: readonly TaskGroup[];
+} {
+  const investigators = groups.filter(({ name }) => name !== undefined);
+  const [first, ...others] = investigators;
+  if (first === undefined || others.length === 0) return { shared: [], own: groups };
+  const sameAs = (task: TableTask) => (other: TableTask) =>
+    typeof task.text === 'string' &&
+    task.kind === other.kind &&
+    task.text === other.text &&
+    task.from === other.from;
+  const shared = first.tasks.filter((task) =>
+    others.every((group) => group.tasks.some(sameAs(task))),
+  );
+  return {
+    shared,
+    own: groups.map((group) =>
+      group.name === undefined
+        ? group
+        : { ...group, tasks: group.tasks.filter((task) => !shared.some(sameAs(task))) },
+    ),
+  };
 }
 
 /**

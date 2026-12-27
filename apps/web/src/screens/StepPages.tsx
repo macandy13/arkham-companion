@@ -22,13 +22,19 @@ import './step_pages.css';
 type StepPage =
   | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
   | { readonly kind: 'drawn'; readonly drawn: DrawnCard }
-  | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] };
+  | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] }
+  | {
+      readonly kind: 'upkeep';
+      readonly changes?: AutomaticChanges;
+      readonly effects: readonly SkippedEffect[];
+    };
 
 /** How a page shows in the row of pips over the kicker: a card's outline for a card drawn, else a dot. */
 const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
   changes: 'page',
   drawn: 'card',
   tasks: 'page',
+  upkeep: 'page',
 };
 
 /**
@@ -111,11 +117,15 @@ export function StepPages({
     held,
     toldElsewhere,
   );
+  // The upkeep happens to every investigator at once, so what the app did and what the players
+  // do in it are one page (MO.3), not two.
+  const upkeep = skipped.length > 0 && skipped.every(({ kind }) => kind === 'upkeep');
   const pages: StepPage[] = [
-    ...(changes ? [{ kind: 'changes', changes } as const] : []),
+    ...(upkeep ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const] : []),
+    ...(changes && !upkeep ? [{ kind: 'changes', changes } as const] : []),
     // The drawn cards last: Put into play on one plays a step of its own, which replaces this
     // step's notices, so a page after it would be lost unread.
-    ...(skipped.length > 0 ? [{ kind: 'tasks', effects: skipped } as const] : []),
+    ...(skipped.length > 0 && !upkeep ? [{ kind: 'tasks', effects: skipped } as const] : []),
     ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
   ];
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
@@ -210,8 +220,18 @@ export function StepPages({
     );
   }
 
-  const kicker = page.kind === 'tasks' ? t(tableTasksKicker(page.effects)) : phaseOf(board, t);
-  const title = { changes: t('changes.label'), tasks: t('tableTasks.title') }[page.kind];
+  // The upkeep's title names the phase, so its kicker names only the round.
+  const kicker =
+    page.kind === 'tasks'
+      ? t(tableTasksKicker(page.effects))
+      : page.kind === 'upkeep'
+        ? t('header.round', { round: board.round })
+        : phaseOf(board, t);
+  const title = {
+    changes: t('changes.label'),
+    tasks: t('tableTasks.title'),
+    upkeep: t('tableTasks.upkeep'),
+  }[page.kind];
   return (
     <ModalDialog
       // A new dialog for each step told, so it opens afresh on the first page.
@@ -241,23 +261,35 @@ function PageBody({
   board: BoardView;
 }): ReactNode {
   const { t } = useTranslation();
+  const doneByTheApp = (changes: AutomaticChanges) => (
+    <TaskRows
+      label={t('stepPages.doneByTheApp')}
+      tasks={changes.lines.map((line) => ({
+        kind: 'effect',
+        text: <LineText line={line} />,
+        done: true,
+      }))}
+    />
+  );
+  const correct = <p data-part="correct">{t('changes.correct')}</p>;
   switch (page.kind) {
     case 'changes':
       return (
         <>
-          <TaskRows
-            label={t('stepPages.doneByTheApp')}
-            tasks={page.changes.lines.map((line) => ({
-              kind: 'effect',
-              text: <LineText line={line} />,
-              done: true,
-            }))}
-          />
-          <p data-part="correct">{t('changes.correct')}</p>
+          {doneByTheApp(page.changes)}
+          {correct}
         </>
       );
     case 'tasks':
       return <TableTaskGroups board={board} effects={page.effects} />;
+    case 'upkeep':
+      return (
+        <>
+          {page.changes && doneByTheApp(page.changes)}
+          <TableTaskGroups board={board} effects={page.effects} />
+          {page.changes && correct}
+        </>
+      );
   }
 }
 
