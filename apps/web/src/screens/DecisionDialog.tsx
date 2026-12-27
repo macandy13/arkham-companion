@@ -98,7 +98,7 @@ export function DecisionDialog({
       lowered={lowered || picking}
       onLower={lower}
     >
-      {!reverseSide && board.resolving !== undefined && <BeforeTheDraw />}
+      {!reverseSide && <BeforeTheDraw />}
       <DecisionPage board={board} decision={decision} {...(onPicking ? { onPicking } : {})} />
     </CardDialog>
   );

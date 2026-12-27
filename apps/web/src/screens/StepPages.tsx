@@ -284,16 +284,22 @@ function PageBody({
       );
     case 'tasks':
       return <TableTaskGroups board={board} effects={page.effects} />;
-    case 'upkeep':
+    case 'upkeep': {
+      // Each investigator draws, then gains the resource (Rules Reference 4.4), which can matter
+      // for timing, so the resources follow the draw; what came before it (readying, 4.3) leads.
+      const lines = page.changes?.lines ?? [];
+      const step = page.changes?.step ?? '';
+      const before = { step, lines: lines.filter((line) => line.step !== 'drawAndGain') };
+      const after = { step, lines: lines.filter((line) => line.step === 'drawAndGain') };
       return (
         <>
-          {/* Each investigator draws, then gains the resource (Rules Reference 4.4), which can
-              matter for timing, so the app's resources follow the draw. */}
+          {before.lines.length > 0 && doneByTheApp(before)}
           <TableTaskGroups board={board} effects={page.effects} />
-          {page.changes && doneByTheApp(page.changes, t('stepPages.afterTheDraw'))}
+          {after.lines.length > 0 && doneByTheApp(after, t('stepPages.afterTheDraw'))}
           {page.changes && correct}
         </>
       );
+    }
   }
 }
 

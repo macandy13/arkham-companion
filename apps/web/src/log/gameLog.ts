@@ -14,6 +14,7 @@ import type {
   LoggedEvent,
   EventType,
   Phase,
+  PhaseStepId,
   PlayerCardCommand,
   Reliance,
   SealHolder,
@@ -50,6 +51,12 @@ export interface LogLine {
    * Remains") or the step of the round ("mythos phase"). Absent for what the players did.
    */
   readonly cause?: string;
+  /**
+   * The step of the round that did it by itself (`ChangeCause` of kind `rule`), so the step's
+   * dialog can tell a step's changes where the rules put them (the upkeep's resources after its
+   * draw, MO.3c).
+   */
+  readonly step?: PhaseStepId;
 }
 
 /**
@@ -178,6 +185,7 @@ function eventLines(
         ...(actor === undefined ? {} : { actor }),
         text,
         ...(why === undefined ? {} : { cause: why }),
+        ...(cause?.kind === 'rule' && { step: cause.step }),
       },
     ];
   });
