@@ -499,7 +499,7 @@
       calc(var(--investigator-printed-value-cover-y) * var(--scan-unit)) at
       calc(var(--investigator-printed-value-x) * var(--scan-unit))
       calc(var(--investigator-printed-value-y) * var(--scan-unit)),
-    var(--color-scan-plate) 85%,
+    var(--color-scan-plate) var(--investigator-printed-value-cover-solid),
     transparent
   );
 }
