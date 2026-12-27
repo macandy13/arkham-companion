@@ -7,9 +7,7 @@ import {
 } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
 import type { SkippedEffect } from '../state/gameSession';
-import { ModalDialog } from './ModalDialog';
 import { TaskRows, type TableTask } from './TaskRows';
-import './table_tasks.css';
 
 /**
  * The cards each investigator draws as their opening hand (Rules Reference, Setup step 7). The
@@ -29,25 +27,21 @@ interface TaskGroup {
 }
 
 /**
- * The "At the table" dialog (MF.4): what the players do with their own cards after a step, which
- * the game can't do as it holds no player cards. A page of the guide titled "At the table" under a
- * kicker naming why (the setup, the upkeep phase, or "Do this by hand" for a card's effect), one
- * block of jobs per investigator (`TaskRows`), and one brass Done, which closes it whatever is
- * ticked. The upkeep's draw brings the upkeep's other steps done with player cards (Rules
- * Reference 4.3 to 4.5): readying their exhausted cards before it and discarding down to their
- * hand size after it.
- * The scenario start asks each investigator for their opening hand of 5 and its one mulligan.
+ * The jobs of the "At the table" page (MF.4, a page of the step's dialog, `StepPages`): what the
+ * players do with their own cards after a step, which the game can't do as it holds no player
+ * cards. One block of jobs per investigator (`TaskRows`), the jobs for nobody in particular (an
+ * effect skipped for a missing card) first. The upkeep's draw brings the upkeep's other steps done
+ * with player cards (Rules Reference 4.3 to 4.5): readying their exhausted cards before it and
+ * discarding down to their hand size after it. The scenario start asks each investigator for their
+ * opening hand of 5 and its one mulligan.
  */
-export function TableTasksDialog({
+export function TableTaskGroups({
   board,
   effects,
-  onDone,
 }: {
   board: BoardView;
   /** What the last step left to the players (`OpenGame.notices`' `skippedEffects`). */
   effects: readonly SkippedEffect[];
-  /** Done or Escape: clears the notice, so the dialog closes. */
-  onDone: () => void;
 }) {
   const { t } = useTranslation();
 
@@ -158,43 +152,28 @@ export function TableTasksDialog({
     }
   }
 
-  const kicker = kickerOf(effects);
   return (
-    <ModalDialog aria-labelledby="table-tasks-title" data-dialog="table-tasks" onCancel={onDone}>
-      <hgroup>
-        <p>{t(kicker)}</p>
-        <h2 id="table-tasks-title">{t('tableTasks.title')}</h2>
-      </hgroup>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          onDone();
-        }}
-      >
-        {groups.map(({ key, investigator, name, tasks }) => (
-          <TaskRows
-            key={key}
-            {...(name === undefined
-              ? { label: t('tableTasks.byHand') }
-              : {
-                  investigator: { name, ...(investigator?.image && { image: investigator.image }) },
-                })}
-            tasks={tasks}
-          />
-        ))}
-        <footer>
-          <button type="submit">{t('tableTasks.done')}</button>
-        </footer>
-      </form>
-    </ModalDialog>
+    <>
+      {groups.map(({ key, investigator, name, tasks }) => (
+        <TaskRows
+          key={key}
+          {...(name === undefined
+            ? { label: t('tableTasks.byHand') }
+            : {
+                investigator: { name, ...(investigator?.image && { image: investigator.image }) },
+              })}
+          tasks={tasks}
+        />
+      ))}
+    </>
   );
 }
 
 /**
- * Why the dialog opens, as its kicker: the setup when a game starts, the upkeep phase, or else a
+ * Why the page opens, as its kicker: the setup when a game starts, the upkeep phase, or else a
  * card's effect to do by hand.
  */
-function kickerOf(effects: readonly SkippedEffect[]): string {
+export function tableTasksKicker(effects: readonly SkippedEffect[]): string {
   if (effects.some(({ kind }) => kind === 'openingHand')) return 'tableTasks.setup';
   if (effects.some(({ kind }) => kind === 'upkeep')) return 'tableTasks.upkeep';
   return 'tableTasks.byHand';

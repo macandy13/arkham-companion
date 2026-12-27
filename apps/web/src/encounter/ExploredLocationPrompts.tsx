@@ -5,8 +5,8 @@ import { Notice } from '../screens/Notice';
 /**
  * One notice per location an Explore found (`EncounterPilesView.explored`), with Put into play,
  * which hands the location to the map pick (`onPutIntoPlay`). Such a location waits set aside, out
- * of sight, until the players place it, so the notice stays as long as that and has no OK: one OK
- * on the step slip used to leave the found location lost among the set-aside cards.
+ * of sight, until the players place it, so the notice stays as long as that and has no OK: one
+ * Done on the step's pages would leave the found location lost among the set-aside cards.
  */
 export function ExploredLocationPrompts({
   board,

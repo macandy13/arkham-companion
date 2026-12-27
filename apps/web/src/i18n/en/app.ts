@@ -542,7 +542,12 @@ export const appTexts = {
   changes: {
     label: 'What the game did',
     correct: 'Not right? Undo, or adjust it by hand.',
-    closesItself: 'Close by itself',
+  },
+  stepPages: {
+    position: 'Page {{page}} of {{of}}',
+    continue: 'Continue',
+    done: 'Done',
+    doneByTheApp: 'Done by the app',
   },
   skipped: {
     effect:
