@@ -182,6 +182,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04077',
@@ -192,6 +193,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.enemy({
     code: codes.pitViper,
@@ -229,6 +231,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 3 }],
     revelationWounds: [{ damage: 1, horror: 0, direct: true }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.lostInTheWilds,
@@ -240,6 +243,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
     revelationWounds: [{ damage: 0, horror: 1 }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.lowOnSupplies,
@@ -305,6 +309,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.enemy({
     code: '04086',
@@ -333,6 +338,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04101',
@@ -345,6 +351,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.finalMistake,
@@ -356,6 +363,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'agility', difficulty: 2 }],
     revelationWounds: [{ damage: 2, horror: 0 }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.entombed,
@@ -367,6 +375,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04090',
@@ -378,6 +387,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
     revelationWounds: [{ damage: 0, horror: 1 }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04091',
@@ -389,6 +399,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.illOmen,
@@ -401,6 +412,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.ancestralFear,
@@ -431,9 +443,10 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hazard'],
     quantity: 3,
     byHand: true,
-    usualPlaces: { threatArea: false, location: false },
+    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.enemy({
     code: '04098',
@@ -458,6 +471,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.serpentsCall,
@@ -510,6 +524,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
       { damage: 0, horror: 1 },
       { damage: 0, horror: 2 },
     ],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04097',
@@ -521,6 +536,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   // A weakness the scenarios put into a threat area from set aside, never drawn as an encounter
   // card: "You are poisoned" has no effect of its own, and other cards read it.

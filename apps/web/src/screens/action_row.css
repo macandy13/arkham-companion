@@ -203,6 +203,22 @@
       > footer:has(> section > h3),
     [data-bubble='tray'] > div
   )
+  button[data-icon='doom']::before {
+  mask-image: url('../tokens/glyphs/doom.svg');
+}
+
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
   button[data-icon='engage']::before {
   mask-image: url('../enemies/icons/engage.svg');
 }

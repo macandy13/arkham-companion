@@ -352,23 +352,6 @@
   font-weight: bold;
   text-transform: uppercase;
 }
-
-/* The places a drawn card can be put (CardMoves): a wrapping row of buttons under its line. */
-#board dialog[data-dialog='step'] menu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: var(--space-1) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The button that shows the rarer places in the row (CardMoves), set apart as a hint. */
-#board #notices menu button[data-more] {
-  color: var(--color-text-muted);
-  font-style: italic;
-}
-
 /*
  * The Draw tab's face-down pile ends the row (DrawTab, MF.21b): the deck's card back with the cards
  * left on its token (placed by the header's deck rules), glowing like the investigator whose turn

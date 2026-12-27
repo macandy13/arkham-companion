@@ -211,6 +211,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
 ];
 

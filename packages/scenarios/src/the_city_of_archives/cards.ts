@@ -355,6 +355,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04261',
@@ -365,6 +366,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [{ damage: 0, horror: 1 }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04262',
@@ -375,6 +377,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 5 }],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04263',
@@ -385,6 +388,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 0 }],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04264',
@@ -395,6 +399,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
 ];
 

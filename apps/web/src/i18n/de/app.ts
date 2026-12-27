@@ -394,14 +394,11 @@ export const appTexts = {
     exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
-    drawnLabel: 'Gezogene Begegnungskarten',
     move: {
-      label: '{{card}} platzieren',
       spawn: 'Erscheinen lassen',
       putIntoPlay: 'Ins Spiel bringen',
     },
     went: '{{card}}: {{place}}',
-    wentFor: '{{card}} für {{name}}: {{place}}',
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
@@ -558,6 +555,7 @@ export const appTexts = {
   },
   stepPages: {
     position: 'Seite {{page}} von {{of}}',
+    drawnFor: '{{phase}} · gezogen für {{name}}',
     continue: 'Weiter',
     done: 'Fertig',
     doneByTheApp: 'Von der App erledigt',
@@ -1095,6 +1093,9 @@ export const appTexts = {
     discardCaption: 'Ablegen',
     threatAreaCaption: 'Bedrohung',
     locationCaption: 'Anlegen',
+    nextToAgendaCaption: 'Zur Agenda',
+    victoryDisplayCaption: 'Siegpunkte',
+    setAsideCaption: 'Beiseite',
     ways: '{{card}} legen nach …',
     discard: '{{card}} ablegen',
     deck: {
@@ -1522,6 +1523,8 @@ export const appTexts = {
     woundsBoth: '{{damage}} und {{horror}}',
     woundsBothCaption: '{{damage}} + {{horror}}',
     woundsName: '{{investigator}} nimmt {{wounds}}',
+    doomCaption: '{{count}} Verderben',
+    doomName: '{{count}} Verderben auf {{target}} legen',
     byHandHint: 'Die App führt diese Karte nicht aus.',
     agendaReverseSide: 'Die Agenda {{card}} rückt vor',
     actReverseSide: 'Der Akt {{card}} rückt vor',
@@ -1606,6 +1609,10 @@ export const appTexts = {
     begin: 'Zwischenspiel {{name}} lesen',
   },
   resolution: {
+    inLog: {
+      text: 'Die Auflösung dieses Szenarios steht schon im Kampagnenlogbuch, geschrieben, bevor das Spiel weiterging. Mach im Logbuch weiter.',
+      open: 'Kampagnenlogbuch öffnen',
+    },
     written: {
       label: 'Ins Logbuch geschrieben',
       text: {

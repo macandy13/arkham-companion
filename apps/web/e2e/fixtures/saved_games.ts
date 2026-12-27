@@ -404,6 +404,54 @@ export function gatheringStartedForTwoExport(title: string): Buffer {
 }
 
 /**
+ * An export file of a two-player game of The Gathering titled `title` in the upkeep of round 1,
+ * Roland Banks and Daisy Walker having ended their turns, with a Ghoul Minion and then the Ravenous
+ * Ghoul moved by hand to the top of the encounter deck: the next phase, the mythos, draws the Ghoul
+ * Minion for Roland Banks and the Ravenous Ghoul for Daisy Walker, and both spawn engaged with
+ * them without a question.
+ */
+export function twoGhoulsOnTopExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(theGatheringCards, [
+        investigatorCardStats(roland),
+        investigatorCardStats(daisy),
+      ]),
+      scenario: theGathering,
+    },
+    {
+      investigators: [
+        { id: rolandId, code: roland.code },
+        { id: daisyId, code: daisy.code },
+      ],
+      seed: 3,
+    },
+  );
+  table.nextPhase();
+  for (const investigator of [rolandId, daisyId]) {
+    table.startTurn(investigator);
+    table.endTurn(investigator);
+  }
+  table.nextPhase();
+  table.nextPhase();
+  const ravenousGhoul = cardCode('01161');
+  const moveToTop = (code: CardCode) =>
+    table.play({
+      type: 'ManualAdjust',
+      adjustment: {
+        kind: 'moveCard',
+        cardId: cardIn(table, code),
+        to: { kind: 'encounterDeck' },
+        index: 0,
+      },
+    });
+  // The Ravenous Ghoul goes first, so the Ghoul Minion moved after it lies on top.
+  moveToTop(ravenousGhoul);
+  moveToTop(GATHERING_CODES.ghoulMinion);
+  return exportOf(title, table, 'two_ghouls_on_top');
+}
+
+/**
  * An export file of a solo game of The Gathering titled `title` in which the house map is in
  * play while Roland Banks is still in the Study, so two maps are visible at once. No scenario reaches
  * this yet (act 1 removes the Study as it opens the house), so the house is added directly; it

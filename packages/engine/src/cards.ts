@@ -387,6 +387,21 @@ export interface CardStats {
    * none; absent, as on a card nobody read yet, the page offers 1 damage and 1 horror.
    */
   revelationWounds?: readonly RevelationWounds[];
+  /**
+   * The doom the revelation of a drawn treachery the game runs no rules of (`byHand`) places on
+   * the current agenda or the drawer's location, read from its printed text when it is entered
+   * (carddata's `revelationDoom`, held to ArkhamDB by the scenarios' check): its by-hand page
+   * offers each as one tap. Empty for a card that places none there; absent, as on a card nobody
+   * read yet, the page offers none.
+   */
+  revelationDoom?: readonly RevelationDoom[];
+}
+
+/** Doom a revelation places ("place 1 doom on the current agenda", `CardStats.revelationDoom`). */
+export interface RevelationDoom {
+  doom: number;
+  /** The first agenda deck's current agenda, or the drawer's location ("your location"). */
+  on: 'agenda' | 'location';
 }
 
 /**
@@ -421,6 +436,16 @@ export interface UsualPlaces {
   threatArea?: boolean;
   /** Attached to a location, which the players then tap on the map ("Attach to your location"). */
   location?: boolean;
+  /**
+   * The rarer places below are offered only where the text puts the card there, so an unread
+   * card's page doesn't fill with them: Move to… still has each.
+   * Into play next to the agenda deck ("Put X into play next to the agenda deck").
+   */
+  nextToAgenda?: true;
+  /** Into the victory display ("Add X to the victory display"). */
+  victoryDisplay?: true;
+  /** Set aside, out of play ("Set X aside"). */
+  setAside?: true;
 }
 
 /**

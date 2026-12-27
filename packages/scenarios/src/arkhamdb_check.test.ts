@@ -5,6 +5,7 @@ import type { CardDef } from '@arkham/carddata';
 import { CACHE_DIR } from '@arkham/carddata/src/fetch';
 import type {
   CardStats,
+  RevelationDoom,
   RevelationTest,
   RevelationWounds,
   ScaledValue,
@@ -144,6 +145,8 @@ interface PrintedStats {
   revelationTests?: readonly RevelationTest[];
   /** The damage and horror its revelation deals (`CardStats.revelationWounds`), entered and read alike (`revelationWounds`). */
   revelationWounds?: readonly RevelationWounds[];
+  /** The doom its revelation places (`CardStats.revelationDoom`), entered and read alike (`revelationDoom`). */
+  revelationDoom?: readonly RevelationDoom[];
   /** The pictures' paths on arkhamdb.com, which the app fetches at runtime (`CardStats.imageSrc`). */
   imageSrc?: string;
   backImageSrc?: string;
@@ -226,6 +229,7 @@ function enteredStats(stats: CardStats): PrintedStats {
     usualPlaces: stats.usualPlaces,
     revelationTests: stats.revelationTests,
     revelationWounds: stats.revelationWounds,
+    revelationDoom: stats.revelationDoom,
     imageSrc: stats.imageSrc,
     backImageSrc: stats.backImageSrc,
   };
@@ -276,6 +280,7 @@ function arkhamDbStats(def: CardDef, byHand: boolean): PrintedStats {
     usualPlaces: byHand && def.typeCode === 'treachery' ? def.usualPlaces : undefined,
     revelationTests: byHand && def.typeCode === 'treachery' ? def.revelationTests : undefined,
     revelationWounds: byHand && def.typeCode === 'treachery' ? def.revelationWounds : undefined,
+    revelationDoom: byHand && def.typeCode === 'treachery' ? def.revelationDoom : undefined,
     imageSrc: def.imageSrc,
     backImageSrc: def.backImageSrc,
   };

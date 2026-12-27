@@ -45,9 +45,10 @@ const returnToTheDepthsOfYothOwnCardDefs: readonly CardStats[] = [
     quantity: 1,
     keywords: [{ name: 'peril' }],
     byHand: true,
-    usualPlaces: { threatArea: false, location: false },
+    usualPlaces: { threatArea: false, location: false, setAside: true },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
 ];
 

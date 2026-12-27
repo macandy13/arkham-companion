@@ -64,6 +64,7 @@ export function CardDialog({
   justDrawn = false,
   waiting = [],
   actor,
+  above,
   kicker,
   title,
   subtitle,
@@ -96,6 +97,8 @@ export function CardDialog({
   /** The cards behind `card`, next first (`DecisionView.waiting`). */
   waiting?: readonly CardFaceView[];
   actor?: InvestigatorView;
+  /** A part of the page over its kicker: where the page stands among the step's pages (`StepPages`). */
+  above?: ReactNode;
   kicker?: ReactNode;
   title: ReactNode;
   /** A line under the title that belongs to it, as a card's subtitle does (an investigator's). */
@@ -191,6 +194,7 @@ export function CardDialog({
             onClick={onClose}
           />
         )}
+        {above}
         <hgroup>
           {kicker !== undefined && (
             <p>

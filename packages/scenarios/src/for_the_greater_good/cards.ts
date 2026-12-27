@@ -145,6 +145,7 @@ const schemes = {
   // Only Beneath the Lodge's revelation deals the drawer damage or horror; Mark of the Order's
   // hits whoever holds each key.
   revelationWounds: [],
+  revelationDoom: [],
 } as const;
 const silverTwilight = ['Humanoid', 'Cultist', 'Silver Twilight'];
 
@@ -536,6 +537,7 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
     name: 'Beneath the Lodge',
     revelationTests: [{ skill: 'intellect', difficulty: 3 }],
     revelationWounds: [{ damage: 0, horror: 1 }],
+    revelationDoom: [],
   }),
   build.treachery({
     ...schemes,
@@ -543,6 +545,7 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
     name: 'Mark of the Order',
     keywords: [{ name: 'surge' }],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   {
     code: codes.augustLindquist,
