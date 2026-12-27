@@ -218,6 +218,7 @@ describe('an enemy whose engaged investigator cannot discover or spend clues (Th
       cannot: 'spend',
       what: 'clues',
       investigatorId: alice,
+      cardId: hunter,
     });
   });
   it('lets bob pay both clues of a group cost when nobody names the payers', () => {

@@ -5,7 +5,7 @@ import type { ClueSpend } from './commands';
 import type { CluesDiscovered, DefeatCause, TokensChanged } from './events';
 import type { InstanceId, InvestigatorId } from './ids';
 import { CommandRejected, requirePositiveAmount } from './rejection';
-import { isRestrictedFor } from './restrictions';
+import { isRestrictedFor, requireNotRestrictedFor } from './restrictions';
 import { heldTokens } from './tokens';
 import type { GameState, Investigator, SkillName, SkillValues, TokenKind } from './state';
 
@@ -181,13 +181,7 @@ export function groupCluePayments(
         investigatorId: investigator.id,
       });
     payers.add(investigator.id);
-    if (isRestrictedFor(ctx, state, investigator.id, 'spend', 'clues'))
-      throw new CommandRejected({
-        code: 'restrictedFor',
-        cannot: 'spend',
-        what: 'clues',
-        investigatorId: investigator.id,
-      });
+    requireNotRestrictedFor(ctx, state, investigator.id, 'spend', 'clues');
     return paidTokens(investigator, 'clue', payment.amount);
   });
   const spent = sum(spend.map((payment) => payment.amount));
