@@ -56,6 +56,11 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      intoTheRuins: {
+        prompt: '{{card}}: Prüft eure Vorräte',
+        chalk: 'Ein Ermittler hat Kreide: Entfernt diesen Akt aus dem Spiel',
+        none: 'Niemand hat Kreide: Legt diesen Akt in die Siegpunktanzeige (Rache 1)',
+      },
       entryway: {
         prompt: '{{card}}: Prüfe deine Vorräte',
         torches:
