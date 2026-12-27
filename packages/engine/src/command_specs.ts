@@ -393,9 +393,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (ctx, state, command) => handleResolveRevelation(ctx, state, command),
   },
   ResolveRevelationOf: { handle: handleResolveRevelationOf },
-  // An enemy handed over only counts as drawn by someone else: it neither left play nor entered
-  // it again, so its spawn's moves open no windows (Acolyte's doom, Underground Ruins').
-  ChangeDrawer: { handle: handleChangeDrawer, allowedWhilePending: true, firesNoTriggers: true },
+  ChangeDrawer: { handle: handleChangeDrawer, allowedWhilePending: true },
   ShuffleEncounterDiscard: {
     handle: (ctx, state, cmd) => handleShuffleEncounterDiscard(ctx, state, cmd),
   },

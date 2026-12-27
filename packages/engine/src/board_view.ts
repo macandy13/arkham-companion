@@ -124,7 +124,7 @@ import {
 } from './scenario';
 import { NAMED_AMOUNTS, TOKEN_KINDS, type ScenarioTokenKind } from './state';
 import { clueSpendersAt, defaultCluePayments, requireInvestigator } from './investigators';
-import { drawerChoices, enemyDrawerChoices } from './handle_encounter';
+import { drawerChoices } from './handle_encounter';
 import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
@@ -1663,14 +1663,6 @@ export class BoardView {
     return this.state.investigators
       .filter((inv) => inv.status === 'active' && inv.locationId !== undefined)
       .map((inv) => investigatorView(this.ctx, this.state, inv));
-  }
-
-  /**
-   * Who may take over the enemy `enemy` that `drawer` just drew, "considered to have drawn that
-   * encounter card, instead" (`enemyDrawerChoices`, `ChangeDrawer`): it spawns again for them.
-   */
-  enemyDrawerChoices(enemy: InstanceId, drawer: InvestigatorId): readonly InvestigatorId[] {
-    return enemyDrawerChoices(this.ctx, this.state, enemy, drawer);
   }
 
   /** The investigators at `location`, in seat order, as its `LocationView.investigators` lists them. */

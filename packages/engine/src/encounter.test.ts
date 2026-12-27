@@ -43,9 +43,6 @@ import {
   threatAreaOf,
   trait,
   whenRevealed,
-  whenEntersPlay,
-  placeDoomOnSelf,
-  afterAnEnemyHereLeavesPlay,
   you,
   type Command,
   type Event,
@@ -1931,11 +1928,13 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
     );
   });
 
-  describe('a drawn enemy, which spawns at once', () => {
+  describe('a drawn enemy, which waits on its page before it spawns', () => {
     const attic = instanceId('attic');
-    /** Alice in the hall drew the foe; bob is in the attic. */
+    const spawnFoe = answer('drawnEnemy:foe_card', 'spawn');
+    /** Alice in the hall drew the foe, at a table that sees drawn enemies first; bob is in the attic. */
     const foeDrawnByAlice = (foe: typeof foeCard) => {
       const { context, state } = aliceInHall
+        .withDrawnEnemiesShown()
         .withLocation(attic, blankLocation('attic'))
         .withInvestigator(bob, { locationId: attic })
         .withCard(instanceId('foe_card'), foe, encounterDeck)
@@ -1945,52 +1944,57 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
     };
     const perilFoe = blankEnemy('peril_foe', { keywords: [{ name: 'peril' }] });
 
+    it('keeps the foe alice drew resolving on her page, and spawns it engaged with her on its answer', () => {
+      const { context, drawn } = foeDrawnByAlice(foeCard);
+
+      const after = stateAfter(context, drawn, spawnFoe);
+
+      expect(drawn.cards[instanceId('foe_card')]?.zone).toEqual({ kind: 'resolving' });
+      expect(drawn.pending).toEqual([
+        expect.objectContaining({
+          id: 'drawnEnemy:foe_card',
+          decider: { kind: 'investigator', investigatorId: alice },
+        }),
+      ]);
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+    });
+
     it('spawns the foe alice drew engaged with bob in the attic once he takes it over', () => {
       const { context, drawn } = foeDrawnByAlice(foeCard);
 
-      const after = stateAfter(context, drawn, bobTakesOver('foe_card'));
+      const after = stateAfter(context, drawn, bobTakesOver('foe_card'), spawnFoe);
 
-      expect(drawn.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
       expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(bob));
     });
 
-    it('leaves the doom of a foe that places doom as it enters play at 1, and none on the hall', () => {
-      const doomFoe = blankEnemy('doom_foe', { abilities: [whenEntersPlay(placeDoomOnSelf(1))] });
-      const hallCountingLeavers = blankLocation('hall', {
-        abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],
-      });
-      const { context, state } = newGame()
-        .withLocation(hall, hallCountingLeavers)
-        .withLocation(attic, blankLocation('attic'))
-        .withInvestigator(alice, { locationId: hall })
-        .withInvestigator(bob, { locationId: attic })
-        .withCard(instanceId('foe_card'), doomFoe, encounterDeck)
+    it('spawns a foe with a spawn instruction where it says, whoever takes it over', () => {
+      const hallFoe = blankEnemy('hall_foe', { keywords: [{ name: 'spawn', detail: 'hall' }] });
+      const { context, drawn } = foeDrawnByAlice(hallFoe);
+
+      const after = stateAfter(context, drawn, bobTakesOver('foe_card'), spawnFoe);
+
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+    });
+
+    it('spawns the foe at once at a table that does not see drawn enemies first', () => {
+      const { context, state } = aliceInHall
+        .withCard(instanceId('foe_card'), foeCard, encounterDeck)
         .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
         .start();
 
-      const after = stateAfter(context, state, draw, bobTakesOver('foe_card'));
+      const drawn = stateAfter(context, state, draw);
 
-      expect(after.cards[instanceId('foe_card')]).toMatchObject({
-        zone: engagedWith(bob),
-        tokens: { doom: 1 },
-      });
-      expect(after.cards[hall]?.tokens.doom ?? 0).toBe(0);
+      expect(drawn.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+      expect(drawn.pending).toEqual([]);
     });
 
     it.each([
       { drawn: 'the foe', foe: foeCard, choices: [bob] },
-      { drawn: 'a foe with peril', foe: perilFoe, choices: [] },
-      {
-        drawn: 'a foe with a spawn instruction',
-        foe: blankEnemy('hall_foe', { keywords: [{ name: 'spawn', detail: 'hall' }] }),
-        choices: [],
-      },
+      { drawn: 'a foe with peril', foe: perilFoe, choices: undefined },
     ])('offers $choices to take over $drawn from alice', ({ foe, choices }) => {
       const { context, drawn } = foeDrawnByAlice(foe);
 
-      expect(boardView(context, drawn).enemyDrawerChoices(instanceId('foe_card'), alice)).toEqual(
-        choices,
-      );
+      expect(boardView(context, drawn).decisions[0]?.drawerChoices).toEqual(choices);
     });
 
     it.each([
@@ -2001,13 +2005,7 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
         rejection: { code: 'perilDraw', cardId: 'foe_card' },
       },
       {
-        refusal: 'a foe whose spawn instruction placed it in the hall',
-        foe: blankEnemy('hall_foe', { keywords: [{ name: 'spawn', detail: 'hall' }] }),
-        to: bob,
-        rejection: { code: 'spawnsByInstruction', cardId: 'foe_card' },
-      },
-      {
-        refusal: 'alice, whom the foe is engaged with',
+        refusal: 'alice, who drew the foe',
         foe: foeCard,
         to: alice,
         rejection: { code: 'alreadyDrawer', cardId: 'foe_card', investigatorId: alice },

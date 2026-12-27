@@ -61,7 +61,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
       <footer>
         {card && (
           <ActionGroup title={t('cardActions.adjust')}>
-            <HandOverAction board={board} card={card} choices={decision.drawerChoices ?? []} />
+            <HandOverAction board={board} decision={decision} />
             {drawer && <UsualTests board={board} card={card} drawer={drawer} />}
             {drawer && <UsualWounds board={board} card={card} drawer={drawer} />}
             <UsualDoom board={board} card={card} drawer={drawer} />

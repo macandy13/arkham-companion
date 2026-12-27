@@ -142,6 +142,8 @@ export interface ScenarioStarted {
   campaign?: CampaignLog;
   /** Sets `GameMeta.readsReverseSides`. */
   readsReverseSides?: true;
+  /** Sets `GameMeta.asksDrawnEnemies`. */
+  asksDrawnEnemies?: true;
 }
 
 /** A zone (usually the encounter deck) was shuffled using the state's RNG. */
@@ -697,19 +699,16 @@ export interface RevelationResolved {
 
 /**
  * The drawn card `cardId` is drawn by `investigatorId` from now on, instead of `from`
- * (`ChangeDrawer`). For a card that waits on its question, `decision`, its revelation question or
- * by-hand page asked of them, replaces the pending one of the same id, and the queued placement of
- * the card and its printed surge draw are theirs (`GameMeta.queue`). For an enemy on the table it
- * comes without `decision` and before the moves that spawn the enemy again for them; `from` is
- * the investigator it was engaged with, if any. The `EncounterCardDrawn` before it still names who
- * turned it over.
+ * (`ChangeDrawer`): `decision`, its question (a treachery's revelation, an enemy's page before it
+ * spawns) or by-hand page asked of them, replaces the pending one of the same id, and the queued
+ * placement of the card and its printed surge draw are theirs (`GameMeta.queue`). The `EncounterCardDrawn` before it still names who turned it over.
  */
 export interface DrawerChanged {
   type: 'DrawerChanged';
   cardId: InstanceId;
-  from?: InvestigatorId;
+  from: InvestigatorId;
   investigatorId: InvestigatorId;
-  decision?: Decision;
+  decision: Decision;
 }
 
 /**

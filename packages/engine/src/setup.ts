@@ -588,6 +588,13 @@ interface SeatedSetupOptions {
    * as engine and scenario tests and the play tester expect.
    */
   readsReverseSides?: true;
+  /**
+   * A drawn enemy waits on its page before it spawns (`drawnEnemyDecision`), as a treachery waits
+   * on its question: the app's games do, so every drawn card reaches its drawer the same way and
+   * may be handed over there. Left out, it spawns at once, as engine and scenario tests and the play
+   * tester expect.
+   */
+  asksDrawnEnemies?: true;
 }
 
 /** A standalone scenario: the players pick the difficulty, and the bag is the scenario's for it. */
@@ -734,6 +741,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
     ...(options.readsReverseSides && { readsReverseSides: true }),
+    ...(options.asksDrawnEnemies && { asksDrawnEnemies: true }),
     ...(draft.campaignChaosTokens.length > 0 && { campaignChaosTokens: draft.campaignChaosTokens }),
     ...(draft.campaignChaosTokensRemoved.length > 0 && {
       campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,

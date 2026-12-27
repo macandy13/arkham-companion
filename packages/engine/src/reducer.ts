@@ -448,6 +448,7 @@ function applyScenarioStarted(e: ScenarioStarted): GameState {
       rngState: seedRng(e.seed),
       leadInvestigator: e.investigators[0]?.id,
       ...(e.readsReverseSides && { readsReverseSides: true }),
+      ...(e.asksDrawnEnemies && { asksDrawnEnemies: true }),
     },
     ...(e.campaign ? { campaign: e.campaign } : {}),
     investigators: e.investigators,
@@ -713,13 +714,10 @@ function applyScenarioEnded(state: GameState, e: ScenarioEnded): GameState {
 
 /**
  * The new drawer's question replaces the old one, and the card's queued placement and the printed
- * surge queued right after it (`placeDrawnCard`'s continuations) are theirs. An enemy handed over
- * brings no question: the moves after this event spawn it again.
+ * surge queued right after it (`placeDrawnCard`'s continuations) are theirs.
  */
 function applyDrawerChanged(state: GameState, e: DrawerChanged): GameState {
-  const { decision } = e;
-  if (decision === undefined) return state;
-  const pending = state.pending.map((d) => (d.id === decision.id ? decision : d));
+  const pending = state.pending.map((d) => (d.id === e.decision.id ? e.decision : d));
   const queue = state.meta.queue ?? [];
   const placing = queue.findIndex(
     (step) => step.kind === 'placeDrawnCard' && step.drawn.cardId === e.cardId,

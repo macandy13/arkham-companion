@@ -529,22 +529,27 @@ test('Grasping Hands drawn by Roland Banks, handed over to Daisy Walker, her tes
   await expect(daisysTest.getByText('Daisy Walker decides')).toBeVisible();
 });
 
-test('the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker from its page', async ({
+test('the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker before it spawns', async ({
   page,
 }) => {
-  await resumeImportedGame(page, 'Two ghouls', twoGhoulsOnTopExport('Two ghouls'));
+  await resumeImportedGame(
+    page,
+    'Two ghouls',
+    twoGhoulsOnTopExport('Two ghouls', { asksDrawnEnemies: true }),
+  );
   await page.getByRole('button', { name: 'Next' }).click();
-  await page
-    .getByRole('dialog', { name: 'What the game did' })
-    .getByRole('button', { name: 'Continue' })
-    .click();
 
   const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
+  await expect(minion.getByText(/drawn for Roland Banks/)).toBeVisible();
   await minion.getByRole('button', { name: 'Hand over to Daisy Walker' }).click();
+  await expect(minion.getByText(/drawn for Daisy Walker/)).toBeVisible();
+  await minion.getByRole('button', { name: 'Done' }).click();
 
   await expect(
-    minion.getByRole('checkbox', { name: /Ghoul Minion: engaged with Daisy Walker/ }),
-  ).toBeChecked();
+    page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByText('Ghoul Minion engages Daisy Walker', { exact: false }),
+  ).toBeVisible();
 });
 
 test('the Graveyard’s failed willpower test, its choice under the Failed row', async ({ page }) => {

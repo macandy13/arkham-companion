@@ -763,6 +763,12 @@ export interface GameMeta {
    */
   readsReverseSides?: true;
   /**
+   * A drawn enemy waits on its page in `resolving` before it spawns (`drawnEnemyDecision`), as a
+   * drawn treachery waits on its question, so its drawer sees it first and may hand it over; set by
+   * `ScenarioStarted` from `SetupOptions.asksDrawnEnemies`. Without it the enemy spawns at once.
+   */
+  asksDrawnEnemies?: true;
+  /**
    * Set by `ScenarioEnded`, with or without a resolution. Kept apart from
    * `resolution` because a scenario in which every investigator was
    * eliminated ends with no resolution, and `handle` must still refuse play
