@@ -272,6 +272,26 @@ describe('InvestigatorBar', () => {
     expect(card.getAttribute('data-picture')).toBe('shown');
   });
 
+  it('holds the printed heart and brain pictures for the card pictures style to show', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, { locationId: study }),
+    );
+    render(
+      <PlayingOn table={table}>
+        <InvestigatorBar board={table.board} />
+      </PlayingOn>,
+    );
+    const card = within(panel('alder')).getByRole('article');
+
+    const heart = card.querySelector('[data-stat="health"] [data-printed-art]');
+    const brain = card.querySelector('[data-stat="sanity"] [data-printed-art]');
+
+    expect(heart?.getAttribute('href')).toMatch(/printed_heart\.png$/);
+    expect(brain?.getAttribute('href')).toMatch(/printed_brain\.png$/);
+  });
+
   describe('the line on their round', () => {
     const atStudy = newGame()
       .withLocation(study, blankLocation('study'))
