@@ -93,3 +93,21 @@ export function mapValues<K extends string, T, U>(
     Object.entries<T>(record).map(([key, value]) => [key, change(value)]),
   ) as Record<K, U>;
 }
+
+/**
+ * Whether `a` and `b` are the same plain data: equal primitives (`Object.is`), or arrays and
+ * plain objects with the same own keys whose values are deeply equal, in any key order. For
+ * values built from JSON-like data, such as two lists of game events; it knows no `Map`, `Set`
+ * or class instance beyond their own enumerable keys.
+ */
+export function deepEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const left = Object.entries(a);
+  const right = new Map(Object.entries(b));
+  return (
+    left.length === right.size &&
+    left.every(([key, value]) => right.has(key) && deepEqual(value, right.get(key)))
+  );
+}

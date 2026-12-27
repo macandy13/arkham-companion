@@ -345,6 +345,9 @@ export function windowsOpenedBy(
       return openFor(ctx, state, { window: { on: 'roundEnds' } }, 'inPlay');
     case 'InvestigatorDefeated':
     case 'InvestigatorResigned': {
+      // Investigators one effect eliminates together ("each investigator is defeated") leave at
+      // one timing point, so the objectives on who is left are checked once, after the last.
+      if (events.filter(isElimination).at(-1) !== event) return [];
       const { investigatorId } = event;
       return openFor(
         ctx,
@@ -561,4 +564,9 @@ function addedToVictoryDisplay(
 ): OpenedWindow[] {
   const added = { window: { on: 'addedToVictoryDisplay' }, subjectId: cardId } as const;
   return openFor(ctx, state, added, 'currentActOrAgenda');
+}
+
+/** An investigator leaving the scenario, defeated or resigned. */
+function isElimination(event: Event): boolean {
+  return event.type === 'InvestigatorDefeated' || event.type === 'InvestigatorResigned';
 }

@@ -232,6 +232,7 @@ export {
   atStage,
   ifCondition,
   not,
+  left,
   endScenario,
   leadDecides,
   youMustEither,
@@ -376,6 +377,7 @@ export {
   whenEnemyDefeated,
   whenAnInvestigatorEnters,
   whenEachInvestigatorIsAt,
+  whenEachUndefeatedInvestigatorResigned,
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
@@ -390,6 +392,7 @@ export type {
   Ability,
   AbilityChoice,
   AbilityCondition,
+  LeftCondition,
   CountedToken,
   TokenX,
   DifficultyChange,
@@ -477,7 +480,6 @@ export type { SupplyOffer, SupplyPicks, SupplyShop } from './campaign/supply_sho
 export type { InvestigatorTotals } from './campaign/investigator_corrections';
 export type {
   CampaignStep,
-  LeftCondition,
   ProposedChange,
   StepProposal,
   StepQuestion,

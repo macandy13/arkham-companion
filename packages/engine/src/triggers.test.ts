@@ -130,6 +130,7 @@ import {
   whenEnemyDefeated,
   whenAnInvestigatorEnters,
   whenEachInvestigatorIsAt,
+  whenEachUndefeatedInvestigatorResigned,
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenRevealed,
@@ -148,6 +149,8 @@ import {
   type ChaosToken,
   type Command,
   type InstanceId,
+  type InvestigatorId,
+  type ResolutionId,
   type Zone,
   placeCluesOn,
   moveTokens,
@@ -2580,6 +2583,82 @@ describe('objectives on each investigator being at a location', () => {
     const { state } = execute(context, started, { type: 'Advance', deck: 'agenda' });
 
     expect(state.act.current).toBe(act1);
+  });
+});
+
+describe('objectives on each undefeated investigator having resigned', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const escaped = resolutionId('escaped');
+  /** "If each undefeated investigator has resigned, advance." Its back reads "(→escaped)". */
+  const escapeAct = blankAct('escape_act', {
+    abilities: [
+      whenEachUndefeatedInvestigatorResigned(advanceAct()),
+      whenAdvanced(endScenario(escaped)),
+    ],
+  });
+  /** "When this agenda advances, each investigator who has not resigned is defeated." */
+  const defeatingAgenda = blankAgenda('defeating_agenda', fixed(3), {
+    abilities: [whenAdvanced(defeatEachInvestigator())],
+  });
+  /** Alice, bob and carol in the hall, the escape act current and the only act left. */
+  const aliceBobAndCarolInTheHall = () =>
+    newGame()
+      .withAgenda(agenda1, defeatingAgenda)
+      .withAgenda(agenda2, secondAgendaCard)
+      .withAct(act1, escapeAct)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withInvestigator(carol, { locationId: hall })
+      .start();
+  const resign = (investigator: InvestigatorId): Command => ({
+    type: 'Resign',
+    investigatorId: investigator,
+    immediately: true,
+  });
+  const defeat = (investigator: InvestigatorId): Command => ({
+    type: 'DefeatInvestigator',
+    investigatorId: investigator,
+  });
+  const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+
+  it.each<{ name: string; commands: Command[]; ended: boolean; resolution?: ResolutionId }>([
+    {
+      name: 'goes on while alice is still in after bob and carol resigned',
+      commands: [resign(bob), resign(carol)],
+      ended: false,
+    },
+    {
+      name: 'advances and ends with its back as alice resigns last',
+      commands: [resign(bob), resign(carol), resign(alice)],
+      ended: true,
+      resolution: escaped,
+    },
+    {
+      name: 'advances and ends with its back as alice, the last, is defeated after the others resigned',
+      commands: [resign(bob), resign(carol), defeat(alice)],
+      ended: true,
+      resolution: escaped,
+    },
+    {
+      name: 'advances once as the agenda defeats alice and bob together after carol resigned',
+      commands: [resign(carol), advanceAgenda],
+      ended: true,
+      resolution: escaped,
+    },
+    {
+      name: 'ends without a resolution as all three are defeated',
+      commands: [defeat(bob), defeat(carol), defeat(alice)],
+      ended: true,
+    },
+  ])('$name', ({ commands, ended, resolution }) => {
+    const { context, state: started } = aliceBobAndCarolInTheHall();
+
+    const state = stateAfter(context, started, ...commands);
+
+    expect(state.meta.ended ?? false).toBe(ended);
+    expect(state.meta.resolution).toBe(resolution);
   });
 });
 

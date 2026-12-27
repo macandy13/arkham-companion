@@ -21,6 +21,7 @@ import {
 import { initI18n } from '../i18n';
 import { DecisionHostContext, type OpenDecision } from '../screens/DetailsDialog';
 import { EnemyDetails } from './EnemyDetails';
+import { DOUBLE_TAP_MS } from '../screens/useDoubleTap';
 import { actionsOn, PlayingOn } from '../state/gameActions.test_support';
 import { boardWhere } from '../state/boardWhere.test_support';
 
@@ -334,6 +335,29 @@ describe('EnemyDetails', () => {
 
     expect(onClose).not.toHaveBeenCalled();
     expect(table.board.enemiesEngagedWith(alder)).toMatchObject([{ damage: 2 }]);
+  });
+
+  it('shows the resources on the ghoul on its card, and adds one from the bubble a double tap on the card opens', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, { locationId: study })
+        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alder), { tokens: { resource: 1 } }),
+    );
+    renderGhoulDetails(table);
+    // The card's art is decoration, so it has no role to find it by.
+    const card = screen.getByRole('dialog', { hidden: true }).querySelector('[data-card="enemy"]');
+    if (!card) throw new Error('the dialog draws no ghoul card');
+    expect(screen.getByRole('img', { hidden: true, name: '1 resource' })).toBeDefined();
+
+    fireEvent.click(card);
+    fireEvent.click(card);
+    fireEvent.click(screen.getByRole('button', { hidden: true, name: 'Add a resource' }));
+    // A single tap in the bubble must not reach the card, whose tap opens the zoom after a pause.
+    await new Promise((resolve) => setTimeout(resolve, DOUBLE_TAP_MS + 50));
+
+    expect(table.board.tokensOn(ghoul).resource).toBe(2);
+    expect(screen.queryByRole('link', { hidden: true, name: 'Open on ArkhamDB' })).toBeNull();
   });
 
   it.each([

@@ -511,6 +511,7 @@ export function GameScreen({
                     {open.rejection && (
                       <RejectionToast
                         rejection={open.rejection}
+                        board={board}
                         onDismiss={() => store.getState().dismissRejection()}
                       />
                     )}

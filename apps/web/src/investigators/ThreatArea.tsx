@@ -186,6 +186,7 @@ function EnemyCard({ board, enemy }: { board: BoardView; enemy: MapEnemyView }) 
       {bubbleAnchor && (
         <EnemyBubble
           enemy={enemy}
+          code={board.cardFace(enemy.id).code}
           tokens={board.tokensOn(enemy.id)}
           anchor={bubbleAnchor}
           onClose={() => setBubbleAnchor(undefined)}

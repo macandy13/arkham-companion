@@ -3,14 +3,14 @@
 [Hunter](https://arkhamdb.com/rules#Hunter), [nearest](https://arkhamdb.com/rules#Nearest).
 
 - In enemy step 1, each **ready, unengaged** hunter moves one connection along the shortest path toward the nearest investigator. It doesn't move if an investigator is already at its location; with "Prey – … only" only an investigator its prey picks keeps it there ([prey.md](prey.md)).
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › moves a hunter one step along the path to the investigator`](../../packages/engine/src/hunters.test.ts#L70)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › heads for the nearest investigator`](../../packages/engine/src/hunters.test.ts#L138)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › does not move exhausted, engaged or non-hunter enemies`](../../packages/engine/src/hunters.test.ts#L123)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › does not move a hunter that $name`](../../packages/engine/src/hunters.test.ts#L117)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters with "Prey – Bob only" › moves towards bob past a nearer alice`](../../packages/engine/src/hunters.test.ts#L298)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters with "Prey – Bob only" › leaves alice at its location and moves on towards bob`](../../packages/engine/src/hunters.test.ts#L310)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › moves a hunter one step along the path to the investigator`](../../packages/engine/src/hunters.test.ts#L79)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › heads for the nearest investigator`](../../packages/engine/src/hunters.test.ts#L147)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › does not move exhausted, engaged or non-hunter enemies`](../../packages/engine/src/hunters.test.ts#L132)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › does not move a hunter that $name`](../../packages/engine/src/hunters.test.ts#L126)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters with "Prey – Bob only" › moves towards bob past a nearer alice`](../../packages/engine/src/hunters.test.ts#L307)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters with "Prey – Bob only" › leaves alice at its location and moves on towards bob`](../../packages/engine/src/hunters.test.ts#L319)
   - Only investigators still in the scenario count: one eliminated before the hunters move (for example by a location's forced damage at the end of the investigation phase) neither holds a hunter at their location nor draws it ([Elimination](https://arkhamdb.com/rules#Elimination)).
-    Test: [`packages/engine/src/hunters.test.ts › MoveHunters with "Prey – Bob only" › stays once bob is defeated`](../../packages/engine/src/hunters.test.ts#L322)
+    Test: [`packages/engine/src/hunters.test.ts › MoveHunters with "Prey – Bob only" › stays once bob is defeated`](../../packages/engine/src/hunters.test.ts#L331)
     Test: [`packages/play_tester/src/oracles.test.ts › moving the hunters › accepts an aloof hunter leaving an investigator the end of the investigation phase defeats`](../../packages/play_tester/src/oracles.test.ts#L498)
 - "Nearest" counts connections even through moves a card blocks. A hunter never steps into a location a card closes to it (Barricade): it takes another equally short step if there is one, else it doesn't move. That holds after the players picked whom it hunts too.
   Test: [`packages/engine/src/player_cards.test.ts › a location closed to enemies (Barricade) › $name`](../../packages/engine/src/player_cards.test.ts#L198)
@@ -19,14 +19,20 @@
 - Before the Black Throne's empty space counts in that distance but can't be entered: the hunter picks its target counting empty space and stays when only empty space would bring it nearer ([cards/cosmos.md](cards/cosmos.md)).
   Test: [`packages/engine/src/cosmos_grid.test.ts › a hunter in the Cosmos › $name`](../../packages/engine/src/cosmos_grid.test.ts#L372)
 - Equidistant investigators: prey picks the target; if prey doesn't decide it or there is none, the lead investigator does. The lead investigator also picks between several shortest paths.
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › lets prey pick between equally near investigators`](../../packages/engine/src/hunters.test.ts#L246)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › asks which investigator to hunt when equally near investigators lead apart`](../../packages/engine/src/hunters.test.ts#L214)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › asks for the destination when two shortest paths differ`](../../packages/engine/src/hunters.test.ts#L167)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › asks for the destination after prey picked one investigator with two routes`](../../packages/engine/src/hunters.test.ts#L279)
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › engages the investigator the players chose when the hunter can reach them`](../../packages/engine/src/hunters.test.ts#L233)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › lets prey pick between equally near investigators`](../../packages/engine/src/hunters.test.ts#L255)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › asks which investigator to hunt when equally near investigators lead apart`](../../packages/engine/src/hunters.test.ts#L223)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › asks for the destination when two shortest paths differ`](../../packages/engine/src/hunters.test.ts#L176)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › asks for the destination after prey picked one investigator with two routes`](../../packages/engine/src/hunters.test.ts#L288)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters › ties › engages the investigator the players chose when the hunter can reach them`](../../packages/engine/src/hunters.test.ts#L242)
 - Several hunters move one at a time, in an order the lead investigator picks, each with its own choices before the next moves. This is our reading of [Choices](https://arkhamdb.com/rules#Choices_and_the_Grim_Rule); no rule says it explicitly.
-  Test: [`packages/engine/src/hunters.test.ts › MoveHunters order › asks the lead investigator for the order when two hunters would move, and moves none`](../../packages/engine/src/hunters.test.ts#L346)
-  Test: [`packages/engine/src/hunters.test.ts › answering the hunter order › resolves the chosen hunter's own tie decision before the other hunter moves`](../../packages/engine/src/hunters.test.ts#L509)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters order › asks the lead for the order when one hunter's arrival sets off an ability, and moves none`](../../packages/engine/src/hunters.test.ts#L358)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters order › asks when one hunter's step changes whom the other hunts`](../../packages/engine/src/hunters.test.ts#L412)
+- The lead is asked only when the order can change the outcome: when every hunter's step is the same whichever other hunters moved first, and no step asks a question or sets off an ability, they move in card order without asking (two hunters into the same empty location, or one behind the other down a corridor). A choice whose options all lead to the same result is no choice. Each step is tried after every group of the other hunters has moved, since a step can change only once two others have moved. More than six hunters are always asked about, as trying every group would take too long.
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters order › asks for the order of more than six hunters without comparing them`](../../packages/engine/src/hunters.test.ts#L495)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters order › asks when a hunter's step changes only once two others have moved`](../../packages/engine/src/hunters.test.ts#L446)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters order › moves two plain hunters into the same empty location without asking`](../../packages/engine/src/hunters.test.ts#L394)
+  Test: [`packages/engine/src/hunters.test.ts › MoveHunters order › moves two plain hunters down the same corridor without asking, the first in card order first`](../../packages/engine/src/hunters.test.ts#L379)
+  Test: [`packages/engine/src/hunters.test.ts › answering the hunter order › resolves the chosen hunter's own tie decision before the other hunter moves`](../../packages/engine/src/hunters.test.ts#L653)
 - A card effect on "the nearest [[Cultist]] enemy" (Mysterious Chanting; Raising Suspicions, Aerial Pursuit, Shadowed) counts connections from the location of the investigator resolving it; an engaged enemy is at its investigator's location.
   Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › places 2 doom on the cultist in the cellar, not on the one in the attic or the nearer monster`](../../packages/engine/src/triggers.test.ts#L3241)
   Test: [`packages/engine/src/triggers.test.ts › doom on the nearest Cultist enemy, or a search for one › counts a cultist engaged with alice as at her location`](../../packages/engine/src/triggers.test.ts#L3255)

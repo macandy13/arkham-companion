@@ -416,10 +416,8 @@ describe('The Devourer Below end to end: Roland and Daisy, seed 9', () => {
     expect(table.board.location(ritualSite)).toMatchObject({ clues: 2 });
 
     // Round 5 – enemy phase: both hunters close in on the Main Path and engage
-    // Roland; the lead moves The Masked Hunter first. With Victoria's and
-    // Ruth's attacks his ninth damage defeats him.
-    expect(table.nextPhase()).toEqual({ round: 5, phase: 'enemy', step: 'huntersMove' });
-    table.answerOnly(hunter);
+    // Roland; whichever moves first, the outcome is the same, so nobody is
+    // asked. With Victoria's and Ruth's attacks his ninth damage defeats him.
     expect(table.nextPhase()).toEqual({ round: 5, phase: 'enemy', step: 'enemiesAttack' });
     expect(table.board.attacksDue).toEqual([
       { enemy: 'Victoria Devereux', investigator: roland },

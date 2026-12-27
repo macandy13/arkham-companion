@@ -532,7 +532,7 @@ describe('RemoveLocation', () => {
 
     expect(
       rejectionFrom(context, state, { type: 'RemoveLocation', locationId: study, moveTo: parlor }),
-    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor });
+    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: parlor, cardId: parlor });
   });
 
   describe('with nowhere to move to, as The Essex County Express removes its train cars', () => {

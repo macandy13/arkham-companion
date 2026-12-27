@@ -569,8 +569,9 @@
 }
 
 /*
- * A phone held upright: the page is a sheet along the bottom, rounded at its top with a grab
- * handle, its footer's buttons sharing its width. The card lies as a small thumbnail on the
+ * A phone held upright: the page is a sheet along the bottom, rounded at its top, with a grab
+ * handle only when it can be lowered (a handle that does nothing would promise a drag), its
+ * footer's buttons sharing its width. The card lies as a small thumbnail on the
  * sheet, left of the kicker and the title (MI.8); a tap on it shows it whole. An investigator's
  * portrait still peeks out over the sheet's top edge.
  */
@@ -613,17 +614,6 @@
     background: var(--color-paper-rim);
     mask: none;
     rotate: none;
-  }
-
-  /* A sheet that cannot be lowered still shows the handle, as a sheet does. */
-  #app dialog[data-shell] > article:not(:has(> button[data-part='grab']))::before {
-    content: '';
-    align-self: center;
-    flex: none;
-    width: var(--card-dialog-grab-width);
-    height: var(--card-dialog-grab-height);
-    border-radius: var(--radius-pill);
-    background: var(--color-paper-rim);
   }
 
   /*

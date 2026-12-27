@@ -24,6 +24,7 @@ import type {
   SkillName,
   SkillTestOutcome,
   TokenKind,
+  InvestigatorStatus,
 } from '../state';
 import type { Zone } from '../zone';
 import type { LogCondition } from '../campaign/campaign_log';
@@ -737,6 +738,17 @@ export type AbilityOption = Pick<DecisionOption, 'id' | 'label' | 'amounts' | 's
 export type AbilityEffect = Templated<AbilityCommand>;
 
 /**
+ * How the investigators left the game, as an objective or a resolution asks it: at least one of
+ * them `resigned` or was `defeated`, or with `each` all of them ("if each investigator was
+ * defeated"). The Doom of Eztli reads its Investigator Defeat section when anyone was defeated.
+ */
+export interface LeftCondition {
+  readonly kind: 'left';
+  readonly status: Exclude<InvestigatorStatus, 'active'>;
+  readonly each?: true;
+}
+
+/**
  * What must hold when the window opens for an ability to fire ("If it is act 3, …"), for a card
  * action to be offered and taken ("During your turn:", `CardAction.condition`, read in the
  * action's window), or for a resolution step to apply (`ResolutionStep` `when`, read on the
@@ -803,6 +815,12 @@ export type AbilityCondition =
   | { kind: 'anyOf'; conditions: readonly AbilityCondition[] }
   /** `condition` does not hold. */
   | { kind: 'not'; condition: AbilityCondition }
+  /**
+   * How the investigators who left the scenario left it (`LeftCondition`): at least one, or with
+   * `each` all of them, resigned or were defeated ("each undefeated investigator has resigned",
+   * with no one still in; "if each investigator was defeated", in a resolution).
+   */
+  | LeftCondition
   /**
    * What the game's copy of the campaign log answers, as setup and interludes ask it ("if the
    * Ghoul Priest is still alive"); a standalone game answers as an empty log. Or the game's
