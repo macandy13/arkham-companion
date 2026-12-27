@@ -7,9 +7,11 @@ import {
   entersThreatArea,
   offersThreatArea,
   parseKeywords,
+  revelationDoom,
   revelationTests,
   revelationWounds,
   type Keyword,
+  type PrintedDoom,
   type PrintedTest,
   type PrintedWounds,
 } from './keywords';
@@ -73,6 +75,8 @@ export interface CardDef {
   revelationTests: PrintedTest[];
   /** The damage and horror its revelation deals (`revelationWounds`), which the by-hand page offers (`CardStats.revelationWounds`). */
   revelationWounds: PrintedWounds[];
+  /** The doom its revelation places on the agenda or your location (`revelationDoom`), which the by-hand page offers (`CardStats.revelationDoom`). */
+  revelationDoom: PrintedDoom[];
   imageSrc?: string;
   backImageSrc?: string;
 }
@@ -163,6 +167,7 @@ export function normaliseCard(raw: unknown): CardDef {
     usualPlaces: { threatArea: offersThreatArea(r.text), location: attachesToLocation(r.text) },
     revelationTests: revelationTests(r.text),
     revelationWounds: revelationWounds(r.text),
+    revelationDoom: revelationDoom(r.text),
     imageSrc: r.imagesrc,
     backImageSrc: r.backimagesrc,
   };

@@ -76,6 +76,8 @@ const OR_NEXT = /\s*or\s+(?=\[)/iy;
 // takes" or "each investigator who is poisoned takes" may well spare the drawer.
 const TAKE_WORD =
   /(?:^|[-–—.,:;!"”]\s*|\b(?:you|then|and|or|either|must|fails?)\s+|\beach investigator(?: at your location)?\s+)takes?\s+/gi;
+const PLACE_WORD = /\bplaces?\s+/gi;
+const DOOM_PLACED = /(\d+)\s+doom\s+on\s+(the current agenda|your location)\b/iy;
 const WOUND_AMOUNT = /(\d+)\s+(direct\s+)?(damage|horror)\b/iy;
 const AND_NEXT = /\s+and\s+(?=\d)/iy;
 const OR_NEXT_WOUND = /\s+or\s+(?=\d)/iy;
@@ -228,6 +230,35 @@ function woundsAt(
   PLUS_MORE.lastIndex = end;
   if (PLUS_MORE.test(line)) return { wounds: undefined, end };
   return { wounds: direct ? { ...wounds, direct: true } : wounds, end };
+}
+
+/**
+ * Doom a revelation places in one go ("place 1 doom on the current agenda"): the amount and where,
+ * the current agenda or the drawer's location.
+ */
+export interface PrintedDoom {
+  doom: number;
+  on: 'agenda' | 'location';
+}
+
+/**
+ * The doom the revelation of `text` places on the current agenda or on "your location", one entry
+ * per "place …", in its order and without repeats. Doom on an enemy, an asset or a card named by
+ * title is left out: the players place it with the tokens, as the page has no pick of those.
+ */
+export function revelationDoom(text: string | undefined): PrintedDoom[] {
+  const doom = revelationLines(text).flatMap((line) =>
+    [...line.matchAll(PLACE_WORD)].flatMap((found) => {
+      DOOM_PLACED.lastIndex = found.index + found[0].length;
+      const placed = DOOM_PLACED.exec(line);
+      if (!placed) return [];
+      const on: PrintedDoom['on'] = placed[2]?.toLowerCase().endsWith('agenda')
+        ? 'agenda'
+        : 'location';
+      return [{ doom: Number(placed[1]), on }];
+    }),
+  );
+  return uniqueBy(doom, ({ doom: amount, on }) => `${amount}:${on}`);
 }
 
 /**

@@ -25,6 +25,7 @@ import {
   type ScaledValue,
   type SkillName,
   type Trait,
+  type RevelationDoom,
   type RevelationTest,
   type RevelationWounds,
   type UsualPlaces,
@@ -410,6 +411,11 @@ export interface TreacheryOptions {
    * from the printed text and held to ArkhamDB's; empty when it deals none.
    */
   revelationWounds?: readonly RevelationWounds[];
+  /**
+   * With `byHand`: the doom its revelation places on the agenda or the drawer's location
+   * (`CardStats.revelationDoom`), read from the printed text and held to ArkhamDB's; empty when none.
+   */
+  revelationDoom?: readonly RevelationDoom[];
 }
 
 /** Card stats for a hand-entered treachery, with its front picture. */
@@ -432,6 +438,7 @@ function treachery({
   usualPlaces,
   revelationTests,
   revelationWounds,
+  revelationDoom,
   pictures,
 }: TreacheryOptions): CardStats {
   return {
@@ -455,6 +462,7 @@ function treachery({
     ...(usualPlaces ? { usualPlaces } : {}),
     ...(revelationTests ? { revelationTests } : {}),
     ...(revelationWounds ? { revelationWounds } : {}),
+    ...(revelationDoom ? { revelationDoom } : {}),
   };
 }
 

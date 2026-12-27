@@ -454,6 +454,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'willpower', difficulty: 3 }],
     revelationWounds: [{ damage: 1, horror: 1 }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04145',
@@ -464,6 +465,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: true },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: '04146',
@@ -474,6 +476,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   {
     ...storyAsset(codes.ichtaca, 'Ichtaca', ['Ally', 'Eztli', 'Wayfarer']),

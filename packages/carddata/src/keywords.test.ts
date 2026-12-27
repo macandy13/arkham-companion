@@ -5,6 +5,7 @@ import {
   entersThreatArea,
   offersThreatArea,
   parseKeywords,
+  revelationDoom,
   revelationTests,
   revelationWounds,
 } from './keywords';
@@ -365,5 +366,23 @@ describe('revelationWounds', () => {
     ['Revelation - Put Fake into play in your threat area.\n[action]: Take 1 horror.', []],
   ])('reads %j as %j', (text, expected) => {
     expect(revelationWounds(text)).toEqual(expected);
+  });
+});
+
+describe('revelationDoom', () => {
+  it.each([
+    ['Revelation - Place 1 doom on the current agenda.', [{ doom: 1, on: 'agenda' }]],
+    [
+      'Revelation - Test [willpower] (3). If you fail, place 2 doom on the current agenda (this may cause it to advance).',
+      [{ doom: 2, on: 'agenda' }],
+    ],
+    ['Revelation - Place 1 doom on your location.', [{ doom: 1, on: 'location' }]],
+    ['Revelation - Place 1 doom on the nearest [[Cultist]] enemy.', []],
+    [
+      'Revelation - Put Fake into play in your threat area.\n[action]: Place 1 doom on the current agenda.',
+      [],
+    ],
+  ])('reads %j as %j', (text, expected) => {
+    expect(revelationDoom(text)).toEqual(expected);
   });
 });

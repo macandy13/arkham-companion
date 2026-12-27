@@ -318,6 +318,7 @@ export const bloodMoneyCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   // The campaign reward Resolutions 1 and 2 may unlock, so the proposal and the log name it;
   // nothing puts it into play.

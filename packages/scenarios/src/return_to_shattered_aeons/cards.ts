@@ -122,6 +122,7 @@ const returnToShatteredAeonsOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],
     revelationWounds: [{ damage: 1, horror: 1 }],
+    revelationDoom: [],
   }),
 ];
 

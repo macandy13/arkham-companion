@@ -543,6 +543,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
       { skill: 'agility', difficulty: 4 },
     ],
     revelationWounds: [{ damage: 2, horror: 0 }],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.psychopompsSong,
@@ -554,6 +555,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: true, location: false },
     revelationTests: [],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.strangeSigns,
@@ -564,6 +566,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [{ skill: 'intellect', difficulty: 3 }],
     revelationWounds: [],
+    revelationDoom: [],
   }),
   build.treachery({
     code: codes.rottingRemains,
