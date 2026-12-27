@@ -3,6 +3,9 @@ import {
   atLocation,
   attachedTo,
   connectedToOneAnother,
+  locationOf,
+  outOfGame,
+  spawnEnemyAt,
   perInvestigator,
   placeCluesOn,
   setAside,
@@ -161,6 +164,20 @@ function putsBystanderIn(bystander: CardCode, location: CardCode) {
   return whenAdvanced(move(setAsideCopy(bystander), atLocation(onlyCopy(location))));
 }
 
+/**
+ * "Switch this card with the [[Bystander]] version of <name>, removing that version from the
+ * game", the act's reverse side being the Elite enemy version: it spawns where the Bystander is,
+ * which then leaves the game, and the set-aside `asset` (the Relic of Ages or Alejandro Vela), when
+ * given, attaches to it.
+ */
+function switchesWithElite(bystander: CardCode, elite: CardCode, asset?: CardCode) {
+  return whenAdvanced(
+    spawnEnemyAt(setAsideCopy(elite), locationOf(onlyCopy(bystander))),
+    move(onlyCopy(bystander), outOfGame),
+    ...(asset ? [move(setAsideCopy(asset), attachedTo(onlyCopy(elite)))] : []),
+  );
+}
+
 /** The Town Hall waiting set aside: no act 2 has put it into play yet. */
 const townHallSetAside = eachInZone(setAside, { code: codes.townHall });
 
@@ -214,15 +231,15 @@ function backedBy(act: CardStats, back: string): CardStats {
  * location, the act 1s' reverse sides putting their location onto the map (`THREADS_OF_FATE_CELLS`)
  * or their Bystander into play at its location, the act 2s' reverse sides putting the Town Hall
  * or the Train Tracks onto the map, attaching the Relic of Ages or Alejandro Vela to a location and
- * connecting the Black Cave to the Town Hall, the last act 3 of all leading to Resolution 1. The
+ * connecting the Black Cave to the Town Hall, or switching a Bystander for its Elite version (with
+ * the Relic or Alejandro attached to Harlan or Henry), the last act 3 of all leading to Resolution 1. The
  * three act decks run side by side (`ScenarioDefinition.furtherActDecks`). By hand, from the
- * cards' details: the rest of the act 2s' and the act 3s' reverse sides (the Elite versions of the
- * Bystanders coming into play, Acolytes searched for, enemies spawned farthest with the Relic or
+ * cards' details: the rest of the act 2s' and the act 3s' reverse sides (Acolytes searched for, enemies spawned farthest with the Relic or
  * Alejandro attached, encounter cards discarded and drawn, Ichtaca's prey or destinations
  * remembered), the objectives of the acts that advance with clues on a Bystander or a card
  * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
- * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the Elite
- * versions' switch, and the shroud and health the stage 3 acts add.
+ * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the cursed
+ * Harlan's Forced ability, and the shroud and health the stage 3 acts add.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
  */
@@ -310,7 +327,14 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     abilities: [attaches(codes.relicOfAges, codes.curiositieShoppe)],
   }),
-  build.act({ code: codes.harlansCurseCursed, name: "Harlan's Curse", stage: 2 }),
+  build.act({
+    code: codes.harlansCurseCursed,
+    name: "Harlan's Curse",
+    stage: 2,
+    abilities: [
+      switchesWithElite(codes.harlanEarnstone, codes.cursedHarlanEarnstone, codes.relicOfAges),
+    ],
+  }),
   build.act({
     code: codes.findTheRelic,
     name: 'Find the Relic',
@@ -377,6 +401,9 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       code: codes.friendsInHighPlacesConspirator,
       name: 'Friends in High Places',
       stage: 2,
+      abilities: [
+        switchesWithElite(codes.henryDeveau, codes.conspiratorHenryDeveau, codes.alejandroVela),
+      ],
     }),
     codes.conspiratorHenryDeveau,
   ),
@@ -433,7 +460,12 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     ],
   }),
   backedBy(
-    build.act({ code: codes.strangeRelicsConspirator, name: 'Strange Relics', stage: 2 }),
+    build.act({
+      code: codes.strangeRelicsConspirator,
+      name: 'Strange Relics',
+      stage: 2,
+      abilities: [switchesWithElite(codes.mariaDeSilva, codes.conspiratorMariaDeSilva)],
+    }),
     codes.conspiratorMariaDeSilva,
   ),
   build.act({ code: codes.strangeRelicsDestinations, name: 'Strange Relics', stage: 2 }),
