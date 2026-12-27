@@ -975,6 +975,24 @@ test(
 );
 
 test(
+  'The encounter deck’s top two cards turned over on the Draw tab, the pile beside them',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    await resumeImportedGame(page, 'Top cards', studyCluesTakenExport('Top cards'));
+    const encounter = page.getByRole('region', { name: 'Encounter deck' });
+    // The phone's compact header opens its detail view on a tap first, where the card takes taps.
+    if (isMobile) await encounter.click();
+    await encounter.getByRole('button', { name: /cards? left in the encounter deck$/ }).click();
+    const deck = page.getByRole('dialog', { name: 'Encounter deck' });
+
+    await deck.getByRole('button', { name: /^Turn over the next card/ }).click();
+    await deck.getByRole('button', { name: /^Turn over the next card/ }).click();
+
+    await expect(deck.getByRole('button', { name: /^Leave the 2 cards looked at/ })).toBeVisible();
+  },
+);
+
+test(
   'A Time counter added on the scenario card and raised to 1 in its bubble',
   { tag: '@shot' },
   async ({ page, isMobile }) => {
