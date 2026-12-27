@@ -90,7 +90,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
  * the drawer's threat area and onto a location, which starts the map pick and so lowers the
  * dialog (`GameScreen`). The card says which (`CardFaceView.usualPlaces`, read from its printed
  * text when it was entered, or from the catalog for a weakness): only the places it marks `true`
- * are offered, a location first, so a card nobody read offers none and Move to… stays the way.
+ * are offered, a location first, so a card nobody read offers none and the players use Move to….
  */
 function UsualMoves({
   board,
@@ -124,21 +124,19 @@ function UsualMoves({
       }
     },
   );
-  return matchingFirst(usual, ({ to }) => to === 'location' && marked.location === true).map(
-    (destination) => {
-      const { icon, caption } = USUAL_MOVE_LOOKS[destination.to];
-      return (
-        <ActionButton
-          key={destination.to}
-          icon={icon}
-          caption={t(caption)}
-          name={nameOf(destination)}
-          disabled={busy}
-          onClick={() => moveTo(destination)}
-        />
-      );
-    },
-  );
+  return matchingFirst(usual, ({ to }) => to === 'location').map((destination) => {
+    const { icon, caption } = USUAL_MOVE_LOOKS[destination.to];
+    return (
+      <ActionButton
+        key={destination.to}
+        icon={icon}
+        caption={t(caption)}
+        name={nameOf(destination)}
+        disabled={busy}
+        onClick={() => moveTo(destination)}
+      />
+    );
+  });
 }
 
 /** The places `UsualMoves` offers. */
