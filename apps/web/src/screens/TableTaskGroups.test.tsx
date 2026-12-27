@@ -61,7 +61,7 @@ describe('TableTaskGroups', () => {
     },
   );
 
-  it('asks Roland Banks and Daisy Walker for their opening hands and mulligans as the game starts', () => {
+  it('asks each investigator once for their opening hand and mulligan as the game starts', () => {
     render(
       <TableTaskGroups
         board={boardWith()}
@@ -72,17 +72,17 @@ describe('TableTaskGroups', () => {
       />,
     );
 
-    const openingHand = [
+    expect(rowsOf('Each investigator')).toEqual([
       'Draw your opening hand of 5 cards set aside each weakness you draw, draw another, and shuffle the weaknesses back once your hand is set',
       'Take a mulligan if you like set aside any of them, draw as many again, then shuffle them back',
-    ];
-    expect([rowsOf('Roland Banks'), rowsOf('Daisy Walker')]).toEqual([openingHand, openingHand]);
+    ]);
+    expect(screen.queryByRole('group', { name: 'Roland Banks' })).toBeNull();
   });
 
-  it('gives each investigator their own block, in the order the step asked them', () => {
+  it('lists the upkeep alike for both once, then only Roland Banks’ own hand size of 10 in his block', () => {
     render(
       <TableTaskGroups
-        board={boardWith()}
+        board={boardWith({ rolandHandSize: 10 })}
         effects={[
           { kind: 'upkeep', investigatorId: daisy, investigator: 'Daisy Walker', draw: 1 },
           { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
@@ -92,7 +92,10 @@ describe('TableTaskGroups', () => {
 
     expect(
       screen.getAllByRole('group').map((group) => group.querySelector('legend')?.textContent),
-    ).toEqual(['Daisy Walker', 'Roland Banks']);
+    ).toEqual(['Each investigator', 'Daisy Walker', 'Roland Banks']);
+    expect(rowsOf('Each investigator')).toEqual(['Ready your exhausted cards', 'Draw 1 card']);
+    expect(rowsOf('Daisy Walker')).toEqual(['Discard down to your hand size of 8 cards']);
+    expect(rowsOf('Roland Banks')).toEqual(['Discard down to your hand size of 10 cards']);
   });
 
   it.each([

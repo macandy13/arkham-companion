@@ -51,6 +51,10 @@ function normaliseWeakness(raw: unknown, weakness: z.infer<typeof RawWeaknessSch
     victory: card.victory,
     keywords: card.keywords,
     entersThreatArea: card.entersThreatArea,
+    usualPlaces: card.usualPlaces,
+    revelationTests: card.revelationTests,
+    revelationWounds: card.revelationWounds,
+    revelationDoom: card.revelationDoom,
     imageSrc: card.imageSrc,
   };
 }

@@ -39,6 +39,17 @@ describe('judging one step', () => {
     });
   });
 
+  it('plays a step, its undo and the step again, each replaying to the live state', () => {
+    const table = PlayTable.start(game);
+    const investigate: Step = { verb: 'investigate', investigator: cardName('alice') };
+
+    const outcomes = [investigate, { verb: 'undo' } as const, investigate].map((step) =>
+      checkedStep(table, step),
+    );
+
+    expect(outcomes).toEqual([{ kind: 'played' }, { kind: 'played' }, { kind: 'played' }]);
+  });
+
   it('counts a refusal players could meet at the table', () => {
     const table = PlayTable.start(game);
 
@@ -125,7 +136,7 @@ describe('playing a run', () => {
     expect(result).toMatchObject({ end: 'finding', rounds: 2, finding: { check: 'liveness' } });
   });
 
-  it('plays the same game twice, so the determinism check passes', () => {
+  it('logs the same game when its steps are played again, so the determinism check passes', () => {
     expect(checkRun(run, { stepCap: 40 }).finding).toBeUndefined();
   });
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   addReminder,
@@ -50,6 +50,22 @@ describe('CardReminders', () => {
       'Smoke-filledUntil we remove it',
       'No Ghoul entersUntil the end of the round',
     ]);
+  });
+
+  it('says when a reminder comes back instead of how long it lasts', () => {
+    const table = aliceInCellar();
+    table.play(
+      addReminder({
+        on: { card: cellar },
+        text: 'Take 1 damage',
+        ends: 'scenario',
+        trigger: { on: 'entered' },
+      }),
+    );
+
+    renderRemindersOf(table);
+
+    expect(within(screen.getByRole('listitem')).getByText('Comes back: Entered')).toBeDefined();
   });
 
   it('removes "Smoke-filled" with a tap on its button', async () => {
