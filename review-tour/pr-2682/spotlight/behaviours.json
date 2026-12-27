@@ -1,5 +1,5 @@
 {
-  "head": "156c1690fa265e597ca004f5cfc0799488155d33",
+  "head": "d8f3517ff4ff2b086a3a052fa9b666a4cbe6cbae",
   "behaviours": [
     {
       "texts": [
@@ -11,20 +11,6 @@
         "after": "after-spotlight-61e7ecae7e410513c2ab-0f927ed4bf5833895a5c-0-19.png"
       },
       "phone": {}
-    },
-    {
-      "texts": [
-        "Before the draw"
-      ],
-      "test": "game_screen.spec.ts › Grasping Hands failed by 2 with no token drawn in the app, its margin of failure on the Failed row",
-      "tablet": {
-        "before": "before-spotlight-a67bb132fb446797a059-c9b50ad70fdbddaa4b53-0-4.png",
-        "after": "after-spotlight-a67bb132fb446797a059-c9b50ad70fdbddaa4b53-0-4.png"
-      },
-      "phone": {
-        "before": "before-spotlight-phone-a67bb132fb446797a059-f6dfb3a7de4ec4876a63-0-4.png",
-        "after": "after-spotlight-phone-a67bb132fb446797a059-f6dfb3a7de4ec4876a63-0-4.png"
-      }
     },
     {
       "texts": [
