@@ -1,5 +1,5 @@
 {
-  "head": "709dc5ba73776b43a40e2c857f4b34a2491295b8",
+  "head": "9e5826feb9a940f254aa393d1bddb3b5620aa16f",
   "behaviours": [
     {
       "texts": [
@@ -31,6 +31,39 @@
       "phone": {
         "before": "before-spotlight-phone-5270e11b7df01d3e6458-fcf49659c506b5d370d8-0-7.png",
         "after": "after-spotlight-phone-5270e11b7df01d3e6458-fcf49659c506b5d370d8-0-7.png"
+      }
+    },
+    {
+      "texts": [],
+      "test": "play_act.spec.ts › put an interrogated suspect beneath the act",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_act.spec.ts_put-an-interrogated-suspect-beneath-the-act.png",
+        "after": "after-golden-flow-picture_play_act.spec.ts_put-an-interrogated-suspect-beneath-the-act.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_encounter.spec.ts › discard Trapped Spirits off the Spectral encounter deck onto the Spectral discard pile",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_encounter.spec.ts_discard-Trapped-Spirits-off-the-Spectral-encounter-deck-onto-the-Spectral-discard-pile.png",
+        "after": "after-golden-flow-picture_play_encounter.spec.ts_discard-Trapped-Spirits-off-the-Spectral-encounter-deck-onto-the-Spectral-discard-pile.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › The encounter deck searched its cards laid out with a draw for Roland Banks",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_The-encounter-deck-searched-its-cards-laid-out-with-a-draw-for-Roland-Banks.png"
       }
     }
   ]
