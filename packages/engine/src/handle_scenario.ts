@@ -116,7 +116,20 @@ export function handleAdvance(
     cmd.deck === 'agenda'
       ? doomRemoval(ctx, state, requireCurrentCard(state, 'agenda', cmd.number))
       : actTokensRemoval(ctx, requireCurrentCard(state, 'act', cmd.number));
-  return [...cleared, ...reverseSide(state, cmd)];
+  const advanced = reverseSide(state, cmd);
+  const card = requireCurrentCard(state, cmd.deck, cmd.number);
+  // On a last card that names no resolution, the back's abilities are what decide the outcome,
+  // and an advance they leave undecided is refused whole (`completeAdvance`), which a page asked
+  // in between would turn into a page the players could only undo: that card is read after them.
+  const last =
+    cmd.to === undefined && cmd.resolution === undefined && !nextCardId(state, cmd, card.id);
+  const read = last ? undefined : readReverseSideDecision(ctx, state, card.id);
+  return [
+    ...cleared,
+    ...advanced,
+    // Requested with the flip, so the back's own abilities, which the flip triggers, wait for it.
+    ...(read === undefined ? [] : [{ type: 'DecisionRequested' as const, decision: read }]),
+  ];
 }
 
 /**
@@ -306,6 +319,33 @@ export function completeAdvance(
     return replaced;
   if (resolution === undefined) throw new CommandRejected({ code: 'resolutionRequired', deck });
   return [...replaced, { type: 'ScenarioEnded', resolution }];
+}
+
+/**
+ * The reverse side of an advancing agenda or act, shown to the players as it turns over, before
+ * the game runs the abilities it prints (`CardStats.abilities` on the `advanced` window): those
+ * may test an investigator or ask the players to choose, which makes no sense to them before they
+ * have read the card. Continue lets those abilities resolve; the card's second page follows once
+ * they have (`reverseSideDecision`). None for a back the game runs nothing of, as its second page
+ * is then shown at once, nor where that page would be none (`reverseSideDecision`).
+ */
+function readReverseSideDecision(
+  ctx: EngineContext,
+  state: GameState,
+  cardId: InstanceId,
+): Decision | undefined {
+  const page = reverseSideDecision(ctx, state, cardId);
+  const abilities = cardStats(ctx.cards, requireCard(state.cards, cardId).code).abilities ?? [];
+  if (page === undefined || !abilities.some(({ window }) => window.on === 'advanced'))
+    return undefined;
+  return {
+    id: decisionId(`readReverseSide:${cardId}`),
+    kind: 'readReverseSide',
+    subject: cardId,
+    prompt: page.prompt,
+    decider: { kind: 'lead' },
+    options: [{ id: 'continue', label: 'decision.reverseSideContinue', commands: [] }],
+  };
 }
 
 /**

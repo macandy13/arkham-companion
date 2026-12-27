@@ -10,7 +10,7 @@ import {
   type Forbidden,
   type InvestigatorRestriction,
 } from './index';
-import { stateAfter } from '../test/utils';
+import { rejectionFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -64,6 +64,20 @@ describe('RestrictInvestigator', () => {
     const { thisRound, forbidden: forbiddenNow } = boardView(context, after).investigator(alice);
     expect(thisRound).toEqual([restriction]);
     expect(forbiddenNow).toEqual(forbidden);
+  });
+
+  it('refuses alice a draw action this round without naming a card, as none in play forbids it', () => {
+    const { context, state } = aliceInHall.start();
+    const after = stateAfter(context, state, restrictAlice({ cannot: ['draw'], what: 'actions' }));
+
+    expect(
+      rejectionFrom(context, after, {
+        type: 'DrawCards',
+        investigatorId: alice,
+        amount: 1,
+        asAction: true,
+      }),
+    ).toEqual({ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: alice });
   });
 
   it('lifts the restriction as the round ends', () => {

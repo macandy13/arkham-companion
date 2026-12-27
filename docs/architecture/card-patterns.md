@@ -20,6 +20,8 @@ A "cannot" is a `CardStats.restrictions` entry, never an ability.
   `restrictions: [{ cannot: ['discover', 'spend'], what: 'clues', of: 'threatArea' }]`.
 - Dissonant Voices, "You cannot play assets or events":
   `restrictions: [{ cannot: ['play'], what: 'cards', of: 'threatArea', cards: { types: ['asset', 'event'] } }]`.
+- Words of Power, "If there are 1 or more enemies at your location with doom on them, you cannot damage those enemies or discover clues at your location": one restriction per noun, each held only while such an enemy is there (`whileEnemyHereWith`), which also narrows "those enemies" and "your location":
+  `restrictions: [{ cannot: ['damage'], what: 'enemies', of: 'threatArea', whileEnemyHereWith: 'doom' }, { cannot: ['discover'], what: 'clues', of: 'threatArea', whileEnemyHereWith: 'doom' }]`.
 
 ## Modifiers
 
@@ -42,6 +44,7 @@ An objective is an ability of its act or agenda, with a window that opens only w
 - "If the Ghoul Priest is defeated, advance": `whenEnemyDefeated(codes.ghoulPriest, advanceAct())`.
 - "If an investigator enters the Ritual Site, advance": `whenAnInvestigatorEnters(codes.ritualSite, advanceAct())`.
 - "If each undefeated investigator is at Miskatonic Quad, advance": `...whenEachInvestigatorIsAt(codes.miskatonicQuad, advanceAct())`, checked as one enters the Quad and as one is eliminated.
+- "If each undefeated investigator has resigned, advance": `whenEachUndefeatedInvestigatorResigned(advanceAct())`, met as the last investigator leaves once someone resigned; the act's back then names the resolution (The Doom of Eztli's act 3).
 - "Put the set-aside Dr. Henry Armitage story asset into play under any investigator's control": `move(setAsideCopy(codes.drHenryArmitage), playAreaOf(anyInvestigator()))`; the lead picks, as for any choice the group can't agree on.
 - "If there are 6 unique Cultist enemies in the victory display, advance":
   `whenVictoryDisplayHolds({ trait: trait('Cultist'), unique: true }, 6, advanceAct())`.

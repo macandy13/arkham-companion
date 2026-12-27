@@ -68,22 +68,16 @@ const investigatorDefeat: ResolutionStep = {
 };
 
 /**
- * The Doom of Eztli's resolutions. The app always ends the game without one: act 3's objective is
- * that every undefeated investigator has resigned, but the game ends as the last one leaves,
- * before an act can advance (follow-up #2143: the act's own resolution). So "no resolution"
- * reads which resolution act 3b or the guide leads to, after the Investigator Defeat section:
+ * The Doom of Eztli's resolutions. Once anyone resigned at act 3, its objective advances it as the
+ * last investigator leaves and its back ends the game with R1 or R3 (`escapeTheRuinsAbilities`).
+ * Otherwise the game ends with "no resolution", which reads, after the Investigator Defeat
+ * section, where the guide leads:
  * - everyone was defeated: Resolution 2 with four or more marks of Yig's Fury, else Resolution 3.
  *   The count is the log's from before the three marks Investigator Defeat adds, since a story
  *   condition reads the game's log, not the steps proposed before it;
- * - someone resigned at act 3 and the Relic of Ages left the game: act 3b's "an investigator
- *   resigned with the Relic of Ages under his or her control" leads to Resolution 1. The relic is
- *   removed from the game with whoever controlled it as they leave (Rules Reference, "Investigator
- *   Elimination"), so that is where it is found. With nobody defeated, its holder resigned:
- *   Resolution 1. Once anyone was defeated, the app can't tell whether the holder resigned or was
- *   defeated, so the players pick Resolution 1 or 3 by hand;
- * - otherwise, everyone left before act 3 or without the relic: Resolution 3. The guide names
- *   only "each investigator resigned before act 3"; a mix of resigned and defeated before act 3
- *   leads there too (our reading: the guide doesn't cover it).
+ * - otherwise, everyone left before act 3: Resolution 3. The guide names only "each investigator
+ *   resigned before act 3"; a mix of resigned and defeated before act 3 leads there too (our
+ *   reading: the guide doesn't cover it).
  * R1 to R3 are also offered by id for a game the players end by hand.
  */
 export const doomOfEztliResolutions: ScenarioResolutions = {
@@ -100,31 +94,7 @@ export const doomOfEztliResolutions: ScenarioResolutions = {
           otherwise: escapedWithoutTheRelic,
         },
       ],
-      otherwise: [
-        {
-          kind: 'when',
-          condition: {
-            kind: 'allOf',
-            conditions: [
-              { kind: 'currentCard', deck: 'act', codes: [codes.escapeTheRuins] },
-              {
-                kind: 'countOf',
-                of: { ref: 'eachInZone', zone: { kind: 'outOfGame' }, code: codes.relicOfAges },
-                min: 1,
-              },
-            ],
-          },
-          then: [
-            {
-              kind: 'when',
-              condition: { kind: 'left', status: 'defeated' },
-              then: [{ kind: 'byHand', textKey: `${byHandKeyPrefix}.relicHolder` }],
-              otherwise: relicRecovered,
-            },
-          ],
-          otherwise: escapedWithoutTheRelic,
-        },
-      ],
+      otherwise: escapedWithoutTheRelic,
     },
   ],
   byId: {

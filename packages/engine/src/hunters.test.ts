@@ -10,6 +10,10 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  placeBreachesOn,
+  thisLocation,
+  trait,
+  whenEntersLocation,
   zoneOf,
   type Command,
   type Decision,
@@ -31,6 +35,11 @@ const mostCluesPreyHunter = blankEnemy('most_clues_prey_hunter', {
 });
 const aloofHunter = blankEnemy('aloof_hunter', {
   keywords: [{ name: 'hunter' }, { name: 'aloof' }],
+});
+/** A hunter with "Forced – After this enemy enters a location: Place 1 breach on that location." */
+const breachingHunter = blankEnemy('breaching_hunter', {
+  keywords: [{ name: 'hunter' }],
+  abilities: [whenEntersLocation(placeBreachesOn(thisLocation(), 1))],
 });
 /** An enemy without the hunter keyword. */
 const plainGhoul = blankEnemy('plain_ghoul');
@@ -335,15 +344,18 @@ describe('MoveHunters with "Prey – Bob only"', () => {
 describe('MoveHunters order', () => {
   const first = instanceId('first_hunter');
   const second = instanceId('second_hunter');
-  /** a - b - c with alice at c: a hunter at a and one at b both have a step to take. */
+  /**
+   * a - b - c with alice at c: the breaching hunter at a and a plain one at b both have a step to
+   * take, and the breach placed on arrival could change what the next hunter does.
+   */
   const twoHunters = () =>
     line('a', 'b', 'c')
       .withInvestigator(alice, { locationId: instanceId('c') })
-      .withCard(first, hunterGhoul, at('a'))
+      .withCard(first, breachingHunter, at('a'))
       .withCard(second, hunterGhoul, at('b'))
       .start();
 
-  it('asks the lead investigator for the order when two hunters would move, and moves none', () => {
+  it("asks the lead for the order when one hunter's arrival sets off an ability, and moves none", () => {
     const { context, state } = twoHunters();
 
     const { state: after, events } = execute(context, state, moveHunters);
@@ -362,6 +374,137 @@ describe('MoveHunters order', () => {
     ]);
     expect(zoneOf(after, first)).toEqual(at('a'));
     expect(zoneOf(after, second)).toEqual(at('b'));
+  });
+
+  it('moves two plain hunters down the same corridor without asking, the first in card order first', () => {
+    const { context, state } = line('a', 'b', 'c')
+      .withInvestigator(alice, { locationId: instanceId('c') })
+      .withCard(first, hunterGhoul, at('a'))
+      .withCard(second, hunterGhoul, at('b'))
+      .start();
+
+    const { state: after, events } = execute(context, state, moveHunters);
+
+    expect(after.pending).toEqual([]);
+    expect(zoneOf(after, first)).toEqual(at('b'));
+    expect(zoneOf(after, second)).toEqual(engagedWith(alice));
+    expect(events.map((e) => e.type)).toEqual(['CardMoved', 'CardMoved', 'EnemyEngaged']);
+  });
+
+  it('moves two plain hunters into the same empty location without asking', () => {
+    /** a and c both lead to b, b leads to d where alice is. */
+    const { context, state } = places('a', 'b', 'c', 'd')
+      .withConnection(instanceId('a'), instanceId('b'))
+      .withConnection(instanceId('c'), instanceId('b'))
+      .withConnection(instanceId('b'), instanceId('d'))
+      .withInvestigator(alice, { locationId: instanceId('d') })
+      .withCard(first, hunterGhoul, at('a'))
+      .withCard(second, hunterGhoul, at('c'))
+      .start();
+
+    const after = stateAfter(context, state, moveHunters);
+
+    expect(after.pending).toEqual([]);
+    expect(zoneOf(after, first)).toEqual(at('b'));
+    expect(zoneOf(after, second)).toEqual(at('b'));
+  });
+
+  it("asks when one hunter's step changes whom the other hunts", () => {
+    const ghoulTrailer = instanceId('ghoul_trailer');
+    const bobsGhoul = instanceId('bobs_ghoul');
+    /** Hunts whichever investigator is nearest to another Ghoul enemy. */
+    const trailingHunter = blankEnemy('trailing_hunter', {
+      keywords: [{ name: 'hunter' }, { name: 'prey', detail: 'Nearest to another Ghoul enemy' }],
+    });
+    const bobOnlyGhoul = blankEnemy('bob_only_ghoul', {
+      keywords: [{ name: 'hunter' }, { name: 'prey', detail: 'Bob only' }],
+      traits: [trait('Ghoul')],
+    });
+    /**
+     * The trailing hunter at a sits between alice at b and bob at c. The Ghoul at g is next to
+     * alice and steps to h, next to bob: before its step alice is nearest to it, after it bob.
+     */
+    const { context, state } = places('a', 'b', 'c', 'g', 'h')
+      .withConnection(instanceId('a'), instanceId('b'))
+      .withConnection(instanceId('a'), instanceId('c'))
+      .withConnection(instanceId('g'), instanceId('b'))
+      .withConnection(instanceId('g'), instanceId('h'))
+      .withConnection(instanceId('h'), instanceId('c'))
+      .withInvestigator(alice, { locationId: instanceId('b') })
+      .withInvestigator(bob, { locationId: instanceId('c') })
+      .withCard(ghoulTrailer, trailingHunter, at('a'))
+      .withCard(bobsGhoul, bobOnlyGhoul, at('g'))
+      .start();
+
+    const after = stateAfter(context, state, moveHunters);
+
+    expect(after.pending.map((decision) => decision.id)).toEqual(['hunterOrder']);
+    expect(zoneOf(after, ghoulTrailer)).toEqual(at('a'));
+    expect(zoneOf(after, bobsGhoul)).toEqual(at('g'));
+  });
+
+  it("asks when a hunter's step changes only once two others have moved", () => {
+    const ghoulTrailer = instanceId('ghoul_trailer');
+    const firstGhoul = instanceId('first_ghoul');
+    const secondGhoul = instanceId('second_ghoul');
+    /** Hunts whichever investigator is nearest to another Ghoul enemy. */
+    const trailingHunter = blankEnemy('trailing_hunter', {
+      keywords: [{ name: 'hunter' }, { name: 'prey', detail: 'Nearest to another Ghoul enemy' }],
+    });
+    const bobOnlyGhoul = blankEnemy('bob_only_ghoul', {
+      keywords: [{ name: 'hunter' }, { name: 'prey', detail: 'Bob only' }],
+      traits: [trait('Ghoul')],
+    });
+    /**
+     * The trailing hunter at a is 2 from alice at b (through p) and 2 from bob at c (through q).
+     * Both Ghouls at g, next to alice, take their first step on the only short way to bob. While
+     * either is still at g, alice is nearest to a Ghoul; once both have stepped, alice and bob are
+     * both 2 away, and the trailing hunter would ask whom it hunts.
+     */
+    const { context, state } = places(
+      'a',
+      'p',
+      'q',
+      'b',
+      'c',
+      'g',
+      'ghouls_first_step',
+      'ghouls_second_step',
+    )
+      .withConnection(instanceId('a'), instanceId('p'))
+      .withConnection(instanceId('p'), instanceId('b'))
+      .withConnection(instanceId('a'), instanceId('q'))
+      .withConnection(instanceId('q'), instanceId('c'))
+      .withConnection(instanceId('g'), instanceId('b'))
+      .withConnection(instanceId('g'), instanceId('ghouls_first_step'))
+      .withConnection(instanceId('ghouls_first_step'), instanceId('ghouls_second_step'))
+      .withConnection(instanceId('ghouls_second_step'), instanceId('c'))
+      .withInvestigator(alice, { locationId: instanceId('b') })
+      .withInvestigator(bob, { locationId: instanceId('c') })
+      .withCard(ghoulTrailer, trailingHunter, at('a'))
+      .withCard(firstGhoul, bobOnlyGhoul, at('g'))
+      .withCard(secondGhoul, bobOnlyGhoul, at('g'))
+      .start();
+
+    const after = stateAfter(context, state, moveHunters);
+
+    expect(after.pending.map((decision) => decision.id)).toEqual(['hunterOrder']);
+    expect(zoneOf(after, ghoulTrailer)).toEqual(at('a'));
+  });
+
+  it('asks for the order of more than six hunters without comparing them', () => {
+    const hunterNames = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+    /** Seven plain hunters at a, all heading for the empty b on their way to alice at c. */
+    const { context, state } = hunterNames
+      .reduce(
+        (game, name) => game.withCard(instanceId(`hunter_${name}`), hunterGhoul, at('a')),
+        line('a', 'b', 'c').withInvestigator(alice, { locationId: instanceId('c') }),
+      )
+      .start();
+
+    const after = stateAfter(context, state, moveHunters);
+
+    expect(after.pending.map((decision) => decision.id)).toEqual(['hunterOrder']);
   });
 
   it('rejects another hunter move while the order question is open', () => {
@@ -434,23 +577,23 @@ describe('answering the hunter order', () => {
   const first = instanceId('first_hunter');
   const second = instanceId('second_hunter');
   const third = instanceId('third_hunter');
-  /** a - b - c with alice at c: the hunters at a and at b both have a step to take. */
+  /** a - b - c with alice at c: the breaching hunter at a and the plain one at b both have a step to take. */
   const twoHunters = () =>
     line('a', 'b', 'c')
       .withInvestigator(alice, { locationId: instanceId('c') })
-      .withCard(first, hunterGhoul, at('a'))
+      .withCard(first, breachingHunter, at('a'))
       .withCard(second, hunterGhoul, at('b'))
       .start();
-  /** a - b - c - d with alice at d: the hunters at a, b and c all have a step to take. */
+  /** a - b - c - d with alice at d: the breaching hunter at a and the plain ones at b and c all have a step to take. */
   const threeHunters = () =>
     line('a', 'b', 'c', 'd')
       .withInvestigator(alice, { locationId: instanceId('d') })
-      .withCard(first, hunterGhoul, at('a'))
+      .withCard(first, breachingHunter, at('a'))
       .withCard(second, hunterGhoul, at('b'))
       .withCard(third, hunterGhoul, at('c'))
       .start();
 
-  it('moves the chosen hunter, which engages on arrival, then the other one, in one event list', () => {
+  it('moves the chosen hunter, which engages on arrival, then the other one, which places its breach, in one event list', () => {
     const { context, state } = twoHunters();
     const asked = stateAfter(context, state, moveHunters);
 
@@ -464,6 +607,7 @@ describe('answering the hunter order', () => {
       'CardMoved',
       'EnemyEngaged',
       'CardMoved',
+      'TokensChanged',
     ]);
   });
 

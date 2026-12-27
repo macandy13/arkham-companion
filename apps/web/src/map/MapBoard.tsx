@@ -31,12 +31,14 @@ import { LaneShade, MapLane } from './MapLane';
 import {
   connectionEnds,
   drawingBox,
+  dropCell,
   freePlaces,
   LANE_PADDING,
   laneLayout,
   onPawn,
   TILE,
   tileAt,
+  TILE,
   tileOrigin,
   viewBoxOf,
   type Box,
@@ -380,6 +382,31 @@ function MapDrawing({
     const centre = pawnCentre(places, investigator);
     return centre !== undefined && onPawn(centre, point);
   };
+  // The tile being repositioned drags anywhere: it lands in the nearest free cell (`dropCell`),
+  // kept clear of the other tiles, the lanes and empty space, which a moved location can't enter.
+  const landing = (id: InstanceId, point: Point, from: Point): GridCell | undefined => {
+    const cell = cells[id];
+    if (!cell) return undefined;
+    const origin = tileOrigin(cell);
+    const others = Object.entries(cells).flatMap(([other, at]) => (other === id ? [] : [at]));
+    const at = dropCell(
+      { x: origin.x + point.x - from.x, y: origin.y + point.y - from.y },
+      others,
+      [...lanes.flatMap(({ head, slot }) => [head, slot]), ...map.emptySpace],
+    );
+    return at && (at.column !== cell.column || at.row !== cell.row) ? at : undefined;
+  };
+  const tileDrag = usePieceDrag<InstanceId>(
+    svg,
+    (id, point, _client, from) => {
+      const at = landing(id, point, from);
+      if (at) onPickPlace?.(map.id, { kind: 'cell', at });
+    },
+    // A tap on the tile being moved is no drop: the players pick a place by dragging or tapping one.
+    () => true,
+  );
+  const landingCell =
+    tileDrag.dragged && landing(tileDrag.dragged.piece, tileDrag.dragged.at, tileDrag.dragged.from);
   const drag = usePieceDrag<DraggedPiece>(
     svg,
     (piece, point, client) => {
@@ -547,38 +574,57 @@ function MapDrawing({
               ))}
               {map.locations.flatMap((location) => {
                 const cell = cells[location.id];
-                return cell
+                const dragging =
+                  tileDrag.dragged?.piece === location.id ? tileDrag.dragged : undefined;
+                const origin = cell && tileOrigin(cell);
+                const tile = cell && origin && (
+                  <LocationTile
+                    key={location.id}
+                    location={location}
+                    attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
+                    remindersOn={(holder) => board.remindersOn(holder)}
+                    page={board.cardFace(location.id)}
+                    enemies={map.enemies[location.id] ?? []}
+                    investigators={board.investigatorsAt(location.id)}
+                    turnOrder={board}
+                    pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
+                    onOpen={() => {
+                      // A tile is no place to put a location, so a tap on it waits for one.
+                      if (!onPickPlace) (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
+                    }}
+                    onDoubleTap={
+                      stepping
+                        ? (anchor) => setBubble({ location: location.id, anchor })
+                        : undefined
+                    }
+                    // The tile being moved drags as a whole, so its pieces stay put until it lands.
+                    dragOf={(piece) =>
+                      moving !== location.id && draggable(piece)
+                        ? drag.handlers({ ...piece, from: location.id })
+                        : undefined
+                    }
+                    x={origin.x + (dragging ? dragging.at.x - dragging.from.x : 0)}
+                    y={origin.y + (dragging ? dragging.at.y - dragging.from.y : 0)}
+                  />
+                );
+                if (!tile) return [];
+                return moving === location.id && placesHere
                   ? [
-                      <LocationTile
-                        key={location.id}
-                        location={location}
-                        attached={board.cardsIn({ kind: 'attachedTo', hostId: location.id })}
-                        remindersOn={(holder) => board.remindersOn(holder)}
-                        page={board.cardFace(location.id)}
-                        enemies={map.enemies[location.id] ?? []}
-                        investigators={board.investigatorsAt(location.id)}
-                        turnOrder={board}
-                        pickable={onPick !== undefined && (pickable?.includes(location.id) ?? true)}
-                        onOpen={() => {
-                          // A tile is no place to put a location, so a tap on it waits for one.
-                          if (!onPickPlace)
-                            (onPick ?? onOpenLocation ?? setDetailsFor)(location.id);
-                        }}
-                        onDoubleTap={
-                          stepping
-                            ? (anchor) => setBubble({ location: location.id, anchor })
-                            : undefined
-                        }
-                        dragOf={(piece) =>
-                          draggable(piece)
-                            ? drag.handlers({ ...piece, from: location.id })
-                            : undefined
-                        }
-                        {...tileOrigin(cell)}
-                      />,
+                      <g key={location.id} data-drag="tile" {...tileDrag.handlers(location.id)}>
+                        {tile}
+                      </g>,
                     ]
-                  : [];
+                  : [tile];
               })}
+              {landingCell && (
+                <g
+                  data-landing
+                  aria-hidden="true"
+                  transform={`translate(${tileOrigin(landingCell).x} ${tileOrigin(landingCell).y})`}
+                >
+                  <rect width={TILE.width} height={TILE.height} />
+                </g>
+              )}
               {free.map((place) => (
                 <FreePlaceTile
                   key={`${place.cell.column}:${place.cell.row}`}
@@ -630,6 +676,7 @@ function MapDrawing({
       {bubbleEnemy && enemyBubble && (
         <EnemyBubble
           enemy={bubbleEnemy}
+          code={board.cardFace(bubbleEnemy.id).code}
           tokens={board.tokensOn(bubbleEnemy.id)}
           anchor={enemyBubble.anchor}
           onClose={() => setEnemyBubble(undefined)}

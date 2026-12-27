@@ -9,6 +9,7 @@ import {
   instanceId,
   investigatorCode,
   investigatorId,
+  placeLocation,
   playAreaOf,
   PlayTable,
   resolutionId,
@@ -22,6 +23,7 @@ import {
   type GameState,
   type InvestigatorSeat,
   type InvestigatorStatus,
+  type ResolutionId,
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
@@ -34,12 +36,14 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   DOOM_OF_EZTLI_CODES,
+  DOOM_OF_EZTLI_RESOLUTIONS,
   doomOfEztliCards,
   doomOfEztliResolutions,
   FORGOTTEN_AGE_STORY,
   TEMPLE_RUINS,
   theDoomOfEztli,
 } from '../index';
+import { INTO_THE_RUINS_DECISION, RELIC_HOLDER_DECISION } from './cards';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(doomOfEztliCards, standardInvestigatorCards),
@@ -274,10 +278,47 @@ describe('The Doom of Eztli act 1', () => {
   });
 });
 
-describe('The Doom of Eztli without a resolution', () => {
+describe('The Doom of Eztli Underground Ruins', () => {
+  const undergroundRuins = instanceId(`${codes.undergroundRuins}#1`);
+
+  it.each<{ enemy: string; harbingerTo: Zone; fury: string[] }>([
+    {
+      enemy: 'the Harbinger there',
+      harbingerTo: { kind: 'atLocation', locationId: undergroundRuins },
+      fury: [`${story.yigsFury}: 1`],
+    },
+    { enemy: 'no enemy there', harbingerTo: { kind: 'setAside' }, fury: [] },
+  ])(
+    'adds $fury to Yig’s Fury for the ruins, still holding their 2 clues, with $enemy as R2 ends the game',
+    ({ harbingerTo, fury }) => {
+      const explored = stateAfter(
+        ctx,
+        started(),
+        placeLocation(undergroundRuins, TEMPLE_RUINS, { column: 2, row: 0 }),
+        { type: 'RevealLocation', locationId: undergroundRuins },
+        { type: 'MoveCard', cardId: instanceId(`${codes.harbingerOfValusia}#1`), to: harbingerTo },
+      );
+
+      const changes = campaign.proposeResolution(
+        ctx,
+        { ...explored, meta: { ...explored.meta, ended: true } },
+        doomOfEztliResolutions,
+        { kind: 'resolution', id: resolutionId('R2') },
+      );
+
+      expect(explored.cards[undergroundRuins]?.tokens.clue).toBe(2);
+      expect(resolutionSummary(changes).filter((line) => line.startsWith(story.yigsFury))).toEqual(
+        fury,
+      );
+    },
+  );
+});
+
+describe('The end of The Doom of Eztli', () => {
   /**
    * The game ended with the tank and the seeker gone as `status` says, `fury` marks under Yig's
-   * Fury, the act deck at `act` and, with `relicWithTheTank`, the Relic of Ages in the tank's play
+   * Fury, the act deck at `act` (act 1 removed from the game: the lead had chalk, so it adds no
+   * vengeance) and, with `relicWithTheTank`, the Relic of Ages in the tank's play
    * area as they left. Resigning runs the real `Resign`, so the relic leaves the game with the
    * tank; a defeat only sets the status. With `seeker: 'defeated'`, the seeker was defeated before the
    * tank resigned.
@@ -300,7 +341,12 @@ describe('The Doom of Eztli without a resolution', () => {
       campaign: makeCampaignLog({ story: { [story.yigsFury]: { kind: 'count', value: fury } } }),
     };
     if (act)
-      state = stateAfter(ctx, state, { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) });
+      state = stateAfter(
+        ctx,
+        state,
+        { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) },
+        answer(INTO_THE_RUINS_DECISION, 'chalk'),
+      );
     if (relicWithTheTank)
       state = stateAfter(ctx, state, {
         type: 'MoveCard',
@@ -348,39 +394,6 @@ describe('The Doom of Eztli without a resolution', () => {
       ],
     },
     {
-      ending: 'everyone resigned at act 3, the tank holding the relic',
-      game: () =>
-        endedWith({
-          status: 'resigned',
-          fury: 0,
-          act: codes.escapeTheRuins,
-          relicWithTheTank: true,
-        }),
-      changes: [
-        `${story.investigatorsRecoveredTheRelic}: true`,
-        'choice of EarnCard',
-        'scenario.theDoomOfEztli.resolution.harbinger',
-        'scenario.theDoomOfEztli.resolution.poisoned',
-      ],
-    },
-    {
-      ending: 'the seeker defeated and the tank resigned at act 3, the relic out of the game',
-      game: () =>
-        endedWith({
-          status: 'resigned',
-          fury: 0,
-          act: codes.escapeTheRuins,
-          relicWithTheTank: true,
-          seeker: 'defeated',
-        }),
-      changes: [`${story.yigsFury}: 3`, 'scenario.theDoomOfEztli.resolution.relicHolder'],
-    },
-    {
-      ending: 'everyone resigned at act 3, the relic still set aside',
-      game: () => endedWith({ status: 'resigned', fury: 0, act: codes.escapeTheRuins }),
-      changes: ['scenario.theDoomOfEztli.resolution.goBackOrDestroy'],
-    },
-    {
       ending: 'everyone resigned at act 1',
       game: () => endedWith({ status: 'resigned', fury: 0 }),
       changes: ['scenario.theDoomOfEztli.resolution.goBackOrDestroy'],
@@ -394,4 +407,66 @@ describe('The Doom of Eztli without a resolution', () => {
       ),
     ).toEqual(changes);
   });
+
+  it.each<{ ending: string; game: () => GameState; resolution: ResolutionId }>([
+    {
+      ending: 'everyone resigned at act 3, the tank holding the relic',
+      game: () =>
+        endedWith({
+          status: 'resigned',
+          fury: 0,
+          act: codes.escapeTheRuins,
+          relicWithTheTank: true,
+        }),
+      resolution: DOOM_OF_EZTLI_RESOLUTIONS.relicRecovered,
+    },
+    {
+      ending: 'everyone resigned at act 3, the relic still set aside',
+      game: () => endedWith({ status: 'resigned', fury: 0, act: codes.escapeTheRuins }),
+      resolution: DOOM_OF_EZTLI_RESOLUTIONS.escapedWithoutTheRelic,
+    },
+  ])(
+    'advances act 3 and ends with its back’s $resolution after $ending',
+    ({ game, resolution }) => {
+      const ended = game();
+
+      expect(ended.meta.resolution).toBe(resolution);
+      expect(ended.cards[instanceId(`${codes.escapeTheRuins}#1`)]?.zone).toEqual({
+        kind: 'outOfGame',
+      });
+    },
+  );
+
+  it('asks the lead whether the relic’s holder resigned, the seeker defeated and the tank resigned at act 3', () => {
+    const ended = endedWith({
+      status: 'resigned',
+      fury: 0,
+      act: codes.escapeTheRuins,
+      relicWithTheTank: true,
+      seeker: 'defeated',
+    });
+
+    expect(ended.meta.ended).toBeUndefined();
+    expect(ended.pending.map(({ id }) => id)).toEqual([RELIC_HOLDER_DECISION]);
+  });
+
+  it.each<{ answered: string; resolution: ResolutionId }>([
+    { answered: 'resigned', resolution: DOOM_OF_EZTLI_RESOLUTIONS.relicRecovered },
+    { answered: 'defeated', resolution: DOOM_OF_EZTLI_RESOLUTIONS.escapedWithoutTheRelic },
+  ])(
+    'ends with $resolution as the lead answers that the relic’s holder $answered',
+    ({ answered, resolution }) => {
+      const asked = endedWith({
+        status: 'resigned',
+        fury: 0,
+        act: codes.escapeTheRuins,
+        relicWithTheTank: true,
+        seeker: 'defeated',
+      });
+
+      expect(stateAfter(ctx, asked, answer(RELIC_HOLDER_DECISION, answered)).meta.resolution).toBe(
+        resolution,
+      );
+    },
+  );
 });

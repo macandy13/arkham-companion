@@ -1442,8 +1442,8 @@
   }
 
   /*
-   * The sheet: the card dialog's page on a phone (card_dialog.css), rounded at its top with the
-   * handle a sheet shows, holding the kicker, the title and the values over the action row. It
+   * The sheet: the card dialog's page on a phone (card_dialog.css), rounded at its top (no handle,
+   * as it can't be lowered), holding the kicker, the title and the values over the action row. It
    * scrolls on its own when the reminders make it taller than half the screen.
    */
   #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet'] {
@@ -1456,16 +1456,6 @@
     padding: var(--space-2) var(--space-3) calc(var(--space-3) + var(--safe-bottom));
     border-block-end: none;
     border-radius: var(--card-dialog-sheet-radius) var(--card-dialog-sheet-radius) 0 0;
-  }
-
-  #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet']::before {
-    content: '';
-    align-self: center;
-    flex: none;
-    width: var(--card-dialog-grab-width);
-    height: var(--card-dialog-grab-height);
-    border-radius: var(--radius-pill);
-    background: var(--color-paper-rim);
   }
 
   #board[data-view='map'] > #map > section[data-mode='location'] > [data-part='sheet'] > hgroup {

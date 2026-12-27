@@ -19,6 +19,7 @@ import { useCardTexts } from '../catalog/cardTexts';
 import { ActionButton, ActionGroup, type ActionIcon } from './ActionRow';
 import { cardDestinations, type CardDestination } from './cardDestinations';
 import { MoveToAction, useDestinationName, useMoveTo } from './MoveToAction';
+import { HandOverAction } from './HandOverAction';
 import { RemindAction, type HolderChoice } from './RemindAction';
 import { TaskRows } from './TaskRows';
 import { usePlay } from './PlayContext';
@@ -29,7 +30,8 @@ import { usePlay } from './PlayContext';
  * the players, a row to tick off in the look of every job at the table (`TaskRows`, MF.4; without
  * a text in the catalog, a row saying to do it at the table), the
  * investigator who drew it named in the kicker above, and the by-hand steps the engine accepts
- * while it waits, in the Adjust group: first the skill tests its revelation asks for, each one tap
+ * while it waits, in the Adjust group: first Hand over, for a card that has another investigator
+ * resolve it instead (`HandOverAction`), then the skill tests its revelation asks for, each one tap
  * into the drawer's skill test calculator (`UsualTests`), the damage and horror it deals, each one
  * tap onto the drawer (`UsualWounds`), the doom it places on the agenda or the drawer's location,
  * each one tap (`UsualDoom`), then a treachery's usual moves, each one tap (`UsualMoves`), then
@@ -59,6 +61,7 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
       <footer>
         {card && (
           <ActionGroup title={t('cardActions.adjust')}>
+            <HandOverAction board={board} decision={decision} />
             {drawer && <UsualTests board={board} card={card} drawer={drawer} />}
             {drawer && <UsualWounds board={board} card={card} drawer={drawer} />}
             <UsualDoom board={board} card={card} drawer={drawer} />

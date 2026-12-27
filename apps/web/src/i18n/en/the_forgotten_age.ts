@@ -51,6 +51,16 @@ export const theForgottenAgeTexts = {
       },
     },
     theDoomOfEztli: {
+      intoTheRuins: {
+        prompt: '{{card}}: check your supplies',
+        chalk: 'An investigator has chalk: remove this act from the game',
+        none: 'Nobody has chalk: place this act in the victory display (Vengeance 1)',
+      },
+      relicHolder: {
+        prompt: '{{card}}: did the investigator who held the Relic of Ages resign?',
+        resigned: 'They resigned with the relic (Resolution 1)',
+        defeated: 'They were defeated with it (Resolution 3)',
+      },
       entryway: {
         prompt: '{{card}}: check your supplies',
         torches:
@@ -85,8 +95,6 @@ export const theForgottenAgeTexts = {
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
         goBackOrDestroy:
           "Decide as a group. Go back in (Resolution 4): replay The Doom of Eztli from its setup; skip everything proposed above for the log, Yig's Fury marks included, keeping only this game's trauma, and earn no experience; anyone killed or insane picks a new investigator; each investigator with a Poisoned weakness in their threat area adds it to their deck. Or destroy the temple (Resolution 5): record that you recovered the Relic of Ages (one investigator adds it to their deck, where it does not count toward deck size); if the Harbinger of Valusia is still in play or set aside, record that it is still alive with its damage; add one mark under Yig's Fury for each vengeance point in the victory display and ten more; each investigator earns experience equal to the victory points in the victory display; each investigator with a Poisoned weakness in their threat area adds it to their deck.",
-        relicHolder:
-          'If the investigator who held the Relic of Ages resigned, pick Resolution 1. If they were defeated, pick Resolution 3.',
       },
     },
     threadsOfFate: {

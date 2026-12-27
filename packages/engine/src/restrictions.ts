@@ -1,7 +1,9 @@
 import { includesAny, sum, withoutEmptyLists } from '@arkham/util';
 import { cardStats, type EngineContext, type Trait } from './cards';
 import { cardsInPlay, isBlank } from './doom';
-import type { InvestigatorId } from './ids';
+import { enemiesAt } from './enemies';
+import type { InstanceId, InvestigatorId } from './ids';
+import { findInvestigator } from './investigators';
 import {
   cardsInZones,
   isAtLocationMatching,
@@ -11,8 +13,9 @@ import {
   traitsOf,
   type CardFilter,
 } from './lookup';
+import { CommandRejected } from './rejection';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
-import type { CardInstance, GameState } from './state';
+import type { CardInstance, GameState, TokenKind } from './state';
 
 /**
  * What a constant "cannot" ability forbids at a location (`LocationCardRestriction.cannot`):
@@ -43,8 +46,9 @@ export const LOCATION_RESTRICTIONS = [
  * action only; a card effect still draws), Narôgath's "cannot Parley with Cultist enemies"
  * `actions: parley` (a card action with the Parley designator, `parleyAction`, on a card the
  * restriction's `with` matches), Lost in the Wilds' "You cannot move or explore" `self: move,
- * explore` and Entombed's "You cannot disengage from enemies or move" `self: disengage, move` (an
- * evaded enemy still exhausts but stays engaged). A new "cannot" (healing horror, gaining resources)
+ * explore`, Entombed's "You cannot disengage from enemies or move" `self: disengage, move` (an
+ * evaded enemy still exhausts but stays engaged) and Words of Power's "you cannot damage those
+ * enemies" `enemies: damage` (the attack of a passed fight deals none). A new "cannot" (healing horror, gaining resources)
  * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
@@ -52,6 +56,7 @@ const RESTRICTED_VERBS = {
   cards: ['play', 'commit'],
   actions: ['draw', 'parley'],
   self: ['move', 'explore', 'disengage'],
+  enemies: ['damage'],
 } as const;
 
 /** The verbs a restriction can forbid for each noun (`RESTRICTED_VERBS`). */
@@ -199,16 +204,22 @@ export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
   | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
   | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter }
-  | { cannot: readonly RestrictedVerbs['self'][]; what: 'self' };
+  | { cannot: readonly RestrictedVerbs['self'][]; what: 'self' }
+  | { cannot: readonly RestrictedVerbs['enemies'][]; what: 'enemies' };
 
 /**
  * A "cannot" about an investigator on a card, binding those `of` names: The Masked Hunter's is
  * `of: 'threatArea'`, so it binds the investigator it is engaged with. With `whileReady` it holds
- * only while its card is ready ("While Narôgath is ready, …"), not while it is exhausted.
+ * only while its card is ready ("While Narôgath is ready, …"), not while it is exhausted. With
+ * `whileEnemyHereWith` it holds only while an enemy with that token on it is at the investigator's
+ * location, and only there: Words of Power's "If there are 1 or more enemies at your location with
+ * doom on them, you cannot damage those enemies or discover clues at your location" forbids
+ * damaging just those enemies and discovering clues at that location, not elsewhere.
  */
 export type InvestigatorCardRestriction = InvestigatorRestriction & {
   of: InvestigatorScope;
   whileReady?: true;
+  whileEnemyHereWith?: TokenKind;
 };
 
 /**
@@ -250,13 +261,49 @@ export function isRestricted(
   cannot: LocationRestriction,
   by?: InvestigatorId,
 ): boolean {
-  return cardsInPlay(state).some((source) =>
+  return restrictingCard(ctx, state, location, cannot, by) !== undefined;
+}
+
+/**
+ * The card in play whose "cannot" forbids `cannot` at `location` (`isRestricted`), so a refusal
+ * can name it (`Rejection` `restricted`): the Parlor for its barrier, an Overgrowth attached
+ * there. `undefined` when no card forbids it.
+ */
+export function restrictingCard(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+  cannot: LocationRestriction,
+  by?: InvestigatorId,
+): CardInstance | undefined {
+  return cardsInPlay(state).find((source) =>
     activeRestrictions(ctx, state, source).some(
       (restriction) =>
         forbidsAt(ctx, state, source, restriction, cannot, location, by) &&
         holdsFor(state, restriction, location, by),
     ),
   );
+}
+
+/**
+ * Refuses `cannot` at `location` (`Rejection` `restricted`) while a card forbids it
+ * (`isRestricted`), naming that card, so the screen can say which one.
+ */
+export function requireNotRestricted(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+  cannot: LocationRestriction,
+  by?: InvestigatorId,
+): void {
+  const card = restrictingCard(ctx, state, location, cannot, by);
+  if (card !== undefined)
+    throw new CommandRejected({
+      code: 'restricted',
+      cannot,
+      locationId: location.id,
+      cardId: card.id,
+    });
 }
 
 /**
@@ -504,23 +551,112 @@ export function isRestrictedFor<N extends RestrictedNoun>(
   what: N,
   on?: CardInstance,
 ): boolean {
-  const forbids = (restriction: InvestigatorRestriction) =>
+  return (
+    restrictingCardFor(ctx, state, investigator, cannot, what, on) !== undefined ||
+    lastingRestrictionsOf(state, investigator).some((restriction) =>
+      forbidsStep(ctx, state, restriction, cannot, what, on),
+    )
+  );
+}
+
+/**
+ * The card in play whose "cannot" forbids `investigator` to do `cannot` to `what`
+ * (`isRestrictedFor`), so a refusal can name it (`Rejection` `restrictedFor`): Entombed in their
+ * threat area for a move. `undefined` when no card in play forbids it, also when only an effect
+ * lasting this round does (`GameMeta.lastingRestrictions`), whose card may have left play.
+ */
+export function restrictingCardFor<N extends RestrictedNoun>(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  cannot: RestrictedVerbs[N],
+  what: N,
+  on?: CardInstance,
+): CardInstance | undefined {
+  return cardsInPlay(state).find((source) =>
+    activeRestrictions(ctx, state, source).some(
+      (restriction) =>
+        'what' in restriction &&
+        forbidsStep(ctx, state, restriction, cannot, what, on) &&
+        binds(ctx, state, source, restriction.of, investigator) &&
+        (restriction.whileEnemyHereWith === undefined ||
+          holdsHere(ctx, state, investigator, restriction.whileEnemyHereWith, on)),
+    ),
+  );
+}
+
+/**
+ * Refuses `cannot` to `what` for `investigator` (`Rejection` `restrictedFor`) while a card or an
+ * effect lasting this round forbids it (`isRestrictedFor`), naming the card in play that does
+ * (`restrictingCardFor`), so the screen can say which one.
+ */
+export function requireNotRestrictedFor<N extends RestrictedNoun>(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  cannot: RestrictedVerbs[N],
+  what: N,
+  on?: CardInstance,
+): void {
+  if (!isRestrictedFor(ctx, state, investigator, cannot, what, on)) return;
+  const card: InstanceId | undefined = restrictingCardFor(
+    ctx,
+    state,
+    investigator,
+    cannot,
+    what,
+    on,
+  )?.id;
+  // A generic `N` does not narrow the `ForbiddenStep` union; `cannot` is one of `what`'s verbs.
+  const step = { cannot, what } as ForbiddenStep;
+  throw new CommandRejected({
+    code: 'restrictedFor',
+    ...step,
+    investigatorId: investigator,
+    ...(card !== undefined && { cardId: card }),
+  });
+}
+
+/**
+ * Whether `restriction` forbids `cannot` to `what` (`isRestrictedFor`), whoever it binds: a
+ * `cards` one only where it names every card, an `actions` one narrowed by `with` only for a
+ * matching card `on`.
+ */
+function forbidsStep<N extends RestrictedNoun>(
+  ctx: EngineContext,
+  state: GameState,
+  restriction: InvestigatorRestriction,
+  cannot: RestrictedVerbs[N],
+  what: N,
+  on: CardInstance | undefined,
+): boolean {
+  return (
     restriction.what === what &&
     restriction.cannot.some((verb) => verb === cannot) &&
     (restriction.what !== 'cards' || namesEveryCard(restriction.cards, cannot)) &&
     (restriction.what !== 'actions' ||
       restriction.with === undefined ||
-      (on !== undefined && matchesCard(ctx, state, on, restriction.with)));
-  return (
-    cardsInPlay(state).some((source) =>
-      activeRestrictions(ctx, state, source).some(
-        (restriction) =>
-          'what' in restriction &&
-          forbids(restriction) &&
-          binds(ctx, state, source, restriction.of, investigator),
-      ),
-    ) || lastingRestrictionsOf(state, investigator).some((restriction) => forbids(restriction))
+      (on !== undefined && matchesCard(ctx, state, on, restriction.with)))
   );
+}
+
+/**
+ * Whether a restriction `whileEnemyHereWith` `token` holds for `investigator` about `on`: an enemy
+ * with `token` on it is at their location, `on` (a location or an enemy, when the check names one)
+ * is that location or one of those enemies.
+ */
+function holdsHere(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  token: TokenKind,
+  on: CardInstance | undefined,
+): boolean {
+  const here = findInvestigator(state, investigator)?.locationId;
+  if (here === undefined) return false;
+  const enemies = enemiesAt(ctx, state, here).filter((enemy) => (enemy.tokens[token] ?? 0) > 0);
+  if (on === undefined || on.id === here) return enemies.length > 0;
+  return enemies.some((enemy) => enemy.id === on.id);
 }
 
 /** What effects forbid `investigator` until the round ends (`LastingRestriction`), oldest first. */
@@ -547,6 +683,7 @@ export function forbiddenFor(
     cards: verbs('cards'),
     actions: verbs('actions'),
     self: verbs('self'),
+    enemies: verbs('enemies'),
   };
   return withoutEmptyLists(byNoun);
 }

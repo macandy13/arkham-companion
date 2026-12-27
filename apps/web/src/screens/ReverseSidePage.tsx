@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import { sideTextOf } from '@arkham/carddata';
 import type { DecisionView } from '@arkham/engine';
-import { cardLines, printedText } from '../catalog/cardText';
+import { cardLines, printedLength, printedText } from '../catalog/cardText';
 import { useCardTexts } from '../catalog/cardTexts';
 import type { LogLine } from '../log/gameLog';
 import { usePlay } from './PlayContext';
@@ -10,23 +10,62 @@ import { TaskRows } from './TaskRows';
 
 /**
  * What the game did by itself in the step that opened the reverse side's page, in the log's words
- * (`changesAsking`): the game screen works it out from the log, which the page doesn't hold. Empty
- * when the app ran none of the back's instructions.
+ * (`changesAsking`): the game screen works it out from the log, which the page doesn't hold. It
+ * holds the back's own changes, caused by the card, and those of whatever else changed the board in
+ * the same step (the mythos phase's doom that advanced the agenda).
  */
 export const DoneByAppContext = createContext<readonly LogLine[]>([]);
+
+/**
+ * The first page of an advancing agenda's or act's reverse side (the engine's `readReverseSide`
+ * decision), shown as it turns over, before the app runs what it can of it: its story and its
+ * instructions whole, from the card catalog, so the players know what is happening before any
+ * test or question the back asks; a line saying Continue lets the app do its part, then Undo and
+ * Continue, the brass primary. The second page (`ReverseSidePage`) follows once the app is done.
+ */
+export function ReadReverseSidePage({ decision }: { decision: DecisionView }) {
+  const { t } = useTranslation();
+  const { actions, busy } = usePlay();
+  const text = sideTextOf(useCardTexts(decision.card?.code), 'back');
+  const [next] = decision.options;
+  return (
+    <>
+      {printedLength(text) > 0 && (
+        <div data-part="text">{printedText(text, { flavorFirst: true })}</div>
+      )}
+      <p>{t('decision.readReverseSideHint')}</p>
+      <footer>
+        <button type="button" disabled={busy} onClick={() => void actions.undo()}>
+          {t('header.undo')}
+        </button>
+        <button
+          type="button"
+          data-primary
+          disabled={busy || next === undefined}
+          onClick={() => next !== undefined && void actions.answer(next)}
+        >
+          {t('decision.reverseSideContinue')}
+        </button>
+      </footer>
+    </>
+  );
+}
 
 /**
  * The page of an advancing agenda's or act's reverse side (the engine's `reverseSide` decision),
  * which the players read before the next card becomes current: the story it prints, from the card
  * catalog, then what the app did of its instructions as rows ticked already (`DoneByAppContext`;
- * a line saying so when it did nothing, as a scenario not automated yet runs none), then the
+ * or, where it did nothing, as a scenario not automated yet runs none, a line saying so and the
  * instructions themselves as the job left to the players at the table (`TaskRows`). Under them
  * Undo, Keep this card where the engine offers it (a reverse side that keeps the card with its
  * doom removed: `FlipBackOver`) and Done, the brass primary, which lets the deck go on. Meanwhile
  * the players lower the dialog and do on the board what the app doesn't, as the engine takes
  * those by-hand steps while the page waits (`CommandSpec.byHand`). The dialog shows the card's
- * back (`CardDialog`'s `side`), and its card zoom opens on the back too. The app can't tell which
- * printed line its changes carried out, so the instructions stay one row beside its own list.
+ * back (`CardDialog`'s `side`), and its card zoom opens on the back too. Where the app ran part of
+ * the back (changes caused by the card itself), its list stands for the instructions, with a line to adjust by hand what it missed: the
+ * players read them on the first page, and listing them again as a job asked them to redo what
+ * the app did. The instructions are the job only where the app ran nothing of the back, even when
+ * something else changed the board in the same step.
  */
 export function ReverseSidePage({ decision }: { decision: DecisionView }) {
   const { t } = useTranslation();
@@ -55,19 +94,27 @@ export function ReverseSidePage({ decision }: { decision: DecisionView }) {
       ) : (
         <p>{t('decision.doneByAppNone')}</p>
       )}
-      <TaskRows
-        legend={t('tableTasks.title')}
-        tasks={[
-          text === undefined
-            ? { kind: 'effect', text: t('tableTasks.cardText'), from: t('tableTasks.cardTextNote') }
-            : {
-                kind: 'effect',
-                text: cardLines(text),
-                from: t(doneByApp.length > 0 ? 'tableTasks.restOfIt' : 'tableTasks.doIt'),
-              },
-        ]}
-      />
-      <p>{t('decision.reverseSideHint')}</p>
+      {/* Only the back's own changes stand for its instructions; a list of other causes' changes
+          (mythos doom) leaves all of them to the table. */}
+      {doneByApp.some(({ cause }) => cause === decision.about) ? (
+        <p>{t('decision.doneByAppAdjust')}</p>
+      ) : (
+        <>
+          <TaskRows
+            legend={t('tableTasks.title')}
+            tasks={[
+              text === undefined
+                ? {
+                    kind: 'effect',
+                    text: t('tableTasks.cardText'),
+                    from: t('tableTasks.cardTextNote'),
+                  }
+                : { kind: 'effect', text: cardLines(text), from: t('tableTasks.doIt') },
+            ]}
+          />
+          <p>{t('decision.reverseSideHint')}</p>
+        </>
+      )}
       <footer>
         <button type="button" disabled={busy} onClick={() => void actions.undo()}>
           {t('header.undo')}

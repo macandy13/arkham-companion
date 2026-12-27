@@ -502,7 +502,7 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page, pict
 });
 
 // Journey: a card has the players move the placement of locations (The Doom of Eztli's act 2, Magic and Science) –
-// open the Parlor, tap Reposition, then tap the free place right of the Cellar.
+// open the Parlor, tap Reposition, then drag its tile onto the free place right of the Cellar.
 test('move the Parlor to another place on the map', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Map' }));
   const house = page.getByRole('figure', { name: 'House' });
@@ -524,8 +524,12 @@ test('move the Parlor to another place on the map', async ({ page, pictureOf }) 
     );
   });
 
-  await test.step('Tap the free place right of the Cellar: the Parlor lies there now', async () => {
-    await page.getByRole('button', { name: 'Free place right of Cellar' }).click();
+  await test.step('Drag the Parlor onto the free place right of the Cellar: it lies there now', async () => {
+    await dragTo(
+      page,
+      room('Parlor').locator(':scope > rect').first(),
+      page.getByRole('button', { name: 'Free place right of Cellar' }),
+    );
     await expect(page.getByRole('button', { name: /^Free place/ })).toHaveCount(0);
     await expect.poll(() => top('Parlor')).toBeCloseTo(await top('Cellar'), 0);
   });

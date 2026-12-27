@@ -154,6 +154,7 @@ export const appTexts = {
     drawn: '{{investigator}} draws {{card}}',
     explored: '{{investigator}} explores and finds {{card}}',
     surge: '{{card}} gains surge',
+    drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
     locationsPickedAtRandom: 'Random locations: {{names}}',
@@ -638,7 +639,6 @@ export const appTexts = {
     handSize: 'Discard down to your hand size of {{count}} cards',
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',
-    restOfIt: 'do what the app hasn’t done above',
     doIt: 'Do it at the table',
     setup: 'Setup',
     openingHand: 'Draw your opening hand of {{count}} cards',
@@ -664,6 +664,9 @@ export const appTexts = {
     enemyCannotBeEngaged: 'That enemy cannot be engaged now.',
     alreadyRevealed: 'That location is already revealed.',
     notEnoughClues: 'There are not enough clues there.',
+    restricted: 'A card’s effect doesn’t allow that.',
+    restrictedFor: 'A card’s effect doesn’t allow that.',
+    forbiddenBy: '{{card}} doesn’t allow that.',
   },
   about: {
     title: 'About',
@@ -1048,6 +1051,11 @@ export const appTexts = {
     toSetAside: 'Set aside',
     toCard: 'On {{card}}',
     toInvestigator: 'To {{investigator}}',
+  },
+  handOver: {
+    caption: 'Hand over',
+    to: 'Hand over to {{name}}',
+    ways: 'Who resolves {{card}} instead',
   },
   reminders: {
     open: 'Reminders',
@@ -1601,7 +1609,11 @@ export const appTexts = {
     reverseSideDone: 'Done',
     keepStageCard: 'Keep this card',
     doneByApp: 'Done by the app',
+    doneByAppAdjust: 'Check the card: adjust by hand anything of it the app didn’t do, then Done.',
     doneByAppNone: 'The app did none of this card’s instructions: do all of them at the table.',
+    reverseSideContinue: 'Continue',
+    readReverseSideHint:
+      'Read it out first. Continue lets the app do its part of it, then you do the rest.',
     reverseSideHint:
       'Read it out, then do on the board what the app leaves to you: lower this page to reach it. Done turns to the next card.',
     cardText: 'Card text',

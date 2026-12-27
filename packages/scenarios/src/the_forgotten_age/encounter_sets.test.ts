@@ -8,6 +8,7 @@ import {
   cardDbFrom,
   encounterDeck,
   encounterDiscard,
+  engagedWith,
   explore,
   explorationDeck,
   instanceId,
@@ -475,6 +476,47 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Words of Power', () => {
+    const words = instanceId('words_of_power');
+    const cultist = instanceId('brotherhood_cultist');
+
+    it('goes to alice’s threat area and forbids her clues and damage while a Brotherhood Cultist with doom is engaged with her', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(words, cardOf(FORGOTTEN_AGE_CODES.wordsOfPower), encounterDeck)
+          .withCard(cultist, cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist), engagedWith(alice), {
+            tokens: { doom: 1 },
+          }),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Words of Power'));
+
+      expect(table.state.cards[words]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.board.investigator(alice).forbidden).toEqual({
+        clues: ['discover'],
+        enemies: ['damage'],
+      });
+    });
+
+    it('is discarded for 2 of alice’s actions', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(words, cardOf(FORGOTTEN_AGE_CODES.wordsOfPower), threatAreaOf(alice))
+          .withTurnOf(alice),
+      );
+
+      table.useCardAction(alice, byName('Words of Power'));
+
+      expect(table.state.cards[words]?.zone).toEqual(encounterDiscard);
+      expect(table.board.investigator(alice).actions).toBe(1);
+    });
+  });
+
   describe('Final Mistake', () => {
     it.each([
       { doomOnCamp: 0, difficulty: 2 },
@@ -840,6 +882,54 @@ describe('The Forgotten Age shared treacheries', () => {
 
       expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 0 });
       expect(pendingIds(table.state)).toEqual([]);
+    });
+  });
+
+  describe('Snakescourge', () => {
+    const snakescourge = instanceId('snakescourge');
+    const nextCard = instanceId('next_card');
+    /**
+     * Alice, poisoned or not, draws Snakescourge; below it lie a Pit Viper for a surge and another
+     * card so the deck isn't empty.
+     */
+    const aliceDraws = (poisoned: boolean) => {
+      let game = aliceAndBobAtCamp()
+        .withCard(snakescourge, cardOf(FORGOTTEN_AGE_CODES.snakescourge), encounterDeck)
+        .withCard(nextCard, cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+        .withCard(instanceId('deck_card'), cardOf(FORGOTTEN_AGE_CODES.pitViper), encounterDeck)
+        .withTurnOf(alice);
+      if (poisoned)
+        game = game.withCard(
+          instanceId('alices_poison'),
+          cardOf(FORGOTTEN_AGE_CODES.poisoned),
+          threatAreaOf(alice),
+        );
+      const table = PlayTable.start(game);
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Snakescourge'));
+      return table;
+    };
+
+    it.each([
+      { who: 'a poisoned alice', poisoned: true, surges: true },
+      { who: 'alice, not poisoned', poisoned: false, surges: false },
+    ])('goes to the threat area of $who, surging: $surges', ({ poisoned, surges }) => {
+      const table = aliceDraws(poisoned);
+
+      expect(table.state.cards[snakescourge]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.state.cards[nextCard]?.zone.kind !== 'encounterDeck').toBe(surges);
+    });
+
+    it('is discarded as the round ends', () => {
+      const table = aliceDraws(false);
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+
+      table.nextPhase();
+      table.nextPhase();
+
+      expect(table.state.cards[snakescourge]?.zone).toEqual(encounterDiscard);
     });
   });
 

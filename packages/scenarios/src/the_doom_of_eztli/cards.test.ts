@@ -10,6 +10,7 @@ import {
   instanceId,
   investigatorId,
   mapId,
+  neighbours,
   newGame,
   placeLocation,
   PlayTable,
@@ -30,6 +31,7 @@ import {
   ANCIENT_HALL_DECISION,
   BURIAL_PIT_DECISION,
   ENTRYWAY_DECISION,
+  INTO_THE_RUINS_DECISION,
   SECRET_PASSAGE_DECISION,
   DOOM_OF_EZTLI_CODES,
   doomOfEztliCards,
@@ -323,6 +325,15 @@ describe('Harbinger of Valusia', () => {
 
     expect(table.state.cards[harbinger]).toMatchObject({ zone: setAside, tokens: { damage: 7 } });
   });
+
+  it('retaliates while exhausted when alice fails to attack it', () => {
+    const table = aliceFacingTheHarbinger({ resource: 0, damage: 0 });
+    table.play({ type: 'ExhaustCard', cardId: harbinger });
+
+    table.fight(alice, harbinger, { result: 'fail' });
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([`retaliate:${harbinger}`]);
+  });
 });
 
 describe('Underground Ruins', () => {
@@ -408,5 +419,164 @@ describe('Entryway', () => {
       zone: scenarioDeck(explorationDeck),
     });
     expect(table.board.investigator(alice).actions).toBe(2);
+  });
+});
+
+describe('Escape the Ruins', () => {
+  const chamberOfTime = instanceId('chamber_of_time');
+  const hall = instanceId('hall');
+  const entryway = instanceId('entryway');
+  /**
+   * Act 3 in play and the locations laid out in a line, the Chamber of Time left, a hall in the
+   * middle and the Entryway right, a card step of gap before it; the Chamber of Time and the
+   * Entryway print a connection to each other, the hall none.
+   */
+  const inALine = () =>
+    newGame()
+      .withAct(
+        instanceId('escape_the_ruins'),
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.escapeTheRuins),
+      )
+      .withLocation(
+        chamberOfTime,
+        blankLocation('chamber_of_time', { symbol: 'hourglass', connectsTo: ['circle'] }),
+        { revealed: true, at: { column: 0, row: 0 } },
+      )
+      .withLocation(hall, blankLocation('hall', { symbol: 'square' }), {
+        revealed: true,
+        at: { column: 3, row: 0 },
+      })
+      .withLocation(
+        entryway,
+        blankLocation('entryway', { symbol: 'circle', connectsTo: ['hourglass'] }),
+        { revealed: true, at: { column: 9, row: 0 } },
+      )
+      .start();
+
+  it.each([
+    { from: chamberOfTime, connected: [hall] },
+    { from: hall, connected: [chamberOfTime, entryway] },
+    { from: entryway, connected: [hall] },
+  ])('connects $from only to its neighbours in the line: $connected', ({ from, connected }) => {
+    const { context, state } = inALine();
+
+    expect([...neighbours(context, state, from)].sort()).toEqual([...connected].sort());
+  });
+});
+
+describe('Something Stirs…, agenda 1', () => {
+  const alice = investigatorId('alice');
+  const hall = instanceId('hall');
+  const ruins = instanceId('ruins');
+  const harbinger = instanceId('harbinger');
+
+  /**
+   * Alice in the hall, with `ruinsDoom` doom on the ruins and 1 on the hall; the Harbinger waits
+   * set aside and The Temple Warden comes next.
+   */
+  const advanced = (ruinsDoom: number) => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true, doom: 1 })
+      .withLocation(ruins, blankLocation('ruins'), { revealed: true, doom: ruinsDoom })
+      .withInvestigator(alice, { locationId: hall })
+      .withAgenda(
+        instanceId('something_stirs'),
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.somethingStirs),
+      )
+      .withAgenda(
+        instanceId('the_temple_warden'),
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.theTempleWarden),
+      )
+      .withCard(
+        harbinger,
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.harbingerOfValusia),
+        setAside,
+      )
+      .start();
+    return { context, state: stateAfter(context, state, { type: 'Advance', deck: 'agenda' }) };
+  };
+
+  it('spawns the set-aside Harbinger in the ruins, which hold the most doom, as it advances', () => {
+    const { state } = advanced(2);
+
+    expect(state.cards[harbinger]?.zone).toEqual({ kind: 'atLocation', locationId: ruins });
+  });
+
+  it('asks the lead where the Harbinger spawns when the hall and the ruins hold 1 doom each', () => {
+    const { context, state } = advanced(1);
+    expect(state.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
+
+    const spawned = stateAfter(context, state, answer(pendingIds(state)[0]!, hall));
+
+    expect(spawned.cards[harbinger]?.zone).toEqual(engagedWith(alice));
+  });
+});
+
+describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const camp = instanceId('camp');
+  const chamberOfTime = instanceId('chamber_of_time');
+  const relicOfAges = instanceId('relic_of_ages');
+  const intoTheRuins = instanceId('into_the_ruins');
+
+  /** Alice and bob in the Chamber of Time, which holds the Relic of Ages; alice is the lead. */
+  const inTheChamber = () =>
+    newGame()
+      .withLocation(camp, blankLocation('camp'), { revealed: true })
+      .withLocation(chamberOfTime, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.chamberOfTime), {
+        revealed: true,
+      })
+      .withInvestigator(alice, { locationId: chamberOfTime })
+      .withInvestigator(bob, { locationId: chamberOfTime })
+      .withAct(intoTheRuins, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.intoTheRuins))
+      .withAct(
+        instanceId('magic_and_science'),
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.magicAndScience),
+      )
+      .withAct(
+        instanceId('escape_the_ruins'),
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.escapeTheRuins),
+      )
+      .withCard(relicOfAges, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.relicOfAges), {
+        kind: 'attachedTo',
+        hostId: chamberOfTime,
+      })
+      .start();
+
+  it.each([
+    { answered: 'chalk', zone: { kind: 'outOfGame' } },
+    { answered: 'none', zone: { kind: 'victoryDisplay' } },
+  ])(
+    'puts act 1 in $zone.kind when the lead answers $answered about the chalk',
+    ({ answered, zone }) => {
+      const { context, state } = inTheChamber();
+
+      const advanced = stateAfter(
+        context,
+        state,
+        { type: 'Advance', deck: 'act' },
+        answer(INTO_THE_RUINS_DECISION, answered),
+      );
+
+      expect(advanced.cards[intoTheRuins]?.zone).toEqual(zone);
+    },
+  );
+
+  it('gives the Relic of Ages to bob, whom the lead chooses in the Chamber of Time, as act 2 advances', () => {
+    const { context, state } = inTheChamber();
+    const atActTwo = stateAfter(
+      context,
+      state,
+      { type: 'Advance', deck: 'act' },
+      answer(INTO_THE_RUINS_DECISION, 'none'),
+      { type: 'Advance', deck: 'act' },
+    );
+
+    expect(atActTwo.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
+
+    const advanced = stateAfter(context, atActTwo, answer(pendingIds(atActTwo)[0]!, bob));
+
+    expect(advanced.cards[relicOfAges]?.zone).toEqual({ kind: 'playArea', investigatorId: bob });
   });
 });

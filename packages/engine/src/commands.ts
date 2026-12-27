@@ -128,6 +128,7 @@ export type Command = AskedByCard &
     | UseAbility
     | ResolveRevelation
     | ResolveRevelationOf
+    | ChangeDrawer
     | DefeatEnemy
     | ExhaustCard
     | RetreatEnemy
@@ -1523,6 +1524,23 @@ export interface ResolveRevelation {
 }
 
 /**
+ * Another investigator is "considered to have drawn that encounter card, instead" ("Let me handle
+ * this!", "You handle this one!", Martyr's Vambrace): the drawn card that waits for its revelation
+ * question (`revelationDecision`) or its by-hand page (`byHandDecision`) asks `investigatorId`
+ * instead, and is placed and surges for them (their threat area, their location). Accepted only
+ * while that question or page is open, since the players' cards say "before resolving that card's
+ * effects". Rejected for a card that waits for neither (`notResolving`), a weakness drawn from a
+ * player deck (`weaknessDraw`) or a card with peril (`perilDraw`), which those cards can't take,
+ * and the investigator who drew it (`alreadyDrawer`).
+ * Produces `DrawerChanged`.
+ */
+export interface ChangeDrawer {
+  type: 'ChangeDrawer';
+  cardId: InstanceId;
+  investigatorId: InvestigatorId;
+}
+
+/**
  * "Resolve the revelation ability on the topmost [[Power]] treachery in the encounter discard
  * pile" (Toil and Trouble): opens the `revealed` window of a card nobody is drawing, for
  * `investigatorId` as if they had drawn it, wherever the card lies, or for a card the game runs no
@@ -1808,8 +1826,9 @@ export type MoveEnemy = {
  * investigator (enemy phase; the phase assistant of M1.10 issues it), each with
  * a `MoveEnemy` toward its prey. Hunters with an investigator at their location,
  * without a route or with a pending decision stay. When two or more hunters
- * would move, the lead investigator chooses the order (`hunterOrder`
- * decision, see `handleMoveHunters`) and nothing moves yet. Produces
+ * would move and their order can change the outcome, the lead investigator
+ * chooses the order (`hunterOrder` decision, see `handleMoveHunters`) and
+ * nothing moves yet; otherwise they move in card order. Produces
  * `CardMoved` per moving hunter, then `EnemyEngaged` or `DecisionRequested`,
  * or only the `hunterOrder` `DecisionRequested`.
  */

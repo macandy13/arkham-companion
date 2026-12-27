@@ -27,9 +27,9 @@ const study = instanceId('study');
 const enemy = instanceId('enemy');
 
 /**
- * Three enemies that each deal 1 damage and 2 horror: a retaliate ghoul (3
- * health, so a hit for 1 does not defeat it), an alert ghoul and a plain
- * ghoul without either keyword.
+ * Enemies that each deal 1 damage and 2 horror: a retaliate ghoul (3
+ * health, so a hit for 1 does not defeat it), an alert ghoul, a tireless ghoul with both that
+ * retaliates even while exhausted, and a plain ghoul without either keyword.
  */
 const retaliateGhoul = blankEnemy('retaliate_ghoul', {
   fight: 4,
@@ -43,6 +43,16 @@ const alertGhoul = blankEnemy('alert_ghoul', {
   damage: 1,
   horror: 2,
   keywords: [{ name: 'alert' }],
+});
+/** Like the Harbinger of Valusia: alert and retaliate, and "can retaliate while exhausted". */
+const tirelessGhoul = blankEnemy('tireless_ghoul', {
+  fight: 4,
+  evade: 4,
+  health: fixed(3),
+  damage: 1,
+  horror: 2,
+  keywords: [{ name: 'alert' }, { name: 'retaliate' }],
+  retaliatesWhileExhausted: true,
 });
 const plainGhoul = blankEnemy('plain_ghoul', { fight: 4, evade: 4, damage: 1, horror: 2 });
 
@@ -190,6 +200,16 @@ describe('retaliate', () => {
 
     expect(after.pending).toEqual([]);
   });
+
+  it('asks alice to resolve the attack of an exhausted enemy that can retaliate while exhausted', () => {
+    const { context, state } = aliceAndBobInStudy
+      .withCard(enemy, tirelessGhoul, engagedWith(alice))
+      .start();
+
+    const after = stateAfter(context, state, exhaustCard, aliceFights, answer(fightTest, 'fail'));
+
+    expect(after.pending).toEqual([attackOnAlice('retaliate', 'decision.attackCancelled')]);
+  });
 });
 
 describe('alert', () => {
@@ -224,6 +244,12 @@ describe('alert', () => {
   it.each([
     { name: 'a passed evasion', card: alertGhoul, before: [], result: 'pass' },
     { name: 'an exhausted alert enemy', card: alertGhoul, before: [exhaustCard], result: 'fail' },
+    {
+      name: 'an exhausted enemy that can only retaliate while exhausted',
+      card: tirelessGhoul,
+      before: [exhaustCard],
+      result: 'fail',
+    },
     { name: 'an enemy without alert', card: plainGhoul, before: [], result: 'fail' },
   ])('does not attack after $name', ({ card, before, result }) => {
     const { context, state } = aliceAndBobInStudy.withCard(enemy, card, engagedWith(alice)).start();

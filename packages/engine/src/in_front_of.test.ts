@@ -156,6 +156,7 @@ describe('you cannot enter locations in front of other investigators (Lost in th
       code: 'restricted',
       cannot: 'moveInto',
       locationId: house,
+      cardId: act,
     });
   });
 
@@ -170,7 +171,7 @@ describe('you cannot enter locations in front of other investigators (Lost in th
         to: house,
         ignoreConnections: true,
       }),
-    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: house });
+    ).toEqual({ code: 'restricted', cannot: 'moveInto', locationId: house, cardId: act });
   });
 
   it.each([

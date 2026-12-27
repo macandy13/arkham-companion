@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { placedTokensOf, type TokenPlacement } from './placed_tokens';
+import { placedTokensOf, selfPlacedTokensOf, type TokenPlacement } from './placed_tokens';
 
 describe('placedTokensOf', () => {
   it.each<{ case: string; text: string; placements: TokenPlacement[] }>([
@@ -38,5 +38,37 @@ describe('placedTokensOf', () => {
     },
   ])('reads $case', ({ text, placements }) => {
     expect(placedTokensOf(text)).toEqual(placements);
+  });
+});
+
+describe('selfPlacedTokensOf', () => {
+  it.each<{ case: string; text: string; tokens: string[] }>([
+    {
+      case: 'a resource on "it"',
+      text: '<b>Forced</b> - After Plain Enemy is evaded: Place 1 resource on it.',
+      tokens: ['resource'],
+    },
+    {
+      case: 'resources on its own name, from the token pool',
+      text: 'Place 1 resource <i>(from the token pool)</i> on Plain Enemy.',
+      tokens: ['resource'],
+    },
+    {
+      case: 'doom on "him", then resources on "it", each once',
+      text: 'Place 1 doom on him. Place 1 resource on it. Place 1 resource on it.',
+      tokens: ['doom', 'resource'],
+    },
+    {
+      case: 'a token on another card',
+      text: 'Place 1 doom on the current agenda. Place 1 clue on your location.',
+      tokens: [],
+    },
+    {
+      case: 'a token on a card of another name',
+      text: 'Place 1 resource on Other Enemy.',
+      tokens: [],
+    },
+  ])('reads $case', ({ text, tokens }) => {
+    expect(selfPlacedTokensOf(text, 'Plain Enemy')).toEqual(tokens);
   });
 });
