@@ -648,8 +648,9 @@ function onChosen(
     ...opened,
     thatCardId: id as InstanceId,
   });
-  if (others.length === 0)
-    return effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, forCard(first)));
+  // Deferred even without a choice, so each effect reads the state the one before it left:
+  // Shadowed's test reads the fight of the Cultist it just placed doom on.
+  if (others.length === 0) return deferred(effect.commands, forCard(first));
   const commandsFor = (id: InstanceId | InvestigatorId): Command[] =>
     deferred(effect.commands, forCard(id));
   if (effect.pick.chooser === 'random') return [randomPick(effect.pick, candidates, commandsFor)];

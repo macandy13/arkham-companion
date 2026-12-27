@@ -426,6 +426,58 @@ describe('The Forgotten Age shared treacheries', () => {
 
       expect(table.board.investigator(alice).horror).toBe(2);
     });
+
+    it('tests alice against a Brotherhood Cultist’s fight 2 plus the doom it just gained, 3', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(shadowed, cardOf(FORGOTTEN_AGE_CODES.shadowed), encounterDeck)
+          .withCard(
+            instanceId('brotherhood_cultist'),
+            cardOf(FORGOTTEN_AGE_CODES.brotherhoodCultist),
+            atLocation(camp),
+          ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Shadowed'));
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 3 } },
+      ]);
+    });
+
+    it('lets bob, the lead, pick between two Cultists equally near alice', () => {
+      const westCultist = instanceId('west_cultist');
+      const eastCultist = instanceId('east_cultist');
+      const west = instanceId('west');
+      const east = instanceId('east');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+          .withLocation(west, blankLocation('west'), { revealed: true })
+          .withLocation(east, blankLocation('east'), { revealed: true })
+          .withConnection(camp, west)
+          .withConnection(camp, east)
+          .withInvestigator(bob, { locationId: west })
+          .withInvestigator(alice, { locationId: camp })
+          .withCard(shadowed, cardOf(FORGOTTEN_AGE_CODES.shadowed), encounterDeck)
+          .withCard(westCultist, cultistCard, atLocation(west))
+          .withCard(eastCultist, cultistCard, atLocation(east)),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Shadowed'));
+
+      expect(table.state.pending).toMatchObject([
+        {
+          kind: 'chooseCard',
+          decider: { kind: 'lead' },
+          options: [{ id: westCultist }, { id: eastCultist }],
+        },
+      ]);
+    });
   });
 
   describe('Final Mistake', () => {

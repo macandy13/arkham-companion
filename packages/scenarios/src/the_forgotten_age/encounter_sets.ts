@@ -45,6 +45,7 @@ import {
   loseActions,
   takeHorror,
   vengeancePoints,
+  nearestEnemy,
   onChosen,
   thatCard,
 } from '@arkham/engine';
@@ -119,17 +120,6 @@ const choiceKey = 'scenario.theForgottenAge';
 /** Every [[Cultist]] enemy in play, for Shadowed's "If there are no [[Cultist]] enemies in play". */
 const cultistEnemies = eachInPlay({ typeCode: 'enemy', trait: trait('Cultist') });
 
-/**
- * "The [[Cultist]] enemy nearest to you": the drawer picks among those equally near (Rules
- * Reference, "Choices": a choice the card gives "you").
- */
-const nearestCultist = {
-  ref: 'pick',
-  among: cultistEnemies,
-  best: { measure: { kind: 'distance' }, extreme: 'fewest' },
-  chooser: 'you',
-} as const;
-
 const sets = FORGOTTEN_AGE_SETS;
 const codes = FORGOTTEN_AGE_CODES;
 const build = setBuilders(sets.rainforest);
@@ -146,7 +136,7 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * and Lost in the Wilds, whose failed test costs 1 horror per point and keeps its drawer from
  * moving or exploring until the end of their turn; every other treachery is marked `byHand`; the locations' forced abilities and costs ("check
  * your supplies"), the other serpents' poison, the Agents of Yig's vengeance-scaled values and
- * the Brotherhood Cultist's doom (+1 fight and evade per doom, 1 doom as it is attacked) are
+ * the doom the Brotherhood Cultist gains as it is attacked (its +1 fight and evade per doom is run) are
  * played from the cards' details (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
@@ -653,6 +643,10 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 2,
     keywords: [{ name: 'hunter' }],
+    modifiers: [
+      { value: 'fight', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+      { value: 'evade', of: 'self', by: { per: tokensOn(self(), 'doom'), by: 1 } },
+    ],
   }),
   build.treachery({
     code: codes.shadowed,
@@ -667,7 +661,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
         { min: 1 },
         whenRevealed(
           onChosen(
-            nearestCultist,
+            nearestEnemy({ trait: trait('Cultist') }),
             placeDoomOn(thatCard(), 1),
             skillTest('willpower', 0, {
               difficultyChanges: [plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))],

@@ -41,7 +41,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Treacheries**
 
-- [ ] Shadowed: with no Cultist enemy in play the drawer takes 1 horror and draws again; otherwise the nearest Cultist gets 1 doom and the drawer tests willpower against its fight, taking 2 horror on a fail.
+- [ ] Shadowed: with no Cultist enemy in play the drawer takes 1 horror and draws again; otherwise the nearest Cultist (the lead picks among equally near ones) gets 1 doom and the drawer tests willpower against its fight counting that doom, taking 2 horror on a fail. A Brotherhood Cultist shows +1 fight and evade for each doom on it.
 
 **The end**
 
