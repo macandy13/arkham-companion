@@ -298,11 +298,14 @@ describe('GameScreen header', () => {
     await screen.findByRole('img', { name: 'Clues 2 / 2' });
 
     fireEvent.click(button('Advance'));
+    const backOf = await screen.findByRole('dialog', { name: 'The act Trapped advances' });
+    fireEvent.click(within(backOf).getByRole('button', { name: 'Continue' }));
+    // Its second page, which offers to keep the card, follows once the game has run the back.
+    await screen.findByRole('button', { name: 'Keep this card' });
     fireEvent.click(
-      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
-        'button',
-        { name: 'Done' },
-      ),
+      within(screen.getByRole('dialog', { name: 'The act Trapped advances' })).getByRole('button', {
+        name: 'Done',
+      }),
     );
 
     expect(advanceAtOneClue).toBe(true);
@@ -340,11 +343,14 @@ describe('GameScreen header', () => {
     await screen.findByRole('img', { name: 'Clues 2 / 2' });
 
     fireEvent.click(button('Advance'));
+    const backOf = await screen.findByRole('dialog', { name: 'The act Trapped advances' });
+    fireEvent.click(within(backOf).getByRole('button', { name: 'Continue' }));
+    // Its second page, which offers to keep the card, follows once the game has run the back.
+    await screen.findByRole('button', { name: 'Keep this card' });
     fireEvent.click(
-      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
-        'button',
-        { name: 'Done' },
-      ),
+      within(screen.getByRole('dialog', { name: 'The act Trapped advances' })).getByRole('button', {
+        name: 'Done',
+      }),
     );
     await screen.findByText('The Barrier');
 
@@ -405,11 +411,14 @@ describe('GameScreen header', () => {
     if (!face) throw new Error('the act has no card');
 
     fireEvent.click(await within(act).findByRole('button', { name: 'Advance' }));
+    const backOf = await screen.findByRole('dialog', { name: 'The act Trapped advances' });
+    fireEvent.click(within(backOf).getByRole('button', { name: 'Continue' }));
+    // Its second page, which offers to keep the card, follows once the game has run the back.
+    await screen.findByRole('button', { name: 'Keep this card' });
     fireEvent.click(
-      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
-        'button',
-        { name: 'Done' },
-      ),
+      within(screen.getByRole('dialog', { name: 'The act Trapped advances' })).getByRole('button', {
+        name: 'Done',
+      }),
     );
     await within(act).findByText('The Barrier');
     const openAfterAdvancing = screen.queryByRole('dialog');
@@ -431,11 +440,14 @@ describe('GameScreen header', () => {
     const card = await screen.findByRole('dialog', { name: 'Trapped' });
 
     fireEvent.click(within(card).getByRole('button', { name: 'Advance' }));
+    const backOf = await screen.findByRole('dialog', { name: 'The act Trapped advances' });
+    fireEvent.click(within(backOf).getByRole('button', { name: 'Continue' }));
+    // Its second page, which offers to keep the card, follows once the game has run the back.
+    await screen.findByRole('button', { name: 'Keep this card' });
     fireEvent.click(
-      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
-        'button',
-        { name: 'Done' },
-      ),
+      within(screen.getByRole('dialog', { name: 'The act Trapped advances' })).getByRole('button', {
+        name: 'Done',
+      }),
     );
 
     expect(await screen.findByText('The Barrier')).toBeTruthy();
@@ -496,18 +508,21 @@ describe('GameScreen header', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Advance Trapped by hand' }));
     const confirm = await screen.findByRole('alertdialog', { name: 'Advance Trapped by hand?' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+    const backOf = await screen.findByRole('dialog', { name: 'The act Trapped advances' });
+    fireEvent.click(within(backOf).getByRole('button', { name: 'Continue' }));
+    // Its second page, which offers to keep the card, follows once the game has run the back.
+    await screen.findByRole('button', { name: 'Keep this card' });
     fireEvent.click(
-      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
-        'button',
-        { name: 'Done' },
-      ),
+      within(screen.getByRole('dialog', { name: 'The act Trapped advances' })).getByRole('button', {
+        name: 'Done',
+      }),
     );
 
     expect(await screen.findByText('The Barrier')).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Trapped' })).toBeNull();
   });
 
-  it('advances the agenda by hand from its full card, whose back asks the lead to decide', async () => {
+  it('advances the agenda by hand from its full card, whose back the players read before the lead decides', async () => {
     await renderTheGathering('game-screen-agenda-by-hand-test');
     fireEvent.click(button("What's Going On?!"));
     const card = await screen.findByRole('dialog', { name: "What's Going On?!" });
@@ -519,7 +534,13 @@ describe('GameScreen header', () => {
       name: "Advance What's Going On?! by hand?",
     });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+    const backOf = await screen.findByRole('dialog', {
+      name: "The agenda What's Going On?! advances",
+    });
+    const askedBeforeReading = screen.queryByText('The lead investigator must decide');
+    fireEvent.click(within(backOf).getByRole('button', { name: 'Continue' }));
 
+    expect(askedBeforeReading).toBeNull();
     expect(await screen.findByText('The lead investigator must decide')).toBeTruthy();
   });
 
@@ -536,11 +557,14 @@ describe('GameScreen header', () => {
       name: 'Advance Trapped to What Have You Done? (3a)?',
     });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+    const backOf = await screen.findByRole('dialog', { name: 'The act Trapped advances' });
+    fireEvent.click(within(backOf).getByRole('button', { name: 'Continue' }));
+    // Its second page, which offers to keep the card, follows once the game has run the back.
+    await screen.findByRole('button', { name: 'Keep this card' });
     fireEvent.click(
-      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
-        'button',
-        { name: 'Done' },
-      ),
+      within(screen.getByRole('dialog', { name: 'The act Trapped advances' })).getByRole('button', {
+        name: 'Done',
+      }),
     );
 
     const act = screen.getByRole('region', { name: 'Act' });
@@ -554,11 +578,14 @@ describe('GameScreen header', () => {
     fireEvent.click(within(card).getByRole('button', { name: 'Advance Trapped by hand' }));
     let confirm = await screen.findByRole('alertdialog', { name: 'Advance Trapped by hand?' });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Advance' }));
+    const backOf = await screen.findByRole('dialog', { name: 'The act Trapped advances' });
+    fireEvent.click(within(backOf).getByRole('button', { name: 'Continue' }));
+    // Its second page, which offers to keep the card, follows once the game has run the back.
+    await screen.findByRole('button', { name: 'Keep this card' });
     fireEvent.click(
-      within(await screen.findByRole('dialog', { name: 'The act Trapped advances' })).getByRole(
-        'button',
-        { name: 'Done' },
-      ),
+      within(screen.getByRole('dialog', { name: 'The act Trapped advances' })).getByRole('button', {
+        name: 'Done',
+      }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'The Barrier' }));
     card = await screen.findByRole('dialog', { name: 'The Barrier' });
