@@ -1833,3 +1833,67 @@ describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela on 
     expect(codesIn(defeated, { kind: 'actDeck', number: 2 })).toEqual([]);
   });
 });
+
+describe("Threads of Fate: The Brotherhood Is Revealed's bonuses for Ichtaca's prey", () => {
+  const maria = instanceId(`${codes.conspiratorMariaDeSilva}#1`);
+  const shoppe = instanceId(`${codes.curiositieShoppe}#1`);
+  /** Strange Relics (conspirator) advanced: Maria, Ichtaca's prey, waits in the Curiositie Shoppe. */
+  const preyRevealed = () =>
+    advanceActs(
+      startedWithActs([codes.strangeRelicsConspirator], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      2,
+      3,
+    );
+  /** Roland moves straight to the Curiositie Shoppe, revealing it with its clues. */
+  const rolandRevealsTheShoppe = (game: GameState) =>
+    stateAfter(ctx, game, {
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: shoppe,
+      ignoreConnections: true,
+    });
+
+  it.each<{ value: 'fight' | 'evade' | 'health'; printed: number; raised: number }>([
+    { value: 'fight', printed: 3, raised: 4 },
+    { value: 'evade', printed: 2, raised: 3 },
+    { value: 'health', printed: 4, raised: 6 },
+  ])(
+    'gives Maria $value $raised (printed $printed, +1 per investigator for health) while the Curiositie Shoppe holds no clue',
+    ({ value, raised }) => {
+      const game = preyRevealed();
+
+      const cleared = stateAfter(ctx, rolandRevealsTheShoppe(game), {
+        type: 'DiscoverClues',
+        investigatorId: roland,
+        locationId: shoppe,
+        amount: 4,
+      });
+
+      expect(cleared.cards[shoppe]?.tokens.clue).toBeUndefined();
+      expect(effectiveValue(ctx, cleared, cleared.cards[maria]!, value)).toBe(raised);
+    },
+  );
+
+  it('gives Maria fight 4 while the Curiositie Shoppe is still unrevealed, with no clues on it yet', () => {
+    const game = preyRevealed();
+
+    expect(game.cards[shoppe]?.faceUp).toBe(false);
+    expect(effectiveValue(ctx, game, game.cards[maria]!, 'fight')).toBe(4);
+  });
+
+  it.each<{ value: 'fight' | 'evade' | 'health'; printed: number }>([
+    { value: 'fight', printed: 3 },
+    { value: 'evade', printed: 2 },
+    { value: 'health', printed: 4 },
+  ])(
+    'leaves Maria her printed $value $printed while the revealed Curiositie Shoppe holds clues',
+    ({ value, printed }) => {
+      const revealed = rolandRevealsTheShoppe(preyRevealed());
+
+      expect(revealed.cards[shoppe]?.tokens.clue).toBe(4);
+      expect(effectiveValue(ctx, revealed, revealed.cards[maria]!, value)).toBe(printed);
+    },
+  );
+});
