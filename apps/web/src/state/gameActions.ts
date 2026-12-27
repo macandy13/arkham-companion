@@ -62,6 +62,7 @@ export type PlayerEffect = Extract<
       | 'MoveEnemy'
       | 'MoveInvestigator'
       | 'MoveKey'
+      | 'MoveLocationOnMap'
       | 'MoveTokens'
       | 'PickAtRandom'
       | 'ChangeScenarioCounter'
