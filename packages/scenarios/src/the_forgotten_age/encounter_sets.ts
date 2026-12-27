@@ -247,12 +247,15 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
               {
                 id: 'direct',
                 label: `${choiceKey}.snakeBite.direct`,
-                effects: [direct(takeDamage(1))],
+                // The Poisoned is part of this option, not of the ally one. "If you are not
+                // poisoned": a second Poisoned can't enter a threat area that holds one (Limit 1
+                // per investigator), so the move changes nothing for a poisoned investigator.
+                effects: [
+                  direct(takeDamage(1)),
+                  ...fromSetAside([codes.poisoned], threatAreaOf(you())),
+                ],
               },
             ]),
-            // "If you are not poisoned": a second Poisoned can't enter a threat area that holds one
-            // (Limit 1 per investigator), so the move changes nothing for a poisoned investigator.
-            ...fromSetAside([codes.poisoned], threatAreaOf(you())),
           ],
         }),
       ),

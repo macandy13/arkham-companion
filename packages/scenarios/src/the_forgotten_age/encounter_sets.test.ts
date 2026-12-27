@@ -268,7 +268,7 @@ describe('The Forgotten Age shared treacheries', () => {
     it('leaves alice unhurt and unpoisoned when she passes', () => {
       const table = tested();
 
-      table.resolveTest({ succeededBy: 0 });
+      table.resolveTest('pass');
 
       expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 0 });
       expect(table.state.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
@@ -287,7 +287,7 @@ describe('The Forgotten Age shared treacheries', () => {
       expect(table.state.cards[poisoned]?.zone).toEqual(threatAreaOf(alice));
     });
 
-    it('hands the 5 damage to her ally to the players and poisons alice when she picks her ally', () => {
+    it('hands the 5 damage to her ally to the players and leaves alice unpoisoned when she picks her ally', () => {
       const table = tested();
 
       table.resolveTest({ failedBy: 1 });
@@ -301,7 +301,7 @@ describe('The Forgotten Age shared treacheries', () => {
 
       expect(deferred).toEqual(['DamageAsset']);
       expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 0 });
-      expect(table.state.cards[poisoned]?.zone).toEqual(threatAreaOf(alice));
+      expect(table.state.cards[poisoned]?.zone).toEqual({ kind: 'setAside' });
     });
 
     it('leaves the set-aside Poisoned where it is when alice is already Poisoned', () => {
