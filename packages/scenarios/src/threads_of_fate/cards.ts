@@ -302,6 +302,22 @@ const preyGone: Ability = {
 };
 
 /**
+ * "'Ichtaca's prey' each get +1 fight, +1 [per_investigator] health, and +1 evade while at a
+ * location with no clues on it" (The Brotherhood Is Revealed): the condition reads as holding for
+ * all three.
+ */
+const onPreyAtACluelessLocation = {
+  of: 'eachEnemy',
+  matching: { marked: ICHTACAS_PREY },
+  whileAtLocationWithout: 'clue',
+} as const;
+const preyBonuses: NonNullable<CardStats['modifiers']> = [
+  { value: 'fight', by: 1, ...onPreyAtACluelessLocation },
+  { value: 'health', by: perInvestigator(1), ...onPreyAtACluelessLocation },
+  { value: 'evade', by: 1, ...onPreyAtACluelessLocation },
+];
+
+/**
  * "Objective – If there are no clues remaining on each of 'Ichtaca's destinations', advance"
  * (Strange Occurrences): checked as the act turns up, as the destinations may be clear already,
  * and after each clue discovered. Each destination must be revealed and hold no clue: an
@@ -476,7 +492,8 @@ function backedBy(act: CardStats, back: string): CardStats {
  * remembering Maria DeSilva, or the Cultists The Cave of Darkness discards from the encounter deck
  * and spawns in the Black Cave, as Ichtaca's prey or the Town Hall, Downtown and Rivertown as her
  * destinations (`ICHTACAS_PREY`, `ICHTACAS_DESTINATION`), The Brotherhood Is Revealed advancing
- * once its last prey is defeated, Strange Occurrences once each destination is revealed and
+ * once its last prey is defeated and giving the prey +1 fight, +1 health per
+ * investigator and +1 evade at a location with no clues, Strange Occurrences once each destination is revealed and
  * cleared of clues, each investigator discarding the top encounter card and drawing it if a
  * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the act 3s of the
  * Relic's and Alejandro's decks adding +2 shroud to the location or +2 health per investigator to
@@ -776,12 +793,15 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 3,
     abilities: [...destinationsCleared, lastActOfAll],
   }),
-  build.act({
-    code: codes.theBrotherhoodIsRevealed,
-    name: 'The Brotherhood Is Revealed',
-    stage: 3,
-    abilities: [preyGone, lastActOfAll],
-  }),
+  {
+    ...build.act({
+      code: codes.theBrotherhoodIsRevealed,
+      name: 'The Brotherhood Is Revealed',
+      stage: 3,
+      abilities: [preyGone, lastActOfAll],
+    }),
+    modifiers: preyBonuses,
+  },
   build.location({
     code: codes.eztliExhibit,
     name: 'Eztli Exhibit',

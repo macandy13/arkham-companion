@@ -22,7 +22,7 @@ import type { AbilityCondition, InvestigatorMeasure, Quantity } from './abilitie
 import { constantConditionHolds, quantityFrom } from './abilities/resolve';
 import { boostedSkills, remainingHealth, remainingSanity } from './investigators';
 import { heldTokens } from './tokens';
-import { matchesCard, type CardFilter } from './lookup';
+import { locationOfCard, matchesCard, type CardFilter } from './lookup';
 import type {
   CardChange,
   CardInstance,
@@ -30,6 +30,7 @@ import type {
   Investigator,
   SkillName,
   SkillValues,
+  TokenKind,
 } from './state';
 
 /** The printed values of a location a modifier may change. */
@@ -161,6 +162,12 @@ type ModifierChange =
        * Escape the Ruins: `{ of: 'eachEnemy', matching: { trait: trait('Serpent') } }`).
        */
       matching?: CardFilter;
+      /**
+       * Only while the enemy is at a location with none of these tokens on it: "'Ichtaca's prey'
+       * each get +1 fight … while at a location with no clues on it" (The Brotherhood Is
+       * Revealed: `whileAtLocationWithout: 'clue'`). An enemy at no location gets nothing.
+       */
+      whileAtLocationWithout?: TokenKind;
     }
   | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
   | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
@@ -475,7 +482,10 @@ function names(
   }
 }
 
-/** Whether `card` is one an enemy or location modifier's `matching` filter lets through; any card without one. */
+/**
+ * Whether `card` is one an enemy or location modifier's `matching` filter lets through, and an
+ * enemy modifier's `whileAtLocationWithout` holds for; any card when a modifier has neither.
+ */
 function matchesModifier(
   ctx: EngineContext,
   state: GameState,
@@ -483,10 +493,20 @@ function matchesModifier(
   card: CardInstance,
 ): boolean {
   return (
-    !('matching' in modifier) ||
-    modifier.matching === undefined ||
-    matchesCard(ctx, state, card, modifier.matching)
+    (!('matching' in modifier) ||
+      modifier.matching === undefined ||
+      matchesCard(ctx, state, card, modifier.matching)) &&
+    (!('whileAtLocationWithout' in modifier) ||
+      modifier.whileAtLocationWithout === undefined ||
+      isAtLocationWithout(state, card, modifier.whileAtLocationWithout))
   );
+}
+
+/** Whether `card` is at a location (`locationOfCard`) holding no `token`. */
+function isAtLocationWithout(state: GameState, card: CardInstance, token: TokenKind): boolean {
+  const location = locationOfCard(state, card);
+  const locationCard = location === undefined ? undefined : state.cards[location];
+  return locationCard !== undefined && heldTokens(locationCard, token) === 0;
 }
 
 /** Whether a cost modifier names a location (`LocationActionCostModifier`), not investigators. */

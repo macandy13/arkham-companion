@@ -232,6 +232,45 @@ describe('effectiveValue with a modifier of each location or enemy a card is att
   );
 });
 
+describe('effectiveValue with an enemy modifier only while at a location without clues', () => {
+  /** An agenda giving each enemy +1 fight while it stands at a location with no clues on it. */
+  const cluelessHuntCard = blankAgenda('clueless_hunt', null, {
+    modifiers: [{ value: 'fight', of: 'eachEnemy', by: 1, whileAtLocationWithout: 'clue' }],
+  });
+
+  it.each([
+    { where: 'at the hall, which holds no clue', zone: atLocation(hall), hallClues: 0, fight: 4 },
+    { where: 'at the hall, which holds 1 clue', zone: atLocation(hall), hallClues: 1, fight: 3 },
+    { where: 'set aside, at no location', zone: setAside, hallClues: 0, fight: 3 },
+    {
+      where: 'engaged with alice in the hall, which holds no clue',
+      zone: engagedWith(alice),
+      hallClues: 0,
+      fight: 4,
+    },
+  ])('gives the ghoul (fight 3) $where fight $fight', ({ zone, hallClues, fight }) => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true, clues: hallClues })
+      .withInvestigator(alice, { locationId: hall })
+      .withAgenda(instanceId('clueless_hunt'), cluelessHuntCard)
+      .withCard(ghoul, ghoulCard, zone)
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(fight);
+  });
+
+  it('gives the ghoul (fight 3) at the unrevealed hall fight 4: a location not yet revealed has no clues on it', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall', { clues: { fixed: 0, perInvestigator: 2 } }))
+      .withInvestigator(alice, { locationId: hall })
+      .withAgenda(instanceId('clueless_hunt'), cluelessHuntCard)
+      .withCard(ghoul, ghoulCard, atLocation(hall))
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(4);
+  });
+});
+
 describe('effectiveValue with a modifier of the card itself', () => {
   it('adds the shroud a revealed location gives itself: 2 + 1', () => {
     const gloomyCard = blankLocation('gloomy', {
