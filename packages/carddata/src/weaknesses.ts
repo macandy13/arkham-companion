@@ -1,5 +1,6 @@
 import type { CardCode } from './card_code';
-import type { Keyword } from './keywords';
+import type { Keyword, PrintedDoom, PrintedTest, PrintedWounds } from './keywords';
+import type { CardDef } from './schema';
 
 /** The card types of the weaknesses the app puts into play (`DrawWeakness`). */
 export type WeaknessType = 'enemy' | 'treachery';
@@ -30,5 +31,14 @@ export interface WeaknessDef {
   keywords: Keyword[];
   /** A treachery whose revelation puts it into its drawer's threat area (`entersThreatArea`). */
   entersThreatArea: boolean;
+  /**
+   * What a treachery's by-hand page offers as one tap each, read from its text like a scenario
+   * card's (`CardDef`): its usual places, the tests, wounds and doom of its revelation. Absent in
+   * a catalog cached before format 8, whose page then offers none of them.
+   */
+  usualPlaces?: CardDef['usualPlaces'];
+  revelationTests?: PrintedTest[];
+  revelationWounds?: PrintedWounds[];
+  revelationDoom?: PrintedDoom[];
   imageSrc?: string;
 }

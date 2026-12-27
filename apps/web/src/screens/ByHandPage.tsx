@@ -89,9 +89,8 @@ export function ByHandPage({ board, decision }: { board: BoardView; decision: De
  * The places a drawn treachery usually goes, one tap each instead of a pick in Move to…'s menu:
  * the drawer's threat area and onto a location, which starts the map pick and so lowers the
  * dialog (`GameScreen`). The card says which (`CardFaceView.usualPlaces`, read from its printed
- * text when it was entered): a place it marks `false` is left out, one it leaves unmarked is
- * offered, and a location it marks `true` comes first. The rarer places (next to the agenda deck,
- * the victory display, set aside) are offered only where it marks them.
+ * text when it was entered, or from the catalog for a weakness): only the places it marks `true`
+ * are offered, a location first, so a card nobody read offers none and Move to… stays the way.
  */
 function UsualMoves({
   board,
@@ -111,9 +110,9 @@ function UsualMoves({
     (destination): destination is UsualDestination => {
       switch (destination.to) {
         case 'location':
-          return marked.location !== false;
+          return marked.location === true;
         case 'threatArea':
-          return destination.investigator === drawer?.id && marked.threatArea !== false;
+          return destination.investigator === drawer?.id && marked.threatArea === true;
         case 'nextToDeck':
           return destination.deck === 'agenda' && marked.nextToAgenda === true;
         case 'victoryDisplay':
@@ -162,7 +161,7 @@ const USUAL_MOVE_LOOKS: Record<UsualMove, { icon: ActionIcon; caption: `moveTo.$
  * calculator at its skill and printed difficulty (`SkillTestDialog`), where the players draw the
  * token; the outcome is theirs to do, as the rest of the card. The card says which
  * (`CardFaceView.revelationTests`, read from its printed text when it was entered): none for a card
- * that tests nothing, and a willpower test the players set to the card's for one nobody read.
+ * that tests nothing or that nobody read.
  */
 function UsualTests({
   board,
@@ -176,7 +175,7 @@ function UsualTests({
   const { t } = useTranslation();
   const { busy } = usePlay();
   const [testing, setTesting] = useState<RevelationTest>();
-  const tests = card.revelationTests ?? [UNREAD_CARD_TEST];
+  const tests = card.revelationTests ?? [];
   return (
     <>
       {tests.map((test) => {
@@ -206,15 +205,12 @@ function UsualTests({
   );
 }
 
-/** The test offered for a card nobody read (`CardStats.revelationTests` absent): the most common one. */
-const UNREAD_CARD_TEST: RevelationTest = { skill: 'willpower' };
-
 /**
  * The damage and horror the drawn card's revelation deals, one tap each onto the drawer
  * (`TakeDamageAndHorror`), so a failed test's "take 2 horror" or a choice's "take 1 damage and 1
  * horror" is one tap; a "for each point you fail by" amount is tapped once per point. The card
  * says which (`CardFaceView.revelationWounds`, read from its printed text when it was entered):
- * none for a card that deals none, and 1 damage and 1 horror apart for one nobody read. A drawer
+ * none for a card that deals none or that nobody read. A drawer
  * with allies first splits wounds that aren't direct between them (`PlaceWoundsDialog`, as for an
  * attack); otherwise they go on the drawer at once.
  */
@@ -236,7 +232,7 @@ function UsualWounds({
       : void actions.perform(woundsByHand(drawer.id, wounds));
   return (
     <>
-      {(card.revelationWounds ?? UNREAD_CARD_WOUNDS).map((wounds) => {
+      {(card.revelationWounds ?? []).map((wounds) => {
         const { damage, horror, direct } = wounds;
         return (
           <ActionButton
@@ -276,17 +272,11 @@ function UsualWounds({
   );
 }
 
-/** The wounds offered for a card nobody read (`CardStats.revelationWounds` absent): 1 of each, apart. */
-const UNREAD_CARD_WOUNDS: readonly RevelationWounds[] = [
-  { damage: 1, horror: 0 },
-  { damage: 0, horror: 1 },
-];
-
 /**
  * The doom the drawn card's revelation places, one tap each: on the first agenda deck's current
  * agenda, or on the drawer's location (`placeTokens`, as a card effect places it). The card says
  * which (`CardFaceView.revelationDoom`, read from its printed text when it was entered): none for
- * a card that places none there or nobody read (MF.23 drops the other pills' guesses too). It
+ * a card that places none there or that nobody read. It
  * doesn't check the agenda's threshold: a card that says its doom can advance the agenda leaves
  * that to the players' Advance. A place the board lacks (no agenda, a drawer at no location)
  * offers nothing.

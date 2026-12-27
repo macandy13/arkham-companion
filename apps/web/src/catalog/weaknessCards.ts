@@ -31,6 +31,10 @@ export function weaknessCardStats(def: WeaknessDef): CardStats {
     ...(def.keywords.length > 0 && { keywords: def.keywords }),
     ...(def.entersThreatArea && { abilities: [whenRevealed(putIntoThreatArea())] }),
     ...(def.typeCode === 'treachery' && !def.entersThreatArea && { byHand: true }),
+    ...(def.usualPlaces && { usualPlaces: def.usualPlaces }),
+    ...(def.revelationTests && { revelationTests: def.revelationTests }),
+    ...(def.revelationWounds && { revelationWounds: def.revelationWounds }),
+    ...(def.revelationDoom && { revelationDoom: def.revelationDoom }),
     ...(def.imageSrc === undefined ? {} : { imageSrc: cardImagePath(def.imageSrc) }),
   };
 }

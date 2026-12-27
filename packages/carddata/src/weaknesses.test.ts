@@ -62,6 +62,25 @@ describe('buildWeaknesses', () => {
     ]);
   });
 
+  it("reads a by-hand treachery's pills from its revelation", () => {
+    const fakeDread = rawCard({
+      code: '9008',
+      name: 'Fake Dread',
+      type_code: 'treachery',
+      subtype_code: 'basicweakness',
+      text: 'Revelation - Test [willpower] (3). If you fail, take 2 horror.',
+    });
+
+    expect(buildWeaknesses([fakeDread])).toEqual([
+      expect.objectContaining({
+        usualPlaces: { threatArea: false, location: false },
+        revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+        revelationWounds: [{ damage: 0, horror: 2 }],
+        revelationDoom: [],
+      }),
+    ]);
+  });
+
   it.each([
     {
       name: 'an asset weakness',
