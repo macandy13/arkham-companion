@@ -1046,15 +1046,16 @@ describe('HeaderPile', () => {
       expect(row.getByRole('button', { name: 'Rotting Remains', pressed: true })).toBeTruthy();
     });
 
-    it('groups Rotting Remains’s own buttons under its name, apart from the Looked at buttons', () => {
+    it('groups Rotting Remains’s own buttons under its name, apart from the Looked at buttons (their ⋮ menus aside)', () => {
       const dialog = turnOverTwo(lookedAt());
 
       const captions = (group: string) =>
         within(dialog.getByRole('region', { name: group }))
           .getAllByRole('button')
-          .map((button) => button.textContent);
-      expect(captions('Rotting Remains')).toEqual(['Draw', 'Discard', '', 'Left', 'Right']);
-      expect(captions('Looked at')).toEqual(['On top', '', 'Shuffle']);
+          .map((button) => button.textContent)
+          .filter((caption) => caption !== '');
+      expect(captions('Rotting Remains')).toEqual(['Draw', 'Discard', 'Left', 'Right']);
+      expect(captions('Looked at')).toEqual(['On top', 'Shuffle']);
     });
 
     it('draws Rotting Remains for Alder from under Ancient Evils, without a shuffle', async () => {

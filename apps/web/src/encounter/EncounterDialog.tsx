@@ -303,7 +303,7 @@ function DeckDialog({
  * the cards looked at lie top card first; they stay in the deck and are only looked at. The cards
  * looked at are the ones still on top in a row (`takeWhile`), so one the players discard, draw
  * or put at the bottom leaves the row. Choosing one shows its actions (`moves`: a Draw for each
- * investigator, Adjust, and Left and Right) in a group titled with its name, then a Looked at
+ * investigator, Spawn, Move, and Left and Right) in a group titled with its name, then a Looked at
  * group for all of them: On top ends the look and leaves them where they are, Shuffle shuffles
  * them back in with the deck. Leaving the tab or closing the dialog leaves
  * them on top in their order too, as nothing moved them. Until a card is turned over, the tab
