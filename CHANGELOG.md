@@ -2,6 +2,13 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.82](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.81...arkham-companion-v0.1.82) (2026-12-27)
+
+
+### Features
+
+* **web:** tell buttons from checkboxes, frames only for answers that close the page ([#2638](https://github.com/macandy13/arkham-companion/issues/2638)) ([43f15d6](https://github.com/macandy13/arkham-companion/commit/43f15d6627071e9918e6b9e32f5d6cf0122185b0))
+
 ## [0.1.81](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.80...arkham-companion-v0.1.81) (2026-12-26)
 
 
