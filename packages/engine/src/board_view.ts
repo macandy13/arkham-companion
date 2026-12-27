@@ -981,11 +981,6 @@ export class BoardView {
     return this.state.meta.phase;
   }
 
-  /** Whether the upkeep's resources wait for the players to say they drew (`GameMeta.confirmsUpkeepDraws`). */
-  get confirmsUpkeepDraws(): boolean {
-    return this.state.meta.confirmsUpkeepDraws === true;
-  }
-
   /** The step the phase assistant is at: the next one still to run. */
   get step(): PhaseStepId | undefined {
     return this.state.meta.steps[0]?.id;
