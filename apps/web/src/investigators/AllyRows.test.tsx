@@ -146,22 +146,16 @@ describe('AllyRows', () => {
       tapped: 'its name',
       target: 'Read fake_hound',
       role: 'button',
-      button: 'Add damage',
-      kind: 'damage',
     },
     {
       tapped: 'its health left',
       target: '3 of 3 health left',
       role: 'img',
-      button: 'Add damage',
-      kind: 'damage',
     },
     {
       tapped: 'its sanity left',
       target: '1 of 1 sanity left',
       role: 'img',
-      button: 'Add horror',
-      kind: 'horror',
     },
   ] as const)(
     'a double tap on $tapped opens the Fake Hound’s bubble, where Add damage places one damage on it',
