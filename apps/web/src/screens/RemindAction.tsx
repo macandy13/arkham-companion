@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
+import { useTableProfile } from '../catalog/table_profile';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { unique } from '@arkham/util';
@@ -217,10 +218,11 @@ function RemindForm({
   const [words, setWords] = useState('');
   const [pickedWhen, setPickedWhen] = useState<ReminderTrigger | 'none'>();
   const read = startingTrigger(kind, reminderTriggerOf(line ?? words, cardName));
-  const moments = offeredMoments(
-    kind,
-    choices.flatMap(({ text }) => reminderTriggerOf(text, cardName) ?? []),
-  );
+  const { triggers } = useTableProfile();
+  const moments = offeredMoments(kind, {
+    named: choices.flatMap(({ text }) => reminderTriggerOf(text, cardName) ?? []),
+    scenario: triggers,
+  });
   const when = pickedWhen === 'none' ? undefined : (pickedWhen ?? read);
   const ends = line === undefined ? 'scenario' : endOfLine(line, duringTurn);
   const own = line === undefined;

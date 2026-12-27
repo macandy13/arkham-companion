@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reminderTriggerOf, type CardTrigger } from './reminder_trigger';
+import { cardTriggerKey, reminderTriggerOf, type CardTrigger } from './reminder_trigger';
 
 describe('reminderTriggerOf', () => {
   it.each<{ case: string; name: string; text: string; trigger: CardTrigger }>([
@@ -246,5 +246,19 @@ describe('reminderTriggerOf', () => {
     expect(
       reminderTriggerOf("<b>Forced</b> - After you enter this enemy's location: Take 1 horror."),
     ).toBeUndefined();
+  });
+});
+
+describe('cardTriggerKey', () => {
+  it.each<{ trigger: CardTrigger; key: string }>([
+    { trigger: { on: 'roundEnds' }, key: 'roundEnds' },
+    { trigger: { on: 'phaseEnds', phase: 'enemy' }, key: 'phaseEnds.enemy' },
+    {
+      trigger: { on: 'tested', action: 'investigate', outcome: 'fail' },
+      key: 'tested.investigate.fail',
+    },
+    { trigger: { on: 'tokensPlaced', token: 'doom' }, key: 'tokensPlaced.doom' },
+  ])('names $trigger.on as $key', ({ trigger, key }) => {
+    expect(cardTriggerKey(trigger)).toBe(key);
   });
 });
