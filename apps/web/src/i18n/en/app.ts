@@ -1030,6 +1030,46 @@ export const appTexts = {
       round: 'Until the end of the round',
       scenario: 'Until we remove it',
     },
+    when: 'Comes back',
+    whenNone: 'No',
+    moreMoments: 'More moments',
+    comesBack: 'Comes back: {{moment}}',
+    moment: {
+      turnEnds: 'Turn end',
+      roundEnds: 'Round end',
+      turnBegins: 'Turn start',
+      phaseEnds: {
+        mythos: 'Mythos phase end',
+        investigation: 'Investigation phase end',
+        enemy: 'Enemy phase end',
+      },
+      entered: 'Entered',
+      explored: 'Exploration',
+      attacked: 'Attacks',
+      defeated: 'Defeated',
+      engaged: 'Engages',
+      evaded: 'Evaded',
+      tested: {
+        fight: {
+          pass: 'Fight passed',
+          fail: 'Fight failed',
+        },
+        evade: {
+          pass: 'Evasion passed',
+          fail: 'Evasion failed',
+        },
+        investigate: {
+          pass: 'Investigated',
+          fail: 'Investigation failed',
+        },
+      },
+      succeeded: 'Test passed here',
+      cluesDiscovered: 'Clues discovered',
+      tokensPlaced: {
+        doom: 'Doom placed',
+      },
+      advanced: 'Advances',
+    },
     endsShort: {
       turn: 'Turn',
       phase: 'Phase',
