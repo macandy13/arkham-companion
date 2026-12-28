@@ -1,5 +1,5 @@
 import { stripTrailingDot } from '@arkham/util';
-import type { Ability } from './abilities';
+import type { Ability, AbilityCondition } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
 import type { PlaceBreachesAtRandom } from './commands';
 import type { CosmosInstruction } from './cosmos';
@@ -591,6 +591,9 @@ function withInstructions(def: CardStats): CardStats {
  *   (Mysterious Gateway's "Only investigators in the Guest Hall may spend"). With `atOnce`, the
  *   investigators "must immediately spend them and advance" as soon as they hold that many between
  *   them (In the Clutches of Chaos's acts 1), and the action stays for a threshold met otherwise.
+ *   With `onlyIf`, the action is offered only while the table meets it ("There must be no clues
+ *   remaining on the Black Cave in order to advance this act", Threads of Fate's The Cave of
+ *   Darkness).
  * - `spendCluesAtRoundEnd`: an objective that asks, as the round ends, whether those at `location`
  *   (everyone without one) spend `clues` as a group, the lead deciding (`decision`; The Barrier).
  *   A location printed as several cards, of which one is in the game, lists them all (New
@@ -598,7 +601,13 @@ function withInstructions(def: CardStats): CardStats {
  * - `cluesOnSelf`: an objective that advances it once `clues` are on it (Disrupting the Ritual).
  */
 export type ActAdvanceRule =
-  | { kind: 'spendClues'; clues: ScaledValue; location?: CardCode; atOnce?: true }
+  | {
+      kind: 'spendClues';
+      clues: ScaledValue;
+      location?: CardCode;
+      atOnce?: true;
+      onlyIf?: AbilityCondition;
+    }
   | {
       kind: 'spendCluesAtRoundEnd';
       clues: ScaledValue;

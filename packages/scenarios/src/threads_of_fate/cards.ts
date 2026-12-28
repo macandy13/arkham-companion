@@ -437,6 +437,13 @@ function heldByAnEnemy(held: CardCode, advance: AbilityEffect): Partial<CardStat
   };
 }
 
+/** "There must be no clues remaining on the Black Cave in order to advance this act." */
+const noCluesOnTheBlackCave: AbilityCondition = {
+  kind: 'valueOf',
+  value: { kind: 'tokens', token: 'clue', on: onlyCopy(codes.blackCave) },
+  max: 0,
+};
+
 /** "Advance" on an act of the Relic's deck, the first one. */
 const advanceRelicDeck: AbilityEffect = { type: 'Advance', deck: 'act' };
 
@@ -558,12 +565,12 @@ function backedBy(act: CardStats, back: string): CardStats {
  * the enemy holding them and advancing once that location is cleared or that enemy defeated, the
  * last act 3 of all leading to Resolution 1, Henry Deveau's and Maria DeSilva's Parleys placing
  * clues on them, the act 2s advancing once 1 clue per investigator is on their Bystander (Harlan,
- * Henry or Maria), the Police Station's search for a Weapon and the Train Tracks' draw. The three act decks run side by side
+ * Henry or Maria), the Police Station's search for a Weapon and the Train Tracks' draw, The Cave of Darkness
+ * advancing only once no clues are left on the Black Cave. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
  * 2s' and the act 3s' reverse sides (a Hunting Nightgaunt already in play
  * moved instead of one spawned, Ichtaca taken control of), the act 3s' objectives when the enemy
- * holding the Relic or Alejandro leaves play without being defeated, the Black Cave's no-clues
- * condition, the Town Hall's hand limit, Harlan Earnstone's Parley (its cost discards from the
+ * holding the Relic or Alejandro leaves play without being defeated, the Town Hall's hand limit, Harlan Earnstone's Parley (its cost discards from the
  * investigator's deck) and the cursed Harlan's Forced ability.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
@@ -806,6 +813,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.blackCave,
+    onlyIf: noCluesOnTheBlackCave,
     abilities: [
       whenAdvanced(shuffleEncounterDiscard()),
       ifValue(actDecksInPlay(), { min: 3 }, cultistsBecomePrey(1)),
@@ -818,6 +826,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.blackCave,
+    onlyIf: noCluesOnTheBlackCave,
     abilities: [
       townHallIntoPlay,
       whenAdvanced(

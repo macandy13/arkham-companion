@@ -274,12 +274,18 @@ function costPayment(
  * turn, as a [free] ability, the investigators spend `clues` as a group and advance the act. No act
  * prints it, so the act builders add it for an act with a clue threshold; an act whose objective
  * replaces the requirement leaves it out, and one whose objective lets only the investigators at
- * `location` spend them (Mysterious Gateway) names it.
+ * `location` spend them (Mysterious Gateway) names it; `onlyIf` is what else the objective asks of
+ * the table before the act may advance (The Cave of Darkness: no clues left on the Black Cave).
  */
-function advanceBySpendingClues(clues: ScaledValue, location: CardCode | undefined): CardAction {
+function advanceBySpendingClues(
+  clues: ScaledValue,
+  location: CardCode | undefined,
+  onlyIf: AbilityCondition | undefined,
+): CardAction {
+  const turn: AbilityCondition = { kind: 'turn' };
   return {
     free: true,
-    condition: { kind: 'turn' },
+    condition: onlyIf === undefined ? turn : { kind: 'allOf', conditions: [turn, onlyIf] },
     cost: {
       spend: 'groupClues',
       amount: clues,
@@ -359,7 +365,7 @@ export function withAdvance(stats: CardStats): CardStats {
         ...stats,
         actions: [
           ...(stats.actions ?? []),
-          advanceBySpendingClues(advance.clues, advance.location),
+          advanceBySpendingClues(advance.clues, advance.location, advance.onlyIf),
         ],
         ...(advance.atOnce && {
           abilities: [...(stats.abilities ?? []), advanceAsSoonAsHeld(stats.code, advance.clues)],
