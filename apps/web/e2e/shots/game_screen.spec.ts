@@ -1146,6 +1146,27 @@ test(
   },
 );
 
+// A pick on the map is the strip a dialog lowers to, naming the job (MO.4a): the map stays free.
+test(
+  'the set-aside Ghoul Priest about to spawn, the strip at the foot asking for its location',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    await page
+      .getByRole('region', { name: 'Scenario' })
+      .getByRole('button', { name: /^Set aside, / })
+      .click();
+    const setAside = page.getByRole('dialog', { name: /^Set aside/ });
+    await setAside.getByRole('button', { name: 'Ghoul Priest', exact: true }).click();
+    await setAside.getByRole('button', { name: 'Spawn' }).click();
+
+    await expect(
+      page.getByRole('dialog', { name: 'Tap the location where Ghoul Priest spawns' }),
+    ).toBeVisible();
+  },
+);
+
 test(
   'The encounter deck searched for Ghoul cards, the matches with a draw for Roland Banks',
   { tag: '@shot' },

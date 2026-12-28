@@ -174,9 +174,9 @@ test('attach Dissonant Voices from the discard pile to the Hallway', async ({
     const pile = page.getByRole('dialog', { name: 'Encounter deck' });
     await pile.getByRole('button', { name: 'Move Dissonant Voices to…' }).click();
     await pile.getByRole('button', { name: 'Attach to a location' }).click();
-    await expect(page.getByRole('status', { name: 'Choose a location to attach to' })).toHaveText(
-      /Tap the location Dissonant Voices is attached to/,
-    );
+    await expect(
+      page.getByRole('dialog', { name: /Tap the location Dissonant Voices is attached to/ }),
+    ).toBeVisible();
   });
 
   await test.step('Tap the Hallway: Dissonant Voices lies on it, and the discard pile is empty', async () => {
@@ -206,15 +206,17 @@ test('spawn the set-aside Ghoul Priest in the Attic', async ({ page, pictureOf }
     const dialog = page.getByRole('dialog', { name: /^Set aside/ });
     await dialog.getByRole('button', { name: 'Ghoul Priest', exact: true }).click();
     await dialog.getByRole('button', { name: 'Spawn' }).click();
-    await expect(page.getByRole('status', { name: 'Choose a spawn location' })).toHaveText(
-      /Tap the location where Ghoul Priest spawns/,
-    );
+    await expect(
+      page.getByRole('dialog', { name: /Tap the location where Ghoul Priest spawns/ }),
+    ).toBeVisible();
   });
 
   await test.step('Tap the Attic: the Ghoul Priest spawns there', async () => {
     await attic.click();
     await expect(attic.getByRole('img', { name: /^Ghoul Priest/ })).toBeVisible();
-    await expect(page.getByRole('status', { name: 'Choose a spawn location' })).toHaveCount(0);
+    await expect(
+      page.getByRole('dialog', { name: /Tap the location where Ghoul Priest spawns/ }),
+    ).toHaveCount(0);
   });
 });
 

@@ -432,9 +432,9 @@ test('put the set-aside Attic into play below the Study', async ({ page, picture
     const dialog = page.getByRole('dialog', { name: /^Set aside/ });
     await dialog.getByRole('button', { name: 'Attic', exact: true }).click();
     await dialog.getByRole('button', { name: 'Put into play' }).click();
-    await expect(page.getByRole('status', { name: 'Choose a place on the map' })).toHaveText(
-      /Tap the free place where Attic goes/,
-    );
+    await expect(
+      page.getByRole('dialog', { name: /Tap the free place where Attic goes/ }),
+    ).toBeVisible();
   });
 
   await test.step('Tap the free place below the Study: the Attic goes there', async () => {
@@ -524,9 +524,9 @@ test('move the Parlor to another place on the map', async ({ page, pictureOf }) 
       .getByRole('dialog', { name: 'Parlor' })
       .getByRole('button', { name: 'Move Parlor to another place on the map' })
       .click();
-    await expect(page.getByRole('status', { name: 'Choose a new place on the map' })).toHaveText(
-      /Tap the free place Parlor moves to/,
-    );
+    await expect(
+      page.getByRole('dialog', { name: /Tap the free place Parlor moves to/ }),
+    ).toBeVisible();
   });
 
   await test.step('Drag the Parlor onto the free place right of the Cellar: it lies there now', async () => {

@@ -63,9 +63,9 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       /Fake Seeker found Path of Thorns: put it into play on the map, then Fake Seeker moves there/,
     );
     await found.getByRole('button', { name: 'Put into play' }).click();
-    await expect(page.getByRole('status', { name: 'Choose a place on the map' })).toHaveText(
-      /Tap the free place where Path of Thorns goes/,
-    );
+    await expect(
+      page.getByRole('dialog', { name: /Tap the free place where Path of Thorns goes/ }),
+    ).toBeVisible();
   });
 
   await test.step('Tap the free place below the camp: the Fake Seeker stands on the path', async () => {

@@ -194,6 +194,16 @@
   margin-block-end: var(--card-dialog-lowered-height);
 }
 
+/* While a pick is open any other lowered dialog (the question whose page started it) hides behind its strip, so one strip names the job (MO.4a). */
+#board:has(dialog[data-dialog='pick'][open]) dialog[data-lowered]:not([data-dialog='pick']) {
+  display: none;
+}
+
+/* A pick's job is a sentence, not a name: the smaller print keeps a long one on one line on a tablet. */
+#app dialog[data-shell][data-dialog='pick'] > article > hgroup > h2 {
+  font-size: var(--font-size-subtitle);
+}
+
 /* Without a notice the empty stack would still draw its frame over the map. */
 #notices:empty {
   display: none;
