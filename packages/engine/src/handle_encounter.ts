@@ -61,7 +61,7 @@ import { spawnEvents } from './spawn';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { shuffle } from './rng';
-import type { CardInstance, Decision, GameState, Investigator } from './state';
+import type { CardInstance, Decision, GameState, Investigator, QueuedStep } from './state';
 import {
   drawnZone,
   encounterDeck,
@@ -299,11 +299,30 @@ export function encounterDraw(investigatorId: InvestigatorId): DrawCard {
   return { type: 'DrawCard', investigatorId, from: encounterDeck };
 }
 
-/** `GainSurge`: the resolving card draws again once placed (`CardInstance.gainedSurge`). */
+/**
+ * `GainSurge`: the drawn card draws again once placed (`CardInstance.gainedSurge`). A "when drawn"
+ * effect giving surge (Strange Occurrences) waits behind the card's revelation question, so by the
+ * time it runs the revelation may already have put the card into a threat area (Words of Power);
+ * its placement is still queued then, and the surge, which only comes after the revelation, is
+ * still due.
+ */
 export function handleGainSurge(state: GameState, cmd: GainSurge): SurgeGained[] {
-  if (requireCard(state.cards, cmd.cardId).zone.kind !== 'resolving')
-    throw new CommandRejected({ code: 'notResolving', cardId: cmd.cardId });
+  const drawn =
+    requireCard(state.cards, cmd.cardId).zone.kind === 'resolving' ||
+    queuedPlacementOf(state, cmd.cardId) !== undefined;
+  if (!drawn) throw new CommandRejected({ code: 'notResolving', cardId: cmd.cardId });
   return [{ type: 'SurgeGained', cardId: cmd.cardId }];
+}
+
+/** The queued placement of the drawn card `id`, which names the investigator it was drawn for. */
+export function queuedPlacementOf(
+  state: GameState,
+  id: InstanceId,
+): Extract<QueuedStep, { kind: 'placeDrawnCard' }> | undefined {
+  return state.meta.queue?.find(
+    (step): step is Extract<QueuedStep, { kind: 'placeDrawnCard' }> =>
+      step.kind === 'placeDrawnCard' && step.drawn.cardId === id,
+  );
 }
 
 /**
@@ -798,7 +817,8 @@ function revealDrawn(
   investigator: Investigator,
   cardId: InstanceId,
 ): Event[] {
-  const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
+  const card = requireCard(state.cards, cardId);
+  const stats = cardStats(ctx.cards, card.code);
   // A revelation the app resolves asks, and a card it runs no rules of waits on its by-hand page;
   // a treachery without a revealed ability asks nothing, its text being left to the players. An
   // enemy spawns whatever its rules; any other drawn card marked by hand waits on its page too (a
@@ -815,9 +835,10 @@ function revealDrawn(
     cardId,
     peril: hasKeyword(stats, 'peril'),
     surge: hasKeyword(stats, 'surge'),
+    ...(card.zone.kind === 'encounterDeck' && { fromEncounterDeck: true }),
     ...(asksRevelation && { asksRevelation: true }),
   };
-  const resolving = cardMoved(state, requireCard(state.cards, cardId), resolvingZone);
+  const resolving = cardMoved(state, card, resolvingZone);
   const revealed: CardFlipped = { type: 'CardFlipped', cardId, faceUp: true };
   const decision = byHand
     ? byHandDecision(cardId, investigator.id)

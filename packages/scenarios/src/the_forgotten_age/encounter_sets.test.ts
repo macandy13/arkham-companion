@@ -23,7 +23,13 @@ import {
   victoryDisplay,
   type InstanceId,
 } from '@arkham/engine';
-import { cardIn, pendingIds, rejectionOf, tokensOf } from '@arkham/engine/test/utils';
+import {
+  cardIn,
+  deferredCommands,
+  pendingIds,
+  rejectionOf,
+  tokensOf,
+} from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_DECISIONS,
@@ -100,9 +106,7 @@ describe('The Forgotten Age shared treacheries', () => {
         FORGOTTEN_AGE_DECISIONS.lowOnSupplies,
         'scenario.theForgottenAge.lowOnSupplies.asset',
       );
-      const deferred = table.events.flatMap((event) =>
-        event.type === 'CommandDeferred' ? [event.command.type] : [],
-      );
+      const deferred = deferredCommands(table.events).map(({ type }) => type);
 
       expect(deferred).toEqual(['DiscardAsset', 'DiscardAsset']);
     });
@@ -308,9 +312,7 @@ describe('The Forgotten Age shared treacheries', () => {
         FORGOTTEN_AGE_DECISIONS.snakeBite,
         'scenario.theForgottenAge.snakeBite.ally',
       );
-      const deferred = table.events.flatMap((event) =>
-        event.type === 'CommandDeferred' ? [event.command.type] : [],
-      );
+      const deferred = deferredCommands(table.events).map(({ type }) => type);
 
       expect(deferred).toEqual(['DamageAsset']);
       expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 0 });
@@ -366,9 +368,7 @@ describe('The Forgotten Age shared treacheries', () => {
         FORGOTTEN_AGE_DECISIONS.lostInTime,
         `scenario.theForgottenAge.lostInTime.${pick}`,
       );
-      const deferred = table.events.flatMap((event) =>
-        event.type === 'CommandDeferred' ? [event.command] : [],
-      );
+      const deferred = deferredCommands(table.events);
 
       expect(deferred).toMatchObject(handedOver);
     });

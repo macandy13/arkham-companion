@@ -33,6 +33,7 @@ import {
   playAreaOf,
   blankAsset,
   cardCode,
+  onlyCopy,
   decisionId,
   drawCards,
   gainClues,
@@ -44,6 +45,7 @@ import {
   type CardAction,
   type InstanceId,
   type InvestigatorId,
+  type ActAdvance,
   type UseCardAction,
 } from './index';
 import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
@@ -1044,6 +1046,64 @@ describe('an act the investigators must advance as soon as they hold its clues (
   });
 });
 
+describe('advancing an act whose objective also asks for no clues left on the cave', () => {
+  const firstAct = instanceId('first_act');
+  const cave = instanceId('cave');
+  /**
+   * The first act advances for 2 clues, "There must be no clues remaining on the cave in order to
+   * advance this act"; alice is in the cave, holding 2 clues, with `caveClues` left on it.
+   */
+  const caveActWith = (caveClues: number) =>
+    newGame()
+      .withLocation(cave, blankLocation('cave'), { revealed: true, clues: caveClues })
+      .withAct(
+        firstAct,
+        blankAct('first_act', {
+          advance: {
+            kind: 'spendClues',
+            clues: fixed(2),
+            onlyIf: {
+              kind: 'valueOf',
+              value: { kind: 'tokens', token: 'clue', on: onlyCopy(cardCode('cave')) },
+              max: 0,
+            },
+          },
+        }),
+      )
+      .withAct(instanceId('second_act'), blankAct('second_act'))
+      .withInvestigator(alice, { locationId: cave, tokens: { clue: 2 } })
+      .withTurnOf(alice);
+
+  it.each<{ caveClues: number; shown: string; advance: ActAdvance }>([
+    {
+      caveClues: 1,
+      shown: 'unmet, so not offered',
+      advance: { kind: 'spendClues', held: 2, threshold: 2, unmet: true },
+    },
+    { caveClues: 0, shown: 'ready', advance: { kind: 'spendClues', held: 2, threshold: 2 } },
+  ])('shows the advance as $shown with $caveClues clues on the cave', ({ caveClues, advance }) => {
+    const table = PlayTable.start(caveActWith(caveClues));
+
+    expect(table.board.act?.advance).toEqual(advance);
+  });
+
+  it('refuses it while 1 clue is left on the cave, though alice holds the 2', () => {
+    const table = PlayTable.start(caveActWith(1));
+
+    expect(rejectionFrom(table.ctx, table.state, useCardAction(alice, firstAct))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('advances it once the cave is cleared', () => {
+    const table = PlayTable.start(caveActWith(0));
+
+    table.play(useCardAction(alice, firstAct));
+
+    expect(table.board.act?.name).toBe('second_act');
+  });
+});
+
 describe('advancing an act whose clues only the investigators in the guest hall may spend', () => {
   const firstAct = instanceId('first_act');
   const guestHall = instanceId('guest_hall');
@@ -1113,6 +1173,51 @@ describe('advancing an act whose clues only the investigators in the guest hall 
     expect(table.board.cluePayers(alice, 3, firstAct)).toEqual([
       { id: alice, name: 'alice', clues: 3, pays: 3 },
     ]);
+  });
+});
+
+describe('advancing an act whose clues are spent in a location printed as two cards', () => {
+  const firstAct = instanceId('first_act');
+  const dayVault = instanceId('day_vault');
+  const nightVault = instanceId('night_vault');
+  /**
+   * The first act advances for 3 clues spent by the investigators in the vault, printed as a day
+   * and a night card (Templo Mayor's two versions); the night vault is on the map with alice in it
+   * holding 3 clues, the day vault set aside, on alice's turn.
+   */
+  const nightVaultOnTheMap = () =>
+    newGame()
+      .withLocation(nightVault, blankLocation('night_vault'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withCard(dayVault, blankLocation('day_vault'), setAside)
+      .withAct(
+        firstAct,
+        blankAct('first_act', {
+          advance: {
+            kind: 'spendClues',
+            clues: fixed(3),
+            location: [cardCode('day_vault'), cardCode('night_vault')],
+          },
+        }),
+      )
+      .withAct(instanceId('second_act'), blankAct('second_act'))
+      .withInvestigator(alice, { locationId: nightVault, tokens: { clue: 3 } })
+      .withInvestigator(bob, { locationId: hall, tokens: { clue: 4 } })
+      .withTurnOf(alice);
+
+  it('counts alice’s 3 clues in the night vault on the map, not the set-aside day vault', () => {
+    const table = PlayTable.start(nightVaultOnTheMap());
+
+    expect(table.board.act?.advance).toEqual({ kind: 'spendClues', held: 3, threshold: 3 });
+  });
+
+  it('advances it with alice’s 3 clues in the night vault, bob keeping his 4 in the hall', () => {
+    const table = PlayTable.start(nightVaultOnTheMap());
+
+    table.play(useCardAction(alice, firstAct));
+
+    expect(table.board.act?.name).toBe('second_act');
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 0, bob: 4 });
   });
 });
 
@@ -1363,13 +1468,16 @@ describe('the card a deferred step came from', () => {
   });
 });
 
-describe('hand card costs', () => {
-  it('leaves alice’s discard of 4 cards to the players and still scares her', () => {
+describe('hand and deck card costs', () => {
+  it.each<{ cost: 'handCards' | 'deckCards'; left: 'DiscardFromHand' | 'DiscardFromDeck' }>([
+    { cost: 'handCards', left: 'DiscardFromHand' },
+    { cost: 'deckCards', left: 'DiscardFromDeck' },
+  ])('leaves alice’s $left of 4 cards to the players and still scares her', ({ cost, left }) => {
     const { context, state } = newGame()
       .withLocation(
         hall,
         blankLocation('hall', {
-          actions: [{ ...scareAction, cost: { spend: 'handCards', amount: 4 } }],
+          actions: [{ ...scareAction, cost: { spend: cost, amount: 4 } }],
         }),
         { revealed: true },
       )
@@ -1382,7 +1490,7 @@ describe('hand card costs', () => {
     expect(events).toContainEqual({
       type: 'CommandDeferred',
       command: {
-        type: 'DiscardFromHand',
+        type: left,
         investigatorId: alice,
         amount: 4,
         source: { cardId: hall, window: 'action' },

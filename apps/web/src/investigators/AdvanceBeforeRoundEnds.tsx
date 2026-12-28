@@ -18,7 +18,8 @@ export function actToAdvanceBeforeRoundEnds(
 ): ActView | undefined {
   if (!isLastTurnOfRound(board, ending)) return undefined;
   return board.acts.find(
-    ({ advance }) => advance?.kind === 'spendClues' && advance.held >= advance.threshold,
+    ({ advance }) =>
+      advance?.kind === 'spendClues' && !advance.unmet && advance.held >= advance.threshold,
   );
 }
 

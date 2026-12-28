@@ -1,5 +1,10 @@
 import {
   cardCode,
+  moveBreachesFromSelfToCurrentAct,
+  self,
+  takeDamage,
+  takeHorror,
+  type CardAction,
   decisionId,
   eachInZone,
   encounterDiscard,
@@ -39,6 +44,9 @@ import {
   whenRevealed,
   advanceAct,
   type AbilityCondition,
+  type AbilityEffect,
+  type ActionCost,
+  type SkillName,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -203,6 +211,31 @@ export function neighbourhood(
 }
 
 /**
+ * "[action]: Test <skill> (2). For each point you succeed by, move 1 breach from <this
+ * neighbourhood> to the current act": the second version of French Hill, Rivertown and Uptown.
+ */
+function breachesForEachPointBy(skill: SkillName): CardAction {
+  return {
+    effects: [skillTest(skill, 2, { onPass: [forEachPoint(moveBreachesFromSelfToCurrentAct(1))] })],
+  };
+}
+
+/**
+ * "[fast] <cost>: Move 1 breach from <this location> to the current act": the second Merchant
+ * District pays 2 resources (a `cost`), the Shrouded locations take 1 horror or damage (a
+ * `wound`), which may go to assets, before the move. With no breach here the ability could not
+ * change the game state, so it is not offered (Rules Reference, "Triggered Abilities").
+ */
+function breachForAPrice(price: { cost: ActionCost } | { wound: AbilityEffect }): CardAction {
+  return {
+    free: true,
+    condition: { kind: 'valueOf', value: tokensOn(self(), 'breach'), min: 1 },
+    ...('cost' in price ? { cost: price.cost } : {}),
+    effects: [...('wound' in price ? [price.wound] : []), moveBreachesFromSelfToCurrentAct(1)],
+  };
+}
+
+/**
  * Act 1 of one version: "When this act advances, move all of the breaches on it to the next act";
  * its back is `boss`, an enemy that spawns at `spawnAt` (its "Spawn –" keyword).
  */
@@ -239,9 +272,12 @@ function darkKnowledge(
  * the investigators have them, the spawns on the most or fewest breaches, Chaos Manifest,
  * Secrets of the Beyond, Terror Unleashed, Primordial Gateway's breaches and action, the text
  * box it and Lodge Enforcer blank on their location (traits stay), Toil and Trouble, South
- * Church's resign action and the breach Witness of Chaos places on each location it enters. By
- * hand, from the cards' texts: every fast ability and action that removes breaches or places a
- * clue on a random location, Anette's and Carl's health loss and forced abilities and every
+ * Church's resign action, the breach Witness of Chaos places on each location it enters, the
+ * tests of the second French Hill, Rivertown and Uptown and the fast abilities of the second
+ * Merchant District and the Shrouded Hangman's Hill and Silver Twilight Lodge, which move their
+ * breaches to the current act. By hand, from the cards' texts: the other fast abilities and
+ * actions that move breaches (discarding cards from hand or deck, searching for a Witch or Silver
+ * Twilight enemy) or place a clue on a random location, Anette's and Carl's health loss and forced abilities and every
  * other treachery.
  */
 export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
@@ -288,9 +324,15 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     ],
   },
   neighbourhood(codes.frenchHill, 'French Hill', 3, 't', ['circle', 'square', 'star']),
-  neighbourhood(codes.frenchHillTwo, 'French Hill', 4, 't', ['circle', 'square', 'star']),
+  {
+    ...neighbourhood(codes.frenchHillTwo, 'French Hill', 4, 't', ['circle', 'square', 'star']),
+    actions: [breachesForEachPointBy('willpower')],
+  },
   neighbourhood(codes.rivertown, 'Rivertown', 3, 'circle', ['square', 'triangle', 't']),
-  neighbourhood(codes.rivertownTwo, 'Rivertown', 4, 'circle', ['square', 'triangle', 't']),
+  {
+    ...neighbourhood(codes.rivertownTwo, 'Rivertown', 4, 'circle', ['square', 'triangle', 't']),
+    actions: [breachesForEachPointBy('intellect')],
+  },
   ...[codes.southside, codes.southsideTwo].map((code, index) =>
     neighbourhood(
       code,
@@ -302,7 +344,10 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     ),
   ),
   neighbourhood(codes.uptown, 'Uptown', 3, 'plus', ['square', 'triangle', 'moon']),
-  neighbourhood(codes.uptownTwo, 'Uptown', 4, 'plus', ['square', 'triangle', 'moon']),
+  {
+    ...neighbourhood(codes.uptownTwo, 'Uptown', 4, 'plus', ['square', 'triangle', 'moon']),
+    actions: [breachesForEachPointBy('agility')],
+  },
   ...[codes.southChurch, codes.southChurchTwo].map((code, index) => ({
     ...neighbourhood(code, 'South Church', index + 1, 'diamond', ['square']),
     actions: [resignAction()],
@@ -312,11 +357,14 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     'square',
     'plus',
   ]),
-  neighbourhood(codes.merchantDistrictTwo, 'Merchant District', 3, 'triangle', [
-    'circle',
-    'square',
-    'plus',
-  ]),
+  {
+    ...neighbourhood(codes.merchantDistrictTwo, 'Merchant District', 3, 'triangle', [
+      'circle',
+      'square',
+      'plus',
+    ]),
+    actions: [breachForAPrice({ cost: { spend: 'resources', amount: 2 } })],
+  },
   music.location({
     code: codes.hangmansHillWhereItAllEnds,
     name: "Hangman's Hill",
@@ -335,6 +383,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     traits: arkham,
     symbol: 'star',
     connectsTo: ['t'],
+    actions: [breachForAPrice({ wound: takeHorror(1) })],
   }),
   secrets.location({
     code: codes.hangmansHillShrouded,
@@ -345,6 +394,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     traits: arkham,
     symbol: 'moon',
     connectsTo: ['plus'],
+    actions: [breachForAPrice({ wound: takeDamage(1) })],
   }),
   secrets.location({
     code: codes.silverTwilightLodgeWhereItAllEnds,

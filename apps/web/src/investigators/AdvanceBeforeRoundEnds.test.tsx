@@ -4,10 +4,12 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   blankAct,
   blankLocation,
+  cardCode,
   decisionId,
   instanceId,
   investigatorId,
   newGame,
+  onlyCopy,
   PlayTable,
   perInvestigator,
 } from '@arkham/engine';
@@ -103,6 +105,36 @@ describe('End on the last turn of the round while the group holds the clues for 
         .withAct(instanceId('second_act'), blankAct('second_act'))
         .withInvestigator(alder, { locationId: study, tokens: { clue: 4 } })
         .withInvestigator(brook, { locationId: study })
+        .withTurnOf(alder),
+    );
+    renderDock(table);
+
+    fireEvent.click(screen.getByRole('button', { name: 'End turn' }));
+
+    await expect.poll(() => table.board.investigator(alder)).toMatchObject({ turnTaken: true });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('ends alder’s turn at once for an act whose objective also asks that no clue is left on the study, with 1 there', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true, clues: 1 })
+        .withAct(
+          instanceId('cave_act'),
+          blankAct('cave_act', {
+            advance: {
+              kind: 'spendClues',
+              clues: perInvestigator(2),
+              onlyIf: {
+                kind: 'valueOf',
+                value: { kind: 'tokens', token: 'clue', on: onlyCopy(cardCode('study')) },
+                max: 0,
+              },
+            },
+          }),
+        )
+        .withAct(instanceId('second_act'), blankAct('second_act'))
+        .withInvestigator(alder, { locationId: study, tokens: { clue: 2 } })
         .withTurnOf(alder),
     );
     renderDock(table);

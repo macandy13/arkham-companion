@@ -1,5 +1,14 @@
 import {
   actDecksInPlay,
+  investigatorNearestTo,
+  playAreaOf,
+  refillEncounterDeck,
+  you,
+  discardEncounterCardsUntil,
+  discardEncounterTop,
+  forEachInvestigator,
+  forEachCard,
+  eachInvestigator,
   cardMark,
   eachInPlay,
   remember,
@@ -16,11 +25,15 @@ import {
   onChosen,
   placeDoomOn,
   thatCard,
+  drawnThisRound,
+  yourLocation,
   victoryDisplay,
   type Ability,
+  type AbilityCondition,
   type AbilityEffect,
   type Templated,
   type Zone,
+  type RelativeCard,
   locationOf,
   outOfGame,
   spawnEnemyAt,
@@ -51,6 +64,18 @@ import {
   shuffleEncounterDiscard,
   trait,
   whenAdvanced,
+  afterEntering,
+  discardHandDownTo,
+  whenTokensOn,
+  removeTokensFrom,
+  searchDeck,
+  drawCards,
+  parleyAction,
+  skillTest,
+  placeCluesOnSelf,
+  type ActionCost,
+  type CardAction,
+  type SkillName,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -178,6 +203,18 @@ function putsIntoPlay(
   );
 }
 
+/**
+ * "[action] <cost>: Parley. Test <skill> (<difficulty>). If you succeed, place 1 clue on this card
+ * (from the token pool)": a Bystander's Parley, whose clues its act 2's objective counts
+ * (`cluesOnBystander`).
+ */
+function parleysForAClue(cost: ActionCost, skill: SkillName, difficulty: number): CardAction {
+  return parleyAction({
+    cost,
+    effects: [skillTest(skill, difficulty, { onPass: [placeCluesOnSelf(1)] })],
+  });
+}
+
 /** "Put <Bystander> into play in <location>": the act's reverse side, a set-aside story asset. */
 function putsBystanderIn(bystander: CardCode, location: CardCode) {
   return whenAdvanced(move(setAsideCopy(bystander), atLocation(onlyCopy(location))));
@@ -219,15 +256,265 @@ export const ICHTACAS_PREY = cardMark('ichtacasPrey');
 export const ICHTACAS_DESTINATION = cardMark('ichtacasDestination');
 
 /**
+ * "One at a time, in player order, each investigator discards the top card of the encounter deck.
+ * Each investigator who discards a treachery card must draw that card": the card just discarded
+ * is the top of the discard pile, drawn from there when it is a treachery. A deck emptied on the
+ * way is refilled once all have discarded, not between them (FAQ on Smite the Wicked: not while an
+ * effect resolves).
+ */
+const eachDiscardsAndDrawsATreachery: readonly Ability[] = [
+  forEachInvestigator(
+    whenAdvanced(discardEncounterTop(1), {
+      type: 'DrawCard',
+      investigatorId: you(),
+      from: encounterDiscard,
+      pick: { card: eachInZone(encounterDiscard, { top: 1, typeCode: 'treachery' }) },
+    }),
+  ),
+  whenAdvanced(refillEncounterDeck()),
+];
+
+/**
+ * "Discard cards from the top of the encounter deck until a [[Cultist]] enemy is discarded (2
+ * [[Cultist]] enemies instead if there are 2 or fewer act decks remaining). Spawn those enemies in
+ * Black Cave. Until the end of the scenario, remember that those enemies are 'Ichtaca's prey'"
+ * (The Cave of Darkness), after the encounter discard pile was shuffled into the deck.
+ */
+function cultistsBecomePrey(count: 1 | 2) {
+  const cultist = { trait: trait('Cultist'), typeCode: 'enemy' } as const;
+  return whenAdvanced(
+    discardEncounterCardsUntil(cultist, count),
+    forEachCard(
+      eachInZone(encounterDiscard, { ...cultist, first: fixed(count) }),
+      spawnEnemyAt(thatCard(), onlyCopy(codes.blackCave)),
+      remember(thatCard(), ICHTACAS_PREY),
+    ),
+    refillEncounterDeck(),
+  );
+}
+
+/**
+ * "If there are 2 or fewer act decks in play, search the encounter deck for 1 Acolyte (2 Acolytes
+ * instead if there are 3 or 4 investigators in the game). Spawn each searched-for Acolyte in the
+ * Curiositie Shoppe" (Harlan's Curse, safekeeping); the searched deck is shuffled (RR "Search").
+ */
+function acolytesSearched(count: 1 | 2, investigators: Parameters<typeof thereAre>[1]): Ability {
+  return {
+    ...whenAdvanced(
+      forEachCard(
+        eachInZone(encounterDeck, { name: 'Acolyte', typeCode: 'enemy', first: fixed(count) }),
+        spawnEnemyAt(thatCard(), onlyCopy(codes.curiositieShoppe)),
+      ),
+      shuffleEncounterDeck(),
+    ),
+    condition: {
+      kind: 'allOf',
+      conditions: [
+        { kind: 'valueOf', value: actDecksInPlay(), max: 2 },
+        thereAre(eachInvestigator(), investigators),
+      ],
+    },
+  };
+}
+
+/** "Advance" on an act of Ichtaca's deck, the third (`furtherActDecks`): it advances its own deck. */
+const advanceIchtacasDeck: AbilityEffect = { type: 'Advance', deck: 'act', number: 3 };
+
+/**
  * "If each of 'Ichtaca's prey' is no longer in play, advance" (The Brotherhood Is Revealed): checked
  * as one of the prey is defeated, the way a prey leaves play.
  */
 const preyGone: Ability = {
   window: { on: 'defeated', of: 'currentActOrAgenda', filter: { marked: ICHTACAS_PREY } },
   condition: thereAre(eachInPlay({ marked: ICHTACAS_PREY }), { max: 0 }),
-  // Ichtaca's act deck is the third (`furtherActDecks`): "advance" advances the card's own deck.
-  effects: [{ type: 'Advance', deck: 'act', number: 3 }],
+  effects: [advanceIchtacasDeck],
 };
+
+/**
+ * "'Ichtaca's prey' each get +1 fight, +1 [per_investigator] health, and +1 evade while at a
+ * location with no clues on it" (The Brotherhood Is Revealed): the condition reads as holding for
+ * all three.
+ */
+const onPreyAtACluelessLocation = {
+  of: 'eachEnemy',
+  matching: { marked: ICHTACAS_PREY },
+  whileAtLocationWithout: 'clue',
+} as const;
+const preyBonuses: NonNullable<CardStats['modifiers']> = [
+  { value: 'fight', by: 1, ...onPreyAtACluelessLocation },
+  { value: 'health', by: perInvestigator(1), ...onPreyAtACluelessLocation },
+  { value: 'evade', by: 1, ...onPreyAtACluelessLocation },
+];
+
+/**
+ * "Objective – If there are no clues remaining on each of 'Ichtaca's destinations', advance"
+ * (Strange Occurrences): checked as the act turns up, as the destinations may be clear already,
+ * and after each clue discovered. Each destination must be revealed and hold no clue: an
+ * unrevealed one (Downtown, which nobody may have entered yet) has yet to get its clues, and at least
+ * one destination must have been remembered.
+ */
+const destinationsClear: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    thereAre(eachInPlay({ marked: ICHTACAS_DESTINATION }), { min: 1 }),
+    thereAre(eachInPlay({ marked: ICHTACAS_DESTINATION, revealed: false }), { max: 0 }),
+    thereAre(eachInPlay({ marked: ICHTACAS_DESTINATION, holding: { token: 'clue', min: 1 } }), {
+      max: 0,
+    }),
+  ],
+};
+/**
+ * "While you are at any of 'Ichtaca's destinations,' the first treachery you draw from the
+ * encounter deck each round gains surge" (Strange Occurrences): heard as each treachery is drawn
+ * from the encounter deck, it surges when the drawer stands at a destination and drew no other
+ * treachery from that deck this round, wherever they stood then.
+ */
+const surgesAtADestination: Ability = {
+  window: { on: 'drawn', of: 'currentActOrAgenda', filter: { typeCode: 'treachery' } },
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      thereAre(eachInPlay({ marked: ICHTACAS_DESTINATION, at: yourLocation() }), { min: 1 }),
+      { kind: 'valueOf', value: drawnThisRound(you(), { typeCode: 'treachery' }), max: 1 },
+    ],
+  },
+  effects: [{ type: 'GainSurge', cardId: thatCard() }],
+};
+
+/**
+ * "The investigator nearest to `place` takes control of the set-aside Ichtaca (The Forgotten
+ * Guardian)", one of Ichtaca's act 3 backs, read only while `condition` says which of the back's
+ * branches the scenario took. Listed before `lastActOfAll`, so she joins before the scenario ends.
+ */
+function ichtacaJoinsNearest(of: Parameters<typeof ifThereAre>[0], place: RelativeCard): Ability {
+  return ifThereAre(
+    of,
+    { min: 1 },
+    whenAdvanced(move(setAsideCopy(codes.ichtaca), playAreaOf(investigatorNearestTo(place)))),
+  );
+}
+
+/**
+ * Strange Occurrences' back: Ichtaca goes to the investigator nearest to the Town Hall when it
+ * was her destination, else to the one nearest to Rivertown (Downtown and Rivertown).
+ */
+const ichtacaAtHerDestination: readonly Ability[] = [
+  ichtacaJoinsNearest(
+    eachInPlay({ code: codes.townHall, marked: ICHTACAS_DESTINATION }),
+    onlyCopy(codes.townHall),
+  ),
+  ichtacaJoinsNearest(
+    eachInPlay({ code: MIDNIGHT_MASKS_CODES.rivertown, marked: ICHTACAS_DESTINATION }),
+    onlyCopy(MIDNIGHT_MASKS_CODES.rivertown),
+  ),
+];
+
+/**
+ * The Brotherhood Is Revealed's back: Ichtaca goes to the investigator nearest to Maria DeSilva
+ * when she was the prey, else to the one nearest to the Black Cave (Cultist prey). Every prey is
+ * out of play by then, so the branch is read off the act 2 that named the prey: Strange Relics
+ * (conspirator) for Maria, out of the game once advanced. A defeated Maria is at no location, so
+ * the lead investigator hands Ichtaca to any of the investigators.
+ */
+const ichtacaAfterThePrey: readonly Ability[] = [
+  ichtacaJoinsNearest(
+    eachInZone([outOfGame], { code: codes.strangeRelicsConspirator }),
+    onlyCopy(codes.conspiratorMariaDeSilva),
+  ),
+  ichtacaJoinsNearest(
+    eachInZone([outOfGame], { code: codes.theCaveOfDarknessPrey }),
+    onlyCopy(codes.blackCave),
+  ),
+];
+
+const destinationsCleared: readonly Ability[] = [
+  { window: { on: 'becameCurrent' }, condition: destinationsClear, effects: [advanceIchtacasDeck] },
+  {
+    window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+    condition: destinationsClear,
+    effects: [advanceIchtacasDeck],
+  },
+];
+
+/**
+ * The act 3s of the Relic's and Alejandro's decks, each about the story asset `held` its act 2
+ * attached somewhere. The location version: "While <held> is attached to a location, that location
+ * gets +2 shroud. Objective – If <held> is attached to a location with no remaining clues, advance",
+ * checked as the act turns up and after each clue discovered. The location must be revealed: an
+ * unrevealed one has yet to get its clues, as with Ichtaca's destinations.
+ */
+function heldAtALocation(held: CardCode, advance: AbilityEffect): Partial<CardStats> {
+  const cleared = thereAre(
+    eachInPlay({
+      typeCode: 'location',
+      hosting: held,
+      revealed: true,
+      holding: { token: 'clue', max: 0 },
+    }),
+    { min: 1 },
+  );
+  return {
+    modifiers: [{ value: 'shroud', of: 'eachLocation', by: 2, matching: { hosting: held } }],
+    abilities: [
+      { window: { on: 'becameCurrent' }, condition: cleared, effects: [advance] },
+      {
+        window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+        condition: cleared,
+        effects: [advance],
+      },
+      lastActOfAll,
+    ],
+  };
+}
+
+/**
+ * The enemy version: "While <held> is attached to an enemy, that enemy gets +2 [per_investigator]
+ * health. Objective – If the enemy <held> is attached to leaves play, advance." Only its defeat is
+ * heard: a defeated enemy keeps its attachments, so the window still finds the one holding it. An
+ * enemy taken out of play another way leaves the act to be advanced by hand.
+ */
+function heldByAnEnemy(held: CardCode, advance: AbilityEffect): Partial<CardStats> {
+  return {
+    modifiers: [
+      { value: 'health', of: 'eachEnemy', by: perInvestigator(2), matching: { hosting: held } },
+    ],
+    abilities: [
+      {
+        window: { on: 'defeated', of: 'currentActOrAgenda', filter: { hosting: held } },
+        effects: [advance],
+      },
+      lastActOfAll,
+    ],
+  };
+}
+
+/** "There must be no clues remaining on the Black Cave in order to advance this act." */
+const noCluesOnTheBlackCave: AbilityCondition = {
+  kind: 'valueOf',
+  value: { kind: 'tokens', token: 'clue', on: onlyCopy(codes.blackCave) },
+  max: 0,
+};
+
+/** "Advance" on an act of the Relic's deck, the first one. */
+const advanceRelicDeck: AbilityEffect = { type: 'Advance', deck: 'act' };
+
+/** "Advance" on an act of Alejandro's deck, the second one (`furtherActDecks`). */
+const advanceAlejandrosDeck: AbilityEffect = { type: 'Advance', deck: 'act', number: 2 };
+
+/**
+ * "Objective – If there are 1 [per_investigator] clues on <Bystander>: You must remove them and
+ * immediately advance", of the act 2 whose Bystander the investigators Parley with for clues
+ * (`parleysForAClue`); `advance` advances the act's own deck.
+ */
+function cluesOnBystander(bystander: CardCode, advance: AbilityEffect): Ability {
+  return whenTokensOn(
+    bystander,
+    'clue',
+    perInvestigator(1),
+    removeTokensFrom('clue', onlyCopy(bystander), 'all'),
+    advance,
+  );
+}
 
 /**
  * "Search <zones> for a <name> and spawn it in the location farthest from all investigators. Heal
@@ -317,16 +604,26 @@ function backedBy(act: CardStats, back: string): CardStats {
  * connecting the Black Cave to the Town Hall, switching a Bystander for its Elite version (with
  * the Relic or Alejandro attached to Harlan or Henry), or spawning a Brotherhood Cultist or a
  * Hunting Nightgaunt farthest from all investigators with the Relic or Alejandro on it,
- * remembering Maria DeSilva as Ichtaca's prey or the Town Hall, Downtown and Rivertown as her
+ * remembering Maria DeSilva, or the Cultists The Cave of Darkness discards from the encounter deck
+ * and spawns in the Black Cave, as Ichtaca's prey or the Town Hall, Downtown and Rivertown as her
  * destinations (`ICHTACAS_PREY`, `ICHTACAS_DESTINATION`), The Brotherhood Is Revealed advancing
- * once its last prey is defeated, the last act 3 of all leading to Resolution 1. The three act decks run side by side
+ * once its last prey is defeated and giving the prey +1 fight, +1 health per
+ * investigator and +1 evade at a location with no clues, Strange Occurrences once each destination is revealed and
+ * cleared of clues and surging the first treachery each investigator draws in a round at a
+ * destination, each investigator discarding the top encounter card and drawing it if a
+ * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the act 3s of the
+ * Relic's and Alejandro's decks adding +2 shroud to the location or +2 health per investigator to
+ * the enemy holding them and advancing once that location is cleared or that enemy defeated,
+ * Ichtaca's act 3 backs handing Ichtaca to the investigator nearest to her destination or prey,
+ * the last act 3 of all leading to Resolution 1, the Bystanders' Parleys (Harlan Earnstone's, Henry Deveau's and Maria DeSilva's) placing
+ * clues on them, the act 2s advancing once 1 clue per investigator is on their Bystander (Harlan,
+ * Henry or Maria), the Police Station's search for a Weapon, the Train Tracks' draw, the Town Hall having whoever enters it discard down to 3 cards and The Cave of Darkness
+ * advancing only once no clues are left on the Black Cave. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
- * 2s' and the act 3s' reverse sides (Acolytes searched for, encounter cards discarded and drawn,
- * the Cultists of The Cave of Darkness remembered as prey, a Hunting Nightgaunt already in play
- * moved instead of one spawned, Ichtaca taken control of), Strange Occurrences' objective and surge, the objectives of the acts that advance with clues on a Bystander or a card
- * leaving play, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
- * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys, the
- * cursed Harlan's Forced ability, and the shroud and health the stage 3 acts add.
+ * 2s' reverse sides (a Hunting Nightgaunt already in play moved instead of one spawned), the act 3s' objectives when the enemy
+ * holding the Relic or Alejandro leaves play without being defeated, and the cursed Harlan's
+ * Forced ability. The Parleys' costs
+ * that discard from the investigator's hand or deck are the players' to pay at the table.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
  */
@@ -425,13 +722,19 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.harlansCurseSafekeeping,
     name: "Harlan's Curse",
     stage: 2,
-    abilities: [attaches(codes.relicOfAges, codes.curiositieShoppe)],
+    abilities: [
+      cluesOnBystander(codes.harlanEarnstone, advanceRelicDeck),
+      attaches(codes.relicOfAges, codes.curiositieShoppe),
+      acolytesSearched(1, { max: 2 }),
+      acolytesSearched(2, { min: 3 }),
+    ],
   }),
   build.act({
     code: codes.harlansCurseCursed,
     name: "Harlan's Curse",
     stage: 2,
     abilities: [
+      cluesOnBystander(codes.harlanEarnstone, advanceRelicDeck),
       switchesWithElite(
         codes.harlanEarnstone,
         codes.cursedHarlanEarnstone,
@@ -439,18 +742,14 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.act({
-    code: codes.findTheRelic,
-    name: 'Find the Relic',
-    stage: 3,
-    abilities: [lastActOfAll],
-  }),
-  build.act({
-    code: codes.recoverTheRelic,
-    name: 'Recover the Relic',
-    stage: 3,
-    abilities: [lastActOfAll],
-  }),
+  {
+    ...build.act({ code: codes.findTheRelic, name: 'Find the Relic', stage: 3 }),
+    ...heldAtALocation(codes.relicOfAges, advanceRelicDeck),
+  },
+  {
+    ...build.act({ code: codes.recoverTheRelic, name: 'Recover the Relic', stage: 3 }),
+    ...heldByAnEnemy(codes.relicOfAges, advanceRelicDeck),
+  },
   backedBy(
     build.act({
       code: codes.searchForAlejandro,
@@ -508,7 +807,11 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.friendsInHighPlacesTownHall,
     name: 'Friends in High Places',
     stage: 2,
-    abilities: [townHallIntoPlay, attaches(codes.alejandroVela, codes.townHall)],
+    abilities: [
+      cluesOnBystander(codes.henryDeveau, advanceAlejandrosDeck),
+      townHallIntoPlay,
+      attaches(codes.alejandroVela, codes.townHall),
+    ],
   }),
   backedBy(
     build.act({
@@ -516,6 +819,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       name: 'Friends in High Places',
       stage: 2,
       abilities: [
+        cluesOnBystander(codes.henryDeveau, advanceAlejandrosDeck),
         switchesWithElite(
           codes.henryDeveau,
           codes.conspiratorHenryDeveau,
@@ -525,18 +829,14 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     }),
     codes.conspiratorHenryDeveau,
   ),
-  build.act({
-    code: codes.alejandrosPrison,
-    name: "Alejandro's Prison",
-    stage: 3,
-    abilities: [lastActOfAll],
-  }),
-  build.act({
-    code: codes.alejandrosPlight,
-    name: "Alejandro's Plight",
-    stage: 3,
-    abilities: [lastActOfAll],
-  }),
+  {
+    ...build.act({ code: codes.alejandrosPrison, name: "Alejandro's Prison", stage: 3 }),
+    ...heldAtALocation(codes.alejandroVela, advanceAlejandrosDeck),
+  },
+  {
+    ...build.act({ code: codes.alejandrosPlight, name: "Alejandro's Plight", stage: 3 }),
+    ...heldByAnEnemy(codes.alejandroVela, advanceAlejandrosDeck),
+  },
   backedBy(
     build.act({
       code: codes.trialOfTheHuntress,
@@ -565,6 +865,12 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.blackCave,
+    onlyIf: noCluesOnTheBlackCave,
+    abilities: [
+      whenAdvanced(shuffleEncounterDiscard()),
+      ifValue(actDecksInPlay(), { min: 3 }, cultistsBecomePrey(1)),
+      ifValue(actDecksInPlay(), { max: 2 }, cultistsBecomePrey(2)),
+    ],
   }),
   build.act({
     code: codes.theCaveOfDarknessTunnels,
@@ -572,12 +878,14 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     cluesPerInvestigator: 2,
     spentAt: codes.blackCave,
+    onlyIf: noCluesOnTheBlackCave,
     abilities: [
       townHallIntoPlay,
       whenAdvanced(
         remember(onlyCopy(codes.townHall), ICHTACAS_DESTINATION),
         connectedToOneAnother(THREADS_OF_FATE_MAP, codes.blackCave, codes.townHall),
       ),
+      ...eachDiscardsAndDrawsATreachery,
     ],
   }),
   backedBy(
@@ -586,6 +894,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       name: 'Strange Relics',
       stage: 2,
       abilities: [
+        cluesOnBystander(codes.mariaDeSilva, advanceIchtacasDeck),
         switchesWithElite(
           codes.mariaDeSilva,
           codes.conspiratorMariaDeSilva,
@@ -600,24 +909,34 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     name: 'Strange Relics',
     stage: 2,
     abilities: [
+      cluesOnBystander(codes.mariaDeSilva, advanceIchtacasDeck),
       whenAdvanced(
         remember(onlyCopy(MIDNIGHT_MASKS_CODES.downtownFirstBank), ICHTACAS_DESTINATION),
         remember(onlyCopy(MIDNIGHT_MASKS_CODES.rivertown), ICHTACAS_DESTINATION),
       ),
+      ...eachDiscardsAndDrawsATreachery,
     ],
   }),
   build.act({
     code: codes.strangeOccurrences,
     name: 'Strange Occurrences',
     stage: 3,
-    abilities: [lastActOfAll],
+    abilities: [
+      surgesAtADestination,
+      ...destinationsCleared,
+      ...ichtacaAtHerDestination,
+      lastActOfAll,
+    ],
   }),
-  build.act({
-    code: codes.theBrotherhoodIsRevealed,
-    name: 'The Brotherhood Is Revealed',
-    stage: 3,
-    abilities: [preyGone, lastActOfAll],
-  }),
+  {
+    ...build.act({
+      code: codes.theBrotherhoodIsRevealed,
+      name: 'The Brotherhood Is Revealed',
+      stage: 3,
+      abilities: [preyGone, ...ichtacaAfterThePrey, lastActOfAll],
+    }),
+    modifiers: preyBonuses,
+  },
   build.location({
     code: codes.eztliExhibit,
     name: 'Eztli Exhibit',
@@ -638,6 +957,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     victory: 1,
     connectsTo: ['moon'],
+    actions: [{ effects: [searchDeck([trait('Weapon')], { top: 6 })] }],
   }),
   build.location({
     code: codes.trainTracks,
@@ -647,6 +967,13 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     shroud: 3,
     cluesPerInvestigator: 1,
     connectsTo: ['t'],
+    actions: [
+      {
+        cost: { spend: 'clues', amount: 1 },
+        limit: { per: 'game' },
+        effects: [drawCards(4)],
+      },
+    ],
   }),
   build.location({
     code: codes.blackCave,
@@ -685,10 +1012,20 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     victory: 1,
     connectsTo: ['triangle'],
+    abilities: [afterEntering(discardHandDownTo(3))],
   }),
-  storyAsset(codes.harlanEarnstone, 'Harlan Earnstone', ['Bystander', 'Miskatonic']),
-  storyAsset(codes.henryDeveau, 'Henry Deveau', ['Bystander']),
-  storyAsset(codes.mariaDeSilva, 'Maria DeSilva', ['Bystander']),
+  {
+    ...storyAsset(codes.harlanEarnstone, 'Harlan Earnstone', ['Bystander', 'Miskatonic']),
+    actions: [parleysForAClue({ spend: 'deckCards', amount: 3 }, 'willpower', 4)],
+  },
+  {
+    ...storyAsset(codes.henryDeveau, 'Henry Deveau', ['Bystander']),
+    actions: [parleysForAClue({ spend: 'handCards', amount: 1 }, 'intellect', 3)],
+  },
+  {
+    ...storyAsset(codes.mariaDeSilva, 'Maria DeSilva', ['Bystander']),
+    actions: [parleysForAClue({ spend: 'resources', amount: 1 }, 'intellect', 3)],
+  },
   build.enemy({
     code: codes.cursedHarlanEarnstone,
     name: 'Harlan Earnstone',

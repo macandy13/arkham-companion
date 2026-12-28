@@ -1,18 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
   boardView,
+  byName,
   campaign,
   cardDbWith,
   emptyState,
   execute,
+  instanceId,
+  investigatorId,
+  PlayTable,
   scenario,
   type CampaignLog,
   type CardCode,
   type GameState,
+  type InstanceId,
   type ProposedChange,
   type ResolutionId,
   type ScenarioOutcome,
   type ScenarioContext,
+  type SkillName,
   type Zone,
 } from '@arkham/engine';
 import {
@@ -708,4 +714,163 @@ describe('Union and Disillusion resolutions', () => {
       expect(byHandIn(changes).includes('removeCultistTokens')).toBe(reminded);
     },
   );
+});
+
+describe('Union and Disillusion Geists of the missing persons, spawned where tank and seeker stand', () => {
+  const tank = investigatorId('tank');
+
+  /**
+   * Round 1's investigation phase, the setup's missing persons done by hand, the set-aside `fate`
+   * card turned over to its Geist, which spawns at the Miskatonic River, where both start, and
+   * engages tank.
+   */
+  function geistEngagesTank(fate: CardCode): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    table.nextPhase();
+    const enemy = instanceId(`${fate}#1`);
+    table.play({ type: 'FlipCard', cardId: enemy });
+    table.play({
+      type: 'SpawnEnemy',
+      enemyId: enemy,
+      at: table.board.location(byName('Miskatonic River')).id,
+    });
+    table.play(answer(`engage:${enemy}`, tank));
+    return table;
+  }
+
+  it('makes tank choose and discard 2 cards from hand, by hand, after Jerome Davids engages tank', () => {
+    const table = geistEngagesTank(codes.jeromesFate);
+
+    expect(table.events).toContainEqual(
+      expect.objectContaining({
+        type: 'CommandDeferred',
+        command: expect.objectContaining({
+          type: 'DiscardFromHand',
+          investigatorId: tank,
+          amount: 2,
+        }),
+      }),
+    );
+  });
+
+  it('takes 2 of tank’s 5 resources after Valentino Rivas engages tank', () => {
+    const table = geistEngagesTank(codes.valentinosFate);
+
+    expect(table.board.investigator(tank).resources).toBe(3);
+  });
+
+  it('deals tank 1 damage after tank evades Penny White', () => {
+    const table = geistEngagesTank(codes.pennysFate);
+    table.startTurn(tank);
+    table.evade(tank, instanceId(`${codes.pennysFate}#1`));
+    table.takeWounds(tank);
+
+    expect(table.board.investigator(tank).damage).toBe(1);
+  });
+});
+
+describe('Union and Disillusion Eager for Death and Marked for Death, drawn by tank', () => {
+  const tank = investigatorId('tank');
+  const eagerForDeath = instanceId(`${codes.eagerForDeath}#1`);
+  const markedForDeath = instanceId(`${codes.markedForDeath}#1`);
+
+  /**
+   * Round 1's investigation phase, tank holding `damage` damage and `horror` horror, drawing
+   * `card` from the top of the encounter deck and resolving its revelation.
+   */
+  function tankDraws(
+    card: InstanceId,
+    { damage, horror }: { damage: number; horror: number },
+  ): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    table.nextPhase();
+    if (damage > 0) table.takeDamage(tank, damage);
+    if (horror > 0) table.takeHorror(tank, horror);
+    table.play({ type: 'MoveCard', cardId: card, to: { kind: 'encounterDeck' }, index: 0 });
+    table.drawEncounterCard(tank);
+    table.resolveRevelation(card);
+    return table;
+  }
+
+  it.each<{ damage: number; difficulty: number }>([
+    { damage: 0, difficulty: 2 },
+    { damage: 3, difficulty: 5 },
+  ])(
+    'tests tank’s willpower against $difficulty for Eager for Death with $damage damage on tank',
+    ({ damage, difficulty }) => {
+      const table = tankDraws(eagerForDeath, { damage, horror: 0 });
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty });
+    },
+  );
+
+  it.each<{ horror: number; difficulty: number }>([
+    { horror: 0, difficulty: 2 },
+    { horror: 2, difficulty: 4 },
+  ])(
+    'tests tank’s agility against $difficulty for Marked for Death with $horror horror on tank',
+    ({ horror, difficulty }) => {
+      const table = tankDraws(markedForDeath, { damage: 0, horror });
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'agility', difficulty });
+    },
+  );
+
+  it.each<{ name: string; card: InstanceId; wounds: { damage: number; horror: number } }>([
+    { name: 'Eager for Death', card: eagerForDeath, wounds: { damage: 0, horror: 2 } },
+    { name: 'Marked for Death', card: markedForDeath, wounds: { damage: 2, horror: 0 } },
+  ])('gives tank $wounds for a failed test of $name', ({ card, wounds }) => {
+    const table = tankDraws(card, { damage: 0, horror: 0 });
+    table.resolveTest('fail');
+    table.takeWounds(tank);
+
+    expect(table.board.investigator(tank)).toMatchObject(wounds);
+  });
+});
+
+describe('Union and Disillusion Whippoorwill, at the Miskatonic River with tank and seeker', () => {
+  const tank = investigatorId('tank');
+  const seeker = investigatorId('seeker');
+  const whippoorwill = instanceId(`${codes.whippoorwill}#1`);
+
+  it('gives tank and seeker there -1 to each skill', () => {
+    const table = PlayTable.from(
+      ctx,
+      scenario.compileSetup(ctx, {
+        seed: 1,
+        difficulty: 'standard',
+        investigators: investigatorSeats(2),
+      }),
+    );
+    table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    const before = table.board.perInvestigator('skillValues');
+    table.play({
+      type: 'SpawnEnemy',
+      enemyId: whippoorwill,
+      at: table.board.location(byName('Miskatonic River')).id,
+    });
+    const lessOne = (skills: Readonly<Record<SkillName, number>>) => ({
+      willpower: skills.willpower - 1,
+      intellect: skills.intellect - 1,
+      combat: skills.combat - 1,
+      agility: skills.agility - 1,
+    });
+
+    expect(table.board.perInvestigator('skillValues')).toEqual({
+      [tank]: lessOne(before[tank]!),
+      [seeker]: lessOne(before[seeker]!),
+    });
+  });
 });

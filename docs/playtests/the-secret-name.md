@@ -1,7 +1,7 @@
 # Playtest: The Secret Name
 
 A checklist for playing _The Secret Name_ (scenario III of _The Circle Undone_) at the table with the app, from Carl Sanford's question to the deck upgrade after it.
-It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app sets up the Witch House and the Unknown Places deck, runs the decks, the enemies' printed values and keywords, the rounds, the doom and clue thresholds, the cost to enter Walter Gilman's Room and the resolutions. The locations' abilities, the agendas' and acts' forced abilities and backs, Keziah's Room's Unknown Places, Strange Geometry and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app sets up the Witch House and the Unknown Places deck, runs the decks, the enemies' printed values and keywords, the rounds, the doom and clue thresholds, the cost to enter Walter Gilman's Room, the Twilight Abyss's combat or agility (3) test after entering it (1 damage per point failed) and the resolutions. The other locations' abilities, the agendas' and acts' forced abilities and backs, Keziah's Room's Unknown Places, Strange Geometry and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 

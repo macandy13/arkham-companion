@@ -6,6 +6,7 @@ import {
   trait,
   withAdvance,
   type Ability,
+  type AbilityCondition,
   type ActAdvanceRule,
   type AttackDiscard,
   type CardAction,
@@ -122,14 +123,20 @@ export type ActOptions = ActPrintedValues &
     | (ClueThreshold & {
         /**
          * The location whose investigators alone may spend the clues ("Only investigators in the
-         * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
+         * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway);
+         * every card a location is printed as, when the game may hold either (Templo Mayor).
          */
-        spentAt?: CardCode;
+        spentAt?: CardCode | readonly CardCode[];
         /**
          * "When the investigators have collected the requisite number of clues, they must
          * immediately spend them and advance" (In the Clutches of Chaos's acts 1).
          */
         atOnce?: true;
+        /**
+         * What else the objective asks of the table before the clues may be spent ("There must be
+         * no clues remaining on the Black Cave in order to advance this act", The Cave of Darkness).
+         */
+        onlyIf?: AbilityCondition;
         advance?: never;
       })
     | {
@@ -137,6 +144,7 @@ export type ActOptions = ActPrintedValues &
         clues?: never;
         spentAt?: never;
         atOnce?: never;
+        onlyIf?: never;
         /** An objective that advances it instead of a clue threshold (The Barrier, Disrupting the Ritual). */
         advance: Exclude<ActAdvanceRule, { kind: 'spendClues' }>;
       }
@@ -172,6 +180,7 @@ function act({
   clues,
   spentAt,
   atOnce,
+  onlyIf,
   advance,
   abilities,
   actions,
@@ -193,6 +202,7 @@ function act({
           clues: threshold,
           ...(spentAt === undefined ? {} : { location: spentAt }),
           ...(atOnce && { atOnce }),
+          ...(onlyIf && { onlyIf }),
         });
   return withAdvance({
     ...singleCard(code, name, set, pictures),

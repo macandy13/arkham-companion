@@ -29,8 +29,12 @@ import { locationOf } from './enemies';
 import type { CardActionUsed, CommandDeferred, TokensChanged } from './events';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from './ids';
 import { activeInvestigator, cluePaymentsAt, findInvestigator } from './investigators';
-import { currentCardIds, requireCard, theOnlyCopy } from './lookup';
-import { cluesHeldForObjective, objectiveLocations } from './abilities/objectives';
+import { currentCardIds, requireCard } from './lookup';
+import {
+  cluesHeldForObjective,
+  objectiveLocationId,
+  objectiveLocations,
+} from './abilities/objectives';
 import { CommandRejected } from './rejection';
 import { isRestricted, isRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
@@ -108,7 +112,8 @@ function actionWindow(cardId: InstanceId, investigatorId: InvestigatorId): Opene
  * clues, as a group:" (`groupClues`) together, at any location unless the cost names one,
  * choosing who pays how many.
  * "Choose and discard 4 cards from your hand:" (`handCards`) is the taker's too, but the game
- * holds no player cards, so the players discard by hand (`DiscardFromHand`, deferred).
+ * holds no player cards, so the players discard by hand (`DiscardFromHand`, deferred), as they
+ * do "Discard the top 3 cards of your deck:" (`deckCards`, `DiscardFromDeck`).
  */
 export type ActionCost =
   /**
@@ -118,10 +123,16 @@ export type ActionCost =
   | { readonly spend: 'resources' | 'clues'; readonly amount: TokenAmount }
   /**
    * With `at`, only the investigators at the only copy of that location pay ("Only investigators
-   * in the Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
+   * in the Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway);
+   * a location printed as several cards names them all, and the one in play counts
+   * (`objectiveLocationId`, The Boundary Beyond's two Templo Mayors).
    */
-  | { readonly spend: 'groupClues'; readonly amount: ScaledValue; readonly at?: CardCode }
-  | { readonly spend: 'handCards'; readonly amount: number };
+  | {
+      readonly spend: 'groupClues';
+      readonly amount: ScaledValue;
+      readonly at?: CardCode | readonly CardCode[];
+    }
+  | { readonly spend: 'handCards' | 'deckCards'; readonly amount: number };
 
 /** A cost the investigators pay together in clues ("2 [per_investigator] clues, as a group"). */
 export type GroupClueCost = Extract<ActionCost, { spend: 'groupClues' }>;
@@ -172,7 +183,9 @@ function canPay(
     case 'groupClues':
       return cluesHeldForObjective(ctx, state, cost.at) >= groupClueAmount(state, cost.amount);
     case 'handCards':
-      // The game doesn't know the hand; the players don't take an action they can't pay for.
+    case 'deckCards':
+      // The game doesn't know the hand or the deck; the players don't take an action they can't
+      // pay for.
       return true;
     default:
       return assertNever(cost);
@@ -190,16 +203,22 @@ export function groupCostLocation(
 ): InstanceId | undefined {
   const actions = withAdvance(cardStats(ctx.cards, requireCard(state.cards, cardId).code)).actions;
   const at = actions?.find(({ cost }) => cost?.spend === 'groupClues' && cost.at)?.cost;
-  return at?.spend === 'groupClues' && at.at !== undefined ? theOnlyCopy(state, at.at) : undefined;
+  return at?.spend === 'groupClues' && at.at !== undefined
+    ? objectiveLocationId(state, at.at)
+    : undefined;
 }
 
 /**
- * The location whose investigators pay a group cost that names `code`: its only copy, which
- * `canPay` has already found holding the clues.
+ * The location whose investigators pay a group cost that names `location`: its copy in play
+ * (`objectiveLocationId`), which `canPay` has already found holding the clues.
  */
-function payersLocation(state: GameState, code: CardCode): InstanceId {
-  const id = theOnlyCopy(state, code);
-  if (id === undefined) throw new CommandRejected({ code: 'unknownCardCode', cardCode: code });
+function payersLocation(state: GameState, location: CardCode | readonly CardCode[]): InstanceId {
+  const id = objectiveLocationId(state, location);
+  if (id === undefined) {
+    const cardCode = typeof location === 'string' ? location : location[0];
+    if (cardCode === undefined) throw new CommandRejected({ code: 'noGroupCost' });
+    throw new CommandRejected({ code: 'unknownCardCode', cardCode });
+  }
   return id;
 }
 
@@ -218,7 +237,7 @@ function groupClueAmount(state: GameState, amount: ScaledValue): number {
 
 /**
  * The events that pay `cost` for `investigator`'s action: their own resources or clues, a group
- * payment by `spend` (default: `defaultCluePayments`), or a discard from their hand left to the
+ * payment by `spend` (default: `defaultCluePayments`), or a discard from their hand or deck left to the
  * players, naming `cardId`, the card whose action it is. `spend` is for group costs only.
  */
 function costPayment(
@@ -253,11 +272,12 @@ function costPayment(
         investigator.id,
       );
     case 'handCards':
+    case 'deckCards':
       return [
         {
           type: 'CommandDeferred',
           command: {
-            type: 'DiscardFromHand',
+            type: cost.spend === 'handCards' ? 'DiscardFromHand' : 'DiscardFromDeck',
             investigatorId: investigator.id,
             amount: cost.amount,
             source: { cardId, window: 'action' },
@@ -274,12 +294,18 @@ function costPayment(
  * turn, as a [free] ability, the investigators spend `clues` as a group and advance the act. No act
  * prints it, so the act builders add it for an act with a clue threshold; an act whose objective
  * replaces the requirement leaves it out, and one whose objective lets only the investigators at
- * `location` spend them (Mysterious Gateway) names it.
+ * `location` spend them (Mysterious Gateway) names it; `onlyIf` is what else the objective asks of
+ * the table before the act may advance (The Cave of Darkness: no clues left on the Black Cave).
  */
-function advanceBySpendingClues(clues: ScaledValue, location: CardCode | undefined): CardAction {
+function advanceBySpendingClues(
+  clues: ScaledValue,
+  location: CardCode | readonly CardCode[] | undefined,
+  onlyIf: AbilityCondition | undefined,
+): CardAction {
+  const turn: AbilityCondition = { kind: 'turn' };
   return {
     free: true,
-    condition: { kind: 'turn' },
+    condition: onlyIf === undefined ? turn : { kind: 'allOf', conditions: [turn, onlyIf] },
     cost: {
       spend: 'groupClues',
       amount: clues,
@@ -359,7 +385,7 @@ export function withAdvance(stats: CardStats): CardStats {
         ...stats,
         actions: [
           ...(stats.actions ?? []),
-          advanceBySpendingClues(advance.clues, advance.location),
+          advanceBySpendingClues(advance.clues, advance.location, advance.onlyIf),
         ],
         ...(advance.atOnce && {
           abilities: [...(stats.abilities ?? []), advanceAsSoonAsHeld(stats.code, advance.clues)],

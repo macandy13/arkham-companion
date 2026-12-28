@@ -28,7 +28,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 1, In Pursuit of the Dead, and agenda 1, THE HANGED MAN · XII**
 
-- [ ] Each location's haunted ability, after a failed investigation there, is done by hand. So are the locations' other abilities and The Gallows' X shroud.
+- [ ] Each location's haunted ability, after a failed investigation there, is done by hand. So are the locations' other abilities and The Gallows' X shroud. The Abandoned Chapel's -1 to each skill during the mythos phase is in the app, and so are the Chapel Crypt's -3 shroud while no ready enemy is there (the version without Hex) and the Heretics' Graves' discard of the top 2 standard encounter cards after a Witch is defeated there (the Witch version).
 - [ ] Turning a location to its Spectral side or back, as an act allows, is done by hand from its Turn over entry.
 - [ ] With 3 clues per investigator, the app offers act 1's advance.
 - [ ] Act 1's back places 2 clues per investigator on The Gallows, Heretics' Graves, Chapel Attic and Chapel Crypt, and 1 per investigator on each other location.

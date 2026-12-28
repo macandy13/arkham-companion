@@ -264,7 +264,12 @@ export function apply(state: GameState, event: Event): GameState {
     }
     case 'ScenarioEnded':
       return applyScenarioEnded(state, event);
-    case 'EncounterCardDrawn':
+    case 'EncounterCardDrawn': {
+      if (event.fromEncounterDeck !== true) return state;
+      const { investigatorId, cardId } = event;
+      const encounterDraws = [...(state.meta.encounterDraws ?? []), { investigatorId, cardId }];
+      return { ...state, meta: { ...state.meta, encounterDraws } };
+    }
     case 'EnemySpawnBlocked':
     case 'RevelationResolved':
     case 'AbilityEffectSkipped':
@@ -319,8 +324,11 @@ export function apply(state: GameState, event: Event): GameState {
           ...withoutModifiersEndingAt(
             withoutRemindersEndingAt(
               withoutKey(
-                withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
-                'cluesDiscovered',
+                withoutKey(
+                  withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+                  'cluesDiscovered',
+                ),
+                'encounterDraws',
               ),
               'round',
             ),

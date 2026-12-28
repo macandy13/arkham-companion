@@ -1,3 +1,4 @@
+import { sum } from '@arkham/util';
 import type { InvestigatorCode, SupplyId } from '../ids';
 import type { GainSupplies } from './campaign_commands';
 
@@ -31,7 +32,7 @@ export function shopPoints(shop: SupplyShop, teamSize: number): number {
 
 /** The points `picks` cost in `shop`; a supply the shop doesn't sell costs nothing. */
 export function picksCost(shop: SupplyShop, picks: SupplyPicks): number {
-  return shop.offers.reduce((sum, offer) => sum + offer.cost * (picks[offer.supply] ?? 0), 0);
+  return sum(shop.offers.map((offer) => offer.cost * (picks[offer.supply] ?? 0)));
 }
 
 /**

@@ -524,6 +524,15 @@ function quantities(
       });
     case 'actDecks':
       return [currentCardIds(state, 'act').length];
+    case 'drawnThisRound':
+      return namedIds(ctx, state, quantity.who, refs).map(
+        (id) =>
+          (state.meta.encounterDraws ?? []).filter(
+            ({ investigatorId, cardId }) =>
+              investigatorId === id &&
+              matchesCard(ctx, state, requireCard(state.cards, cardId), quantity.filter),
+          ).length,
+      );
     default:
       return assertNever(quantity);
   }
@@ -971,6 +980,16 @@ function measureOf(
       const to = card === undefined ? undefined : locationOfCard(state, card);
       return to === undefined ? Infinity : distance(ctx, state, from, to);
     }
+    case 'distanceTo': {
+      const target = resolveRefs(measure.card, refs);
+      const targetCard = typeof target === 'string' ? state.cards[target as InstanceId] : undefined;
+      const to = targetCard === undefined ? undefined : locationOfCard(state, targetCard);
+      const from =
+        card === undefined
+          ? findInvestigator(state, id as InvestigatorId)?.locationId
+          : locationOfCard(state, card);
+      return from === undefined || to === undefined ? Infinity : distance(ctx, state, from, to);
+    }
     case 'column': {
       const zone = card?.zone;
       const at =
@@ -1253,6 +1272,7 @@ function eachId(
             (there === undefined || (location !== undefined && there.includes(location))) &&
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
+            (each.revealed === undefined || card.faceUp === each.revealed) &&
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
             (each.investigators === undefined ||

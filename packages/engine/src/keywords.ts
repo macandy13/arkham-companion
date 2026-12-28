@@ -53,7 +53,7 @@ export type KeywordGrant = KeywordGrantScope & ({ gains: KeywordName } | { loses
 
 /** Which cards a `KeywordGrant` gives its keyword to or takes it from. */
 export interface KeywordGrantScope {
-  of: Exclude<CardScope, 'currentAgenda'>;
+  of: Exclude<CardScope, 'eachLocation' | 'currentAgenda'>;
   exceptTraits?: readonly Trait[];
   /** Only a card with one of these traits ("Each Silver Twilight enemy"). Any card when absent. */
   traits?: readonly Trait[];

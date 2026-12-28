@@ -157,6 +157,15 @@ export function forEachCard(of: RepeatedRef, ...effects: AbilityEffect[]): Abili
 }
 
 /**
+ * "… equal to the current depth level": `effects` once for each point of `quantity`, counted as
+ * the ability resolves (`AbilityRepeat`), written
+ * `timesValueOf(counterOf(CURRENT_DEPTH), placeCluesOn(self(), 1))` (Caverns of Yoth).
+ */
+export function timesValueOf(quantity: Quantity, ...effects: AbilityEffect[]): AbilityEffect {
+  return { type: 'Repeat', repeatCount: { kind: 'sum', of: quantity }, commands: effects };
+}
+
+/**
  * A forced ability "at the end of your turn" of a card in a threat area,
  * written `atEndOfTurn(skillTest('willpower', 3, { onPass: [discardSelf()] }))`, or "when you end
  * your turn at this location" of a location, for the investigator ending it there:
@@ -445,6 +454,31 @@ export function whenTokensOnSelf(
     condition: {
       kind: 'valueOf',
       value: { kind: 'tokens', token, on: { ref: 'self' } },
+      min: atLeast,
+    },
+    effects,
+  };
+}
+
+/**
+ * An objective of the current agenda or act on the tokens of another card ("If there are 1
+ * [per_investigator] clues on Henry Deveau: You must remove them and immediately advance"):
+ * `effects` resolve once tokens placed on the only copy of `card` bring it to `atLeast` tokens of
+ * `token`, written `whenTokensOn(codes.henryDeveau, 'clue', perInvestigator(1), removeTokensFrom(
+ * 'clue', onlyCopy(codes.henryDeveau), 'all'), advanceAct())`. Checked as tokens arrive on that
+ * card, which the current agenda and act hear (`tokensPlaced`), like `whenTokensOnSelf`.
+ */
+export function whenTokensOn(
+  card: CardCode,
+  token: TokenKind,
+  atLeast: ScaledValue,
+  ...effects: AbilityEffect[]
+): Ability {
+  return {
+    window: { on: 'tokensPlaced', token, of: 'currentActOrAgenda', filter: { code: card } },
+    condition: {
+      kind: 'valueOf',
+      value: { kind: 'tokens', token, on: onlyCopy(card) },
       min: atLeast,
     },
     effects,
@@ -951,6 +985,28 @@ export function discardFromHand(
 }
 
 /**
+ * "Choose and discard cards from your hand until you have N cards in your hand", of `who` (Town
+ * Hall), left to the players (`DiscardHandDownTo`), who also check whether they hold more.
+ */
+export function discardHandDownTo(
+  keep: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardHandDownTo', investigatorId: who, keep };
+}
+
+/**
+ * "Discard the top N cards of your deck", of `who` (Visions of Futures Past, once per point failed
+ * by): the game holds no player deck, so it is left to the players (`DiscardFromDeck`).
+ */
+export function discardTopOfDeck(
+  amount: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardFromDeck', investigatorId: who, amount };
+}
+
+/**
  * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
  * asset to your investigator" (Lost in Time), left to the players (`ShuffleAssetIntoDeck`).
  */
@@ -1313,6 +1369,23 @@ export function anyInvestigator(): Extract<RelativeInvestigator, { ref: 'pick' }
 }
 
 /**
+ * "The investigator nearest to the Town Hall": the investigators with the fewest connections to
+ * the location of the card `card` names (`distanceTo`); the lead investigator picks between
+ * equally near ones (Rules Reference, "Choices"), and among all of them when that card is out of
+ * play (Threads of Fate's act 3 backs handing over Ichtaca).
+ */
+export function investigatorNearestTo(
+  card: RelativeCard,
+): Extract<RelativeInvestigator, { ref: 'pick' }> {
+  return {
+    ref: 'pick',
+    among: eachInvestigator(),
+    best: { measure: { kind: 'distanceTo', card }, extreme: 'fewest' },
+    chooser: 'lead',
+  };
+}
+
+/**
  * "An investigator [at a location]" (`anInvestigator`), picked by the investigator the window
  * names when several stand there: `heal('horror', 1, anInvestigator({ at: thisLocation() }))`.
  */
@@ -1595,6 +1668,18 @@ export function removeDoomFrom(card: InstanceId, amount: number | 'all'): MoveTo
 export function removeDoomFrom(card: RelativeCard, amount: number | 'all'): AbilityEffect;
 export function removeDoomFrom(card: InstanceId | RelativeCard, amount: number | 'all'): TokenMove {
   return tokenMove('doom', amount, { card }, 'pool');
+}
+
+/**
+ * "Remove them" of the tokens on a card (`MoveTokens` to the pool), as many as it holds:
+ * `removeTokensFrom('clue', onlyCopy(codes.henryDeveau), 'all')`.
+ */
+export function removeTokensFrom(
+  token: TokenKind,
+  card: RelativeCard,
+  amount: number | 'all',
+): AbilityEffect {
+  return tokenMove(token, amount, { card }, 'pool');
 }
 
 /**
@@ -2100,6 +2185,16 @@ export function actDecksInPlay(): Quantity {
 }
 
 /**
+ * The cards `filter` matches that `who` drew from the encounter deck this round, for `ifValue`:
+ * "the first treachery you draw from the encounter deck each round" is
+ * `{ kind: 'valueOf', value: drawnThisRound(you(), { typeCode: 'treachery' }), max: 1 }` in the
+ * `drawn` window of that treachery.
+ */
+export function drawnThisRound(who: RelativeInvestigator, filter: CardFilter): Quantity {
+  return { kind: 'drawnThisRound', who, filter };
+}
+
+/**
  * The fight or evade of the enemy `of` names, modifiers included, for a test's difficulty: "test
  * [willpower] (X), where X is that enemy's fight value" is a test of 0 with
  * `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` (Shadowed).
@@ -2335,6 +2430,15 @@ export function placeBreachesAtRandom(count: TokenAmount): PlaceBreachesAtRandom
  */
 export function removeBreachesFromCurrentAct(amount: TokenAmount): AbilityEffect {
   return tokenMove('breach', amount, 'currentAct', 'pool');
+}
+
+/**
+ * "Move N breaches from [this location] to the current act" (In the Clutches of Chaos's
+ * neighbourhoods), as many as it holds. A test's "for each point you succeed by" scales it into
+ * one move (`forEachPoint`), like `removeBreachesFromCurrentAct`.
+ */
+export function moveBreachesFromSelfToCurrentAct(amount: number): AbilityEffect {
+  return tokenMove('breach', amount, { card: { ref: 'self' } }, 'currentAct');
 }
 
 /** "Resolve an incursion at [location]" (`ResolveIncursion`), such as `resolveIncursion(yourLocation())`. */
