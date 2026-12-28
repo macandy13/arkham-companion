@@ -1,0 +1,38 @@
+{
+  "head": "49f4d757bc6ff911bcfe1744ad123d40855b4c81",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › remove the Hallway moving Roland Banks to the Attic",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_remove-the-Hallway-moving-Roland-Banks-to-the-Attic.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_remove-the-Hallway-moving-Roland-Banks-to-the-Attic.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_map.spec.ts › swap Roland Banks with a Ghoul Minion as a card says",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_map.spec.ts_swap-Roland-Banks-with-a-Ghoul-Minion-as-a-card-says.png",
+        "after": "after-golden-flow-picture_play_map.spec.ts_swap-Roland-Banks-with-a-Ghoul-Minion-as-a-card-says.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Attic revealed as Roland Banks enters it its card beside the page with what it prints",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Attic-revealed-as-Roland-Banks-enters-it-its-card-beside-the-page-with-what-it-prints.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Attic-revealed-as-Roland-Banks-enters-it-its-card-beside-the-page-with-what-it-prints.png"
+      },
+      "phone": {
+        "before": "before-golden-screenshot-phone_shots_game_screen.spec.ts_the-Attic-revealed-as-Roland-Banks-enters-it-its-card-beside-the-page-with-what-it-prints.png",
+        "after": "after-golden-screenshot-phone_shots_game_screen.spec.ts_the-Attic-revealed-as-Roland-Banks-enters-it-its-card-beside-the-page-with-what-it-prints.png"
+      }
+    }
+  ]
+}
