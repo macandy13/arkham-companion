@@ -7,7 +7,8 @@ import type {
   TakeDividedWounds,
   TestSkill,
 } from '../commands';
-import type { CardCode, CounterName, InstanceId, InvestigatorId } from '../ids';
+import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId } from '../ids';
+import type { GridCell } from '../map';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
@@ -395,7 +396,8 @@ type EachInZoneRef = {
  * only those at a location with that many investigators. With `holding`, only
  * those holding a number of tokens in range: "the number of locations with doom on them" (The
  * Doom of Eztli). With `beneathIt`, only those with a number of cards beneath them in range: "each
- * location in play with no encounter card underneath it" (Blood on the Altar's skull).
+ * location in play with no encounter card underneath it" (Blood on the Altar's skull). With
+ * `onCell`, only the location on that place of a map.
  */
 export type EachInPlayRef = {
   ref: 'eachInPlay';
@@ -411,6 +413,12 @@ export type EachInPlayRef = {
    * of 'Ichtaca's destinations'" isn't met by an unrevealed one, which has yet to get its clues.
    */
   revealed?: boolean;
+  /**
+   * Only the location lying on this place of a map: "the location where the investigators began
+   * at this depth level" (The Depths of Yoth, whose levels each start in the middle of the map).
+   * None while the place is free, so a location the players moved away is no longer found there.
+   */
+  onCell?: { mapId: MapId; cell: GridCell };
 } & CardFilter;
 
 /**

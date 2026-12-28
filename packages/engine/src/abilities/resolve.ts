@@ -58,6 +58,7 @@ import {
 } from '../state';
 import { beneath, threatAreaOf, type Zone } from '../zone';
 import { encounterPilesOf, type EncounterPiles } from '../encounter_decks';
+import { sameCell } from '../map';
 import {
   type Ability,
   type AbilityChoice,
@@ -65,6 +66,7 @@ import {
   type AbilityEffect,
   type CountedToken,
   type DifficultyChange,
+  type EachInPlayRef,
   type PickedRef,
   type PickMeasure,
   type Quantity,
@@ -1288,6 +1290,7 @@ function eachId(
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
             (each.revealed === undefined || card.faceUp === each.revealed) &&
+            (each.onCell === undefined || liesOnCell(state, card, each.onCell)) &&
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
             (each.investigators === undefined ||
@@ -1315,6 +1318,16 @@ function eachId(
     default:
       return assertNever(each);
   }
+}
+
+/** Whether `card` is the location lying on `cell` of the map `mapId` (`EachInPlayRef.onCell`). */
+function liesOnCell(
+  state: GameState,
+  card: CardInstance,
+  { mapId, cell }: NonNullable<EachInPlayRef['onCell']>,
+): boolean {
+  const at = state.board.maps[mapId]?.layout[card.id];
+  return card.zone.kind === 'location' && at !== undefined && sameCell(at, cell);
 }
 
 /** Whether `investigator` is at a location `filter` matches. */
