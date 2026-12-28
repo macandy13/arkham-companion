@@ -150,9 +150,8 @@ export type WindowEvent =
    */
   | { on: 'remembered' }
   /**
-   * An investigator took control of the card: it moved into their play area from anywhere else
-   * (`CardMoved`), heard by the card and by the current agenda and act (`currentActOrAgenda`),
-   * naming that investigator: "An investigator controls The Custodian" as one of an objective's
+   * An investigator took control of a card: it moved into their play area (`CardMoved`), heard
+   * by the current agenda and act, naming the card and that investigator: "An investigator controls The Custodian" as one of an objective's
    * conditions.
    */
   | { on: 'controlTaken' }
@@ -301,6 +300,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'addedToVictoryDisplay':
     case 'eliminated':
     case 'remembered':
+    case 'controlTaken':
       return 'currentActOrAgenda';
     case 'succeeded':
     case 'leftPlay':

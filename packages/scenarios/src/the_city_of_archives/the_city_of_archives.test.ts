@@ -26,6 +26,7 @@ import {
   daisyMember,
   makeCampaignLog,
   rejectionFrom,
+  rememberFact,
   resolutionSummary,
   rolandMember,
   stateAfter,
@@ -738,14 +739,7 @@ describe('The City of Archives cards that read the tasks, on Roland’s turn in 
       cardId: scientist,
       to: { kind: 'atLocation', locationId: laboratory },
     });
-    for (const fact of facts)
-      table.play({
-        type: 'AddReminder',
-        on: 'table',
-        text: fact,
-        textIsKey: true,
-        ends: 'scenario',
-      });
+    for (const fact of facts) table.play(rememberFact(fact));
     table.nextPhase();
     table.startTurn(roland);
     return table;
@@ -1057,14 +1051,6 @@ describe('The City of Archives act 2, Restricted Access: three of the five tasks
   const yithianOrrery = instanceId(`${codes.yithianOrrery}#1`);
   const custodian = instanceId(`${codes.theCustodian}#1`);
   const tasks = CITY_OF_ARCHIVES_TASKS;
-  /** A task's action leaving its fact on the table. */
-  const taskDone = (fact: string): Command => ({
-    type: 'AddReminder',
-    on: 'table',
-    text: fact,
-    textIsKey: true,
-    ends: 'scenario',
-  });
   const rolandTakesTheCustodian: Command = {
     type: 'MoveCard',
     cardId: custodian,
@@ -1077,16 +1063,16 @@ describe('The City of Archives act 2, Restricted Access: three of the five tasks
   it.each<Counted>([
     {
       done: 'two tasks',
-      steps: [taskDone(tasks.foundTheProcess), taskDone(tasks.dissectedAnOrgan)],
+      steps: [rememberFact(tasks.foundTheProcess), rememberFact(tasks.dissectedAnOrgan)],
       act: 'act 2, Restricted Access',
       current: codes.restrictedAccess,
     },
     {
       done: 'three tasks',
       steps: [
-        taskDone(tasks.foundTheProcess),
-        taskDone(tasks.dissectedAnOrgan),
-        taskDone(tasks.activatedTheDevice),
+        rememberFact(tasks.foundTheProcess),
+        rememberFact(tasks.dissectedAnOrgan),
+        rememberFact(tasks.activatedTheDevice),
       ],
       act: 'act 3, Repossession',
       current: codes.repossession,
@@ -1094,8 +1080,8 @@ describe('The City of Archives act 2, Restricted Access: three of the five tasks
     {
       done: 'two tasks and Roland taking control of The Custodian',
       steps: [
-        taskDone(tasks.interviewedASubject),
-        taskDone(tasks.realizedWhatYearItIs),
+        rememberFact(tasks.interviewedASubject),
+        rememberFact(tasks.realizedWhatYearItIs),
         rolandTakesTheCustodian,
       ],
       act: 'act 3, Repossession',
@@ -1103,7 +1089,7 @@ describe('The City of Archives act 2, Restricted Access: three of the five tasks
     },
     {
       done: 'Roland taking control of The Custodian and one task',
-      steps: [rolandTakesTheCustodian, taskDone(tasks.interviewedASubject)],
+      steps: [rolandTakesTheCustodian, rememberFact(tasks.interviewedASubject)],
       act: 'act 2, Restricted Access',
       current: codes.restrictedAccess,
     },
@@ -1119,14 +1105,15 @@ describe('The City of Archives act 2, Restricted Access: three of the five tasks
   it('advances to act 3 as Roland realizes what year it is at the Yithian Orrery, the third task', () => {
     const table = startedTable('resist');
     table.play(advanceAct);
-    table.play(taskDone(tasks.foundTheProcess));
-    table.play(taskDone(tasks.dissectedAnOrgan));
+    table.play(rememberFact(tasks.foundTheProcess));
+    table.play(rememberFact(tasks.dissectedAnOrgan));
     table.play({
       type: 'MoveInvestigator',
       investigatorId: roland,
       to: yithianOrrery,
       ignoreConnections: true,
     });
+    // The Orrery's action is offered only with no clues left on it.
     table.play({
       type: 'MoveTokens',
       token: 'clue',
@@ -1142,11 +1129,56 @@ describe('The City of Archives act 2, Restricted Access: three of the five tasks
     expect(currentAct(table)).toBe(codes.repossession);
   });
 
+  it('advances to act 3 as Roland wins The Custodian over in the Great Library with two tasks done', () => {
+    const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
+    const table = startedTable('resist');
+    table.play(advanceAct);
+    table.play(rememberFact(tasks.foundTheProcess));
+    table.play(rememberFact(tasks.dissectedAnOrgan));
+    table.play({
+      type: 'MoveCard',
+      cardId: custodian,
+      to: { kind: 'atLocation', locationId: greatLibrary },
+    });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: greatLibrary,
+      ignoreConnections: true,
+    });
+    // Two investigators play: with 1 clue on it, Roland's clue is the second it asks for.
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 1,
+      from: 'pool',
+      to: { card: custodian },
+    });
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 1,
+      from: 'pool',
+      to: { investigator: roland },
+    });
+    table.nextPhase();
+    table.startTurn(roland);
+
+    table.useCardAction(roland, custodian);
+    table.resolveTest('pass');
+
+    expect(table.state.cards[custodian]?.zone).toEqual({
+      kind: 'playArea',
+      investigatorId: roland,
+    });
+    expect(currentAct(table)).toBe(codes.repossession);
+  });
+
   it('advances act 2 as it turns up with three tasks already on the table', () => {
     const table = startedTable('resist');
-    table.play(taskDone(tasks.interviewedASubject));
-    table.play(taskDone(tasks.foundTheProcess));
-    table.play(taskDone(tasks.dissectedAnOrgan));
+    table.play(rememberFact(tasks.interviewedASubject));
+    table.play(rememberFact(tasks.foundTheProcess));
+    table.play(rememberFact(tasks.dissectedAnOrgan));
 
     table.play(advanceAct);
 

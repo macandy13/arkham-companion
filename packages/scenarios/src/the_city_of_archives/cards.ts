@@ -299,11 +299,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     abilities: [
       { window: { on: 'becameCurrent' }, condition: threeTasksDone, effects: [advanceAct()] },
       { window: { on: 'remembered' }, condition: threeTasksDone, effects: [advanceAct()] },
-      {
-        window: { on: 'controlTaken', of: 'currentActOrAgenda' },
-        condition: threeTasksDone,
-        effects: [advanceAct()],
-      },
+      { window: { on: 'controlTaken' }, condition: threeTasksDone, effects: [advanceAct()] },
     ],
   }),
   {

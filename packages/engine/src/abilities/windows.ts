@@ -131,19 +131,16 @@ function enteredPlay(ctx: EngineContext, state: GameState, moved: CardMoved): Op
 }
 
 /**
- * The `controlTaken` window of a card `moved` into an investigator's play area from anywhere
- * else, another investigator's play area included, for the card and the current agenda and act, naming that investigator; nothing for any
+ * The `controlTaken` window of a card `moved` into an investigator's play area, for the card and the current agenda and act, naming that investigator; nothing for any
  * other move.
  */
 function controlTaken(ctx: EngineContext, state: GameState, moved: CardMoved): OpenedWindow[] {
   if (moved.to.kind !== 'playArea') return [];
   const { investigatorId } = moved.to;
-  if (moved.from.kind === 'playArea' && moved.from.investigatorId === investigatorId) return [];
   return openFor(
     ctx,
     state,
     { window: { on: 'controlTaken' }, subjectId: moved.cardId, investigatorId },
-    'self',
     'currentActOrAgenda',
   );
 }
