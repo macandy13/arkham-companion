@@ -6,10 +6,12 @@ import {
   encounterSetCode,
   fixed,
   forEachCard,
+  haunted,
   move,
   nextToDeck,
   onlyCopy,
   perInvestigator,
+  placeCluesOnSelf,
   resolutionId,
   setAsideCopy,
   thatCard,
@@ -85,11 +87,10 @@ const theBarrierCrossed = whenAdvanced(
 
 /**
  * Return to The Wages of Sin's own cards as printed, entered by hand from ArkhamDB, the brook's
- * symbols read from its picture. The scenario card waits next to the agenda deck as the reminder
+ * symbols read from its picture; the new brook's Spectral side runs its Haunted ability. The scenario card waits next to the agenda deck as the reminder
  * of its rule for The Watcher's Grasp, which the players resolve by hand. By hand, from the cards'
  * texts, like the original's: the new act 1's ban on turning locations to their Spectral side, the
- * new act 2's reaction, Parley and objective (which leads to R3), the new brook's Haunted ability,
- * the new Heretics' flips and their Unfinished Business, Witchweed and Erynn MacAoidh's abilities.
+ * new act 2's reaction, Parley and objective (which leads to R3), the new Heretics' flips and their Unfinished Business, Witchweed and Erynn MacAoidh's abilities.
  */
 export const returnToTheWagesOfSinCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -113,7 +114,11 @@ export const returnToTheWagesOfSinCardDefs: readonly CardStats[] = [
     symbol: 'tilde',
     connectsTo: ['circle', 'plus'],
     front: { code: codes.hangmansBrook, shroud: 4, cluesPerInvestigator: 1 },
-    spectralSide: { code: codes.hangmansBrookSpectral, shroud: 3 },
+    spectralSide: {
+      code: codes.hangmansBrookSpectral,
+      shroud: 3,
+      abilities: [haunted(placeCluesOnSelf(1))],
+    },
     set,
   }),
   ...NEW_HERETIC_SIDES.flatMap((sides) => heretic(sides, set)),

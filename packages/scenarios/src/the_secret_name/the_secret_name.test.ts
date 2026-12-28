@@ -6,7 +6,9 @@ import {
   emptyState,
   execute,
   instanceId,
+  investigatorId,
   perInvestigator,
+  PlayTable,
   scenario,
   zoneKey,
   type CardCode,
@@ -14,7 +16,12 @@ import {
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
-import { investigatorSeats, runFrom, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import {
+  answer,
+  investigatorSeats,
+  runFrom,
+  standardInvestigatorCards,
+} from '@arkham/engine/test/utils';
 import {
   CIRCLE_STORY,
   DECREPIT_DOORS,
@@ -23,6 +30,7 @@ import {
   secretNameCards,
   secretNameResolutions,
   theSecretName,
+  TWILIGHT_ABYSS_DECISION,
   UNKNOWN_PLACES_DECK,
   WITCH_HOUSE,
 } from '../index';
@@ -272,5 +280,54 @@ describe('The Secret Name resolutions', () => {
       kind: 'command',
       command: { type: 'AddChaosToken', token: 'skull' },
     });
+  });
+});
+
+describe('The Secret Name Twilight Abyss, put into play beside the Witch House', () => {
+  const tank = investigatorId('tank');
+  const twilightAbyss = instanceId(`${codes.twilightAbyss}#1`);
+
+  /** Round 1's investigation phase, the Twilight Abyss in play, tank stepping into it by hand. */
+  function tankEntersTheAbyss(): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    table.play({ type: 'PutLocationIntoPlay', locationId: twilightAbyss, mapId: WITCH_HOUSE });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: twilightAbyss,
+      ignoreConnections: true,
+    });
+    return table;
+  }
+
+  it.each<{ skill: 'combat' | 'agility'; failedBy: number }>([
+    { skill: 'combat', failedBy: 2 },
+    { skill: 'agility', failedBy: 1 },
+  ])(
+    'deals tank $failedBy damage after entering it and failing the $skill test (3) by $failedBy',
+    ({ skill, failedBy }) => {
+      const table = tankEntersTheAbyss();
+      table.play(answer(TWILIGHT_ABYSS_DECISION, skill));
+      table.resolveTest({ failedBy });
+      table.takeWounds(tank);
+
+      expect(table.board.investigator(tank).damage).toBe(failedBy);
+    },
+  );
+
+  it('deals tank no damage after entering it and passing the agility test (3)', () => {
+    const table = tankEntersTheAbyss();
+    table.play(answer(TWILIGHT_ABYSS_DECISION, 'agility'));
+    table.resolveTest('pass');
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.investigator(tank).damage).toBe(0);
   });
 });

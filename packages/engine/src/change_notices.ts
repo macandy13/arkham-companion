@@ -104,6 +104,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'LocationExplored':
     case 'ExplorationEnded':
     case 'LocationCovered':
+    case 'HauntedResolved':
     case 'AgendaAdvanced':
     case 'AgendaAdvanceHeld':
     case 'StageCardFlippedBack':
@@ -133,6 +134,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'HandSizeChanged':
       return 'investigator';
     case 'EnemyEngaged':
+    case 'EnemyAttackBegan':
     case 'EnemyAttacked':
     case 'EnemyDisengaged':
     case 'EnemyEvaded':

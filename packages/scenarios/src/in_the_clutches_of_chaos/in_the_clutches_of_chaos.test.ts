@@ -18,6 +18,7 @@ import {
   PlayTable,
   skillTestSuggestion,
   boardView,
+  currentCard,
   type CampaignLog,
   type CardCode,
   type Difficulty,
@@ -685,6 +686,109 @@ describe('In the Clutches of Chaos chaos tokens in play', () => {
       expect(totalBreaches(table.state) - breachesBefore).toBe(placed);
     },
   );
+});
+
+describe('In the Clutches of Chaos neighbourhoods that move their breaches to the act, tank there with 2 breaches', () => {
+  const tank = investigatorId('tank');
+
+  /**
+   * Round 1's investigation phase of a standalone game or Anette's version (whichever, with the
+   * first seed from 1 that does, puts the location `code` on the map), tank alone moved there by
+   * hand with exactly 2 breaches on it, tank's turn begun.
+   */
+  function tankAt(code: CardCode): { table: PlayTable; location: InstanceId } {
+    for (const story of [undefined, anettePossessed])
+      for (let seed = 1; seed <= 20; seed++) {
+        const table = PlayTable.setUp(ctx, {
+          seed,
+          investigators: investigatorSeats(1),
+          ...(story === undefined
+            ? { difficulty: 'standard' }
+            : {
+                campaign: makeCampaignLog({
+                  investigators: investigators(1).map(({ code, name, health, sanity }) =>
+                    campaignMember(code, name, health, sanity),
+                  ),
+                  story,
+                  scenarioIds: [inTheClutchesOfChaos.id],
+                  position: 0,
+                }),
+              }),
+        });
+        const location = Object.values(table.state.cards).find(
+          (card) => card.code === code && card.zone.kind === 'location',
+        )?.id;
+        if (location === undefined) continue;
+        const breaches = table.state.cards[location]?.tokens.breach ?? 0;
+        if (breaches > 0) table.play(removeTokens(location, 'breach', breaches));
+        table.play(placeTokens(location, 'breach', 2));
+        table.play({
+          type: 'MoveInvestigator',
+          investigatorId: tank,
+          to: location,
+          ignoreConnections: true,
+        });
+        table.nextPhase();
+        table.startTurn(tank);
+        return { table, location };
+      }
+    throw new Error(`no seed puts ${code} into play`);
+  }
+
+  /** The breaches on `location` and on the current act. */
+  function breaches(table: PlayTable, location: InstanceId) {
+    return {
+      location: table.state.cards[location]?.tokens.breach ?? 0,
+      act: currentCard(table.state, 'act')?.tokens.breach ?? 0,
+    };
+  }
+
+  it.each<{ code: CardCode; name: string; succeededBy: number; moved: number }>([
+    { code: codes.frenchHillTwo, name: 'French Hill', succeededBy: 1, moved: 1 },
+    { code: codes.rivertownTwo, name: 'Rivertown', succeededBy: 2, moved: 2 },
+    { code: codes.uptownTwo, name: 'Uptown', succeededBy: 3, moved: 2 },
+  ])(
+    'moves $moved breach from the second $name to the act when tank succeeds by $succeededBy',
+    ({ code, succeededBy, moved }) => {
+      const { table, location } = tankAt(code);
+      table.useCardAction(tank, location);
+      table.resolveTest({ succeededBy });
+
+      expect(breaches(table, location)).toEqual({ location: 2 - moved, act: moved });
+    },
+  );
+
+  it('moves 1 breach from the second Merchant District to the act for 2 of tank’s 5 resources, as a fast ability that leaves tank 3 actions', () => {
+    const { table, location } = tankAt(codes.merchantDistrictTwo);
+    table.useCardAction(tank, location);
+
+    expect(table.board.investigator(tank).resources).toBe(3);
+    expect(requireInvestigator(table.state, tank)).toMatchObject({ actionsRemaining: 3 });
+    expect(breaches(table, location)).toEqual({ location: 1, act: 1 });
+  });
+
+  it.each<{ code: CardCode; name: string; wound: 'damage' | 'horror' }>([
+    { code: codes.silverTwilightLodgeShrouded, name: 'Silver Twilight Lodge', wound: 'horror' },
+    { code: codes.hangmansHillShrouded, name: 'Hangman’s Hill', wound: 'damage' },
+  ])(
+    'moves 1 breach from the Shrouded $name to the act for 1 $wound on tank, as a fast ability that leaves tank 3 actions',
+    ({ code, wound }) => {
+      const { table, location } = tankAt(code);
+      table.useCardAction(tank, location);
+      table.takeWounds(tank);
+
+      expect(table.board.investigator(tank)[wound]).toBe(1);
+      expect(requireInvestigator(table.state, tank)).toMatchObject({ actionsRemaining: 3 });
+      expect(breaches(table, location)).toEqual({ location: 1, act: 1 });
+    },
+  );
+
+  it('offers the Shrouded Silver Twilight Lodge’s fast ability only while a breach is there', () => {
+    const { table, location } = tankAt(codes.silverTwilightLodgeShrouded);
+    table.play(removeTokens(location, 'breach', 2));
+
+    expect(() => table.useCardAction(tank, location)).toThrow();
+  });
 });
 
 describe('In the Clutches of Chaos in The Circle Undone', () => {

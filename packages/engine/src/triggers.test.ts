@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   direct,
+  investigatorNearestTo,
   enemyValueOf,
   plusDifficultyPer,
   tokensOn,
@@ -36,6 +37,8 @@ import {
   atEndOfTurn,
   advanceAct,
   afterAttacking,
+  whenAttacking,
+  whenTheAgendaAdvances,
   afterDiscoveringClues,
   afterEngaging,
   afterEntering,
@@ -67,6 +70,7 @@ import {
   engageReadyEnemies,
   eachEnemy,
   eachInPlay,
+  thereAre,
   playAreaOf,
   forEachEnemy,
   forEachInvestigator,
@@ -135,6 +139,8 @@ import {
   whenEachUndefeatedInvestigatorResigned,
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
+  whenTokensOn,
+  removeTokensFrom,
   whenRevealed,
   whenEntersPlay,
   forEachCard,
@@ -1111,6 +1117,63 @@ describe('trigger bus', () => {
       );
 
       expect(after.cards[shrine]?.tokens).toEqual({ clue: 1, doom: 1 });
+    });
+  });
+
+  describe('abilities as an enemy attacks', () => {
+    const lurker = instanceId('lurker');
+    /** An enemy whose attack deals 1 damage, and 1 horror as it begins. */
+    const lurkerCard = blankEnemy('lurker', {
+      damage: 1,
+      abilities: [whenAttacking(direct(takeHorror(1)))],
+    });
+    /** Alice in the hall, engaged with the lurker, on her turn. */
+    const aliceWithLurker = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(lurker, lurkerCard, engagedWith(alice))
+      .withTurnOf(alice);
+
+    it.each<{ name: string; commands: Command[] }>([
+      {
+        name: 'in the enemy phase',
+        commands: [
+          { type: 'EndTurn', investigatorId: alice },
+          { type: 'NextPhase' },
+          answer('enemyAttack:lurker:alice', 'attack'),
+        ],
+      },
+      {
+        name: 'when a card makes it attack',
+        commands: [
+          { type: 'EnemyAttacks', enemyId: lurker, investigatorId: alice },
+          answer('cardAttack:lurker:alice', 'attack'),
+        ],
+      },
+    ])('deals alice the ability’s horror before the attack’s damage $name', ({ commands }) => {
+      const { context, state } = aliceWithLurker.start();
+
+      const { events } = runFrom(context, state, commands);
+
+      const woundsThenAttack = events.flatMap((event) => {
+        if (event.type === 'EnemyAttacked') return ['attacked'];
+        return event.type === 'TokensChanged' && 'investigatorId' in event ? [event.token] : [];
+      });
+      expect(woundsThenAttack).toEqual(['horror', 'damage', 'attacked']);
+    });
+
+    it('resolves nothing when alice cancels the attack', () => {
+      const { context, state } = aliceWithLurker.start();
+
+      const after = stateAfter(
+        context,
+        state,
+        { type: 'EndTurn', investigatorId: alice },
+        { type: 'NextPhase' },
+        answer('enemyAttack:lurker:alice', 'skip'),
+      );
+
+      expect(tokensOf(after, alice)).toMatchObject({ damage: 0, horror: 0 });
     });
   });
 
@@ -2419,6 +2482,72 @@ describe('a window scoped and filtered on its event', () => {
   });
 });
 
+describe('objectives on the clues left on a location', () => {
+  /** "If the cellar is revealed with no clues on it, advance": the condition of both windows. */
+  const cellarCleared = thereAre(
+    eachInPlay({ name: 'cellar', revealed: true, holding: { token: 'clue', max: 0 } }),
+    { min: 1 },
+  );
+  /** Act 2 checks the cellar as it turns up and after each clue discovered. */
+  const clearingAct = blankAct('clearing_act', {
+    stage: { number: 2 },
+    abilities: [
+      { window: { on: 'becameCurrent' }, condition: cellarCleared, effects: [advanceAct()] },
+      {
+        window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+        condition: cellarCleared,
+        effects: [advanceAct()],
+      },
+    ],
+  });
+  const act3 = instanceId('act3');
+  /** Alice in the cellar, holding the clues given; act 1 is current, the clearing act next. */
+  const clearingTable = (cellarOptions: { revealed: boolean; clues?: number }) =>
+    newGame()
+      .withAgenda(agenda1, firstAgendaCard)
+      .withAct(act1, firstActCard)
+      .withAct(act2, clearingAct)
+      .withAct(act3, blankAct('third_act', { stage: { number: 3 } }))
+      .withLocation(cellar, cellarCard, cellarOptions)
+      .withInvestigator(alice, { locationId: cellar })
+      .start();
+
+  it.each<{ cellar: string; options: { revealed: boolean; clues?: number }; act: InstanceId }>([
+    { cellar: 'revealed with no clues', options: { revealed: true, clues: 0 }, act: act3 },
+    { cellar: 'revealed with 1 clue', options: { revealed: true, clues: 1 }, act: act2 },
+    { cellar: 'unrevealed', options: { revealed: false }, act: act2 },
+  ])(
+    'as the clearing act turns up with the cellar $cellar, $act is current',
+    ({ options, act }) => {
+      const { context, state } = clearingTable(options);
+
+      const advanced = execute(context, state, advanceAct()).state;
+
+      expect(advanced.act.current).toBe(act);
+    },
+  );
+
+  it.each<{ discovered: number; act: InstanceId }>([
+    { discovered: 1, act: act2 },
+    { discovered: 2, act: act3 },
+  ])(
+    'with the cellar revealed with 2 clues, alice discovering $discovered leaves $act current',
+    ({ discovered, act }) => {
+      const { context, state } = clearingTable({ revealed: true, clues: 2 });
+      const clearing = execute(context, state, advanceAct()).state;
+
+      const after = execute(context, clearing, {
+        type: 'DiscoverClues',
+        investigatorId: alice,
+        locationId: cellar,
+        amount: discovered,
+      }).state;
+
+      expect(after.act.current).toBe(act);
+    },
+  );
+});
+
 describe('objectives on entering a location', () => {
   const attic = instanceId('attic');
   const cellarCode = cardCode('cellar');
@@ -2904,6 +3033,68 @@ describe("objectives on a card's own tokens", () => {
       type: 'ManualAdjust',
       adjustment: { kind: 'tokens', cardId: act1, token: 'clue', delta: 1 },
     });
+
+    expect(state.act.current).toBe(act1);
+  });
+});
+
+describe("objectives on another card's tokens", () => {
+  const witness = instanceId('witness');
+  const bystander = instanceId('bystander');
+  const witnessCard = blankAsset('witness');
+  /** "If there are 2 clues on the Witness: You must remove them and immediately advance." */
+  const witnessAct = blankAct('witness_act', {
+    abilities: [
+      whenTokensOn(
+        witnessCard.code,
+        'clue',
+        fixed(2),
+        removeTokensFrom('clue', onlyCopy(witnessCard.code), 'all'),
+        advanceAct(),
+      ),
+    ],
+  });
+  /** Alice in the hall with the witness and another bystander; the witness act is current. */
+  const witnessTable = ({
+    witnessClues,
+    bystanderClues,
+  }: {
+    witnessClues: number;
+    bystanderClues: number;
+  }) =>
+    newGame()
+      .withAgenda(agenda1, firstAgendaCard)
+      .withAct(act1, witnessAct)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(witness, witnessCard, atLocation(hall), { tokens: { clue: witnessClues } })
+      .withCard(bystander, blankAsset('bystander'), atLocation(hall), {
+        tokens: { clue: bystanderClues },
+      });
+
+  it.each([
+    { witnessClues: 1, current: act2, left: 0, outcome: 'removes them and advances' },
+    { witnessClues: 0, current: act1, left: 1, outcome: 'stays' },
+  ])(
+    '$outcome when a clue is placed on the witness holding $witnessClues',
+    ({ witnessClues, current, left }) => {
+      const { context, state: started } = witnessTable({ witnessClues, bystanderClues: 0 }).start();
+
+      const { state } = execute(context, started, placeCluesOn(witness, 1));
+
+      expect(state.act.current).toBe(current);
+      expect(state.cards[witness]?.tokens.clue ?? 0).toBe(left);
+    },
+  );
+
+  it('stays when the clue is placed on another card, however many it holds', () => {
+    const { context, state: started } = witnessTable({
+      witnessClues: 2,
+      bystanderClues: 1,
+    }).start();
+
+    const { state } = execute(context, started, placeCluesOn(bystander, 1));
 
     expect(state.act.current).toBe(act1);
   });
@@ -5367,6 +5558,71 @@ describe('spawning at the location farthest from all investigators', () => {
   });
 });
 
+describe('the investigator nearest to a card taking control of a set-aside story asset', () => {
+  const bob = investigatorId('bob');
+  const attic = instanceId('attic');
+  const study = instanceId('study');
+  const idol = instanceId('idol');
+  const guide = instanceId('guide');
+  const omen = instanceId('omen');
+  /** "The investigator nearest to the idol takes control of the set-aside guide." */
+  const omenCard = blankTreachery('omen', {
+    abilities: [
+      whenRevealed(
+        move(
+          setAsideCopy(cardCode('guide')),
+          playAreaOf(investigatorNearestTo(onlyCopy(cardCode('idol')))),
+        ),
+      ),
+    ],
+  });
+  /** Hall – cellar – attic – study, the omen on top of the encounter deck, the guide set aside. */
+  const house = () =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withConnection(hall, cellar)
+      .withConnection(cellar, attic)
+      .withConnection(attic, study)
+      .withCard(omen, omenCard, encounterDeck)
+      .withCard(guide, blankAsset('guide'), setAside);
+
+  it('hands the guide to bob in the attic, 1 from the idol in the study, not to alice in the hall, 3 from it', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(idol, blankAsset('idol'), atLocation(study))
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: attic })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(omen);
+
+    expect(table.state.cards[guide]?.zone).toEqual({ kind: 'playArea', investigatorId: bob });
+  });
+
+  it('asks the lead, alice, between alice in the hall and bob in the attic while the idol lies set aside, at no location', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(idol, blankAsset('idol'), setAside)
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: attic })
+        .withTurnOf(bob),
+    );
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(omen);
+
+    expect(table.state.pending.map(({ decider }) => decider)).toEqual([{ kind: 'lead' }]);
+
+    table.answer(omen, 'alice');
+
+    expect(table.state.cards[guide]?.zone).toEqual({ kind: 'playArea', investigatorId: alice });
+  });
+});
+
 describe('attaching to the farthest enemy, then an effect on that enemy', () => {
   const attic = instanceId('attic');
   const mask = instanceId('mask');
@@ -5594,5 +5850,57 @@ describe('an enemy moving toward the nearer of two locations', () => {
     endEnemyPhase(table);
 
     expect(table.state.cards[walker]?.zone).toEqual(atLocation(hall));
+  });
+});
+
+describe('a card in play when the agenda advances', () => {
+  const omen = instanceId('omen');
+  /** A treachery that discards itself when the agenda advances. */
+  const omenCard = blankTreachery('omen', { abilities: [whenTheAgendaAdvances(discardSelf())] });
+  /** The omen attached to the hall, with two agendas and two acts. */
+  const omenOnTheHall = newGame()
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .withAgenda(instanceId('first_agenda'), blankAgenda('first_agenda', fixed(6)))
+    .withAgenda(instanceId('second_agenda'), blankAgenda('second_agenda', fixed(6)))
+    .withAct(instanceId('first_act'), blankAct('first_act'))
+    .withAct(instanceId('second_act'), blankAct('second_act'))
+    .withCard(omen, omenCard, attachedTo(hall));
+
+  it.each<{ deck: 'agenda' | 'act'; zone: Zone }>([
+    { deck: 'agenda', zone: { kind: 'encounterDiscard' } },
+    { deck: 'act', zone: attachedTo(hall) },
+  ])('leaves the omen in $zone.kind when the $deck advances', ({ deck, zone }) => {
+    const { context, state } = omenOnTheHall.start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck });
+
+    expect(after.cards[omen]?.zone).toEqual(zone);
+  });
+
+  it('discards the omen before the agenda’s reverse side gives alice 1 horror', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withAgenda(
+        instanceId('first_agenda'),
+        blankAgenda('first_agenda', fixed(6), {
+          abilities: [whenAdvanced(direct(takeHorror(1, eachInvestigator())))],
+        }),
+      )
+      .withAgenda(instanceId('second_agenda'), blankAgenda('second_agenda', fixed(6)))
+      .withCard(omen, omenCard, attachedTo(hall))
+      .start();
+
+    const { events } = runFrom(context, state, [{ type: 'Advance', deck: 'agenda' }]);
+
+    const omenDiscarded = events.findIndex(
+      (event) => event.type === 'CardMoved' && event.cardId === omen,
+    );
+    const aliceHorror = events.findIndex(
+      (event) => event.type === 'TokensChanged' && 'investigatorId' in event,
+    );
+    expect(omenDiscarded).toBeGreaterThan(-1);
+    expect(omenDiscarded).toBeLessThan(aliceHorror);
   });
 });

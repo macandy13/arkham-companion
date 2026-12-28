@@ -13,8 +13,9 @@ const DEFAULT_DIFFICULTY = 3;
  * (MD.2b). The test block (`SkillTestBlock`) lets them pick the skill tested (the one tapped to
  * open it, or another) and a second one a card adds, set the difficulty and their modifier, then
  * let the app draw; the result strip shows the calculation (`BoardView.skillTest`) and whether the
- * test passes. It is a calculator: nothing is played, so the game does not change and it has no
- * footer. Escape and the × close it. A drawn card done by hand opens it at the test its revelation
+ * test passes. It is a calculator: nothing is played, so the test does not change the game and it
+ * has no footer; what a card has them pay for the test (a resource for +1) they pay on the
+ * investigator's counters on the page (`CardDialog`'s `board`). Escape and the × close it. A drawn card done by hand opens it at the test its revelation
  * asks for (`ByHandPage`).
  */
 export function SkillTestDialog({
@@ -39,6 +40,7 @@ export function SkillTestDialog({
     <CardDialog
       name="skill-test"
       actor={investigator}
+      board={board}
       kicker={investigator.name}
       title={t('skillTest.title')}
       onCancel={onClose}

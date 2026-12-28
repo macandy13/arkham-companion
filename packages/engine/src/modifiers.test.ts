@@ -183,6 +183,94 @@ describe('effectiveValue with a modifier of each enemy', () => {
   });
 });
 
+describe('effectiveValue with a modifier of each location or enemy a card is attached to', () => {
+  const relic = instanceId('relic');
+  /** A story asset the act's modifiers look for. */
+  const relicCard = blankAsset('relic');
+  /** An agenda giving the location the relic is attached to +2 shroud, and the enemy +2 health. */
+  const huntCard = blankAgenda('hunt', null, {
+    modifiers: [
+      { value: 'shroud', of: 'eachLocation', by: 2, matching: { hosting: relicCard.code } },
+      { value: 'health', of: 'eachEnemy', by: 2, matching: { hosting: relicCard.code } },
+    ],
+  });
+  const huntWithRelicOn = (host: typeof hall | typeof ghoul) =>
+    aliceInStudy
+      .withAgenda(instanceId('hunt'), huntCard)
+      .withCard(
+        ghoul,
+        blankEnemy('ghoul', { health: { fixed: 3, perInvestigator: 0 } }),
+        atLocation(hall),
+      )
+      .withCard(relic, relicCard, attachedTo(host))
+      .start();
+
+  it.each([
+    { location: 'the hall (shroud 1), which holds the relic', id: hall, shroud: 3 },
+    { location: 'the study (shroud 3), which does not', id: study, shroud: 3 },
+  ])('gives $location shroud $shroud', ({ id, shroud }) => {
+    const { context, state } = huntWithRelicOn(hall);
+
+    expect(effectiveValue(context, state, requireCard(state.cards, id), 'shroud')).toBe(shroud);
+  });
+
+  it.each([
+    { holder: 'the ghoul', host: ghoul, health: 5, hallShroud: 1 },
+    { holder: 'the hall', host: hall, health: 3, hallShroud: 3 },
+  ])(
+    'gives the ghoul (health 3) health $health and the hall shroud $hallShroud while $holder holds the relic',
+    ({ host, health, hallShroud }) => {
+      const { context, state } = huntWithRelicOn(host);
+
+      expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'health')).toBe(
+        health,
+      );
+      expect(effectiveValue(context, state, requireCard(state.cards, hall), 'shroud')).toBe(
+        hallShroud,
+      );
+    },
+  );
+});
+
+describe('effectiveValue with an enemy modifier only while at a location without clues', () => {
+  /** An agenda giving each enemy +1 fight while it stands at a location with no clues on it. */
+  const cluelessHuntCard = blankAgenda('clueless_hunt', null, {
+    modifiers: [{ value: 'fight', of: 'eachEnemy', by: 1, whileAtLocationWithout: 'clue' }],
+  });
+
+  it.each([
+    { where: 'at the hall, which holds no clue', zone: atLocation(hall), hallClues: 0, fight: 4 },
+    { where: 'at the hall, which holds 1 clue', zone: atLocation(hall), hallClues: 1, fight: 3 },
+    { where: 'set aside, at no location', zone: setAside, hallClues: 0, fight: 3 },
+    {
+      where: 'engaged with alice in the hall, which holds no clue',
+      zone: engagedWith(alice),
+      hallClues: 0,
+      fight: 4,
+    },
+  ])('gives the ghoul (fight 3) $where fight $fight', ({ zone, hallClues, fight }) => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true, clues: hallClues })
+      .withInvestigator(alice, { locationId: hall })
+      .withAgenda(instanceId('clueless_hunt'), cluelessHuntCard)
+      .withCard(ghoul, ghoulCard, zone)
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(fight);
+  });
+
+  it('gives the ghoul (fight 3) at the unrevealed hall fight 4: a location not yet revealed has no clues on it', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall', { clues: { fixed: 0, perInvestigator: 2 } }))
+      .withInvestigator(alice, { locationId: hall })
+      .withAgenda(instanceId('clueless_hunt'), cluelessHuntCard)
+      .withCard(ghoul, ghoulCard, atLocation(hall))
+      .start();
+
+    expect(effectiveValue(context, state, requireCard(state.cards, ghoul), 'fight')).toBe(4);
+  });
+});
+
 describe('effectiveValue with a modifier of the card itself', () => {
   it('adds the shroud a revealed location gives itself: 2 + 1', () => {
     const gloomyCard = blankLocation('gloomy', {
@@ -747,6 +835,26 @@ describe('a hand size modifier', () => {
     const board = boardView(context, state);
     expect(board.investigator(alice).handSize).toBe(10);
     expect(board.investigator(bob).handSize).toBeUndefined();
+  });
+
+  it('lowers alice’s hand size in the study and bob’s in the hall to 6 under an agenda of each investigator -2', () => {
+    const bob = investigatorId('bob');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withInvestigator(bob, { locationId: hall })
+      .withAgenda(
+        instanceId('lost_memories'),
+        blankAgenda('lost_memories', null, {
+          modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -2 }],
+        }),
+      )
+      .start();
+
+    const board = boardView(context, state);
+    expect(board.investigator(alice).handSize).toBe(6);
+    expect(board.investigator(bob).handSize).toBe(6);
   });
 
   it.each([

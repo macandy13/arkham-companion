@@ -1,7 +1,7 @@
 # Playtest: The Secret Name
 
 A checklist for playing _The Secret Name_ (scenario III of _The Circle Undone_) at the table with the app, from Carl Sanford's question to the deck upgrade after it.
-It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app sets up the Witch House and the Unknown Places deck, runs the decks, the enemies' printed values and keywords, the rounds, the doom and clue thresholds, the cost to enter Walter Gilman's Room and the resolutions. The locations' abilities, the agendas' and acts' forced abilities and backs, Keziah's Room's Unknown Places, Strange Geometry and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app sets up the Witch House and the Unknown Places deck, runs the decks, the enemies' printed values and keywords, the rounds, the doom and clue thresholds, the cost to enter Walter Gilman's Room, the Twilight Abyss's combat or agility (3) test after entering it (1 damage per point failed) and the resolutions. The other locations' abilities, the agendas' and acts' forced abilities and backs, Keziah's Room's Unknown Places, Strange Geometry and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -27,7 +27,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - [ ] Entering Walter Gilman's Room while it is unrevealed asks for 1 clue per investigator, and only those in the Moldy Halls can pay. Its move is off while they hold too few.
 - [ ] The Decrepit Doors are revealed as they are entered. Landlord's Quarters' Swarm of Rats is spawned by hand.
-- [ ] Each location's Haunted ability, after a failed investigation there, is done by hand (Walter Gilman's Room: discard the top 2 encounter cards).
+- [ ] After a failed investigation of the Moldy Halls the investigator loses 3 resources, and of the Witch House Ruins 1 action; a passed one does nothing. Walter Gilman's Room discards the top 2 encounter cards, Joe Mazurewicz's Room asks: 1 horror or discard an asset (by hand), Frank Elwood's Room asks: 1 of your clues onto it or 1 doom on the agenda (only the doom without a clue), and Salem Gaol moves the investigator to Keziah's Room. The Court's and other places' Haunted abilities are done by hand.
 - [ ] The locations' actions are done by hand from their details: Joe Mazurewicz's Room's search, Walter Gilman's Room's draw 3 and take 1 horror.
 - [ ] Each agenda's "+N health" for non-weakness enemies, and the clue for defeating Brown Jenkin or Nahab, are done by hand.
 - [ ] With 3 clues per investigator, the app offers act 1's advance only to those in Walter Gilman's Room. Check by hand that each undefeated investigator is there first.

@@ -16,12 +16,17 @@ import type {
 import { cardsInZone } from './lookup';
 import { replay } from './reducer';
 import { drawnZone } from './zone';
-import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportunity';
+import {
+  handleBeginEnemyAttack,
+  handleDealEnemyAttack,
+  handleEnemyAttacks,
+} from './attacks_of_opportunity';
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
 import { readyEnemyEngagements } from './engagement';
 import { handleMarkCard } from './handle_card_marks';
+import { handleResolveHauntedAbilities } from './handle_haunted';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import {
   handleAttachAtRandom,
@@ -150,6 +155,15 @@ export interface CommandSpec<C extends Command> {
    * to the chain that is allowed.
    */
   allowedWhilePending?: true;
+  /**
+   * A change to an investigator's own counters that a card's cost or effect asks for in a player
+   * window while the game asks something (a resource spent on Hyperawareness during a skill test,
+   * horror taken as a cost): accepted from outside while any decision is pending, unless it would
+   * defeat an investigator then (`handle`), as their leaving would strand the open question; the
+   * players answer it first. A by-hand step (`byHand`) may still defeat while a `byHand` decision
+   * waits, as that decision waits for exactly such steps.
+   */
+  paysWhilePending?: true;
   /**
    * Accepted from outside once the scenario has ended (`GameMeta.ended`):
    * the players may still correct the final board, since a miscounted clue
@@ -311,6 +325,8 @@ const COMMAND_SPECS: CommandSpecs = {
   DrawCards: { handle: handleDrawCards, provokes: asAction },
   SearchDeck: { handle: deferToPlayers },
   DiscardFromHand: { handle: deferToPlayers },
+  DiscardFromDeck: { handle: deferToPlayers },
+  DiscardHandDownTo: { handle: deferToPlayers },
   DiscardAsset: { handle: deferToPlayers },
   HealAsset: { handle: deferToPlayers },
   DamageAsset: { handle: deferToPlayers },
@@ -321,6 +337,7 @@ const COMMAND_SPECS: CommandSpecs = {
   PlayCard: { handle: handlePlayCard, provokes: asAction },
   AdjustInvestigator: {
     byHand: true,
+    paysWhilePending: true,
     handle: handleAdjustInvestigator,
   },
   // The by-hand page's one-tap wounds of a drawn card (`CardStats.revelationWounds`).
@@ -441,6 +458,7 @@ const COMMAND_SPECS: CommandSpecs = {
   DefeatEnemy: { handle: handleDefeatEnemy, byHand: true },
   ExhaustCard: { handle: handleExhaustCard, byHand: true },
   MarkCard: { handle: handleMarkCard },
+  ResolveHauntedAbilities: { handle: handleResolveHauntedAbilities },
   RetreatEnemy: { handle: handleRetreatEnemy },
   EvadeEnemy: { handle: handleEvadeEnemy, byHand: true },
   SwapPlaces: { handle: handleSwapPlaces, byHand: true },
@@ -492,6 +510,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (_ctx, state, command) => handleRestrictInvestigator(state, command),
   },
   SpendActions: { handle: (_ctx, state, command) => handleSpendActions(state, command) },
+  BeginEnemyAttack: { handle: handleBeginEnemyAttack },
   DealEnemyAttack: {
     handle: handleDealEnemyAttack,
     // An enemy phase attack exhausts its enemy once the abilities the attack triggered have

@@ -39,7 +39,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Agendas 1 and 2 put 1 doom on Hunting Horror if it is in play as they advance; their other effects (searching for Hunting Horror, the void, attaching Shadow-spawned) are done by hand.
 - [ ] Agenda 3 advancing defeats each investigator who hasn't resigned, with 1 physical trauma each.
-- [ ] Shadow-spawned and each treachery wait on the "do this by hand" page.
+- [ ] Shadow-spawned and each treachery wait on the "do this by hand" page, but Visions of Futures Past: it tests willpower (5) and, for each point you fail by, tells you to discard the top card of your deck.
 
 **The end**
 

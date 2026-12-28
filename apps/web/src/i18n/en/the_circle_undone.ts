@@ -4,6 +4,11 @@ import type { CampaignTexts } from '../index';
 export const theCircleUndoneTexts = {
   scenario: {
     disappearanceAtTheTwilightEstate: {
+      billiardsRoom: {
+        prompt: '{{card}}: either',
+        asset: 'Discard an asset you control',
+        damage: 'Take 1 damage',
+      },
       setup: {
         missingPersons:
           'Each player sets up their missing person as the back of their card says: move to your starting room, search the encounter deck for the cards it names and put them into play, and take its resources. The cards it lists start in your play area and hand; you have no deck.',
@@ -33,6 +38,11 @@ export const theCircleUndoneTexts = {
       },
     },
     atDeathsDoorstep: {
+      trophyRoom: {
+        prompt: '{{card}}: either',
+        resources: 'Gain 2 resources',
+        clue: 'Spend 2 resources to gain 1 clue',
+      },
       setup: {
         missingPersons:
           'Check "Missing Persons" in the campaign log. Place 6 clues on the Entry Hall if Gavriella Mizrah\'s profile is not crossed off, on the Office for Jerome Davids, on the Billiards Room for Valentino Rivas and on the Balcony for Penny White. Then, as evenly as possible, remove as many of those clues as pieces of evidence were left behind.',
@@ -44,6 +54,16 @@ export const theCircleUndoneTexts = {
       },
     },
     theSecretName: {
+      joeMazurewiczsRoom: {
+        prompt: '{{card}}: either',
+        horror: 'Take 1 horror',
+        asset: 'Discard an asset you control',
+      },
+      frankElwoodsRoom: {
+        prompt: '{{card}}: either',
+        clue: 'Place 1 of your clues on it',
+        doom: 'Place 1 doom on the current agenda',
+      },
       resolution: {
         upgradeDecks: 'Each investigator spends experience on deck upgrades.',
         theBlackBook:
@@ -71,6 +91,11 @@ export const theCircleUndoneTexts = {
       },
     },
     unionAndDisillusion: {
+      forbiddingShore: {
+        prompt: '{{card}}: either',
+        action: 'Lose 1 action',
+        resources: 'Lose 2 resources',
+      },
       setup: {
         missingPersons:
           'Check "Missing Persons" in the campaign log. For each missing person whose profile is crossed off, remove their story asset and their Fate card from the game. Place the Fate card of each other one beneath the scenario reference card.',

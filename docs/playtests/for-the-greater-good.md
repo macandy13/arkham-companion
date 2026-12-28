@@ -28,8 +28,9 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 1 and agenda 1, THE HIEROPHANT · V**
 
-- [ ] The locked and hidden doors (Lobby, Lodge Cellar, Vault, Lodge Catacombs, Inner Sanctum) and the Lodge Gates' actions that open them are done by hand. So are the Library's shroud with the tablet key, the Ceremony Room's horror, the Holding Cells' search, agenda 1's forced ability and its back.
+- [ ] The locked and hidden doors (Lobby, Lodge Cellar, Vault, Lodge Catacombs, Inner Sanctum) and the Lodge Gates' actions that open them are done by hand. So are the Library's shroud with the tablet key, the Ceremony Room's horror, agenda 1's forced ability and its back.
 - [ ] Revealing the Lounge puts the Vault, the Library and August Lindquist into play; revealing the Lodge Catacombs puts the three Sanctum doorways into play.
+- [ ] Revealing the Holding Cells asks whoever revealed them to pick a Cultist enemy from the encounter deck or discard pile; it spawns there and the deck is shuffled.
 - [ ] With 3 (members) or 2 (intruders) clues per investigator, the app offers act 1's advance.
 - [ ] Act 1's back spawns Nathan Wick with the Puzzle Box at the Library (members) or the Inner Sanctum (intruders), putting that location into play first if needed. Infiltrating the Lodge turns him to his other side; its reaction is done by hand.
 - [ ] An enemy drawn at the Lodge Gates, or spawned there by a card, is discarded: "Enemies cannot spawn at the Lodge Gates"; a spawn instruction picks another location. If the Puzzle Box is at the Gates when Ends and Means advances, the Summoned Beast is discarded too: check this reading at the table.

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  byName,
   direct,
+  discardTopOfDeck,
   execute,
   atLocation,
   attachedTo,
@@ -21,6 +23,7 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  PlayTable,
   placeDoomOn,
   plusDifficultyIf,
   plusDifficultyPer,
@@ -44,7 +47,14 @@ import {
   type Zone,
 } from './index';
 import { requireInvestigator } from './investigators';
-import { answer, rejectionFrom, resolveRevelation, stateAfter, tokensOf } from '../test/utils';
+import {
+  answer,
+  deferredCommands,
+  rejectionFrom,
+  resolveRevelation,
+  stateAfter,
+  tokensOf,
+} from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -1072,6 +1082,31 @@ describe('a per-point effect that picks an enemy', () => {
     ]);
     expect(placed.cards[rightCultist]?.tokens.doom).toBe(1);
     expect(placed.cards[leftCultist]?.tokens.doom).toBe(1);
+  });
+});
+
+describe('a per-point discard from the deck', () => {
+  const visions = instanceId('visions');
+  /** A treachery testing willpower (5); each point failed discards the top card of the deck. */
+  const visionsTreachery = blankTreachery('visions_treachery', {
+    name: 'Visions',
+    abilities: [
+      whenRevealed(skillTest('willpower', 5, { onFail: [forEachPoint(discardTopOfDeck(1))] })),
+    ],
+  });
+
+  it('hands over one discard of 3 cards from alice’s deck when she fails by 3', () => {
+    const table = PlayTable.start(
+      aliceInStudy.withCard(visions, visionsTreachery, { kind: 'encounterDeck' }),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName('Visions'));
+    table.resolveTest({ failedBy: 3 });
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromDeck', investigatorId: alice, amount: 3 },
+    ]);
   });
 });
 

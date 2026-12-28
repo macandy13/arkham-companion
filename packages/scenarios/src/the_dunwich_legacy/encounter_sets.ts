@@ -1,4 +1,28 @@
-import { cardCode, encounterSetCode, fixed, type CardStats } from '@arkham/engine';
+import {
+  afterAttacking,
+  atEndOfRound,
+  attachTo,
+  discardSelf,
+  eachInvestigator,
+  host,
+  whenTheAgendaAdvances,
+  yourLocation,
+  cardCode,
+  discardTopOfDeck,
+  whenAttacking,
+  encounterSetCode,
+  fixed,
+  forEachPoint,
+  loseResources,
+  plusDifficultyPer,
+  SKILL_NAMES,
+  skillTest,
+  statOf,
+  takeHorror,
+  whenRevealed,
+  you,
+  type CardStats,
+} from '@arkham/engine';
 import { prey, setBuilders, spawn } from '../card_builders';
 
 /**
@@ -52,13 +76,16 @@ const retaliate = { name: 'retaliate' } as const;
 const thrallTraits = ['Creature', 'Monster', 'Abomination'];
 
 /**
- * The shared sets' cards as printed, entered by hand from ArkhamDB. Only printed values and
- * keywords are rules: every treachery is marked `byHand`, and the enemies' constant and forced
- * texts (Whippoorwill's -1 to each skill, the Wizard's attack on a drawn Hex or Pact, the Avian
- * Thrall's -3 fight against Ranged, Firearm and Spell assets, O'Bannion's Thug's ban on gaining
- * resources, the Mobster's lost resource, the Conglomeration's discarded Melee card and the
- * Servant of the Lurker's discards) are played from the cards' details (`docs/tasks/README.md`,
- * the recipe's first pass).
+ * The shared sets' cards as printed, entered by hand from ArkhamDB. Rules are the printed values
+ * and keywords, Visions of Futures Past's discards per point failed by, Whippoorwill's -1 to each
+ * skill, Eager for Death's test, Sordid and Silent's horror at round end until the agenda advances,
+ * the Mobster's lost resource after it attacks and the Servant of
+ * the Lurker's two cards discarded from the deck as it attacks. The other
+ * treacheries are marked `byHand`, and the enemies' other forced and constant texts (the Wizard's
+ * attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against Ranged, Firearm and Spell
+ * assets, O'Bannion's Thug's ban on gaining resources and the Conglomeration's discarded Melee
+ * card) are played from the cards' details
+ * (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const dunwichEncounterCardDefs: readonly CardStats[] = [
   build.treachery({
@@ -66,11 +93,9 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     name: 'Visions of Futures Past',
     traits: ['Hex'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 5 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(skillTest('willpower', 5, { onFail: [forEachPoint(discardTopOfDeck(1))] })),
+    ],
   }),
   build.treachery({
     code: codes.beyondTheVeil,
@@ -141,11 +166,11 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.dunwich,
     traits: ['Terror'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(attachTo(yourLocation())),
+      atEndOfRound(takeHorror(1, eachInvestigator({ at: host() }))),
+      whenTheAgendaAdvances(discardSelf()),
+    ],
   }),
   build.enemy({
     code: codes.whippoorwill,
@@ -159,6 +184,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     damage: 0,
     horror: 1,
     keywords: [{ name: 'aloof' }, hunter],
+    modifiers: SKILL_NAMES.map((skill) => ({ value: skill, of: 'investigatorsHere', by: -1 })),
   }),
   build.treachery({
     code: codes.eagerForDeath,
@@ -166,11 +192,14 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.whippoorwills,
     traits: ['Omen'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 2 }],
-    revelationWounds: [{ damage: 0, horror: 2 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 2, {
+          difficultyChanges: [plusDifficultyPer(statOf(you(), 'damage'))],
+          onFail: [takeHorror(2)],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.cursedLuck,
@@ -261,6 +290,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 0,
     keywords: [retaliate],
+    abilities: [afterAttacking(loseResources(1))],
   }),
   build.treachery({
     code: codes.huntedDown,
@@ -336,5 +366,6 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     horror: 2,
     victory: 1,
     keywords: [prey('Lowest [agility]'), hunter],
+    abilities: [whenAttacking(discardTopOfDeck(2))],
   }),
 ];

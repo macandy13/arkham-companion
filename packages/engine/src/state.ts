@@ -459,6 +459,15 @@ export type DecisionKind =
   | 'reverseSide';
 
 /**
+ * Whether a decision of `kind` waits for the players' steps by hand on the board (a drawn card the
+ * game runs no rules of, an advancing agenda's or act's back), so the engine takes them
+ * (`CommandSpec.byHand`) while it is open; the board view tells the UI (`DecisionView.takesStepsByHand`).
+ */
+export function waitsForStepsByHand(kind: DecisionKind): boolean {
+  return kind === 'byHand' || kind === 'reverseSide';
+}
+
+/**
  * Who answers a decision: the lead investigator (ties, "of your choice" rules
  * the lead settles), one named investigator (a choice only they make) or the
  * group. A hint for the UI only; the engine accepts an answer from anyone,
@@ -748,6 +757,12 @@ export interface AmountRange {
   max?: number;
 }
 
+/** One card drawn from the encounter deck this round (`GameMeta.encounterDraws`): who drew which. */
+export interface EncounterDraw {
+  investigatorId: InvestigatorId;
+  cardId: InstanceId;
+}
+
 /** One discovery of clues this round (`GameMeta.cluesDiscovered`): who, where and how many. */
 export interface ClueDiscovery {
   investigatorId: InvestigatorId;
@@ -818,6 +833,13 @@ export interface GameMeta {
    * when absent.
    */
   cluesDiscovered?: ClueDiscovery[];
+  /**
+   * The cards drawn from an encounter deck (its top, or a card searched out of it) this round, oldest first
+   * (`EncounterCardDrawn.fromEncounterDeck`), so "the first treachery you draw from the encounter
+   * deck each round" (Strange Occurrences) knows whether one came before (`drawnThisRound`);
+   * cleared when the round ends. None when absent.
+   */
+  encounterDraws?: EncounterDraw[];
   /**
    * What effects change for a while (`ModifierAdded`), oldest first; each is cleared as its
    * duration ends or its card leaves play (`lasting_modifiers.ts`). None when absent.

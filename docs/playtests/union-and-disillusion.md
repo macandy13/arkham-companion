@@ -1,7 +1,7 @@
 # Playtest: Union and Disillusion
 
 A checklist for playing _Union and Disillusion_ (scenario VI of _The Circle Undone_) at the table with the app, from the setup on the Miskatonic River to the resolutions after the rite.
-It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app picks two of the six Unvisited Isles at random and sets the rest aside, picks acts 3 and 4 from the log, lights the braziers for the coven, puts doom on agenda 1 for the heretics unleashed, and runs the enemies' printed values and keywords, the rounds, the doom and clue thresholds, act 2's back (The Spectral Watcher and the Geist-Trap), act 3's back for each version, the agendas' backs, act 4's back and the resolutions, R1's question included. The circle actions and tests, the braziers' effects, act 1's back, the Fate cards and their Geists, the missing persons, the Watcher's retaliate at the Geist-Trap, the haunted abilities, agenda 1's stolen souls, the parley ban of acts 3 v. III and v. IV, the objectives and fast abilities of acts 3 and 4, the chaos tokens' circle effects and every other treachery are done by hand; the Core Set's Ancient Evils, Crypt Chill and Obscuring Fog resolve in the app. Note what felt fiddly, so the automation picks the right cards first.
+It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app picks two of the six Unvisited Isles at random and sets the rest aside, picks acts 3 and 4 from the log, lights the braziers for the coven, puts doom on agenda 1 for the heretics unleashed, and runs the enemies' printed values and keywords, the rounds, the doom and clue thresholds, act 2's back (The Spectral Watcher and the Geist-Trap), act 3's back for each version, the agendas' backs, act 4's back, the Geists' forced abilities, the Whippoorwill's skill penalty, Eager for Death, Marked for Death and the resolutions, R1's question included. The circle actions and tests, the braziers' effects, act 1's back, the Fate cards, the Geists' entry, the missing persons, the Watcher's retaliate at the Geist-Trap, the haunted abilities, agenda 1's stolen souls, the parley ban of acts 3 v. III and v. IV, the objectives and fast abilities of acts 3 and 4, the chaos tokens' circle effects and every other treachery are done by hand; the Core Set's Ancient Evils, Crypt Chill and Obscuring Fog resolve in the app. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -22,7 +22,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 1, agenda 1, THE LOVERS · VI**
 
-- [ ] The circle actions, the braziers (spending and lighting a brazier, and the Forbidding Shore's limit on entering the isles), the haunted abilities and the isles' abilities are done by hand, as is agenda 1's stolen souls, and so is act 1's back (an isle in front of each investigator, the Fate cards).
+- [ ] After a failed investigation of the Forbidding Shore the investigator picks: lose 1 action or lose 2 resources.
+- [ ] The circle actions, the braziers (spending and lighting a brazier, and the Forbidding Shore's limit on entering the isles), the isles' haunted abilities and the isles' abilities are done by hand, as is agenda 1's stolen souls, and so is act 1's back (an isle in front of each investigator, the Fate cards).
 - [ ] The Geist-Trap can't be entered while unrevealed.
 - [ ] Agenda 1's back shuffles the encounter discard pile into the deck.
 
@@ -47,6 +48,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Enemies**
 
+- [ ] After Jerome Davids engages you, the app asks you to discard 2 cards of your choice by hand; after Valentino Rivas engages you, you lose 2 resources; after you evade Penny White, you take 1 damage.
+- [ ] Each investigator at a Whippoorwill's location gets -1 to each skill. Eager for Death tests willpower (2, +1 per damage on you, 2 horror on a fail); Marked for Death tests agility (2, +1 per horror on you, 2 damage on a fail).
 - [ ] The Geists, the Whippoorwill, the Spectral Raven, Anette Mason, Josef Meiger, the Coven and the Lodge show their printed values and keywords; prey is picked by hand where the app can't tell.
 - [ ] Their forced abilities and the Whippoorwill's discard are done by hand.
 - [ ] Ancient Evils (1 doom on the agenda), Crypt Chill and Obscuring Fog resolve in the app.

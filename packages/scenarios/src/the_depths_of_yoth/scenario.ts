@@ -275,6 +275,14 @@ export const theDepthsOfYoth: ScenarioDefinition = {
     },
     { kind: 'moveInvestigators', to: otherLocations[0] },
     { kind: 'scenarioDeck', deck: explorationDeck, codes: otherLocations, skipPlaced: true },
+    // Caverns of Yoth's "after it enters play" clues, at depth 1, when it is the start.
+    {
+      kind: 'placeTokens',
+      target: codes.cavernsOfYoth,
+      token: 'clue',
+      amount: 1,
+      onlyOnTheMap: true,
+    },
     { kind: 'shuffle', zone: scenarioDeck(explorationDeck), keep: 4, rest: 'setAside' },
     { kind: 'scenarioDeck', deck: explorationDeck, codes: [codes.stepsOfYoth] },
     { kind: 'shuffle', zone: scenarioDeck(explorationDeck) },

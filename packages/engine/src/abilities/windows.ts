@@ -242,6 +242,17 @@ export function windowsOpenedBy(
         },
         'self',
       );
+    case 'EncounterCardDrawn': {
+      if (event.fromEncounterDeck !== true) return [];
+      const { cardId, investigatorId } = event;
+      const drawn = {
+        window: { on: 'drawn' },
+        subjectId: cardId,
+        thatCardId: cardId,
+        investigatorId,
+      } as const;
+      return openFor(ctx, state, drawn, 'currentActOrAgenda');
+    }
     case 'RevelationResolved':
       // A cancelled revelation (Ward of Protection) resolves none of the card's revealed abilities.
       if (event.cancelled) return [];
@@ -286,6 +297,7 @@ export function windowsOpenedBy(
       return openFor(ctx, state, { window: { on: 'phaseEnds', phase } }, 'inPlay');
     }
     case 'EnemyEngaged':
+    case 'EnemyAttackBegan':
     case 'EnemyAttacked':
     case 'EnemyEvaded': {
       const on = ENEMY_WINDOWS[event.type];
@@ -310,7 +322,7 @@ export function windowsOpenedBy(
         subjectId: locationId,
         investigatorId,
       } as const;
-      return openFor(ctx, state, discovered, 'self');
+      return openFor(ctx, state, discovered, 'self', 'currentActOrAgenda');
     }
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId, revealed, margin } = event;
@@ -356,9 +368,26 @@ export function windowsOpenedBy(
         'currentActOrAgenda',
       );
     }
+    case 'HauntedResolved': {
+      const { locationId, investigatorId } = event;
+      return openFor(
+        ctx,
+        state,
+        { window: { on: 'haunted' }, subjectId: locationId, investigatorId },
+        'self',
+      );
+    }
     case 'AgendaAdvanced':
     case 'ActAdvanced':
-      return openFor(ctx, state, { window: { on: 'advanced' }, subjectId: event.cardId }, 'self');
+      return openFor(
+        ctx,
+        state,
+        { window: { on: 'advanced' }, subjectId: event.cardId },
+        // "When the agenda advances" on another card starts before the advance takes effect
+        // (RR "When"), so before the advancing card's reverse side.
+        'inPlay',
+        'self',
+      );
     case 'CardMoved':
       if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
         return [...leftPlay(ctx, state, event), ...addedToVictoryDisplay(ctx, state, event.cardId)];
@@ -368,12 +397,21 @@ export function windowsOpenedBy(
         ...movedToLocation(ctx, state, event),
       ];
     case 'CurrentCardChanged': {
+      const current =
+        event.cardId === undefined
+          ? []
+          : openFor(
+              ctx,
+              state,
+              { window: { on: 'becameCurrent' }, subjectId: event.cardId },
+              'self',
+            );
       // The doom gathers on Azathoth as the last agenda goes on: its "10 or more doom" is checked
       // then, not only at the next doom placed.
       const gatheredOn = event.deck === 'agenda' ? doomGatheredOn(ctx, state) : undefined;
-      if (gatheredOn === undefined) return [];
+      if (gatheredOn === undefined) return current;
       const window = { on: 'tokensPlaced', token: 'doom' } as const;
-      return openFor(ctx, state, { window, subjectId: gatheredOn.id }, 'self');
+      return [...current, ...openFor(ctx, state, { window, subjectId: gatheredOn.id }, 'self')];
     }
     case 'TokensChanged': {
       if (event.delta <= 0) return [];
@@ -381,10 +419,12 @@ export function windowsOpenedBy(
       const onCard = 'cardId' in event ? event.cardId : undefined;
       // A card counts the tokens placed on it. Investigators have no abilities of their own, but
       // the clues they gain count towards an act they must advance as soon as they hold its clues
-      // ("they must immediately spend them and advance"). The `in` test narrows the event.
+      // ("they must immediately spend them and advance"). The current agenda and act also hear
+      // tokens placed on another card, for an objective on that card ("If there are 1
+      // [per_investigator] clues on Henry Deveau", `whenTokensOn`). The `in` test narrows the event.
       const placed =
         'cardId' in event
-          ? openFor(ctx, state, { window, subjectId: event.cardId }, 'self')
+          ? openFor(ctx, state, { window, subjectId: event.cardId }, 'self', 'currentActOrAgenda')
           : event.token === 'clue'
             ? openFor(
                 ctx,
@@ -538,6 +578,7 @@ function hasMarginAbility(
 /** The window each enemy event opens for the enemy. */
 const ENEMY_WINDOWS = {
   EnemyEngaged: 'engaged',
+  EnemyAttackBegan: 'attacks',
   EnemyAttacked: 'attacked',
   EnemyEvaded: 'evaded',
 } as const;

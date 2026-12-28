@@ -1,5 +1,10 @@
 import {
+  afterEnemyDefeatedHere,
   cardCode,
+  discardEncounterTop,
+  eachEnemy,
+  self,
+  thereAre,
   cardDbFrom,
   encounterDeckName,
   encounterSetCode,
@@ -19,11 +24,13 @@ import {
   trait,
   turnOver,
   whenAdvanced,
+  type Ability,
   type CardCode,
   type CardDb,
   type CardStats,
   type EncounterSetCode,
   type LocationSymbol,
+  type Modifier,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import {
@@ -120,6 +127,8 @@ interface HillSide {
   code: CardCode;
   shroud: number;
   cluesPerInvestigator: number;
+  /** The triggered abilities only this side prints (a Spectral side's Haunted ability). */
+  abilities?: readonly Ability[];
 }
 
 /**
@@ -134,6 +143,8 @@ export function hillLocation({
   front,
   spectralSide,
   victory,
+  modifiers,
+  abilities,
   set = sets.theWagesOfSin,
 }: {
   name: string;
@@ -142,11 +153,16 @@ export function hillLocation({
   front: HillSide;
   spectralSide: Omit<HillSide, 'cluesPerInvestigator'>;
   victory?: number;
+  /** The constant abilities both sides print alike (Abandoned Chapel's mythos penalty). */
+  modifiers?: readonly Modifier[];
+  /** The triggered abilities both sides print alike (Heretics' Graves' Witch discard). */
+  abilities?: readonly Ability[];
   /** The encounter set of a version from another box (Return to The Wages of Sin's brook). */
   set?: EncounterSetCode;
 }): CardStats[] {
-  const side = (printed: HillSide, traits: readonly string[]): CardStats =>
-    setBuilders(set).location({
+  const side = ({ abilities: own = [], ...printed }: HillSide, traits: readonly string[]) => {
+    const sideAbilities = [...(abilities ?? []), ...own];
+    return setBuilders(set).location({
       ...printed,
       name,
       traits,
@@ -154,7 +170,10 @@ export function hillLocation({
       connectsTo,
       singleSided: true,
       ...(victory === undefined ? {} : { victory }),
+      ...(modifiers === undefined ? {} : { modifiers }),
+      ...(sideAbilities.length === 0 ? {} : { abilities: sideAbilities }),
     });
+  };
   return [
     { ...side(front, []), back: cardCode(spectralSide.code) },
     // Flipping places no clues (a location with two revealed sides), and the Spectral side
@@ -256,11 +275,14 @@ const theBarrierBetween = whenAdvanced(
  * The Wages of Sin's own cards as printed, entered by hand from ArkhamDB, with the connection
  * symbols read from the card pictures. Rules are printed values, keywords, the agendas' doom, act
  * 1's clue threshold, agenda 1's back, act 1's clues, the ends (agenda 2 gives R2, act 2 R1), the
- * Heretics' aloofness and protection at non-Spectral locations and act 2's ban on discovering
- * clues there. By hand, from the cards' texts: which side the locations may turn to (the acts and
- * agenda 2), act 2's turning of a location and its objective, the haunted abilities, the
- * locations' other abilities and The Gallows' X shroud, the Heretics' flips, Malevolent Spirit's
- * hunter and boosts at Spectral locations, both enemies' forced abilities, and every treachery.
+ * Heretics' aloofness and protection at non-Spectral locations, act 2's ban on discovering clues
+ * there, the Abandoned Chapel's -1 to each skill during the mythos phase, the Chapel Crypt's -3
+ * shroud without a ready enemy (05173) and the Heretics' Graves' discard after a Witch is
+ * defeated there (05172). By hand, from the cards' texts: which side the locations may turn to
+ * (the acts and agenda 2), act 2's turning of a location and its objective, the haunted
+ * abilities, the locations' other abilities and The Gallows' X shroud, the Heretics' flips,
+ * Malevolent Spirit's hunter and boosts at Spectral locations, both enemies' forced abilities,
+ * and every treachery.
  */
 export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -314,6 +336,12 @@ export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
     front: { code: codes.abandonedChapel, shroud: 2, cluesPerInvestigator: 2 },
     spectralSide: { code: cardCode('05168b'), shroud: 2 },
     victory: 1,
+    modifiers: (['willpower', 'intellect', 'combat', 'agility'] as const).map((skill) => ({
+      value: skill,
+      of: 'investigatorsHere',
+      by: -1,
+      while: { kind: 'phase', phase: 'mythos' },
+    })),
   }),
   ...hillLocation({
     name: 'The Gallows',
@@ -343,6 +371,7 @@ export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
     connectsTo: ['triangle', 'circle'],
     front: { code: codes.hereticsGravesOfWitches, shroud: 4, cluesPerInvestigator: 0 },
     spectralSide: { code: cardCode('05172b'), shroud: 4 },
+    abilities: [afterEnemyDefeatedHere({ trait: trait('Witch') }, discardEncounterTop(2))],
   }),
   ...hillLocation({
     name: 'Chapel Crypt',
@@ -350,6 +379,14 @@ export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
     connectsTo: ['plus', 'moon'],
     front: { code: codes.chapelCrypt, shroud: 6, cluesPerInvestigator: 0 },
     spectralSide: { code: cardCode('05173b'), shroud: 6 },
+    modifiers: [
+      {
+        value: 'shroud',
+        of: 'self',
+        by: -3,
+        while: thereAre(eachEnemy({ at: self(), ready: true }), { max: 0 }),
+      },
+    ],
   }),
   ...hillLocation({
     name: 'Chapel Crypt',

@@ -27,6 +27,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Exploring passes over Ancient locations until one matches the symbol of the location explored from (or a treachery turns up); that one goes on top of the explored location, which moves underneath with everything on it.
 - [ ] Coyoacán's action asks whether to take 1 damage or 1 horror, then explores.
+- [ ] Templo Mayor with the Serpents (04174) shuffles the encounter discard pile into the deck as it enters play, discards down to the first Serpent enemy and spawns it there.
+- [ ] Canals of Tenochtitlán gives the enemies there +2 evade and loses 3 shroud while one of them is exhausted; the other Canals shows 1 more shroud per resource on it and drops a resource as each round ends.
+- [ ] An investigator at Chapultepec Hill with the Hex reaction shows 2 less willpower.
 - [ ] Window to Another Time asks whether to shuffle an Ancient location in play back into the exploration deck (the Present-Day one under it comes back) or to place 1 doom on the agenda.
 
 **The reference card**
@@ -37,10 +40,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Acts and agendas**
 
-- [ ] Acts 1 and 2 advance by hand when their objective is met.
+- [ ] Act 1 advances as the first Tenochtitlán location is placed by exploring; its reverse side's willpower test (4) is played by hand. Act 2 advances once 6 revealed Tenochtitlán locations hold no clues.
 - [ ] Act 2 or agenda 2 advancing puts the Tenochtitlán locations in the victory display (agenda: only those without clues), covers each Present-Day location again, spawns Padma Amrita at the Templo Mayor and removes the other deck, leaving act 3 and agenda 3 in play.
 - [ ] Act 2 or agenda 2 advancing makes each investigator lose their clues.
-- [ ] Act 3 also advances by hand when the investigators in the Templo Mayor spend 2 clues per investigator.
+- [ ] Act 3 also advances when the investigators in the Templo Mayor (either version) spend 2 clues per investigator.
 - [ ] Defeating Padma Amrita advances act 3, which ends the game with Resolution 1; agenda 3 advancing ends it with Resolution 2.
 
 **Treacheries**

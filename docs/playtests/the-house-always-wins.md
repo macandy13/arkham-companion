@@ -35,7 +35,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Enemies and treacheries**
 
 - [ ] The Clover Club Pit Boss's forced ability is done by hand.
-- [ ] Each treachery waits on the "do this by hand" page.
+- [ ] Each treachery waits on the "do this by hand" page, but Arousing Suspicions: it places 1 doom on each Criminal enemy at your location, or takes 2 of your resources if none could take doom (an enemy in Handcuffs can't).
+- [ ] After a Mobster attacks you, you lose 1 resource.
+- [ ] As a Servant of the Lurker attacks you, the app tells you to discard the top 2 cards of your deck, before you take the damage and horror.
 
 **The end**
 

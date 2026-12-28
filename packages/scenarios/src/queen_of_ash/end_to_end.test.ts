@@ -92,8 +92,8 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
     table.takeWounds(daisy);
     expect(table.board.investigator(daisy)).toMatchObject({ clues: 2, horror: 1 });
 
-    // Round 2 – mythos: a Zealot spawns at Roland's tunnel (aloof, so it stays unengaged; its doom
-    // as it enters play is the players'), and Daisy passes the willpower test (4) of Ashen Rebirth.
+    // Round 2 – mythos: a Zealot spawns at Roland's tunnel (aloof, so it stays unengaged) and
+    // places 1 doom on itself, and Daisy passes the willpower test (4) of Ashen Rebirth.
     expect(table.nextPhase()).toEqual({ round: 1, phase: 'enemy' });
     expect(table.nextPhase()).toEqual({ round: 1, phase: 'upkeep' });
     expect(table.nextPhase()).toEqual({ round: 2, phase: 'mythos', step: 'drawEncounterCard' });
@@ -102,7 +102,7 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
     table.answerOnly('pass');
     expect(table.nextPhase()).toEqual({ round: 2, phase: 'investigation' });
     expect(table.board.agenda).toMatchObject({ name: 'A Gathering', doom: 2 });
-    expect(table.board.enemy(byName('Zealot'))).toMatchObject({ at: 'Sewer Tunnels' });
+    expect(table.board.enemy(byName('Zealot'))).toMatchObject({ at: 'Sewer Tunnels', doom: 1 });
     expect(table.board.enemy(byName('Zealot')).engagedWith).toBeUndefined();
 
     // Round 2 – investigation: the tunnels connect only through Sewer Culvert and the cistern, so
@@ -185,8 +185,17 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
       ['Underground Cistern', 'Underground Cistern', 'Underground Cistern'],
     );
 
-    // Round 4 – mythos: the agenda's doom reaches 4; Roland's Languor goes to his threat area and
-    // Daisy passes the willpower test (3) of Blasphemous Invocation.
+    // Round 4 – mythos: the agenda's doom reaches 4, which with the three Zealots' 3 doom makes 7
+    // of its 6, so A Gathering advances: all doom is removed, the set-aside Servant of Flame spawns at the cistern
+    // and engages Roland, and both pass the willpower test (4) of its back. On A Ritual, Roland's
+    // Languor goes to his threat area and Daisy passes the willpower test (3) of Blasphemous
+    // Invocation.
+    expect(table.nextPhase()).toEqual({ round: 4, phase: 'mythos', step: 'checkDoomThreshold' });
+    expect(table.board.agenda).toMatchObject({ name: 'A Gathering', doom: 4, doomCounted: 7 });
+    table.answerOnly('yes');
+    expect(table.board.enemy(byName('Servant of Flame')).engagedWith).toBe(roland);
+    table.resolveTest('pass');
+    table.resolveTest('pass');
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'mythos', step: 'drawEncounterCard' });
     table.resolveRevelation(byName('Languor'));
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'mythos', step: 'drawEncounterCard' });
@@ -194,7 +203,7 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
     expect(table.board.decisions).toMatchObject([{ test: { skill: 'willpower', difficulty: 3 } }]);
     table.answerOnly('pass');
     expect(table.nextPhase()).toEqual({ round: 4, phase: 'investigation' });
-    expect(table.board.agenda).toMatchObject({ name: 'A Gathering', doom: 4 });
+    expect(table.board.agenda).toMatchObject({ name: 'A Ritual', doom: 0 });
     expect(table.board.investigator(roland).threatArea).toEqual(['Languor']);
 
     // Round 4 – investigation: Daisy takes a clue at Overgrown Tunnels and walks through the
@@ -202,9 +211,9 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
     // As Roland's turn begins, Languor has him discard the top card of his deck: an event, so he
     // cannot play or commit events this round.
     // Entering the unrevealed Sluice Control costs 1 clue per investigator as a group: Roland's and Daisy's.
-    // Roland enters, again without an attack of opportunity from Elokoss, and opens the sluice valve:
-    // a combat test (5) he passes. Each enemy is defeated, Elokoss into the victory display, and the
-    // scenario ends in Resolution 3.
+    // Roland evades the Servant of Flame, enters, again without an attack of opportunity from
+    // Elokoss, and opens the sluice valve: a combat test (5) he passes. Each enemy is defeated, the
+    // Servant of Flame and Elokoss into the victory display, and the scenario ends in Resolution 3.
     table.startTurn(daisy);
     table.investigate(daisy);
     table.moveTo(daisy, byName('Sewer Culvert'));
@@ -218,6 +227,7 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
     expect(table.board.investigator(roland).thisRound).toEqual([
       { cannot: ['play', 'commit'], what: 'cards', cards: { types: ['event'] } },
     ]);
+    table.evade(roland, byName('Servant of Flame'));
     table.moveTo(roland, byName('Sluice Control'), {
       spend: [
         [roland, 1],
@@ -230,7 +240,10 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
     expect(table.board.ended).toBe(true);
     expect(table.board.resolution).toBe('R3');
     expect(table.board.enemies).toEqual([]);
-    expect(table.board.namesIn({ kind: 'victoryDisplay' })).toEqual(['Elokoss']);
+    expect(table.board.namesIn({ kind: 'victoryDisplay' })).toEqual([
+      'Servant of Flame',
+      'Elokoss',
+    ]);
 
     // What Resolution 3 writes to the campaign log: the ritual flooded, and each investigator who
     // did not resign – both – killed; the Collector reward is the players' to hand out. The

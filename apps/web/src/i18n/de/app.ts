@@ -155,6 +155,7 @@ export const appTexts = {
     explored: '{{investigator}} erkundet und findet {{card}}',
     surge: '{{card}} erhält Nachrücken',
     cardMarked: 'Merkt euch: {{card}} ist {{mark}}',
+    haunted: '{{investigator}} handelt jede Heimgesucht-Fähigkeit auf {{location}} ab',
     drawerChanged: '{{card}} gilt als von {{investigator}} gezogen',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
@@ -194,6 +195,11 @@ export const appTexts = {
       discard_other: '{{investigator}} wirft {{count}} Karten aus der Hand ab',
       discardAtRandom_one: '{{investigator}} wirft {{count}} zufällige Karte aus der Hand ab',
       discardAtRandom_other: '{{investigator}} wirft {{count}} zufällige Karten aus der Hand ab',
+      discardHandDownTo_one: '{{investigator}} wirft bis auf {{count}} Handkarte ab',
+      discardHandDownTo_other: '{{investigator}} wirft bis auf {{count}} Handkarten ab',
+      discardFromDeck_one: '{{investigator}} wirft die oberste Karte des eigenen Decks ab',
+      discardFromDeck_other:
+        '{{investigator}} wirft die obersten {{count}} Karten des eigenen Decks ab',
       discardAsset: '{{investigator}} wirft eine Vorteilskarte ab',
       play: '{{investigator}} spielt eine Karte',
       search: '{{investigator}} durchsucht das eigene Deck',
@@ -621,6 +627,12 @@ export const appTexts = {
       discard_other: 'Wähle {{count}} Karten aus deiner Hand und wirf sie ab',
       discardAtRandom_one: 'Wirf 1 zufällige Karte aus deiner Hand ab',
       discardAtRandom_other: 'Wirf {{count}} zufällige Karten aus deiner Hand ab',
+      discardHandDownTo_one:
+        'Wenn du mehr als 1 Karte auf der Hand hast, wähle Karten aus und wirf sie ab, bis du 1 hast',
+      discardHandDownTo_other:
+        'Wenn du mehr als {{count}} Karten auf der Hand hast, wähle Karten aus und wirf sie ab, bis du {{count}} hast',
+      discardFromDeck_one: 'Wirf die oberste Karte deines Decks ab',
+      discardFromDeck_other: 'Wirf die obersten {{count}} Karten deines Decks ab',
       discardAsset: 'Wähle 1 Vorteilskarte, die du kontrollierst, und wirf sie ab',
       search:
         'Durchsuche dein Deck nach einer Karte mit dem Merkmal {{traits}}, nimm sie auf die Hand und mische dein Deck',
@@ -695,6 +707,8 @@ export const appTexts = {
       damage: '{{investigator}} kann Gegnern keinen Schaden zufügen.',
     },
     decisionPending: 'Triff zuerst die offene Entscheidung.',
+    defeatWhileDecisionPending:
+      'Triff zuerst die offene Entscheidung: Das würde den Ermittler besiegen.',
     noPendingDecision: 'Es gibt keine offene Entscheidung.',
     notTheDecider: 'Das entscheidet jemand anderes, nicht {{answeredBy}}.',
     attackNotDue: '{{enemy}} greift {{investigator}} jetzt nicht an.',

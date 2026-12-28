@@ -71,6 +71,8 @@ export type Command = AskedByCard &
     | DrawCards
     | SearchDeck
     | DiscardFromHand
+    | DiscardFromDeck
+    | DiscardHandDownTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -133,6 +135,7 @@ export type Command = AskedByCard &
     | DefeatEnemy
     | ExhaustCard
     | MarkCard
+    | ResolveHauntedAbilities
     | RetreatEnemy
     | EvadeEnemy
     | SwapPlaces
@@ -159,6 +162,7 @@ export type Command = AskedByCard &
     | RestrictInvestigator
     | Modify
     | SpendActions
+    | BeginEnemyAttack
     | DealEnemyAttack
     | EnemyAttacks
     | Investigate
@@ -662,6 +666,27 @@ export interface DiscardFromHand {
 }
 
 /**
+ * "Discard the top N cards of your deck" (Harlan Earnstone's Parley cost): the investigator's own
+ * deck, which the game doesn't hold, so it is left to the players like `DrawCards`.
+ */
+export interface DiscardFromDeck {
+  type: 'DiscardFromDeck';
+  investigatorId: InvestigatorId;
+  amount: number;
+}
+
+/**
+ * "If you have 4 or more cards in your hand: Choose and discard cards from your hand until you have
+ * 3 cards in your hand" (Town Hall): the investigator keeps `keep` cards. The game doesn't know how
+ * many they hold, so the players check and discard, like `DiscardFromHand`.
+ */
+export interface DiscardHandDownTo {
+  type: 'DiscardHandDownTo';
+  investigatorId: InvestigatorId;
+  keep: number;
+}
+
+/**
  * "Choose and discard 1 asset you control" (Crypt Chill): the investigator discards one of their
  * own assets. The game holds no player cards, so it is left to the players like `DrawCards`.
  */
@@ -738,6 +763,8 @@ export type PlayerCardCommand = AskedByCard &
     | SearchDeck
     | PlayCard
     | DiscardFromHand
+    | DiscardFromDeck
+    | DiscardHandDownTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -757,6 +784,8 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
       return command.asAction !== undefined;
     case 'SearchDeck':
     case 'DiscardFromHand':
+    case 'DiscardFromDeck':
+    case 'DiscardHandDownTo':
     case 'DiscardAsset':
     case 'HealAsset':
     case 'DamageAsset':
@@ -1762,6 +1791,18 @@ export interface ExhaustCard {
 }
 
 /**
+ * The investigator resolves each haunted ability on the location ("Haunted – …"): after failing to
+ * investigate it, or as a card says ("resolve each haunted ability on your location", Shapes in the
+ * Mist). Nothing for a location that prints none or an investigator no longer active.
+ * Produces `HauntedResolved`, which opens the location's `haunted` window.
+ */
+export interface ResolveHauntedAbilities {
+  type: 'ResolveHauntedAbilities';
+  locationId: InstanceId;
+  investigatorId: InvestigatorId;
+}
+
+/**
  * "Remember that <card> is <mark>" until the end of the scenario: the card carries `mark` wherever
  * it goes (Threads of Fate's "Ichtaca's prey"), so a later card can find it (`CardFilter.marked`).
  * Produces `CardMarked`, none when the card has the mark already.
@@ -2206,6 +2247,19 @@ export interface SpendActions {
   investigatorId: InvestigatorId;
   amount: number;
   for: ActionPaidFor;
+}
+
+/**
+ * The enemy begins its attack on the investigator: its "when it attacks you" abilities resolve now,
+ * before the attack's damage and horror (`attacks` window). The attack question puts it ahead of
+ * `DealEnemyAttack` for an enemy with such an ability (`attackDecision`); a cancelled attack has
+ * none. Nothing for an enemy not on the table or an investigator no longer active.
+ * Produces `EnemyAttackBegan`.
+ */
+export interface BeginEnemyAttack {
+  type: 'BeginEnemyAttack';
+  enemyId: InstanceId;
+  investigatorId: InvestigatorId;
 }
 
 /**

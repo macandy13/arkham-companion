@@ -6,6 +6,7 @@ import { assertNever, listIfAny, recordIfAny, sum, unique } from '@arkham/util';
 import { isLocationInPlay, locationsNamed, neighbours, openConnections } from './board';
 import {
   cluesHeldForObjective,
+  conditionHolds,
   objectiveLocations,
   resolveEffect,
   passMarginMatters,
@@ -124,7 +125,7 @@ import {
 } from './scenario';
 import { NAMED_AMOUNTS, TOKEN_KINDS, type ScenarioTokenKind } from './state';
 import { clueSpendersAt, defaultCluePayments, requireInvestigator } from './investigators';
-import { drawerChoices } from './handle_encounter';
+import { drawerChoices, queuedPlacementOf } from './handle_encounter';
 import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
@@ -176,7 +177,7 @@ import type {
   SkillValues,
   TokenKind,
 } from './state';
-import { SKILL_TEST_OUTCOMES } from './state';
+import { SKILL_TEST_OUTCOMES, waitsForStepsByHand } from './state';
 import {
   encounterDeck,
   encounterDiscard,
@@ -648,10 +649,17 @@ export interface AdvanceTarget {
  * (`cluesOnAct`, an objective like Disrupting the Ritual's, `whenTokensOnSelf`), or the
  * investigators (at one location, if it names one) may spend them when the round ends
  * (`spendCluesAtRoundEnd`, The Barrier's `advanceBySpendingCluesAtRoundEnd`, which asks then):
- * `held` counts only theirs.
+ * `held` counts only theirs. A spend whose objective asks more of the table than the clues
+ * (`ActAdvanceRule`'s `onlyIf`, The Cave of Darkness: no clues left on the Black Cave) is
+ * `unmet` while that doesn't hold, so the app doesn't offer an advance the engine would refuse.
  */
 export type ActAdvance =
-  | { readonly kind: 'spendClues'; readonly held: number; readonly threshold: number }
+  | {
+      readonly kind: 'spendClues';
+      readonly held: number;
+      readonly threshold: number;
+      readonly unmet?: true;
+    }
   | { readonly kind: 'spendCluesAtRoundEnd'; readonly held: number; readonly threshold: number }
   | { readonly kind: 'cluesOnAct'; readonly threshold: number };
 
@@ -667,6 +675,13 @@ export type ActAdvance =
  */
 export interface DecisionView extends ChoiceView {
   kind: Decision['kind'];
+  /**
+   * Whether the decision waits for steps by hand (`waitsForStepsByHand`), so every by-hand step on
+   * the board is taken while it is open; otherwise only an investigator's payments are
+   * (`CommandSpec.paysWhilePending`), and a clue moved to or from a location waits. Left out
+   * otherwise.
+   */
+  takesStepsByHand?: true;
   /**
    * The printed name of the card the decision is about (`Decision.subject`), else of the encounter
    * card whose revelation asks it, the same card as `card`: a question a revelation asks ("which
@@ -2215,7 +2230,7 @@ function actView(
   number: DeckNumber | undefined,
 ): ActView {
   const stats = cardStats(ctx.cards, act.code);
-  const advance = actAdvance(ctx, state, stats);
+  const advance = actAdvance(ctx, state, stats, act.id);
   return {
     id: act.id,
     name: cardNameOf(ctx, act),
@@ -2231,6 +2246,7 @@ function actAdvance(
   ctx: EngineContext,
   state: GameState,
   stats: CardStats,
+  actId: InstanceId,
 ): ActAdvance | undefined {
   const { advance } = stats;
   if (advance === undefined) return undefined;
@@ -2246,12 +2262,16 @@ function actAdvance(
         ),
         threshold,
       };
-    case 'spendClues':
+    case 'spendClues': {
+      const { onlyIf } = advance;
+      const unmet = onlyIf !== undefined && !conditionHolds(ctx, state, onlyIf, { cardId: actId });
       return {
         kind: 'spendClues',
         held: cluesHeldForObjective(ctx, state, advance.location),
         threshold,
+        ...(unmet && { unmet }),
       };
+    }
     default:
       return assertNever(advance);
   }
@@ -2305,6 +2325,7 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
       : undefined;
   return {
     kind: decision.kind,
+    ...(waitsForStepsByHand(decision.kind) ? { takesStepsByHand: true as const } : {}),
     ...(about === undefined ? {} : { about }),
     ...(card === undefined ? {} : { card }),
     ...listIfAny('waiting', waiting),
@@ -2459,17 +2480,6 @@ function targetOf(state: GameState, action: HeldAction): InstanceId | undefined 
     default:
       return assertNever(action);
   }
-}
-
-/** The queued placement of the drawn card `id`, which names the investigator it was drawn for. */
-function queuedPlacementOf(
-  state: GameState,
-  id: InstanceId,
-): Extract<QueuedStep, { kind: 'placeDrawnCard' }> | undefined {
-  return state.meta.queue?.find(
-    (step): step is Extract<QueuedStep, { kind: 'placeDrawnCard' }> =>
-      step.kind === 'placeDrawnCard' && step.drawn.cardId === id,
-  );
 }
 
 function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCardView {

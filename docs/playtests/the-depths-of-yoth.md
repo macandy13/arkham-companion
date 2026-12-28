@@ -26,6 +26,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then act 1 flips back over; reset the level by hand from act 1b: investigators not at Steps of Yoth are left behind and defeated, enemies go to the pursuit area, doom leaves the locations, clues are lost, then a new start and exploration deck.
 - [ ] In a campaign, reaching depth 5 ends the game with Resolution 2.
 - [ ] Abandoned Site's shroud and Eater of the Depths' evade follow the depth.
+- [ ] Caverns of Yoth enters play with its clues plus one per depth level.
+- [ ] Lightless Shadow and Bathophobia test against 1 plus the depth level, 2 damage or 2 horror on a fail.
+- [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
 - [ ] Drawing Pit Warden or Eater of the Depths offers to set it aside, so you can place it by hand.
 - [ ] Agenda 7 ends the game with Resolution 1.
 

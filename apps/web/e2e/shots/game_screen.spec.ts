@@ -720,6 +720,19 @@ test('the decision dialog asking for the result of an investigation, a token dra
   await expect(decision.getByRole('status')).toBeVisible();
 });
 
+test('Roland Banks spending a resource from the investigation decision, his resource bubble opened on its page', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Investigating', investigationOpenExport('Investigating'));
+  const decision = page.getByRole('dialog', { name: 'Investigate Hallway' });
+
+  await decision.locator('[data-counters] [data-stat="resources"] dd > *').dblclick();
+  const bubble = decision.getByRole('complementary', { name: 'Roland Banks · Resources' });
+  await bubble.getByRole('button', { name: 'Spend a resource' }).click();
+
+  await expect(bubble.getByText('4', { exact: true })).toBeVisible();
+});
+
 test('the investigation decision lowered to reach the board, its title left in a strip along the bottom', async ({
   page,
 }) => {

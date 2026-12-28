@@ -3,7 +3,13 @@
 import { stepsChangeState } from '../handle';
 import { vengeanceInDisplay } from '../victory';
 import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util';
-import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
+import {
+  cardStats,
+  comparableName,
+  printsAbilityOn,
+  resolveAmount,
+  type EngineContext,
+} from '../cards';
 import type { Command, ResolveAtRandom, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
 import { cardsInPlay, doomGatheredOn, doomInPlay } from '../doom';
@@ -79,6 +85,7 @@ import {
   checkDoomThreshold,
   enemyAttacks,
   placeDoomOnAgenda,
+  resolveHauntedAbilities,
   retreatEnemy,
   self,
   whenDefeated,
@@ -293,7 +300,10 @@ function repetitionsOf(
  * attacked, hit or miss. Retaliate comes before elusive, so the enemy retreats after its retaliate
  * attack (`attacked`); its own retreat then finds it exhausted and does nothing, unless the players
  * cancelled the attack. A doomed enemy places 1 doom on the current agenda when it is defeated,
- * which can advance the agenda (Core Set (2026) Bystander).
+ * which can advance the agenda (Core Set (2026) Bystander). An investigator who fails to
+ * investigate a location printing a haunted ability resolves each of its haunted abilities once
+ * the test's results are applied (RR "Haunted"); the location is the test's subject, so a failed
+ * test of another kind there resolves none.
  */
 function keywordAbilities(ctx: EngineContext, state: GameState, card: CardInstance): Ability[] {
   const has = (name: KeywordName) => cardHasKeyword(ctx, state, card, name);
@@ -311,6 +321,9 @@ function keywordAbilities(ctx: EngineContext, state: GameState, card: CardInstan
         ]
       : []),
     ...(has('doomed') ? [whenDefeated(placeDoomOnAgenda(1), checkDoomThreshold())] : []),
+    ...(printsAbilityOn(cardStats(ctx.cards, card.code), 'haunted')
+      ? [afterTestEnds('investigate', 'fail', resolveHauntedAbilities(self()))]
+      : []),
   ];
 }
 
@@ -524,6 +537,15 @@ function quantities(
       });
     case 'actDecks':
       return [currentCardIds(state, 'act').length];
+    case 'drawnThisRound':
+      return namedIds(ctx, state, quantity.who, refs).map(
+        (id) =>
+          (state.meta.encounterDraws ?? []).filter(
+            ({ investigatorId, cardId }) =>
+              investigatorId === id &&
+              matchesCard(ctx, state, requireCard(state.cards, cardId), quantity.filter),
+          ).length,
+      );
     default:
       return assertNever(quantity);
   }
@@ -971,6 +993,16 @@ function measureOf(
       const to = card === undefined ? undefined : locationOfCard(state, card);
       return to === undefined ? Infinity : distance(ctx, state, from, to);
     }
+    case 'distanceTo': {
+      const target = resolveRefs(measure.card, refs);
+      const targetCard = typeof target === 'string' ? state.cards[target as InstanceId] : undefined;
+      const to = targetCard === undefined ? undefined : locationOfCard(state, targetCard);
+      const from =
+        card === undefined
+          ? findInvestigator(state, id as InvestigatorId)?.locationId
+          : locationOfCard(state, card);
+      return from === undefined || to === undefined ? Infinity : distance(ctx, state, from, to);
+    }
     case 'column': {
       const zone = card?.zone;
       const at =
@@ -1253,6 +1285,7 @@ function eachId(
             (there === undefined || (location !== undefined && there.includes(location))) &&
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
+            (each.revealed === undefined || card.faceUp === each.revealed) &&
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
             (each.investigators === undefined ||

@@ -1,5 +1,10 @@
 import {
   atLocation,
+  eachEnemy,
+  ifThereAre,
+  loseResources,
+  placeDoomOn,
+  yourLocation,
   atStage,
   cardCode,
   cardDbFrom,
@@ -133,6 +138,14 @@ const resolutions = HOUSE_ALWAYS_WINS_RESOLUTIONS;
 const build = setBuilders(sets.theHouseAlwaysWins);
 const cloverClub = ['Clover Club'];
 const criminalEnemy = { typeCode: 'enemy', trait: trait('Criminal') } as const;
+/** "Each [[Criminal]] enemy at your location" (Arousing Suspicions). */
+const criminalsAtYourLocation = eachEnemy({ at: yourLocation(), trait: trait('Criminal') });
+/** Those of them doom can be placed on: an enemy in Handcuffs can't take any. */
+const criminalsTakingDoom = eachEnemy({
+  at: yourLocation(),
+  trait: trait('Criminal'),
+  takesDoom: true,
+});
 
 /** A Back Hall Doorway, the unrevealed side of the three back rooms, which connect to the Darkened Hall. */
 const backHallDoorway = {
@@ -164,7 +177,9 @@ const backHallDoorway = {
  *   searched for and spawned in the bar;
  * - act 3's Parley on Dr. Morgan or Peter Clover and their control; its objective, as the game
  *   ends once every undefeated investigator has resigned (the resolutions read which one follows);
- * - the Pit Boss's forced ability, Peter Clover's and Dr. Morgan's texts, and every treachery.
+ * - the Pit Boss's forced ability, Peter Clover's and Dr. Morgan's texts, and every treachery but
+ *   Arousing Suspicions (its doom on each Criminal enemy at your location, else 2 resources lost,
+ *   also when Handcuffs keep the doom off).
  */
 const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
   {
@@ -365,11 +380,12 @@ const theHouseAlwaysWinsOwnCardDefs: readonly CardStats[] = [
     name: 'Arousing Suspicions',
     traits: [],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(placeDoomOn(criminalsAtYourLocation, 1)),
+      // "If no doom was placed by this effect": conditions are read as the card is revealed, before
+      // its doom, so no Criminal enemy there that can take doom means none was placed.
+      ifThereAre(criminalsTakingDoom, { max: 0 }, whenRevealed(loseResources(2))),
+    ],
   }),
 ];
 

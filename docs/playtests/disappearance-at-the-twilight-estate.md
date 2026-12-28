@@ -20,6 +20,7 @@ It is the first scenario imported by the recipe of `docs/tasks/README.md` ("Reci
 
 **Haunted and the reference card**
 
+- [ ] After a failed investigation of the Victorian Halls the investigator loses 1 action, and of the Master Bedroom 1 of their clues moves onto it; the Billiards Room asks: discard an asset (by hand) or take 1 damage; the Office asks the investigator to discard a card from hand. A passed one does nothing. The Trophy Room's and Balcony's haunted abilities are done by hand.
 - [ ] On a failed attack or evasion, the skull's "resolve each haunted ability on your location" is done by hand (reference card 05043).
 
 **Agenda, JUDGMENT • XX**
@@ -36,12 +37,12 @@ It is the first scenario imported by the recipe of `docs/tasks/README.md` ("Reci
 
 - [ ] When The Spectral Watcher is defeated, the app discards it: "Move to" brings it back from the encounter discard pile to its location, then Exhaust; it stays exhausted through this round's upkeep (exhaust it again after upkeep).
 - [ ] When a Wraith is defeated by damage (not by a Spell or Relic), "Move to" attaches it from the encounter discard pile to its location, with a reminder for its haunted spawn.
-- [ ] After a Shadow Hound attacks, resolve each haunted ability on the attacked investigator's location by hand.
+- [ ] After a Shadow Hound attacks, the app resolves the haunted abilities it runs on the attacked investigator's location (the game log says so).
 - [ ] Nether Mist asks whom it preys on (the investigator at the location with the most clues), and its location's "Haunted: Nether Mist attacks you" is done by hand.
 
 **Treacheries**
 
-- [ ] Each drawn Spectral treachery waits on the "do this by hand" page; Shapes in the Mist surges, Fate of All Fools is perilous. Chilling Cold's Crypt Chill and Obscuring Fog resolve on their own.
+- [ ] Shapes in the Mist resolves the haunted abilities the app runs on the drawer's location, then surges. Realm of Torment goes to the drawer's threat area, resolves the haunted abilities on their location as their turn begins and asks for a willpower (3) test as it ends: a pass discards it. Each other drawn Spectral treachery waits on the "do this by hand" page; Fate of All Fools is perilous. Chilling Cold's Crypt Chill and Obscuring Fog resolve on their own.
 
 **The end**
 

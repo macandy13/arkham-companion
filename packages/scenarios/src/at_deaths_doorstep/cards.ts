@@ -1,15 +1,35 @@
 import {
+  atEndOfPhase,
+  atEndOfRound,
   cardCode,
   cardDbFrom,
+  decisionId,
   defeatEachInvestigator,
+  eachEnemy,
+  eachInvestigator,
   encounterSetCode,
   fixed,
+  gainClues,
+  gainResources,
+  ifThereAre,
+  loseResources,
+  parleyAction,
+  placeDoomOn,
+  placeDoomOnSelf,
+  removeDoomFrom,
   resignAction,
   resolutionId,
+  self,
+  skillTest,
+  statOf,
+  trait,
+  you,
+  youMustEither,
   type CardDb,
   type CardStats,
   type LocationSymbol,
   whenAdvanced,
+  whenEntersPlay,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import {
@@ -89,6 +109,10 @@ const build = setBuilders(sets.atDeathsDoorstep);
 const lodge = setBuilders(sets.silverTwilightLodge);
 const silverTwilight = ['Humanoid', 'Cultist', 'Silver Twilight'];
 
+/** The Trophy Room's action: gain 2 resources, or spend 2 resources to gain 1 clue. */
+export const TROPHY_ROOM_DECISION = decisionId('atDeathsDoorstep.trophyRoom');
+const trophyRoomKey = 'scenario.atDeathsDoorstep.trophyRoom';
+
 /** A room of the manor before the spectral realm takes it: no clues printed unless `clues`. */
 const room = (
   code: string,
@@ -112,11 +136,11 @@ const room = (
  * At Death's Doorstep's own cards as printed, entered by hand from ArkhamDB; its Spectral rooms,
  * The Spectral Watcher and the spectral sets are the prologue's (`twilightEstateCardDefs`). The
  * rooms keep the Spectral rooms' symbols, so a swap leaves the map's connections as they were.
- * Only what a round needs is rules: printed values, keywords, the Entry Hall's resign action and
- * Over the Threshold's back, which ends the game. The rooms' other actions, the agendas' and
- * acts' other forced abilities and backs, Josef Meiger's
- * Parley and the Lodge's doom are played from the cards' details, and Mysteries of the Lodge is
- * done by hand: the recipe's first pass (`docs/tasks/README.md`).
+ * Rules are the printed values, keywords, the Entry Hall's resign action, Over the Threshold's
+ * back, which ends the game, the Trophy Room's and Billiards Room's actions, the Master Bedroom's
+ * doom at the end of the round and the Lodge Neophyte's and Keeper of Secrets' doom and Parleys.
+ * The other rooms' actions, the agendas' and acts' other forced abilities and backs and Josef
+ * Meiger's Parley are played from the cards' details, and Mysteries of the Lodge is done by hand.
  */
 export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.justice, name: 'JUSTICE • XI', stage: 1, doom: 8 }),
@@ -145,9 +169,51 @@ export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     actions: [resignAction()],
   },
   room(codes.victorianHalls, 'Victorian Halls', 4, 't', ['square', 'star', 'triangle', 'heart']),
-  room(codes.trophyRoom, 'Trophy Room', 2, 'triangle', ['t', 'diamond']),
-  room(codes.billiardsRoom, 'Billiards Room', 3, 'diamond', ['triangle']),
-  room(codes.masterBedroom, 'Master Bedroom', 3, 'heart', ['t', 'moon'], 1),
+  {
+    ...room(codes.trophyRoom, 'Trophy Room', 2, 'triangle', ['t', 'diamond']),
+    actions: [
+      {
+        effects: [
+          youMustEither(TROPHY_ROOM_DECISION, `${trophyRoomKey}.prompt`, [
+            { id: 'resources', label: `${trophyRoomKey}.resources`, effects: [gainResources(2)] },
+            {
+              id: 'clue',
+              label: `${trophyRoomKey}.clue`,
+              when: { kind: 'valueOf', value: statOf(you(), 'resource'), min: 2 },
+              effects: [loseResources(2), gainClues(1)],
+            },
+          ]),
+        ],
+        limit: { per: 'round' },
+      },
+    ],
+  },
+  {
+    ...room(codes.billiardsRoom, 'Billiards Room', 3, 'diamond', ['triangle']),
+    actions: [
+      { effects: [skillTest('agility', 3, { onPass: [gainClues(1)] })], limit: { per: 'round' } },
+    ],
+  },
+  {
+    ...room(codes.masterBedroom, 'Master Bedroom', 3, 'heart', ['t', 'moon'], 1),
+    abilities: [
+      ifThereAre(
+        eachInvestigator({ at: self() }),
+        { min: 1 },
+        atEndOfRound(
+          placeDoomOn(
+            {
+              ref: 'pick',
+              among: eachEnemy({ trait: trait('Silver Twilight') }),
+              best: { measure: { kind: 'distance', from: 'self' }, extreme: 'fewest' },
+              chooser: 'lead',
+            },
+            1,
+          ),
+        ),
+      ),
+    ],
+  },
   room(codes.balcony, 'Balcony', 1, 'moon', ['heart']),
   room(codes.office, 'Office', 4, 'star', ['t'], 1),
   build.enemy({
@@ -174,6 +240,12 @@ export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 3,
     keywords: [spawn('Any empty location'), { name: 'aloof' }],
+    abilities: [whenEntersPlay(placeDoomOnSelf(1))],
+    actions: [
+      parleyAction({
+        effects: [skillTest('willpower', 2, { onPass: [removeDoomFrom(self(), 'all')] })],
+      }),
+    ],
   }),
   lodge.enemy({
     code: codes.keeperOfSecrets,
@@ -185,6 +257,12 @@ export const deathsDoorstepOwnCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 1,
     keywords: [spawn('Any empty location'), { name: 'aloof' }, { name: 'retaliate' }],
+    abilities: [atEndOfPhase('mythos', placeDoomOnSelf(1))],
+    actions: [
+      parleyAction({
+        effects: [skillTest('intellect', 3, { onPass: [removeDoomFrom(self(), 'all')] })],
+      }),
+    ],
   }),
   lodge.treachery({
     code: '05097',

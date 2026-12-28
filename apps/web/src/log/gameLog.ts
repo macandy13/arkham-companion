@@ -424,6 +424,11 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         card: names.card(event.cardId),
         mark: t(`cardMarks.${event.mark}`),
       });
+    case 'HauntedResolved':
+      return t('log.haunted', {
+        investigator: names.investigator(event.investigatorId),
+        location: names.card(event.locationId),
+      });
     case 'DrawerChanged':
       return t('log.drawerChanged', {
         investigator: names.investigator(event.investigatorId),
@@ -577,6 +582,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'StepResumed':
     case 'ActionDropped':
     case 'WeaknessDrawn': // the `EncounterCardDrawn` that follows says who drew it
+    case 'EnemyAttackBegan': // the `EnemyAttacked` that follows names the attack
       return undefined;
     default:
       return assertNever(event);
@@ -657,6 +663,10 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
         investigator,
         count: command.amount,
       });
+    case 'DiscardHandDownTo':
+      return t('log.playerCards.discardHandDownTo', { investigator, count: command.keep });
+    case 'DiscardFromDeck':
+      return t('log.playerCards.discardFromDeck', { investigator, count: command.amount });
     case 'DiscardAsset':
       return t('log.playerCards.discardAsset', { investigator });
     case 'PlayCard':

@@ -107,6 +107,20 @@ export function stateAfter(
   return runFrom(ctx, state, commands).state;
 }
 
+/**
+ * `state` with each pending decision answered with its first option, until none is left: for a
+ * test whose result doesn't hang on those answers (who gets an asset when everyone stands alike).
+ */
+export function withDecisionsAnswered(ctx: EngineContext, state: GameState): GameState {
+  const asked = state.pending[0];
+  const option = asked?.options[0];
+  if (asked === undefined || option === undefined) return state;
+  return withDecisionsAnswered(
+    ctx,
+    stateAfter(ctx, state, { type: 'ResolveDecision', decisionId: asked.id, optionId: option.id }),
+  );
+}
+
 /** The structured rejection `command` causes in `state` (fails the test if it is accepted). */
 export function rejectionFrom(ctx: EngineContext, state: GameState, command: Command): Rejection {
   return rejectionOf(() => execute(ctx, state, command));

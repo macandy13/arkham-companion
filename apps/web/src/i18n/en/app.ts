@@ -155,6 +155,7 @@ export const appTexts = {
     explored: '{{investigator}} explores and finds {{card}}',
     surge: '{{card}} gains surge',
     cardMarked: 'Remember: {{card}} is {{mark}}',
+    haunted: '{{investigator}} resolves each haunted ability on {{location}}',
     drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
@@ -194,6 +195,10 @@ export const appTexts = {
       discard_other: '{{investigator}} discards {{count}} cards from their hand',
       discardAtRandom_one: '{{investigator}} discards {{count}} random card from their hand',
       discardAtRandom_other: '{{investigator}} discards {{count}} random cards from their hand',
+      discardHandDownTo_one: '{{investigator}} discards down to {{count}} card in their hand',
+      discardHandDownTo_other: '{{investigator}} discards down to {{count}} cards in their hand',
+      discardFromDeck_one: '{{investigator}} discards the top card of their deck',
+      discardFromDeck_other: '{{investigator}} discards the top {{count}} cards of their deck',
       discardAsset: '{{investigator}} discards an asset',
       play: '{{investigator}} plays a card',
       search: '{{investigator}} searches their deck',
@@ -620,6 +625,12 @@ export const appTexts = {
       discard_other: 'Choose and discard {{count}} cards from your hand',
       discardAtRandom_one: 'Discard 1 card at random from your hand',
       discardAtRandom_other: 'Discard {{count}} cards at random from your hand',
+      discardHandDownTo_one:
+        'If you have more than 1 card in your hand, choose and discard cards until you have 1',
+      discardHandDownTo_other:
+        'If you have more than {{count}} cards in your hand, choose and discard cards until you have {{count}}',
+      discardFromDeck_one: 'Discard the top card of your deck',
+      discardFromDeck_other: 'Discard the top {{count}} cards of your deck',
       discardAsset: 'Choose and discard 1 asset you control',
       search:
         'Search your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',
@@ -690,6 +701,8 @@ export const appTexts = {
       damage: '{{investigator}} cannot damage enemies.',
     },
     decisionPending: 'Answer the open decision first.',
+    defeatWhileDecisionPending:
+      'Answer the open decision first: this would defeat the investigator.',
     noPendingDecision: 'There is no open decision to answer.',
     notTheDecider: 'Someone else decides this, not {{answeredBy}}.',
     attackNotDue: '{{enemy}} does not attack {{investigator}} now.',

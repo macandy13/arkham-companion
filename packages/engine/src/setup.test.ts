@@ -466,6 +466,28 @@ describe('compileSetup', () => {
     expect(command.cards[0]?.tokens).toEqual({ doom: 3 });
   });
 
+  it('places no tokens with onlyOnTheMap on a card that waits set aside', () => {
+    const def = makeDefinition({
+      setup: [
+        { kind: 'setAside', codes: [cardCode('target')] },
+        {
+          kind: 'placeTokens',
+          target: cardCode('target'),
+          token: 'clue',
+          amount: 1,
+          onlyOnTheMap: true,
+        },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.cards[0]?.tokens).toBeUndefined();
+  });
+
   it('places tokens per investigator', () => {
     const def = makeDefinition({
       setup: [
