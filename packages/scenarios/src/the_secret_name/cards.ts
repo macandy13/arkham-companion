@@ -159,9 +159,10 @@ export const unknownPlace = (
  * symbols read from the card pictures. Only what a round needs is rules: printed values,
  * keywords, the agendas' doom, the acts' clue thresholds (where the objective names a room, only
  * the investigators there spend), Walter Gilman's Room's clue cost to enter while locked, the
- * Twilight Abyss's test after entering, and the ends: agenda 4 gives R1, act 3 R2. The agendas' extra health and backs, the acts' backs, the
- * rooms' abilities and Nahab's doom are played from the cards' details, and every treachery and
- * Strange Geometry are done by hand: the recipe's first pass (`docs/tasks/README.md`).
+ * Twilight Abyss's test after entering, and the ends: agenda 4 gives R1, act 3 R2. The agendas'
+ * extra health and backs, the acts' backs, the other rooms' abilities and Nahab's doom are played
+ * from the cards' details, and every treachery and Strange Geometry are done by hand: the
+ * recipe's first pass (`docs/tasks/README.md`).
  */
 export const secretNameOwnCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.theHermit, name: 'THE HERMIT • IX', stage: 1, doom: 4 }),

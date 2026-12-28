@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   boardView,
+  byName,
   campaign,
   cardDbWith,
   emptyState,
@@ -718,7 +719,8 @@ describe('Union and Disillusion Geists of the missing persons, spawned where tan
 
   /**
    * Round 1's investigation phase, the setup's missing persons done by hand, the set-aside `fate`
-   * card turned over to its Geist, which spawns at tank's location and engages tank.
+   * card turned over to its Geist, which spawns at the Miskatonic River, where both start, and
+   * engages tank.
    */
   function geistEngagesTank(fate: CardCode): PlayTable {
     const setup = scenario.compileSetup(ctx, {
@@ -731,8 +733,11 @@ describe('Union and Disillusion Geists of the missing persons, spawned where tan
     table.nextPhase();
     const enemy = instanceId(`${fate}#1`);
     table.play({ type: 'FlipCard', cardId: enemy });
-    const tanksLocation = table.state.investigators.find(({ id }) => id === tank)!.locationId!;
-    table.play({ type: 'SpawnEnemy', enemyId: enemy, at: tanksLocation });
+    table.play({
+      type: 'SpawnEnemy',
+      enemyId: enemy,
+      at: table.board.location(byName('Miskatonic River')).id,
+    });
     table.play(answer(`engage:${enemy}`, tank));
     return table;
   }

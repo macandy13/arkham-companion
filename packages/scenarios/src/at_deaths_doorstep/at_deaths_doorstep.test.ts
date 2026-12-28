@@ -282,14 +282,7 @@ describe("At Death's Doorstep room actions, tank in the room in round 1", () => 
 
   it('gives tank, down to 1 resource, 2 resources in the Trophy Room without asking', () => {
     const table = tankIn(trophyRoom);
-    const spendFour: Command = {
-      type: 'MoveTokens',
-      token: 'resource',
-      amount: 4,
-      from: { investigator: tank },
-      to: 'pool',
-    };
-    table.play(spendFour);
+    table.spendResources(tank, 4);
     table.useCardAction(tank, trophyRoom);
 
     expect(table.state.pending).toEqual([]);
