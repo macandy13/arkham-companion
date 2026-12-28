@@ -1424,3 +1424,112 @@ describe('The City of Archives Halls of Pnakotus, Roland in the Northern Corrido
     });
   });
 });
+
+describe('The City of Archives’ Custodian as agendas 1 and 2 advance, put in the Laboratory of the Great Race by act 1 (seed 1)', () => {
+  const custodian = instanceId(`${codes.theCustodian}#1`);
+  const laboratory = instanceId(`${codes.laboratoryOfTheGreatRace}#1`);
+  const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
+  const yithianOrrery = instanceId(`${codes.yithianOrrery}#1`);
+  const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+  /** `amount` clues from the pool on `location`. */
+  const cluesOn = (location: InstanceId, amount: number): Command => ({
+    type: 'MoveTokens',
+    token: 'clue',
+    amount,
+    from: 'pool',
+    to: { card: location },
+  });
+
+  it.each<{ agenda: string; reachIt: Command[] }>([
+    { agenda: 'agenda 1', reachIt: [] },
+    { agenda: 'agenda 2', reachIt: [advanceAgenda] },
+  ])(
+    'moves it to the Great Library, with 5 clues the location with the most, as $agenda advances',
+    ({ reachIt }) => {
+      const table = startedTable('resist');
+      table.play({ type: 'Advance', deck: 'act' });
+      for (const step of reachIt) table.play(step);
+      table.play(cluesOn(greatLibrary, 5));
+
+      table.play(advanceAgenda);
+
+      expect(table.state.cards[custodian]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: greatLibrary,
+      });
+    },
+  );
+
+  it('asks the lead investigator, Roland, between the Great Library and the Yithian Orrery with 5 clues each', () => {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play(cluesOn(greatLibrary, 5));
+    table.play(cluesOn(yithianOrrery, 5));
+
+    table.play(advanceAgenda);
+    const asked = table.state.pending.map(({ decider, options }) => ({
+      decider,
+      locations: options.map(({ id }) => id),
+    }));
+    table.play(answer(`pick:${table.state.agenda.current}`, yithianOrrery));
+
+    expect(asked).toEqual([
+      { decider: { kind: 'lead' }, locations: [yithianOrrery, greatLibrary] },
+    ]);
+    expect(table.state.cards[custodian]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: yithianOrrery,
+    });
+  });
+
+  it('leaves it in Roland’s play area once he controls it, and asks nobody between the two locations with 5 clues each', () => {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play({
+      type: 'MoveCard',
+      cardId: custodian,
+      to: { kind: 'playArea', investigatorId: roland },
+    });
+    table.play(cluesOn(greatLibrary, 5));
+    table.play(cluesOn(yithianOrrery, 5));
+
+    table.play(advanceAgenda);
+
+    expect(table.state.cards[custodian]?.zone).toEqual({
+      kind: 'playArea',
+      investigatorId: roland,
+    });
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('leaves it set aside under act 1, before it is in play', () => {
+    const table = startedTable('resist');
+
+    table.play(advanceAgenda);
+
+    expect(table.state.cards[custodian]?.zone).toEqual({ kind: 'setAside' });
+  });
+
+  it('leaves it in the Laboratory of the Great Race with no clue on any location', () => {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    for (const card of Object.values(table.state.cards)) {
+      const clues = card.tokens.clue ?? 0;
+      if (card.zone.kind === 'location' && clues > 0)
+        table.play({
+          type: 'MoveTokens',
+          token: 'clue',
+          amount: clues,
+          from: { card: card.id },
+          to: 'pool',
+        });
+    }
+
+    table.play(advanceAgenda);
+
+    expect(table.state.cards[custodian]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: laboratory,
+    });
+  });
+});

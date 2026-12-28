@@ -413,7 +413,8 @@ type EachInZoneRef = {
  * Doom of Eztli). With `beneathIt`, only those with a number of cards beneath them in range: "each
  * location in play with no encounter card underneath it" (Blood on the Altar's skull). With
  * `onCell`, only the location on that place of a map. With `controlled`, only those an investigator
- * controls, in a play area: "an investigator controls The Custodian".
+ * controls, in a play area ("an investigator controls The Custodian"), or with `false` only those
+ * no investigator controls ("if The Custodian is in play and not controlled by an investigator").
  */
 export type EachInPlayRef = {
   ref: 'eachInPlay';
@@ -423,7 +424,7 @@ export type EachInPlayRef = {
    * which names the card or nothing. A second copy in play is not named, as a filter by code would.
    */
   itself?: true;
-  controlled?: true;
+  controlled?: boolean;
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
   empty?: true;
