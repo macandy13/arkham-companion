@@ -53,6 +53,12 @@
   font-size: var(--font-size-note);
 }
 
+/* An upkeep resource left unticked as the players press Done: said once, in the stamp's red. */
+#board dialog[data-dialog='step'] p[data-part='warning'] {
+  margin: 0;
+  color: var(--color-danger);
+}
+
 /*
  * The countdown while pages that only tell what the game did close by themselves (MO.6,
  * `Settings.pagesClose`): a brass line along the page's foot that drains over the time set, a

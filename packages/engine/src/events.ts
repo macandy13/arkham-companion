@@ -146,6 +146,8 @@ export interface ScenarioStarted {
   campaign?: CampaignLog;
   /** Sets `GameMeta.readsReverseSides`. */
   readsReverseSides?: true;
+  /** Sets `GameMeta.confirmsUpkeepDraws`. */
+  confirmsUpkeepDraws?: true;
   /** Sets `GameMeta.asksDrawnEnemies`. */
   asksDrawnEnemies?: true;
 }

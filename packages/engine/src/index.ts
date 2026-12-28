@@ -176,7 +176,7 @@ export {
 export { doomInPlay, doomTowards, isInPlay } from './doom';
 export { exhausts } from './exhaustion';
 export { checkInvariants } from './invariants';
-export { PHASE_OF_STEP, PHASE_STEP_TITLES } from './phases';
+export { isUpkeepDraw, PHASE_OF_STEP, PHASE_STEP_TITLES } from './phases';
 export { BASE_ACTIONS_PER_TURN } from './turns';
 export { formatBoard } from './format_board';
 export { victoryPoints } from './victory';

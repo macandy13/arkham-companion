@@ -111,14 +111,18 @@ const currentPhase = (page: Page) =>
 
 // Journey, continued: play The Gathering on through two full rounds from Roland Banks' first turn,
 // and reload the page once round 2's mythos phase has drawn, the riskiest moment to lose the tab:
-// the game comes back exactly as it was. What the game does by itself, the upkeep's resource and
-// the mythos phase's doom, shows in a notice that stays until OK.
+// the game comes back exactly as it was. What the game does by itself, the mythos phase's doom,
+// shows in a notice that stays until OK; the upkeep's resource is ticked at the table.
 test(
   'play two rounds and reload in the middle of the mythos phase',
   { tag: '@flow' },
   async ({ page }) => {
     await test.step('Resume the game on Roland Banks’ first turn, the house open', async () => {
-      await resumeImportedGame(page, 'Two rounds', houseOpenedExport('Two rounds'));
+      await resumeImportedGame(
+        page,
+        'Two rounds',
+        houseOpenedExport('Two rounds', { confirmsUpkeepDraws: true }),
+      );
       await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Investigation');
     });
@@ -131,30 +135,41 @@ test(
       }
     });
 
-    await test.step('The upkeep tells it gave Roland Banks 1 resource and asks him to draw 1 card', async () => {
+    await test.step('The upkeep lists Roland Banks’ readying, draw, resource and hand size, and gives the resource he ticked once Done', async () => {
       const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
-      await expect(
-        upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
-      ).toBeChecked();
-      await expect(upkeep).toContainText('Not right? Undo, or adjust it by hand.');
-      await expect(upkeep).toContainText('Draw 1 card');
+      const resources = page
+        .getByRole('region', { name: 'Roland Banks' })
+        .locator('[data-stat="resources"] data');
+      await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText(
+        [
+          'Ready your exhausted cards',
+          'Draw 1 card',
+          'Gain 1 resource',
+          'Discard down to your hand size of 8 cards',
+        ],
+      );
+      await upkeep.getByRole('checkbox', { name: 'Gain 1 resource' }).check();
+      await expect(resources).toHaveText('5');
       await upkeep.getByRole('button', { name: 'Done' }).click();
       await expect(upkeep).toBeHidden();
+      await expect(resources).toHaveText('6');
     });
 
-    await test.step('Start round 2: its mythos phase draws Dissonant Voices for Roland Banks, who resolves it', async () => {
+    await test.step('Start round 2: its doom is told on its own page before Dissonant Voices, drawn for Roland Banks, who resolves it', async () => {
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(page.getByRole('heading', { name: 'Round 2' })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Mythos');
-      await page
-        .getByRole('dialog', { name: 'Revelation of Dissonant Voices' })
-        .getByRole('button', { name: 'Resolve' })
-        .click();
-      const changes = page.getByRole('dialog', { name: 'What the game did' });
+      const doom = page.getByRole('dialog', { name: 'What the game did' });
       await expect(
-        changes.getByRole('checkbox', { name: /1 doom on What's Going On\?! \(mythos phase\)/ }),
+        doom.getByRole('checkbox', { name: /1 doom on What's Going On\?! \(mythos phase\)/ }),
       ).toBeChecked();
-      await changes.getByRole('button', { name: 'Done' }).click();
+      const revelation = page.getByRole('dialog', { name: 'Revelation of Dissonant Voices' });
+      await expect(revelation).toHaveCount(0);
+      await doom.getByRole('button', { name: 'Done' }).click();
+      await expect(revelation.getByRole('group', { name: 'Done by the app' })).toHaveCount(0);
+      await revelation.getByRole('button', { name: 'Resolve' }).click();
+      await expect(revelation).toBeHidden();
+      await expect(page.getByRole('dialog', { name: 'What the game did' })).toHaveCount(0);
       await expect(
         page
           .getByRole('region', { name: 'Roland Banks' })
@@ -181,11 +196,16 @@ test(
       }
     });
 
-    await test.step('Round 3 begins once the upkeep is done at the table', async () => {
-      await page
-        .getByRole('dialog', { name: 'Upkeep phase' })
-        .getByRole('button', { name: 'Done' })
-        .click();
+    await test.step('Round 3 begins once the upkeep is done, after a warning that Roland Banks’ resource is not ticked', async () => {
+      const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
+      await upkeep.getByRole('button', { name: 'Done' }).click();
+      await expect(upkeep.getByRole('alert')).toHaveText(
+        'Roland Banks gains no resource this round. Tick it, or press Done again to go on without it.',
+      );
+      await upkeep.getByRole('checkbox', { name: 'Gain 1 resource' }).check();
+      await expect(upkeep.getByRole('alert')).toHaveCount(0);
+      await upkeep.getByRole('button', { name: 'Done' }).click();
+      await expect(upkeep).toBeHidden();
       await page.getByRole('button', { name: 'Next' }).click();
       await expect(page.getByRole('heading', { name: 'Round 3' })).toBeVisible();
     });

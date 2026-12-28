@@ -5,10 +5,11 @@ import './task_rows.css';
 
 /**
  * What a job at the table is about, which picks its icon (task_rows.css): readying cards, drawing,
- * discarding from the hand (the hand size check too), searching the deck, playing a card, an asset
+ * gaining a resource, discarding from the hand (the hand size check too), searching the deck, playing a card, an asset
  * in play, reading the campaign guide, or another card effect.
  */
-type TaskKind = 'ready' | 'draw' | 'discard' | 'search' | 'play' | 'asset' | 'codex' | 'effect';
+type TaskKind =
+  'ready' | 'draw' | 'resource' | 'discard' | 'search' | 'play' | 'asset' | 'codex' | 'effect';
 
 /** One job the players do at the table: what kind it is, what to do and a quieter note under it. */
 export interface TableTask {
@@ -19,6 +20,11 @@ export interface TableTask {
   readonly from?: string;
   /** Whether the app already did it: its box comes ticked, and the players can't untick it. */
   readonly done?: true;
+  /**
+   * For a box the app acts on (the upkeep's resource, given as the page closes): whether it is
+   * ticked, and what ticking or unticking it does. Without it the box is only the players' list.
+   */
+  readonly tick?: { readonly ticked: boolean; readonly onTick: (ticked: boolean) => void };
 }
 
 /**
@@ -39,8 +45,9 @@ type TaskRowsProps = { readonly tasks: readonly TableTask[] } & (
  * ruled lines like a printed checklist, each with a box to tick off at its start and its icon at its
  * end, under the
  * investigator's round portrait and name when the dialog names them nowhere else. The boxes are
- * only the players' own list: the game can't check the table, so ticking them answers nothing. A
- * job the app already did comes ticked for good (`TableTask.done`).
+ * only the players' own list: the game can't check the table, so ticking them answers nothing, unless the
+ * page acts on one (`TableTask.tick`). A job the app already did comes ticked for good
+ * (`TableTask.done`).
  */
 export function TaskRows(props: TaskRowsProps) {
   const { tasks } = props;
@@ -54,10 +61,17 @@ export function TaskRows(props: TaskRowsProps) {
         </legend>
       )}
       {'legend' in props && <legend>{props.legend}</legend>}
-      {tasks.map(({ kind, text, from, done }, index) => (
+      {tasks.map(({ kind, text, from, done, tick }, index) => (
         // One step can ask for the same job twice, so the position keeps the keys apart.
         <label key={index} data-task={kind} {...(done && { 'data-done': true })}>
-          <input type="checkbox" {...(done && { defaultChecked: true, disabled: true })} />
+          <input
+            type="checkbox"
+            {...(done && { defaultChecked: true, disabled: true })}
+            {...(tick && {
+              checked: tick.ticked,
+              onChange: (event) => tick.onTick(event.target.checked),
+            })}
+          />
           <span data-part="key" aria-hidden="true" />
           <span>
             {text}

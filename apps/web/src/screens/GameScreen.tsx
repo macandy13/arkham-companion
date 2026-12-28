@@ -7,8 +7,11 @@ import type { StoreApi } from 'zustand/vanilla';
 import { assertNever, keyOf } from '@arkham/util';
 import {
   attachedTo,
+  gainResources,
+  isUpkeepDraw,
   move,
   type DecisionId,
+  type Reliance,
   type EncounterCardView,
   gameId as toGameId,
   type InstanceId,
@@ -55,7 +58,7 @@ import { swipeAction } from './detailSwipe';
 import './game.css';
 import { PlayProvider } from './PlayContext';
 import { DoneByAppContext } from './ReverseSidePage';
-import { changesAsking } from '../log/gameLog';
+import { askingOf, changesAsking } from '../log/gameLog';
 
 /**
  * Route `/game/:id`: loads the game named in the URL (so deep links and reloads work)
@@ -111,6 +114,12 @@ export function GameScreen({
   // A decision that puts a card in a map cell starts on the map; raising its dialog keeps it up.
   const [raisedFor, setRaisedFor] = useState<DecisionId>();
   const [hosted, setHosted] = useState(false);
+  /**
+   * The asking of a question whose page of what came before it (`before`) the players have read,
+   * by its decision id and where the log requested it: a revelation's id comes back when its card
+   * is drawn again, which asks anew.
+   */
+  const [readBefore, setReadBefore] = useState<string>();
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
@@ -164,10 +173,21 @@ export function GameScreen({
   }
   const { board } = open;
   const [decision] = board.decisions;
-  const doneByApp =
-    decision?.kind === 'reverseSide' && pending !== undefined && open.log
-      ? (changesAsking(t, open.log.ctx, open.log.state, open.log.entries, pending)?.lines ?? [])
-      : [];
+  const changesBefore = (reliance: Reliance) =>
+    pending !== undefined && open.log
+      ? changesAsking(t, open.log.ctx, open.log.state, open.log.entries, pending, reliance)
+      : undefined;
+  const doneByApp = decision?.kind === 'reverseSide' ? (changesBefore('display')?.lines ?? []) : [];
+  // What the step did before a drawn card's question (the mythos phase's doom) is a page of its
+  // own ahead of the question, so the players read it before the card rather than after its
+  // question, and the question's dialog tells only the card.
+  const asking =
+    pending !== undefined && open.log ? askingOf(open.log.entries, pending) : undefined;
+  const before =
+    decision !== undefined && board.resolving !== undefined && readBefore !== asking
+      ? changesBefore(open.reliance)
+      : undefined;
+  const readsBefore = before !== undefined && before.lines.length > 0;
   const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
   const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;
   const attaching = open.picking?.kind === 'attach' ? open.picking.card : undefined;
@@ -219,6 +239,11 @@ export function GameScreen({
     dragged && dragged.entries === (open.log?.entries.length ?? 0) ? dragged.move : undefined;
   const drawn = noticeOf(open, 'drawnCards');
   const skipped = noticeOf(open, 'skippedEffects');
+  // The upkeep draw's question is the upkeep page itself, built from the investigators rather than
+  // the step's notices, so it asks again after an Undo back to it: its Done says they drew and
+  // gives the resources the players ticked.
+  const [drawnAnswer] = decision !== undefined && isUpkeepDraw(decision) ? decision.options : [];
+  const upkeepDraw = drawnAnswer !== undefined;
   const focusId = detailTarget?.row === 'map' ? detailTarget.location : undefined;
   // A location that left play, or a location to pick on the map, brings the whole map back.
   const focused =
@@ -409,7 +434,7 @@ export function GameScreen({
                       onClose={focused ? undefined : detail.close}
                     />
                   )}
-                  {decision && !hosted && (
+                  {decision && !hosted && !upkeepDraw && !readsBefore && (
                     <DecisionDialog
                       key={pending}
                       board={board}
@@ -439,10 +464,21 @@ export function GameScreen({
                     busy={open.busy}
                     // The questions come first, but in the setup: the opening hands come before the
                     // scenario's own setup (Rules Reference, Setup), which may discard from them.
-                    held={decision !== undefined && board.phase !== 'setup'}
-                    toldElsewhere={decision?.kind === 'reverseSide'}
+                    held={decision !== undefined && board.phase !== 'setup' && !upkeepDraw}
+                    toldElsewhere={
+                      decision?.kind === 'reverseSide' ||
+                      (board.resolving !== undefined && readBefore === asking)
+                    }
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
+                    {...(readsBefore && { before, onReadBefore: () => setReadBefore(asking) })}
+                    {...(drawnAnswer !== undefined && {
+                      onAnswer: (gaining) =>
+                        void store.getState().actions.answerAfter(
+                          gaining.map((investigator) => gainResources(1, investigator)),
+                          drawnAnswer,
+                        ),
+                    })}
                     onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}
                     onDismissTasks={() => store.getState().dismissNotice('skippedEffects')}
                   />

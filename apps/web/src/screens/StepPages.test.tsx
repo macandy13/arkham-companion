@@ -20,6 +20,7 @@ import type { SkippedEffect } from '../state/gameSession';
 import type { DrawnCard } from '../encounter/drawnCards';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { StepPages } from './StepPages';
+import type { AutomaticChanges } from '../log/gameLog';
 
 const study = instanceId('study');
 const roland = investigatorId('roland');
@@ -44,6 +45,9 @@ const pagesFor = (
     held = false,
     picking = false,
     closesAfter = undefined as number | undefined,
+    onAnswer = undefined as (() => void) | undefined,
+    before = undefined as AutomaticChanges | undefined,
+    onReadBefore = undefined as (() => void) | undefined,
   } = {},
 ) => (
   <PlayingOn table={table}>
@@ -68,6 +72,9 @@ const pagesFor = (
       toldElsewhere={toldElsewhere}
       picking={picking}
       closesAfter={closesAfter}
+      {...(onAnswer && { onAnswer })}
+      {...(before && { before })}
+      {...(onReadBefore && { onReadBefore })}
     />
   </PlayingOn>
 );
@@ -165,6 +172,24 @@ describe('StepPages', () => {
       rerender(pagesFor(table, { held: true }));
 
       expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('tells what came before an open question on a page of its own, Done saying it was read', () => {
+      const table = beforeUpkeep();
+      const onReadBefore = vi.fn();
+      const doomBeforeTheDraw: AutomaticChanges = {
+        step: 'mythos phase',
+        lines: [
+          { event: 'TokensChanged', text: '1 doom on What Lurks Below', cause: 'mythos phase' },
+        ],
+      };
+      render(pagesFor(table, { held: true, before: doomBeforeTheDraw, onReadBefore }));
+
+      const page = screen.getByRole('dialog', { name: 'What the game did' });
+      expect(doneRows()).toEqual(['1 doom on What Lurks Below (mythos phase)']);
+      fireEvent.click(within(page).getByRole('button', { name: 'Done' }));
+
+      expect(onReadBefore).toHaveBeenCalledOnce();
     });
 
     it('tells the step once its question is answered by a step that tells nothing', () => {
@@ -389,6 +414,88 @@ describe('StepPages', () => {
     });
   });
 
+  describe('at a table whose players say they drew in the upkeep', () => {
+    /** Roland Banks in the enemy phase, at a table that says it drew before the upkeep's resource. */
+    const rolandBeforeTheUpkeep = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withUpkeepDrawsConfirmed()
+          .withTurnOf(roland),
+      );
+      table.endTurn(byName('Roland Banks'));
+      table.nextPhase();
+      return table;
+    };
+    /** Roland Banks' draw, the job the upkeep leaves him. */
+    const rolandsDraw: SkippedEffect[] = [
+      { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
+    ];
+
+    it('lists his readying, draw, resource and discard to hand size, and gives the resource he ticked with Done', () => {
+      const table = rolandBeforeTheUpkeep();
+      const onAnswer = vi.fn();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { skipped: rolandsDraw, onAnswer }));
+      const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
+      const rows = within(upkeep)
+        .getAllByRole('checkbox')
+        .map((row) => row.closest('label')?.textContent);
+
+      fireEvent.click(within(upkeep).getByRole('checkbox', { name: 'Gain 1 resource' }));
+      fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
+
+      expect(rows).toEqual([
+        'Ready your exhausted cards',
+        'Draw 1 card',
+        'Gain 1 resource',
+        'Discard down to your hand size of 8 cards',
+      ]);
+      expect(onAnswer).toHaveBeenCalledExactlyOnceWith([roland]);
+    });
+
+    it('still lists his four upkeep jobs when no notice is left, as after an Undo back to the question', () => {
+      const table = rolandBeforeTheUpkeep();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { skipped: [], onAnswer: () => {} }));
+
+      expect(
+        within(screen.getByRole('dialog', { name: 'Upkeep phase' }))
+          .getAllByRole('checkbox')
+          .map((row) => row.closest('label')?.textContent),
+      ).toEqual([
+        'Ready your exhausted cards',
+        'Draw 1 card',
+        'Gain 1 resource',
+        'Discard down to your hand size of 8 cards',
+      ]);
+    });
+
+    it("warns once on Done with Roland's resource unticked, and goes on without it with the second", () => {
+      const table = rolandBeforeTheUpkeep();
+      const onAnswer = vi.fn();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(pagesFor(table, { skipped: rolandsDraw, onAnswer }));
+      const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
+
+      fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
+      const warning = within(upkeep).getByRole('alert').textContent;
+      const answeredAtFirst = onAnswer.mock.calls.length;
+      fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
+
+      expect(warning).toBe(
+        'Roland Banks gains no resource this round. Tick it, or press Done again to go on without it.',
+      );
+      expect(answeredAtFirst).toBe(0);
+      expect(onAnswer).toHaveBeenCalledExactlyOnceWith([]);
+    });
+  });
+
   describe('with a card drawn and a job at the table in the same step', () => {
     /** The upkeep's step drew Crypt Chill for Roland Banks and leaves him his upkeep draw. */
     const crypt = instanceId('crypt_chill');
@@ -431,7 +538,7 @@ describe('StepPages', () => {
       expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
     });
 
-    it('tells what the upkeep did and the jobs it leaves on one page, under the round', () => {
+    it('tells the jobs the upkeep leaves, then the resources the app gave after the draw, under the round', () => {
       const table = upkeepWithCryptChill();
       const { rerender } = render(pagesFor(table));
 
@@ -440,8 +547,22 @@ describe('StepPages', () => {
 
       const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
       expect(upkeep.querySelector('hgroup > p')?.textContent).toBe('Round 1');
-      expect(doneRows()).toEqual(['Roland Banks gains 1 resource (upkeep phase)']);
-      expect(within(upkeep).getByRole('group', { name: 'Roland Banks' })).toBeTruthy();
+      expect(
+        within(upkeep)
+          .getAllByRole('group')
+          .map(
+            (group) =>
+              group.querySelector('legend')?.textContent ?? group.getAttribute('aria-label'),
+          ),
+      ).toEqual(['Roland Banks', 'After the draw']);
+      expect(
+        within(within(upkeep).getByRole('group', { name: 'After the draw' })).getByRole(
+          'checkbox',
+          {
+            name: /Roland Banks gains 1 resource \(upkeep phase\)/,
+          },
+        ),
+      ).toHaveProperty('checked', true);
       expect(screen.queryByRole('list', { name: /^Page/ })).toBeNull();
     });
 
