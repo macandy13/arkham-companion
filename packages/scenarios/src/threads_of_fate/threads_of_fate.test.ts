@@ -6,6 +6,7 @@ import {
   trait,
   cardsInZones,
   cardStats,
+  decisionId,
   effectiveValue,
   emptyState,
   execute,
@@ -38,6 +39,7 @@ import {
   rejectionFrom,
   runFrom,
   stateAfter,
+  withDecisionsAnswered as decisionsAnswered,
   tokensOf,
 } from '@arkham/engine/test/utils';
 import {
@@ -749,12 +751,7 @@ function advanceActs(game: GameState, times: number, number?: 2 | 3): GameState 
 
 /** `game` with each pending decision answered with its first option, until none is left. */
 function withDecisionsAnswered(game: GameState): GameState {
-  const asked = game.pending[0];
-  const option = asked?.options[0];
-  if (asked === undefined || option === undefined) return game;
-  return withDecisionsAnswered(
-    stateAfter(ctx, game, { type: 'ResolveDecision', decisionId: asked.id, optionId: option.id }),
-  );
+  return decisionsAnswered(ctx, game);
 }
 
 describe('Threads of Fate act 2 reverse sides', () => {
@@ -1015,7 +1012,9 @@ describe("Threads of Fate: Ichtaca's prey and destinations", () => {
   it('completes Ichtaca’s act deck once Maria, the only prey, is defeated, letting the game go on', () => {
     const advanced = strangeRelicsAdvanced();
 
-    const defeated = execute(ctx, advanced, { type: 'DefeatEnemy', enemyId: maria }).state;
+    const defeated = withDecisionsAnswered(
+      execute(ctx, advanced, { type: 'DefeatEnemy', enemyId: maria }).state,
+    );
 
     expect(codesIn(defeated, { kind: 'actDeck', number: 3 })).toEqual([]);
     expect(defeated.meta.ended).toBeUndefined();
@@ -1053,6 +1052,111 @@ describe("Threads of Fate: Ichtaca's prey and destinations", () => {
       expect(marked).toEqual(destinations);
     },
   );
+});
+
+describe("Threads of Fate: Ichtaca joining on the backs of Ichtaca's act 3s", () => {
+  const ichtaca = instanceId(`${codes.ichtaca}#1`);
+  const northside = instanceId(`${arkham.northside}#1`);
+  type IchtacaJoins = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    place: string;
+    /** Where Daisy moves before the act 3 advances; she starts in Rivertown and stays there without one. */
+    daisyMovesTo?: CardCode;
+  };
+
+  it.each<IchtacaJoins>([
+    {
+      act: 'The Cave of Darkness (tunnels)',
+      code: codes.theCaveOfDarknessTunnels,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.letHerGo' },
+      place: 'the Town Hall',
+      daisyMovesTo: codes.townHall,
+    },
+    {
+      act: 'Strange Relics (destinations)',
+      code: codes.strangeRelicsDestinations,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+      place: 'Rivertown',
+    },
+    {
+      act: 'The Cave of Darkness (prey)',
+      code: codes.theCaveOfDarknessPrey,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.letHerGo' },
+      place: 'the Black Cave',
+      daisyMovesTo: codes.blackCave,
+    },
+  ])(
+    'hands Ichtaca to Daisy, nearest to $place, without asking Roland, the lead, in Northside, as the act 3 after $act advances',
+    ({ code, choices, daisyMovesTo }) => {
+      const actThree = advanceActs(startedWithActs([code], choices), 2, 3);
+      const rolandAway = stateAfter(ctx, actThree, {
+        type: 'MoveInvestigator',
+        investigatorId: roland,
+        to: northside,
+        ignoreConnections: true,
+      });
+      const placed =
+        daisyMovesTo === undefined
+          ? rolandAway
+          : stateAfter(ctx, rolandAway, {
+              type: 'MoveInvestigator',
+              investigatorId: daisy,
+              to: instanceId(`${daisyMovesTo}#1`),
+              ignoreConnections: true,
+            });
+
+      const advanced = stateAfter(ctx, placed, { type: 'Advance', deck: 'act', number: 3 });
+
+      expect(advanced.pending).toEqual([]);
+      expect(advanced.cards[ichtaca]?.zone).toEqual({ kind: 'playArea', investigatorId: daisy });
+    },
+  );
+
+  it('asks Roland, the lead, standing with Daisy in Rivertown, who gets Ichtaca before Resolution 1, when her deck is the last one completed', () => {
+    const destinationsGame = startedWithActs([codes.strangeRelicsDestinations], {
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+    });
+    const lastDeckLeft = advanceActs(advanceActs(advanceActs(destinationsGame, 3), 3, 2), 2, 3);
+
+    const asked = stateAfter(ctx, lastDeckLeft, { type: 'Advance', deck: 'act', number: 3 });
+    const ended = withDecisionsAnswered(asked);
+
+    expect(asked.meta.ended).toBeUndefined();
+    expect(asked.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ id: roland }, { id: daisy }] },
+    ]);
+    expect(ended.cards[ichtaca]?.zone).toEqual({ kind: 'playArea', investigatorId: roland });
+    expect(ended.meta).toMatchObject({ ended: true, resolution: 'R1' });
+  });
+
+  it('has Roland, the lead, hand Ichtaca to Daisy once Maria DeSilva, the prey, is defeated, at no location any more', () => {
+    const maria = instanceId(`${codes.conspiratorMariaDeSilva}#1`);
+    const actThree = advanceActs(
+      startedWithActs([codes.strangeRelicsConspirator], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      2,
+      3,
+    );
+
+    const defeated = stateAfter(ctx, actThree, { type: 'DefeatEnemy', enemyId: maria });
+
+    const handed = stateAfter(ctx, defeated, {
+      type: 'ResolveDecision',
+      decisionId: decisionId(`pick:${codes.theBrotherhoodIsRevealed}#1`),
+      optionId: daisy,
+    });
+
+    expect(defeated.pending).toMatchObject([
+      {
+        decider: { kind: 'lead' },
+        options: [{ id: roland }, { id: daisy }],
+      },
+    ]);
+    expect(handed.cards[ichtaca]?.zone).toEqual({ kind: 'playArea', investigatorId: daisy });
+  });
 });
 
 describe("Threads of Fate: Strange Occurrences, clearing Ichtaca's destinations", () => {

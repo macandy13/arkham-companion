@@ -256,6 +256,7 @@ export {
   placeCluesOnSelf,
   placeCluesOnSelfUpTo,
   nearestEnemy,
+  investigatorNearestTo,
   farthestEnemy,
   enemyFarthestFromAllInvestigators,
   locationFarthestFromAllInvestigators,

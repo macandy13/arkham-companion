@@ -486,6 +486,10 @@ interface Selector<Among> {
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
  *   names other than the card with the ability, infinite with none or no path: "Nearest to
  *   another [[Cultist]] enemy".
+ * - `distanceTo`: the connections from the candidate's location (an investigator's, or a card's)
+ *   to the location of the card `card` names, infinite when either has none or there is no path:
+ *   "the investigator nearest to the Town Hall". The card itself may be out of play, as a defeated
+ *   Maria DeSilva is, which leaves every candidate as near as any other.
  * - `column`: the column of the candidate location's cell in its map's book layout
  *   (`GridCell`), for a card that goes by where a location lies on the table: "the leftmost
  *   location" is the one with the fewest (The Essex County Express). One without a cell counts as
@@ -496,7 +500,8 @@ export type PickMeasure =
   | { kind: 'column' }
   | { kind: 'distance'; from?: 'self' | 'investigators' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
-  | { kind: 'distanceToOther'; of: EachEnemyRef };
+  | { kind: 'distanceToOther'; of: EachEnemyRef }
+  | { kind: 'distanceTo'; card: RelativeCard };
 
 /** What a `stat` measure reads from an investigator. */
 export type InvestigatorMeasure = TokenKind | 'remainingHealth' | 'remainingSanity' | SkillName;

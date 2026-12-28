@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   direct,
+  investigatorNearestTo,
   enemyValueOf,
   plusDifficultyPer,
   tokensOn,
@@ -5495,6 +5496,71 @@ describe('spawning at the location farthest from all investigators', () => {
     table.resolveRevelation(curse);
 
     expect(table.state.cards[curse]?.zone).toEqual(attachedTo(cellarGhoul));
+  });
+});
+
+describe('the investigator nearest to a card taking control of a set-aside story asset', () => {
+  const bob = investigatorId('bob');
+  const attic = instanceId('attic');
+  const study = instanceId('study');
+  const idol = instanceId('idol');
+  const guide = instanceId('guide');
+  const omen = instanceId('omen');
+  /** "The investigator nearest to the idol takes control of the set-aside guide." */
+  const omenCard = blankTreachery('omen', {
+    abilities: [
+      whenRevealed(
+        move(
+          setAsideCopy(cardCode('guide')),
+          playAreaOf(investigatorNearestTo(onlyCopy(cardCode('idol')))),
+        ),
+      ),
+    ],
+  });
+  /** Hall – cellar – attic – study, the omen on top of the encounter deck, the guide set aside. */
+  const house = () =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withLocation(attic, blankLocation('attic'), { revealed: true })
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withConnection(hall, cellar)
+      .withConnection(cellar, attic)
+      .withConnection(attic, study)
+      .withCard(omen, omenCard, encounterDeck)
+      .withCard(guide, blankAsset('guide'), setAside);
+
+  it('hands the guide to bob in the attic, 1 from the idol in the study, not to alice in the hall, 3 from it', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(idol, blankAsset('idol'), atLocation(study))
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: attic })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(omen);
+
+    expect(table.state.cards[guide]?.zone).toEqual({ kind: 'playArea', investigatorId: bob });
+  });
+
+  it('asks the lead, alice, between alice in the hall and bob in the attic while the idol lies set aside, at no location', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(idol, blankAsset('idol'), setAside)
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: attic })
+        .withTurnOf(bob),
+    );
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(omen);
+
+    expect(table.state.pending.map(({ decider }) => decider)).toEqual([{ kind: 'lead' }]);
+
+    table.answer(omen, 'alice');
+
+    expect(table.state.cards[guide]?.zone).toEqual({ kind: 'playArea', investigatorId: alice });
   });
 });
 

@@ -1,5 +1,7 @@
 import {
   actDecksInPlay,
+  investigatorNearestTo,
+  playAreaOf,
   refillEncounterDeck,
   you,
   discardEncounterCardsUntil,
@@ -31,6 +33,7 @@ import {
   type AbilityEffect,
   type Templated,
   type Zone,
+  type RelativeCard,
   locationOf,
   outOfGame,
   spawnEnemyAt,
@@ -378,6 +381,52 @@ const surgesAtADestination: Ability = {
   effects: [{ type: 'GainSurge', cardId: thatCard() }],
 };
 
+/**
+ * "The investigator nearest to `place` takes control of the set-aside Ichtaca (The Forgotten
+ * Guardian)", one of Ichtaca's act 3 backs, read only while `condition` says which of the back's
+ * branches the scenario took. Listed before `lastActOfAll`, so she joins before the scenario ends.
+ */
+function ichtacaJoinsNearest(of: Parameters<typeof ifThereAre>[0], place: RelativeCard): Ability {
+  return ifThereAre(
+    of,
+    { min: 1 },
+    whenAdvanced(move(setAsideCopy(codes.ichtaca), playAreaOf(investigatorNearestTo(place)))),
+  );
+}
+
+/**
+ * Strange Occurrences' back: Ichtaca goes to the investigator nearest to the Town Hall when it
+ * was her destination, else to the one nearest to Rivertown (Downtown and Rivertown).
+ */
+const ichtacaAtHerDestination: readonly Ability[] = [
+  ichtacaJoinsNearest(
+    eachInPlay({ code: codes.townHall, marked: ICHTACAS_DESTINATION }),
+    onlyCopy(codes.townHall),
+  ),
+  ichtacaJoinsNearest(
+    eachInPlay({ code: MIDNIGHT_MASKS_CODES.rivertown, marked: ICHTACAS_DESTINATION }),
+    onlyCopy(MIDNIGHT_MASKS_CODES.rivertown),
+  ),
+];
+
+/**
+ * The Brotherhood Is Revealed's back: Ichtaca goes to the investigator nearest to Maria DeSilva
+ * when she was the prey, else to the one nearest to the Black Cave (Cultist prey). Every prey is
+ * out of play by then, so the branch is read off the act 2 that named the prey: Strange Relics
+ * (conspirator) for Maria, out of the game once advanced. A defeated Maria is at no location, so
+ * the lead investigator hands Ichtaca to any of the investigators.
+ */
+const ichtacaAfterThePrey: readonly Ability[] = [
+  ichtacaJoinsNearest(
+    eachInZone([outOfGame], { code: codes.strangeRelicsConspirator }),
+    onlyCopy(codes.conspiratorMariaDeSilva),
+  ),
+  ichtacaJoinsNearest(
+    eachInZone([outOfGame], { code: codes.theCaveOfDarknessPrey }),
+    onlyCopy(codes.blackCave),
+  ),
+];
+
 const destinationsCleared: readonly Ability[] = [
   { window: { on: 'becameCurrent' }, condition: destinationsClear, effects: [advanceIchtacasDeck] },
   {
@@ -564,14 +613,14 @@ function backedBy(act: CardStats, back: string): CardStats {
  * destination, each investigator discarding the top encounter card and drawing it if a
  * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the act 3s of the
  * Relic's and Alejandro's decks adding +2 shroud to the location or +2 health per investigator to
- * the enemy holding them and advancing once that location is cleared or that enemy defeated, the
- * last act 3 of all leading to Resolution 1, the Bystanders' Parleys (Harlan Earnstone's, Henry Deveau's and Maria DeSilva's) placing
+ * the enemy holding them and advancing once that location is cleared or that enemy defeated,
+ * Ichtaca's act 3 backs handing Ichtaca to the investigator nearest to her destination or prey,
+ * the last act 3 of all leading to Resolution 1, the Bystanders' Parleys (Harlan Earnstone's, Henry Deveau's and Maria DeSilva's) placing
  * clues on them, the act 2s advancing once 1 clue per investigator is on their Bystander (Harlan,
  * Henry or Maria), the Police Station's search for a Weapon, the Train Tracks' draw, the Town Hall having whoever enters it discard down to 3 cards and The Cave of Darkness
  * advancing only once no clues are left on the Black Cave. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
- * 2s' and the act 3s' reverse sides (a Hunting Nightgaunt already in play
- * moved instead of one spawned, Ichtaca taken control of), the act 3s' objectives when the enemy
+ * 2s' reverse sides (a Hunting Nightgaunt already in play moved instead of one spawned), the act 3s' objectives when the enemy
  * holding the Relic or Alejandro leaves play without being defeated, and the cursed Harlan's
  * Forced ability. The Parleys' costs
  * that discard from the investigator's hand or deck are the players' to pay at the table.
@@ -872,14 +921,19 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.strangeOccurrences,
     name: 'Strange Occurrences',
     stage: 3,
-    abilities: [surgesAtADestination, ...destinationsCleared, lastActOfAll],
+    abilities: [
+      surgesAtADestination,
+      ...destinationsCleared,
+      ...ichtacaAtHerDestination,
+      lastActOfAll,
+    ],
   }),
   {
     ...build.act({
       code: codes.theBrotherhoodIsRevealed,
       name: 'The Brotherhood Is Revealed',
       stage: 3,
-      abilities: [preyGone, lastActOfAll],
+      abilities: [preyGone, ...ichtacaAfterThePrey, lastActOfAll],
     }),
     modifiers: preyBonuses,
   },
