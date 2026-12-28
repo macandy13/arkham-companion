@@ -1342,9 +1342,59 @@ describe("Threads of Fate: the Police Station's and the Train Tracks' actions", 
   });
 });
 
+describe('Threads of Fate: The Cave of Darkness advancing only with no clues on the Black Cave', () => {
+  const blackCave = instanceId(`${codes.blackCave}#1`);
+  const caveOfDarkness = instanceId(`${codes.theCaveOfDarknessPrey}#1`);
+  /**
+   * Roland, on his turn in the Black Cave, has discovered its 4 clues, the 2 per investigator The
+   * Cave of Darkness asks; `cluesLeft` more are then placed on the cave.
+   */
+  const rolandHoldsTheCluesWith = (cluesLeft: number) => {
+    const game = advanceActs(
+      startedWithActs([codes.theCaveOfDarknessPrey], {
+        ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      }),
+      1,
+      3,
+    );
+    const cleared = stateAfter(
+      ctx,
+      game,
+      { type: 'MoveInvestigator', investigatorId: roland, to: blackCave, ignoreConnections: true },
+      { type: 'DiscoverClues', investigatorId: roland, locationId: blackCave, amount: 4 },
+      { type: 'NextPhase' },
+      { type: 'StartTurn', investigatorId: roland },
+    );
+    return cluesLeft === 0 ? cleared : stateAfter(ctx, cleared, placeCluesOn(blackCave, cluesLeft));
+  };
+  /** Roland's free spend of the clues, The Cave of Darkness's only action. */
+  const spendClues = {
+    type: 'UseCardAction',
+    investigatorId: roland,
+    cardId: caveOfDarkness,
+    action: 0,
+  } as const;
+
+  it('refuses Roland spending his 4 clues while 1 clue is left on the Black Cave', () => {
+    expect(rejectionFrom(ctx, rolandHoldsTheCluesWith(1), spendClues)).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('advances as Roland spends his 4 clues once the Black Cave is cleared', () => {
+    const advanced = withDecisionsAnswered(stateAfter(ctx, rolandHoldsTheCluesWith(0), spendClues));
+
+    expect(codesIn(advanced, { kind: 'actDeck', number: 3 })[0]).not.toBe(
+      codes.theCaveOfDarknessPrey,
+    );
+    expect(tokensOf(advanced, roland).clue).toBe(0);
+  });
+});
+
 describe('Threads of Fate: the Town Hall', () => {
   it('has Roland discard down to 3 cards in his hand, if he holds more, as he enters the Town Hall', () => {
     const townHall = instanceId(`${codes.townHall}#1`);
+    // Friends in High Places' act 2 back puts the Town Hall into play.
     const game = advanceActs(
       startedWithActs([codes.friendsInHighPlacesTownHall], {
         alejandro: 'scenario.threadsOfFate.setup.searchAlone',

@@ -33,6 +33,7 @@ import {
   playAreaOf,
   blankAsset,
   cardCode,
+  onlyCopy,
   decisionId,
   drawCards,
   gainClues,
@@ -44,6 +45,7 @@ import {
   type CardAction,
   type InstanceId,
   type InvestigatorId,
+  type ActAdvance,
   type UseCardAction,
 } from './index';
 import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
@@ -1041,6 +1043,64 @@ describe('an act the investigators must advance as soon as they hold its clues (
     table.play(gainClues(1, alice));
 
     expect(table.board.act?.name).toBe('first_act');
+  });
+});
+
+describe('advancing an act whose objective also asks for no clues left on the cave', () => {
+  const firstAct = instanceId('first_act');
+  const cave = instanceId('cave');
+  /**
+   * The first act advances for 2 clues, "There must be no clues remaining on the cave in order to
+   * advance this act"; alice is in the cave, holding 2 clues, with `caveClues` left on it.
+   */
+  const caveActWith = (caveClues: number) =>
+    newGame()
+      .withLocation(cave, blankLocation('cave'), { revealed: true, clues: caveClues })
+      .withAct(
+        firstAct,
+        blankAct('first_act', {
+          advance: {
+            kind: 'spendClues',
+            clues: fixed(2),
+            onlyIf: {
+              kind: 'valueOf',
+              value: { kind: 'tokens', token: 'clue', on: onlyCopy(cardCode('cave')) },
+              max: 0,
+            },
+          },
+        }),
+      )
+      .withAct(instanceId('second_act'), blankAct('second_act'))
+      .withInvestigator(alice, { locationId: cave, tokens: { clue: 2 } })
+      .withTurnOf(alice);
+
+  it.each<{ caveClues: number; shown: string; advance: ActAdvance }>([
+    {
+      caveClues: 1,
+      shown: 'unmet, so not offered',
+      advance: { kind: 'spendClues', held: 2, threshold: 2, unmet: true },
+    },
+    { caveClues: 0, shown: 'ready', advance: { kind: 'spendClues', held: 2, threshold: 2 } },
+  ])('shows the advance as $shown with $caveClues clues on the cave', ({ caveClues, advance }) => {
+    const table = PlayTable.start(caveActWith(caveClues));
+
+    expect(table.board.act?.advance).toEqual(advance);
+  });
+
+  it('refuses it while 1 clue is left on the cave, though alice holds the 2', () => {
+    const table = PlayTable.start(caveActWith(1));
+
+    expect(rejectionFrom(table.ctx, table.state, useCardAction(alice, firstAct))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('advances it once the cave is cleared', () => {
+    const table = PlayTable.start(caveActWith(0));
+
+    table.play(useCardAction(alice, firstAct));
+
+    expect(table.board.act?.name).toBe('second_act');
   });
 });
 
