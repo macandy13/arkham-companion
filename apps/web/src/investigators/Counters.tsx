@@ -65,8 +65,9 @@ export function Counters({
   const [open, setOpen] = useState<{ kind: StatKind; anchor: Element }>();
   const at = board.locationOf(id);
   const cluesAt = at === undefined ? 0 : board.location(at).clues;
-  // A clue moved to or from the location waits while the game asks something, unless the question
-  // waits for steps by hand; resources, damage, horror and doom are paid meanwhile (`AdjustInvestigator`).
+  // A clue moved to or from the location waits while the game asks something inside a resolution;
+  // a question that waits for steps by hand or stands at a player window takes it. Resources,
+  // damage, horror and doom are paid meanwhile either way (`AdjustInvestigator`).
   const [asking] = board.decisions;
   const cluesWait = asking !== undefined && asking.takesStepsByHand !== true;
   const bubbles: Record<StatKind, Bubble> = {

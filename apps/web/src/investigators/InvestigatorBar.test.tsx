@@ -12,6 +12,7 @@ import {
   cardImagePath,
   dealDamageTo,
   decisionId,
+  skillTestDecision,
   engagedWith,
   explorationDeck,
   exploreAction,
@@ -855,6 +856,33 @@ describe('InvestigatorBar', () => {
         );
       },
     );
+
+    it('in the player windows of a skill test alder makes, takes a clue from his location', () => {
+      const table = PlayTable.start(alderInStudy);
+      table.play({
+        type: 'RequestDecision',
+        decision: skillTestDecision(
+          {
+            id: decisionId('test_willpower'),
+            prompt: 'Test willpower',
+            decider: { kind: 'investigator', investigatorId: alder },
+            test: { skill: 'willpower', difficulty: 2 },
+          },
+          { onPass: [], onFail: [] },
+        ),
+      });
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      doubleTap(within(panel('alder')).getByRole('img', { name: '1' }));
+
+      expect(
+        within(bubble()).getByRole('button', { name: 'Take a clue from their location' }),
+      ).toHaveProperty('disabled', false);
+    });
 
     it('keeps its buttons off while a step is queued', () => {
       const table = PlayTable.start(alderInStudy);

@@ -64,6 +64,8 @@ export function attackDecision(
     subject: enemyId,
     prompt: asked.prompt,
     decider: { kind: 'investigator', investigatorId },
+    // Step 3.3 returns to its player window before each investigator's attacks.
+    ...(kind === 'enemyPhase' ? { playerWindow: true as const } : {}),
     options: [
       ...attackOptions(ctx, state, kind, enemyId, investigatorId),
       {

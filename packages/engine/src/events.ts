@@ -533,6 +533,12 @@ export interface LeadInvestigatorChanged {
 export interface DecisionRequested {
   type: 'DecisionRequested';
   decision: Decision;
+  /**
+   * The pending decision this one is asked before: a question raised while others wait belongs to
+   * what resolves now (an attack being dealt, a fight during the enemy phase's attacks), so the
+   * players answer it first. Absent, or naming a decision no longer pending, it is asked last.
+   */
+  before?: DecisionId;
 }
 
 /**
@@ -1078,11 +1084,17 @@ export interface TurnEnded {
 export interface StepsQueued {
   type: 'StepsQueued';
   steps: QueuedStep[];
+  /**
+   * The decisions that were pending before the chain that stores these steps began, which the
+   * steps do not wait for (`QueuedStep.over`): the rest of a fight made while the enemy phase's
+   * attacks are asked resolves with the fight's answer, not after the last attack.
+   */
+  over?: readonly DecisionId[];
 }
 
 /**
  * The first queued step resolves now; its own events follow. Produced by
- * `handle` once no decision is pending any more (`resumeQueue`).
+ * `handle` once no decision it waits for is pending any more (`resumeStored`).
  */
 export interface StepResumed {
   type: 'StepResumed';

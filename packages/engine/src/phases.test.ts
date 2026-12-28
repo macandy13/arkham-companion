@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterEntering,
+  direct,
+  leadDecides,
+  whenDefeated,
   atEndOfRound,
   atLocation,
   blankAct,
@@ -14,7 +18,10 @@ import {
   checkInvariants,
   decisionId,
   discardSelf,
+  enemyAttacks,
   engagedWith,
+  gainResources,
+  onlyCopy,
   exhaustCard,
   execute,
   blankPlayerAsset,
@@ -543,7 +550,7 @@ describe('enemy phase', () => {
     expect(second.cards[instanceId('giant')]!.exhausted).toBe(true);
   });
 
-  it('drops an attack whose enemy left play before its question was answered', () => {
+  it('no longer asks an attack whose enemy left play, which ends the step', () => {
     const { context, state } = engagedWithGhoul.start();
     const enemy = toEnemyPhase(context, state, alice);
     const discarded = stateAfter(context, enemy, {
@@ -555,13 +562,11 @@ describe('enemy phase', () => {
       },
     });
 
-    const after = stateAfter(context, discarded, answer('enemyAttack:ghoul:alice', 'attack'));
-
-    expect(tokensOf(after, alice)).toMatchObject({ damage: 0 });
-    expect(after.meta).toMatchObject({ phase: 'enemy', steps: [] });
+    expect(discarded.pending).toEqual([]);
+    expect(discarded.meta).toMatchObject({ phase: 'enemy', steps: [] });
   });
 
-  it('neither deals nor exhausts for a ghoul moved away before its question was answered', () => {
+  it('no longer asks the attack of a ghoul moved away, which stays ready', () => {
     const { context, state } = engagedWithGhoul.start();
     const enemy = toEnemyPhase(context, state, alice);
     const moved = stateAfter(context, enemy, {
@@ -569,11 +574,523 @@ describe('enemy phase', () => {
       adjustment: { kind: 'moveCard', cardId: instanceId('ghoul'), to: atLocation(cellar) },
     });
 
-    const after = stateAfter(context, moved, answer('enemyAttack:ghoul:alice', 'attack'));
+    expect(moved.pending).toEqual([]);
+    expect(moved.cards[instanceId('ghoul')]!.exhausted).toBe(false);
+    expect(moved.meta.steps).toEqual([]);
+  });
+});
 
-    expect(tokensOf(after, alice)).toMatchObject({ damage: 0 });
-    expect(after.cards[instanceId('ghoul')]!.exhausted).toBe(false);
-    expect(after.meta.steps).toEqual([]);
+describe('the player windows of the enemy phase', () => {
+  const ghoul = instanceId('ghoul');
+  const rat = instanceId('rat');
+  /** A rat with 2 health that deals 1 damage. */
+  const ratCard = blankEnemy('rat', { damage: 1, health: fixed(2) });
+  /** Alice engaged with the ghoul (2 damage, 1 horror) and bob with the rat, both in the hall. */
+  const bothEngaged = aliceAndBobInHall
+    .withCard(ghoul, ghoulCard, engagedWith(alice))
+    .withCard(rat, ratCard, engagedWith(bob));
+  /** From setup to step 3.3 of round 1: both attacks are asked. */
+  const attacksAsked = (context: EngineContext, state: GameState): GameState =>
+    stateAfter(context, state, next, ...turnsOf(alice, bob), next);
+  const idsAsked = (state: GameState): string[] => state.pending.map((decision) => decision.id);
+
+  it('asks both attacks at a player window (3.3)', () => {
+    const { context, state } = bothEngaged.start();
+
+    const asked = attacksAsked(context, state);
+
+    expect(asked.pending.map((decision) => [decision.id, decision.playerWindow])).toEqual([
+      ['enemyAttack:ghoul:alice', true],
+      ['enemyAttack:rat:bob', true],
+    ]);
+  });
+
+  it('lets bob evade the rat by a fast card before its attack, which is no longer asked', () => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    const evaded = stateAfter(context, asked, {
+      type: 'EvadeEnemy',
+      enemyId: rat,
+      investigatorId: bob,
+    });
+
+    expect(evaded.cards[rat]).toMatchObject({ zone: atLocation(hall), exhausted: true });
+    expect(idsAsked(evaded)).toEqual(['enemyAttack:ghoul:alice']);
+  });
+
+  it('leaves the rat ready when a card takes bob out of its engagement before it attacks', () => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    const disengaged = stateAfter(context, asked, { type: 'DisengageEnemy', enemyId: rat });
+    const aliceAttacked = stateAfter(
+      context,
+      disengaged,
+      answer('enemyAttack:ghoul:alice', 'attack'),
+    );
+
+    expect(idsAsked(disengaged)).toEqual(['enemyAttack:ghoul:alice']);
+    expect(aliceAttacked.cards[rat]).toMatchObject({ zone: atLocation(hall), exhausted: false });
+    expect(aliceAttacked.meta.steps).toEqual([]);
+  });
+
+  it('moves bob to the cellar as a card does, the rat along, while alice’s attack is asked', () => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    const moved = stateAfter(context, asked, {
+      type: 'MoveInvestigator',
+      investigatorId: bob,
+      to: cellar,
+    });
+
+    expect(moved.investigators.find((investigator) => investigator.id === bob)!.locationId).toBe(
+      cellar,
+    );
+    expect(idsAsked(moved)).toEqual(['enemyAttack:ghoul:alice', 'enemyAttack:rat:bob']);
+  });
+
+  it('asks the attack of a lurker that alice moves to before bob’s, in player order', () => {
+    const lurker = instanceId('lurker');
+    const { context, state } = bothEngaged
+      .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar))
+      .start();
+    const asked = attacksAsked(context, state);
+
+    const moved = stateAfter(context, asked, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: cellar,
+    });
+
+    expect(idsAsked(moved)).toEqual([
+      'enemyAttack:ghoul:alice',
+      'enemyAttack:lurker:alice',
+      'enemyAttack:rat:bob',
+    ]);
+  });
+
+  it('asks nothing about a lurker that bob moves to once the last attack is gone, before 3.4', () => {
+    const lurker = instanceId('lurker');
+    const { context, state } = aliceAndBobInHall
+      .withCard(rat, ratCard, engagedWith(bob))
+      .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar))
+      .start();
+    const asked = attacksAsked(context, state);
+
+    const evaded = stateAfter(context, asked, {
+      type: 'EvadeEnemy',
+      enemyId: rat,
+      investigatorId: bob,
+    });
+    const moved = stateAfter(context, evaded, {
+      type: 'MoveInvestigator',
+      investigatorId: bob,
+      to: cellar,
+    });
+
+    expect(evaded.meta).toMatchObject({ phase: 'enemy', steps: [] });
+    expect(moved.cards[lurker]!.zone).toEqual(engagedWith(bob));
+    expect(idsAsked(moved)).toEqual([]);
+  });
+
+  it('does not ask alice again when bob’s defeat frees an enemy that engages her', () => {
+    const ghast = instanceId('ghast');
+    const carol = investigatorId('carol');
+    const { context, state } = aliceAndBobInHall
+      .withInvestigator(carol, { locationId: cellar })
+      .withCard(ghoul, blankEnemy('ghoul', { damage: 8 }), engagedWith(bob))
+      .withCard(ghast, blankEnemy('ghast', { damage: 1 }), engagedWith(bob))
+      .withCard(rat, ratCard, engagedWith(carol))
+      .start();
+    const asked = stateAfter(context, state, next, ...turnsOf(alice, bob, carol), next);
+
+    const bobDefeated = stateAfter(context, asked, answer('enemyAttack:ghoul:bob', 'attack'));
+
+    expect(bobDefeated.cards[ghast]!.zone).toEqual(engagedWith(alice));
+    expect(idsAsked(bobDefeated)).toEqual(['enemyAttack:rat:carol']);
+  });
+
+  it('asks what the defeat of the first attacker raises before the attacks left', () => {
+    /** "When the ghoul is defeated: the lead investigator may take 1 horror." */
+    const vengefulGhoul = blankEnemy('ghoul', {
+      damage: 2,
+      abilities: [
+        whenDefeated(
+          leadDecides(decisionId('vengeance'), 'Take 1 horror?', [
+            { id: 'horror', label: 'Take it', effects: [direct(takeHorror(1, { ref: 'lead' }))] },
+            { id: 'nothing', label: 'Leave it', effects: [] },
+          ]),
+        ),
+      ],
+    });
+    const { context, state } = aliceAndBobInHall
+      .withCard(ghoul, vengefulGhoul, engagedWith(alice))
+      .withCard(rat, ratCard, engagedWith(bob))
+      .start();
+    const asked = attacksAsked(context, state);
+
+    const defeated = stateAfter(context, asked, { type: 'DefeatEnemy', enemyId: ghoul });
+
+    expect(idsAsked(defeated)).toEqual(['vengeance', 'enemyAttack:rat:bob']);
+  });
+
+  it('does not ask alice about a lurker she moves to once her attacks are over', () => {
+    const lurker = instanceId('lurker');
+    const { context, state } = bothEngaged
+      .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar))
+      .start();
+    const asked = attacksAsked(context, state);
+
+    const aliceMoved = stateAfter(context, asked, answer('enemyAttack:ghoul:alice', 'attack'), {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: cellar,
+    });
+    const ratEvaded = stateAfter(context, aliceMoved, {
+      type: 'EvadeEnemy',
+      enemyId: rat,
+      investigatorId: bob,
+    });
+
+    expect(aliceMoved.cards[lurker]!.zone).toEqual(engagedWith(alice));
+    expect(idsAsked(aliceMoved)).toEqual(['enemyAttack:rat:bob']);
+    expect(idsAsked(stateAfter(context, ratEvaded, next))).toEqual([]);
+  });
+
+  it('asks alice about a lurker she moves to after bob’s attack was answered first, her own still open', () => {
+    const lurker = instanceId('lurker');
+    const { context, state } = bothEngaged
+      .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar))
+      .start();
+    const asked = attacksAsked(context, state);
+
+    const moved = stateAfter(context, asked, answer('enemyAttack:rat:bob', 'attack'), {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: cellar,
+    });
+
+    expect(idsAsked(moved)).toEqual(['enemyAttack:ghoul:alice', 'enemyAttack:lurker:alice']);
+  });
+
+  it('leaves the ghoul ready when it attacked alice, was readied, engaged bob and left him again', () => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    const left = stateAfter(
+      context,
+      asked,
+      answer('enemyAttack:ghoul:alice', 'attack'),
+      { type: 'ReadyCard', cardId: ghoul },
+      { type: 'EngageEnemy', enemyId: ghoul, investigatorId: bob },
+      { type: 'DisengageEnemy', enemyId: ghoul },
+    );
+
+    expect(left.cards[ghoul]!.exhausted).toBe(false);
+    expect(idsAsked(left)).toEqual(['enemyAttack:rat:bob']);
+  });
+
+  describe('with a massive giant in the hall, engaged with alice and bob', () => {
+    const giant = instanceId('giant');
+    const giantAndGhoul = aliceAndBobInHall
+      .withCard(giant, massiveGhoulCard, atLocation(hall))
+      .withCard(ghoul, ghoulCard, engagedWith(alice));
+
+    it.each([
+      {
+        answered: 'enemyAttack:giant:alice',
+        left: ['enemyAttack:ghoul:alice', 'enemyAttack:giant:bob'],
+      },
+      {
+        answered: 'enemyAttack:giant:bob',
+        left: ['enemyAttack:ghoul:alice', 'enemyAttack:giant:alice'],
+      },
+    ])('asks each of its attacks once: after $answered, $left', ({ answered, left }) => {
+      const { context, state } = giantAndGhoul.start();
+      const asked = attacksAsked(context, state);
+
+      const attacked = stateAfter(context, asked, answer(answered, 'attack'));
+
+      expect(idsAsked(attacked)).toEqual(left);
+      expect(attacked.cards[giant]!.exhausted).toBe(false);
+    });
+
+    it.each([
+      {
+        case: 'alice after it attacked bob',
+        attacksMade: [answer('enemyAttack:giant:bob', 'attack')],
+        mover: alice,
+        left: ['enemyAttack:ghoul:alice', 'enemyAttack:lurker:alice', 'enemyAttack:rat:bob'],
+      },
+      {
+        case: 'bob after it attacked both',
+        attacksMade: [
+          answer('enemyAttack:giant:alice', 'attack'),
+          answer('enemyAttack:giant:bob', 'attack'),
+        ],
+        mover: bob,
+        left: ['enemyAttack:ghoul:alice', 'enemyAttack:rat:bob', 'enemyAttack:lurker:bob'],
+      },
+    ])('asks about a lurker met by $case, another attack on them still open', (example) => {
+      const lurker = instanceId('lurker');
+      const { context, state } = giantAndGhoul
+        .withCard(rat, ratCard, engagedWith(bob))
+        .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar))
+        .start();
+      const asked = attacksAsked(context, state);
+
+      const moved = stateAfter(context, asked, ...example.attacksMade, {
+        type: 'MoveInvestigator',
+        investigatorId: example.mover,
+        to: cellar,
+      });
+
+      expect(idsAsked(moved)).toEqual(example.left);
+    });
+
+    it('passes nobody with its attacks: alice, engaged only with it, is asked about a lurker after both', () => {
+      const lurker = instanceId('lurker');
+      const { context, state } = aliceAndBobInHall
+        .withCard(giant, massiveGhoulCard, atLocation(hall))
+        .withCard(rat, ratCard, engagedWith(bob))
+        .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar))
+        .start();
+      const asked = attacksAsked(context, state);
+
+      const moved = stateAfter(
+        context,
+        asked,
+        answer('enemyAttack:giant:alice', 'attack'),
+        answer('enemyAttack:giant:bob', 'attack'),
+        { type: 'MoveInvestigator', investigatorId: alice, to: cellar },
+      );
+
+      expect(idsAsked(moved)).toEqual(['enemyAttack:lurker:alice', 'enemyAttack:rat:bob']);
+    });
+
+    it('asks about an aloof lurker alice engages while the giant’s attack is the only one left on her', () => {
+      const lurker = instanceId('lurker');
+      const { context, state } = giantAndGhoul
+        .withCard(
+          lurker,
+          blankEnemy('lurker', { horror: 1, keywords: [{ name: 'aloof' }] }),
+          atLocation(hall),
+        )
+        .start();
+      const asked = attacksAsked(context, state);
+
+      const engaged = stateAfter(context, asked, answer('enemyAttack:ghoul:alice', 'attack'), {
+        type: 'EngageEnemy',
+        enemyId: lurker,
+        investigatorId: alice,
+      });
+
+      expect(idsAsked(engaged)).toEqual([
+        'enemyAttack:lurker:alice',
+        'enemyAttack:giant:alice',
+        'enemyAttack:giant:bob',
+      ]);
+    });
+
+    it('exhausts it when bob, its last target, moves away after it attacked alice', () => {
+      const { context, state } = aliceAndBobInHall
+        .withCard(giant, massiveGhoulCard, atLocation(hall))
+        .start();
+      const asked = attacksAsked(context, state);
+
+      const bobLeft = stateAfter(context, asked, answer('enemyAttack:giant:alice', 'attack'), {
+        type: 'MoveInvestigator',
+        investigatorId: bob,
+        to: cellar,
+      });
+
+      expect(idsAsked(bobLeft)).toEqual([]);
+      expect(bobLeft.cards[giant]!.exhausted).toBe(true);
+    });
+
+    it('exhausts it when a rat defeats bob, its last target, after it attacked alice', () => {
+      const { context, state } = aliceAndBobInHall
+        .withCard(giant, massiveGhoulCard, atLocation(hall))
+        .withCard(rat, blankEnemy('rat', { damage: 8 }), engagedWith(bob))
+        .start();
+      const asked = attacksAsked(context, state);
+
+      const bobDefeated = stateAfter(
+        context,
+        asked,
+        answer('enemyAttack:giant:alice', 'attack'),
+        answer('enemyAttack:rat:bob', 'attack'),
+      );
+
+      expect(idsAsked(bobDefeated)).toEqual([]);
+      expect(bobDefeated.cards[giant]!.exhausted).toBe(true);
+    });
+
+    it('adds alice to its targets when she enters the hall before it attacked bob, her own attacks over', () => {
+      const { context, state } = table
+        .withInvestigator(alice, { locationId: cellar })
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(giant, massiveGhoulCard, atLocation(hall))
+        .withCard(ghoul, ghoulCard, engagedWith(alice))
+        .start();
+      const asked = attacksAsked(context, state);
+
+      const entered = stateAfter(context, asked, answer('enemyAttack:ghoul:alice', 'attack'), {
+        type: 'MoveInvestigator',
+        investigatorId: alice,
+        to: hall,
+      });
+
+      expect(idsAsked(entered)).toEqual(['enemyAttack:giant:alice', 'enemyAttack:giant:bob']);
+    });
+  });
+
+  it('keeps the test of bob’s fight when a card disengages the rat meanwhile', () => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    const disengaged = stateAfter(
+      context,
+      asked,
+      { type: 'Fight', investigatorId: bob, enemyId: rat },
+      { type: 'DisengageEnemy', enemyId: rat },
+    );
+    const passed = stateAfter(context, disengaged, answer('fight:bob:rat', 'pass'));
+
+    expect(idsAsked(disengaged)).toEqual(['fight:bob:rat', 'enemyAttack:ghoul:alice']);
+    expect(passed.cards[rat]!.tokens.damage).toBe(1);
+  });
+
+  it.each([
+    { pause: 'after the mythos draws (before 1.5)', phase: 'mythos' as const },
+    { pause: 'after the last enemy attack (before 3.4)', phase: 'enemy' as const },
+  ])('leaves the board open $pause', ({ phase }) => {
+    const { context, state } = aliceAndBobInHall.start();
+    const enemyPhase = stateAfter(context, state, next, ...turnsOf(alice, bob), next);
+    const paused = phase === 'enemy' ? enemyPhase : stateAfter(context, enemyPhase, next, next);
+
+    const moved = stateAfter(context, paused, {
+      type: 'MoveInvestigator',
+      investigatorId: bob,
+      to: cellar,
+    });
+
+    expect(paused.meta).toMatchObject({ phase, steps: [] });
+    expect(moved.investigators.find(({ id }) => id === bob)!.locationId).toBe(cellar);
+  });
+
+  it('defeats the rat with 2 damage from a reaction, so that only alice’s attack is left', () => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    const defeated = stateAfter(context, asked, {
+      type: 'MoveTokens',
+      token: 'damage',
+      amount: 2,
+      from: 'pool',
+      to: { card: rat },
+    });
+
+    expect(defeated.cards[rat]!.zone).toEqual({ kind: 'encounterDiscard' });
+    expect(idsAsked(defeated)).toEqual(['enemyAttack:ghoul:alice']);
+  });
+
+  it('asks the test of bob’s fight against the rat before the attacks, and deals its damage on a pass', () => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    const fighting = stateAfter(context, asked, {
+      type: 'Fight',
+      investigatorId: bob,
+      enemyId: rat,
+    });
+    const passed = stateAfter(context, fighting, answer('fight:bob:rat', 'pass'));
+
+    expect(idsAsked(fighting)).toEqual([
+      'fight:bob:rat',
+      'enemyAttack:ghoul:alice',
+      'enemyAttack:rat:bob',
+    ]);
+    expect(passed.cards[rat]!.tokens.damage).toBe(1);
+    expect(idsAsked(passed)).toEqual(['enemyAttack:ghoul:alice', 'enemyAttack:rat:bob']);
+  });
+
+  it('finishes what bob’s move started once its own question is answered, alice’s attack still asked', () => {
+    const lurker = instanceId('lurker');
+    /** The resources an investigator starts with. */
+    const startingResources = 5;
+    /** "After you enter the attic: the lurker attacks you." and "After you enter the attic: gain 1 resource." */
+    const atticCard = blankLocation('attic', {
+      abilities: [
+        afterEntering(enemyAttacks(onlyCopy(cardCode('lurker')))),
+        afterEntering(gainResources(1)),
+      ],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withLocation(attic, atticCard, { revealed: true })
+      .withAgenda(firstAgenda, agendaOf9)
+      .withAct(firstAct, lastAct)
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(ghoul, ghoulCard, engagedWith(alice))
+      .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar))
+      .start();
+    const asked = attacksAsked(context, state);
+
+    const entered = stateAfter(context, asked, {
+      type: 'MoveInvestigator',
+      investigatorId: bob,
+      to: attic,
+      ignoreConnections: true,
+    });
+    const lurkerAnswered = stateAfter(context, entered, answer('cardAttack:lurker:bob', 'attack'));
+
+    expect(idsAsked(entered)).toEqual(['cardAttack:lurker:bob', 'enemyAttack:ghoul:alice']);
+    expect(tokensOf(entered, bob)).toMatchObject({ horror: 0, resource: startingResources });
+    expect(idsAsked(lurkerAnswered)).toEqual(['enemyAttack:ghoul:alice']);
+    expect(tokensOf(lurkerAnswered, bob)).toMatchObject({
+      horror: 1,
+      resource: startingResources + 1,
+    });
+  });
+
+  it.each<{ step: string; command: Command }>([
+    {
+      step: 'a move taken as an action',
+      command: { type: 'MoveInvestigator', investigatorId: bob, to: cellar, asAction: true },
+    },
+    {
+      step: 'a fight taken as an action',
+      command: { type: 'Fight', investigatorId: bob, enemyId: instanceId('rat'), asAction: true },
+    },
+    {
+      step: 'an encounter draw',
+      command: { type: 'DrawCard', investigatorId: bob, from: encounterDeck },
+    },
+    { step: 'the next turn', command: { type: 'StartTurn', investigatorId: bob } },
+  ])('refuses $step while the attacks are asked', ({ command }) => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    expect(rejectionFrom(context, asked, command)).toEqual({
+      code: 'decisionPending',
+      decisionId: 'enemyAttack:ghoul:alice',
+    });
+  });
+
+  it('refuses damage from a card that would defeat bob while the attacks are asked', () => {
+    const { context, state } = bothEngaged.start();
+    const asked = attacksAsked(context, state);
+
+    expect(rejectionFrom(context, asked, takeDamage(8, bob))).toEqual({
+      code: 'defeatWhileDecisionPending',
+      investigatorId: bob,
+      decisionId: 'enemyAttack:ghoul:alice',
+    });
   });
 });
 

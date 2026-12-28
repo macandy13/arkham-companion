@@ -625,6 +625,23 @@ function fogOnHallway(): PlayTable {
 }
 
 /**
+ * A game like `houseOpenedExport`'s in its first enemy phase, where the Ghoul Minion engaged with
+ * Roland Banks, spawned by hand to keep the script short, is about to attack him.
+ */
+export function minionAttackingExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: cardIn(table, GATHERING_CODES.ghoulMinion),
+    at: cardIn(table, GATHERING_CODES.hallway),
+  });
+  table.endTurn(rolandId);
+  // Not `table.nextPhase()`, which resolves the attacks as well.
+  table.play({ type: 'NextPhase' });
+  return exportOf(title, table, 'minion_attacking');
+}
+
+/**
  * Like `houseOpenedExport`, but the Attic is revealed, by hand to keep the script short, so its
  * pills show the horror it deals on entering and the victory point it prints, and the players put
  * a reminder on it ("Smoke-filled"), which hangs under them.
