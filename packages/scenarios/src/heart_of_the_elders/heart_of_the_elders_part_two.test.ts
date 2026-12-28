@@ -5,16 +5,21 @@ import {
   cardDbWith,
   cardStats,
   emptyState,
+  encounterDeck,
   execute,
   explorationDeck,
   instanceId,
   investigatorId,
+  explore,
   PlayTable,
   placeDoomOn,
+  placeLocation,
   scenario,
   scenarioDeck,
   type CampaignLog,
+  type Command,
   type GameState,
+  type InstanceId,
   type ScenarioOutcome,
   type ScenarioContext,
   type Zone,
@@ -23,6 +28,7 @@ import {
   answer,
   codesIn,
   daisyMember,
+  idsIn,
   makeCampaignLog,
   resolutionSummary,
   rolandMember,
@@ -34,6 +40,8 @@ import {
   HEART_OF_THE_ELDERS_CODES,
   HEART_OF_THE_ELDERS_PART_TWO_CODES,
   HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS,
+  DESCENT_TO_YOTH_DECISION,
+  KNYAN,
   heartOfTheEldersPartTwo,
   heartOfTheEldersPartTwoCards,
   heartOfTheEldersPartTwoResolutions,
@@ -235,6 +243,104 @@ describe('Heart of the Elders, Part 2 agendas', () => {
       expect(
         table.board.cardActions(roland).some(({ cardId }) => cardId === theLonelyCaverns),
       ).toBe(offered);
+    },
+  );
+});
+
+describe('Heart of the Elders, Part 2 locations found by exploring', () => {
+  const vastPassages = instanceId(`${codes.vastPassages}#1`);
+  const crystalPillars = instanceId(`${codes.crystalPillars}#1`);
+  const hallOfIdolatry = instanceId(`${codes.hallOfIdolatry}#1`);
+
+  /** How many cards left the encounter deck from `before` to `after`: those drawn. */
+  const drawnFromEncounterDeck = (before: GameState, after: GameState) =>
+    idsIn(before, encounterDeck).length - idsIn(after, encounterDeck).length;
+
+  /** `location` put into play by hand below The Depths Beneath, no one exploring. */
+  const putIntoPlay = (location: InstanceId) =>
+    placeLocation(location, KNYAN, { column: 0, row: 4 });
+
+  /** Roland moves into Crystal Pillars, which the players put into play. */
+  const rolandEntersCrystalPillars: Command[] = [
+    putIntoPlay(crystalPillars),
+    {
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: crystalPillars,
+      ignoreConnections: true,
+    },
+  ];
+
+  it.each<{ display: string; log?: CampaignLog; difficulty: number }>([
+    { display: 'an empty victory display', difficulty: 1 },
+    {
+      display: 'both Basilisks (2 vengeance each) and a Pit Viper (1) in the victory display',
+      log: logWith({
+        [story.theJungleWatches]: { kind: 'list', entries: ['Basilisk', 'Pit Viper', 'Basilisk'] },
+      }),
+      difficulty: 6,
+    },
+  ])(
+    'tests Roland’s willpower against $difficulty as he enters Crystal Pillars with $display',
+    ({ log, difficulty }) => {
+      const state = stateAfter(ctx, started(log), ...rolandEntersCrystalPillars);
+
+      expect(state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty });
+    },
+  );
+
+  it('deals Roland 1 damage and 1 horror when he fails Crystal Pillars’ test', () => {
+    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    table.play(answer(`setupByHand:${fromTheLog}`, 'done'));
+    for (const command of rolandEntersCrystalPillars) table.play(command);
+
+    table.resolveTest('fail');
+    table.takeWounds(roland);
+
+    expect(table.state.investigators[0]?.tokens).toMatchObject({ damage: 1, horror: 1 });
+  });
+
+  it('places 1 doom on Descent to Yoth for Roland, who picks doom, and draws 2 encounter cards for Daisy, who picks the draw, as it enters play', () => {
+    const entered = stateAfter(ctx, started(), putIntoPlay(descentToYoth));
+    const rolandAnswered = stateAfter(ctx, entered, answer(DESCENT_TO_YOTH_DECISION, 'doom'));
+    const daisyAnswered = stateAfter(ctx, rolandAnswered, answer(DESCENT_TO_YOTH_DECISION, 'draw'));
+
+    expect(rolandAnswered.cards[descentToYoth]?.tokens.doom).toBe(1);
+    expect(drawnFromEncounterDeck(rolandAnswered, daisyAnswered)).toBe(2);
+    expect(daisyAnswered.pending[0]?.decider).toEqual({
+      kind: 'investigator',
+      investigatorId: daisy,
+    });
+  });
+
+  it.each([
+    { marks: 4, drawn: 0 },
+    { marks: 5, drawn: 1 },
+    { marks: 10, drawn: 2 },
+  ])(
+    'has Roland draw $drawn encounter cards as he explores Hall of Idolatry from Vast Passages with $marks tally marks under Yig’s Fury',
+    ({ marks, drawn }) => {
+      const inVastPassages = stateAfter(
+        ctx,
+        started(logWith({ [story.yigsFury]: { kind: 'count', value: marks } })),
+        putIntoPlay(vastPassages),
+        {
+          type: 'MoveInvestigator',
+          investigatorId: roland,
+          to: vastPassages,
+          ignoreConnections: true,
+        },
+        { type: 'MoveCard', cardId: hallOfIdolatry, to: exploration, index: 0 },
+        explore(roland, explorationDeck),
+      );
+
+      const found = stateAfter(
+        ctx,
+        inVastPassages,
+        placeLocation(hallOfIdolatry, KNYAN, { column: 1, row: 4 }),
+      );
+
+      expect(drawnFromEncounterDeck(inVastPassages, found)).toBe(drawn);
     },
   );
 });

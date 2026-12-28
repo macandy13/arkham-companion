@@ -1,5 +1,17 @@
 import {
+  afterEntering,
   cardCode,
+  decisionId,
+  drawTopEncounterCards,
+  forEachInvestigator,
+  placeDoomOnSelf,
+  plusDifficultyPer,
+  skillTest,
+  takeDamageAndHorror,
+  vengeancePoints,
+  whenEntersPlay,
+  youMustEither,
+  type Ability,
   cardDbFrom,
   defeatEachInvestigator,
   encounterSetCode,
@@ -63,6 +75,39 @@ const exploreWithoutCluesHere: CardAction = {
   condition: { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
 };
 
+/** Id of the choice Descent to Yoth asks each investigator as it enters play. */
+export const DESCENT_TO_YOTH_DECISION = decisionId('heartOfTheEldersPartTwo.descentToYoth');
+
+const descentKey = 'scenario.heartOfTheEldersPartTwo.descentToYoth';
+
+/** "If there are N or more tally marks under 'Yig's Fury'", read from the game's copy of the log. */
+function yigsFuryAtLeast(count: number): AbilityCondition {
+  return {
+    kind: 'story',
+    story: { kind: 'atLeastCount', key: FORGOTTEN_AGE_STORY.yigsFury, count },
+  };
+}
+
+/**
+ * Hall of Idolatry's "Forced - After you put Hall of Idolatry into play by successfully exploring:
+ * Check Campaign Log. If there are 5 or more tally marks under 'Yig's Fury', draw the top card of
+ * the encounter deck (top 2 cards instead if there are 10 or more tally marks)": heard as an
+ * exploration ends with the Hall the place found, the explorer drawing. A standalone game's empty
+ * log has no marks, so nothing is drawn.
+ */
+const hallOfIdolatryDraws: Ability[] = [
+  {
+    window: { on: 'explored', filter: { code: codes.hallOfIdolatry } },
+    condition: { kind: 'allOf', conditions: [yigsFuryAtLeast(5), not(yigsFuryAtLeast(10))] },
+    effects: [drawTopEncounterCards(1)],
+  },
+  {
+    window: { on: 'explored', filter: { code: codes.hallOfIdolatry } },
+    condition: yigsFuryAtLeast(10),
+    effects: [drawTopEncounterCards(2)],
+  },
+];
+
 const rescuedAlejandro: AbilityCondition = {
   kind: 'story',
   story: { kind: 'flag', key: FORGOTTEN_AGE_STORY.rescuedAlejandro, value: true },
@@ -76,12 +121,14 @@ const rescuedAlejandro: AbilityCondition = {
  * - both agendas' Explore action, only for an investigator whose location has no clues; agenda 1 leaves the doom on the locations as it advances, and
  *   agenda 2 defeats each investigator with 1 physical trauma;
  * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
- * - act 2 ending the game with R1 when the log says the investigators rescued Alejandro, else R2.
+ * - act 2 ending the game with R1 when the log says the investigators rescued Alejandro, else R2;
+ * - Hall of Idolatry's draws for Yig's Fury, Crystal Pillars' willpower test and Descent to Yoth
+ *   asking each investigator for doom or 2 encounter cards.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 1's Harbinger of Valusia
  * (spawned from the collection with its logged damage), act 1's scout and chalk, act 2's objective
  * (each surviving investigator at Descent to Yoth with no doom on it: the players may advance),
- * The Depths Beneath's map action, the locations' forced abilities and supply checks, Descent to
- * Yoth's doom and its reaction, and every treachery.
+ * The Depths Beneath's map action, the locations' supply checks, Descent to Yoth's reaction, and
+ * every treachery.
  */
 export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -156,6 +203,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'square',
     connectsTo: ['heart', 'triangle', 'circle'],
+    abilities: hallOfIdolatryDraws,
   }),
   build.location({
     code: codes.darkHollow,
@@ -189,6 +237,14 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'moon',
     connectsTo: ['heart', 'diamond', 'circle'],
+    abilities: [
+      afterEntering(
+        skillTest('willpower', 1, {
+          difficultyChanges: [plusDifficultyPer(vengeancePoints())],
+          onFail: [takeDamageAndHorror({ damage: 1, horror: 1 })],
+        }),
+      ),
+    ],
   }),
   build.location({
     code: codes.descentToYoth,
@@ -201,6 +257,16 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     vengeance: 2,
     symbol: 'heart',
     connectsTo: ['square', 'moon'],
+    abilities: [
+      forEachInvestigator(
+        whenEntersPlay(
+          youMustEither(DESCENT_TO_YOTH_DECISION, `${descentKey}.prompt`, [
+            { id: 'doom', label: `${descentKey}.doom`, effects: [placeDoomOnSelf(1)] },
+            { id: 'draw', label: `${descentKey}.draw`, effects: [drawTopEncounterCards(2)] },
+          ]),
+        ),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.noTurningBack,

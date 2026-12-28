@@ -433,6 +433,7 @@ export {
 export { heartOfTheEldersPartOneResolutions } from './heart_of_the_elders/part_one_resolutions';
 export { PILLARS_OF_JUDGMENT, heartOfTheEldersPartOne } from './heart_of_the_elders/part_one';
 export {
+  DESCENT_TO_YOTH_DECISION,
   HEART_OF_THE_ELDERS_PART_TWO_CODES,
   HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS,
   KNYAN_SET,

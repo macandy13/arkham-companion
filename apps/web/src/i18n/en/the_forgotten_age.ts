@@ -182,6 +182,11 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartTwo: {
+      descentToYoth: {
+        prompt: '{{card}}: you must either',
+        doom: 'Place 1 doom on Descent to Yoth',
+        draw: 'Draw the top 2 cards of the encounter deck',
+      },
       setup: {
         fromTheLog:
           "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",

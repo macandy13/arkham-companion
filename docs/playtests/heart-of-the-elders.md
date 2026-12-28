@@ -43,6 +43,9 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] Explore is offered only when your location has no clues.
 - [ ] Agenda 1 keeps the doom on locations; agenda 2 advancing defeats each investigator with 1 physical trauma.
 - [ ] Act 1 advancing shuffles Descent to Yoth into the exploration deck.
+- [ ] Exploring Hall of Idolatry draws 1 encounter card with 5 or more marks under Yig's Fury, 2 with 10 or more.
+- [ ] Entering Crystal Pillars tests willpower (1), +1 for each vengeance point in the victory display; a failure deals 1 damage and 1 horror.
+- [ ] Descent to Yoth entering play asks each investigator: place 1 doom on it, or draw the top 2 encounter cards.
 - [ ] Act 2 advancing ends the game with Resolution 1 when you rescued Alejandro, else with Resolution 2.
 
 **Part 2 end**
