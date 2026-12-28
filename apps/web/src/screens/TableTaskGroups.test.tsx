@@ -125,6 +125,10 @@ describe('TableTaskGroups', () => {
       text: 'Discard 1 card at random from your hand',
     },
     {
+      command: { type: 'DiscardHandDownTo', investigatorId: roland, keep: 3 },
+      text: 'If you have more than 3 cards in your hand, choose and discard cards until you have 3',
+    },
+    {
       command: { type: 'DiscardFromDeck', investigatorId: roland, amount: 3 },
       text: 'Discard the top 3 cards of your deck',
     },
