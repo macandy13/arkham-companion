@@ -899,14 +899,14 @@ describe('a treachery that keeps its investigator from investigating their locat
         engagedWith(alice),
       )
       .withTurnOf(alice);
-  /** The cards of the card actions offered to alice, each as an action or a free one. */
+  /** The card actions offered to alice: their card and whether they are free. */
   const offered = (table: PlayTable) =>
-    table.board.cardActions(alice).map(({ card, free }) => `${card} ${free ? 'free' : 'action'}`);
+    table.board.cardActions(alice).map(({ card, free }) => ({ card, free: free === true }));
 
   it('refuses alice an investigation of the hall she stands in while the Watcher is there', () => {
-    const { context, state } = watchedAlice(['Watcher']).start();
+    const table = PlayTable.start(watchedAlice(['Watcher']));
 
-    expect(rejectionFrom(context, state, { type: 'Investigate', investigatorId: alice })).toEqual({
+    expect(rejectionOf(() => table.investigate(alice))).toEqual({
       code: 'restrictedFor',
       cannot: 'investigate',
       what: 'self',
@@ -947,29 +947,30 @@ describe('a treachery that keeps its investigator from investigating their locat
     expect(table.board.investigator(alice).forbidden).toEqual(forbidden);
   });
 
+  const hallsAction = { card: 'lever_hall', free: false };
+  const hallsFreeAction = { card: 'lever_hall', free: true };
+  const gazesAction = { card: 'gaze', free: false };
+
   it.each([
-    { enemy: 'Watcher', actions: ['lever_hall free'] },
-    { enemy: 'Ghoul', actions: ['gaze action', 'lever_hall action', 'lever_hall free'] },
-  ])('offers alice $actions with a $enemy at her location', ({ enemy, actions }) => {
+    { enemy: 'Watcher', only: 'only the hall’s free action', actions: [hallsFreeAction] },
+    {
+      enemy: 'Ghoul',
+      only: 'the hall’s two actions and the gaze’s',
+      actions: [hallsAction, hallsFreeAction, gazesAction],
+    },
+  ])('offers alice $only with a $enemy at her location', ({ enemy, actions }) => {
     const table = PlayTable.start(watchedAlice([enemy]));
 
-    expect([...offered(table)].sort()).toEqual(actions);
+    expect(offered(table)).toEqual(actions);
   });
 
   it.each([
     { of: 'the hall', cardId: hall },
     { of: 'the gaze itself', cardId: instanceId('gaze') },
   ])('refuses alice the action of $of while the Watcher is there', ({ cardId }) => {
-    const { context, state } = watchedAlice(['Watcher']).start();
+    const table = PlayTable.start(watchedAlice(['Watcher']));
 
-    expect(
-      rejectionFrom(context, state, {
-        type: 'UseCardAction',
-        investigatorId: alice,
-        cardId,
-        action: 0,
-      }),
-    ).toEqual({
+    expect(rejectionOf(() => table.useCardAction(alice, cardId))).toEqual({
       code: 'restrictedFor',
       cannot: 'trigger',
       what: 'actions',
@@ -981,7 +982,7 @@ describe('a treachery that keeps its investigator from investigating their locat
   it('lets bob take the hall’s action while the Watcher is engaged with alice', () => {
     const table = PlayTable.start(watchedAlice(['Watcher']).withTurnOf(bob));
 
-    table.play({ type: 'UseCardAction', investigatorId: bob, cardId: hall, action: 0 });
+    table.useCardAction(bob, hall);
 
     expect(table.state.pending).toMatchObject([{ decider: { investigatorId: bob } }]);
   });

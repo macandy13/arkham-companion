@@ -1308,7 +1308,7 @@ describe('The City of Archives’ Yithian Presence, drawn by Roland on his turn 
     return table;
   }
 
-  it('goes to Roland’s threat area and forbids nobody anything while the Yithian Observer is in the Arrival Chamber', () => {
+  it('goes to Roland’s threat area and forbids nobody anything while no Yithian enemy is in play', () => {
     const table = rolandWithYithianPresence();
 
     expect(table.state.cards[yithianPresence]?.zone).toEqual({
@@ -1324,6 +1324,7 @@ describe('The City of Archives’ Yithian Presence, drawn by Roland on his turn 
   it('forbids Roland to investigate his location and to trigger action abilities once the Yithian Observer is in the Restraining Chamber, not Daisy beside him', () => {
     const table = rolandWithYithianPresence();
 
+    // The Observer left for the victory display in setup ('resist'), so no table verb moves it.
     table.play({
       type: 'MoveCard',
       cardId: yithianObserver,
@@ -1334,6 +1335,18 @@ describe('The City of Archives’ Yithian Presence, drawn by Roland on his turn 
       roland: { actions: ['trigger'], self: ['investigate'] },
       daisy: undefined,
     });
+  });
+
+  it('forbids Roland nothing with The Custodian, a Yithian asset and no enemy, in the Restraining Chamber', () => {
+    const table = rolandWithYithianPresence();
+
+    table.play({
+      type: 'MoveCard',
+      cardId: instanceId(`${codes.theCustodian}#1`),
+      to: { kind: 'atLocation', locationId: restrainingChamber },
+    });
+
+    expect(table.board.investigator(roland).forbidden).toBeUndefined();
   });
 
   it('is discarded for an action of Roland’s, who is told to choose and discard 2 cards from his hand', () => {

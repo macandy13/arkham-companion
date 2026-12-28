@@ -59,7 +59,6 @@ import {
   removeTopOfDeckFromGame,
   youMustEither,
   discardHandDownTo,
-  discardFromHand,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -597,9 +596,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       { cannot: ['investigate'], what: 'self', of: 'threatArea', whileEnemyHere: yithianEnemy },
       { cannot: ['trigger'], what: 'actions', of: 'threatArea', whileEnemyHere: yithianEnemy },
     ],
-    // "Choose and discard 2 cards from your hand" is the cost: the game holds no hand, so the
-    // players see to it that they can pay before they take the action.
-    actions: [{ effects: [discardFromHand(2), discardSelf()] }],
+    actions: [{ cost: { spend: 'handCards', amount: 2 }, effects: [discardSelf()] }],
   }),
   build.treachery({
     code: codes.cruelInterrogations,
