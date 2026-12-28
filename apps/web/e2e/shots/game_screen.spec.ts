@@ -1096,6 +1096,11 @@ test(
     );
 
     await page.getByRole('button', { name: 'Next' }).click();
+    // The mythos phase's doom comes first, on a page of its own.
+    await page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByRole('button', { name: 'Done' })
+      .click();
 
     const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
     await expect(minion.getByRole('button', { name: 'Hand over to Daisy Walker' })).toBeVisible();
