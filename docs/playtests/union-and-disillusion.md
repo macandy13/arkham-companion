@@ -22,7 +22,8 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 **Act 1, agenda 1, THE LOVERS · VI**
 
-- [ ] The circle actions, the braziers (spending and lighting a brazier, and the Forbidding Shore's limit on entering the isles), the haunted abilities and the isles' abilities are done by hand, as is agenda 1's stolen souls, and so is act 1's back (an isle in front of each investigator, the Fate cards).
+- [ ] After a failed investigation of the Forbidding Shore the investigator picks: lose 1 action or lose 2 resources.
+- [ ] The circle actions, the braziers (spending and lighting a brazier, and the Forbidding Shore's limit on entering the isles), the isles' haunted abilities and the isles' abilities are done by hand, as is agenda 1's stolen souls, and so is act 1's back (an isle in front of each investigator, the Fate cards).
 - [ ] The Geist-Trap can't be entered while unrevealed.
 - [ ] Agenda 1's back shuffles the encounter discard pile into the deck.
 

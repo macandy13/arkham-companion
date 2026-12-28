@@ -1,17 +1,27 @@
 import {
   afterAttacking,
+  atEndOfTurn,
   cardCode,
   cardDbFrom,
+  decisionId,
+  discardAsset,
+  discardFromHand,
+  discardSelf,
   encounterSetCode,
   fixed,
   haunted,
   loseActions,
   placeYourClues,
+  putIntoThreatArea,
   resignAction,
   resolveHauntedAbilities,
   self,
+  skillTest,
+  takeDamage,
   whenRevealed,
+  whenTurnBegins,
   you,
+  youMustEither,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -48,10 +58,16 @@ export const TWILIGHT_ESTATE_CODES = {
   office: cardCode('05084'),
   theSpectralWatcher: cardCode('05086'),
   shadowHound: cardCode('05101'),
+  realmOfTorment: cardCode('05105'),
   shapesInTheMist: cardCode('05106'),
 } as const;
 
 const sets = TWILIGHT_ESTATE_SETS;
+
+/** The Billiards Room's haunted ability: discard an asset you control, or take 1 damage. */
+export const BILLIARDS_ROOM_DECISION = decisionId('twilightEstate.billiardsRoom');
+const billiardsRoomKey = 'scenario.disappearanceAtTheTwilightEstate.billiardsRoom';
+
 const codes = TWILIGHT_ESTATE_CODES;
 const build = setBuilders(sets.disappearance);
 const spectral = ['Spectral'];
@@ -59,10 +75,10 @@ const spectral = ['Spectral'];
 /**
  * The prologue's cards as printed, entered by hand from ArkhamDB. Only what a round needs is
  * rules: printed values, keywords and the Entry Hall's resign action and "cannot enter" while
- * unrevealed; the Victorian Halls' and Master Bedroom's Haunted abilities, the Shadow Hound's after
- * it attacks and Shapes in the Mist. Every other treachery is marked `byHand`, and the agenda's and
- * act's forced abilities, the other Haunted abilities and The Spectral Watcher's return are played
- * from the cards' details:
+ * unrevealed; the Haunted abilities of the Victorian Halls, Billiards Room, Master Bedroom and
+ * Office, the Shadow Hound's after it attacks, Realm of Torment and Shapes in the Mist. Every other
+ * treachery is marked `byHand`, and the agenda's and act's forced abilities, the Trophy Room's and
+ * Balcony's Haunted abilities and The Spectral Watcher's return are played from the cards' details:
  * the recipe's first pass (`docs/tasks/README.md`), automated later.
  */
 export const twilightEstateCardDefs: readonly CardStats[] = [
@@ -111,6 +127,15 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'diamond',
     connectsTo: ['triangle'],
+    abilities: [
+      haunted(
+        // "If you cannot" discard an asset: the players know whether they control one, the game doesn't.
+        youMustEither(BILLIARDS_ROOM_DECISION, `${billiardsRoomKey}.prompt`, [
+          { id: 'asset', label: `${billiardsRoomKey}.asset`, effects: [discardAsset()] },
+          { id: 'damage', label: `${billiardsRoomKey}.damage`, effects: [takeDamage(1)] },
+        ]),
+      ),
+    ],
   }),
   build.location({
     code: codes.masterBedroom,
@@ -144,6 +169,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     victory: 2,
     symbol: 'star',
     connectsTo: ['t'],
+    abilities: [haunted(discardFromHand(1))],
   }),
   build.enemy({
     code: codes.theSpectralWatcher,
@@ -239,16 +265,16 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '05105',
+    code: codes.realmOfTorment,
     name: 'Realm of Torment',
     set: sets.realmOfDeath,
     traits: ['Terror', 'Spectral'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(putIntoThreatArea()),
+      whenTurnBegins(resolveHauntedAbilities()),
+      atEndOfTurn(skillTest('willpower', 3, { onPass: [discardSelf()] })),
+    ],
   }),
   build.treachery({
     code: codes.shapesInTheMist,

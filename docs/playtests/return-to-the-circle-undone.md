@@ -34,6 +34,7 @@ Each scenario's own checklist holds for its Return to version too ([Disappearanc
 **Return to The Wages of Sin**
 
 - [ ] When Erynn wants to meet you, act 1 is the new one and Erynn waits at the Haunted Fields; Resolution 3 records that Erynn joined the investigators.
+- [ ] After a failed investigation of the new Hangman's Brook on its Spectral side, 1 clue from the supply goes onto it.
 
 **Return to For the Greater Good**
 

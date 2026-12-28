@@ -20,7 +20,7 @@ It is the first scenario imported by the recipe of `docs/tasks/README.md` ("Reci
 
 **Haunted and the reference card**
 
-- [ ] After a failed investigation of the Victorian Halls the investigator loses 1 action, and of the Master Bedroom 1 of their clues moves onto it; a passed one does nothing. The other rooms' haunted abilities are done by hand.
+- [ ] After a failed investigation of the Victorian Halls the investigator loses 1 action, and of the Master Bedroom 1 of their clues moves onto it; the Billiards Room asks: discard an asset (by hand) or take 1 damage; the Office asks the investigator to discard a card from hand. A passed one does nothing. The Trophy Room's and Balcony's haunted abilities are done by hand.
 - [ ] On a failed attack or evasion, the skull's "resolve each haunted ability on your location" is done by hand (reference card 05043).
 
 **Agenda, JUDGMENT • XX**
@@ -42,7 +42,7 @@ It is the first scenario imported by the recipe of `docs/tasks/README.md` ("Reci
 
 **Treacheries**
 
-- [ ] Shapes in the Mist resolves the haunted abilities the app runs on the drawer's location, then surges. Each other drawn Spectral treachery waits on the "do this by hand" page; Fate of All Fools is perilous. Chilling Cold's Crypt Chill and Obscuring Fog resolve on their own.
+- [ ] Shapes in the Mist resolves the haunted abilities the app runs on the drawer's location, then surges. Realm of Torment goes to the drawer's threat area, resolves the haunted abilities on their location as their turn begins and asks for a willpower (3) test as it ends: a pass discards it. Each other drawn Spectral treachery waits on the "do this by hand" page; Fate of All Fools is perilous. Chilling Cold's Crypt Chill and Obscuring Fog resolve on their own.
 
 **The end**
 

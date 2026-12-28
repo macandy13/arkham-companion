@@ -27,7 +27,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - [ ] Entering Walter Gilman's Room while it is unrevealed asks for 1 clue per investigator, and only those in the Moldy Halls can pay. Its move is off while they hold too few.
 - [ ] The Decrepit Doors are revealed as they are entered. Landlord's Quarters' Swarm of Rats is spawned by hand.
-- [ ] After a failed investigation of the Moldy Halls the investigator loses 3 resources, and of the Witch House Ruins 1 action; a passed one does nothing. The other locations' Haunted abilities are done by hand (Walter Gilman's Room: discard the top 2 encounter cards).
+- [ ] After a failed investigation of the Moldy Halls the investigator loses 3 resources, and of the Witch House Ruins 1 action; a passed one does nothing. Walter Gilman's Room discards the top 2 encounter cards, Joe Mazurewicz's Room asks: 1 horror or discard an asset (by hand), Frank Elwood's Room asks: 1 of your clues onto it or 1 doom on the agenda (only the doom without a clue), and Salem Gaol moves the investigator to Keziah's Room. The Court's and other places' Haunted abilities are done by hand.
 - [ ] The locations' actions are done by hand from their details: Joe Mazurewicz's Room's search, Walter Gilman's Room's draw 3 and take 1 horror.
 - [ ] Each agenda's "+N health" for non-weakness enemies, and the clue for defeating Brown Jenkin or Nahab, are done by hand.
 - [ ] With 3 clues per investigator, the app offers act 1's advance only to those in Walter Gilman's Room. Check by hand that each undefeated investigator is there first.

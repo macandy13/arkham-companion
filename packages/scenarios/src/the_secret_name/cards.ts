@@ -2,7 +2,10 @@ import {
   cardCode,
   afterEntering,
   cardDbFrom,
+  checkDoomThreshold,
   decisionId,
+  discardAsset,
+  discardEncounterTop,
   encounterSetCode,
   endScenario,
   fixed,
@@ -10,12 +13,21 @@ import {
   haunted,
   loseActions,
   loseResources,
+  moveTo,
+  onlyCopy,
   perInvestigator,
+  placeDoomOnAgenda,
+  placeYourClues,
   resolutionId,
+  self,
   skillTestOfEither,
+  statOf,
   takeDamage,
+  takeHorror,
   trait,
   whenAdvanced,
+  you,
+  youMustEither,
   type Ability,
   type CardDb,
   type CardStats,
@@ -114,6 +126,7 @@ const behindADoor = (
   name: string,
   symbol: LocationSymbol,
   shroud: number,
+  abilities: Ability[] = [],
 ): CardStats =>
   build.location({
     code,
@@ -125,7 +138,16 @@ const behindADoor = (
     symbol,
     unrevealedSymbol: 'plus',
     connectsTo: ['triangle'],
+    abilities,
   });
+
+/** Joe Mazurewicz's Room's haunted ability: take 1 horror, or discard an asset you control. */
+export const JOE_MAZUREWICZS_ROOM_DECISION = decisionId('theSecretName.joeMazurewiczsRoom');
+const joesRoomKey = 'scenario.theSecretName.joeMazurewiczsRoom';
+
+/** Frank Elwood's Room's haunted ability: place 1 of your clues on it, or 1 doom on the agenda. */
+export const FRANK_ELWOODS_ROOM_DECISION = decisionId('theSecretName.frankElwoodsRoom');
+const franksRoomKey = 'scenario.theSecretName.frankElwoodsRoom';
 
 /** Twilight Abyss's "test [combat] or [agility] (3)" after an investigator enters it: which skill. */
 export const TWILIGHT_ABYSS_DECISION = decisionId('theSecretName.twilightAbyss');
@@ -162,8 +184,8 @@ export const unknownPlace = (
  * symbols read from the card pictures. Only what a round needs is rules: printed values,
  * keywords, the agendas' doom, the acts' clue thresholds (where the objective names a room, only
  * the investigators there spend), Walter Gilman's Room's clue cost to enter while locked, the
- * Twilight Abyss's test after entering, the Moldy Halls' and Witch House Ruins' Haunted abilities,
- * and the ends: agenda 4 gives R1, act 3 R2. The agendas'
+ * Twilight Abyss's test after entering, the Haunted abilities of the Moldy Halls, Joe Mazurewicz's,
+ * Frank Elwood's and Walter Gilman's Rooms, the Witch House Ruins and Salem Gaol, and the ends: agenda 4 gives R1, act 3 R2. The agendas'
  * extra health and backs, the acts' backs, the other rooms' abilities and Nahab's doom are played
  * from the cards' details, and every treachery and Strange Geometry are done by hand: the
  * recipe's first pass (`docs/tasks/README.md`).
@@ -211,8 +233,32 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
     abilities: [haunted(loseResources(3))],
   }),
   behindADoor(codes.landlordsQuarters, "Landlord's Quarters", 'circle', 2),
-  behindADoor(codes.joeMazurewiczsRoom, "Joe Mazurewicz's Room", 'heart', 3),
-  behindADoor(codes.frankElwoodsRoom, "Frank Elwood's Room", 'diamond', 3),
+  behindADoor(codes.joeMazurewiczsRoom, "Joe Mazurewicz's Room", 'heart', 3, [
+    haunted(
+      // "If you cannot" discard an asset: the players know whether they control one, the game doesn't.
+      youMustEither(JOE_MAZUREWICZS_ROOM_DECISION, `${joesRoomKey}.prompt`, [
+        { id: 'horror', label: `${joesRoomKey}.horror`, effects: [takeHorror(1)] },
+        { id: 'asset', label: `${joesRoomKey}.asset`, effects: [discardAsset()] },
+      ]),
+    ),
+  ]),
+  behindADoor(codes.frankElwoodsRoom, "Frank Elwood's Room", 'diamond', 3, [
+    haunted(
+      youMustEither(FRANK_ELWOODS_ROOM_DECISION, `${franksRoomKey}.prompt`, [
+        {
+          id: 'clue',
+          label: `${franksRoomKey}.clue`,
+          when: { kind: 'valueOf', value: statOf(you(), 'clue'), min: 1 },
+          effects: [placeYourClues(1, you(), self())],
+        },
+        {
+          id: 'doom',
+          label: `${franksRoomKey}.doom`,
+          effects: [placeDoomOnAgenda(1), checkDoomThreshold()],
+        },
+      ]),
+    ),
+  ]),
   build.location({
     code: codes.walterGilmansRoom,
     name: "Walter Gilman's Room",
@@ -222,6 +268,7 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
     symbol: 'square',
     connectsTo: ['triangle'],
     enterCost: { spend: 'groupClues', amount: perInvestigator(1), at: codes.moldyHalls },
+    abilities: [haunted(discardEncounterTop(2))],
   }),
   build.location({
     code: codes.keziahsRoom,
@@ -280,6 +327,7 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
     traits: ['Extradimensional', 'Salem'],
     shroud: 3,
     cluesPerInvestigator: 1,
+    abilities: [haunted(moveTo(onlyCopy(codes.keziahsRoom)))],
   }),
   unknownPlace({
     code: codes.physicsClassroom,
