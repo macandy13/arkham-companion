@@ -11,9 +11,10 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CardSide } from '@arkham/carddata';
-import type { CardFaceView, CardType, InvestigatorView } from '@arkham/engine';
+import type { BoardView, CardFaceView, CardType, InvestigatorView } from '@arkham/engine';
 import type { ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
+import { ActorCounters } from '../investigators/ActorCounters';
 import { InvestigatorArt } from '../investigators/InvestigatorArt';
 import { CardZoom } from './CardZoom';
 import { useDoubleTap } from './useDoubleTap';
@@ -37,7 +38,8 @@ const LANDSCAPE: ReadonlySet<CardType> = new Set<CardType>(['agenda', 'act', 'in
  * page of the guide with the title, its kicker and the dialog's own content (`children`). On a
  * tablet the card stands beside the page, a sideways card (agenda, act, investigator) over it;
  * without a card, the investigator who acts (`actor`) stands large over the page instead, and with
- * one they sit small in the kicker. On a phone held upright the
+ * one they sit small in the kicker. In a game (`board`), the actor's counters stand under the title
+ * (`ActorCounters`), so a cost a card asks for in the middle of the dialog is paid there. On a phone held upright the
  * page is a sheet along the bottom with the card peeking out beside its title (card_dialog.css).
  * The card is a button that opens it whole (`CardZoom`), since on a phone only its top shows;
  * a dialog that shows its card whole already (`whole`: the details of a location, an agenda or an
@@ -65,6 +67,7 @@ export function CardDialog({
   justDrawn = false,
   waiting = [],
   actor,
+  board,
   above,
   kicker,
   title,
@@ -98,6 +101,11 @@ export function CardDialog({
   /** The cards behind `card`, next first (`DecisionView.waiting`). */
   waiting?: readonly CardFaceView[];
   actor?: InvestigatorView;
+  /**
+   * The game's board, in a dialog of the play screen: the actor's counters then stand on the page,
+   * since the modal leaves their panel out of reach.
+   */
+  board?: BoardView;
   /** A part of the page over its kicker: where the page stands among the step's pages (`StepPages`). */
   above?: ReactNode;
   kicker?: ReactNode;
@@ -206,6 +214,7 @@ export function CardDialog({
           <h2 id={titleId}>{page ? page.title : title}</h2>
           {subtitle !== undefined && !page && <p>{subtitle}</p>}
         </hgroup>
+        {board && actor && <ActorCounters board={board} investigator={actor} />}
         <PageTurnContext.Provider value={turner}>
           <TuckedCardsContext.Provider value={tucked}>{children}</TuckedCardsContext.Provider>
         </PageTurnContext.Provider>

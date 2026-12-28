@@ -454,6 +454,15 @@ export type DecisionKind =
   | 'reverseSide';
 
 /**
+ * Whether a decision of `kind` waits for the players' steps by hand on the board (a drawn card the
+ * game runs no rules of, an advancing agenda's or act's back), so the engine takes them
+ * (`CommandSpec.byHand`) while it is open; the board view tells the UI (`DecisionView.takesStepsByHand`).
+ */
+export function waitsForStepsByHand(kind: DecisionKind): boolean {
+  return kind === 'byHand' || kind === 'reverseSide';
+}
+
+/**
  * Who answers a decision: the lead investigator (ties, "of your choice" rules
  * the lead settles), one named investigator (a choice only they make) or the
  * group. A hint for the UI only; the engine accepts an answer from anyone,
@@ -768,6 +777,12 @@ export interface GameMeta {
    * `SetupOptions.readsReverseSides`.
    */
   readsReverseSides?: true;
+  /**
+   * A drawn enemy waits on its page in `resolving` before it spawns (`drawnEnemyDecision`), as a
+   * drawn treachery waits on its question, so its drawer sees it first and may hand it over; set by
+   * `ScenarioStarted` from `SetupOptions.asksDrawnEnemies`. Without it the enemy spawns at once.
+   */
+  asksDrawnEnemies?: true;
   /**
    * Set by `ScenarioEnded`, with or without a resolution. Kept apart from
    * `resolution` because a scenario in which every investigator was
