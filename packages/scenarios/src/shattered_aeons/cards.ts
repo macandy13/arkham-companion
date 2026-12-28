@@ -537,7 +537,8 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       { name: 'hunter' },
     ],
     // "After Temporal Devourer enters a [[Shattered]] or [[Extradimensional]] location: Place 1
-    // clue on that location": the location it entered, when it has one of the two traits.
+    // clue on that location": the location it entered, when it has one of the two traits. No
+    // location has both, so it never gets two.
     abilities: [
       whenEntersLocation(
         ...(['Shattered', 'Extradimensional'] as const).map((name) =>

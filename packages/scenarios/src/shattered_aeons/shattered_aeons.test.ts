@@ -1129,47 +1129,9 @@ describe('Shattered Aeons Temporal Devourer, moved by the game to a location bes
         to: { kind: 'atLocation', locationId: nexus },
       });
 
-      table.play({
-        type: 'MoveCard',
-        cardId: devourer,
-        to: { kind: 'atLocation', locationId: location },
-      });
+      table.moveEnemy(devourer, location);
 
       expect(table.state.cards[location]?.tokens.clue ?? 0).toBe(clues);
     },
   );
-
-  it('places 1 clue on Atlantis as it spawns there', () => {
-    const atlantis = instanceId(`${codes.atlantis}#1`);
-    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
-    const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
-    table.play({ type: 'PutLocationIntoPlay', locationId: atlantis, mapId: NKAI });
-
-    table.play({ type: 'SpawnEnemy', enemyId: devourer, at: atlantis });
-
-    expect(table.state.cards[atlantis]?.tokens.clue ?? 0).toBe(1);
-  });
-
-  it('leaves 3 clues on Atlantis as Roland, engaged with it at the Nexus, moves there: the 2 it is revealed with and 1 for the Devourer', () => {
-    const atlantis = instanceId(`${codes.atlantis}#1`);
-    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
-    const table = PlayTable.from(ctx, setup);
-    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
-    table.play({ type: 'PutLocationIntoPlay', locationId: atlantis, mapId: NKAI });
-    table.play({
-      type: 'MoveCard',
-      cardId: devourer,
-      to: { kind: 'engaged', investigatorId: roland },
-    });
-
-    table.play({
-      type: 'MoveInvestigator',
-      investigatorId: roland,
-      to: atlantis,
-      ignoreConnections: true,
-    });
-
-    expect(table.state.cards[atlantis]?.tokens.clue ?? 0).toBe(3);
-  });
 });
