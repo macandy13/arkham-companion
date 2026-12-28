@@ -976,6 +976,17 @@ export function discardFromHand(
 }
 
 /**
+ * "Choose and discard cards from your hand until you have N cards in your hand", of `who` (Town
+ * Hall), left to the players (`DiscardHandDownTo`), who also check whether they hold more.
+ */
+export function discardHandDownTo(
+  keep: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardHandDownTo', investigatorId: who, keep };
+}
+
+/**
  * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
  * asset to your investigator" (Lost in Time), left to the players (`ShuffleAssetIntoDeck`).
  */

@@ -71,6 +71,8 @@ export type Command = AskedByCard &
     | DrawCards
     | SearchDeck
     | DiscardFromHand
+    | DiscardFromDeck
+    | DiscardHandDownTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -660,6 +662,27 @@ export interface DiscardFromHand {
 }
 
 /**
+ * "Discard the top N cards of your deck" (Harlan Earnstone's Parley cost): the investigator's own
+ * deck, which the game doesn't hold, so it is left to the players like `DrawCards`.
+ */
+export interface DiscardFromDeck {
+  type: 'DiscardFromDeck';
+  investigatorId: InvestigatorId;
+  amount: number;
+}
+
+/**
+ * "If you have 4 or more cards in your hand: Choose and discard cards from your hand until you have
+ * 3 cards in your hand" (Town Hall): the investigator keeps `keep` cards. The game doesn't know how
+ * many they hold, so the players check and discard, like `DiscardFromHand`.
+ */
+export interface DiscardHandDownTo {
+  type: 'DiscardHandDownTo';
+  investigatorId: InvestigatorId;
+  keep: number;
+}
+
+/**
  * "Choose and discard 1 asset you control" (Crypt Chill): the investigator discards one of their
  * own assets. The game holds no player cards, so it is left to the players like `DrawCards`.
  */
@@ -736,6 +759,8 @@ export type PlayerCardCommand = AskedByCard &
     | SearchDeck
     | PlayCard
     | DiscardFromHand
+    | DiscardFromDeck
+    | DiscardHandDownTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -755,6 +780,8 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
       return command.asAction !== undefined;
     case 'SearchDeck':
     case 'DiscardFromHand':
+    case 'DiscardFromDeck':
+    case 'DiscardHandDownTo':
     case 'DiscardAsset':
     case 'HealAsset':
     case 'DamageAsset':
