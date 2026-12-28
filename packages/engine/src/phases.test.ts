@@ -651,6 +651,35 @@ describe('the player windows of the enemy phase', () => {
     expect(idsAsked(moved)).toEqual(['enemyAttack:ghoul:alice', 'enemyAttack:rat:bob']);
   });
 
+  it.each([
+    { others: 'while alice’s attack is still asked', aliceEngaged: true },
+    { others: 'when no attack is left, with the next step', aliceEngaged: false },
+  ])(
+    'asks the attack of a lurker that bob moves to after he evaded the rat, $others',
+    ({ aliceEngaged }) => {
+      const lurker = instanceId('lurker');
+      const table = aliceAndBobInHall
+        .withCard(rat, ratCard, engagedWith(bob))
+        .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar));
+      const { context, state } = (
+        aliceEngaged ? table.withCard(ghoul, ghoulCard, engagedWith(alice)) : table
+      ).start();
+      const asked = attacksAsked(context, state);
+
+      const moved = stateAfter(
+        context,
+        asked,
+        { type: 'EvadeEnemy', enemyId: rat, investigatorId: bob },
+        { type: 'MoveInvestigator', investigatorId: bob, to: cellar },
+      );
+      const attacks = aliceEngaged ? moved : stateAfter(context, moved, next);
+
+      expect(moved.cards[lurker]!.zone).toEqual(engagedWith(bob));
+      expect(attacks.meta.phase).toBe('enemy');
+      expect(idsAsked(attacks)).toContain('enemyAttack:lurker:bob');
+    },
+  );
+
   it('defeats the rat with 2 damage from a reaction, so that only alice’s attack is left', () => {
     const { context, state } = bothEngaged.start();
     const asked = attacksAsked(context, state);

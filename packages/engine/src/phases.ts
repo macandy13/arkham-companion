@@ -3,7 +3,7 @@ import type { EngineContext } from './cards';
 import type { InstanceId } from './ids';
 import type { Command, DealEnemyAttack } from './commands';
 import { enemyAttackEvents, enemyAttackList } from './enemies';
-import { attackDecision } from './forced_attacks';
+import { attackDecision, attackPrompt } from './forced_attacks';
 import { requestDecision } from './decisions';
 import type {
   DecisionRequested,
@@ -58,6 +58,9 @@ export const PHASE_OF_STEP: Readonly<Record<PhaseStepId, Phase>> = {
   drawAndGain: 'upkeep',
   endRound: 'upkeep',
 };
+
+/** What marks a pending decision as one of step 3.3's attacks. */
+const ATTACK_PROMPT = attackPrompt('enemyPhase');
 
 type AttackStep = Extract<PhaseStep, { id: 'enemiesAttack' }>;
 
@@ -133,6 +136,9 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
  * pick, and asking them all at once leaves that order to the players at the
  * table, like the attacks of opportunity of one action. Attacks still due
  * without a decision (a game stored before step 3.3 asked) are asked again.
+ * When what the players did in the step's windows took the last listed attack
+ * away, the step looks for due attacks once more, as an enemy may have engaged
+ * someone meanwhile.
  */
 function attackStepPlan(
   ctx: EngineContext,
@@ -140,8 +146,11 @@ function attackStepPlan(
   step: AttackStep,
   rest: PhaseStep[],
 ): StepPlan | undefined {
-  if (step.attacks === undefined) {
+  const due = dueAttacksOf(ctx, state, step);
+  if (due.length === 0) {
     const attacks = attacksDue(ctx, state);
+    if (step.attacks !== undefined && attacks.length === 0)
+      return { events: [{ type: 'PhaseStepsChanged', steps: rest }], commands: [] };
     const listed: AttackStep = { id: 'enemiesAttack', attacks };
     return {
       events: [
@@ -151,9 +160,33 @@ function attackStepPlan(
       commands: [],
     };
   }
+  return { events: attackDecisions(ctx, state, due), commands: [] };
+}
+
+/**
+ * The attacks that join step 3.3 while its questions wait: a card played in one of its player
+ * windows can bring a ready enemy into an engagement (a move to its location), and "each ready,
+ * engaged enemy" attacks. Only of investigators whose attacks are not over: the first in player
+ * order with a due attack and everyone after them. Nothing while another question is open, whose
+ * answer may still change the engagements.
+ */
+export function joiningAttacks(ctx: EngineContext, state: GameState): Event[] {
+  const [step, ...rest] = state.meta.steps;
   const due = dueAttacksOf(ctx, state, step);
-  if (due.length > 0) return { events: attackDecisions(ctx, state, due), commands: [] };
-  return { events: [{ type: 'PhaseStepsChanged', steps: rest }], commands: [] };
+  const [first] = due;
+  if (first === undefined || state.pending.some(({ prompt }) => prompt !== ATTACK_PROMPT))
+    return [];
+  const order = playerOrder(state).map(({ id }) => id);
+  const toResolve = order.slice(order.indexOf(first.investigatorId));
+  const attacks = attacksDue(ctx, state).filter(({ investigatorId }) =>
+    toResolve.includes(investigatorId),
+  );
+  const asked = attackDecisions(ctx, state, attacks);
+  if (asked.length === 0) return [];
+  return [
+    { type: 'PhaseStepsChanged', steps: [{ id: 'enemiesAttack', attacks }, ...rest] },
+    ...asked,
+  ];
 }
 
 /**

@@ -27,7 +27,7 @@ import {
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
 import { engagementsOnceGrantsChange } from './engagement';
 import { healthDefeatEvents } from './enemies';
-import { exhaustAfterAttack, nextStepPlan } from './phases';
+import { exhaustAfterAttack, joiningAttacks, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
 import { CommandRejected, type Rejection } from './rejection';
@@ -128,6 +128,8 @@ export function handleWithCauses(
   emit(resolution, paid);
   run(resolution, [{ kind: 'command', command }], newBudget(), { resumesStored: true });
   if (standing === 'withoutDefeat') assertNoDefeat(before, resolution.events);
+  resolution.cause = { kind: 'rule', step: 'enemiesAttack' };
+  emit(resolution, joiningAttacks(ctx, resolution.state));
   return { events: resolution.events, causes: resolution.causes };
 }
 
@@ -344,10 +346,11 @@ function run(
   const pendingBefore = new Set(resolution.state.pending);
   for (;;) {
     if (resolution.state.pending.some((decision) => !pendingBefore.has(decision))) {
+      const over = resolution.state.pending.filter((decision) => pendingBefore.has(decision));
       suspend(
         resolution,
         queue,
-        [...pendingBefore].map((decision) => decision.id),
+        over.map(({ id }) => id),
       );
       return;
     }
