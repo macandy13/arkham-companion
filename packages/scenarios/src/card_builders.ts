@@ -123,9 +123,10 @@ export type ActOptions = ActPrintedValues &
     | (ClueThreshold & {
         /**
          * The location whose investigators alone may spend the clues ("Only investigators in the
-         * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
+         * Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway);
+         * every card a location is printed as, when the game may hold either (Templo Mayor).
          */
-        spentAt?: CardCode;
+        spentAt?: CardCode | readonly CardCode[];
         /**
          * "When the investigators have collected the requisite number of clues, they must
          * immediately spend them and advance" (In the Clutches of Chaos's acts 1).
