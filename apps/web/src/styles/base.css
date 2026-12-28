@@ -562,7 +562,7 @@ fieldset[data-choices] > :is(label, div) {
   cursor: pointer;
 }
 
-fieldset[data-choices] > :is(label, div):has(:focus-visible) {
+:is(fieldset[data-choices] > :is(label, div), ul[data-outcomes] > li > label):has(:focus-visible) {
   outline: var(--focus-ring-width) solid var(--color-accent);
 }
 

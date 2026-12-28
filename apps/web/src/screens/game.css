@@ -1003,16 +1003,6 @@
   cursor: pointer;
 }
 
-#board
-  dialog[data-dialog='decision']
-  > article
-  > form
-  > ul[data-outcomes]
-  > li
-  > label:has(:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-}
-
 /* "from the game" on the row's own line, right after what it does. */
 #board dialog[data-dialog='decision'] > article > form > ul > li > p {
   grid-area: 1 / 2;
