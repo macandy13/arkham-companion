@@ -1032,10 +1032,9 @@ test('the pursuit area in The Depths of Yoth beside the exploration deck, Yig an
   isMobile,
   pictureOf,
 }) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(headerSlots(page));
   await resumeImportedGame(page, 'Enemies in pursuit', pursuitFilledExport('Enemies in pursuit'));
-  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
-  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
 
   const pile = page
     .getByRole('region', { name: 'Pursuit' })

@@ -905,12 +905,14 @@ describe('The Depths of Yoth resolutions', () => {
         [story.harbingerDamage]: count(2),
       }),
     );
+    const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
     const ended: GameState = { ...begunAtAgenda5, meta: { ...begunAtAgenda5.meta, ended: true } };
 
     const summary = resolutionSummary(
       campaign.proposeResolution(ctx, ended, depthsOfYothResolutions, nexus),
     );
 
+    expect(ended.cards[harbinger]?.zone).toEqual(pursuit);
     expect(summary).toContain(`${story.harbingerDamage}: 2`);
     expect(summary).not.toContain(`${resolutionKey}.harbinger`);
   });
