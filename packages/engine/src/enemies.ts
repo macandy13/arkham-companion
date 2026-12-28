@@ -204,7 +204,8 @@ export function enemiesAt(
 /**
  * Which enemies on the table a card means: those whose print matches (`CardFilter`: "each
  * non-Nightgaunt enemy", "each [[Cultist]] enemy"), only the unengaged ones with `unengaged`, only
- * the ready ones with `ready` ("each ready non-Elite [[Cultist]] enemy"), only those without
+ * the ready ones with `ready` ("each ready non-Elite [[Cultist]] enemy"), only the exhausted ones
+ * with `exhausted` ("while there is an exhausted enemy at Canals of Tenochtitlán"), only those without
  * any `withoutToken` ("the nearest enemy with no doom on it") and only those with at least one
  * `withToken` ("the [[Cultist]] enemy with the most doom on it", when none of them has any, means
  * none). Card data adds where they are and
@@ -213,6 +214,7 @@ export function enemiesAt(
 export interface EnemyFilter extends CardFilter {
   unengaged?: true;
   ready?: true;
+  exhausted?: true;
   withoutToken?: TokenKind;
   withToken?: TokenKind;
 }
@@ -228,6 +230,7 @@ export function enemiesMatching(
       matchesCard(ctx, state, card, filter) &&
       (filter.unengaged === undefined || card.zone.kind === 'atLocation') &&
       (filter.ready === undefined || !card.exhausted) &&
+      (filter.exhausted === undefined || card.exhausted) &&
       (filter.withoutToken === undefined || (card.tokens[filter.withoutToken] ?? 0) === 0) &&
       (filter.withToken === undefined || (card.tokens[filter.withToken] ?? 0) > 0),
   );

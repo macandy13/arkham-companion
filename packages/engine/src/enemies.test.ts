@@ -1748,6 +1748,27 @@ describe('enemiesMatching with ready', () => {
   );
 });
 
+describe('enemiesMatching with exhausted', () => {
+  it.each([
+    { exhausted: false, matched: [] },
+    { exhausted: true, matched: ['ghoul'] },
+  ])(
+    'matches the ghoul for "an exhausted enemy" when exhausted is $exhausted: $matched',
+    ({ exhausted, matched }) => {
+      const { context, state: started } = aliceInHall
+        .withCard(ghoul, ghoulCard, atLocation(cellar))
+        .start();
+      const state = exhausted
+        ? stateAfter(context, started, { type: 'ExhaustCard', cardId: ghoul })
+        : started;
+
+      const enemies = enemiesMatching(context, state, { exhausted: true });
+
+      expect(enemies.map((card) => card.id)).toEqual(matched);
+    },
+  );
+});
+
 describe('SpawnEnemy with a location enemies cannot spawn at', () => {
   /** Like the Lodge Gates: "Enemies cannot spawn at the Lodge Gates." */
   const gatesCard = blankLocation('gates', {

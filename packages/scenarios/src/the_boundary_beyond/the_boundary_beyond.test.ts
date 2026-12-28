@@ -6,6 +6,7 @@ import {
   cardCode,
   cardDbWith,
   cardStats,
+  effectiveValue,
   emptyState,
   execute,
   explorationDeck,
@@ -15,11 +16,13 @@ import {
   resolutionId,
   scenario,
   scenarioDeck,
+  requireInvestigator,
   skillTestSuggestion,
+  skillValues,
   type CampaignLog,
   type CardCode,
-  type Command,
   type ChaosToken,
+  type Command,
   type Difficulty,
   type GameState,
   type InstanceId,
@@ -32,6 +35,7 @@ import {
   idsIn,
   daisyMember,
   makeCampaignLog,
+  rejectionOf,
   resolutionSummary,
   rolandMember,
   stateAfter,
@@ -794,6 +798,121 @@ describe('The Boundary Beyond encounter cards and Ancient locations', () => {
   );
 });
 
+describe('The Boundary Beyond Ancient locations’ lasting texts', () => {
+  const serpent = instanceId(`${codes.serpentOfTenochtitlan}#1`);
+
+  /**
+   * The standalone game with `ancient` covering `presentDay`, no explorer there. The place keeps
+   * the Present-Day location's id, the Ancient location's card now on it.
+   */
+  function covered(presentDay: InstanceId, ancient: CardCode, state = started()): GameState {
+    return stateAfter(ctx, state, {
+      type: 'CoverLocation',
+      locationId: presentDay,
+      deck: explorationDeck,
+      topId: instanceId(`${ancient}#1`),
+    });
+  }
+
+  it.each<{ from: string; zone: Zone }>([
+    { from: 'the encounter deck', zone: { kind: 'encounterDeck' } },
+    { from: 'the encounter discard pile, shuffled back first', zone: { kind: 'encounterDiscard' } },
+  ])(
+    'digs to the Serpent of Tenochtitlán, the standalone deck’s only Serpent enemy, from $from and spawns it in Templo Mayor over the Temple Ruins',
+    ({ zone }) => {
+      const serpentPlaced = stateAfter(ctx, started(), {
+        type: 'MoveCard',
+        cardId: serpent,
+        to: zone,
+      });
+
+      const state = covered(templeRuins, codes.temploMayorSerpents, serpentPlaced);
+
+      expect(state.cards[serpent]?.zone).toEqual(atLocation(templeRuins));
+    },
+  );
+
+  describe('Canals of Tenochtitlán (shroud 5) over the Zócalo, the Serpent of Tenochtitlán (evade 3) in it', () => {
+    const serpentInCanals = () =>
+      stateAfter(ctx, covered(zocalo, codes.canalsOfTenochtitlanExhausted), {
+        type: 'MoveCard',
+        cardId: serpent,
+        to: atLocation(zocalo),
+      });
+
+    it('gives the Serpent +2 evade', () => {
+      const state = serpentInCanals();
+
+      expect(effectiveValue(ctx, state, state.cards[serpent]!, 'evade')).toBe(5);
+    });
+
+    it.each([
+      { serpent: 'ready', exhausted: false, shroud: 5 },
+      { serpent: 'exhausted', exhausted: true, shroud: 2 },
+    ])('has shroud $shroud with the $serpent Serpent there', ({ exhausted, shroud }) => {
+      const state = exhausted
+        ? stateAfter(ctx, serpentInCanals(), { type: 'ExhaustCard', cardId: serpent })
+        : serpentInCanals();
+
+      expect(effectiveValue(ctx, state, state.cards[zocalo]!, 'shroud')).toBe(shroud);
+    });
+  });
+
+  describe('Canals of Tenochtitlán (shroud 2) with its resources, over the Zócalo', () => {
+    it('enters with 4 resources, so shroud 2 + 4', () => {
+      const state = covered(zocalo, codes.canalsOfTenochtitlanResources);
+
+      expect(state.cards[zocalo]?.tokens.resource).toBe(4);
+      expect(effectiveValue(ctx, state, state.cards[zocalo]!, 'shroud')).toBe(6);
+    });
+
+    it('drops 1 resource, and so 1 shroud, as the round ends', () => {
+      const table = PlayTable.setUp(ctx, {
+        seed: 1,
+        difficulty: 'standard',
+        investigators: [
+          { id: roland, code: rolandBanks.code },
+          { id: daisy, code: daisyWalker.code },
+        ],
+      });
+      table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
+      table.play({
+        type: 'CoverLocation',
+        locationId: zocalo,
+        deck: explorationDeck,
+        topId: instanceId(`${codes.canalsOfTenochtitlanResources}#1`),
+      });
+      table.nextPhase();
+      for (const investigator of [roland, daisy]) {
+        table.startTurn(investigator);
+        table.endTurn(investigator);
+      }
+      while (table.state.meta.round === 1) table.nextPhase();
+
+      expect(table.state.cards[zocalo]?.tokens.resource).toBe(3);
+      expect(effectiveValue(ctx, table.state, table.state.cards[zocalo]!, 'shroud')).toBe(5);
+    });
+  });
+
+  it.each([
+    { where: 'on Chapultepec Hill over Chapultepec Park', at: chapultepecPark, willpower: 1 },
+    { where: 'in the Zócalo', at: zocalo, willpower: 3 },
+  ])('gives Roland (willpower 3) willpower $willpower $where', ({ at, willpower }) => {
+    const onTheMap = covered(chapultepecPark, codes.chapultepecHillHex);
+    const state =
+      at === zocalo
+        ? onTheMap
+        : stateAfter(ctx, onTheMap, {
+            type: 'MoveInvestigator',
+            investigatorId: roland,
+            to: at,
+            ignoreConnections: true,
+          });
+
+    expect(skillValues(ctx, state, requireInvestigator(state, roland)).willpower).toBe(willpower);
+  });
+});
+
 describe('The Boundary Beyond act 2, Past and Present', () => {
   const temploMayor = instanceId(`${codes.temploMayorSerpents}#1`);
 
@@ -959,17 +1078,10 @@ describe('The Boundary Beyond act 3, The Return Trip, spending clues in Templo M
   it('refuses the spend as unpaid while Daisy, with half the clues, waits in the Zócalo', () => {
     const table = rolandsTurnInTemploMayor(codes.temploMayorWeakness, zocalo);
 
-    const refusal = (() => {
-      try {
-        table.spendCluesToAdvanceAct();
-        return undefined;
-      } catch (error) {
-        return error;
-      }
-    })();
-
-    expect(refusal).toMatchObject({
-      rejection: { code: 'cardActionCostUnpaid', cardId: returnTrip, investigatorId: roland },
+    expect(rejectionOf(() => table.spendCluesToAdvanceAct())).toMatchObject({
+      code: 'cardActionCostUnpaid',
+      cardId: returnTrip,
+      investigatorId: roland,
     });
   });
 });
