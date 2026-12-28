@@ -107,6 +107,7 @@ export type Event =
   | SkillTestEnded
   | EnemyEngaged
   | EnemyAttackBegan
+  | HauntedResolved
   | EnemyAttacked
   | EnemyDisengaged
   | EnemyEvaded
@@ -852,6 +853,16 @@ export interface SkillTestEnded {
 export interface EnemyEngaged {
   type: 'EnemyEngaged';
   enemyId: InstanceId;
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * The investigator resolves each haunted ability on the location (`ResolveHauntedAbilities`).
+ * Changes no state: it opens the location's `haunted` window.
+ */
+export interface HauntedResolved {
+  type: 'HauntedResolved';
+  locationId: InstanceId;
   investigatorId: InvestigatorId;
 }
 

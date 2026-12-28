@@ -60,5 +60,6 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Children of Blood](rules/cards/children-of-blood.md)
 - [The Cosmos](rules/cards/cosmos.md)
 - [Bless and curse tokens](rules/cards/bless-and-curse.md)
+- [Haunted](rules/cards/haunted.md)
 - [Poison](rules/cards/poison.md)
 - [Scenario tokens (breaches)](rules/cards/scenario-tokens.md)

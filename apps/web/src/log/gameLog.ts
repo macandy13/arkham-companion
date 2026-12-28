@@ -400,6 +400,11 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         card: names.card(event.cardId),
         mark: t(`cardMarks.${event.mark}`),
       });
+    case 'HauntedResolved':
+      return t('log.haunted', {
+        investigator: names.investigator(event.investigatorId),
+        location: names.card(event.locationId),
+      });
     case 'DrawerChanged':
       return t('log.drawerChanged', {
         investigator: names.investigator(event.investigatorId),

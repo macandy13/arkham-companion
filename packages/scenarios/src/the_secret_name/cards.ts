@@ -7,6 +7,9 @@ import {
   endScenario,
   fixed,
   forEachPoint,
+  haunted,
+  loseActions,
+  loseResources,
   perInvestigator,
   resolutionId,
   skillTestOfEither,
@@ -159,7 +162,8 @@ export const unknownPlace = (
  * symbols read from the card pictures. Only what a round needs is rules: printed values,
  * keywords, the agendas' doom, the acts' clue thresholds (where the objective names a room, only
  * the investigators there spend), Walter Gilman's Room's clue cost to enter while locked, the
- * Twilight Abyss's test after entering, and the ends: agenda 4 gives R1, act 3 R2. The agendas'
+ * Twilight Abyss's test after entering, the Moldy Halls' and Witch House Ruins' Haunted abilities,
+ * and the ends: agenda 4 gives R1, act 3 R2. The agendas'
  * extra health and backs, the acts' backs, the other rooms' abilities and Nahab's doom are played
  * from the cards' details, and every treachery and Strange Geometry are done by hand: the
  * recipe's first pass (`docs/tasks/README.md`).
@@ -204,6 +208,7 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'triangle',
     connectsTo: ['plus', 'circle', 'heart', 'square', 'diamond'],
+    abilities: [haunted(loseResources(3))],
   }),
   behindADoor(codes.landlordsQuarters, "Landlord's Quarters", 'circle', 2),
   behindADoor(codes.joeMazurewiczsRoom, "Joe Mazurewicz's Room", 'heart', 3),
@@ -267,6 +272,7 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'hourglass',
     connectsTo: ['square', 't'],
+    abilities: [haunted(loseActions(1))],
   }),
   unknownPlace({
     code: codes.salemGaol,

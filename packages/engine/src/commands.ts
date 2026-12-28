@@ -135,6 +135,7 @@ export type Command = AskedByCard &
     | DefeatEnemy
     | ExhaustCard
     | MarkCard
+    | ResolveHauntedAbilities
     | RetreatEnemy
     | EvadeEnemy
     | SwapPlaces
@@ -1785,6 +1786,18 @@ export interface RetreatEnemy {
 export interface ExhaustCard {
   type: 'ExhaustCard';
   cardId: InstanceId;
+}
+
+/**
+ * The investigator resolves each haunted ability on the location ("Haunted – …"): after failing to
+ * investigate it, or as a card says ("resolve each haunted ability on your location", Shapes in the
+ * Mist). Nothing for a location that prints none or an investigator no longer active.
+ * Produces `HauntedResolved`, which opens the location's `haunted` window.
+ */
+export interface ResolveHauntedAbilities {
+  type: 'ResolveHauntedAbilities';
+  locationId: InstanceId;
+  investigatorId: InvestigatorId;
 }
 
 /**
