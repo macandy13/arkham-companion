@@ -31,7 +31,13 @@ import { exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
 import { CommandRejected, type Rejection } from './rejection';
-import { actorOf, type GameState, type HeldAction, type QueuedStep } from './state';
+import {
+  actorOf,
+  waitsForStepsByHand,
+  type GameState,
+  type HeldAction,
+  type QueuedStep,
+} from './state';
 import { followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
 
 /**
@@ -118,6 +124,7 @@ export function handleWithCauses(
   const resolution = newResolution(ctx, before);
   emit(resolution, paid);
   run(resolution, [{ kind: 'command', command }], newBudget(), { resumesStored: true });
+  assertPaidWithoutDefeat(before, command, spec, resolution.events);
   return { events: resolution.events, causes: resolution.causes };
 }
 
@@ -175,8 +182,8 @@ function checkpoint(resolution: Resolution): () => void {
 /**
  * Rejects a command from outside that its spec does not accept now: after
  * the scenario has ended (`allowedAfterEnd`) or while a decision is pending
- * (`allowedWhilePending`, or a by-hand step not taken as an action while a `byHand` or
- * `reverseSide` decision waits for those). Only
+ * (`allowedWhilePending`, a payment `paysWhilePending`, or a by-hand step not taken as an action
+ * while a `byHand` or `reverseSide` decision waits for those). Only
  * checked for commands from outside; the rest of a chain still resolves.
  */
 function assertAccepted<C extends Command>(
@@ -187,15 +194,52 @@ function assertAccepted<C extends Command>(
   if (state.meta.ended && !spec.allowedAfterEnd)
     throw new CommandRejected({ code: 'scenarioEnded', command: command.type });
   const [pending] = state.pending;
+  const byHandStep = isByHandStep(pending, command, spec);
+  if (pending !== undefined && !spec.allowedWhilePending && !spec.paysWhilePending && !byHandStep)
+    throw new CommandRejected({ code: 'decisionPending', decisionId: pending.id });
+}
+
+/**
+ * Whether `command` is a step by hand that the `pending` decision waits for: one its spec marks
+ * `byHand`, not taken as an action, while a `byHand` or `reverseSide` decision is open.
+ */
+function isByHandStep<C extends Command>(
+  pending: GameState['pending'][number] | undefined,
+  command: C,
+  spec: CommandSpec<C>,
+): boolean {
   // A step taken as an action (a move, a key handed over) is an investigator's turn, not a change
   // made by hand, so it waits like any other.
   const takenAsAction = 'asAction' in command && command.asAction !== undefined;
-  const byHandStep =
-    (pending?.kind === 'byHand' || pending?.kind === 'reverseSide') &&
+  return (
+    pending !== undefined &&
+    waitsForStepsByHand(pending.kind) &&
     spec.byHand === true &&
-    !takenAsAction;
-  if (pending !== undefined && !spec.allowedWhilePending && !byHandStep)
-    throw new CommandRejected({ code: 'decisionPending', decisionId: pending.id });
+    !takenAsAction
+  );
+}
+
+/**
+ * Rejects a payment accepted while a decision was pending (`paysWhilePending`) whose chain
+ * defeated an investigator: the open question would be left to someone out of the game. A step
+ * the pending decision waits for by hand (`isByHandStep`) may defeat, as before.
+ */
+function assertPaidWithoutDefeat<C extends Command>(
+  before: GameState,
+  command: C,
+  spec: CommandSpec<C>,
+  events: readonly Event[],
+): void {
+  const [pending] = before.pending;
+  if (pending === undefined || !spec.paysWhilePending || spec.allowedWhilePending) return;
+  if (isByHandStep(pending, command, spec)) return;
+  const defeated = events.find((event) => event.type === 'InvestigatorDefeated');
+  if (defeated)
+    throw new CommandRejected({
+      code: 'defeatWhileDecisionPending',
+      investigatorId: defeated.investigatorId,
+      decisionId: pending.id,
+    });
 }
 
 /** How many follow-up commands the current chain may still run; shared by the whole chain. */

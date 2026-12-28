@@ -97,6 +97,7 @@ export function DecisionDialog({
       whole={reverseSide && !phone}
       justDrawn={justDrawn}
       {...decisionHeading(t, board, decision)}
+      board={board}
       onCancel={(event) => event.preventDefault()}
       lowered={lowered || picking}
       onLower={lower}
