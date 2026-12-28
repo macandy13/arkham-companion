@@ -44,6 +44,7 @@ import {
   rejectionFrom,
   rolandMember,
   stateAfter,
+  cluesAndDoomOn,
   deferredCommands,
 } from '@arkham/engine/test/utils';
 import {
@@ -1052,5 +1053,123 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
 
     expect(table.events.map(({ type }) => type)).not.toContain('LocationExplored');
     expect(table.board.locationOf(roland)).toBe(betweenWorlds);
+  });
+});
+
+describe('Shattered Aeons Yuggoth, Roland on his turn there', () => {
+  const yuggoth = instanceId(`${codes.yuggoth}#1`);
+  const log = logWith({});
+
+  /** Roland's turn in Yuggoth, put into play and revealed with its 3 clues, `cluesLeft` of them left. */
+  function rolandInYuggoth({ cluesLeft }: { cluesLeft: number }): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'PutLocationIntoPlay', locationId: yuggoth, mapId: NKAI });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: yuggoth,
+      ignoreConnections: true,
+    });
+    if (cluesLeft < 3)
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: 3 - cluesLeft,
+        from: { card: yuggoth },
+        to: 'pool',
+      });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  type Flipped = { cluesLeft: number; clue: number; doom: number };
+  it.each<Flipped>([
+    { cluesLeft: 3, clue: 2, doom: 1 },
+    { cluesLeft: 0, clue: 0, doom: 0 },
+  ])(
+    'leaves $clue clues and $doom doom on it and hands Roland the draw of 1 card for an action with $cluesLeft clues on it',
+    ({ cluesLeft, clue, doom }) => {
+      const table = rolandInYuggoth({ cluesLeft });
+      const actionsBefore = table.board.investigator(roland).actions;
+
+      table.useCardAction(roland, yuggoth);
+
+      expect(cluesAndDoomOn(table.state, yuggoth)).toEqual({ clue, doom });
+      expect(deferredCommands(table.events)).toMatchObject([
+        { type: 'DrawCards', investigatorId: roland, amount: 1 },
+      ]);
+      expect(table.board.investigator(roland).actions).toBe(actionsBefore - 1);
+    },
+  );
+});
+
+describe('Shattered Aeons Temporal Devourer, moved by the game to a location beside the Nexus of N’kai', () => {
+  const devourer = instanceId(`${codes.temporalDevourer}#1`);
+  const log = logWith({});
+
+  type Entered = { name: string; code: CardCode; traits: string; clues: number };
+  it.each<Entered>([
+    { name: 'Atlantis', code: codes.atlantis, traits: 'Shattered', clues: 1 },
+    { name: 'A Pocket in Time', code: codes.aPocketInTime, traits: 'Extradimensional', clues: 1 },
+    { name: 'Yuggoth', code: codes.yuggoth, traits: 'Otherworld', clues: 0 },
+  ])(
+    'places $clues clues on $name, a $traits location, as it enters it unrevealed and empty',
+    ({ code, clues }) => {
+      const location = instanceId(`${code}#1`);
+      const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+      const table = PlayTable.from(ctx, setup);
+      for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+      table.play({ type: 'PutLocationIntoPlay', locationId: location, mapId: NKAI });
+      table.play({
+        type: 'MoveCard',
+        cardId: devourer,
+        to: { kind: 'atLocation', locationId: nexus },
+      });
+
+      table.play({
+        type: 'MoveCard',
+        cardId: devourer,
+        to: { kind: 'atLocation', locationId: location },
+      });
+
+      expect(table.state.cards[location]?.tokens.clue ?? 0).toBe(clues);
+    },
+  );
+
+  it('places 1 clue on Atlantis as it spawns there', () => {
+    const atlantis = instanceId(`${codes.atlantis}#1`);
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'PutLocationIntoPlay', locationId: atlantis, mapId: NKAI });
+
+    table.play({ type: 'SpawnEnemy', enemyId: devourer, at: atlantis });
+
+    expect(table.state.cards[atlantis]?.tokens.clue ?? 0).toBe(1);
+  });
+
+  it('leaves 3 clues on Atlantis as Roland, engaged with it at the Nexus, moves there: the 2 it is revealed with and 1 for the Devourer', () => {
+    const atlantis = instanceId(`${codes.atlantis}#1`);
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'PutLocationIntoPlay', locationId: atlantis, mapId: NKAI });
+    table.play({
+      type: 'MoveCard',
+      cardId: devourer,
+      to: { kind: 'engaged', investigatorId: roland },
+    });
+
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: atlantis,
+      ignoreConnections: true,
+    });
+
+    expect(table.state.cards[atlantis]?.tokens.clue ?? 0).toBe(3);
   });
 });
