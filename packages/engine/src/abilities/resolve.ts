@@ -401,6 +401,11 @@ export function conditionHolds(
       return condition.conditions.every((each) => conditionHolds(ctx, state, each, opened));
     case 'anyOf':
       return condition.conditions.some((each) => conditionHolds(ctx, state, each, opened));
+    case 'atLeastOf':
+      return (
+        condition.conditions.filter((each) => conditionHolds(ctx, state, each, opened)).length >=
+        condition.count
+      );
     case 'not':
       return !conditionHolds(ctx, state, condition.condition, opened);
     case 'left': {
@@ -1299,6 +1304,7 @@ function eachId(
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
             (each.revealed === undefined || card.faceUp === each.revealed) &&
+            (each.controlled === undefined || card.zone.kind === 'playArea') &&
             (each.onCell === undefined ||
               locationAtCell(state, each.onCell.mapId, each.onCell.cell) === card.id) &&
             (each.empty === undefined ||

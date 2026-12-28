@@ -1052,3 +1052,104 @@ describe('The City of Archives’ Custodian, at the Great Library with Roland on
     );
   });
 });
+
+describe('The City of Archives act 2, Restricted Access: three of the five tasks and The Custodian', () => {
+  const yithianOrrery = instanceId(`${codes.yithianOrrery}#1`);
+  const custodian = instanceId(`${codes.theCustodian}#1`);
+  const tasks = CITY_OF_ARCHIVES_TASKS;
+  /** A task's action leaving its fact on the table. */
+  const taskDone = (fact: string): Command => ({
+    type: 'AddReminder',
+    on: 'table',
+    text: fact,
+    textIsKey: true,
+    ends: 'scenario',
+  });
+  const rolandTakesTheCustodian: Command = {
+    type: 'MoveCard',
+    cardId: custodian,
+    to: { kind: 'playArea', investigatorId: roland },
+  };
+  const advanceAct: Command = { type: 'Advance', deck: 'act' };
+  const currentAct = (table: PlayTable) => table.state.cards[table.state.act.current!]?.code;
+
+  type Counted = { done: string; steps: Command[]; act: string; current: string };
+  it.each<Counted>([
+    {
+      done: 'two tasks',
+      steps: [taskDone(tasks.foundTheProcess), taskDone(tasks.dissectedAnOrgan)],
+      act: 'act 2, Restricted Access',
+      current: codes.restrictedAccess,
+    },
+    {
+      done: 'three tasks',
+      steps: [
+        taskDone(tasks.foundTheProcess),
+        taskDone(tasks.dissectedAnOrgan),
+        taskDone(tasks.activatedTheDevice),
+      ],
+      act: 'act 3, Repossession',
+      current: codes.repossession,
+    },
+    {
+      done: 'two tasks and Roland taking control of The Custodian',
+      steps: [
+        taskDone(tasks.interviewedASubject),
+        taskDone(tasks.realizedWhatYearItIs),
+        rolandTakesTheCustodian,
+      ],
+      act: 'act 3, Repossession',
+      current: codes.repossession,
+    },
+    {
+      done: 'Roland taking control of The Custodian and one task',
+      steps: [rolandTakesTheCustodian, taskDone(tasks.interviewedASubject)],
+      act: 'act 2, Restricted Access',
+      current: codes.restrictedAccess,
+    },
+  ])('has $act current after $done under act 2', ({ steps, current }) => {
+    const table = startedTable('resist');
+    table.play(advanceAct);
+
+    for (const step of steps) table.play(step);
+
+    expect(currentAct(table)).toBe(current);
+  });
+
+  it('advances to act 3 as Roland realizes what year it is at the Yithian Orrery, the third task', () => {
+    const table = startedTable('resist');
+    table.play(advanceAct);
+    table.play(taskDone(tasks.foundTheProcess));
+    table.play(taskDone(tasks.dissectedAnOrgan));
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: yithianOrrery,
+      ignoreConnections: true,
+    });
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: table.state.cards[yithianOrrery]?.tokens.clue ?? 0,
+      from: { card: yithianOrrery },
+      to: 'pool',
+    });
+    table.nextPhase();
+    table.startTurn(roland);
+
+    table.useCardAction(roland, yithianOrrery);
+
+    expect(currentAct(table)).toBe(codes.repossession);
+  });
+
+  it('advances act 2 as it turns up with three tasks already on the table', () => {
+    const table = startedTable('resist');
+    table.play(taskDone(tasks.interviewedASubject));
+    table.play(taskDone(tasks.foundTheProcess));
+    table.play(taskDone(tasks.dissectedAnOrgan));
+
+    table.play(advanceAct);
+
+    expect(currentAct(table)).toBe(codes.repossession);
+  });
+});

@@ -55,6 +55,7 @@ import {
   setAsideCopy,
   thatCard,
   you,
+  advanceAct,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -140,6 +141,28 @@ function huntsOnceRemembered(...facts: string[]): KeywordGrant[] {
     { gains: 'hunter', of: 'self', while: remembered },
   ];
 }
+
+/**
+ * Act 2's objective, "three of the following are true": each of the five tasks the table
+ * remembers, and "An investigator controls The Custodian". A player who removes a task's reminder
+ * takes it back, so the act waits for another.
+ */
+const threeTasksDone: AbilityCondition = {
+  kind: 'atLeastOf',
+  count: 3,
+  conditions: [
+    ...Object.values(tasks).map((task): AbilityCondition => ({
+      kind: 'valueOf',
+      value: rememberedOf(task),
+      min: 1,
+    })),
+    {
+      kind: 'countOf',
+      of: eachInPlay({ code: CITY_OF_ARCHIVES_CODES.theCustodian, controlled: true }),
+      min: 1,
+    },
+  ],
+};
 
 /** "If there are no clues on [this location]:", the condition of the Orrery's and the Laboratory's actions. */
 const noCluesHere: AbilityCondition = {
@@ -228,13 +251,17 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * pile back as they advance, agenda 3 defeating every investigator (no resolution), act 1 putting
  * the five set-aside locations into play, act 3 ending the game with Resolution 1, the hand size
  * changes of agendas 2 and 3 and the Yithian Orrery, Great Library refilling its clues to 4 at the
- * end of the round and the Ichor-Filled Chamber's willpower test after entering it. By hand, from
- * the cards' details: agenda 1's Item restriction, agenda 1b's search, The Custodian's move as agenda 1
- * advances and its draw for the investigators with it, agenda 2b's pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 2's objective, act 3's draw action and objective, the Scholar's attack and Parley, and the treacheries but Cruel
- * Interrogations, which are marked `byHand`. The Keeper's and the Scientist's aloof and hunter and
- * Cruel Interrogations read the tasks the table remembers (`rememberedOf`). Act 1b puts The
- * Custodian at one of the new locations at random, and its Parley places clues on it and hands
- * it over.
+ * end of the round and the Ichor-Filled Chamber's willpower test after entering it. The Keeper's
+ * and the Scientist's aloof and hunter, Cruel Interrogations and act 2's objective read the tasks
+ * the table remembers (`rememberedOf`). Act 1b puts The Custodian at one of the new locations at
+ * random, and its Parley places clues on it and hands it over.
+ *
+ * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, The
+ * Custodian's move as agenda 1 advances and its draw for the investigators with it, agenda 2b's
+ * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who
+ * carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 3's
+ * draw action and objective, the Scholar's attack and Parley, and the treacheries but Cruel
+ * Interrogations, which are marked `byHand`.
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -262,7 +289,23 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -4 }],
   }),
   exploringPnakotus(SET_ASIDE_LOCATION_CELLS),
-  build.act({ code: codes.restrictedAccess, name: 'Restricted Access', stage: 2 }),
+  build.act({
+    code: codes.restrictedAccess,
+    name: 'Restricted Access',
+    stage: 2,
+    // "Objective – If three of the following are true, you must advance": checked as the act
+    // turns up (the interview can be done under act 1), as a task is remembered and as an
+    // investigator takes control of The Custodian.
+    abilities: [
+      { window: { on: 'becameCurrent' }, condition: threeTasksDone, effects: [advanceAct()] },
+      { window: { on: 'remembered' }, condition: threeTasksDone, effects: [advanceAct()] },
+      {
+        window: { on: 'controlTaken', of: 'currentActOrAgenda' },
+        condition: threeTasksDone,
+        effects: [advanceAct()],
+      },
+    ],
+  }),
   {
     ...build.act({
       code: codes.repossession,

@@ -143,6 +143,20 @@ export type WindowEvent =
    */
   | { on: 'becameCurrent' }
   /**
+   * The table came to remember a fact (`ReminderAdded` of a card effect's reminder on the table,
+   * `rememberThat`), heard by the current agenda and act: an objective that counts what the
+   * investigators have done ("If three of the following are true, you must advance", The City of
+   * Archives' Restricted Access). Names no card and no investigator.
+   */
+  | { on: 'remembered' }
+  /**
+   * An investigator took control of the card: it moved into their play area from anywhere else
+   * (`CardMoved`), heard by the card and by the current agenda and act (`currentActOrAgenda`),
+   * naming that investigator: "An investigator controls The Custodian" as one of an objective's
+   * conditions.
+   */
+  | { on: 'controlTaken' }
+  /**
    * An investigator drew a card from an encounter deck (its top, or a card searched out of it) (`EncounterCardDrawn` with
    * `fromEncounterDeck`), heard by the current agenda and act, naming the drawer and the card
    * (`thatCard()`, which a `filter` narrows): "the first treachery you draw from the encounter deck
@@ -286,6 +300,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
       return 'inPlay';
     case 'addedToVictoryDisplay':
     case 'eliminated':
+    case 'remembered':
       return 'currentActOrAgenda';
     case 'succeeded':
     case 'leftPlay':
@@ -397,10 +412,12 @@ type EachInZoneRef = {
  * those holding a number of tokens in range: "the number of locations with doom on them" (The
  * Doom of Eztli). With `beneathIt`, only those with a number of cards beneath them in range: "each
  * location in play with no encounter card underneath it" (Blood on the Altar's skull). With
- * `onCell`, only the location on that place of a map.
+ * `onCell`, only the location on that place of a map. With `controlled`, only those an investigator
+ * controls, in a play area: "an investigator controls The Custodian".
  */
 export type EachInPlayRef = {
   ref: 'eachInPlay';
+  controlled?: true;
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
   empty?: true;
@@ -882,6 +899,11 @@ export type AbilityCondition =
   | { kind: 'allOf'; conditions: readonly AbilityCondition[] }
   /** At least one of `conditions` holds. */
   | { kind: 'anyOf'; conditions: readonly AbilityCondition[] }
+  /**
+   * At least `count` of `conditions` hold: "If three of the following are true, you must advance"
+   * (Restricted Access).
+   */
+  | { kind: 'atLeastOf'; count: number; conditions: readonly AbilityCondition[] }
   /** `condition` does not hold. */
   | { kind: 'not'; condition: AbilityCondition }
   /**
