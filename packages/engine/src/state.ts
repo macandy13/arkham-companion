@@ -329,8 +329,9 @@ export type PhaseStep =
    * attacks, so the list reflects hunters that just moved and engaged. The
    * step stays current until the players resolved each of them. `resolved` lists the attacks made
    * or cancelled so far, which are not asked again, and `passed` the investigators whose place in
-   * player order the attacks have reached: those attacked and everyone before them, kept by name as
-   * a defeat or a new lead changes the order (`attacksToResolve`).
+   * player order the attacks have reached: those attacked and everyone before them (a massive
+   * enemy's attacks aside), kept by name as a defeat or a new lead changes the order
+   * (`attacksToResolve`).
    */
   | {
       id: 'enemiesAttack';

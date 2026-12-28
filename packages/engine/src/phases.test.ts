@@ -869,7 +869,7 @@ describe('the player windows of the enemy phase', () => {
       expect(idsAsked(moved)).toEqual(['enemyAttack:lurker:alice', 'enemyAttack:rat:bob']);
     });
 
-    it('asks about an aloof lurker alice engages while its attack on her is the only one left on her', () => {
+    it('asks about an aloof lurker alice engages while the giant’s attack is the only one left on her', () => {
       const lurker = instanceId('lurker');
       const { context, state } = giantAndGhoul
         .withCard(
