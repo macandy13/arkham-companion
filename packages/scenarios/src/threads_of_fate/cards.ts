@@ -61,6 +61,16 @@ import {
   shuffleEncounterDiscard,
   trait,
   whenAdvanced,
+  whenTokensOn,
+  removeTokensFrom,
+  searchDeck,
+  drawCards,
+  parleyAction,
+  skillTest,
+  placeCluesOnSelf,
+  type ActionCost,
+  type CardAction,
+  type SkillName,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -186,6 +196,18 @@ function putsIntoPlay(
       connectedTo,
     }),
   );
+}
+
+/**
+ * "[action] <cost>: Parley. Test <skill> (<difficulty>). If you succeed, place 1 clue on this card
+ * (from the token pool)": a Bystander's Parley, whose clues its act 2's objective counts
+ * (`cluesOnBystander`).
+ */
+function parleysForAClue(cost: ActionCost, skill: SkillName, difficulty: number): CardAction {
+  return parleyAction({
+    cost,
+    effects: [skillTest(skill, difficulty, { onPass: [placeCluesOnSelf(1)] })],
+  });
 }
 
 /** "Put <Bystander> into play in <location>": the act's reverse side, a set-aside story asset. */
@@ -422,6 +444,21 @@ const advanceRelicDeck: AbilityEffect = { type: 'Advance', deck: 'act' };
 const advanceAlejandrosDeck: AbilityEffect = { type: 'Advance', deck: 'act', number: 2 };
 
 /**
+ * "Objective – If there are 1 [per_investigator] clues on <Bystander>: You must remove them and
+ * immediately advance", of the act 2 whose Bystander the investigators Parley with for clues
+ * (`parleysForAClue`); `advance` advances the act's own deck.
+ */
+function cluesOnBystander(bystander: CardCode, advance: AbilityEffect): Ability {
+  return whenTokensOn(
+    bystander,
+    'clue',
+    perInvestigator(1),
+    removeTokensFrom('clue', onlyCopy(bystander), 'all'),
+    advance,
+  );
+}
+
+/**
  * "Search <zones> for a <name> and spawn it in the location farthest from all investigators. Heal
  * all damage from each <name> in play": the first copy found spawns there, the encounter deck is
  * shuffled as it was searched (RR "Search"), then each copy on the table heals.
@@ -519,13 +556,15 @@ function backedBy(act: CardStats, back: string): CardStats {
  * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the act 3s of the
  * Relic's and Alejandro's decks adding +2 shroud to the location or +2 health per investigator to
  * the enemy holding them and advancing once that location is cleared or that enemy defeated, the
- * last act 3 of all leading to Resolution 1. The three act decks run side by side
+ * last act 3 of all leading to Resolution 1, Henry Deveau's and Maria DeSilva's Parleys placing
+ * clues on them, the act 2s advancing once 1 clue per investigator is on their Bystander (Harlan,
+ * Henry or Maria), the Police Station's search for a Weapon and the Train Tracks' draw. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
  * 2s' and the act 3s' reverse sides (a Hunting Nightgaunt already in play
- * moved instead of one spawned, Ichtaca taken control of), the objectives of the acts that advance with clues on a Bystander, the act 3s'
- * objectives when the enemy holding the Relic or Alejandro leaves play without being defeated, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
- * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys
- * and the cursed Harlan's Forced ability.
+ * moved instead of one spawned, Ichtaca taken control of), the act 3s' objectives when the enemy
+ * holding the Relic or Alejandro leaves play without being defeated, the Black Cave's no-clues
+ * condition, the Town Hall's hand limit, Harlan Earnstone's Parley (its cost discards from the
+ * investigator's deck) and the cursed Harlan's Forced ability.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
  */
@@ -625,6 +664,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     name: "Harlan's Curse",
     stage: 2,
     abilities: [
+      cluesOnBystander(codes.harlanEarnstone, advanceRelicDeck),
       attaches(codes.relicOfAges, codes.curiositieShoppe),
       acolytesSearched(1, { max: 2 }),
       acolytesSearched(2, { min: 3 }),
@@ -635,6 +675,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     name: "Harlan's Curse",
     stage: 2,
     abilities: [
+      cluesOnBystander(codes.harlanEarnstone, advanceRelicDeck),
       switchesWithElite(
         codes.harlanEarnstone,
         codes.cursedHarlanEarnstone,
@@ -707,7 +748,11 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.friendsInHighPlacesTownHall,
     name: 'Friends in High Places',
     stage: 2,
-    abilities: [townHallIntoPlay, attaches(codes.alejandroVela, codes.townHall)],
+    abilities: [
+      cluesOnBystander(codes.henryDeveau, advanceAlejandrosDeck),
+      townHallIntoPlay,
+      attaches(codes.alejandroVela, codes.townHall),
+    ],
   }),
   backedBy(
     build.act({
@@ -715,6 +760,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       name: 'Friends in High Places',
       stage: 2,
       abilities: [
+        cluesOnBystander(codes.henryDeveau, advanceAlejandrosDeck),
         switchesWithElite(
           codes.henryDeveau,
           codes.conspiratorHenryDeveau,
@@ -787,6 +833,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
       name: 'Strange Relics',
       stage: 2,
       abilities: [
+        cluesOnBystander(codes.mariaDeSilva, advanceIchtacasDeck),
         switchesWithElite(
           codes.mariaDeSilva,
           codes.conspiratorMariaDeSilva,
@@ -801,6 +848,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     name: 'Strange Relics',
     stage: 2,
     abilities: [
+      cluesOnBystander(codes.mariaDeSilva, advanceIchtacasDeck),
       whenAdvanced(
         remember(onlyCopy(MIDNIGHT_MASKS_CODES.downtownFirstBank), ICHTACAS_DESTINATION),
         remember(onlyCopy(MIDNIGHT_MASKS_CODES.rivertown), ICHTACAS_DESTINATION),
@@ -843,6 +891,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     victory: 1,
     connectsTo: ['moon'],
+    actions: [{ effects: [searchDeck([trait('Weapon')], { top: 6 })] }],
   }),
   build.location({
     code: codes.trainTracks,
@@ -852,6 +901,13 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     shroud: 3,
     cluesPerInvestigator: 1,
     connectsTo: ['t'],
+    actions: [
+      {
+        cost: { spend: 'clues', amount: 1 },
+        limit: { per: 'game' },
+        effects: [drawCards(4)],
+      },
+    ],
   }),
   build.location({
     code: codes.blackCave,
@@ -892,8 +948,14 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     connectsTo: ['triangle'],
   }),
   storyAsset(codes.harlanEarnstone, 'Harlan Earnstone', ['Bystander', 'Miskatonic']),
-  storyAsset(codes.henryDeveau, 'Henry Deveau', ['Bystander']),
-  storyAsset(codes.mariaDeSilva, 'Maria DeSilva', ['Bystander']),
+  {
+    ...storyAsset(codes.henryDeveau, 'Henry Deveau', ['Bystander']),
+    actions: [parleysForAClue({ spend: 'handCards', amount: 1 }, 'intellect', 3)],
+  },
+  {
+    ...storyAsset(codes.mariaDeSilva, 'Maria DeSilva', ['Bystander']),
+    actions: [parleysForAClue({ spend: 'resources', amount: 1 }, 'intellect', 3)],
+  },
   build.enemy({
     code: codes.cursedHarlanEarnstone,
     name: 'Harlan Earnstone',

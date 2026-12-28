@@ -1,5 +1,5 @@
 import { shallowEqual } from '@arkham/util';
-import type { WindowEvent } from './abilities/types';
+import type { ListenerScope, WindowEvent } from './abilities/types';
 import type { OpenedWindow } from './abilities/windows';
 import type { EngineContext } from './cards';
 import type { Event } from './events';
@@ -91,10 +91,18 @@ function windowsForAll(event: Event): { window: WindowEvent; investigatorId?: In
 }
 
 /**
+ * The scopes in which a card a reminder sits on hears a window (`hears`). Not `inPlay`, nor
+ * `currentActOrAgenda`, which hears other cards' windows for objectives: a reminder of "when doom
+ * is placed on this agenda" must not come back for doom placed on an enemy.
+ */
+const HEARD_BY_A_CARD: readonly ListenerScope[] = ['self', 'yours', 'here'];
+
+/**
  * Whether `opened` is a window `reminder` waits for: the same window, heard by what the reminder
  * sits on. A card hears its own windows and those of its investigator's turn when in a threat area
  * or the location they are at (the abilities' `self`, `yours` and `here` scopes), but not every
- * window of every card in play (`inPlay`): Frozen in Fear in Roland Banks's threat area comes back
+ * window of every card in play (`inPlay`) nor another card's windows an objective hears
+ * (`currentActOrAgenda`): Frozen in Fear in Roland Banks's threat area comes back
  * at the end of his turn only. An investigator hears the windows that name them, the table every
  * one of them: "at the end of each investigator's turn".
  */
@@ -103,7 +111,7 @@ function hears(reminder: TriggeredReminder, opened: OpenedWindow): boolean {
   const { on } = reminder;
   if (on === 'table') return true;
   if ('investigator' in on) return opened.investigatorId === on.investigator;
-  return opened.cardId === on.card && opened.scope !== 'inPlay';
+  return opened.cardId === on.card && HEARD_BY_A_CARD.includes(opened.scope);
 }
 
 /**
