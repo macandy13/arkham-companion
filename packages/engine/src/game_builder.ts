@@ -119,6 +119,7 @@ interface GameSpec {
   readonly seed: number;
   readonly shuffleEncounterDeck: boolean;
   readonly readsReverseSides: boolean;
+  readonly confirmsUpkeepDraws: boolean;
   readonly asksDrawnEnemies: boolean;
   readonly chaosBag: readonly ChaosToken[];
   /** The text keys of the setup instructions the players carry out by hand (`StartScenario.byHand`). */
@@ -163,6 +164,7 @@ const EMPTY_SPEC: GameSpec = {
   seed: 1,
   shuffleEncounterDeck: false,
   readsReverseSides: false,
+  confirmsUpkeepDraws: false,
   asksDrawnEnemies: false,
   chaosBag: [],
   byHand: [],
@@ -262,6 +264,11 @@ export class GameBuilder {
   /** The table whose players read each reverse side as a deck advances (`GameMeta.readsReverseSides`). */
   withReverseSidesRead(): GameBuilder {
     return this.with({ readsReverseSides: true });
+  }
+
+  /** The table whose players confirm the upkeep draw before they gain resources (`GameMeta.confirmsUpkeepDraws`). */
+  withUpkeepDrawsConfirmed(): GameBuilder {
+    return this.with({ confirmsUpkeepDraws: true });
   }
 
   /** The table whose drawn enemies wait on their page before they spawn (`GameMeta.asksDrawnEnemies`). */
@@ -391,6 +398,7 @@ export class GameBuilder {
       ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
       ...(this.spec.keys.length > 0 ? { keys: [...this.spec.keys] } : {}),
       ...(this.spec.readsReverseSides && { readsReverseSides: true as const }),
+      ...(this.spec.confirmsUpkeepDraws && { confirmsUpkeepDraws: true as const }),
       ...(this.spec.asksDrawnEnemies && { asksDrawnEnemies: true as const }),
     };
   }

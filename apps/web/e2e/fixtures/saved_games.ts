@@ -77,19 +77,27 @@ const rolandId = investigatorId('roland');
 /**
  * A solo game of `scenario` (The Gathering or a variant of it), played until act 1 opens the
  * house: Roland Banks takes the Study's two clues and spends them. `replaced` stand in for the
- * scenario's cards of the same code.
+ * scenario's cards of the same code. With `confirmsUpkeepDraws`, the players say they drew in the
+ * upkeep before the resources come, as in a game started in the app
+ * (`SetupOptions.confirmsUpkeepDraws`).
  */
 function houseOpened(
   scenario: ScenarioDefinition,
   replaced: readonly CardStats[] = [],
   difficulty: Difficulty = 'standard',
+  { confirmsUpkeepDraws = false }: { confirmsUpkeepDraws?: boolean } = {},
 ): PlayTable {
   const table = PlayTable.setUp(
     {
       cards: cardDbWith(theGatheringCards, [investigatorCardStats(roland), ...replaced]),
       scenario,
     },
-    { investigators: [{ id: rolandId, code: roland.code }], seed: 3, difficulty },
+    {
+      investigators: [{ id: rolandId, code: roland.code }],
+      seed: 3,
+      difficulty,
+      ...(confirmsUpkeepDraws && { confirmsUpkeepDraws: true }),
+    },
   );
   table.nextPhase();
   table.startTurn(rolandId);
@@ -250,9 +258,18 @@ function exportOf(title: string, table: PlayTable, commandId?: string): Buffer {
  * An export file of a solo game of The Gathering titled `title`, played until act 1 opens the
  * house. Played through the engine rather than kept as a file, so it always matches the current
  * event format. The screen has no actions for this yet, so flows that need the house import it.
+ * With `confirmsUpkeepDraws`, the upkeep asks the players to draw before it gives the resources,
+ * as in a game started in the app.
  */
-export function houseOpenedExport(title: string): Buffer {
-  return exportOf(title, houseOpened(theGathering), 'house_opened');
+export function houseOpenedExport(
+  title: string,
+  { confirmsUpkeepDraws = false }: { confirmsUpkeepDraws?: boolean } = {},
+): Buffer {
+  return exportOf(
+    title,
+    houseOpened(theGathering, [], 'standard', { confirmsUpkeepDraws }),
+    'house_opened',
+  );
 }
 
 /**
