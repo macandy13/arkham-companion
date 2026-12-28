@@ -7,7 +7,6 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
-  gainResources,
   byName,
   engagedWith,
   fixed,
@@ -46,7 +45,6 @@ const pagesFor = (
     onUndo = () => {},
     canUndo = true,
     toldElsewhere = false,
-    locationsRead = false,
     onDismissDrawn = () => {},
     onDismissTasks = () => {},
     busy = false,
@@ -81,7 +79,6 @@ const pagesFor = (
       busy={busy}
       held={held}
       toldElsewhere={toldElsewhere}
-      locationsRead={locationsRead}
       picking={picking}
       closesAfter={closesAfter}
       {...(onAnswer && { onAnswer })}
@@ -312,7 +309,7 @@ describe('StepPages', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    it("keeps the step's jobs at the table through answering its question", () => {
+    it("tells the step's jobs at the table once its question is answered", () => {
       const table = beforeUpkeep();
       const rolandsDraw: SkippedEffect[] = [
         { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
@@ -321,9 +318,9 @@ describe('StepPages', () => {
       table.nextPhase();
       rerender(pagesFor(table, { reliance: 'auto', held: true, skipped: rolandsDraw }));
 
-      // The answer is a step of its own, whose notices hold no jobs.
+      // The answer is a step of its own; the store keeps the asking step's jobs through it.
       table.nextPhase();
-      rerender(pagesFor(table, { reliance: 'auto' }));
+      rerender(pagesFor(table, { reliance: 'auto', skipped: rolandsDraw }));
 
       expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
     });
@@ -809,16 +806,28 @@ describe('StepPages', () => {
       expect(onReadBefore).toHaveBeenCalledOnce();
     });
 
-    it('tells the Hallway read before the question no more once the question is answered', () => {
+    it("clears the Hallway's notice when it is read before the question", () => {
       const table = rolandsTurn();
+      const onDismissLocations = vi.fn();
       const { rerender } = render(pagesFor(table));
+
       table.play(revealLocation(hallway));
-      rerender(pagesFor(table, { held: true, locations: hallwayRevealed, locationsRead: true }));
+      rerender(
+        pagesFor(table, {
+          held: true,
+          locations: hallwayRevealed,
+          locationsBefore: hallwayRevealed,
+          onReadBefore: vi.fn(),
+          onDismissLocations,
+        }),
+      );
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Hallway' })).getByRole('button', {
+          name: 'Done',
+        }),
+      );
 
-      table.play(gainResources(1, roland));
-      rerender(pagesFor(table, { locationsRead: true }));
-
-      expect(screen.queryByRole('dialog', { name: 'Hallway' })).toBeNull();
+      expect(onDismissLocations).toHaveBeenCalledOnce();
     });
 
     it("clears the locations' notice on Done", () => {

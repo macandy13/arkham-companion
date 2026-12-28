@@ -1165,7 +1165,7 @@ describe('appStore', () => {
           expect(store.getState().current?.notices).toEqual([]);
         });
 
-        it('keeps the skipped effect through a refused tap, and the next step clears it', async () => {
+        it('keeps the skipped effect through a refused tap and a correction made while the question waits', async () => {
           const store = await advancedTrapped('actions-skipped-next-step-test');
 
           await store.getState().actions.answer('pass');
@@ -1177,7 +1177,7 @@ describe('appStore', () => {
           });
 
           expect(afterRefusal).toHaveLength(1);
-          expect(store.getState().current?.notices).toEqual([]);
+          expect(store.getState().current?.notices).toEqual(afterRefusal);
         });
       });
 

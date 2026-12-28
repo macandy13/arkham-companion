@@ -482,7 +482,6 @@ export function GameScreen({
                       decision?.kind === 'reverseSide' ||
                       (asking !== undefined && readBefore === asking)
                     }
-                    locationsRead={asking !== undefined && readBefore === asking}
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
                     {...(readsBefore && {
