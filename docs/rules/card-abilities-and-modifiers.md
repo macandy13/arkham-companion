@@ -196,7 +196,8 @@
   Test: [`packages/scenarios/src/the_devourer_below/cards.test.ts › The Devourer Below card abilities › Dreams of R'lyeh › gives alice -1 willpower and -1 sanity while in her threat area`](../../packages/scenarios/src/the_devourer_below/cards.test.ts#L486)
   Test: [`packages/engine/src/modifiers.test.ts › health and sanity modifiers on an investigator › gives alice sanity $sanity with the treachery $name`](../../packages/engine/src/modifiers.test.ts#L537)
 - "Cannot" is absolute: no ability or effect overrides it ([Cannot](https://arkhamdb.com/rules#Cannot)). Card rulings: [Restrictions](cards/restrictions.md).
-- An engaged enemy is at its investigator's location, so "each enemy at X" includes enemies engaged with investigators at X.
+- An engaged enemy is at its investigator's location, so "each enemy at X" includes enemies engaged with investigators at X. Herald of Flame's heal after it attacks reaches itself and each enemy at its location, and none elsewhere.
+  Test: [`packages/scenarios/src/queen_of_ash/cards.test.ts › Queen of Ash card abilities › Herald of Flame, engaged with alice at Sewer Culvert › heals 1 damage from itself and each other enemy at the culvert after it attacks alice, none from one in the pipes`](../../packages/scenarios/src/queen_of_ash/cards.test.ts#L833)
   Test: [`packages/engine/src/conditions.test.ts › a condition on the enemies at your location › gives alice $horror horror while the ghoul is $ghoulIs`](../../packages/engine/src/conditions.test.ts#L74)
 - An [action ability](https://arkhamdb.com/rules#Abilities) ("[action]: …") on an encounter or scenario card is taken as an action in the investigator's own turn. Who may take it depends on where the card is:
   Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › lets bob take the action of $name`](../../packages/engine/src/card_actions.test.ts#L220)

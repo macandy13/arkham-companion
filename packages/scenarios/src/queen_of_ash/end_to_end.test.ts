@@ -185,8 +185,8 @@ describe('Queen of Ash end to end: Roland and Daisy, seed 1, after Spreading Fla
       ['Underground Cistern', 'Underground Cistern', 'Underground Cistern'],
     );
 
-    // Round 4 – mythos: the agenda's doom reaches 4, and with the three Zealots' 7 of its 6, so A
-    // Gathering advances: all doom is removed, the set-aside Servant of Flame spawns at the cistern
+    // Round 4 – mythos: the agenda's doom reaches 4, which with the three Zealots' 3 doom makes 7
+    // of its 6, so A Gathering advances: all doom is removed, the set-aside Servant of Flame spawns at the cistern
     // and engages Roland, and both pass the willpower test (4) of its back. On A Ritual, Roland's
     // Languor goes to his threat area and Daisy passes the willpower test (3) of Blasphemous
     // Invocation.
