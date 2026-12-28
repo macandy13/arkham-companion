@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures/test';
+import { readNewLocation } from './fixtures/location_pages';
 import { dragTo } from './fixtures/drag';
 import { takeTheWounds } from './fixtures/wounds';
 import {
@@ -330,6 +331,7 @@ test('move an investigator by a card effect to any location', async ({ page, pic
     await moveRolandByCard();
     await house.getByRole('group', { name: 'Attic' }).click();
     await takeTheWounds(page, 'Attic');
+    await readNewLocation(page, 'Attic');
     await expect(
       house.getByRole('group', { name: 'Attic' }).getByRole('img', { name: 'Roland Banks' }),
     ).toBeVisible();
@@ -340,6 +342,7 @@ test('move an investigator by a card effect to any location', async ({ page, pic
     // The prompt to choose floats over the foot of the map, here the Cellar's middle: tap its top.
     await house.getByRole('group', { name: 'Cellar' }).click({ position: { x: 40, y: 20 } });
     await takeTheWounds(page, 'Cellar');
+    await readNewLocation(page, 'Cellar');
     await expect(
       house.getByRole('group', { name: 'Cellar' }).getByRole('img', { name: 'Roland Banks' }),
     ).toBeVisible();
@@ -363,6 +366,7 @@ test('investigate another location by a card effect', async ({ page }) => {
     await page.getByRole('button', { name: 'Move by card effect' }).click();
     await room('Attic').click();
     await takeTheWounds(page, 'Attic');
+    await readNewLocation(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
   });
 

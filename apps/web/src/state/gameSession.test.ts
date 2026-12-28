@@ -196,6 +196,39 @@ describe('GameSession on The Gathering', () => {
     expect(session.skippedEffects).toEqual([]);
   });
 
+  it('lists the locations Trapped puts into play, again when the game is opened anew, until dismissed', async () => {
+    const { store, gameId } = await storedGame('session-new-locations-test');
+    const session = await GameSession.open(store, gameId, ctx);
+    await session.play((table) => table.nextPhase());
+    await session.play((table) => table.startTurn(investigatorId('alder')));
+    await session.play((table) => table.investigate(byName('Alder'), { result: 'pass' }));
+    await session.play((table) => table.investigate(byName('Alder'), { result: 'pass' }));
+
+    await session.play((table) => table.spendCluesToAdvanceAct());
+    const told = (open: GameSession) =>
+      open.newLocations.map(({ id, came }) => [open.board.location(id).name, came]);
+    const reopened = await GameSession.open(store, gameId, ctx);
+    const toldAgain = told(reopened);
+    await reopened.dismissNotice('newLocations');
+    const afterDone = await GameSession.open(store, gameId, ctx);
+
+    expect([told(session), toldAgain]).toEqual([
+      [
+        ['Hallway', 'enteredPlay'],
+        ['Attic', 'enteredPlay'],
+        ['Cellar', 'enteredPlay'],
+        ['Parlor', 'enteredPlay'],
+      ],
+      [
+        ['Hallway', 'enteredPlay'],
+        ['Attic', 'enteredPlay'],
+        ['Cellar', 'enteredPlay'],
+        ['Parlor', 'enteredPlay'],
+      ],
+    ]);
+    expect(afterDone.newLocations).toEqual([]);
+  });
+
   // Seed 3 puts Dissonant Voices on top of the encounter deck.
   it('lists the encounter cards a step drew and where they went, until it is undone', async () => {
     const { store, gameId } = await storedGame('session-drawn-cards-test');

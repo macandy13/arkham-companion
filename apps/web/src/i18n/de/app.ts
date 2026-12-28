@@ -619,6 +619,10 @@ export const appTexts = {
     enemiesMove: 'Gegner bewegen sich',
     position: 'Seite {{page}} von {{of}}',
     drawnFor: '{{phase}} · gezogen für {{name}}',
+    location: {
+      enteredPlay: '{{phase}} · ins Spiel gebracht',
+      revealed: '{{phase}} · aufgedeckt',
+    },
     continue: 'Weiter',
     done: 'Fertig',
     doneByTheApp: 'Von der App erledigt',

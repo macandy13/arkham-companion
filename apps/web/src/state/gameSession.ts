@@ -19,8 +19,9 @@ import {
   takenAsAction,
   undoLastGroup,
 } from '@arkham/engine';
-import { runsBy } from '@arkham/util';
+import { runsBy, assertNever } from '@arkham/util';
 import { drawnCards, type DrawnCard } from '../encounter/drawnCards';
+import { newLocations, type NewLocation } from '../map/newLocations';
 
 /**
  * Sets `ctx.scenario` up as a new saved game called `title` (`PlayTable.setUp`) and stores the
@@ -174,7 +175,8 @@ export class GameSession {
 
   private skipped: readonly SkippedEffect[] = [];
   private drawn: readonly DrawnCard[] = [];
-  /** The step whose notices `skipped` and `drawn` are (a `LoggedEvent.commandId`). */
+  private locations: readonly NewLocation[] = [];
+  /** The step whose notices `skipped`, `drawn` and `locations` are (a `LoggedEvent.commandId`). */
   private noticeStep?: string;
 
   /**
@@ -193,6 +195,7 @@ export class GameSession {
       step: last.step,
       skipped: read.skippedEffects === last.step ? [] : last.skipped,
       drawn: read.drawnCards === last.step ? [] : last.drawn,
+      locations: read.newLocations === last.step ? [] : last.locations,
     });
     return session;
   }
@@ -233,6 +236,11 @@ export class GameSession {
     return this.drawn;
   }
 
+  /** The locations the last step played put into play or revealed (`newLocations`); none after an undo. */
+  get newLocations(): readonly NewLocation[] {
+    return this.locations;
+  }
+
   /** Whether `undo` has a step to take back; the scenario start never counts. */
   get canUndo(): boolean {
     return this.table.canUndo;
@@ -270,23 +278,16 @@ export class GameSession {
       if (firstStored) this.times.set(first.commandId, firstStored.timestamp);
     });
     // Only a step that counts replaces them: a refused tap leaves an unread notice in place.
-    this.notice(
-      stepNotices(
-        first.commandId,
-        this.ctx,
-        boardBefore,
-        this.table,
-        added.map((entry) => entry.event),
-      ),
-    );
+    this.notice(stepNotices(first.commandId, this.ctx, boardBefore, this.table, added));
     return undefined;
   }
 
   /** Shows `notices` as the last step's. */
-  private notice({ step, skipped, drawn }: StepNotices): void {
+  private notice({ step, skipped, drawn, locations }: StepNotices): void {
     this.noticeStep = step;
     this.skipped = skipped;
     this.drawn = drawn;
+    this.locations = locations;
   }
 
   /**
@@ -295,8 +296,19 @@ export class GameSession {
    * after a reload.
    */
   async dismissNotice(notice: StepNotice): Promise<void> {
-    if (notice === 'skippedEffects') this.skipped = [];
-    else this.drawn = [];
+    switch (notice) {
+      case 'skippedEffects':
+        this.skipped = [];
+        break;
+      case 'drawnCards':
+        this.drawn = [];
+        break;
+      case 'newLocations':
+        this.locations = [];
+        break;
+      default:
+        assertNever(notice);
+    }
     if (this.noticeStep === undefined) return;
     await this.store.markNoticeRead(this.gameId, notice, this.noticeStep);
   }
@@ -308,7 +320,7 @@ export class GameSession {
   async undo(): Promise<void> {
     if (!this.table.canUndo) return;
     const before = this.table.entries;
-    this.notice({ skipped: [], drawn: [] });
+    this.notice({ skipped: [], drawn: [], locations: [] });
     this.table.undo();
     await this.storing(before, async () => {
       const loaded = await this.store.undoLast(this.gameId, this.lastSeq);
@@ -352,26 +364,32 @@ export class GameSession {
   }
 }
 
-/** What a step leaves for the players to read: the effects it skipped and the cards it drew. */
+/**
+ * What a step leaves for the players to read: the effects it skipped, the cards it drew and the
+ * locations it put into play or revealed.
+ */
 interface StepNotices {
   /** The step (`LoggedEvent.commandId`); none when no step has notices to show. */
   step?: string;
   skipped: readonly SkippedEffect[];
   drawn: readonly DrawnCard[];
+  locations: readonly NewLocation[];
 }
 
-/** The notices of the step `step` that played `events`, from the board `before` it to `after` it. */
+/** The notices of the step `step` that logged `entries`, from the board `before` it to `after` it. */
 function stepNotices(
   step: string,
   ctx: ScenarioContext,
   before: BoardView,
   after: PlayTable,
-  events: readonly Event[],
+  entries: readonly LoggedEvent[],
 ): StepNotices {
+  const events = entries.map(({ event }) => event);
   return {
     step,
     skipped: skippedEffects(ctx, after.state, events),
     drawn: drawnCards(before, after.board, events),
+    locations: newLocations(before, after.board, entries),
   };
 }
 
@@ -386,14 +404,8 @@ function lastStepNotices(ctx: ScenarioContext, table: PlayTable): StepNotices {
   const [first] = removed;
   if (!table.canUndo || removed.some(({ event }) => event.type === 'ScenarioStarted'))
     return startNotices(ctx, table);
-  if (first === undefined) return { skipped: [], drawn: [] };
-  return stepNotices(
-    first.commandId,
-    ctx,
-    PlayTable.resume(ctx, kept).board,
-    table,
-    removed.map((entry) => entry.event),
-  );
+  if (first === undefined) return { skipped: [], drawn: [], locations: [] };
+  return stepNotices(first.commandId, ctx, PlayTable.resume(ctx, kept).board, table, removed);
 }
 
 /**
@@ -403,11 +415,13 @@ function lastStepNotices(ctx: ScenarioContext, table: PlayTable): StepNotices {
  */
 function startNotices(ctx: ScenarioContext, table: PlayTable): StepNotices {
   const start = table.entries.find(({ event }) => event.type === 'ScenarioStarted');
-  if (start === undefined || table.state.meta.phase !== 'setup') return { skipped: [], drawn: [] };
+  if (start === undefined || table.state.meta.phase !== 'setup')
+    return { skipped: [], drawn: [], locations: [] };
   return {
     step: start.commandId,
     skipped: skippedEffects(ctx, table.state, [start.event]),
     drawn: [],
+    locations: [],
   };
 }
 

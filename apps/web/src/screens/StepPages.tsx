@@ -16,6 +16,8 @@ import { automaticChanges, type AutomaticChanges } from '../log/gameLog';
 import { LineText } from '../log/LineText';
 import { DrawnCardPage } from '../encounter/DrawnCardPage';
 import type { DrawnCard } from '../encounter/drawnCards';
+import { NewLocationPage } from '../map/NewLocationPage';
+import type { NewLocation } from '../map/newLocations';
 import { CardDialog } from './CardDialog';
 import { ModalDialog } from './ModalDialog';
 import { TaskRows } from './TaskRows';
@@ -24,11 +26,13 @@ import './step_pages.css';
 
 /**
  * One page of the step's dialog: what the game did by itself, what the players do at the table
- * with their own cards, then a page per encounter card it drew, last since putting one into play
- * plays a step of its own (see `StepPages`).
+ * with their own cards, a page per location it put into play or revealed, then a page per
+ * encounter card it drew, last since putting one into play plays a step of its own (see
+ * `StepPages`).
  */
 type StepPage =
   | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
+  | { readonly kind: 'location'; readonly location: NewLocation }
   | { readonly kind: 'drawn'; readonly drawn: DrawnCard }
   | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] }
   | {
@@ -37,9 +41,13 @@ type StepPage =
       readonly effects: readonly SkippedEffect[];
     };
 
-/** How a page shows in the row of pips over the kicker: a card's outline for a card drawn, else a dot. */
+/**
+ * How a page shows in the row of pips over the kicker: a card's outline for a card drawn or a
+ * location, else a dot.
+ */
 const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
   changes: 'page',
+  location: 'card',
   drawn: 'card',
   tasks: 'page',
   upkeep: 'page',
@@ -54,7 +62,8 @@ const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
  *
  * The pages are what the game did by itself (`automaticChanges`, ticked rows "Done by the app",
  * worked out from the log, so only a step played while the screen is open shows them), the jobs
- * at the table and a page per encounter card drawn (MO.2: the card beside the page, dealt in as
+ * at the table, a page per location that entered play or was revealed (MO.7: its card beside the
+ * page with what it prints, as the map has no room to read it) and a page per encounter card drawn (MO.2: the card beside the page, dealt in as
  * a revelation's, the investigator it was drawn for in the kicker; the last step's notices, `OpenGame.notices`,
  * which the store keeps across a reload until Done dismisses them). It waits while a decision is
  * open, as the players answer the game's questions first, and then tells what the step did and
@@ -66,9 +75,11 @@ export function StepPages({
   reliance,
   drawn: drawnNow,
   skipped: skippedNow,
+  locations: locationsNow,
   onPutIntoPlay,
   onDismissDrawn,
   onDismissTasks,
+  onDismissLocations,
   onUndo,
   canUndo = true,
   busy = false,
@@ -87,11 +98,15 @@ export function StepPages({
   reliance: Reliance;
   drawn: readonly DrawnCard[];
   skipped: readonly SkippedEffect[];
+  /** The locations the step put into play or revealed (`newLocations`), a page each. */
+  locations: readonly NewLocation[];
   onPutIntoPlay: (card: EncounterCardView) => void;
   /** Clears the drawn cards' notice in the store, so a reload doesn't show them again. */
   onDismissDrawn: () => void;
   /** Clears the jobs' notice in the store, so a reload doesn't ask again. */
   onDismissTasks: () => void;
+  /** Clears the locations' notice in the store, so a reload doesn't show them again. */
+  onDismissLocations: () => void;
   /** Takes back the last step, the one the pages tell. */
   onUndo: () => void;
   /** Whether there is a step to take back: the scenario start, never taken back, offers no Undo. */
@@ -117,7 +132,7 @@ export function StepPages({
   picking?: boolean;
   /**
    * Seconds after which pages that only tell what the game did close by themselves, as if Done
-   * (`Settings.pagesClose`); none waits for Done. Jobs and cards drawn always wait.
+   * (`Settings.pagesClose`); none waits for Done. Jobs, locations and cards drawn always wait.
    */
   closesAfter?: number;
   /**
@@ -135,10 +150,10 @@ export function StepPages({
   onReadBefore?: () => void;
 }) {
   const { t } = useTranslation();
-  const [{ changes, skipped, drawn }, clearTold, told] = useToldStep(
+  const [{ changes, skipped, drawn, locations: toldLocations }, clearTold, told] = useToldStep(
     log,
     reliance,
-    { skipped: skippedNow, drawn: drawnNow },
+    { skipped: skippedNow, drawn: drawnNow, locations: locationsNow },
     held,
     toldElsewhere,
   );
@@ -181,12 +196,18 @@ export function StepPages({
   // Done with a resource left unticked warns once, as forgetting it is likelier than a card
   // skipping it; a second Done goes on without it.
   const [warned, setWarned] = useState<number>();
+  // A later step the pages merged in may have taken a location out of play again.
+  const inPlay = new Set(board.locations.map(({ id }) => id));
+  const locationPages = toldLocations
+    .filter(({ id }) => inPlay.has(id))
+    .map((location) => ({ kind: 'location', location }) as const);
   const pages: StepPage[] = before
     ? [{ kind: 'changes', changes: before }]
     : asksUpkeep
       ? [
           { kind: 'upkeep', ...(changes && { changes }), effects: upkeeps },
           ...(others.length > 0 ? [{ kind: 'tasks', effects: others } as const] : []),
+          ...locationPages,
           ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
         ]
       : [
@@ -199,6 +220,7 @@ export function StepPages({
           ...(skipped.length > 0 && !onlyUpkeep
             ? [{ kind: 'tasks', effects: skipped } as const]
             : []),
+          ...locationPages,
           ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
         ];
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
@@ -220,6 +242,7 @@ export function StepPages({
     }
     clearTold();
     if (drawnNow.length > 0) onDismissDrawn();
+    if (locationsNow.length > 0) onDismissLocations();
     // An answer's step replaces the notices; dismissing the jobs first would drop the upkeep page
     // as the question before the answer lands, and the dialog would ask it again meanwhile.
     if (skippedNow.length > 0 && !asksUpkeep) onDismissTasks();
@@ -273,7 +296,7 @@ export function StepPages({
         next();
       }}
     >
-      {page.kind !== 'drawn' && (
+      {page.kind !== 'drawn' && page.kind !== 'location' && (
         <PageBody page={page} board={board} {...(asksUpkeep && { resources })} />
       )}
       {warning && (
@@ -323,6 +346,30 @@ export function StepPages({
     );
   }
 
+  if (page.kind === 'location') {
+    const { id, came } = page.location;
+    const location = board.location(id);
+    return (
+      <CardDialog
+        key={`${told}-${index}`}
+        name="step"
+        card={board.cardFace(id)}
+        side={location.revealed ? 'front' : 'back'}
+        justDrawn
+        above={pips}
+        kicker={t(`stepPages.location.${came}`, { phase: phaseOf(board, t) })}
+        title={location.name}
+        onCancel={(event) => {
+          event.preventDefault();
+          next();
+        }}
+      >
+        <NewLocationPage board={board} location={location} />
+        {form}
+      </CardDialog>
+    );
+  }
+
   // The upkeep's title names the phase, so its kicker names only the round.
   const kicker =
     page.kind === 'tasks'
@@ -364,7 +411,7 @@ function PageBody({
   board,
   resources,
 }: {
-  page: Exclude<StepPage, { kind: 'drawn' }>;
+  page: Exclude<StepPage, { kind: 'drawn' | 'location' }>;
   board: BoardView;
   /** The upkeep's resources the page gives as it closes (`TableTaskGroups`' `resources`). */
   resources?: ComponentProps<typeof TableTaskGroups>['resources'];
@@ -417,11 +464,15 @@ export function phaseOf(board: BoardView, t: TFunction): string {
     : t('games.roundPhase', { round: board.round, phase: t(`games.phases.${board.phase}`) });
 }
 
-/** What the pages tell: the step's changes, the jobs it left and the cards it drew. */
+/**
+ * What the pages tell: the step's changes, the jobs it left, the locations it put into play or
+ * revealed and the cards it drew.
+ */
 interface ToldStep {
   readonly changes?: AutomaticChanges;
   readonly skipped: readonly SkippedEffect[];
   readonly drawn: readonly DrawnCard[];
+  readonly locations: readonly NewLocation[];
 }
 
 /**
@@ -474,11 +525,12 @@ function useToldStep(
     setKept({
       skipped: [...(keepsNotices ? kept.skipped : []), ...notices.skipped],
       drawn: [...(keepsNotices ? kept.drawn : []), ...notices.drawn],
+      locations: [...(keepsNotices ? kept.locations : []), ...notices.locations],
     });
   }
   const clear = useCallback(() => {
     setShown(undefined);
-    setKept({ skipped: [], drawn: [] });
+    setKept({ skipped: [], drawn: [], locations: [] });
   }, []);
   return [{ ...kept, ...(shown && { changes: shown }) }, clear, told];
 }

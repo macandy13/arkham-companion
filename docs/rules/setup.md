@@ -12,6 +12,7 @@
 - Each investigator gains 5 resources and draws 5 cards with one optional mulligan (the game holds no player cards, so the play screen only asks for the opening hand and mulligan at the table; weaknesses drawn now, mulligan replacements included, are set aside, replaced, and shuffled back afterwards);
   Test: [`apps/web/src/screens/TableTaskGroups.test.tsx › TableTaskGroups › asks each investigator once for their opening hand and mulligan as the game starts`](../../apps/web/src/screens/TableTaskGroups.test.tsx#L64)
 - Then the scenario setup (locations, starting positions, set-aside cards, encounter deck);
+  Test: [`packages/scenarios/src/the_gathering/the_gathering.test.ts › The Gathering setup › starts the investigators in the revealed Study with two clues per investigator`](../../packages/scenarios/src/the_gathering/the_gathering.test.ts#L70)
   - A step for "N or more investigators" counts the investigators chosen for this scenario.
     Test: [`packages/engine/src/setup.test.ts › compileSetup when on the number of investigators › spawns Acolytes at $acolytes with $players investigators`](../../packages/engine/src/setup.test.ts#L2567)
   - A step that asks the campaign log takes its "otherwise" steps when the log says no or never mentions the entry; a standalone game reads as an empty log.
