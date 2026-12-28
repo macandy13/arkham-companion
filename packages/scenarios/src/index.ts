@@ -461,12 +461,13 @@ export {
   DEPTHS_OF_YOTH_CODES,
   DEPTHS_OF_YOTH_RESOLUTIONS,
   DEPTHS_OF_YOTH_SET,
+  YOTH,
   depthsOfYothCardDefs,
   depthsOfYothCards,
   depthsOfYothOwnCardDefs,
 } from './the_depths_of_yoth/cards';
 export { depthsOfYothResolutions } from './the_depths_of_yoth/resolutions';
-export { YOTH, theDepthsOfYoth } from './the_depths_of_yoth/scenario';
+export { theDepthsOfYoth } from './the_depths_of_yoth/scenario';
 export {
   RETURN_TO_THE_DEPTHS_OF_YOTH_CODES,
   returnToTheDepthsOfYothCardDefs,

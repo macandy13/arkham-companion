@@ -1,7 +1,7 @@
 # Playtest: The Depths of Yoth
 
 A checklist for playing _The Depths of Yoth_ (the seventh scenario of _The Forgotten Age_) at the table with the app, and the interlude _The Darkness_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, the resolutions and Pit Warden's spawn; the rest of each level's reset, the Eater's spawn and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, the resolutions, Pit Warden's spawn and each level's reset; the Eater's spawn and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -23,7 +23,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] The Explore action works with no clues on your location.
 - [ ] At the end of a round with 3 clues per investigator at Steps of Yoth, the app asks whether to advance act 1; the clues stay.
-- [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then each enemy in play goes to the pursuit area and act 1 flips back over; reset the rest of the level by hand from act 1b: investigators not at Steps of Yoth are left behind and defeated, doom leaves the locations, clues are lost, then a new start and exploration deck.
+- [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then the app resets the level: investigators not at Steps of Yoth are left behind and defeated, the others lose their clues, each enemy in play goes to the pursuit area, the locations are set aside, a random one comes into play in the middle of the map as the new start with everyone there, a new exploration deck of Steps of Yoth and 4 others is shuffled, and act 1 flips back over.
 - [ ] As agendas 1 to 6 advance, the enemy in pursuit with the highest evade spawns where the lead picks (the level's start); agenda 4 first moves a set-aside Harbinger into pursuit, agenda 5 also spawns the set-aside Yig.
 - [ ] In a campaign, reaching depth 5 ends the game with Resolution 2.
 - [ ] Abandoned Site's shroud and Eater of the Depths' evade follow the depth.

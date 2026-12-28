@@ -241,7 +241,7 @@ export const theForgottenAgeTexts = {
         prompt: 'Eine Stufe tiefer:',
         nexus: 'Der Nexus ist nah: Das Spiel endet mit Auflösung 2.',
         deeper:
-          'Jeder Gegner im Spiel kommt in den Verfolgungsbereich und Szene 1 wird wieder umgedreht. Den Rest der Stufe von Hand nach Szene 1b zurücksetzen: Jeder Ermittler, der nicht bei den Stufen von Yoth ist, bleibt zurück und ist besiegt, das Verderben verlässt die Orte, Hinweise gehen verloren, dann neuer Start und neues Erkundungsdeck.',
+          'Die Stufe wird zurückgesetzt: Jeder Ermittler, der nicht bei den Stufen von Yoth ist, bleibt zurück und ist besiegt, die anderen verlieren ihre Hinweise, jeder Gegner im Spiel kommt in den Verfolgungsbereich, und die Orte werden beiseitegelegt. Ein zufälliger Ort wird der neue Start, mit einem neuen Erkundungsdeck, und Szene 1 wird wieder umgedreht.',
       },
       resolution: {
         harbinger:

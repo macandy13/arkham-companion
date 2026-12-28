@@ -4,6 +4,7 @@ import type { Adjustment, AskedByCard, ManualAdjust, MoveCard } from './commands
 import { agendaThresholdDecision, isInPlay } from './doom';
 import type {
   ActionsAdjusted,
+  CardFlipped,
   CardMoved,
   DeckShuffled,
   Event,
@@ -41,7 +42,8 @@ function assertNotCurrentStage(state: GameState, cardId: InstanceId): void {
  * `MoveCard`: the same move a `ManualAdjust` makes, as a game event. A card it takes out of play (to
  * a deck or pile, the victory display, set aside, out of the game or beneath a card) leaves its
  * tokens and attachments behind first (except into The Depths of Yoth's pursuit area, which keeps
- * them), is readied, and a keyword it granted enemies goes with it
+ * them), is readied, a revealed location set aside or put into a deck is unrevealed again
+ * (`unrevealed`), and a keyword it granted enemies goes with it
  * (`engagementsOnceGrantsChange`); a player card sent to the encounter discard goes out of the game
  * (Rules Reference, "Leaves Play"; "Escape the Dorms" removes Your Friend's Room with its Fire! and sets
  * the Servant of Flame aside healed); a correction moves the card alone. A card whose limit is
@@ -83,8 +85,22 @@ export function handleMoveCard(
         card,
         TOKEN_KINDS.filter((token) => !cmd.keeps?.includes(token)),
       );
-  const left = [...attachments, ...cleared, ...readied, ...placed];
+  const left = [...attachments, ...cleared, ...readied, ...unrevealed(card, to), ...placed];
   return [...left, ...engagementsOnceGrantsChange(ctx, state, left)];
+}
+
+/**
+ * A revealed location that leaves play to wait set aside or in a deck is unrevealed again
+ * (`CardFlipped`): out of play it is revealed to nobody, so when it comes back it is revealed
+ * anew and gets its clues (The Depths of Yoth sets a level's locations aside and may explore them
+ * again on the next). Anywhere else it leaves play for (the victory display, out of the game) it
+ * stays as the players last saw it.
+ */
+function unrevealed(card: CardInstance, to: Zone): CardFlipped[] {
+  const waits = to.kind === 'setAside' || to.kind === 'scenarioDeck' || to.kind === 'encounterDeck';
+  return card.zone.kind === 'location' && card.faceUp && waits
+    ? [{ type: 'CardFlipped', cardId: card.id, faceUp: false }]
+    : [];
 }
 
 /** The deck `zone` shuffled with `cardId` added, in an order drawn from the state's RNG. */

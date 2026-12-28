@@ -236,7 +236,7 @@ export const theForgottenAgeTexts = {
         prompt: 'One level deeper:',
         nexus: 'The nexus is near: the game ends with Resolution 2.',
         deeper:
-          'Each enemy in play goes to the pursuit area and act 1 flips back over. Reset the rest of the level by hand from act 1b: each investigator not at Steps of Yoth is left behind and defeated, doom leaves the locations, clues are lost, then a new start and exploration deck.',
+          'The level is reset: each investigator not at Steps of Yoth is left behind and defeated, the others lose their clues, each enemy in play goes to the pursuit area, and the locations are set aside. A random location becomes the new start, with a new exploration deck, and act 1 flips back over.',
       },
       resolution: {
         harbinger:
