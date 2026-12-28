@@ -96,6 +96,16 @@ export type WindowEvent =
    */
   | { on: 'succeeded'; action?: TestedAction }
   /**
+   * "If you reveal an [elder_thing] symbol during a skill test at [this location]" (Plateau of
+   * Leng), or with `of: 'inPlay'` "after an [auto_fail] symbol is revealed during a skill test at
+   * any location" (Atlantis): a skill test whose chaos tokens the app drew was resolved
+   * (`SkillTestResolved.revealed`), whatever it tested and however it ended. Opened at ST.6, like
+   * `tested`, for the cards at the test's location (`here`) and then for every card in play,
+   * naming the tester and carrying the tokens (`OpenedWindow.revealed`, read by the
+   * `revealedToken` condition). Tokens drawn from a real bag are the players' to act on.
+   */
+  | { on: 'tokenRevealed' }
+  /**
    * "After [this enemy] engages you": the enemy became engaged with an
    * investigator (`EnemyEngaged`), whether it engaged them or they engaged
    * it, as the rules treat both alike. Opened for the enemy, naming the
@@ -303,6 +313,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'controlTaken':
       return 'currentActOrAgenda';
     case 'succeeded':
+    case 'tokenRevealed':
     case 'leftPlay':
       return 'here';
     default:

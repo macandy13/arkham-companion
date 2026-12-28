@@ -1,5 +1,10 @@
 import {
   advanceAct,
+  afterRevealingAt,
+  defeatEnemy,
+  eachEnemy,
+  removeLocationOutright,
+  takeHorror,
   drawCards,
   flipCluesToDoom,
   forEachCard,
@@ -309,6 +314,9 @@ const dispelTheDarkness: CardAction = {
  *   (`back`), so an exploration that draws it stays unsuccessful.
  * - Yuggoth's action, a clue on it flipped to doom and a card drawn; Temporal Devourer's clue on
  *   the Shattered or Extradimensional location it enters.
+ * - With the tokens the app draws: 1 horror for an elder thing revealed in a test at the Plateau of
+ *   Leng, and 1 doom on Atlantis for an auto-fail revealed anywhere, which at 3 doom is removed
+ *   from the game with the enemies and investigators there defeated.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
@@ -454,7 +462,31 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     clues: 3,
   }),
   shattered({ code: codes.mu, name: 'Mu', traits: ['Ancient'], shroud: 1, clues: 4, victory: 1 }),
-  shattered({ code: codes.atlantis, name: 'Atlantis', traits: ['Ancient'], shroud: 3, clues: 2 }),
+  {
+    ...shattered({
+      code: codes.atlantis,
+      name: 'Atlantis',
+      traits: ['Ancient'],
+      shroud: 3,
+      clues: 2,
+    }),
+    // "After an [auto_fail] symbol is revealed during a skill test at any location: Place 1 doom
+    // on Atlantis. Then, if there are 3 or more doom on Atlantis, remove it from the game. Each
+    // enemy and investigator that was at Atlantis is defeated." The enemies are defeated first, so
+    // one with victory points goes to the victory display; the removal defeats the investigators.
+    abilities: [
+      afterRevealingAt(
+        'anywhere',
+        ['autoFail'],
+        placeDoomOnSelf(1),
+        onChosen(
+          randomCard(eachInPlay({ itself: true, holding: { token: 'doom', min: 3 } })),
+          defeatEnemy(eachEnemy({ at: self() })),
+          removeLocationOutright(self()),
+        ),
+      ),
+    ],
+  },
   shattered({
     code: codes.pnakotus,
     name: 'Pnakotus',
@@ -471,13 +503,16 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     clues: 2,
     victory: 1,
   }),
-  shattered({
-    code: codes.plateauOfLeng,
-    name: 'Plateau of Leng',
-    traits: ['Present-Day'],
-    shroud: 3,
-    clues: 1,
-  }),
+  {
+    ...shattered({
+      code: codes.plateauOfLeng,
+      name: 'Plateau of Leng',
+      traits: ['Present-Day'],
+      shroud: 3,
+      clues: 1,
+    }),
+    abilities: [afterRevealingAt('here', ['elderThing'], takeHorror(1))],
+  },
   build.enemy({
     code: codes.ichtaca,
     name: 'Ichtaca',

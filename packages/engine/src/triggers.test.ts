@@ -46,6 +46,7 @@ import {
   becomeActAndAgenda,
   nextAgendaBecomesActAndAgenda,
   afterRevealing,
+  afterRevealingAt,
   afterTest,
   afterSucceedingHere,
   afterEnemyDefeatedHere,
@@ -902,6 +903,119 @@ describe('trigger bus', () => {
 
       expect(tokensOf(after, alice).horror).toBe(horror);
     });
+  });
+
+  describe('abilities after a token is revealed in any test at their location, or at any location', () => {
+    const plateau = instanceId('windy_plateau');
+    const isle = instanceId('sinking_isle');
+    const watcher = instanceId('watcher');
+    /** A plateau that deals 1 horror to whoever reveals an elder thing in a test there. */
+    const windyPlateau = blankLocation('windy_plateau', {
+      clues: fixed(1),
+      abilities: [afterRevealingAt('here', ['elderThing'], direct(takeHorror(1)))],
+    });
+    /** An isle that takes 1 doom after an auto-fail is revealed in a test anywhere. */
+    const sinkingIsle = blankLocation('sinking_isle', {
+      clues: fixed(1),
+      abilities: [afterRevealingAt('anywhere', ['autoFail'], placeDoomOnSelf(1))],
+    });
+    /**
+     * Alice's turn at `at`, the isle beside the plateau; `engaged` puts an aloof watcher in her
+     * threat area to fight, otherwise it stays on the plateau.
+     */
+    const aliceAt = (at: typeof plateau, engaged: boolean) =>
+      newGame()
+        .withLocation(plateau, windyPlateau, { revealed: true })
+        .withLocation(isle, sinkingIsle, { revealed: true })
+        .withInvestigator(alice, { locationId: at })
+        .withCard(
+          watcher,
+          blankEnemy('watcher', { keywords: [{ name: 'aloof' }] }),
+          engaged ? engagedWith(alice) : atLocation(plateau),
+        )
+        .withTurnOf(alice)
+        .start();
+
+    type Revealed = {
+      test: string;
+      at: typeof plateau;
+      ask: Command;
+      decision: string;
+      revealed?: readonly ChaosToken[];
+      horror: number;
+      doomOnTheIsle: number;
+    };
+    const investigate: Command = { type: 'Investigate', investigatorId: alice };
+    const fightTheWatcher: Command = { type: 'Fight', investigatorId: alice, enemyId: watcher };
+    it.each<Revealed>([
+      {
+        test: 'investigating the plateau with an elder thing',
+        at: plateau,
+        ask: investigate,
+        decision: 'investigate:alice',
+        revealed: ['elderThing'],
+        horror: 1,
+        doomOnTheIsle: 0,
+      },
+      {
+        test: 'fighting the watcher engaged with her on the plateau with an elder thing',
+        at: plateau,
+        ask: fightTheWatcher,
+        decision: 'fight:alice:watcher',
+        revealed: ['elderThing'],
+        horror: 1,
+        doomOnTheIsle: 0,
+      },
+      {
+        test: 'investigating the isle with an elder thing',
+        at: isle,
+        ask: investigate,
+        decision: 'investigate:alice',
+        revealed: ['elderThing'],
+        horror: 0,
+        doomOnTheIsle: 0,
+      },
+      {
+        test: 'investigating the plateau with the auto-fail',
+        at: plateau,
+        ask: investigate,
+        decision: 'investigate:alice',
+        revealed: ['autoFail'],
+        horror: 0,
+        doomOnTheIsle: 1,
+      },
+      {
+        test: 'investigating the isle with a bless and then the auto-fail',
+        at: isle,
+        ask: investigate,
+        decision: 'investigate:alice',
+        revealed: ['bless', 'autoFail'],
+        horror: 0,
+        doomOnTheIsle: 1,
+      },
+      {
+        test: 'investigating the plateau with tokens from a real bag, which the app did not draw',
+        at: plateau,
+        ask: investigate,
+        decision: 'investigate:alice',
+        horror: 0,
+        doomOnTheIsle: 0,
+      },
+    ])(
+      'gives alice $horror horror and the isle $doomOnTheIsle doom for $test',
+      ({ at, ask, decision, revealed, horror, doomOnTheIsle }) => {
+        const { context, state } = aliceAt(at, ask === fightTheWatcher);
+        const asked = stateAfter(context, state, ask);
+
+        const after = stateAfter(context, asked, {
+          ...answer(decision, 'fail'),
+          ...(revealed === undefined ? {} : { revealed }),
+        });
+
+        expect(tokensOf(after, alice).horror).toBe(horror);
+        expect(after.cards[isle]?.tokens.doom ?? 0).toBe(doomOnTheIsle);
+      },
+    );
   });
 
   describe('abilities after a success at their location', () => {
