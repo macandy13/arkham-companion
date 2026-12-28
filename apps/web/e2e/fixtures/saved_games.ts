@@ -16,6 +16,7 @@ import {
   placeDoomOn,
   placeLocationInFrontOf,
   placeTokens,
+  pursuit,
   putAssetIntoPlay,
   zoneOf,
   type CardCode,
@@ -29,6 +30,8 @@ import {
 import {
   beforeTheBlackThrone,
   blackThroneCards,
+  DEPTHS_OF_YOTH_CODES,
+  depthsOfYothCards,
   DEVOURER_BELOW_CODES,
   FORGOTTEN_AGE_CODES,
   GATHERING_CODES,
@@ -44,6 +47,7 @@ import {
   spreadingFlamesCards,
   theDevourerBelow,
   theDevourerBelowCards,
+  theDepthsOfYoth,
   theGathering,
   theGatheringCards,
   theGatheringHouse,
@@ -1058,6 +1062,35 @@ export function pitViperDefeatedExport(title: string): Buffer {
     },
   });
   return exportOf(title, table, 'pit_viper_defeated');
+}
+
+/**
+ * An export file of a solo game of The Depths of Yoth titled `title`, set up with seed 3 and 5 marks
+ * under Yig's Fury, with Yig moved by hand from set aside and a Pit Warden from the encounter deck
+ * into the pursuit area, in that order.
+ */
+export function pursuitFilledExport(title: string): Buffer {
+  const setupKey = 'scenario.theDepthsOfYoth.setup';
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(depthsOfYothCards, [investigatorCardStats(roland)]),
+      scenario: theDepthsOfYoth,
+    },
+    {
+      investigators: [{ id: rolandId, code: roland.code }],
+      seed: 3,
+      choices: { [`${setupKey}.yigsFury`]: `${setupKey}.yigsFury5` },
+    },
+  );
+  for (const step of ['harbinger', 'poisoned'])
+    table.answerDecision(decisionId(`setupByHand:${setupKey}.${step}`), 'setup by hand done');
+  table.nextPhase();
+  for (const code of [DEPTHS_OF_YOTH_CODES.yig, DEPTHS_OF_YOTH_CODES.pitWarden])
+    table.play({
+      type: 'ManualAdjust',
+      adjustment: { kind: 'moveCard', cardId: cardIn(table, code), to: pursuit, index: 0 },
+    });
+  return exportOf(title, table, 'pursuit_filled');
 }
 
 /**

@@ -148,6 +148,7 @@ type ScenarioRules = Partial<
     | 'resolutions'
     | 'standIns'
     | 'scenarioDecks'
+    | 'pursuitArea'
     | 'secondEncounterDeck'
     | 'scenarioTokens'
   >
@@ -352,6 +353,11 @@ export class GameBuilder {
     return this.withRules({ scenarioDecks });
   }
 
+  /** The table playing a scenario with a pursuit area (`ScenarioDefinition.pursuitArea`). */
+  withPursuitArea(): GameBuilder {
+    return this.withRules({ pursuitArea: true });
+  }
+
   /**
    * The table playing a scenario with a second encounter deck (`ScenarioDefinition.secondEncounterDeck`).
    * Its cards go in with `withCard` and `namedEncounterDeck`, as the builder builds no decks.
@@ -508,6 +514,7 @@ function scenarioOf({
   resolutions,
   standIns,
   scenarioDecks,
+  pursuitArea,
   secondEncounterDeck,
   scenarioTokens,
 }: ScenarioRules): ScenarioDefinition {
@@ -522,6 +529,7 @@ function scenarioOf({
     ...(resolutions ? { resolutions } : {}),
     ...(standIns ? { standIns } : {}),
     ...(scenarioDecks ? { scenarioDecks } : {}),
+    ...(pursuitArea ? { pursuitArea } : {}),
     ...(secondEncounterDeck ? { secondEncounterDeck } : {}),
     ...(scenarioTokens ? { scenarioTokens } : {}),
   };

@@ -19,7 +19,8 @@ import { ActStatus } from './ActStatus';
 
 /**
  * The play screen's header, laid out like the scenario's cards on the table, centred and each under
- * its label like the playmat's: the encounter deck and its discard pile, a second encounter deck with its own discard pile
+ * its label like the playmat's: the pursuit area where the scenario has one (The Depths of Yoth),
+ * the encounter deck and its discard pile, a second encounter deck with its own discard pile
  * (`SecondEncounterPiles`), each deck of the scenario's own (`ScenarioDeckPile`), the agenda, the act (each deck's, where a scenario runs several side by
  * side) and the scenario card, the victory display, and the
  * token pool at the right end (`TokenPool`), whose tokens end on the chaos bag (`ChaosBagButton`,
@@ -61,6 +62,12 @@ export function GameHeader({
   return (
     <DeckLooksProvider>
       <header>
+        {/* Left of the encounter deck, where the enemies it holds wait to come back into play. */}
+        {board.encounter.pursuit && (
+          <HeaderSlot label={t('header.pursuitArea')}>
+            <HeaderPile pile="pursuit" {...piles} />
+          </HeaderSlot>
+        )}
         <HeaderSlot label={t('header.encounterDeck')} card="encounter" onOpen={onOpenCard}>
           <EncounterPiles {...piles} />
         </HeaderSlot>

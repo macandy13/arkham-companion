@@ -56,6 +56,11 @@ export interface ScenarioDefinition {
    * still go into it, unlike a deck no definition declares. Absent for a scenario without one.
    */
   scenarioDecks?: readonly ScenarioDeck[];
+  /**
+   * Whether the scenario has a pursuit area (`Zone` `pursuit`, The Depths of Yoth), which the screen
+   * then shows while empty too (`BoardView.encounter.pursuit`).
+   */
+  pursuitArea?: true;
   /** A second encounter deck beside the standard one (The Wages of Sin's spectral deck). */
   secondEncounterDeck?: SecondEncounterDeck;
   /**
