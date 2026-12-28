@@ -6,6 +6,7 @@ import { assertNever, listIfAny, recordIfAny, sum, unique } from '@arkham/util';
 import { isLocationInPlay, locationsNamed, neighbours, openConnections } from './board';
 import {
   cluesHeldForObjective,
+  conditionHolds,
   objectiveLocations,
   resolveEffect,
   passMarginMatters,
@@ -648,10 +649,17 @@ export interface AdvanceTarget {
  * (`cluesOnAct`, an objective like Disrupting the Ritual's, `whenTokensOnSelf`), or the
  * investigators (at one location, if it names one) may spend them when the round ends
  * (`spendCluesAtRoundEnd`, The Barrier's `advanceBySpendingCluesAtRoundEnd`, which asks then):
- * `held` counts only theirs.
+ * `held` counts only theirs. A spend whose objective asks more of the table than the clues
+ * (`ActAdvanceRule`'s `onlyIf`, The Cave of Darkness: no clues left on the Black Cave) is
+ * `unmet` while that doesn't hold, so the app doesn't offer an advance the engine would refuse.
  */
 export type ActAdvance =
-  | { readonly kind: 'spendClues'; readonly held: number; readonly threshold: number }
+  | {
+      readonly kind: 'spendClues';
+      readonly held: number;
+      readonly threshold: number;
+      readonly unmet?: true;
+    }
   | { readonly kind: 'spendCluesAtRoundEnd'; readonly held: number; readonly threshold: number }
   | { readonly kind: 'cluesOnAct'; readonly threshold: number };
 
@@ -2223,7 +2231,7 @@ function actView(
   number: DeckNumber | undefined,
 ): ActView {
   const stats = cardStats(ctx.cards, act.code);
-  const advance = actAdvance(ctx, state, stats);
+  const advance = actAdvance(ctx, state, stats, act.id);
   return {
     id: act.id,
     name: cardNameOf(ctx, act),
@@ -2239,6 +2247,7 @@ function actAdvance(
   ctx: EngineContext,
   state: GameState,
   stats: CardStats,
+  actId: InstanceId,
 ): ActAdvance | undefined {
   const { advance } = stats;
   if (advance === undefined) return undefined;
@@ -2254,12 +2263,16 @@ function actAdvance(
         ),
         threshold,
       };
-    case 'spendClues':
+    case 'spendClues': {
+      const { onlyIf } = advance;
+      const unmet = onlyIf !== undefined && !conditionHolds(ctx, state, onlyIf, { cardId: actId });
       return {
         kind: 'spendClues',
         held: cluesHeldForObjective(ctx, state, advance.location),
         threshold,
+        ...(unmet && { unmet }),
       };
+    }
     default:
       return assertNever(advance);
   }
