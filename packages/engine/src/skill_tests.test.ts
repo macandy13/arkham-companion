@@ -3,6 +3,7 @@ import {
   byName,
   direct,
   discardTopOfDeck,
+  removeTopOfDeckFromGame,
   execute,
   atLocation,
   attachedTo,
@@ -1106,6 +1107,30 @@ describe('a per-point discard from the deck', () => {
 
     expect(deferredCommands(table.events)).toMatchObject([
       { type: 'DiscardFromDeck', investigatorId: alice, amount: 3 },
+    ]);
+  });
+
+  it('hands over one removal of 2 cards of alice’s deck from the game when each point she fails by removes the top card', () => {
+    const fading = instanceId('fading');
+    /** A treachery testing willpower (5); each point failed removes the top card of the deck from the game. */
+    const fadingTreachery = blankTreachery('fading_treachery', {
+      name: 'Fading',
+      abilities: [
+        whenRevealed(
+          skillTest('willpower', 5, { onFail: [forEachPoint(removeTopOfDeckFromGame(1))] }),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      aliceInStudy.withCard(fading, fadingTreachery, { kind: 'encounterDeck' }),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName('Fading'));
+    table.resolveTest({ failedBy: 2 });
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromDeck', investigatorId: alice, amount: 2, removed: true },
     ]);
   });
 });
