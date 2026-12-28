@@ -54,7 +54,7 @@ export interface LogLine {
   /**
    * The step of the round that did it by itself (`ChangeCause` of kind `rule`), so the step's
    * dialog can tell a step's changes where the rules put them (the upkeep's resources after its
-   * draw, MO.3c) and a whole step's moves on a page of their own (MO.3b: the hunters' moves).
+   * draw, MO.3c) and names a page of one step's moves after that step (MO.3b: Enemies move).
    */
   readonly step?: PhaseStepId;
 }
