@@ -85,7 +85,6 @@ export function StepPages({
   busy = false,
   held = false,
   toldElsewhere = false,
-  locationsRead = false,
   picking = false,
   closesAfter,
   onAnswer,
@@ -127,11 +126,6 @@ export function StepPages({
    */
   toldElsewhere?: boolean;
   /**
-   * Whether the players read the asking step's locations before its question (`locationsBefore`):
-   * the pages drop them once it is answered, so no location is told twice.
-   */
-  locationsRead?: boolean;
-  /**
    * Whether the players pick a place on the map (Put into play on a drawn card): the dialog steps
    * aside, since a modal page would keep the map out of reach. A pick called off brings it back on
    * the same page; a pick made is a step of its own, which tells its own pages.
@@ -170,7 +164,6 @@ export function StepPages({
     { skipped: skippedNow, drawn: drawnNow, locations: locationsNow },
     held,
     toldElsewhere,
-    locationsRead,
   );
   // The upkeep happens to every investigator at once, so what the app did and what the players
   // do in it are one page (MO.3), not two.
@@ -258,15 +251,18 @@ export function StepPages({
     shown && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
     if (readsBefore) {
+      // Read before the question, the locations are dismissed in the store, so neither the answer
+      // nor a reload tells them again (MO.3d).
+      if (locationsBefore.length > 0) onDismissLocations();
       onReadBefore?.();
       return;
     }
     clearTold();
     if (drawnNow.length > 0) onDismissDrawn();
     if (locationsNow.length > 0) onDismissLocations();
-    // An answer's step replaces the notices; dismissing the jobs first would drop the upkeep page
-    // as the question before the answer lands, and the dialog would ask it again meanwhile.
-    if (skippedNow.length > 0 && !asksUpkeep) onDismissTasks();
+    // The upkeep's jobs go before its answer, as the store keeps the asking step's notices through
+    // the answer (MO.3d); the page itself is built from the investigators and stays answered.
+    if (skippedNow.length > 0) onDismissTasks();
     setTurned({ told, page: 0 });
     if (!asksUpkeep) return;
     setAnsweredAt(told);
@@ -501,8 +497,8 @@ interface ToldStep {
  * a step was told (which keys the dialog): the changes of the last step played while the screen
  * showed it that changed something by itself, and the jobs and cards drawn the notices hold, until
  * cleared or undone. `held` tells whether a decision waits, which the players answer before they
- * read the pages; `changesTold` whether that decision's own page tells the changes, `locationsTold` whether
- * the players read the asking step's locations before it.
+ * read the pages; `changesTold` whether that decision's own page tells the changes. The notices of
+ * an answering step hold the asking step's too, as the store keeps them (`GameSession`, MO.3d).
  */
 function useToldStep(
   log: GameLogSource | undefined,
@@ -510,7 +506,6 @@ function useToldStep(
   notices: Omit<ToldStep, 'changes'>,
   held: boolean,
   changesTold: boolean,
-  locationsTold: boolean,
 ): [ToldStep, () => void, number] {
   const { t } = useTranslation();
   const changes = useMemo(
@@ -524,17 +519,14 @@ function useToldStep(
   const [told, setTold] = useState(0);
   const [answering, setAnswering] = useState(held);
   const [answeringTold, setAnsweringTold] = useState(changesTold);
-  const [answeringRead, setAnsweringRead] = useState(locationsTold);
   // Worked out while rendering rather than in an effect, so the page shows with the step's board.
   // A step that answers a decision keeps what the step before it told and adds its own, as the
   // players read the pages only once the questions are answered; any other step starts afresh, so
   // the pages never tell two moments. Undo back to an open question tells the asking step again
   // once it is answered anew; any other Undo drops what was told. A decision whose page told the
-  // changes (a card's back), or whose question waited for its locations' pages, drops those once
-  // answered, so none is told twice.
+  // changes (a card's back) drops them once answered, so none is told twice.
   if (held !== answering) setAnswering(held);
   if (changesTold !== answeringTold) setAnsweringTold(changesTold);
-  if (locationsTold !== answeringRead) setAnsweringRead(locationsTold);
   if (length < seen && held) {
     setSeen(length);
     setShown(changes);
@@ -547,12 +539,8 @@ function useToldStep(
     const lines = [...(keepsChanges ? (shown?.lines ?? []) : []), ...(ownChanges?.lines ?? [])];
     setShown(ownChanges ? { step: ownChanges.step, lines } : keepsChanges ? shown : undefined);
     if (grew) setTold(told + 1);
-    const keepsNotices = grew && answering;
-    setKept({
-      skipped: [...(keepsNotices ? kept.skipped : []), ...notices.skipped],
-      drawn: [...(keepsNotices ? kept.drawn : []), ...notices.drawn],
-      locations: [...(keepsNotices && !answeringRead ? kept.locations : []), ...notices.locations],
-    });
+    // The store keeps the asking step's notices through its answers (MO.3d).
+    setKept(notices);
   }
   const clear = useCallback(() => {
     setShown(undefined);

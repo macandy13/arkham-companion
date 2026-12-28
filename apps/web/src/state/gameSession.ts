@@ -15,6 +15,7 @@ import {
   type Rejection,
   type ScenarioContext,
   type SetupOptions,
+  type ReadNotices,
   type StepNotice,
   takenAsAction,
   undoLastGroup,
@@ -190,13 +191,7 @@ export class GameSession {
       store.loadReadNotices(gameId),
     ]);
     const session = new GameSession(store, gameId, ctx, table, lastSeq, times);
-    const last = lastStepNotices(ctx, table);
-    session.notice({
-      step: last.step,
-      skipped: read.skippedEffects === last.step ? [] : last.skipped,
-      drawn: read.drawnCards === last.step ? [] : last.drawn,
-      locations: read.newLocations === last.step ? [] : last.locations,
-    });
+    session.notice(lastStepNotices(ctx, table, read));
     return session;
   }
 
@@ -255,6 +250,7 @@ export class GameSession {
   async play(step: PlayStep): Promise<Rejection | undefined> {
     const before = this.table.entries;
     const boardBefore = this.table.board;
+    const asked = this.table.state.pending.length > 0;
     try {
       this.table.step(() => step(this.table));
     } catch (error) {
@@ -277,9 +273,21 @@ export class GameSession {
       const [firstStored] = stored;
       if (firstStored) this.times.set(first.commandId, firstStored.timestamp);
     });
-    // Only a step that counts replaces them: a refused tap leaves an unread notice in place.
-    this.notice(stepNotices(first.commandId, this.ctx, boardBefore, this.table, added));
+    // Only a step that counts replaces them: a refused tap leaves an unread notice in place. A step
+    // taken while a question waits keeps the asking step's, as the players read them once answered.
+    const own = stepNotices(first.commandId, this.ctx, boardBefore, this.table, added);
+    this.notice(asked ? withEarlier(this.shown, own) : own);
     return undefined;
+  }
+
+  /** The notices shown now, as the last step's. */
+  private get shown(): StepNotices {
+    return {
+      ...(this.noticeStep !== undefined && { step: this.noticeStep }),
+      skipped: this.skipped,
+      drawn: this.drawn,
+      locations: this.locations,
+    };
   }
 
   /** Shows `notices` as the last step's. */
@@ -397,15 +405,65 @@ function stepNotices(
  * The notices of `table`'s last step, worked out again from its log: the board before that step is
  * the log without its undo group. When that step is the scenario start, they are the start's
  * (`startNotices`). After an undo, the step before is the last one, so its notices come back too,
- * unless the players dismissed them.
+ * unless the players dismissed them. A step taken while a question waited keeps the notices of the
+ * steps before it back to the one that asked (MO.3d), as `GameSession.play` does, so a reload
+ * between the answer and Done still shows the asking step's jobs, cards drawn and locations; never
+ * the scenario start's, whose opening hands the players may have dismissed during the setup. Each
+ * step's notices of a kind the players dismissed for it (`read`) are left out.
  */
-function lastStepNotices(ctx: ScenarioContext, table: PlayTable): StepNotices {
+function lastStepNotices(
+  ctx: ScenarioContext,
+  table: PlayTable,
+  read: ReadNotices,
+  dismissed: ReadonlySet<StepNotice> = new Set(),
+): StepNotices {
   const { kept, removed } = undoLastGroup(table.entries);
   const [first] = removed;
   if (!table.canUndo || removed.some(({ event }) => event.type === 'ScenarioStarted'))
-    return startNotices(ctx, table);
+    return unread(startNotices(ctx, table), read, dismissed);
   if (first === undefined) return { skipped: [], drawn: [], locations: [] };
-  return stepNotices(first.commandId, ctx, PlayTable.resume(ctx, kept).board, table, removed);
+  const before = PlayTable.resume(ctx, kept);
+  const own = stepNotices(first.commandId, ctx, before.board, table, removed);
+  // Done on a step dismissed the notices it showed, the asking steps' among them.
+  const dismissedHere = new Set([
+    ...dismissed,
+    ...STEP_NOTICES.filter((notice) => read[notice] === first.commandId),
+  ]);
+  const shown = unread(own, read, dismissedHere);
+  return before.state.pending.length > 0 && before.canUndo
+    ? withEarlier(lastStepNotices(ctx, before, read, dismissedHere), shown)
+    : shown;
+}
+
+/** Every `StepNotice`, for walking the notices of a step kind by kind. */
+const STEP_NOTICES: readonly StepNotice[] = ['skippedEffects', 'drawnCards', 'newLocations'];
+
+/**
+ * `notices` without those of a kind the players dismissed: for its step (`read`), or for a later
+ * step that showed them too (`dismissed`).
+ */
+function unread(
+  notices: StepNotices,
+  read: ReadNotices,
+  dismissed: ReadonlySet<StepNotice> = new Set(),
+): StepNotices {
+  const gone = (notice: StepNotice) => dismissed.has(notice) || read[notice] === notices.step;
+  return {
+    ...notices,
+    skipped: gone('skippedEffects') ? [] : notices.skipped,
+    drawn: gone('drawnCards') ? [] : notices.drawn,
+    locations: gone('newLocations') ? [] : notices.locations,
+  };
+}
+
+/** The notices `earlier` steps left, followed by `own`'s, under `own`'s step. */
+function withEarlier(earlier: StepNotices, own: StepNotices): StepNotices {
+  return {
+    ...own,
+    skipped: [...earlier.skipped, ...own.skipped],
+    drawn: [...earlier.drawn, ...own.drawn],
+    locations: [...earlier.locations, ...own.locations],
+  };
 }
 
 /**
