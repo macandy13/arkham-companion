@@ -224,8 +224,8 @@ test('open a location in the map row and move on from it on a phone', async ({ p
 
   await test.step('Move Roland Banks there', async () => {
     await shown.getByRole('button', { name: 'Move here · 1 action' }).click();
-    await takeTheWounds(page, 'Attic');
     await readNewLocation(page, 'Attic');
+    await takeTheWounds(page, 'Attic');
     await expect(
       shown
         .getByRole('group', { name: 'The card of Attic' })
