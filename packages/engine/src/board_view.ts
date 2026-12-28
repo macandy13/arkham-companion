@@ -949,7 +949,7 @@ export type CardPlaceView =
   /** In an encounter deck or discard pile: the second deck's by its name (`deck`). */
   | { kind: 'encounterDeck' | 'encounterDiscard'; deck?: EncounterDeckName }
   | {
-      kind: 'setAside' | 'victoryDisplay' | 'resolving' | 'elsewhere';
+      kind: 'setAside' | 'pursuit' | 'victoryDisplay' | 'resolving' | 'elsewhere';
     }
   | { kind: 'threatArea' | 'engaged' | 'playArea'; investigator: InvestigatorId }
   | { kind: 'atLocation'; location: CardName }
@@ -1462,6 +1462,7 @@ export class BoardView {
       case 'encounterDiscard':
         return zone.deck === undefined ? { kind: zone.kind } : { kind: zone.kind, deck: zone.deck };
       case 'setAside':
+      case 'pursuit':
       case 'victoryDisplay':
       case 'resolving':
         return { kind: zone.kind };

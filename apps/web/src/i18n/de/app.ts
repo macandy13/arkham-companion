@@ -418,6 +418,7 @@ export const appTexts = {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
       setAside: 'beiseitegelegt',
+      pursuit: 'im Verfolgungsbereich',
       victoryDisplay: 'Siegpunktanzeige',
       resolving: 'wird noch abgehandelt',
       elsewhere: 'aus dem Spiel',

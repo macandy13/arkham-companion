@@ -409,6 +409,7 @@ export function locationOfCard(state: GameState, card: CardInstance): InstanceId
     case 'encounterDeck':
     case 'encounterDiscard':
     case 'setAside':
+    case 'pursuit':
     case 'scenarioDeck':
     case 'victoryDisplay':
     case 'outOfGame':
