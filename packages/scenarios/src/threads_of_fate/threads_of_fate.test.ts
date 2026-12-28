@@ -1348,6 +1348,7 @@ describe('Threads of Fate: The Cave of Darkness advancing only with no clues on 
     );
     return cluesLeft === 0 ? cleared : stateAfter(ctx, cleared, placeCluesOn(blackCave, cluesLeft));
   };
+  /** Roland's free spend of the clues, The Cave of Darkness's only action. */
   const spendClues = {
     type: 'UseCardAction',
     investigatorId: roland,
