@@ -19,6 +19,7 @@ import {
   resolutionSummary,
   rolandMember,
   stateAfter,
+  withDecisionsAnswered,
 } from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_STORY,
@@ -172,20 +173,8 @@ describe('Return to Threads of Fate act 3s', () => {
    */
   function completeDeck(game: GameState, number?: 2 | 3 | 4): GameState {
     const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-    const answered = (state: GameState): GameState => {
-      const asked = state.pending[0];
-      const option = asked?.options[0];
-      if (asked === undefined || option === undefined) return state;
-      return answered(
-        stateAfter(ctx, state, {
-          type: 'ResolveDecision',
-          decisionId: asked.id,
-          optionId: option.id,
-        }),
-      );
-    };
     return [advance, advance, advance].reduce(
-      (state, command) => answered(stateAfter(ctx, state, command)),
+      (state, command) => withDecisionsAnswered(ctx, stateAfter(ctx, state, command)),
       game,
     );
   }
