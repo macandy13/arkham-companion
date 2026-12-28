@@ -328,6 +328,7 @@ export {
   discoverClues,
   loseActions,
   youCannotThisRound,
+  loseClues,
   loseResources,
   endYourTurn,
   exhaustCard,

@@ -105,6 +105,7 @@ export function useDestinationName(
           deck: t(`encounterDecks.${destination.deck}.deck`),
         });
       case 'setAside':
+      case 'pursuit':
       case 'outOfGame':
       case 'victoryDisplay':
         return t(`moveTo.${destination.to}`);

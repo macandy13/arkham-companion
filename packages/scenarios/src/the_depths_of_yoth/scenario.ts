@@ -1,8 +1,6 @@
 import {
   counterOf,
   explorationDeck,
-  GRID_CELLS_PER_CARD,
-  mapId,
   placeCluesOn,
   scenarioDeck,
   scenarioId,
@@ -19,7 +17,15 @@ import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/en
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { THREADS_OF_FATE_CODES } from '../threads_of_fate/cards';
-import { CURRENT_DEPTH, DEPTHS_OF_YOTH_CODES, DEPTHS_OF_YOTH_SET } from './cards';
+import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import { harbingerInTheDepths } from '../the_forgotten_age/harbinger';
+import {
+  CURRENT_DEPTH,
+  DEPTHS_OF_YOTH_CODES,
+  DEPTHS_OF_YOTH_SET,
+  LEVEL_START,
+  YOTH,
+} from './cards';
 import { depthsOfYothResolutions } from './resolutions';
 
 const codes = DEPTHS_OF_YOTH_CODES;
@@ -28,9 +34,6 @@ const story = FORGOTTEN_AGE_STORY;
 const yes: StoryValue = { kind: 'flag', value: true };
 const no: StoryValue = { kind: 'flag', value: false };
 const setupKey = 'scenario.theDepthsOfYoth.setup';
-
-/** Yoth's caverns, where each level's locations come into play. */
-export const YOTH = mapId('yoth');
 
 const logged = (key: string, value = true): SetupCondition => ({
   kind: 'story',
@@ -98,12 +101,8 @@ const startAfter = (removed: readonly CardCode[]): SetupStep[] => [
   { kind: 'removeFromGame', codes: removed },
 ];
 
-/**
- * "Check Campaign Log to see how many marks are under Yig's Fury": at 0 Yig and each Pit Warden
- * leave the game; from 6 on, agendas 1a and more, so the game begins at a later agenda; at 21 or
- * more Yig starts in the pursuit area (by hand: the app has none).
- */
-const yigsFury: SetupStep = {
+/** Yig's Fury's agenda to begin at: from 6 marks on, agendas 1a and more leave the game. */
+const agendaToBeginAt: SetupStep = {
   kind: 'when',
   condition: furyAtLeast(21),
   then: [
@@ -114,7 +113,6 @@ const yigsFury: SetupStep = {
       codes.cityOfBlood,
       codes.furyThatShakesTheEarth,
     ]),
-    byHand('yigInPursuit'),
   ],
   otherwise: [
     {
@@ -146,7 +144,7 @@ const yigsFury: SetupStep = {
                       kind: 'when',
                       condition: furyAtLeast(1),
                       then: [],
-                      otherwise: [{ kind: 'removeFromGame', codes: [codes.yig, codes.pitWarden] }],
+                      otherwise: [{ kind: 'removeFromGame', codes: [codes.pitWarden] }],
                     },
                   ],
                 },
@@ -158,6 +156,27 @@ const yigsFury: SetupStep = {
     },
   ],
 };
+
+/**
+ * "Check Campaign Log to see how many marks are under Yig's Fury": at 0 Yig and each Pit Warden
+ * leave the game, otherwise Yig is set aside; from 6 on, agendas 1a and more, so the game begins
+ * at a later agenda; at 21 or more Yig starts in the pursuit area instead.
+ */
+const yigsFury: SetupStep[] = [
+  {
+    kind: 'when',
+    condition: furyAtLeast(21),
+    then: [{ kind: 'setAside', codes: [codes.yig], inPursuit: true }],
+    otherwise: [
+      {
+        kind: 'when',
+        condition: furyAtLeast(1),
+        then: [{ kind: 'setAside', codes: [codes.yig] }],
+      },
+    ],
+  },
+  agendaToBeginAt,
+];
 
 /**
  * Standalone, "The investigators may choose how many tally marks are under 'Yig's Fury.' The lower
@@ -204,10 +223,12 @@ const otherLocations = [
  * describes: Ichtaca's choice from the introduction (`ichtacasChoice`); one of the nine locations
  * other than Steps of Yoth in play at random, everyone there, in the middle of an empty map for the
  * locations explored; the exploration deck of Steps of Yoth and 4 random others, the last 4 set
- * aside; Yig, the Relic of Ages (Repossess the Past) and the Poisoned weaknesses set aside; the
- * encounter deck; Yig's Fury removing Yig and the Pit Wardens or the first agendas (`yigsFury`);
- * the current depth level at 1. By hand: the Harbinger of Valusia (set aside, or in pursuit from
- * agenda 5 on, with its logged damage), the relic and Ichtaca leaving the decks, returning a
+ * aside; the Relic of Ages (Repossess the Past) and the Poisoned weaknesses set aside; the
+ * encounter deck; Yig's Fury setting Yig aside (in the pursuit area at 21) or removing the Pit
+ * Wardens, and removing the first agendas (`yigsFury`); the Harbinger of Valusia while the log
+ * says it is alive, with its logged damage, set aside or in the pursuit area from agenda 5 on
+ * (`harbingerInTheDepths`); the current depth level at 1. By hand: the relic and Ichtaca leaving
+ * the decks, returning a
  * Poisoned weakness already in a deck, and no mulligan when the way is shut. Standalone the bag
  * is the guide's standalone bag for every difficulty, and the players choose Yig's Fury
  * (`standaloneYigsFury`). The reference card's skull reads the depth; the cultist's healing and the elder
@@ -258,6 +279,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
   ],
   actDeck: [codes.journeyToTheNexus],
   scenarioDecks: [explorationDeck],
+  pursuitArea: true,
   setup: [
     standaloneYigsFury,
     ichtacasChoice,
@@ -269,7 +291,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
         {
           code: otherLocations[0],
           versions: otherLocations.slice(1),
-          at: { column: 2 * GRID_CELLS_PER_CARD, row: 2 * GRID_CELLS_PER_CARD },
+          at: LEVEL_START,
         },
       ],
     },
@@ -289,7 +311,6 @@ export const theDepthsOfYoth: ScenarioDefinition = {
     {
       kind: 'setAside',
       codes: [
-        codes.yig,
         codes.relicOfAgesRepossessThePast,
         FORGOTTEN_AGE_CODES.poisoned,
         FORGOTTEN_AGE_CODES.poisoned,
@@ -309,9 +330,9 @@ export const theDepthsOfYoth: ScenarioDefinition = {
       ],
       exclude: [codes.yig],
     },
-    yigsFury,
+    ...yigsFury,
     { kind: 'startCounter', name: CURRENT_DEPTH, value: 1 },
-    byHand('harbinger'),
+    harbingerInTheDepths(DOOM_OF_EZTLI_CODES.harbingerOfValusia, furyAtLeast(18)),
     byHand('poisoned'),
     { kind: 'when', condition: logged(story.theWayIsShut), then: [byHand('noMulligan')] },
   ],

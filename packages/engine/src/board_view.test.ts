@@ -71,6 +71,8 @@ import {
   placeLocation,
   placeTokens,
   type ScenarioTokenKind,
+  pursuit,
+  type GameBuilder,
 } from './index';
 import { answer, resolveRevelation, stateAfter } from '../test/utils';
 import { blankUntilTurnEnds } from './player_effects';
@@ -1701,6 +1703,24 @@ describe('encounter piles', () => {
         ],
       },
     ]);
+  });
+
+  it.each<{ table: string; build: () => GameBuilder; names: string[] | undefined }>([
+    { table: 'a scenario without one', build: () => newGame(), names: undefined },
+    {
+      table: 'a scenario with an empty one',
+      build: () => newGame().withPursuitArea(),
+      names: [],
+    },
+    {
+      table: 'a scenario without one, Yig moved there',
+      build: () => newGame().withCard(instanceId('yig'), blankEnemy('yig'), pursuit),
+      names: ['yig'],
+    },
+  ])('lists the pursuit area for $table: $names', ({ build, names }) => {
+    const { context, state } = build().withLocation(study, blankLocation('study')).start();
+
+    expect(boardView(context, state).encounter.pursuit?.map(({ name }) => name)).toEqual(names);
   });
 });
 

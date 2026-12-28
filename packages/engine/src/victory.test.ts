@@ -7,6 +7,7 @@ import {
   investigatorId,
   newGame,
   victoryPoints,
+  type InstanceId,
 } from './index';
 import { vengeanceInDisplay, vengeancePoints } from './victory';
 
@@ -64,10 +65,14 @@ describe('vengeance of a location that counts as in the victory display while an
   /** Alice in the study; the revealed ruins print Vengeance 1 and still hold 1 clue. */
   const table = newGame()
     .withLocation(study, blankLocation('study'), { revealed: true })
-    .withLocation(ruins, blankLocation('ruins', { vengeance: 1, vengeanceWhileEnemyHere: true }), {
-      revealed: true,
-      clues: 1,
-    })
+    .withLocation(
+      ruins,
+      blankLocation('ruins', { vengeance: 1, vengeanceInDisplayWhile: 'enemyHere' }),
+      {
+        revealed: true,
+        clues: 1,
+      },
+    )
     .withInvestigator(alice, { locationId: study })
     .withCard(instanceId('serpent'), blankEnemy('serpent', { vengeance: 2 }), victoryDisplay);
 
@@ -93,7 +98,7 @@ describe('vengeance of a location that counts as in the victory display while an
     const { context, state } = newGame()
       .withLocation(
         ruins,
-        blankLocation('ruins', { vengeance: 1, vengeanceWhileEnemyHere: true }),
+        blankLocation('ruins', { vengeance: 1, vengeanceInDisplayWhile: 'enemyHere' }),
         { revealed: true, clues: 1 },
       )
       .withInvestigator(alice, { locationId: ruins })
@@ -108,7 +113,7 @@ describe('vengeance of a location that counts as in the victory display while an
     const { context, state } = newGame()
       .withLocation(
         ruins,
-        blankLocation('ruins', { vengeance: 1, vengeanceWhileEnemyHere: true }),
+        blankLocation('ruins', { vengeance: 1, vengeanceInDisplayWhile: 'enemyHere' }),
         { revealed: true, clues: 0 },
       )
       .withInvestigator(alice, { locationId: ruins })
@@ -116,5 +121,69 @@ describe('vengeance of a location that counts as in the victory display while an
       .start();
 
     expect(vengeancePoints(context, state)).toBe(1);
+  });
+});
+
+describe('vengeance of a location that counts as in the victory display while an investigator is there or while it has no clues', () => {
+  const hall = instanceId('hall');
+  const city = instanceId('city');
+  /** Counts for vengeance while an investigator is there (Hall of Heresy); it keeps 1 clue. */
+  const hallCard = blankLocation('hall', {
+    vengeance: 2,
+    vengeanceInDisplayWhile: 'investigatorHere',
+  });
+  /** Counts for vengeance while it has no clues (City of the Serpents). */
+  const cityCard = blankLocation('city', { vengeance: 1, vengeanceInDisplayWhile: 'noClues' });
+  type Row = {
+    table: string;
+    aliceAt: InstanceId;
+    city: { clues: number; revealed: boolean };
+    during: number;
+  };
+
+  it.each<Row>([
+    {
+      table: 'alice in the hall, the city with 1 clue',
+      aliceAt: hall,
+      city: { clues: 1, revealed: true },
+      during: 2,
+    },
+    {
+      table: 'alice in the study, the city with 1 clue',
+      aliceAt: study,
+      city: { clues: 1, revealed: true },
+      during: 0,
+    },
+    {
+      table: 'alice in the study, the city cleared',
+      aliceAt: study,
+      city: { clues: 0, revealed: true },
+      during: 1,
+    },
+    {
+      table: 'alice in the study, the city unrevealed',
+      aliceAt: study,
+      city: { clues: 0, revealed: false },
+      during: 0,
+    },
+  ])('counts $during vengeance during play with $table', ({ aliceAt, city: cityState, during }) => {
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(hall, hallCard, { revealed: true, clues: 1 })
+      .withLocation(city, cityCard, cityState)
+      .withInvestigator(alice, { locationId: aliceAt })
+      .start();
+
+    expect(vengeanceInDisplay(context, state)).toBe(during);
+  });
+
+  it('counts 3 at the end with alice in the hall and the city cleared, the city once', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, hallCard, { revealed: true, clues: 1 })
+      .withLocation(city, cityCard, { revealed: true, clues: 0 })
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    expect(vengeancePoints(context, state)).toBe(3);
   });
 });

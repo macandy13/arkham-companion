@@ -1,5 +1,7 @@
 import {
   advanceAct,
+  afterEntering,
+  anyLocation,
   atEndOfRound,
   cardCode,
   cardDbFrom,
@@ -7,22 +9,55 @@ import {
   counterName,
   counterOf,
   decisionId,
+  eachEnemy,
+  eachInPlay,
+  eachInvestigator,
+  encounterDeck,
+  encounterDiscard,
+  explorationDeck,
+  defeatEachInvestigator,
+  GRID_CELLS_PER_CARD,
+  loseClues,
+  mapId,
+  moveEachInvestigatorTo,
+  putLocationIntoPlay,
+  revealLocation,
+  shuffleEncounterDeck,
+  shuffleScenarioDeck,
+  type GridCell,
+  onlyCopy,
+  randomCard,
+  removeDoomFrom,
+  scenarioDeck,
+  type AbilityEffect,
+  eachInZone,
   encounterSetCode,
   endScenario,
+  enemyWithHighest,
   exploreAction,
   fixed,
+  ifThereAre,
+  forEachCard,
   flipBackOver,
   leadDecides,
+  move,
   not,
+  onChosen,
   perInvestigator,
   placeCluesOn,
   playingInCampaignMode,
+  pursuit,
   plusDifficultyPer,
   resolutionId,
   self,
+  setAside,
+  setAsideCopy,
   skillTest,
+  spawnEnemyAt,
   takeDamage,
   takeHorror,
+  threatAreaOf,
+  thatCard,
   timesValueOf,
   tokensOn,
   trait,
@@ -30,6 +65,7 @@ import {
   whenAdvanced,
   whenEntersPlay,
   whenRevealed,
+  you,
   yourLocation,
   type AbilityCondition,
   type CardAction,
@@ -37,10 +73,23 @@ import {
   type CardStats,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
-import { forgottenAgeEncounterCardDefs } from '../the_forgotten_age/encounter_sets';
+import {
+  FORGOTTEN_AGE_CODES,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
+import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of The Depths of Yoth, The Forgotten Age's seventh scenario. */
 export const DEPTHS_OF_YOTH_SET = encounterSetCode('the_depths_of_yoth');
+
+/**
+ * Perils of Yoth, the treachery Return to The Depths of Yoth adds to the exploration deck. It is
+ * named here, where no copy of it exists, because the Return to scenario card's rule belongs to
+ * act 1b's reset: "After a new exploration deck is created during act 1b: Search the encounter
+ * deck, discard pile, and all out-of-play areas for Perils of Yoth and shuffle it into the
+ * exploration deck" (`resetTheLevel`).
+ */
+export const PERILS_OF_YOTH = cardCode('53060');
 
 /** ArkhamDB card codes of the scenario's cards that its definition refers to by name. */
 export const DEPTHS_OF_YOTH_CODES = {
@@ -83,6 +132,15 @@ export const DEPTHS_OF_YOTH_RESOLUTIONS = {
   theNexusIsNear: resolutionId('R2'),
 } as const;
 
+/** Yoth's caverns, where each level's locations come into play. */
+export const YOTH = mapId('yoth');
+
+/** The middle of the map, where each level's first location lies, the explored ones around it. */
+export const LEVEL_START: GridCell = {
+  column: 2 * GRID_CELLS_PER_CARD,
+  row: 2 * GRID_CELLS_PER_CARD,
+};
+
 /** "Current Depth" on the scenario reference card: the resources under it are the depth level. */
 export const CURRENT_DEPTH = counterName('Current Depth');
 
@@ -106,11 +164,31 @@ const atTheNexus: AbilityCondition = {
 };
 
 /**
+ * "Find the enemy that is in pursuit with the highest evade value, and spawn it at the location
+ * where the investigators began at this depth level": the lead investigator picks between equal
+ * evade values, and picks the location too, as the game doesn't remember where this level
+ * began. Nothing spawns while the pursuit area holds no enemy.
+ */
+const spawnFromPursuit = onChosen(
+  enemyWithHighest('evade', eachInZone(pursuit, { typeCode: 'enemy' })),
+  spawnEnemyAt(thatCard(), anyLocation()),
+);
+
+/** Agenda 4's reverse side: "If the Harbinger of Valusia is set aside, move it to the pursuit area." */
+const harbingerJoinsThePursuit = move(
+  eachInZone(setAside, { name: 'Harbinger of Valusia', typeCode: 'enemy' }),
+  pursuit,
+);
+
+/** Agenda 5's reverse side: "If Yig is set aside: … Spawn Yig at the location where the investigators began at this depth level." */
+const yigRises = spawnEnemyAt(setAsideCopy(codes.yig), anyLocation());
+
+/**
  * Act 1's objective, "At the end of the round, if investigators at Steps of Yoth possess the
  * requisite number of clues, they may advance": 3 per investigator, held, not spent (Rules
  * Reference, "Act Deck": an objective overrides spending), so Steps of Yoth's rope reads the same
- * clues as act 1b adds to the depth; 1b's "each surviving investigator loses each of his or her
- * clues" is part of the level's reset the players do.
+ * clues as act 1b adds to the depth; 1b's reset of the level takes them afterwards
+ * (`resetTheLevel`).
  */
 const journeyOnward = atEndOfRound(
   leadDecides(
@@ -158,12 +236,67 @@ const ropeAtTheSteps = leadDecides(
   ],
 );
 
+/** The nine locations other than Steps of Yoth: only they are Caves. */
+const cave = { trait: trait('Cave') } as const;
+
+/** "A random set-aside location other than Steps of Yoth": Steps of Yoth is no Cave. */
+const randomSetAsideCave = () => randomCard(eachInZone(setAside, cave));
+
+/**
+ * The rest of act 1b, once the depth is added: "Each investigator who is not at Steps of Yoth is
+ * left behind and is defeated. Each surviving investigator loses each of his or her clues. Move
+ * each enemy in play to the pursuit area. Remove all doom from locations in play. Set each location
+ * in play and in the exploration deck aside, out of play. Investigators are not defeated during
+ * this process. Draw a random set-aside location other than Steps of Yoth, put it into play, and
+ * place each surviving investigator at that location. Create a new exploration deck consisting of
+ * Steps of Yoth and 4 other random set-aside locations. Shuffle the exploration deck. Flip this
+ * act back over."
+ *
+ * The survivors stand at Steps of Yoth, so it stays in play until they are at the new start (an
+ * investigator is never at no location), which also keeps it out of the random draw; the Caves
+ * leave first, which frees the middle of the map for the new start. A location set aside loses
+ * its tokens and attachments and is unrevealed again (`MoveCard`), so the new start is revealed
+ * for its clues. Everything from the draw on waits its turn inside `onChosen`: each random
+ * location is drawn from what the one before left set aside. Only locations leave the old
+ * exploration deck, as printed, so Return to's Perils of Yoth stays in it, or is fetched from
+ * the encounter deck, its discard pile or set aside before the shuffle (`PERILS_OF_YOTH`). The
+ * encounter deck is shuffled when it held the card ("Shuffle the encounter deck if it was
+ * searched"): a card lying set aside or in the discard pile is found without going through the
+ * deck, and the base scenario, which has no such card, searches nothing.
+ */
+const perilsOfYoth = { code: PERILS_OF_YOTH };
+
+const resetTheLevel: AbilityEffect[] = [
+  defeatEachInvestigator({ notAt: onlyCopy(codes.stepsOfYoth) }),
+  loseClues('all', eachInvestigator()),
+  move(eachEnemy(), pursuit),
+  removeDoomFrom(eachInPlay({ typeCode: 'location' }), 'all'),
+  move(eachInPlay(cave), setAside),
+  move(eachInZone(scenarioDeck(explorationDeck), { typeCode: 'location' }), setAside),
+  onChosen(
+    randomSetAsideCave(),
+    ...putLocationIntoPlay(thatCard(), YOTH, { at: LEVEL_START }),
+    revealLocation(thatCard()),
+    moveEachInvestigatorTo(thatCard()),
+    move(onlyCopy(codes.stepsOfYoth), scenarioDeck(explorationDeck)),
+    move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    forEachCard(eachInZone(encounterDeck, perilsOfYoth), shuffleEncounterDeck()),
+    ...[encounterDeck, encounterDiscard, setAside].map((zone) =>
+      move(eachInZone(zone, perilsOfYoth), scenarioDeck(explorationDeck)),
+    ),
+    shuffleScenarioDeck(explorationDeck),
+    flipBackOver(),
+  ),
+];
+
 /**
  * Act 1b, One Level Deeper: 1 more on the current depth level (and Steps of Yoth's rope, when
  * the players use it), then R2 at depth 5 or more in
- * Campaign Mode, otherwise the act flips back over for the next level. The level's reset in
- * between (who is left behind, the pursuit, the locations set aside, the new start and
- * exploration deck) the players do from the card.
+ * Campaign Mode, otherwise the level is reset for the next one (`resetTheLevel`) and the act flips
+ * back over.
  */
 const oneLevelDeeper = whenAdvanced(
   changeCounter(CURRENT_DEPTH, 1),
@@ -179,7 +312,7 @@ const oneLevelDeeper = whenAdvanced(
       id: 'deeper',
       label: 'scenario.theDepthsOfYoth.oneLevelDeeper.deeper',
       when: not(atTheNexus),
-      effects: [flipBackOver()],
+      effects: resetTheLevel,
     },
   ]),
 );
@@ -191,34 +324,74 @@ const oneLevelDeeper = whenAdvanced(
  * - act 1's Explore action, only for an investigator whose location has no clues; its objective
  *   at the end of the round for the investigators at Steps of Yoth, who hold the clues
  *   (`journeyOnward`); its reverse side adding 1 to
- *   the current depth level, then R2 at depth 5 or more in Campaign Mode, otherwise flipping back
- *   over (`oneLevelDeeper`);
+ *   the current depth level, then R2 at depth 5 or more in Campaign Mode, otherwise resetting
+ *   the level (those not at Steps of Yoth defeated, the others' clues lost, each enemy in play to
+ *   the pursuit area, the locations set aside, a random new start and exploration deck) and
+ *   flipping back over (`oneLevelDeeper`, `resetTheLevel`);
  * - Steps of Yoth's rope, offered as act 1b adds to the depth level (`ropeAtTheSteps`);
  * - Abandoned Site's shroud and the Eater's evade, the current depth level;
  * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
  * - Bridge over N'kai's shroud, +1 for each vengeance point in the victory display;
+ * - Bright Canyon's 1 damage to a poisoned investigator who enters it;
  * - Lightless Shadow's and Bathophobia's tests, harder by the current depth level;
+ * - agendas 1 to 6's reverse sides spawning the enemy in pursuit with the highest evade
+ *   (`spawnFromPursuit`), agenda 4's first moving a set-aside Harbinger of Valusia into pursuit
+ *   and agenda 5's then spawning a set-aside Yig;
+ * - Pit Warden's spawn at Yig's location, or into the pursuit area while Yig is out of play
+ *   (read from its text, `parseSpawn`);
+ * - Hall of Heresy counting as in the victory display for vengeance while an investigator is
+ *   there, City of the Serpents while it has no clues (`vengeanceInDisplayWhile`);
  * - agenda 7 ending the game with R1.
- * By hand (`docs/tasks/README.md`, the recipe's first pass), as the app has no pursuit area: each
- * agenda's reverse side spawning the enemy in pursuit with the highest evade (and agenda 5's, 6's
- * and 7's forced abilities), act 1b's reset of the level, Pit Warden's spawn in the pursuit area
- * and the Eater's at a random set-aside location (spawn text the engine can't read: the players
- * set the enemy aside and place it, or pick a location in play such as Yig's), Yig's
- * abilities, the other locations' forced abilities, costs and supply checks, the locations that
- * count as vengeance in the victory display, the Relic's action, and the other treacheries.
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
+ * agenda 6's lasting forced ability (and agenda 5's, 6's and 7's forced abilities), the
+ * Eater's spawn at a random set-aside location (spawn text the
+ * engine can't read: the players set it aside and place it, or pick a location in play), Yig's
+ * abilities, the other locations' forced abilities, costs and supply checks, the Relic's action,
+ * and the other treacheries.
  */
 export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
-  build.agenda({ code: codes.theDescentBegins, name: 'The Descent Begins', stage: 1, doom: 3 }),
-  build.agenda({ code: codes.horrificDescent, name: 'Horrific Descent', stage: 2, doom: 3 }),
-  build.agenda({ code: codes.endlessCaverns, name: 'Endless Caverns', stage: 3, doom: 4 }),
-  build.agenda({ code: codes.cityOfBlood, name: 'City of Blood', stage: 4, doom: 4 }),
+  build.agenda({
+    code: codes.theDescentBegins,
+    name: 'The Descent Begins',
+    stage: 1,
+    doom: 3,
+    abilities: [whenAdvanced(spawnFromPursuit)],
+  }),
+  build.agenda({
+    code: codes.horrificDescent,
+    name: 'Horrific Descent',
+    stage: 2,
+    doom: 3,
+    abilities: [whenAdvanced(spawnFromPursuit)],
+  }),
+  build.agenda({
+    code: codes.endlessCaverns,
+    name: 'Endless Caverns',
+    stage: 3,
+    doom: 4,
+    abilities: [whenAdvanced(spawnFromPursuit)],
+  }),
+  build.agenda({
+    code: codes.cityOfBlood,
+    name: 'City of Blood',
+    stage: 4,
+    doom: 4,
+    abilities: [whenAdvanced(harbingerJoinsThePursuit, spawnFromPursuit)],
+  }),
   build.agenda({
     code: codes.furyThatShakesTheEarth,
     name: 'Fury That Shakes the Earth',
     stage: 5,
     doom: 5,
+    abilities: [whenAdvanced(spawnFromPursuit, yigRises)],
   }),
-  build.agenda({ code: codes.theRedDepths, name: 'The Red Depths', stage: 6, doom: 5 }),
+  build.agenda({
+    code: codes.theRedDepths,
+    name: 'The Red Depths',
+    stage: 6,
+    doom: 5,
+    abilities: [whenAdvanced(spawnFromPursuit)],
+  }),
   // Its objective, "If each investigator is defeated, advance this agenda", reads (→R1).
   build.agenda({
     code: codes.vengeance,
@@ -251,6 +424,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     shroud: 3,
     cluesPerInvestigator: 1,
     vengeance: 2,
+    vengeanceInDisplayWhile: 'noClues',
     symbol: 'diamond',
     connectsTo: ['double_slash', 'comma', 'triangle', 't', 'square'],
   }),
@@ -262,6 +436,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     shroud: 4,
     cluesPerInvestigator: 1,
     vengeance: 2,
+    vengeanceInDisplayWhile: 'investigatorHere',
     symbol: 'triangle',
     connectsTo: ['double_slash', 'diamond', 'circle', 'square', 't'],
   }),
@@ -338,6 +513,13 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 'circle',
     connectsTo: ['comma', 'tilde', 't', 'heart', 'triangle'],
+    abilities: [
+      ifThereAre(
+        eachInZone(threatAreaOf(you()), { code: FORGOTTEN_AGE_CODES.poisoned }),
+        { min: 1 },
+        afterEntering(takeDamage(1)),
+      ),
+    ],
   }),
   build.enemy({
     code: codes.yig,
@@ -451,10 +633,14 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
   },
 ];
 
-/** Every card the scenario plays with: its own and the shared Forgotten Age sets. */
+/**
+ * Every card the scenario plays with: its own, the shared Forgotten Age sets, and The Doom of
+ * Eztli's Harbinger of Valusia, which comes back while the log says it is still alive.
+ */
 export const depthsOfYothCardDefs: readonly CardStats[] = [
   ...depthsOfYothOwnCardDefs,
   ...forgottenAgeEncounterCardDefs,
+  ...doomOfEztliCardDefs.filter((card) => card.code === DOOM_OF_EZTLI_CODES.harbingerOfValusia),
 ];
 
 /** Card data for The Depths of Yoth; put it in the `EngineContext` to play it. */

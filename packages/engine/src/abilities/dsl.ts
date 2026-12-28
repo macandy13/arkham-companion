@@ -1368,6 +1368,17 @@ export function loseResources(
 }
 
 /**
+ * "Each surviving investigator loses each of his or her clues": `amount` of `who`'s clues, or
+ * `'all'` of them, back to the token pool (`MoveTokens`), not onto their location.
+ */
+export function loseClues(
+  amount: number | 'all',
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return tokenMove('clue', amount, { investigator: who }, 'pool');
+}
+
+/**
  * "Each investigator [at a location]" (`eachInvestigator`), which repeats the effect for each, in
  * player order: `takeHorror(1, eachInvestigator({ at: itsLocation() }))`; with `notAt`, each one
  * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
@@ -2523,12 +2534,16 @@ export function endScenario(resolution: ResolutionId): EndScenario & AbilityEffe
  * "Each investigator who has not resigned is defeated": all at once, so a
  * new lead is asked for only if somebody is left (`newLeadInvestigator`).
  * With `trauma`, "… and suffers 1 physical trauma": the campaign log gets it
- * with the resolution (`campaign.proposeResolution`).
+ * with the resolution (`campaign.proposeResolution`). With `notAt`, "each investigator who is not
+ * at Steps of Yoth is left behind and is defeated": only those elsewhere.
  */
-export function defeatEachInvestigator({ trauma }: { trauma?: TraumaKind } = {}): AbilityEffect {
+export function defeatEachInvestigator({
+  trauma,
+  notAt,
+}: { trauma?: TraumaKind; notAt?: RelativeCard } = {}): AbilityEffect {
   return {
     type: 'DefeatInvestigator',
-    investigatorId: { ref: 'eachInvestigator' },
+    investigatorId: eachInvestigator(notAt === undefined ? {} : { notAt }),
     ...(trauma === undefined ? {} : { trauma }),
   };
 }
@@ -2661,14 +2676,16 @@ export function swapFor(
  * map `mapId` already on the board, in layout cell `at`, connected to the only
  * copy of each of `connectedTo` (only for a connection no card prints; the
  * printed ones follow from the symbols). Spread it into the ability:
- * `whenAdvanced(...putLocationIntoPlay(ritualSite, woods, { at }))`.
+ * `whenAdvanced(...putLocationIntoPlay(ritualSite, woods, { at }))`. A location the effect finds
+ * rather than names is passed as a reference: "draw a random set-aside location, put it into
+ * play" is `onChosen(randomCard(…), ...putLocationIntoPlay(thatCard(), yoth, { at }))`.
  */
 export function putLocationIntoPlay(
-  code: CardCode,
+  card: CardCode | RelativeCard,
   mapId: MapId,
   { at, connectedTo = [] }: { at?: GridCell; connectedTo?: readonly CardCode[] } = {},
 ): AbilityEffect[] {
-  const location = onlyCopy(code);
+  const location = typeof card === 'string' ? onlyCopy(card) : card;
   return [
     { type: 'PutLocationIntoPlay', locationId: location, mapId, ...(at && { at }) },
     ...connectedTo.map((other): AbilityEffect => ({

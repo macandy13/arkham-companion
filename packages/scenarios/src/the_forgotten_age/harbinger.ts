@@ -4,6 +4,7 @@ import {
   lead,
   locationFarthestFromAllInvestigators,
   locationOf,
+  pursuit,
   setAside,
   spawnEnemyAt,
   thereAre,
@@ -14,6 +15,7 @@ import {
   type CardCode,
   type CardFilter,
   type ResolutionStep,
+  type SetupCondition,
   type SetupStep,
 } from '@arkham/engine';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
@@ -59,19 +61,23 @@ export const harbingerIsStillAlive: ResolutionStep = {
   ],
 };
 
-/** The Harbinger of Valusia is in play (engaged or at a location) or set aside. */
+/**
+ * The Harbinger of Valusia is in play (engaged or at a location), set aside, or in The Depths of
+ * Yoth's pursuit area.
+ */
 const atLarge: AbilityCondition = {
   kind: 'anyOf',
   conditions: [
     thereAre(eachInPlay(harbinger), { min: 1 }),
-    thereAre(eachInZone(setAside, harbinger), { min: 1 }),
+    thereAre(eachInZone([setAside, pursuit], harbinger), { min: 1 }),
   ],
 };
 
 /**
  * Every later scenario's "If the Harbinger is still alive: cross it off if the Harbinger of
  * Valusia is in the victory display; if it is still in play or set aside, replace the damage in
- * parentheses with the damage on it now". A scenario whose game doesn't hold the Harbinger (the
+ * parentheses with the damage on it now" (The Depths of Yoth: "in play, set aside or in the
+ * pursuit area"). A scenario whose game doesn't hold the Harbinger (the
  * players searched the collection for it by hand) leaves its fate to them, with the by-hand
  * line `byHandKey`.
  */
@@ -117,22 +123,46 @@ export function isHarbingersFate(step: ResolutionStep): boolean {
 export function setAsideHarbinger(code: CardCode): readonly SetupStep[] {
   return [
     { kind: 'setAside', codes: [code] },
-    {
-      kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: story.harbingerIsStillAlive, value: true },
-      },
-      then: [
-        {
-          kind: 'placeTokens',
-          target: code,
-          token: 'damage',
-          amount: { loggedCount: story.harbingerDamage },
-        },
-      ],
-    },
+    { kind: 'when', condition: stillAliveLog, then: [withLoggedDamage(code)] },
   ];
+}
+
+/**
+ * The Depths of Yoth's "If the Harbinger is still alive, search the collection for the Harbinger
+ * of Valusia … with damage on it equal to the amount recorded in parentheses. If the game begins
+ * at agenda 5 or 6, put it in the pursuit area; otherwise set it aside": the Harbinger `code` only
+ * while the log says it is alive, in pursuit while `fromAgenda5` holds.
+ */
+export function harbingerInTheDepths(code: CardCode, fromAgenda5: SetupCondition): SetupStep {
+  return {
+    kind: 'when',
+    condition: stillAliveLog,
+    then: [
+      {
+        kind: 'when',
+        condition: fromAgenda5,
+        then: [{ kind: 'setAside', codes: [code], inPursuit: true }],
+        otherwise: [{ kind: 'setAside', codes: [code] }],
+      },
+      withLoggedDamage(code),
+    ],
+  };
+}
+
+/** The log's "the Harbinger is still alive", read by setup. */
+const stillAliveLog: SetupCondition = {
+  kind: 'story',
+  story: { kind: 'flag', key: story.harbingerIsStillAlive, value: true },
+};
+
+/** The damage the log notes in parentheses, placed on the Harbinger `code` (`LoggedCount`). */
+function withLoggedDamage(code: CardCode): SetupStep {
+  return {
+    kind: 'placeTokens',
+    target: code,
+    token: 'damage',
+    amount: { loggedCount: story.harbingerDamage },
+  };
 }
 
 /**
@@ -164,9 +194,9 @@ export function harbingerReturns(furyForLead: number): Ability[] {
 
 /**
  * "If the Harbinger of Valusia would enter play during this scenario, use this version instead of
- * the original one" (Return to The Boundary Beyond, Return to Heart of the Elders Part 2): `step`
- * with the new Harbinger (The Sleeper Returns) wherever it sets aside the original or places tokens
- * on it (`setAsideHarbinger`).
+ * the original one" (Return to The Boundary Beyond, Return to Heart of the Elders Part 2, Return to
+ * The Depths of Yoth): `step` with the new Harbinger (The Sleeper Returns) wherever it sets aside
+ * the original or places tokens on it (`setAsideHarbinger`, `harbingerInTheDepths`).
  */
 export function withTheNewHarbinger(step: SetupStep): SetupStep {
   const swap = (code: CardCode): CardCode =>

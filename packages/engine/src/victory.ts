@@ -1,8 +1,9 @@
-import { sum } from '@arkham/util';
+import { assertNever, sum } from '@arkham/util';
 
 import { locationsInPlay } from './board';
 import { cardStats, goesToVictoryDisplay, type EngineContext } from './cards';
 import { enemiesAt } from './enemies';
+import { investigatorsAt } from './engagement';
 import { cardsInZone, requireCard } from './lookup';
 import type { CardInstance, GameState } from './state';
 import { victoryDisplay } from './zone';
@@ -23,7 +24,7 @@ export function victoryPoints(ctx: EngineContext, state: GameState): number {
 /**
  * The vengeance points of the victory display at the scenario's end (The Forgotten Age's
  * "Vengeance X"), read from the same cards as `victoryPoints`, plus each location that counts as
- * there for vengeance while an enemy is there (`vengeanceHolders`): resolutions add them to Yig's
+ * there for vengeance while their card says so (`vengeanceHolders`): resolutions add them to Yig's
  * Fury.
  */
 export function vengeancePoints(ctx: EngineContext, state: GameState): number {
@@ -36,7 +37,7 @@ export function vengeancePoints(ctx: EngineContext, state: GameState): number {
  * The vengeance points of the cards in the victory display now, during play ("X is the number of
  * vengeance points in the victory display", The Untamed Wilds' reference card): a cleared
  * location counts only once it is there, as the scenario ends (`vengeancePoints`), but a location
- * that counts as there while an enemy is there counts at once (`vengeanceHolders`).
+ * that counts as there while its card says so counts at once (`vengeanceHolders`).
  */
 export function vengeanceInDisplay(ctx: EngineContext, state: GameState): number {
   const inDisplay = cardsInZone(state, victoryDisplay).map((id) => requireCard(state.cards, id));
@@ -48,15 +49,25 @@ export function vengeanceInDisplay(ctx: EngineContext, state: GameState): number
 }
 
 /**
- * The locations in play that count as in the victory display for vengeance now, as an enemy is
- * there (`CardStats.vengeanceWhileEnemyHere`, Underground Ruins).
+ * The locations in play that count as in the victory display for vengeance right now
+ * (`CardStats.vengeanceInDisplayWhile`: Underground Ruins, Hall of Heresy, City of the Serpents).
  */
 function vengeanceHolders(ctx: EngineContext, state: GameState): CardInstance[] {
-  return locationsInPlay(ctx, state).filter(
-    (card) =>
-      cardStats(ctx.cards, card.code).vengeanceWhileEnemyHere === true &&
-      enemiesAt(ctx, state, card.id).length > 0,
-  );
+  return locationsInPlay(ctx, state).filter((card) => {
+    const condition = cardStats(ctx.cards, card.code).vengeanceInDisplayWhile;
+    switch (condition) {
+      case undefined:
+        return false;
+      case 'enemyHere':
+        return enemiesAt(ctx, state, card.id).length > 0;
+      case 'investigatorHere':
+        return investigatorsAt(state, card.id).length > 0;
+      case 'noClues':
+        return card.faceUp && (card.tokens.clue ?? 0) === 0;
+      default:
+        return assertNever(condition);
+    }
+  });
 }
 
 /**

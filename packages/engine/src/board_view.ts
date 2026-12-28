@@ -184,6 +184,7 @@ import {
   namedEncounterDeck,
   namedEncounterDiscard,
   nextToDeck,
+  pursuit,
   resolvingZone,
   scenarioDeck,
   setAside,
@@ -869,6 +870,12 @@ export interface EncounterPilesView {
    */
   scenarioDecks: readonly ScenarioDeckView[];
   /**
+   * The enemies in the pursuit area (`Zone` `pursuit`), in the order they went there: present for a
+   * scenario that has one (`ScenarioDefinition.pursuitArea`), even while empty, and for any other
+   * while a card lies there.
+   */
+  pursuit?: readonly EncounterCardView[];
+  /**
    * The scenario's second encounter deck (`ScenarioDefinition.secondEncounterDeck`, The Wages of
    * Sin's spectral deck) with its own discard pile, which the screen shows beside the standard
    * ones; none in a scenario with one encounter deck.
@@ -1357,6 +1364,9 @@ export class BoardView {
         deck,
         cards: cardsIn(scenarioDeck(deck)),
       })),
+      ...((this.ctx.scenario?.pursuitArea || cardsInZone(this.state, pursuit).length > 0) && {
+        pursuit: cardsIn(pursuit),
+      }),
       ...(second && {
         secondDeck: {
           name: second.name,

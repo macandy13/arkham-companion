@@ -225,6 +225,21 @@ describe('storyReadLines', () => {
     expect(lines[0]?.effects).toEqual(['Ghoul Priest goes to the victory display']);
   });
 
+  it.each<{ inPursuit: true | undefined; effect: string }>([
+    { inPursuit: undefined, effect: 'Ghoul Priest is set aside' },
+    { inPursuit: true, effect: 'Ghoul Priest starts in the pursuit area' },
+  ])('words a set-aside step with inPursuit $inPursuit as "$effect"', ({ inPursuit, effect }) => {
+    const lines = linesOf([
+      {
+        condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+        holds: true,
+        steps: [{ kind: 'setAside', codes: [ghoulPriest], ...(inPursuit && { inPursuit }) }],
+      },
+    ]);
+
+    expect(lines[0]?.effects).toEqual([effect]);
+  });
+
   it.each([
     [
       'a read that takes no step',

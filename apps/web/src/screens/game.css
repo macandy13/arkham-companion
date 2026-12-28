@@ -1181,6 +1181,7 @@
 
   #board:not([data-view='cards']) > header [data-pile],
   #board:not([data-view='cards']) > header > section:has([data-pile='victoryDisplay']),
+  #board:not([data-view='cards']) > header > section:has([data-pile='pursuit']),
   #board:not([data-view='cards']) > header > section:has([data-scenario-deck]),
   #board:not([data-view='cards']) > header > section:has([data-encounter-deck]),
   #board:not([data-view='cards']) > header > section > [data-card] > footer {
