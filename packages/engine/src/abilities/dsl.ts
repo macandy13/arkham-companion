@@ -749,8 +749,10 @@ export function enemyWithMost(token: TokenKind, filter: EnemyFilter = {}): Picke
  * "Any [[Sanctum]] location": the lead investigator picks one of the locations in play `filter`
  * matches (`Selector`), none when none is in play, so the effect is left out. Written
  * `spawnEnemyAt(setAsideCopy(codes.summonedBeast), anyLocation({ trait: trait('Sanctum') }))`.
+ * A filter only one location can match asks nobody: `anyLocation({ onCell })`, the location on
+ * one place of a map.
  */
-export function anyLocation(filter: CardFilter = {}): PickedCard {
+export function anyLocation(filter: Omit<EachInPlayRef, 'ref'> = {}): PickedCard {
   return { ref: 'pick', among: eachInPlay({ ...filter, typeCode: 'location' }), chooser: 'lead' };
 }
 

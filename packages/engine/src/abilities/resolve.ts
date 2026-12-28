@@ -58,6 +58,7 @@ import {
 } from '../state';
 import { beneath, threatAreaOf, type Zone } from '../zone';
 import { encounterPilesOf, type EncounterPiles } from '../encounter_decks';
+import { locationAtCell } from '../map';
 import {
   type Ability,
   type AbilityChoice,
@@ -1288,6 +1289,8 @@ function eachId(
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
             (each.revealed === undefined || card.faceUp === each.revealed) &&
+            (each.onCell === undefined ||
+              locationAtCell(state, each.onCell.mapId, each.onCell.cell) === card.id) &&
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
             (each.investigators === undefined ||

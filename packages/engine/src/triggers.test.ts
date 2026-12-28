@@ -49,6 +49,8 @@ import {
   afterTest,
   afterSucceedingHere,
   afterEnemyDefeatedHere,
+  anyLocation,
+  type GridCell,
   atLocation,
   attachedTo,
   blankAct,
@@ -5795,6 +5797,50 @@ describe('an act that puts a random set-aside location into play', () => {
     expect(state.cards[attic]?.zone).toEqual({ kind: 'location', mapId: main });
     expect(state.board.maps[main]?.layout[attic]).toEqual({ column: 3, row: 0 });
     expect(requireInvestigator(state, alice).locationId).toBe(attic);
+  });
+});
+
+describe('an act that spawns the set-aside ghoul at the location in the middle of the map', () => {
+  const ghoul = instanceId('ghoul');
+  const main = mapId('main');
+  const middle = { column: 3, row: 3 };
+  /** "Spawn the set-aside ghoul at the location in the middle of the map." */
+  const spawningAct = blankAct('spawning_act', {
+    abilities: [
+      whenAdvanced(
+        spawnEnemyAt(
+          setAsideCopy(cardCode('ghoul')),
+          anyLocation({ onCell: { mapId: main, cell: middle } }),
+        ),
+      ),
+    ],
+  });
+  /** Alice in the hall, top left; the cellar lies on `cellarAt`. */
+  const house = (cellarAt: GridCell) =>
+    newGame()
+      .withAct(act1, spawningAct)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true, at: { column: 0, row: 0 } })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true, at: cellarAt })
+      .withCard(ghoul, blankEnemy('ghoul'), setAside)
+      .withInvestigator(alice, { locationId: hall });
+
+  it('spawns the ghoul in the cellar, which lies in the middle, without asking', () => {
+    const { context, state: started } = house(middle).start();
+
+    const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
+
+    expect(state.pending).toEqual([]);
+    expect(state.cards[ghoul]?.zone).toEqual(atLocation(cellar));
+  });
+
+  it('leaves the ghoul set aside with the cellar right of the middle', () => {
+    const rightOfMiddle = { column: 6, row: 3 };
+    const { context, state: started } = house(rightOfMiddle).start();
+
+    const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
+
+    expect(state.cards[ghoul]?.zone).toEqual(setAside);
   });
 });
 

@@ -29,7 +29,10 @@ import {
   randomCard,
   removeDoomFrom,
   scenarioDeck,
+  type Ability,
   type AbilityEffect,
+  type RelativeCard,
+  ifNoCandidate,
   eachInZone,
   encounterSetCode,
   endScenario,
@@ -163,16 +166,25 @@ const atTheNexus: AbilityCondition = {
   ],
 };
 
+/** The place on the map each depth level starts from: the setup's and act 1b's (`resetTheLevel`). */
+const levelStart = { mapId: YOTH, cell: LEVEL_START };
+
+/**
+ * "The location where the investigators began at this depth level": the one lying on the level's
+ * starting place (`levelStart`), found without asking.
+ */
+const whereThisLevelBegan = anyLocation({ onCell: levelStart });
+
 /**
  * "Find the enemy that is in pursuit with the highest evade value, and spawn it at the location
- * where the investigators began at this depth level": the lead investigator picks between equal
- * evade values, and picks the location too, as the game doesn't remember where this level
- * began. Nothing spawns while the pursuit area holds no enemy.
+ * where the investigators began at this depth level" (`at`): the lead investigator picks between
+ * equal evade values. Nothing spawns while the pursuit area holds no enemy.
  */
-const spawnFromPursuit = onChosen(
-  enemyWithHighest('evade', eachInZone(pursuit, { typeCode: 'enemy' })),
-  spawnEnemyAt(thatCard(), anyLocation()),
-);
+const spawnFromPursuit = (at: RelativeCard): AbilityEffect =>
+  onChosen(
+    enemyWithHighest('evade', eachInZone(pursuit, { typeCode: 'enemy' })),
+    spawnEnemyAt(thatCard(), at),
+  );
 
 /** Agenda 4's reverse side: "If the Harbinger of Valusia is set aside, move it to the pursuit area." */
 const harbingerJoinsThePursuit = move(
@@ -181,7 +193,24 @@ const harbingerJoinsThePursuit = move(
 );
 
 /** Agenda 5's reverse side: "If Yig is set aside: … Spawn Yig at the location where the investigators began at this depth level." */
-const yigRises = spawnEnemyAt(setAsideCopy(codes.yig), anyLocation());
+const yigRises = (at: RelativeCard): AbilityEffect => spawnEnemyAt(setAsideCopy(codes.yig), at);
+
+/**
+ * An agenda's reverse side whose `effects` spawn at the location where the investigators began
+ * at this depth level. Should the players have moved that location off its place by hand, the
+ * game no longer knows it, and the lead investigator picks the location instead of nothing
+ * spawning, once for each spawn (agenda 5's two: the same location is theirs to pick twice). A
+ * map the players rearranged further, with another location on the starting place, is theirs
+ * to correct by hand: the game goes by the place.
+ */
+const whenAdvancedSpawning = (effects: (at: RelativeCard) => AbilityEffect[]): Ability[] => [
+  ifThereAre(
+    eachInPlay({ typeCode: 'location', onCell: levelStart }),
+    { min: 1 },
+    whenAdvanced(...effects(whereThisLevelBegan)),
+  ),
+  ifNoCandidate(whereThisLevelBegan, whenAdvanced(...effects(anyLocation()))),
+];
 
 /**
  * Act 1's objective, "At the end of the round, if investigators at Steps of Yoth possess the
@@ -242,6 +271,9 @@ const cave = { trait: trait('Cave') } as const;
 /** "A random set-aside location other than Steps of Yoth": Steps of Yoth is no Cave. */
 const randomSetAsideCave = () => randomCard(eachInZone(setAside, cave));
 
+/** Return to's Perils of Yoth, wherever a copy lies (`PERILS_OF_YOTH`). */
+const perilsOfYoth = { code: PERILS_OF_YOTH };
+
 /**
  * The rest of act 1b, once the depth is added: "Each investigator who is not at Steps of Yoth is
  * left behind and is defeated. Each surviving investigator loses each of his or her clues. Move
@@ -264,8 +296,6 @@ const randomSetAsideCave = () => randomCard(eachInZone(setAside, cave));
  * searched"): a card lying set aside or in the discard pile is found without going through the
  * deck, and the base scenario, which has no such card, searches nothing.
  */
-const perilsOfYoth = { code: PERILS_OF_YOTH };
-
 const resetTheLevel: AbilityEffect[] = [
   defeatEachInvestigator({ notAt: onlyCopy(codes.stepsOfYoth) }),
   loseClues('all', eachInvestigator()),
@@ -355,42 +385,42 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     name: 'The Descent Begins',
     stage: 1,
     doom: 3,
-    abilities: [whenAdvanced(spawnFromPursuit)],
+    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at)]),
   }),
   build.agenda({
     code: codes.horrificDescent,
     name: 'Horrific Descent',
     stage: 2,
     doom: 3,
-    abilities: [whenAdvanced(spawnFromPursuit)],
+    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at)]),
   }),
   build.agenda({
     code: codes.endlessCaverns,
     name: 'Endless Caverns',
     stage: 3,
     doom: 4,
-    abilities: [whenAdvanced(spawnFromPursuit)],
+    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at)]),
   }),
   build.agenda({
     code: codes.cityOfBlood,
     name: 'City of Blood',
     stage: 4,
     doom: 4,
-    abilities: [whenAdvanced(harbingerJoinsThePursuit, spawnFromPursuit)],
+    abilities: whenAdvancedSpawning((at) => [harbingerJoinsThePursuit, spawnFromPursuit(at)]),
   }),
   build.agenda({
     code: codes.furyThatShakesTheEarth,
     name: 'Fury That Shakes the Earth',
     stage: 5,
     doom: 5,
-    abilities: [whenAdvanced(spawnFromPursuit, yigRises)],
+    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at), yigRises(at)]),
   }),
   build.agenda({
     code: codes.theRedDepths,
     name: 'The Red Depths',
     stage: 6,
     doom: 5,
-    abilities: [whenAdvanced(spawnFromPursuit)],
+    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at)]),
   }),
   // Its objective, "If each investigator is defeated, advance this agenda", reads (→R1).
   build.agenda({

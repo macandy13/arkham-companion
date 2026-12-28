@@ -386,6 +386,48 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
     expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
   });
 
+  it('spawns Yig at Bright Canyon, where level 1 began, not at Steps of Yoth, without asking', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(3) })),
+      { type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH },
+      { type: 'MoveCard', cardId: yig, to: pursuit },
+      advanceAgenda,
+    );
+
+    expect(state.pending).toEqual([]);
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+  });
+
+  it('spawns Yig at Crumbling Precipice, where level 2 began, not at Steps of Yoth, found again', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(3) })),
+      ...toTheSteps([roland, daisy]),
+      advanceAct,
+      { type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH },
+      { type: 'MoveCard', cardId: yig, to: pursuit },
+      advanceAgenda,
+    );
+
+    expect(state.pending).toEqual([]);
+    expect(state.cards[yig]?.zone).toEqual(atLocation(crumblingPrecipice));
+  });
+
+  it('asks the lead investigator where Yig spawns once Bright Canyon was moved off its place by hand', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(3) })),
+      { type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH },
+      { type: 'MoveLocationOnMap', locationId: brightCanyon, at: { column: 0, row: 0 } },
+      { type: 'MoveCard', cardId: yig, to: pursuit },
+      advanceAgenda,
+    );
+
+    expect(state.pending).toMatchObject([{ kind: 'chooseLocation', decider: { kind: 'lead' } }]);
+    expect(state.cards[yig]?.zone).toEqual(pursuit);
+  });
+
   it('spawns nothing as agenda 1 advances with no enemy in pursuit', () => {
     const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), advanceAgenda);
 
