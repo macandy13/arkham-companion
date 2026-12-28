@@ -718,26 +718,30 @@ describe('The City of Archives cards that read the tasks, on Roland’s turn in 
     table.startTurn(roland);
     return table;
   }
+  /** Which of aloof and hunter `enemy` has now; its other keywords are printed and never change. */
   const keywordsOf = (table: PlayTable, enemy: InstanceId) =>
-    table.board.enemyStats(enemy).keywords.map(({ name }) => name);
+    table.board
+      .enemyStats(enemy)
+      .keywords.map(({ name }) => name)
+      .filter((name) => name === 'aloof' || name === 'hunter');
 
   type Hunts = { noted: string; facts: string[]; keywords: string[] };
   it.each<Hunts>([
-    { noted: 'nothing', facts: [], keywords: ['spawn', 'alert', 'aloof'] },
+    { noted: 'nothing', facts: [], keywords: ['aloof'] },
     {
       noted: 'the process found',
       facts: [tasks.foundTheProcess],
-      keywords: ['spawn', 'alert', 'hunter'],
+      keywords: ['hunter'],
     },
     {
       noted: 'what year it is',
       facts: [tasks.realizedWhatYearItIs],
-      keywords: ['spawn', 'alert', 'hunter'],
+      keywords: ['hunter'],
     },
     {
       noted: 'the device activated and an organ dissected, the Scientist’s two',
       facts: [tasks.activatedTheDevice, tasks.dissectedAnOrgan],
-      keywords: ['spawn', 'alert', 'aloof'],
+      keywords: ['aloof'],
     },
   ])(
     'gives the Keeper of the Great Library $keywords while the table remembers $noted',
@@ -749,21 +753,21 @@ describe('The City of Archives cards that read the tasks, on Roland’s turn in 
   );
 
   it.each<Hunts>([
-    { noted: 'nothing', facts: [], keywords: ['spawn', 'aloof'] },
+    { noted: 'nothing', facts: [], keywords: ['aloof'] },
     {
       noted: 'the device activated',
       facts: [tasks.activatedTheDevice],
-      keywords: ['spawn', 'hunter'],
+      keywords: ['hunter'],
     },
     {
       noted: 'an organ dissected',
       facts: [tasks.dissectedAnOrgan],
-      keywords: ['spawn', 'hunter'],
+      keywords: ['hunter'],
     },
     {
       noted: 'the process found and what year it is, the Keeper’s two',
       facts: [tasks.foundTheProcess, tasks.realizedWhatYearItIs],
-      keywords: ['spawn', 'aloof'],
+      keywords: ['aloof'],
     },
   ])(
     'gives the Scientist of Yith $keywords while the table remembers $noted',
@@ -773,6 +777,28 @@ describe('The City of Archives cards that read the tasks, on Roland’s turn in 
       expect(keywordsOf(table, scientist)).toEqual(keywords);
     },
   );
+
+  it('has the ready Keeper in the Great Library engage Roland there as he passes its intellect (3) test and finds the process', () => {
+    const table = rolandsTurnRemembering();
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: greatLibrary,
+      ignoreConnections: true,
+    });
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2,
+      from: 'pool',
+      to: { investigator: roland },
+    });
+
+    table.useCardAction(roland, greatLibrary);
+    table.resolveTest('pass');
+
+    expect(table.state.cards[keeper]?.zone).toEqual({ kind: 'engaged', investigatorId: roland });
+  });
 
   /** Roland's draw of Cruel Interrogations, put on top of the encounter deck, its revelation resolving. */
   function rolandDrawsCruelInterrogations(table: PlayTable): void {

@@ -114,7 +114,7 @@ export const CITY_OF_ARCHIVES_TASKS = {
 export const INTERVIEW_DECISION = decisionId('theCityOfArchives.interview');
 
 const tasks = CITY_OF_ARCHIVES_TASKS;
-/** "If there are no clues on [this location]:", the condition of the Orrery's and the Laboratory's actions. */
+
 /**
  * "If an investigator has '…' or '…', this enemy loses aloof and gains hunter" (Keeper of the
  * Great Library, Scientist of Yith): both for the enemy itself while the table remembers at least
@@ -128,6 +128,7 @@ function huntsOnceRemembered(...facts: string[]): KeywordGrant[] {
   ];
 }
 
+/** "If there are no clues on [this location]:", the condition of the Orrery's and the Laboratory's actions. */
 const noCluesHere: AbilityCondition = {
   kind: 'valueOf',
   value: tokensOn(self(), 'clue'),
