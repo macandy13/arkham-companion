@@ -52,6 +52,23 @@ describe('CardReminders', () => {
     ]);
   });
 
+  it('shows a card effect’s reminder in the app’s language, from its i18n key', () => {
+    const table = aliceInCellar();
+    table.play({
+      type: 'AddReminder',
+      on: { card: cellar },
+      text: 'scenario.theDepthsOfYoth.strangeLiquid.remembered',
+      textIsKey: true,
+      ends: 'scenario',
+    });
+
+    renderRemindersOf(table);
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Remember that you have “collected a strange liquid”.Until we remove it',
+    ]);
+  });
+
   it('says when a reminder comes back instead of how long it lasts', () => {
     const table = aliceInCellar();
     table.play(

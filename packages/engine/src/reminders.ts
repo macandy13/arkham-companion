@@ -35,6 +35,11 @@ export interface Reminder {
    */
   text?: string;
   /**
+   * `text` is an i18n key the app translates, not words to show as they are: set on a reminder a
+   * card effect adds ("Remember that you …", `rememberThat`), as card data holds no words.
+   */
+  textIsKey?: true;
+  /**
    * The holding card's text box counts as blank while this lasts (`BlankCard`, read by
    * `isBlank`): the one reminder the engine applies itself.
    */
@@ -163,7 +168,7 @@ export function withReminderRemoved(meta: GameMeta, id: ReminderId): GameMeta {
  * during it (RR "Lasting Effects").
  */
 export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderAdded[] {
-  const { on, cause, ends, trigger } = cmd;
+  const { on, cause, ends, trigger, textIsKey } = cmd;
   const cardId = heldByCard(on);
   if (cardId !== undefined && !isInPlay(state, requireCard(state.cards, cardId)))
     throw new CommandRejected({ code: 'cardNotInPlay', cardId });
@@ -182,6 +187,7 @@ export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderA
         on,
         ...(cause !== undefined && { cause }),
         text,
+        ...(textIsKey !== undefined && { textIsKey }),
         ends,
         ...(trigger !== undefined && { trigger }),
       },
@@ -220,6 +226,7 @@ export function handleRemoveReminder(state: GameState, cmd: RemoveReminder): Rem
       type: 'ReminderRemoved',
       reminderId: reminder.id,
       ...(reminder.text !== undefined && { text: reminder.text }),
+      ...(reminder.textIsKey !== undefined && { textIsKey: reminder.textIsKey }),
     },
   ];
 }

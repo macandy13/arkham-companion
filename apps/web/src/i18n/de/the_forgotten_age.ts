@@ -237,6 +237,15 @@ export const theForgottenAgeTexts = {
         crossOffRope: 'Seil streichen: 1 mehr auf die aktuelle Tiefenstufe.',
         noRope: 'Kein Seil.',
       },
+      strangeLiquid: {
+        prompt:
+          'Prüft eure Vorräte. Hat ein Ermittler eine Feldflasche, entscheidet dieser Ermittler über die seltsame Flüssigkeit:',
+        collect:
+          'Das könnte nützlich sein: Merkt euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt.',
+        leave:
+          'Niemand hat eine Feldflasche, oder sie gehen nicht in die Nähe davon: keine Folgen.',
+        remembered: 'Merkt euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt.',
+      },
       oneLevelDeeper: {
         prompt: 'Eine Stufe tiefer:',
         nexus: 'Der Nexus ist nah: Das Spiel endet mit Auflösung 2.',

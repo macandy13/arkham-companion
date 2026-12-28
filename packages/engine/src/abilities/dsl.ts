@@ -1076,6 +1076,17 @@ export function shuffleAssetIntoDeck(
 }
 
 /**
+ * "Remember that you have 'collected a strange liquid'" (Horrific Descent): a fact of this game a
+ * later card or the resolution asks about, never written to the campaign log (Rules Reference,
+ * "Remember that…"). It goes on the table as a reminder that lasts the scenario, its words the
+ * i18n key `textKey` (`AddReminder.textIsKey`), so the players see what the game remembers. The
+ * players can remove a reminder, so nothing reads it back: whoever asks later asks the players.
+ */
+export function rememberThat(textKey: string): AbilityEffect {
+  return { type: 'AddReminder', on: 'table', text: textKey, textIsKey: true, ends: 'scenario' };
+}
+
+/**
  * "Each asset assigned damage by this effect that is not defeated is shuffled into its owner's
  * deck" (Wracked by Time), written after the damage of `who`: left to the players
  * (`ShuffleAssetIntoDeck.damagedNow`).

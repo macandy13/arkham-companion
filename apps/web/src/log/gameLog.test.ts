@@ -231,6 +231,26 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual(['Reminder removed: Smoke-filled']);
   });
 
+  it('reads a card effect’s reminder in the app’s language, adding and removing it', () => {
+    const table = PlayTable.start(rolandsTurn);
+    table.play({
+      type: 'AddReminder',
+      on: 'table',
+      text: 'scenario.theDepthsOfYoth.strangeLiquid.remembered',
+      textIsKey: true,
+      ends: 'scenario',
+    });
+    const added = lastStepOf(t, table);
+    const [remembered] = table.state.meta.reminders ?? [];
+
+    table.play(removeReminder(remembered!.id));
+
+    expect(added).toEqual(['Reminder: Remember that you have “collected a strange liquid”.']);
+    expect(lastStepOf(t, table)).toEqual([
+      'Reminder removed: Remember that you have “collected a strange liquid”.',
+    ]);
+  });
+
   it('reads a line picked from a card as plain words, adding and removing it', () => {
     const table = PlayTable.start(rolandsTurn);
     const line = '<b>Forced</b> – No [[Ghoul]] enters.';
