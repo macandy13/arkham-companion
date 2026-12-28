@@ -24,6 +24,7 @@ import {
   type Difficulty,
   type Command,
   type InstanceId,
+  type SkillName,
   type GameState,
   type ScenarioContext,
   type ScenarioOutcome,
@@ -534,14 +535,35 @@ describe('The Depths of Yoth cards that read the current depth level', () => {
   );
 });
 
-describe('The Depths of Yoth Caverns of Yoth, found by Roland’s exploration from Bright Canyon', () => {
+describe('The Depths of Yoth Caverns of Yoth, the starting location or found by Roland’s exploration from Bright Canyon', () => {
   const cavernsOfYoth = instanceId(`${codes.cavernsOfYoth}#1`);
+
+  it('starts with 3 clues, its 1 per investigator and 1 for depth 1, when seed 32 picks it as the start', () => {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 32,
+      investigators,
+      campaign: logWith({ [story.yigsFury]: fury(3) }),
+    });
+
+    expect(setup.cards.find(({ code }) => code === codes.cavernsOfYoth)).toMatchObject({
+      zone: { kind: 'location' },
+      tokens: { clue: 3 },
+    });
+  });
+
+  it('gets no clues at setup when seed 1 leaves it in the exploration deck', () => {
+    const setup = campaignSetup(logWith({ [story.yigsFury]: fury(3) }));
+    const caverns = setup.cards.find(({ code }) => code === codes.cavernsOfYoth);
+
+    expect(caverns?.zone).toEqual(exploration);
+    expect(caverns?.tokens).toBeUndefined();
+  });
 
   it.each<{ depth: number; deeper: number; clues: number }>([
     { depth: 2, deeper: 1, clues: 4 },
     { depth: 3, deeper: 2, clues: 5 },
   ])(
-    'gets its 1 clue per investigator and $depth more at depth $depth: $clues clues for Roland and Daisy',
+    'gets its 1 clue per investigator and $depth more at depth $depth, found by Roland’s exploration: $clues clues for Roland and Daisy',
     ({ deeper, clues }) => {
       const state = stateAfter(
         ctx,
@@ -600,7 +622,7 @@ describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland a
     return table;
   }
 
-  it.each<{ name: string; card: InstanceId; skill: string }>([
+  it.each<{ name: string; card: InstanceId; skill: SkillName }>([
     { name: 'Lightless Shadow', card: lightlessShadow, skill: 'agility' },
     { name: 'Bathophobia', card: bathophobia, skill: 'willpower' },
   ])('tests Roland’s $skill against 1 + 3 for $name', ({ card, skill }) => {

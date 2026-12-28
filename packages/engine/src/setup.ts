@@ -270,12 +270,19 @@ export interface ShuffleIntoEncounterDeckStep {
   codes: readonly CardCode[];
 }
 
-/** Places tokens on the one instance of the card with code `target`. */
+/**
+ * Places tokens on the one instance of the card with code `target`. With `onlyOnTheMap`, only
+ * while that card is a location in play, for a forced "after it enters play" ability of a location
+ * setup may or may not have picked: setup fires no forced effects, so it places what the ability
+ * would (Caverns of Yoth as The Depths of Yoth's random starting location; the Acolyte FAQ has a
+ * forced "enters play" ability trigger during setup).
+ */
 export interface PlaceTokensStep {
   kind: 'placeTokens';
   target: CardCode;
   token: TokenKind;
   amount: TokenAmount;
+  onlyOnTheMap?: true;
 }
 
 /**
@@ -1659,6 +1666,8 @@ function cellTargetId(draft: SetupDraft, cell: MapCell): InstanceId {
 function withTokens(draft: SetupDraft, step: PlaceTokensStep, playerCount: number): SetupDraft {
   const id = targetId(draft.cards, step.target);
   const amount = resolveAmount(step.amount, playerCount);
+  const onTheMap = draft.cards.some((card) => card.id === id && card.zone.kind === 'location');
+  if (step.onlyOnTheMap && !onTheMap) return draft;
   return {
     ...draft,
     cards: draft.cards.map((card) =>
