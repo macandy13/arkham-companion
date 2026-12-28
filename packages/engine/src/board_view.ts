@@ -124,7 +124,7 @@ import {
 } from './scenario';
 import { NAMED_AMOUNTS, TOKEN_KINDS, type ScenarioTokenKind } from './state';
 import { clueSpendersAt, defaultCluePayments, requireInvestigator } from './investigators';
-import { drawerChoices } from './handle_encounter';
+import { drawerChoices, queuedPlacementOf } from './handle_encounter';
 import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
@@ -2459,17 +2459,6 @@ function targetOf(state: GameState, action: HeldAction): InstanceId | undefined 
     default:
       return assertNever(action);
   }
-}
-
-/** The queued placement of the drawn card `id`, which names the investigator it was drawn for. */
-function queuedPlacementOf(
-  state: GameState,
-  id: InstanceId,
-): Extract<QueuedStep, { kind: 'placeDrawnCard' }> | undefined {
-  return state.meta.queue?.find(
-    (step): step is Extract<QueuedStep, { kind: 'placeDrawnCard' }> =>
-      step.kind === 'placeDrawnCard' && step.drawn.cardId === id,
-  );
 }
 
 function encounterCardView(ctx: EngineContext, card: CardInstance): EncounterCardView {
