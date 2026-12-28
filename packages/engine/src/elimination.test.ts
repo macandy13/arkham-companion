@@ -237,15 +237,11 @@ describe('an investigator who leaves', () => {
     expect(defeated.cards[hall]?.tokens.clue).toBe(2);
     // Ready and left unengaged where bob stands, it engages him at once.
     expect(defeated.cards[secondAliceGhoul]?.zone).toEqual(engagedWith(bob));
-    expect(defeated.meta.steps[0]).toMatchObject({
-      id: 'enemiesAttack',
-      attacks: [{ enemyId: bobGhoul, investigatorId: bob }],
-    });
     // The question about alice's second ghoul went with her; bob's own stays, and the group picks
-    // a new lead.
+    // a new lead first.
     expect(defeated.pending.map((decision) => decision.id)).toEqual([
-      `enemyAttack:${bobGhoul}:${bob}`,
       'newLeadInvestigator',
+      `enemyAttack:${bobGhoul}:${bob}`,
     ]);
   });
 });

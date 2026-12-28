@@ -130,7 +130,7 @@ export function handleWithCauses(
   if (standing === 'withoutDefeat') assertNoDefeat(before, resolution.events);
   resolution.cause = { kind: 'rule', step: 'enemiesAttack' };
   // These questions stand in player order among the step's others, not ahead of them.
-  resolution.waiting = undefined;
+  resolution.waiting = [];
   emit(resolution, attackListEvents(ctx, resolution.state));
   return { events: resolution.events, causes: resolution.causes };
 }
@@ -156,13 +156,17 @@ interface Resolution {
    */
   keysLeavingPlay: KeysLeavingPlay[];
   /**
-   * The decision that waited before the chain began (`askedBefore`): what the chain asks goes in
-   * front of it (`DecisionRequested.before`).
+   * The decisions that waited before the chain began (`askedBefore`): what the chain asks goes in
+   * front of them (`DecisionRequested.before`).
    */
-  waiting: DecisionId | undefined;
+  waiting: readonly Decision[];
 }
 
-function newResolution(ctx: EngineContext, state: GameState, waiting?: DecisionId): Resolution {
+function newResolution(
+  ctx: EngineContext,
+  state: GameState,
+  waiting: readonly Decision[] = [],
+): Resolution {
   return {
     ctx,
     state,
@@ -175,23 +179,20 @@ function newResolution(ctx: EngineContext, state: GameState, waiting?: DecisionI
 }
 
 /**
- * The first decision that waits while `command` resolves: the first pending one, or the one after
- * it when the command answers that. Questions the command's chain raises belong to what resolves
- * now, so they are asked before it.
+ * The decisions that wait while `command` resolves: every pending one but the one it answers.
+ * Questions the command's chain raises belong to what resolves now, so they are asked before these.
  */
-function askedBefore(state: GameState, command: Command): DecisionId | undefined {
+function askedBefore(state: GameState, command: Command): readonly Decision[] {
   const answered = command.type === 'ResolveDecision' ? command.decisionId : undefined;
-  return state.pending.find((decision) => decision.id !== answered)?.id;
+  return state.pending.filter((decision) => decision.id !== answered);
 }
 
-/** `event` as the chain emits it: a question goes in front of the one that waited before the chain. */
+/** `event` as the chain emits it: a question goes in front of those that waited before the chain. */
 function placed(resolution: Resolution, event: Event): Event {
-  const { waiting } = resolution;
-  if (event.type !== 'DecisionRequested' || event.before !== undefined || waiting === undefined)
-    return event;
-  return resolution.state.pending.some((decision) => decision.id === waiting)
-    ? { ...event, before: waiting }
-    : event;
+  if (event.type !== 'DecisionRequested' || event.before !== undefined) return event;
+  // Not only the first one that waited: the chain may have taken that away (a defeated attacker).
+  const before = resolution.state.pending.find((decision) => resolution.waiting.includes(decision));
+  return before === undefined ? event : { ...event, before: before.id };
 }
 
 /** Appends `events` to the chain and applies them to its state. */
@@ -265,7 +266,8 @@ function isByHandStep<C extends Command>(
 
 /**
  * A step taken as an action (a move, a key handed over) is an investigator's turn, not a change
- * made by hand or in a player window, so it waits like any other.
+ * made by hand or in a player window, so it waits like any other. One a card makes free waits too:
+ * it is still that turn's action, which a "first action" cost counts.
  */
 function takenAsAction(command: Command): boolean {
   return 'asAction' in command && command.asAction !== undefined;

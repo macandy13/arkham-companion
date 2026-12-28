@@ -339,7 +339,7 @@ describe('enemy attacks after one of them defeated the investigator', () => {
       engagedWith(alice),
     );
 
-  it('drops her remaining attack, and both enemies engage bob in the hall', () => {
+  it('has both enemies engage bob in the hall, whom the rat, still ready, attacks instead of her', () => {
     const table = PlayTable.start(game);
     table.nextPhase();
     table.startTurn(alice);
@@ -356,9 +356,10 @@ describe('enemy attacks after one of them defeated the investigator', () => {
 
     expect(table.board.investigator(alice).status).toBe('defeated');
     expect(table.board.attacksDue).toEqual([]);
+    expect(table.board.investigator(bob)).toMatchObject({ damage: 1 });
     expect(table.board.enemies).toEqual([
       { name: 'ghoul', at: 'hall', engagedWith: bob, health: 3, exhausted: true },
-      { name: 'rat', at: 'hall', engagedWith: bob, health: 1 },
+      { name: 'rat', at: 'hall', engagedWith: bob, health: 1, exhausted: true },
     ]);
   });
 });
