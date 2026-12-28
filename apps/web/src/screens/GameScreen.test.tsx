@@ -421,10 +421,20 @@ describe('GameScreen header', () => {
       }),
     );
     await within(act).findByText('The Barrier');
-    const openAfterAdvancing = screen.queryByRole('dialog');
+    // The back puts four locations into play, each read on a page of its own (MO.7).
+    for (const [location, close] of [
+      ['Hallway', 'Continue'],
+      ['Attic', 'Continue'],
+      ['Cellar', 'Continue'],
+      ['Parlor', 'Done'],
+    ] as const) {
+      const page = await screen.findByRole('dialog', { name: location });
+      fireEvent.click(within(page).getByRole('button', { name: close }));
+    }
+    const openAfterReading = screen.queryByRole('dialog');
     fireEvent.click(face);
 
-    expect(openAfterAdvancing).toBeNull();
+    expect(openAfterReading).toBeNull();
     expect(await screen.findByRole('dialog', { name: 'The Barrier' })).toBeTruthy();
   });
 
@@ -451,7 +461,10 @@ describe('GameScreen header', () => {
     );
 
     expect(await screen.findByText('The Barrier')).toBeTruthy();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    // The act's card closed, and the first page of the locations its back put into play opened
+    // (MO.7).
+    expect(screen.queryByRole('dialog', { name: 'Trapped' })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Hallway' })).toBeTruthy();
   });
 
   it('fans the cards beneath the act at its corner, and opens them from there', async () => {

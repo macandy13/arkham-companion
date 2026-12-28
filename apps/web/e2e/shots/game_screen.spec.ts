@@ -38,6 +38,8 @@ import {
   roomsInFrontExport,
 } from '../fixtures/saved_games';
 import { headerSlots } from '../fixtures/game_regions';
+import { dragTo } from '../fixtures/drag';
+import { takeTheWounds } from '../fixtures/wounds';
 
 /** Why a table skin or card style is pictured on the tablet only: it is a look, not a layout. */
 const ONE_PICTURE_PER_LOOK =
@@ -232,6 +234,24 @@ test('the Hallway’s details on Roland Banks’ turn, its upright card beside t
   // An upright card in the dialog; on the phone the map's tile, a group, since its strips are buttons.
   await expect(details.getByLabel('The card of Hallway')).toBeVisible();
   await expect(details.getByRole('button', { name: 'Investigate · 1 action' })).toBeVisible();
+});
+
+test('the Attic revealed as Roland Banks enters it, its card beside the page with what it prints', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  const house = page.getByRole('figure', { name: 'House' });
+
+  await dragTo(
+    page,
+    house.getByRole('group', { name: 'Hallway' }).getByRole('img', { name: 'Roland Banks' }),
+    house.getByRole('group', { name: 'Attic' }),
+  );
+  await takeTheWounds(page, 'Attic');
+
+  const attic = page.getByRole('dialog', { name: 'Attic' });
+  await expect(attic.locator('hgroup > p')).toHaveText('Round 1, Investigation · revealed');
+  await expect(attic.getByRole('region', { name: 'Card text' })).toBeVisible();
 });
 
 test('Trapped’s full card offline, its story printed on its page above its objective', async ({

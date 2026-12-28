@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '../fixtures/test';
+import { readNewLocation } from '../fixtures/location_pages';
 import {
   cluesToShareExport,
   doomBesideDamageExport,
@@ -648,6 +649,7 @@ test('the move-anyway dialog after Roland Banks is dragged from the Attic to the
     house.getByRole('group', { name: location }).getByRole('img', { name: 'Roland Banks' });
   await dragTo(page, roland('Hallway'), house.getByRole('group', { name: 'Attic' }));
   await takeTheWounds(page, 'Attic');
+  await readNewLocation(page, 'Attic');
 
   await dragTo(page, roland('Attic'), house.getByRole('group', { name: 'Cellar' }));
 

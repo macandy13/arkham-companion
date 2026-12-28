@@ -1,4 +1,5 @@
 import type { Locator } from '@playwright/test';
+import { readNewLocation } from './fixtures/location_pages';
 import { expect, test } from './fixtures/test';
 import { dragTo } from './fixtures/drag';
 import { takeTheWounds } from './fixtures/wounds';
@@ -224,6 +225,7 @@ test('open a location in the map row and move on from it on a phone', async ({ p
   await test.step('Move Roland Banks there', async () => {
     await shown.getByRole('button', { name: 'Move here · 1 action' }).click();
     await takeTheWounds(page, 'Attic');
+    await readNewLocation(page, 'Attic');
     await expect(
       shown
         .getByRole('group', { name: 'The card of Attic' })

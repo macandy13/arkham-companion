@@ -239,6 +239,7 @@ export function GameScreen({
     dragged && dragged.entries === (open.log?.entries.length ?? 0) ? dragged.move : undefined;
   const drawn = noticeOf(open, 'drawnCards');
   const skipped = noticeOf(open, 'skippedEffects');
+  const locations = noticeOf(open, 'newLocations');
   // The upkeep draw's question is the upkeep page itself, built from the investigators rather than
   // the step's notices, so it asks again after an Undo back to it: its Done says they drew and
   // gives the resources the players ticked.
@@ -458,6 +459,7 @@ export function GameScreen({
                     reliance={open.reliance}
                     drawn={drawn?.cards ?? []}
                     skipped={skipped?.effects ?? []}
+                    locations={locations?.locations ?? []}
                     onPutIntoPlay={putIntoPlay}
                     onUndo={() => void store.getState().actions.undo()}
                     canUndo={open.canUndo}
@@ -481,6 +483,7 @@ export function GameScreen({
                     })}
                     onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}
                     onDismissTasks={() => store.getState().dismissNotice('skippedEffects')}
+                    onDismissLocations={() => store.getState().dismissNotice('newLocations')}
                   />
                   <div id="notices">
                     {draggedNow && (
