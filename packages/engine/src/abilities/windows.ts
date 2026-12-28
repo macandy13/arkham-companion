@@ -374,8 +374,10 @@ export function windowsOpenedBy(
         ctx,
         state,
         { window: { on: 'advanced' }, subjectId: event.cardId },
-        'self',
+        // "When the agenda advances" on another card starts before the advance takes effect
+        // (RR "When"), so before the advancing card's reverse side.
         'inPlay',
+        'self',
       );
     case 'CardMoved':
       if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))

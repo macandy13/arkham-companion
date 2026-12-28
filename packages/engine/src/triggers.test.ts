@@ -5877,4 +5877,30 @@ describe('a card in play when the agenda advances', () => {
 
     expect(after.cards[omen]?.zone).toEqual(zone);
   });
+
+  it('discards the omen before the agenda’s reverse side gives alice 1 horror', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withAgenda(
+        instanceId('first_agenda'),
+        blankAgenda('first_agenda', fixed(6), {
+          abilities: [whenAdvanced(direct(takeHorror(1, eachInvestigator())))],
+        }),
+      )
+      .withAgenda(instanceId('second_agenda'), blankAgenda('second_agenda', fixed(6)))
+      .withCard(omen, omenCard, attachedTo(hall))
+      .start();
+
+    const { events } = runFrom(context, state, [{ type: 'Advance', deck: 'agenda' }]);
+
+    const omenDiscarded = events.findIndex(
+      (event) => event.type === 'CardMoved' && event.cardId === omen,
+    );
+    const aliceHorror = events.findIndex(
+      (event) => event.type === 'TokensChanged' && 'investigatorId' in event,
+    );
+    expect(omenDiscarded).toBeGreaterThan(-1);
+    expect(omenDiscarded).toBeLessThan(aliceHorror);
+  });
 });
