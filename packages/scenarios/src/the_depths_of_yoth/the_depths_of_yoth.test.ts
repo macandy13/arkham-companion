@@ -470,18 +470,28 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
   });
 });
 
-describe('The Depths of Yoth agenda 2, Horrific Descent, advancing with nothing in pursuit', () => {
+describe('The Depths of Yoth agenda 2, Horrific Descent, advancing', () => {
+  const yig = instanceId(`${codes.yig}#1`);
+
   /** The game at agenda 2, which then advances: its reverse side asks about the strange liquid. */
-  function agenda2Advances(): PlayTable {
+  function agenda2Advances(...before: Command[]): PlayTable {
     const log = logWith({ [story.yigsFury]: count(3) });
     const table = PlayTable.from(ctx, campaignSetup(log));
     for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
     table.play(advanceAgenda);
+    for (const command of before) table.play(command);
     table.play(advanceAgenda);
     return table;
   }
 
-  it('asks the lead whether an investigator with a canteen collects the strange liquid', () => {
+  it('spawns Yig from the pursuit area at Bright Canyon first, then asks about the strange liquid', () => {
+    const table = agenda2Advances({ type: 'MoveCard', cardId: yig, to: pursuit });
+
+    expect(table.state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(table.state.pending).toMatchObject([{ id: STRANGE_LIQUID_DECISION }]);
+  });
+
+  it('asks the lead whether an investigator with a canteen collects the strange liquid, with nothing in pursuit', () => {
     const table = agenda2Advances();
 
     expect(table.state.pending).toMatchObject([
