@@ -38,3 +38,34 @@ describe('Union and Disillusion Forbidding Shore, alice there with 3 resources o
     },
   );
 });
+
+describe('Union and Disillusion Forbidding Shore when alice can lose only one of the two', () => {
+  const alice = investigatorId('alice');
+  const shore = instanceId('shore');
+
+  it.each([
+    { name: 'no resources', resources: 0, spentActions: 1, offered: ['action'] },
+    { name: 'no action left', resources: 3, spentActions: 2, offered: ['resources'] },
+  ])(
+    'offers alice, with $name, only $offered when she fails to investigate it',
+    ({ resources, spentActions, offered }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(
+            shore,
+            cardIn(unionAndDisillusionCards, UNION_AND_DISILLUSION_CODES.forbiddingShore),
+            { revealed: true },
+          )
+          .withInvestigator(alice, { locationId: shore, tokens: { resource: resources } })
+          .withTurnOf(alice),
+      );
+      table.spendAction(alice, spentActions);
+
+      table.investigate(alice, { result: 'fail' });
+
+      expect(table.state.pending.flatMap(({ options }) => options.map(({ id }) => id))).toEqual(
+        offered,
+      );
+    },
+  );
+});

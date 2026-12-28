@@ -122,6 +122,26 @@ describe('The Secret Name haunted rooms that discard, ask or move', () => {
     expect(table.state.cards[agenda]?.tokens.doom).toBe(1);
   });
 
+  it('leaves the agenda current with 1 doom of its threshold 1 after Frank Elwood’s Room places it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(room, cardIn(secretNameCards, SECRET_NAME_CODES.frankElwoodsRoom), {
+          revealed: true,
+        })
+        .withAgenda(agenda, blankAgenda('agenda', fixed(1)))
+        .withInvestigator(alice, { locationId: room })
+        .withTurnOf(alice),
+    );
+
+    table.investigate(alice, { result: 'fail' });
+
+    expect(table.state.cards[agenda]).toMatchObject({
+      zone: { kind: 'agendaDeck' },
+      tokens: { doom: 1 },
+    });
+    expect(table.state.pending).toEqual([]);
+  });
+
   it('moves alice to Keziah’s Room when she fails to investigate Salem Gaol', () => {
     const keziahsRoom = instanceId('keziahs_room');
     const table = PlayTable.start(

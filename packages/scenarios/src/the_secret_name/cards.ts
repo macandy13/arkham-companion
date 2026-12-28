@@ -2,7 +2,6 @@ import {
   cardCode,
   afterEntering,
   cardDbFrom,
-  checkDoomThreshold,
   decisionId,
   discardAsset,
   discardEncounterTop,
@@ -254,7 +253,8 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
         {
           id: 'doom',
           label: `${franksRoomKey}.doom`,
-          effects: [placeDoomOnAgenda(1), checkDoomThreshold()],
+          // No "this effect can cause the current agenda to advance": the threshold waits for the mythos phase.
+          effects: [placeDoomOnAgenda(1)],
         },
       ]),
     ),
