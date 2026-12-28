@@ -25,7 +25,7 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 - [ ] The setup asks how the investigators follow the Advertiser's story and builds the fourth, "g/h" act deck from the answer.
 - [ ] Completing act 3h records that you recruited the help of another expedition, shown on the log, and offers Veda Whitsley.
-- [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside).
+- [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside with its logged damage and bring it out on agenda 1's reverse side).
 - [ ] The resolution reminds you that the act experience can't buy cards and goes to the Resupply Point first, where up to 10 experience buy supply points.
 
 **Return to The Depths of Yoth**

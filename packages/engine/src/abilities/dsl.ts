@@ -2714,9 +2714,13 @@ export function fromSetAside(codes: readonly CardCode[], to: Templated<Zone>): A
 /**
  * "The Puzzle Box's location": the location `card` is at, attached to or is itself (`RelativeCard`
  * `locationOf`), none while it is nowhere on the map. Written
- * `spawnEnemyAt(setAsideCopy(codes.summonedBeast), locationOf(onlyCopy(codes.puzzleBox)))`.
+ * `spawnEnemyAt(setAsideCopy(codes.summonedBeast), locationOf(onlyCopy(codes.puzzleBox)))`; for
+ * an investigator the location they are at, `locationOf(lead())` ("the lead investigator's
+ * location").
  */
-export function locationOf(card: RelativeCard): Extract<RelativeCard, { ref: 'locationOf' }> {
+export function locationOf(
+  card: RelativeCard | RelativeInvestigator,
+): Extract<RelativeCard, { ref: 'locationOf' }> {
   return { ref: 'locationOf', card };
 }
 

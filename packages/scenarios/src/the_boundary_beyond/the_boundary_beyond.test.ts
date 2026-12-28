@@ -49,6 +49,7 @@ import {
   MEXICO_CITY,
   theBoundaryBeyond,
 } from '../index';
+import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
@@ -146,8 +147,9 @@ describe('The Boundary Beyond setup', () => {
     ]);
   });
 
-  it('sets aside Padma Amrita and the four Poisoned weaknesses', () => {
+  it('sets aside Padma Amrita, the four Poisoned weaknesses and the Harbinger of Valusia', () => {
     expect(namesIn(started(), { kind: 'setAside' })).toEqual([
+      'Harbinger of Valusia',
       'Padma Amrita',
       'Poisoned',
       'Poisoned',
@@ -646,27 +648,48 @@ describe('The Boundary Beyond resolutions', () => {
       'scenario.theBoundaryBeyond.resolution.poisoned',
     ]);
   });
+});
 
-  it('leaves the Harbinger’s fate to the players when the log says it is still alive: they brought it from the collection', () => {
-    const ended = endedWith([], 'act 2');
-    const alive: GameState = {
-      ...ended,
-      campaign: makeCampaignLog({
-        investigators: [rolandMember, daisyMember],
-        story: {
-          [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
-          [story.harbingerDamage]: { kind: 'count', value: 2 },
-        },
-      }),
-    };
+describe('The Boundary Beyond agenda 1, The Boundary, Broken, and the Harbinger of Valusia', () => {
+  const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+  /**
+   * Roland's and Daisy's campaign game, everyone in the Zócalo, from a log with `fury` marks under
+   * Yig's Fury that says the Harbinger is still alive with 2 damage when `alive`, agenda 1 just
+   * advanced.
+   */
+  function advancedWith({ alive, fury }: { alive: boolean; fury: number }): GameState {
+    const log = logWith({
+      [story.harbingerIsStillAlive]: { kind: 'flag', value: alive },
+      [story.harbingerDamage]: { kind: 'count', value: 2 },
+      [story.yigsFury]: { kind: 'count', value: fury },
+    });
+    const state = stateAfter(
+      ctx,
+      execute(ctx, emptyState(), setupOf(log)).state,
+      answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'),
+    );
+    return stateAfter(ctx, state, { type: 'Advance', deck: 'agenda' });
+  }
 
-    expect(
-      resolutionSummary(
-        campaign.proposeResolution(ctx, alive, boundaryBeyondResolutions, {
-          kind: 'noResolution',
-        }),
-      ),
-    ).toEqual(expect.arrayContaining(['scenario.theBoundaryBeyond.resolution.harbinger']));
+  it('spawns the set-aside Harbinger with its 2 logged damage at the lead investigator’s location with 6 marks of Yig’s Fury', () => {
+    const harbingerNow = advancedWith({ alive: true, fury: 6 }).cards[harbinger];
+
+    // Roland and Daisy both wait there, so the lead still chooses whom it engages.
+    expect(harbingerNow?.zone).toEqual(atLocation(zocalo));
+    expect(harbingerNow?.tokens.damage).toBe(2);
+  });
+
+  it('spawns the Harbinger at the location farthest from all investigators, Chapultepec Park two moves from the Zócalo, with 5 marks', () => {
+    const harbingerNow = advancedWith({ alive: true, fury: 5 }).cards[harbinger];
+
+    expect(harbingerNow?.zone).toEqual(atLocation(chapultepecPark));
+    expect(harbingerNow?.tokens.damage).toBe(2);
+  });
+
+  it('leaves the Harbinger set aside when the log has it crossed out', () => {
+    expect(advancedWith({ alive: false, fury: 6 }).cards[harbinger]?.zone).toEqual({
+      kind: 'setAside',
+    });
   });
 });
 

@@ -324,10 +324,11 @@ export type RelativeCard =
   | { ref: 'selfLocation' }
   /**
    * The location `card` is at, attached to or is itself (`locationOfCard`), as `selfLocation` is
-   * for the card with the ability: "the Puzzle Box's location" (`locationOf`). None while `card`
-   * names nothing or is nowhere on the map, so the effect is left out.
+   * for the card with the ability: "the Puzzle Box's location" (`locationOf`), or the location an
+   * investigator is at: "the lead investigator's location". None while `card` names nothing or is
+   * nowhere on the map, so the effect is left out.
    */
-  | { ref: 'locationOf'; card: RelativeCard }
+  | { ref: 'locationOf'; card: RelativeCard | RelativeInvestigator }
   /** The card this repetition of a `forEach` ability is for (`thatCard()`); none outside one. */
   | { ref: 'thatCard' }
   /**

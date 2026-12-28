@@ -1951,6 +1951,28 @@ describe('trigger bus', () => {
       },
     );
 
+    it("spawns the set-aside priest at the lead investigator's location, alice's cellar, engaged with her (locationOf(lead()))", () => {
+      const leadAct = blankAct('lead_act', {
+        abilities: [
+          whenAdvanced(spawnEnemyAt(setAsideCopy(cardCode('priest')), locationOf(lead()))),
+        ],
+      });
+      const { context, state: started } = newGame()
+        .withAct(act1, leadAct)
+        .withAct(act2, secondActCard)
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withCard(priest, priestCard, { kind: 'setAside' })
+        .withInvestigator(alice, { locationId: cellar })
+        .withInvestigator(investigatorId('bob'), { locationId: hall })
+        .start();
+
+      const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
+
+      expect(state.meta.leadInvestigator).toBe(alice);
+      expect(state.cards[priest]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
+    });
+
     it('reveals a location and spawns a set-aside enemy there, each named by its code', () => {
       const { context, state: started } = newGame()
         .withAct(act1, lastStandAct)

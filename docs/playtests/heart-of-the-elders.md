@@ -42,7 +42,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 **Part 2 play**
 
 - [ ] Explore is offered only when your location has no clues.
-- [ ] Agenda 1 keeps the doom on locations; agenda 2 advancing defeats each investigator with 1 physical trauma.
+- [ ] Agenda 1 keeps the doom on locations and, with the log saying the Harbinger is still alive, spawns it with its logged damage at the location farthest from all investigators (the lead investigator's location with 8 or more marks under Yig's Fury); agenda 2 advancing defeats each investigator with 1 physical trauma.
 - [ ] Act 1 advancing shuffles Descent to Yoth into the exploration deck.
 - [ ] Exploring Hall of Idolatry draws 1 encounter card with 5 or more marks under Yig's Fury, 2 with 10 or more.
 - [ ] Entering Crystal Pillars tests willpower (1), +1 for each vengeance point in the victory display; a failure deals 1 damage and 1 horror.
@@ -51,4 +51,4 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 **Part 2 end**
 
-- [ ] The Harbinger (taken from the collection) and Poisoned weaknesses are by hand; vengeance in the victory display (the jungle watches' cards too) adds marks under Yig's Fury; the victory points are experience.
+- [ ] The Harbinger's damage replaces the logged number at the end (crossed out from the victory display); Poisoned weaknesses are by hand; vengeance in the victory display (the jungle watches' cards too) adds marks under Yig's Fury; the victory points are experience.

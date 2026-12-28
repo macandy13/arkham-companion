@@ -15,6 +15,8 @@ import {
   type ScenarioDefinition,
   type SetupStep,
 } from '@arkham/engine';
+import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { referenceCard, revealAnother } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
@@ -130,8 +132,9 @@ const clueOnNearestAncient = placeCluesOn(
  * gasoline) forbids mulligans; the encounter sets by the bag's cultist and tablet tokens; Mexico
  * City's six Present-Day locations, everyone in the Zócalo (or Coyoacán, their choice, by hand);
  * the exploration deck of the twelve Ancient locations and one each of Window to Another Time,
- * Timeline Destabilization, A Tear in Time and Lost in Time; Padma Amrita and the Poisoned
- * weaknesses set aside. Act 3 and agenda 3 stay in their decks: act and agenda 2's reverse sides
+ * Timeline Destabilization, A Tear in Time and Lost in Time; Padma Amrita, the Poisoned
+ * weaknesses and the Harbinger of Valusia (with its logged damage while the log says it is still
+ * alive, `setAsideHarbinger`) set aside. Act 3 and agenda 3 stay in their decks: act and agenda 2's reverse sides
  * remove the other deck, which brings both into play. Standalone, the bag is Threads of Fate's (our
  * reading: the pack prints no standalone setup), so the Pnakotic Brotherhood and the Guardians of
  * Time join the deck. The tokens' effects beyond
@@ -195,6 +198,7 @@ export const theBoundaryBeyond: ScenarioDefinition = {
       kind: 'setAside',
       codes: [codes.padmaAmrita, codes.poisoned, codes.poisoned, codes.poisoned, codes.poisoned],
     },
+    ...setAsideHarbinger(DOOM_OF_EZTLI_CODES.harbingerOfValusia),
     encounterDeck,
   ],
   resolutions: boundaryBeyondResolutions,

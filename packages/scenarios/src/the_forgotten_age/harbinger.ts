@@ -1,15 +1,23 @@
 import {
   eachInPlay,
   eachInZone,
+  lead,
+  locationFarthestFromAllInvestigators,
+  locationOf,
   setAside,
+  spawnEnemyAt,
   thereAre,
   victoryDisplay,
+  whenAdvanced,
+  type Ability,
   type AbilityCondition,
   type CardCode,
   type CardFilter,
   type ResolutionStep,
   type SetupStep,
 } from '@arkham/engine';
+import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
+import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { FORGOTTEN_AGE_STORY } from './story';
 
 const story = FORGOTTEN_AGE_STORY;
@@ -125,4 +133,52 @@ export function setAsideHarbinger(code: CardCode): readonly SetupStep[] {
       ],
     },
   ];
+}
+
+/**
+ * The reverse side of The Boundary Beyond's and Heart of the Elders Part 2's agenda 1: "If the
+ * Harbinger is still alive: Search the collection for the Harbinger of Valusia and spawn it at the
+ * location farthest from all investigators (if there are `furyForLead` or more tally marks under
+ * Yig's Fury, it enters play at the lead investigator's location, instead). It enters play with
+ * damage on it equal to the amount of damage recorded in parentheses." The setup set it aside with
+ * that damage already (`setAsideHarbinger`); found by name, as the Return to versions set aside
+ * the new Harbinger instead.
+ */
+export function harbingerReturns(furyForLead: number): Ability[] {
+  const setAsideHarbinger = eachInZone(setAside, { ...harbinger, typeCode: 'enemy' });
+  const furious: AbilityCondition = {
+    kind: 'story',
+    story: { kind: 'atLeastCount', key: story.yigsFury, count: furyForLead },
+  };
+  return [
+    {
+      ...whenAdvanced(spawnEnemyAt(setAsideHarbinger, locationFarthestFromAllInvestigators())),
+      condition: { kind: 'allOf', conditions: [stillAlive, { kind: 'not', condition: furious }] },
+    },
+    {
+      ...whenAdvanced(spawnEnemyAt(setAsideHarbinger, locationOf(lead()))),
+      condition: { kind: 'allOf', conditions: [stillAlive, furious] },
+    },
+  ];
+}
+
+/**
+ * "If the Harbinger of Valusia would enter play during this scenario, use this version instead of
+ * the original one" (Return to The Boundary Beyond, Return to Heart of the Elders Part 2): `step`
+ * with the new Harbinger (The Sleeper Returns) wherever it sets aside the original or places tokens
+ * on it (`setAsideHarbinger`).
+ */
+export function withTheNewHarbinger(step: SetupStep): SetupStep {
+  const swap = (code: CardCode): CardCode =>
+    code === DOOM_OF_EZTLI_CODES.harbingerOfValusia
+      ? RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia
+      : code;
+  switch (step.kind) {
+    case 'setAside':
+      return { ...step, codes: step.codes.map(swap) };
+    case 'placeTokens':
+      return { ...step, target: swap(step.target) };
+    default:
+      return step;
+  }
 }

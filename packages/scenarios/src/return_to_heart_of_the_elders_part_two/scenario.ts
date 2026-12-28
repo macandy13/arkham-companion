@@ -1,9 +1,8 @@
-import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { HEART_OF_THE_ELDERS_PART_TWO_CODES } from '../heart_of_the_elders/part_two_cards';
 import { returnToSetup } from '../return_to';
-import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
+import { withTheNewHarbinger } from '../the_forgotten_age/harbinger';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
 import { RETURN_TO_HEART_OF_THE_ELDERS_PART_TWO_CODES } from './cards';
 
@@ -38,7 +37,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
         })),
       ];
     case 'setAside':
-      return [step, ...setAsideHarbinger(RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia)];
+    case 'placeTokens':
+      return [withTheNewHarbinger(step)];
     case 'buildEncounterDeck':
       return [{ ...step, sets: returnToSets(step.sets) }];
     default:
@@ -51,8 +51,7 @@ function returnToStep(step: SetupStep): SetupStep[] {
  * Part 2 with the Return to box's exceptions, as its scenario card lists them. The exploration
  * deck is Vast Passages and 1 of each pair of [[Ancient]] locations at random, without
  * treacheries, so the treacheries the original deck took stay in the encounter deck; the new
- * Harbinger of Valusia waits set aside for agenda 1's reverse side, which the players play by
- * hand; Venomous Hate replaces Yig's Venom. The scenario card waits next to the agenda deck (the
+ * Harbinger of Valusia waits set aside in place of the original (`withTheNewHarbinger`); Venomous Hate replaces Yig's Venom. The scenario card waits next to the agenda deck (the
  * card asks to be attached to the reference card, which the board has no place on) and shuffles
  * the top encounter card into the exploration deck after each successful exploration. Chaos bags,
  * reference card, agendas, acts and resolutions are Part 2's.

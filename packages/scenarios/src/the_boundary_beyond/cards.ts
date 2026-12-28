@@ -57,7 +57,9 @@ import {
   type CardStats,
   type DifficultyChange,
 } from '@arkham/engine';
+import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 import { setBuilders, spawn } from '../card_builders';
+import { harbingerReturns } from '../the_forgotten_age/harbinger';
 import { MIDNIGHT_MASKS_SETS, theMidnightMasksCardDefs } from '../the_midnight_masks/cards';
 import {
   FORGOTTEN_AGE_SETS,
@@ -212,7 +214,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures (both sides of a Present-Day location print the same). Rules are printed
  * values, keywords, the Present-Day locations' Explore actions (their costs where the game tracks
- * them), the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act and agenda 2's reverse sides, act 3's Padma Amrita objective, the agendas' and act
+ * them), the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act and agenda 2's reverse sides, agenda 1's reverse side bringing back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`), act 3's Padma Amrita objective, the agendas' and act
  * 3's resolutions, the acts' objectives (act 1's first Tenochtitlán location explored, act 2's 6
  * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
@@ -220,7 +222,6 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * the Canals' shroud and evade changes and resource discard, and Chapultepec Hill's -2
  * [willpower]. By hand:
  * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
- * - agenda 1's reverse side (the Harbinger of Valusia, when the log says it is still alive);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
  *   resources);
@@ -231,7 +232,13 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  *   changing keywords and Poisoned, the Hand of the Brotherhood's spawn and ability lock).
  */
 const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
-  build.agenda({ code: codes.theBoundaryBroken, name: 'The Boundary, Broken', stage: 1, doom: 8 }),
+  build.agenda({
+    code: codes.theBoundaryBroken,
+    name: 'The Boundary, Broken',
+    stage: 1,
+    doom: 8,
+    abilities: harbingerReturns(6),
+  }),
   build.agenda({
     code: codes.theBarrierIsThin,
     name: 'The Barrier Is Thin',
@@ -626,6 +633,7 @@ export const boundaryBeyondCardDefs: readonly CardStats[] = [
   ...boundaryBeyondOwnCardDefs,
   ...forgottenAgeEncounterCardDefs,
   ...theMidnightMasksCardDefs.filter((card) => card.encounterCode === sets.darkCult),
+  ...doomOfEztliCardDefs.filter((card) => card.code === DOOM_OF_EZTLI_CODES.harbingerOfValusia),
 ];
 
 /** Card data for The Boundary Beyond; put it in the `EngineContext` to play it. */
