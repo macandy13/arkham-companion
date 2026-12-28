@@ -1,5 +1,5 @@
 {
-  "head": "138cad66135123635357ba19a4d378b155026a58",
+  "head": "273dde6e18be67ad616a884697e6c67146c6ec00",
   "behaviours": [
     {
       "texts": [
@@ -7,12 +7,12 @@
       ],
       "test": "campaign_adjust.spec.ts › correct an investigator's column on the campaign log page",
       "tablet": {
-        "before": "before-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-9.png",
-        "after": "after-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-9.png"
+        "before": "before-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-10.png",
+        "after": "after-spotlight-a719d8e2a552c8d94601-3bb9370087ad6ad560c4-0-10.png"
       },
       "phone": {
-        "before": "before-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-9.png",
-        "after": "after-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-9.png"
+        "before": "before-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-10.png",
+        "after": "after-spotlight-phone-a719d8e2a552c8d94601-86f0059271969ba0ab8f-0-10.png"
       }
     }
   ]
