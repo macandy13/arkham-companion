@@ -41,6 +41,7 @@ import {
   daisyMember,
   makeCampaignLog,
   resolutionSummary,
+  rejectionFrom,
   rolandMember,
   stateAfter,
   deferredCommands,
@@ -896,7 +897,8 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
 
 describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’kai', () => {
   const betweenWorlds = instanceId(`${codes.betweenWorlds}#1`);
-  const formlessSpawn = instanceId(`${codes.formlessSpawn}#1`);
+  const temporalDevourer = instanceId(`${codes.temporalDevourer}#1`);
+  const atlantis = instanceId(`${codes.atlantis}#1`);
   const log = logWith({});
 
   /** The game as set up, both investigators at the Nexus, Between Worlds on top of the encounter deck. */
@@ -930,7 +932,7 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
     to: nexus,
   };
 
-  it('enters play as an Otherworld location with 3 shroud and 1 clue, and Roland moves to it', () => {
+  it('enters play as a Hex and Otherworld location with 3 shroud and 1 clue, and Roland moves to it', () => {
     const table = withBetweenWorldsOnTop();
 
     rolandDraws(table);
@@ -943,7 +945,7 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
     });
     expect(cardStats(table.ctx.cards, codes.betweenWorldsAsLocation)).toMatchObject({
       typeCode: 'location',
-      traits: ['Otherworld'],
+      traits: ['Hex', 'Otherworld'],
       shroud: 3,
     });
     expect(table.board.locationOf(roland)).toBe(betweenWorlds);
@@ -971,14 +973,36 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
     expect(table.state.cards[betweenWorlds]?.zone).toEqual({ kind: 'location', mapId: NKAI });
   });
 
-  it('is discarded as a treachery at the end of the round once Roland has left it, and Formless Spawn in it moves to the Nexus', () => {
+  it('lets nobody walk in from the Nexus of N’kai: Daisy’s move there is refused', () => {
     const table = withBetweenWorldsOnTop();
     rolandDraws(table);
+
+    const refused = rejectionFrom(table.ctx, table.state, {
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: betweenWorlds,
+    });
+
+    expect(refused).toMatchObject({ code: 'notConnected' });
+  });
+
+  it('is discarded as a treachery at the end of the round once Roland has left it, and the Temporal Devourer in it moves to the Nexus and engages him, alone there', () => {
+    const table = withBetweenWorldsOnTop();
+    rolandDraws(table);
+    table.play({ type: 'PutLocationIntoPlay', locationId: atlantis, mapId: NKAI });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: atlantis,
+      ignoreConnections: true,
+    });
     table.play({
       type: 'MoveCard',
-      cardId: formlessSpawn,
+      cardId: temporalDevourer,
       to: { kind: 'atLocation', locationId: betweenWorlds },
     });
+    // A hunter: exhausted, it stays in Between Worlds through the enemy phase.
+    table.play({ type: 'ExhaustCard', cardId: temporalDevourer });
     table.play(moveRolandToTheNexus);
 
     endTheRound(table);
@@ -987,9 +1011,9 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
       code: codes.betweenWorlds,
       zone: encounterDiscard,
     });
-    expect(table.state.cards[formlessSpawn]?.zone).toEqual({
-      kind: 'atLocation',
-      locationId: nexus,
+    expect(table.state.cards[temporalDevourer]?.zone).toEqual({
+      kind: 'engaged',
+      investigatorId: roland,
     });
   });
 

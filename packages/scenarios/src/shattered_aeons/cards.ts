@@ -50,7 +50,6 @@ import {
   moveTo,
   onChosen,
   placeCluesOnSelf,
-  removeConnection,
   setAside,
   takeDamageAndHorror,
   turnOver,
@@ -552,12 +551,22 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
         whenRevealed(
           turnOver(self()),
           { type: 'PutLocationIntoPlay', locationId: self(), mapId: NKAI },
-          { type: 'AddConnection', mapId: NKAI, from: onlyCopy(codes.nexusOfNKai), to: self() },
+          // "It is connected to the Nexus": the way out only, as a connection one card states goes
+          // one way. The way in is this move.
+          {
+            type: 'AddConnection',
+            mapId: NKAI,
+            from: self(),
+            to: onlyCopy(codes.nexusOfNKai),
+            oneWay: true,
+          },
           placeCluesOnSelf(1),
           moveTo(self()),
         ),
       ],
     }),
+    // `back` also offers the players the by-hand "Turn over" on the card, which here would turn a
+    // location with investigators in it into a treachery; Undo takes that back.
     back: codes.betweenWorldsAsLocation,
   },
   {
@@ -565,7 +574,8 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       code: codes.betweenWorldsAsLocation,
       name: 'Between Worlds',
       singleSided: true,
-      traits: otherworld,
+      // Hex stays: turning into a location changes the card's type, not what it prints.
+      traits: ['Hex', ...otherworld],
       shroud: 3,
       cluesPerInvestigator: 0,
       abilities: [
@@ -575,7 +585,12 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
           // emptied is discarded in the same round.
           onChosen(
             randomCard(eachInPlay({ itself: true, investigators: { max: 0 } })),
-            removeConnection(onlyCopy(codes.nexusOfNKai), self()),
+            {
+              type: 'RemoveConnection',
+              from: self(),
+              to: onlyCopy(codes.nexusOfNKai),
+              oneWay: true,
+            },
             {
               type: 'RemoveLocation',
               locationId: self(),

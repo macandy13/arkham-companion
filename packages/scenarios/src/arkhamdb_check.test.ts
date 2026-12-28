@@ -335,9 +335,11 @@ function cachedPack(pack: CheckedPack): readonly CardDef[] {
  * Threads of Fate's (53029 and the like), only link to it, and so do Return to The Wages of Sin's
  * new Hangman's Brook (its Spectral side, 54037b) and new Heretics (their Unfinished Business).
  * The Winged Serpent (04209b), act 1's reverse side in Heart of the Elders, is listed, but with its
- * text as HTML, so its keywords come through as none.
+ * text as HTML, so its keywords come through as none. Between Worlds' location side (04340b) is
+ * no printed card at all: our own code for the treachery while it is in play as a location.
  */
 const reverseSides: readonly string[] = [
+  SHATTERED_AEONS_CODES.betweenWorldsAsLocation,
   MIDNIGHT_MASKS_CODES.theMaskedHunter,
   RETURN_TO_THE_MIDNIGHT_MASKS_CODES.narogath,
   RETURN_TO_THE_DEVOURER_BELOW_CODES.vaultOfEarthlyDemise,
