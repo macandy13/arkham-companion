@@ -199,6 +199,11 @@
   display: none;
 }
 
+/* A pick's job is a sentence, not a name: the smaller print keeps a long one on one line on a tablet. */
+#app dialog[data-shell][data-dialog='pick'] > article > hgroup > h2 {
+  font-size: var(--font-size-subtitle);
+}
+
 /* Without a notice the empty stack would still draw its frame over the map. */
 #notices:empty {
   display: none;
