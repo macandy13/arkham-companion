@@ -46,15 +46,22 @@ export type CardScope =
  *   Narôgath); connecting goes by the connections open now out of its location (`neighbours`).
  * - `controller`: the one in whose play area it is, for an asset's "you" ("Your maximum hand size
  *   is increased by 2", Laboratory Assistant).
+ * - `eachInvestigator`: every active investigator, wherever they are ("Each investigator's maximum
+ *   hand size is reduced by 2", Lost Memories).
  */
 export type InvestigatorScope =
-  'threatArea' | 'investigatorsHere' | 'investigatorsHereOrConnecting' | 'controller';
+  | 'threatArea'
+  | 'investigatorsHere'
+  | 'investigatorsHereOrConnecting'
+  | 'controller'
+  | 'eachInvestigator';
 
 const INVESTIGATOR_SCOPES = {
   threatArea: true,
   investigatorsHere: true,
   investigatorsHereOrConnecting: true,
   controller: true,
+  eachInvestigator: true,
 } as const satisfies Record<InvestigatorScope, true>;
 
 /** Whether `scope` names investigators rather than cards. */
@@ -122,6 +129,8 @@ export function binds(
     }
     case 'controller':
       return source.zone.kind === 'playArea' && source.zone.investigatorId === investigator;
+    case 'eachInvestigator':
+      return activeInvestigators(state).some(({ id }) => id === investigator);
     default:
       return assertNever(scope);
   }

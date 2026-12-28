@@ -1,4 +1,6 @@
 import {
+  afterEntering,
+  atEndOfRound,
   cardCode,
   cardDbFrom,
   cardImagePath,
@@ -6,12 +8,16 @@ import {
   encounterSetCode,
   endScenario,
   fixed,
+  forEachPoint,
   investigatorCardStats,
   investigatorCode,
   mapId,
+  placeCluesOnSelfUpTo,
   putLocationIntoPlay,
   resolutionId,
   shuffleEncounterDiscard,
+  skillTest,
+  takeHorror,
   trait,
   whenAdvanced,
   GRID_CELLS_PER_CARD,
@@ -146,10 +152,12 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * symbols read from the card pictures (both sides print the same). Rules: printed values and
  * keywords, act 1a's aloof and act 3a's hunter for each Yithian Observer, agendas 1 and 2 shuffling the encounter discard
  * pile back as they advance, agenda 3 defeating every investigator (no resolution), act 1 putting
- * the five set-aside locations into play, act 3 ending the game with Resolution 1. By hand, from
- * the cards' details: the hand size changes of agendas 2 and 3 and the Yithian Orrery (all of them or none, so the
- * card never shows a wrong limit), agenda 1's Item restriction, agenda 1b's search, The Custodian's moves and placement, agenda 2b's pendant, every
- * location's action and forced ability (the tasks act 2 lists are remembered at the table), act 1b's
+ * the five set-aside locations into play, act 3 ending the game with Resolution 1, the hand size
+ * changes of agendas 2 and 3 and the Yithian Orrery, Great Library refilling its clues to 4 at the
+ * end of the round and the Ichor-Filled Chamber's willpower test after entering it. By hand, from
+ * the cards' details: agenda 1's Item restriction, agenda 1b's search, The Custodian's moves and
+ * placement, agenda 2b's pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who carries one), every other location's action and ability (the tasks act 2
+ * lists are remembered at the table), act 1b's
  * Custodian at a random new location, act 2's objective, act 3's draw action and objective, the enemies'
  * conditional aloof and hunter, the Scholar's attack and Parley, and the treacheries, which are
  * marked `byHand`.
@@ -168,6 +176,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     doom: 7,
     abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -2 }],
   }),
   build.agenda({
     code: codes.humanityFading,
@@ -176,6 +185,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     doom: 7,
     // "Each surviving investigator is defeated", so the game ends without a resolution.
     abilities: [whenAdvanced(defeatEachInvestigator())],
+    modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -4 }],
   }),
   exploringPnakotus(SET_ASIDE_LOCATION_CELLS),
   build.act({ code: codes.restrictedAccess, name: 'Restricted Access', stage: 2 }),
@@ -205,15 +215,20 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     symbol: 'comma',
     connectsTo: ['diamond'],
   }),
-  pnakotusLocation({
-    code: codes.ichorFilledChamber,
-    name: 'Interview Room',
-    shroud: 1,
-    cluesPerInvestigator: 1,
-    victory: 1,
-    symbol: 'comma',
-    connectsTo: ['diamond'],
-  }),
+  {
+    ...pnakotusLocation({
+      code: codes.ichorFilledChamber,
+      name: 'Interview Room',
+      shroud: 1,
+      cluesPerInvestigator: 1,
+      victory: 1,
+      symbol: 'comma',
+      connectsTo: ['diamond'],
+    }),
+    abilities: [
+      afterEntering(skillTest('willpower', 3, { onFail: [forEachPoint(takeHorror(1))] })),
+    ],
+  },
   {
     ...pnakotusLocation({
       code: codes.northernCorridors,
@@ -257,16 +272,20 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['square'],
     }),
     clues: fixed(4),
+    abilities: [atEndOfRound(placeCluesOnSelfUpTo(fixed(4)))],
   },
-  pnakotusLocation({
-    code: codes.yithianOrrery,
-    name: 'Yithian Orrery',
-    shroud: 4,
-    cluesPerInvestigator: 1,
-    victory: 1,
-    symbol: 'moon',
-    connectsTo: ['triangle'],
-  }),
+  {
+    ...pnakotusLocation({
+      code: codes.yithianOrrery,
+      name: 'Yithian Orrery',
+      shroud: 4,
+      cluesPerInvestigator: 1,
+      victory: 1,
+      symbol: 'moon',
+      connectsTo: ['triangle'],
+    }),
+    modifiers: [{ value: 'handSize', of: 'investigatorsHere', by: 2 }],
+  },
   pnakotusLocation({
     code: codes.laboratoryOfTheGreatRace,
     name: 'Laboratory of the Great Race',

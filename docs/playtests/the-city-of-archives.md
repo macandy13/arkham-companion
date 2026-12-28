@@ -1,7 +1,7 @@
 # Playtest: The City of Archives
 
 A checklist for playing _The City of Archives_ (the sixth scenario of _The Forgotten Age_) at the table with the app, and the interlude _Those Held Captive_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs Pnakotus, the act and agenda decks, the Yithian Observers' aloof and hunter, and the rounds; the tasks of act 2, hand size changes, The Custodian and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs Pnakotus, the act and agenda decks, the Yithian Observers' aloof and hunter, the hand size changes, the Great Library's clues, the Ichor-Filled Chamber's test and the rounds; the tasks of act 2, The Custodian and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -26,7 +26,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Track act 2's six tasks at the table; advance act 2 by hand once three are done.
 - [ ] Under act 3 the Yithian Observers hunt; act 3's objective is by hand, and advancing it ends the game with Resolution 1.
 - [ ] Agenda 3 advancing defeats everyone, so the game ends without a resolution.
-- [ ] Hand size changes (agendas 2 and 3, the Yithian Orrery) are by hand: check the numbers the investigator cards show.
+- [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. Under agenda 3 an investigator with a pendant corrects theirs by 4 on their card (agenda 2b).
+- [ ] Entering the Interview Room (Ichor-Filled Chamber) tests willpower (3) and deals 1 horror for each point it fails by.
+- [ ] At the end of each round the Great Library gets clues up to 4 again.
 
 **End**
 
