@@ -75,7 +75,7 @@ export function StepPages({
   reliance,
   drawn: drawnNow,
   skipped: skippedNow,
-  locations: locationsNow = [],
+  locations: locationsNow,
   onPutIntoPlay,
   onDismissDrawn,
   onDismissTasks,
@@ -99,14 +99,14 @@ export function StepPages({
   drawn: readonly DrawnCard[];
   skipped: readonly SkippedEffect[];
   /** The locations the step put into play or revealed (`newLocations`), a page each. */
-  locations?: readonly NewLocation[];
+  locations: readonly NewLocation[];
   onPutIntoPlay: (card: EncounterCardView) => void;
   /** Clears the drawn cards' notice in the store, so a reload doesn't show them again. */
   onDismissDrawn: () => void;
   /** Clears the jobs' notice in the store, so a reload doesn't ask again. */
   onDismissTasks: () => void;
   /** Clears the locations' notice in the store, so a reload doesn't show them again. */
-  onDismissLocations?: () => void;
+  onDismissLocations: () => void;
   /** Takes back the last step, the one the pages tell. */
   onUndo: () => void;
   /** Whether there is a step to take back: the scenario start, never taken back, offers no Undo. */
@@ -242,7 +242,7 @@ export function StepPages({
     }
     clearTold();
     if (drawnNow.length > 0) onDismissDrawn();
-    if (locationsNow.length > 0) onDismissLocations?.();
+    if (locationsNow.length > 0) onDismissLocations();
     // An answer's step replaces the notices; dismissing the jobs first would drop the upkeep page
     // as the question before the answer lands, and the dialog would ask it again meanwhile.
     if (skippedNow.length > 0 && !asksUpkeep) onDismissTasks();

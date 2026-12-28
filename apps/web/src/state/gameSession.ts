@@ -19,7 +19,7 @@ import {
   takenAsAction,
   undoLastGroup,
 } from '@arkham/engine';
-import { runsBy } from '@arkham/util';
+import { runsBy, assertNever } from '@arkham/util';
 import { drawnCards, type DrawnCard } from '../encounter/drawnCards';
 import { newLocations, type NewLocation } from '../map/newLocations';
 
@@ -296,9 +296,19 @@ export class GameSession {
    * after a reload.
    */
   async dismissNotice(notice: StepNotice): Promise<void> {
-    if (notice === 'skippedEffects') this.skipped = [];
-    else if (notice === 'drawnCards') this.drawn = [];
-    else this.locations = [];
+    switch (notice) {
+      case 'skippedEffects':
+        this.skipped = [];
+        break;
+      case 'drawnCards':
+        this.drawn = [];
+        break;
+      case 'newLocations':
+        this.locations = [];
+        break;
+      default:
+        assertNever(notice);
+    }
     if (this.noticeStep === undefined) return;
     await this.store.markNoticeRead(this.gameId, notice, this.noticeStep);
   }

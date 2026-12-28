@@ -12,6 +12,7 @@ import {
   fixed,
   instanceId,
   investigatorId,
+  mapId,
   newGame,
   PlayTable,
   revealLocation,
@@ -736,8 +737,12 @@ describe('StepPages', () => {
       expect(page.querySelector('hgroup > p')?.textContent).toBe(kicker);
     });
   });
-  describe('with a location revealed and a card drawn in the same step', () => {
-    /** Roland Banks's turn in the Study, beside the unrevealed Hallway; Crypt Chill lies discarded. */
+  describe('with a location that came into play or was revealed', () => {
+    /**
+     * Roland Banks's turn in the Study, beside the unrevealed Hallway; the Attic lies set aside and
+     * Crypt Chill discarded.
+     */
+    const attic = instanceId('attic');
     const hallway = instanceId('hallway');
     const crypt = instanceId('crypt_chill');
     const rolandsTurn = () =>
@@ -746,6 +751,7 @@ describe('StepPages', () => {
           .withLocation(study, blankLocation('Study'), { revealed: true })
           .withLocation(hallway, blankLocation('Hallway'))
           .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withCard(attic, blankLocation('Attic'), { kind: 'setAside' })
           .withCard(crypt, blankTreachery('Crypt Chill'), { kind: 'encounterDiscard' })
           .withTurnOf(roland),
       );
@@ -792,11 +798,11 @@ describe('StepPages', () => {
       const table = rolandsTurn();
       const { rerender } = render(pagesFor(table));
 
-      table.play(revealLocation(hallway));
-      rerender(pagesFor(table, { locations: [{ id: hallway, came: 'enteredPlay' }] }));
+      table.play({ type: 'PutLocationIntoPlay', locationId: attic, mapId: mapId('main') });
+      rerender(pagesFor(table, { locations: [{ id: attic, came: 'enteredPlay' }] }));
 
       expect(
-        screen.getByRole('dialog', { name: 'Hallway' }).querySelector('hgroup > p')?.textContent,
+        screen.getByRole('dialog', { name: 'Attic' }).querySelector('hgroup > p')?.textContent,
       ).toBe('Round 1, Investigation · put into play');
     });
   });
