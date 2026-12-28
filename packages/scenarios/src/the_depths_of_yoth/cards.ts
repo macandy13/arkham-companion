@@ -10,6 +10,23 @@ import {
   counterOf,
   decisionId,
   eachEnemy,
+  eachInPlay,
+  eachInvestigator,
+  explorationDeck,
+  defeatEachInvestigator,
+  GRID_CELLS_PER_CARD,
+  loseClues,
+  mapId,
+  moveEachInvestigatorTo,
+  putLocationIntoPlay,
+  revealLocation,
+  shuffleScenarioDeck,
+  type GridCell,
+  onlyCopy,
+  randomCard,
+  removeDoomFrom,
+  scenarioDeck,
+  type AbilityEffect,
   eachInZone,
   encounterSetCode,
   endScenario,
@@ -102,6 +119,15 @@ export const DEPTHS_OF_YOTH_RESOLUTIONS = {
   theNexusIsNear: resolutionId('R2'),
 } as const;
 
+/** Yoth's caverns, where each level's locations come into play. */
+export const YOTH = mapId('yoth');
+
+/** The middle of the map, where each level's first location lies, the explored ones around it. */
+export const LEVEL_START: GridCell = {
+  column: 2 * GRID_CELLS_PER_CARD,
+  row: 2 * GRID_CELLS_PER_CARD,
+};
+
 /** "Current Depth" on the scenario reference card: the resources under it are the depth level. */
 export const CURRENT_DEPTH = counterName('Current Depth');
 
@@ -127,8 +153,8 @@ const atTheNexus: AbilityCondition = {
 /**
  * "Find the enemy that is in pursuit with the highest evade value, and spawn it at the location
  * where the investigators began at this depth level": the lead investigator picks between equal
- * evade values, and picks the location too, as the game doesn't know where this level began (act
- * 1b's reset of the level is done by hand). Nothing spawns while the pursuit area holds no enemy.
+ * evade values, and picks the location too, as the game doesn't remember where this level
+ * began. Nothing spawns while the pursuit area holds no enemy.
  */
 const spawnFromPursuit = onChosen(
   enemyWithHighest('evade', eachInZone(pursuit, { typeCode: 'enemy' })),
@@ -148,8 +174,8 @@ const yigRises = spawnEnemyAt(setAsideCopy(codes.yig), anyLocation());
  * Act 1's objective, "At the end of the round, if investigators at Steps of Yoth possess the
  * requisite number of clues, they may advance": 3 per investigator, held, not spent (Rules
  * Reference, "Act Deck": an objective overrides spending), so Steps of Yoth's rope reads the same
- * clues as act 1b adds to the depth; 1b's "each surviving investigator loses each of his or her
- * clues" is part of the level's reset the players do.
+ * clues as act 1b adds to the depth; 1b's reset of the level takes them afterwards
+ * (`resetTheLevel`).
  */
 const journeyOnward = atEndOfRound(
   leadDecides(
@@ -197,12 +223,56 @@ const ropeAtTheSteps = leadDecides(
   ],
 );
 
+/** The nine locations other than Steps of Yoth: only they are Caves. */
+const cave = { trait: trait('Cave') } as const;
+
+/** "A random set-aside location other than Steps of Yoth": Steps of Yoth is no Cave. */
+const randomSetAsideCave = () => randomCard(eachInZone(setAside, cave));
+
+/**
+ * The rest of act 1b, once the depth is added: "Each investigator who is not at Steps of Yoth is
+ * left behind and is defeated. Each surviving investigator loses each of his or her clues. Move
+ * each enemy in play to the pursuit area. Remove all doom from locations in play. Set each location
+ * in play and in the exploration deck aside, out of play. Investigators are not defeated during
+ * this process. Draw a random set-aside location other than Steps of Yoth, put it into play, and
+ * place each surviving investigator at that location. Create a new exploration deck consisting of
+ * Steps of Yoth and 4 other random set-aside locations. Shuffle the exploration deck. Flip this
+ * act back over."
+ *
+ * The survivors stand at Steps of Yoth, so it stays in play until they are at the new start (an
+ * investigator is never at no location), which also keeps it out of the random draw; the Caves
+ * leave first, which frees the middle of the map for the new start. A location set aside loses
+ * its tokens and attachments and is unrevealed again (`MoveCard`), so the new start is revealed
+ * for its clues. Everything from the draw on waits its turn inside `onChosen`: each random
+ * location is drawn from what the one before left set aside.
+ */
+const resetTheLevel: AbilityEffect[] = [
+  defeatEachInvestigator({ notAt: onlyCopy(codes.stepsOfYoth) }),
+  loseClues('all', eachInvestigator()),
+  move(eachEnemy(), pursuit),
+  removeDoomFrom(eachInPlay({ typeCode: 'location' }), 'all'),
+  move(eachInPlay(cave), setAside),
+  move(eachInZone(scenarioDeck(explorationDeck), {}), setAside),
+  onChosen(
+    randomSetAsideCave(),
+    ...putLocationIntoPlay(thatCard(), YOTH, { at: LEVEL_START }),
+    revealLocation(thatCard()),
+    moveEachInvestigatorTo(thatCard()),
+    move(onlyCopy(codes.stepsOfYoth), scenarioDeck(explorationDeck)),
+    move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    shuffleScenarioDeck(explorationDeck),
+    flipBackOver(),
+  ),
+];
+
 /**
  * Act 1b, One Level Deeper: 1 more on the current depth level (and Steps of Yoth's rope, when
  * the players use it), then R2 at depth 5 or more in
- * Campaign Mode, otherwise each enemy in play goes to the pursuit area and the act flips back over
- * for the next level. The rest of the level's reset (who is left behind, the locations set aside,
- * the new start and exploration deck) the players do from the card.
+ * Campaign Mode, otherwise the level is reset for the next one (`resetTheLevel`) and the act flips
+ * back over.
  */
 const oneLevelDeeper = whenAdvanced(
   changeCounter(CURRENT_DEPTH, 1),
@@ -218,7 +288,7 @@ const oneLevelDeeper = whenAdvanced(
       id: 'deeper',
       label: 'scenario.theDepthsOfYoth.oneLevelDeeper.deeper',
       when: not(atTheNexus),
-      effects: [move(eachEnemy(), pursuit), flipBackOver()],
+      effects: resetTheLevel,
     },
   ]),
 );
@@ -230,8 +300,10 @@ const oneLevelDeeper = whenAdvanced(
  * - act 1's Explore action, only for an investigator whose location has no clues; its objective
  *   at the end of the round for the investigators at Steps of Yoth, who hold the clues
  *   (`journeyOnward`); its reverse side adding 1 to
- *   the current depth level, then R2 at depth 5 or more in Campaign Mode, otherwise each enemy in
- *   play to the pursuit area and flipping back over (`oneLevelDeeper`);
+ *   the current depth level, then R2 at depth 5 or more in Campaign Mode, otherwise resetting
+ *   the level (those not at Steps of Yoth defeated, the others' clues lost, each enemy in play to
+ *   the pursuit area, the locations set aside, a random new start and exploration deck) and
+ *   flipping back over (`oneLevelDeeper`, `resetTheLevel`);
  * - Steps of Yoth's rope, offered as act 1b adds to the depth level (`ropeAtTheSteps`);
  * - Abandoned Site's shroud and the Eater's evade, the current depth level;
  * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
@@ -247,8 +319,8 @@ const oneLevelDeeper = whenAdvanced(
  *   there, City of the Serpents while it has no clues (`vengeanceInDisplayWhile`);
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
- * agenda 6's lasting forced ability (and agenda 5's, 6's and 7's forced abilities), the rest of
- * act 1b's reset of the level, the Eater's spawn at a random set-aside location (spawn text the
+ * agenda 6's lasting forced ability (and agenda 5's, 6's and 7's forced abilities), the
+ * Eater's spawn at a random set-aside location (spawn text the
  * engine can't read: the players set it aside and place it, or pick a location in play), Yig's
  * abilities, the other locations' forced abilities, costs and supply checks, the Relic's action,
  * and the other treacheries.

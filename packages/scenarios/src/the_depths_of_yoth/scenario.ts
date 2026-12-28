@@ -1,8 +1,6 @@
 import {
   counterOf,
   explorationDeck,
-  GRID_CELLS_PER_CARD,
-  mapId,
   placeCluesOn,
   scenarioDeck,
   scenarioId,
@@ -21,7 +19,13 @@ import { FORGOTTEN_AGE_SUPPLIES } from '../the_forgotten_age/supplies';
 import { THREADS_OF_FATE_CODES } from '../threads_of_fate/cards';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { harbingerInTheDepths } from '../the_forgotten_age/harbinger';
-import { CURRENT_DEPTH, DEPTHS_OF_YOTH_CODES, DEPTHS_OF_YOTH_SET } from './cards';
+import {
+  CURRENT_DEPTH,
+  DEPTHS_OF_YOTH_CODES,
+  DEPTHS_OF_YOTH_SET,
+  LEVEL_START,
+  YOTH,
+} from './cards';
 import { depthsOfYothResolutions } from './resolutions';
 
 const codes = DEPTHS_OF_YOTH_CODES;
@@ -30,9 +34,6 @@ const story = FORGOTTEN_AGE_STORY;
 const yes: StoryValue = { kind: 'flag', value: true };
 const no: StoryValue = { kind: 'flag', value: false };
 const setupKey = 'scenario.theDepthsOfYoth.setup';
-
-/** Yoth's caverns, where each level's locations come into play. */
-export const YOTH = mapId('yoth');
 
 const logged = (key: string, value = true): SetupCondition => ({
   kind: 'story',
@@ -290,7 +291,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
         {
           code: otherLocations[0],
           versions: otherLocations.slice(1),
-          at: { column: 2 * GRID_CELLS_PER_CARD, row: 2 * GRID_CELLS_PER_CARD },
+          at: LEVEL_START,
         },
       ],
     },

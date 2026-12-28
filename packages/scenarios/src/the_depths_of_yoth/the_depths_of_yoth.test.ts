@@ -28,6 +28,7 @@ import {
   type Difficulty,
   type Command,
   type InstanceId,
+  type InvestigatorId,
   type SkillName,
   type GameState,
   type ScenarioContext,
@@ -81,6 +82,36 @@ const exploration = scenarioDeck(explorationDeck);
 const setupKey = 'scenario.theDepthsOfYoth.setup';
 const advanceAct: Command = { type: 'Advance', deck: 'act' };
 const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+const stepsOfYoth = instanceId(`${codes.stepsOfYoth}#1`);
+const crumblingPrecipice = instanceId(`${codes.crumblingPrecipice}#1`);
+/** The nine locations other than Steps of Yoth, by name. */
+const caves = [
+  'Abandoned Site',
+  "Bridge over N'kai",
+  'Bright Canyon',
+  'Broken Passage',
+  'Caverns of Yoth',
+  'City of the Serpents',
+  'Crumbling Precipice',
+  'Forked Path',
+  'Hall of Heresy',
+];
+
+/** Steps of Yoth put into play from the exploration deck and each of `who` moved there. */
+function toTheSteps(who: readonly InvestigatorId[]): Command[] {
+  return [
+    { type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH },
+    ...who.map((investigatorId): Command => ({
+      type: 'MoveInvestigator',
+      investigatorId,
+      to: stepsOfYoth,
+      ignoreConnections: true,
+    })),
+  ];
+}
+
+/** Roland and Daisy reach Steps of Yoth and act 1 advances. */
+const oneLevelDeeper: Command[] = [...toTheSteps([roland, daisy]), advanceAct];
 
 /** A campaign log before The Depths of Yoth with `records`, Roland and `daisy` in the team. */
 function logWith(
@@ -402,23 +433,6 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
   });
 });
 
-describe('The Depths of Yoth act 1b sending each enemy in play to the pursuit area', () => {
-  const pitWarden = instanceId(`${codes.pitWarden}#1`);
-
-  it('moves the Pit Warden at Bright Canyon into pursuit with its 2 damage', () => {
-    const state = stateAfter(
-      ctx,
-      started(logWith({ [story.yigsFury]: count(3) })),
-      { type: 'SpawnEnemy', enemyId: pitWarden, at: brightCanyon },
-      answer(`engage:${pitWarden}`, 'roland'),
-      placeTokens(pitWarden, 'damage', 2),
-      advanceAct,
-    );
-
-    expect(state.cards[pitWarden]).toMatchObject({ zone: pursuit, tokens: { damage: 2 } });
-  });
-});
-
 describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright Canyon', () => {
   /** Roland's and Daisy's campaign game on `difficulty`, the current depth level at 3. */
   function atDepthThree(difficulty: Difficulty): GameState {
@@ -554,9 +568,13 @@ describe('The Depths of Yoth introduction', () => {
   });
 });
 
-describe('The Depths of Yoth act 1, Journey to the Nexus', () => {
+describe('The Depths of Yoth act 1, Journey to the Nexus, advanced with Roland and Daisy at Steps of Yoth', () => {
   it('goes one level deeper and flips back over as it advances', () => {
-    const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), advanceAct);
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(3) })),
+      ...oneLevelDeeper,
+    );
 
     expect(counterValue(state, CURRENT_DEPTH)).toBe(2);
     expect(currentName(state, 'act')).toBe('Journey to the Nexus');
@@ -567,10 +585,10 @@ describe('The Depths of Yoth act 1, Journey to the Nexus', () => {
     const state = stateAfter(
       ctx,
       started(logWith({ [story.yigsFury]: count(3) })),
-      advanceAct,
-      advanceAct,
-      advanceAct,
-      advanceAct,
+      ...oneLevelDeeper,
+      ...oneLevelDeeper,
+      ...oneLevelDeeper,
+      ...oneLevelDeeper,
     );
 
     expect(state.meta).toMatchObject({
@@ -583,14 +601,96 @@ describe('The Depths of Yoth act 1, Journey to the Nexus', () => {
     const state = stateAfter(
       ctx,
       startedStandalone(5),
-      advanceAct,
-      advanceAct,
-      advanceAct,
-      advanceAct,
+      ...oneLevelDeeper,
+      ...oneLevelDeeper,
+      ...oneLevelDeeper,
+      ...oneLevelDeeper,
     );
 
     expect(counterValue(state, CURRENT_DEPTH)).toBe(5);
     expect(state.meta.ended).toBeUndefined();
+  });
+});
+
+describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth and Daisy left at Bright Canyon', () => {
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+  /** Level 1 as act 1 advances: Bright Canyon with its 4 clues and 2 doom, Roland holding 4 clues. */
+  const levelOne = (): GameState =>
+    stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(3) })),
+      placeTokens(brightCanyon, 'doom', 2),
+      ...toTheSteps([roland]),
+      gainClues(4, roland),
+    );
+
+  it('defeats Daisy, left behind, and takes Roland’s 4 clues', () => {
+    const state = stateAfter(ctx, levelOne(), advanceAct);
+
+    expect(state.investigators).toMatchObject([
+      { id: roland, status: 'active' },
+      { id: daisy, status: 'defeated' },
+    ]);
+    expect(state.investigators[0]?.tokens.clue).toBeUndefined();
+  });
+
+  it('ends the game with nobody at Steps of Yoth, everyone left behind', () => {
+    const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), advanceAct);
+
+    expect(state.investigators.map(({ status }) => status)).toEqual(['defeated', 'defeated']);
+    expect(state.meta.ended).toBe(true);
+  });
+
+  it('moves the Pit Warden engaged with Roland into pursuit with its 2 damage', () => {
+    const state = stateAfter(
+      ctx,
+      levelOne(),
+      { type: 'SpawnEnemy', enemyId: pitWarden, at: stepsOfYoth },
+      placeTokens(pitWarden, 'damage', 2),
+      advanceAct,
+    );
+
+    expect(state.cards[pitWarden]).toMatchObject({ zone: pursuit, tokens: { damage: 2 } });
+  });
+
+  it('leaves Bright Canyon out of play unrevealed, without its 4 clues and 2 doom', () => {
+    const state = stateAfter(ctx, levelOne(), advanceAct);
+
+    expect(state.cards[brightCanyon]).toMatchObject({ zone: setAside, faceUp: false, tokens: {} });
+  });
+
+  it('puts Crumbling Precipice, drawn at random, into play revealed in the middle of the map, Roland there', () => {
+    const state = stateAfter(ctx, levelOne(), advanceAct);
+
+    expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Crumbling Precipice']);
+    expect(state.cards[crumblingPrecipice]?.faceUp).toBe(true);
+    expect(state.board.maps[YOTH]?.layout[crumblingPrecipice]).toEqual({ column: 6, row: 6 });
+    expect(state.investigators[0]?.locationId).toBe(crumblingPrecipice);
+  });
+
+  it('brings Bright Canyon back revealed with its 4 clues again, without the doom, when the second reset draws it as the start', () => {
+    const state = stateAfter(ctx, levelOne(), advanceAct, ...toTheSteps([roland]), advanceAct);
+
+    expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Bright Canyon']);
+    expect(state.cards[brightCanyon]).toMatchObject({ faceUp: true, tokens: { clue: 4 } });
+  });
+
+  it('builds the exploration deck of Steps of Yoth and 4 of the other locations, the last 4 set aside', () => {
+    const state = stateAfter(ctx, levelOne(), advanceAct);
+
+    expect(namesIn(state, exploration)).toEqual([
+      'Abandoned Site',
+      'Broken Passage',
+      'Forked Path',
+      'Hall of Heresy',
+      'Steps of Yoth',
+    ]);
+    expect(namesIn(state, setAside).filter((name) => caves.includes(name))).toEqual([
+      "Bridge over N'kai",
+      'Bright Canyon',
+      'Caverns of Yoth',
+      'City of the Serpents',
+    ]);
   });
 });
 
@@ -815,8 +915,6 @@ describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland a
 });
 
 describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', () => {
-  const stepsOfYoth = instanceId(`${codes.stepsOfYoth}#1`);
-
   /**
    * The campaign game at depth 3 with Roland at Steps of Yoth holding `clues` clues, at the end of
    * round 1, where act 1 asks whether to advance.

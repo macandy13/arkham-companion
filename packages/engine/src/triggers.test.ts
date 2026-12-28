@@ -133,6 +133,9 @@ import {
   threatAreaOf,
   trait,
   victoryDisplay,
+  scenarioDeck,
+  explorationDeck,
+  loseClues,
   whenAdvanced,
   whenDefeated,
   whenEnemyDefeated,
@@ -5690,6 +5693,107 @@ describe('moving an enemy into the pursuit area', () => {
     const { state } = execute(context, started, move(ghoul, pursuit));
 
     expect(state.cards[curse]?.zone).toEqual(attachedTo(ghoul));
+  });
+});
+
+describe('the revealed cellar, holding 2 clues, leaving play', () => {
+  const main = mapId('main');
+  /** Alice alone in the hall, the cellar revealed with its 2 clues per investigator. */
+  const table = () =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, cellarCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall });
+
+  it.each<{ to: Zone; where: string; revealed: boolean }>([
+    { to: setAside, where: 'set aside', revealed: false },
+    { to: scenarioDeck(explorationDeck), where: 'put into the exploration deck', revealed: false },
+    { to: victoryDisplay, where: 'added to the victory display', revealed: true },
+  ])('is revealed: $revealed once $where', ({ to, revealed }) => {
+    const { context, state: started } = table().start();
+
+    const { state } = execute(context, started, move(cellar, to));
+
+    expect(state.cards[cellar]).toMatchObject({ zone: to, faceUp: revealed, tokens: {} });
+  });
+
+  it('gets its 2 clues again when it is set aside, put back into play and revealed', () => {
+    const { context, state: started } = table().start();
+
+    const state = stateAfter(
+      context,
+      started,
+      move(cellar, setAside),
+      { type: 'PutLocationIntoPlay', locationId: cellar, mapId: main },
+      revealLocation(cellar),
+    );
+
+    expect(state.cards[cellar]).toMatchObject({ faceUp: true, tokens: { clue: 2 } });
+  });
+});
+
+describe('an act that leaves behind each investigator not in the hall', () => {
+  const bob = investigatorId('bob');
+  /** "Each investigator who is not in the hall is defeated. Each surviving investigator loses each of their clues." */
+  const leavingAct = blankAct('leaving_act', {
+    abilities: [
+      whenAdvanced(
+        defeatEachInvestigator({ notAt: onlyCopy(cardCode('hall')) }),
+        loseClues('all', eachInvestigator()),
+      ),
+    ],
+  });
+
+  it('defeats bob in the cellar and takes all 3 clues of alice, who is in the hall', () => {
+    const { context, state: started } = newGame()
+      .withAct(act1, leavingAct)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 3 } })
+      .withInvestigator(bob, { locationId: cellar })
+      .start();
+
+    const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
+
+    expect(state.investigators).toMatchObject([
+      { id: alice, status: 'active' },
+      { id: bob, status: 'defeated' },
+    ]);
+    expect(heldTokens(requireInvestigator(state, alice), 'clue')).toBe(0);
+  });
+});
+
+describe('an act that puts a random set-aside location into play', () => {
+  const attic = instanceId('attic');
+  const main = mapId('main');
+  /** "Draw a random set-aside location, put it into play, and place each investigator at that location." */
+  const movingAct = blankAct('moving_act', {
+    abilities: [
+      whenAdvanced(
+        onChosen(
+          randomCard(eachInZone(setAside, { typeCode: 'location' })),
+          ...putLocationIntoPlay(thatCard(), main, { at: { column: 3, row: 0 } }),
+          moveEachInvestigatorTo(thatCard()),
+        ),
+      ),
+    ],
+  });
+
+  it('puts the attic, the only one set aside, onto the map next to the hall and moves alice there', () => {
+    const { context, state: started } = newGame()
+      .withAct(act1, movingAct)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withCard(attic, blankLocation('attic'), setAside)
+      .withInvestigator(alice, { locationId: hall })
+      .start();
+
+    const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
+
+    expect(state.cards[attic]?.zone).toEqual({ kind: 'location', mapId: main });
+    expect(state.board.maps[main]?.layout[attic]).toEqual({ column: 3, row: 0 });
+    expect(requireInvestigator(state, alice).locationId).toBe(attic);
   });
 });
 
