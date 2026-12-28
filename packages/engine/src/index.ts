@@ -167,7 +167,12 @@ export {
   type SkillTestInput,
 } from './skill_modifiers';
 export { enemiesAt, enemiesMatching, type EnemyFilter, enemiesOnTable } from './enemies';
-export { CANCEL_REVELATION_OPTION, encounterDraw, isRevelationDecision } from './handle_encounter';
+export {
+  CANCEL_REVELATION_OPTION,
+  encounterDraw,
+  isDrawnEnemyDecision,
+  isRevelationDecision,
+} from './handle_encounter';
 export { doomInPlay, doomTowards, isInPlay } from './doom';
 export { exhausts } from './exhaustion';
 export { checkInvariants } from './invariants';

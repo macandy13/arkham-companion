@@ -38,6 +38,7 @@ import {
   drawCards,
   gainClues,
   fixed,
+  skillTestDecision,
   victoryDisplay,
   youMustEither,
   type UsageLimit,
@@ -669,6 +670,46 @@ describe('free actions', () => {
 
     expect(after.pending).toEqual([]);
     expect(tokensOf(after, investigator).horror).toBe(1);
+  });
+
+  describe('in the player windows of a skill test alice makes in her turn', () => {
+    /** Alice tests her willpower against 2; nothing hangs on the result. */
+    const willpowerTest: Command = {
+      type: 'RequestDecision',
+      decision: skillTestDecision(
+        {
+          id: decisionId('test_willpower'),
+          prompt: 'decision.skillTest',
+          decider: { kind: 'investigator', investigatorId: alice },
+          test: { skill: 'willpower', difficulty: 2 },
+        },
+        { onPass: [], onFail: [] },
+      ),
+    };
+
+    it('lets bob take the free action, the test still asked', () => {
+      const { context, state } = ghoulOnAliceBobAlongside.start();
+      const testing = stateAfter(context, state, willpowerTest);
+
+      const after = stateAfter(context, testing, useCardAction(bob, hall));
+
+      expect(tokensOf(after, bob).horror).toBe(1);
+      expect(after.pending.map((decision) => decision.id)).toEqual(['test_willpower']);
+    });
+
+    it('refuses alice the same ability printed with an action cost', () => {
+      const { context, state } = newGame()
+        .withLocation(hall, blankLocation('hall', { actions: [scareAction] }), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice)
+        .start();
+      const testing = stateAfter(context, state, willpowerTest);
+
+      expect(rejectionFrom(context, testing, useCardAction(alice, hall))).toEqual({
+        code: 'decisionPending',
+        decisionId: 'test_willpower',
+      });
+    });
   });
 
   it('offers it as free', () => {

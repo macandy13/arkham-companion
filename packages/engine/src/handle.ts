@@ -27,11 +27,20 @@ import {
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
 import { engagementsOnceGrantsChange } from './engagement';
 import { healthDefeatEvents } from './enemies';
-import { exhaustAfterAttack, nextStepPlan } from './phases';
+import { attackListEvents, exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
 import { CommandRejected, type Rejection } from './rejection';
-import { actorOf, type GameState, type HeldAction, type QueuedStep } from './state';
+import type { DecisionId } from './ids';
+import {
+  actorOf,
+  opensPlayerWindow,
+  waitsForStepsByHand,
+  type Decision,
+  type GameState,
+  type HeldAction,
+  type QueuedStep,
+} from './state';
 import { followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
 
 /**
@@ -90,7 +99,7 @@ export function handleWithCauses(
   command: Command,
 ): CausedEvents {
   const spec = commandSpec(command);
-  assertAccepted(before, command, spec);
+  const standing = assertAccepted(ctx, before, command, spec);
   // The action is paid before it provokes anything or resolves; a held action resumes without
   // paying again, since only the players' own command reaches this point.
   const payment = actionPayment(ctx, before, command);
@@ -115,9 +124,14 @@ export function handleWithCauses(
     ];
     return { events, causes: events.map(() => PLAYER_CAUSE) };
   }
-  const resolution = newResolution(ctx, before);
+  const resolution = newResolution(ctx, before, askedBefore(before, command));
   emit(resolution, paid);
   run(resolution, [{ kind: 'command', command }], newBudget(), { resumesStored: true });
+  if (standing === 'withoutDefeat') assertNoDefeat(before, resolution.events);
+  resolution.cause = { kind: 'rule', step: 'enemiesAttack' };
+  // These questions stand in player order among the step's others, not ahead of them.
+  resolution.waiting = [];
+  emit(resolution, attackListEvents(ctx, resolution.state));
   return { events: resolution.events, causes: resolution.causes };
 }
 
@@ -141,15 +155,50 @@ interface Resolution {
    * moves their keys.
    */
   keysLeavingPlay: KeysLeavingPlay[];
+  /**
+   * The decisions that waited before the chain began (`askedBefore`): what the chain asks goes in
+   * front of them (`DecisionRequested.before`).
+   */
+  waiting: readonly Decision[];
 }
 
-function newResolution(ctx: EngineContext, state: GameState): Resolution {
-  return { ctx, state, events: [], causes: [], cause: PLAYER_CAUSE, keysLeavingPlay: [] };
+function newResolution(
+  ctx: EngineContext,
+  state: GameState,
+  waiting: readonly Decision[] = [],
+): Resolution {
+  return {
+    ctx,
+    state,
+    events: [],
+    causes: [],
+    cause: PLAYER_CAUSE,
+    keysLeavingPlay: [],
+    waiting,
+  };
+}
+
+/**
+ * The decisions that wait while `command` resolves: every pending one but the one it answers.
+ * Questions the command's chain raises belong to what resolves now, so they are asked before these.
+ */
+function askedBefore(state: GameState, command: Command): readonly Decision[] {
+  const answered = command.type === 'ResolveDecision' ? command.decisionId : undefined;
+  return state.pending.filter((decision) => decision.id !== answered);
+}
+
+/** `event` as the chain emits it: a question goes in front of those that waited before the chain. */
+function placed(resolution: Resolution, event: Event): Event {
+  if (event.type !== 'DecisionRequested' || event.before !== undefined) return event;
+  // Not only the first one that waited: the chain may have taken that away (a defeated attacker).
+  const before = resolution.state.pending.find((decision) => resolution.waiting.includes(decision));
+  return before === undefined ? event : { ...event, before: before.id };
 }
 
 /** Appends `events` to the chain and applies them to its state. */
-function emit(resolution: Resolution, events: readonly Event[]): void {
-  for (const event of events) {
+function emit(resolution: Resolution, emitted: readonly Event[]): void {
+  for (const raw of emitted) {
+    const event = placed(resolution, raw);
     const before = resolution.state;
     resolution.state = apply(before, event);
     if (before.keys !== undefined)
@@ -173,29 +222,89 @@ function checkpoint(resolution: Resolution): () => void {
 }
 
 /**
+ * How a command from outside stands while a decision is pending: taken whatever it does, or only
+ * when its chain defeats no investigator (`assertNoDefeat`).
+ */
+type Standing = 'always' | 'withoutDefeat';
+
+/**
  * Rejects a command from outside that its spec does not accept now: after
- * the scenario has ended (`allowedAfterEnd`) or while a decision is pending
- * (`allowedWhilePending`, or a by-hand step not taken as an action while a `byHand` or
- * `reverseSide` decision waits for those). Only
+ * the scenario has ended (`allowedAfterEnd`) or while a decision is pending. Then it takes an
+ * `allowedWhilePending` command, a by-hand step not taken as an action while a `byHand` or
+ * `reverseSide` decision waits for those (`isByHandStep`), a payment (`paysWhilePending`) and a
+ * step on the board that costs no action while the question stands at a player window
+ * (`isWindowStep`); the last two only without a defeat. Only
  * checked for commands from outside; the rest of a chain still resolves.
  */
 function assertAccepted<C extends Command>(
+  ctx: EngineContext,
   state: GameState,
   command: C,
   spec: CommandSpec<C>,
-): void {
+): Standing {
   if (state.meta.ended && !spec.allowedAfterEnd)
     throw new CommandRejected({ code: 'scenarioEnded', command: command.type });
   const [pending] = state.pending;
-  // A step taken as an action (a move, a key handed over) is an investigator's turn, not a change
-  // made by hand, so it waits like any other.
-  const takenAsAction = 'asAction' in command && command.asAction !== undefined;
-  const byHandStep =
-    (pending?.kind === 'byHand' || pending?.kind === 'reverseSide') &&
-    spec.byHand === true &&
-    !takenAsAction;
-  if (pending !== undefined && !spec.allowedWhilePending && !byHandStep)
-    throw new CommandRejected({ code: 'decisionPending', decisionId: pending.id });
+  if (pending === undefined || spec.allowedWhilePending || isByHandStep(pending, command, spec))
+    return 'always';
+  if (spec.paysWhilePending || isWindowStep(ctx, state, pending, command, spec))
+    return 'withoutDefeat';
+  throw new CommandRejected({ code: 'decisionPending', decisionId: pending.id });
+}
+
+/**
+ * Whether `command` is a step by hand that the `pending` decision waits for: one its spec marks
+ * `byHand`, not taken as an action, while a `byHand` or `reverseSide` decision is open.
+ */
+function isByHandStep<C extends Command>(
+  pending: Decision,
+  command: C,
+  spec: CommandSpec<C>,
+): boolean {
+  return waitsForStepsByHand(pending.kind) && spec.byHand === true && !takenAsAction(command);
+}
+
+/**
+ * A step taken as an action (a move, a key handed over) is an investigator's turn, not a change
+ * made by hand or in a player window, so it waits like any other. One a card makes free waits too:
+ * it is still that turn's action, which a "first action" cost counts.
+ */
+function takenAsAction(command: Command): boolean {
+  return 'asAction' in command && command.asAction !== undefined;
+}
+
+/**
+ * Whether `command` is what a fast card, a free ability or a reaction does to the board while
+ * the `pending` question stands at a player window (`opensPlayerWindow`): a step by hand
+ * (`CommandSpec.byHand`) or one its spec opens the window for (`inPlayerWindow`), which costs no
+ * action. Actions are taken between the windows of one's own turn, never inside a skill test or
+ * the enemy phase.
+ */
+function isWindowStep<C extends Command>(
+  ctx: EngineContext,
+  state: GameState,
+  pending: Decision,
+  command: C,
+  spec: CommandSpec<C>,
+): boolean {
+  if (!opensPlayerWindow(pending) || !(spec.byHand || spec.inPlayerWindow)) return false;
+  return !takenAsAction(command) && actionPayment(ctx, state, command) === undefined;
+}
+
+/**
+ * Rejects a command taken over a pending decision only as long as it defeats nobody (`Standing`)
+ * whose chain defeated an investigator: the open question, or the steps stored behind it, would
+ * be left to someone out of the game. The players answer first.
+ */
+function assertNoDefeat(before: GameState, events: readonly Event[]): void {
+  const [pending] = before.pending;
+  const defeated = events.find((event) => event.type === 'InvestigatorDefeated');
+  if (pending !== undefined && defeated)
+    throw new CommandRejected({
+      code: 'defeatWhileDecisionPending',
+      investigatorId: defeated.investigatorId,
+      decisionId: pending.id,
+    });
 }
 
 /** How many follow-up commands the current chain may still run; shared by the whole chain. */
@@ -228,7 +337,7 @@ function resetBudget(budget: TriggerBudget): void {
  * (`suspend`). Decisions that were already pending when the run began do
  * not stop it: answering one of several attacks of opportunity resolves that
  * attack now. With `resumesStored`, an empty queue goes on with the stored
- * steps once nothing is pending at all (`resumeStored`).
+ * steps once no decision they wait for is pending (`resumeStored`).
  */
 function run(
   resolution: Resolution,
@@ -241,7 +350,12 @@ function run(
   const pendingBefore = new Set(resolution.state.pending);
   for (;;) {
     if (resolution.state.pending.some((decision) => !pendingBefore.has(decision))) {
-      suspend(resolution, queue);
+      const over = resolution.state.pending.filter((decision) => pendingBefore.has(decision));
+      suspend(
+        resolution,
+        queue,
+        over.map(({ id }) => id),
+      );
       return;
     }
     const step = queue.shift();
@@ -256,14 +370,19 @@ function run(
  * on the last card, its answer is what ends the scenario. One already `shown` keeps `asked` as it
  * was, since the reverse side's page it waits for asks nothing about the outcome.
  */
-function suspend(resolution: Resolution, queue: readonly Step[]): void {
+function suspend(
+  resolution: Resolution,
+  queue: readonly Step[],
+  over: readonly DecisionId[],
+): void {
   const steps = queue.flatMap((step): QueuedStep[] => {
     if (step.kind === 'phaseStep') return [];
     return step.kind === 'finishAdvance' && step.shown === undefined
       ? [{ ...step, asked: true }]
       : [step];
   });
-  if (steps.length > 0) emit(resolution, [{ type: 'StepsQueued', steps }]);
+  if (steps.length > 0)
+    emit(resolution, [{ type: 'StepsQueued', steps, ...(over.length > 0 ? { over } : {}) }]);
 }
 
 /**
@@ -272,11 +391,20 @@ function suspend(resolution: Resolution, queue: readonly Step[]): void {
  */
 function resumeStored(resolution: Resolution, queue: Step[]): boolean {
   const [step] = resolution.state.meta.queue ?? [];
-  if (step === undefined || resolution.state.pending.length > 0) return false;
+  if (step === undefined || waitsForAnswer(resolution.state, step)) return false;
   // A held action takes itself off, so that dropping it can roll back to before.
   if (step.kind !== 'action') emit(resolution, [{ type: 'StepResumed' }]);
   queue.push(step);
   return true;
+}
+
+/**
+ * Whether the stored `step` still waits: for any pending decision, but not for those that were
+ * already asked when it was stored (`QueuedStep.over`), such as the enemy phase's other attacks.
+ */
+function waitsForAnswer(state: GameState, step: QueuedStep): boolean {
+  const { over = [] } = step;
+  return state.pending.some((decision) => !over.includes(decision.id));
 }
 
 /**

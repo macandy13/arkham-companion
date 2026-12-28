@@ -327,9 +327,18 @@ export type PhaseStep =
   /**
    * `attacks` is absent until the step is reached; then it lists the due
    * attacks, so the list reflects hunters that just moved and engaged. The
-   * step stays current until the players resolved each of them.
+   * step stays current until the players resolved each of them. `resolved` lists the attacks made
+   * or cancelled so far, which are not asked again, and `passed` the investigators whose place in
+   * player order the attacks have reached: those attacked and everyone before them (a massive
+   * enemy's attacks aside), kept by name as a defeat or a new lead changes the order
+   * (`attacksToResolve`).
    */
-  | { id: 'enemiesAttack'; attacks?: DueAttack[] }
+  | {
+      id: 'enemiesAttack';
+      attacks?: DueAttack[];
+      resolved?: DueAttack[];
+      passed?: InvestigatorId[];
+    }
   | { id: 'resetActions' }
   | { id: 'readyExhausted' }
   | { id: 'drawAndGain' }
@@ -454,6 +463,27 @@ export type DecisionKind =
   | 'reverseSide';
 
 /**
+ * Whether a decision of `kind` waits for the players' steps by hand on the board (a drawn card the
+ * game runs no rules of, an advancing agenda's or act's back), so the engine takes them
+ * (`CommandSpec.byHand`) while it is open; the board view tells the UI (`DecisionView.takesStepsByHand`).
+ */
+export function waitsForStepsByHand(kind: DecisionKind): boolean {
+  return kind === 'byHand' || kind === 'reverseSide';
+}
+
+/**
+ * Whether the players may change the board while `decision` is open, as it stands at a player
+ * window or reaction point of the rules: a skill test until its result is entered (the windows
+ * after ST.1 and ST.2 of the Skill Test Timing) or a question that says so (`Decision.playerWindow`,
+ * the enemy phase's attacks, framework step 3.3). Fast cards, free abilities and reactions are
+ * played there, and they can do anything to the board. Every other question is asked in the middle
+ * of a resolution, where the rules open no window, so the board waits for its answer.
+ */
+export function opensPlayerWindow(decision: Pick<Decision, 'kind' | 'playerWindow'>): boolean {
+  return decision.kind === 'skillTestResult' || decision.playerWindow === true;
+}
+
+/**
  * Who answers a decision: the lead investigator (ties, "of your choice" rules
  * the lead settles), one named investigator (a choice only they make) or the
  * group. A hint for the UI only; the engine accepts an answer from anyone,
@@ -576,8 +606,9 @@ export interface SkillTestSuggestion {
  * Created by a `DecisionRequested` event (from a rule module or a
  * `RequestDecision` command, e.g. a card ability's `leadDecides`) and kept in
  * `GameState.pending` until it is resolved or the card it is about advances
- * or leaves play. While any decision is pending `handle` rejects every
- * command except `ManualAdjust` and `ResolveDecision`.
+ * or leaves play. While one is pending `handle` takes only what the first one
+ * leaves open (`opensPlayerWindow`, `waitsForStepsByHand`) and what its
+ * `CommandSpec` always allows.
  */
 export interface Decision {
   /** Unique among pending decisions; derived from kind and subject so a repeated check does not ask twice. */
@@ -590,6 +621,12 @@ export interface Decision {
   decider: Decider;
   /** Only for `skillTestResult`: what the players are testing. */
   skillTest?: SkillTest;
+  /**
+   * Set when the question stands at a player window of the rules that is no skill test (an enemy
+   * phase attack, asked in the windows before each investigator's attacks): the players may change
+   * the board while it is open (`opensPlayerWindow`).
+   */
+  playerWindow?: true;
   /**
    * Only for `skillTestResult` decided by one investigator: the modified
    * values before the players enter their modifier or reveal a token,
@@ -769,6 +806,12 @@ export interface GameMeta {
    */
   readsReverseSides?: true;
   /**
+   * A drawn enemy waits on its page in `resolving` before it spawns (`drawnEnemyDecision`), as a
+   * drawn treachery waits on its question, so its drawer sees it first and may hand it over; set by
+   * `ScenarioStarted` from `SetupOptions.asksDrawnEnemies`. Without it the enemy spawns at once.
+   */
+  asksDrawnEnemies?: true;
+  /**
    * Set by `ScenarioEnded`, with or without a resolution. Kept apart from
    * `resolution` because a scenario in which every investigator was
    * eliminated ends with no resolution, and `handle` must still refuse play
@@ -856,8 +899,9 @@ export interface GameMeta {
   leadInvestigator?: InvestigatorId;
   /**
    * The rest of a resolution that waits for pending decisions, next first
-   * (`StepsQueued`). Once nothing is pending, the next command resolves these
-   * steps after its own (`StepResumed`), until one asks something again.
+   * (`StepsQueued`). Once no decision the first one waits for is pending
+   * (`QueuedStep.over`), the next command resolves these steps after its own
+   * (`StepResumed`), until one asks something again.
    * Absent when nothing waits.
    */
   queue?: readonly QueuedStep[];
@@ -873,6 +917,12 @@ export interface GameMeta {
  * command's own steps.
  */
 export type QueuedStep = QueuedStepKind & {
+  /**
+   * The decisions that were already pending when the step was stored (`StepsQueued.over`): it
+   * does not wait for those, only for the ones raised since. Absent, it waits until nothing is
+   * pending.
+   */
+  over?: readonly DecisionId[];
   /**
    * Why the step's events happen (`ChangeCause`): set when a step queues it, so a step stored
    * for an answer keeps the cause it was queued with. Absent for the player command's own steps.

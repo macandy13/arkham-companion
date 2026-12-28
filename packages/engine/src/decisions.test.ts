@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  adjustStat,
   atLocation,
   blankAct,
   blankEnemy,
@@ -32,7 +33,14 @@ import {
   takeHorror,
 } from './index';
 import { cardOptionLabels, sameDecider } from './decisions';
-import { answer, rejectionFrom, stateAfter, tokensOf, withPendingDecisions } from '../test/utils';
+import {
+  answer,
+  investigatorOf,
+  rejectionFrom,
+  stateAfter,
+  tokensOf,
+  withPendingDecisions,
+} from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -167,6 +175,69 @@ describe('pending decisions', () => {
 
     expect(after.cards[hall]?.tokens.clue).toBe(1);
     expect(after.pending).toHaveLength(1);
+  });
+
+  it.each<{ name: string; command: Command; token: 'resource' | 'horror'; expected: number }>([
+    {
+      name: 'a resource spent on a card such as Hyperawareness',
+      command: adjustStat('resource', -1, alice),
+      token: 'resource',
+      expected: 2,
+    },
+    {
+      name: 'horror taken as a cost',
+      command: adjustStat('horror', 1, alice),
+      token: 'horror',
+      expected: 1,
+    },
+  ])(
+    'allows $name, as players pay costs while the game asks them something',
+    ({ command, token, expected }) => {
+      const { context: paying, state: aliceWithThreeResources } = hallAndCellars
+        .withInvestigator(alice, { locationId: hall, sanity: 5, tokens: { resource: 3 } })
+        .start();
+      const testPending = stateAfter(paying, aliceWithThreeResources, {
+        type: 'RequestDecision',
+        decision: pickReward,
+      });
+
+      const after = stateAfter(paying, testPending, command);
+
+      expect(tokensOf(after, alice)[token]).toBe(expected);
+      expect(after.pending.map((decision) => decision.id)).toEqual(['pick_reward']);
+    },
+  );
+
+  it('rejects horror that would defeat the investigator while a decision is pending', () => {
+    const { context: paying, state: aliceOneHorrorFromInsanity } = hallAndCellars
+      .withInvestigator(alice, { locationId: hall, sanity: 5, tokens: { horror: 4 } })
+      .start();
+    const testPending = stateAfter(paying, aliceOneHorrorFromInsanity, {
+      type: 'RequestDecision',
+      decision: pickReward,
+    });
+
+    const rejection = rejectionFrom(paying, testPending, adjustStat('horror', 1, alice));
+
+    expect(rejection).toEqual({
+      code: 'defeatWhileDecisionPending',
+      investigatorId: alice,
+      decisionId: 'pick_reward',
+    });
+  });
+
+  it('takes horror that defeats the investigator while a drawn card waits for the players by hand', () => {
+    const { context: paying, state: aliceOneHorrorFromInsanity } = hallAndCellars
+      .withInvestigator(alice, { locationId: hall, sanity: 5, tokens: { horror: 4 } })
+      .start();
+    const drawnCardByHand = stateAfter(paying, aliceOneHorrorFromInsanity, {
+      type: 'RequestDecision',
+      decision: { ...pickReward, id: decisionId('do_it_by_hand'), kind: 'byHand' },
+    });
+
+    const after = stateAfter(paying, drawnCardByHand, adjustStat('horror', 1, alice));
+
+    expect(investigatorOf(after, alice).status).toBe('defeated');
   });
 
   // The hall connects to both cellars on the builder's main map (`hallAndCellars`, top of file).
@@ -641,13 +712,17 @@ describe('decisions raised by card abilities', () => {
 
 describe('pending decision invariants', () => {
   const { context, state: aliceInHall } = hallWithAlice.start();
+  /** What the rules do between the windows: refused while anything is asked. */
   const blocked: Command[] = [
-    placeDoomOn(hall, 1),
     { type: 'MoveHunters' },
     { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
-    gainResource,
-    { type: 'RevealLocation', locationId: hall },
     { type: 'Advance', deck: 'agenda' },
+  ];
+  /** What a card does to the board: refused unless the question stands at a player window. */
+  const boardSteps: Command[] = [
+    placeDoomOn(hall, 1),
+    gainClues(1, alice),
+    { type: 'RevealLocation', locationId: hall },
   ];
   const decisions: { name: string; decision: Decision }[] = [
     {
@@ -710,6 +785,38 @@ describe('pending decision invariants', () => {
 
     expect(rejections).toEqual(blocked.map(() => 'decisionPending'));
     expect(asked.pending).toEqual([decision]);
+  });
+
+  /** Every decision above but the skill test, which stands at a player window. */
+  const insideAResolution = decisions.filter(({ decision }) => decision.kind !== 'skillTestResult');
+
+  it.each([...insideAResolution])('refuses a board step while $name is asked', ({ decision }) => {
+    const asked = stateAfter(context, aliceInHall, { type: 'RequestDecision', decision });
+
+    const rejections = boardSteps.map((command) => rejectionFrom(context, asked, command).code);
+
+    expect(rejections).toEqual(boardSteps.map(() => 'decisionPending'));
+  });
+
+  it('takes a step on the board in the player windows of a skill test, which stays asked', () => {
+    const willpowerTest = skillTestDecision(
+      {
+        id: decisionId('test_willpower'),
+        prompt: 'decision.skillTest',
+        decider: { kind: 'lead' },
+        test: { skill: 'willpower', difficulty: 2 },
+      },
+      { onPass: [gainResource], onFail: [takeHorror(1, alice)] },
+    );
+    const asked = stateAfter(context, aliceInHall, {
+      type: 'RequestDecision',
+      decision: willpowerTest,
+    });
+
+    const after = stateAfter(context, asked, placeDoomOn(hall, 1));
+
+    expect(after.cards[hall]!.tokens.doom).toBe(1);
+    expect(after.pending).toEqual([willpowerTest]);
   });
 
   it.each(decisions)('clears $name whichever option resolves it', ({ decision }) => {

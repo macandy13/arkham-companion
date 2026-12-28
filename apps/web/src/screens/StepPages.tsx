@@ -296,7 +296,7 @@ function PageBody({
 }
 
 /** The round and phase the step ended in, as the pages' kicker: "Round 2, Mythos". */
-function phaseOf(board: BoardView, t: TFunction): string {
+export function phaseOf(board: BoardView, t: TFunction): string {
   return board.phase === 'setup'
     ? t('games.phases.setup')
     : t('games.roundPhase', { round: board.round, phase: t(`games.phases.${board.phase}`) });
