@@ -11,11 +11,14 @@ import {
   instanceId,
   investigatorId,
   newGame,
+  putIntoThreatArea,
   replay,
   thatCard,
+  whenRevealed,
   you,
   type InstanceId,
 } from './index';
+import { resolveRevelation } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -66,6 +69,30 @@ describe('the cards each investigator drew from the encounter deck this round', 
     expect(drawn.meta.encounterDraws).toEqual([
       { investigatorId: alice, cardId: firstTreachery },
       { investigatorId: alice, cardId: secondTreachery },
+    ]);
+  });
+
+  it('surges the first treachery alice draws though its revelation, asked first, already put it into her threat area', () => {
+    const binding = instanceId('binding_treachery');
+    const { context, state } = newGame()
+      .withAct(instanceId('act'), surgingAct)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(
+        binding,
+        blankTreachery('binding_treachery', { abilities: [whenRevealed(putIntoThreatArea())] }),
+        encounterDeck,
+      )
+      .withCard(secondTreachery, blankTreachery('second_treachery'), encounterDeck)
+      .start();
+    const asked = execute(context, state, aliceDraws).state;
+
+    const resolved = execute(context, asked, resolveRevelation('binding_treachery')).state;
+
+    expect(resolved.cards[binding]?.zone).toEqual({ kind: 'threatArea', investigatorId: alice });
+    expect(resolved.meta.encounterDraws?.map(({ cardId }) => cardId)).toEqual([
+      binding,
+      secondTreachery,
     ]);
   });
 
