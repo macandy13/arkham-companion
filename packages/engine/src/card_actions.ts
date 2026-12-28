@@ -108,7 +108,8 @@ function actionWindow(cardId: InstanceId, investigatorId: InvestigatorId): Opene
  * clues, as a group:" (`groupClues`) together, at any location unless the cost names one,
  * choosing who pays how many.
  * "Choose and discard 4 cards from your hand:" (`handCards`) is the taker's too, but the game
- * holds no player cards, so the players discard by hand (`DiscardFromHand`, deferred).
+ * holds no player cards, so the players discard by hand (`DiscardFromHand`, deferred), as they
+ * do "Discard the top 3 cards of your deck:" (`deckCards`, `DiscardFromDeck`).
  */
 export type ActionCost =
   /**
@@ -121,7 +122,7 @@ export type ActionCost =
    * in the Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
    */
   | { readonly spend: 'groupClues'; readonly amount: ScaledValue; readonly at?: CardCode }
-  | { readonly spend: 'handCards'; readonly amount: number };
+  | { readonly spend: 'handCards' | 'deckCards'; readonly amount: number };
 
 /** A cost the investigators pay together in clues ("2 [per_investigator] clues, as a group"). */
 export type GroupClueCost = Extract<ActionCost, { spend: 'groupClues' }>;
@@ -172,7 +173,9 @@ function canPay(
     case 'groupClues':
       return cluesHeldForObjective(ctx, state, cost.at) >= groupClueAmount(state, cost.amount);
     case 'handCards':
-      // The game doesn't know the hand; the players don't take an action they can't pay for.
+    case 'deckCards':
+      // The game doesn't know the hand or the deck; the players don't take an action they can't
+      // pay for.
       return true;
     default:
       return assertNever(cost);
@@ -218,7 +221,7 @@ function groupClueAmount(state: GameState, amount: ScaledValue): number {
 
 /**
  * The events that pay `cost` for `investigator`'s action: their own resources or clues, a group
- * payment by `spend` (default: `defaultCluePayments`), or a discard from their hand left to the
+ * payment by `spend` (default: `defaultCluePayments`), or a discard from their hand or deck left to the
  * players, naming `cardId`, the card whose action it is. `spend` is for group costs only.
  */
 function costPayment(
@@ -253,11 +256,12 @@ function costPayment(
         investigator.id,
       );
     case 'handCards':
+    case 'deckCards':
       return [
         {
           type: 'CommandDeferred',
           command: {
-            type: 'DiscardFromHand',
+            type: cost.spend === 'handCards' ? 'DiscardFromHand' : 'DiscardFromDeck',
             investigatorId: investigator.id,
             amount: cost.amount,
             source: { cardId, window: 'action' },

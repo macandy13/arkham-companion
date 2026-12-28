@@ -566,6 +566,7 @@ export type AbilityCommand =
           | 'DrawCards'
           | 'SearchDeck'
           | 'DiscardFromHand'
+          | 'DiscardFromDeck'
           | 'DiscardAsset'
           | 'HealAsset'
           | 'DamageAsset'
