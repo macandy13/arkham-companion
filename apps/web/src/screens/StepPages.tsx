@@ -9,7 +9,13 @@ import {
 } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type { BoardView, EncounterCardView, InvestigatorId, Reliance } from '@arkham/engine';
+import type {
+  BoardView,
+  EncounterCardView,
+  ExploredLocationView,
+  InvestigatorId,
+  Reliance,
+} from '@arkham/engine';
 import type { GameLogSource } from '../state/appStore';
 import type { SkippedEffect } from '../state/gameSession';
 import { automaticChanges, type AutomaticChanges } from '../log/gameLog';
@@ -28,10 +34,11 @@ import './step_pages.css';
  * One page of the step's dialog: what the game did by itself, what the players do at the table
  * with their own cards, a page per location it put into play or revealed, then a page per
  * encounter card it drew, last since putting one into play plays a step of its own (see
- * `StepPages`).
+ * `StepPages`); and, once those are read, a location an Explore found, until it is put into play.
  */
 type StepPage =
   | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
+  | { readonly kind: 'found'; readonly found: ExploredLocationView }
   | { readonly kind: 'location'; readonly location: NewLocation }
   | { readonly kind: 'drawn'; readonly drawn: DrawnCard }
   | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] }
@@ -47,6 +54,7 @@ type StepPage =
  */
 const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
   changes: 'page',
+  found: 'card',
   location: 'card',
   drawn: 'card',
   tasks: 'page',
@@ -210,7 +218,7 @@ export function StepPages({
     .filter(({ id }) => inPlay.has(id))
     .map((location) => ({ kind: 'location', location }) as const);
   const readsBefore = before !== undefined || locationsBefore.length > 0;
-  const pages: StepPage[] = readsBefore
+  const toldPages: StepPage[] = readsBefore
     ? [
         ...(before ? [{ kind: 'changes', changes: before } as const] : []),
         ...locationsBefore
@@ -237,6 +245,11 @@ export function StepPages({
           ...locationPages,
           ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
         ];
+  // A location an Explore found waits set aside, out of sight, until the players place it, so its
+  // page stays until then, one at a time, once the step's own pages are read (MO.4b).
+  const [found] = board.encounter.explored;
+  const pages: StepPage[] =
+    toldPages.length > 0 || held || found === undefined ? toldPages : [{ kind: 'found', found }];
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
     told,
     page: 0,
@@ -313,7 +326,7 @@ export function StepPages({
         next();
       }}
     >
-      {page.kind !== 'drawn' && page.kind !== 'location' && (
+      {page.kind !== 'drawn' && page.kind !== 'location' && page.kind !== 'found' && (
         <PageBody page={page} board={board} {...(asksUpkeep && { resources })} />
       )}
       {warning && (
@@ -359,6 +372,49 @@ export function StepPages({
       >
         <DrawnCardPage board={board} drawn={page.drawn} onPutIntoPlay={onPutIntoPlay} />
         {form}
+      </CardDialog>
+    );
+  }
+
+  if (page.kind === 'found') {
+    const { card, explorer } = page.found;
+    return (
+      <CardDialog
+        key={`found-${card.id}`}
+        name="step"
+        card={board.cardFace(card.id)}
+        justDrawn
+        kicker={t('encounter.foundLabel')}
+        title={card.name}
+        onCancel={(event) => event.preventDefault()}
+      >
+        <TaskRows
+          label={t('tableTasks.title')}
+          tasks={[
+            {
+              kind: 'effect',
+              text: t('encounter.foundPrompt', {
+                card: card.name,
+                name: board.investigator(explorer).name,
+              }),
+            },
+          ]}
+        />
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onPutIntoPlay(card);
+          }}
+        >
+          <footer>
+            {canUndo && (
+              <button type="button" disabled={busy} onClick={onUndo}>
+                {t('header.undo')}
+              </button>
+            )}
+            <button type="submit">{t('encounter.move.putIntoPlay')}</button>
+          </footer>
+        </form>
       </CardDialog>
     );
   }
@@ -428,7 +484,7 @@ function PageBody({
   board,
   resources,
 }: {
-  page: Exclude<StepPage, { kind: 'drawn' | 'location' }>;
+  page: Exclude<StepPage, { kind: 'drawn' | 'location' | 'found' }>;
   board: BoardView;
   /** The upkeep's resources the page gives as it closes (`TableTaskGroups`' `resources`). */
   resources?: ComponentProps<typeof TableTaskGroups>['resources'];

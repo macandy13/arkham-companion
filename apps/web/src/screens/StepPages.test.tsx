@@ -15,7 +15,11 @@ import {
   mapId,
   newGame,
   PlayTable,
+  explorationDeck,
+  explore,
   revealLocation,
+  scenarioDeck,
+  type EncounterCardView,
   type Reliance,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
@@ -55,6 +59,7 @@ const pagesFor = (
     before = undefined as AutomaticChanges | undefined,
     locationsBefore = [] as readonly NewLocation[],
     onReadBefore = undefined as (() => void) | undefined,
+    onPutIntoPlay = (() => {}) as (card: EncounterCardView) => void,
   } = {},
 ) => (
   <PlayingOn table={table}>
@@ -71,7 +76,7 @@ const pagesFor = (
       skipped={skipped}
       locations={locations}
       onDismissLocations={onDismissLocations}
-      onPutIntoPlay={() => {}}
+      onPutIntoPlay={onPutIntoPlay}
       onDismissDrawn={onDismissDrawn}
       onDismissTasks={onDismissTasks}
       onUndo={onUndo}
@@ -853,6 +858,52 @@ describe('StepPages', () => {
       expect(
         screen.getByRole('dialog', { name: 'Attic' }).querySelector('hgroup > p')?.textContent,
       ).toBe('Round 1, Investigation · put into play');
+    });
+  });
+  describe('with a location an Explore found', () => {
+    const camp = instanceId('expedition_camp');
+    const alder = investigatorId('alder');
+
+    /** Alder at the Expedition Camp, River Canyon (circle, which the camp connects to) on top of the exploration deck. */
+    const alderExplored = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(
+            camp,
+            blankLocation('Expedition Camp', { symbol: 'square', connectsTo: ['circle'] }),
+            { revealed: true },
+          )
+          .withInvestigator(alder, { locationId: camp, name: 'Alder' })
+          .withScenarioDecks([explorationDeck])
+          .withCard(
+            instanceId('river_canyon'),
+            blankLocation('River Canyon', { symbol: 'circle' }),
+            scenarioDeck(explorationDeck),
+          ),
+      );
+      table.play(explore(alder, explorationDeck));
+      return table;
+    };
+
+    it("shows River Canyon's page with the job, and Put into play hands it to the map", () => {
+      const handed: string[] = [];
+      render(pagesFor(alderExplored(), { onPutIntoPlay: (card) => handed.push(card.name) }));
+      const page = screen.getByRole('dialog', { name: 'River Canyon' });
+
+      fireEvent.click(within(page).getByRole('button', { name: 'Put into play' }));
+
+      expect([
+        page.textContent?.includes(
+          'Alder found River Canyon: put it into play on the map, then Alder moves there',
+        ),
+        handed,
+      ]).toEqual([true, ['River Canyon']]);
+    });
+
+    it('waits while a question is open', () => {
+      render(pagesFor(alderExplored(), { held: true }));
+
+      expect(screen.queryByRole('dialog', { name: 'River Canyon' })).toBeNull();
     });
   });
 });

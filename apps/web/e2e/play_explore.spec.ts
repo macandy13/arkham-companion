@@ -57,8 +57,8 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       .click();
   });
 
-  await test.step('He finds the Path of Thorns: put it into play from its notice', async () => {
-    const found = page.getByRole('status', { name: 'Location found' });
+  await test.step('He finds the Path of Thorns: put it into play from its page', async () => {
+    const found = page.getByRole('dialog', { name: 'Path of Thorns' });
     await expect(found).toHaveText(
       /Fake Seeker found Path of Thorns: put it into play on the map, then Fake Seeker moves there/,
     );
@@ -75,7 +75,7 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
     await expect(page.getByRole('img', { name: 'Expedition Camp – Path of Thorns' })).toHaveCount(
       1,
     );
-    await expect(page.getByRole('status', { name: 'Location found' })).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Path of Thorns' })).toHaveCount(0);
   });
 });
 
