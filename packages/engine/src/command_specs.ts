@@ -16,7 +16,11 @@ import type {
 import { cardsInZone } from './lookup';
 import { replay } from './reducer';
 import { drawnZone } from './zone';
-import { handleDealEnemyAttack, handleEnemyAttacks } from './attacks_of_opportunity';
+import {
+  handleBeginEnemyAttack,
+  handleDealEnemyAttack,
+  handleEnemyAttacks,
+} from './attacks_of_opportunity';
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
@@ -504,6 +508,7 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (_ctx, state, command) => handleRestrictInvestigator(state, command),
   },
   SpendActions: { handle: (_ctx, state, command) => handleSpendActions(state, command) },
+  BeginEnemyAttack: { handle: handleBeginEnemyAttack },
   DealEnemyAttack: {
     handle: handleDealEnemyAttack,
     // An enemy phase attack exhausts its enemy once the abilities the attack triggered have

@@ -248,6 +248,11 @@ export function whenDefeated(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'defeated' }, effects };
 }
 
+/** A forced ability "when [this enemy] attacks you", before the damage, written `whenAttacking(discardTopOfDeck(2))`. */
+export function whenAttacking(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'attacks' }, effects };
+}
+
 /** A forced ability "after [this enemy] attacks you", written `afterAttacking(takeHorror(1))`. */
 export function afterAttacking(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'attacked' }, effects };

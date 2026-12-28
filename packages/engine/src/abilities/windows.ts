@@ -297,6 +297,7 @@ export function windowsOpenedBy(
       return openFor(ctx, state, { window: { on: 'phaseEnds', phase } }, 'inPlay');
     }
     case 'EnemyEngaged':
+    case 'EnemyAttackBegan':
     case 'EnemyAttacked':
     case 'EnemyEvaded': {
       const on = ENEMY_WINDOWS[event.type];
@@ -560,6 +561,7 @@ function hasMarginAbility(
 /** The window each enemy event opens for the enemy. */
 const ENEMY_WINDOWS = {
   EnemyEngaged: 'engaged',
+  EnemyAttackBegan: 'attacks',
   EnemyAttacked: 'attacked',
   EnemyEvaded: 'evaded',
 } as const;

@@ -1,10 +1,10 @@
 import { assertNever } from '@arkham/util';
 import { findInvestigator, requireInvestigator } from './investigators';
 import type { CardStats, EngineContext } from './cards';
-import type { DealEnemyAttack, EnemyAttacks } from './commands';
+import type { BeginEnemyAttack, DealEnemyAttack, EnemyAttacks } from './commands';
 import { requestDecision } from './decisions';
 import { enemyAttackEvents, enemyAttackValues, readyEngagedEnemies } from './enemies';
-import type { DecisionRequested, Event } from './events';
+import type { DecisionRequested, EnemyAttackBegan, Event } from './events';
 import { attackDecision, type KeywordAttackKind } from './forced_attacks';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { handleEnemyPhaseAttack } from './phases';
@@ -83,6 +83,18 @@ export function handleDealEnemyAttack(
     default:
       return assertNever(cmd.kind);
   }
+}
+
+/** `BeginEnemyAttack`: opens the enemy's "when it attacks you" window, unless no attack is left to make. */
+export function handleBeginEnemyAttack(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: BeginEnemyAttack,
+): EnemyAttackBegan[] {
+  const { enemy } = enemyOf(ctx, state, cmd.enemyId);
+  const investigator = requireInvestigator(state, cmd.investigatorId);
+  if (investigator.status !== 'active' || !isEnemyOnTable(enemy)) return [];
+  return [{ type: 'EnemyAttackBegan', enemyId: cmd.enemyId, investigatorId: cmd.investigatorId }];
 }
 
 /** A forced attack (`ForcedAttackKind`): dealt at once, leaving the enemy as it is. */
