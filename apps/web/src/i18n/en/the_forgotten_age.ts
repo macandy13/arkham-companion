@@ -232,6 +232,13 @@ export const theForgottenAgeTexts = {
         crossOffRope: 'Cross off rope: add 1 more to the current depth level.',
         noRope: 'No rope.',
       },
+      strangeLiquid: {
+        prompt:
+          'Check your supplies. If an investigator has a canteen, that investigator decides about the strange liquid:',
+        collect: 'This could be useful: remember that you have “collected a strange liquid”.',
+        leave: 'Nobody has a canteen, or they are not going anywhere near that: no ill effects.',
+        remembered: 'Remember that you have “collected a strange liquid”.',
+      },
       oneLevelDeeper: {
         prompt: 'One level deeper:',
         nexus: 'The nexus is near: the game ends with Resolution 2.',

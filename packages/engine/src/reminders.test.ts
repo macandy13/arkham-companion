@@ -2,18 +2,22 @@ import { describe, expect, it } from 'vitest';
 import {
   addReminder,
   atLocation,
+  blankAgenda,
   blankEnemy,
   blankLocation,
   blankTreachery,
   blankUntilTurnEnds,
   encounterDeck,
+  fixed,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
+  rememberThat,
   reminderId,
   removeReminder,
   threatAreaOf,
+  whenAdvanced,
   type ReminderEnd,
 } from './index';
 import { rejectionFrom, rejectionOf } from '../test/utils';
@@ -39,6 +43,48 @@ describe('AddReminder', () => {
 
     expect(table.state.meta.reminders).toEqual([
       { id: reminderId('reminder_1'), on: { card: hall }, text: 'Smoke-filled', ends: 'scenario' },
+    ]);
+  });
+
+  it('keeps a card effect’s words as the i18n key they are, for the app to translate', () => {
+    const table = PlayTable.start(aliceInHall());
+
+    table.play({
+      type: 'AddReminder',
+      on: 'table',
+      text: 'scenario.test.sawTheSign',
+      textIsKey: true,
+      ends: 'scenario',
+    });
+
+    expect(table.state.meta.reminders).toEqual([
+      {
+        id: reminderId('reminder_1'),
+        on: 'table',
+        text: 'scenario.test.sawTheSign',
+        textIsKey: true,
+        ends: 'scenario',
+      },
+    ]);
+  });
+
+  it('remembers that they saw the sign, on the table until the scenario ends, as the doomed_agenda advances with rememberThat', () => {
+    const doomedAgenda = instanceId('doomed_agenda');
+    const table = PlayTable.start(
+      aliceInHall()
+        .withAgenda(
+          doomedAgenda,
+          blankAgenda('doomed_agenda', fixed(3), {
+            abilities: [whenAdvanced(rememberThat('scenario.test.sawTheSign'))],
+          }),
+        )
+        .withAgenda(instanceId('last_agenda'), blankAgenda('last_agenda', fixed(3))),
+    );
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.state.meta.reminders).toMatchObject([
+      { on: 'table', text: 'scenario.test.sawTheSign', textIsKey: true, ends: 'scenario' },
     ]);
   });
 
@@ -239,6 +285,26 @@ describe('RemoveReminder', () => {
     table.play(removeReminder(smoky!.id));
 
     expect(table.state.meta.reminders).toBeUndefined();
+  });
+
+  it('names a removed card effect’s reminder by its i18n key', () => {
+    const table = PlayTable.start(aliceInHall());
+    table.play({
+      type: 'AddReminder',
+      on: 'table',
+      text: 'scenario.test.sawTheSign',
+      textIsKey: true,
+      ends: 'scenario',
+    });
+
+    table.play(removeReminder(reminderId('reminder_1')));
+
+    expect(table.events.at(-1)).toEqual({
+      type: 'ReminderRemoved',
+      reminderId: reminderId('reminder_1'),
+      text: 'scenario.test.sawTheSign',
+      textIsKey: true,
+    });
   });
 
   it('rejects a reminder that was never added', () => {

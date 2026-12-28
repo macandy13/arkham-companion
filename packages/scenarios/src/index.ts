@@ -461,6 +461,7 @@ export {
   DEPTHS_OF_YOTH_CODES,
   DEPTHS_OF_YOTH_RESOLUTIONS,
   DEPTHS_OF_YOTH_SET,
+  STRANGE_LIQUID_DECISION,
   YOTH,
   depthsOfYothCardDefs,
   depthsOfYothCards,

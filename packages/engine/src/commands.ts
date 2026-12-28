@@ -2097,6 +2097,8 @@ export interface AddReminder {
   on: ReminderHolder;
   cause?: InstanceId;
   text: string;
+  /** `text` is an i18n key, as a card effect adds it (`Reminder.textIsKey`). */
+  textIsKey?: true;
   ends: ReminderEnd;
   /** When it comes back to the players (`Reminder.trigger`); absent to only keep it in view. */
   trigger?: ReminderTrigger;

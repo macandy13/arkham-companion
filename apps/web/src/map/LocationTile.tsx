@@ -58,6 +58,7 @@ import { EnemyToken } from './EnemyToken';
 import { LocationCardText } from './LocationCardText';
 import { type TurnOrder, Pawn } from './Pawn';
 import { TileLevelContext } from './tile_level';
+import { reminderWords } from '../screens/reminder_words';
 
 /**
  * What the players may drag off a tile: a piece standing on it (an investigator's pawn or an
@@ -493,15 +494,14 @@ function LocationPills({
             </span>
           </li>
         )}
-        {reminders.map(({ id, text }) => (
-          <li
-            key={id}
-            data-type="reminder"
-            aria-label={t('reminders.slip', { text: plainCardText(text) })}
-          >
-            {plainCardText(text)}
-          </li>
-        ))}
+        {reminders.map(({ id, ...worded }) => {
+          const words = plainCardText(reminderWords(t, worded));
+          return (
+            <li key={id} data-type="reminder" aria-label={t('reminders.slip', { text: words })}>
+              {words}
+            </li>
+          );
+        })}
       </ul>
     </foreignObject>
   );

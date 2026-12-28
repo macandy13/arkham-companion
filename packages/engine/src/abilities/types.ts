@@ -625,6 +625,7 @@ export type AbilityCommand =
           | 'ReadyCard'
           | 'ExhaustCard'
           | 'MarkCard'
+          | 'AddReminder'
           | 'ResolveHauntedAbilities'
           | 'RetreatEnemy'
           | 'GainSurge'

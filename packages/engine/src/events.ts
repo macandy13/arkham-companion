@@ -601,13 +601,14 @@ export interface ReminderAdded {
 }
 
 /**
- * The reminder `reminderId` leaves `GameMeta.reminders`; `text` only names it in the log.
- * Produced by `RemoveReminder`.
+ * The reminder `reminderId` leaves `GameMeta.reminders`; `text` only names it in the log, an i18n
+ * key with `textIsKey` (`Reminder.textIsKey`). Produced by `RemoveReminder`.
  */
 export interface ReminderRemoved {
   type: 'ReminderRemoved';
   reminderId: ReminderId;
   text?: string;
+  textIsKey?: true;
 }
 
 /** Like `AgendaAdvanced`, for the act deck. Produced by `Advance` of the act. */

@@ -57,6 +57,7 @@ import {
   playingInCampaignMode,
   pursuit,
   plusDifficultyPer,
+  rememberThat,
   resolutionId,
   discardSelf,
   limited,
@@ -227,6 +228,29 @@ const spawningWhereThisLevelBegan = (ability: (at: RelativeCard) => Ability): Ab
 /** An agenda's reverse side whose `effects` spawn where the level began (`spawningWhereThisLevelBegan`). */
 const whenAdvancedSpawning = (effects: (at: RelativeCard) => AbilityEffect[]): Ability[] =>
   spawningWhereThisLevelBegan((at) => whenAdvanced(...effects(at)));
+
+/** Agenda 2's question whether an investigator with a canteen collects the strange liquid. */
+export const STRANGE_LIQUID_DECISION = decisionId('theDepthsOfYoth.strangeLiquid');
+
+/**
+ * Agenda 2b's "Check your supplies. If an investigator has a canteen, that investigator must
+ * decide: This could be useful. Remember that you have 'collected a strange liquid.' / I'm not
+ * going anywhere near that. You suffer no ill effects." The game reads no supplies in play, so
+ * the lead answers for the table, as for the rope: collecting it puts the fact on the table as a
+ * reminder (`rememberThat`), which Return to's resolutions ask about.
+ */
+const theStrangeLiquid = leadDecides(
+  STRANGE_LIQUID_DECISION,
+  'scenario.theDepthsOfYoth.strangeLiquid.prompt',
+  [
+    {
+      id: 'collect',
+      label: 'scenario.theDepthsOfYoth.strangeLiquid.collect',
+      effects: [rememberThat('scenario.theDepthsOfYoth.strangeLiquid.remembered')],
+    },
+    { id: 'leave', label: 'scenario.theDepthsOfYoth.strangeLiquid.leave', effects: [] },
+  ],
+);
 
 /**
  * Agenda 6's "Forced - After any amount of doom is placed on this agenda: Find the enemy that is
@@ -417,7 +441,7 @@ const oneLevelDeeper = whenAdvanced(
  * - Yig taking no damage while another ready Serpent enemy is at its location, and each other
  *   Serpent enemy there gaining alert and retaliate;
  * - agenda 7 ending the game with R1.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 3's scout,
  * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
  * engine can't read: the players set it aside and place it, or pick a location in play), the other locations' forced abilities, costs and supply checks, the Relic's action,
  * and the other treacheries.
@@ -435,7 +459,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     name: 'Horrific Descent',
     stage: 2,
     doom: 3,
-    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at)]),
+    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at), theStrangeLiquid]),
   }),
   build.agenda({
     code: codes.endlessCaverns,

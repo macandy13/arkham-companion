@@ -56,6 +56,7 @@ import {
   CURRENT_DEPTH,
   DEPTHS_OF_YOTH_CODES,
   DEPTHS_OF_YOTH_RESOLUTIONS,
+  STRANGE_LIQUID_DECISION,
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   FORGOTTEN_AGE_SUPPLIES,
@@ -466,6 +467,51 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
 
     expect(state.cards[harbinger]?.zone).toEqual({ kind: 'engaged', investigatorId: roland });
     expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+  });
+});
+
+describe('The Depths of Yoth agenda 2, Horrific Descent, advancing with nothing in pursuit', () => {
+  /** The game at agenda 2, which then advances: its reverse side asks about the strange liquid. */
+  function agenda2Advances(): PlayTable {
+    const log = logWith({ [story.yigsFury]: count(3) });
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play(advanceAgenda);
+    table.play(advanceAgenda);
+    return table;
+  }
+
+  it('asks the lead whether an investigator with a canteen collects the strange liquid', () => {
+    const table = agenda2Advances();
+
+    expect(table.state.pending).toMatchObject([
+      { id: STRANGE_LIQUID_DECISION, decider: { kind: 'lead' } },
+    ]);
+  });
+
+  it('remembers that they collected a strange liquid, as a reminder on the table until the scenario ends, when they collect it', () => {
+    const table = agenda2Advances();
+
+    table.answerDecision(STRANGE_LIQUID_DECISION, 'scenario.theDepthsOfYoth.strangeLiquid.collect');
+
+    expect(table.state.meta.reminders).toMatchObject([
+      {
+        on: 'table',
+        text: 'scenario.theDepthsOfYoth.strangeLiquid.remembered',
+        textIsKey: true,
+        ends: 'scenario',
+      },
+    ]);
+    expect(currentName(table.state, 'agenda')).toBe('Endless Caverns');
+  });
+
+  it('remembers nothing when nobody has a canteen or they leave the liquid alone', () => {
+    const table = agenda2Advances();
+
+    table.answerDecision(STRANGE_LIQUID_DECISION, 'scenario.theDepthsOfYoth.strangeLiquid.leave');
+
+    expect(table.state.meta.reminders).toBeUndefined();
+    expect(currentName(table.state, 'agenda')).toBe('Endless Caverns');
   });
 });
 

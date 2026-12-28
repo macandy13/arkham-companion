@@ -35,6 +35,7 @@ import {
 import { assertNever, runsBy } from '@arkham/util';
 import { plainCardText } from '../catalog/cardText';
 import type { GameLogSource } from '../state/appStore';
+import { reminderWords } from '../screens/reminder_words';
 
 /**
  * One line of the log: what one event did, in words, with the event it tells and who did it (the
@@ -443,7 +444,9 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       return t('log.blanked', { card: names.card(event.cardId) });
     case 'ReminderAdded': {
       const { on, blank } = event.reminder;
-      const text = plainCardText(event.reminder.text ?? '');
+      const text = plainCardText(
+        reminderWords(t, { ...event.reminder, text: event.reminder.text ?? '' }),
+      );
       if (blank && typeof on !== 'string' && 'card' in on)
         return t('log.blanked', { card: names.card(on.card) });
       if (on === 'table') return t('log.reminderOnTable', { text });
@@ -452,7 +455,10 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     }
     case 'ReminderRemoved':
       return t('log.reminderRemoved', {
-        text: event.text === undefined ? t('log.blankReminder') : plainCardText(event.text),
+        text:
+          event.text === undefined
+            ? t('log.blankReminder')
+            : plainCardText(reminderWords(t, { ...event, text: event.text })),
       });
     case 'PickedAtRandom':
       return t('log.pickedAtRandom', {

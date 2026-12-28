@@ -9,6 +9,7 @@ import {
 import { cardText, plainCardText } from '../catalog/cardText';
 import { usePlay } from './PlayContext';
 import { triggerKey } from './reminderTriggers';
+import { reminderWords } from './reminder_words';
 
 /**
  * The reminders on the card `cardId` (`BoardView.remindersOn`, MH.4c) on its page, under a small
@@ -39,9 +40,9 @@ export function ReminderList({ reminders }: { reminders: readonly WordedReminder
   const { actions, busy } = usePlay();
   return (
     <ul>
-      {reminders.map(({ id, text, ends, trigger }) => (
+      {reminders.map(({ id, ends, trigger, ...worded }) => (
         <li key={id}>
-          <p>{cardText(text)}</p>
+          <p>{cardText(reminderWords(t, worded))}</p>
           <p>
             {trigger === undefined
               ? t(`reminders.ends.${ends}`)
@@ -50,7 +51,7 @@ export function ReminderList({ reminders }: { reminders: readonly WordedReminder
           <button
             type="button"
             data-icon="delete"
-            aria-label={t('reminders.remove', { text: plainCardText(text) })}
+            aria-label={t('reminders.remove', { text: plainCardText(reminderWords(t, worded)) })}
             disabled={busy}
             onClick={() => void actions.perform(removeReminder(id))}
           />
