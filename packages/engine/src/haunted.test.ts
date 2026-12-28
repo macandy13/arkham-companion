@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankEnemy,
   blankLocation,
   blankTreachery,
   byName,
   encounterDeck,
+  engagedWith,
   fixed,
   haunted,
   instanceId,
@@ -50,6 +52,23 @@ describe('a haunted location', () => {
       expect(table.board.investigator(alice).resources).toBe(resources);
     },
   );
+});
+
+describe('a failed test in the haunted hall that is no investigation', () => {
+  it('leaves alice her 3 resources after she fails to fight a ghoul there', () => {
+    const ghoul = instanceId('ghoul');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, hauntedHall, { revealed: true })
+        .withInvestigator(alice, { locationId: hall, tokens: { resource: 3 } })
+        .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+    table.fight(alice, ghoul, { result: 'fail' });
+
+    expect(table.board.investigator(alice).resources).toBe(3);
+  });
 });
 
 describe('resolving each haunted ability on your location', () => {

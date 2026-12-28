@@ -300,7 +300,10 @@ function repetitionsOf(
  * attacked, hit or miss. Retaliate comes before elusive, so the enemy retreats after its retaliate
  * attack (`attacked`); its own retreat then finds it exhausted and does nothing, unless the players
  * cancelled the attack. A doomed enemy places 1 doom on the current agenda when it is defeated,
- * which can advance the agenda (Core Set (2026) Bystander).
+ * which can advance the agenda (Core Set (2026) Bystander). An investigator who fails to
+ * investigate a location printing a haunted ability resolves each of its haunted abilities once
+ * the test's results are applied (RR "Haunted"); the location is the test's subject, so a failed
+ * test of another kind there resolves none.
  */
 function keywordAbilities(ctx: EngineContext, state: GameState, card: CardInstance): Ability[] {
   const has = (name: KeywordName) => cardHasKeyword(ctx, state, card, name);
@@ -318,8 +321,6 @@ function keywordAbilities(ctx: EngineContext, state: GameState, card: CardInstan
         ]
       : []),
     ...(has('doomed') ? [whenDefeated(placeDoomOnAgenda(1), checkDoomThreshold())] : []),
-    // The haunted keyword (RR "Haunted"): an investigator who fails to investigate a location
-    // resolves each of its haunted abilities once the test's results are applied.
     ...(printsAbilityOn(cardStats(ctx.cards, card.code), 'haunted')
       ? [afterTestEnds('investigate', 'fail', resolveHauntedAbilities(self()))]
       : []),
