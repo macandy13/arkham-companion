@@ -237,7 +237,7 @@ describe('an investigator who leaves', () => {
     expect(defeated.cards[hall]?.tokens.clue).toBe(2);
     // Ready and left unengaged where bob stands, it engages him at once.
     expect(defeated.cards[secondAliceGhoul]?.zone).toEqual(engagedWith(bob));
-    expect(defeated.meta.steps[0]).toEqual({
+    expect(defeated.meta.steps[0]).toMatchObject({
       id: 'enemiesAttack',
       attacks: [{ enemyId: bobGhoul, investigatorId: bob }],
     });

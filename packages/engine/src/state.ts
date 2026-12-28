@@ -327,9 +327,10 @@ export type PhaseStep =
   /**
    * `attacks` is absent until the step is reached; then it lists the due
    * attacks, so the list reflects hunters that just moved and engaged. The
-   * step stays current until the players resolved each of them.
+   * step stays current until the players resolved each of them. `resolved` lists the attacks made
+   * or cancelled so far, which are not asked again (`attacksToResolve`).
    */
-  | { id: 'enemiesAttack'; attacks?: DueAttack[] }
+  | { id: 'enemiesAttack'; attacks?: DueAttack[]; resolved?: DueAttack[] }
   | { id: 'resetActions' }
   | { id: 'readyExhausted' }
   | { id: 'drawAndGain' }
@@ -597,8 +598,9 @@ export interface SkillTestSuggestion {
  * Created by a `DecisionRequested` event (from a rule module or a
  * `RequestDecision` command, e.g. a card ability's `leadDecides`) and kept in
  * `GameState.pending` until it is resolved or the card it is about advances
- * or leaves play. While any decision is pending `handle` rejects every
- * command except `ManualAdjust` and `ResolveDecision`.
+ * or leaves play. While one is pending `handle` takes only what the first one
+ * leaves open (`opensPlayerWindow`, `waitsForStepsByHand`) and what its
+ * `CommandSpec` always allows.
  */
 export interface Decision {
   /** Unique among pending decisions; derived from kind and subject so a repeated check does not ask twice. */
@@ -889,8 +891,9 @@ export interface GameMeta {
   leadInvestigator?: InvestigatorId;
   /**
    * The rest of a resolution that waits for pending decisions, next first
-   * (`StepsQueued`). Once nothing is pending, the next command resolves these
-   * steps after its own (`StepResumed`), until one asks something again.
+   * (`StepsQueued`). Once no decision the first one waits for is pending
+   * (`QueuedStep.over`), the next command resolves these steps after its own
+   * (`StepResumed`), until one asks something again.
    * Absent when nothing waits.
    */
   queue?: readonly QueuedStep[];

@@ -1092,7 +1092,7 @@ export interface StepsQueued {
 
 /**
  * The first queued step resolves now; its own events follow. Produced by
- * `handle` once no decision is pending any more (`resumeQueue`).
+ * `handle` once no decision it waits for is pending any more (`resumeStored`).
  */
 export interface StepResumed {
   type: 'StepResumed';

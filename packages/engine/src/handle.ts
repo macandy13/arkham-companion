@@ -27,7 +27,7 @@ import {
 import { limitDefeatEvents, newLeadInvestigatorEvents } from './elimination';
 import { engagementsOnceGrantsChange } from './engagement';
 import { healthDefeatEvents } from './enemies';
-import { exhaustAfterAttack, joiningAttacks, nextStepPlan } from './phases';
+import { attackListEvents, exhaustAfterAttack, nextStepPlan } from './phases';
 import { apply } from './reducer';
 import { handleSpendActions } from './turns';
 import { CommandRejected, type Rejection } from './rejection';
@@ -129,7 +129,9 @@ export function handleWithCauses(
   run(resolution, [{ kind: 'command', command }], newBudget(), { resumesStored: true });
   if (standing === 'withoutDefeat') assertNoDefeat(before, resolution.events);
   resolution.cause = { kind: 'rule', step: 'enemiesAttack' };
-  emit(resolution, joiningAttacks(ctx, resolution.state));
+  // These questions stand in player order among the step's others, not ahead of them.
+  resolution.waiting = undefined;
+  emit(resolution, attackListEvents(ctx, resolution.state));
   return { events: resolution.events, causes: resolution.causes };
 }
 
@@ -157,7 +159,7 @@ interface Resolution {
    * The decision that waited before the chain began (`askedBefore`): what the chain asks goes in
    * front of it (`DecisionRequested.before`).
    */
-  readonly waiting?: DecisionId;
+  waiting: DecisionId | undefined;
 }
 
 function newResolution(ctx: EngineContext, state: GameState, waiting?: DecisionId): Resolution {
@@ -168,7 +170,7 @@ function newResolution(ctx: EngineContext, state: GameState, waiting?: DecisionI
     causes: [],
     cause: PLAYER_CAUSE,
     keysLeavingPlay: [],
-    ...(waiting === undefined ? {} : { waiting }),
+    waiting,
   };
 }
 
@@ -333,7 +335,7 @@ function resetBudget(budget: TriggerBudget): void {
  * (`suspend`). Decisions that were already pending when the run began do
  * not stop it: answering one of several attacks of opportunity resolves that
  * attack now. With `resumesStored`, an empty queue goes on with the stored
- * steps once nothing is pending at all (`resumeStored`).
+ * steps once no decision they wait for is pending (`resumeStored`).
  */
 function run(
   resolution: Resolution,

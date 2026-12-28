@@ -1,9 +1,10 @@
+import { unique } from '@arkham/util';
 import { placeDoomOnAgenda } from './abilities';
 import type { EngineContext } from './cards';
-import type { InstanceId } from './ids';
+import type { DecisionId, InstanceId, InvestigatorId } from './ids';
 import type { Command, DealEnemyAttack } from './commands';
 import { enemyAttackEvents, enemyAttackList } from './enemies';
-import { attackDecision, attackPrompt } from './forced_attacks';
+import { attackDecision, attackDecisionId, attackPrompt } from './forced_attacks';
 import { requestDecision } from './decisions';
 import type {
   DecisionRequested,
@@ -58,9 +59,6 @@ export const PHASE_OF_STEP: Readonly<Record<PhaseStepId, Phase>> = {
   drawAndGain: 'upkeep',
   endRound: 'upkeep',
 };
-
-/** What marks a pending decision as one of step 3.3's attacks. */
-const ATTACK_PROMPT = attackPrompt('enemyPhase');
 
 type AttackStep = Extract<PhaseStep, { id: 'enemiesAttack' }>;
 
@@ -136,9 +134,9 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
  * pick, and asking them all at once leaves that order to the players at the
  * table, like the attacks of opportunity of one action. Attacks still due
  * without a decision (a game stored before step 3.3 asked) are asked again.
- * When what the players did in the step's windows took the last listed attack
- * away, the step looks for due attacks once more, as an enemy may have engaged
- * someone meanwhile.
+ * Attacks the players' steps in its windows changed are up to `attackListEvents`, which leaves
+ * an empty list when it takes the last one away, so an enemy that engages before the next "Next"
+ * is still asked.
  */
 function attackStepPlan(
   ctx: EngineContext,
@@ -146,47 +144,94 @@ function attackStepPlan(
   step: AttackStep,
   rest: PhaseStep[],
 ): StepPlan | undefined {
-  const due = dueAttacksOf(ctx, state, step);
-  if (due.length === 0) {
-    const attacks = attacksDue(ctx, state);
-    if (step.attacks !== undefined && attacks.length === 0)
-      return { events: [{ type: 'PhaseStepsChanged', steps: rest }], commands: [] };
-    const listed: AttackStep = { id: 'enemiesAttack', attacks };
-    return {
-      events: [
-        { type: 'PhaseStepsChanged', steps: [listed, ...rest] },
-        ...attackDecisions(ctx, state, attacks),
-      ],
-      commands: [],
-    };
-  }
-  return { events: attackDecisions(ctx, state, due), commands: [] };
+  const attacks = attacksToResolve(ctx, state, step);
+  if (step.attacks !== undefined && attacks.length === 0)
+    return { events: [{ type: 'PhaseStepsChanged', steps: rest }], commands: [] };
+  return {
+    events: [
+      { type: 'PhaseStepsChanged', steps: [{ ...step, attacks }, ...rest] },
+      ...attackDecisions(ctx, state, attacks),
+    ],
+    commands: [],
+  };
 }
 
 /**
- * The attacks that join step 3.3 while its questions wait: a card played in one of its player
- * windows can bring a ready enemy into an engagement (a move to its location), and "each ready,
- * engaged enemy" attacks. Only of investigators whose attacks are not over: the first in player
- * order with a due attack and everyone after them. Nothing while another question is open, whose
- * answer may still change the engagements.
+ * Brings the list and the questions of step 3.3 up to date with the engagements after a command,
+ * as what the players do in the step's windows changes them: "each ready, engaged enemy" attacks,
+ * so one that engages meanwhile joins, asked in player order, and an attack no longer due goes
+ * (its question with it, `applyPhaseSteps`). An enemy that has attacked and loses its last other
+ * attack that way (a massive one whose next target walked off) exhausts now, as its final attack
+ * is over. Nothing while another question is open, whose answer may still change the engagements.
  */
-export function joiningAttacks(ctx: EngineContext, state: GameState): Event[] {
+export function attackListEvents(ctx: EngineContext, state: GameState): Event[] {
   const [step, ...rest] = state.meta.steps;
-  const due = dueAttacksOf(ctx, state, step);
-  const [first] = due;
-  if (first === undefined || state.pending.some(({ prompt }) => prompt !== ATTACK_PROMPT))
-    return [];
-  const order = playerOrder(state).map(({ id }) => id);
-  const toResolve = order.slice(order.indexOf(first.investigatorId));
-  const attacks = attacksDue(ctx, state).filter(({ investigatorId }) =>
-    toResolve.includes(investigatorId),
+  if (step?.id !== 'enemiesAttack' || step.attacks === undefined) return [];
+  if (state.pending.some(({ prompt }) => prompt !== attackPrompt('enemyPhase'))) return [];
+  const { attacks: listed, resolved = [] } = step;
+  const attacks = attacksToResolve(ctx, state, step);
+  const gone = listed.filter((attack) => !includesAttack(attacks, attack));
+  const changed = gone.length > 0 || attacks.length !== listed.length;
+  const finished = unique(gone.map(({ enemyId }) => enemyId)).filter((enemyId) =>
+    resolved.some((attack) => attack.enemyId === enemyId),
   );
-  const asked = attackDecisions(ctx, state, attacks);
-  if (asked.length === 0) return [];
   return [
-    { type: 'PhaseStepsChanged', steps: [{ id: 'enemiesAttack', attacks }, ...rest] },
-    ...asked,
+    ...(changed
+      ? [{ type: 'PhaseStepsChanged' as const, steps: [{ ...step, attacks }, ...rest] }]
+      : []),
+    ...attackDecisions(ctx, state, attacks).map((asked) => ({
+      ...asked,
+      ...askedAhead(state, attacks, asked.decision.id),
+    })),
+    ...finished.flatMap((enemyId) =>
+      attacks.some((attack) => attack.enemyId === enemyId) ? [] : exhausted(state, enemyId),
+    ),
   ];
+}
+
+/** Which open attack question `id` is asked before: the next of `attacks` already asked, if any. */
+function askedAhead(
+  state: GameState,
+  attacks: readonly DueAttack[],
+  id: DecisionId,
+): Pick<DecisionRequested, 'before'> {
+  const ids = attacks.map((attack) =>
+    attackDecisionId('enemyPhase', attack.enemyId, attack.investigatorId),
+  );
+  const before = ids
+    .slice(ids.indexOf(id) + 1)
+    .find((later) => state.pending.some((decision) => decision.id === later));
+  return before === undefined ? {} : { before };
+}
+
+/**
+ * The attacks step 3.3 has to resolve now, in player order: of every ready engaged enemy on an
+ * investigator whose attacks are not over, but none it has resolved already (a massive enemy stays
+ * ready until its last one, and an enemy a card readies again has made its attack). The attacks of
+ * an investigator are over once one of theirs was resolved and none is left on the list, or once an
+ * investigator after them in player order has resolved one.
+ */
+function attacksToResolve(ctx: EngineContext, state: GameState, step: AttackStep): DueAttack[] {
+  const { resolved = [] } = step;
+  const listed = dueAttacksOf(ctx, state, step);
+  const order = playerOrder(state).map(({ id }) => id);
+  // -1 while nothing is resolved, so everyone's attacks are open.
+  const lastResolved = Math.max(
+    -1,
+    ...resolved.map(({ investigatorId }) => order.indexOf(investigatorId)),
+  );
+  const isOpen = (id: InvestigatorId) =>
+    listed.some((attack) => attack.investigatorId === id) || order.indexOf(id) > lastResolved;
+  return attacksDue(ctx, state).filter(
+    (attack) => isOpen(attack.investigatorId) && !includesAttack(resolved, attack),
+  );
+}
+
+function includesAttack(attacks: readonly DueAttack[], attack: DueAttack): boolean {
+  return attacks.some(
+    ({ enemyId, investigatorId }) =>
+      enemyId === attack.enemyId && investigatorId === attack.investigatorId,
+  );
 }
 
 /**
@@ -224,10 +269,14 @@ export function handleEnemyPhaseAttack(
     attack.enemyId === cmd.enemyId && attack.investigatorId === cmd.investigatorId;
   const attack = enemyAttackList(ctx, state).find(isThisAttack);
   const listed = step?.id === 'enemiesAttack' ? (step.attacks ?? []) : [];
-  if (listed.some(isThisAttack) && !dueAttacksOf(ctx, state, step).some(isThisAttack)) {
+  if (
+    step?.id === 'enemiesAttack' &&
+    listed.some(isThisAttack) &&
+    !dueAttacksOf(ctx, state, step).some(isThisAttack)
+  ) {
     const remaining = dueAttacksOf(ctx, state, step);
     const steps: PhaseStep[] =
-      remaining.length > 0 ? [{ id: 'enemiesAttack', attacks: remaining }, ...rest] : rest;
+      remaining.length > 0 ? [{ ...step, attacks: remaining }, ...rest] : rest;
     return [{ type: 'PhaseStepsChanged', steps }];
   }
   if (!dueAttacksOf(ctx, state, step).some(isThisAttack) || !attack)
@@ -251,8 +300,12 @@ export function handleEnemyPhaseAttack(
       );
   const after = replay(dealt, state);
   const remaining = dueAttacksOf(ctx, after, step).filter((due) => !isThisAttack(due));
+  const resolved = [
+    ...(step?.id === 'enemiesAttack' ? (step.resolved ?? []) : []),
+    { enemyId: cmd.enemyId, investigatorId: cmd.investigatorId },
+  ];
   const steps: PhaseStep[] =
-    remaining.length > 0 ? [{ id: 'enemiesAttack', attacks: remaining }, ...rest] : rest;
+    remaining.length > 0 ? [{ id: 'enemiesAttack', attacks: remaining, resolved }, ...rest] : rest;
   return [{ type: 'PhaseStepsChanged', steps }, ...dealt];
 }
 
@@ -268,10 +321,15 @@ export function exhaustAfterAttack(
   state: GameState,
   enemyId: InstanceId,
 ): ExhaustChanged[] {
-  const enemy = state.cards[enemyId];
-  if (!enemy || !isEnemyOnTable(enemy) || enemy.exhausted) return [];
   const [step] = state.meta.steps;
   if (dueAttacksOf(ctx, state, step).some((due) => due.enemyId === enemyId)) return [];
+  return exhausted(state, enemyId);
+}
+
+/** The enemy exhausts, unless it has left the table or is exhausted. */
+function exhausted(state: GameState, enemyId: InstanceId): ExhaustChanged[] {
+  const enemy = state.cards[enemyId];
+  if (!enemy || !isEnemyOnTable(enemy) || enemy.exhausted) return [];
   return [{ type: 'ExhaustChanged', cardId: enemyId, exhausted: true }];
 }
 

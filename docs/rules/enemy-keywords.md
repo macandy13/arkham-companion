@@ -5,10 +5,12 @@ Card rulings: [Children of Blood](cards/children-of-blood.md) (Predator).
 - [Massive](https://arkhamdb.com/rules#Massive): when ready it counts as engaged with every investigator at its location, but it never sits in a threat area and doesn't follow investigators who move away.
   Test: [`packages/engine/src/enemies.test.ts › engagement commands › rejects engaging a massive enemy, which already counts as engaged with everyone at its location`](../../packages/engine/src/enemies.test.ts#L646)
   Test: [`packages/engine/src/enemy_effects.test.ts › a card effect that makes an enemy engage you › leaves a massive ghoul where it is`](../../packages/engine/src/enemy_effects.test.ts#L320)
-  Test: [`packages/engine/src/skill_tests.test.ts › Fight › can attack a massive aloof enemy, which counts as engaged with everyone at its location`](../../packages/engine/src/skill_tests.test.ts#L521)
+  Test: [`packages/engine/src/skill_tests.test.ts › Fight › can attack a massive aloof enemy, which counts as engaged with everyone at its location`](../../packages/engine/src/skill_tests.test.ts#L531)
   - In the enemy phase it attacks each of them in an order the lead investigator picks, and exhausts after the last attack.
     Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › includes a ready massive enemy for every investigator at its location`](../../packages/engine/src/enemies.test.ts#L1278)
-    Test: [`packages/engine/src/phases.test.ts › enemy phase › exhausts a massive enemy only after it attacked everyone at its location`](../../packages/engine/src/phases.test.ts#L532)
+    Test: [`packages/engine/src/phases.test.ts › enemy phase › exhausts a massive enemy only after it attacked everyone at its location`](../../packages/engine/src/phases.test.ts#L536)
+    Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › with a massive giant in the hall, engaged with alice and bob › asks each of its attacks once: after $answered, $left`](../../packages/engine/src/phases.test.ts#L735)
+    Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › with a massive giant in the hall, engaged with alice and bob › exhausts it when bob, its last target, moves away after it attacked alice`](../../packages/engine/src/phases.test.ts#L745)
   - When exhausted it is engaged with nobody.
   - Its attack of opportunity only hits the investigator who provoked it.
     Test: [`packages/engine/src/attacks_of_opportunity.test.ts › attacks of opportunity › includes a ready massive enemy at the investigator location`](../../packages/engine/src/attacks_of_opportunity.test.ts#L275)
@@ -29,7 +31,7 @@ Card rulings: [Children of Blood](cards/children-of-blood.md) (Predator).
   Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals nothing when the players cancel the attack`](../../packages/engine/src/forced_attacks.test.ts#L154)
   - A card can lift this for retaliate: the Harbinger of Valusia (The Doom of Eztli) "can retaliate while exhausted" (`CardStats.retaliatesWhileExhausted`). Alert still needs it ready.
     Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of an exhausted enemy that can retaliate while exhausted`](../../packages/engine/src/forced_attacks.test.ts#L204)
-    Test: [`packages/scenarios/src/the_doom_of_eztli/cards.test.ts › Harbinger of Valusia › retaliates while exhausted when alice fails to attack it`](../../packages/scenarios/src/the_doom_of_eztli/cards.test.ts#L329)
+    Test: [`packages/scenarios/src/the_doom_of_eztli/cards.test.ts › Harbinger of Valusia › retaliates while exhausted when alice fails to attack it`](../../packages/scenarios/src/the_doom_of_eztli/cards.test.ts#L332)
     Test: [`packages/engine/src/forced_attacks.test.ts › alert › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L254)
 - [Elusive](https://arkhamdb.com/rules#Elusive) (also on Core Set (2026) cards, e.g. Bat Horror): after it attacks or is attacked while ready, it disengages, moves to a connecting location (without investigators if possible) and exhausts.
   Test: [`packages/engine/src/elusive.test.ts › an elusive enemy after it attacks or is attacked › retreats after it attacks`](../../packages/engine/src/elusive.test.ts#L198)
