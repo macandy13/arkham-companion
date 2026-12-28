@@ -510,8 +510,9 @@ interface Selector<Among> {
  *   (`GridCell`), for a card that goes by where a location lies on the table: "the leftmost
  *   location" is the one with the fewest (The Essex County Express). One without a cell counts as
  *   farthest right (our reading: no rule covers a location off the table's layout).
- * - `enemyValue`: an enemy's fight or evade with its modifiers (`effectiveValue`), wherever the
- *   enemy is: "the enemy that is in pursuit with the highest evade value" (The Depths of Yoth).
+ * - `enemyValue`: an enemy's fight or evade (`effectiveValue`), wherever the enemy is: "the enemy
+ *   that is in pursuit with the highest evade value" (The Depths of Yoth). Only cards in play
+ *   modify it (RR "Ability"), so an enemy out of play counts its printed value.
  */
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }

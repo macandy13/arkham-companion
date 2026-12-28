@@ -40,7 +40,8 @@ function assertNotCurrentStage(state: GameState, cardId: InstanceId): void {
 /**
  * `MoveCard`: the same move a `ManualAdjust` makes, as a game event. A card it takes out of play (to
  * a deck or pile, the victory display, set aside, out of the game or beneath a card) leaves its
- * tokens and attachments behind first, is readied, and a keyword it granted enemies goes with it
+ * tokens and attachments behind first (except into The Depths of Yoth's pursuit area, which keeps
+ * them), is readied, and a keyword it granted enemies goes with it
  * (`engagementsOnceGrantsChange`); a player card sent to the encounter discard goes out of the game
  * (Rules Reference, "Leaves Play"; "Escape the Dorms" removes Your Friend's Room with its Fire! and sets
  * the Servant of Flame aside healed); a correction moves the card alone. A card whose limit is
@@ -64,17 +65,24 @@ export function handleMoveCard(
   const moved = cardMoved(state, card, to, cmd.index);
   const placed: Event[] = cmd.shuffled ? [moved, shuffledWith(state, to, card.id)] : [moved];
   if (!leavesPlay(state, card, to)) return placed;
-  const attachments = cardsInZone(state, attachedTo(card.id)).flatMap((attachedId) =>
-    discardEncounterCard(ctx, state, attachedId),
-  );
   // Cards enter play ready (RR "Ready"), so an evaded enemy set aside comes back able to engage.
   const readied: Event[] = card.exhausted
     ? [{ type: 'ExhaustChanged', cardId: card.id, exhausted: false }]
     : [];
-  const cleared = clearTokensEvents(
-    card,
-    TOKEN_KINDS.filter((token) => !cmd.keeps?.includes(token)),
-  );
+  // The Depths of Yoth's Pursuit rule: "Although the pursuit area is out of play, whenever an
+  // enemy moves to the pursuit area, it keeps all tokens and attachments."
+  const keepsAll = to.kind === 'pursuit';
+  const attachments = keepsAll
+    ? []
+    : cardsInZone(state, attachedTo(card.id)).flatMap((attachedId) =>
+        discardEncounterCard(ctx, state, attachedId),
+      );
+  const cleared = keepsAll
+    ? []
+    : clearTokensEvents(
+        card,
+        TOKEN_KINDS.filter((token) => !cmd.keeps?.includes(token)),
+      );
   const left = [...attachments, ...cleared, ...readied, ...placed];
   return [...left, ...engagementsOnceGrantsChange(ctx, state, left)];
 }
