@@ -400,6 +400,7 @@ export {
   whenEntersLocation,
   whenEntersPlay,
   forEachCard,
+  timesValueOf,
   placeResourcesOn,
   placeResourcesOnSelf,
   removeResourcesFromSelf,

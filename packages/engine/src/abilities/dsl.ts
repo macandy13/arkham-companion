@@ -157,6 +157,15 @@ export function forEachCard(of: RepeatedRef, ...effects: AbilityEffect[]): Abili
 }
 
 /**
+ * "… equal to the current depth level": `effects` once for each point of `quantity`, counted as
+ * the ability resolves (`AbilityRepeat`), written
+ * `timesValueOf(counterOf(CURRENT_DEPTH), placeCluesOn(self(), 1))` (Caverns of Yoth).
+ */
+export function timesValueOf(quantity: Quantity, ...effects: AbilityEffect[]): AbilityEffect {
+  return { type: 'Repeat', repeatCount: { kind: 'sum', of: quantity }, commands: effects };
+}
+
+/**
  * A forced ability "at the end of your turn" of a card in a threat area,
  * written `atEndOfTurn(skillTest('willpower', 3, { onPass: [discardSelf()] }))`, or "when you end
  * your turn at this location" of a location, for the investigator ending it there:

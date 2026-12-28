@@ -27,6 +27,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back, agenda 2 makes everyone resign.
 - [ ] Act 1 advancing puts The Winged Serpent into play at the Mouth; it makes no attacks of opportunity.
 - [ ] Act 2's action at the Mouth spends 1 clue per investigator for a pillar token; the sixth pillar token advances act 2 to Resolution 1.
+- [ ] Poisonous Spores attaches to the drawer's location; at the end of the round it deals 2 horror to each poisoned investigator there, gives each one there who isn't poisoned a set-aside Poisoned, and is discarded.
 
 **Part 1 end**
 
@@ -43,6 +44,9 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] Explore is offered only when your location has no clues.
 - [ ] Agenda 1 keeps the doom on locations; agenda 2 advancing defeats each investigator with 1 physical trauma.
 - [ ] Act 1 advancing shuffles Descent to Yoth into the exploration deck.
+- [ ] Exploring Hall of Idolatry draws 1 encounter card with 5 or more marks under Yig's Fury, 2 with 10 or more.
+- [ ] Entering Crystal Pillars tests willpower (1), +1 for each vengeance point in the victory display; a failure deals 1 damage and 1 horror.
+- [ ] Descent to Yoth entering play is by hand: each investigator chooses doom on it or 2 encounter cards before anything resolves.
 - [ ] Act 2 advancing ends the game with Resolution 1 when you rescued Alejandro, else with Resolution 2.
 
 **Part 2 end**

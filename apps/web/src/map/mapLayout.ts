@@ -9,6 +9,7 @@ import {
   type MapEnemyView,
   type MapView,
 } from '@arkham/engine';
+import { unique } from '@arkham/util';
 import { TILE_PER_SCAN } from '../catalog/cardFace';
 import { LOCATION_FACE } from './cardOrnament';
 
@@ -327,9 +328,8 @@ export function laneLayout(map: MapView, spec: LaneSpec): LaneLayout {
     ...map,
     locations: map.locations.filter(({ inFrontOf }) => inFrontOf === undefined),
   });
-  const owners = spec.owners ?? [
-    ...new Set(map.locations.flatMap(({ inFrontOf }) => (inFrontOf ? [inFrontOf] : []))),
-  ];
+  const owners =
+    spec.owners ?? unique(map.locations.flatMap(({ inFrontOf }) => (inFrontOf ? [inFrontOf] : [])));
   const laidOut = Object.values(table);
   const first =
     laidOut.length === 0
