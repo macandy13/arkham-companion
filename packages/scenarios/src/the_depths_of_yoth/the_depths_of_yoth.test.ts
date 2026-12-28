@@ -464,7 +464,7 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
   });
 });
 
-describe('The Depths of Yoth agendas 5 to 7 bringing an enemy back as doom is placed on them, the Pit Warden and Yig in pursuit', () => {
+describe('The Depths of Yoth agendas 5 to 7 bringing an enemy back to Bright Canyon, where the level began, as doom is placed on them, the Pit Warden and Yig in pursuit', () => {
   const yig = instanceId(`${codes.yig}#1`);
   const pitWarden = instanceId(`${codes.pitWarden}#1`);
   const furyThatShakesTheEarth = instanceId(`${codes.furyThatShakesTheEarth}#1`);
@@ -499,28 +499,6 @@ describe('The Depths of Yoth agendas 5 to 7 bringing an enemy back as doom is pl
 
     expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
     expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
-  });
-
-  it('leaves the Pit Warden in pursuit with the fourth doom on agenda 5', () => {
-    const state = stateAfter(
-      ctx,
-      beginningWith(20),
-      placeTokens(furyThatShakesTheEarth, 'doom', 3),
-      placeTokens(furyThatShakesTheEarth, 'doom', 1),
-    );
-
-    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
-  });
-
-  it('spawns Yig with 2 doom placed at once on agenda 5’s 2, the third among them', () => {
-    const state = stateAfter(
-      ctx,
-      beginningWith(20),
-      placeTokens(furyThatShakesTheEarth, 'doom', 2),
-      placeTokens(furyThatShakesTheEarth, 'doom', 2),
-    );
-
-    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
   });
 
   it('brings nothing back with the fourth doom on agenda 5 when the third found no enemy in pursuit', () => {

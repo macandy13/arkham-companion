@@ -50,6 +50,7 @@ import {
   afterSucceedingHere,
   afterEnemyDefeatedHere,
   afterNthTokenPlaced,
+  alsoIf,
   anyLocation,
   type GridCell,
   atLocation,
@@ -5872,6 +5873,42 @@ describe('an agenda that takes a resource after the third doom is placed on it',
       expect(state.cards[agenda1]?.tokens.resource ?? 0).toBe(resources);
     },
   );
+
+  it('takes no resource for its third doom while an ability also asks for a hall in play, with none', () => {
+    /** "… If the hall is in play: Place 1 resource on it." */
+    const hallCountingAgenda = blankAgenda('hall_counting_agenda', fixed(9), {
+      abilities: [
+        alsoIf(
+          thereAre(eachInPlay({ code: cardCode('hall') }), { min: 1 }),
+          afterNthTokenPlaced('doom', 3, placeResourcesOnSelf(1)),
+        ),
+      ],
+    });
+    const { context, state: started } = newGame().withAgenda(agenda1, hallCountingAgenda).start();
+
+    const state = stateAfter(context, started, doomPlaced(3));
+
+    expect(state.cards[agenda1]?.tokens.resource).toBeUndefined();
+  });
+
+  it('takes a resource for its third doom with the hall the ability also asks for in play', () => {
+    const hallCountingAgenda = blankAgenda('hall_counting_agenda', fixed(9), {
+      abilities: [
+        alsoIf(
+          thereAre(eachInPlay({ code: cardCode('hall') }), { min: 1 }),
+          afterNthTokenPlaced('doom', 3, placeResourcesOnSelf(1)),
+        ),
+      ],
+    });
+    const { context, state: started } = newGame()
+      .withAgenda(agenda1, hallCountingAgenda)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .start();
+
+    const state = stateAfter(context, started, doomPlaced(3), doomPlaced(1));
+
+    expect(state.cards[agenda1]?.tokens.resource).toBe(1);
+  });
 
   it('takes a second resource when a doom is removed from its 3 and placed again', () => {
     const { context, state: started } = table();
