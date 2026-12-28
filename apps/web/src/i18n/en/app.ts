@@ -155,6 +155,7 @@ export const appTexts = {
     explored: '{{investigator}} explores and finds {{card}}',
     surge: '{{card}} gains surge',
     cardMarked: 'Remember: {{card}} is {{mark}}',
+    haunted: '{{investigator}} resolves each haunted ability on {{location}}',
     drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',

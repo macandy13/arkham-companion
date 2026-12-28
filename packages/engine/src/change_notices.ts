@@ -104,6 +104,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'LocationExplored':
     case 'ExplorationEnded':
     case 'LocationCovered':
+    case 'HauntedResolved':
     case 'AgendaAdvanced':
     case 'AgendaAdvanceHeld':
     case 'StageCardFlippedBack':

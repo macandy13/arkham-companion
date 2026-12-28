@@ -1,9 +1,17 @@
 import {
+  afterAttacking,
   cardCode,
   cardDbFrom,
   encounterSetCode,
   fixed,
+  haunted,
+  loseActions,
+  placeYourClues,
   resignAction,
+  resolveHauntedAbilities,
+  self,
+  whenRevealed,
+  you,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -39,6 +47,8 @@ export const TWILIGHT_ESTATE_CODES = {
   balcony: cardCode('05083'),
   office: cardCode('05084'),
   theSpectralWatcher: cardCode('05086'),
+  shadowHound: cardCode('05101'),
+  shapesInTheMist: cardCode('05106'),
 } as const;
 
 const sets = TWILIGHT_ESTATE_SETS;
@@ -49,8 +59,10 @@ const spectral = ['Spectral'];
 /**
  * The prologue's cards as printed, entered by hand from ArkhamDB. Only what a round needs is
  * rules: printed values, keywords and the Entry Hall's resign action and "cannot enter" while
- * unrevealed. Every treachery is marked `byHand`, and the agenda's and act's forced abilities,
- * the Haunted abilities and The Spectral Watcher's return are played from the cards' details:
+ * unrevealed; the Victorian Halls' and Master Bedroom's Haunted abilities, the Shadow Hound's after
+ * it attacks and Shapes in the Mist. Every other treachery is marked `byHand`, and the agenda's and
+ * act's forced abilities, the other Haunted abilities and The Spectral Watcher's return are played
+ * from the cards' details:
  * the recipe's first pass (`docs/tasks/README.md`), automated later.
  */
 export const twilightEstateCardDefs: readonly CardStats[] = [
@@ -77,6 +89,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 't',
     connectsTo: ['square', 'star', 'triangle', 'heart'],
+    abilities: [haunted(loseActions(1))],
   }),
   build.location({
     code: codes.trophyRoom,
@@ -109,6 +122,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'heart',
     connectsTo: ['t', 'moon'],
+    abilities: [haunted(placeYourClues(1, you(), self()))],
   }),
   build.location({
     code: codes.balcony,
@@ -174,7 +188,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     ],
   }),
   build.enemy({
-    code: '05101',
+    code: codes.shadowHound,
     name: 'Shadow Hound',
     set: sets.spectralPredators,
     traits: ['Monster', 'Spectral'],
@@ -185,6 +199,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     horror: 0,
     quantity: 2,
     keywords: [prey('Lowest [agility]'), { name: 'hunter' }, { name: 'retaliate' }],
+    abilities: [afterAttacking(resolveHauntedAbilities())],
   }),
   build.treachery({
     code: '05102',
@@ -236,17 +251,13 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '05106',
+    code: codes.shapesInTheMist,
     name: 'Shapes in the Mist',
     set: sets.realmOfDeath,
     traits: ['Terror', 'Spectral'],
     quantity: 2,
     keywords: [{ name: 'surge' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(resolveHauntedAbilities())],
   }),
   build.treachery({
     code: '05107',

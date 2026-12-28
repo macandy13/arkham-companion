@@ -155,6 +155,7 @@ export const appTexts = {
     explored: '{{investigator}} erkundet und findet {{card}}',
     surge: '{{card}} erhält Nachrücken',
     cardMarked: 'Merkt euch: {{card}} ist {{mark}}',
+    haunted: '{{investigator}} handelt jede Heimgesucht-Fähigkeit auf {{location}} ab',
     drawerChanged: '{{card}} gilt als von {{investigator}} gezogen',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',

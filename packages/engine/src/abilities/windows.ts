@@ -368,9 +368,26 @@ export function windowsOpenedBy(
         'currentActOrAgenda',
       );
     }
+    case 'HauntedResolved': {
+      const { locationId, investigatorId } = event;
+      return openFor(
+        ctx,
+        state,
+        { window: { on: 'haunted' }, subjectId: locationId, investigatorId },
+        'self',
+      );
+    }
     case 'AgendaAdvanced':
     case 'ActAdvanced':
-      return openFor(ctx, state, { window: { on: 'advanced' }, subjectId: event.cardId }, 'self');
+      return openFor(
+        ctx,
+        state,
+        { window: { on: 'advanced' }, subjectId: event.cardId },
+        // "When the agenda advances" on another card starts before the advance takes effect
+        // (RR "When"), so before the advancing card's reverse side.
+        'inPlay',
+        'self',
+      );
     case 'CardMoved':
       if (event.to.kind === 'victoryDisplay' || isBeneathAct(state, event.to))
         return [...leftPlay(ctx, state, event), ...addedToVictoryDisplay(ctx, state, event.cardId)];

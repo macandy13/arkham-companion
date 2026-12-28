@@ -248,6 +248,26 @@ export function whenDefeated(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'defeated' }, effects };
 }
 
+/**
+ * A location's "Haunted – …" ability, resolved by the investigator who fails to investigate it or
+ * whom a card tells to ("resolve each haunted ability on your location"), written
+ * `haunted(loseResources(3))` (Moldy Halls).
+ */
+export function haunted(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'haunted' }, effects };
+}
+
+/**
+ * "Resolve each haunted ability on your location" (`ResolveHauntedAbilities`), for the window's
+ * investigator unless `who` names another, at `location` (default: their location).
+ */
+export function resolveHauntedAbilities(
+  location: RelativeCard = { ref: 'windowLocation' },
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'ResolveHauntedAbilities', locationId: location, investigatorId: who };
+}
+
 /** A forced ability "when [this enemy] attacks you", before the damage, written `whenAttacking(discardTopOfDeck(2))`. */
 export function whenAttacking(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'attacks' }, effects };
@@ -496,6 +516,15 @@ export function whenTokensOn(
  */
 export function whenAdvanced(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'advanced' }, effects };
+}
+
+/**
+ * A forced ability of a card in play "when the agenda advances", heard as the current agenda
+ * advances (its `advanced` window, opened for every card in play), written
+ * `whenTheAgendaAdvances(discardSelf())` (Sordid and Silent).
+ */
+export function whenTheAgendaAdvances(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'advanced', of: 'inPlay', filter: { typeCode: 'agenda' } }, effects };
 }
 
 /**
