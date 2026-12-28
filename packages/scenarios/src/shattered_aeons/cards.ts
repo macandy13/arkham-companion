@@ -1,9 +1,11 @@
 import {
   advanceAct,
+  attachTo,
   attachedTo,
   cardCode,
   cardDbFrom,
   decisionId,
+  discardSelf,
   eachInPlay,
   eachInvestigator,
   encounterSetCode,
@@ -16,12 +18,14 @@ import {
   move,
   onlyCopy,
   perInvestigator,
+  placeCluesOn,
   placeDoomOnSelf,
   resolutionId,
   scenarioDeck,
   self,
   setAsideCopy,
   shuffleEncounterDiscard,
+  skillTest,
   spawnEnemyAt,
   statOf,
   tokensOn,
@@ -29,7 +33,10 @@ import {
   whenAdvanced,
   whenAnInvestigatorEnters,
   whenEntersPlay,
+  whenRevealed,
+  youMustEither,
   type AbilityCondition,
+  type CardAction,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -217,6 +224,31 @@ const plusOnePerDoomIn = (
   { value, of: 'self', by: { per: statOf(eachInvestigator({ at: location }), 'doom'), by: 1 } },
 ];
 
+/** Id of the question Creeping Darkness's action asks its taker: torches or the test. */
+export const CREEPING_DARKNESS_DECISION = decisionId('shatteredAeons.creepingDarkness');
+
+const creepingDarknessKey = 'scenario.shatteredAeons.creepingDarkness';
+
+/**
+ * Creeping Darkness's "[action][action]: Test [willpower] (3) or check your supplies. If you
+ * succeed, or if you have torches, discard Creeping Darkness." The app doesn't know who carries
+ * what, so the torches are an answer, as on The Doom of Eztli's Entryway; without them the
+ * investigator takes the test.
+ */
+const dispelTheDarkness: CardAction = {
+  actions: 2,
+  effects: [
+    youMustEither(CREEPING_DARKNESS_DECISION, `${creepingDarknessKey}.prompt`, [
+      { id: 'torches', label: `${creepingDarknessKey}.torches`, effects: [discardSelf()] },
+      {
+        id: 'test',
+        label: `${creepingDarknessKey}.test`,
+        effects: [skillTest('willpower', 3, { onPass: [discardSelf()] })],
+      },
+    ]),
+  ],
+};
+
 /**
  * Shattered Aeons' own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures: the Nexus of N'kai (diamond) connects to the [[Otherworld]] locations
@@ -231,14 +263,18 @@ const plusOnePerDoomIn = (
  *   R1 by the relic's version (`itIsDone`); Paradise Lost's R2 and Timelock's R3;
  * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
  *   (`plusOnePerDoomIn`);
- * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus.
+ * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus;
+ * - Shattered Ages' test, a clue on each location other than the Nexus on a fail;
+ * - Creeping Darkness attaching to the Nexus with 1 doom, Formless Spawn's +1 health per
+ *   investigator while it is in play, and its two-action discard (`dispelTheDarkness`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
- * the other locations' forced and action abilities and modifiers; Formless Spawn's health (Creeping
- * Darkness) and staying put; Temporal Devourer's spawn and clues; the relic's ability; and every treachery.
+ * the other locations' forced and action abilities and modifiers; Formless Spawn
+ * staying put; Temporal Devourer's spawn and clues; the relic's ability; Between Worlds and Wracked
+ * by Time.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -462,11 +498,15 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     name: 'Shattered Ages',
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 4 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 4, {
+          onFail: [
+            placeCluesOn(eachInPlay({ typeCode: 'location', withoutName: "Nexus of N'kai" }), 1),
+          ],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.betweenWorlds,
@@ -495,11 +535,16 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     name: 'Creeping Darkness',
     traits: ['Hazard'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(attachTo(onlyCopy(codes.nexusOfNKai)), placeDoomOnSelf(1))],
+    modifiers: [
+      {
+        value: 'health',
+        of: 'eachEnemy',
+        by: perInvestigator(1),
+        matching: { code: codes.formlessSpawn },
+      },
+    ],
+    actions: [dispelTheDarkness],
   }),
   {
     code: codes.relicOfAgesUnleashTheTimestream,

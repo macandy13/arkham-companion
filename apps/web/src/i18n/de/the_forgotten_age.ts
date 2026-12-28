@@ -259,6 +259,11 @@ export const theForgottenAgeTexts = {
         vengeance:
           'Legt für je 10 Striche unter Yigs Zorn die oberste Karte des Decks des Ermittlungsleiters verdeckt in die Siegpunktezone. Jede dieser Karten hat Rache 1.',
       },
+      creepingDarkness: {
+        prompt: '{{card}}: Probe oder prüfe deine Vorräte',
+        torches: 'Du hast Fackeln: Wirf Schleichende Dunkelheit ab',
+        test: 'Keine Fackeln: Lege eine Willenskraftprobe (3) ab und wirf sie bei Erfolg ab',
+      },
       itIsDone: {
         prompt:
           'Szene 4b, Es ist vollbracht: Welches Relikt der Zeitalter kontrollieren die Ermittler?',
