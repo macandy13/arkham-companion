@@ -1066,6 +1066,17 @@ export function discardTopOfDeck(
 }
 
 /**
+ * "Remove the top N cards of your deck from the game", of `who` (Lost Humanity, once per point
+ * failed by), left to the players like `discardTopOfDeck` (`DiscardFromDeck.removedFromGame`).
+ */
+export function removeTopOfDeckFromGame(
+  amount: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardFromDeck', investigatorId: who, amount, removedFromGame: true };
+}
+
+/**
  * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
  * asset to your investigator" (Lost in Time), left to the players (`ShuffleAssetIntoDeck`).
  */

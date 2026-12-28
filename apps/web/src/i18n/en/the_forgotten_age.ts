@@ -199,6 +199,12 @@ export const theForgottenAgeTexts = {
         cooperate: 'Cooperate and tell the creatures everything you know.',
         resist: 'Refuse and resist captivity.',
       },
+      lostHumanity: {
+        prompt:
+          'Count the cards in your hand, deck and discard pile together, after removing any. Do you have fewer than 10?',
+        enough: '10 or more: nothing happens.',
+        insane: 'Fewer than 10: you are driven insane.',
+      },
       tasks: {
         foundTheProcess: 'Remember that you have “found the process”.',
         dissectedAnOrgan: 'Remember that you “dissected an organ”.',

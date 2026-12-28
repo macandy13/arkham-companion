@@ -79,7 +79,12 @@ export function TableTaskGroups({
       case 'DiscardFromDeck':
         return {
           kind: 'discard',
-          text: t('skipped.deferred.discardFromDeck', { count: command.amount }),
+          text: t(
+            command.removedFromGame === true
+              ? 'skipped.deferred.removeFromDeck'
+              : 'skipped.deferred.discardFromDeck',
+            { count: command.amount },
+          ),
         };
       case 'DiscardAsset':
         return { kind: 'asset', text: t('skipped.deferred.discardAsset') };

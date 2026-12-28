@@ -137,6 +137,15 @@ describe('TableTaskGroups', () => {
       text: 'Choose and discard 1 asset you control',
     },
     {
+      command: {
+        type: 'DiscardFromDeck',
+        investigatorId: roland,
+        amount: 2,
+        removedFromGame: true,
+      },
+      text: 'Remove the top 2 cards of your deck from the game',
+    },
+    {
       command: { type: 'ShuffleAssetIntoDeck', investigatorId: roland },
       text: 'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
     },

@@ -201,6 +201,10 @@ export const appTexts = {
       discardFromDeck_one: '{{investigator}} wirft die oberste Karte des eigenen Decks ab',
       discardFromDeck_other:
         '{{investigator}} wirft die obersten {{count}} Karten des eigenen Decks ab',
+      removeFromDeck_one:
+        '{{investigator}} entfernt die oberste Karte des eigenen Decks aus dem Spiel',
+      removeFromDeck_other:
+        '{{investigator}} entfernt die obersten {{count}} Karten des eigenen Decks aus dem Spiel',
       discardAsset: '{{investigator}} wirft eine Vorteilskarte ab',
       play: '{{investigator}} spielt eine Karte',
       search: '{{investigator}} durchsucht das eigene Deck',
@@ -646,6 +650,8 @@ export const appTexts = {
         'Wenn du mehr als {{count}} Karten auf der Hand hast, wähle Karten aus und wirf sie ab, bis du {{count}} hast',
       discardFromDeck_one: 'Wirf die oberste Karte deines Decks ab',
       discardFromDeck_other: 'Wirf die obersten {{count}} Karten deines Decks ab',
+      removeFromDeck_one: 'Entferne die oberste Karte deines Decks aus dem Spiel',
+      removeFromDeck_other: 'Entferne die obersten {{count}} Karten deines Decks aus dem Spiel',
       discardAsset: 'Wähle 1 Vorteilskarte, die du kontrollierst, und wirf sie ab',
       search:
         'Durchsuche dein Deck nach einer Karte mit dem Merkmal {{traits}}, nimm sie auf die Hand und mische dein Deck',

@@ -200,6 +200,9 @@ export const appTexts = {
       discardHandDownTo_other: '{{investigator}} discards down to {{count}} cards in their hand',
       discardFromDeck_one: '{{investigator}} discards the top card of their deck',
       discardFromDeck_other: '{{investigator}} discards the top {{count}} cards of their deck',
+      removeFromDeck_one: '{{investigator}} removes the top card of their deck from the game',
+      removeFromDeck_other:
+        '{{investigator}} removes the top {{count}} cards of their deck from the game',
       discardAsset: '{{investigator}} discards an asset',
       play: '{{investigator}} plays a card',
       search: '{{investigator}} searches their deck',
@@ -644,6 +647,8 @@ export const appTexts = {
         'If you have more than {{count}} cards in your hand, choose and discard cards until you have {{count}}',
       discardFromDeck_one: 'Discard the top card of your deck',
       discardFromDeck_other: 'Discard the top {{count}} cards of your deck',
+      removeFromDeck_one: 'Remove the top card of your deck from the game',
+      removeFromDeck_other: 'Remove the top {{count}} cards of your deck from the game',
       discardAsset: 'Choose and discard 1 asset you control',
       search:
         'Search your deck for a card with the trait {{traits}}, add it to your hand and shuffle your deck',

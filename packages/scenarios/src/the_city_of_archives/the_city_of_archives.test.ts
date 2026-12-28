@@ -24,6 +24,7 @@ import {
   answer,
   codesIn,
   daisyMember,
+  deferredCommands,
   makeCampaignLog,
   rejectionFrom,
   rememberFact,
@@ -36,6 +37,7 @@ import {
   CITY_OF_ARCHIVES_RESOLUTIONS,
   CITY_OF_ARCHIVES_TASKS,
   INTERVIEW_DECISION,
+  LOST_HUMANITY_DECISION,
   FORGOTTEN_AGE_STORY,
   PNAKOTUS,
   cityOfArchivesCards,
@@ -1184,4 +1186,66 @@ describe('The City of Archives act 2, Restricted Access: three of the five tasks
 
     expect(currentAct(table)).toBe(codes.repossession);
   });
+});
+
+describe('The City of Archives’ Lost Humanity, drawn by Roland in the Interview Room', () => {
+  const lostHumanity = instanceId(`${codes.lostHumanity}#1`);
+
+  /** Roland's draw of Lost Humanity, put on top of the encounter deck, its willpower (5) test asked. */
+  function rolandDrawsLostHumanity(): PlayTable {
+    const table = startedTable('resist');
+    table.play({
+      type: 'MoveCard',
+      cardId: lostHumanity,
+      to: { kind: 'encounterDeck' },
+      index: 0,
+    });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(lostHumanity);
+    return table;
+  }
+
+  it('tests Roland’s willpower against 5', () => {
+    const table = rolandDrawsLostHumanity();
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty: 5 });
+  });
+
+  it('has Roland remove the top 3 cards of his deck from the game after he fails by 3', () => {
+    const table = rolandDrawsLostHumanity();
+
+    table.resolveTest({ failedBy: 3 });
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromDeck', investigatorId: roland, amount: 3, removedFromGame: true },
+    ]);
+  });
+
+  it('leaves Roland’s deck alone after he passes', () => {
+    const table = rolandDrawsLostHumanity();
+
+    table.resolveTest('pass');
+
+    expect(deferredCommands(table.events)).toEqual([]);
+  });
+
+  it.each<{ result: 'pass' | 'fail'; answer: 'enough' | 'insane'; status: string }>([
+    { result: 'pass', answer: 'enough', status: 'active' },
+    { result: 'fail', answer: 'enough', status: 'active' },
+    { result: 'pass', answer: 'insane', status: 'defeated' },
+    { result: 'fail', answer: 'insane', status: 'defeated' },
+  ])(
+    'asks Roland after a $result whether fewer than 10 cards are left, and leaves him $status once he answers $answer',
+    ({ result, answer, status }) => {
+      const table = rolandDrawsLostHumanity();
+      table.resolveTest(result);
+
+      table.answerDecision(
+        LOST_HUMANITY_DECISION,
+        `scenario.theCityOfArchives.lostHumanity.${answer}`,
+      );
+
+      expect(table.state.investigators.find(({ id }) => id === roland)?.status).toBe(status);
+    },
+  );
 });
