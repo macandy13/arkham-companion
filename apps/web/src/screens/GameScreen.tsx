@@ -42,7 +42,7 @@ import { GameHeader } from './GameHeader';
 import { printedReferenceOf } from './ScenarioStatus';
 import { GameStatus } from './GameStatus';
 import { moveByCardTargets } from '../map/moveByCard';
-import { MapPickPrompt } from './MapPickPrompt';
+import { MapPickStrip } from './MapPickStrip';
 import { MapStrip } from './MapStrip';
 import { RejectionToast } from './RejectionToast';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
@@ -528,35 +528,35 @@ export function GameScreen({
                       <ExploredLocationPrompts board={board} onPutIntoPlay={putIntoPlay} />
                     )}
                     {spawning && (
-                      <MapPickPrompt
+                      <MapPickStrip
                         label={t('encounter.spawnLabel')}
                         prompt={t('encounter.spawnPrompt', { card: spawning.name })}
                         onCancel={() => store.getState().cancelPick()}
                       />
                     )}
                     {placing && (
-                      <MapPickPrompt
+                      <MapPickStrip
                         label={t('encounter.placeLabel')}
                         prompt={t('encounter.placePrompt', { card: placing.name })}
                         onCancel={() => store.getState().cancelPick()}
                       />
                     )}
                     {relocating && (
-                      <MapPickPrompt
+                      <MapPickStrip
                         label={t('location.moveOnMap.label')}
                         prompt={t('location.moveOnMap.prompt', { location: relocating.name })}
                         onCancel={() => store.getState().cancelPick()}
                       />
                     )}
                     {attaching && (
-                      <MapPickPrompt
+                      <MapPickStrip
                         label={t('encounter.attachLabel')}
                         prompt={t('encounter.attachPrompt', { card: attaching.name })}
                         onCancel={() => store.getState().cancelPick()}
                       />
                     )}
                     {mover && (
-                      <MapPickPrompt
+                      <MapPickStrip
                         label={t('moveByCard.label')}
                         prompt={t('moveByCard.prompt', { investigator: mover.name })}
                         onCancel={() => store.getState().cancelPick()}

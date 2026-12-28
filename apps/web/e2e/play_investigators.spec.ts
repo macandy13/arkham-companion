@@ -315,9 +315,9 @@ test('move an investigator by a card effect to any location', async ({ page, pic
   const moveRolandByCard = async () => {
     await roland.getByRole('button', { name: "Show Roland Banks's card" }).click();
     await page.getByRole('button', { name: 'Move by card effect' }).click();
-    await expect(page.getByRole('status', { name: 'Choose where to move' })).toHaveText(
-      /Tap the location Roland Banks moves to/,
-    );
+    await expect(
+      page.getByRole('dialog', { name: /Tap the location Roland Banks moves to/ }),
+    ).toBeVisible();
   };
 
   await test.step('Resume a game with the house open, Roland in the Hallway', async () => {
@@ -346,7 +346,9 @@ test('move an investigator by a card effect to any location', async ({ page, pic
     await expect(
       house.getByRole('group', { name: 'Cellar' }).getByRole('img', { name: 'Roland Banks' }),
     ).toBeVisible();
-    await expect(page.getByRole('status', { name: 'Choose where to move' })).toHaveCount(0);
+    await expect(
+      page.getByRole('dialog', { name: /Tap the location Roland Banks moves to/ }),
+    ).toHaveCount(0);
   });
 });
 

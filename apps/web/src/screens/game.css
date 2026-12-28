@@ -194,6 +194,11 @@
   margin-block-end: var(--card-dialog-lowered-height);
 }
 
+/* A question's dialog lowered for a pick its page started hides behind the pick's strip, so one strip names the job (MO.4a). */
+#board:has(dialog[data-dialog='pick'][open]) dialog[data-lowered]:not([data-dialog='pick']) {
+  display: none;
+}
+
 /* Without a notice the empty stack would still draw its frame over the map. */
 #notices:empty {
   display: none;
