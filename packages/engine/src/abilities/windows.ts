@@ -368,6 +368,15 @@ export function windowsOpenedBy(
         'currentActOrAgenda',
       );
     }
+    case 'HauntedResolved': {
+      const { locationId, investigatorId } = event;
+      return openFor(
+        ctx,
+        state,
+        { window: { on: 'haunted' }, subjectId: locationId, investigatorId },
+        'self',
+      );
+    }
     case 'AgendaAdvanced':
     case 'ActAdvanced':
       return openFor(

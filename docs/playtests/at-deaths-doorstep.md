@@ -57,6 +57,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 
 - [ ] Josef Meiger retaliates. His Parley is done by hand, and only while no other Silver Twilight enemy has doom: an intellect (4) test, which he attacks on a fail and flips on a success.
 - [ ] Each drawn treachery the game doesn't run, Mysteries of the Lodge among them, waits on the "do this by hand" page.
+- [ ] After the swap, a failed investigation of the Spectral Victorian Halls costs 1 action and of the Spectral Master Bedroom moves 1 of the investigator's clues onto it; Shapes in the Mist and the Shadow Hound's attack resolve those too. The other rooms' haunted abilities are done by hand.
 
 **Chaos tokens**
 

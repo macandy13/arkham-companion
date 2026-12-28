@@ -3,7 +3,13 @@
 import { stepsChangeState } from '../handle';
 import { vengeanceInDisplay } from '../victory';
 import { assertNever, range, shallowEqual, sum, withoutKey } from '@arkham/util';
-import { cardStats, comparableName, resolveAmount, type EngineContext } from '../cards';
+import {
+  cardStats,
+  comparableName,
+  printsAbilityOn,
+  resolveAmount,
+  type EngineContext,
+} from '../cards';
 import type { Command, ResolveAtRandom, ResolveEffect, TestSkill } from '../commands';
 import type { Event } from '../events';
 import { cardsInPlay, doomGatheredOn, doomInPlay } from '../doom';
@@ -79,6 +85,7 @@ import {
   checkDoomThreshold,
   enemyAttacks,
   placeDoomOnAgenda,
+  resolveHauntedAbilities,
   retreatEnemy,
   self,
   whenDefeated,
@@ -311,6 +318,11 @@ function keywordAbilities(ctx: EngineContext, state: GameState, card: CardInstan
         ]
       : []),
     ...(has('doomed') ? [whenDefeated(placeDoomOnAgenda(1), checkDoomThreshold())] : []),
+    // The haunted keyword (RR "Haunted"): an investigator who fails to investigate a location
+    // resolves each of its haunted abilities once the test's results are applied.
+    ...(printsAbilityOn(cardStats(ctx.cards, card.code), 'haunted')
+      ? [afterTestEnds('investigate', 'fail', resolveHauntedAbilities(self()))]
+      : []),
   ];
 }
 

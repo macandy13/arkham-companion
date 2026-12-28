@@ -26,6 +26,7 @@ import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
 import { readyEnemyEngagements } from './engagement';
 import { handleMarkCard } from './handle_card_marks';
+import { handleResolveHauntedAbilities } from './handle_haunted';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import {
   handleAttachAtRandom,
@@ -447,6 +448,7 @@ const COMMAND_SPECS: CommandSpecs = {
   DefeatEnemy: { handle: handleDefeatEnemy, byHand: true },
   ExhaustCard: { handle: handleExhaustCard, byHand: true },
   MarkCard: { handle: handleMarkCard },
+  ResolveHauntedAbilities: { handle: handleResolveHauntedAbilities },
   RetreatEnemy: { handle: handleRetreatEnemy },
   EvadeEnemy: { handle: handleEvadeEnemy, byHand: true },
   SwapPlaces: { handle: handleSwapPlaces, byHand: true },

@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import {
+  blankLocation,
+  blankTreachery,
+  byName,
+  encounterDeck,
+  fixed,
+  haunted,
+  instanceId,
+  investigatorId,
+  loseResources,
+  newGame,
+  PlayTable,
+  resolveHauntedAbilities,
+  whenRevealed,
+} from './index';
+
+const alice = investigatorId('alice');
+const hall = instanceId('hall');
+/** A haunted hall: "Haunted – Lose 1 resource." */
+const hauntedHall = blankLocation('haunted_hall', {
+  shroud: 2,
+  clues: fixed(2),
+  abilities: [haunted(loseResources(1))],
+});
+/** A plain hall without any haunted ability. */
+const plainHall = blankLocation('plain_hall', { shroud: 2, clues: fixed(2) });
+/** A treachery: "Revelation – Resolve each haunted ability on your location." */
+const shapes = blankTreachery('shapes', {
+  name: 'Shapes',
+  abilities: [whenRevealed(resolveHauntedAbilities())],
+});
+
+describe('a haunted location', () => {
+  it.each<{ result: 'pass' | 'fail'; resources: number }>([
+    { result: 'fail', resources: 2 },
+    { result: 'pass', resources: 3 },
+  ])(
+    'leaves alice $resources resources after she investigates it with a $result',
+    ({ result, resources }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(hall, hauntedHall, { revealed: true })
+          .withInvestigator(alice, { locationId: hall, tokens: { resource: 3 } })
+          .withTurnOf(alice),
+      );
+
+      table.investigate(alice, { result });
+
+      expect(table.board.investigator(alice).resources).toBe(resources);
+    },
+  );
+});
+
+describe('resolving each haunted ability on your location', () => {
+  it.each([
+    { name: 'the haunted hall', location: hauntedHall, resources: 2, resolved: 1 },
+    { name: 'a plain hall', location: plainHall, resources: 3, resolved: 0 },
+  ])('leaves alice $resources resources in $name', ({ location, resources, resolved }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, location, { revealed: true })
+        .withInvestigator(alice, { locationId: hall, tokens: { resource: 3 } })
+        .withCard(instanceId('shapes'), shapes, encounterDeck),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName('Shapes'));
+
+    expect(table.board.investigator(alice).resources).toBe(resources);
+    expect(table.events.filter(({ type }) => type === 'HauntedResolved')).toHaveLength(resolved);
+  });
+});

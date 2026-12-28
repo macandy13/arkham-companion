@@ -115,6 +115,13 @@ export type WindowEvent =
    */
   | { on: 'attacks' }
   /**
+   * "Haunted – …": a location's haunted abilities, opened by `HauntedResolved` for the location,
+   * naming the investigator who resolves them ("you"). A failed investigation of the location
+   * resolves them after the test's results (the haunted keyword, `keywordAbilities`), and so does
+   * a card that says "resolve each haunted ability on your location" (`resolveHauntedAbilities`).
+   */
+  | { on: 'haunted' }
+  /**
    * "After [this enemy] is evaded": opened by `EnemyEvaded` for the enemy, naming the evader,
    * once it is exhausted and disengaged; unlike `tested` for an evasion, which opens before.
    * With `successful`, "after you successfully evade [this enemy]" (Cornelia Akely): opened once
@@ -605,6 +612,7 @@ export type AbilityCommand =
           | 'ReadyCard'
           | 'ExhaustCard'
           | 'MarkCard'
+          | 'ResolveHauntedAbilities'
           | 'RetreatEnemy'
           | 'GainSurge'
           | 'UseAbility'

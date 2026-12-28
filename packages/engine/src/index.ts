@@ -185,6 +185,8 @@ export {
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,
   afterAttacking,
+  haunted,
+  resolveHauntedAbilities,
   whenTheAgendaAdvances,
   whenAttacking,
   afterEvaded,

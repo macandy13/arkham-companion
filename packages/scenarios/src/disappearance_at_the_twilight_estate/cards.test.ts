@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  byName,
+  encounterDeck,
   encounterSetCode,
+  engagedWith,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
   resignAction,
   type CardStats,
   type LocationSymbol,
@@ -90,12 +97,64 @@ describe('Disappearance at the Twilight Estate card data', () => {
     expect(encounterCards.reduce((sum, card) => sum + (card.quantity ?? 1), 0)).toBe(copies);
   });
 
-  it('marks every treachery for the players to resolve by hand', () => {
+  it('marks every treachery but Shapes in the Mist for the players to resolve by hand', () => {
     const treacheries = twilightEstateCardDefs.filter(
       (card) =>
         card.typeCode === 'treachery' && card.encounterCode !== encounterSetCode('chilling_cold'),
     );
 
-    expect(treacheries.filter((card) => card.byHand !== true).map((card) => card.name)).toEqual([]);
+    expect(treacheries.filter((card) => card.byHand !== true).map((card) => card.name)).toEqual([
+      'Shapes in the Mist',
+    ]);
+  });
+});
+
+describe('Disappearance at the Twilight Estate haunted abilities', () => {
+  const alice = investigatorId('alice');
+  const room = instanceId('room');
+  /** Alice, with 3 actions and 2 clues, in the room `code` on her turn. */
+  const aliceIn = (code: string) =>
+    newGame()
+      .withLocation(room, cardOf(code), { revealed: true })
+      .withInvestigator(alice, { locationId: room, tokens: { clue: 2 } })
+      .withTurnOf(alice);
+
+  it.each([
+    { name: 'Victorian Halls', code: TWILIGHT_ESTATE_CODES.victorianHalls, actions: 2, clues: 2 },
+    { name: 'Master Bedroom', code: TWILIGHT_ESTATE_CODES.masterBedroom, actions: 3, clues: 1 },
+  ])(
+    'leaves alice $actions actions and $clues clues as Shapes in the Mist haunts her in the $name',
+    ({ code, actions, clues }) => {
+      const table = PlayTable.start(
+        aliceIn(code).withCard(
+          instanceId('shapes'),
+          cardOf(TWILIGHT_ESTATE_CODES.shapesInTheMist),
+          encounterDeck,
+        ),
+      );
+
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Shapes in the Mist'));
+
+      expect(table.board.investigator(alice)).toMatchObject({ actions, clues });
+    },
+  );
+
+  it('moves 1 of alice’s clues onto the Master Bedroom after a Shadow Hound engaged with her attacks', () => {
+    const table = PlayTable.start(
+      aliceIn(TWILIGHT_ESTATE_CODES.masterBedroom).withCard(
+        instanceId('hound'),
+        cardOf(TWILIGHT_ESTATE_CODES.shadowHound),
+        engagedWith(alice),
+      ),
+    );
+    table.endTurn(alice);
+    table.nextPhase();
+    const cluesOnTheBedroom = table.state.cards[room]?.tokens.clue ?? 0;
+
+    table.resolveEnemyAttacks();
+
+    expect(table.board.investigator(alice).clues).toBe(1);
+    expect(table.state.cards[room]?.tokens.clue).toBe(cluesOnTheBedroom + 1);
   });
 });
