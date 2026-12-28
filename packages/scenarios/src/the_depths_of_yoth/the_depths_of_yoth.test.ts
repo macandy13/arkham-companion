@@ -1113,39 +1113,18 @@ describe('The Depths of Yoth Yig at Bright Canyon with a Pit Warden, both Serpen
       .enemyStats(enemy)
       .keywords.map((keyword) => keyword.name);
 
-  type Shield = { name: string; before: Command[]; damage: number };
-  it.each<Shield>([
-    { name: 'none while the Pit Warden there is ready', before: [], damage: 0 },
-    {
-      name: 'all of it once the Pit Warden there is exhausted',
-      before: [{ type: 'ExhaustCard', cardId: pitWarden }],
-      damage: 2,
-    },
-  ])('takes 2 damage dealt to Yig: $name', ({ before, damage }) => {
-    const state = stateAfter(
-      ctx,
-      yigWithWardenAt(atLocation(brightCanyon)),
-      ...before,
-      dealDamageTo(yig, 2),
-    );
+  it('deals Yig none of 2 damage while the Pit Warden at its location is ready', () => {
+    const state = stateAfter(ctx, yigWithWardenAt(atLocation(brightCanyon)), dealDamageTo(yig, 2));
 
-    expect(state.cards[yig]?.tokens.damage ?? 0).toBe(damage);
+    expect(state.cards[yig]?.tokens.damage ?? 0).toBe(0);
   });
 
-  type Gained = { name: string; wardenAt: Zone; gained: string[] };
-  it.each<Gained>([
-    {
-      name: 'at Yig’s location',
-      wardenAt: atLocation(brightCanyon),
-      gained: ['alert', 'retaliate'],
-    },
-    { name: 'in the pursuit area', wardenAt: pursuit, gained: [] },
-  ])('gives the Pit Warden $name $gained', ({ wardenAt, gained }) => {
-    const state = yigWithWardenAt(wardenAt);
+  it('gives the Pit Warden at Yig’s location alert and retaliate', () => {
+    const state = yigWithWardenAt(atLocation(brightCanyon));
 
     expect(
       keywordNamesOf(state, pitWarden).filter((name) => name === 'alert' || name === 'retaliate'),
-    ).toEqual(gained);
+    ).toEqual(['alert', 'retaliate']);
   });
 });
 
