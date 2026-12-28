@@ -57,6 +57,7 @@ The scripted golden game is [`end_to_end.test.ts`](../../packages/scenarios/src/
 - [ ] Discovering the last clue at Underground Cistern places 2 per investigator there again; as the investigation phase ends, each ready non-Elite Cultist there is discarded with 1 doom on the agenda for each.
 - [ ] Elokoss's fast ability costs the investigator at her location 1 clue per investigator, from their own clues, and places 1 clue on her; her fifth clue ends the scenario with resolution 2.
 - [ ] Elokoss is massive and retaliates and has 5 plus 5 per investigator health; the Servant of Flame, Queen's Knight, Herald of Flame and Dark Magician hunt; Zealots are aloof.
+- [ ] A Zealot places 1 doom on itself as it enters play. After Herald of Flame attacks, it and each other enemy at its location heal 1 damage. As the round ends, the Dark Magician places 1 doom on the nearest enemy without doom (the lead picks among equally near ones).
 - [ ] Elokoss never moves, not even when a card effect would move her, and an action taken while engaged with her provokes no attack of opportunity from her.
 
 **Encounter cards**
@@ -81,8 +82,7 @@ These are done by hand at the table; the app does not do them.
 
 - Agenda 3a's damage instead of doom.
 - Elokoss's Mother of Flame side.
-- Queen's Knight's damage to Elokoss, Herald of Flame's healing after it attacks, and the Servant of Flame's codex entry as it is defeated.
-- The Zealot's doom as it enters play (setup places it) and the Dark Magician's as the round ends.
+- Queen's Knight's damage to Elokoss and the Servant of Flame's codex entry as it is defeated.
 - Unnatural Decay's doom on an asset, offered even to an investigator without one, who must take the 2 damage instead.
 - Blasphemous Invocation's Cultist drawn after a fail by 0 (only possible once a player card lowered its difficulty to 0) while a Cultist without doom is in play, the discards of the card type Dissonance's and Torment's drawer chooses, and Putrid Vapors' asset discard.
 - Languor's discard of the top card of its holder's deck, drawing it when it is a weakness, and keeping to the card type they cannot play or commit.
