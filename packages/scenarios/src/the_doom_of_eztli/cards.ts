@@ -489,7 +489,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     shroud: 2,
     cluesPerInvestigator: 1,
     vengeance: 1,
-    vengeanceWhileEnemyHere: true,
+    vengeanceInDisplayWhile: 'enemyHere',
     symbol: 'diamond',
     connectsTo: ['square', 'triangle', 'double_slash'],
     abilities: [afterAnEnemyHereLeavesPlay(placeDoomOnSelf(1))],

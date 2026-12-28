@@ -235,13 +235,15 @@ const oneLevelDeeper = whenAdvanced(
  *   and agenda 5's then spawning a set-aside Yig;
  * - Pit Warden's spawn at Yig's location, or into the pursuit area while Yig is out of play
  *   (read from its text, `parseSpawn`);
+ * - Hall of Heresy counting as in the victory display for vengeance while an investigator is
+ *   there, City of the Serpents while it has no clues (`vengeanceInDisplayWhile`);
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
  * agenda 6's lasting forced ability (and agenda 5's, 6's and 7's forced abilities), the rest of
  * act 1b's reset of the level, the Eater's spawn at a random set-aside location (spawn text the
  * engine can't read: the players set it aside and place it, or pick a location in play), Yig's
- * abilities, the other locations' forced abilities, costs and supply checks, the locations that
- * count as vengeance in the victory display, the Relic's action, and the other treacheries.
+ * abilities, the other locations' forced abilities, costs and supply checks, the Relic's action,
+ * and the other treacheries.
  */
 export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -318,6 +320,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     shroud: 3,
     cluesPerInvestigator: 1,
     vengeance: 2,
+    vengeanceInDisplayWhile: 'noClues',
     symbol: 'diamond',
     connectsTo: ['double_slash', 'comma', 'triangle', 't', 'square'],
   }),
@@ -329,6 +332,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     shroud: 4,
     cluesPerInvestigator: 1,
     vengeance: 2,
+    vengeanceInDisplayWhile: 'investigatorHere',
     symbol: 'triangle',
     connectsTo: ['double_slash', 'diamond', 'circle', 'square', 't'],
   }),

@@ -122,6 +122,16 @@ export interface AttackDiscard {
 }
 
 /**
+ * When a location in play counts as in the victory display for vengeance (`CardStats.vengeanceInDisplayWhile`):
+ * - `enemyHere`: "While there is an enemy in Underground Ruins" (The Doom of Eztli), an enemy at it
+ *   or engaged with an investigator there;
+ * - `investigatorHere`: "While an investigator is in Hall of Heresy" (The Depths of Yoth);
+ * - `noClues`: "While City of the Serpents has no clues on it" (The Depths of Yoth), revealed only,
+ *   since an unrevealed location has yet to get its clues.
+ */
+export type VengeanceInDisplayWhile = 'enemyHere' | 'investigatorHere' | 'noClues';
+
+/**
  * The static card data the rules read (doom threshold, clues, shroud, enemy
  * stats). The engine declares its own type instead of using carddata's
  * `CardDef`, so it never depends on `carddata` (and its zod schemas) at
@@ -196,12 +206,12 @@ export interface CardStats {
    */
   vengeance?: number;
   /**
-   * Only on locations with `vengeance`: "While there is an enemy in Underground Ruins, Underground
-   * Ruins is considered to be in the victory display (for the purposes of counting vengeance)".
-   * With an enemy there it counts its vengeance in play (`vengeanceInDisplay`) and at the
-   * scenario's end (`vengeancePoints`), clues or not; its victory points still need it cleared.
+   * Only on locations with `vengeance`: while this holds, the location "is considered to be in the
+   * victory display (for the purposes of counting vengeance)" (The Forgotten Age), counting its
+   * vengeance in play (`vengeanceInDisplay`) and at the scenario's end (`vengeancePoints`); its
+   * victory points still need it cleared.
    */
-  vengeanceWhileEnemyHere?: true;
+  vengeanceInDisplayWhile?: VengeanceInDisplayWhile;
   /** A unique card (✷ before its name): only one copy can be in play; counted by objectives such as "6 unique [[Cultist]] enemies". */
   unique?: true;
   /** Doom threshold of an agenda. */
