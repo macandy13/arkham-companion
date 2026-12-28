@@ -35,6 +35,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
 - [ ] Entering Bright Canyon while poisoned deals 1 damage.
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
+- [ ] Yig takes no damage while another ready Serpent enemy is at its location; each other Serpent there shows alert and retaliate.
 - [ ] Drawing Eater of the Depths offers to set it aside, so you can place it by hand.
 - [ ] Agenda 7 ends the game with Resolution 1.
 

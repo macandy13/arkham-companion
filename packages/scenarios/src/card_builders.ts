@@ -351,6 +351,8 @@ export interface EnemyOptions {
   restrictions?: readonly CardRestriction[];
   /** Its constant modifiers (Whippoorwill's -1 to each skill of each investigator at its location). */
   modifiers?: readonly Modifier[];
+  /** The keywords it gives other cards or takes from them (Yig's alert and retaliate for the other Serpents at its location). */
+  keywordGrants?: readonly KeywordGrant[];
   /** The basic action against it during which each revealed token's negative modifier counts twice (Hunting Nightgaunt). */
   negativeTokensDoubledWhile?: TestedAction;
   /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */

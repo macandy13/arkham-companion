@@ -6,6 +6,7 @@ import {
   byName,
   cardDbWith,
   cardStats,
+  dealDamageTo,
   counterValue,
   currentCard,
   gainClues,
@@ -1091,6 +1092,39 @@ describe('The Depths of Yoth Bright Canyon, entered by Roland from Abandoned Sit
 
     expect(table.board.perInvestigator('damage')).toEqual({ roland: 0, daisy: 0 });
     expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('The Depths of Yoth Yig at Bright Canyon with a Pit Warden, both Serpents', () => {
+  const yig = instanceId(`${codes.yig}#1`);
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+  /** Yig's Fury 3 keeps the Pit Wardens in the game. */
+  const log = logWith({ [story.yigsFury]: count(3) });
+  /** The campaign game with Yig at Bright Canyon and the Pit Warden at `wardenAt`. */
+  const yigWithWardenAt = (wardenAt: Zone): GameState =>
+    stateAfter(
+      ctx,
+      started(log),
+      { type: 'MoveCard', cardId: yig, to: atLocation(brightCanyon) },
+      { type: 'MoveCard', cardId: pitWarden, to: wardenAt },
+    );
+  const keywordNamesOf = (state: GameState, enemy: InstanceId): string[] =>
+    boardView(ctx, state)
+      .enemyStats(enemy)
+      .keywords.map((keyword) => keyword.name);
+
+  it('deals Yig none of 2 damage while the Pit Warden at its location is ready', () => {
+    const state = stateAfter(ctx, yigWithWardenAt(atLocation(brightCanyon)), dealDamageTo(yig, 2));
+
+    expect(state.cards[yig]?.tokens.damage ?? 0).toBe(0);
+  });
+
+  it('gives the Pit Warden at Yig’s location alert and retaliate', () => {
+    const state = yigWithWardenAt(atLocation(brightCanyon));
+
+    expect(
+      keywordNamesOf(state, pitWarden).filter((name) => name === 'alert' || name === 'retaliate'),
+    ).toEqual(['alert', 'retaliate']);
   });
 });
 

@@ -144,7 +144,7 @@ export type Modifier = ModifierChange & { while?: AbilityCondition };
 type ModifierChange =
   | {
       value: LocationValue;
-      of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
+      of: Extract<CardScope, 'self' | 'host' | 'eachLocation'>;
       by: ModifierAmount;
       /**
        * Only the locations of the scope this matches ("while Relic of Ages is attached to a

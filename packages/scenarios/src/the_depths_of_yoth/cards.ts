@@ -414,11 +414,12 @@ const oneLevelDeeper = whenAdvanced(
  *   and +1 evade, one copy discarded at the end of the round;
  * - Serpent's Ire surging while no Serpent is in pursuit, otherwise spawning the one with the
  *   highest fight engaged with its drawer and testing agility against that fight;
+ * - Yig taking no damage while another ready Serpent enemy is at its location, and each other
+ *   Serpent enemy there gaining alert and retaliate;
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
  * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
- * engine can't read: the players set it aside and place it, or pick a location in play), Yig's
- * abilities, the other locations' forced abilities, costs and supply checks, the Relic's action,
+ * engine can't read: the players set it aside and place it, or pick a location in play), the other locations' forced abilities, costs and supply checks, the Relic's action,
  * and the other treacheries.
  */
 export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
@@ -612,6 +613,13 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     horror: 3,
     victory: 5,
     keywords: [{ name: 'hunter' }, { name: 'massive' }],
+    restrictions: [
+      { cannot: 'damaged', of: 'self', whileAnotherReadyHere: { trait: trait('Serpent') } },
+    ],
+    keywordGrants: [
+      { gains: 'alert', of: 'otherEnemiesAtItsLocation', traits: [trait('Serpent')] },
+      { gains: 'retaliate', of: 'otherEnemiesAtItsLocation', traits: [trait('Serpent')] },
+    ],
   }),
   build.enemy({
     code: codes.pitWarden,

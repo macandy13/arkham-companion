@@ -137,7 +137,11 @@ const ENEMY_RESTRICTIONS = [
  * }` is A Gathering ("Each enemy at a location with a copy of Fire! attached cannot be damaged"),
  * and `of: 'enemiesHere'` a location's "each enemy at this location" (Corpse-Ridden Clearing).
  * With `whileAt` it holds only while the enemy is at a location that matches (Heretic: "While
- * Heretic is at a non-[[Spectral]] location, it … cannot be engaged or damaged").
+ * Heretic is at a non-[[Spectral]] location, it … cannot be engaged or damaged"), and with
+ * `whileAnotherReadyHere` only while another ready enemy that matches is at the enemy's location,
+ * engaged ones included: `{ cannot: 'damaged', of: 'self', whileAnotherReadyHere: { trait:
+ * trait('Serpent') } }` is Yig ("cannot be damaged while there is another ready [[Serpent]] enemy
+ * at its location").
  * Read by `isEnemyRestricted`.
  */
 export interface EnemyCardRestriction {
@@ -146,6 +150,7 @@ export interface EnemyCardRestriction {
   exceptTraits?: readonly Trait[];
   atLocationWith?: CardFilter;
   whileAt?: CardFilter;
+  whileAnotherReadyHere?: CardFilter;
 }
 
 /**
@@ -480,8 +485,27 @@ export function isEnemyRestricted(
           (restriction.atLocationWith === undefined ||
             isAtLocationWith(ctx, state, enemy, restriction.atLocationWith)) &&
           (restriction.whileAt === undefined ||
-            isAtLocationMatching(ctx, state, enemy, restriction.whileAt)),
+            isAtLocationMatching(ctx, state, enemy, restriction.whileAt)) &&
+          (restriction.whileAnotherReadyHere === undefined ||
+            hasAnotherReadyEnemyHere(ctx, state, enemy, restriction.whileAnotherReadyHere)),
       ),
+  );
+}
+
+/** Whether a ready enemy other than `enemy` that matches `filter` is at `enemy`'s location. */
+function hasAnotherReadyEnemyHere(
+  ctx: EngineContext,
+  state: GameState,
+  enemy: CardInstance,
+  filter: CardFilter,
+): boolean {
+  const here = locationOfCard(state, enemy);
+  return (
+    here !== undefined &&
+    enemiesAt(ctx, state, here).some(
+      (other) =>
+        other.id !== enemy.id && !other.exhausted && matchesCard(ctx, state, other, filter),
+    )
   );
 }
 
