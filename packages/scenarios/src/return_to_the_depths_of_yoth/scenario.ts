@@ -77,7 +77,7 @@ export const returnToTheDepthsOfYothResolutions: ScenarioResolutions = {
 /**
  * Return to The Depths of Yoth (Return to The Forgotten Age, 2020): The Depths of Yoth with the
  * Return to box's exceptions, as its scenario card lists them. Perils of Yoth is shuffled into the
- * exploration deck with Steps of Yoth; the Harbinger of Valusia is its new version, still by hand;
+ * exploration deck with Steps of Yoth; the Harbinger of Valusia is its new version, set aside or in the pursuit area as in The Depths of Yoth;
  * Venomous Hate and the Doomed Expedition replace Yig's Venom and the Expedition; the scenario card
  * waits next to the agenda deck as the reminder of its rule for each new depth's exploration deck,
  * which the players build by hand. Both resolutions ask about the strange liquid by hand, as the Return to campaign guide adds. Chaos

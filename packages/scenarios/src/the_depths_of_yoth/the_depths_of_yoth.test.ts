@@ -915,6 +915,24 @@ describe('The Depths of Yoth resolutions', () => {
     );
   });
 
+  it('records the 2 damage on the Harbinger, still alive in the pursuit area, as the nexus is near', () => {
+    const begunAtAgenda5 = started(
+      logWith({
+        [story.yigsFury]: count(18),
+        [story.harbingerIsStillAlive]: yes,
+        [story.harbingerDamage]: count(2),
+      }),
+    );
+    const ended: GameState = { ...begunAtAgenda5, meta: { ...begunAtAgenda5.meta, ended: true } };
+
+    const summary = resolutionSummary(
+      campaign.proposeResolution(ctx, ended, depthsOfYothResolutions, nexus),
+    );
+
+    expect(summary).toContain(`${story.harbingerDamage}: 2`);
+    expect(summary).not.toContain(`${resolutionKey}.harbinger`);
+  });
+
   it.each<{ depth: number; xp: string[] }>([
     { depth: 5, xp: ['AwardXp 5', 'AwardXp 5'] },
     { depth: 6, xp: ['AwardXp 5', 'AwardXp 5', 'AwardXp 1', 'AwardXp 1'] },

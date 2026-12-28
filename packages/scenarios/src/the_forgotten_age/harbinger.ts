@@ -194,9 +194,9 @@ export function harbingerReturns(furyForLead: number): Ability[] {
 
 /**
  * "If the Harbinger of Valusia would enter play during this scenario, use this version instead of
- * the original one" (Return to The Boundary Beyond, Return to Heart of the Elders Part 2): `step`
- * with the new Harbinger (The Sleeper Returns) wherever it sets aside the original or places tokens
- * on it (`setAsideHarbinger`).
+ * the original one" (Return to The Boundary Beyond, Return to Heart of the Elders Part 2, Return to
+ * The Depths of Yoth): `step` with the new Harbinger (The Sleeper Returns) wherever it sets aside
+ * the original or places tokens on it (`setAsideHarbinger`, `harbingerInTheDepths`).
  */
 export function withTheNewHarbinger(step: SetupStep): SetupStep {
   const swap = (code: CardCode): CardCode =>
