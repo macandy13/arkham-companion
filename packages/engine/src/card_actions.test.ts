@@ -45,6 +45,7 @@ import {
   type CardAction,
   type InstanceId,
   type InvestigatorId,
+  type ActAdvance,
   type UseCardAction,
 } from './index';
 import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
@@ -1072,6 +1073,19 @@ describe('advancing an act whose objective also asks for no clues left on the ca
       .withAct(instanceId('second_act'), blankAct('second_act'))
       .withInvestigator(alice, { locationId: cave, tokens: { clue: 2 } })
       .withTurnOf(alice);
+
+  it.each<{ caveClues: number; shown: string; advance: ActAdvance }>([
+    {
+      caveClues: 1,
+      shown: 'unmet, so not offered',
+      advance: { kind: 'spendClues', held: 2, threshold: 2, unmet: true },
+    },
+    { caveClues: 0, shown: 'ready', advance: { kind: 'spendClues', held: 2, threshold: 2 } },
+  ])('shows the advance as $shown with $caveClues clues on the cave', ({ caveClues, advance }) => {
+    const table = PlayTable.start(caveActWith(caveClues));
+
+    expect(table.board.act?.advance).toEqual(advance);
+  });
 
   it('refuses it while 1 clue is left on the cave, though alice holds the 2', () => {
     const table = PlayTable.start(caveActWith(1));

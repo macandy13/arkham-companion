@@ -67,7 +67,7 @@ export function ActStatus({
       <button
         type="button"
         data-primary={primary || undefined}
-        disabled={busy || advance.held < advance.threshold}
+        disabled={busy || advance.unmet || advance.held < advance.threshold}
         onClick={() =>
           pay(advance.threshold, act.id, (spend) => {
             onAdvance?.();

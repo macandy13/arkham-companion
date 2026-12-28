@@ -593,7 +593,7 @@ function withInstructions(def: CardStats): CardStats {
  *   them (In the Clutches of Chaos's acts 1), and the action stays for a threshold met otherwise.
  *   With `onlyIf`, the action is offered only while the table meets it ("There must be no clues
  *   remaining on the Black Cave in order to advance this act", Threads of Fate's The Cave of
- *   Darkness).
+ *   Darkness); it isn't combined with `atOnce`, whose spend doesn't read it.
  * - `spendCluesAtRoundEnd`: an objective that asks, as the round ends, whether those at `location`
  *   (everyone without one) spend `clues` as a group, the lead deciding (`decision`; The Barrier).
  *   A location printed as several cards, of which one is in the game, lists them all (New
