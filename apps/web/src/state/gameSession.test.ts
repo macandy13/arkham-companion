@@ -351,6 +351,28 @@ describe('GameSession on The Gathering', () => {
     expect(reopened.drawnCards).toEqual([]);
   });
 
+  it('keeps the Attic revealed on entering through the answer to its horror, also when opened anew', async () => {
+    const { store, gameId } = await storedGame('session-asking-step-notices-test');
+    const session = await GameSession.open(store, gameId, ctx);
+    await session.play((table) => table.nextPhase());
+    await session.play((table) => table.startTurn(investigatorId('alder')));
+    await session.play((table) => table.investigate(byName('Alder'), { result: 'pass' }));
+    await session.play((table) => table.investigate(byName('Alder'), { result: 'pass' }));
+    await session.play((table) => table.spendCluesToAdvanceAct());
+    // Entering the Attic reveals it and asks for its horror; taking it is the answer's own step.
+    await session.play((table) => table.moveTo(investigatorId('alder'), byName('Attic')));
+
+    await session.play((table) => table.takeWounds(byName('Alder')));
+    const told = (open: GameSession) =>
+      open.newLocations.map(({ id, came }) => [open.board.location(id).name, came]);
+    const reopened = await GameSession.open(store, gameId, ctx);
+
+    expect([told(session), told(reopened)]).toEqual([
+      [['Attic', 'revealed']],
+      [['Attic', 'revealed']],
+    ]);
+  });
+
   it('reloads what another tab stored when its own write is refused', async () => {
     const { store, gameId } = await storedGame('session-two-tabs-test');
     const firstTab = await GameSession.open(store, gameId, ctx);

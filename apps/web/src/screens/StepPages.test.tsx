@@ -321,9 +321,9 @@ describe('StepPages', () => {
       table.nextPhase();
       rerender(pagesFor(table, { reliance: 'auto', held: true, skipped: rolandsDraw }));
 
-      // The answer is a step of its own, whose notices hold no jobs.
+      // The answer is a step of its own; the store keeps the asking step's jobs through it.
       table.nextPhase();
-      rerender(pagesFor(table, { reliance: 'auto' }));
+      rerender(pagesFor(table, { reliance: 'auto', skipped: rolandsDraw }));
 
       expect(screen.getByRole('dialog', { name: 'Upkeep phase' })).toBeTruthy();
     });

@@ -264,9 +264,9 @@ export function StepPages({
     clearTold();
     if (drawnNow.length > 0) onDismissDrawn();
     if (locationsNow.length > 0) onDismissLocations();
-    // An answer's step replaces the notices; dismissing the jobs first would drop the upkeep page
-    // as the question before the answer lands, and the dialog would ask it again meanwhile.
-    if (skippedNow.length > 0 && !asksUpkeep) onDismissTasks();
+    // The upkeep's jobs go before its answer, as the store keeps the asking step's notices through
+    // the answer (MO.3d); the page itself is built from the investigators and stays answered.
+    if (skippedNow.length > 0) onDismissTasks();
     setTurned({ told, page: 0 });
     if (!asksUpkeep) return;
     setAnsweredAt(told);
@@ -501,8 +501,9 @@ interface ToldStep {
  * a step was told (which keys the dialog): the changes of the last step played while the screen
  * showed it that changed something by itself, and the jobs and cards drawn the notices hold, until
  * cleared or undone. `held` tells whether a decision waits, which the players answer before they
- * read the pages; `changesTold` whether that decision's own page tells the changes, `locationsTold` whether
- * the players read the asking step's locations before it.
+ * read the pages; `changesTold` whether that decision's own page tells the changes, `locationsTold`
+ * whether the players read the asking step's locations before it. The notices of an answering step
+ * hold the asking step's too, as the store keeps them (`GameSession`, MO.3d).
  */
 function useToldStep(
   log: GameLogSource | undefined,
@@ -547,11 +548,12 @@ function useToldStep(
     const lines = [...(keepsChanges ? (shown?.lines ?? []) : []), ...(ownChanges?.lines ?? [])];
     setShown(ownChanges ? { step: ownChanges.step, lines } : keepsChanges ? shown : undefined);
     if (grew) setTold(told + 1);
-    const keepsNotices = grew && answering;
+    // The store keeps the asking step's notices through its answers (MO.3d); only the locations
+    // read before the question are left out, so none is told twice.
+    const readBefore = grew && answering && answeringRead ? kept.locations : [];
     setKept({
-      skipped: [...(keepsNotices ? kept.skipped : []), ...notices.skipped],
-      drawn: [...(keepsNotices ? kept.drawn : []), ...notices.drawn],
-      locations: [...(keepsNotices && !answeringRead ? kept.locations : []), ...notices.locations],
+      ...notices,
+      locations: notices.locations.filter(({ id }) => !readBefore.some((read) => read.id === id)),
     });
   }
   const clear = useCallback(() => {
