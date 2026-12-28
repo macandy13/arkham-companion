@@ -12,6 +12,7 @@ import { setBuilders, spawn } from '../card_builders';
 import {
   CITY_OF_ARCHIVES_CODES,
   CITY_OF_ARCHIVES_TASKS,
+  HALLS_OF_PNAKOTUS_MOVE,
   SET_ASIDE_LOCATION_CELLS,
   advancesOnceThreeAreTrue,
   cardCell,
@@ -70,9 +71,8 @@ const RETURN_TO_SET_ASIDE_LOCATION_CELLS = {
  * connections to their symbols, and the "vice versa" theirs back to its plus (`returnToCorridors`).
  * Cyclopean Vaults' second action is offered whatever the investigator holds: its "If you have no
  * cards in your hand" is the players' to check, as the game holds no hands. By hand, from the
- * cards' details, as for The City of Archives' own locations: the Southern Corridors' discard to
- * move to another Halls of Pnakotus, and Cyclopean Vaults' first and third action (the discard of
- * each non-weakness card, the draw up to exactly 5 cards). The scenario card only changes the
+ * cards' details, as for The City of Archives' own locations: Cyclopean Vaults' first and third
+ * action (the discard of each non-weakness card, the draw up to exactly 5 cards). The scenario card only changes the
  * setup and stays out of play.
  */
 const returnToTheCityOfArchivesOwnCardDefs: readonly CardStats[] = [
@@ -96,6 +96,7 @@ const returnToTheCityOfArchivesOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['square', 'diamond', 'heart', 'hourglass'],
     }),
     clues: fixed(1),
+    actions: [HALLS_OF_PNAKOTUS_MOVE],
   },
   {
     ...build.location({

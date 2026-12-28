@@ -361,3 +361,21 @@ describe('Return to The City of Archives act 2, Unrestricted Access: three of th
     expect(currentAct(table)).toBe(original.repossession);
   });
 });
+
+describe('Return to The City of Archives Halls of Pnakotus, Roland on his turn in the Southern Corridors', () => {
+  it('offers him the Northern, Eastern and Western Corridors to move to for a card from his hand', () => {
+    const table = rolandsTurnAt(southernCorridors);
+
+    table.useCardAction(roland, southernCorridors);
+
+    expect(
+      table.state.pending[0]?.options
+        .map(({ id }) => id)
+        .sort((one, other) => one.localeCompare(other)),
+    ).toEqual([
+      instanceId(`${original.northernCorridors}#1`),
+      instanceId(`${original.easternCorridors}#1`),
+      instanceId(`${original.westernCorridors}#1`),
+    ]);
+  });
+});

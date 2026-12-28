@@ -44,5 +44,5 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 - Turning act experience into supply points at the Resupply Point: the shop offers its usual points only, so add the bought points by hand (#2459).
 - Sticky goop (found in Return to Heart of the Elders, Part 2) and the Key of Eztli: keep them beside the campaign log, which can't take supplies by hand yet (#2440, #2458).
-- Return to The City of Archives: Cyclopean Vaults' discard of each non-weakness card and its draw up to exactly 5 cards, and the Southern Corridors' move to another Halls of Pnakotus.
+- Return to The City of Archives: Cyclopean Vaults' discard of each non-weakness card and its draw up to exactly 5 cards.
 - Everything each scenario's own checklist leaves to the players.

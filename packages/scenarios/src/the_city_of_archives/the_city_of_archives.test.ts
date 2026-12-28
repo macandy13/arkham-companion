@@ -27,6 +27,7 @@ import {
   deferredCommands,
   makeCampaignLog,
   rejectionFrom,
+  rejectionOf,
   rememberFact,
   resolutionSummary,
   rolandMember,
@@ -1359,5 +1360,67 @@ describe('The City of Archives’ Yithian Presence, drawn by Roland on his turn 
     ]);
     expect(table.state.cards[yithianPresence]?.zone).toEqual({ kind: 'encounterDiscard' });
     expect(table.board.investigator(roland).actions).toBe(2);
+  });
+});
+
+describe('The City of Archives Halls of Pnakotus, Roland in the Northern Corridors and Daisy in the Interview Room', () => {
+  const northernCorridors = instanceId(`${codes.northernCorridors}#1`);
+  const easternCorridors = instanceId(`${codes.easternCorridors}#1`);
+  const westernCorridors = instanceId(`${codes.westernCorridors}#1`);
+
+  /** The mythos phase over, Roland in the Northern Corridors; nobody's turn has begun. */
+  function rolandInTheNorthernCorridors(): PlayTable {
+    const table = startedTable('resist');
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: northernCorridors,
+      ignoreConnections: true,
+    });
+    table.nextPhase();
+    return table;
+  }
+  /** Roland's answer to which other Halls of Pnakotus the move of the copy `from` takes him to. */
+  const rolandPicks = (from: InstanceId, to: InstanceId) => answer(`pick:${from}`, to);
+
+  it('moves Roland to the Eastern Corridors he picks of the two other copies, for a card from his hand and no action', () => {
+    const table = rolandInTheNorthernCorridors();
+    table.startTurn(roland);
+    const actionsBefore = table.board.investigator(roland).actions;
+
+    table.useCardAction(roland, northernCorridors);
+    const offered = table.state.pending[0]?.options.map(({ id }) => id);
+    table.play(rolandPicks(northernCorridors, easternCorridors));
+
+    expect(offered).toEqual([westernCorridors, easternCorridors]);
+    expect(table.board.locationOf(roland)).toBe(easternCorridors);
+    expect(table.board.investigator(roland).actions).toBe(actionsBefore);
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromHand', investigatorId: roland, amount: 1 },
+    ]);
+  });
+
+  it('lets Roland move on from the Eastern Corridors in the same turn, but not from the Northern Corridors a second time', () => {
+    const table = rolandInTheNorthernCorridors();
+    table.startTurn(roland);
+    table.useCardAction(roland, northernCorridors);
+    table.play(rolandPicks(northernCorridors, easternCorridors));
+
+    table.useCardAction(roland, easternCorridors);
+    table.play(rolandPicks(easternCorridors, northernCorridors));
+
+    expect(table.board.locationOf(roland)).toBe(northernCorridors);
+    expect(rejectionOf(() => table.useCardAction(roland, northernCorridors))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
+  });
+
+  it('refuses Roland the move during Daisy’s turn', () => {
+    const table = rolandInTheNorthernCorridors();
+    table.startTurn(daisy);
+
+    expect(rejectionOf(() => table.useCardAction(roland, northernCorridors))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
   });
 });

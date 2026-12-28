@@ -36,6 +36,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. Under agenda 3 an investigator with a pendant corrects theirs by 4 on their card (agenda 2b).
 - [ ] Entering the Interview Room (Ichor-Filled Chamber) tests willpower (3) and deals 1 horror for each point it fails by.
 - [ ] At the end of each round the Great Library gets clues up to 4 again.
+- [ ] In a Halls of Pnakotus, during your turn, the location offers a move to another Halls of Pnakotus that costs no action: pick which one, then discard a card from your hand at the table. Each copy offers it once per turn.
 
 **End**
 
