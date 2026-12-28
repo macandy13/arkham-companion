@@ -24,6 +24,7 @@ import {
   type CardStats,
   type EncounterSetCode,
   type LocationSymbol,
+  type Modifier,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import {
@@ -134,6 +135,7 @@ export function hillLocation({
   front,
   spectralSide,
   victory,
+  modifiers,
   set = sets.theWagesOfSin,
 }: {
   name: string;
@@ -142,6 +144,8 @@ export function hillLocation({
   front: HillSide;
   spectralSide: Omit<HillSide, 'cluesPerInvestigator'>;
   victory?: number;
+  /** The constant abilities both sides print alike (Abandoned Chapel's mythos penalty). */
+  modifiers?: readonly Modifier[];
   /** The encounter set of a version from another box (Return to The Wages of Sin's brook). */
   set?: EncounterSetCode;
 }): CardStats[] {
@@ -154,6 +158,7 @@ export function hillLocation({
       connectsTo,
       singleSided: true,
       ...(victory === undefined ? {} : { victory }),
+      ...(modifiers === undefined ? {} : { modifiers }),
     });
   return [
     { ...side(front, []), back: cardCode(spectralSide.code) },
@@ -256,8 +261,8 @@ const theBarrierBetween = whenAdvanced(
  * The Wages of Sin's own cards as printed, entered by hand from ArkhamDB, with the connection
  * symbols read from the card pictures. Rules are printed values, keywords, the agendas' doom, act
  * 1's clue threshold, agenda 1's back, act 1's clues, the ends (agenda 2 gives R2, act 2 R1), the
- * Heretics' aloofness and protection at non-Spectral locations and act 2's ban on discovering
- * clues there. By hand, from the cards' texts: which side the locations may turn to (the acts and
+ * Heretics' aloofness and protection at non-Spectral locations, act 2's ban on discovering
+ * clues there and the Abandoned Chapel's -1 to each skill during the mythos phase. By hand, from the cards' texts: which side the locations may turn to (the acts and
  * agenda 2), act 2's turning of a location and its objective, the haunted abilities, the
  * locations' other abilities and The Gallows' X shroud, the Heretics' flips, Malevolent Spirit's
  * hunter and boosts at Spectral locations, both enemies' forced abilities, and every treachery.
@@ -314,6 +319,12 @@ export const wagesOfSinOwnCardDefs: readonly CardStats[] = [
     front: { code: codes.abandonedChapel, shroud: 2, cluesPerInvestigator: 2 },
     spectralSide: { code: cardCode('05168b'), shroud: 2 },
     victory: 1,
+    modifiers: (['willpower', 'intellect', 'combat', 'agility'] as const).map((skill) => ({
+      value: skill,
+      of: 'investigatorsHere',
+      by: -1,
+      while: { kind: 'phase', phase: 'mythos' },
+    })),
   }),
   ...hillLocation({
     name: 'The Gallows',

@@ -147,12 +147,14 @@ export {
   deathsDoorstepCardDefs,
   deathsDoorstepCards,
   MANOR_ROOMS,
+  TROPHY_ROOM_DECISION,
 } from './at_deaths_doorstep/cards';
 export { atDeathsDoorstep, MEIGER_MANOR } from './at_deaths_doorstep/scenario';
 export { deathsDoorstepResolutions } from './at_deaths_doorstep/resolutions';
 export {
   DECREPIT_DOORS,
   SECRET_NAME_CODES,
+  TWILIGHT_ABYSS_DECISION,
   SECRET_NAME_RESOLUTIONS,
   SECRET_NAME_SETS,
   secretNameCardDefs,

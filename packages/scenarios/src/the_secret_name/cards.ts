@@ -1,13 +1,19 @@
 import {
   cardCode,
+  afterEntering,
   cardDbFrom,
+  decisionId,
   encounterSetCode,
   endScenario,
   fixed,
+  forEachPoint,
   perInvestigator,
   resolutionId,
+  skillTestOfEither,
+  takeDamage,
   trait,
   whenAdvanced,
+  type Ability,
   type CardDb,
   type CardStats,
   type EncounterSetCode,
@@ -118,6 +124,9 @@ const behindADoor = (
     connectsTo: ['triangle'],
   });
 
+/** Twilight Abyss's "test [combat] or [agility] (3)" after an investigator enters it: which skill. */
+export const TWILIGHT_ABYSS_DECISION = decisionId('theSecretName.twilightAbyss');
+
 /**
  * An Unknown Place: a moon connected to Keziah's Room while unrevealed, so the players can't tell
  * which one is the Witch House Ruins. Of The Secret Name's set unless `set` names another (Return
@@ -125,6 +134,7 @@ const behindADoor = (
  */
 export const unknownPlace = (
   options: Pick<CardStats, 'name'> & {
+    abilities?: Ability[];
     code: string;
     set?: EncounterSetCode;
     shroud: number;
@@ -148,8 +158,8 @@ export const unknownPlace = (
  * The Secret Name's own cards as printed, entered by hand from ArkhamDB, with the connection
  * symbols read from the card pictures. Only what a round needs is rules: printed values,
  * keywords, the agendas' doom, the acts' clue thresholds (where the objective names a room, only
- * the investigators there spend), Walter Gilman's Room's clue cost to enter while locked, and the
- * ends: agenda 4 gives R1, act 3 R2. The agendas' extra health and backs, the acts' backs, the
+ * the investigators there spend), Walter Gilman's Room's clue cost to enter while locked, the
+ * Twilight Abyss's test after entering, and the ends: agenda 4 gives R1, act 3 R2. The agendas' extra health and backs, the acts' backs, the
  * rooms' abilities and Nahab's doom are played from the cards' details, and every treachery and
  * Strange Geometry are done by hand: the recipe's first pass (`docs/tasks/README.md`).
  */
@@ -232,6 +242,13 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'double_slash',
     connectsTo: ['square', 'tilde'],
+    abilities: [
+      afterEntering(
+        skillTestOfEither(TWILIGHT_ABYSS_DECISION, ['combat', 'agility'], 3, {
+          onFail: [forEachPoint(takeDamage(1))],
+        }),
+      ),
+    ],
   }),
   unknownPlace({
     code: codes.cityOfElderThings,

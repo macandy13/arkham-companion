@@ -7,10 +7,12 @@ import {
   execute,
   instanceId,
   investigatorId,
+  PlayTable,
   perInvestigator,
   resignAction,
   resolutionId,
   scenario,
+  type Command,
   zoneKey,
   type CardCode,
   type GameState,
@@ -32,6 +34,7 @@ import {
   deathsDoorstepResolutions,
   MANOR_ROOMS,
   MEIGER_MANOR,
+  TROPHY_ROOM_DECISION,
 } from '../index';
 
 const ctx: ScenarioContext = {
@@ -212,6 +215,201 @@ describe("At Death's Doorstep rooms", () => {
         ghost.symbol,
         ghost.connectsTo,
       ]);
+    },
+  );
+});
+
+describe("At Death's Doorstep room actions, tank in the room in round 1", () => {
+  const tank = investigatorId('tank');
+  const billiardsRoom = instanceId(`${DEATHS_DOORSTEP_CODES.billiardsRoom}#1`);
+  const trophyRoom = instanceId(`${DEATHS_DOORSTEP_CODES.trophyRoom}#1`);
+
+  /** Tank, with 5 resources from setup, walks into `room` by hand and starts the turn. */
+  function tankIn(room: typeof billiardsRoom): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: room,
+      ignoreConnections: true,
+    });
+    table.nextPhase();
+    table.startTurn(tank);
+    return table;
+  }
+
+  it.each<{ result: 'pass' | 'fail'; clues: number }>([
+    { result: 'pass', clues: 1 },
+    { result: 'fail', clues: 0 },
+  ])(
+    'gives tank $clues clue for a $result of the Billiards Room’s agility test (3)',
+    ({ result, clues }) => {
+      const table = tankIn(billiardsRoom);
+      table.useCardAction(tank, billiardsRoom);
+      table.resolveTest(result);
+
+      expect(table.board.investigator(tank).clues).toBe(clues);
+    },
+  );
+
+  it('lets tank compete in the Billiards Room only once in the round', () => {
+    const table = tankIn(billiardsRoom);
+    table.useCardAction(tank, billiardsRoom);
+    table.resolveTest('fail');
+
+    expect(() => table.useCardAction(tank, billiardsRoom)).toThrow();
+  });
+
+  it.each<{ option: string; resources: number; clues: number }>([
+    { option: 'resources', resources: 7, clues: 0 },
+    { option: 'clue', resources: 3, clues: 1 },
+  ])(
+    'leaves tank with $resources resources and $clues clue after picking $option in the Trophy Room',
+    ({ option, resources, clues }) => {
+      const table = tankIn(trophyRoom);
+      table.useCardAction(tank, trophyRoom);
+      table.play(answer(TROPHY_ROOM_DECISION, option));
+
+      expect(table.board.investigator(tank)).toMatchObject({ resources, clues });
+    },
+  );
+
+  it('gives tank, down to 1 resource, 2 resources in the Trophy Room without asking', () => {
+    const table = tankIn(trophyRoom);
+    const spendFour: Command = {
+      type: 'MoveTokens',
+      token: 'resource',
+      amount: 4,
+      from: { investigator: tank },
+      to: 'pool',
+    };
+    table.play(spendFour);
+    table.useCardAction(tank, trophyRoom);
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.investigator(tank).resources).toBe(3);
+  });
+});
+
+describe("At Death's Doorstep Silver Twilight doom, in round 1", () => {
+  const tank = investigatorId('tank');
+  const seeker = investigatorId('seeker');
+  const masterBedroom = instanceId(`${DEATHS_DOORSTEP_CODES.masterBedroom}#1`);
+  const balcony = instanceId(`${DEATHS_DOORSTEP_CODES.balcony}#1`);
+  const office = instanceId(`${DEATHS_DOORSTEP_CODES.office}#1`);
+  const victorianHalls = instanceId(`${DEATHS_DOORSTEP_CODES.victorianHalls}#1`);
+  const neophyteOnTheBalcony = instanceId(`${DEATHS_DOORSTEP_CODES.lodgeNeophyte}#1`);
+  const neophyteInTheOffice = instanceId(`${DEATHS_DOORSTEP_CODES.lodgeNeophyte}#2`);
+  const keeperOfSecrets = instanceId(`${DEATHS_DOORSTEP_CODES.keeperOfSecrets}#1`);
+
+  /** Round 1's investigation phase, both investigators in the Entry Hall, setup done by hand. */
+  function roundOne(): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    return table;
+  }
+
+  /** Both investigators take their turns without acting, then the round runs to its end. */
+  function endTheRound(table: PlayTable): void {
+    for (const investigator of [tank, seeker]) {
+      table.startTurn(investigator);
+      table.endTurn(investigator);
+    }
+    while (table.state.meta.round === 1) table.nextPhase();
+  }
+
+  const intoTheBedroom: Command = {
+    type: 'MoveInvestigator',
+    investigatorId: tank,
+    to: masterBedroom,
+    ignoreConnections: true,
+  };
+  const outToTheVictorianHalls: Command = {
+    type: 'MoveInvestigator',
+    investigatorId: tank,
+    to: victorianHalls,
+    ignoreConnections: true,
+  };
+
+  it.each<{ tankAt: string; reachIt: Command[]; balconyDoom: number }>([
+    { tankAt: 'the Master Bedroom', reachIt: [intoTheBedroom], balconyDoom: 1 },
+    {
+      tankAt: 'the Victorian Halls, having revealed the bedroom',
+      reachIt: [intoTheBedroom, outToTheVictorianHalls],
+      balconyDoom: 0,
+    },
+  ])(
+    'places $balconyDoom doom on the Lodge Neophyte on the Balcony, the nearest to the Master Bedroom, and none on the one in the Office as the round ends with tank in $tankAt',
+    ({ reachIt, balconyDoom }) => {
+      const table = roundOne();
+      reachIt.forEach((command) => table.play(command));
+      table.play({ type: 'SpawnEnemy', enemyId: neophyteOnTheBalcony, at: balcony });
+      table.play({ type: 'SpawnEnemy', enemyId: neophyteInTheOffice, at: office });
+      endTheRound(table);
+
+      expect({
+        balcony: table.state.cards[neophyteOnTheBalcony]?.tokens.doom ?? 0,
+        office: table.state.cards[neophyteInTheOffice]?.tokens.doom ?? 0,
+      }).toEqual({ balcony: balconyDoom, office: 0 });
+    },
+  );
+
+  /** Round 2's mythos phase to its end, the players resolving each drawn card by hand. */
+  function playTheMythosPhase(table: PlayTable): void {
+    while (table.state.meta.phase === 'mythos') {
+      const drawn = table.state.pending.find(({ id }) => id.startsWith('byHand:'));
+      if (drawn === undefined) table.nextPhase();
+      else table.play(answer(drawn.id, 'done'));
+    }
+  }
+
+  it('places 1 doom on the Keeper of Secrets as the mythos phase of round 2 ends', () => {
+    const table = roundOne();
+    table.play({ type: 'SpawnEnemy', enemyId: keeperOfSecrets, at: balcony });
+    endTheRound(table);
+    playTheMythosPhase(table);
+
+    expect(table.state.cards[keeperOfSecrets]?.tokens.doom).toBe(1);
+  });
+
+  it.each<{ result: 'pass' | 'fail'; doom: number }>([
+    { result: 'pass', doom: 0 },
+    { result: 'fail', doom: 2 },
+  ])(
+    'leaves $doom doom on the Keeper of Secrets, which held 2, after a $result of tank’s Parley (intellect 3)',
+    ({ result, doom }) => {
+      const table = roundOne();
+      table.play({ type: 'SpawnEnemy', enemyId: keeperOfSecrets, at: balcony });
+      table.play({
+        type: 'MoveTokens',
+        token: 'doom',
+        amount: 2,
+        from: 'pool',
+        to: { card: keeperOfSecrets },
+      });
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: tank,
+        to: balcony,
+        ignoreConnections: true,
+      });
+      table.startTurn(tank);
+      table.useCardAction(tank, keeperOfSecrets);
+      table.resolveTest(result);
+
+      expect(table.state.cards[keeperOfSecrets]?.tokens.doom ?? 0).toBe(doom);
     },
   );
 });
