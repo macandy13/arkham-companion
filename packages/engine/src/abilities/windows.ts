@@ -401,10 +401,12 @@ export function windowsOpenedBy(
       const onCard = 'cardId' in event ? event.cardId : undefined;
       // A card counts the tokens placed on it. Investigators have no abilities of their own, but
       // the clues they gain count towards an act they must advance as soon as they hold its clues
-      // ("they must immediately spend them and advance"). The `in` test narrows the event.
+      // ("they must immediately spend them and advance"). The current agenda and act also hear
+      // tokens placed on another card, for an objective on that card ("If there are 1
+      // [per_investigator] clues on Henry Deveau", `whenTokensOn`). The `in` test narrows the event.
       const placed =
         'cardId' in event
-          ? openFor(ctx, state, { window, subjectId: event.cardId }, 'self')
+          ? openFor(ctx, state, { window, subjectId: event.cardId }, 'self', 'currentActOrAgenda')
           : event.token === 'clue'
             ? openFor(
                 ctx,

@@ -12,6 +12,7 @@ import {
   instanceId,
   investigatorId,
   neighbours,
+  placeCluesOn,
   scenario,
   type CampaignInvestigator,
   type CardCode,
@@ -20,8 +21,10 @@ import {
   type InvestigatorId,
   type GridCell,
   type ScenarioContext,
+  type SkillName,
   type CampaignLog,
   type ChaosToken,
+  type Event,
   type Zone,
 } from '@arkham/engine';
 import {
@@ -32,8 +35,10 @@ import {
   resolutionSummary,
   rolandMember,
   wendyMember,
+  rejectionFrom,
   runFrom,
   stateAfter,
+  tokensOf,
 } from '@arkham/engine/test/utils';
 import {
   ICHTACAS_DESTINATION,
@@ -1106,6 +1111,234 @@ describe("Threads of Fate: Strange Occurrences, clearing Ichtaca's destinations"
     const occurring = advanceActs(cleared, 2, 3);
 
     expect(codesIn(occurring, { kind: 'actDeck', number: 3 })).toEqual([]);
+  });
+});
+
+describe("Threads of Fate: the act 2s' objectives on a Bystander's clues", () => {
+  /** An act 2 whose objective counts the clues on the Bystander its deck's act 1 put into play. */
+  type BystanderAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2 | 3;
+    bystander: CardCode;
+    next: CardCode;
+  };
+
+  it.each<BystanderAct>([
+    {
+      act: "Harlan's Curse (safekeeping)",
+      code: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      bystander: codes.harlanEarnstone,
+      next: codes.findTheRelic,
+    },
+    {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      bystander: codes.harlanEarnstone,
+      next: codes.recoverTheRelic,
+    },
+    {
+      act: 'Friends in High Places (Town Hall)',
+      code: codes.friendsInHighPlacesTownHall,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      bystander: codes.henryDeveau,
+      next: codes.alejandrosPrison,
+    },
+    {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      bystander: codes.henryDeveau,
+      next: codes.alejandrosPlight,
+    },
+    {
+      act: 'Strange Relics (destinations)',
+      code: codes.strangeRelicsDestinations,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+      deck: 3,
+      bystander: codes.mariaDeSilva,
+      next: codes.strangeOccurrences,
+    },
+    {
+      act: 'Strange Relics (conspirator)',
+      code: codes.strangeRelicsConspirator,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+      deck: 3,
+      bystander: codes.mariaDeSilva,
+      next: codes.theBrotherhoodIsRevealed,
+    },
+  ])(
+    'removes the 2 clues on the Bystander and advances $act once the second clue for Roland and Daisy is placed there',
+    ({ code, choices, deck, bystander, next }) => {
+      const bystanderId = instanceId(`${bystander}#1`);
+      const game = advanceActs(startedWithActs([code], choices), 1, deck);
+      const oneClue = stateAfter(ctx, game, placeCluesOn(bystanderId, 1));
+
+      const twoClues = withDecisionsAnswered(
+        stateAfter(ctx, oneClue, placeCluesOn(bystanderId, 1)),
+      );
+
+      expect(codesIn(oneClue, { kind: 'actDeck', ...(deck && { number: deck }) })[0]).toBe(code);
+      expect(codesIn(twoClues, { kind: 'actDeck', ...(deck && { number: deck }) })[0]).toBe(next);
+      expect(twoClues.cards[bystanderId]?.tokens.clue ?? 0).toBe(0);
+    },
+  );
+});
+
+describe("Threads of Fate: the Bystanders' Parleys", () => {
+  /**
+   * A Bystander's Parley, which its deck's act 1 put into play at `location`: its test, the
+   * resources Roland has left of his 5 and the discard it leaves to him at the table.
+   */
+  type ParleyRow = {
+    bystander: string;
+    code: CardCode;
+    act: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2 | 3;
+    location: CardCode;
+    skill: SkillName;
+    difficulty: number;
+    resourcesLeft: number;
+    leftToRoland: readonly { type: string; amount: number }[];
+  };
+
+  it.each<ParleyRow>([
+    {
+      bystander: 'Harlan Earnstone, paying with the top 3 cards of his deck',
+      code: codes.harlanEarnstone,
+      act: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      location: arkham.easttown,
+      skill: 'willpower',
+      difficulty: 4,
+      resourcesLeft: 5,
+      leftToRoland: [{ type: 'DiscardFromDeck', amount: 3 }],
+    },
+    {
+      bystander: 'Henry Deveau, paying with a card from his hand',
+      code: codes.henryDeveau,
+      act: codes.friendsInHighPlacesTownHall,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      location: codes.velmasDiner,
+      skill: 'intellect',
+      difficulty: 3,
+      resourcesLeft: 5,
+      leftToRoland: [{ type: 'DiscardFromHand', amount: 1 }],
+    },
+    {
+      bystander: 'Maria DeSilva, paying 1 of his 5 resources',
+      code: codes.mariaDeSilva,
+      act: codes.strangeRelicsDestinations,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+      deck: 3,
+      location: codes.curiositieShoppe,
+      skill: 'intellect',
+      difficulty: 3,
+      resourcesLeft: 4,
+      leftToRoland: [],
+    },
+  ])(
+    'tests Roland’s $skill ($difficulty) as he Parleys with $bystander, and places 1 clue on them on a success',
+    ({ code, act, choices, deck, location, skill, difficulty, resourcesLeft, leftToRoland }) => {
+      const bystanderId = instanceId(`${code}#1`);
+      const game = advanceActs(startedWithActs([act], choices), 1, deck);
+      const there = stateAfter(ctx, game, {
+        type: 'MoveInvestigator',
+        investigatorId: roland,
+        to: instanceId(`${location}#1`),
+        ignoreConnections: true,
+      });
+      const { state: tested, events } = runFrom(ctx, there, [
+        { type: 'NextPhase' },
+        { type: 'StartTurn', investigatorId: roland },
+        { type: 'UseCardAction', investigatorId: roland, cardId: bystanderId, action: 0 },
+      ]);
+
+      const passed = stateAfter(ctx, tested, answer(`test:${bystanderId}`, 'pass'));
+
+      expect(tested.pending).toMatchObject([{ skillTest: { skill, difficulty } }]);
+      expect(
+        events.flatMap((event) => (event.type === 'CommandDeferred' ? [event.command] : [])),
+      ).toMatchObject(leftToRoland.map((command) => ({ ...command, investigatorId: roland })));
+      expect(tokensOf(passed, roland).resource).toBe(resourcesLeft);
+      expect(passed.cards[bystanderId]?.tokens.clue).toBe(1);
+    },
+  );
+});
+
+describe("Threads of Fate: the Police Station's and the Train Tracks' actions", () => {
+  const policeStation = instanceId(`${codes.arkhamPoliceStation}#1`);
+  const trainTracks = instanceId(`${codes.trainTracks}#1`);
+  /**
+   * Roland at the start of his turn at `location`, once Alejandro's deck has advanced
+   * `actsAdvanced` times: once for Missing Persons to bring the Police Station, twice for At the
+   * Station to bring the Train Tracks too.
+   */
+  const rolandsTurnAt = (location: InstanceId, { actsAdvanced }: { actsAdvanced: 1 | 2 }) =>
+    stateAfter(
+      ctx,
+      advanceActs(
+        startedWithActs([codes.atTheStationTrainTracks], {
+          alejandro: 'scenario.threadsOfFate.setup.goToThePolice',
+        }),
+        actsAdvanced,
+        2,
+      ),
+      { type: 'MoveInvestigator', investigatorId: roland, to: location, ignoreConnections: true },
+      { type: 'NextPhase' },
+      { type: 'StartTurn', investigatorId: roland },
+    );
+  const useAction = (location: InstanceId) =>
+    ({ type: 'UseCardAction', investigatorId: roland, cardId: location, action: 0 }) as const;
+  /** The player-card commands an action left to the players. */
+  const leftToPlayers = (events: readonly Event[]) =>
+    events.flatMap((event) => (event.type === 'CommandDeferred' ? [event.command] : []));
+
+  it('has Roland search the top 6 cards of his deck for a Weapon at the Police Station', () => {
+    const { events } = runFrom(ctx, rolandsTurnAt(policeStation, { actsAdvanced: 1 }), [
+      useAction(policeStation),
+    ]);
+
+    expect(leftToPlayers(events)).toMatchObject([
+      { type: 'SearchDeck', investigatorId: roland, traits: [trait('Weapon')], top: 6 },
+    ]);
+  });
+
+  it('has Roland spend 1 clue to draw 4 cards at the Train Tracks', () => {
+    const withClue = stateAfter(ctx, rolandsTurnAt(trainTracks, { actsAdvanced: 2 }), {
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: trainTracks,
+      amount: 1,
+    });
+
+    const { state, events } = runFrom(ctx, withClue, [useAction(trainTracks)]);
+
+    expect(tokensOf(state, roland).clue).toBe(0);
+    expect(leftToPlayers(events)).toMatchObject([
+      { type: 'DrawCards', investigatorId: roland, amount: 4 },
+    ]);
+  });
+
+  it("refuses Roland the Train Tracks' draw a second time in the game", () => {
+    const withClues = stateAfter(ctx, rolandsTurnAt(trainTracks, { actsAdvanced: 2 }), {
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: trainTracks,
+      amount: 2,
+    });
+    const used = stateAfter(ctx, withClues, useAction(trainTracks));
+
+    expect(rejectionFrom(ctx, used, useAction(trainTracks))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
   });
 });
 
