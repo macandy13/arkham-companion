@@ -48,6 +48,7 @@ import {
   CURRENT_DEPTH,
   DEPTHS_OF_YOTH_CODES,
   DEPTHS_OF_YOTH_RESOLUTIONS,
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   FORGOTTEN_AGE_SUPPLIES,
   THREADS_OF_FATE_CODES,
@@ -719,6 +720,55 @@ describe("The Depths of Yoth Bridge over N'kai, in play", () => {
       expect(boardView(ctx, state).location(bridgeOverNKai)).toMatchObject({ shroud });
     },
   );
+});
+
+describe('The Depths of Yoth Bright Canyon, entered by Roland from Abandoned Site', () => {
+  const abandonedSite = instanceId(`${codes.abandonedSite}#1`);
+  const poisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
+
+  /** Roland at the revealed Abandoned Site, Poisoned in his threat area when `isPoisoned`. */
+  function rolandAtTheSite(isPoisoned: boolean): PlayTable {
+    const log = logWith({ [story.yigsFury]: count(3) });
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'PutLocationIntoPlay', locationId: abandonedSite, mapId: YOTH });
+    table.play({ type: 'RevealLocation', locationId: abandonedSite });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: abandonedSite,
+      ignoreConnections: true,
+    });
+    if (isPoisoned)
+      table.play({
+        type: 'MoveCard',
+        cardId: poisoned,
+        to: { kind: 'threatArea', investigatorId: roland },
+      });
+    return table;
+  }
+  const backToTheCanyon: Command = {
+    type: 'MoveInvestigator',
+    investigatorId: roland,
+    to: brightCanyon,
+    ignoreConnections: true,
+  };
+
+  it('deals poisoned Roland 1 damage as he enters', () => {
+    const table = rolandAtTheSite(true);
+    table.play(backToTheCanyon);
+    table.takeWounds(roland);
+
+    expect(table.board.perInvestigator('damage')).toEqual({ roland: 1, daisy: 0 });
+  });
+
+  it('deals Roland nothing as he enters, not poisoned', () => {
+    const table = rolandAtTheSite(false);
+    table.play(backToTheCanyon);
+
+    expect(table.board.perInvestigator('damage')).toEqual({ roland: 0, daisy: 0 });
+    expect(table.state.pending).toEqual([]);
+  });
 });
 
 describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland at depth 3', () => {

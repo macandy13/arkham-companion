@@ -30,6 +30,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Caverns of Yoth enters play with its clues plus one per depth level.
 - [ ] Lightless Shadow and Bathophobia test against 1 plus the depth level, 2 damage or 2 horror on a fail.
 - [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
+- [ ] Entering Bright Canyon while poisoned deals 1 damage.
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
 - [ ] Drawing Eater of the Depths offers to set it aside, so you can place it by hand.
 - [ ] Agenda 7 ends the game with Resolution 1.

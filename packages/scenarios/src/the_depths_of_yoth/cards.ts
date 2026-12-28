@@ -1,5 +1,6 @@
 import {
   advanceAct,
+  afterEntering,
   anyLocation,
   atEndOfRound,
   cardCode,
@@ -15,6 +16,7 @@ import {
   enemyWithHighest,
   exploreAction,
   fixed,
+  ifThereAre,
   flipBackOver,
   leadDecides,
   move,
@@ -33,6 +35,7 @@ import {
   spawnEnemyAt,
   takeDamage,
   takeHorror,
+  threatAreaOf,
   thatCard,
   timesValueOf,
   tokensOn,
@@ -41,6 +44,7 @@ import {
   whenAdvanced,
   whenEntersPlay,
   whenRevealed,
+  you,
   yourLocation,
   type AbilityCondition,
   type CardAction,
@@ -48,7 +52,10 @@ import {
   type CardStats,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
-import { forgottenAgeEncounterCardDefs } from '../the_forgotten_age/encounter_sets';
+import {
+  FORGOTTEN_AGE_CODES,
+  forgottenAgeEncounterCardDefs,
+} from '../the_forgotten_age/encounter_sets';
 import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 
 /** ArkhamDB encounter set code of The Depths of Yoth, The Forgotten Age's seventh scenario. */
@@ -229,6 +236,7 @@ const oneLevelDeeper = whenAdvanced(
  * - Abandoned Site's shroud and the Eater's evade, the current depth level;
  * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
  * - Bridge over N'kai's shroud, +1 for each vengeance point in the victory display;
+ * - Bright Canyon's 1 damage to a poisoned investigator who enters it;
  * - Lightless Shadow's and Bathophobia's tests, harder by the current depth level;
  * - agendas 1 to 6's reverse sides spawning the enemy in pursuit with the highest evade
  *   (`spawnFromPursuit`), agenda 4's first moving a set-aside Harbinger of Valusia into pursuit
@@ -409,6 +417,13 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 'circle',
     connectsTo: ['comma', 'tilde', 't', 'heart', 'triangle'],
+    abilities: [
+      ifThereAre(
+        eachInZone(threatAreaOf(you()), { code: FORGOTTEN_AGE_CODES.poisoned }),
+        { min: 1 },
+        afterEntering(takeDamage(1)),
+      ),
+    ],
   }),
   build.enemy({
     code: codes.yig,
