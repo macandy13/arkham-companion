@@ -366,6 +366,7 @@ export {
   discardAtRandom,
   discardFromHand,
   discardHandDownTo,
+  discardTopOfDeck,
   drawCards,
   drawBeneathYourLocation,
   drawFromScenarioDeck,

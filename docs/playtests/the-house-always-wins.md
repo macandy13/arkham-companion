@@ -35,7 +35,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Enemies and treacheries**
 
 - [ ] The Clover Club Pit Boss's forced ability is done by hand.
-- [ ] Each treachery waits on the "do this by hand" page.
+- [ ] Each treachery waits on the "do this by hand" page, but Arousing Suspicions: it places 1 doom on each Criminal enemy at your location, or takes 2 of your resources if there is none.
+- [ ] After a Mobster attacks you, you lose 1 resource.
 
 **The end**
 
