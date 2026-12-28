@@ -88,10 +88,13 @@ function started(captivity: 'cooperate' | 'resist'): GameState {
   );
 }
 
-/** `started(captivity)` as a table to play on, its setup's steps by hand done. */
-function startedTable(captivity: 'cooperate' | 'resist'): PlayTable {
+/**
+ * `started(captivity)` as a table to play on, its setup's steps by hand done; `seed` decides
+ * what the game picks at random (The Custodian's location).
+ */
+function startedTable(captivity: 'cooperate' | 'resist', seed = 1): PlayTable {
   const setup = scenario.compileSetup(ctx, {
-    seed: 1,
+    seed,
     investigators,
     campaign: logBefore,
     choices: { [`${setupKey}.captivity`]: `${setupKey}.${captivity}` },
@@ -266,6 +269,32 @@ describe('The City of Archives act 1', () => {
       'Yithian Orrery',
     ]);
   });
+});
+
+describe('The City of Archives act 1 advancing, The Custodian set aside', () => {
+  const custodian = instanceId(`${codes.theCustodian}#1`);
+
+  it.each<{ seed: number; name: string; location: InstanceId }>([
+    {
+      seed: 1,
+      name: 'the Laboratory of the Great Race',
+      location: instanceId(`${codes.laboratoryOfTheGreatRace}#1`),
+    },
+    { seed: 3, name: 'the Yithian Orrery', location: instanceId(`${codes.yithianOrrery}#1`) },
+    { seed: 4, name: 'the Great Library', location: instanceId(`${codes.greatLibrary}#1`) },
+  ])(
+    'puts The Custodian into play at one of the five new locations at random: $name with seed $seed',
+    ({ seed, location }) => {
+      const table = startedTable('resist', seed);
+
+      table.play({ type: 'Advance', deck: 'act' });
+
+      expect(table.state.cards[custodian]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: location,
+      });
+    },
+  );
 });
 
 describe('The City of Archives agendas 1 and 2', () => {
@@ -543,6 +572,9 @@ describe('The City of Archives tasks, taken by Roland on his turn after act 1 pu
   const remembered = (table: PlayTable) =>
     (table.state.meta.reminders ?? []).map(({ on, text, ends }) => ({ on, text, ends }));
   const onTheTable = (text: string) => ({ on: 'table', text, ends: 'scenario' });
+  /** The actions `location` itself offers Roland, without those of a card there (The Custodian). */
+  const actionsOn = (table: PlayTable, location: InstanceId) =>
+    table.board.cardActions(roland).filter(({ cardId }) => cardId === location);
 
   it.each<{ skill: 'intellect' | 'combat' }>([{ skill: 'intellect' }, { skill: 'combat' }])(
     'has Roland test $skill (4) to interview the subject in the Interview Room, as a Parley for one action',
@@ -596,7 +628,7 @@ describe('The City of Archives tasks, taken by Roland on his turn after act 1 pu
   it('offers Roland no action at the Great Library with 1 clue, less than 1 per investigator', () => {
     const table = rolandsTurnAt(greatLibrary, { cluesThere: 4, rolandsClues: 1 });
 
-    expect(table.board.cardActions(roland)).toEqual([]);
+    expect(actionsOn(table, greatLibrary)).toEqual([]);
   });
 
   it('remembers what year it is for two of Roland’s three actions at the Yithian Orrery with no clues left on it', () => {
@@ -614,7 +646,7 @@ describe('The City of Archives tasks, taken by Roland on his turn after act 1 pu
   ])('offers Roland no action at $name while 1 clue is left on it', ({ location }) => {
     const table = rolandsTurnAt(location, { cluesThere: 1 });
 
-    expect(table.board.cardActions(roland)).toEqual([]);
+    expect(actionsOn(table, location)).toEqual([]);
   });
 
   it.each<{ result: 'pass' | 'fail'; noted: string; remembers: readonly string[]; clues: number }>([
@@ -869,4 +901,154 @@ describe('The City of Archives cards that read the tasks, on Roland’s turn in 
       expect(table.board.investigator(roland).actions).toBe(2);
     },
   );
+});
+
+describe('The City of Archives’ Custodian, at the Great Library with Roland on his turn there, Daisy elsewhere', () => {
+  const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
+  const custodian = instanceId(`${codes.theCustodian}#1`);
+
+  /**
+   * Roland's turn at the Great Library with `rolandsClues` clues, The Custodian there with
+   * `cluesOnIt` clues on it. Two investigators play, so it takes 2 clues to win it over.
+   */
+  function rolandMeetsTheCustodian({
+    rolandsClues,
+    cluesOnIt,
+  }: {
+    rolandsClues: number;
+    cluesOnIt: number;
+  }): PlayTable {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play({
+      type: 'MoveCard',
+      cardId: custodian,
+      to: { kind: 'atLocation', locationId: greatLibrary },
+    });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: greatLibrary,
+      ignoreConnections: true,
+    });
+    if (rolandsClues > 0)
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: rolandsClues,
+        from: 'pool',
+        to: { investigator: roland },
+      });
+    if (cluesOnIt > 0)
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: cluesOnIt,
+        from: 'pool',
+        to: { card: custodian },
+      });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('has Roland test intellect (3) to converse with The Custodian, as a Parley for one action', () => {
+    const table = rolandMeetsTheCustodian({ rolandsClues: 1, cluesOnIt: 0 });
+
+    table.useCardAction(roland, custodian);
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'intellect', difficulty: 3 });
+    expect(table.board.investigator(roland).actions).toBe(2);
+  });
+
+  it('offers The Custodian’s Parley to Roland at the Great Library, not to Daisy in the Interview Room', () => {
+    const table = rolandMeetsTheCustodian({ rolandsClues: 1, cluesOnIt: 0 });
+
+    const offered = (investigator: typeof roland) =>
+      table.board.cardActions(investigator).filter(({ cardId }) => cardId === custodian);
+    expect(offered(roland)).toMatchObject([{ designator: 'parley' }]);
+    expect(offered(daisy)).toEqual([]);
+  });
+
+  type Conversation = {
+    result: 'pass' | 'fail';
+    rolandsClues: number;
+    cluesOnIt: number;
+    onItAfter: number;
+    rolandsAfter: number;
+    where: string;
+    zone: Zone;
+  };
+  it.each<Conversation>([
+    {
+      result: 'pass',
+      rolandsClues: 2,
+      cluesOnIt: 0,
+      onItAfter: 1,
+      rolandsAfter: 1,
+      where: 'at the Great Library',
+      zone: { kind: 'atLocation', locationId: greatLibrary },
+    },
+    {
+      result: 'pass',
+      rolandsClues: 2,
+      cluesOnIt: 1,
+      onItAfter: 2,
+      rolandsAfter: 1,
+      where: 'under Roland’s control',
+      zone: { kind: 'playArea', investigatorId: roland },
+    },
+    {
+      result: 'fail',
+      rolandsClues: 2,
+      cluesOnIt: 1,
+      onItAfter: 1,
+      rolandsAfter: 2,
+      where: 'at the Great Library',
+      zone: { kind: 'atLocation', locationId: greatLibrary },
+    },
+    {
+      result: 'pass',
+      rolandsClues: 0,
+      cluesOnIt: 1,
+      onItAfter: 1,
+      rolandsAfter: 0,
+      where: 'at the Great Library',
+      zone: { kind: 'atLocation', locationId: greatLibrary },
+    },
+    // Only clues put on it by hand reach this: the game reads the clues on it, not whether one
+    // was just placed.
+    {
+      result: 'pass',
+      rolandsClues: 0,
+      cluesOnIt: 2,
+      onItAfter: 2,
+      rolandsAfter: 0,
+      where: 'under Roland’s control',
+      zone: { kind: 'playArea', investigatorId: roland },
+    },
+  ])(
+    'leaves The Custodian $where with $onItAfter clues on it after Roland, holding $rolandsClues clues, ends the test in a $result with $cluesOnIt on it',
+    ({ result, rolandsClues, cluesOnIt, onItAfter, rolandsAfter, zone }) => {
+      const table = rolandMeetsTheCustodian({ rolandsClues, cluesOnIt });
+      table.useCardAction(roland, custodian);
+
+      table.resolveTest(result);
+
+      expect(table.state.cards[custodian]?.zone).toEqual(zone);
+      expect(table.state.cards[custodian]?.tokens.clue ?? 0).toBe(onItAfter);
+      expect(table.board.investigator(roland).clues).toBe(rolandsAfter);
+    },
+  );
+
+  it('offers nobody The Custodian’s Parley once Roland controls it', () => {
+    const table = rolandMeetsTheCustodian({ rolandsClues: 1, cluesOnIt: 1 });
+    table.useCardAction(roland, custodian);
+
+    table.resolveTest('pass');
+
+    expect(table.board.cardActions(roland).filter(({ cardId }) => cardId === custodian)).toEqual(
+      [],
+    );
+  });
 });

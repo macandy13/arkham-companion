@@ -49,10 +49,13 @@ const southernCorridors = instanceId(`${codes.southernCorridors}#1`);
 const cyclopeanVaults = instanceId(`${codes.cyclopeanVaults}#1`);
 const alienConservatory = instanceId(`${codes.alienConservatory}#1`);
 
-/** Roland's and Daisy's campaign game once its setup has run, the players having resisted. */
-function started(): GameState {
+/**
+ * Roland's and Daisy's campaign game once its setup has run, the players having resisted; `seed`
+ * decides what the game picks at random.
+ */
+function started(seed = 1): GameState {
   const setup = scenario.compileSetup(ctx, {
-    seed: 1,
+    seed,
     investigators,
     campaign: makeCampaignLog({
       investigators: [rolandMember, daisyMember],
@@ -119,9 +122,18 @@ describe('Return to The City of Archives act 1', () => {
     const state = stateAfter(ctx, started(), { type: 'Advance', deck: 'act' });
     const layout = state.board.maps[PNAKOTUS]?.layout;
 
-    expect(codesIn(state, { kind: 'setAside' })).toEqual([original.theCustodian]);
+    expect(codesIn(state, { kind: 'setAside' })).toEqual([]);
     expect(layout?.[cyclopeanVaults]).toEqual(cardCell(1, 4));
     expect(layout?.[alienConservatory]).toEqual(cardCell(2, 3));
+  });
+
+  it('puts The Custodian into play at one of the seven new locations at random: the Towers of Pnakotus with seed 1', () => {
+    const state = stateAfter(ctx, started(1), { type: 'Advance', deck: 'act' });
+
+    expect(state.cards[instanceId(`${original.theCustodian}#1`)]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: instanceId(`${original.towersOfPnakotus}#1`),
+    });
   });
 });
 
