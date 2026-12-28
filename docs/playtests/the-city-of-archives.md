@@ -21,7 +21,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Play**
 
-- [ ] Agenda 1 advancing shuffles the encounter discard pile back (its search for Item assets and The Custodian's move are by hand); agenda 2 does the same.
+- [ ] Agenda 1 advancing shuffles the encounter discard pile back and moves The Custodian, while nobody controls it, to the location with the most clues, asking the lead between equals (its search for Item assets is by hand); agenda 2 does the same.
 - [ ] Act 1 advancing puts the Great Library, the Laboratory, the Yithian Orrery, the Deconstruction Room and the Towers of Pnakotus into play and The Custodian at a random one of them. The Yithian Observer is no longer aloof.
 - [ ] The Custodian's Parley (intellect 3) places 1 of your clues on it on a pass; with 1 clue per investigator on it, it moves to your play area. Its draw at the start of the investigation phase is by hand.
 - [ ] The five task actions run: the Interview Room's Parley (intellect or combat 4, 2 horror on a fail), the Great Library (1 clue per investigator, intellect 3), the Yithian Orrery (two actions, no clues on it), the Laboratory (no clues on it, agility 3, a clue back on a fail) and the Deconstruction Room (combat 4 plus its clues). Each task done appears among the reminders.

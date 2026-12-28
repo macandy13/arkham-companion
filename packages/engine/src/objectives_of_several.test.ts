@@ -3,14 +3,19 @@ import {
   advanceAct,
   atLocation,
   blankAct,
+  blankAgenda,
   blankAsset,
   blankLocation,
   eachInPlay,
+  fixed,
   instanceId,
   investigatorId,
+  move,
   newGame,
+  onlyCopy,
   playAreaOf,
   rememberedOf,
+  whenAdvanced,
   type AbilityCondition,
   type Command,
 } from './index';
@@ -18,6 +23,7 @@ import { rememberFact, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
+const cellar = instanceId('cellar');
 const guide = instanceId('guide');
 const waitingAct = instanceId('waiting_act');
 const countingAct = instanceId('counting_act');
@@ -119,5 +125,49 @@ describe('an act that advances once two of three are true: the sign remembered, 
 
     expect(state.act.current).toBe(waitingAct);
     expect(after.act.current).toBe(lastAct);
+  });
+});
+
+describe('an agenda that, as it advances, moves the guide to the cellar if no investigator controls it', () => {
+  const guideCard = blankAsset('guide');
+  const cellarCard = blankLocation('cellar');
+  const guideGoesToTheCellar = blankAgenda('guide_goes_to_the_cellar', fixed(3), {
+    abilities: [
+      whenAdvanced(
+        move(
+          eachInPlay({ code: guideCard.code, controlled: false }),
+          atLocation(onlyCopy(cellarCard.code)),
+        ),
+      ),
+    ],
+  });
+
+  type Moved = { guide: string; before: Command[]; ends: string; zone: object };
+  it.each<Moved>([
+    {
+      guide: 'in the hall, controlled by nobody',
+      before: [],
+      ends: 'in the cellar',
+      zone: atLocation(cellar),
+    },
+    {
+      guide: 'in alice’s play area',
+      before: [{ type: 'MoveCard', cardId: guide, to: playAreaOf(alice) }],
+      ends: 'in alice’s play area',
+      zone: playAreaOf(alice),
+    },
+  ])('leaves the guide $ends when it was $guide', ({ before, zone }) => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, cellarCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(guide, guideCard, atLocation(hall))
+      .withAgenda(instanceId('guide_goes_to_the_cellar'), guideGoesToTheCellar)
+      .withAgenda(instanceId('last_agenda'), blankAgenda('last_agenda', fixed(3)))
+      .start();
+
+    const after = stateAfter(context, state, ...before, { type: 'Advance', deck: 'agenda' });
+
+    expect(after.cards[guide]?.zone).toEqual(zone);
   });
 });

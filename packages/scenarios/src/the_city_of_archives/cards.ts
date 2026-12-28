@@ -37,6 +37,7 @@ import {
   GRID_CELLS_PER_CARD,
   type Ability,
   type AbilityCondition,
+  type AbilityEffect,
   type CardAction,
   type KeywordGrant,
   type CardCode,
@@ -283,6 +284,27 @@ export const bodyOfAYithian: InvestigatorCard = {
 };
 
 /**
+ * "If The Custodian is in play and not controlled by an investigator, move it to the location with
+ * the most clues on it", on the reverse sides of agendas 1 and 2: the lead investigator picks among
+ * locations with equally many (Rules Reference, "Choices"), which is every location in play when
+ * none has a clue, as Locked Door's FAQ reads "the location with the most clues". The Custodian is
+ * named first (`onChosen`, the only copy), so the lead is asked nothing while an investigator
+ * controls it.
+ */
+const custodianMovesToTheClues: AbilityEffect = onChosen(
+  randomCard(eachInPlay({ code: CITY_OF_ARCHIVES_CODES.theCustodian, controlled: false })),
+  move(
+    thatCard(),
+    atLocation({
+      ref: 'pick',
+      among: eachInPlay({ typeCode: 'location' }),
+      best: { measure: { kind: 'tokens', token: 'clue' }, extreme: 'most' },
+      chooser: 'lead',
+    }),
+  ),
+);
+
+/**
  * "[fast] During your turn, choose and discard a card from your hand: Move to another copy of
  * Halls of Pnakotus. (Limit once per turn.)", on each Halls of Pnakotus, Return to's Southern
  * Corridors included: the investigator there picks which when several others are in play, and the
@@ -310,11 +332,12 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * end of the round and the Ichor-Filled Chamber's willpower test after entering it. The Keeper's
  * and the Scientist's aloof and hunter, Cruel Interrogations and act 2's objective read the tasks
  * the table remembers (`rememberedOf`). Act 1b puts The Custodian at one of the new locations at
- * random, and its Parley places clues on it and hands it over. Each Halls of Pnakotus moves an
+ * random, its Parley places clues on it and hands it over, and agendas 1 and 2 move it to the
+ * location with the most clues as they advance while nobody controls it. Each Halls of Pnakotus moves an
  * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`).
  *
  * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, The
- * Custodian's move as agenda 1 advances and its draw for the investigators with it, agenda 2b's
+ * Custodian's draw for the investigators with it, agenda 2b's
  * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who
  * carries one), the first Interview Room's draw and the Towers' action, act 3's
  * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
@@ -329,14 +352,14 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     name: 'City of the Great Race',
     stage: 1,
     doom: 5,
-    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    abilities: [whenAdvanced(shuffleEncounterDiscard(), custodianMovesToTheClues)],
   }),
   build.agenda({
     code: codes.lostMemories,
     name: 'Lost Memories',
     stage: 2,
     doom: 7,
-    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    abilities: [whenAdvanced(shuffleEncounterDiscard(), custodianMovesToTheClues)],
     modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -2 }],
   }),
   build.agenda({
