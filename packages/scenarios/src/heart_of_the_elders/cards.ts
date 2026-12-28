@@ -1,5 +1,16 @@
 import {
   advanceAct,
+  atEndOfRound,
+  attachTo,
+  discardSelf,
+  eachInvestigator,
+  forEachInvestigator,
+  fromSetAside,
+  host,
+  takeHorror,
+  threatAreaOf,
+  you,
+  yourLocation,
   cardCode,
   cardDbFrom,
   decisionId,
@@ -30,6 +41,7 @@ import {
 } from '@arkham/engine';
 import { prey, setBuilders } from '../card_builders';
 import {
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
@@ -44,6 +56,8 @@ export const HEART_OF_THE_ELDERS_SETS = {
   pillarsOfJudgment: encounterSetCode('pillars_of_judgment'),
   ...FORGOTTEN_AGE_SETS,
 } as const;
+
+const poisoned = FORGOTTEN_AGE_CODES.poisoned;
 
 /** ArkhamDB card codes of Part 1's cards that its definition refers to by name. */
 export const HEART_OF_THE_ELDERS_CODES = {
@@ -88,6 +102,22 @@ const mouth = onlyCopy(codes.mouthOfKnYan);
 const sixPillars: Ability = whenTokensOnSelf('resource', fixed(6), advanceAct());
 
 /**
+ * Poisonous Spores' "Forced - At the end of the round: Each investigator at the attached location
+ * who is poisoned takes 2 horror. Each investigator at the attached location who is not poisoned
+ * must put a set-aside Poisoned weakness into play in his or her threat area, instead. Discard
+ * Poisonous Spores." The horror comes first, so an investigator the spores poison takes none; the
+ * Poisoned goes to everyone there, as a second one can't enter a threat area that holds one
+ * (Limit 1 per investigator) and so changes nothing for the poisoned.
+ */
+const sporesAtRoundEnd: readonly Ability[] = [
+  atEndOfRound(takeHorror(2, eachInvestigator({ at: host(), threatenedBy: { code: poisoned } }))),
+  forEachInvestigator(atEndOfRound(...fromSetAside([poisoned], threatAreaOf(you()))), {
+    at: host(),
+  }),
+  atEndOfRound(discardSelf()),
+];
+
+/**
  * Part 1's own cards as printed, entered by hand from ArkhamDB, the connection symbols read from
  * the card pictures. The pillar tokens are resources on the Mouth of K'n-yan. Rules are printed
  * values, keywords, The Winged Serpent's "cannot make attacks of opportunity", the agendas' Explore action, agenda 1 shuffling the encounter discard pile back
@@ -97,7 +127,7 @@ const sixPillars: Ability = whenTokensOnSelf('resource', fixed(6), advanceAct())
  * from the cards' details: agenda 1's lookout and the Mouth's compass action ("check your
  * supplies"), The Winged Serpent's and the Basilisks' forced abilities after a pillar token,
  * Apex Strangleweed's pocket knife, Time-Wracked Woods' action, Stone Altar's chaos token, and
- * the treacheries but Ants!, which are marked `byHand`.
+ * the treacheries but Ants! and Poisonous Spores, which are marked `byHand`.
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -178,11 +208,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     name: 'Poisonous Spores',
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(attachTo(yourLocation())), ...sporesAtRoundEnd],
   }),
   build.location({
     code: codes.timeWrackedWoods,
