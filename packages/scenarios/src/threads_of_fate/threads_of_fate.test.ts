@@ -1894,3 +1894,70 @@ describe("Threads of Fate: The Brotherhood Is Revealed's bonuses for Ichtaca's p
     },
   );
 });
+
+describe("Threads of Fate: Strange Occurrences' surge at Ichtaca's destinations", () => {
+  const huntingShadow = instanceId('01135#1');
+  const secondHuntingShadow = instanceId('01135#2');
+  const easttown = instanceId(`${arkham.easttown}#1`);
+  const rivertown = instanceId(`${arkham.rivertown}#1`);
+  /**
+   * Strange Occurrences current, Rivertown and Downtown Ichtaca's destinations, Roland and Daisy
+   * in Rivertown, and Hunting Shadow on top of the encounter deck with a second copy below it.
+   */
+  const occurring = () =>
+    stateAfter(
+      ctx,
+      advanceActs(
+        startedWithActs([codes.strangeRelicsDestinations], {
+          ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+        }),
+        2,
+        3,
+      ),
+      { type: 'MoveCard', cardId: secondHuntingShadow, to: { kind: 'encounterDeck' }, index: 0 },
+      { type: 'MoveCard', cardId: huntingShadow, to: { kind: 'encounterDeck' }, index: 0 },
+    );
+  /** Roland draws the top encounter card, and every revelation asked is answered. */
+  const rolandDraws = (game: GameState) =>
+    withDecisionsAnswered(
+      stateAfter(ctx, game, {
+        type: 'DrawCard',
+        investigatorId: roland,
+        from: { kind: 'encounterDeck' },
+      }),
+    );
+  /** Roland moves straight to `location`. */
+  const rolandMovesTo = (game: GameState, location: InstanceId) =>
+    stateAfter(ctx, game, {
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: location,
+      ignoreConnections: true,
+    });
+  /** The cards Roland drew from the encounter deck this round, in order. */
+  const rolandsDraws = (game: GameState) =>
+    (game.meta.encounterDraws ?? [])
+      .filter(({ investigatorId }) => investigatorId === roland)
+      .map(({ cardId }) => cardId);
+
+  it('gives Hunting Shadow surge as Roland draws it in Rivertown, one of the destinations, so he draws a second Hunting Shadow next', () => {
+    const drawn = rolandDraws(occurring());
+
+    expect(rolandsDraws(drawn)).toEqual([huntingShadow, secondHuntingShadow]);
+  });
+
+  it('gives Hunting Shadow no surge as Roland draws it in Easttown, which is no destination', () => {
+    const drawn = rolandDraws(rolandMovesTo(occurring(), easttown));
+
+    expect(rolandsDraws(drawn)).toEqual([huntingShadow]);
+    expect(drawn.cards[secondHuntingShadow]?.zone).toEqual({ kind: 'encounterDeck' });
+  });
+
+  it('gives a second Hunting Shadow no surge as Roland draws it in Rivertown after drawing Hunting Shadow in Easttown this round', () => {
+    const firstDrawn = rolandDraws(rolandMovesTo(occurring(), easttown));
+
+    const secondDrawn = rolandDraws(rolandMovesTo(firstDrawn, rivertown));
+
+    expect(rolandsDraws(secondDrawn)).toEqual([huntingShadow, secondHuntingShadow]);
+  });
+});

@@ -2100,6 +2100,16 @@ export function actDecksInPlay(): Quantity {
 }
 
 /**
+ * The cards `filter` matches that `who` drew from the encounter deck this round, for `ifValue`:
+ * "the first treachery you draw from the encounter deck each round" is
+ * `{ kind: 'valueOf', value: drawnThisRound(you(), { typeCode: 'treachery' }), max: 1 }` in the
+ * `drawn` window of that treachery.
+ */
+export function drawnThisRound(who: RelativeInvestigator, filter: CardFilter): Quantity {
+  return { kind: 'drawnThisRound', who, filter };
+}
+
+/**
  * The fight or evade of the enemy `of` names, modifiers included, for a test's difficulty: "test
  * [willpower] (X), where X is that enemy's fight value" is a test of 0 with
  * `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` (Shadowed).

@@ -277,6 +277,7 @@ export {
   counterOf,
   vengeancePoints,
   actDecksInPlay,
+  drawnThisRound,
   enemyValueOf,
   changeCounter,
   ifThereAre,
