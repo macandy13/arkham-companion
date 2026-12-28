@@ -832,7 +832,7 @@ describe('the player windows of the enemy phase', () => {
         mover: bob,
         left: ['enemyAttack:ghoul:alice', 'enemyAttack:rat:bob', 'enemyAttack:lurker:bob'],
       },
-    ])('asks about a lurker met by $case, as its attacks pass nobody', (example) => {
+    ])('asks about a lurker met by $case, another attack on them still open', (example) => {
       const lurker = instanceId('lurker');
       const { context, state } = giantAndGhoul
         .withCard(rat, ratCard, engagedWith(bob))
@@ -847,6 +847,50 @@ describe('the player windows of the enemy phase', () => {
       });
 
       expect(idsAsked(moved)).toEqual(example.left);
+    });
+
+    it('passes nobody with its attacks: alice, engaged only with it, is asked about a lurker after both', () => {
+      const lurker = instanceId('lurker');
+      const { context, state } = aliceAndBobInHall
+        .withCard(giant, massiveGhoulCard, atLocation(hall))
+        .withCard(rat, ratCard, engagedWith(bob))
+        .withCard(lurker, blankEnemy('lurker', { horror: 1 }), atLocation(cellar))
+        .start();
+      const asked = attacksAsked(context, state);
+
+      const moved = stateAfter(
+        context,
+        asked,
+        answer('enemyAttack:giant:alice', 'attack'),
+        answer('enemyAttack:giant:bob', 'attack'),
+        { type: 'MoveInvestigator', investigatorId: alice, to: cellar },
+      );
+
+      expect(idsAsked(moved)).toEqual(['enemyAttack:lurker:alice', 'enemyAttack:rat:bob']);
+    });
+
+    it('asks about an aloof lurker alice engages while its attack on her is the only one left on her', () => {
+      const lurker = instanceId('lurker');
+      const { context, state } = giantAndGhoul
+        .withCard(
+          lurker,
+          blankEnemy('lurker', { horror: 1, keywords: [{ name: 'aloof' }] }),
+          atLocation(hall),
+        )
+        .start();
+      const asked = attacksAsked(context, state);
+
+      const engaged = stateAfter(context, asked, answer('enemyAttack:ghoul:alice', 'attack'), {
+        type: 'EngageEnemy',
+        enemyId: lurker,
+        investigatorId: alice,
+      });
+
+      expect(idsAsked(engaged)).toEqual([
+        'enemyAttack:lurker:alice',
+        'enemyAttack:giant:alice',
+        'enemyAttack:giant:bob',
+      ]);
     });
 
     it('exhausts it when bob, its last target, moves away after it attacked alice', () => {

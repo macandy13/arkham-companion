@@ -155,13 +155,14 @@ function attackStepPlan(
 }
 
 /**
- * Brings the list and the questions of step 3.3 up to date with the engagements after a command,
- * as what the players do in the step's windows changes them: "each ready, engaged enemy" attacks,
- * so one that engages meanwhile joins, asked in player order, and an attack no longer due goes
- * (its question with it, `applyPhaseSteps`). A massive enemy that has attacked and loses its last
- * other attack that way (its next target walked off) exhausts now, as its final attack is over. The step ends with its last attack: the pause that follows is the window before 3.4, so
- * an enemy that engages then no longer attacks. Nothing while another question is open, whose
- * answer may still change the engagements.
+ * Brings the list and the questions of step 3.3 up to date with the engagements after a command, as
+ * what the players do in the step's windows changes them: "each ready, engaged enemy" attacks, so
+ * one that engages meanwhile joins, asked in player order, and an attack no longer due goes (its
+ * question with it, `applyPhaseSteps`). A massive enemy that has attacked and loses its last other
+ * attack that way (its next target walked off) exhausts now, as its final attack is over. The step
+ * ends with its last attack: the pause that follows is the window before 3.4, so an enemy that
+ * engages then no longer attacks. Nothing while another question is open, whose answer may still
+ * change the engagements.
  */
 export function attackListEvents(ctx: EngineContext, state: GameState): Event[] {
   const [step, ...rest] = state.meta.steps;
