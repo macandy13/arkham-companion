@@ -10,6 +10,7 @@ import {
   gainClues,
   PlayTable,
   removeTokens,
+  placeTokens,
   skillTestSuggestion,
   emptyState,
   execute,
@@ -17,6 +18,9 @@ import {
   investigatorId,
   scenarioDeck,
   explorationDeck,
+  atLocation,
+  pursuit,
+  setAside,
   scenario,
   type CampaignInvestigator,
   type CampaignLog,
@@ -48,6 +52,7 @@ import {
   FORGOTTEN_AGE_SUPPLIES,
   THREADS_OF_FATE_CODES,
   YOTH,
+  DOOM_OF_EZTLI_CODES,
   depthsOfYothCards,
   depthsOfYothResolutions,
   theDepthsOfYoth,
@@ -139,10 +144,8 @@ function currentName(state: GameState, deck: 'agenda' | 'act'): string | undefin
 }
 
 describe('The Depths of Yoth setup', () => {
-  it('leaves the Harbinger and the Poisoned weaknesses to the players, and allows mulligans', () => {
-    expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }))).toEqual(
-      expect.arrayContaining([`${setupKey}.harbinger`, `${setupKey}.poisoned`]),
-    );
+  it('leaves the Poisoned weaknesses to the players, and allows mulligans', () => {
+    expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }))).toContain(`${setupKey}.poisoned`);
     expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }))).not.toContain(
       `${setupKey}.noMulligan`,
     );
@@ -239,15 +242,15 @@ describe('The Depths of Yoth standalone chaos bag', () => {
 });
 
 describe('The Depths of Yoth setup by Yig’s Fury', () => {
-  it('removes Yig and each Pit Warden from the game when Yig’s Fury is 0', () => {
+  it('removes each Pit Warden from the game and leaves Yig out when Yig’s Fury is 0', () => {
     const state = started(logWith({}));
 
     expect(namesIn(state, { kind: 'outOfGame' })).toEqual([
       'Pit Warden',
       'Pit Warden',
       'Pit Warden',
-      'Yig',
     ]);
+    expect(Object.values(state.cards).some(({ code }) => code === codes.yig)).toBe(false);
     expect(currentName(state, 'agenda')).toBe('The Descent Begins');
   });
 
@@ -296,10 +299,121 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
     ]);
   });
 
-  it('puts Yig in pursuit by hand when Yig’s Fury is 21', () => {
-    expect(byHandLines(logWith({ [story.yigsFury]: fury(21) }))).toContain(
-      `${setupKey}.yigInPursuit`,
+  it.each<{ tally: number; zone: Zone }>([
+    { tally: 20, zone: setAside },
+    { tally: 21, zone: pursuit },
+  ])('puts Yig $zone.kind when Yig’s Fury is $tally', ({ tally, zone }) => {
+    const state = started(logWith({ [story.yigsFury]: fury(tally) }));
+
+    expect(namesIn(state, zone)).toContain('Yig');
+  });
+});
+
+describe('The Depths of Yoth setup of the Harbinger of Valusia', () => {
+  const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+
+  it.each<{ tally: number; agenda: string; zone: Zone }>([
+    { tally: 3, agenda: 'agenda 1', zone: setAside },
+    { tally: 18, agenda: 'agenda 5', zone: pursuit },
+  ])(
+    'puts the Harbinger, still alive with 3 damage, $zone.kind with its 3 damage when the game begins at $agenda',
+    ({ tally, zone }) => {
+      const state = started(
+        logWith({
+          [story.yigsFury]: fury(tally),
+          [story.harbingerIsStillAlive]: yes,
+          [story.harbingerDamage]: fury(3),
+        }),
+      );
+
+      expect(state.cards[harbinger]).toMatchObject({ zone, tokens: { damage: 3 } });
+    },
+  );
+
+  it('leaves the Harbinger out when the log has it defeated', () => {
+    const state = started(
+      logWith({
+        [story.yigsFury]: fury(3),
+        [story.harbingerIsStillAlive]: { kind: 'flag', value: false },
+      }),
     );
+
+    expect(state.cards[harbinger]).toBeUndefined();
+  });
+});
+
+describe('The Depths of Yoth agendas bringing an enemy back from the pursuit area', () => {
+  const yig = instanceId(`${codes.yig}#1`);
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+  const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+  const harbingerAlive = {
+    [story.harbingerIsStillAlive]: yes,
+    [story.harbingerDamage]: fury(2),
+  };
+
+  it('spawns Yig, evade 4, not the Pit Warden, evade 1, at Bright Canyon as agenda 1 advances', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: fury(3) })),
+      { type: 'MoveCard', cardId: yig, to: pursuit },
+      { type: 'MoveCard', cardId: pitWarden, to: pursuit },
+      advanceAgenda,
+    );
+
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
+  it('spawns nothing as agenda 1 advances with no enemy in pursuit', () => {
+    const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: fury(3) })), advanceAgenda);
+
+    expect(state.cards[yig]?.zone).toEqual(setAside);
+    expect(currentName(state, 'agenda')).toBe('Horrific Descent');
+  });
+
+  it('moves the set-aside Harbinger into pursuit as agenda 4 advances, then spawns it, evade 3, with its 2 damage, over the Pit Warden', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: fury(15), ...harbingerAlive })),
+      { type: 'MoveCard', cardId: pitWarden, to: pursuit },
+      advanceAgenda,
+    );
+
+    expect(state.cards[harbinger]).toMatchObject({
+      zone: atLocation(brightCanyon),
+      tokens: { damage: 2 },
+    });
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
+  it('spawns the Harbinger from pursuit engaged with Roland, then the set-aside Yig at Bright Canyon, as agenda 5 advances', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: fury(18), ...harbingerAlive })),
+      advanceAgenda,
+      answer(`engage:${harbinger}`, 'roland'),
+    );
+
+    expect(state.cards[harbinger]?.zone).toEqual({ kind: 'engaged', investigatorId: roland });
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+  });
+});
+
+describe('The Depths of Yoth act 1b sending each enemy in play to the pursuit area', () => {
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+
+  it('moves the Pit Warden at Bright Canyon into pursuit without its 2 damage', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: fury(3) })),
+      { type: 'SpawnEnemy', enemyId: pitWarden, at: brightCanyon },
+      answer(`engage:${pitWarden}`, 'roland'),
+      placeTokens(pitWarden, 'damage', 2),
+      advanceAct,
+    );
+
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+    expect(state.cards[pitWarden]?.tokens.damage ?? 0).toBe(0);
   });
 });
 

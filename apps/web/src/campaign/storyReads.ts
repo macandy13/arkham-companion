@@ -90,7 +90,7 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
       ];
     case 'setAside':
       return [
-        t('nextScenario.steps.setAside', {
+        t(step.inPursuit ? 'nextScenario.steps.inPursuit' : 'nextScenario.steps.setAside', {
           cards: cardNames(step.codes),
           count: step.codes.length,
         }),

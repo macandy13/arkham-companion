@@ -220,10 +220,6 @@ export const theForgottenAgeTexts = {
           'Ichtaca ist gegen euch: Entfernt Ichtaca für den Rest der Kampagne aus dem Deck, in dem sie ist.',
         removeRelic:
           'Ichtaca hat das Relikt genommen: Entfernt das Relikt der Zeitalter (Es kommt der Zukunft zuvor) für den Rest der Kampagne aus dem Deck, in dem es ist.',
-        yigInPursuit:
-          'Das Spiel beginnt mit Agenda 6: Legt den beiseitegelegten Yig in den Verfolgungsbereich neben Szenen- und Agendadeck.',
-        harbinger:
-          'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt, nehmt den Vorboten von Valusia aus der Sammlung und legt den in Klammern notierten Schaden auf ihn: Legt ihn beiseite, oder in den Verfolgungsbereich, wenn das Spiel mit Agenda 5 oder 6 beginnt.',
         poisoned:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten heraus.',
         noMulligan:
@@ -245,7 +241,7 @@ export const theForgottenAgeTexts = {
         prompt: 'Eine Stufe tiefer:',
         nexus: 'Der Nexus ist nah: Das Spiel endet mit Auflösung 2.',
         deeper:
-          'Szene 1 wieder umdrehen und die Stufe von Hand nach Szene 1b zurücksetzen: Jeder Ermittler, der nicht bei den Stufen von Yoth ist, bleibt zurück und ist besiegt, Gegner kommen in den Verfolgungsbereich, das Verderben verlässt die Orte, Hinweise gehen verloren, dann neuer Start und neues Erkundungsdeck.',
+          'Jeder Gegner im Spiel kommt in den Verfolgungsbereich und Szene 1 wird wieder umgedreht. Den Rest der Stufe von Hand nach Szene 1b zurücksetzen: Jeder Ermittler, der nicht bei den Stufen von Yoth ist, bleibt zurück und ist besiegt, das Verderben verlässt die Orte, Hinweise gehen verloren, dann neuer Start und neues Erkundungsdeck.',
       },
       resolution: {
         harbinger:
@@ -304,10 +300,6 @@ export const theForgottenAgeTexts = {
       },
     },
     returnToTheDepthsOfYoth: {
-      setup: {
-        harbinger:
-          'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt, nehmt den neuen Vorboten von Valusia (Der Schläfer kehrt zurück) aus der Sammlung und legt den in Klammern notierten Schaden auf ihn: Legt ihn beiseite, oder in den Verfolgungsbereich, wenn das Spiel mit Agenda 5 oder 6 beginnt. Er ersetzt den ursprünglichen, wann immer der Vorbote ins Spiel käme.',
-      },
       resolution: {
         strangeLiquid:
           'Erinnert ihr euch, dass ihr „eine seltsame Flüssigkeit gesammelt“ habt, und hat ein Ermittler klebrigen Schleim in seinen Vorräten, löst die Flüssigkeit den Schleim auf: Notiert den Schlüssel von Eztli in den Vorräten eines beliebigen Ermittlers.',

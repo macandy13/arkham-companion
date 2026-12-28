@@ -57,8 +57,10 @@ import { spawnZone } from './spawn';
 import type { ChaosToken, Difficulty, ScenarioCounter, TokenKind } from './state';
 import {
   nextToDeck,
+  pursuit,
   sameZone,
   scenarioDeck,
+  setAside,
   victoryDisplay,
   type ScenarioDeck,
   type Zone,
@@ -163,10 +165,15 @@ export interface VictoryDisplayStep {
   listedIn?: string;
 }
 
-/** Puts one copy of each code into the set-aside zone. */
+/**
+ * Puts one copy of each code into the set-aside zone, or with `inPursuit` into the pursuit area,
+ * out of play just the same: "If the game begins at agenda 6, put Yig in the pursuit area" (The
+ * Depths of Yoth).
+ */
 export interface SetAsideStep {
   kind: 'setAside';
   codes: readonly CardCode[];
+  inPursuit?: true;
 }
 
 /**
@@ -1331,7 +1338,10 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
     case 'addMap':
       return withMap(draft, step);
     case 'setAside':
-      return step.codes.reduce((state, code) => withCard(state, code, { kind: 'setAside' }), draft);
+      return step.codes.reduce(
+        (state, code) => withCard(state, code, step.inPursuit ? pursuit : setAside),
+        draft,
+      );
     case 'victoryDisplay':
       return step.codes.reduce((state, code) => withCard(state, code, victoryDisplay), draft);
     case 'shuffleIntoEncounterDeck':

@@ -1,4 +1,4 @@
-import { isHarbingersFate } from '../the_forgotten_age/harbinger';
+import { isHarbingersFate, withTheNewHarbinger } from '../the_forgotten_age/harbinger';
 import {
   scenarioId,
   type ResolutionStep,
@@ -15,7 +15,6 @@ import { RETURN_TO_THE_DEPTHS_OF_YOTH_CODES, RETURN_TO_THE_DEPTHS_OF_YOTH_SET } 
 
 const original = DEPTHS_OF_YOTH_CODES;
 const codes = RETURN_TO_THE_DEPTHS_OF_YOTH_CODES;
-const setupKey = 'scenario.returnToTheDepthsOfYoth.setup';
 const resolutionKey = 'scenario.returnToTheDepthsOfYoth.resolution';
 
 /** One of The Depths of Yoth's setup steps as the Return to scenario card changes it. */
@@ -29,11 +28,10 @@ function returnToStep(step: SetupStep): SetupStep[] {
         : [step];
     case 'buildEncounterDeck':
       return [{ ...step, sets: [...returnToSets(step.sets), RETURN_TO_THE_DEPTHS_OF_YOTH_SET] }];
-    case 'byHand':
+    case 'setAside':
+    case 'placeTokens':
       // The Harbinger of Valusia waits set aside or in pursuit as before, but as its new version.
-      return step.textKey.endsWith('.harbinger')
-        ? [{ ...step, textKey: `${setupKey}.harbinger` }]
-        : [step];
+      return [withTheNewHarbinger(step)];
     default:
       return [step];
   }
