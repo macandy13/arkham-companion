@@ -3,6 +3,7 @@ import {
   cardStats,
   goesToVictoryDisplay,
   printedSymbols,
+  printsAbilityOn,
   printsConnectionTo,
   type CardStats,
   type EngineContext,
@@ -902,10 +903,7 @@ function revealDrawn(
   const asksSpawn = enemy && state.meta.asksDrawnEnemies === true;
   const byHand = !enemy && stats.byHand === true;
   const asksRevelation =
-    asksSpawn ||
-    byHand ||
-    (stats.typeCode === 'treachery' &&
-      (stats.abilities ?? []).some((ability) => ability.window.on === 'revealed'));
+    asksSpawn || byHand || (stats.typeCode === 'treachery' && printsAbilityOn(stats, 'revealed'));
   const drawn: EncounterCardDrawn = {
     type: 'EncounterCardDrawn',
     investigatorId: investigator.id,

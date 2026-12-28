@@ -32,7 +32,7 @@ For each draw:
    Test: [`packages/engine/src/encounter.test.ts › DrawCard › records peril on the draw`](../../packages/engine/src/encounter.test.ts#L247)
 3. Resolve its [revelation](https://arkhamdb.com/rules#Revelation) ability before it enters play (or, for a treachery, before it is discarded).
    Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › resolves the revelation of $drawn.code before placing it`](../../packages/engine/src/encounter.test.ts#L1416)
-   Test: [`packages/engine/src/skill_tests.test.ts › revelation test › keeps the card out of the discard while its revelation is resolved`](../../packages/engine/src/skill_tests.test.ts#L856)
+   Test: [`packages/engine/src/skill_tests.test.ts › revelation test › keeps the card out of the discard while its revelation is resolved`](../../packages/engine/src/skill_tests.test.ts#L866)
    - A treachery is discarded afterwards unless its revelation put it into play (2026 Core rulebook p. 18).
      Test: [`packages/engine/src/encounter.test.ts › DrawCard › puts a treachery that stays in play into the threat area`](../../packages/engine/src/encounter.test.ts#L148)
      Test: [`packages/engine/src/encounter.test.ts › revelation before the drawn card is placed › does not place a card its revelation has already moved`](../../packages/engine/src/encounter.test.ts#L1454)
@@ -109,8 +109,8 @@ For each draw:
    - A surge card done by hand draws again only once the players are done with it.
      Test: [`packages/engine/src/encounter.test.ts › a drawn card the game runs no rules of, done by hand › draws again for a surge card only after alice is done`](../../packages/engine/src/encounter.test.ts#L1706)
    - A card that gains surge while it resolves (False Lead: "if you have no clues, False Lead gains surge") surges like one with printed surge; one with both surges once (our reading, no explicit ruling exists).
-     Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws $drawn for alice with $clues clues`](../../packages/engine/src/triggers.test.ts#L4587)
-     Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws only once more for a card with printed surge that also gains it`](../../packages/engine/src/triggers.test.ts#L4746)
+     Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws $drawn for alice with $clues clues`](../../packages/engine/src/triggers.test.ts#L4645)
+     Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws only once more for a card with printed surge that also gains it`](../../packages/engine/src/triggers.test.ts#L4804)
      Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Shadowed › gives alice 1 horror and surges when no Cultist enemy is in play`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L406)
      - A card that gains surge and goes into the drawer's threat area in the same revelation (Snakescourge: "Put Snakescourge into play in your threat area. If you are poisoned, Snakescourge gains surge.") still surges once its revelation is done; the app marks the surge before the card moves.
        Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Snakescourge › goes to the threat area of $who, surging: $surges`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L916)
@@ -136,12 +136,12 @@ For each draw:
      Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › draws the surge card only after the players chose where the enemy spawns`](../../packages/engine/src/encounter.test.ts#L1279)
    - If the card eliminates the drawer, our reading (no explicit ruling exists): the surge draw is lost, since Surge makes "the investigator who drew it" draw again and an eliminated investigator no longer takes part; the others play on (2026 Core rulebook, Surge and Elimination).
      Test: [`packages/engine/src/encounter.test.ts › surge after the drawn card has resolved › places the card, but draws nothing more once its revelation defeated alice`](../../packages/engine/src/encounter.test.ts#L1264)
-     Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws nothing more for a drawer the card defeated`](../../packages/engine/src/triggers.test.ts#L4685)
+     Test: [`packages/engine/src/triggers.test.ts › a card that gains surge without clues › draws nothing more for a drawer the card defeated`](../../packages/engine/src/triggers.test.ts#L4743)
 
 Discarding cards from the top of the encounter deck ("Discard the top 3 cards of the encounter deck") stops when the deck runs out, having done as much as it can ([effects](https://arkhamdb.com/rules#Effects)); the discard is shuffled back in once the effect has resolved, not while it resolves (FAQ ruling on [Smite the Wicked](https://arkhamdb.com/card/02007): "Generally, you reshuffle the encounter discard pile into the encounter deck when it is empty … but not while you're resolving an effect").
-Test: [`packages/engine/src/triggers.test.ts › trigger bus › discarding from the top of the encounter deck › discards the 2 left, then the empty deck takes the discard back once the card resolved`](../../packages/engine/src/triggers.test.ts#L1480)
+Test: [`packages/engine/src/triggers.test.ts › trigger bus › discarding from the top of the encounter deck › discards the 2 left, then the empty deck takes the discard back once the card resolved`](../../packages/engine/src/triggers.test.ts#L1538)
 Our reading (no explicit ruling): the cards are discarded one at a time off the top, so the first one ends lowest of them on the discard, rather than "at the same time" in an order the lead investigator picks ([discard piles](https://arkhamdb.com/rules#Discard_Piles)).
-Test: [`packages/engine/src/triggers.test.ts › trigger bus › discarding from the top of the encounter deck › discards the top 3 one by one onto the discard, below Out of This World`](../../packages/engine/src/triggers.test.ts#L1461)
+Test: [`packages/engine/src/triggers.test.ts › trigger bus › discarding from the top of the encounter deck › discards the top 3 one by one onto the discard, below Out of This World`](../../packages/engine/src/triggers.test.ts#L1519)
 
 Shuffling the encounter discard pile into the encounter deck (a card effect, or the players by hand from the discard pile's dialog) puts every card of the pile into the deck, then shuffles the deck ([discard piles](https://arkhamdb.com/rules#Discard_Piles)).
 Test: [`packages/engine/src/encounter.test.ts › ShuffleEncounterDiscard › moves the whole discard into the deck and shuffles all of it`](../../packages/engine/src/encounter.test.ts#L840)
@@ -167,7 +167,7 @@ The Wages of Sin builds a spectral encounter deck beside the standard one (campa
 Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the Spectral cards into the spectral deck, shuffled-in ones too`](../../packages/engine/src/setup.test.ts#L811)
 Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › builds the other cards into the standard deck`](../../packages/engine/src/setup.test.ts#L820)
 Test: [`packages/engine/src/setup.test.ts › compileSetup with a spectral encounter deck beside the standard one › shuffles both decks as the scenario starts`](../../packages/engine/src/setup.test.ts#L824)
-Test: [`packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts › The Wages of Sin setup › puts every Spectral encounter card into the spectral deck and the rest into the standard one`](../../packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts#L165)
+Test: [`packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts › The Wages of Sin setup › puts every Spectral encounter card into the spectral deck and the rest into the standard one`](../../packages/scenarios/src/the_wages_of_sin/the_wages_of_sin.test.ts#L167)
 
 - An investigator at a location with the Spectral trait uses the spectral deck instead of the standard one "for all purposes, unless otherwise noted" (an effect that names one of the decks uses that one, wherever the investigator is): the mythos draw, a surge and several cards drawn together come from it, and with it and its discard both empty they draw nothing.
   Test: [`packages/engine/src/second_encounter_deck.test.ts › a second encounter deck told apart by the Spectral trait › lets $who draw $drawn from the encounter deck`](../../packages/engine/src/second_encounter_deck.test.ts#L79)

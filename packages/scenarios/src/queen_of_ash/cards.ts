@@ -8,6 +8,10 @@ import {
   afterEntering,
   atEndOfPhase,
   atLeast,
+  placeDoomOnSelf,
+  whenEntersPlay,
+  healEnemy,
+  afterAttacking,
   atEndOfRound,
   atEndOfTurn,
   attachedTo,
@@ -275,10 +279,7 @@ const willpowerOrHorror = skillTest('willpower', 4, { onFail: [direct(takeHorror
  * Effects the engine has no rule for yet are left out, so the players resolve them from the card:
  *
  * - Elokoss's Mother of Flame side (agenda 2b) and agenda 3a's damage instead of doom
- * - Queen's Knight's damage to Elokoss, Herald of Flame's healing after it attacks, and the
- *   Servant of Flame's codex entry as it is defeated
- * - Zealot's doom as it enters play (setup places it on the Zealots it spawns) and Dark
- *   Magician's as the round ends
+ * - Queen's Knight's damage to Elokoss and the Servant of Flame's codex entry as it is defeated
  * - the discards of the card type Dissonance's and Torment's drawer chooses, and Putrid Vapors'
  *   asset discard
  * - Blasphemous Invocation's Cultist drawn after a fail by 0 (only once a player card lowered the
@@ -473,6 +474,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     victory: 1,
     unique: true,
     keywords: [{ name: 'hunter' }],
+    abilities: [afterAttacking(healEnemy(eachEnemy({ at: thisLocation() }), 1))],
   }),
   build.enemy({
     code: codes.elokoss,
@@ -595,6 +597,7 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     horror: 0,
     quantity: 3,
     keywords: [{ name: 'aloof' }],
+    abilities: [whenEntersPlay(placeDoomOnSelf(1))],
   }),
   build.enemy({
     code: '12189',
@@ -608,6 +611,19 @@ export const queenOfAshCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 1,
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
+    abilities: [
+      atEndOfRound(
+        placeDoomOn(
+          {
+            ref: 'pick',
+            among: eachEnemy({ withoutToken: 'doom' }),
+            best: { measure: { kind: 'distance', from: 'self' }, extreme: 'fewest' },
+            chooser: 'lead',
+          },
+          1,
+        ),
+      ),
+    ],
   }),
   build.treachery({
     code: '12190',

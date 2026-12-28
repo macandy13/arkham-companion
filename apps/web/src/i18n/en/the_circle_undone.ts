@@ -33,6 +33,11 @@ export const theCircleUndoneTexts = {
       },
     },
     atDeathsDoorstep: {
+      trophyRoom: {
+        prompt: '{{card}}: either',
+        resources: 'Gain 2 resources',
+        clue: 'Spend 2 resources to gain 1 clue',
+      },
       setup: {
         missingPersons:
           'Check "Missing Persons" in the campaign log. Place 6 clues on the Entry Hall if Gavriella Mizrah\'s profile is not crossed off, on the Office for Jerome Davids, on the Billiards Room for Valentino Rivas and on the Balcony for Penny White. Then, as evenly as possible, remove as many of those clues as pieces of evidence were left behind.',

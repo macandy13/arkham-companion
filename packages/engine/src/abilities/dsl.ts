@@ -248,6 +248,11 @@ export function whenDefeated(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'defeated' }, effects };
 }
 
+/** A forced ability "when [this enemy] attacks you", before the damage, written `whenAttacking(discardTopOfDeck(2))`. */
+export function whenAttacking(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'attacks' }, effects };
+}
+
 /** A forced ability "after [this enemy] attacks you", written `afterAttacking(takeHorror(1))`. */
 export function afterAttacking(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'attacked' }, effects };
@@ -993,6 +998,17 @@ export function discardHandDownTo(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'DiscardHandDownTo', investigatorId: who, keep };
+}
+
+/**
+ * "Discard the top N cards of your deck", of `who` (Visions of Futures Past, once per point failed
+ * by): the game holds no player deck, so it is left to the players (`DiscardFromDeck`).
+ */
+export function discardTopOfDeck(
+  amount: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardFromDeck', investigatorId: who, amount };
 }
 
 /**
@@ -2419,6 +2435,15 @@ export function placeBreachesAtRandom(count: TokenAmount): PlaceBreachesAtRandom
  */
 export function removeBreachesFromCurrentAct(amount: TokenAmount): AbilityEffect {
   return tokenMove('breach', amount, 'currentAct', 'pool');
+}
+
+/**
+ * "Move N breaches from [this location] to the current act" (In the Clutches of Chaos's
+ * neighbourhoods), as many as it holds. A test's "for each point you succeed by" scales it into
+ * one move (`forEachPoint`), like `removeBreachesFromCurrentAct`.
+ */
+export function moveBreachesFromSelfToCurrentAct(amount: number): AbilityEffect {
+  return tokenMove('breach', amount, { card: { ref: 'self' } }, 'currentAct');
 }
 
 /** "Resolve an incursion at [location]" (`ResolveIncursion`), such as `resolveIncursion(yourLocation())`. */

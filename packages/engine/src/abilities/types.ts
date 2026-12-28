@@ -109,6 +109,12 @@ export type WindowEvent =
    */
   | { on: 'attacked' }
   /**
+   * "When [this enemy] attacks you": opened by `EnemyAttackBegan` for the enemy, naming the
+   * investigator, before the attack's damage and horror (Servant of the Lurker). The attack
+   * question deals the attack only after its abilities (`BeginEnemyAttack`, `attackDecision`).
+   */
+  | { on: 'attacks' }
+  /**
    * "After [this enemy] is evaded": opened by `EnemyEvaded` for the enemy, naming the evader,
    * once it is exhausted and disengaged; unlike `tested` for an evasion, which opens before.
    * With `successful`, "after you successfully evade [this enemy]" (Cornelia Akely): opened once

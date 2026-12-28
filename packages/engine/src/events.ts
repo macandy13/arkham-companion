@@ -106,6 +106,7 @@ export type Event =
   | SkillTestResolved
   | SkillTestEnded
   | EnemyEngaged
+  | EnemyAttackBegan
   | EnemyAttacked
   | EnemyDisengaged
   | EnemyEvaded
@@ -852,6 +853,17 @@ export interface SkillTestEnded {
  */
 export interface EnemyEngaged {
   type: 'EnemyEngaged';
+  enemyId: InstanceId;
+  investigatorId: InvestigatorId;
+}
+
+/**
+ * Enemy `enemyId` begins its attack on the investigator, before the damage and horror. Changes no
+ * state: it opens the enemy's "when it attacks you" window (`attacks`). Produced by
+ * `BeginEnemyAttack`, only for an enemy with such an ability.
+ */
+export interface EnemyAttackBegan {
+  type: 'EnemyAttackBegan';
   enemyId: InstanceId;
   investigatorId: InvestigatorId;
 }

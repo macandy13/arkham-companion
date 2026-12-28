@@ -51,7 +51,7 @@ import {
   type GameState,
 } from './state';
 import { isInPlay } from './doom';
-import { cardStats, type CardType, type EngineContext } from './cards';
+import { cardStats, printsAbilityOn, type CardType, type EngineContext } from './cards';
 
 /**
  * `ChangeChaosBag`: a token into the chaos bag, or one copy of it out of the bag. Removing a token
@@ -335,9 +335,8 @@ function readReverseSideDecision(
   cardId: InstanceId,
 ): Decision | undefined {
   const page = reverseSideDecision(ctx, state, cardId);
-  const abilities = cardStats(ctx.cards, requireCard(state.cards, cardId).code).abilities ?? [];
-  if (page === undefined || !abilities.some(({ window }) => window.on === 'advanced'))
-    return undefined;
+  const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
+  if (page === undefined || !printsAbilityOn(stats, 'advanced')) return undefined;
   return {
     id: decisionId(`readReverseSide:${cardId}`),
     kind: 'readReverseSide',

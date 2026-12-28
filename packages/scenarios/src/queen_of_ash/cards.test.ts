@@ -11,6 +11,7 @@ import {
   engagedWith,
   execute,
   instanceId,
+  type InstanceId,
   investigatorId,
   newGame,
   requireInvestigator,
@@ -801,6 +802,153 @@ describe('Queen of Ash card abilities', () => {
       const { context, state } = aliceWithFireAt('no fire');
 
       expect(rejectionFrom(context, state, aliceUsesStopTheRite).code).toBe('changesNothing');
+    });
+  });
+
+  describe('Zealot', () => {
+    it('places 1 doom on itself as it spawns at Sewer Culvert', () => {
+      const zealot = instanceId('zealot');
+      const { context, state } = newGame()
+        .withLocation(culvert, cardOf(QUEEN_OF_ASH_CODES.sewerCulvert), { revealed: true })
+        .withInvestigator(alice, { locationId: culvert })
+        .withCard(zealot, cardOf(QUEEN_OF_ASH_CODES.zealot), { kind: 'setAside' })
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'SpawnEnemy',
+        enemyId: zealot,
+        at: culvert,
+      });
+
+      expect(after.cards[zealot]?.tokens.doom).toBe(1);
+    });
+  });
+
+  describe('Herald of Flame, engaged with alice at Sewer Culvert', () => {
+    const pipes = instanceId('infested_pipes');
+    const herald = instanceId('herald_of_flame');
+    const magicianHere = instanceId('dark_magician_at_the_culvert');
+    const magicianAway = instanceId('dark_magician_in_the_pipes');
+
+    it('heals 1 damage from itself and each other enemy at the culvert after it attacks alice, none from one in the pipes', () => {
+      const { context, state } = newGame()
+        .withLocation(culvert, cardOf(QUEEN_OF_ASH_CODES.sewerCulvert), { revealed: true })
+        .withLocation(pipes, cardOf(QUEEN_OF_ASH_CODES.infestedPipes), { revealed: true })
+        .withInvestigator(alice, { locationId: culvert, sanity: 6 })
+        .withCard(herald, cardOf(QUEEN_OF_ASH_CODES.heraldOfFlame), engagedWith(alice), {
+          tokens: { damage: 2 },
+        })
+        .withCard(magicianHere, cardOf(QUEEN_OF_ASH_CODES.darkMagician), atLocation(culvert), {
+          tokens: { damage: 2, doom: 1 },
+        })
+        .withCard(magicianAway, cardOf(QUEEN_OF_ASH_CODES.darkMagician), atLocation(pipes), {
+          tokens: { damage: 2, doom: 1 },
+        })
+        .start();
+
+      const after = stateAfter(
+        context,
+        state,
+        { type: 'EnemyAttacks', enemyId: herald, investigatorId: alice },
+        answer('cardAttack:herald_of_flame:alice', 'attack'),
+      );
+
+      expect(
+        [herald, magicianHere, magicianAway].map((enemy) => after.cards[enemy]?.tokens.damage),
+      ).toEqual([1, 1, 2]);
+    });
+  });
+
+  describe('Dark Magician without doom at Sewer Culvert as the round ends', () => {
+    const pipes = instanceId('infested_pipes');
+    const magician = instanceId('dark_magician');
+    const zealotInThePipes = instanceId('zealot_in_the_pipes');
+    const zealotBesideIt = instanceId('zealot_at_the_culvert');
+
+    /** Alice, far away, ends her turn and the round runs to its end, with `zealot` placed `at`. */
+    function roundEndsWithAZealotAt(zealot: InstanceId, at: InstanceId) {
+      const { context, state } = newGame()
+        .withLocation(culvert, cardOf(QUEEN_OF_ASH_CODES.sewerCulvert), { revealed: true })
+        .withLocation(pipes, cardOf(QUEEN_OF_ASH_CODES.infestedPipes), { revealed: true })
+        .withConnection(culvert, pipes)
+        .withLocation(instanceId('far_culvert'), cardOf(QUEEN_OF_ASH_CODES.sewerCulvert), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: instanceId('far_culvert') })
+        .withCard(magician, cardOf(QUEEN_OF_ASH_CODES.darkMagician), atLocation(culvert))
+        .withCard(zealot, cardOf(QUEEN_OF_ASH_CODES.zealot), atLocation(at))
+        .withTurnOf(alice)
+        .start();
+      return stateAfter(
+        context,
+        state,
+        // Exhausted, the hunter stays put in the enemy phase; the upkeep phase readies it.
+        { type: 'ExhaustCard', cardId: magician },
+        { type: 'EndTurn', investigatorId: alice },
+        { type: 'NextPhase' },
+        { type: 'NextPhase' },
+      );
+    }
+
+    it('places the doom on itself, nearer at 0 connections than a Zealot in the connecting pipes (our reading: the card does not say "other")', () => {
+      const after = roundEndsWithAZealotAt(zealotInThePipes, pipes);
+
+      expect([magician, zealotInThePipes].map((enemy) => after.cards[enemy]?.tokens.doom)).toEqual([
+        1,
+        undefined,
+      ]);
+    });
+
+    it('asks the lead between itself and a Zealot without doom beside it', () => {
+      const after = roundEndsWithAZealotAt(zealotBesideIt, culvert);
+
+      expect(after.pending[0]?.decider).toEqual({ kind: 'lead' });
+      expect(after.pending[0]?.options.map(({ id }) => id).sort()).toEqual(
+        [magician, zealotBesideIt].sort(),
+      );
+    });
+  });
+
+  describe('Dark Magician, with 1 doom, at Sewer Culvert as the round ends', () => {
+    const pipes = instanceId('infested_pipes');
+    const magician = instanceId('dark_magician');
+    const zealotHereWithDoom = instanceId('zealot_at_the_culvert_with_doom');
+    const zealotInThePipes = instanceId('zealot_in_the_pipes_without_doom');
+
+    it('places 1 doom on the nearest enemy without doom: the Zealot in the connecting pipes, not the one beside it with doom', () => {
+      const { context, state } = newGame()
+        .withLocation(culvert, cardOf(QUEEN_OF_ASH_CODES.sewerCulvert), { revealed: true })
+        .withLocation(pipes, cardOf(QUEEN_OF_ASH_CODES.infestedPipes), { revealed: true })
+        .withConnection(culvert, pipes)
+        .withLocation(instanceId('far_culvert'), cardOf(QUEEN_OF_ASH_CODES.sewerCulvert), {
+          revealed: true,
+        })
+        .withInvestigator(alice, { locationId: instanceId('far_culvert') })
+        .withCard(magician, cardOf(QUEEN_OF_ASH_CODES.darkMagician), atLocation(culvert), {
+          tokens: { doom: 1 },
+        })
+        .withCard(zealotHereWithDoom, cardOf(QUEEN_OF_ASH_CODES.zealot), atLocation(culvert), {
+          tokens: { doom: 1 },
+        })
+        .withCard(zealotInThePipes, cardOf(QUEEN_OF_ASH_CODES.zealot), atLocation(pipes))
+        .withTurnOf(alice)
+        .start();
+
+      const after = stateAfter(
+        context,
+        state,
+        // Exhausted, the hunter stays put in the enemy phase; the upkeep phase readies it.
+        { type: 'ExhaustCard', cardId: magician },
+        { type: 'EndTurn', investigatorId: alice },
+        { type: 'NextPhase' },
+        { type: 'NextPhase' },
+      );
+
+      expect(
+        [magician, zealotHereWithDoom, zealotInThePipes].map(
+          (enemy) => after.cards[enemy]?.tokens.doom,
+        ),
+      ).toEqual([1, 1, 1]);
     });
   });
 });
