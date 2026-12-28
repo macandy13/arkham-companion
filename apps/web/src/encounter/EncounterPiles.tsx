@@ -178,7 +178,8 @@ export function ScenarioDeckPile({ deck, ...props }: PileProps & { deck: Scenari
 
 /**
  * One of the header's piles fanned (`PileFan`): the encounter discard pile at the deck's corner,
- * the set-aside cards at the scenario card's, the cards beneath the act at the act's, or the victory display in its own slot with the
+ * the set-aside cards at the scenario card's, the cards beneath the act at the act's, the enemies
+ * in the pursuit area (The Depths of Yoth) in their own slot, or the victory display in its own slot with the
  * victory points earned so far (`BoardView.victoryPoints`) on its disc and its vengeance so far
  * (`BoardView.vengeancePoints`) on a second one. A tap opens the encounter dialog on it.
  */
@@ -186,7 +187,7 @@ export function HeaderPile({ pile, ...props }: PileProps & { pile: HeaderPileKin
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { board } = props;
-  const cards = board.encounter[pile];
+  const cards = board.encounter[pile] ?? [];
   const value = pile === 'victoryDisplay' ? board.victoryPoints : cards.length;
   const vengeance = pile === 'victoryDisplay' ? board.vengeancePoints : 0;
   const label = pileLabel(pile, cards, value, vengeance, t);
@@ -231,6 +232,7 @@ function pileLabel(
     case 'beneathAct':
     case 'nextToAct':
     case 'nextToAgenda':
+    case 'pursuit':
       return t(`header.${pile}`, { count: value });
   }
 }

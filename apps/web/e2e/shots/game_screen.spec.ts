@@ -29,6 +29,7 @@ import {
   mythosDrawnStepsExport,
   pilesFilledExport,
   pitViperDefeatedExport,
+  pursuitFilledExport,
   twoDecksExport,
   victoryEarnedExport,
   studyCluesTakenExport,
@@ -1022,6 +1023,23 @@ test('the victory display in The Untamed Wilds with a Pit Viper in it: its 1 ven
   const pile = page
     .getByRole('region', { name: 'Victory' })
     .getByRole('button', { name: 'Victory display, 0 victory points, 1 vengeance point' });
+  await pile.scrollIntoViewIfNeeded();
+  await expect(pile).toBeVisible();
+});
+
+test('the pursuit area in The Depths of Yoth beside the exploration deck, Yig and a Pit Warden fanned in it', async ({
+  page,
+  isMobile,
+  pictureOf,
+}) => {
+  pictureOf(headerSlots(page));
+  await resumeImportedGame(page, 'Enemies in pursuit', pursuitFilledExport('Enemies in pursuit'));
+  // A phone's compact header shows the deck alone, and a tap expands the header on its piles.
+  if (isMobile) await page.getByRole('region', { name: 'Encounter deck' }).click();
+
+  const pile = page
+    .getByRole('region', { name: 'Pursuit' })
+    .getByRole('button', { name: 'Pursuit area, 2 enemies' });
   await pile.scrollIntoViewIfNeeded();
   await expect(pile).toBeVisible();
 });

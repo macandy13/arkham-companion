@@ -258,6 +258,7 @@ export const theDepthsOfYoth: ScenarioDefinition = {
   ],
   actDeck: [codes.journeyToTheNexus],
   scenarioDecks: [explorationDeck],
+  pursuitArea: true,
   setup: [
     standaloneYigsFury,
     ichtacasChoice,

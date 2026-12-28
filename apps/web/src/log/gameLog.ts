@@ -599,6 +599,7 @@ function shuffledLine(t: TFunction, zone: Zone): string | undefined {
  */
 function cardMovedLine(t: TFunction, names: Names, { cardId, from, to }: CardMoved) {
   if (to.kind === 'location') return t('log.entersPlay', { card: names.card(cardId) });
+  if (to.kind === 'pursuit') return t('log.intoPursuit', { card: names.card(cardId) });
   if (to.kind !== 'atLocation') return undefined;
   const fromPlay = from.kind === 'atLocation' || from.kind === 'engaged';
   return t(fromPlay ? 'log.enemyMoved' : 'log.spawned', {

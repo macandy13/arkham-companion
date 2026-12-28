@@ -4,6 +4,7 @@ import {
   blankAct,
   blankAgenda,
   blankAsset,
+  blankEnemy,
   blankLocation,
   blankTreachery,
   encounterDeck,
@@ -21,6 +22,7 @@ import {
   outOfGame,
   playAreaOf,
   PlayTable,
+  pursuit,
   scenarioDeck,
   scenarioDeckName,
   setAside,
@@ -28,6 +30,7 @@ import {
   threatAreaOf,
   trait,
   victoryDisplay,
+  atLocation,
   type Zone,
 } from '@arkham/engine';
 import {
@@ -190,6 +193,39 @@ describe('cardDestinations', () => {
     });
   });
 
+  describe('with Yig in the pursuit area and a Pit Warden in the study', () => {
+    const yig = instanceId('yig');
+    const pitWarden = instanceId('pit_warden');
+    const board = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withCard(yig, blankEnemy('yig'), pursuit)
+          .withCard(pitWarden, blankEnemy('pit_warden'), atLocation(study))
+          .withCard(voices, blankTreachery('dissonant_voices'), encounterDiscard),
+      ).board;
+
+    it.each<{
+      card: string;
+      moved: { id: typeof yig; type: 'enemy' | 'treachery' };
+      offered: boolean;
+    }>([
+      {
+        card: 'the Pit Warden, an enemy in play',
+        moved: { id: pitWarden, type: 'enemy' },
+        offered: true,
+      },
+      { card: 'Yig, already there', moved: { id: yig, type: 'enemy' }, offered: false },
+      {
+        card: 'dissonant_voices, a treachery',
+        moved: { id: voices, type: 'treachery' },
+        offered: false,
+      },
+    ])('offers the pursuit area to $card: $offered', ({ moved, offered }) => {
+      expect(cardDestinations(board(), moved).some(({ to }) => to === 'pursuit')).toBe(offered);
+    });
+  });
+
   it('leaves out the agenda deck for a card already next to it', () => {
     const board = table();
     board.play(move(voices, nextToDeck('agenda')));
@@ -234,6 +270,7 @@ describe('destinationEffects', () => {
       effects: [move(voices, namedEncounterDeck(encounterDeckName('spectral')), 'shuffled')],
     },
     { destination: { to: 'setAside' }, effects: [move(voices, setAside)] },
+    { destination: { to: 'pursuit' }, effects: [move(voices, pursuit)] },
     { destination: { to: 'outOfGame' }, effects: [move(voices, outOfGame)] },
     { destination: { to: 'victoryDisplay' }, effects: [move(voices, victoryDisplay)] },
     {

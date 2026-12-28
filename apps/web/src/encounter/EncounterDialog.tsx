@@ -75,7 +75,13 @@ export type EncounterPile =
 
 /** The piles the header fans beside its cards (`HeaderPile`), each opening the dialog on itself. */
 export type HeaderPileKind =
-  'discard' | 'setAside' | 'victoryDisplay' | 'beneathAct' | 'nextToAct' | 'nextToAgenda';
+  | 'discard'
+  | 'setAside'
+  | 'victoryDisplay'
+  | 'beneathAct'
+  | 'nextToAct'
+  | 'nextToAgenda'
+  | 'pursuit';
 
 /**
  * The deck or pile tapped in the header (`start`) in full, a wide page of the card shell without a
@@ -606,9 +612,10 @@ function PileDialog({
     beneathAct: t('encounter.beneathAct'),
     nextToAct: t('encounter.nextToAct'),
     nextToAgenda: t('encounter.nextToAgenda'),
+    pursuit: t('encounter.pursuit'),
   };
   const title = titles[pile];
-  const cards = board.encounter[pile];
+  const cards = board.encounter[pile] ?? [];
   return (
     <CardDialog
       name="encounter"

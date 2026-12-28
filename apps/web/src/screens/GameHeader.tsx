@@ -20,7 +20,8 @@ import { ActStatus } from './ActStatus';
 /**
  * The play screen's header, laid out like the scenario's cards on the table, centred and each under
  * its label like the playmat's: the encounter deck and its discard pile, a second encounter deck with its own discard pile
- * (`SecondEncounterPiles`), each deck of the scenario's own (`ScenarioDeckPile`), the agenda, the act (each deck's, where a scenario runs several side by
+ * (`SecondEncounterPiles`), each deck of the scenario's own (`ScenarioDeckPile`), the pursuit area
+ * where the scenario has one (The Depths of Yoth), the agenda, the act (each deck's, where a scenario runs several side by
  * side) and the scenario card, the victory display, and the
  * token pool at the right end (`TokenPool`), whose tokens end on the chaos bag (`ChaosBagButton`,
  * MF.7). The scenario's name is the screen's heading. The cards' buttons wait while a
@@ -74,6 +75,11 @@ export function GameHeader({
             <ScenarioDeckPile deck={deck} {...piles} />
           </HeaderSlot>
         ))}
+        {board.encounter.pursuit && (
+          <HeaderSlot label={t('header.pursuitArea')}>
+            <HeaderPile pile="pursuit" {...piles} />
+          </HeaderSlot>
+        )}
         {/* Keyed by deck, not card, so an open card's dialog outlives the advance it starts. */}
         {board.agendas.map((agenda) => (
           <AgendaStatus

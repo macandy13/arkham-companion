@@ -7,6 +7,7 @@ import {
   nextToDeck,
   outOfGame,
   playAreaOf,
+  pursuit,
   scenarioDeck,
   setAside,
   shuffleIntoEncounterDeck,
@@ -29,7 +30,8 @@ import type { PlayerEffect } from '../state/gameActions';
 /**
  * A place the players put a card by hand as a card tells them to (MH.2, `cardDestinations`): the
  * encounter discard, the encounter deck or a scenario deck (on top, at the bottom or shuffled in), the
- * second encounter deck (The Wages of Sin's spectral one), set aside, out of
+ * second encounter deck (The Wages of Sin's spectral one), set aside, the pursuit area (The Depths
+ * of Yoth's, for an enemy), out of
  * the game, the victory display, beneath the current act or agenda, in play next to the act or
  * agenda deck (Tough Crowd), an investigator's threat area
  * or play area, attached to a location the players then tap on the map (MH.3b), or for a player
@@ -41,6 +43,7 @@ export type CardDestination =
   | { to: 'scenarioDeck'; deck: ScenarioDeck; end: 'top' | 'bottom' | 'shuffled' }
   | { to: 'secondDeck'; deck: EncounterDeckName; end: 'top' | 'bottom' | 'shuffled' }
   | { to: 'setAside' }
+  | { to: 'pursuit' }
   | { to: 'outOfGame' }
   | { to: 'victoryDisplay' }
   | { to: 'beneath'; host: StageDeck; id: InstanceId }
@@ -76,7 +79,8 @@ const ONTO_LOCATION: CardDestination = { to: 'location' };
  * also back into its owner's deck or into a threat area, since the app keeps no player deck. An encounter card goes to
  * every pile and display (the discard pile its trait sends it to, with a second encounter deck),
  * the encounter deck, a second
- * encounter deck and each scenario deck only if it belongs to an encounter set; a treachery also to each active investigator's threat area and
+ * encounter deck and each scenario deck only if it belongs to an encounter set, an enemy to the
+ * pursuit area where the scenario has one; a treachery also to each active investigator's threat area and
  * onto a location, and an asset to their play area (the turn investigator's first). The place the
  * card already is is left out, except a location: the players may attach it to another one.
  */
@@ -124,6 +128,9 @@ export function cardDestinations(board: BoardView, card: MovedCard): CardDestina
           ),
         ]),
     ...unless('setAside', { to: 'setAside' }),
+    ...(card.type === 'enemy' && board.encounter.pursuit !== undefined
+      ? unless('pursuit', { to: 'pursuit' })
+      : []),
     ...unless('victoryDisplay', { to: 'victoryDisplay' }),
     // The board reads out of the game as elsewhere, like the act and agenda decks, which
     // a card offered this menu never lies in.
@@ -187,6 +194,8 @@ export function destinationEffects(
       return [move(card, namedEncounterDeck(destination.deck), destination.end)];
     case 'setAside':
       return [move(card, setAside)];
+    case 'pursuit':
+      return [move(card, pursuit)];
     case 'outOfGame':
       return [move(card, outOfGame)];
     case 'victoryDisplay':

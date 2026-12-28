@@ -38,6 +38,8 @@ import {
   revealLocation,
   scenarioDeck,
   scenarioDeckName,
+  move,
+  pursuit,
   setAside,
   shuffleEncounterDeck,
   shuffleScenarioDeck,
@@ -655,6 +657,16 @@ describe('gameLog', () => {
       ['Roland Banks draws Ghoul', 'Ghoul spawns at Hallway'],
       ['Ghoul moves to Study', 'Ghoul engages Roland Banks'],
     ]);
+  });
+
+  it('tells that Yig, set aside, goes into the pursuit area', () => {
+    const table = PlayTable.start(
+      rolandsTurn.withCard(instanceId('yig'), blankEnemy('Yig'), setAside),
+    );
+
+    table.play(move(instanceId('yig'), pursuit));
+
+    expect(lastStepOf(t, table)).toEqual(['Yig goes into the pursuit area']);
   });
 
   it('tells that an enemy cannot spawn at a set-aside location, before it is discarded', () => {
