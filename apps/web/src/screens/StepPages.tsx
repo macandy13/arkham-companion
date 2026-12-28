@@ -1,7 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type { BoardView, EncounterCardView, Reliance } from '@arkham/engine';
+import type { BoardView, EncounterCardView, InvestigatorId, Reliance } from '@arkham/engine';
 import type { GameLogSource } from '../state/appStore';
 import type { SkippedEffect } from '../state/gameSession';
 import { automaticChanges, type AutomaticChanges } from '../log/gameLog';
@@ -68,6 +76,9 @@ export function StepPages({
   toldElsewhere = false,
   picking = false,
   closesAfter,
+  onAnswer,
+  before,
+  onReadBefore,
 }: {
   board: BoardView;
   /** The game's log, whose last steps tell the changes; none for a game without one. */
@@ -94,7 +105,8 @@ export function StepPages({
   held?: boolean;
   /**
    * Whether the open decision's page tells the step's changes itself (an advancing card's back,
-   * `ReverseSidePage`): the pages drop them once it is answered, so no change is told twice.
+   * `ReverseSidePage`, or the page of what came before a drawn card's question, `before`): the
+   * pages drop them once it is answered, so no change is told twice.
    */
   toldElsewhere?: boolean;
   /**
@@ -108,6 +120,19 @@ export function StepPages({
    * (`Settings.pagesClose`); none waits for Done. Jobs and cards drawn always wait.
    */
   closesAfter?: number;
+  /**
+   * The open question the pages answer as they close: the upkeep draw's (`isUpkeepDraw`). Its
+   * page lists every active investigator's upkeep with a box for their resource, and Done says
+   * they drew and gives the resource to those ticked (`gaining`), as a card can skip one.
+   */
+  onAnswer?: (gaining: readonly InvestigatorId[]) => void;
+  /**
+   * What the step did before the open question about a drawn card (the mythos phase's doom), told
+   * on a page of its own ahead of the question though the pages wait for it; Done says it was
+   * read (`onReadBefore`), and the question's dialog follows.
+   */
+  before?: AutomaticChanges;
+  onReadBefore?: () => void;
 }) {
   const { t } = useTranslation();
   const [{ changes, skipped, drawn }, clearTold, told] = useToldStep(
@@ -120,16 +145,62 @@ export function StepPages({
   // The upkeep happens to every investigator at once, so what the app did and what the players
   // do in it are one page (MO.3), not two.
   const onlyUpkeep = skipped.length > 0 && skipped.every(({ kind }) => kind === 'upkeep');
-  const pages: StepPage[] = [
-    ...(onlyUpkeep
-      ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const]
-      : []),
-    ...(changes && !onlyUpkeep ? [{ kind: 'changes', changes } as const] : []),
-    // The drawn cards last: Put into play on one plays a step of its own, which replaces this
-    // step's notices, so a page after it would be lost unread.
-    ...(skipped.length > 0 && !onlyUpkeep ? [{ kind: 'tasks', effects: skipped } as const] : []),
-    ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
-  ];
+  // The upkeep draw's question asks every active investigator, whatever notices are left: after an
+  // Undo back to it there are none. Once Done answered it, its page stays closed while the answer
+  // is played.
+  const [answeredAt, setAnsweredAt] = useState<number>();
+  const asksUpkeep = onAnswer !== undefined && answeredAt !== told;
+  const upkeeps: Extract<SkippedEffect, { kind: 'upkeep' }>[] = board.investigators
+    .filter((investigator) => investigator.status === 'active')
+    .map(({ id, name }) => ({
+      kind: 'upkeep',
+      investigatorId: id,
+      investigator: name,
+      draw:
+        skipped.find(
+          (effect): effect is Extract<SkippedEffect, { kind: 'upkeep' }> =>
+            effect.kind === 'upkeep' && effect.investigatorId === id,
+        )?.draw ?? 1,
+    }));
+  const others = skipped.filter(({ kind }) => kind !== 'upkeep');
+  const [gaining, setGaining] = useState<{
+    readonly told: number;
+    readonly ids: ReadonlySet<InvestigatorId>;
+  }>({ told, ids: new Set() });
+  const ticked = gaining.told === told ? gaining.ids : new Set<InvestigatorId>();
+  const resources = {
+    gaining: ticked,
+    onTick: (investigator: InvestigatorId, tick: boolean) => {
+      const ids = new Set(ticked);
+      if (tick) ids.add(investigator);
+      else ids.delete(investigator);
+      setGaining({ told, ids });
+    },
+  };
+  const withoutResource = upkeeps.filter(({ investigatorId }) => !ticked.has(investigatorId));
+  // Done with a resource left unticked warns once, as forgetting it is likelier than a card
+  // skipping it; a second Done goes on without it.
+  const [warned, setWarned] = useState<number>();
+  const pages: StepPage[] = before
+    ? [{ kind: 'changes', changes: before }]
+    : asksUpkeep
+      ? [
+          { kind: 'upkeep', ...(changes && { changes }), effects: upkeeps },
+          ...(others.length > 0 ? [{ kind: 'tasks', effects: others } as const] : []),
+          ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
+        ]
+      : [
+          ...(onlyUpkeep
+            ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const]
+            : []),
+          ...(changes && !onlyUpkeep ? [{ kind: 'changes', changes } as const] : []),
+          // The drawn cards last: Put into play on one plays a step of its own, which replaces this
+          // step's notices, so a page after it would be lost unread.
+          ...(skipped.length > 0 && !onlyUpkeep
+            ? [{ kind: 'tasks', effects: skipped } as const]
+            : []),
+          ...drawn.map((card) => ({ kind: 'drawn', drawn: card }) as const),
+        ];
   const [turned, setTurned] = useState<{ readonly told: number; readonly page: number }>({
     told,
     page: 0,
@@ -137,14 +208,27 @@ export function StepPages({
   // A new step told starts on its first page.
   const index = Math.min(turned.told === told ? turned.page : 0, pages.length - 1);
   const page = pages[index];
-  const shown = page !== undefined && !picking && !held;
+  const shown = page !== undefined && !picking && (!held || before !== undefined);
+  const warning =
+    asksUpkeep && page?.kind === 'upkeep' && warned === told && withoutResource.length > 0;
   const closing =
     shown && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
+    if (before !== undefined) {
+      onReadBefore?.();
+      return;
+    }
     clearTold();
     if (drawnNow.length > 0) onDismissDrawn();
-    if (skippedNow.length > 0) onDismissTasks();
+    // An answer's step replaces the notices; dismissing the jobs first would drop the upkeep page
+    // as the question before the answer lands, and the dialog would ask it again meanwhile.
+    if (skippedNow.length > 0 && !asksUpkeep) onDismissTasks();
     setTurned({ told, page: 0 });
+    if (!asksUpkeep) return;
+    setAnsweredAt(told);
+    onAnswer(
+      upkeeps.flatMap(({ investigatorId }) => (ticked.has(investigatorId) ? [investigatorId] : [])),
+    );
   };
   const closeNow = useRef(done);
   useEffect(() => {
@@ -159,7 +243,14 @@ export function StepPages({
   if (!shown) return null;
 
   const last = index === pages.length - 1;
-  const next = () => (last ? done() : setTurned({ told, page: index + 1 }));
+  const next = () => {
+    if (asksUpkeep && page.kind === 'upkeep' && withoutResource.length > 0 && warned !== told) {
+      setWarned(told);
+      return;
+    }
+    if (last) done();
+    else setTurned({ told, page: index + 1 });
+  };
   const pips = pages.length > 1 && (
     <ol
       data-part="pips"
@@ -182,7 +273,17 @@ export function StepPages({
         next();
       }}
     >
-      {page.kind !== 'drawn' && <PageBody page={page} board={board} />}
+      {page.kind !== 'drawn' && (
+        <PageBody page={page} board={board} {...(asksUpkeep && { resources })} />
+      )}
+      {warning && (
+        <p role="alert" data-part="warning">
+          {t('stepPages.noResource', {
+            names: withoutResource.map(({ investigator }) => investigator).join(', '),
+            count: withoutResource.length,
+          })}
+        </p>
+      )}
       <footer>
         {canUndo && (
           <button type="button" disabled={busy} onClick={onUndo}>
@@ -258,14 +359,17 @@ export function StepPages({
 function PageBody({
   page,
   board,
+  resources,
 }: {
   page: Exclude<StepPage, { kind: 'drawn' }>;
   board: BoardView;
+  /** The upkeep's resources the page gives as it closes (`TableTaskGroups`' `resources`). */
+  resources?: ComponentProps<typeof TableTaskGroups>['resources'];
 }): ReactNode {
   const { t } = useTranslation();
-  const doneByTheApp = (changes: AutomaticChanges) => (
+  const doneByTheApp = (changes: AutomaticChanges, label = t('stepPages.doneByTheApp')) => (
     <TaskRows
-      label={t('stepPages.doneByTheApp')}
+      label={label}
       tasks={changes.lines.map((line) => ({
         kind: 'effect',
         text: <LineText line={line} />,
@@ -284,14 +388,22 @@ function PageBody({
       );
     case 'tasks':
       return <TableTaskGroups board={board} effects={page.effects} />;
-    case 'upkeep':
+    case 'upkeep': {
+      // Each investigator draws, then gains the resource (Rules Reference 4.4), which can matter
+      // for timing, so the resources follow the draw; what came before it (readying, 4.3) leads.
+      const lines = page.changes?.lines ?? [];
+      const step = page.changes?.step ?? '';
+      const before = { step, lines: lines.filter((line) => line.step !== 'drawAndGain') };
+      const after = { step, lines: lines.filter((line) => line.step === 'drawAndGain') };
       return (
         <>
-          {page.changes && doneByTheApp(page.changes)}
+          {before.lines.length > 0 && doneByTheApp(before)}
+          <TableTaskGroups board={board} effects={page.effects} {...(resources && { resources })} />
+          {after.lines.length > 0 && doneByTheApp(after, t('stepPages.afterTheDraw'))}
           {page.changes && correct}
-          <TableTaskGroups board={board} effects={page.effects} />
         </>
       );
+    }
   }
 }
 
