@@ -5661,23 +5661,35 @@ describe('spawning the enemy in pursuit with the highest evade', () => {
 
 describe('moving an enemy into the pursuit area', () => {
   const ghoul = instanceId('ghoul');
+  const curse = instanceId('curse');
   const ghoulCard = blankEnemy('ghoul', { health: fixed(5) });
-
-  it.each<{ from: Zone; place: string; damageAfter: number }>([
-    { from: atLocation(hall), place: 'from the hall, leaving play', damageAfter: 0 },
-    { from: setAside, place: 'from set aside, out of play already', damageAfter: 2 },
-  ])('keeps $damageAfter of its 2 damage $place', ({ from, damageAfter }) => {
-    const { context, state: started } = newGame()
+  /** The hall and alice in the cellar, the ghoul with 2 damage `from` there. */
+  const table = (from: Zone) =>
+    newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
-      .withInvestigator(alice, { locationId: cellar })
       .withLocation(cellar, blankLocation('cellar'), { revealed: true })
-      .withCard(ghoul, ghoulCard, from, { tokens: { damage: 2 } })
+      .withInvestigator(alice, { locationId: cellar })
+      .withCard(ghoul, ghoulCard, from, { tokens: { damage: 2 } });
+
+  it.each<{ from: Zone; place: string }>([
+    { from: atLocation(hall), place: 'from the hall, leaving play' },
+    { from: setAside, place: 'from set aside, out of play already' },
+  ])('keeps its 2 damage moved $place', ({ from }) => {
+    const { context, state: started } = table(from).start();
+
+    const { state } = execute(context, started, move(ghoul, pursuit));
+
+    expect(state.cards[ghoul]).toMatchObject({ zone: pursuit, tokens: { damage: 2 } });
+  });
+
+  it('keeps the curse attached to the ghoul moved from the hall, where set aside would discard it', () => {
+    const { context, state: started } = table(atLocation(hall))
+      .withCard(curse, blankTreachery('curse'), attachedTo(ghoul))
       .start();
 
     const { state } = execute(context, started, move(ghoul, pursuit));
 
-    expect(state.cards[ghoul]?.zone).toEqual(pursuit);
-    expect(state.cards[ghoul]?.tokens.damage ?? 0).toBe(damageAfter);
+    expect(state.cards[curse]?.zone).toEqual(attachedTo(ghoul));
   });
 });
 

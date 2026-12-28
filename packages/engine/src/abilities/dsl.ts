@@ -1641,7 +1641,7 @@ export function enemyFarthestFromAllInvestigators(filter: EnemyFilter = {}): Pic
 
 /**
  * "The enemy that is in pursuit with the highest evade value" (`Selector`): of the enemies
- * `among` names, the one whose `value` (with its modifiers) is the highest; the lead investigator
+ * `among` names, the one whose `value` (`PickMeasure` `enemyValue`) is the highest; the lead investigator
  * picks between equal ones. `enemyWithHighest('evade', eachInZone(pursuit, { typeCode: 'enemy' }))`.
  */
 export function enemyWithHighest(
