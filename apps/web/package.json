@@ -28,14 +28,14 @@
     "@fontsource/im-fell-english-sc": "^5.3.1",
     "@fontsource/libre-caslon-text": "^5.3.1",
     "dexie": "^4.4.7",
-    "i18next": "^27.2.13",
+    "i18next": "^27.2.16",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.4",
     "react-router": "^8.5.5",
     "react-zoom-pan-pinch": "^4.4.0",
     "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@arkham/play_tester": "workspace:*",
@@ -46,12 +46,12 @@
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.3.0",
     "pngjs": "^7.0.0",
     "tsx": "^4.23.16",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0"
   }
 }

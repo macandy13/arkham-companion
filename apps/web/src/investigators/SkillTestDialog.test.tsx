@@ -10,6 +10,7 @@ import {
   type ChaosToken,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
+import { PlayingOn } from '../state/gameActions.test_support';
 import { SkillTestDialog } from './SkillTestDialog';
 
 const study = instanceId('study');
@@ -55,14 +56,45 @@ describe('SkillTestDialog', () => {
     const view = table.board.investigator(alder);
     if (!view) throw new Error('alder is at the table');
     render(
-      <SkillTestDialog
-        board={table.board}
-        investigator={view}
-        skill="willpower"
-        onClose={onClose}
-      />,
+      <PlayingOn table={table}>
+        <SkillTestDialog
+          board={table.board}
+          investigator={view}
+          skill="willpower"
+          onClose={onClose}
+        />
+      </PlayingOn>,
     );
   };
+
+  it('spends a resource from the counters on its page, as a card that boosts the test for one costs', async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withInvestigator(alder, { name: 'Alder', locationId: study, tokens: { resource: 3 } }),
+    );
+    const alderView = table.board.investigator(alder);
+    if (!alderView) throw new Error('alder is at the table');
+    render(
+      <PlayingOn table={table}>
+        <SkillTestDialog
+          board={table.board}
+          investigator={alderView}
+          skill="intellect"
+          onClose={() => {}}
+        />
+      </PlayingOn>,
+    );
+    // Alder's 3 resources, the only counter on the page that shows a 3.
+    const resources = within(screen.getByRole('dialog')).getByRole('img', { name: '3' });
+
+    fireEvent.click(resources);
+    fireEvent.click(resources);
+    const bubble = screen.getByRole('complementary', { name: 'Alder · Resources' });
+    fireEvent.click(within(bubble).getByRole('button', { name: 'Spend a resource' }));
+
+    await expect.poll(() => table.board.investigator(alder)?.resources).toBe(2);
+  });
 
   it('tests the tapped skill and shows its value, but no outcome, before a token is drawn', () => {
     renderWillpowerTest(['-1']);

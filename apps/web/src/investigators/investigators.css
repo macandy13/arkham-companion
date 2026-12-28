@@ -279,35 +279,36 @@
 
 /*
  * The counters' icons, the glyphs of their tokens in one colour (MD.8d), and colours; the detail
- * view's map strips (MapStrip) show them too.
+ * view's map strips (MapStrip) and a dialog's row of its investigator's counters (ActorCounters)
+ * show them too.
  */
-:is(#investigators, [data-strip]) [data-stat='health'] {
+:is(#investigators, [data-strip], [data-counters]) [data-stat='health'] {
   --stat-icon: url('../tokens/glyphs/damage.svg');
   --stat-colour: var(--color-health);
 }
 
-:is(#investigators, [data-strip]) [data-stat='sanity'] {
+:is(#investigators, [data-strip], [data-counters]) [data-stat='sanity'] {
   --stat-icon: url('../tokens/glyphs/horror.svg');
   --stat-colour: var(--color-sanity);
 }
 
-:is(#investigators, [data-strip]) [data-stat='clues'] {
+:is(#investigators, [data-strip], [data-counters]) [data-stat='clues'] {
   --stat-icon: url('../tokens/glyphs/clue.svg');
   --stat-colour: var(--color-clue);
 }
 
-:is(#investigators, [data-strip]) [data-stat='resources'] {
+:is(#investigators, [data-strip], [data-counters]) [data-stat='resources'] {
   --stat-icon: url('../tokens/glyphs/resource.svg');
   --stat-colour: var(--color-resource);
 }
 
-:is(#investigators, [data-strip]) [data-stat='doom'] {
+:is(#investigators, [data-strip], [data-counters]) [data-stat='doom'] {
   --stat-icon: url('../tokens/glyphs/doom.svg');
   --stat-colour: var(--color-doom);
 }
 
 /* The counter's token, centred in its column. */
-#investigators dd {
+:is(#investigators, [data-counters]) dd {
   --token-count-size: var(--stat-token-count-size);
 
   display: grid;
@@ -319,7 +320,7 @@
  * The hand size, which no token counts: a small parchment card edged in the page's muted ink, its
  * size written on it, quieter than the tokens beside it; on the tablet's banner it lies on the art.
  */
-:is(#investigators, [data-strip]) [data-stat='handSize'] {
+:is(#investigators, [data-strip], [data-counters]) [data-stat='handSize'] {
   --stat-colour: var(--color-ink-muted);
 }
 
@@ -327,7 +328,7 @@
   content: none;
 }
 
-#investigators dd > [data-hand] {
+:is(#investigators, [data-counters]) dd > [data-hand] {
   justify-self: center;
   display: grid;
   place-items: center;
@@ -343,7 +344,7 @@
 }
 
 /* The counter's token (`GameToken`), its count in the token's disc. */
-#investigators dd > [data-game-token] {
+:is(#investigators, [data-counters]) dd > [data-game-token] {
   justify-self: center;
   width: var(--stat-token-size);
 }
@@ -352,7 +353,7 @@
  * Health and sanity as the card prints them: the anatomical heart or brain (card_face.css colours
  * it) with what is left on it in white, in a ring of pips.
  */
-#investigators dd > [data-printed] {
+:is(#investigators, [data-counters]) dd > [data-printed] {
   justify-self: center;
   position: relative;
   display: grid;
@@ -361,7 +362,7 @@
   height: var(--stat-token-size);
 }
 
-#investigators dd > [data-printed] > svg {
+:is(#investigators, [data-counters]) dd > [data-printed] > svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -369,7 +370,7 @@
   overflow: visible;
 }
 
-#investigators dd > [data-printed] > data {
+:is(#investigators, [data-counters]) dd > [data-printed] > data {
   position: relative;
   color: var(--color-face-stat);
   font-family: var(--font-family);
@@ -380,14 +381,14 @@
 }
 
 /* The pips round it: one per point, in the symbol's colour, those taken greyed. */
-#investigators dd > [data-printed] [data-pips] path {
+:is(#investigators, [data-counters]) dd > [data-printed] [data-pips] path {
   fill: none;
   stroke: var(--stat-colour);
   stroke-width: var(--stat-pip-width);
   stroke-linecap: round;
 }
 
-#investigators dd > [data-printed] [data-pips] [data-taken] {
+:is(#investigators, [data-counters]) dd > [data-printed] [data-pips] [data-taken] {
   stroke: var(--color-pip-taken);
 }
 

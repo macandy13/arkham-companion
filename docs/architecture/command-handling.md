@@ -18,7 +18,7 @@ A player's action command first pays what it costs (`actionPayment`, a `SpendAct
    - a drawn card's revelation before its placement;
    - surge.
 
-A step that raises a decision stops the queue and stores the rest in `GameMeta.queue`; the answer resumes it.
+A step that raises a decision stops the queue and stores the rest in `GameMeta.queue`; the answer resumes it, whatever older decisions still wait (`QueuedStep.over`).
 An action that provokes attacks of opportunity is held until those are answered; it has paid already, so it doesn't pay again when it resumes.
 A refused follow-up refuses the whole command, and so does a trigger loop, so bad card data cannot hang the app or leave half an effect behind.
 
@@ -26,6 +26,7 @@ Every command type has one entry in [`COMMAND_SPECS`](../../packages/engine/src/
 
 - fires no triggers,
 - allowed while a decision is pending or after the end,
+- taken while the pending decision stands at a player window (`byHand`, `inPlayerWindow`; [Decisions](decisions.md)),
 - provokes,
 - continues.
 
