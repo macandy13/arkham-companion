@@ -320,20 +320,20 @@ describe('Heart of the Elders, Part 1 Poisonous Spores on the Mouth of K’n-yan
     return table;
   }
 
-  it('deals Daisy, who is poisoned, 2 horror', () => {
+  it('deals Daisy, who is poisoned, 2 horror, leaving her the one Poisoned she had', () => {
     const table = roundOver();
     table.takeWounds(daisy);
 
-    expect(table.state.investigators[1]?.tokens.horror).toBe(2);
+    expect(table.board.perInvestigator('horror')).toEqual({ roland: 0, daisy: 2 });
+    expect(idsIn(table.state, threatAreaOf(daisy))).toEqual([daisysPoisoned]);
   });
 
   it('puts a set-aside Poisoned into Roland’s threat area, with no horror, then discards the spores', () => {
     const table = roundOver();
     table.takeWounds(daisy);
 
-    expect(codesIn(table.state, threatAreaOf(roland))).toEqual([FORGOTTEN_AGE_CODES.poisoned]);
-    expect(table.state.cards[anotherPoisoned]?.zone).toEqual(threatAreaOf(roland));
-    expect(table.state.investigators[0]?.tokens.horror ?? 0).toBe(0);
+    expect(idsIn(table.state, threatAreaOf(roland))).toEqual([anotherPoisoned]);
+    expect(table.board.perInvestigator('horror')).toEqual({ roland: 0, daisy: 2 });
     expect(table.state.cards[spores]?.zone).toEqual({ kind: 'encounterDiscard' });
   });
 });
