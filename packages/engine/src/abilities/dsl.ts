@@ -452,6 +452,31 @@ export function whenTokensOnSelf(
 }
 
 /**
+ * An objective of the current agenda or act on the tokens of another card ("If there are 1
+ * [per_investigator] clues on Henry Deveau: You must remove them and immediately advance"):
+ * `effects` resolve once tokens placed on the only copy of `card` bring it to `atLeast` tokens of
+ * `token`, written `whenTokensOn(codes.henryDeveau, 'clue', perInvestigator(1), removeTokensFrom(
+ * 'clue', onlyCopy(codes.henryDeveau), 'all'), advanceAct())`. Checked as tokens arrive on that
+ * card, which the current agenda and act hear (`tokensPlaced`), like `whenTokensOnSelf`.
+ */
+export function whenTokensOn(
+  card: CardCode,
+  token: TokenKind,
+  atLeast: ScaledValue,
+  ...effects: AbilityEffect[]
+): Ability {
+  return {
+    window: { on: 'tokensPlaced', token, of: 'currentActOrAgenda', filter: { code: card } },
+    condition: {
+      kind: 'valueOf',
+      value: { kind: 'tokens', token, on: onlyCopy(card) },
+      min: atLeast,
+    },
+    effects,
+  };
+}
+
+/**
  * The reverse side of an agenda or act, written
  * `whenAdvanced(revealLocation(onlyCopy(codes.parlor)))`.
  */
@@ -1595,6 +1620,18 @@ export function removeDoomFrom(card: InstanceId, amount: number | 'all'): MoveTo
 export function removeDoomFrom(card: RelativeCard, amount: number | 'all'): AbilityEffect;
 export function removeDoomFrom(card: InstanceId | RelativeCard, amount: number | 'all'): TokenMove {
   return tokenMove('doom', amount, { card }, 'pool');
+}
+
+/**
+ * "Remove them" of the tokens on a card (`MoveTokens` to the pool), as many as it holds:
+ * `removeTokensFrom('clue', onlyCopy(codes.henryDeveau), 'all')`.
+ */
+export function removeTokensFrom(
+  token: TokenKind,
+  card: RelativeCard,
+  amount: number | 'all',
+): AbilityEffect {
+  return tokenMove(token, amount, { card }, 'pool');
 }
 
 /**

@@ -136,6 +136,8 @@ import {
   whenEachUndefeatedInvestigatorResigned,
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
+  whenTokensOn,
+  removeTokensFrom,
   whenRevealed,
   whenEntersPlay,
   forEachCard,
@@ -2971,6 +2973,59 @@ describe("objectives on a card's own tokens", () => {
       type: 'ManualAdjust',
       adjustment: { kind: 'tokens', cardId: act1, token: 'clue', delta: 1 },
     });
+
+    expect(state.act.current).toBe(act1);
+  });
+});
+
+describe("objectives on another card's tokens", () => {
+  const witness = instanceId('witness');
+  const bystander = instanceId('bystander');
+  const witnessCard = blankAsset('witness');
+  /** "If there are 2 clues on the Witness: You must remove them and immediately advance." */
+  const witnessAct = blankAct('witness_act', {
+    abilities: [
+      whenTokensOn(
+        witnessCard.code,
+        'clue',
+        fixed(2),
+        removeTokensFrom('clue', onlyCopy(witnessCard.code), 'all'),
+        advanceAct(),
+      ),
+    ],
+  });
+  /** Alice in the hall with the witness and another bystander; the witness act is current. */
+  const witnessTable = (witnessClues: number, bystanderClues: number) =>
+    newGame()
+      .withAgenda(agenda1, firstAgendaCard)
+      .withAct(act1, witnessAct)
+      .withAct(act2, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(witness, witnessCard, atLocation(hall), { tokens: { clue: witnessClues } })
+      .withCard(bystander, blankAsset('bystander'), atLocation(hall), {
+        tokens: { clue: bystanderClues },
+      });
+
+  it.each([
+    { witnessClues: 1, current: act2, left: 0, outcome: 'removes them and advances' },
+    { witnessClues: 0, current: act1, left: 1, outcome: 'stays' },
+  ])(
+    '$outcome when a clue is placed on the witness holding $witnessClues',
+    ({ witnessClues, current, left }) => {
+      const { context, state: started } = witnessTable(witnessClues, 0).start();
+
+      const { state } = execute(context, started, placeCluesOn(witness, 1));
+
+      expect(state.act.current).toBe(current);
+      expect(state.cards[witness]?.tokens.clue ?? 0).toBe(left);
+    },
+  );
+
+  it('stays when the clue is placed on another card, however many it holds', () => {
+    const { context, state: started } = witnessTable(2, 1).start();
+
+    const { state } = execute(context, started, placeCluesOn(bystander, 1));
 
     expect(state.act.current).toBe(act1);
   });
