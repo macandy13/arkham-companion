@@ -1342,6 +1342,27 @@ describe("Threads of Fate: the Police Station's and the Train Tracks' actions", 
   });
 });
 
+describe('Threads of Fate: the Town Hall', () => {
+  it('has Roland discard down to 3 cards in his hand, if he holds more, as he enters the Town Hall', () => {
+    const townHall = instanceId(`${codes.townHall}#1`);
+    const game = advanceActs(
+      startedWithActs([codes.friendsInHighPlacesTownHall], {
+        alejandro: 'scenario.threadsOfFate.setup.searchAlone',
+      }),
+      2,
+      2,
+    );
+
+    const { events } = runFrom(ctx, game, [
+      { type: 'MoveInvestigator', investigatorId: roland, to: townHall, ignoreConnections: true },
+    ]);
+
+    expect(
+      events.flatMap((event) => (event.type === 'CommandDeferred' ? [event.command] : [])),
+    ).toMatchObject([{ type: 'DiscardHandDownTo', investigatorId: roland, keep: 3 }]);
+  });
+});
+
 describe('Threads of Fate act 2 backs drawing and searching the encounter deck', () => {
   /** The cards in `zone`, top first. */
   const idsIn = (game: GameState, zone: Zone) =>
@@ -2192,5 +2213,20 @@ describe("Threads of Fate: Strange Occurrences' surge at Ichtaca's destinations"
     const secondDrawn = rolandDraws(rolandMovesTo(firstDrawn, rivertown));
 
     expect(rolandsDraws(secondDrawn)).toEqual([huntingShadow, secondHuntingShadow]);
+  });
+
+  it('gives Words of Power surge as Roland draws it in Rivertown, though its revelation already put it into his threat area, so he draws Hunting Shadow next', () => {
+    const wordsOfPower = instanceId(`${FORGOTTEN_AGE_CODES.wordsOfPower}#1`);
+    const wordsOnTop = stateAfter(ctx, occurring(), {
+      type: 'MoveCard',
+      cardId: wordsOfPower,
+      to: { kind: 'encounterDeck' },
+      index: 0,
+    });
+
+    const drawn = rolandDraws(wordsOnTop);
+
+    expect(rolandsDraws(drawn)).toEqual([wordsOfPower, huntingShadow]);
+    expect(drawn.cards[wordsOfPower]?.zone).toEqual({ kind: 'threatArea', investigatorId: roland });
   });
 });

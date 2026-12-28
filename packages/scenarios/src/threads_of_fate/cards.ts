@@ -61,6 +61,8 @@ import {
   shuffleEncounterDiscard,
   trait,
   whenAdvanced,
+  afterEntering,
+  discardHandDownTo,
   whenTokensOn,
   removeTokensFrom,
   searchDeck,
@@ -558,12 +560,12 @@ function backedBy(act: CardStats, back: string): CardStats {
  * the enemy holding them and advancing once that location is cleared or that enemy defeated, the
  * last act 3 of all leading to Resolution 1, the Bystanders' Parleys (Harlan Earnstone's, Henry Deveau's and Maria DeSilva's) placing
  * clues on them, the act 2s advancing once 1 clue per investigator is on their Bystander (Harlan,
- * Henry or Maria), the Police Station's search for a Weapon and the Train Tracks' draw. The three act decks run side by side
+ * Henry or Maria), the Police Station's search for a Weapon, the Train Tracks' draw and the Town Hall having whoever enters it discard down to 3 cards. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
  * 2s' and the act 3s' reverse sides (a Hunting Nightgaunt already in play
  * moved instead of one spawned, Ichtaca taken control of), the act 3s' objectives when the enemy
  * holding the Relic or Alejandro leaves play without being defeated, the Black Cave's no-clues
- * condition, the Town Hall's hand limit and the cursed Harlan's Forced ability. The Parleys' costs
+ * condition, the cursed Harlan's Forced ability. The Parleys' costs
  * that discard from the investigator's hand or deck are the players' to pay at the table.
  * "Easttown is connected to …" is added as the Police Station comes into play; Northside's and
  * Downtown's, for locations that come into play by hand, the investigators add by hand (#2182).
@@ -946,6 +948,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     victory: 1,
     connectsTo: ['triangle'],
+    abilities: [afterEntering(discardHandDownTo(3))],
   }),
   {
     ...storyAsset(codes.harlanEarnstone, 'Harlan Earnstone', ['Bystander', 'Miskatonic']),

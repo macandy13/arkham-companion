@@ -368,6 +368,7 @@ export {
   takeRandomBasicWeakness,
   discardAtRandom,
   discardFromHand,
+  discardHandDownTo,
   drawCards,
   drawBeneathYourLocation,
   drawFromScenarioDeck,

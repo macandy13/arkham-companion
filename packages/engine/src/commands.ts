@@ -72,6 +72,7 @@ export type Command = AskedByCard &
     | SearchDeck
     | DiscardFromHand
     | DiscardFromDeck
+    | DiscardHandDownTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -673,6 +674,17 @@ export interface DiscardFromDeck {
 }
 
 /**
+ * "If you have 4 or more cards in your hand: Choose and discard cards from your hand until you have
+ * 3 cards in your hand" (Town Hall): the investigator keeps `keep` cards. The game doesn't know how
+ * many they hold, so the players check and discard, like `DiscardFromHand`.
+ */
+export interface DiscardHandDownTo {
+  type: 'DiscardHandDownTo';
+  investigatorId: InvestigatorId;
+  keep: number;
+}
+
+/**
  * "Choose and discard 1 asset you control" (Crypt Chill): the investigator discards one of their
  * own assets. The game holds no player cards, so it is left to the players like `DrawCards`.
  */
@@ -750,6 +762,7 @@ export type PlayerCardCommand = AskedByCard &
     | PlayCard
     | DiscardFromHand
     | DiscardFromDeck
+    | DiscardHandDownTo
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -770,6 +783,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'SearchDeck':
     case 'DiscardFromHand':
     case 'DiscardFromDeck':
+    case 'DiscardHandDownTo':
     case 'DiscardAsset':
     case 'HealAsset':
     case 'DamageAsset':

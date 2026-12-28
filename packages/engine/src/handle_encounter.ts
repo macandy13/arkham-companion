@@ -61,7 +61,7 @@ import { spawnEvents } from './spawn';
 import { replay } from './reducer';
 import { CommandRejected } from './rejection';
 import { shuffle } from './rng';
-import type { CardInstance, Decision, GameState, Investigator } from './state';
+import type { CardInstance, Decision, GameState, Investigator, QueuedStep } from './state';
 import {
   drawnZone,
   encounterDeck,
@@ -299,11 +299,30 @@ export function encounterDraw(investigatorId: InvestigatorId): DrawCard {
   return { type: 'DrawCard', investigatorId, from: encounterDeck };
 }
 
-/** `GainSurge`: the resolving card draws again once placed (`CardInstance.gainedSurge`). */
+/**
+ * `GainSurge`: the drawn card draws again once placed (`CardInstance.gainedSurge`). A "when drawn"
+ * effect giving surge (Strange Occurrences) waits behind the card's revelation question, so by the
+ * time it runs the revelation may already have put the card into a threat area (Words of Power);
+ * its placement is still queued then, and the surge, which only comes after the revelation, is
+ * still due.
+ */
 export function handleGainSurge(state: GameState, cmd: GainSurge): SurgeGained[] {
-  if (requireCard(state.cards, cmd.cardId).zone.kind !== 'resolving')
-    throw new CommandRejected({ code: 'notResolving', cardId: cmd.cardId });
+  const drawn =
+    requireCard(state.cards, cmd.cardId).zone.kind === 'resolving' ||
+    queuedPlacementOf(state, cmd.cardId) !== undefined;
+  if (!drawn) throw new CommandRejected({ code: 'notResolving', cardId: cmd.cardId });
   return [{ type: 'SurgeGained', cardId: cmd.cardId }];
+}
+
+/** The queued placement of the drawn card `id`, which names the investigator it was drawn for. */
+export function queuedPlacementOf(
+  state: GameState,
+  id: InstanceId,
+): Extract<QueuedStep, { kind: 'placeDrawnCard' }> | undefined {
+  return state.meta.queue?.find(
+    (step): step is Extract<QueuedStep, { kind: 'placeDrawnCard' }> =>
+      step.kind === 'placeDrawnCard' && step.drawn.cardId === id,
+  );
 }
 
 /**

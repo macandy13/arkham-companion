@@ -59,6 +59,11 @@ export function TableTaskGroups({
             { count: command.amount },
           ),
         };
+      case 'DiscardHandDownTo':
+        return {
+          kind: 'discard',
+          text: t('skipped.deferred.discardHandDownTo', { count: command.keep }),
+        };
       case 'DiscardFromDeck':
         return {
           kind: 'discard',

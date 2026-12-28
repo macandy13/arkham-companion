@@ -194,6 +194,8 @@ export const appTexts = {
       discard_other: '{{investigator}} wirft {{count}} Karten aus der Hand ab',
       discardAtRandom_one: '{{investigator}} wirft {{count}} zufällige Karte aus der Hand ab',
       discardAtRandom_other: '{{investigator}} wirft {{count}} zufällige Karten aus der Hand ab',
+      discardHandDownTo_one: '{{investigator}} wirft bis auf {{count}} Handkarte ab',
+      discardHandDownTo_other: '{{investigator}} wirft bis auf {{count}} Handkarten ab',
       discardFromDeck_one: '{{investigator}} wirft die oberste Karte des eigenen Decks ab',
       discardFromDeck_other:
         '{{investigator}} wirft die obersten {{count}} Karten des eigenen Decks ab',
@@ -619,6 +621,10 @@ export const appTexts = {
       discard_other: 'Wähle {{count}} Karten aus deiner Hand und wirf sie ab',
       discardAtRandom_one: 'Wirf 1 zufällige Karte aus deiner Hand ab',
       discardAtRandom_other: 'Wirf {{count}} zufällige Karten aus deiner Hand ab',
+      discardHandDownTo_one:
+        'Wenn du mehr als 1 Karte auf der Hand hast, wähle Karten aus und wirf sie ab, bis du 1 hast',
+      discardHandDownTo_other:
+        'Wenn du mehr als {{count}} Karten auf der Hand hast, wähle Karten aus und wirf sie ab, bis du {{count}} hast',
       discardFromDeck_one: 'Wirf die oberste Karte deines Decks ab',
       discardFromDeck_other: 'Wirf die obersten {{count}} Karten deines Decks ab',
       discardAsset: 'Wähle 1 Vorteilskarte, die du kontrollierst, und wirf sie ab',
