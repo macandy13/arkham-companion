@@ -37,6 +37,7 @@ import {
   GRID_CELLS_PER_CARD,
   type Ability,
   type AbilityCondition,
+  type CardAction,
   type KeywordGrant,
   type CardCode,
   type CardDb,
@@ -56,6 +57,8 @@ import {
   setAsideCopy,
   thatCard,
   you,
+  moveTo,
+  locationWith,
   advanceAct,
   removeTopOfDeckFromGame,
   youMustEither,
@@ -279,6 +282,20 @@ export const bodyOfAYithian: InvestigatorCard = {
   skills: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
 };
 
+/**
+ * "[fast] During your turn, choose and discard a card from your hand: Move to another copy of
+ * Halls of Pnakotus. (Limit once per turn.)", on each Halls of Pnakotus, Return to's Southern
+ * Corridors included: the investigator there picks which when several others are in play, and the
+ * card is discarded at the table, as the game holds no hands. The limit is each copy's own.
+ */
+export const HALLS_OF_PNAKOTUS_MOVE: CardAction = {
+  free: true,
+  condition: { kind: 'turn', of: you() },
+  limit: { per: 'turn' },
+  cost: { spend: 'handCards', amount: 1 },
+  effects: [moveTo(locationWith({ name: 'Halls of Pnakotus' }))],
+};
+
 /** A Pnakotus location of the scenario's set, all of them [[Ancient]] and [[Pnakotus]]. */
 const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 'traits'>) =>
   build.location({ ...options, traits: pnakotus });
@@ -293,12 +310,13 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * end of the round and the Ichor-Filled Chamber's willpower test after entering it. The Keeper's
  * and the Scientist's aloof and hunter, Cruel Interrogations and act 2's objective read the tasks
  * the table remembers (`rememberedOf`). Act 1b puts The Custodian at one of the new locations at
- * random, and its Parley places clues on it and hands it over.
+ * random, and its Parley places clues on it and hands it over. Each Halls of Pnakotus moves an
+ * investigator to another for a card from their hand (`HALLS_OF_PNAKOTUS_MOVE`).
  *
  * By hand, from the cards' details: agenda 1's Item restriction, agenda 1b's search, The
  * Custodian's move as agenda 1 advances and its draw for the investigators with it, agenda 2b's
  * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who
- * carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 3's
+ * carries one), the first Interview Room's draw and the Towers' action, act 3's
  * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
  * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
  * counts by their own skill value, the two cards Yithian Presence's action discards from
@@ -400,6 +418,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['diamond', 'square', 'triangle'],
     }),
     clues: fixed(1),
+    actions: [HALLS_OF_PNAKOTUS_MOVE],
   },
   {
     ...pnakotusLocation({
@@ -411,6 +430,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['tilde', 'square', 'comma'],
     }),
     clues: fixed(1),
+    actions: [HALLS_OF_PNAKOTUS_MOVE],
   },
   {
     ...pnakotusLocation({
@@ -422,6 +442,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['tilde', 'diamond', 'circle', 'star'],
     }),
     clues: fixed(1),
+    actions: [HALLS_OF_PNAKOTUS_MOVE],
   },
   {
     ...pnakotusLocation({
