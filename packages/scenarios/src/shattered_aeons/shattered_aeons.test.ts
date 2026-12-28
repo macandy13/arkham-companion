@@ -33,6 +33,7 @@ import {
   type ScenarioContext,
   type ScenarioOutcome,
   type Zone,
+  type InvestigatorId,
 } from '@arkham/engine';
 import {
   answer,
@@ -42,6 +43,7 @@ import {
   resolutionSummary,
   rolandMember,
   stateAfter,
+  deferredCommands,
 } from '@arkham/engine/test/utils';
 import {
   CREEPING_DARKNESS_DECISION,
@@ -779,5 +781,115 @@ describe('Shattered Aeons resolutions', () => {
       'AwardXp 1',
       'AwardXp 1',
     ]);
+  });
+});
+
+describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
+  const wrackedByTime = instanceId(`${codes.wrackedByTime}#1`);
+  const atlantis = instanceId(`${codes.atlantis}#1`);
+  const log = logWith({});
+
+  /**
+   * Roland's draw of Wracked by Time, its revelation resolving, with Atlantis, a Shattered
+   * location, in play beside the Nexus and `inAtlantis` moved there from the Nexus first.
+   */
+  function rolandDrawsWith(inAtlantis: readonly InvestigatorId[]): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'PutLocationIntoPlay', locationId: atlantis, mapId: NKAI });
+    for (const investigatorId of inAtlantis) {
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId,
+        to: atlantis,
+        ignoreConnections: true,
+      });
+    }
+    table.play({ type: 'MoveCard', cardId: wrackedByTime, to: encounterDeck, index: 0 });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(wrackedByTime);
+    return table;
+  }
+
+  const testedNow = (table: PlayTable) =>
+    table.state.pending.map(({ decider, skillTest }) => ({ decider, skillTest }));
+  const willpower3Of = (investigatorId: InvestigatorId) => ({
+    decider: { kind: 'investigator', investigatorId },
+    skillTest: { skill: 'willpower', difficulty: 3 },
+  });
+
+  it('tests Roland’s willpower against 3 and nobody else’s with both at the Nexus, which is not Shattered', () => {
+    const table = rolandDrawsWith([]);
+
+    expect(testedNow(table)).toEqual([willpower3Of(roland)]);
+    table.resolveTest('pass');
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('tests Daisy in Atlantis, a Shattered location, after Roland at the Nexus', () => {
+    const table = rolandDrawsWith([daisy]);
+
+    expect(testedNow(table)).toEqual([willpower3Of(roland)]);
+    table.resolveTest('pass');
+    expect(testedNow(table)).toEqual([willpower3Of(daisy)]);
+  });
+
+  it('tests Roland once when he drew it in Atlantis himself, and not Daisy at the Nexus', () => {
+    const table = rolandDrawsWith([roland]);
+
+    table.resolveTest('pass');
+
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('deals Roland 2 damage for a failed test, part of it for his assets to take, and has him shuffle the assets that took some and survived into their owners’ decks', () => {
+    const table = rolandDrawsWith([]);
+
+    table.resolveTest('fail');
+    table.takeWounds(roland, { damage: 1 });
+
+    expect(table.board.investigator(roland).damage).toBe(1);
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'ShuffleAssetIntoDeck', investigatorId: roland, damagedNow: true },
+    ]);
+  });
+
+  it('deals Daisy in Atlantis 2 damage for her failed test and none to Roland, who passed his', () => {
+    const table = rolandDrawsWith([daisy]);
+
+    table.resolveTest('pass');
+    table.resolveTest('fail');
+    table.takeWounds(daisy);
+
+    expect(table.board.investigator(daisy).damage).toBe(2);
+    expect(table.board.investigator(roland).damage).toBe(0);
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'ShuffleAssetIntoDeck', investigatorId: daisy, damagedNow: true },
+    ]);
+  });
+
+  it('defeats Roland, at 8 of his 9 health, when he keeps the 2 damage of a failed test, and has him shuffle nothing: his cards leave with him', () => {
+    const table = rolandDrawsWith([]);
+    table.takeDamage(roland, 8);
+
+    table.resolveTest('fail');
+    table.takeWounds(roland);
+
+    expect(table.events).toContainEqual({
+      type: 'InvestigatorDefeated',
+      investigatorId: roland,
+      cause: 'damage',
+    });
+    expect(deferredCommands(table.events)).toEqual([]);
+  });
+
+  it('leaves Roland unhurt and his assets in play after a passed test', () => {
+    const table = rolandDrawsWith([]);
+
+    table.resolveTest('pass');
+
+    expect(table.board.investigator(roland).damage).toBe(0);
+    expect(deferredCommands(table.events)).toEqual([]);
   });
 });

@@ -20,6 +20,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Agenda 1 shuffles the encounter discard pile back and spawns Formless Spawn in the Nexus; agenda 2 shuffles the discard back; agenda 3 ends the game with Resolution 4.
 - [ ] Formless Spawn's fight and evade rise by 1 for each doom on the Nexus and the cards there; Shores of R'lyeh's shroud rises by 1 for each doom on it and the cards there.
 - [ ] Shattered Ages tests willpower (4); on a fail every location except the Nexus of N'kai gains a clue.
+- [ ] Wracked by Time tests the drawer's willpower (3), then each other investigator at a Shattered location; whoever fails takes 2 damage and is told to shuffle the assets that took part of it and survived into their owners' decks.
 - [ ] Creeping Darkness attaches to the Nexus with 1 doom, Formless Spawn has 1 more health per investigator while it is there, and two actions at the Nexus discard it with torches or a passed willpower (3) test.
 - [ ] Act 1 shuffles A Pocket in Time into the exploration deck; entering it advances act 2, which shuffles in the six Shattered locations and, with the relic missing, puts the Relic of Ages at A Pocket in Time.
 - [ ] Act 3 spawns Ichtaca in the Nexus or Alejandro in A Pocket in Time when the log sets them against you.

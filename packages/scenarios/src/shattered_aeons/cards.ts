@@ -8,6 +8,7 @@ import {
   discardSelf,
   eachInPlay,
   eachInvestigator,
+  forEachInvestigator,
   encounterSetCode,
   endScenario,
   explorationDeck,
@@ -24,10 +25,12 @@ import {
   scenarioDeck,
   self,
   setAsideCopy,
+  shuffleDamagedAssetsIntoDeck,
   shuffleEncounterDiscard,
   skillTest,
   spawnEnemyAt,
   statOf,
+  takeDamage,
   tokensOn,
   trait,
   whenAdvanced,
@@ -230,6 +233,15 @@ export const CREEPING_DARKNESS_DECISION = decisionId('shatteredAeons.creepingDar
 const creepingDarknessKey = 'scenario.shatteredAeons.creepingDarkness';
 
 /**
+ * Wracked by Time's test, for whoever the window names: "Test [willpower] (3) … Each investigator
+ * who fails takes 2 damage. Each asset assigned damage by this effect that is not defeated is
+ * shuffled into its owner's deck."
+ */
+const wrackedByTimeTest = skillTest('willpower', 3, {
+  onFail: [takeDamage(2), shuffleDamagedAssetsIntoDeck()],
+});
+
+/**
  * Creeping Darkness's "[action][action]: Test [willpower] (3) or check your supplies. If you
  * succeed, or if you have torches, discard Creeping Darkness." The app doesn't know who carries
  * what, so the torches are an answer, as on The Doom of Eztli's Entryway; without them the
@@ -273,8 +285,7 @@ const dispelTheDarkness: CardAction = {
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
  * the other locations' forced and action abilities and modifiers; Formless Spawn
- * staying put; Temporal Devourer's spawn and clues; the relic's ability; Between Worlds and Wracked
- * by Time.
+ * staying put; Temporal Devourer's spawn and clues; the relic's ability; Between Worlds.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -524,11 +535,15 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     name: 'Wracked by Time',
     traits: ['Hex'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 2, horror: 0 }],
-    revelationDoom: [],
+    // "Each investigator at a [[Shattered]] location must also perform this skill test": the
+    // drawer tests wherever they are, so the second ability names only the others.
+    abilities: [
+      whenRevealed(wrackedByTimeTest),
+      forEachInvestigator(whenRevealed(wrackedByTimeTest), {
+        others: true,
+        atLocationWith: { trait: trait('Shattered') },
+      }),
+    ],
   }),
   build.treachery({
     code: codes.creepingDarkness,

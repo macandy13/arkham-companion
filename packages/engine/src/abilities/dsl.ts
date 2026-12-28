@@ -1075,6 +1075,17 @@ export function shuffleAssetIntoDeck(
   return { type: 'ShuffleAssetIntoDeck', investigatorId: who };
 }
 
+/**
+ * "Each asset assigned damage by this effect that is not defeated is shuffled into its owner's
+ * deck" (Wracked by Time), written after the damage of `who`: left to the players
+ * (`ShuffleAssetIntoDeck.damagedNow`).
+ */
+export function shuffleDamagedAssetsIntoDeck(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'ShuffleAssetIntoDeck', investigatorId: who, damagedNow: true };
+}
+
 /** "Choose and discard 1 asset you control" (Crypt Chill). */
 export function discardAsset(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
