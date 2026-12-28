@@ -37,6 +37,7 @@ import {
   atEndOfTurn,
   advanceAct,
   afterAttacking,
+  whenAttacking,
   afterDiscoveringClues,
   afterEngaging,
   afterEntering,
@@ -1115,6 +1116,57 @@ describe('trigger bus', () => {
       );
 
       expect(after.cards[shrine]?.tokens).toEqual({ clue: 1, doom: 1 });
+    });
+  });
+
+  describe('abilities as an enemy attacks', () => {
+    const lurker = instanceId('lurker');
+    /** An enemy whose attack deals 1 damage, and 1 horror as it begins. */
+    const lurkerCard = blankEnemy('lurker', {
+      damage: 1,
+      abilities: [whenAttacking(direct(takeHorror(1)))],
+    });
+    /** Alice in the hall, engaged with the lurker, in the enemy phase. */
+    const enemyPhaseWithLurker = () => {
+      const { context, state } = newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(lurker, lurkerCard, engagedWith(alice))
+        .withTurnOf(alice)
+        .start();
+      return {
+        context,
+        state: stateAfter(
+          context,
+          state,
+          { type: 'EndTurn', investigatorId: alice },
+          { type: 'NextPhase' },
+        ),
+      };
+    };
+
+    it('deals alice the ability’s horror before the attack’s damage', () => {
+      const { context, state } = enemyPhaseWithLurker();
+
+      const { events } = runFrom(context, state, [answer('enemyAttack:lurker:alice', 'attack')]);
+
+      expect(events.map((event) => event.type)).toEqual([
+        'DecisionResolved',
+        'EnemyAttackBegan',
+        'TokensChanged', // the ability's horror
+        'PhaseStepsChanged',
+        'TokensChanged', // the attack's damage
+        'EnemyAttacked',
+        'ExhaustChanged',
+      ]);
+    });
+
+    it('resolves nothing when alice cancels the attack', () => {
+      const { context, state } = enemyPhaseWithLurker();
+
+      const after = stateAfter(context, state, answer('enemyAttack:lurker:alice', 'skip'));
+
+      expect(tokensOf(after, alice)).toMatchObject({ damage: 0, horror: 0 });
     });
   });
 

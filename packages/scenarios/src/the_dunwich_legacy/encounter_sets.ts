@@ -2,6 +2,7 @@ import {
   afterAttacking,
   cardCode,
   discardTopOfDeck,
+  whenAttacking,
   encounterSetCode,
   fixed,
   forEachPoint,
@@ -70,11 +71,12 @@ const thrallTraits = ['Creature', 'Monster', 'Abomination'];
 /**
  * The shared sets' cards as printed, entered by hand from ArkhamDB. Rules are the printed values
  * and keywords, Visions of Futures Past's discards per point failed by, Whippoorwill's -1 to each
- * skill, Eager for Death's test and the Mobster's lost resource after it attacks. The other
+ * skill, Eager for Death's test, the Mobster's lost resource after it attacks and the Servant of
+ * the Lurker's two cards discarded from the deck as it attacks. The other
  * treacheries are marked `byHand`, and the enemies' other forced and constant texts (the Wizard's
  * attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against Ranged, Firearm and Spell
- * assets, O'Bannion's Thug's ban on gaining resources, the Conglomeration's discarded Melee card
- * and the Servant of the Lurker's discards as it attacks) are played from the cards' details
+ * assets, O'Bannion's Thug's ban on gaining resources and the Conglomeration's discarded Melee
+ * card) are played from the cards' details
  * (`docs/tasks/README.md`, the recipe's first pass).
  */
 export const dunwichEncounterCardDefs: readonly CardStats[] = [
@@ -356,5 +358,6 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     horror: 2,
     victory: 1,
     keywords: [prey('Lowest [agility]'), hunter],
+    abilities: [whenAttacking(discardTopOfDeck(2))],
   }),
 ];

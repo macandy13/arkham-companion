@@ -185,6 +185,7 @@ export {
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,
   afterAttacking,
+  whenAttacking,
   afterEvaded,
   afterEvadingSuccessfully,
   afterAnEnemyHereLeavesPlay,

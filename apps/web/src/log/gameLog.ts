@@ -553,6 +553,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
     case 'StepResumed':
     case 'ActionDropped':
     case 'WeaknessDrawn': // the `EncounterCardDrawn` that follows says who drew it
+    case 'EnemyAttackBegan': // the `EnemyAttacked` that follows names the attack
       return undefined;
     default:
       return assertNever(event);
