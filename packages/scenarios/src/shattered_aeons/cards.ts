@@ -1,5 +1,11 @@
 import {
   advanceAct,
+  drawCards,
+  flipCluesToDoom,
+  forEachCard,
+  thatCard,
+  thisLocation,
+  whenEntersLocation,
   attachTo,
   attachedTo,
   cardCode,
@@ -301,13 +307,15 @@ const dispelTheDarkness: CardAction = {
  *   nobody is there, its enemies moving to the Nexus. The card is a treachery in every deck and
  *   discard pile and a location only in play: it turns into `betweenWorldsAsLocation` and back
  *   (`back`), so an exploration that draws it stays unsuccessful.
+ * - Yuggoth's action, a clue on it flipped to doom and a card drawn; Temporal Devourer's clue on
+ *   the Shattered or Extradimensional location it enters.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
  * the other locations' forced and action abilities and modifiers; Formless Spawn
- * staying put; Temporal Devourer's spawn and clues; the relic's ability.
+ * staying put; Temporal Devourer's spawn; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -394,6 +402,9 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['diamond'],
     }),
     clues: fixed(3),
+    // "Flip a clue on Yuggoth to its doom side. Draw 1 card.": two sentences, so with no clue left
+    // the action still draws.
+    actions: [{ effects: [flipCluesToDoom(self(), 1), drawCards(1)] }],
   },
   {
     ...build.location({
@@ -524,6 +535,19 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
         'Farthest [[Shattered]] or [[Extradimensional]] location. If there are no such locations in play, Temporal Devourer gains surge',
       ),
       { name: 'hunter' },
+    ],
+    // "After Temporal Devourer enters a [[Shattered]] or [[Extradimensional]] location: Place 1
+    // clue on that location": the location it entered, when it has one of the two traits. No
+    // location has both, so it never gets two.
+    abilities: [
+      whenEntersLocation(
+        ...(['Shattered', 'Extradimensional'] as const).map((name) =>
+          forEachCard(
+            eachInPlay({ typeCode: 'location', at: thisLocation(), trait: trait(name) }),
+            placeCluesOn(thatCard(), 1),
+          ),
+        ),
+      ),
     ],
   }),
   build.treachery({
