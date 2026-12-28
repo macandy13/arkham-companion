@@ -2,7 +2,6 @@ import {
   eachInPlay,
   explorationDeck,
   GRID_CELLS_PER_CARD,
-  mapId,
   scenarioDeck,
   scenarioId,
   yourLocation,
@@ -14,16 +13,13 @@ import {
 import { referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
-import { SHATTERED_AEONS_CODES, SHATTERED_AEONS_SETS, SHATTERED_LOCATIONS } from './cards';
+import { NKAI, SHATTERED_AEONS_CODES, SHATTERED_AEONS_SETS, SHATTERED_LOCATIONS } from './cards';
 import { shatteredAeonsResolutions } from './resolutions';
 
 const codes = SHATTERED_AEONS_CODES;
 const sets = SHATTERED_AEONS_SETS;
 const story = FORGOTTEN_AGE_STORY;
 const setupKey = 'scenario.shatteredAeons.setup';
-
-/** The abyss beneath N'kai, where the Nexus stands and the explored locations come into play. */
-export const NKAI = mapId('nkai');
 
 const byHand = (textKey: string): SetupStep => ({
   kind: 'byHand',

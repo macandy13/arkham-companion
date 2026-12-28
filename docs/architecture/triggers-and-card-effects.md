@@ -124,7 +124,7 @@ Effects are **templated commands**: a command card data may use (`AbilityCommand
 - `thisLocation()`, the location the card is at or attached to (`selfLocation`, `locationOfCard`),
 - `locationOf(card)`, the location another card is at, attached to or, in a player's play area, its investigator is at (`locationOfCard`): "the Puzzle Box's location", none while the card is off the map; given an investigator, the location they are at (`locationOf(lead())`, "the lead investigator's location"),
 - `anyLocation(filter)`, a location in play `filter` matches, the lead's pick: "any [[Sanctum]] location",
-- `aLocation(filter)`, a location in play `filter` matches, the window investigator's pick; `eachInPlay`'s `investigators` range keeps those with that many investigators: "choose a location where there is at least 1 investigator" (Ill Omen),
+- `aLocation(filter)`, a location in play `filter` matches, the window investigator's pick; `eachInPlay`'s `itself` names only the card with the ability, while it fits the rest ("if there are no investigators in this location", Between Worlds, in an `onChosen` so the effects run only then); `eachInPlay`'s `investigators` range keeps those with that many investigators: "choose a location where there is at least 1 investigator" (Ill Omen),
 - `anInvestigator({ at })`, one investigator (at a location) the window investigator picks: Arkham Sanatorium's `heal('horror', 1, anInvestigator({ at: thisLocation() }))`,
 - …
 
