@@ -263,7 +263,7 @@ describe('Heart of the Elders, Part 2 agenda 1 and the Harbinger of Valusia', ()
     return stateAfter(ctx, state, { type: 'Advance', deck: 'agenda' });
   }
 
-  it('spawns the Harbinger with its 3 logged damage at the lead investigator’s location, The Depths Beneath', () => {
+  it('spawns the Harbinger with its 3 logged damage at The Depths Beneath, the only location: farthest and the lead’s alike', () => {
     const harbingerNow = advancedWith(true).cards[harbinger];
 
     expect(harbingerNow?.zone).toEqual(atLocation(theDepthsBeneath));

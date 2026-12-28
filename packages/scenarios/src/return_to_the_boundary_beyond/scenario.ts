@@ -1,6 +1,6 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { withTheNewHarbinger } from '../return_to_the_doom_of_eztli/scenario';
+import { withTheNewHarbinger } from '../the_forgotten_age/harbinger';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
 import { BOUNDARY_BEYOND_CODES } from '../the_boundary_beyond/cards';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';

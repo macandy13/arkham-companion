@@ -16,6 +16,8 @@ import {
   type ResolutionStep,
   type SetupStep,
 } from '@arkham/engine';
+import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
+import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { FORGOTTEN_AGE_STORY } from './story';
 
 const story = FORGOTTEN_AGE_STORY;
@@ -158,4 +160,25 @@ export function harbingerReturns(furyForLead: number): Ability[] {
       condition: { kind: 'allOf', conditions: [stillAlive, furious] },
     },
   ];
+}
+
+/**
+ * "If the Harbinger of Valusia would enter play during this scenario, use this version instead of
+ * the original one" (Return to The Boundary Beyond, Return to Heart of the Elders Part 2): `step`
+ * with the new Harbinger (The Sleeper Returns) wherever it sets aside the original or places tokens
+ * on it (`setAsideHarbinger`).
+ */
+export function withTheNewHarbinger(step: SetupStep): SetupStep {
+  const swap = (code: CardCode): CardCode =>
+    code === DOOM_OF_EZTLI_CODES.harbingerOfValusia
+      ? RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia
+      : code;
+  switch (step.kind) {
+    case 'setAside':
+      return { ...step, codes: step.codes.map(swap) };
+    case 'placeTokens':
+      return { ...step, target: swap(step.target) };
+    default:
+      return step;
+  }
 }

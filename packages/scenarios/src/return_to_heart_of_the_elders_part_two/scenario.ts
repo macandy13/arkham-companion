@@ -2,7 +2,7 @@ import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/eng
 import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { HEART_OF_THE_ELDERS_PART_TWO_CODES } from '../heart_of_the_elders/part_two_cards';
 import { returnToSetup } from '../return_to';
-import { withTheNewHarbinger } from '../return_to_the_doom_of_eztli/scenario';
+import { withTheNewHarbinger } from '../the_forgotten_age/harbinger';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
 import { RETURN_TO_HEART_OF_THE_ELDERS_PART_TWO_CODES } from './cards';
 

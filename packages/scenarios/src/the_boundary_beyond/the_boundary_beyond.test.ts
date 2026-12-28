@@ -679,11 +679,10 @@ describe('The Boundary Beyond agenda 1, The Boundary, Broken, and the Harbinger 
     expect(harbingerNow?.tokens.damage).toBe(2);
   });
 
-  it('spawns the Harbinger at the location farthest from all investigators, away from the Zócalo, with 5 marks', () => {
+  it('spawns the Harbinger at the location farthest from all investigators, Chapultepec Park two moves from the Zócalo, with 5 marks', () => {
     const harbingerNow = advancedWith({ alive: true, fury: 5 }).cards[harbinger];
 
-    expect(harbingerNow?.zone.kind).toBe('atLocation');
-    expect(harbingerNow?.zone).not.toEqual(atLocation(zocalo));
+    expect(harbingerNow?.zone).toEqual(atLocation(chapultepecPark));
     expect(harbingerNow?.tokens.damage).toBe(2);
   });
 
