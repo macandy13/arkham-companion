@@ -588,7 +588,8 @@ function withInstructions(def: CardStats): CardStats {
  *
  * - `spendClues`: its printed clue threshold, which the investigators spend as a group during any
  *   turn (`advanceBySpendingClues`), only those at `location` when its objective names one
- *   (Mysterious Gateway's "Only investigators in the Guest Hall may spend"). With `atOnce`, the
+ *   (Mysterious Gateway's "Only investigators in the Guest Hall may spend"), at whichever of its
+ *   printed cards is in play when it lists several (The Return Trip's Templo Mayor). With `atOnce`, the
  *   investigators "must immediately spend them and advance" as soon as they hold that many between
  *   them (In the Clutches of Chaos's acts 1), and the action stays for a threshold met otherwise.
  *   With `onlyIf`, the action is offered only while the table meets it ("There must be no clues
@@ -604,7 +605,7 @@ export type ActAdvanceRule =
   | {
       kind: 'spendClues';
       clues: ScaledValue;
-      location?: CardCode;
+      location?: CardCode | readonly CardCode[];
       atOnce?: true;
       onlyIf?: AbilityCondition;
     }

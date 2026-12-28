@@ -1,5 +1,6 @@
 import {
   advanceAct,
+  atEndOfRound,
   cardCode,
   cardDbFrom,
   checkDoomThreshold,
@@ -7,6 +8,13 @@ import {
   drawCards,
   eachEnemy,
   direct,
+  discardEncounterCardsUntil,
+  eachInZone,
+  encounterDiscard,
+  refillEncounterDeck,
+  removeResourcesFromSelf,
+  shuffleEncounterDiscard,
+  tokensOn,
   eachInPlay,
   eachInvestigator,
   encounterSetCode,
@@ -42,6 +50,7 @@ import {
   whenRevealed,
   youMustEither,
   move,
+  type Ability,
   type AbilityEffect,
   type CardAction,
   type CardDb,
@@ -163,23 +172,61 @@ function intoThePast(leaving: Parameters<typeof eachInPlay>[0]): AbilityEffect[]
 }
 
 /**
+ * Crossing the Threshold's objective, "After the first [[Tenochtitlán]] location enters play by
+ * exploring successfully, advance": heard as an exploration ends with its explorer moved to the
+ * place found (`explored`, whose subject is that place), here a Tenochtitlán location put on top
+ * of a Present-Day one. The act is gone once it advances, so only the first one counts.
+ */
+const firstTenochtitlanExplored: Ability = {
+  window: { on: 'explored', filter: { typeCode: 'location', trait: tenochtitlan } },
+  effects: [advanceAct()],
+};
+
+/**
+ * Past and Present's objective, "If there are 6 [[Tenochtitlán]] locations in play with no clues
+ * on them, advance": read as a clue is discovered and as the act turns up, the moments the count
+ * can change. The Tenochtitlán locations are single-sided and enter play revealed with their
+ * clues, so `revealed` changes nothing here; it keeps the count to locations that got their clues.
+ */
+const sixTenochtitlanCleared: readonly Ability[] = (() => {
+  const cleared = thereAre(
+    eachInPlay({
+      typeCode: 'location',
+      trait: tenochtitlan,
+      revealed: true,
+      holding: { token: 'clue', max: 0 },
+    }),
+    { min: 6 },
+  );
+  return [
+    { window: { on: 'becameCurrent' }, condition: cleared, effects: [advanceAct()] },
+    {
+      window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+      condition: cleared,
+      effects: [advanceAct()],
+    },
+  ];
+})();
+
+/**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures (both sides of a Present-Day location print the same). Rules are printed
  * values, keywords, the Present-Day locations' Explore actions (their costs where the game tracks
  * them), the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act and agenda 2's reverse sides, act 3's Padma Amrita objective, the agendas' and act
- * 3's resolutions, Window to Another Time, Timeline Destabilization and the Ancient locations'
- * "after it enters play" effects on the investigators there, an enemy or the location itself. By
- * hand:
- * - act 1's objective ("After the first [[Tenochtitlán]] location enters play by exploring
- *   successfully, advance") and its reverse side's [willpower] test, act 2's objective (6
- *   [[Tenochtitlán]] locations with no clues), act 3's group clue spend in Templo Mayor (two
- *   versions of it may be the one in play);
+ * 3's resolutions, the acts' objectives (act 1's first Tenochtitlán location explored, act 2's 6
+ * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another
+ * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
+ * investigators there, an enemy or the location itself, Templo Mayor's dig for a Serpent enemy,
+ * the Canals' shroud and evade changes and resource discard, and Chapultepec Hill's -2
+ * [willpower]. By hand:
+ * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
  * - agenda 1's reverse side (the Harbinger of Valusia, when the log says it is still alive);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
  *   resources);
- * - the Ancient locations' constant texts, reactions and actions, Templo Mayor's encounter deck dig
- *   and weakness draw, Chapultepec Hill's discards, Sacred Woods' deck discard;
+ * - the other Ancient locations' constant texts (the shroud changes while investigating, Sacred
+ *   Woods' costs), their reactions and actions, Templo Mayor's weakness draw, Chapultepec Hill's
+ *   discards, Sacred Woods' deck discard;
  * - the enemies' texts beyond their keywords (Padma Amrita's clue lock and attack, the Serpent's
  *   changing keywords and Poisoned, the Hand of the Brotherhood's spawn and ability lock).
  */
@@ -208,12 +255,18 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     doom: 6,
     abilities: [whenAdvanced(endScenario(BOUNDARY_BEYOND_RESOLUTIONS.leftBehind))],
   }),
-  build.act({ code: codes.crossingTheThreshold, name: 'Crossing the Threshold', stage: 1 }),
+  build.act({
+    code: codes.crossingTheThreshold,
+    name: 'Crossing the Threshold',
+    stage: 1,
+    abilities: [firstTenochtitlanExplored],
+  }),
   build.act({
     code: codes.pastAndPresent,
     name: 'Past and Present',
     stage: 2,
     abilities: [
+      ...sixTenochtitlanCleared,
       whenAdvanced(
         ...intoThePast({ typeCode: 'location', trait: tenochtitlan }),
         replaceStageDeck('agenda', onlyCopy(codes.timeCollapsing)),
@@ -224,6 +277,8 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     code: codes.theReturnTrip,
     name: 'The Return Trip',
     stage: 3,
+    cluesPerInvestigator: 2,
+    spentAt: [codes.temploMayorSerpents, codes.temploMayorWeakness],
     abilities: [
       whenEnemyDefeated(codes.padmaAmrita, advanceAct()),
       whenAdvanced(endScenario(BOUNDARY_BEYOND_RESOLUTIONS.backThroughTheRift)),
@@ -324,6 +379,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'circle',
     connectsTo: ['square', 'triangle'],
+    abilities: [serpentSpawnsInTemploMayor()],
   }),
   ancientLocation({
     code: codes.temploMayorWeakness,
@@ -379,6 +435,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'triangle',
     connectsTo: ['star', 'circle'],
+    modifiers: [{ value: 'willpower', of: 'investigatorsHere', by: -2 }],
   }),
   ancientLocation({
     code: codes.canalsOfTenochtitlanExhausted,
@@ -387,6 +444,15 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'diamond',
     connectsTo: ['heart', 'square'],
+    modifiers: [
+      { value: 'evade', of: 'enemiesHere', by: 2 },
+      {
+        value: 'shroud',
+        of: 'self',
+        by: -3,
+        while: thereAre(eachEnemy({ at: self(), exhausted: true }), { min: 1 }),
+      },
+    ],
   }),
   ancientLocation({
     code: codes.canalsOfTenochtitlanResources,
@@ -395,7 +461,8 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'diamond',
     connectsTo: ['heart', 'square'],
-    abilities: [whenEntersPlay(placeResourcesOnSelf(4))],
+    abilities: [whenEntersPlay(placeResourcesOnSelf(4)), atEndOfRound(removeResourcesFromSelf(1))],
+    modifiers: [{ value: 'shroud', of: 'self', by: { per: tokensOn(self(), 'resource'), by: 1 } }],
   }),
   ancientLocation({
     code: codes.lakeXochimilcoActions,
@@ -523,6 +590,26 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     ],
   }),
 ];
+
+/**
+ * Templo Mayor's (04174) "Forced - After Templo Mayor enters play: Shuffle the encounter discard
+ * pile into the encounter deck. Discard cards from the top of the encounter deck until a
+ * [[Serpent]] enemy is discarded. Spawn that enemy here." The discard pile was just shuffled away,
+ * so the only Serpent enemy in it is the one the dig stopped at; a deck with none is dug through
+ * and refilled, spawning nothing.
+ */
+function serpentSpawnsInTemploMayor(): Ability {
+  const serpent = { typeCode: 'enemy', trait: trait('Serpent') } as const;
+  return whenEntersPlay(
+    shuffleEncounterDiscard(),
+    discardEncounterCardsUntil(serpent),
+    forEachCard(
+      eachInZone(encounterDiscard, { ...serpent, first: fixed(1) }),
+      spawnEnemyAt(thatCard(), self()),
+    ),
+    refillEncounterDeck(),
+  );
+}
 
 /** An Ancient [[Tenochtitlán]] location of the exploration deck: single-sided, of this set. */
 function ancientLocation(

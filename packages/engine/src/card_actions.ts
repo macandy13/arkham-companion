@@ -29,8 +29,12 @@ import { locationOf } from './enemies';
 import type { CardActionUsed, CommandDeferred, TokensChanged } from './events';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from './ids';
 import { activeInvestigator, cluePaymentsAt, findInvestigator } from './investigators';
-import { currentCardIds, requireCard, theOnlyCopy } from './lookup';
-import { cluesHeldForObjective, objectiveLocations } from './abilities/objectives';
+import { currentCardIds, requireCard } from './lookup';
+import {
+  cluesHeldForObjective,
+  objectiveLocationId,
+  objectiveLocations,
+} from './abilities/objectives';
 import { CommandRejected } from './rejection';
 import { isRestricted, isRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
@@ -119,9 +123,15 @@ export type ActionCost =
   | { readonly spend: 'resources' | 'clues'; readonly amount: TokenAmount }
   /**
    * With `at`, only the investigators at the only copy of that location pay ("Only investigators
-   * in the Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway).
+   * in the Guest Hall may spend the requisite number of clues, as a group", Mysterious Gateway);
+   * a location printed as several cards names them all, and the one in play counts
+   * (`objectiveLocationId`, The Boundary Beyond's two Templo Mayors).
    */
-  | { readonly spend: 'groupClues'; readonly amount: ScaledValue; readonly at?: CardCode }
+  | {
+      readonly spend: 'groupClues';
+      readonly amount: ScaledValue;
+      readonly at?: CardCode | readonly CardCode[];
+    }
   | { readonly spend: 'handCards' | 'deckCards'; readonly amount: number };
 
 /** A cost the investigators pay together in clues ("2 [per_investigator] clues, as a group"). */
@@ -193,16 +203,22 @@ export function groupCostLocation(
 ): InstanceId | undefined {
   const actions = withAdvance(cardStats(ctx.cards, requireCard(state.cards, cardId).code)).actions;
   const at = actions?.find(({ cost }) => cost?.spend === 'groupClues' && cost.at)?.cost;
-  return at?.spend === 'groupClues' && at.at !== undefined ? theOnlyCopy(state, at.at) : undefined;
+  return at?.spend === 'groupClues' && at.at !== undefined
+    ? objectiveLocationId(state, at.at)
+    : undefined;
 }
 
 /**
- * The location whose investigators pay a group cost that names `code`: its only copy, which
- * `canPay` has already found holding the clues.
+ * The location whose investigators pay a group cost that names `location`: its copy in play
+ * (`objectiveLocationId`), which `canPay` has already found holding the clues.
  */
-function payersLocation(state: GameState, code: CardCode): InstanceId {
-  const id = theOnlyCopy(state, code);
-  if (id === undefined) throw new CommandRejected({ code: 'unknownCardCode', cardCode: code });
+function payersLocation(state: GameState, location: CardCode | readonly CardCode[]): InstanceId {
+  const id = objectiveLocationId(state, location);
+  if (id === undefined) {
+    const cardCode = typeof location === 'string' ? location : location[0];
+    if (cardCode === undefined) throw new CommandRejected({ code: 'noGroupCost' });
+    throw new CommandRejected({ code: 'unknownCardCode', cardCode });
+  }
   return id;
 }
 
@@ -283,7 +299,7 @@ function costPayment(
  */
 function advanceBySpendingClues(
   clues: ScaledValue,
-  location: CardCode | undefined,
+  location: CardCode | readonly CardCode[] | undefined,
   onlyIf: AbilityCondition | undefined,
 ): CardAction {
   const turn: AbilityCondition = { kind: 'turn' };
