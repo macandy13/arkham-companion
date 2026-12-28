@@ -84,7 +84,14 @@ export function TableTaskGroups({
       case 'DiscardAsset':
         return { kind: 'asset', text: t('skipped.deferred.discardAsset') };
       case 'ShuffleAssetIntoDeck':
-        return { kind: 'asset', text: t('skipped.deferred.shuffleAsset') };
+        return {
+          kind: 'asset',
+          text: t(
+            command.damagedNow === true
+              ? 'skipped.deferred.shuffleDamagedAssets'
+              : 'skipped.deferred.shuffleAsset',
+          ),
+        };
       case 'HealAsset':
         return {
           kind: 'asset',

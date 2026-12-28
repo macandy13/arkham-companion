@@ -714,10 +714,16 @@ export interface HealAsset {
  * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
  * asset to your investigator" (Lost in Time): the investigator does it with their own cards, so it
  * is left to the players like `DiscardAsset`, the damage and horror they move included.
+ *
+ * With `damagedNow` it is Wracked by Time's "Each asset assigned damage by this effect that is not
+ * defeated is shuffled into its owner's deck" instead: every asset of the investigator that took
+ * part of the damage just dealt and survived it, which may be none. The players assign damage to
+ * assets the game may not hold, so they know which those are.
  */
 export interface ShuffleAssetIntoDeck {
   type: 'ShuffleAssetIntoDeck';
   investigatorId: InvestigatorId;
+  damagedNow?: true;
 }
 
 /**

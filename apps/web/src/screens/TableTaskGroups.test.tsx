@@ -141,6 +141,10 @@ describe('TableTaskGroups', () => {
       text: 'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
     },
     {
+      command: { type: 'ShuffleAssetIntoDeck', investigatorId: roland, damagedNow: true },
+      text: 'Shuffle each asset that took part of this damage and was not defeated into its owner’s deck',
+    },
+    {
       command: {
         type: 'HealAsset',
         investigatorId: roland,
