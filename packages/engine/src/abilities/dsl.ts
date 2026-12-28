@@ -2802,6 +2802,17 @@ export function spawnEnemyAt(
 }
 
 /**
+ * "Spawn it engaged with you": the enemy spawns at `who`'s location engaged with them, whatever
+ * its spawn instruction and prey say and whoever else is there (`SpawnEnemy` `engagedWith`).
+ */
+export function spawnEnemyEngagedWith(
+  enemy: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'SpawnEnemy', enemyId: enemy, engagedWith: who };
+}
+
+/**
  * Moves `card` (`MoveCard`) to the bottom of `to` or, with `'top'`, onto its top. Card data names
  * the zone with the zone helpers: "Remove the Study from the game" is
  * `move(onlyCopy(codes.study), outOfGame)`, "Add it to the victory display"
