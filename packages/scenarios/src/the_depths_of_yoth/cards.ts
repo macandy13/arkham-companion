@@ -22,6 +22,7 @@ import {
   moveEachInvestigatorTo,
   putLocationIntoPlay,
   revealLocation,
+  shuffleEncounterDeck,
   shuffleScenarioDeck,
   type GridCell,
   onlyCopy,
@@ -36,6 +37,7 @@ import {
   exploreAction,
   fixed,
   ifThereAre,
+  forEachCard,
   flipBackOver,
   leadDecides,
   move,
@@ -257,8 +259,13 @@ const randomSetAsideCave = () => randomCard(eachInZone(setAside, cave));
  * for its clues. Everything from the draw on waits its turn inside `onChosen`: each random
  * location is drawn from what the one before left set aside. Only locations leave the old
  * exploration deck, as printed, so Return to's Perils of Yoth stays in it, or is fetched from
- * the encounter deck, its discard pile or set aside before the shuffle (`PERILS_OF_YOTH`).
+ * the encounter deck, its discard pile or set aside before the shuffle (`PERILS_OF_YOTH`). The
+ * encounter deck is shuffled when it held the card ("Shuffle the encounter deck if it was
+ * searched"): a card lying set aside or in the discard pile is found without going through the
+ * deck, and the base scenario, which has no such card, searches nothing.
  */
+const perilsOfYoth = { code: PERILS_OF_YOTH };
+
 const resetTheLevel: AbilityEffect[] = [
   defeatEachInvestigator({ notAt: onlyCopy(codes.stepsOfYoth) }),
   loseClues('all', eachInvestigator()),
@@ -276,8 +283,9 @@ const resetTheLevel: AbilityEffect[] = [
     move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
     move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
     move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    forEachCard(eachInZone(encounterDeck, perilsOfYoth), shuffleEncounterDeck()),
     ...[encounterDeck, encounterDiscard, setAside].map((zone) =>
-      move(eachInZone(zone, { code: PERILS_OF_YOTH }), scenarioDeck(explorationDeck)),
+      move(eachInZone(zone, perilsOfYoth), scenarioDeck(explorationDeck)),
     ),
     shuffleScenarioDeck(explorationDeck),
     flipBackOver(),

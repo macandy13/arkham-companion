@@ -25,6 +25,7 @@ import {
   daisyMember,
   makeCampaignLog,
   namesIn,
+  runFrom,
   rolandMember,
   stateAfter,
 } from '@arkham/engine/test/utils';
@@ -166,6 +167,29 @@ describe('Return to The Depths of Yoth act 1b building a new exploration deck, R
       expect(deck).toHaveLength(6);
       expect(deck).toContain('Perils of Yoth');
       expect(deck).toContain('Steps of Yoth');
+    },
+  );
+
+  type Search = { from: Zone; where: string; shuffles: number };
+  it.each<Search>([
+    { from: encounterDeck, where: 'in the encounter deck', shuffles: 1 },
+    { from: encounterDiscard, where: 'in the encounter discard pile', shuffles: 0 },
+    { from: setAside, where: 'set aside', shuffles: 0 },
+  ])(
+    'shuffles the encounter deck $shuffles times finding Perils of Yoth $where',
+    ({ from, shuffles }) => {
+      const found = stateAfter(ctx, started(), {
+        type: 'MoveCard',
+        cardId: perilsOfYoth,
+        to: from,
+      });
+
+      const { events } = runFrom(ctx, found, [...toTheSteps, advanceAct]);
+
+      const shuffled = events.filter(
+        (event) => event.type === 'DeckShuffled' && event.zone.kind === 'encounterDeck',
+      );
+      expect(shuffled).toHaveLength(shuffles);
     },
   );
 });
