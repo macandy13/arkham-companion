@@ -1304,6 +1304,7 @@ function eachId(
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
             (each.revealed === undefined || card.faceUp === each.revealed) &&
+            (each.itself === undefined || card.id === resolveRefs({ ref: 'self' }, refs)) &&
             (each.controlled === undefined || card.zone.kind === 'playArea') &&
             (each.onCell === undefined ||
               locationAtCell(state, each.onCell.mapId, each.onCell.cell) === card.id) &&

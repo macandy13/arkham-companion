@@ -45,6 +45,16 @@ import {
   type CardStats,
   type Modifier,
   type RelativeCard,
+  atEndOfRound,
+  mapId,
+  moveTo,
+  onChosen,
+  placeCluesOnSelf,
+  removeConnection,
+  setAside,
+  takeDamageAndHorror,
+  turnOver,
+  randomCard,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -95,6 +105,11 @@ export const SHATTERED_AEONS_CODES = {
   temporalDevourer: cardCode('04338'),
   shatteredAges: cardCode('04339'),
   betweenWorlds: cardCode('04340'),
+  /**
+   * Between Worlds while it is in play as a location. No card prints this code: the treachery
+   * turns into it as its revelation resolves and back as it is discarded.
+   */
+  betweenWorldsAsLocation: cardCode('04340b'),
   wrackedByTime: cardCode('04341'),
   creepingDarkness: cardCode('04342'),
   relicOfAgesUnleashTheTimestream: cardCode('04343'),
@@ -125,6 +140,9 @@ export const SHATTERED_LOCATIONS: readonly CardCode[] = [
 ];
 
 const codes = SHATTERED_AEONS_CODES;
+
+/** The abyss beneath N'kai, where the Nexus stands and the explored locations come into play. */
+export const NKAI = mapId('nkai');
 const story = FORGOTTEN_AGE_STORY;
 const build = setBuilders(SHATTERED_AEONS_SETS.shatteredAeons);
 
@@ -278,14 +296,19 @@ const dispelTheDarkness: CardAction = {
  * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus;
  * - Shattered Ages' test, a clue on each location other than the Nexus on a fail;
  * - Creeping Darkness attaching to the Nexus with 1 doom, Formless Spawn's +1 health per
- *   investigator while it is in play, and its two-action discard (`dispelTheDarkness`).
+ *   investigator while it is in play, and its two-action discard (`dispelTheDarkness`);
+ * - Between Worlds entering play as a location with 3 shroud and 1 clue, connected to the Nexus,
+ *   its drawer moving there; at the end of the round its damage and horror, and its discard once
+ *   nobody is there, its enemies moving to the Nexus. The card is a treachery in every deck and
+ *   discard pile and a location only in play: it turns into `betweenWorldsAsLocation` and back
+ *   (`back`), so an exploration that draws it stays unsuccessful.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
  * the other locations' forced and action abilities and modifiers; Formless Spawn
- * staying put; Temporal Devourer's spawn and clues; the relic's ability; Between Worlds.
+ * staying put; Temporal Devourer's spawn and clues; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -519,17 +542,55 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       ),
     ],
   }),
-  build.treachery({
-    code: codes.betweenWorlds,
-    name: 'Between Worlds',
-    traits: ['Hex'],
-    quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
-  }),
+  {
+    ...build.treachery({
+      code: codes.betweenWorlds,
+      name: 'Between Worlds',
+      traits: ['Hex'],
+      quantity: 2,
+      abilities: [
+        whenRevealed(
+          turnOver(self()),
+          { type: 'PutLocationIntoPlay', locationId: self(), mapId: NKAI },
+          { type: 'AddConnection', mapId: NKAI, from: onlyCopy(codes.nexusOfNKai), to: self() },
+          placeCluesOnSelf(1),
+          moveTo(self()),
+        ),
+      ],
+    }),
+    back: codes.betweenWorldsAsLocation,
+  },
+  {
+    ...build.location({
+      code: codes.betweenWorldsAsLocation,
+      name: 'Between Worlds',
+      singleSided: true,
+      traits: otherworld,
+      shroud: 3,
+      cluesPerInvestigator: 0,
+      abilities: [
+        atEndOfRound(
+          takeDamageAndHorror({ damage: 1, horror: 1 }, eachInvestigator({ at: self() })),
+          // Asked after the damage, as the card's second sentence is: a location the damage
+          // emptied is discarded in the same round.
+          onChosen(
+            randomCard(eachInPlay({ itself: true, investigators: { max: 0 } })),
+            removeConnection(onlyCopy(codes.nexusOfNKai), self()),
+            {
+              type: 'RemoveLocation',
+              locationId: self(),
+              moveTo: onlyCopy(codes.nexusOfNKai),
+              to: setAside,
+            },
+            turnOver(self()),
+            discardSelf(),
+          ),
+        ),
+      ],
+    }),
+    // The location is the treachery card lying on the table, so it shows that card's picture.
+    ...picturesOf(codes.betweenWorlds, 'front'),
+  },
   build.treachery({
     code: codes.wrackedByTime,
     name: 'Wracked by Time',

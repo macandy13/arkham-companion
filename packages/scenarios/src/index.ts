@@ -483,6 +483,7 @@ export {
 } from './return_to_the_depths_of_yoth/scenario';
 export {
   CREEPING_DARKNESS_DECISION,
+  NKAI,
   SHATTERED_AEONS_CODES,
   SHATTERED_AEONS_RESOLUTIONS,
   SHATTERED_AEONS_SETS,
@@ -491,7 +492,7 @@ export {
   shatteredAeonsOwnCardDefs,
 } from './shattered_aeons/cards';
 export { shatteredAeonsResolutions } from './shattered_aeons/resolutions';
-export { NKAI, shatteredAeons } from './shattered_aeons/scenario';
+export { shatteredAeons } from './shattered_aeons/scenario';
 export {
   TURN_BACK_TIME_CODES,
   TURN_BACK_TIME_RESOLUTIONS,

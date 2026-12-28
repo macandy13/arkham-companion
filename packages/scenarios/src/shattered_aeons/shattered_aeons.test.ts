@@ -893,3 +893,140 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
     expect(deferredCommands(table.events)).toEqual([]);
   });
 });
+
+describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’kai', () => {
+  const betweenWorlds = instanceId(`${codes.betweenWorlds}#1`);
+  const formlessSpawn = instanceId(`${codes.formlessSpawn}#1`);
+  const log = logWith({});
+
+  /** The game as set up, both investigators at the Nexus, Between Worlds on top of the encounter deck. */
+  function withBetweenWorldsOnTop(): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'MoveCard', cardId: betweenWorlds, to: encounterDeck, index: 0 });
+    return table;
+  }
+
+  function rolandDraws(table: PlayTable): void {
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(betweenWorlds);
+  }
+
+  /** Plays round 1 from its investigation phase to the end of its upkeep phase, nobody acting. */
+  function endTheRound(table: PlayTable): void {
+    table.nextPhase();
+    for (const investigator of [roland, daisy]) {
+      table.startTurn(investigator);
+      table.endTurn(investigator);
+    }
+    table.nextPhase();
+    table.nextPhase();
+  }
+
+  const moveRolandToTheNexus: Command = {
+    type: 'MoveInvestigator',
+    investigatorId: roland,
+    to: nexus,
+  };
+
+  it('enters play as an Otherworld location with 3 shroud and 1 clue, and Roland moves to it', () => {
+    const table = withBetweenWorldsOnTop();
+
+    rolandDraws(table);
+
+    expect(table.state.cards[betweenWorlds]).toMatchObject({
+      code: codes.betweenWorldsAsLocation,
+      zone: { kind: 'location', mapId: NKAI },
+      faceUp: true,
+      tokens: { clue: 1 },
+    });
+    expect(cardStats(table.ctx.cards, codes.betweenWorldsAsLocation)).toMatchObject({
+      typeCode: 'location',
+      traits: ['Otherworld'],
+      shroud: 3,
+    });
+    expect(table.board.locationOf(roland)).toBe(betweenWorlds);
+    expect(table.board.locationOf(daisy)).toBe(nexus);
+  });
+
+  it('is connected to the Nexus of N’kai: Roland walks back from it', () => {
+    const table = withBetweenWorldsOnTop();
+    rolandDraws(table);
+
+    table.play(moveRolandToTheNexus);
+
+    expect(table.board.locationOf(roland)).toBe(nexus);
+  });
+
+  it('deals Roland in it 1 damage and 1 horror at the end of the round, none to Daisy at the Nexus, and stays in play', () => {
+    const table = withBetweenWorldsOnTop();
+    rolandDraws(table);
+
+    endTheRound(table);
+    table.takeWounds(roland);
+
+    expect(table.board.investigator(roland)).toMatchObject({ damage: 1, horror: 1 });
+    expect(table.board.investigator(daisy)).toMatchObject({ damage: 0, horror: 0 });
+    expect(table.state.cards[betweenWorlds]?.zone).toEqual({ kind: 'location', mapId: NKAI });
+  });
+
+  it('is discarded as a treachery at the end of the round once Roland has left it, and Formless Spawn in it moves to the Nexus', () => {
+    const table = withBetweenWorldsOnTop();
+    rolandDraws(table);
+    table.play({
+      type: 'MoveCard',
+      cardId: formlessSpawn,
+      to: { kind: 'atLocation', locationId: betweenWorlds },
+    });
+    table.play(moveRolandToTheNexus);
+
+    endTheRound(table);
+
+    expect(table.state.cards[betweenWorlds]).toMatchObject({
+      code: codes.betweenWorlds,
+      zone: encounterDiscard,
+    });
+    expect(table.state.cards[formlessSpawn]?.zone).toEqual({
+      kind: 'atLocation',
+      locationId: nexus,
+    });
+  });
+
+  it('is discarded in the round its damage defeats Roland, at 8 of his 9 health and alone in it', () => {
+    const table = withBetweenWorldsOnTop();
+    rolandDraws(table);
+    table.takeDamage(roland, 8);
+
+    endTheRound(table);
+    table.takeWounds(roland);
+
+    expect(table.board.investigator(roland).status).toBe('defeated');
+    expect(table.state.cards[betweenWorlds]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('enters play again, connected to the Nexus, when Roland draws it a second time after its discard', () => {
+    const table = withBetweenWorldsOnTop();
+    rolandDraws(table);
+    table.play(moveRolandToTheNexus);
+    endTheRound(table);
+    table.play({ type: 'MoveCard', cardId: betweenWorlds, to: encounterDeck, index: 0 });
+
+    rolandDraws(table);
+    table.play(moveRolandToTheNexus);
+
+    expect(table.state.cards[betweenWorlds]?.zone).toEqual({ kind: 'location', mapId: NKAI });
+    expect(table.board.locationOf(roland)).toBe(nexus);
+  });
+
+  it('enters play when Roland’s exploration draws it, which finds him no location', () => {
+    const table = withBetweenWorldsOnTop();
+    table.play({ type: 'MoveCard', cardId: betweenWorlds, to: exploration, index: 0 });
+
+    table.play({ type: 'Explore', investigatorId: roland, deck: explorationDeck });
+    table.resolveRevelation(betweenWorlds);
+
+    expect(table.events.map(({ type }) => type)).not.toContain('LocationExplored');
+    expect(table.board.locationOf(roland)).toBe(betweenWorlds);
+  });
+});

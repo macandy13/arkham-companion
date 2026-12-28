@@ -662,6 +662,33 @@ describe('trigger bus', () => {
       },
     );
 
+    it('gives doom at the end of the round to the empty copy of a location that names itself while empty, and none to the copy alice stands in', () => {
+      /** "At the end of the round: If there are no investigators in this location, place 1 doom on it." */
+      const driftingIsle = blankLocation('drifting_isle', {
+        abilities: [
+          atEndOfRound(
+            onChosen(
+              randomCard(eachInPlay({ itself: true, investigators: { max: 0 } })),
+              placeDoomOn(thatCard(), 1),
+            ),
+          ),
+        ],
+      });
+      const { context, state } = newGame()
+        .withLocation(instanceId('isle_with_alice'), driftingIsle, { revealed: true })
+        .withLocation(instanceId('empty_isle'), driftingIsle, { revealed: true })
+        .withInvestigator(alice, { locationId: instanceId('isle_with_alice') })
+        .withTurnOf(alice)
+        .start();
+
+      const after = stateAfter(context, state, endTurnOfAlice, nextPhase, nextPhase);
+
+      expect([
+        after.cards[instanceId('isle_with_alice')]?.tokens.doom,
+        after.cards[instanceId('empty_isle')]?.tokens.doom,
+      ]).toEqual([undefined, 1]);
+    });
+
     it('drops a test at the end of the round, which names no investigator', () => {
       const testingOmen = blankTreachery('testing_omen', {
         abilities: [atEndOfRound(skillTest('willpower', 3, { onFail: [direct(takeHorror(1))] }))],

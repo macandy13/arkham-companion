@@ -417,6 +417,12 @@ type EachInZoneRef = {
  */
 export type EachInPlayRef = {
   ref: 'eachInPlay';
+  /**
+   * Only the card that has the ability, and only while it fits the rest of the filter: "if there
+   * are no investigators in this location" is `eachInPlay({ itself: true, investigators: { max: 0 } })`,
+   * which names the card or nothing. A second copy in play is not named, as a filter by code would.
+   */
+  itself?: true;
   controlled?: true;
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
