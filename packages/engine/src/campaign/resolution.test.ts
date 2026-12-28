@@ -18,6 +18,7 @@ import {
   fixed,
   onlyCopy,
   outOfGame,
+  pursuit,
   scenarioDeck,
   scenarioDeckName,
   setAside,
@@ -1584,6 +1585,7 @@ describe('proposeResolution recording the damage on the harbinger, with a cellar
     { where: 'set aside, unhurt', zone: setAside, damage: 0, recorded: 0 },
     { where: 'in the empty cellar', zone: atLocation(cellar), damage: 3, recorded: 3 },
     { where: 'engaged with alice', zone: engagedWith(alice), damage: 4, recorded: 4 },
+    { where: 'in the pursuit area', zone: pursuit, damage: 2, recorded: 2 },
   ])(
     'replaces the damage with $recorded for the harbinger $where with $damage damage',
     ({ zone, damage, recorded }) => {
