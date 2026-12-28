@@ -23,7 +23,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Agenda 1 advancing shuffles the encounter discard pile back (its search for Item assets and The Custodian's move are by hand); agenda 2 does the same.
 - [ ] Act 1 advancing puts the Great Library, the Laboratory, the Yithian Orrery, the Deconstruction Room and the Towers of Pnakotus into play; place The Custodian at a random one by hand. The Yithian Observer is no longer aloof.
-- [ ] Track act 2's six tasks at the table; advance act 2 by hand once three are done.
+- [ ] The five task actions run: the Interview Room's Parley (intellect or combat 4, 2 horror on a fail), the Great Library (1 clue per investigator, intellect 3), the Yithian Orrery (two actions, no clues on it), the Laboratory (no clues on it, agility 3, a clue back on a fail) and the Deconstruction Room (combat 4 plus its clues). Each task done appears among the reminders.
+- [ ] Count the tasks among the reminders and whether someone controls The Custodian; advance act 2 by hand once three are true.
 - [ ] Under act 3 the Yithian Observers hunt; act 3's objective is by hand, and advancing it ends the game with Resolution 1.
 - [ ] Agenda 3 advancing defeats everyone, so the game ends without a resolution.
 - [ ] Each investigator card shows hand size 6 under agenda 2 and 4 under agenda 3, and 2 more while in the Yithian Orrery. Under agenda 3 an investigator with a pendant corrects theirs by 4 on their card (agenda 2b).

@@ -178,6 +178,8 @@ export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderA
     throw new CommandRejected({ code: 'noTurnToRemindOf' });
   const text = cmd.text.trim();
   if (text === '') throw new CommandRejected({ code: 'emptyReminder' });
+  // "Remember that …" a second time adds nothing: the table already holds the fact.
+  if (textIsKey === true && alreadyRemembered(state.meta, on, text)) return [];
   const id = nextReminderId(state);
   return [
     {
@@ -193,6 +195,13 @@ export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderA
       },
     },
   ];
+}
+
+/** Whether `on` already holds a card effect's reminder with the i18n key `textKey`. */
+function alreadyRemembered(meta: GameMeta, on: ReminderHolder, textKey: string): boolean {
+  return remindersOn(meta, on).some(
+    (reminder) => reminder.textIsKey === true && reminder.text === textKey,
+  );
 }
 
 /** The ID of the next reminder, numbered after all those ever added (`GameMeta.remindersAdded`). */

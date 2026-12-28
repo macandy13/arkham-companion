@@ -4,6 +4,7 @@ import {
   cardCode,
   cardDbFrom,
   cardImagePath,
+  decisionId,
   defeatEachInvestigator,
   encounterSetCode,
   endScenario,
@@ -12,15 +13,23 @@ import {
   investigatorCardStats,
   investigatorCode,
   mapId,
+  perInvestigator,
+  placeCluesOn,
   placeCluesOnSelfUpTo,
+  plusDifficultyPer,
   putLocationIntoPlay,
+  rememberThat,
   resolutionId,
+  self,
   shuffleEncounterDiscard,
   skillTest,
+  skillTestOfEither,
   takeHorror,
+  tokensOn,
   trait,
   whenAdvanced,
   GRID_CELLS_PER_CARD,
+  type AbilityCondition,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -79,6 +88,30 @@ export const CITY_OF_ARCHIVES_RESOLUTIONS = {
 
 /** Pnakotus, the Yithians' city, on one map. */
 export const PNAKOTUS = mapId('pnakotus');
+
+/**
+ * The i18n keys of the tasks act 2 lists, each remembered at the table once an investigator has
+ * done it ("remember that you have 'found the process'", `rememberThat`): a reminder on the table
+ * until the scenario ends.
+ */
+export const CITY_OF_ARCHIVES_TASKS = {
+  foundTheProcess: 'scenario.theCityOfArchives.tasks.foundTheProcess',
+  dissectedAnOrgan: 'scenario.theCityOfArchives.tasks.dissectedAnOrgan',
+  interviewedASubject: 'scenario.theCityOfArchives.tasks.interviewedASubject',
+  realizedWhatYearItIs: 'scenario.theCityOfArchives.tasks.realizedWhatYearItIs',
+  activatedTheDevice: 'scenario.theCityOfArchives.tasks.activatedTheDevice',
+} as const;
+
+/** The Interview Room's choice of the skill its Parley tests. */
+export const INTERVIEW_DECISION = decisionId('theCityOfArchives.interview');
+
+const tasks = CITY_OF_ARCHIVES_TASKS;
+/** "If there are no clues on [this location]:", the condition of the Orrery's and the Laboratory's actions. */
+const noCluesHere: AbilityCondition = {
+  kind: 'valueOf',
+  value: tokensOn(self(), 'clue'),
+  max: 0,
+};
 
 const sets = CITY_OF_ARCHIVES_SETS;
 const codes = CITY_OF_ARCHIVES_CODES;
@@ -156,8 +189,7 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * changes of agendas 2 and 3 and the Yithian Orrery, Great Library refilling its clues to 4 at the
  * end of the round and the Ichor-Filled Chamber's willpower test after entering it. By hand, from
  * the cards' details: agenda 1's Item restriction, agenda 1b's search, The Custodian's moves and
- * placement, agenda 2b's pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who carries one), every other location's action and ability (the tasks act 2
- * lists are remembered at the table), act 1b's
+ * placement, agenda 2b's pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 1b's
  * Custodian at a random new location, act 2's objective, act 3's draw action and objective, the enemies'
  * conditional aloof and hunter, the Scholar's attack and Parley, and the treacheries, which are
  * marked `byHand`.
@@ -206,15 +238,28 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     symbol: 'comma',
     connectsTo: ['diamond'],
   }),
-  pnakotusLocation({
-    code: codes.restrainingChamber,
-    name: 'Interview Room',
-    shroud: 4,
-    cluesPerInvestigator: 1,
-    victory: 1,
-    symbol: 'comma',
-    connectsTo: ['diamond'],
-  }),
+  {
+    ...pnakotusLocation({
+      code: codes.restrainingChamber,
+      name: 'Interview Room',
+      shroud: 4,
+      cluesPerInvestigator: 1,
+      victory: 1,
+      symbol: 'comma',
+      connectsTo: ['diamond'],
+    }),
+    actions: [
+      {
+        designator: 'parley',
+        effects: [
+          skillTestOfEither(INTERVIEW_DECISION, ['intellect', 'combat'], 4, {
+            onPass: [rememberThat(tasks.interviewedASubject)],
+            onFail: [takeHorror(2)],
+          }),
+        ],
+      },
+    ],
+  },
   {
     ...pnakotusLocation({
       code: codes.ichorFilledChamber,
@@ -273,6 +318,12 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     }),
     clues: fixed(4),
     abilities: [atEndOfRound(placeCluesOnSelfUpTo(fixed(4)))],
+    actions: [
+      {
+        cost: { spend: 'clues', amount: perInvestigator(1) },
+        effects: [skillTest('intellect', 3, { onPass: [rememberThat(tasks.foundTheProcess)] })],
+      },
+    ],
   },
   {
     ...pnakotusLocation({
@@ -285,24 +336,56 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['triangle'],
     }),
     modifiers: [{ value: 'handSize', of: 'investigatorsHere', by: 2 }],
+    actions: [
+      {
+        actions: 2,
+        condition: noCluesHere,
+        effects: [rememberThat(tasks.realizedWhatYearItIs)],
+      },
+    ],
   },
-  pnakotusLocation({
-    code: codes.laboratoryOfTheGreatRace,
-    name: 'Laboratory of the Great Race',
-    shroud: 2,
-    cluesPerInvestigator: 1,
-    symbol: 'triangle',
-    connectsTo: ['tilde', 'moon', 'double_slash'],
-  }),
-  pnakotusLocation({
-    code: codes.deconstructionRoom,
-    name: 'Deconstruction Room',
-    shroud: 3,
-    cluesPerInvestigator: 1,
-    victory: 1,
-    symbol: 'double_slash',
-    connectsTo: ['triangle'],
-  }),
+  {
+    ...pnakotusLocation({
+      code: codes.laboratoryOfTheGreatRace,
+      name: 'Laboratory of the Great Race',
+      shroud: 2,
+      cluesPerInvestigator: 1,
+      symbol: 'triangle',
+      connectsTo: ['tilde', 'moon', 'double_slash'],
+    }),
+    actions: [
+      {
+        condition: noCluesHere,
+        effects: [
+          skillTest('agility', 3, {
+            onPass: [rememberThat(tasks.activatedTheDevice)],
+            onFail: [placeCluesOn(self(), 1)],
+          }),
+        ],
+      },
+    ],
+  },
+  {
+    ...pnakotusLocation({
+      code: codes.deconstructionRoom,
+      name: 'Deconstruction Room',
+      shroud: 3,
+      cluesPerInvestigator: 1,
+      victory: 1,
+      symbol: 'double_slash',
+      connectsTo: ['triangle'],
+    }),
+    actions: [
+      {
+        effects: [
+          skillTest('combat', 4, {
+            difficultyChanges: [plusDifficultyPer(tokensOn(self(), 'clue'))],
+            onPass: [rememberThat(tasks.dissectedAnOrgan)],
+          }),
+        ],
+      },
+    ],
+  },
   pnakotusLocation({
     code: codes.towersOfPnakotus,
     name: 'Towers of Pnakotus',
