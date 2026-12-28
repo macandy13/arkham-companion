@@ -1,5 +1,6 @@
 import { unique } from '@arkham/util';
 import { placeDoomOnAgenda } from './abilities';
+import { cardHasKeyword } from './card_keywords';
 import type { EngineContext } from './cards';
 import type { DecisionId, InstanceId } from './ids';
 import type { Command, DealEnemyAttack } from './commands';
@@ -157,9 +158,8 @@ function attackStepPlan(
  * Brings the list and the questions of step 3.3 up to date with the engagements after a command,
  * as what the players do in the step's windows changes them: "each ready, engaged enemy" attacks,
  * so one that engages meanwhile joins, asked in player order, and an attack no longer due goes
- * (its question with it, `applyPhaseSteps`). An enemy that has attacked and loses its last other
- * attack that way (a massive one whose next target walked off) exhausts now, as its final attack
- * is over. The step ends with its last attack: the pause that follows is the window before 3.4, so
+ * (its question with it, `applyPhaseSteps`). A massive enemy that has attacked and loses its last
+ * other attack that way (its next target walked off) exhausts now, as its final attack is over. The step ends with its last attack: the pause that follows is the window before 3.4, so
  * an enemy that engages then no longer attacks. Nothing while another question is open, whose
  * answer may still change the engagements.
  */
@@ -171,8 +171,9 @@ export function attackListEvents(ctx: EngineContext, state: GameState): Event[] 
   const attacks = attacksToResolve(ctx, state, step);
   const gone = listed.filter((attack) => !includesAttack(attacks, attack));
   const changed = gone.length > 0 || attacks.length !== listed.length;
-  const finished = unique(gone.map(({ enemyId }) => enemyId)).filter((enemyId) =>
-    resolved.some((attack) => attack.enemyId === enemyId),
+  const finished = unique(gone.map(({ enemyId }) => enemyId)).filter(
+    (enemyId) =>
+      isMassive(ctx, state, enemyId) && resolved.some((attack) => attack.enemyId === enemyId),
   );
   const steps = attacks.length === 0 ? rest : [{ ...step, attacks }, ...rest];
   return [
@@ -206,18 +207,26 @@ function askedAhead(
  * The attacks step 3.3 has to resolve now, in player order: of every ready engaged enemy, but none
  * it has resolved already (a massive enemy stays ready until its last one, and an enemy a card
  * readies again has made its attack). An investigator whose place in player order has passed
- * (`over`) only has attacks still listed, and those of an enemy still listed on someone else: a
- * massive one, which adds whoever engages it meanwhile to its targets (RR "Massive Enemy Attacks").
+ * (`passed`) gets no new ones once their own are done; the players may answer out of order, so
+ * while one is left, their place isn't over. A massive enemy with attacks left adds whoever engages
+ * it to its targets all the same (RR "Massive Enemy Attacks").
  */
 function attacksToResolve(ctx: EngineContext, state: GameState, step: AttackStep): DueAttack[] {
-  const { resolved = [], over = [] } = step;
-  const listed = dueAttacksOf(ctx, state, step);
+  const { attacks: listed = [], resolved = [], passed = [] } = step;
+  const stillDue = dueAttacksOf(ctx, state, step);
   return attacksDue(ctx, state).filter(
     (attack) =>
       !includesAttack(resolved, attack) &&
-      (!over.includes(attack.investigatorId) ||
-        listed.some(({ enemyId }) => enemyId === attack.enemyId)),
+      (!passed.includes(attack.investigatorId) ||
+        stillDue.some(({ investigatorId }) => investigatorId === attack.investigatorId) ||
+        (isMassive(ctx, state, attack.enemyId) &&
+          listed.some(({ enemyId }) => enemyId === attack.enemyId))),
   );
+}
+
+function isMassive(ctx: EngineContext, state: GameState, enemyId: InstanceId): boolean {
+  const enemy = state.cards[enemyId];
+  return enemy !== undefined && cardHasKeyword(ctx, state, enemy, 'massive');
 }
 
 function includesAttack(attacks: readonly DueAttack[], attack: DueAttack): boolean {
@@ -261,7 +270,7 @@ export function handleEnemyPhaseAttack(
   const thisAttack: DueAttack = { enemyId: cmd.enemyId, investigatorId: cmd.investigatorId };
   if (step?.id !== 'enemiesAttack' || !includesAttack(step.attacks ?? [], thisAttack))
     throw new CommandRejected({ code: 'attackNotDue', ...thisAttack });
-  const { attacks: listed = [], resolved = [], over = [] } = step;
+  const { attacks: listed = [], resolved = [], passed = [] } = step;
   const attacks = listed.filter((attack) => !includesAttack([thisAttack], attack));
   const due = enemyAttackList(ctx, state).find((attack) => includesAttack([thisAttack], attack));
   if (due === undefined)
@@ -284,7 +293,10 @@ export function handleEnemyPhaseAttack(
     id: 'enemiesAttack',
     attacks,
     resolved: [...resolved, thisAttack],
-    over: unique([...over, ...order.slice(0, order.indexOf(cmd.investigatorId) + 1)]),
+    // A massive enemy attacks "outside the standard timing", so nobody's place passes with it.
+    passed: isMassive(ctx, state, cmd.enemyId)
+      ? passed
+      : unique([...passed, ...order.slice(0, order.indexOf(cmd.investigatorId) + 1)]),
   };
   const steps = attacks.length > 0 ? [attacked, ...rest] : rest;
   return [{ type: 'PhaseStepsChanged', steps }, ...dealt];
