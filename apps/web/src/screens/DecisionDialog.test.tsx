@@ -57,12 +57,26 @@ const renderFirstDecision = (table: PlayTable, actions = actionsOn(table)) => {
   );
 };
 
-/** The answers' buttons, leaving out the skill toggles, whose list sits in a section. */
+/**
+ * The answers' rows (a button, or a skill test outcome's radio line), leaving out the skill
+ * toggles, whose list sits in a section.
+ */
 const optionButtons = () =>
   screen
     .getAllByRole('listitem')
     .filter((item) => item.closest('section') === null)
-    .map((item) => item.querySelector(':scope > button > span:last-child')?.textContent);
+    .map(
+      (item) => item.querySelector(':scope > :is(button, label) > span:last-child')?.textContent,
+    );
+
+/** Taps the control named `name`: a skill test outcome's radio line, else a button. */
+const tap = (name: string) =>
+  fireEvent.click(screen.queryByRole('radio', { name }) ?? screen.getByRole('button', { name }));
+
+/** The skill test outcome picked for Done, by its label. */
+const pickedOutcome = () =>
+  screen.queryByRole('radio', { checked: true })?.closest('label')?.querySelector('span:last-child')
+    ?.textContent;
 
 describe('DecisionDialog', () => {
   beforeAll(async () => {
@@ -162,7 +176,7 @@ describe('DecisionDialog', () => {
 
   it.each([
     { answer: 'Passed', taps: ['Passed', 'Done'], clues: 1 },
-    { answer: 'Failed', taps: ['Failed'], clues: 0 },
+    { answer: 'Failed', taps: ['Failed', 'Done'], clues: 0 },
   ])(
     'answering the investigation "$answer" (tapping $taps) finds $clues clues',
     ({ taps, clues }) => {
@@ -170,7 +184,7 @@ describe('DecisionDialog', () => {
       table.investigate(alder, { result: 'open' });
       renderFirstDecision(table);
 
-      for (const tap of taps) fireEvent.click(screen.getByRole('button', { name: tap }));
+      for (const name of taps) tap(name);
 
       expect(table.board.decisions).toEqual([]);
       expect(table.board.investigator(alder)).toMatchObject({ clues });
@@ -482,21 +496,40 @@ describe('DecisionDialog', () => {
       table.investigate(alder, { result: 'open' });
       return table;
     };
-    const suggestedOptions = () =>
-      screen.getAllByRole('listitem').flatMap((item) => {
-        const suggested = item.querySelector(':scope > button[data-suggested] > span:last-child');
-        return suggested ? [suggested.textContent] : [];
-      });
-
-    it('marks the answer the calculation works out after the draw', () => {
-      renderFirstDecision(aldersInvestigationWithAMinusTwo());
-      expect(suggestedOptions()).toEqual([]);
+    it('picks the outcome the calculation works out after the draw, answering nothing before Done', () => {
+      const table = aldersInvestigationWithAMinusTwo();
+      const answered = vi.fn(async () => {});
+      renderFirstDecision(table, { ...actionsOn(table), answer: answered });
+      expect(pickedOutcome()).toBeUndefined();
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Done' }).disabled).toBe(true);
 
       fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
 
       const result = screen.getByRole('region', { name: 'Result' });
       expect(within(result).getByRole('status').textContent).toBe('Fail 1 < 2 by 1');
-      expect(suggestedOptions()).toEqual(['Failed']);
+      expect(pickedOutcome()).toBe('Failed');
+      expect(answered).not.toHaveBeenCalled();
+    });
+
+    it('lets the draw re-pick an outcome the players picked before it', () => {
+      renderFirstDecision(aldersInvestigationWithAMinusTwo());
+
+      tap('Passed');
+      fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
+
+      expect(pickedOutcome()).toBe('Failed');
+    });
+
+    it('answers nothing when the players pick the other outcome after the draw, until Done', () => {
+      const table = aldersInvestigationWithAMinusTwo();
+      const answered = vi.fn(async () => {});
+      renderFirstDecision(table, { ...actionsOn(table), answer: answered });
+      fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
+
+      tap('Passed');
+
+      expect(pickedOutcome()).toBe('Passed');
+      expect(answered).not.toHaveBeenCalled();
     });
 
     it("counts the players' modifier in", () => {
@@ -505,7 +538,7 @@ describe('DecisionDialog', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Raise the Modifier' }));
       fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
 
-      expect(suggestedOptions()).toEqual(['Passed']);
+      expect(pickedOutcome()).toBe('Passed');
     });
 
     it("tests the decision's skill until the players switch to another, adding it, then dropping the first", () => {
@@ -525,12 +558,12 @@ describe('DecisionDialog', () => {
 
       expect(pressed()).toEqual(['Willpower 1']);
       // Willpower 1 with the -2 is 0 against the shroud of 2, where intellect would fail by 1.
-      fireEvent.click(screen.getByRole('button', { name: 'Failed' }));
+      tap('Done');
       expect(answered).toHaveBeenCalledWith('fail', { margin: 2, revealed: ['-2'] });
     });
 
     it.each([
-      { answer: 'Failed', taps: ['Failed'], sends: ['fail', { margin: 1, revealed: ['-2'] }] },
+      { answer: 'Failed', taps: ['Done'], sends: ['fail', { margin: 1, revealed: ['-2'] }] },
       {
         answer: 'Passed',
         taps: ['Passed', 'Done'],
@@ -542,7 +575,7 @@ describe('DecisionDialog', () => {
       renderFirstDecision(table, { ...actionsOn(table), answer: answered });
 
       fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
-      for (const tap of taps) fireEvent.click(screen.getByRole('button', { name: tap }));
+      for (const name of taps) tap(name);
 
       expect(answered).toHaveBeenCalledWith(...sends);
     });
@@ -577,9 +610,8 @@ describe('DecisionDialog', () => {
       renderFirstDecision(table, { ...actionsOn(table), answer: answered });
 
       fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
-      expect(suggestedOptions()).toEqual(['Passed']);
-      for (const tap of ['Failed', 'Raise the Margin of failure', 'Done'])
-        fireEvent.click(screen.getByRole('button', { name: tap }));
+      expect(pickedOutcome()).toBe('Passed');
+      for (const name of ['Failed', 'Raise the Margin of failure', 'Done']) tap(name);
 
       expect(answered).toHaveBeenCalledWith('fail', { margin: 2, revealed: ['tablet'] });
     });
@@ -598,7 +630,8 @@ describe('DecisionDialog', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0);
 
       fireEvent.click(screen.getByRole('button', { name: 'Draw a token' }));
-      fireEvent.click(screen.getByRole('button', { name: 'Failed' }));
+      tap('Failed');
+      tap('Done');
 
       await waitFor(() => expect(table.board.chaosBag).toEqual(['-2']));
     });
@@ -829,7 +862,7 @@ describe('DecisionDialog', () => {
       });
       renderFirstDecision(table);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Failed' }));
+      tap('Failed');
       const choice = screen.getByRole('list', { name: 'You must either' });
       expect(within(choice).getByRole('button', { pressed: true }).textContent).toBe(
         'Take 2 horror',
@@ -945,7 +978,7 @@ describe('DecisionDialog', () => {
       table.resolveRevelation(byName('Grasping Hands'));
       renderFirstDecision(table);
 
-      for (const tap of taps) fireEvent.click(screen.getByRole('button', { name: tap }));
+      for (const name of taps) tap(name);
 
       const damageAlderIsAskedToTake = table.board.decisions.map(
         ({ counts }) => counts?.['take wounds']?.damage?.default,
@@ -1046,7 +1079,7 @@ describe('DecisionDialog', () => {
       const table = quickStepDrawn();
       renderFirstDecision(table);
 
-      for (const tap of taps) fireEvent.click(screen.getByRole('button', { name: tap }));
+      for (const name of taps) tap(name);
 
       expect(table.board.investigator(alder).clues).toBe(clues);
     });

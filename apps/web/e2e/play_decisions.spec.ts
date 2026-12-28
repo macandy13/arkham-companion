@@ -21,8 +21,9 @@ test('answer a decision in its dialog', async ({ page }) => {
     await expect(decision.getByRole('status')).toBeVisible();
   });
 
-  await test.step('Report the test as passed: the Hallway has no clue to count, so it answers at once', async () => {
-    await decision.getByRole('button', { name: 'Passed' }).click();
+  await test.step('Done answers the outcome the draw picked', async () => {
+    await expect(decision.getByRole('radio', { checked: true })).toHaveCount(1);
+    await decision.getByRole('button', { name: 'Done' }).click();
     await expect(decision).toBeHidden();
   });
 });
