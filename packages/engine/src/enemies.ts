@@ -16,6 +16,7 @@ import { playerOrder, findInvestigator } from './investigators';
 import { cardHasKeyword } from './card_keywords';
 import { CommandRejected } from './rejection';
 import { victoryDisplay } from './zone';
+import { isEnemyRestricted } from './restrictions';
 import { discardPileOf } from './player_cards';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 
@@ -208,7 +209,8 @@ export function enemiesAt(
  * with `exhausted` ("while there is an exhausted enemy at Canals of Tenochtitlán"), only those without
  * any `withoutToken` ("the nearest enemy with no doom on it") and only those with at least one
  * `withToken` ("the [[Cultist]] enemy with the most doom on it", when none of them has any, means
- * none). Card data adds where they are and
+ * none), and only those doom can be placed on with `takesDoom` (Arousing Suspicions' "if no doom was
+ * placed": Handcuffs keeps it off, `isEnemyRestricted`). Card data adds where they are and
  * whom they are engaged with (`EachEnemyFilter`).
  */
 export interface EnemyFilter extends CardFilter {
@@ -217,6 +219,7 @@ export interface EnemyFilter extends CardFilter {
   exhausted?: true;
   withoutToken?: TokenKind;
   withToken?: TokenKind;
+  takesDoom?: true;
 }
 
 /** The enemies on the table that `filter` matches, in card order. */
@@ -232,7 +235,8 @@ export function enemiesMatching(
       (filter.ready === undefined || !card.exhausted) &&
       (filter.exhausted === undefined || card.exhausted) &&
       (filter.withoutToken === undefined || (card.tokens[filter.withoutToken] ?? 0) === 0) &&
-      (filter.withToken === undefined || (card.tokens[filter.withToken] ?? 0) > 0),
+      (filter.withToken === undefined || (card.tokens[filter.withToken] ?? 0) > 0) &&
+      (filter.takesDoom === undefined || !isEnemyRestricted(ctx, state, card, 'placeDoom')),
   );
 }
 
