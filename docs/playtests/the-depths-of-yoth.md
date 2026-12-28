@@ -1,7 +1,7 @@
 # Playtest: The Depths of Yoth
 
 A checklist for playing _The Depths of Yoth_ (the seventh scenario of _The Forgotten Age_) at the table with the app, and the interlude _The Darkness_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, and the resolutions; the rest of each level's reset, Pit Warden's and the Eater's spawns and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, the resolutions and Pit Warden's spawn; the rest of each level's reset, the Eater's spawn and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -30,7 +30,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Caverns of Yoth enters play with its clues plus one per depth level.
 - [ ] Lightless Shadow and Bathophobia test against 1 plus the depth level, 2 damage or 2 horror on a fail.
 - [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
-- [ ] Drawing Pit Warden or Eater of the Depths offers to set it aside, so you can place it by hand (Move to… offers the pursuit area for Pit Warden).
+- [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.
+- [ ] Drawing Eater of the Depths offers to set it aside, so you can place it by hand.
 - [ ] Agenda 7 ends the game with Resolution 1.
 
 **End**

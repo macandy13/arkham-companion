@@ -7,7 +7,7 @@ import type { Event } from './events';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
 import type { InstanceId, InvestigatorId } from './ids';
-import { matchesStats, requireCard } from './lookup';
+import { cardsNamed, locationOfCard, matchesStats, requireCard } from './lookup';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { preferredByPrey, preyPrompt } from './prey';
@@ -16,7 +16,7 @@ import { CommandRejected } from './rejection';
 import { isClosedToSpawn } from './restrictions';
 import type { SpawnAlternative, SpawnInstruction } from './spawn_instruction';
 import type { CardInstance, DecisionOption, GameState, Investigator } from './state';
-import type { Zone } from './zone';
+import { pursuit, type Zone } from './zone';
 
 /**
  * The zone an enemy enters when it spawns at the location `locationId`.
@@ -96,6 +96,7 @@ export function spawnEvents(
         : { kind: 'investigator', investigatorId: target.investigatorId },
       plan.unreadable ? [spawnByHand(enemyId)] : [],
     );
+  if (plan.kind === 'pursuit') return [cardMoved(state, enemy, pursuit)];
   if (plan.kind === 'discard') {
     const blocked: Event[] =
       plan.notInPlay === undefined
@@ -113,8 +114,8 @@ export function spawnEvents(
 
 /**
  * The option beside the locations of a spawn the engine cannot read: the enemy waits set aside
- * while the players do its spawn text by hand ("place Pit Warden in the pursuit area", "Put a
- * random set-aside location into play and spawn Eater of the Depths there").
+ * while the players do its spawn text by hand ("Put a random set-aside location into play and spawn
+ * Eater of the Depths there").
  */
 function spawnByHand(enemyId: InstanceId): DecisionOption {
   return {
@@ -135,11 +136,12 @@ type SpawnPlan =
   | { kind: 'at'; locationId: InstanceId; engageId?: InvestigatorId; whateverPrey?: boolean }
   /**
    * `unreadable`: the spawn text names nothing the engine can find, so the players may also set
-   * the enemy aside and do the text by hand (an out-of-play area such as The Depths of Yoth's
-   * pursuit area, or a set-aside location to put into play first).
+   * the enemy aside and do the text by hand (a set-aside location to put into play first).
    */
   | { kind: 'choose'; candidates: InstanceId[]; unreadable?: true }
   | { kind: 'chooseInvestigator'; candidates: Investigator[] }
+  /** Out of play into the pursuit area instead of spawning (`SpawnAlternative` `pursuit`). */
+  | { kind: 'pursuit' }
   | Discard;
 
 type Discard = { kind: 'discard'; notInPlay?: InstanceId };
@@ -173,6 +175,7 @@ function spawnPlan(
       return locationAmong(open);
     }
     case 'chooseInvestigator':
+    case 'pursuit':
     case 'discard':
       return plan;
   }
@@ -268,7 +271,16 @@ function alternativeSpawn(
   alternative: SpawnAlternative,
   drawer: InvestigatorId | undefined,
 ): SpawnPlan {
-  if (alternative.kind === 'engagedWithPrey') return preySpawn(ctx, state, enemy);
+  switch (alternative.kind) {
+    case 'engagedWithPrey':
+      return preySpawn(ctx, state, enemy);
+    case 'pursuit':
+      return alternative;
+    case 'locationOfEnemy':
+      return locationOfEnemySpawn(ctx, state, alternative.name);
+    case 'location':
+      break;
+  }
   const { select } = alternative;
   // A closed location doesn't qualify, so the next alternative ("…, or else …") gets its turn.
   const candidates = (candidatesOf(ctx, state, select, enemy.id, drawer) as InstanceId[]).filter(
@@ -288,6 +300,20 @@ function alternativeSpawn(
   const notInPlay =
     plan.kind === 'discard' && name !== undefined ? setAsideNamed(ctx, state, name) : undefined;
   return notInPlay === undefined ? plan : { kind: 'discard', notInPlay };
+}
+
+/**
+ * At the location of the enemy named `name` while it is in play; otherwise nothing, for the next
+ * alternative. A location closed to the spawn doesn't pass on to that alternative: "Otherwise"
+ * hangs on the enemy being in play, so `spawnPlan` discards the spawning enemy (Rules Reference,
+ * "Spawn").
+ */
+function locationOfEnemySpawn(ctx: EngineContext, state: GameState, name: string): SpawnPlan {
+  const locationId = cardsNamed(ctx, state, name, { typeCode: 'enemy' })
+    .filter(isEnemyOnTable)
+    .map((other) => locationOfCard(state, other))
+    .find((id) => id !== undefined);
+  return locationId === undefined ? { kind: 'discard' } : { kind: 'at', locationId };
 }
 
 /** The first set-aside location with one of `names`, for a spawn its absence blocks. */
