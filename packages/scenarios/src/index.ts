@@ -366,6 +366,7 @@ export {
 export { returnToHeartOfTheEldersPartTwo } from './return_to_heart_of_the_elders_part_two/scenario';
 export {
   RETURN_TO_THE_CITY_OF_ARCHIVES_CODES,
+  RETURN_TO_THE_CITY_OF_ARCHIVES_TASKS,
   returnToTheCityOfArchivesCardDefs,
   returnToTheCityOfArchivesCards,
 } from './return_to_the_city_of_archives/cards';

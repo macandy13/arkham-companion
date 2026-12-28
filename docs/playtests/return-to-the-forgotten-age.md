@@ -28,6 +28,13 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside with its logged damage and bring it out on agenda 1's reverse side).
 - [ ] The resolution reminds you that the act experience can't buy cards and goes to the Resupply Point first, where up to 10 experience buy supply points.
 
+**Return to The City of Archives**
+
+- [ ] Cyclopean Vaults offers an action that puts "read about Earth" on the table as a reminder; take it only with an empty hand, which the app can't see.
+- [ ] The Alien Conservatory's action asks for a willpower (1) test, then agility (2), then intellect (3), stops at the first that fails, and puts "saw a familiar specimen" on the table after the third; your hand size shows 2 less while you are there.
+- [ ] The Captive Subjects hunt, and are no longer aloof, once either of the two is on the table.
+- [ ] Act 2, Unrestricted Access, advances by itself with any three of its eight lines true.
+
 **Return to The Depths of Yoth**
 
 - [ ] The setup's Harbinger line names the new Harbinger of Valusia (The Sleeper Returns).
@@ -37,4 +44,5 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 
 - Turning act experience into supply points at the Resupply Point: the shop offers its usual points only, so add the bought points by hand (#2459).
 - Sticky goop (found in Return to Heart of the Elders, Part 2) and the Key of Eztli: keep them beside the campaign log, which can't take supplies by hand yet (#2440, #2458).
+- Return to The City of Archives: Cyclopean Vaults' discard of each non-weakness card and its draw up to exactly 5 cards, and the Southern Corridors' move to another Halls of Pnakotus.
 - Everything each scenario's own checklist leaves to the players.

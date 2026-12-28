@@ -211,6 +211,8 @@ export const theForgottenAgeTexts = {
         interviewedASubject: 'Remember that you “interviewed a subject”.',
         realizedWhatYearItIs: 'Remember that you “realized what year it is”.',
         activatedTheDevice: 'Remember that you “activated the device”.',
+        readAboutEarth: 'Remember that you “read about Earth”.',
+        sawAFamiliarSpecimen: 'Remember that you “saw a familiar specimen”.',
       },
     },
     theDepthsOfYoth: {

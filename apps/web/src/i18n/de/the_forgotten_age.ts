@@ -216,6 +216,8 @@ export const theForgottenAgeTexts = {
         interviewedASubject: 'Merkt euch, dass ihr „ein Subjekt befragt“ habt.',
         realizedWhatYearItIs: 'Merkt euch, dass ihr „erkannt“ habt, „welches Jahr wir haben“.',
         activatedTheDevice: 'Merkt euch, dass ihr „das Gerät aktiviert“ habt.',
+        readAboutEarth: 'Merkt euch, dass ihr „über die Erde gelesen“ habt.',
+        sawAFamiliarSpecimen: 'Merkt euch, dass ihr „eine vertraute Spezies gesehen“ habt.',
       },
     },
     theDepthsOfYoth: {

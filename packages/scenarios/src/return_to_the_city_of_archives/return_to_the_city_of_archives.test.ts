@@ -6,8 +6,12 @@ import {
   execute,
   instanceId,
   investigatorId,
+  PlayTable,
+  PRINTED_HAND_SIZE,
   scenario,
+  type Command,
   type GameState,
+  type SkillTestResult,
   type ScenarioContext,
 } from '@arkham/engine';
 import {
@@ -15,6 +19,7 @@ import {
   codesIn,
   makeCampaignLog,
   namesIn,
+  rememberFact,
   rolandMember,
   daisyMember,
   stateAfter,
@@ -24,7 +29,9 @@ import {
   CITY_OF_ARCHIVES_RESOLUTIONS,
   FORGOTTEN_AGE_STORY,
   PNAKOTUS,
+  CITY_OF_ARCHIVES_TASKS,
   RETURN_TO_THE_CITY_OF_ARCHIVES_CODES,
+  RETURN_TO_THE_CITY_OF_ARCHIVES_TASKS,
   returnToTheCityOfArchives,
   returnToTheCityOfArchivesCards,
   returnToTheCityOfArchivesResolutions,
@@ -48,6 +55,9 @@ const pnakotus = { kind: 'location', mapId: PNAKOTUS } as const;
 const southernCorridors = instanceId(`${codes.southernCorridors}#1`);
 const cyclopeanVaults = instanceId(`${codes.cyclopeanVaults}#1`);
 const alienConservatory = instanceId(`${codes.alienConservatory}#1`);
+const roland = investigatorId('roland');
+const daisy = investigatorId('daisy');
+const tasks = { ...CITY_OF_ARCHIVES_TASKS, ...RETURN_TO_THE_CITY_OF_ARCHIVES_TASKS };
 
 /**
  * Roland's and Daisy's campaign game once its setup has run, the players having resisted; `seed`
@@ -155,5 +165,199 @@ describe('Return to The City of Archives resolutions', () => {
         value: { kind: 'count', value },
       })),
     });
+  });
+});
+
+/**
+ * Roland's turn at `location` under act 2, Unrestricted Access: act 1 advanced, which put the
+ * set-aside locations into play, and Roland placed there by hand. Daisy stays in the Interview
+ * Room.
+ */
+function rolandsTurnAt(location: typeof cyclopeanVaults): PlayTable {
+  const setup = scenario.compileSetup(ctx, {
+    seed: 1,
+    investigators,
+    campaign: makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      scenarioIds: [returnToTheCityOfArchives.id],
+    }),
+    choices: { [`${setupKey}.captivity`]: `${setupKey}.resist` },
+  });
+  const table = PlayTable.from(ctx, setup);
+  for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+  table.play({ type: 'Advance', deck: 'act' });
+  table.play({
+    type: 'MoveInvestigator',
+    investigatorId: roland,
+    to: location,
+    ignoreConnections: true,
+  });
+  table.nextPhase();
+  table.startTurn(roland);
+  return table;
+}
+
+/** The translation keys the table remembers, in the order they were added. */
+const remembered = (table: PlayTable) =>
+  (table.state.meta.reminders ?? []).map(({ on, text }) => ({ on, text }));
+
+describe('Return to The City of Archives Cyclopean Vaults, Roland on his turn there', () => {
+  it('remembers that he “read about Earth” for an action', () => {
+    const table = rolandsTurnAt(cyclopeanVaults);
+    const actionsBefore = table.board.investigator(roland).actions;
+
+    table.useCardAction(roland, cyclopeanVaults);
+
+    expect(remembered(table)).toEqual([{ on: 'table', text: tasks.readAboutEarth }]);
+    expect(table.board.investigator(roland).actions).toBe(actionsBefore - 1);
+  });
+});
+
+describe('Return to The City of Archives Alien Conservatory, Roland on his turn there', () => {
+  type Specimen = { tests: SkillTestResult[]; asked: string[]; outcome: string; noted: string[] };
+  it.each<Specimen>([
+    {
+      tests: ['pass', 'pass', 'pass'],
+      asked: ['willpower 1', 'agility 2', 'intellect 3'],
+      outcome: 'remembers that he “saw a familiar specimen”',
+      noted: [tasks.sawAFamiliarSpecimen],
+    },
+    {
+      tests: ['pass', 'pass', 'fail'],
+      asked: ['willpower 1', 'agility 2', 'intellect 3'],
+      outcome: 'remembers nothing',
+      noted: [],
+    },
+    {
+      tests: ['pass', 'fail'],
+      asked: ['willpower 1', 'agility 2'],
+      outcome: 'remembers nothing',
+      noted: [],
+    },
+    { tests: ['fail'], asked: ['willpower 1'], outcome: 'remembers nothing', noted: [] },
+  ])('$outcome after its tests $asked end $tests', ({ tests, asked, noted }) => {
+    const table = rolandsTurnAt(alienConservatory);
+    const tested: string[] = [];
+
+    table.useCardAction(roland, alienConservatory);
+    for (const result of tests) {
+      const test = table.state.pending[0]?.skillTest;
+      tested.push(`${test?.skill} ${test?.difficulty}`);
+      table.resolveTest(result);
+    }
+
+    expect(tested).toEqual(asked);
+    expect(table.state.pending).toEqual([]);
+    expect(remembered(table).map(({ text }) => text)).toEqual(noted);
+  });
+
+  it('has a hand size 2 smaller for Roland there, 6, while Daisy outside keeps 8', () => {
+    const table = rolandsTurnAt(alienConservatory);
+
+    expect({
+      roland: table.board.investigator(roland).handSize ?? PRINTED_HAND_SIZE,
+      daisy: table.board.investigator(daisy).handSize ?? PRINTED_HAND_SIZE,
+    }).toEqual({ roland: 6, daisy: 8 });
+  });
+});
+
+describe('Return to The City of Archives Captive Subjects, in the Alien Conservatory on Roland’s turn elsewhere', () => {
+  const captiveSubjects = instanceId(`${codes.captiveSubjects}#1`);
+
+  type Hunts = { noted: string; facts: string[]; keywords: string[] };
+  it.each<Hunts>([
+    { noted: 'nothing', facts: [], keywords: ['aloof'] },
+    { noted: 'that one read about Earth', facts: [tasks.readAboutEarth], keywords: ['hunter'] },
+    {
+      noted: 'that one saw a familiar specimen',
+      facts: [tasks.sawAFamiliarSpecimen],
+      keywords: ['hunter'],
+    },
+    {
+      noted: 'the process found, a task of the Keeper of the Great Library',
+      facts: [tasks.foundTheProcess],
+      keywords: ['aloof'],
+    },
+  ])('are $keywords while the table remembers $noted', ({ facts, keywords }) => {
+    const table = rolandsTurnAt(cyclopeanVaults);
+    table.play({
+      type: 'MoveCard',
+      cardId: captiveSubjects,
+      to: { kind: 'atLocation', locationId: alienConservatory },
+    });
+
+    for (const fact of facts) table.play(rememberFact(fact));
+
+    expect(
+      table.board
+        .enemyStats(captiveSubjects)
+        .keywords.map(({ name }) => name)
+        .filter((name) => name === 'aloof' || name === 'hunter'),
+    ).toEqual(keywords);
+  });
+});
+
+describe('Return to The City of Archives act 2, Unrestricted Access: three of the seven tasks and The Custodian', () => {
+  const rolandTakesTheCustodian: Command = {
+    type: 'MoveCard',
+    cardId: instanceId(`${original.theCustodian}#1`),
+    to: { kind: 'playArea', investigatorId: roland },
+  };
+  const currentAct = (table: PlayTable) => table.state.cards[table.state.act.current!]?.code;
+
+  type Counted = { done: string; steps: Command[]; act: string; current: string };
+  it.each<Counted>([
+    {
+      done: 'the two new tasks',
+      steps: [rememberFact(tasks.readAboutEarth), rememberFact(tasks.sawAFamiliarSpecimen)],
+      act: 'act 2, Unrestricted Access',
+      current: codes.unrestrictedAccess,
+    },
+    {
+      done: 'the two new tasks and one of the first five',
+      steps: [
+        rememberFact(tasks.readAboutEarth),
+        rememberFact(tasks.sawAFamiliarSpecimen),
+        rememberFact(tasks.dissectedAnOrgan),
+      ],
+      act: 'act 3, Repossession',
+      current: original.repossession,
+    },
+    {
+      done: 'three of the first five tasks',
+      steps: [
+        rememberFact(tasks.foundTheProcess),
+        rememberFact(tasks.dissectedAnOrgan),
+        rememberFact(tasks.activatedTheDevice),
+      ],
+      act: 'act 3, Repossession',
+      current: original.repossession,
+    },
+    {
+      done: 'a new task, Roland taking control of The Custodian and another new task',
+      steps: [
+        rememberFact(tasks.readAboutEarth),
+        rolandTakesTheCustodian,
+        rememberFact(tasks.sawAFamiliarSpecimen),
+      ],
+      act: 'act 3, Repossession',
+      current: original.repossession,
+    },
+  ])('has $act current after $done', ({ steps, current }) => {
+    const table = rolandsTurnAt(cyclopeanVaults);
+
+    for (const step of steps) table.play(step);
+
+    expect(currentAct(table)).toBe(current);
+  });
+
+  it('advances to act 3 as Roland reads about Earth in Cyclopean Vaults, the third task', () => {
+    const table = rolandsTurnAt(cyclopeanVaults);
+    table.play(rememberFact(tasks.foundTheProcess));
+    table.play(rememberFact(tasks.sawAFamiliarSpecimen));
+
+    table.useCardAction(roland, cyclopeanVaults);
+
+    expect(currentAct(table)).toBe(original.repossession);
   });
 });

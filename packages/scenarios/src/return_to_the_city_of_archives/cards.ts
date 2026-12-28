@@ -3,17 +3,22 @@ import {
   cardDbWith,
   encounterSetCode,
   fixed,
+  rememberThat,
+  skillTest,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import {
   CITY_OF_ARCHIVES_CODES,
+  CITY_OF_ARCHIVES_TASKS,
   SET_ASIDE_LOCATION_CELLS,
+  advancesOnceThreeAreTrue,
   cardCell,
   cityOfArchivesCardDefs,
   cityOfArchivesCards,
   exploringPnakotus,
+  huntsOnceRemembered,
 } from '../the_city_of_archives/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
 
@@ -31,7 +36,17 @@ export const RETURN_TO_THE_CITY_OF_ARCHIVES_CODES = {
   captiveSubjects: cardCode('53058'),
 } as const;
 
+/**
+ * Translation keys of the two tasks Unrestricted Access adds to act 2's list, as the table
+ * remembers them (`rememberThat`): Cyclopean Vaults' and the Alien Conservatory's.
+ */
+export const RETURN_TO_THE_CITY_OF_ARCHIVES_TASKS = {
+  readAboutEarth: 'scenario.theCityOfArchives.tasks.readAboutEarth',
+  sawAFamiliarSpecimen: 'scenario.theCityOfArchives.tasks.sawAFamiliarSpecimen',
+} as const;
+
 const original = CITY_OF_ARCHIVES_CODES;
+const tasks = RETURN_TO_THE_CITY_OF_ARCHIVES_TASKS;
 const codes = RETURN_TO_THE_CITY_OF_ARCHIVES_CODES;
 const build = setBuilders(RETURN_TO_THE_CITY_OF_ARCHIVES_SET);
 const pnakotus = ['Ancient', 'Pnakotus'];
@@ -53,15 +68,23 @@ const RETURN_TO_SET_ASIDE_LOCATION_CELLS = {
  * card pictures (both sides print the same). The Southern Corridors' printed "connected to Halls of
  * Pnakotus (Eastern Corridors) and Halls of Pnakotus (Western Corridors), and vice versa" is
  * connections to their symbols, and the "vice versa" theirs back to its plus (`returnToCorridors`).
- * By hand, from the cards' details, as for The City of Archives' own locations: the Southern
- * Corridors' discard to move to another Halls of Pnakotus, Cyclopean Vaults' three actions, the
- * Alien Conservatory's hand size and its three tests (the tasks act 2 lists are remembered at the
- * table), act 2's objective, and the Captive Subjects' loss of aloof and gain of hunter once an
- * investigator "read about Earth" or "saw a familiar specimen". The scenario card only changes the
+ * Cyclopean Vaults' second action is offered whatever the investigator holds: its "If you have no
+ * cards in your hand" is the players' to check, as the game holds no hands. By hand, from the
+ * cards' details, as for The City of Archives' own locations: the Southern Corridors' discard to
+ * move to another Halls of Pnakotus, and Cyclopean Vaults' first and third action (the discard of
+ * each non-weakness card, the draw up to exactly 5 cards). The scenario card only changes the
  * setup and stays out of play.
  */
 const returnToTheCityOfArchivesOwnCardDefs: readonly CardStats[] = [
-  build.act({ code: codes.unrestrictedAccess, name: 'Unrestricted Access', stage: 2 }),
+  build.act({
+    code: codes.unrestrictedAccess,
+    name: 'Unrestricted Access',
+    stage: 2,
+    abilities: advancesOnceThreeAreTrue([
+      ...Object.values(CITY_OF_ARCHIVES_TASKS),
+      ...Object.values(tasks),
+    ]),
+  }),
   {
     ...build.location({
       code: codes.southernCorridors,
@@ -74,25 +97,48 @@ const returnToTheCityOfArchivesOwnCardDefs: readonly CardStats[] = [
     }),
     clues: fixed(1),
   },
-  build.location({
-    code: codes.cyclopeanVaults,
-    name: 'Cyclopean Vaults',
-    traits: pnakotus,
-    shroud: 5,
-    cluesPerInvestigator: 1,
-    victory: 1,
-    symbol: 'hourglass',
-    connectsTo: ['plus', 'heart'],
-  }),
-  build.location({
-    code: codes.alienConservatory,
-    name: 'Alien Conservatory',
-    traits: pnakotus,
-    shroud: 2,
-    cluesPerInvestigator: 1,
-    symbol: 'heart',
-    connectsTo: ['plus', 'hourglass'],
-  }),
+  {
+    ...build.location({
+      code: codes.cyclopeanVaults,
+      name: 'Cyclopean Vaults',
+      traits: pnakotus,
+      shroud: 5,
+      cluesPerInvestigator: 1,
+      victory: 1,
+      symbol: 'hourglass',
+      connectsTo: ['plus', 'heart'],
+    }),
+    actions: [{ effects: [rememberThat(tasks.readAboutEarth)] }],
+  },
+  {
+    ...build.location({
+      code: codes.alienConservatory,
+      name: 'Alien Conservatory',
+      traits: pnakotus,
+      shroud: 2,
+      cluesPerInvestigator: 1,
+      symbol: 'heart',
+      connectsTo: ['plus', 'hourglass'],
+    }),
+    modifiers: [{ value: 'handSize', of: 'investigatorsHere', by: -2 }],
+    actions: [
+      {
+        effects: [
+          skillTest('willpower', 1, {
+            onPass: [
+              skillTest('agility', 2, {
+                onPass: [
+                  skillTest('intellect', 3, {
+                    onPass: [rememberThat(tasks.sawAFamiliarSpecimen)],
+                  }),
+                ],
+              }),
+            ],
+          }),
+        ],
+      },
+    ],
+  },
   build.enemy({
     code: codes.captiveSubjects,
     name: 'Captive Subjects',
@@ -104,6 +150,7 @@ const returnToTheCityOfArchivesOwnCardDefs: readonly CardStats[] = [
     damage: 0,
     horror: 2,
     keywords: [spawn('Alien Conservatory'), { name: 'aloof' }, { name: 'retaliate' }],
+    keywordGrants: huntsOnceRemembered(tasks.readAboutEarth, tasks.sawAFamiliarSpecimen),
   }),
 ];
 

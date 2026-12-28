@@ -35,6 +35,7 @@ import {
   whenAdvanced,
   whenRevealed,
   GRID_CELLS_PER_CARD,
+  type Ability,
   type AbilityCondition,
   type KeywordGrant,
   type CardCode,
@@ -140,10 +141,10 @@ const tasks = CITY_OF_ARCHIVES_TASKS;
 
 /**
  * "If an investigator has '…' or '…', this enemy loses aloof and gains hunter" (Keeper of the
- * Great Library, Scientist of Yith): both for the enemy itself while the table remembers at least
- * one of `facts`.
+ * Great Library, Scientist of Yith, Return to's Captive Subjects): both for the enemy itself while
+ * the table remembers at least one of `facts`.
  */
-function huntsOnceRemembered(...facts: string[]): KeywordGrant[] {
+export function huntsOnceRemembered(...facts: string[]): KeywordGrant[] {
   const remembered: AbilityCondition = { kind: 'valueOf', value: rememberedOf(...facts), min: 1 };
   return [
     { loses: 'aloof', of: 'self', while: remembered },
@@ -152,26 +153,35 @@ function huntsOnceRemembered(...facts: string[]): KeywordGrant[] {
 }
 
 /**
- * Act 2's objective, "three of the following are true": each of the five tasks the table
- * remembers, and "An investigator controls The Custodian". A player who removes a task's reminder
- * takes it back, so the act waits for another.
+ * Act 2's objective, "If three of the following are true, you must advance": each of `facts`, the
+ * tasks the table remembers (five on Restricted Access, eight on Return to's Unrestricted Access),
+ * and "An investigator controls The Custodian". A player who removes a task's reminder takes it
+ * back, so the act waits for another. Checked as the act turns up (the interview can be done under
+ * act 1), as a task is remembered and as an investigator takes control of The Custodian.
  */
-const threeTasksDone: AbilityCondition = {
-  kind: 'atLeastOf',
-  count: 3,
-  conditions: [
-    ...Object.values(tasks).map((task): AbilityCondition => ({
-      kind: 'valueOf',
-      value: rememberedOf(task),
-      min: 1,
-    })),
-    {
-      kind: 'countOf',
-      of: eachInPlay({ code: CITY_OF_ARCHIVES_CODES.theCustodian, controlled: true }),
-      min: 1,
-    },
-  ],
-};
+export function advancesOnceThreeAreTrue(facts: readonly string[]): Ability[] {
+  const threeTasksDone: AbilityCondition = {
+    kind: 'atLeastOf',
+    count: 3,
+    conditions: [
+      ...facts.map((fact): AbilityCondition => ({
+        kind: 'valueOf',
+        value: rememberedOf(fact),
+        min: 1,
+      })),
+      {
+        kind: 'countOf',
+        of: eachInPlay({ code: CITY_OF_ARCHIVES_CODES.theCustodian, controlled: true }),
+        min: 1,
+      },
+    ],
+  };
+  return [
+    { window: { on: 'becameCurrent' }, condition: threeTasksDone, effects: [advanceAct()] },
+    { window: { on: 'remembered' }, condition: threeTasksDone, effects: [advanceAct()] },
+    { window: { on: 'controlTaken' }, condition: threeTasksDone, effects: [advanceAct()] },
+  ];
+}
 
 /** "A [[Yithian]] enemy", which The Custodian, a Yithian asset, is not: only enemies are asked. */
 const yithianEnemy = { trait: trait('Yithian') };
@@ -325,14 +335,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     code: codes.restrictedAccess,
     name: 'Restricted Access',
     stage: 2,
-    // "Objective – If three of the following are true, you must advance": checked as the act
-    // turns up (the interview can be done under act 1), as a task is remembered and as an
-    // investigator takes control of The Custodian.
-    abilities: [
-      { window: { on: 'becameCurrent' }, condition: threeTasksDone, effects: [advanceAct()] },
-      { window: { on: 'remembered' }, condition: threeTasksDone, effects: [advanceAct()] },
-      { window: { on: 'controlTaken' }, condition: threeTasksDone, effects: [advanceAct()] },
-    ],
+    abilities: advancesOnceThreeAreTrue(Object.values(tasks)),
   }),
   {
     ...build.act({
