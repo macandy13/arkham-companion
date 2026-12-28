@@ -920,10 +920,10 @@ describe('trigger bus', () => {
       abilities: [afterRevealingAt('anywhere', ['autoFail'], placeDoomOnSelf(1))],
     });
     /**
-     * Alice's turn at `at`, the isle beside the plateau; `engaged` puts an aloof watcher in her
-     * threat area to fight, otherwise it stays on the plateau.
+     * Alice's turn at `at`, the isle beside the plateau, and an aloof watcher either engaged with
+     * her, to fight, or on the plateau.
      */
-    const aliceAt = (at: typeof plateau, engaged: boolean) =>
+    const aliceAt = (at: typeof plateau, watcherIs: Revealed['watcher']) =>
       newGame()
         .withLocation(plateau, windyPlateau, { revealed: true })
         .withLocation(isle, sinkingIsle, { revealed: true })
@@ -931,7 +931,7 @@ describe('trigger bus', () => {
         .withCard(
           watcher,
           blankEnemy('watcher', { keywords: [{ name: 'aloof' }] }),
-          engaged ? engagedWith(alice) : atLocation(plateau),
+          watcherIs === 'engaged' ? engagedWith(alice) : atLocation(plateau),
         )
         .withTurnOf(alice)
         .start();
@@ -939,6 +939,7 @@ describe('trigger bus', () => {
     type Revealed = {
       test: string;
       at: typeof plateau;
+      watcher: 'engaged' | 'onThePlateau';
       ask: Command;
       decision: string;
       revealed?: readonly ChaosToken[];
@@ -951,6 +952,7 @@ describe('trigger bus', () => {
       {
         test: 'investigating the plateau with an elder thing',
         at: plateau,
+        watcher: 'onThePlateau',
         ask: investigate,
         decision: 'investigate:alice',
         revealed: ['elderThing'],
@@ -960,6 +962,7 @@ describe('trigger bus', () => {
       {
         test: 'fighting the watcher engaged with her on the plateau with an elder thing',
         at: plateau,
+        watcher: 'engaged',
         ask: fightTheWatcher,
         decision: 'fight:alice:watcher',
         revealed: ['elderThing'],
@@ -969,6 +972,7 @@ describe('trigger bus', () => {
       {
         test: 'investigating the isle with an elder thing',
         at: isle,
+        watcher: 'onThePlateau',
         ask: investigate,
         decision: 'investigate:alice',
         revealed: ['elderThing'],
@@ -978,6 +982,7 @@ describe('trigger bus', () => {
       {
         test: 'investigating the plateau with the auto-fail',
         at: plateau,
+        watcher: 'onThePlateau',
         ask: investigate,
         decision: 'investigate:alice',
         revealed: ['autoFail'],
@@ -987,6 +992,7 @@ describe('trigger bus', () => {
       {
         test: 'investigating the isle with a bless and then the auto-fail',
         at: isle,
+        watcher: 'onThePlateau',
         ask: investigate,
         decision: 'investigate:alice',
         revealed: ['bless', 'autoFail'],
@@ -996,6 +1002,7 @@ describe('trigger bus', () => {
       {
         test: 'investigating the plateau with tokens from a real bag, which the app did not draw',
         at: plateau,
+        watcher: 'onThePlateau',
         ask: investigate,
         decision: 'investigate:alice',
         horror: 0,
@@ -1003,8 +1010,8 @@ describe('trigger bus', () => {
       },
     ])(
       'gives alice $horror horror and the isle $doomOnTheIsle doom for $test',
-      ({ at, ask, decision, revealed, horror, doomOnTheIsle }) => {
-        const { context, state } = aliceAt(at, ask === fightTheWatcher);
+      ({ at, watcher: watcherIs, ask, decision, revealed, horror, doomOnTheIsle }) => {
+        const { context, state } = aliceAt(at, watcherIs);
         const asked = stateAfter(context, state, ask);
 
         const after = stateAfter(context, asked, {

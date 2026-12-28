@@ -1200,6 +1200,18 @@ describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis
     expect(table.board.investigator(daisy).status).toBe('active');
   });
 
+  it('leaves Atlantis in play with 2 doom for the auto-fail Roland reveals at the Nexus with 1 doom on it', () => {
+    const table = rolandsTurnAt(nexus, 1);
+
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest('fail', { revealed: ['autoFail'] });
+
+    expect(table.state.cards[atlantis]).toMatchObject({
+      zone: { kind: 'location' },
+      tokens: { doom: 2 },
+    });
+  });
+
   it('removes Atlantis from the game with its third doom and defeats Daisy and the Temporal Devourer there, not Roland at the Nexus', () => {
     const table = rolandsTurnAt(nexus, 2);
 
@@ -1212,5 +1224,25 @@ describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis
       roland: table.board.investigator(roland).status,
       daisy: table.board.investigator(daisy).status,
     }).toEqual({ roland: 'active', daisy: 'defeated' });
+  });
+
+  it('defeats Roland, who revealed the auto-fail investigating Atlantis itself, and puts Ichtaca engaged with him into the victory display', () => {
+    const ichtaca = instanceId(`${codes.ichtaca}#1`);
+    const table = rolandsTurnAt(atlantis, 2);
+    // Ichtaca is set aside in this scenario's setup, so the test puts her in Roland's threat area,
+    // exhausted so that his investigation provokes no attack.
+    table.play({
+      type: 'MoveCard',
+      cardId: ichtaca,
+      to: { kind: 'engaged', investigatorId: roland },
+    });
+    table.play({ type: 'ExhaustCard', cardId: ichtaca });
+
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest('fail', { revealed: ['autoFail'] });
+
+    expect(table.state.cards[atlantis]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(table.state.cards[ichtaca]?.zone).toEqual({ kind: 'victoryDisplay' });
+    expect(table.board.investigator(roland).status).toBe('defeated');
   });
 });
