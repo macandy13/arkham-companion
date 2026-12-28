@@ -11,6 +11,8 @@ import {
   blankTreachery,
   cardImagePath,
   dealDamageTo,
+  decisionId,
+  skillTestDecision,
   engagedWith,
   explorationDeck,
   exploreAction,
@@ -819,6 +821,67 @@ describe('InvestigatorBar', () => {
       doubleTap(counter);
 
       expect(within(bubble()).getByRole('button', { name: off })).toHaveProperty('disabled', true);
+    });
+
+    it.each([
+      { counter: '1', button: 'Take a clue from their location', off: true },
+      { counter: '1', button: 'Place a clue on their location', off: true },
+      { counter: '3', button: 'Spend a resource', off: false },
+      { counter: '4/6', button: 'Take horror', off: false },
+    ])(
+      'while the game asks alder something, "$button" on the counter "$counter" is off: $off, as only payments are taken then',
+      ({ counter, button, off }) => {
+        const table = PlayTable.start(alderInStudy);
+        table.play({
+          type: 'RequestDecision',
+          decision: {
+            id: decisionId('pick_reward'),
+            kind: 'chooseOption',
+            prompt: 'Pick a reward',
+            decider: { kind: 'investigator', investigatorId: alder },
+            options: [{ id: 'nothing', label: 'Nothing', commands: [] }],
+          },
+        });
+        render(
+          <PlayingOn table={table}>
+            <InvestigatorBar board={table.board} />
+          </PlayingOn>,
+        );
+
+        doubleTap(within(panel('alder')).getByRole('img', { name: counter }));
+
+        expect(within(bubble()).getByRole('button', { name: button })).toHaveProperty(
+          'disabled',
+          off,
+        );
+      },
+    );
+
+    it('in the player windows of a skill test alder makes, takes a clue from his location', () => {
+      const table = PlayTable.start(alderInStudy);
+      table.play({
+        type: 'RequestDecision',
+        decision: skillTestDecision(
+          {
+            id: decisionId('test_willpower'),
+            prompt: 'Test willpower',
+            decider: { kind: 'investigator', investigatorId: alder },
+            test: { skill: 'willpower', difficulty: 2 },
+          },
+          { onPass: [], onFail: [] },
+        ),
+      });
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      doubleTap(within(panel('alder')).getByRole('img', { name: '1' }));
+
+      expect(
+        within(bubble()).getByRole('button', { name: 'Take a clue from their location' }),
+      ).toHaveProperty('disabled', false);
     });
 
     it('keeps its buttons off while a step is queued', () => {

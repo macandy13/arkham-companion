@@ -910,7 +910,8 @@ describe('GameScreen map', () => {
     fireEvent.click(within(details).getByRole('button', { name: 'Investigate · 1 action' }));
     const investigation = await screen.findByRole('dialog', { name: 'Investigate Study' });
     const cardDuringTest = within(investigation).queryByRole('img', { name: 'The card of Study' });
-    fireEvent.click(within(investigation).getByRole('button', { name: /Failed/ }));
+    fireEvent.click(within(investigation).getByRole('radio', { name: 'Failed' }));
+    fireEvent.click(within(investigation).getByRole('button', { name: 'Done' }));
     const afterTest = await screen.findByRole('dialog', { name: 'Study' });
 
     expect(investigation).toBe(details);

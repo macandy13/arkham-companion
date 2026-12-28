@@ -695,6 +695,8 @@ export const appTexts = {
       damage: '{{investigator}} cannot damage enemies.',
     },
     decisionPending: 'Answer the open decision first.',
+    defeatWhileDecisionPending:
+      'Answer the open decision first: this would defeat the investigator.',
     noPendingDecision: 'There is no open decision to answer.',
     notTheDecider: 'Someone else decides this, not {{answeredBy}}.',
     attackNotDue: '{{enemy}} does not attack {{investigator}} now.',
@@ -1684,6 +1686,8 @@ export const appTexts = {
     byHand: 'Do {{card}} by hand',
     setupByHandDone: 'Done at the table',
     doneByHand: 'Done',
+    drawnEnemy: '{{card}}',
+    spawnEnemy: 'Done',
     reminderAgain: 'Ask again next time',
     reminderRemove: 'Remove the reminder',
     reminderDiscard: 'Discard the card',

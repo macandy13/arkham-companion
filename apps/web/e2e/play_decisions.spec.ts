@@ -3,6 +3,7 @@ import {
   ghoulMinionToSpawnExport,
   hardInvestigationOpenExport,
   investigationOpenExport,
+  minionAttackingExport,
   resumeImportedGame,
 } from './fixtures/saved_games';
 
@@ -21,8 +22,9 @@ test('answer a decision in its dialog', async ({ page }) => {
     await expect(decision.getByRole('status')).toBeVisible();
   });
 
-  await test.step('Report the test as passed: the Hallway has no clue to count, so it answers at once', async () => {
-    await decision.getByRole('button', { name: 'Passed' }).click();
+  await test.step('Done answers the outcome the draw picked', async () => {
+    await expect(decision.getByRole('radio', { checked: true })).toHaveCount(1);
+    await decision.getByRole('button', { name: 'Done' }).click();
     await expect(decision).toBeHidden();
   });
 });
@@ -110,6 +112,31 @@ test('lower a decision to correct the board first', async ({ page }) => {
     await decision.getByRole('button', { name: 'Raise the dialog' }).click();
     await expect(decision.getByRole('button', { name: 'Lower to reach the board' })).toBeVisible();
     await expect(decision.getByRole('button', { name: 'Intellect 4' })).toBeVisible();
+  });
+});
+
+// Journey: the Ghoul Minion is about to attack in the enemy phase, a player window of the rules, and
+// a reaction defeats it – the players lower the question, defeat it on the board, and nothing is
+// left to answer.
+test('defeat an enemy on the board before its attack is dealt', async ({ page }) => {
+  const attack = page.getByRole('dialog', { name: 'Ghoul Minion attacks' });
+  const minion = page.locator('#map').getByRole('img', { name: /^Ghoul Minion/ });
+
+  await test.step('Resume a game whose Ghoul Minion attacks Roland Banks', async () => {
+    await resumeImportedGame(page, 'Attacked', minionAttackingExport('Attacked'));
+    await expect(attack).toBeVisible();
+  });
+
+  await test.step('Lower the attack and open the Ghoul Minion on the map', async () => {
+    await attack.getByRole('button', { name: 'Lower to reach the board' }).click();
+    await minion.click();
+  });
+
+  await test.step('Defeat it: it leaves the map and its attack is no longer asked', async () => {
+    const details = page.getByRole('dialog', { name: 'Ghoul Minion', exact: true });
+    await details.getByRole('button', { name: /^Defeat/ }).click();
+    await expect(minion).toBeHidden();
+    await expect(attack).toBeHidden();
   });
 });
 
