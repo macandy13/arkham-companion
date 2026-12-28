@@ -1043,8 +1043,7 @@ export function pursuitFilledExport(title: string): Buffer {
       choices: { [`${setupKey}.yigsFury`]: `${setupKey}.yigsFury5` },
     },
   );
-  for (const step of ['harbinger', 'poisoned'])
-    table.answerDecision(decisionId(`setupByHand:${setupKey}.${step}`), 'setup by hand done');
+  table.answerDecision(decisionId(`setupByHand:${setupKey}.poisoned`), 'setup by hand done');
   table.nextPhase();
   for (const code of [DEPTHS_OF_YOTH_CODES.yig, DEPTHS_OF_YOTH_CODES.pitWarden])
     table.play({
