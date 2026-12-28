@@ -14,6 +14,7 @@ import type {
   LoggedEvent,
   EventType,
   Phase,
+  PhaseStepId,
   PlayerCardCommand,
   Reliance,
   SealHolder,
@@ -50,6 +51,12 @@ export interface LogLine {
    * Remains") or the step of the round ("mythos phase"). Absent for what the players did.
    */
   readonly cause?: string;
+  /**
+   * The step of the round that did it by itself (`ChangeCause` of kind `rule`), so the step's
+   * dialog can tell a step's changes where the rules put them (the upkeep's resources after its
+   * draw, MO.3c).
+   */
+  readonly step?: PhaseStepId;
 }
 
 /**
@@ -178,6 +185,7 @@ function eventLines(
         ...(actor === undefined ? {} : { actor }),
         text,
         ...(why === undefined ? {} : { cause: why }),
+        ...(cause?.kind === 'rule' && { step: cause.step }),
       },
     ];
   });
@@ -248,12 +256,27 @@ export function automaticChanges(
 }
 
 /**
+ * Which asking of the decision `decision` is open: its id and where `entries` last requested it,
+ * so a question whose id comes back (a revelation's, as its card is drawn again) counts as a new
+ * one. `undefined` while the log holds no such request.
+ */
+export function askingOf(
+  entries: readonly LoggedEvent[],
+  decision: DecisionId,
+): string | undefined {
+  const at = entries.findLastIndex(
+    ({ event }) => event.type === 'DecisionRequested' && event.decision.id === decision,
+  );
+  return at < 0 ? undefined : `${decision}@${at}`;
+}
+
+/**
  * What the game did by itself in the step that asked the decision `decision` (an advancing card's
- * reverse side, `ReverseSidePage`), however many by-hand steps the players took since while it
- * waits: `automaticChanges` of the log up to the event that requested it, every kind of change
- * whatever the players' `reliance`, as the page tells the players what is left for them to do, not
- * which notices they want. `undefined` when the step changed nothing by itself, or the log holds no
- * such request.
+ * reverse side, `ReverseSidePage`; the page before a drawn card's question, `StepPages` `before`), however many
+ * by-hand steps the players took since while it waits: `automaticChanges` of the log up to the
+ * event that requested it, of the kinds `reliance` shows; by default every kind, as the reverse
+ * side tells the players what is left for them to do, not which notices they want. `undefined`
+ * when the step changed nothing by itself, or the log holds no such request.
  */
 export function changesAsking(
   t: TFunction,
@@ -261,11 +284,12 @@ export function changesAsking(
   state: GameState,
   entries: readonly LoggedEvent[],
   decision: DecisionId,
+  reliance: Reliance = 'display',
 ): AutomaticChanges | undefined {
   for (let index = entries.length - 1; index >= 0; index--) {
     const event = entries[index]?.event;
     if (event?.type === 'DecisionRequested' && event.decision.id === decision) {
-      return automaticChanges(t, ctx, state, entries.slice(0, index + 1), 'display');
+      return automaticChanges(t, ctx, state, entries.slice(0, index + 1), reliance);
     }
   }
   return undefined;
