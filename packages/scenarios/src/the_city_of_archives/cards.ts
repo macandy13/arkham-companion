@@ -286,9 +286,10 @@ export const bodyOfAYithian: InvestigatorCard = {
 /**
  * "If The Custodian is in play and not controlled by an investigator, move it to the location with
  * the most clues on it", on the reverse sides of agendas 1 and 2: the lead investigator picks among
- * locations with equally many (Rules Reference, "Choices"). With no clue on any location there is
- * no such location, so it stays where it is. The Custodian is named first (`onChosen`, the only
- * copy), so the lead is asked nothing while an investigator controls it.
+ * locations with equally many (Rules Reference, "Choices"), which is every location in play when
+ * none has a clue, as Locked Door's FAQ reads "the location with the most clues". The Custodian is
+ * named first (`onChosen`, the only copy), so the lead is asked nothing while an investigator
+ * controls it.
  */
 const custodianMovesToTheClues: AbilityEffect = onChosen(
   randomCard(eachInPlay({ code: CITY_OF_ARCHIVES_CODES.theCustodian, controlled: false })),
@@ -296,7 +297,7 @@ const custodianMovesToTheClues: AbilityEffect = onChosen(
     thatCard(),
     atLocation({
       ref: 'pick',
-      among: eachInPlay({ typeCode: 'location', holding: { token: 'clue', min: 1 } }),
+      among: eachInPlay({ typeCode: 'location' }),
       best: { measure: { kind: 'tokens', token: 'clue' }, extreme: 'most' },
       chooser: 'lead',
     }),

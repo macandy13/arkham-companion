@@ -1427,7 +1427,6 @@ describe('The City of Archives Halls of Pnakotus, Roland in the Northern Corrido
 
 describe('The City of Archives’ Custodian as agendas 1 and 2 advance, put in the Laboratory of the Great Race by act 1 (seed 1)', () => {
   const custodian = instanceId(`${codes.theCustodian}#1`);
-  const laboratory = instanceId(`${codes.laboratoryOfTheGreatRace}#1`);
   const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
   const yithianOrrery = instanceId(`${codes.yithianOrrery}#1`);
   const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
@@ -1510,26 +1509,30 @@ describe('The City of Archives’ Custodian as agendas 1 and 2 advance, put in t
     expect(table.state.cards[custodian]?.zone).toEqual({ kind: 'setAside' });
   });
 
-  it('leaves it in the Laboratory of the Great Race with no clue on any location', () => {
+  it('asks Roland among all eleven locations in play once no location has a clue left', () => {
     const table = startedTable('resist');
     table.play({ type: 'Advance', deck: 'act' });
-    for (const card of Object.values(table.state.cards)) {
-      const clues = card.tokens.clue ?? 0;
-      if (card.zone.kind === 'location' && clues > 0)
-        table.play({
-          type: 'MoveTokens',
-          token: 'clue',
-          amount: clues,
-          from: { card: card.id },
-          to: 'pool',
-        });
-    }
+    // Whatever the setup and act 1 left on the revealed locations goes back to the pool.
+    const held = Object.values(table.state.cards)
+      .filter((card) => card.zone.kind === 'location' && (card.tokens.clue ?? 0) > 0)
+      .map((card) => ({ id: card.id, clues: card.tokens.clue ?? 0 }));
+    for (const { id, clues } of held)
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: clues,
+        from: { card: id },
+        to: 'pool',
+      });
 
     table.play(advanceAgenda);
+    const offered = table.state.pending[0]?.options.length;
+    table.play(answer(`pick:${table.state.agenda.current}`, greatLibrary));
 
+    expect(offered).toBe(11);
     expect(table.state.cards[custodian]?.zone).toEqual({
       kind: 'atLocation',
-      locationId: laboratory,
+      locationId: greatLibrary,
     });
   });
 });
