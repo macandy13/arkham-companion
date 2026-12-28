@@ -464,6 +464,77 @@ describe('The Depths of Yoth agendas bringing an enemy back from the pursuit are
   });
 });
 
+describe('The Depths of Yoth agendas 5 to 7 bringing an enemy back as doom is placed on them, the Pit Warden and Yig in pursuit', () => {
+  const yig = instanceId(`${codes.yig}#1`);
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+  const furyThatShakesTheEarth = instanceId(`${codes.furyThatShakesTheEarth}#1`);
+  const theRedDepths = instanceId(`${codes.theRedDepths}#1`);
+  const vengeance = instanceId(`${codes.vengeance}#1`);
+  /** The campaign game begun at agenda 5 (20 marks) or agenda 6 (21), the Pit Warden and Yig in pursuit. */
+  const beginningWith = (yigsFury: number): GameState =>
+    stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(yigsFury) })),
+      { type: 'MoveCard', cardId: yig, to: pursuit },
+      { type: 'MoveCard', cardId: pitWarden, to: pursuit },
+    );
+
+  it('leaves Yig in pursuit with the second doom on agenda 5', () => {
+    const state = stateAfter(
+      ctx,
+      beginningWith(20),
+      placeTokens(furyThatShakesTheEarth, 'doom', 2),
+    );
+
+    expect(state.cards[yig]?.zone).toEqual(pursuit);
+  });
+
+  it('spawns Yig, evade 4, at Bright Canyon with the third doom on agenda 5', () => {
+    const state = stateAfter(
+      ctx,
+      beginningWith(20),
+      placeTokens(furyThatShakesTheEarth, 'doom', 2),
+      placeTokens(furyThatShakesTheEarth, 'doom', 1),
+    );
+
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
+  it('leaves the Pit Warden in pursuit with the fourth doom on agenda 5', () => {
+    const state = stateAfter(
+      ctx,
+      beginningWith(20),
+      placeTokens(furyThatShakesTheEarth, 'doom', 3),
+      placeTokens(furyThatShakesTheEarth, 'doom', 1),
+    );
+
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
+  it('spawns Yig with the first doom on agenda 6, then the Pit Warden with the next', () => {
+    const first = stateAfter(ctx, beginningWith(21), placeTokens(theRedDepths, 'doom', 1));
+    const next = stateAfter(ctx, first, placeTokens(theRedDepths, 'doom', 1));
+
+    expect(first.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(first.cards[pitWarden]?.zone).toEqual(pursuit);
+    expect(next.cards[pitWarden]?.zone).not.toEqual(pursuit);
+  });
+
+  it('spawns Yig with doom placed on agenda 7, which gained agenda 6’s ability as that advanced with nothing in pursuit', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(21) })),
+      advanceAgenda,
+      { type: 'MoveCard', cardId: yig, to: pursuit },
+      placeTokens(vengeance, 'doom', 1),
+    );
+
+    expect(currentName(state, 'agenda')).toBe('VENGEANCE');
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+  });
+});
+
 describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright Canyon', () => {
   /** Roland's and Daisy's campaign game on `difficulty`, the current depth level at 3. */
   function atDepthThree(difficulty: Difficulty): GameState {

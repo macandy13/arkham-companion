@@ -32,7 +32,10 @@ import {
   type Ability,
   type AbilityEffect,
   type RelativeCard,
-  ifNoCandidate,
+  afterTokensPlaced,
+  thereAre,
+  limited,
+  whenTokensOnSelf,
   eachInZone,
   encounterSetCode,
   endScenario,
@@ -175,6 +178,9 @@ const levelStart = { mapId: YOTH, cell: LEVEL_START };
  */
 const whereThisLevelBegan = anyLocation({ onCell: levelStart });
 
+/** The location on the level's starting place, none once the players moved it away by hand. */
+const startingLocation = eachInPlay({ typeCode: 'location', onCell: levelStart });
+
 /**
  * "Find the enemy that is in pursuit with the highest evade value, and spawn it at the location
  * where the investigators began at this depth level" (`at`): the lead investigator picks between
@@ -196,21 +202,46 @@ const harbingerJoinsThePursuit = move(
 const yigRises = (at: RelativeCard): AbilityEffect => spawnEnemyAt(setAsideCopy(codes.yig), at);
 
 /**
- * An agenda's reverse side whose `effects` spawn at the location where the investigators began
- * at this depth level. Should the players have moved that location off its place by hand, the
- * game no longer knows it, and the lead investigator picks the location instead of nothing
+ * An agenda's `ability` whose effects spawn at the location where the investigators began at
+ * this depth level (`at`). Should the players have moved that location off its place by hand,
+ * the game no longer knows it, and the lead investigator picks the location instead of nothing
  * spawning, once for each spawn (agenda 5's two: the same location is theirs to pick twice). A
  * map the players rearranged further, with another location on the starting place, is theirs
  * to correct by hand: the game goes by the place.
  */
-const whenAdvancedSpawning = (effects: (at: RelativeCard) => AbilityEffect[]): Ability[] => [
-  ifThereAre(
-    eachInPlay({ typeCode: 'location', onCell: levelStart }),
-    { min: 1 },
-    whenAdvanced(...effects(whereThisLevelBegan)),
-  ),
-  ifNoCandidate(whereThisLevelBegan, whenAdvanced(...effects(anyLocation()))),
+const spawningWhereThisLevelBegan = (ability: (at: RelativeCard) => Ability): Ability[] => [
+  alsoIf(thereAre(startingLocation, { min: 1 }), ability(whereThisLevelBegan)),
+  alsoIf(thereAre(startingLocation, { max: 0 }), ability(anyLocation())),
 ];
+
+/** `ability` with `condition` on top of its own, where `ifThereAre` would replace it. */
+function alsoIf(condition: AbilityCondition, ability: Ability): Ability {
+  const conditions = ability.condition === undefined ? [condition] : [condition, ability.condition];
+  return { ...ability, condition: { kind: 'allOf', conditions } };
+}
+
+/** An agenda's reverse side whose `effects` spawn where the level began (`spawningWhereThisLevelBegan`). */
+const whenAdvancedSpawning = (effects: (at: RelativeCard) => AbilityEffect[]): Ability[] =>
+  spawningWhereThisLevelBegan((at) => whenAdvanced(...effects(at)));
+
+/**
+ * Agenda 6's "Forced - After any amount of doom is placed on this agenda: Find the enemy that is
+ * in pursuit with the highest evade value, and spawn it at the location where the investigators
+ * began at this depth level", which its reverse side hands on: "Until the end of the scenario,
+ * the current agenda gains" the same. The current agenda is then agenda 7 for the rest of the
+ * game, so agenda 7 prints it here too; doom put on by hand opens nothing (`tokensPlaced`).
+ */
+const afterDoomSpawning = spawningWhereThisLevelBegan((at) =>
+  afterTokensPlaced('doom', spawnFromPursuit(at)),
+);
+
+/**
+ * Agenda 5's "Forced - After the third doom is placed on this agenda: Find the enemy …": once, by
+ * the placement that brings the agenda to 3 doom or past it (2 doom placed at once on 2).
+ */
+const afterThirdDoomSpawning = spawningWhereThisLevelBegan((at) =>
+  limited(whenTokensOnSelf('doom', fixed(3), spawnFromPursuit(at)), { per: 'game', group: true }),
+);
 
 /**
  * Act 1's objective, "At the end of the round, if investigators at Steps of Yoth possess the
@@ -371,10 +402,12 @@ const oneLevelDeeper = whenAdvanced(
  *   (read from its text, `parseSpawn`);
  * - Hall of Heresy counting as in the victory display for vengeance while an investigator is
  *   there, City of the Serpents while it has no clues (`vengeanceInDisplayWhile`);
+ * - agenda 5 bringing an enemy back with its third doom, agenda 6 with any doom placed on it,
+ *   and agenda 7 too, which gains that ability from agenda 6's reverse side
+ *   (`afterThirdDoomSpawning`, `afterDoomSpawning`);
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
- * agenda 6's lasting forced ability (and agenda 5's, 6's and 7's forced abilities), the
- * Eater's spawn at a random set-aside location (spawn text the
+ * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
  * engine can't read: the players set it aside and place it, or pick a location in play), Yig's
  * abilities, the other locations' forced abilities, costs and supply checks, the Relic's action,
  * and the other treacheries.
@@ -413,21 +446,27 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     name: 'Fury That Shakes the Earth',
     stage: 5,
     doom: 5,
-    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at), yigRises(at)]),
+    abilities: [
+      ...afterThirdDoomSpawning,
+      ...whenAdvancedSpawning((at) => [spawnFromPursuit(at), yigRises(at)]),
+    ],
   }),
   build.agenda({
     code: codes.theRedDepths,
     name: 'The Red Depths',
     stage: 6,
     doom: 5,
-    abilities: whenAdvancedSpawning((at) => [spawnFromPursuit(at)]),
+    abilities: [...afterDoomSpawning, ...whenAdvancedSpawning((at) => [spawnFromPursuit(at)])],
   }),
   // Its objective, "If each investigator is defeated, advance this agenda", reads (→R1).
   build.agenda({
     code: codes.vengeance,
     name: 'VENGEANCE',
     stage: 7,
-    abilities: [whenAdvanced(endScenario(DEPTHS_OF_YOTH_RESOLUTIONS.fellIntoTheDepths))],
+    abilities: [
+      ...afterDoomSpawning,
+      whenAdvanced(endScenario(DEPTHS_OF_YOTH_RESOLUTIONS.fellIntoTheDepths)),
+    ],
   }),
   build.act({
     code: codes.journeyToTheNexus,
