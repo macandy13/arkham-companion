@@ -1135,3 +1135,114 @@ describe('Shattered Aeons Temporal Devourer, moved by the game to a location bes
     },
   );
 });
+
+describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis', () => {
+  const plateau = instanceId(`${codes.plateauOfLeng}#1`);
+  const atlantis = instanceId(`${codes.atlantis}#1`);
+  const devourer = instanceId(`${codes.temporalDevourer}#1`);
+  const log = logWith({});
+
+  /**
+   * Roland's turn at `rolandAt`, the Plateau of Leng and Atlantis in play beside the Nexus, Daisy
+   * in Atlantis with an exhausted Temporal Devourer, and `doomOnAtlantis` doom on Atlantis.
+   */
+  function rolandsTurnAt(rolandAt: InstanceId, doomOnAtlantis: number): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    for (const locationId of [plateau, atlantis])
+      table.play({ type: 'PutLocationIntoPlay', locationId, mapId: NKAI });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: atlantis,
+      ignoreConnections: true,
+    });
+    if (rolandAt !== nexus)
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: roland,
+        to: rolandAt,
+        ignoreConnections: true,
+      });
+    table.play({
+      type: 'MoveCard',
+      cardId: devourer,
+      to: { kind: 'atLocation', locationId: atlantis },
+    });
+    table.play({ type: 'ExhaustCard', cardId: devourer });
+    if (doomOnAtlantis > 0) table.play(placeDoomOn(atlantis, doomOnAtlantis));
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('deals Roland 1 horror for the elder thing he reveals investigating the Plateau of Leng', () => {
+    const table = rolandsTurnAt(plateau, 0);
+
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest('fail', { revealed: ['elderThing'] });
+    table.takeWounds(roland, { horror: 1 });
+
+    expect(table.board.perInvestigator('horror')).toMatchObject({ roland: 1, daisy: 0 });
+  });
+
+  it('places 1 doom on Atlantis, which stays in play with 1 doom, for the auto-fail Roland reveals at the Nexus', () => {
+    const table = rolandsTurnAt(nexus, 0);
+
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest('fail', { revealed: ['autoFail'] });
+
+    expect(table.state.cards[atlantis]).toMatchObject({
+      zone: { kind: 'location' },
+      tokens: { doom: 1 },
+    });
+    expect(table.board.investigator(daisy).status).toBe('active');
+  });
+
+  it('leaves Atlantis in play with 2 doom for the auto-fail Roland reveals at the Nexus with 1 doom on it', () => {
+    const table = rolandsTurnAt(nexus, 1);
+
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest('fail', { revealed: ['autoFail'] });
+
+    expect(table.state.cards[atlantis]).toMatchObject({
+      zone: { kind: 'location' },
+      tokens: { doom: 2 },
+    });
+  });
+
+  it('removes Atlantis from the game with its third doom and defeats Daisy and the Temporal Devourer there, not Roland at the Nexus', () => {
+    const table = rolandsTurnAt(nexus, 2);
+
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest('fail', { revealed: ['autoFail'] });
+
+    expect(table.state.cards[atlantis]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(table.state.cards[devourer]?.zone).toEqual({ kind: 'encounterDiscard' });
+    expect({
+      roland: table.board.investigator(roland).status,
+      daisy: table.board.investigator(daisy).status,
+    }).toEqual({ roland: 'active', daisy: 'defeated' });
+  });
+
+  it('defeats Roland, who revealed the auto-fail investigating Atlantis itself, and puts Ichtaca engaged with him into the victory display', () => {
+    const ichtaca = instanceId(`${codes.ichtaca}#1`);
+    const table = rolandsTurnAt(atlantis, 2);
+    // Ichtaca is set aside in this scenario's setup, so the test puts her in Roland's threat area,
+    // exhausted so that his investigation provokes no attack.
+    table.play({
+      type: 'MoveCard',
+      cardId: ichtaca,
+      to: { kind: 'engaged', investigatorId: roland },
+    });
+    table.play({ type: 'ExhaustCard', cardId: ichtaca });
+
+    table.investigate(roland, { result: 'open' });
+    table.resolveTest('fail', { revealed: ['autoFail'] });
+
+    expect(table.state.cards[atlantis]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(table.state.cards[ichtaca]?.zone).toEqual({ kind: 'victoryDisplay' });
+    expect(table.board.investigator(roland).status).toBe('defeated');
+  });
+});

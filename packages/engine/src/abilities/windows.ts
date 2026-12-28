@@ -346,7 +346,10 @@ export function windowsOpenedBy(
     }
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId, revealed, margin } = event;
-      const succeeded = outcome === 'pass' ? succeededWindows(ctx, state, event) : [];
+      const succeeded = [
+        ...(outcome === 'pass' ? succeededWindows(ctx, state, event) : []),
+        ...tokenRevealedWindows(ctx, state, event),
+      ];
       if (subject === undefined) return succeeded;
       const self = [subject, ...cardsInZone(state, { kind: 'attachedTo', hostId: subject })];
       const tested = testWindows('tested', outcome, action).flatMap((window) =>
@@ -552,6 +555,33 @@ function succeededWindows(
       },
       'here',
     ),
+  );
+}
+
+/**
+ * The `tokenRevealed` windows of a resolved test whose tokens the app drew: for the cards at its
+ * location (`testLocation`), then for every card in play ("at any location").
+ */
+function tokenRevealedWindows(
+  ctx: EngineContext,
+  state: GameState,
+  event: SkillTestResolved,
+): OpenedWindow[] {
+  const { subject, investigatorId, revealed } = event;
+  if (investigatorId === undefined || revealed === undefined || revealed.length === 0) return [];
+  const locationId = testLocation(state, subject, investigatorId);
+  return openFor(
+    ctx,
+    state,
+    {
+      window: { on: 'tokenRevealed' },
+      investigatorId,
+      revealed,
+      ...(locationId && { locationId }),
+      ...(subject && { subjectId: subject }),
+    },
+    'here',
+    'inPlay',
   );
 }
 

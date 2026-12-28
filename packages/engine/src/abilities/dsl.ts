@@ -239,6 +239,25 @@ export function afterRevealing(
   }));
 }
 
+/**
+ * A forced ability "if you reveal one of `tokens` during a skill test at [this location]" (Plateau
+ * of Leng), whatever the test is of and however it ends, or with `anywhere` "after one of `tokens`
+ * is revealed during a skill test at any location" (Atlantis): the `tokenRevealed` window with a
+ * `revealedToken` condition, written `afterRevealingAt('here', ['elderThing'], takeHorror(1))`.
+ * It hears only tokens the app drew.
+ */
+export function afterRevealingAt(
+  where: 'here' | 'anywhere',
+  tokens: readonly ChaosToken[],
+  ...effects: AbilityEffect[]
+): Ability {
+  return {
+    window: { on: 'tokenRevealed', ...(where === 'anywhere' ? { of: 'inPlay' as const } : {}) },
+    condition: { kind: 'revealedToken', tokens },
+    effects,
+  };
+}
+
 /** A forced ability "after [this enemy] engages you", written `afterEngaging(takeHorror(1))`. */
 export function afterEngaging(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'engaged' }, effects };

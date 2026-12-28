@@ -209,6 +209,7 @@ export {
   afterEngaging,
   afterEntering,
   afterRevealing,
+  afterRevealingAt,
   afterTest,
   afterTokensPlaced,
   atEndOfPhase,
