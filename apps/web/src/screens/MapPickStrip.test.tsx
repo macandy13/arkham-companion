@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { initI18n } from '../i18n';
 import { MapPickStrip } from './MapPickStrip';
@@ -26,10 +26,11 @@ describe('MapPickStrip', () => {
       name: 'Tap the location where Ghoul Minion spawns',
     });
 
-    expect([dialog.dataset.lowered, dialog.textContent]).toEqual([
-      'true',
-      'Choose a spawn locationTap the location where Ghoul Minion spawns',
-    ]);
+    expect([
+      dialog.dataset.lowered,
+      within(dialog).getByRole('heading').textContent,
+      within(dialog).getByText('Choose a spawn location').tagName,
+    ]).toEqual(['true', 'Tap the location where Ghoul Minion spawns', 'P']);
   });
 
   it('calls the pick off when the strip is raised', () => {

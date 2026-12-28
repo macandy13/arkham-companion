@@ -194,7 +194,7 @@
   margin-block-end: var(--card-dialog-lowered-height);
 }
 
-/* A question's dialog lowered for a pick its page started hides behind the pick's strip, so one strip names the job (MO.4a). */
+/* While a pick is open any other lowered dialog (the question whose page started it) hides behind its strip, so one strip names the job (MO.4a). */
 #board:has(dialog[data-dialog='pick'][open]) dialog[data-lowered]:not([data-dialog='pick']) {
   display: none;
 }
