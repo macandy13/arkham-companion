@@ -1114,14 +1114,19 @@ describe("Threads of Fate: Ichtaca joining on the backs of Ichtaca's act 3s", ()
     },
   );
 
-  it('asks Roland, the lead, who gets Ichtaca before Resolution 1, when her deck is the last one completed', () => {
-    const lastDeckLeft = advanceActs(advanceActs(advanceActs(started(), 3), 3, 2), 2, 3);
+  it('asks Roland, the lead, standing with Daisy in Rivertown, who gets Ichtaca before Resolution 1, when her deck is the last one completed', () => {
+    const destinationsGame = startedWithActs([codes.strangeRelicsDestinations], {
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+    });
+    const lastDeckLeft = advanceActs(advanceActs(advanceActs(destinationsGame, 3), 3, 2), 2, 3);
 
     const asked = stateAfter(ctx, lastDeckLeft, { type: 'Advance', deck: 'act', number: 3 });
     const ended = withDecisionsAnswered(asked);
 
     expect(asked.meta.ended).toBeUndefined();
-    expect(asked.pending).toMatchObject([{ decider: { kind: 'lead' } }]);
+    expect(asked.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ id: roland }, { id: daisy }] },
+    ]);
     expect(ended.cards[ichtaca]?.zone).toEqual({ kind: 'playArea', investigatorId: roland });
     expect(ended.meta).toMatchObject({ ended: true, resolution: 'R1' });
   });
