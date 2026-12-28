@@ -2264,4 +2264,19 @@ describe("Threads of Fate: Strange Occurrences' surge at Ichtaca's destinations"
 
     expect(rolandsDraws(secondDrawn)).toEqual([huntingShadow, secondHuntingShadow]);
   });
+
+  it('gives Words of Power surge as Roland draws it in Rivertown, though its revelation already put it into his threat area, so he draws Hunting Shadow next', () => {
+    const wordsOfPower = instanceId(`${FORGOTTEN_AGE_CODES.wordsOfPower}#1`);
+    const wordsOnTop = stateAfter(ctx, occurring(), {
+      type: 'MoveCard',
+      cardId: wordsOfPower,
+      to: { kind: 'encounterDeck' },
+      index: 0,
+    });
+
+    const drawn = rolandDraws(wordsOnTop);
+
+    expect(rolandsDraws(drawn)).toEqual([wordsOfPower, huntingShadow]);
+    expect(drawn.cards[wordsOfPower]?.zone).toEqual({ kind: 'threatArea', investigatorId: roland });
+  });
 });
