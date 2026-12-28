@@ -1,0 +1,38 @@
+{
+  "head": "e7d2ae8faa9bfb9dcd356e5106b38989e059195b",
+  "behaviours": [
+    {
+      "texts": [
+        "{{phase}} · revealed"
+      ],
+      "test": "game_screen.spec.ts › the Attic revealed as Roland Banks enters it, its card beside the page with what it prints",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-6243341ed54ab725a156-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-b2e2fd14a9307ba3a3c2-0-end.png"
+      }
+    },
+    {
+      "texts": [
+        "{{phase}} · put into play"
+      ],
+      "test": "play_act.spec.ts › advance the act by hand and end the scenario with a resolution",
+      "tablet": {
+        "before": "before-spotlight-9a3bf7a00de55de3649f-fd5c19763654120b11b7-0-8.png",
+        "after": "after-spotlight-9a3bf7a00de55de3649f-fd5c19763654120b11b7-0-8.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "play_act.spec.ts › asked to advance the act as the last turn of the round ends",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_act.spec.ts_asked-to-advance-the-act-as-the-last-turn-of-the-round-ends.png",
+        "after": "after-golden-flow-picture_play_act.spec.ts_asked-to-advance-the-act-as-the-last-turn-of-the-round-ends.png"
+      },
+      "phone": {}
+    }
+  ]
+}
