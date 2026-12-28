@@ -166,10 +166,28 @@ describe('Return to Threads of Fate setup', () => {
 });
 
 describe('Return to Threads of Fate act 3s', () => {
-  /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
+  /**
+   * Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3, the
+   * lead taking the first option of what a back asks (who gets Ichtaca, with everyone in Rivertown).
+   */
   function completeDeck(game: GameState, number?: 2 | 3 | 4): GameState {
     const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-    return stateAfter(ctx, game, advance, advance, advance);
+    const answered = (state: GameState): GameState => {
+      const asked = state.pending[0];
+      const option = asked?.options[0];
+      if (asked === undefined || option === undefined) return state;
+      return answered(
+        stateAfter(ctx, state, {
+          type: 'ResolveDecision',
+          decisionId: asked.id,
+          optionId: option.id,
+        }),
+      );
+    };
+    return [advance, advance, advance].reduce(
+      (state, command) => answered(stateAfter(ctx, state, command)),
+      game,
+    );
   }
 
   it('lets the game go on when the first three act decks are completed and the "g/h" deck is still in play', () => {

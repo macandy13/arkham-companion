@@ -1349,6 +1349,23 @@ export function anyInvestigator(): Extract<RelativeInvestigator, { ref: 'pick' }
 }
 
 /**
+ * "The investigator nearest to the Town Hall": the investigators with the fewest connections to
+ * the location of the card `card` names (`distanceTo`); the lead investigator picks between
+ * equally near ones (Rules Reference, "Choices"), and among all of them when that card is out of
+ * play (Threads of Fate's act 3 backs handing over Ichtaca).
+ */
+export function investigatorNearestTo(
+  card: RelativeCard,
+): Extract<RelativeInvestigator, { ref: 'pick' }> {
+  return {
+    ref: 'pick',
+    among: eachInvestigator(),
+    best: { measure: { kind: 'distanceTo', card }, extreme: 'fewest' },
+    chooser: 'lead',
+  };
+}
+
+/**
  * "An investigator [at a location]" (`anInvestigator`), picked by the investigator the window
  * names when several stand there: `heal('horror', 1, anInvestigator({ at: thisLocation() }))`.
  */

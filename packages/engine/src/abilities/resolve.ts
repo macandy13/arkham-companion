@@ -980,6 +980,16 @@ function measureOf(
       const to = card === undefined ? undefined : locationOfCard(state, card);
       return to === undefined ? Infinity : distance(ctx, state, from, to);
     }
+    case 'distanceTo': {
+      const target = resolveRefs(measure.card, refs);
+      const targetCard = typeof target === 'string' ? state.cards[target as InstanceId] : undefined;
+      const to = targetCard === undefined ? undefined : locationOfCard(state, targetCard);
+      const from =
+        card === undefined
+          ? findInvestigator(state, id as InvestigatorId)?.locationId
+          : locationOfCard(state, card);
+      return from === undefined || to === undefined ? Infinity : distance(ctx, state, from, to);
+    }
     case 'column': {
       const zone = card?.zone;
       const at =
