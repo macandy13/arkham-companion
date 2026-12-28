@@ -112,10 +112,10 @@ describe('Disappearance at the Twilight Estate card data', () => {
 describe('Disappearance at the Twilight Estate haunted abilities', () => {
   const alice = investigatorId('alice');
   const room = instanceId('room');
-  /** Alice, with 3 actions and 2 clues, in the room `code` on her turn. */
+  /** Alice, with 3 actions and 2 clues, in the room `code`, which holds no clues, on her turn. */
   const aliceIn = (code: string) =>
     newGame()
-      .withLocation(room, cardOf(code), { revealed: true })
+      .withLocation(room, cardOf(code), { revealed: true, clues: 0 })
       .withInvestigator(alice, { locationId: room, tokens: { clue: 2 } })
       .withTurnOf(alice);
 
@@ -150,11 +150,9 @@ describe('Disappearance at the Twilight Estate haunted abilities', () => {
     );
     table.endTurn(alice);
     table.nextPhase();
-    const cluesOnTheBedroom = table.state.cards[room]?.tokens.clue ?? 0;
-
     table.resolveEnemyAttacks();
 
     expect(table.board.investigator(alice).clues).toBe(1);
-    expect(table.state.cards[room]?.tokens.clue).toBe(cluesOnTheBedroom + 1);
+    expect(table.board.location(room).clues).toBe(1);
   });
 });
