@@ -329,6 +329,22 @@ describe('Heart of the Elders, Part 2 locations found by exploring', () => {
       expect(drawnFromEncounterDeck(inVastPassages, found)).toBe(drawn);
     },
   );
+
+  it('draws nothing with 10 tally marks under Yig’s Fury as Roland explores Vast Passages while Hall of Idolatry, put into play and revealed by hand, is already on the map', () => {
+    const hallOnTheMap = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: { kind: 'count', value: 10 } })),
+      placeLocation(hallOfIdolatry, KNYAN, { column: 1, row: 4 }),
+      { type: 'RevealLocation', locationId: hallOfIdolatry },
+      { type: 'MoveCard', cardId: vastPassages, to: exploration, index: 0 },
+      explore(roland, explorationDeck),
+    );
+
+    const found = stateAfter(ctx, hallOnTheMap, putIntoPlay(vastPassages));
+
+    expect(drawnFromEncounterDeck(hallOnTheMap, found)).toBe(0);
+    expect(found.investigators[0]?.locationId).toBe(vastPassages);
+  });
 });
 
 describe('Heart of the Elders, Part 2 resolutions', () => {
