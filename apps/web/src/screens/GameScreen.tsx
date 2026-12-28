@@ -189,7 +189,9 @@ export function GameScreen({
   const unread = decision !== undefined && asking !== undefined && readBefore !== asking;
   const locationsBefore =
     unread && !isUpkeepDraw(decision) && decision.kind !== 'reverseSide'
-      ? (noticeOf(open, 'newLocations')?.locations ?? [])
+      ? (noticeOf(open, 'newLocations')?.locations ?? []).filter(({ id }) =>
+          board.locations.some((location) => location.id === id),
+        )
       : [];
   const before =
     unread && (board.resolving !== undefined || locationsBefore.length > 0)
