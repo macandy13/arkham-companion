@@ -616,6 +616,7 @@ export const appTexts = {
       '{{names}} erhält in dieser Runde keine Ressource. Hake sie ab oder drücke noch einmal Fertig, um ohne sie weiterzumachen.',
     noResource_other:
       '{{names}} erhalten in dieser Runde keine Ressource. Hake sie ab oder drücke noch einmal Fertig, um ohne sie weiterzumachen.',
+    enemiesMove: 'Gegner bewegen sich',
     position: 'Seite {{page}} von {{of}}',
     drawnFor: '{{phase}} · gezogen für {{name}}',
     continue: 'Weiter',
