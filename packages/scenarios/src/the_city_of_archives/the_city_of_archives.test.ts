@@ -25,6 +25,7 @@ import {
   codesIn,
   daisyMember,
   makeCampaignLog,
+  rejectionFrom,
   resolutionSummary,
   rolandMember,
   stateAfter,
@@ -668,7 +669,14 @@ describe('The City of Archives tasks, taken by Roland on his turn after act 1 pu
     table.useCardAction(roland, yithianOrrery);
     table.adjustActions(roland, 1);
 
-    expect(() => table.useCardAction(roland, yithianOrrery)).toThrow('would change nothing');
+    const again = rejectionFrom(table.ctx, table.state, {
+      type: 'UseCardAction',
+      investigatorId: roland,
+      cardId: yithianOrrery,
+      action: 0,
+    });
+
+    expect(again).toMatchObject({ code: 'changesNothing' });
     expect(remembered(table)).toEqual([onTheTable(tasks.realizedWhatYearItIs)]);
   });
 });
