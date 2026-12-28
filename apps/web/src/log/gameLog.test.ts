@@ -22,6 +22,7 @@ import {
   instanceId,
   investigatorId,
   type KeyPlace,
+  type LoggedEvent,
   mapId,
   namedEncounterDeck,
   newGame,
@@ -49,7 +50,14 @@ import {
 } from '@arkham/engine';
 import type { TFunction } from 'i18next';
 import { initI18n } from '../i18n';
-import { automaticChanges, changesAsking, gameLog, logSections, type LogStep } from './gameLog';
+import {
+  askingOf,
+  automaticChanges,
+  changesAsking,
+  gameLog,
+  logSections,
+  type LogStep,
+} from './gameLog';
 
 const study = instanceId('study');
 const hallway = instanceId('hallway');
@@ -910,5 +918,43 @@ describe('changesAsking', () => {
     const table = PlayTable.start(lockedDoorsAhead);
 
     expect(changesAskingPage(table)).toBeUndefined();
+  });
+});
+
+describe('askingOf', () => {
+  /** The log entry that asks the question `id`, as a step's events would carry it. */
+  const asked = (id: string): LoggedEvent => ({
+    commandId: 'command-1',
+    event: {
+      type: 'DecisionRequested',
+      decision: {
+        id: decisionId(id),
+        kind: 'confirm',
+        prompt: 'Resolve the revelation?',
+        decider: { kind: 'group' },
+        options: [],
+      },
+    },
+  });
+  const answeredInBetween: LoggedEvent = {
+    commandId: 'command-2',
+    event: {
+      type: 'DecisionResolved',
+      decisionId: decisionId('revelation:grasping_hands'),
+      optionId: 'resolve',
+    },
+  };
+
+  it('tells a question asked again under the same id from its first asking', () => {
+    const first = [asked('revelation:grasping_hands')];
+    const again = [...first, answeredInBetween, asked('revelation:grasping_hands')];
+
+    expect(askingOf(first, decisionId('revelation:grasping_hands'))).not.toBe(
+      askingOf(again, decisionId('revelation:grasping_hands')),
+    );
+  });
+
+  it('knows no asking of a question the log never requested', () => {
+    expect(askingOf([], decisionId('revelation:grasping_hands'))).toBeUndefined();
   });
 });

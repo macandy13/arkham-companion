@@ -231,7 +231,8 @@ type Standing = 'always' | 'withoutDefeat';
  * Rejects a command from outside that its spec does not accept now: after
  * the scenario has ended (`allowedAfterEnd`) or while a decision is pending. Then it takes an
  * `allowedWhilePending` command, a by-hand step not taken as an action while a `byHand` or
- * `reverseSide` decision waits for those (`isByHandStep`), a payment (`paysWhilePending`) and a
+ * `reverseSide` decision, or one that takes them (`Decision.byHandWhileOpen`), waits for those
+ * (`isByHandStep`), a payment (`paysWhilePending`) and a
  * step on the board that costs no action while the question stands at a player window
  * (`isWindowStep`); the last two only without a defeat. Only
  * checked for commands from outside; the rest of a chain still resolves.
@@ -254,14 +255,19 @@ function assertAccepted<C extends Command>(
 
 /**
  * Whether `command` is a step by hand that the `pending` decision waits for: one its spec marks
- * `byHand`, not taken as an action, while a `byHand` or `reverseSide` decision is open.
+ * `byHand`, not taken as an action, while a `byHand` or `reverseSide` decision, or one that takes
+ * them (`Decision.byHandWhileOpen`, the upkeep draw's question), is open.
  */
 function isByHandStep<C extends Command>(
   pending: Decision,
   command: C,
   spec: CommandSpec<C>,
 ): boolean {
-  return waitsForStepsByHand(pending.kind) && spec.byHand === true && !takenAsAction(command);
+  return (
+    (waitsForStepsByHand(pending.kind) || pending.byHandWhileOpen === true) &&
+    spec.byHand === true &&
+    !takenAsAction(command)
+  );
 }
 
 /**
