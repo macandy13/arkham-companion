@@ -302,6 +302,7 @@ export {
   placeBreachesOn,
   placeBreachesAtRandom,
   removeBreachesFromCurrentAct,
+  moveBreachesFromSelfToCurrentAct,
   resolveIncursion,
   resolveRevelationOf,
   disengageFromEachEnemy,

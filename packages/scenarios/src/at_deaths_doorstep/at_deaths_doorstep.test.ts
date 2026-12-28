@@ -344,7 +344,7 @@ describe("At Death's Doorstep Silver Twilight doom, in round 1", () => {
       balconyDoom: 0,
     },
   ])(
-    'places $balconyDoom doom on the Lodge Neophyte on the Balcony, the nearest to the Master Bedroom, and none on the one in the Office as the round ends with tank in $tankAt',
+    'leaves the Lodge Neophyte on the Balcony, the nearest to the Master Bedroom, with 1 + $balconyDoom doom (1 from entering play) and the one in the Office with 1 as the round ends with tank in $tankAt',
     ({ reachIt, balconyDoom }) => {
       const table = roundOne();
       reachIt.forEach((command) => table.play(command));
@@ -355,7 +355,7 @@ describe("At Death's Doorstep Silver Twilight doom, in round 1", () => {
       expect({
         balcony: table.state.cards[neophyteOnTheBalcony]?.tokens.doom ?? 0,
         office: table.state.cards[neophyteInTheOffice]?.tokens.doom ?? 0,
-      }).toEqual({ balcony: balconyDoom, office: 0 });
+      }).toEqual({ balcony: 1 + balconyDoom, office: 1 });
     },
   );
 
@@ -405,6 +405,48 @@ describe("At Death's Doorstep Silver Twilight doom, in round 1", () => {
       expect(table.state.cards[keeperOfSecrets]?.tokens.doom ?? 0).toBe(doom);
     },
   );
+});
+
+describe("At Death's Doorstep Lodge Neophyte, spawned on the Balcony", () => {
+  const tank = investigatorId('tank');
+  const balcony = instanceId(`${DEATHS_DOORSTEP_CODES.balcony}#1`);
+  const neophyte = instanceId(`${DEATHS_DOORSTEP_CODES.lodgeNeophyte}#1`);
+
+  /** Round 1's investigation phase, the Neophyte spawned on the Balcony and tank moved there by hand, tank's turn begun. */
+  function tankMeetsTheNeophyte(): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    table.play({ type: 'SpawnEnemy', enemyId: neophyte, at: balcony });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: balcony,
+      ignoreConnections: true,
+    });
+    table.startTurn(tank);
+    return table;
+  }
+
+  it('places 1 doom on itself as it enters play', () => {
+    expect(tankMeetsTheNeophyte().state.cards[neophyte]?.tokens.doom).toBe(1);
+  });
+
+  it.each<{ result: 'pass' | 'fail'; doom: number }>([
+    { result: 'pass', doom: 0 },
+    { result: 'fail', doom: 1 },
+  ])('keeps $doom doom after a $result of tank’s Parley (willpower 2)', ({ result, doom }) => {
+    const table = tankMeetsTheNeophyte();
+    table.useCardAction(tank, neophyte);
+    table.resolveTest(result);
+
+    expect(table.state.cards[neophyte]?.tokens.doom ?? 0).toBe(doom);
+  });
 });
 
 describe("At Death's Doorstep resolutions", () => {
