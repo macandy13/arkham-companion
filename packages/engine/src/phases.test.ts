@@ -8,7 +8,6 @@ import {
   atLocation,
   blankAct,
   blankAsset,
-  gainResources,
   blankAgenda,
   blankEnemy,
   cardCode,
