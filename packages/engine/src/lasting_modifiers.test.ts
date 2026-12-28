@@ -19,6 +19,7 @@ import {
   whenRevealed,
   you,
   type Command,
+  type GameState,
   type Modify,
 } from './index';
 import { requireInvestigator } from './investigators';
@@ -293,6 +294,34 @@ describe('a modifier for this test', () => {
     const after = stateAfter(context, asked, answer('test:omen', 'pass'));
 
     expect(skillValues(context, after, requireInvestigator(after, alice)).willpower).toBe(2);
+  });
+
+  it('ends when a card defeats the ghoul alice fights, whose test then gets no result', () => {
+    const { context, state } = aliceWithGhoul.start();
+    const fighting = stateAfter(
+      context,
+      state,
+      { type: 'MoveInvestigator', investigatorId: alice, to: cellar, ignoreConnections: true },
+      { type: 'Fight', investigatorId: alice, enemyId: ghoul },
+    );
+    /** The table with the +2 combat alice has for this test. */
+    const boosted: GameState = {
+      ...fighting,
+      meta: {
+        ...fighting.meta,
+        lastingModifiers: [
+          { investigatorId: alice, value: 'combat', by: 2, until: 'test', sourceId: darkRitual },
+        ],
+      },
+    };
+
+    const defeated = stateAfter(context, boosted, { type: 'DefeatEnemy', enemyId: ghoul });
+
+    const combat = (at: GameState) =>
+      skillValues(context, at, requireInvestigator(at, alice)).combat;
+    expect(combat(boosted)).toBe(4);
+    expect(combat(defeated)).toBe(2);
+    expect(defeated.pending).toEqual([]);
   });
 });
 

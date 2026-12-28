@@ -177,7 +177,7 @@ import type {
   SkillValues,
   TokenKind,
 } from './state';
-import { SKILL_TEST_OUTCOMES, waitsForStepsByHand } from './state';
+import { opensPlayerWindow, SKILL_TEST_OUTCOMES, waitsForStepsByHand } from './state';
 import {
   encounterDeck,
   encounterDiscard,
@@ -676,8 +676,9 @@ export type ActAdvance =
 export interface DecisionView extends ChoiceView {
   kind: Decision['kind'];
   /**
-   * Whether the decision waits for steps by hand (`waitsForStepsByHand`), so every by-hand step on
-   * the board is taken while it is open; otherwise only an investigator's payments are
+   * Whether steps on the board are taken while the decision is open: it waits for steps by hand
+   * (`waitsForStepsByHand`) or stands at a player window of the rules (`opensPlayerWindow`: a
+   * skill test, an enemy phase attack). Otherwise only an investigator's payments are
    * (`CommandSpec.paysWhilePending`), and a clue moved to or from a location waits. Left out
    * otherwise.
    */
@@ -2333,7 +2334,9 @@ function decisionView(ctx: EngineContext, state: GameState, decision: Decision):
       : undefined;
   return {
     kind: decision.kind,
-    ...(waitsForStepsByHand(decision.kind) ? { takesStepsByHand: true as const } : {}),
+    ...(waitsForStepsByHand(decision.kind) || opensPlayerWindow(decision)
+      ? { takesStepsByHand: true as const }
+      : {}),
     ...(about === undefined ? {} : { about }),
     ...(card === undefined ? {} : { card }),
     ...listIfAny('waiting', waiting),

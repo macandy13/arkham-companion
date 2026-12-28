@@ -2,7 +2,7 @@ import { isInPlay } from './doom';
 import { withoutModifiersEndingAt, withoutModifiersOn } from './lasting_modifiers';
 import { currentUse } from './usage_limits';
 import { takenNow } from './action_costs';
-import { attackPrompt } from './forced_attacks';
+import { attackDecisionId, attackPrompt } from './forced_attacks';
 import { mapValues, withoutFirst, withoutKey } from '@arkham/util';
 import { sameEdge } from './board';
 import {
@@ -22,6 +22,7 @@ import type {
   ConnectionChanged,
   DeckShuffled,
   DecisionRequested,
+  StepsQueued,
   DrawerChanged,
   Defeat,
   EnemyDefeated,
@@ -56,6 +57,8 @@ import {
   type CardInstance,
   type GameState,
   type Investigator,
+  type PhaseStep,
+  type QueuedStep,
   type SkillName,
   type StageDeckState,
 } from './state';
@@ -318,7 +321,7 @@ export function apply(state: GameState, event: Event): GameState {
       return { ...state, meta: { ...state.meta, cluesDiscovered: discovered } };
     }
     case 'PhaseStepsChanged':
-      return { ...state, meta: { ...state.meta, steps: event.steps } };
+      return applyPhaseSteps(state, event.steps);
     case 'RoundEnded':
       return {
         ...state,
@@ -423,7 +426,10 @@ export function apply(state: GameState, event: Event): GameState {
     case 'StepsQueued':
       return {
         ...state,
-        meta: { ...state.meta, queue: [...event.steps, ...(state.meta.queue ?? [])] },
+        meta: {
+          ...state.meta,
+          queue: [...storedSteps(event), ...(state.meta.queue ?? [])],
+        },
       };
     case 'StepResumed':
     case 'ActionDropped':
@@ -565,9 +571,28 @@ function withNewCard(state: GameState, card: CardInstance): GameState {
   };
 }
 
-/** Engagement changes: the enemy moves and any open question about it is answered. */
+/** The phase's outstanding steps change: an enemy phase attack no longer listed is no longer asked. */
+function applyPhaseSteps(state: GameState, steps: PhaseStep[]): GameState {
+  const [step] = steps;
+  const listed = step?.id === 'enemiesAttack' ? (step.attacks ?? []) : [];
+  const ids = listed.map(({ enemyId, investigatorId }) =>
+    attackDecisionId('enemyPhase', enemyId, investigatorId),
+  );
+  const pending = state.pending.filter(
+    (d) => d.prompt !== attackPrompt('enemyPhase') || ids.includes(d.id),
+  );
+  return { ...state, pending, meta: { ...state.meta, steps } };
+}
+
+/**
+ * Engagement changes: the enemy moves and any open question about it is answered, but a skill test
+ * against it, which a card may interrupt in its player windows, still gets its result.
+ */
 function applyEnemyMoved(state: GameState, e: EnemyEngaged | EnemyDisengaged, to: Zone): GameState {
-  return withoutDecisionsAbout(moveCard(state, e.enemyId, to), e.enemyId);
+  const pending = state.pending.filter(
+    (d) => d.subject !== e.enemyId || d.kind === 'skillTestResult',
+  );
+  return { ...moveCard(state, e.enemyId, to), pending };
 }
 
 function applyEnemyDefeated(state: GameState, e: EnemyDefeated): GameState {
@@ -662,7 +687,18 @@ function applyConnectionChanged(state: GameState, e: ConnectionChanged): GameSta
 }
 
 function applyDecisionRequested(state: GameState, e: DecisionRequested): GameState {
-  return { ...state, pending: [...state.pending, e.decision] };
+  const at = e.before === undefined ? -1 : state.pending.findIndex((d) => d.id === e.before);
+  if (at === -1) return { ...state, pending: [...state.pending, e.decision] };
+  return {
+    ...state,
+    pending: [...state.pending.slice(0, at), e.decision, ...state.pending.slice(at)],
+  };
+}
+
+/** The steps of `e` as they are stored, each knowing the decisions it does not wait for. */
+function storedSteps(e: StepsQueued): QueuedStep[] {
+  const { over } = e;
+  return over === undefined ? e.steps : e.steps.map((step) => ({ ...step, over }));
 }
 
 function applyMapAdded(state: GameState, e: MapAdded): GameState {
@@ -750,7 +786,12 @@ function applyDrawerChanged(state: GameState, e: DrawerChanged): GameState {
 
 /** Drops pending decisions about a card that has advanced or left play, so none outlives its subject. */
 function withoutDecisionsAbout(state: GameState, cardId: InstanceId): GameState {
-  return { ...state, pending: state.pending.filter((d) => d.subject !== cardId) };
+  const pending = state.pending.filter((d) => d.subject !== cardId);
+  // A test dropped with its card gets no result, so what lasts "for this test" ends here.
+  const meta = state.pending.some((d) => d.subject === cardId && d.kind === 'skillTestResult')
+    ? withoutModifiersEndingAt(state.meta, 'test')
+    : state.meta;
+  return { ...state, pending, meta };
 }
 
 /** Replaces the event's investigator with `update(investigator)`; unknown IDs leave the state as is. */
