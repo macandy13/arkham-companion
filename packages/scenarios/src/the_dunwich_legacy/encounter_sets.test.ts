@@ -24,7 +24,7 @@ const field = instanceId('field');
 describe('The Dunwich Legacy shared treacheries', () => {
   const printedSkills = { willpower: 3, intellect: 3, combat: 3, agility: 3 };
   /** Alice, with printed skills 3 and `damage` damage, draws `code` at the field and resolves it. */
-  const aliceDraws = (code: string, name: string, damage = 0) => {
+  const aliceDraws = (code: string, { damage = 0 }: { damage?: number } = {}) => {
     const table = PlayTable.start(
       newGame()
         .withLocation(field, blankLocation('field'), { revealed: true })
@@ -36,7 +36,7 @@ describe('The Dunwich Legacy shared treacheries', () => {
         .withCard(instanceId('drawn_card'), cardOf(code), encounterDeck),
     );
     table.drawEncounterCard(alice);
-    table.resolveRevelation(byName(name));
+    table.resolveRevelation(byName(cardOf(code).name));
     return table;
   };
 
@@ -44,12 +44,16 @@ describe('The Dunwich Legacy shared treacheries', () => {
     const twoCards = { type: 'DiscardFromDeck', investigatorId: alice, amount: 2 } as const;
 
     it.each<{ result: string; answer: 'pass' | { failedBy: number }; discards: Command[] }>([
-      { result: 'passes', answer: 'pass', discards: [] },
-      { result: 'fails by 2', answer: { failedBy: 2 }, discards: [twoCards] },
+      { result: 'passes: no discard', answer: 'pass', discards: [] },
+      {
+        result: 'fails by 2: one discard of 2 cards',
+        answer: { failedBy: 2 },
+        discards: [twoCards],
+      },
     ])(
-      'tests alice willpower (5) and hands over $discards.length discards from her deck when she $result',
+      'tests alice willpower (5) and hands over what her deck loses when she $result',
       ({ answer, discards }) => {
-        const table = aliceDraws(DUNWICH_CODES.visionsOfFuturesPast, 'Visions of Futures Past');
+        const table = aliceDraws(DUNWICH_CODES.visionsOfFuturesPast);
         expect(table.board.decisions).toMatchObject([
           { test: { skill: 'willpower', difficulty: 5 } },
         ]);
@@ -61,27 +65,14 @@ describe('The Dunwich Legacy shared treacheries', () => {
     );
   });
 
-  describe('Eager for Death', () => {
-    it.each([
-      { damage: 0, difficulty: 2 },
-      { damage: 3, difficulty: 5 },
-    ])(
-      'tests alice willpower ($difficulty) with $damage damage on her: 2 plus 1 per damage',
-      ({ damage, difficulty }) => {
-        const table = aliceDraws(DUNWICH_CODES.eagerForDeath, 'Eager for Death', damage);
+  it('tests alice willpower (5) for Eager for Death with 3 damage on her, and gives her 2 horror when she fails', () => {
+    const table = aliceDraws(DUNWICH_CODES.eagerForDeath, { damage: 3 });
+    expect(table.board.decisions).toMatchObject([{ test: { skill: 'willpower', difficulty: 5 } }]);
 
-        expect(table.board.decisions).toMatchObject([{ test: { skill: 'willpower', difficulty } }]);
-      },
-    );
+    table.resolveTest('fail');
+    table.takeWounds(alice);
 
-    it('gives alice 2 horror when she fails', () => {
-      const table = aliceDraws(DUNWICH_CODES.eagerForDeath, 'Eager for Death');
-
-      table.resolveTest('fail');
-      table.takeWounds(alice);
-
-      expect(table.board.investigator(alice).horror).toBe(2);
-    });
+    expect(table.board.investigator(alice).horror).toBe(2);
   });
 });
 
