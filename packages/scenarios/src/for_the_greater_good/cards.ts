@@ -7,6 +7,8 @@ import {
   cardDbFrom,
   eachInPlay,
   eachInZone,
+  encounterDeck,
+  encounterDiscard,
   encounterSetCode,
   endScenario,
   fixed,
@@ -17,6 +19,7 @@ import {
   mapId,
   move,
   not,
+  onChosen,
   outOfGame,
   onlyCopy,
   perInvestigator,
@@ -27,6 +30,7 @@ import {
   self,
   setAside,
   setAsideCopy,
+  shuffleEncounterDeck,
   thereAre,
   spawnEnemyAt,
   thatCard,
@@ -202,18 +206,19 @@ function lodgeLocation(
  * For the Greater Good's own cards as printed, entered by hand from ArkhamDB, with the connection
  * symbols read from the card pictures. Rules are the printed values and keywords, the agendas'
  * doom and act 1's clue threshold, the Lodge Gates' resign action and "Enemies cannot spawn at the
- * Lodge Gates", each "place 1 random set-aside key" (the Lobby and Lodge Cellar that print it, the Vault, the Inner Sanctum, August Lindquist,
- * Lodge Jailor and Cell Keeper, with their 2 doom), the locations the Lounge and the Lodge
- * Catacombs bring into play, act 1's back (Nathan Wick and the Puzzle Box), act 3's back (R1 for
- * members of the Lodge, else R2), agenda 2's back replacing both decks, spawning the Summoned
- * Beast and removing the Puzzle Box, its "loses aloof" for Silver Twilight enemies in a Sanctum
- * location, and the Summoned Beast's objective (R3). By hand, from the cards' texts: the locked
- * and hidden doors (Lobby, Lodge Cellar, Vault, Lodge Catacombs, Inner Sanctum) and the Lodge
- * Gates' actions that open them, the Library's shroud with the tablet key, the Ceremony Room's
- * horror and the Holding Cells' search, the agendas' forced abilities, agenda 1's back,
+ * Lodge Gates", each "place 1 random set-aside key" (the Lobby and Lodge Cellar that print it,
+ * the Vault, the Inner Sanctum, August Lindquist, Lodge Jailor and Cell Keeper, with their 2
+ * doom), the locations the Lounge and the Lodge Catacombs bring into play, act 1's back (Nathan
+ * Wick and the Puzzle Box), act 3's back (R1 for members of the Lodge, else R2), agenda 2's back
+ * replacing both decks, spawning the Summoned Beast and removing the Puzzle Box, its "loses aloof"
+ * for Silver Twilight enemies in a Sanctum location, the Summoned Beast's objective (R3) and the
+ * Holding Cells' search for a Cultist enemy as it is revealed, which its revealer picks. By hand,
+ * from the cards' texts: the locked and hidden doors (Lobby, Lodge Cellar, Vault, Lodge
+ * Catacombs, Inner Sanctum) and the Lodge Gates' actions that open them, the Library's shroud with
+ * the tablet key, the Ceremony Room's horror, the agendas' forced abilities, agenda 1's back,
  * Infiltrating the Lodge's reaction, act 2's and act 3's objectives, the Summoned Beast's boosts,
- * the enemies' other abilities and
- * Parleys, August Lindquist's Parley, the Puzzle Box and every treachery.
+ * the enemies' other abilities and Parleys, August Lindquist's Parley, the Puzzle Box and every
+ * treachery.
  */
 export const greaterGoodOwnCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.theHierophant, name: 'THE HIEROPHANT · V', stage: 1, doom: 8 }),
@@ -416,6 +421,22 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
     symbol: 'square',
     unrevealedSymbol: 'star',
     connectsTo: ['tilde'],
+    abilities: [
+      whenRevealed(
+        onChosen(
+          {
+            ref: 'pick',
+            among: eachInZone([encounterDeck, encounterDiscard], {
+              typeCode: 'enemy',
+              trait: trait('Cultist'),
+            }),
+            chooser: 'you',
+          },
+          spawnEnemyAt(thatCard(), self()),
+        ),
+        shuffleEncounterDeck(),
+      ),
+    ],
   }),
   lodgeLocation({
     code: codes.innerSanctum,

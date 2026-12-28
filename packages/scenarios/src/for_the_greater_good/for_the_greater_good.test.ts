@@ -8,6 +8,7 @@ import {
   scenario,
   setAsideKeys,
   skillTestSuggestion,
+  instanceId,
   investigatorId,
   type CampaignLog,
   type Command,
@@ -126,13 +127,25 @@ describe('For the Greater Good setup', () => {
     {
       log: 'members of the Lodge',
       story: membersLog,
-      removed: ['Acolyte', 'Wizard of the Order', 'Knight of the Inner Circle', 'Cell Keeper'],
+      removed: [
+        'Acolyte',
+        'Wizard of the Order',
+        'Knight of the Inner Circle',
+        'Cell Keeper',
+        'Nathan Wick',
+      ],
       kept: ['Lodge Neophyte', 'Keeper of Secrets', 'Knight of the Outer Void', 'Lodge Jailor'],
     },
     {
       log: 'enemies of the Lodge',
       story: enemiesLog,
-      removed: ['Lodge Neophyte', 'Keeper of Secrets', 'Knight of the Outer Void', 'Lodge Jailor'],
+      removed: [
+        'Lodge Neophyte',
+        'Keeper of Secrets',
+        'Knight of the Outer Void',
+        'Lodge Jailor',
+        'Nathan Wick',
+      ],
       kept: ['Acolyte', 'Wizard of the Order', 'Knight of the Inner Circle', 'Cell Keeper'],
     },
   ])('builds the encounter deck for $log without $removed', ({ story, removed, kept }) => {
@@ -189,6 +202,31 @@ describe("For the Greater Good's locations being revealed", () => {
     expect(sanctums.map((id) => [state.cards[id]?.zone, state.cards[id]?.faceUp])).toEqual(
       sanctums.map(() => [lodgeMap, false]),
     );
+  });
+
+  it('spawns the Cultist enemy its revealer picks from the encounter deck (standalone: no Neophytes) at the Holding Cells, where it engages them', () => {
+    const initial = started();
+    const holdingCells = onlyCopyOf(initial, codes.holdingCells);
+    const asked = runFrom(ctx, initial, [
+      { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
+      { type: 'MoveInvestigator', investigatorId: tank, to: holdingCells, ignoreConnections: true },
+    ]).state;
+    const question = asked.pending[0];
+    const picked = onlyCopyOf(initial, codes.wizardOfTheOrder);
+    const state = runFrom(ctx, asked, [
+      { type: 'ResolveDecision', decisionId: question!.id, optionId: picked },
+    ]).state;
+
+    expect(question?.decider).toEqual({ kind: 'investigator', investigatorId: tank });
+    expect(
+      new Set(
+        question?.options.map(({ id }) => ctx.cards.get(asked.cards[instanceId(id)]!.code)?.name),
+      ),
+    ).toEqual(
+      new Set(['Acolyte', 'Wizard of the Order', 'Knight of the Inner Circle', 'Cell Keeper']),
+    );
+    expect(state.cards[picked]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
+    expect(state.investigators.find(({ id }) => id === tank)?.locationId).toBe(holdingCells);
   });
 
   it.each<{ location: string; story: CampaignLog['story'] | undefined; code: CardCode }>([

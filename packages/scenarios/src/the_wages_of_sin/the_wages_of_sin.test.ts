@@ -12,12 +12,14 @@ import {
   namedEncounterDiscard,
   scenario,
   dealDamageTo,
+  effectiveValue,
   PlayTable,
   skillTestSuggestion,
   takeOneClue,
   trait,
   zoneKey,
   type CardCode,
+  type Command,
   type Difficulty,
   type GameState,
   type InstanceId,
@@ -657,4 +659,52 @@ describe('The Wages of Sin Abandoned Chapel, tank in it and seeker at Hangman’
       seeker: table.board.investigator(seeker).skillValues,
     }).toEqual({ tank: lessOne, seeker: printed });
   });
+});
+
+describe('The Wages of Sin Chapel Crypt (05173), dealt by seed 2, with no investigator in it', () => {
+  const crypt = instanceId(`${codes.chapelCrypt}#1`);
+  const coveInitiate = instanceId('05090#1');
+
+  it.each<{ enemies: string; commands: Command[]; shroud: number }>([
+    { enemies: 'no enemy', commands: [], shroud: 3 },
+    {
+      enemies: 'a ready Coven Initiate',
+      commands: [{ type: 'SpawnEnemy', enemyId: coveInitiate, at: crypt }],
+      shroud: 6,
+    },
+    {
+      enemies: 'an exhausted Coven Initiate',
+      commands: [
+        { type: 'SpawnEnemy', enemyId: coveInitiate, at: crypt },
+        { type: 'ExhaustCard', cardId: coveInitiate },
+      ],
+      shroud: 3,
+    },
+  ])('has shroud $shroud (printed 6) with $enemies in it', ({ commands, shroud }) => {
+    const state = runFrom(ctx, started(2), commands).state;
+
+    expect(effectiveValue(ctx, state, state.cards[crypt]!, 'shroud')).toBe(shroud);
+  });
+});
+
+describe("The Wages of Sin Heretics' Graves (05172), dealt by seed 1, with no investigator in it", () => {
+  const graves = instanceId(`${codes.hereticsGravesOfWitches}#1`);
+
+  it.each<{ enemy: string; enemyId: InstanceId; discarded: number }>([
+    { enemy: 'Coven Initiate, a Witch', enemyId: instanceId('05090#1'), discarded: 2 },
+    { enemy: 'Wraith, a Geist', enemyId: instanceId('05103#1'), discarded: 0 },
+  ])(
+    'discards $discarded cards of the standard encounter deck when a $enemy is defeated there',
+    ({ enemyId, discarded }) => {
+      const spawned = runFrom(ctx, started(1), [{ type: 'SpawnEnemy', enemyId, at: graves }]).state;
+      const state = runFrom(ctx, spawned, [{ type: 'DefeatEnemy', enemyId }]).state;
+      const discardedCards = idsIn(state, { kind: 'encounterDiscard' }).filter(
+        (id) => id !== enemyId,
+      );
+
+      expect([...discardedCards].sort()).toEqual(
+        idsIn(spawned, standardDeck).slice(0, discarded).sort(),
+      );
+    },
+  );
 });
