@@ -1,4 +1,4 @@
-import { assertNever } from '@arkham/util';
+import { assertNever, sum, unique } from '@arkham/util';
 import type { AbilityCondition, RepeatedRef } from '../abilities';
 import type { CardCode, InvestigatorCode, ScenarioId, SupplyId } from '../ids';
 import type { ChaosToken } from '../state';
@@ -329,7 +329,7 @@ export function proposeSteps<S extends StepSource>(
   const listed = new Map<string, readonly string[]>();
   const addNames = (key: string, names: readonly string[]): void => {
     const before = listed.get(key) ?? reader.storyNames(key);
-    const entries = [...new Set([...before, ...names])];
+    const entries = unique([...before, ...names]);
     if (entries.length === before.length) return;
     listed.set(key, entries);
     changes.push(command({ type: 'RecordStory', key, value: { kind: 'list', entries } }));
@@ -418,7 +418,7 @@ function supplyUses<S extends StepSource>(
       };
     case 'perInvestigator': {
       const held = carriers.map((code) => ({ code, count: carried.get(code) ?? 0 }));
-      const total = held.reduce((sum, { count }) => sum + count, 0);
+      const total = sum(held.map(({ count }) => count));
       const crossed = Math.min(targets.length, total);
       const short = targets.length - crossed;
       const splits = supplySplits(held, crossed);
