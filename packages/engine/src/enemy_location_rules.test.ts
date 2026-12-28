@@ -8,6 +8,7 @@ import {
   blankEnemy,
   blankLocation,
   cardCode,
+  engagedWith,
   engagesYou,
   fixed,
   instanceId,
@@ -15,6 +16,8 @@ import {
   newGame,
   onlyCopy,
   trait,
+  type Command,
+  type Zone,
 } from './index';
 import { cardHasKeyword } from './card_keywords';
 import { dealDamageTo } from './abilities/dsl';
@@ -274,5 +277,135 @@ describe('a card whose keyword grant stops being current', () => {
 
     expect(state.cards[enemy]?.zone).toEqual(atLocation(hall));
     expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
+  });
+});
+
+describe('an enemy that shields itself behind the other ready snakes at its location and makes them alert and retaliating', () => {
+  const hall = instanceId('hall');
+  const cellar = instanceId('cellar');
+  const king = instanceId('serpent_king');
+  const guard = instanceId('guard');
+  const snake = trait('Snake');
+  /**
+   * Like Yig: "cannot be damaged while there is another ready [[Serpent]] enemy at its location.
+   * Each other [[Serpent]] enemy at Yig's location gains alert and retaliate."
+   */
+  const serpentKingCard = blankEnemy('serpent_king', {
+    traits: [snake],
+    health: fixed(6),
+    restrictions: [{ cannot: 'damaged', of: 'self', whileAnotherReadyHere: { trait: snake } }],
+    keywordGrants: [
+      { gains: 'alert', of: 'otherEnemiesAtItsLocation', traits: [snake] },
+      { gains: 'retaliate', of: 'otherEnemiesAtItsLocation', traits: [snake] },
+    ],
+  });
+  const snakeGuardCard = blankEnemy('snake_guard', { traits: [snake] });
+  const ratGuardCard = blankEnemy('rat_guard');
+  /** The serpent king in the hall with alice, and the guard as `guardCard` in `zone`, both ready. */
+  const kingWithGuard = (guardCard: typeof snakeGuardCard, zone: Zone) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(king, serpentKingCard, atLocation(hall))
+      .withCard(guard, guardCard, zone)
+      .start();
+
+  type Guard = {
+    name: string;
+    guardCard: typeof snakeGuardCard;
+    zone: Zone;
+    exhausted: boolean;
+    damage: number;
+  };
+  it.each<Guard>([
+    {
+      name: 'a ready snake guard in the hall',
+      guardCard: snakeGuardCard,
+      zone: atLocation(hall),
+      exhausted: false,
+      damage: 0,
+    },
+    {
+      name: 'a ready snake guard engaged with alice in the hall',
+      guardCard: snakeGuardCard,
+      zone: engagedWith(alice),
+      exhausted: false,
+      damage: 0,
+    },
+    {
+      name: 'an exhausted snake guard in the hall',
+      guardCard: snakeGuardCard,
+      zone: atLocation(hall),
+      exhausted: true,
+      damage: 1,
+    },
+    {
+      name: 'a ready snake guard in the cellar',
+      guardCard: snakeGuardCard,
+      zone: atLocation(cellar),
+      exhausted: false,
+      damage: 1,
+    },
+    {
+      name: 'a ready rat guard, no snake, in the hall',
+      guardCard: ratGuardCard,
+      zone: atLocation(hall),
+      exhausted: false,
+      damage: 1,
+    },
+  ])(
+    'deals the king $damage of 1 damage next to $name',
+    ({ guardCard, zone, exhausted, damage }) => {
+      const { context, state } = kingWithGuard(guardCard, zone);
+      const guardExhausted: Command[] = exhausted ? [{ type: 'ExhaustCard', cardId: guard }] : [];
+
+      const after = stateAfter(context, state, ...guardExhausted, dealDamageTo(king, 1));
+
+      expect(after.cards[king]?.tokens.damage ?? 0).toBe(damage);
+    },
+  );
+
+  type Gains = {
+    name: string;
+    guardCard: typeof snakeGuardCard;
+    zone: Zone;
+    gains: boolean;
+  };
+  it.each<Gains>([
+    {
+      name: 'the snake guard in the hall',
+      guardCard: snakeGuardCard,
+      zone: atLocation(hall),
+      gains: true,
+    },
+    {
+      name: 'the snake guard in the cellar',
+      guardCard: snakeGuardCard,
+      zone: atLocation(cellar),
+      gains: false,
+    },
+    {
+      name: 'the rat guard, no snake, in the hall',
+      guardCard: ratGuardCard,
+      zone: atLocation(hall),
+      gains: false,
+    },
+  ])('gives $name alert and retaliate: $gains', ({ guardCard, zone, gains }) => {
+    const { context, state } = kingWithGuard(guardCard, zone);
+
+    expect([
+      cardHasKeyword(context, state, state.cards[guard]!, 'alert'),
+      cardHasKeyword(context, state, state.cards[guard]!, 'retaliate'),
+    ]).toEqual([gains, gains]);
+  });
+
+  it('gives the king itself, the only snake in the hall, neither alert nor retaliate', () => {
+    const { context, state } = kingWithGuard(snakeGuardCard, atLocation(cellar));
+
+    expect([
+      cardHasKeyword(context, state, state.cards[king]!, 'alert'),
+      cardHasKeyword(context, state, state.cards[king]!, 'retaliate'),
+    ]).toEqual([false, false]);
   });
 });

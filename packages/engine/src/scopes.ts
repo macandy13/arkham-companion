@@ -17,6 +17,8 @@ import type { CardInstance, GameState } from './state';
  *   investigator's location).
  * - `enemiesAtHost`: for a card attached to a location, each enemy at that location, engaged
  *   ones included ("Each non-Elite enemy at attached location gains aloof", Hiding Spot).
+ * - `otherEnemiesAtItsLocation`: for an enemy, each other enemy at its location, engaged ones
+ *   included ("Each other [[Serpent]] enemy at Yig's location gains alert and retaliate").
  * - `eachEnemy`: every enemy on the table, wherever it is ("Each enemy gets +1 fight and +1 evade",
  *   The Ritual Begins).
  * - `eachLocation`: every location in play, which a modifier narrows with `matching` ("while Relic
@@ -28,6 +30,7 @@ export type CardScope =
   | 'host'
   | 'enemiesHere'
   | 'enemiesAtHost'
+  | 'otherEnemiesAtItsLocation'
   | 'eachEnemy'
   | 'eachLocation'
   | 'currentAgenda';
@@ -91,6 +94,14 @@ export function namesCard(
         source.zone.kind === 'attachedTo' &&
         enemiesAt(ctx, state, source.zone.hostId).some((enemy) => enemy.id === card.id)
       );
+    case 'otherEnemiesAtItsLocation': {
+      const here = locationOfCard(state, source);
+      return (
+        here !== undefined &&
+        source.id !== card.id &&
+        enemiesAt(ctx, state, here).some((enemy) => enemy.id === card.id)
+      );
+    }
     case 'eachEnemy':
       return isEnemyCardOnTable(ctx, card);
     case 'eachLocation':

@@ -6,6 +6,7 @@ import {
   byName,
   cardDbWith,
   cardStats,
+  dealDamageTo,
   counterValue,
   currentCard,
   gainClues,
@@ -1091,6 +1092,60 @@ describe('The Depths of Yoth Bright Canyon, entered by Roland from Abandoned Sit
 
     expect(table.board.perInvestigator('damage')).toEqual({ roland: 0, daisy: 0 });
     expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('The Depths of Yoth Yig at Bright Canyon with a Pit Warden, both Serpents', () => {
+  const yig = instanceId(`${codes.yig}#1`);
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+  /** Yig's Fury 3 keeps the Pit Wardens in the game. */
+  const log = logWith({ [story.yigsFury]: count(3) });
+  /** The campaign game with Yig at Bright Canyon and the Pit Warden at `wardenAt`. */
+  const yigWithWardenAt = (wardenAt: Zone): GameState =>
+    stateAfter(
+      ctx,
+      started(log),
+      { type: 'MoveCard', cardId: yig, to: atLocation(brightCanyon) },
+      { type: 'MoveCard', cardId: pitWarden, to: wardenAt },
+    );
+  const keywordNamesOf = (state: GameState, enemy: InstanceId): string[] =>
+    boardView(ctx, state)
+      .enemyStats(enemy)
+      .keywords.map((keyword) => keyword.name);
+
+  type Shield = { name: string; before: Command[]; damage: number };
+  it.each<Shield>([
+    { name: 'none while the Pit Warden there is ready', before: [], damage: 0 },
+    {
+      name: 'all of it once the Pit Warden there is exhausted',
+      before: [{ type: 'ExhaustCard', cardId: pitWarden }],
+      damage: 2,
+    },
+  ])('takes 2 damage dealt to Yig: $name', ({ before, damage }) => {
+    const state = stateAfter(
+      ctx,
+      yigWithWardenAt(atLocation(brightCanyon)),
+      ...before,
+      dealDamageTo(yig, 2),
+    );
+
+    expect(state.cards[yig]?.tokens.damage ?? 0).toBe(damage);
+  });
+
+  type Gained = { name: string; wardenAt: Zone; gained: string[] };
+  it.each<Gained>([
+    {
+      name: 'at Yig’s location',
+      wardenAt: atLocation(brightCanyon),
+      gained: ['alert', 'retaliate'],
+    },
+    { name: 'in the pursuit area', wardenAt: pursuit, gained: [] },
+  ])('gives the Pit Warden $name $gained', ({ wardenAt, gained }) => {
+    const state = yigWithWardenAt(wardenAt);
+
+    expect(
+      keywordNamesOf(state, pitWarden).filter((name) => name === 'alert' || name === 'retaliate'),
+    ).toEqual(gained);
   });
 });
 
