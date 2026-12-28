@@ -838,6 +838,7 @@ describe('The Depths of Yoth Children of Valusia', () => {
   const secondChildren = instanceId(`${codes.childrenOfValusia}#2`);
   const pitWarden = instanceId(`${codes.pitWarden}#1`);
   const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
+  /** Yig's Fury 3 keeps the Pit Wardens in the game: at 0 the setup removes them. */
   const log = logWith({ [story.yigsFury]: count(3) });
   /** The campaign game with the Pit Warden, a Serpent (fight 4, evade 1), and the Eater, no Serpent (fight 5), at Bright Canyon. */
   const serpentAndEater = (): GameState =>
@@ -882,6 +883,17 @@ describe('The Depths of Yoth Children of Valusia', () => {
     const state = stateAfter(ctx, serpentAndEater(), nextToTheAgenda(firstChildren));
 
     expect(boardView(ctx, state).enemyStats(eater).fight).toBe(5);
+  });
+
+  it('leaves the Pit Warden in pursuit, out of play, at fight 4 and evade 1 with a copy in play', () => {
+    const state = stateAfter(
+      ctx,
+      started(log),
+      { type: 'MoveCard', cardId: pitWarden, to: pursuit },
+      nextToTheAgenda(firstChildren),
+    );
+
+    expect(boardView(ctx, state).enemyStats(pitWarden)).toMatchObject({ fight: 4, evade: 1 });
   });
 
   it('discards only one of its two copies as the round ends', () => {
