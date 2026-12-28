@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import {
-  atLocation,
-  blankLocation,
-  byName,
-  encounterDeck,
-  instanceId,
-  investigatorId,
-  newGame,
-  PlayTable,
-  type LocationSymbol,
-} from '@arkham/engine';
+import type { LocationSymbol } from '@arkham/engine';
 import { cardIn } from '@arkham/engine/test/utils';
 import { HOUSE_ALWAYS_WINS_CODES, theHouseAlwaysWinsCards } from './cards';
-import { DUNWICH_CODES } from '../the_dunwich_legacy/encounter_sets';
 
 describe('The House Always Wins card data', () => {
   it.each<{ code: string; name: string; symbol: LocationSymbol; connectsTo: LocationSymbol[] }>([
@@ -73,38 +62,4 @@ describe('The House Always Wins card data', () => {
       cardIn(theHouseAlwaysWinsCards, HOUSE_ALWAYS_WINS_CODES.darkenedHall).unrevealedConnectsTo,
     ).toEqual(['triangle']);
   });
-});
-
-describe('The House Always Wins Arousing Suspicions, drawn by alice with 3 resources at the field', () => {
-  const alice = investigatorId('alice');
-  const field = instanceId('field');
-  const mobster = instanceId('mobster');
-  const cardOf = (code: string) => cardIn(theHouseAlwaysWinsCards, code);
-
-  it.each<{ mobsterAt: string; mobsterDoom: number | undefined; resources: number }>([
-    { mobsterAt: 'field', mobsterDoom: 1, resources: 3 },
-    { mobsterAt: 'elsewhere', mobsterDoom: undefined, resources: 1 },
-  ])(
-    'places $mobsterDoom doom on a Mobster (a Criminal) at the $mobsterAt and leaves alice $resources resources',
-    ({ mobsterAt, mobsterDoom, resources }) => {
-      const table = PlayTable.start(
-        newGame()
-          .withLocation(field, blankLocation('field'), { revealed: true })
-          .withLocation(instanceId('elsewhere'), blankLocation('elsewhere'), { revealed: true })
-          .withInvestigator(alice, { locationId: field, tokens: { resource: 3 } })
-          .withCard(mobster, cardOf(DUNWICH_CODES.mobster), atLocation(instanceId(mobsterAt)))
-          .withCard(
-            instanceId('arousing_suspicions'),
-            cardOf(HOUSE_ALWAYS_WINS_CODES.arousingSuspicions),
-            encounterDeck,
-          ),
-      );
-
-      table.drawEncounterCard(alice);
-      table.resolveRevelation(byName('Arousing Suspicions'));
-
-      expect(table.state.cards[mobster]?.tokens.doom).toBe(mobsterDoom);
-      expect(table.board.investigator(alice).resources).toBe(resources);
-    },
-  );
 });

@@ -10,9 +10,9 @@ import {
   investigatorId,
   newGame,
   PlayTable,
-  type Event,
+  type Command,
 } from '@arkham/engine';
-import { answer, cardIn, stateAfter, tokensOf } from '@arkham/engine/test/utils';
+import { cardIn, deferredCommands } from '@arkham/engine/test/utils';
 import { DUNWICH_CODES, dunwichEncounterCardDefs } from './encounter_sets';
 
 const dunwichCards = cardDbFrom(dunwichEncounterCardDefs);
@@ -21,10 +21,6 @@ const cardOf = (code: string) => cardIn(dunwichCards, code);
 const alice = investigatorId('alice');
 const field = instanceId('field');
 const printedSkills = { willpower: 3, intellect: 3, combat: 3, agility: 3 };
-
-/** The deferred commands the players carry out, by type, in the order the game handed them over. */
-const deferred = (events: readonly Event[]) =>
-  events.flatMap((event) => (event.type === 'CommandDeferred' ? [event.command.type] : []));
 
 describe('The Dunwich Legacy shared treacheries', () => {
   /** Alice, with printed skills 3 and `damage` damage, draws `code` at the field and resolves it. */
@@ -45,13 +41,11 @@ describe('The Dunwich Legacy shared treacheries', () => {
   };
 
   describe('Visions of Futures Past', () => {
-    it.each<{ result: string; failedBy: number; discards: string[] }>([
+    const oneCard = { type: 'DiscardFromDeck', investigatorId: alice, amount: 1 } as const;
+
+    it.each<{ result: string; failedBy: number; discards: Command[] }>([
       { result: 'passes', failedBy: 0, discards: [] },
-      {
-        result: 'fails by 2',
-        failedBy: 2,
-        discards: ['DiscardFromDeck', 'DiscardFromDeck'],
-      },
+      { result: 'fails by 2', failedBy: 2, discards: [oneCard, oneCard] },
     ])(
       'tests alice willpower (5) and hands over one discard from her deck per point she $result',
       ({ failedBy, discards }) => {
@@ -62,7 +56,7 @@ describe('The Dunwich Legacy shared treacheries', () => {
 
         table.resolveTest(failedBy === 0 ? 'pass' : { failedBy });
 
-        expect(deferred(table.events)).toEqual(discards);
+        expect(deferredCommands(table.events)).toMatchObject(discards);
       },
     );
   });
@@ -114,21 +108,19 @@ describe('The Dunwich Legacy shared enemies', () => {
     });
   });
 
-  it('takes 1 resource from alice after the Mobster attacks her', () => {
-    const mobster = instanceId('mobster');
-    const { context, state } = newGame()
-      .withLocation(field, blankLocation('field'), { revealed: true })
-      .withInvestigator(alice, { locationId: field, health: 8, tokens: { resource: 3 } })
-      .withCard(mobster, cardOf(DUNWICH_CODES.mobster), engagedWith(alice))
-      .start();
-
-    const after = stateAfter(
-      context,
-      state,
-      { type: 'EnemyAttacks', enemyId: mobster, investigatorId: alice },
-      answer('cardAttack:mobster:alice', 'attack'),
+  it('takes 1 resource from alice after the Mobster engaged with her attacks in the enemy phase', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(field, blankLocation('field'), { revealed: true })
+        .withInvestigator(alice, { locationId: field, health: 8, tokens: { resource: 3 } })
+        .withCard(instanceId('mobster'), cardOf(DUNWICH_CODES.mobster), engagedWith(alice))
+        .withTurnOf(alice),
     );
+    table.endTurn(alice);
+    table.nextPhase();
 
-    expect(tokensOf(after, alice).resource).toBe(2);
+    table.resolveEnemyAttacks();
+
+    expect(table.board.investigator(alice).resources).toBe(2);
   });
 });

@@ -8,7 +8,7 @@ import {
   newGame,
   PlayTable,
 } from '@arkham/engine';
-import { cardIn, pendingIds } from '@arkham/engine/test/utils';
+import { cardIn, deferredCommands, pendingIds } from '@arkham/engine/test/utils';
 import { ANTS_DECISION, HEART_OF_THE_ELDERS_CODES, heartOfTheEldersCards } from './cards';
 
 describe('Ants!', () => {
@@ -32,9 +32,7 @@ describe('Ants!', () => {
     const asked = pendingIds(table.state);
     table.answerDecision(ANTS_DECISION, 'scenario.heartOfTheEldersPartOne.ants.hand');
     table.answerDecision(ANTS_DECISION, 'scenario.heartOfTheEldersPartOne.ants.playArea');
-    const deferred = table.events.flatMap((event) =>
-      event.type === 'CommandDeferred' ? [event.command.type] : [],
-    );
+    const deferred = deferredCommands(table.events).map(({ type }) => type);
 
     expect(asked).toEqual([ANTS_DECISION]);
     expect(deferred).toEqual(['DiscardFromHand', 'DiscardAsset']);

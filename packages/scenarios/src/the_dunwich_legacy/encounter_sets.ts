@@ -7,6 +7,7 @@ import {
   forEachPoint,
   loseResources,
   plusDifficultyPer,
+  SKILL_NAMES,
   skillTest,
   statOf,
   takeHorror,
@@ -173,11 +174,7 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     damage: 0,
     horror: 1,
     keywords: [{ name: 'aloof' }, hunter],
-    modifiers: (['willpower', 'intellect', 'combat', 'agility'] as const).map((skill) => ({
-      value: skill,
-      of: 'investigatorsHere',
-      by: -1,
-    })),
+    modifiers: SKILL_NAMES.map((skill) => ({ value: skill, of: 'investigatorsHere', by: -1 })),
   }),
   build.treachery({
     code: codes.eagerForDeath,
