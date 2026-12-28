@@ -7,6 +7,7 @@ import {
   cardDbWith,
   cardStats,
   currentCard,
+  dealDamageTo,
   emptyState,
   encounterDeck,
   encounterDiscard,
@@ -20,6 +21,7 @@ import {
   scenario,
   scenarioDeck,
   skillTestSuggestion,
+  victoryDisplay,
   type CampaignLog,
   type CardCode,
   type ChaosToken,
@@ -567,6 +569,7 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
     for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    // Put into play by hand, A Pocket in Time is unrevealed: Shattered Ages names every location.
     table.play({ type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI });
     table.play({ type: 'MoveCard', cardId: card, to: encounterDeck, index: 0 });
     table.drawEncounterCard(roland);
@@ -628,43 +631,76 @@ describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland 
     });
   });
 
-  type Dispelled = { name: string; answers: string[]; zone: Zone; actionsLeft: number };
-  it.each<Dispelled>([
-    { name: 'with torches', answers: ['torches'], zone: encounterDiscard, actionsLeft: 1 },
-    {
-      name: 'on a passed willpower (3) test',
-      answers: ['test', 'pass'],
-      zone: encounterDiscard,
-      actionsLeft: 1,
-    },
-    {
-      name: 'not on a failed test',
-      answers: ['test', 'fail'],
-      zone: { kind: 'attachedTo', hostId: nexus },
-      actionsLeft: 1,
-    },
-  ])(
-    'discards Creeping Darkness for two of Roland’s actions $name',
-    ({ answers, zone, actionsLeft }) => {
-      const table = rolandDraws(creepingDarkness);
-      table.nextPhase();
-      table.startTurn(roland);
+  const torchesAnswer = 'scenario.shatteredAeons.creepingDarkness.torches';
+  const testAnswer = 'scenario.shatteredAeons.creepingDarkness.test';
+  /** Roland, in his turn, spends two actions on the Creeping Darkness he drew, after `before`. */
+  function rolandDispels(...before: Command[]): PlayTable {
+    const table = rolandDraws(creepingDarkness);
+    for (const command of before) table.play(command);
+    table.nextPhase();
+    table.startTurn(roland);
+    table.useCardAction(roland, creepingDarkness);
+    return table;
+  }
 
-      table.play({
-        type: 'UseCardAction',
-        investigatorId: roland,
-        cardId: creepingDarkness,
-        action: 0,
-      });
-      const [choice, result] = answers;
-      table.answerDecision(
-        CREEPING_DARKNESS_DECISION,
-        `scenario.shatteredAeons.creepingDarkness.${choice!}`,
-      );
-      if (result === 'pass' || result === 'fail') table.resolveTest(result);
+  it('discards Creeping Darkness for two of Roland’s three actions when he has torches', () => {
+    const table = rolandDispels();
+
+    table.answerDecision(CREEPING_DARKNESS_DECISION, torchesAnswer);
+
+    expect(table.state.cards[creepingDarkness]?.zone).toEqual(encounterDiscard);
+    expect(table.board.investigator(roland).actions).toBe(1);
+  });
+
+  type Tested = { result: 'pass' | 'fail'; name: string; zone: Zone };
+  it.each<Tested>([
+    { result: 'pass', name: 'in the encounter discard pile', zone: encounterDiscard },
+    { result: 'fail', name: 'on the Nexus', zone: { kind: 'attachedTo', hostId: nexus } },
+  ])(
+    'has Creeping Darkness $name after Roland, without torches, ends its willpower (3) test in a $result',
+    ({ result, zone }) => {
+      const table = rolandDispels();
+
+      table.answerDecision(CREEPING_DARKNESS_DECISION, testAnswer);
+      table.resolveTest(result);
 
       expect(table.state.cards[creepingDarkness]?.zone).toEqual(zone);
-      expect(table.board.investigator(roland).actions).toBe(actionsLeft);
+    },
+  );
+
+  it('gives the Formless Spawn 14 health and fight and evade 4 with both copies of Creeping Darkness on the Nexus', () => {
+    const secondCopy = instanceId(`${codes.creepingDarkness}#2`);
+    const table = rolandDraws(creepingDarkness);
+    table.play({ type: 'MoveCard', cardId: secondCopy, to: encounterDeck, index: 0 });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(secondCopy);
+    table.play({ type: 'SpawnEnemy', enemyId: formlessSpawn, at: nexus });
+
+    expect(table.state.cards[secondCopy]?.zone).toEqual({ kind: 'attachedTo', hostId: nexus });
+    expect(table.board.enemy(formlessSpawn).health).toBe(14);
+    expect(boardView(ctx, table.state).enemyStats(formlessSpawn)).toMatchObject({
+      fight: 4,
+      evade: 4,
+    });
+  });
+
+  type Wounded = { damage: number; name: string; zone: Zone };
+  it.each<Wounded>([
+    { damage: 10, name: 'defeats it, into the victory display', zone: victoryDisplay },
+    { damage: 9, name: 'leaves it at the Nexus', zone: atLocation(nexus) },
+  ])(
+    'discarding Creeping Darkness with $damage damage on the Formless Spawn, health 12 then 10, $name',
+    ({ damage, zone }) => {
+      const table = rolandDispels(
+        { type: 'SpawnEnemy', enemyId: formlessSpawn, at: nexus },
+        dealDamageTo(formlessSpawn, damage),
+        // Exhausted, the massive Formless Spawn makes no attack of opportunity on the action.
+        { type: 'ExhaustCard', cardId: formlessSpawn },
+      );
+
+      table.answerDecision(CREEPING_DARKNESS_DECISION, torchesAnswer);
+
+      expect(table.state.cards[formlessSpawn]?.zone).toEqual(zone);
     },
   );
 });
