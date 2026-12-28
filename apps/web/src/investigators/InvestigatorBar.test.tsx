@@ -1368,6 +1368,12 @@ describe('InvestigatorBar', () => {
           locationWhere(table.board, study, { forbidden: ['investigate'] }),
       },
       {
+        button: 'Investigate',
+        state: 'alder may not investigate the location he stands in',
+        board: (table: PlayTable) =>
+          investigatorWhere(table.board, alder, { forbidden: { self: ['investigate'] } }),
+      },
+      {
         button: 'Play a card',
         state: 'alder may not play cards',
         board: (table: PlayTable) =>

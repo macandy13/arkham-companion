@@ -2704,6 +2704,12 @@ describe('MapBoard', () => {
         board: (table: PlayTable) =>
           locationWhere(table.board, study, { forbidden: ['investigate'] }),
       },
+      {
+        button: 'Investigate · 1 action',
+        state: 'alder may not investigate the location he stands in',
+        board: (table: PlayTable) =>
+          investigatorWhere(table.board, alder, { forbidden: { self: ['investigate'] } }),
+      },
     ])('turns "$button" in the study off while $state', ({ button, board }) => {
       const table = aldersTurn();
       render(

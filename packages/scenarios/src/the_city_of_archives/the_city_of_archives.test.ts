@@ -1288,3 +1288,76 @@ describe('The City of Archives’ Captive Mind, drawn by Roland in the Interview
     ]);
   });
 });
+
+describe('The City of Archives’ Yithian Presence, drawn by Roland on his turn in the Interview Room (Restraining Chamber)', () => {
+  const yithianPresence = instanceId(`${codes.yithianPresence}#1`);
+
+  /** Roland's turn, Yithian Presence drawn from the top of the encounter deck and resolved. */
+  function rolandWithYithianPresence(): PlayTable {
+    const table = startedTable('resist');
+    table.nextPhase();
+    table.startTurn(roland);
+    table.play({
+      type: 'MoveCard',
+      cardId: yithianPresence,
+      to: { kind: 'encounterDeck' },
+      index: 0,
+    });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(yithianPresence);
+    return table;
+  }
+
+  it('goes to Roland’s threat area and forbids nobody anything while no Yithian enemy is in play', () => {
+    const table = rolandWithYithianPresence();
+
+    expect(table.state.cards[yithianPresence]?.zone).toEqual({
+      kind: 'threatArea',
+      investigatorId: roland,
+    });
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      roland: undefined,
+      daisy: undefined,
+    });
+  });
+
+  it('forbids Roland to investigate his location and to trigger action abilities once the Yithian Observer is in the Restraining Chamber, not Daisy beside him', () => {
+    const table = rolandWithYithianPresence();
+
+    // The Observer left for the victory display in setup ('resist'), so no table verb moves it.
+    table.play({
+      type: 'MoveCard',
+      cardId: yithianObserver,
+      to: { kind: 'atLocation', locationId: restrainingChamber },
+    });
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      roland: { actions: ['trigger'], self: ['investigate'] },
+      daisy: undefined,
+    });
+  });
+
+  it('forbids Roland nothing with The Custodian, a Yithian asset and no enemy, in the Restraining Chamber', () => {
+    const table = rolandWithYithianPresence();
+
+    table.play({
+      type: 'MoveCard',
+      cardId: instanceId(`${codes.theCustodian}#1`),
+      to: { kind: 'atLocation', locationId: restrainingChamber },
+    });
+
+    expect(table.board.investigator(roland).forbidden).toBeUndefined();
+  });
+
+  it('is discarded for an action of Roland’s, who is told to choose and discard 2 cards from his hand', () => {
+    const table = rolandWithYithianPresence();
+
+    table.useCardAction(roland, yithianPresence);
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromHand', investigatorId: roland, amount: 2 },
+    ]);
+    expect(table.state.cards[yithianPresence]?.zone).toEqual({ kind: 'encounterDiscard' });
+    expect(table.board.investigator(roland).actions).toBe(2);
+  });
+});

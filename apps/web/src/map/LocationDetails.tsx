@@ -507,14 +507,18 @@ function locationActions(
 ): LocationAction[] {
   const turn = board.turn;
   if (turn === undefined) return [];
-  const cannotDiscover = board.investigator(turn).forbidden?.clues?.includes('discover') === true;
+  const forbidden = board.investigator(turn).forbidden;
+  const cannotDiscover = forbidden?.clues?.includes('discover') === true;
+  const cannotInvestigate =
+    location.forbidden?.includes('investigate') === true ||
+    forbidden?.self?.includes('investigate') === true;
   if (location.investigators?.includes(turn))
     return [
       {
         key: 'investigateAction',
         icon: 'investigate',
         cost: board.actionCost(turn, 'investigate'),
-        play: location.forbidden?.includes('investigate') ? undefined : () => actions.investigate(),
+        play: cannotInvestigate ? undefined : () => actions.investigate(),
         then: 'test',
       },
       {
