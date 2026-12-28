@@ -177,8 +177,8 @@ const firstTenochtitlanExplored: Ability = {
 /**
  * Past and Present's objective, "If there are 6 [[Tenochtitlán]] locations in play with no clues
  * on them, advance": read as a clue is discovered and as the act turns up, the moments the count
- * can change. An unrevealed location has yet to get its clues, so only revealed ones count, as
- * with Threads of Fate's destinations.
+ * can change. The Tenochtitlán locations are single-sided and enter play revealed with their
+ * clues, so `revealed` changes nothing here; it keeps the count to locations that got their clues.
  */
 const sixTenochtitlanCleared: readonly Ability[] = (() => {
   const cleared = thereAre(

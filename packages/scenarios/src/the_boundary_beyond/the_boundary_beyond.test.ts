@@ -18,6 +18,7 @@ import {
   skillTestSuggestion,
   type CampaignLog,
   type CardCode,
+  type Command,
   type ChaosToken,
   type Difficulty,
   type GameState,
@@ -33,7 +34,6 @@ import {
   makeCampaignLog,
   resolutionSummary,
   rolandMember,
-  rejectionFrom,
   stateAfter,
 } from '@arkham/engine/test/utils';
 import {
@@ -249,19 +249,24 @@ describe('The Boundary Beyond Explore actions', () => {
     expect(table.state.investigators[0]?.locationId).toBe(zocalo);
   });
 
-  it.each([
+  it.each<{ outcome: string; found: string; top: InstanceId; under?: InstanceId; act: CardCode }>([
     {
+      outcome: 'advances to Past and Present',
       found: 'the diamond Canals of Tenochtitlán, placed on the Zócalo',
       top: canals,
       act: codes.pastAndPresent,
     },
     {
-      found: 'the star Sacred Woods, matching nothing',
+      outcome: 'leaves Crossing the Threshold current',
+      found: 'the star Sacred Woods, set next to the deck, then A Tear in Time under it',
       top: sacredWoods,
+      under: instanceId(`${codes.aTearInTime}#1`),
       act: codes.crossingTheThreshold,
     },
-  ])('leaves act $act current once Roland explores $found', ({ top, act }) => {
+  ])('$outcome once Roland explores $found', ({ top, under, act }) => {
     const table = rolandsTurn(top);
+    if (under !== undefined)
+      table.play({ type: 'MoveCard', cardId: under, to: exploration, index: 1 });
 
     table.useCardAction(roland, zocalo);
 
@@ -890,13 +895,21 @@ describe('The Boundary Beyond act 2, Past and Present, advancing on 6 cleared Te
 describe('The Boundary Beyond act 3, The Return Trip, spending clues in Templo Mayor', () => {
   const returnTrip = instanceId(`${codes.theReturnTrip}#1`);
   /**
-   * Act 3 current, the Templo Mayor `version` on top of the Temple Ruins, Roland there and Daisy
-   * in the Zócalo, each holding 2 clues: 4, the 2 per investigator the act asks, between them.
+   * Roland's turn with act 3 current, the Templo Mayor `version` on top of the Temple Ruins and
+   * Roland there; Daisy at `daisyAt` (she starts in the Zócalo). Each holds 2 clues: 4, the 2 per
+   * investigator the act asks, between them.
    */
-  const withTemploMayor = (version: CardCode, daisyAt: InstanceId) =>
-    stateAfter(
-      ctx,
-      started(),
+  function rolandsTurnInTemploMayor(version: CardCode, daisyAt: InstanceId): PlayTable {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: [
+        { id: roland, code: rolandBanks.code },
+        { id: daisy, code: daisyWalker.code },
+      ],
+    });
+    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
+    const commands: Command[] = [
       { type: 'Advance', deck: 'act', to: returnTrip },
       {
         type: 'CoverLocation',
@@ -910,28 +923,21 @@ describe('The Boundary Beyond act 3, The Return Trip, spending clues in Templo M
         to: templeRuins,
         ignoreConnections: true,
       },
-      ...(daisyAt === zocalo
-        ? []
-        : [
-            {
-              type: 'MoveInvestigator',
-              investigatorId: daisy,
-              to: daisyAt,
-              ignoreConnections: true,
-            } as const,
-          ]),
       { type: 'AdjustInvestigator', investigatorId: roland, token: 'clue', delta: 2 },
       { type: 'AdjustInvestigator', investigatorId: daisy, token: 'clue', delta: 2 },
-      { type: 'NextPhase' },
-      { type: 'StartTurn', investigatorId: roland },
-    );
-  /** Roland's free spend of the group's clues, act 3's only action. */
-  const spendClues = {
-    type: 'UseCardAction',
-    investigatorId: roland,
-    cardId: returnTrip,
-    action: 0,
-  } as const;
+    ];
+    commands.forEach((command) => table.play(command));
+    if (daisyAt !== zocalo)
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: daisy,
+        to: daisyAt,
+        ignoreConnections: true,
+      });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
 
   it.each([
     { version: codes.temploMayorSerpents, name: 'with the Serpents' },
@@ -939,21 +945,32 @@ describe('The Boundary Beyond act 3, The Return Trip, spending clues in Templo M
   ])(
     'ends the game with Resolution 1 as Roland and Daisy spend 4 clues in Templo Mayor $name',
     ({ version }) => {
-      const game = withTemploMayor(version, templeRuins);
+      const table = rolandsTurnInTemploMayor(version, templeRuins);
 
-      const ended = stateAfter(ctx, game, spendClues);
+      table.spendCluesToAdvanceAct();
 
-      expect(ended.meta).toMatchObject({
+      expect(table.state.meta).toMatchObject({
         ended: true,
         resolution: BOUNDARY_BEYOND_RESOLUTIONS.backThroughTheRift,
       });
     },
   );
 
-  it('refuses the spend while Daisy, with half the clues, waits in the Zócalo', () => {
-    const game = withTemploMayor(codes.temploMayorWeakness, zocalo);
+  it('refuses the spend as unpaid while Daisy, with half the clues, waits in the Zócalo', () => {
+    const table = rolandsTurnInTemploMayor(codes.temploMayorWeakness, zocalo);
 
-    expect(rejectionFrom(ctx, game, spendClues)).toBeDefined();
+    const refusal = (() => {
+      try {
+        table.spendCluesToAdvanceAct();
+        return undefined;
+      } catch (error) {
+        return error;
+      }
+    })();
+
+    expect(refusal).toMatchObject({
+      rejection: { code: 'cardActionCostUnpaid', cardId: returnTrip, investigatorId: roland },
+    });
   });
 });
 
