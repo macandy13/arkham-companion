@@ -79,7 +79,8 @@ const ENCOUNTER_SETS = [
 /**
  * Members of the Lodge: Warm Welcome as act 1, the versions "We've Been Expecting You" of the
  * Lodge's front, and without the 3 Acolytes, the Wizard of the Order, both Knights of the Inner
- * Circle and the Cell Keeper (every copy of each, so `exclude` removes them all).
+ * Circle and the Cell Keeper (every copy of each, so `exclude` removes them all), nor Nathan
+ * Wick's Indoctrination side, which is his set-aside card turned over.
  */
 const asMembers: readonly SetupStep[] = [
   { kind: 'replaceDeckCard', code: codes.infiltratingTheLodge, with: codes.warmWelcome },
@@ -96,6 +97,7 @@ const asMembers: readonly SetupStep[] = [
       codes.wizardOfTheOrder,
       codes.knightOfTheInnerCircle,
       codes.cellKeeper,
+      codes.nathanWickIndoctrination,
     ],
   },
   { kind: 'moveInvestigators', to: codes.lodgeGatesExpected },
@@ -103,7 +105,8 @@ const asMembers: readonly SetupStep[] = [
 
 /**
  * Everyone else: Infiltrating the Lodge as act 1, the "Members Only" versions, and without the 3
- * Lodge Neophytes, the Keeper of Secrets, both Knights of the Outer Void and the Lodge Jailor.
+ * Lodge Neophytes, the Keeper of Secrets, both Knights of the Outer Void and the Lodge Jailor, nor
+ * Nathan Wick's other side.
  */
 const asIntruders: readonly SetupStep[] = [
   theLodge({
@@ -119,6 +122,7 @@ const asIntruders: readonly SetupStep[] = [
       codes.keeperOfSecrets,
       codes.knightOfTheOuterVoid,
       codes.lodgeJailor,
+      codes.nathanWickIndoctrination,
     ],
   },
   { kind: 'moveInvestigators', to: codes.lodgeGatesMembersOnly },

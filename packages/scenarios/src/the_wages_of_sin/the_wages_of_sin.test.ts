@@ -12,12 +12,14 @@ import {
   namedEncounterDiscard,
   scenario,
   dealDamageTo,
+  effectiveValue,
   PlayTable,
   skillTestSuggestion,
   takeOneClue,
   trait,
   zoneKey,
   type CardCode,
+  type Command,
   type Difficulty,
   type GameState,
   type InstanceId,
@@ -657,4 +659,65 @@ describe('The Wages of Sin Abandoned Chapel, tank in it and seeker at Hangman’
       seeker: table.board.investigator(seeker).skillValues,
     }).toEqual({ tank: lessOne, seeker: printed });
   });
+});
+
+describe('The Wages of Sin with the Chapel Crypt version 05173 in play (seed 2)', () => {
+  const crypt = instanceId(`${codes.chapelCrypt}#1`);
+  /** Coven Initiate (05090), a ready Witch enemy of the standard encounter deck. */
+  const covenInitiate = instanceId('05090#1');
+
+  it.each<{ enemies: string; commands: Command[]; shroud: number }>([
+    { enemies: 'no enemy', commands: [], shroud: 3 },
+    {
+      enemies: 'a ready Coven Initiate',
+      commands: [{ type: 'SpawnEnemy', enemyId: covenInitiate, at: crypt }],
+      shroud: 6,
+    },
+    {
+      enemies: 'an exhausted Coven Initiate',
+      commands: [
+        { type: 'SpawnEnemy', enemyId: covenInitiate, at: crypt },
+        { type: 'ExhaustCard', cardId: covenInitiate },
+      ],
+      shroud: 3,
+    },
+    {
+      enemies: 'a ready Coven Initiate engaged with tank, who stands in it,',
+      commands: [
+        { type: 'MoveInvestigator', investigatorId: tank, to: crypt, ignoreConnections: true },
+        { type: 'SpawnEnemy', enemyId: covenInitiate, engagedWith: tank },
+      ],
+      shroud: 6,
+    },
+  ])('has shroud $shroud (printed 6) with $enemies in it', ({ commands, shroud }) => {
+    const state = runFrom(ctx, started(2), commands).state;
+
+    expect(effectiveValue(ctx, state, state.cards[crypt]!, 'shroud')).toBe(shroud);
+  });
+});
+
+describe("The Wages of Sin with the Heretics' Graves version 05172 in play (seed 1)", () => {
+  const graves = instanceId(`${codes.hereticsGravesOfWitches}#1`);
+
+  /** Coven Initiate (05090), a Witch, and Wraith (05103), a Geist of the Spectral deck. */
+  const covenInitiate = instanceId('05090#1');
+  const wraith = instanceId('05103#1');
+
+  it.each<{ enemy: string; enemyId: InstanceId; discarded: number }>([
+    { enemy: 'Coven Initiate, a Witch', enemyId: covenInitiate, discarded: 2 },
+    { enemy: 'Wraith, a Geist', enemyId: wraith, discarded: 0 },
+  ])(
+    'discards $discarded cards of the standard encounter deck when a $enemy is defeated there',
+    ({ enemyId, discarded }) => {
+      const spawned = runFrom(ctx, started(1), [{ type: 'SpawnEnemy', enemyId, at: graves }]).state;
+      const state = runFrom(ctx, spawned, [{ type: 'DefeatEnemy', enemyId }]).state;
+      const discardedCards = idsIn(state, { kind: 'encounterDiscard' }).filter(
+        (id) => id !== enemyId,
+      );
+
+      expect([...discardedCards].sort()).toEqual(
+        idsIn(spawned, standardDeck).slice(0, discarded).sort(),
+      );
+    },
+  );
 });
