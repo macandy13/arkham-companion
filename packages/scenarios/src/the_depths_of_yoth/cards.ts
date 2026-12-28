@@ -15,11 +15,21 @@ import {
   leadDecides,
   not,
   perInvestigator,
+  placeCluesOn,
   playingInCampaignMode,
+  plusDifficultyPer,
   resolutionId,
+  self,
+  skillTest,
+  takeDamage,
+  takeHorror,
+  timesValueOf,
   tokensOn,
   trait,
+  vengeancePoints,
   whenAdvanced,
+  whenEntersPlay,
+  whenRevealed,
   yourLocation,
   type AbilityCondition,
   type CardAction,
@@ -185,15 +195,17 @@ const oneLevelDeeper = whenAdvanced(
  *   over (`oneLevelDeeper`);
  * - Steps of Yoth's rope, offered as act 1b adds to the depth level (`ropeAtTheSteps`);
  * - Abandoned Site's shroud and the Eater's evade, the current depth level;
+ * - Caverns of Yoth's clues as it enters play, as many as the current depth level;
+ * - Bridge over N'kai's shroud, +1 for each vengeance point in the victory display;
+ * - Lightless Shadow's and Bathophobia's tests, harder by the current depth level;
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass), as the app has no pursuit area: each
  * agenda's reverse side spawning the enemy in pursuit with the highest evade (and agenda 5's, 6's
  * and 7's forced abilities), act 1b's reset of the level, Pit Warden's spawn in the pursuit area
  * and the Eater's at a random set-aside location (spawn text the engine can't read: the players
  * set the enemy aside and place it, or pick a location in play such as Yig's), Yig's
- * abilities, the locations' forced abilities, costs
- * and supply checks, Bridge over N'kai's shroud per vengeance point, the locations that count as
- * vengeance in the victory display, the Relic's action, and every treachery.
+ * abilities, the other locations' forced abilities, costs and supply checks, the locations that
+ * count as vengeance in the victory display, the Relic's action, and the other treacheries.
  */
 export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
   build.agenda({ code: codes.theDescentBegins, name: 'The Descent Begins', stage: 1, doom: 3 }),
@@ -272,6 +284,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'comma',
     connectsTo: ['circle', 'hourglass', 'heart', 'diamond', 'tilde'],
+    abilities: [whenEntersPlay(timesValueOf(counterOf(CURRENT_DEPTH), placeCluesOn(self(), 1)))],
   }),
   build.location({
     code: codes.forkedPath,
@@ -292,6 +305,7 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'heart',
     connectsTo: ['double_slash', 'circle', 'comma', 'hourglass', 'tilde'],
+    modifiers: [{ value: 'shroud', of: 'self', by: { per: vengeancePoints(), by: 1 } }],
   }),
   build.location({
     code: codes.brokenPassage,
@@ -391,22 +405,28 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     name: 'Lightless Shadow',
     traits: ['Terror'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 1 }],
-    revelationWounds: [{ damage: 2, horror: 0 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('agility', 1, {
+          difficultyChanges: [plusDifficultyPer(counterOf(CURRENT_DEPTH))],
+          onFail: [takeDamage(2)],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.bathophobia,
     name: 'Bathophobia',
     traits: ['Terror'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 1 }],
-    revelationWounds: [{ damage: 0, horror: 2 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 1, {
+          difficultyChanges: [plusDifficultyPer(counterOf(CURRENT_DEPTH))],
+          onFail: [takeHorror(2)],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.serpentsIre,

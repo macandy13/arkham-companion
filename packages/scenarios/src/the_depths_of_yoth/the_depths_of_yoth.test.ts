@@ -23,6 +23,8 @@ import {
   type ChaosToken,
   type Difficulty,
   type Command,
+  type InstanceId,
+  type SkillName,
   type GameState,
   type ScenarioContext,
   type ScenarioOutcome,
@@ -531,6 +533,120 @@ describe('The Depths of Yoth cards that read the current depth level', () => {
       expect(board.enemyStats(eaterOfTheDepths).evade).toBe(depth);
     },
   );
+});
+
+describe('The Depths of Yoth Caverns of Yoth, the starting location or found by Roland’s exploration from Bright Canyon', () => {
+  const cavernsOfYoth = instanceId(`${codes.cavernsOfYoth}#1`);
+
+  it('starts with 3 clues, its 1 per investigator and 1 for depth 1, when seed 32 picks it as the start', () => {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 32,
+      investigators,
+      campaign: logWith({ [story.yigsFury]: fury(3) }),
+    });
+
+    expect(setup.cards.find(({ code }) => code === codes.cavernsOfYoth)).toMatchObject({
+      zone: { kind: 'location' },
+      tokens: { clue: 3 },
+    });
+  });
+
+  it('gets no clues at setup when seed 1 leaves it in the exploration deck', () => {
+    const setup = campaignSetup(logWith({ [story.yigsFury]: fury(3) }));
+    const caverns = setup.cards.find(({ code }) => code === codes.cavernsOfYoth);
+
+    expect(caverns?.zone).toEqual(exploration);
+    expect(caverns?.tokens).toBeUndefined();
+  });
+
+  it.each<{ depth: number; deeper: number; clues: number }>([
+    { depth: 2, deeper: 1, clues: 4 },
+    { depth: 3, deeper: 2, clues: 5 },
+  ])(
+    'gets its 1 clue per investigator and $depth more at depth $depth, found by Roland’s exploration: $clues clues for Roland and Daisy',
+    ({ deeper, clues }) => {
+      const state = stateAfter(
+        ctx,
+        started(logWith({ [story.yigsFury]: fury(3) })),
+        { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: deeper },
+        { type: 'MoveCard', cardId: cavernsOfYoth, to: exploration, index: 0 },
+        { type: 'Explore', investigatorId: roland, deck: explorationDeck },
+        { type: 'PutLocationIntoPlay', locationId: cavernsOfYoth, mapId: YOTH },
+      );
+
+      expect(state.cards[cavernsOfYoth]?.tokens.clue).toBe(clues);
+    },
+  );
+});
+
+describe("The Depths of Yoth Bridge over N'kai, in play", () => {
+  const bridgeOverNKai = instanceId(`${codes.bridgeOverNKai}#1`);
+  const pitWardens = [instanceId(`${codes.pitWarden}#1`), instanceId(`${codes.pitWarden}#2`)];
+
+  it.each<{ wardens: number; shroud: number }>([
+    { wardens: 0, shroud: 2 },
+    { wardens: 2, shroud: 4 },
+  ])(
+    'has shroud $shroud with $wardens Pit Wardens (vengeance 1 each) in the victory display',
+    ({ wardens, shroud }) => {
+      const state = stateAfter(
+        ctx,
+        started(logWith({ [story.yigsFury]: fury(3) })),
+        { type: 'PutLocationIntoPlay', locationId: bridgeOverNKai, mapId: YOTH },
+        { type: 'RevealLocation', locationId: bridgeOverNKai },
+        ...pitWardens.slice(0, wardens).map((warden): Command => ({
+          type: 'MoveCard',
+          cardId: warden,
+          to: { kind: 'victoryDisplay' },
+        })),
+      );
+
+      expect(boardView(ctx, state).location(bridgeOverNKai)).toMatchObject({ shroud });
+    },
+  );
+});
+
+describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland at depth 3', () => {
+  const lightlessShadow = instanceId(`${codes.lightlessShadow}#1`);
+  const bathophobia = instanceId(`${codes.bathophobia}#1`);
+
+  /** Roland's draw of `card`, put on top of the encounter deck, at depth 3, its revelation resolving. */
+  function rolandDraws(card: InstanceId): PlayTable {
+    const table = PlayTable.from(ctx, campaignSetup(logWith({ [story.yigsFury]: fury(3) })));
+    for (const key of byHandLines(logWith({ [story.yigsFury]: fury(3) })))
+      table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 });
+    table.play({ type: 'MoveCard', cardId: card, to: { kind: 'encounterDeck' }, index: 0 });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(card);
+    return table;
+  }
+
+  it.each<{ name: string; card: InstanceId; skill: SkillName }>([
+    { name: 'Lightless Shadow', card: lightlessShadow, skill: 'agility' },
+    { name: 'Bathophobia', card: bathophobia, skill: 'willpower' },
+  ])('tests Roland’s $skill against 1 + 3 for $name', ({ card, skill }) => {
+    const table = rolandDraws(card);
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill, difficulty: 4 });
+  });
+
+  it.each<{ name: string; card: InstanceId; wounds: { damage: number; horror: number } }>([
+    { name: 'Lightless Shadow', card: lightlessShadow, wounds: { damage: 2, horror: 0 } },
+    { name: 'Bathophobia', card: bathophobia, wounds: { damage: 0, horror: 2 } },
+  ])('gives Roland $wounds when he fails $name’s test', ({ card, wounds }) => {
+    const table = rolandDraws(card);
+    table.resolveTest('fail');
+    table.takeWounds(roland);
+
+    expect({
+      damage: table.board.perInvestigator('damage'),
+      horror: table.board.perInvestigator('horror'),
+    }).toEqual({
+      damage: { roland: wounds.damage, daisy: 0 },
+      horror: { roland: wounds.horror, daisy: 0 },
+    });
+  });
 });
 
 describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', () => {
