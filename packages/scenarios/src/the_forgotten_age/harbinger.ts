@@ -1,9 +1,15 @@
 import {
   eachInPlay,
   eachInZone,
+  lead,
+  locationFarthestFromAllInvestigators,
+  locationOf,
   setAside,
+  spawnEnemyAt,
   thereAre,
   victoryDisplay,
+  whenAdvanced,
+  type Ability,
   type AbilityCondition,
   type CardCode,
   type CardFilter,
@@ -123,6 +129,33 @@ export function setAsideHarbinger(code: CardCode): readonly SetupStep[] {
           amount: { loggedCount: story.harbingerDamage },
         },
       ],
+    },
+  ];
+}
+
+/**
+ * The reverse side of The Boundary Beyond's and Heart of the Elders Part 2's agenda 1: "If the
+ * Harbinger is still alive: Search the collection for the Harbinger of Valusia and spawn it at the
+ * location farthest from all investigators (if there are `furyForLead` or more tally marks under
+ * Yig's Fury, it enters play at the lead investigator's location, instead). It enters play with
+ * damage on it equal to the amount of damage recorded in parentheses." The setup set it aside with
+ * that damage already (`setAsideHarbinger`); found by name, as the Return to versions set aside
+ * the new Harbinger instead.
+ */
+export function harbingerReturns(furyForLead: number): Ability[] {
+  const setAsideHarbinger = eachInZone(setAside, { ...harbinger, typeCode: 'enemy' });
+  const furious: AbilityCondition = {
+    kind: 'story',
+    story: { kind: 'atLeastCount', key: story.yigsFury, count: furyForLead },
+  };
+  return [
+    {
+      ...whenAdvanced(spawnEnemyAt(setAsideHarbinger, locationFarthestFromAllInvestigators())),
+      condition: { kind: 'allOf', conditions: [stillAlive, { kind: 'not', condition: furious }] },
+    },
+    {
+      ...whenAdvanced(spawnEnemyAt(setAsideHarbinger, locationOf(lead()))),
+      condition: { kind: 'allOf', conditions: [stillAlive, furious] },
     },
   ];
 }

@@ -6,6 +6,8 @@ import {
   scenarioId,
   type ScenarioDefinition,
 } from '@arkham/engine';
+import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
+import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import {
@@ -39,7 +41,7 @@ const jungleWatchesCards = heartOfTheEldersCardDefs
 /**
  * Heart of the Elders, Part 2, set up as the campaign guide describes: the Mouth of K'n-yan on
  * its other side, The Depths Beneath, where everyone begins; the cards listed next to "the
- * jungle watches" in the victory display; Descent to Yoth and the four Poisoned weaknesses set
+ * jungle watches" in the victory display; Descent to Yoth, the Harbinger of Valusia (with its logged damage while alive) and the four Poisoned weaknesses set
  * aside; the exploration deck of the other five K'n-yan locations and one copy each of Pitfall, No
  * Turning Back, Deep Dark and Final Mistake. By hand: returning a Poisoned weakness already in a
  * deck to the box. The reference card is Part 1's, the bag the campaign's.
@@ -72,6 +74,7 @@ export const heartOfTheEldersPartTwo: ScenarioDefinition = {
       kind: 'setAside',
       codes: [codes.descentToYoth, codes.poisoned, codes.poisoned, codes.poisoned, codes.poisoned],
     },
+    ...setAsideHarbinger(DOOM_OF_EZTLI_CODES.harbingerOfValusia),
     {
       kind: 'scenarioDeck',
       deck: explorationDeck,

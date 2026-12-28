@@ -54,7 +54,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] The log counts the paths known (Tenochtitlán locations in the victory display, at act 2 also those in play without clues); each earns 1 experience.
 - [ ] Resolution 1 with 3 or more paths known records that Ichtaca has confidence in you.
-- [ ] The Harbinger (taken from the collection) and Poisoned weaknesses are by hand; vengeance adds marks under Yig's Fury.
+- [ ] With the log saying the Harbinger is still alive, it waits set aside with its logged damage; as agenda 1 advances it spawns at the location farthest from all investigators, or at the lead investigator's location with 6 or more marks under Yig's Fury. At the end its damage replaces the logged number, or the sentence is crossed out once it is in the victory display.
+- [ ] Poisoned weaknesses are by hand; vengeance adds marks under Yig's Fury.
 
 **The Jungle Beckons**
 

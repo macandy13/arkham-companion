@@ -1,4 +1,4 @@
-import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
+import { scenarioId, type CardCode, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
@@ -15,6 +15,25 @@ const replacements = new Map([
   [original.chamberOfTime, codes.chamberOfTime],
   [original.harbingerOfValusia, codes.harbingerOfValusia],
 ]);
+
+/**
+ * "If the Harbinger of Valusia would enter play during this scenario, use this version instead of
+ * the original one" (Return to The Boundary Beyond, Return to Heart of the Elders Part 2): `step`
+ * with the new Harbinger (The Sleeper Returns) wherever it sets aside the original or places tokens
+ * on it (`setAsideHarbinger`).
+ */
+export function withTheNewHarbinger(step: SetupStep): SetupStep {
+  const swap = (code: CardCode): CardCode =>
+    code === original.harbingerOfValusia ? codes.harbingerOfValusia : code;
+  switch (step.kind) {
+    case 'setAside':
+      return { ...step, codes: step.codes.map(swap) };
+    case 'placeTokens':
+      return { ...step, target: swap(step.target) };
+    default:
+      return step;
+  }
+}
 
 /** The three set-aside Pit Vipers of the Serpents set, which Snake Pit spawns. */
 const pitVipers = [

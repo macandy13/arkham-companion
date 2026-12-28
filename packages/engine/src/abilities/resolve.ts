@@ -1130,7 +1130,7 @@ interface ResolvedRefs {
   host: InstanceId | undefined;
   onlyCopy: (code: CardCode) => InstanceId | undefined;
   /** Where the card `card` is (`locationOf`). */
-  locationOf: (card: InstanceId) => InstanceId | undefined;
+  locationOf: (card: InstanceId | InvestigatorId) => InstanceId | undefined;
   /**
    * The set-aside copy of `code` this repetition takes (`setAsideCopy`), the first one when the
    * effect repeats for nobody else.
@@ -1420,10 +1420,17 @@ function windowRefs(
   };
 }
 
-/** Where `cardId` is (`locationOfCard`); none for a card the game doesn't hold. */
-function locationOfInstance(state: GameState, cardId: InstanceId): InstanceId | undefined {
-  const card = state.cards[cardId];
-  return card === undefined ? undefined : locationOfCard(state, card);
+/**
+ * Where `cardId` is (`locationOfCard`), or the location of the investigator it names; none for a
+ * card the game doesn't hold.
+ */
+function locationOfInstance(
+  state: GameState,
+  cardId: InstanceId | InvestigatorId,
+): InstanceId | undefined {
+  const card = state.cards[cardId as InstanceId];
+  if (card !== undefined) return locationOfCard(state, card);
+  return state.investigators.find(({ id }) => id === cardId)?.locationId;
 }
 
 /** The card `cardId` is attached to, if any. */
@@ -1486,7 +1493,9 @@ function resolveRefs(value: unknown, refs: ResolvedRefs): unknown {
         return refs.selfLocation;
       case 'locationOf': {
         const card = resolveRefs(value.card, refs);
-        return typeof card === 'string' ? refs.locationOf(card as InstanceId) : undefined;
+        return typeof card === 'string'
+          ? refs.locationOf(card as InstanceId | InvestigatorId)
+          : undefined;
       }
       case 'thatCard':
         return refs.thatCard;

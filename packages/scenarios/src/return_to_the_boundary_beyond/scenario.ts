@@ -1,7 +1,6 @@
-import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
+import { withTheNewHarbinger } from '../return_to_the_doom_of_eztli/scenario';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
 import { BOUNDARY_BEYOND_CODES } from '../the_boundary_beyond/cards';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
@@ -53,7 +52,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
       // Flux, which the Temporal Hunters replace.
       return [{ ...step, codes: step.codes.filter((code) => !explorationTreacheries.has(code)) }];
     case 'setAside':
-      return [step, ...setAsideHarbinger(RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia)];
+    case 'placeTokens':
+      return [withTheNewHarbinger(step)];
     case 'buildEncounterDeck':
       return [{ ...step, sets: returnToSets(step.sets) }];
     default:
@@ -65,8 +65,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
  * Return to The Boundary Beyond (Return to The Forgotten Age, 2020): The Boundary Beyond with the
  * Return to box's exceptions, as its scenario card lists them. Each of the six Present-Day
  * locations is the original or the new one of its name, picked at random; the exploration deck is
- * the twelve Ancient locations only; the new Harbinger of Valusia waits set aside for agenda 1's
- * reverse side, which the players play by hand; the Temporal Hunters, Venomous Hate and the Cult of
+ * the twelve Ancient locations only; the new Harbinger of Valusia waits set aside in place of the
+ * original (`withTheNewHarbinger`); the Temporal Hunters, Venomous Hate and the Cult of
  * Pnakotus replace Temporal Flux, Yig's Venom and the Dark Cult. The scenario card only changes the
  * setup. Chaos bags, reference card, agendas, acts and resolutions are The Boundary Beyond's.
  */

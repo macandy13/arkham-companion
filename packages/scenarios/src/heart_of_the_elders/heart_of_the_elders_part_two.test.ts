@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import {
+  atLocation,
   campaign,
   cardCode,
   cardDbWith,
@@ -144,9 +146,10 @@ describe('Heart of the Elders, Part 2 setup', () => {
     ]);
   });
 
-  it('sets aside Descent to Yoth and the four Poisoned weaknesses', () => {
+  it('sets aside Descent to Yoth, the four Poisoned weaknesses and the Harbinger of Valusia', () => {
     expect(namesIn(started(), { kind: 'setAside' })).toEqual([
       'Descent to Yoth',
+      'Harbinger of Valusia',
       'Poisoned',
       'Poisoned',
       'Poisoned',
@@ -244,6 +247,32 @@ describe('Heart of the Elders, Part 2 agendas', () => {
       ).toBe(offered);
     },
   );
+});
+
+describe('Heart of the Elders, Part 2 agenda 1 and the Harbinger of Valusia', () => {
+  const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+  /** The game from a log with 8 marks of Yig’s Fury and the Harbinger at 3 damage, alive when `alive`, agenda 1 advanced. */
+  function advancedWith(alive: boolean): GameState {
+    const state = started(
+      logWith({
+        [story.harbingerIsStillAlive]: { kind: 'flag', value: alive },
+        [story.harbingerDamage]: { kind: 'count', value: 3 },
+        [story.yigsFury]: { kind: 'count', value: 8 },
+      }),
+    );
+    return stateAfter(ctx, state, { type: 'Advance', deck: 'agenda' });
+  }
+
+  it('spawns the Harbinger with its 3 logged damage at the lead investigator’s location, The Depths Beneath', () => {
+    const harbingerNow = advancedWith(true).cards[harbinger];
+
+    expect(harbingerNow?.zone).toEqual(atLocation(theDepthsBeneath));
+    expect(harbingerNow?.tokens.damage).toBe(3);
+  });
+
+  it('leaves the Harbinger set aside when the log has it crossed out', () => {
+    expect(advancedWith(false).cards[harbinger]?.zone).toEqual({ kind: 'setAside' });
+  });
 });
 
 describe('Heart of the Elders, Part 2 locations found by exploring', () => {

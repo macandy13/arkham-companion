@@ -27,6 +27,8 @@ import {
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
+import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
+import { harbingerReturns } from '../the_forgotten_age/harbinger';
 import { setBuilders } from '../card_builders';
 import { forgottenAgeEncounterCardDefs } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
@@ -107,13 +109,13 @@ const rescuedAlejandro: AbilityCondition = {
  * the card pictures. The Mouth of K'n-yan begins Part 2 on its other side, The Depths Beneath
  * (04206b), a card of its own here as The Winged Serpent is in Part 1. Rules are printed values,
  * keywords and:
- * - both agendas' Explore action, only for an investigator whose location has no clues; agenda 1 leaves the doom on the locations as it advances, and
- *   agenda 2 defeats each investigator with 1 physical trauma;
+ * - both agendas' Explore action, only for an investigator whose location has no clues; agenda 1 leaves the doom on the locations as it advances and
+ *   brings back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`),
+ *   and agenda 2 defeats each investigator with 1 physical trauma;
  * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
  * - act 2 ending the game with R1 when the log says the investigators rescued Alejandro, else R2;
  * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 1's Harbinger of Valusia
- * (spawned from the collection with its logged damage), act 1's scout and chalk, act 2's objective
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's scout and chalk, act 2's objective
  * (each surviving investigator at Descent to Yoth with no doom on it: the players may advance),
  * The Depths Beneath's map action, the locations' supply checks, Descent to Yoth's doom or draw
  * as it enters play (each investigator chooses before any choice resolves, which the engine's
@@ -127,6 +129,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     doom: 7,
     actions: [exploreWithoutCluesHere],
     keepsLocationDoom: true,
+    abilities: harbingerReturns(8),
   }),
   build.agenda({
     code: codes.eyesInTheDark,
@@ -268,6 +271,7 @@ export const heartOfTheEldersPartTwoCardDefs: readonly CardStats[] = [
   ...heartOfTheEldersPartTwoOwnCardDefs,
   ...heartOfTheEldersOwnCardDefs,
   ...forgottenAgeEncounterCardDefs,
+  ...doomOfEztliCardDefs.filter((card) => card.code === DOOM_OF_EZTLI_CODES.harbingerOfValusia),
 ];
 
 /** Card data for Heart of the Elders, Part 2; put it in the `EngineContext` to play it. */
