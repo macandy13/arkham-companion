@@ -212,7 +212,7 @@ function lodgeLocation(
  * Wick and the Puzzle Box), act 3's back (R1 for members of the Lodge, else R2), agenda 2's back
  * replacing both decks, spawning the Summoned Beast and removing the Puzzle Box, its "loses aloof"
  * for Silver Twilight enemies in a Sanctum location, the Summoned Beast's objective (R3) and the
- * Holding Cells' search for a Cultist enemy as it is revealed, which its revealer picks. By hand,
+ * Holding Cells' search for a Cultist enemy as it is revealed, which the lead picks. By hand,
  * from the cards' texts: the locked and hidden doors (Lobby, Lodge Cellar, Vault, Lodge
  * Catacombs, Inner Sanctum) and the Lodge Gates' actions that open them, the Library's shroud with
  * the tablet key, the Ceremony Room's horror, the agendas' forced abilities, agenda 1's back,
@@ -430,7 +430,9 @@ export const greaterGoodOwnCardDefs: readonly CardStats[] = [
               typeCode: 'enemy',
               trait: trait('Cultist'),
             }),
-            chooser: 'you',
+            // The forced ability names no investigator, so the lead picks (RR "Choices, and the
+            // Grim Rule"); a card effect may reveal it with nobody there.
+            chooser: 'lead',
           },
           spawnEnemyAt(thatCard(), self()),
         ),

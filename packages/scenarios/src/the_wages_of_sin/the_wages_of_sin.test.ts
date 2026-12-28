@@ -661,24 +661,33 @@ describe('The Wages of Sin Abandoned Chapel, tank in it and seeker at Hangman’
   });
 });
 
-describe('The Wages of Sin Chapel Crypt (05173), dealt by seed 2, with no investigator in it', () => {
+describe('The Wages of Sin with the Chapel Crypt version 05173 in play (seed 2)', () => {
   const crypt = instanceId(`${codes.chapelCrypt}#1`);
-  const coveInitiate = instanceId('05090#1');
+  /** Coven Initiate (05090), a ready Witch enemy of the standard encounter deck. */
+  const covenInitiate = instanceId('05090#1');
 
   it.each<{ enemies: string; commands: Command[]; shroud: number }>([
     { enemies: 'no enemy', commands: [], shroud: 3 },
     {
       enemies: 'a ready Coven Initiate',
-      commands: [{ type: 'SpawnEnemy', enemyId: coveInitiate, at: crypt }],
+      commands: [{ type: 'SpawnEnemy', enemyId: covenInitiate, at: crypt }],
       shroud: 6,
     },
     {
       enemies: 'an exhausted Coven Initiate',
       commands: [
-        { type: 'SpawnEnemy', enemyId: coveInitiate, at: crypt },
-        { type: 'ExhaustCard', cardId: coveInitiate },
+        { type: 'SpawnEnemy', enemyId: covenInitiate, at: crypt },
+        { type: 'ExhaustCard', cardId: covenInitiate },
       ],
       shroud: 3,
+    },
+    {
+      enemies: 'a ready Coven Initiate engaged with tank, who stands in it,',
+      commands: [
+        { type: 'MoveInvestigator', investigatorId: tank, to: crypt, ignoreConnections: true },
+        { type: 'SpawnEnemy', enemyId: covenInitiate, engagedWith: tank },
+      ],
+      shroud: 6,
     },
   ])('has shroud $shroud (printed 6) with $enemies in it', ({ commands, shroud }) => {
     const state = runFrom(ctx, started(2), commands).state;
@@ -687,12 +696,16 @@ describe('The Wages of Sin Chapel Crypt (05173), dealt by seed 2, with no invest
   });
 });
 
-describe("The Wages of Sin Heretics' Graves (05172), dealt by seed 1, with no investigator in it", () => {
+describe("The Wages of Sin with the Heretics' Graves version 05172 in play (seed 1)", () => {
   const graves = instanceId(`${codes.hereticsGravesOfWitches}#1`);
 
+  /** Coven Initiate (05090), a Witch, and Wraith (05103), a Geist of the Spectral deck. */
+  const covenInitiate = instanceId('05090#1');
+  const wraith = instanceId('05103#1');
+
   it.each<{ enemy: string; enemyId: InstanceId; discarded: number }>([
-    { enemy: 'Coven Initiate, a Witch', enemyId: instanceId('05090#1'), discarded: 2 },
-    { enemy: 'Wraith, a Geist', enemyId: instanceId('05103#1'), discarded: 0 },
+    { enemy: 'Coven Initiate, a Witch', enemyId: covenInitiate, discarded: 2 },
+    { enemy: 'Wraith, a Geist', enemyId: wraith, discarded: 0 },
   ])(
     'discards $discarded cards of the standard encounter deck when a $enemy is defeated there',
     ({ enemyId, discarded }) => {

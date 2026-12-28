@@ -47,6 +47,7 @@ const ctx: ScenarioContext = {
 };
 const codes = GREATER_GOOD_CODES;
 const tank = investigatorId('tank');
+const seeker = investigatorId('seeker');
 const lodgeMap: Zone = { kind: 'location', mapId: SILVER_TWILIGHT_LODGE };
 const setAsideZone: Zone = { kind: 'setAside' };
 
@@ -83,6 +84,13 @@ function started({
           }),
         });
   return execute(ctx, emptyState(), setup).state;
+}
+
+/** The names of the cards a pick decision offers, as a set. */
+function optionNames(state: GameState, question: GameState['pending'][number]): Set<string> {
+  return new Set(
+    question.options.map(({ id }) => ctx.cards.get(state.cards[instanceId(id)]!.code)?.name ?? id),
+  );
 }
 
 describe('For the Greater Good setup', () => {
@@ -204,29 +212,68 @@ describe("For the Greater Good's locations being revealed", () => {
     );
   });
 
-  it('spawns the Cultist enemy its revealer picks from the encounter deck (standalone: no Neophytes) at the Holding Cells, where it engages them', () => {
+  it.each<{ pile: string; before: Command[] }>([
+    { pile: 'encounter deck', before: [] },
+    {
+      pile: 'encounter discard pile',
+      before: [
+        {
+          type: 'MoveCard',
+          cardId: instanceId(`${codes.wizardOfTheOrder}#1`),
+          to: { kind: 'encounterDiscard' },
+        },
+      ],
+    },
+  ])(
+    'spawns the Cultist the lead investigator picks from the $pile at the Holding Cells, engaging seeker who revealed them',
+    ({ before }) => {
+      const initial = started();
+      const holdingCells = onlyCopyOf(initial, codes.holdingCells);
+      const wizard = onlyCopyOf(initial, codes.wizardOfTheOrder);
+      const asked = runFrom(ctx, initial, [
+        ...before,
+        { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
+        {
+          type: 'MoveInvestigator',
+          investigatorId: seeker,
+          to: holdingCells,
+          ignoreConnections: true,
+        },
+      ]).state;
+      const question = asked.pending[0];
+      const state = runFrom(ctx, asked, [
+        { type: 'ResolveDecision', decisionId: question!.id, optionId: wizard },
+      ]).state;
+
+      expect(question?.decider).toEqual({ kind: 'lead' });
+      expect(optionNames(asked, question!)).toEqual(
+        new Set(['Acolyte', 'Wizard of the Order', 'Knight of the Inner Circle', 'Cell Keeper']),
+      );
+      expect(state.cards[wizard]?.zone).toEqual({ kind: 'engaged', investigatorId: seeker });
+    },
+  );
+
+  it('shuffles the encounter deck once the Holding Cells have spawned their Cultist', () => {
     const initial = started();
     const holdingCells = onlyCopyOf(initial, codes.holdingCells);
+    const wizard = onlyCopyOf(initial, codes.wizardOfTheOrder);
     const asked = runFrom(ctx, initial, [
       { type: 'RevealLocation', locationId: onlyCopyOf(initial, codes.lodgeCatacombs) },
-      { type: 'MoveInvestigator', investigatorId: tank, to: holdingCells, ignoreConnections: true },
+      {
+        type: 'MoveInvestigator',
+        investigatorId: seeker,
+        to: holdingCells,
+        ignoreConnections: true,
+      },
     ]).state;
-    const question = asked.pending[0];
-    const picked = onlyCopyOf(initial, codes.wizardOfTheOrder);
     const state = runFrom(ctx, asked, [
-      { type: 'ResolveDecision', decisionId: question!.id, optionId: picked },
+      { type: 'ResolveDecision', decisionId: asked.pending[0]!.id, optionId: wizard },
     ]).state;
+    const deckWithoutWizard = (of: GameState) =>
+      codesIn(of, { kind: 'encounterDeck' }).filter((code) => code !== codes.wizardOfTheOrder);
 
-    expect(question?.decider).toEqual({ kind: 'investigator', investigatorId: tank });
-    expect(
-      new Set(
-        question?.options.map(({ id }) => ctx.cards.get(asked.cards[instanceId(id)]!.code)?.name),
-      ),
-    ).toEqual(
-      new Set(['Acolyte', 'Wizard of the Order', 'Knight of the Inner Circle', 'Cell Keeper']),
-    );
-    expect(state.cards[picked]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
-    expect(state.investigators.find(({ id }) => id === tank)?.locationId).toBe(holdingCells);
+    expect(deckWithoutWizard(state)).not.toEqual(deckWithoutWizard(asked));
+    expect([...deckWithoutWizard(state)].sort()).toEqual([...deckWithoutWizard(asked)].sort());
   });
 
   it.each<{ location: string; story: CampaignLog['story'] | undefined; code: CardCode }>([
