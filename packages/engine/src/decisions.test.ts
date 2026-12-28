@@ -712,13 +712,17 @@ describe('decisions raised by card abilities', () => {
 
 describe('pending decision invariants', () => {
   const { context, state: aliceInHall } = hallWithAlice.start();
+  /** What the rules do between the windows: refused while anything is asked. */
   const blocked: Command[] = [
-    placeDoomOn(hall, 1),
     { type: 'MoveHunters' },
     { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+    { type: 'Advance', deck: 'agenda' },
+  ];
+  /** What a card does to the board: refused unless the question stands at a player window. */
+  const boardSteps: Command[] = [
+    placeDoomOn(hall, 1),
     gainClues(1, alice),
     { type: 'RevealLocation', locationId: hall },
-    { type: 'Advance', deck: 'agenda' },
   ];
   const decisions: { name: string; decision: Decision }[] = [
     {
@@ -781,6 +785,38 @@ describe('pending decision invariants', () => {
 
     expect(rejections).toEqual(blocked.map(() => 'decisionPending'));
     expect(asked.pending).toEqual([decision]);
+  });
+
+  /** Every decision above but the skill test, which stands at a player window. */
+  const insideAResolution = decisions.filter(({ decision }) => decision.kind !== 'skillTestResult');
+
+  it.each([...insideAResolution])('refuses a board step while $name is asked', ({ decision }) => {
+    const asked = stateAfter(context, aliceInHall, { type: 'RequestDecision', decision });
+
+    const rejections = boardSteps.map((command) => rejectionFrom(context, asked, command).code);
+
+    expect(rejections).toEqual(boardSteps.map(() => 'decisionPending'));
+  });
+
+  it('takes a step on the board in the player windows of a skill test, which stays asked', () => {
+    const willpowerTest = skillTestDecision(
+      {
+        id: decisionId('test_willpower'),
+        prompt: 'decision.skillTest',
+        decider: { kind: 'lead' },
+        test: { skill: 'willpower', difficulty: 2 },
+      },
+      { onPass: [gainResource], onFail: [takeHorror(1, alice)] },
+    );
+    const asked = stateAfter(context, aliceInHall, {
+      type: 'RequestDecision',
+      decision: willpowerTest,
+    });
+
+    const after = stateAfter(context, asked, placeDoomOn(hall, 1));
+
+    expect(after.cards[hall]!.tokens.doom).toBe(1);
+    expect(after.pending).toEqual([willpowerTest]);
   });
 
   it.each(decisions)('clears $name whichever option resolves it', ({ decision }) => {

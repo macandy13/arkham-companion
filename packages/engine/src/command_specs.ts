@@ -180,6 +180,12 @@ export interface CommandSpec<C extends Command> {
    */
   byHand?: true;
   /**
+   * What a fast card, a free ability or a reaction does besides the by-hand steps (a fight, an
+   * evasion, a card played or used): accepted from outside, like those, while the pending decision
+   * stands at a player window (`opensPlayerWindow`), as long as it costs no action.
+   */
+  inPlayerWindow?: true;
+  /**
    * The command as an action that provokes attacks of opportunity, if it is
    * one (`ActionCommand.asAction`); `handle` asks only for a player command
    * in that investigator's own turn (`isOwnTurnAction`). `Fight` and `Evade`
@@ -316,13 +322,14 @@ const COMMAND_SPECS: CommandSpecs = {
   },
   GainResources: {
     handle: (_ctx, state, command) => handleGainResources(state, command),
+    inPlayerWindow: true,
     provokes: asAction,
   },
   SpendResources: {
     handle: (_ctx, state, command) => handleSpendResources(state, command),
     allowedWhilePending: true,
   },
-  DrawCards: { handle: handleDrawCards, provokes: asAction },
+  DrawCards: { handle: handleDrawCards, inPlayerWindow: true, provokes: asAction },
   SearchDeck: { handle: deferToPlayers },
   DiscardFromHand: { handle: deferToPlayers },
   DiscardFromDeck: { handle: deferToPlayers },
@@ -334,7 +341,7 @@ const COMMAND_SPECS: CommandSpecs = {
   ReadCodexEntry: { handle: deferToPlayers },
   TakeRandomBasicWeakness: { handle: deferToPlayers },
   SpendCluesAsGroup: { handle: handleSpendCluesAsGroup },
-  PlayCard: { handle: handlePlayCard, provokes: asAction },
+  PlayCard: { handle: handlePlayCard, inPlayerWindow: true, provokes: asAction },
   AdjustInvestigator: {
     byHand: true,
     paysWhilePending: true,
@@ -449,6 +456,7 @@ const COMMAND_SPECS: CommandSpecs = {
   DrawEncounterCards: { handle: handleDrawEncounterCards, continueWith: continueDrawnTogether },
   EngageEnemy: {
     handle: handleEngageEnemy,
+    inPlayerWindow: true,
     // The other engaged enemies attack: the one being engaged is not engaged yet, and a massive
     // one cannot be engaged (`massiveNotEngageable`). An engagement by rule (entering a location
     // with a ready enemy) is part of the move, not an `EngageEnemy`.
@@ -492,6 +500,7 @@ const COMMAND_SPECS: CommandSpecs = {
   Resign: { handle: handleResign },
   UseCardAction: {
     handle: handleUseCardAction,
+    inPlayerWindow: true,
     provokes: (command, ctx, state) => {
       const { free, designator } = cardActionOf(ctx, state, command);
       return free || designator !== undefined ? undefined : command;
@@ -524,9 +533,9 @@ const COMMAND_SPECS: CommandSpecs = {
         : [],
   },
   EnemyAttacks: { handle: handleEnemyAttacks },
-  Investigate: { handle: handleInvestigate, provokes: asAction },
-  Fight: { handle: handleFight },
-  Evade: { handle: handleEvade },
+  Investigate: { handle: handleInvestigate, inPlayerWindow: true, provokes: asAction },
+  Fight: { handle: handleFight, inPlayerWindow: true },
+  Evade: { handle: handleEvade, inPlayerWindow: true },
   FailedAttack: { handle: handleFailedAttack },
   EndSkillTest: { handle: handleEndSkillTest },
 };
