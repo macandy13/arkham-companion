@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 5b829c5, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of e6baeb3, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -9,7 +9,7 @@ _The goldens this PR changes, as of 5b829c5, from the PR preview workflow; updat
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
 <tr><th>Before</th><td>New</td><td>Unchanged</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2865/screencasts/the-pursuit-area-in-the-depths-of-yoth-beside-the-exploration-deck-yig-and-a-pit-warden-fanned-in-it-desktop-after.png?v=5b829c5" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-2865/screencasts/the-pursuit-area-in-the-depths-of-yoth-beside-the-exploration-deck-yig-and-a-pit-warden-fanned-in-it-desktop-after.png?v=e6baeb3" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
 </table>
 
 <!-- screencasts:end -->
