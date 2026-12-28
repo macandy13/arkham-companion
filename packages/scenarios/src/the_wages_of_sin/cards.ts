@@ -127,6 +127,8 @@ interface HillSide {
   code: CardCode;
   shroud: number;
   cluesPerInvestigator: number;
+  /** The triggered abilities only this side prints (a Spectral side's Haunted ability). */
+  abilities?: readonly Ability[];
 }
 
 /**
@@ -158,8 +160,9 @@ export function hillLocation({
   /** The encounter set of a version from another box (Return to The Wages of Sin's brook). */
   set?: EncounterSetCode;
 }): CardStats[] {
-  const side = (printed: HillSide, traits: readonly string[]): CardStats =>
-    setBuilders(set).location({
+  const side = ({ abilities: own = [], ...printed }: HillSide, traits: readonly string[]) => {
+    const sideAbilities = [...(abilities ?? []), ...own];
+    return setBuilders(set).location({
       ...printed,
       name,
       traits,
@@ -168,8 +171,9 @@ export function hillLocation({
       singleSided: true,
       ...(victory === undefined ? {} : { victory }),
       ...(modifiers === undefined ? {} : { modifiers }),
-      ...(abilities === undefined ? {} : { abilities: [...abilities] }),
+      ...(sideAbilities.length === 0 ? {} : { abilities: sideAbilities }),
     });
+  };
   return [
     { ...side(front, []), back: cardCode(spectralSide.code) },
     // Flipping places no clues (a location with two revealed sides), and the Spectral side

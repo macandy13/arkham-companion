@@ -12,8 +12,13 @@ import {
   type CardStats,
   type LocationSymbol,
 } from '@arkham/engine';
-import { cardIn } from '@arkham/engine/test/utils';
-import { TWILIGHT_ESTATE_CODES, twilightEstateCardDefs, twilightEstateCards } from './cards';
+import { cardIn, deferredCommands } from '@arkham/engine/test/utils';
+import {
+  BILLIARDS_ROOM_DECISION,
+  TWILIGHT_ESTATE_CODES,
+  twilightEstateCardDefs,
+  twilightEstateCards,
+} from './cards';
 
 /** The card with `code` in the prologue's card data. */
 const cardOf = (code: string): CardStats => cardIn(twilightEstateCards, code);
@@ -97,13 +102,14 @@ describe('Disappearance at the Twilight Estate card data', () => {
     expect(encounterCards.reduce((sum, card) => sum + (card.quantity ?? 1), 0)).toBe(copies);
   });
 
-  it('marks every treachery but Shapes in the Mist for the players to resolve by hand', () => {
+  it('marks every treachery but Realm of Torment and Shapes in the Mist for the players to resolve by hand', () => {
     const treacheries = twilightEstateCardDefs.filter(
       (card) =>
         card.typeCode === 'treachery' && card.encounterCode !== encounterSetCode('chilling_cold'),
     );
 
     expect(treacheries.filter((card) => card.byHand !== true).map((card) => card.name)).toEqual([
+      'Realm of Torment',
       'Shapes in the Mist',
     ]);
   });
@@ -155,4 +161,85 @@ describe('Disappearance at the Twilight Estate haunted abilities', () => {
     expect(table.board.investigator(alice).clues).toBe(1);
     expect(table.board.location(room).clues).toBe(1);
   });
+
+  it('hands the asset discard to the players when alice fails to investigate the Billiards Room and picks it', () => {
+    const table = PlayTable.start(aliceIn(TWILIGHT_ESTATE_CODES.billiardsRoom));
+    table.investigate(alice, { result: 'fail' });
+
+    table.answerDecision(
+      BILLIARDS_ROOM_DECISION,
+      'scenario.disappearanceAtTheTwilightEstate.billiardsRoom.asset',
+    );
+
+    expect(table.board.investigator(alice).damage).toBe(0);
+    expect(deferredCommands(table.events).map(({ type }) => type)).toEqual(['DiscardAsset']);
+  });
+
+  it('deals alice 1 damage when she fails to investigate the Billiards Room and picks the damage', () => {
+    const table = PlayTable.start(aliceIn(TWILIGHT_ESTATE_CODES.billiardsRoom));
+    table.investigate(alice, { result: 'fail' });
+
+    table.answerDecision(
+      BILLIARDS_ROOM_DECISION,
+      'scenario.disappearanceAtTheTwilightEstate.billiardsRoom.damage',
+    );
+    table.takeWounds(alice, { damage: 1 });
+
+    expect(table.board.investigator(alice).damage).toBe(1);
+  });
+
+  it('has alice choose and discard 1 card from her hand when she fails to investigate the Office', () => {
+    const table = PlayTable.start(aliceIn(TWILIGHT_ESTATE_CODES.office));
+
+    table.investigate(alice, { result: 'fail' });
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromHand', investigatorId: alice, amount: 1 },
+    ]);
+  });
+});
+
+describe('Realm of Torment in alice’s threat area, alice in the Victorian Halls ("Haunted – Lose 1 action")', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const halls = instanceId('halls');
+  const realm = instanceId('realm');
+  const tormented = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(halls, cardOf(TWILIGHT_ESTATE_CODES.victorianHalls), { revealed: true })
+        .withInvestigator(alice, { locationId: halls })
+        .withInvestigator(bob, { locationId: halls })
+        .withCard(realm, cardOf(TWILIGHT_ESTATE_CODES.realmOfTorment), {
+          kind: 'threatArea',
+          investigatorId: alice,
+        })
+        .withTurnOf(bob),
+    );
+
+  it('costs alice 1 action as her turn begins', () => {
+    const table = tormented();
+    table.endTurn(bob);
+
+    table.startTurn(alice);
+
+    expect(table.board.investigator(alice).actions).toBe(2);
+  });
+
+  it.each([
+    { result: 'pass' as const, zone: 'encounterDiscard' },
+    { result: 'fail' as const, zone: 'threatArea' },
+  ])(
+    'is in the $zone after alice tests willpower with a $result as her turn ends',
+    ({ result, zone }) => {
+      const table = tormented();
+      table.endTurn(bob);
+      table.startTurn(alice);
+
+      table.endTurn(alice);
+      table.resolveTest(result);
+
+      expect(table.state.cards[realm]?.zone.kind).toBe(zone);
+    },
+  );
 });

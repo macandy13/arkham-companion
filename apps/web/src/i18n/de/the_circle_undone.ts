@@ -4,6 +4,11 @@ import type { CampaignTexts } from '../index';
 export const theCircleUndoneTexts = {
   scenario: {
     disappearanceAtTheTwilightEstate: {
+      billiardsRoom: {
+        prompt: '{{card}}: entweder',
+        asset: 'Lege eine Vorteilskarte ab, die du kontrollierst',
+        damage: 'Erleide 1 Schaden',
+      },
       setup: {
         missingPersons:
           'Jeder Spieler baut seine vermisste Person auf, wie es die Rückseite ihrer Karte sagt: In den Startraum ziehen, das Begegnungsdeck nach den genannten Karten durchsuchen und sie ins Spiel bringen, die Ressourcen nehmen. Die gelisteten Karten liegen in deinem Spielbereich und auf der Hand; du hast kein Deck.',
@@ -49,6 +54,16 @@ export const theCircleUndoneTexts = {
       },
     },
     theSecretName: {
+      joeMazurewiczsRoom: {
+        prompt: '{{card}}: entweder',
+        horror: 'Erleide 1 Horror',
+        asset: 'Lege eine Vorteilskarte ab, die du kontrollierst',
+      },
+      frankElwoodsRoom: {
+        prompt: '{{card}}: entweder',
+        clue: 'Lege 1 deiner Hinweise darauf',
+        doom: 'Lege 1 Verderben auf die aktuelle Agenda',
+      },
       resolution: {
         upgradeDecks: 'Jeder Ermittler gibt Erfahrung für Verbesserungen seines Decks aus.',
         theBlackBook:
@@ -76,6 +91,11 @@ export const theCircleUndoneTexts = {
       },
     },
     unionAndDisillusion: {
+      forbiddingShore: {
+        prompt: '{{card}}: entweder',
+        action: 'Verliere 1 Aktion',
+        resources: 'Verliere 2 Ressourcen',
+      },
       setup: {
         missingPersons:
           'Prüft „Vermisste Personen“ im Kampagnenlogbuch. Entfernt für jede vermisste Person, deren Profil durchgestrichen ist, ihre Story-Unterstützung und ihre Schicksalskarte aus dem Spiel. Legt die Schicksalskarte jeder anderen unter die Szenario-Übersichtskarte.',

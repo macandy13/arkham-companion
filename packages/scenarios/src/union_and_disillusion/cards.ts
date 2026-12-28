@@ -9,6 +9,7 @@ import {
   afterEngaging,
   afterEvadingSuccessfully,
   cardDbFrom,
+  decisionId,
   defeatEachInvestigator,
   discardFromHand,
   eachInvestigator,
@@ -19,7 +20,9 @@ import {
   fixed,
   forEachCard,
   GRID_CELLS_PER_CARD,
+  haunted,
   ifCondition,
+  loseActions,
   loseResources,
   mapId,
   move,
@@ -38,6 +41,7 @@ import {
   thereAre,
   trait,
   whenAdvanced,
+  youMustEither,
   type Ability,
   type AbilityCondition,
   type AbilityEffect,
@@ -188,6 +192,10 @@ export const GEIST_TRAP_CELL: GridCell = { column: oneCard, row: 2 * oneCard };
 const sets = UNION_AND_DISILLUSION_SETS;
 const codes = UNION_AND_DISILLUSION_CODES;
 const build = setBuilders(sets.unionAndDisillusion);
+
+/** The Forbidding Shore's haunted ability: lose 1 action, or lose 2 resources. */
+export const FORBIDDING_SHORE_DECISION = decisionId('unionAndDisillusion.forbiddingShore');
+const forbiddingShoreKey = 'scenario.unionAndDisillusion.forbiddingShore';
 const woods = ['Woods'];
 
 /** "If the witches' spell was broken" (`false` records that it was cast). */
@@ -343,8 +351,9 @@ const geistTrapIntoPlay: readonly AbilityEffect[] = putLocationIntoPlay(
  * physical trauma (no resolution leads to R5), act 2's back but for returning the locations, each
  * act 3 version's back but for v. II's chaos bag change and v. III's and IV's parley ban, act 4's
  * two ends (R1, R4), the forced abilities of the three Geists of the missing persons, the
- * Whippoorwill's -1 to each skill at its location, and Eager for Death and Marked for Death. By
- * hand, from the cards' texts: every circle action and brazier, the haunted abilities, the
+ * Whippoorwill's -1 to each skill at its location, Eager for Death and Marked for Death, and the
+ * Forbidding Shore's haunted ability. By hand, from the cards' texts: every circle action and
+ * brazier, the Unvisited Isles' and The Geist-Trap's haunted abilities, the
  * Unvisited Isles' entry restriction by the Forbidding Shore's brazier, The Geist-Trap's retaliate
  * for The Spectral Watcher, agenda 1's stolen souls, act 1's back (an isle in front of each
  * investigator, the Fate cards), act 2's "cannot leave", the objectives and fast abilities of
@@ -442,6 +451,18 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     traits: woods,
     symbol: 'moon',
     connectsTo: ['triangle', 'tilde'],
+    abilities: [
+      haunted(
+        youMustEither(FORBIDDING_SHORE_DECISION, `${forbiddingShoreKey}.prompt`, [
+          { id: 'action', label: `${forbiddingShoreKey}.action`, effects: [loseActions(1)] },
+          {
+            id: 'resources',
+            label: `${forbiddingShoreKey}.resources`,
+            effects: [loseResources(2)],
+          },
+        ]),
+      ),
+    ],
   }),
   unvisitedIsle(codes.standingStones, 3),
   unvisitedIsle(codes.mistyClearing, 1),
