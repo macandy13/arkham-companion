@@ -12,7 +12,10 @@ import {
   beneath,
   blankAct,
   eachInPlay,
+  atLocation,
   eachInZone,
+  engagedWith,
+  fixed,
   onlyCopy,
   outOfGame,
   scenarioDeck,
@@ -49,6 +52,7 @@ import {
   takeDamage,
   takeHorror,
   type Difficulty,
+  type Zone,
 } from '../index';
 
 const alice = investigatorId('alice');
@@ -1548,6 +1552,82 @@ describe('proposeResolution with steps that read the game', () => {
         { code: herman, when: thereAre(eachInZone(victoryDisplay, { code: herman }), { min: 1 }) },
       ],
     });
+
+    expect(proposal).toEqual([]);
+  });
+});
+
+describe('proposeResolution recording the damage on the harbinger, with a cellar beside the study', () => {
+  const harbinger = cardCode('harbinger');
+  const cellar = instanceId('cellar');
+  const resolutions: ScenarioResolutions = {
+    byId: {
+      [r1]: [
+        {
+          kind: 'recordTokensOn',
+          key: 'harbingerDamage',
+          card: { code: harbinger },
+          token: 'damage',
+        },
+      ],
+    },
+    none: [],
+  };
+  /** A log that says the harbinger had 2 damage on it when the last scenario ended. */
+  const log = makeCampaignLog({
+    investigators: [campaignMember('alice', 'Alice', 8, 6), campaignMember('bob', 'Bob', 8, 6)],
+    story: { harbingerDamage: { kind: 'count', value: 2 } },
+  });
+
+  it.each<{ where: string; zone: Zone; damage: number; recorded: number }>([
+    { where: 'set aside', zone: setAside, damage: 5, recorded: 5 },
+    { where: 'set aside, unhurt', zone: setAside, damage: 0, recorded: 0 },
+    { where: 'in the empty cellar', zone: atLocation(cellar), damage: 3, recorded: 3 },
+    { where: 'engaged with alice', zone: engagedWith(alice), damage: 4, recorded: 4 },
+  ])(
+    'replaces the damage with $recorded for the harbinger $where with $damage damage',
+    ({ zone, damage, recorded }) => {
+      const { context, state } = table
+        .withLocation(cellar, blankLocation('cellar'))
+        .withCard(instanceId('harbinger'), blankEnemy('harbinger', { health: fixed(10) }), zone, {
+          tokens: { damage },
+        })
+        .withCampaign(log)
+        .start();
+
+      const proposal = campaign.proposeResolution(
+        context,
+        stateAfter(context, state, endWith(r1)),
+        resolutions,
+      );
+
+      expect(proposal).toEqual([
+        {
+          kind: 'command',
+          command: {
+            type: 'RecordStory',
+            key: 'harbingerDamage',
+            value: { kind: 'count', value: recorded },
+          },
+        },
+      ]);
+    },
+  );
+
+  it.each<{ where: string; zone: Zone }>([
+    { where: 'in the victory display', zone: victoryDisplay },
+    { where: 'out of the game', zone: outOfGame },
+  ])('keeps the 2 damage the log holds for the harbinger $where', ({ zone }) => {
+    const { context, state } = table
+      .withCard(instanceId('harbinger'), blankEnemy('harbinger'), zone, { tokens: { damage: 6 } })
+      .withCampaign(log)
+      .start();
+
+    const proposal = campaign.proposeResolution(
+      context,
+      stateAfter(context, state, endWith(r1)),
+      resolutions,
+    );
 
     expect(proposal).toEqual([]);
   });

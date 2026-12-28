@@ -1,7 +1,8 @@
 import { assertNever, sum, unique } from '@arkham/util';
 import type { AbilityCondition, RepeatedRef } from '../abilities';
 import type { CardCode, InvestigatorCode, ScenarioId, SupplyId } from '../ids';
-import type { ChaosToken } from '../state';
+import type { CardFilter } from '../lookup';
+import type { ChaosToken, TokenKind } from '../state';
 import type { CampaignCommand } from './campaign_commands';
 import type {
   CampaignResult,
@@ -188,6 +189,19 @@ export type CampaignStep<S extends StepSource> =
    */
   | { readonly kind: 'addVengeance'; readonly key: GameOnly<S, string> }
   /**
+   * "Write in the log that the Harbinger is still alive, with the damage on it in parentheses"
+   * (The Forgotten Age): writes the `token`s on the card `card` names, in play or set aside, as the
+   * count record `key`, none included, replacing the number an earlier scenario wrote. Nothing is
+   * written when no such card is there (defeated into the victory display, or never set out). Only
+   * a resolution has a table to read.
+   */
+  | {
+      readonly kind: 'recordTokensOn';
+      readonly key: GameOnly<S, string>;
+      readonly card: GameOnly<S, CardFilter>;
+      readonly token: GameOnly<S, TokenKind>;
+    }
+  /**
    * "Record three tally marks under Yig's Fury": raises the count record `key` by `amount`. Two
    * raises of one record in a proposal add up: each writes the total so far.
    */
@@ -289,6 +303,11 @@ export interface StepReader<S extends StepSource> {
   teamSize(): number;
   /** The vengeance points of the victory display; none without a table. */
   vengeance(): number;
+  /**
+   * The `token`s on the card `card` names, in play or set aside; `undefined` when no such card is
+   * there, or without a table.
+   */
+  tokensOn(card: CardFilter, token: TokenKind): number | undefined;
   /** The count record `key` holds; 0 before it is written. */
   storyCount(key: string): number;
   /** The names the list record `key` holds, none when it holds no list. */
@@ -373,6 +392,18 @@ export function proposeSteps<S extends StepSource>(
       case 'addToCount':
         raise(step.key, step.amount);
         return undefined;
+      case 'recordTokensOn': {
+        const tokens = reader.tokensOn(step.card, step.token);
+        if (tokens !== undefined)
+          changes.push(
+            command({
+              type: 'RecordStory',
+              key: step.key,
+              value: { kind: 'count', value: tokens },
+            }),
+          );
+        return undefined;
+      }
       case 'addToList':
         addNames(step.key, step.names);
         return undefined;
@@ -460,7 +491,16 @@ function proposeStep<S extends StepSource>(
   reader: StepReader<S>,
   step: Exclude<
     CampaignStep<S>,
-    { kind: 'when' | 'decide' | 'useSupplies' | 'addVengeance' | 'addToCount' | 'addToList' }
+    {
+      kind:
+        | 'when'
+        | 'decide'
+        | 'useSupplies'
+        | 'addVengeance'
+        | 'recordTokensOn'
+        | 'addToCount'
+        | 'addToList';
+    }
   >,
 ): ProposedChange[] {
   switch (step.kind) {

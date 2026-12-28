@@ -94,8 +94,6 @@ export const theForgottenAgeTexts = {
           'Lest die erste Einleitung, wenn ihr auf weitere Vorräte warten musstet, sonst die zweite. Ein Ermittler mit knappen Rationen beginnt mit 3 Ressourcen weniger. Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten. Nach einer Wiederholung (Auflösung 4) legt für jedes Mal, das sie erreicht wurde, 1 Verderben auf den Eingang.',
       },
       resolution: {
-        harbinger:
-          'Ist der Vorbote von Valusia noch im Spiel oder beiseitegelegt, notiert im Kampagnenlogbuch, dass der Vorbote noch lebt, mit dem Schaden auf ihm in Klammern.',
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
         goBackOrDestroy:
@@ -397,6 +395,11 @@ export const theForgottenAgeTexts = {
       expeditionLeader:
         'Spielt Ursula Downs, Leo Anderson oder Monterey Jack in dieser Kampagne mit, wählt einen von ihnen als Expeditionsleiter: Er beginnt die ersten beiden Szenarien als Ermittlungsleiter.',
       pathsKnown: 'Euch bekannte Pfade',
+      harbingerDamage: 'Schaden auf dem Vorboten von Valusia',
+      harbingerIsStillAlive: {
+        yes: 'Der Vorbote lebt noch.',
+        no: 'Der Vorbote von Valusia wurde besiegt.',
+      },
       theJungleWatches: 'Der Dschungel wacht',
       outOfGas: { yes: 'Auf der Fahrt nach Süden ist euch das Benzin ausgegangen.' },
       ichtacaHasConfidence: { yes: 'Ichtaca vertraut euch.' },

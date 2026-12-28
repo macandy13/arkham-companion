@@ -1,0 +1,128 @@
+import {
+  eachInPlay,
+  eachInZone,
+  setAside,
+  thereAre,
+  victoryDisplay,
+  type AbilityCondition,
+  type CardCode,
+  type CardFilter,
+  type ResolutionStep,
+  type SetupStep,
+} from '@arkham/engine';
+import { FORGOTTEN_AGE_STORY } from './story';
+
+const story = FORGOTTEN_AGE_STORY;
+
+/**
+ * The Harbinger of Valusia, by name: The Doom of Eztli's original and the Return to box's new
+ * version (The Sleeper Returns) are the same enemy for the log.
+ */
+const harbinger: CardFilter = { name: 'Harbinger of Valusia' };
+
+/** Writes the damage on the Harbinger, in play or set aside, as the number in parentheses. */
+const recordDamage: ResolutionStep = {
+  kind: 'recordTokensOn',
+  key: story.harbingerDamage,
+  card: harbinger,
+  token: 'damage',
+};
+
+const defeated = thereAre(eachInZone(victoryDisplay, harbinger), { min: 1 });
+
+/** "If the Harbinger is still alive", as the log says before this scenario's end. */
+const stillAlive: AbilityCondition = {
+  kind: 'story',
+  story: { kind: 'flag', key: story.harbingerIsStillAlive, value: true },
+};
+
+/**
+ * The Doom of Eztli's "If the Harbinger of Valusia is still in play or set aside, record in your
+ * Campaign Log that the Harbinger is still alive, with the damage on it in parentheses": the
+ * scenario sets it aside, so it is either still there or defeated into the victory display.
+ */
+export const harbingerIsStillAlive: ResolutionStep = {
+  kind: 'when',
+  condition: defeated,
+  then: [],
+  otherwise: [
+    { kind: 'record', key: story.harbingerIsStillAlive, value: { kind: 'flag', value: true } },
+    recordDamage,
+  ],
+};
+
+/** The Harbinger of Valusia is in play (engaged or at a location) or set aside. */
+const atLarge: AbilityCondition = {
+  kind: 'anyOf',
+  conditions: [
+    thereAre(eachInPlay(harbinger), { min: 1 }),
+    thereAre(eachInZone(setAside, harbinger), { min: 1 }),
+  ],
+};
+
+/**
+ * Every later scenario's "If the Harbinger is still alive: cross it off if the Harbinger of
+ * Valusia is in the victory display; if it is still in play or set aside, replace the damage in
+ * parentheses with the damage on it now". A scenario whose game doesn't hold the Harbinger (the
+ * players searched the collection for it by hand) leaves its fate to them, with the by-hand
+ * line `byHandKey`.
+ */
+export function harbingersFate(byHandKey: string): ResolutionStep {
+  return {
+    kind: 'when',
+    condition: stillAlive,
+    then: [
+      {
+        kind: 'when',
+        condition: defeated,
+        then: [
+          {
+            kind: 'record',
+            key: story.harbingerIsStillAlive,
+            value: { kind: 'flag', value: false },
+          },
+        ],
+        otherwise: [
+          {
+            kind: 'when',
+            condition: atLarge,
+            then: [recordDamage],
+            otherwise: [{ kind: 'byHand', textKey: byHandKey }],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+/** Whether `step` is a scenario's `harbingersFate`, for a Return to guide reading a line beside it. */
+export function isHarbingersFate(step: ResolutionStep): boolean {
+  return step.kind === 'when' && step.condition === stillAlive;
+}
+
+/**
+ * "Search the collection for the Harbinger of Valusia … It enters play with damage on it equal to
+ * the amount of damage recorded in parentheses": the Harbinger `code` set aside with that damage
+ * while the log says it is still alive, so the agenda or act that brings it out finds it hurt and
+ * the end of the scenario reads the damage on it now (`harbingersFate`).
+ */
+export function setAsideHarbinger(code: CardCode): readonly SetupStep[] {
+  return [
+    { kind: 'setAside', codes: [code] },
+    {
+      kind: 'when',
+      condition: {
+        kind: 'story',
+        story: { kind: 'flag', key: story.harbingerIsStillAlive, value: true },
+      },
+      then: [
+        {
+          kind: 'placeTokens',
+          target: code,
+          token: 'damage',
+          amount: { loggedCount: story.harbingerDamage },
+        },
+      ],
+    },
+  ];
+}

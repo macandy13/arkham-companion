@@ -4,6 +4,7 @@ import {
   type ResolutionStep,
   type ScenarioResolutions,
 } from '@arkham/engine';
+import { harbingersFate } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { CURRENT_DEPTH, DEPTHS_OF_YOTH_RESOLUTIONS } from './cards';
 
@@ -22,13 +23,12 @@ const atDepth = (depth: number): AbilityCondition => ({
 });
 
 /**
- * What both endings read after their own steps: the Harbinger of Valusia's fate and damage (by
- * hand: the app records no number beside a sentence), the vengeance in the victory display raising
+ * What both endings read after their own steps: the Harbinger of Valusia's fate and damage, the vengeance in the victory display raising
  * Yig's Fury, the victory points as experience, and each Poisoned weakness added to its
  * investigator's deck (by hand: the app keeps no decks).
  */
 const endOfScenario: readonly ResolutionStep[] = [
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.harbinger` },
+  harbingersFate(`${byHandKeyPrefix}.harbinger`),
   { kind: 'addVengeance', key: story.yigsFury },
   { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
   { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` },

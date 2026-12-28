@@ -1,3 +1,4 @@
+import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { scenarioId, type CardCode, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
@@ -15,11 +16,11 @@ function replace(code: CardCode, replacement: CardCode): SetupStep {
   return { kind: 'replaceDeckCard', code, with: replacement };
 }
 
-/** The Harbinger of Valusia (The Sleeper Returns), set aside for the act 2s that spawn it. */
-const harbinger: SetupStep = {
-  kind: 'setAside',
-  codes: [RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia],
-};
+/**
+ * The Harbinger of Valusia (The Sleeper Returns), set aside with its logged damage for the act 2s
+ * that spawn it.
+ */
+const harbinger = setAsideHarbinger(RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia);
 
 /**
  * The fourth, "g/h" act deck's versions, by the investigators' choice. Finding the source named
@@ -44,7 +45,7 @@ const ghActDeck: SetupStep = {
         {
           kind: 'oneAtRandom',
           options: [
-            [harbinger],
+            harbinger,
             [
               replace(codes.seekingTroubleHarbinger, codes.seekingTroubleDocks),
               replace(codes.impossiblePursuit, codes.discoverTheTruth),
@@ -62,7 +63,10 @@ const ghActDeck: SetupStep = {
         {
           kind: 'oneAtRandom',
           options: [
-            [replace(codes.seekingTroubleHarbinger, codes.theOvergrownEstateHarbinger), harbinger],
+            [
+              replace(codes.seekingTroubleHarbinger, codes.theOvergrownEstateHarbinger),
+              ...harbinger,
+            ],
             [
               replace(codes.seekingTroubleHarbinger, codes.theOvergrownEstateFreeman),
               replace(codes.impossiblePursuit, codes.discoverTheTruth),

@@ -7,6 +7,7 @@ import {
   type ScenarioResolutions,
   type StoryValue,
 } from '@arkham/engine';
+import { harbingersFate } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { BOUNDARY_BEYOND_CODES, BOUNDARY_BEYOND_RESOLUTIONS } from './cards';
 
@@ -92,12 +93,12 @@ function pathsKnown(actTwo: boolean): ResolutionStep[] {
 
 /**
  * What every ending closes with: whether the Harbinger of Valusia is still alive and its damage
- * (by hand: the app records no number beside a sentence), the vengeance in the victory display
+ * (`harbingersFate`), the vengeance in the victory display
  * raising Yig's Fury, the victory points as experience, and each Poisoned weakness in play added
  * to its investigator's deck (by hand: the app keeps no decks).
  */
 const endOfScenario: readonly ResolutionStep[] = [
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.harbinger` },
+  harbingersFate(`${byHandKeyPrefix}.harbinger`),
   { kind: 'addVengeance', key: story.yigsFury },
   { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
   { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` },

@@ -160,6 +160,7 @@ function endsCampaign(steps: readonly ResolutionStep[]): boolean {
       case 'byHand':
       case 'supplyShop':
       case 'addVengeance':
+      case 'recordTokensOn':
       case 'pickBySupply':
       case 'addToCount':
       case 'addToList':

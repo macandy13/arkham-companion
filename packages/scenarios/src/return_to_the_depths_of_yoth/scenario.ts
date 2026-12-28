@@ -1,3 +1,4 @@
+import { isHarbingersFate } from '../the_forgotten_age/harbinger';
 import {
   scenarioId,
   type ResolutionStep,
@@ -50,7 +51,7 @@ function withStrangeLiquid(
 ): ResolutionStep[] {
   const question: ResolutionStep = { kind: 'byHand', textKey: `${resolutionKey}.strangeLiquid` };
   return steps.flatMap((step) => {
-    if (step.kind !== 'byHand' || !step.textKey.endsWith('.harbinger')) return [step];
+    if (!isHarbingersFate(step)) return [step];
     return where === 'beforeHarbinger' ? [question, step] : [step, question];
   });
 }

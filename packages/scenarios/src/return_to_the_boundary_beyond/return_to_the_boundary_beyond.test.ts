@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  campaign,
   cardDbWith,
   emptyState,
   execute,
@@ -10,6 +11,8 @@ import {
   PlayTable,
   scenario,
   scenarioDeck,
+  victoryDisplay,
+  type Adjustment,
   type CampaignLog,
   type ChaosToken,
   type GameState,
@@ -22,11 +25,13 @@ import {
   daisyMember,
   makeCampaignLog,
   namesIn,
+  resolutionSummary,
   rolandMember,
   stateAfter,
 } from '@arkham/engine/test/utils';
 import {
   BOUNDARY_BEYOND_CODES,
+  boundaryBeyondResolutions,
   MEXICO_CITY,
   RETURN_TO_THE_BOUNDARY_BEYOND_CODES,
   RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
@@ -34,12 +39,14 @@ import {
   returnToTheBoundaryBeyondCards,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(returnToTheBoundaryBeyondCards, zealotInvestigatorCards),
   scenario: returnToTheBoundaryBeyond,
 };
 const original = BOUNDARY_BEYOND_CODES;
+const story = FORGOTTEN_AGE_STORY;
 const returnTo = RETURN_TO_THE_BOUNDARY_BEYOND_CODES;
 const roland = investigatorId('roland');
 const daisy = investigatorId('daisy');
@@ -332,4 +339,85 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
       expect(table.state.cards[coyoacan]?.code).toBe(explores ? woods : returnTo.coyoacan);
     },
   );
+});
+
+describe('Return to The Boundary Beyond, the Harbinger of Valusia', () => {
+  const harbinger = instanceId(`${RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+  /** A log that says the Harbinger is still alive with 2 damage, or crossed that out. */
+  const logSaying = (alive: boolean): CampaignLog =>
+    makeCampaignLog({
+      investigators: [rolandMember, daisyMember],
+      scenarioIds: [returnToTheBoundaryBeyond.id],
+      story: {
+        [story.harbingerIsStillAlive]: { kind: 'flag', value: alive },
+        [story.harbingerDamage]: { kind: 'count', value: 2 },
+      },
+    });
+  /** Roland's and Daisy's campaign game set up from `log`. */
+  function startedFrom(log: CampaignLog): GameState {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    return stateAfter(
+      ctx,
+      execute(ctx, emptyState(), setup).state,
+      answer(zocaloOrCoyoacan, 'done'),
+    );
+  }
+  /** The Harbinger's log lines the end of `game` proposes, once `adjustment` changed it. */
+  function harbingerLines(game: GameState, adjustment?: Adjustment): string[] {
+    const changed = adjustment ? stateAfter(ctx, game, { type: 'ManualAdjust', adjustment }) : game;
+    return resolutionSummary(
+      campaign.proposeResolution(
+        ctx,
+        { ...changed, meta: { ...changed.meta, ended: true } },
+        boundaryBeyondResolutions,
+        { kind: 'noResolution' },
+      ),
+    ).filter((line) => line.startsWith('harbinger') || line.endsWith('.harbinger'));
+  }
+
+  it.each<{ log: string; alive: boolean; damage: number }>([
+    { log: 'still alive', alive: true, damage: 2 },
+    { log: 'crossed out', alive: false, damage: 0 },
+  ])('sets it aside with $damage damage when the log has it $log with 2', ({ alive, damage }) => {
+    const set = startedFrom(logSaying(alive)).cards[harbinger];
+
+    expect(set?.zone).toEqual({ kind: 'setAside' });
+    expect(set?.tokens.damage ?? 0).toBe(damage);
+  });
+
+  it('keeps the 2 damage it waited set aside with, the agenda never bringing it out', () => {
+    expect(harbingerLines(startedFrom(logSaying(true)))).toEqual([`${story.harbingerDamage}: 2`]);
+  });
+
+  it('replaces the 2 damage with the 5 on it after 3 more', () => {
+    expect(
+      harbingerLines(startedFrom(logSaying(true)), {
+        kind: 'tokens',
+        cardId: harbinger,
+        token: 'damage',
+        delta: 3,
+      }),
+    ).toEqual([`${story.harbingerDamage}: 5`]);
+  });
+
+  it('crosses out that it is still alive once it is in the victory display', () => {
+    expect(
+      harbingerLines(startedFrom(logSaying(true)), {
+        kind: 'moveCard',
+        cardId: harbinger,
+        to: victoryDisplay,
+      }),
+    ).toEqual([`${story.harbingerIsStillAlive}: false`]);
+  });
+
+  it('records nothing when the log has it crossed out already', () => {
+    expect(
+      harbingerLines(startedFrom(logSaying(false)), {
+        kind: 'tokens',
+        cardId: harbinger,
+        token: 'damage',
+        delta: 5,
+      }),
+    ).toEqual([]);
+  });
 });

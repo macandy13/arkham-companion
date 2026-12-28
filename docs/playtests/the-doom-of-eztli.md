@@ -66,4 +66,4 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Everyone defeated: Resolution 2 (Alejandro recovered the relic) with four or more marks, otherwise Resolution 3.
 - [ ] Everyone resigned at act 3 holding the Relic of Ages: Resolution 1 (one investigator may earn it). If anyone was defeated, the app asks you to pick Resolution 1 or 3. The log says "no resolution" for now (#2143).
 - [ ] Resolution 3's choice (go back in, Resolution 4, or destroy the temple, Resolution 5) is done by hand (#2103).
-- [ ] Yig's Fury gains the vengeance points in the victory display; each investigator earns its victory points; the Harbinger's damage is noted by hand.
+- [ ] Yig's Fury gains the vengeance points in the victory display; each investigator earns its victory points; the log says the Harbinger is still alive, with its damage on the Harbinger's damage sheet, unless it is in the victory display.

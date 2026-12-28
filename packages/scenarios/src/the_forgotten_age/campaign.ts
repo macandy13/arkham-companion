@@ -550,6 +550,7 @@ export const theForgottenAge: CampaignDefinition = {
       story.clearedAPathToTheRuins,
       story.investigatorsRecoveredTheRelic,
       story.alejandroRecoveredTheRelic,
+      story.harbingerIsStillAlive,
       story.gaveRelicToAlejandro,
       story.gaveRelicToHarlan,
       story.earnedAlejandrosTrust,
@@ -591,6 +592,7 @@ export const theForgottenAge: CampaignDefinition = {
     sheets: [
       { kind: 'tally', record: story.yigsFury },
       { kind: 'tally', record: story.pathsKnown },
+      { kind: 'tally', record: story.harbingerDamage },
       { kind: 'nameList', record: story.theJungleWatches },
     ],
     supplies: Object.values(supplies),

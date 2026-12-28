@@ -1,4 +1,5 @@
 import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import { harbingerIsStillAlive } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_RESOLUTIONS } from './cards';
 
@@ -15,12 +16,12 @@ const fourOrMoreFury = {
 
 /**
  * What R1, R2 and R5 end with: whether the Harbinger of Valusia is still alive and its damage
- * (by hand: the app records no number beside a sentence), the vengeance in the victory display
+ * (`harbingerIsStillAlive`), the vengeance in the victory display
  * raising Yig's Fury, the victory points as experience, and each Poisoned weakness in play added
  * to its investigator's deck (by hand: the app keeps no decks).
  */
 const endOfScenario: readonly ResolutionStep[] = [
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.harbinger` },
+  harbingerIsStillAlive,
   { kind: 'addVengeance', key: story.yigsFury },
   { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
   { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` },

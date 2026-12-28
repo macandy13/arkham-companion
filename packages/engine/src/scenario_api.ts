@@ -10,5 +10,6 @@ export {
   setupChoicesOf,
   setupFacts,
   storyReadsOfSetup,
+  tokensPlaced,
   victoryDisplayCodes,
 } from './setup';

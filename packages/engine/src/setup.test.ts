@@ -44,6 +44,7 @@ import {
   daisy,
   daisyMember,
   investigatorSeats,
+  campaignMember,
   makeCampaignLog,
   makeDefinition,
   makeSetupOptions,
@@ -507,6 +508,46 @@ describe('compileSetup', () => {
     );
 
     expect(command.cards[0]?.tokens).toEqual({ clue: 6 });
+  });
+
+  describe('placing as many tokens as a count record of the log holds', () => {
+    const harbingerDamage = {
+      kind: 'placeTokens',
+      target: cardCode('target'),
+      token: 'damage',
+      amount: { loggedCount: 'harbingerDamage' },
+    } as const;
+    const def = makeDefinition({
+      setup: [{ kind: 'setAside', codes: [cardCode('target')] }, harbingerDamage],
+    });
+
+    it('places the 4 damage the log records', () => {
+      const command = scenario.compileSetup(
+        { cards: investigatorCards, scenario: def },
+        {
+          seed: 1,
+          investigators: investigatorSeats(1),
+          // The tank investigatorSeats(1) seats, on the campaign's team.
+          campaign: makeCampaignLog({
+            investigators: [campaignMember('tank', 'Tank', 8, 6)],
+            story: { harbingerDamage: { kind: 'count', value: 4 } },
+            scenarioIds: [def.id],
+            position: 0,
+          }),
+        },
+      );
+
+      expect(command.cards[0]?.tokens).toEqual({ damage: 4 });
+    });
+
+    it('places no damage in a standalone game, which has no log', () => {
+      const command = scenario.compileSetup(
+        { cards: investigatorCards, scenario: def },
+        makeSetupOptions(),
+      );
+
+      expect(command.cards[0]?.tokens?.damage ?? 0).toBe(0);
+    });
   });
 
   it('rejects a step that targets a card no earlier step created', () => {

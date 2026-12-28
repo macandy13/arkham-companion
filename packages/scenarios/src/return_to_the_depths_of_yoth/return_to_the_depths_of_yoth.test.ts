@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isHarbingersFate } from '../the_forgotten_age/harbinger';
 import {
   cardDbWith,
   emptyState,
@@ -99,9 +100,11 @@ describe('Return to The Depths of Yoth setup', () => {
 });
 
 describe('Return to The Depths of Yoth resolutions', () => {
-  /** The translation keys of the by-hand lines among `steps`, in order. */
+  /** The translation keys of the by-hand lines among `steps`, and the Harbinger's fate, in order. */
   const byHandLines = (steps: readonly ResolutionStep[] = []) =>
-    steps.flatMap((step) => (step.kind === 'byHand' ? [step.textKey] : []));
+    steps.flatMap((step) =>
+      isHarbingersFate(step) ? ['harbingersFate'] : step.kind === 'byHand' ? [step.textKey] : [],
+    );
 
   it.each([
     { ending: 'no resolution', steps: returnToTheDepthsOfYothResolutions.none },
@@ -112,14 +115,14 @@ describe('Return to The Depths of Yoth resolutions', () => {
   ])('asks about the strange liquid before the Harbinger’s fate after $ending', ({ steps }) => {
     expect(byHandLines(steps)).toEqual([
       'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid',
-      'scenario.theDepthsOfYoth.resolution.harbinger',
+      'harbingersFate',
       'scenario.theDepthsOfYoth.resolution.poisoned',
     ]);
   });
 
   it('asks about the strange liquid after the Harbinger’s fate after Resolution 2', () => {
     expect(byHandLines(returnToTheDepthsOfYothResolutions.byId[resolutionId('R2')])).toEqual([
-      'scenario.theDepthsOfYoth.resolution.harbinger',
+      'harbingersFate',
       'scenario.returnToTheDepthsOfYoth.resolution.strangeLiquid',
       'scenario.theDepthsOfYoth.resolution.poisoned',
     ]);
