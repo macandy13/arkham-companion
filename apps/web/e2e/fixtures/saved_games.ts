@@ -452,9 +452,13 @@ export function gatheringStartedForTwoExport(title: string): Buffer {
  * Roland Banks and Daisy Walker having ended their turns, with a Ghoul Minion and then the Ravenous
  * Ghoul moved by hand to the top of the encounter deck: the next phase, the mythos, draws the Ghoul
  * Minion for Roland Banks and the Ravenous Ghoul for Daisy Walker, and both spawn engaged with
- * them without a question.
+ * them without a question. With `asksDrawnEnemies`, as in a game started in the app
+ * (`SetupOptions.asksDrawnEnemies`), each waits on its page for Done before it spawns instead.
  */
-export function twoGhoulsOnTopExport(title: string): Buffer {
+export function twoGhoulsOnTopExport(
+  title: string,
+  { asksDrawnEnemies = false }: { asksDrawnEnemies?: boolean } = {},
+): Buffer {
   const table = PlayTable.setUp(
     {
       cards: cardDbWith(theGatheringCards, [
@@ -469,6 +473,7 @@ export function twoGhoulsOnTopExport(title: string): Buffer {
         { id: daisyId, code: daisy.code },
       ],
       seed: 3,
+      ...(asksDrawnEnemies && { asksDrawnEnemies: true }),
     },
   );
   table.nextPhase();
@@ -604,6 +609,23 @@ function fogOnHallway(): PlayTable {
     },
   });
   return table;
+}
+
+/**
+ * A game like `houseOpenedExport`'s in its first enemy phase, where the Ghoul Minion engaged with
+ * Roland Banks, spawned by hand to keep the script short, is about to attack him.
+ */
+export function minionAttackingExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: cardIn(table, GATHERING_CODES.ghoulMinion),
+    at: cardIn(table, GATHERING_CODES.hallway),
+  });
+  table.endTurn(rolandId);
+  // Not `table.nextPhase()`, which resolves the attacks as well.
+  table.play({ type: 'NextPhase' });
+  return exportOf(title, table, 'minion_attacking');
 }
 
 /**

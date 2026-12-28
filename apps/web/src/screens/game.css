@@ -963,11 +963,44 @@
   text-align: start;
 }
 
-#board dialog[data-dialog='decision'] > article > form > ul > li > button > span:first-child {
+#board
+  dialog[data-dialog='decision']
+  > article
+  > form
+  > ul
+  > li
+  > :is(button, label)
+  > span:first-of-type {
   width: var(--decision-key-width);
   font-family: var(--font-family-print);
   font-size: var(--font-size-subtitle);
   text-align: center;
+}
+
+/*
+ * A skill test's outcomes (Passed, Failed): picks that Done answers, so no buttons but ruled lines
+ * like the choice rows' (base.css), each starting with its radio drawn in ink; the draw picks the
+ * outcome it works out. The steppers and follow-ups stay on the outcome's own line.
+ */
+#board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] {
+  gap: 0;
+}
+
+#board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] > li {
+  padding-inline: 0;
+  border: 0;
+  border-bottom: var(--border-width) solid var(--color-paper-rule);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+#board dialog[data-dialog='decision'] > article > form > ul[data-outcomes] > li > label {
+  display: flex;
+  grid-area: 1 / 1;
+  gap: var(--space-3);
+  align-items: center;
+  cursor: pointer;
 }
 
 /* "from the game" on the row's own line, right after what it does. */

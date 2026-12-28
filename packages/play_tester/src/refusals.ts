@@ -48,6 +48,7 @@ const REFUSAL_KINDS: Readonly<Record<RejectionCode, RefusalKind>> = {
   abilityLimitReached: 'expected',
   // Steps out of the round's order.
   decisionPending: 'expected',
+  defeatWhileDecisionPending: 'expected',
   wrongPhase: 'expected',
   turnAlreadyTaken: 'expected',
   turnInProgress: 'expected',

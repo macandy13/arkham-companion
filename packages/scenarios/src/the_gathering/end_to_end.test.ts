@@ -226,6 +226,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Crypt Chill',
         card: expect.objectContaining({ name: 'Crypt Chill' }),
         for: daisy,
@@ -449,6 +450,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Grasping Hands',
         card: expect.objectContaining({ name: 'Grasping Hands' }),
         for: roland,
@@ -528,6 +530,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Rotting Remains',
         card: expect.objectContaining({ name: 'Rotting Remains' }),
         for: roland,
@@ -570,6 +573,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Frozen in Fear',
         card: expect.objectContaining({ name: 'Frozen in Fear' }),
         for: wendy,
@@ -626,6 +630,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Rotting Remains',
         card: expect.objectContaining({ name: 'Rotting Remains' }),
         for: roland,
@@ -732,6 +737,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Grasping Hands',
         card: expect.objectContaining({ name: 'Grasping Hands' }),
         for: roland,
@@ -752,6 +758,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Grasping Hands',
         card: expect.objectContaining({ name: 'Grasping Hands' }),
         for: daisy,
@@ -809,6 +816,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.investigate',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Attic',
         card: expect.objectContaining({ name: 'Attic' }),
         for: roland,
@@ -929,6 +937,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Crypt Chill',
         card: expect.objectContaining({ name: 'Crypt Chill' }),
         for: wendy,
@@ -1124,6 +1133,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
       {
         prompt: 'decision.cardTest',
         kind: 'skillTestResult',
+        takesStepsByHand: true,
         about: 'Rotting Remains',
         card: expect.objectContaining({ name: 'Rotting Remains' }),
         for: daisy,

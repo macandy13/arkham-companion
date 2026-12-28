@@ -146,6 +146,8 @@ export interface ScenarioStarted {
   campaign?: CampaignLog;
   /** Sets `GameMeta.readsReverseSides`. */
   readsReverseSides?: true;
+  /** Sets `GameMeta.asksDrawnEnemies`. */
+  asksDrawnEnemies?: true;
 }
 
 /** A zone (usually the encounter deck) was shuffled using the state's RNG. */
@@ -529,6 +531,12 @@ export interface LeadInvestigatorChanged {
 export interface DecisionRequested {
   type: 'DecisionRequested';
   decision: Decision;
+  /**
+   * The pending decision this one is asked before: a question raised while others wait belongs to
+   * what resolves now (an attack being dealt, a fight during the enemy phase's attacks), so the
+   * players answer it first. Absent, or naming a decision no longer pending, it is asked last.
+   */
+  before?: DecisionId;
 }
 
 /**
@@ -708,9 +716,9 @@ export interface RevelationResolved {
 
 /**
  * The drawn card `cardId` is drawn by `investigatorId` from now on, instead of `from`
- * (`ChangeDrawer`): `decision`, its revelation question or by-hand page asked of them, replaces the
- * pending one of the same id, and the queued placement of the card and its printed surge draw are
- * theirs (`GameMeta.queue`). The `EncounterCardDrawn` before it still names who turned it over.
+ * (`ChangeDrawer`): `decision`, its question (a treachery's revelation, an enemy's page before it
+ * spawns) or by-hand page asked of them, replaces the pending one of the same id, and the queued
+ * placement of the card and its printed surge draw are theirs (`GameMeta.queue`). The `EncounterCardDrawn` before it still names who turned it over.
  */
 export interface DrawerChanged {
   type: 'DrawerChanged';
@@ -1074,11 +1082,17 @@ export interface TurnEnded {
 export interface StepsQueued {
   type: 'StepsQueued';
   steps: QueuedStep[];
+  /**
+   * The decisions that were pending before the chain that stores these steps began, which the
+   * steps do not wait for (`QueuedStep.over`): the rest of a fight made while the enemy phase's
+   * attacks are asked resolves with the fight's answer, not after the last attack.
+   */
+  over?: readonly DecisionId[];
 }
 
 /**
  * The first queued step resolves now; its own events follow. Produced by
- * `handle` once no decision is pending any more (`resumeQueue`).
+ * `handle` once no decision it waits for is pending any more (`resumeStored`).
  */
 export interface StepResumed {
   type: 'StepResumed';
