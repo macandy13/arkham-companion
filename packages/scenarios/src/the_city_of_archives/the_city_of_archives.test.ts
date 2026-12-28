@@ -15,6 +15,7 @@ import {
   type CampaignLog,
   type Command,
   type GameState,
+  type InstanceId,
   type ScenarioContext,
   type ScenarioOutcome,
   type Zone,
@@ -24,6 +25,7 @@ import {
   codesIn,
   daisyMember,
   makeCampaignLog,
+  rejectionFrom,
   resolutionSummary,
   rolandMember,
   stateAfter,
@@ -31,6 +33,8 @@ import {
 import {
   CITY_OF_ARCHIVES_CODES,
   CITY_OF_ARCHIVES_RESOLUTIONS,
+  CITY_OF_ARCHIVES_TASKS,
+  INTERVIEW_DECISION,
   FORGOTTEN_AGE_STORY,
   PNAKOTUS,
   cityOfArchivesCards,
@@ -486,5 +490,193 @@ describe('The City of Archives resolutions', () => {
       'AwardXp 1',
       'AwardXp 1',
     ]);
+  });
+});
+
+describe('The City of Archives tasks, taken by Roland on his turn after act 1 put the locations into play', () => {
+  const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
+  const yithianOrrery = instanceId(`${codes.yithianOrrery}#1`);
+  const laboratory = instanceId(`${codes.laboratoryOfTheGreatRace}#1`);
+  const deconstructionRoom = instanceId(`${codes.deconstructionRoom}#1`);
+  const tasks = CITY_OF_ARCHIVES_TASKS;
+
+  /**
+   * Roland's turn at `location`, revealed with `cluesThere` clues left on it and `rolandsClues`
+   * in his hand. The game began resisting, so no Yithian Observer is in play.
+   */
+  function rolandsTurnAt(
+    location: InstanceId,
+    { cluesThere, rolandsClues = 0 }: { cluesThere: number; rolandsClues?: number },
+  ): PlayTable {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    if (location !== restrainingChamber)
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: roland,
+        to: location,
+        ignoreConnections: true,
+      });
+    const printed = table.state.cards[location]?.tokens.clue ?? 0;
+    if (printed > cluesThere)
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: printed - cluesThere,
+        from: { card: location },
+        to: 'pool',
+      });
+    if (rolandsClues > 0)
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: rolandsClues,
+        from: 'pool',
+        to: { investigator: roland },
+      });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+  /** A row of the interview's outcomes: what the table remembers after it, in words and as keys. */
+  type Interview = { result: 'pass' | 'fail'; horror: number; noted: string; remembers: string[] };
+  const remembered = (table: PlayTable) =>
+    (table.state.meta.reminders ?? []).map(({ on, text, ends }) => ({ on, text, ends }));
+  const onTheTable = (text: string) => ({ on: 'table', text, ends: 'scenario' });
+
+  it.each<{ skill: 'intellect' | 'combat' }>([{ skill: 'intellect' }, { skill: 'combat' }])(
+    'has Roland test $skill (4) to interview the subject in the Interview Room, as a Parley for one action',
+    ({ skill }) => {
+      const table = rolandsTurnAt(restrainingChamber, { cluesThere: 2 });
+
+      table.useCardAction(roland, restrainingChamber);
+      table.answerDecision(INTERVIEW_DECISION, `skill.${skill}`);
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill, difficulty: 4 });
+      expect(table.board.investigator(roland).actions).toBe(2);
+    },
+  );
+
+  it.each<Interview>([
+    { result: 'pass', horror: 0, noted: 'the interview', remembers: [tasks.interviewedASubject] },
+    { result: 'fail', horror: 2, noted: 'nothing', remembers: [] },
+  ])(
+    'leaves Roland with $horror horror and $noted remembered after his interview ends in a $result',
+    ({ result, horror, remembers }) => {
+      const table = rolandsTurnAt(restrainingChamber, { cluesThere: 2 });
+      table.useCardAction(roland, restrainingChamber);
+      table.answerDecision(INTERVIEW_DECISION, 'skill.intellect');
+
+      table.resolveTest(result);
+      if (result === 'fail') table.takeWounds(roland);
+
+      expect(table.board.investigator(roland).horror).toBe(horror);
+      expect(remembered(table)).toEqual(remembers.map(onTheTable));
+    },
+  );
+
+  it.each<{ result: 'pass' | 'fail'; noted: string; remembers: readonly string[] }>([
+    { result: 'pass', noted: 'the process', remembers: [tasks.foundTheProcess] },
+    { result: 'fail', noted: 'nothing', remembers: [] },
+  ])(
+    'spends 2 of Roland’s 3 clues, 1 per investigator, at the Great Library, and remembers $noted after his intellect (3) test ends in a $result',
+    ({ result, remembers }) => {
+      const table = rolandsTurnAt(greatLibrary, { cluesThere: 4, rolandsClues: 3 });
+
+      table.useCardAction(roland, greatLibrary);
+      const test = table.state.pending[0]?.skillTest;
+      table.resolveTest(result);
+
+      expect(test).toMatchObject({ skill: 'intellect', difficulty: 3 });
+      expect(table.board.investigator(roland).clues).toBe(1);
+      expect(remembered(table)).toEqual(remembers.map(onTheTable));
+    },
+  );
+
+  it('offers Roland no action at the Great Library with 1 clue, less than 1 per investigator', () => {
+    const table = rolandsTurnAt(greatLibrary, { cluesThere: 4, rolandsClues: 1 });
+
+    expect(table.board.cardActions(roland)).toEqual([]);
+  });
+
+  it('remembers what year it is for two of Roland’s three actions at the Yithian Orrery with no clues left on it', () => {
+    const table = rolandsTurnAt(yithianOrrery, { cluesThere: 0 });
+
+    table.useCardAction(roland, yithianOrrery);
+
+    expect(remembered(table)).toEqual([onTheTable(tasks.realizedWhatYearItIs)]);
+    expect(table.board.investigator(roland).actions).toBe(1);
+  });
+
+  it.each<{ location: InstanceId; name: string }>([
+    { location: yithianOrrery, name: 'the Yithian Orrery' },
+    { location: laboratory, name: 'the Laboratory of the Great Race' },
+  ])('offers Roland no action at $name while 1 clue is left on it', ({ location }) => {
+    const table = rolandsTurnAt(location, { cluesThere: 1 });
+
+    expect(table.board.cardActions(roland)).toEqual([]);
+  });
+
+  it.each<{ result: 'pass' | 'fail'; noted: string; remembers: readonly string[]; clues: number }>([
+    { result: 'pass', noted: 'the device', remembers: [tasks.activatedTheDevice], clues: 0 },
+    { result: 'fail', noted: 'nothing', remembers: [], clues: 1 },
+  ])(
+    'remembers $noted and leaves $clues clues on the cleared Laboratory after Roland’s agility (3) test there ends in a $result',
+    ({ result, remembers, clues }) => {
+      const table = rolandsTurnAt(laboratory, { cluesThere: 0 });
+
+      table.useCardAction(roland, laboratory);
+      const test = table.state.pending[0]?.skillTest;
+      table.resolveTest(result);
+
+      expect(test).toMatchObject({ skill: 'agility', difficulty: 3 });
+      expect(remembered(table)).toEqual(remembers.map(onTheTable));
+      expect(table.state.cards[laboratory]?.tokens.clue ?? 0).toBe(clues);
+    },
+  );
+
+  it.each<{ cluesThere: number; difficulty: number }>([
+    { cluesThere: 2, difficulty: 6 },
+    { cluesThere: 0, difficulty: 4 },
+  ])(
+    'tests Roland’s combat against $difficulty in the Deconstruction Room with $cluesThere clues on it: 4 plus 1 for each',
+    ({ cluesThere, difficulty }) => {
+      const table = rolandsTurnAt(deconstructionRoom, { cluesThere });
+
+      table.useCardAction(roland, deconstructionRoom);
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'combat', difficulty });
+    },
+  );
+
+  it.each<{ result: 'pass' | 'fail'; noted: string; remembers: readonly string[] }>([
+    { result: 'pass', noted: 'the organ', remembers: [tasks.dissectedAnOrgan] },
+    { result: 'fail', noted: 'nothing', remembers: [] },
+  ])(
+    'remembers $noted after Roland’s test in the Deconstruction Room ends in a $result',
+    ({ result, remembers }) => {
+      const table = rolandsTurnAt(deconstructionRoom, { cluesThere: 0 });
+      table.useCardAction(roland, deconstructionRoom);
+
+      table.resolveTest(result);
+
+      expect(remembered(table)).toEqual(remembers.map(onTheTable));
+    },
+  );
+
+  it('refuses the Orrery’s action a second time, as the table already remembers what year it is', () => {
+    const table = rolandsTurnAt(yithianOrrery, { cluesThere: 0 });
+    table.useCardAction(roland, yithianOrrery);
+    table.adjustActions(roland, 1);
+
+    const again = rejectionFrom(table.ctx, table.state, {
+      type: 'UseCardAction',
+      investigatorId: roland,
+      cardId: yithianOrrery,
+      action: 0,
+    });
+
+    expect(again).toMatchObject({ code: 'changesNothing' });
+    expect(remembered(table)).toEqual([onTheTable(tasks.realizedWhatYearItIs)]);
   });
 });

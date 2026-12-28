@@ -199,6 +199,13 @@ export const theForgottenAgeTexts = {
         cooperate: 'Cooperate and tell the creatures everything you know.',
         resist: 'Refuse and resist captivity.',
       },
+      tasks: {
+        foundTheProcess: 'Remember that you have “found the process”.',
+        dissectedAnOrgan: 'Remember that you “dissected an organ”.',
+        interviewedASubject: 'Remember that you “interviewed a subject”.',
+        realizedWhatYearItIs: 'Remember that you “realized what year it is”.',
+        activatedTheDevice: 'Remember that you “activated the device”.',
+      },
     },
     theDepthsOfYoth: {
       setup: {

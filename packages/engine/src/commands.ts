@@ -2096,7 +2096,7 @@ export interface HoldAgendaAdvance {
  * players to apply ("until the end of the round", "this location gains …"): a line of
  * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`), and with a `trigger`
  * asked about each time it comes (`reminderDueDecision`). Produces
- * `ReminderAdded`.
+ * `ReminderAdded`; nothing when a card effect's reminder (`textIsKey`) is already on that holder.
  */
 export interface AddReminder {
   type: 'AddReminder';

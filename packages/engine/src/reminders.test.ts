@@ -88,6 +88,31 @@ describe('AddReminder', () => {
     ]);
   });
 
+  it('adds a card effect’s reminder once: the same key on the table a second time changes nothing', () => {
+    const sawTheSign = {
+      type: 'AddReminder',
+      on: 'table',
+      text: 'scenario.test.sawTheSign',
+      textIsKey: true,
+      ends: 'scenario',
+    } as const;
+    const table = PlayTable.start(aliceInHall());
+    table.play(sawTheSign);
+
+    table.play(sawTheSign);
+
+    expect(table.state.meta.reminders).toHaveLength(1);
+  });
+
+  it('adds typed words a second time, as the players may want the same note twice', () => {
+    const table = PlayTable.start(aliceInHall());
+    table.play(addReminder({ on: 'table', text: 'Smoke-filled', ends: 'scenario' }));
+
+    table.play(addReminder({ on: 'table', text: 'Smoke-filled', ends: 'scenario' }));
+
+    expect(table.state.meta.reminders).toHaveLength(2);
+  });
+
   it('keeps the curse as the cause of a reminder on alice', () => {
     const table = PlayTable.start(aliceInHall());
 

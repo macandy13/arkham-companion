@@ -204,6 +204,13 @@ export const theForgottenAgeTexts = {
         cooperate: 'Kooperiert und erzählt den Kreaturen alles, was ihr wisst.',
         resist: 'Weigert euch und leistet Widerstand gegen die Gefangenschaft.',
       },
+      tasks: {
+        foundTheProcess: 'Merkt euch, dass ihr „den Prozess gefunden“ habt.',
+        dissectedAnOrgan: 'Merkt euch, dass ihr „ein Organ seziert“ habt.',
+        interviewedASubject: 'Merkt euch, dass ihr „ein Subjekt befragt“ habt.',
+        realizedWhatYearItIs: 'Merkt euch, dass ihr „erkannt“ habt, „welches Jahr wir haben“.',
+        activatedTheDevice: 'Merkt euch, dass ihr „das Gerät aktiviert“ habt.',
+      },
     },
     theDepthsOfYoth: {
       setup: {
