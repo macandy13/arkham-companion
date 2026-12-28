@@ -390,6 +390,23 @@ describe('GameSession on The Gathering', () => {
     expect(reopened.newLocations).toEqual([]);
   });
 
+  it('shows the Attic no more after its horror once it was read before the question', async () => {
+    const { store, gameId } = await storedGame('session-asking-step-read-before-test');
+    const session = await GameSession.open(store, gameId, ctx);
+    await session.play((table) => table.nextPhase());
+    await session.play((table) => table.startTurn(investigatorId('alder')));
+    await session.play((table) => table.investigate(byName('Alder'), { result: 'pass' }));
+    await session.play((table) => table.investigate(byName('Alder'), { result: 'pass' }));
+    await session.play((table) => table.spendCluesToAdvanceAct());
+    await session.play((table) => table.moveTo(investigatorId('alder'), byName('Attic')));
+
+    await session.dismissNotice('newLocations');
+    await session.play((table) => table.takeWounds(byName('Alder')));
+    const reopened = await GameSession.open(store, gameId, ctx);
+
+    expect([session.newLocations, reopened.newLocations]).toEqual([[], []]);
+  });
+
   it('reloads what another tab stored when its own write is refused', async () => {
     const { store, gameId } = await storedGame('session-two-tabs-test');
     const firstTab = await GameSession.open(store, gameId, ctx);
