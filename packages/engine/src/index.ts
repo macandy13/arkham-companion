@@ -185,6 +185,7 @@ export {
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,
   afterAttacking,
+  whenTheAgendaAdvances,
   whenAttacking,
   afterEvaded,
   afterEvadingSuccessfully,

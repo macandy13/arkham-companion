@@ -166,7 +166,9 @@ export type WindowEvent =
   /**
    * The agenda or act advanced: its reverse side, opened by `AgendaAdvanced`
    * or `ActAdvanced` for that card while it is still current (`completeAdvance`
-   * replaces it afterwards); names no investigator.
+   * replaces it afterwards); names no investigator. Every card in play hears it too
+   * (`of: 'inPlay'`, filtered on the advancing card): "when the agenda advances" on a treachery
+   * (Sordid and Silent, `whenTheAgendaAdvances`).
    */
   | { on: 'advanced' }
   /**

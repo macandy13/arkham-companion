@@ -1,5 +1,12 @@
 import {
   afterAttacking,
+  atEndOfRound,
+  attachTo,
+  discardSelf,
+  eachInvestigator,
+  host,
+  whenTheAgendaAdvances,
+  yourLocation,
   cardCode,
   discardTopOfDeck,
   whenAttacking,
@@ -71,7 +78,8 @@ const thrallTraits = ['Creature', 'Monster', 'Abomination'];
 /**
  * The shared sets' cards as printed, entered by hand from ArkhamDB. Rules are the printed values
  * and keywords, Visions of Futures Past's discards per point failed by, Whippoorwill's -1 to each
- * skill, Eager for Death's test, the Mobster's lost resource after it attacks and the Servant of
+ * skill, Eager for Death's test, Sordid and Silent's horror at round end until the agenda advances,
+ * the Mobster's lost resource after it attacks and the Servant of
  * the Lurker's two cards discarded from the deck as it attacks. The other
  * treacheries are marked `byHand`, and the enemies' other forced and constant texts (the Wizard's
  * attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against Ranged, Firearm and Spell
@@ -158,11 +166,11 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.dunwich,
     traits: ['Terror'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(attachTo(yourLocation())),
+      atEndOfRound(takeHorror(1, eachInvestigator({ at: host() }))),
+      whenTheAgendaAdvances(discardSelf()),
+    ],
   }),
   build.enemy({
     code: codes.whippoorwill,

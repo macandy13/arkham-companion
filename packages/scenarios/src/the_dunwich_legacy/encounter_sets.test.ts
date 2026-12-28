@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  attachedTo,
+  blankAgenda,
+  fixed,
   blankLocation,
   byName,
   cardDbFrom,
@@ -73,6 +76,51 @@ describe('The Dunwich Legacy shared treacheries', () => {
     table.takeWounds(alice);
 
     expect(table.board.investigator(alice).horror).toBe(2);
+  });
+});
+
+describe('Sordid and Silent', () => {
+  const bob = investigatorId('bob');
+  const elsewhere = instanceId('elsewhere');
+  const sordid = instanceId('sordid_and_silent');
+  /** Alice at the field draws Sordid and Silent; Bob waits elsewhere; two agendas. */
+  const aliceDrawsSordid = () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(field, blankLocation('field'), { revealed: true })
+        .withLocation(elsewhere, blankLocation('elsewhere'), { revealed: true })
+        .withInvestigator(alice, { locationId: field, sanity: 8 })
+        .withInvestigator(bob, { locationId: elsewhere, sanity: 8 })
+        .withAgenda(instanceId('first_agenda'), blankAgenda('first_agenda', fixed(9)))
+        .withAgenda(instanceId('second_agenda'), blankAgenda('second_agenda', fixed(9)))
+        .withCard(sordid, cardOf(DUNWICH_CODES.sordidAndSilent), encounterDeck)
+        .withTurnOf(alice),
+    );
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName('Sordid and Silent'));
+    return table;
+  };
+
+  it('attaches to alice’s field and gives each investigator there 1 horror at the end of the round', () => {
+    const table = aliceDrawsSordid();
+
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+    table.nextPhase();
+    table.nextPhase();
+    table.takeWounds(alice);
+
+    expect(table.state.cards[sordid]?.zone).toEqual(attachedTo(field));
+    expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 0 });
+  });
+
+  it('is discarded when the agenda advances', () => {
+    const table = aliceDrawsSordid();
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(table.state.cards[sordid]?.zone).toEqual({ kind: 'encounterDiscard' });
   });
 });
 
