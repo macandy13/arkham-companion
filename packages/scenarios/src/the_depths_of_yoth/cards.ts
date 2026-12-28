@@ -55,6 +55,9 @@ import {
   pursuit,
   plusDifficultyPer,
   resolutionId,
+  discardSelf,
+  limited,
+  nextToDeck,
   self,
   setAside,
   setAsideCopy,
@@ -400,6 +403,8 @@ const oneLevelDeeper = whenAdvanced(
  * - agenda 5 bringing an enemy back with its third doom, agenda 6 with any doom placed on it,
  *   and agenda 7 too, which gains that ability from agenda 6's reverse side
  *   (`afterThirdDoomSpawning`, `afterDoomSpawning`);
+ * - Children of Valusia next to the agenda deck, each copy giving each Serpent enemy +1 fight
+ *   and +1 evade, one copy discarded at the end of the round;
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
  * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
@@ -640,11 +645,16 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     name: 'Children of Valusia',
     traits: ['Scheme'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(move(self(), nextToDeck('agenda'))),
+      // "Discard 1 copy of Children of Valusia from play. (Max once per round.)": one copy fires for all.
+      limited(atEndOfRound(discardSelf()), { per: 'round', max: true }),
+    ],
+    // "Each [[Serpent]] enemy gets +1 fight and +1 evade", once for each copy in play.
+    modifiers: [
+      { value: 'fight', of: 'eachEnemy', by: 1, matching: { trait: trait('Serpent') } },
+      { value: 'evade', of: 'eachEnemy', by: 1, matching: { trait: trait('Serpent') } },
+    ],
   }),
   build.treachery({
     code: codes.lightlessShadow,
