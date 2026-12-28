@@ -12,6 +12,7 @@ import type {
   GameState,
   SkillTestOutcome,
   TestedAction,
+  TokenKind,
 } from '../state';
 import type { Zone } from '../zone';
 import { type ListenerScope, type WindowEvent, isEndingPhase } from './types';
@@ -32,6 +33,8 @@ export interface OpenedWindow {
   locationId?: InstanceId;
   /** How much the test that opened it succeeded by, when the answer said (`succeeded`). */
   margin?: number;
+  /** The tokens the placement that opened it put on the card, and their kind (`tokensPlaced` on the card itself). */
+  placed?: { token: TokenKind; amount: number };
   /** The chaos tokens the test that opened it revealed, when the app drew them (`tested`). */
   revealed?: readonly ChaosToken[];
   /** The card a repetition of a `forEach` ability is for (`thatCard`). */
@@ -45,6 +48,7 @@ interface Occurrence {
   investigatorId?: InvestigatorId;
   locationId?: InstanceId;
   margin?: number;
+  placed?: { token: TokenKind; amount: number };
   revealed?: readonly ChaosToken[];
   /** The card the effect calls "that enemy" (`thatCard`) when it isn't the subject. */
   thatCardId?: InstanceId;
@@ -59,7 +63,7 @@ function openFor(
   occurrence: Occurrence,
   ...scopes: ListenerScope[]
 ): OpenedWindow[] {
-  const { window, subjectId, investigatorId, locationId, margin, revealed, thatCardId } =
+  const { window, subjectId, investigatorId, locationId, margin, placed, revealed, thatCardId } =
     occurrence;
   const named = {
     ...(subjectId && { subjectId }),
@@ -67,6 +71,7 @@ function openFor(
     ...(investigatorId && { investigatorId }),
     ...(locationId && { locationId }),
     ...(margin === undefined ? {} : { margin }),
+    ...(placed === undefined ? {} : { placed }),
     ...(revealed === undefined ? {} : { revealed }),
   };
   return scopes.flatMap((scope) =>
@@ -424,7 +429,19 @@ export function windowsOpenedBy(
       // [per_investigator] clues on Henry Deveau", `whenTokensOn`). The `in` test narrows the event.
       const placed =
         'cardId' in event
-          ? openFor(ctx, state, { window, subjectId: event.cardId }, 'self', 'currentActOrAgenda')
+          ? [
+              ...openFor(
+                ctx,
+                state,
+                {
+                  window,
+                  subjectId: event.cardId,
+                  placed: { token: event.token, amount: event.delta },
+                },
+                'self',
+              ),
+              ...openFor(ctx, state, { window, subjectId: event.cardId }, 'currentActOrAgenda'),
+            ]
           : event.token === 'clue'
             ? openFor(
                 ctx,

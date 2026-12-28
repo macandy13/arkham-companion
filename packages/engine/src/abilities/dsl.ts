@@ -463,6 +463,29 @@ export function afterTokensPlaced(token: TokenKind, ...effects: AbilityEffect[])
 }
 
 /**
+ * A forced ability "after the third [token] is placed on [this card]", written
+ * `afterNthTokenPlaced('doom', 3, …)` (Fury That Shakes the Earth): for the placement that puts
+ * the `nth` token on the card (`placedNth`), not for the ones after it.
+ */
+export function afterNthTokenPlaced(
+  token: TokenKind,
+  nth: number,
+  ...effects: AbilityEffect[]
+): Ability {
+  return { window: { on: 'tokensPlaced', token }, condition: { kind: 'placedNth', nth }, effects };
+}
+
+/**
+ * `ability` with `condition` on top of the one it has: `ifThereAre`, `ifNoCandidate` and the
+ * other `if…` helpers set an ability's only condition, so an ability that brings its own
+ * (`afterNthTokenPlaced`, `whenTokensOnSelf`) takes a second one this way.
+ */
+export function alsoIf(condition: AbilityCondition, ability: Ability): Ability {
+  const conditions = ability.condition === undefined ? [condition] : [condition, ability.condition];
+  return { ...ability, condition: { kind: 'allOf', conditions } };
+}
+
+/**
  * "Objective – If there are 2 clues per investigator on this Act, advance": `effects` resolve
  * once tokens placed on the card bring it to `atLeast` tokens of `token`, written
  * `whenTokensOnSelf('clue', perInvestigator(2), advanceAct())`. Checked as tokens arrive
