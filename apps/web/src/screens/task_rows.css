@@ -89,6 +89,10 @@
   mask-image: url('../investigators/icons/draw.svg');
 }
 
+#app fieldset[data-tasks] > label[data-task='resource'] > [data-part='key']::before {
+  mask-image: url('../investigators/icons/resource.svg');
+}
+
 #app fieldset[data-tasks] > label[data-task='discard'] > [data-part='key']::before {
   mask-image: url('./icons/hand.svg');
 }
