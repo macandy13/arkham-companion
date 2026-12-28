@@ -499,6 +499,15 @@ export function whenAdvanced(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A forced ability of a card in play "when the agenda advances", heard as the current agenda
+ * advances (its `advanced` window, opened for every card in play), written
+ * `whenTheAgendaAdvances(discardSelf())` (Sordid and Silent).
+ */
+export function whenTheAgendaAdvances(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'advanced', of: 'inPlay', filter: { typeCode: 'agenda' } }, effects };
+}
+
+/**
  * "Test [skill] (difficulty)" for the investigator the window names, about
  * the card with the ability; `onPass` and `onFail` follow the answer. An
  * outcome that depends on how much the test passed or failed by holds a

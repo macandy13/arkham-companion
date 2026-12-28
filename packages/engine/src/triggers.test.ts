@@ -38,6 +38,7 @@ import {
   advanceAct,
   afterAttacking,
   whenAttacking,
+  whenTheAgendaAdvances,
   afterDiscoveringClues,
   afterEngaging,
   afterEntering,
@@ -5849,5 +5850,57 @@ describe('an enemy moving toward the nearer of two locations', () => {
     endEnemyPhase(table);
 
     expect(table.state.cards[walker]?.zone).toEqual(atLocation(hall));
+  });
+});
+
+describe('a card in play when the agenda advances', () => {
+  const omen = instanceId('omen');
+  /** A treachery that discards itself when the agenda advances. */
+  const omenCard = blankTreachery('omen', { abilities: [whenTheAgendaAdvances(discardSelf())] });
+  /** The omen attached to the hall, with two agendas and two acts. */
+  const omenOnTheHall = newGame()
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withInvestigator(alice, { locationId: hall })
+    .withAgenda(instanceId('first_agenda'), blankAgenda('first_agenda', fixed(6)))
+    .withAgenda(instanceId('second_agenda'), blankAgenda('second_agenda', fixed(6)))
+    .withAct(instanceId('first_act'), blankAct('first_act'))
+    .withAct(instanceId('second_act'), blankAct('second_act'))
+    .withCard(omen, omenCard, attachedTo(hall));
+
+  it.each<{ deck: 'agenda' | 'act'; zone: Zone }>([
+    { deck: 'agenda', zone: { kind: 'encounterDiscard' } },
+    { deck: 'act', zone: attachedTo(hall) },
+  ])('leaves the omen in $zone.kind when the $deck advances', ({ deck, zone }) => {
+    const { context, state } = omenOnTheHall.start();
+
+    const after = stateAfter(context, state, { type: 'Advance', deck });
+
+    expect(after.cards[omen]?.zone).toEqual(zone);
+  });
+
+  it('discards the omen before the agenda’s reverse side gives alice 1 horror', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withAgenda(
+        instanceId('first_agenda'),
+        blankAgenda('first_agenda', fixed(6), {
+          abilities: [whenAdvanced(direct(takeHorror(1, eachInvestigator())))],
+        }),
+      )
+      .withAgenda(instanceId('second_agenda'), blankAgenda('second_agenda', fixed(6)))
+      .withCard(omen, omenCard, attachedTo(hall))
+      .start();
+
+    const { events } = runFrom(context, state, [{ type: 'Advance', deck: 'agenda' }]);
+
+    const omenDiscarded = events.findIndex(
+      (event) => event.type === 'CardMoved' && event.cardId === omen,
+    );
+    const aliceHorror = events.findIndex(
+      (event) => event.type === 'TokensChanged' && 'investigatorId' in event,
+    );
+    expect(omenDiscarded).toBeGreaterThan(-1);
+    expect(omenDiscarded).toBeLessThan(aliceHorror);
   });
 });

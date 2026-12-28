@@ -1,7 +1,7 @@
 # Playtest: Blood on the Altar
 
 A checklist for playing _Blood on the Altar_ (Scenario IV of _The Dunwich Legacy_) and Interlude II, _The Survivors_, at the table with the app, from the setup to the interlude.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the village, the cards beneath the locations, the potential sacrifices and the pile underneath the agenda deck, both acts, the skull and the rounds. Done by hand: the locations' own texts, The Hidden Chamber's locked door and Key to the Chamber, Kidnapped! and every other treachery but Eager for Death, Servant of Many Mouths' clue and the Powder of Ibn-Ghazi. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the village, the cards beneath the locations, the potential sacrifices and the pile underneath the agenda deck, both acts, the skull and the rounds. Done by hand: the locations' own texts, The Hidden Chamber's locked door and Key to the Chamber, Kidnapped! and every other treachery but Eager for Death and Sordid and Silent, Servant of Many Mouths' clue and the Powder of Ibn-Ghazi. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -37,6 +37,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Encounter cards**
 
 - [ ] Eager for Death tests willpower (2, +1 per damage on you) and gives 2 horror on a fail. Each investigator at a Whippoorwill's location gets -1 to each skill, and after a Mobster attacks you, you lose 1 resource.
+- [ ] Sordid and Silent attaches to your location, gives each investigator there 1 horror at the end of each round, and is discarded when the agenda advances.
 
 **The end**
 
