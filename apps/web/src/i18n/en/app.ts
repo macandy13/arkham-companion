@@ -1686,6 +1686,8 @@ export const appTexts = {
     byHand: 'Do {{card}} by hand',
     setupByHandDone: 'Done at the table',
     doneByHand: 'Done',
+    drawnEnemy: '{{card}}',
+    spawnEnemy: 'Done',
     reminderAgain: 'Ask again next time',
     reminderRemove: 'Remove the reminder',
     reminderDiscard: 'Discard the card',

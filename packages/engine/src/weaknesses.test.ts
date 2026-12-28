@@ -209,4 +209,24 @@ describe('handing a drawn weakness over', () => {
       cardId: alicesWeakness,
     });
   });
+
+  it('lets nobody take over the weakness foe waiting on its page: it is no encounter card yet', () => {
+    const { context, state } = newGame()
+      .withDrawnEnemiesShown()
+      .withLocation(hall, blankLocation('hall'))
+      .withLocation(attic, blankLocation('attic'))
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: attic, seat: 1 })
+      .withCardData(weaknessFoe)
+      .start();
+
+    const asked = stateAfter(context, state, aliceDraws(weaknessFoe));
+
+    expect(asked.pending.map(({ id }) => id)).toEqual([`drawnEnemy:${alicesWeakness}`]);
+    expect(boardView(context, asked).decisions[0]?.drawerChoices).toBeUndefined();
+    expect(rejectionFrom(context, asked, changeDrawer(alicesWeakness, bob))).toEqual({
+      code: 'weaknessDraw',
+      cardId: alicesWeakness,
+    });
+  });
 });
