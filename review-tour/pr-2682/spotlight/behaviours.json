@@ -1,5 +1,5 @@
 {
-  "head": "2439427990344cddfdabc5d4dfe0b86367a93e30",
+  "head": "db835effc3a05097993ffa9169e0d71a1755bb56",
   "behaviours": [
     {
       "texts": [
@@ -38,6 +38,16 @@
         "before": "before-spotlight-phone-3020df8183d7c3eed251-eb1bed33af1ebdff42e8-0-end.png",
         "after": "after-spotlight-phone-3020df8183d7c3eed251-eb1bed33af1ebdff42e8-0-end.png"
       }
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the Ghoul Minion drawn for Roland Banks before it spawns Hand over to Daisy Walker beside it",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Minion-drawn-for-Roland-Banks-before-it-spawns-Hand-over-to-Daisy-Walker-beside-it.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-Ghoul-Minion-drawn-for-Roland-Banks-before-it-spawns-Hand-over-to-Daisy-Walker-beside-it.png"
+      },
+      "phone": {}
     }
   ]
 }
