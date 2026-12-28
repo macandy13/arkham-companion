@@ -1,7 +1,10 @@
 import {
   cardCode,
+  afterEngaging,
+  afterEvadingSuccessfully,
   cardDbFrom,
   defeatEachInvestigator,
+  discardFromHand,
   eachInvestigator,
   eachInZone,
   encounterDeck,
@@ -11,6 +14,7 @@ import {
   forEachCard,
   GRID_CELLS_PER_CARD,
   ifCondition,
+  loseResources,
   mapId,
   move,
   onlyCopy,
@@ -23,6 +27,7 @@ import {
   shuffleEncounterDiscard,
   shuffleSetAsideIntoEncounterDeck,
   spawnEnemyAt,
+  takeDamage,
   thatCard,
   thereAre,
   trait,
@@ -329,7 +334,7 @@ const geistTrapIntoPlay: readonly AbilityEffect[] = putLocationIntoPlay(
  * cannot enter" while unrevealed, agenda 1's shuffle of the discard pile, agenda 2's defeat with 1
  * physical trauma (no resolution leads to R5), act 2's back but for returning the locations, each
  * act 3 version's back but for v. II's chaos bag change and v. III's and IV's parley ban, and act
- * 4's two ends (R1, R4). By hand, from the cards' texts: every circle action and brazier, the
+ * 4's two ends (R1, R4), and the forced abilities of the three Geists of the missing persons. By hand, from the cards' texts: every circle action and brazier, the
  * haunted abilities, the Unvisited Isles' entry restriction by the Forbidding Shore's brazier,
  * The Geist-Trap's retaliate for The Spectral Watcher, agenda 1's stolen souls, act 1's back (an
  * isle in front of each investigator, the Fate cards), act 2's "cannot leave", the objectives and
@@ -476,6 +481,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 0,
     keywords: [{ name: 'hunter' }],
+    abilities: [afterEngaging(discardFromHand(2))],
   }),
   fate(codes.pennysFate, "Penny's Fate", codes.pennysGeist),
   build.enemy({
@@ -490,6 +496,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     horror: 2,
     victory: 0,
     keywords: [{ name: 'hunter' }],
+    abilities: [afterEvadingSuccessfully(takeDamage(1))],
   }),
   fate(codes.valentinosFate, "Valentino's Fate", codes.valentinosGeist),
   build.enemy({
@@ -504,6 +511,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 0,
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
+    abilities: [afterEngaging(loseResources(2))],
   }),
   build.enemy({
     code: codes.whippoorwill,

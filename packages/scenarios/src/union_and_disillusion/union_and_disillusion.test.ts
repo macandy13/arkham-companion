@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   boardView,
+  byName,
   campaign,
   cardDbWith,
   emptyState,
   execute,
+  instanceId,
+  investigatorId,
+  PlayTable,
   scenario,
   type CampaignLog,
   type CardCode,
@@ -708,4 +712,63 @@ describe('Union and Disillusion resolutions', () => {
       expect(byHandIn(changes).includes('removeCultistTokens')).toBe(reminded);
     },
   );
+});
+
+describe('Union and Disillusion Geists of the missing persons, spawned where tank and seeker stand', () => {
+  const tank = investigatorId('tank');
+
+  /**
+   * Round 1's investigation phase, the setup's missing persons done by hand, the set-aside `fate`
+   * card turned over to its Geist, which spawns at the Miskatonic River, where both start, and
+   * engages tank.
+   */
+  function geistEngagesTank(fate: CardCode): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    table.nextPhase();
+    const enemy = instanceId(`${fate}#1`);
+    table.play({ type: 'FlipCard', cardId: enemy });
+    table.play({
+      type: 'SpawnEnemy',
+      enemyId: enemy,
+      at: table.board.location(byName('Miskatonic River')).id,
+    });
+    table.play(answer(`engage:${enemy}`, tank));
+    return table;
+  }
+
+  it('makes tank choose and discard 2 cards from hand, by hand, after Jerome Davids engages tank', () => {
+    const table = geistEngagesTank(codes.jeromesFate);
+
+    expect(table.events).toContainEqual(
+      expect.objectContaining({
+        type: 'CommandDeferred',
+        command: expect.objectContaining({
+          type: 'DiscardFromHand',
+          investigatorId: tank,
+          amount: 2,
+        }),
+      }),
+    );
+  });
+
+  it('takes 2 of tank’s 5 resources after Valentino Rivas engages tank', () => {
+    const table = geistEngagesTank(codes.valentinosFate);
+
+    expect(table.board.investigator(tank).resources).toBe(3);
+  });
+
+  it('deals tank 1 damage after tank evades Penny White', () => {
+    const table = geistEngagesTank(codes.pennysFate);
+    table.startTurn(tank);
+    table.evade(tank, instanceId(`${codes.pennysFate}#1`));
+    table.takeWounds(tank);
+
+    expect(table.board.investigator(tank).damage).toBe(1);
+  });
 });

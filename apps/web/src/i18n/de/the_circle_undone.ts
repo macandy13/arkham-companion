@@ -33,6 +33,11 @@ export const theCircleUndoneTexts = {
       },
     },
     atDeathsDoorstep: {
+      trophyRoom: {
+        prompt: '{{card}}: entweder',
+        resources: 'Erhalte 2 Ressourcen',
+        clue: 'Gib 2 Ressourcen aus, um 1 Hinweis zu erhalten',
+      },
       setup: {
         missingPersons:
           'Sieh im Kampagnenlogbuch unter „Vermisste Personen“ nach. Lege 6 Hinweise auf die Eingangshalle, falls Gavriella Mizrahs Profil nicht durchgestrichen ist, auf das Arbeitszimmer für Jerome Davids, auf das Billardzimmer für Valentino Rivas und auf den Balkon für Penny White. Entferne dann so gleichmäßig wie möglich so viele dieser Hinweise, wie Beweisstücke zurückgelassen wurden.',
