@@ -508,7 +508,7 @@ test('Grasping Hands failed by 2 with no token drawn in the app, its margin of f
     .click();
   const decision = page.getByRole('dialog', { name: 'Test for Grasping Hands' });
 
-  await decision.getByRole('button', { name: 'Failed' }).click();
+  await decision.getByRole('radio', { name: 'Failed' }).check();
   await decision.getByRole('button', { name: 'Raise the Margin of failure' }).click();
 
   await expect(
@@ -566,7 +566,7 @@ test('the Graveyard’s failed willpower test, its choice under the Failed row',
   await resumeImportedGame(page, 'In the Graveyard', graveyardTestExport('In the Graveyard'));
   const decision = page.getByRole('dialog').filter({ hasText: 'Willpower test (3)' });
 
-  await decision.getByRole('button', { name: 'Failed' }).click();
+  await decision.getByRole('radio', { name: 'Failed' }).check();
 
   await expect(decision.getByRole('button', { name: 'Take 2 horror' })).toBeVisible();
   await expect(decision.getByRole('button', { name: 'Move to Rivertown' })).toBeVisible();

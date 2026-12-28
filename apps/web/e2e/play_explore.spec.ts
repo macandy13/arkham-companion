@@ -47,10 +47,9 @@ test('explore the jungle from the Expedition Camp', { tag: '@flow' }, async ({ p
       .getByRole('dialog', { name: 'Revelation of Snake Bite' })
       .getByRole('button', { name: 'Resolve' })
       .click();
-    await page
-      .getByRole('dialog', { name: 'Test for Snake Bite' })
-      .getByRole('button', { name: 'Passed' })
-      .click();
+    const snakeBite = page.getByRole('dialog', { name: 'Test for Snake Bite' });
+    await snakeBite.getByRole('radio', { name: 'Passed' }).check();
+    await snakeBite.getByRole('button', { name: 'Done' }).click();
     await page.getByRole('button', { name: '8 cards left in the Exploration deck' }).click();
     await page
       .getByRole('dialog', { name: 'Exploration deck' })

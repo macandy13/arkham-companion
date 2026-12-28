@@ -35,7 +35,7 @@ test('take a turn from the turn dock', async ({ page, pictureOf }) => {
   await test.step('Investigate and report the test as passed', async () => {
     await turn.getByRole('button', { name: 'Investigate' }).click();
     const decision = page.getByRole('dialog', { name: 'Investigate Study' });
-    await decision.getByRole('button', { name: 'Passed' }).click();
+    await decision.getByRole('radio', { name: 'Passed' }).check();
     await decision.getByRole('button', { name: 'Done' }).click();
     await expect(decision).toBeHidden();
     await expect(turn.getByRole('list', { name: '2 actions left' })).toBeVisible();
