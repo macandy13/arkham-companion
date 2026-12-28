@@ -524,6 +524,15 @@ function quantities(
       });
     case 'actDecks':
       return [currentCardIds(state, 'act').length];
+    case 'drawnThisRound':
+      return namedIds(ctx, state, quantity.who, refs).map(
+        (id) =>
+          (state.meta.encounterDraws ?? []).filter(
+            ({ investigatorId, cardId }) =>
+              investigatorId === id &&
+              matchesCard(ctx, state, requireCard(state.cards, cardId), quantity.filter),
+          ).length,
+      );
     default:
       return assertNever(quantity);
   }

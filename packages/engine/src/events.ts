@@ -650,7 +650,8 @@ export type EventType = Event['type'];
  * An investigator revealed `cardId` from the encounter deck. Only a record for
  * the log and the UI: the card's moves are the `CardMoved` (to `resolving`)
  * and `CardFlipped` that follow, and its placement once its revelation has
- * resolved (`placeDrawnCard`); the reducer ignores this event. `peril` is carried here
+ * resolved (`placeDrawnCard`); the reducer only records a draw from an encounter deck's top for
+ * the round (`GameMeta.encounterDraws`). `peril` is carried here
  * because the app cannot hide information; the UI uses it to warn the players
  * not to discuss the card. `surge` tells that another draw follows. Produced
  * by `DrawCard`, and by `DrawWeakness` for a weakness from a player deck, which resolves as
@@ -662,6 +663,12 @@ export interface EncounterCardDrawn {
   cardId: InstanceId;
   peril: boolean;
   surge: boolean;
+  /**
+   * Set when the card came off the top of an encounter deck, not a discard pile, a scenario deck
+   * or a player's deck: "the first treachery you draw from the encounter deck each round" counts
+   * only these (`GameMeta.encounterDraws`).
+   */
+  fromEncounterDeck?: true;
   /**
    * Set for a treachery: its revelation waits for the players' answer
    * (`revelationDecision`) rather than resolving as it is turned face up.

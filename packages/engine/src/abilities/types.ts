@@ -129,6 +129,14 @@ export type WindowEvent =
    */
   | { on: 'becameCurrent' }
   /**
+   * An investigator drew a card from the top of an encounter deck (`EncounterCardDrawn` with
+   * `fromEncounterDeck`), heard by the current agenda and act, naming the drawer and the card
+   * (`thatCard()`, which a `filter` narrows): "the first treachery you draw from the encounter deck
+   * each round gains surge" (Strange Occurrences). It opens as the card is drawn, while it is still
+   * resolving, so a `GainSurge` on it lands before its revelation is done.
+   */
+  | { on: 'drawn' }
+  /**
    * "After you enter [this location]": an investigator moved into the
    * location (`InvestigatorMoved`), naming them. When the move turned it
    * face up, it fires before the reveal's abilities: a fixed stand-in, as
@@ -900,6 +908,9 @@ export type TokenX =
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
  * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
  *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
+ * - `drawnThisRound`: the cards `filter` matches that each investigator `who` names drew from the
+ *   top of an encounter deck this round (`GameMeta.encounterDraws`), the one just drawn included:
+ *   "the first treachery you draw from the encounter deck each round" is at most 1.
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
@@ -908,7 +919,8 @@ export type Quantity =
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
   | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
-  | { kind: 'actDecks' };
+  | { kind: 'actDecks' }
+  | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

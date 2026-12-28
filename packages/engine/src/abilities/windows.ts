@@ -242,6 +242,17 @@ export function windowsOpenedBy(
         },
         'self',
       );
+    case 'EncounterCardDrawn': {
+      if (event.fromEncounterDeck !== true) return [];
+      const { cardId, investigatorId } = event;
+      const drawn = {
+        window: { on: 'drawn' },
+        subjectId: cardId,
+        thatCardId: cardId,
+        investigatorId,
+      } as const;
+      return openFor(ctx, state, drawn, 'currentActOrAgenda');
+    }
     case 'RevelationResolved':
       // A cancelled revelation (Ward of Protection) resolves none of the card's revealed abilities.
       if (event.cancelled) return [];

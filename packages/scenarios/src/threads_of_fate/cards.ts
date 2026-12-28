@@ -23,6 +23,8 @@ import {
   onChosen,
   placeDoomOn,
   thatCard,
+  drawnThisRound,
+  yourLocation,
   victoryDisplay,
   type Ability,
   type AbilityCondition,
@@ -334,6 +336,24 @@ const destinationsClear: AbilityCondition = {
     }),
   ],
 };
+/**
+ * "While you are at any of 'Ichtaca's destinations,' the first treachery you draw from the
+ * encounter deck each round gains surge" (Strange Occurrences): heard as each treachery is drawn
+ * from the encounter deck, it surges when the drawer stands at a destination and drew no other
+ * treachery from that deck this round, wherever they stood then.
+ */
+const surgesAtADestination: Ability = {
+  window: { on: 'drawn', of: 'currentActOrAgenda', filter: { typeCode: 'treachery' } },
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      thereAre(eachInPlay({ marked: ICHTACAS_DESTINATION, at: yourLocation() }), { min: 1 }),
+      { kind: 'valueOf', value: drawnThisRound(you(), { typeCode: 'treachery' }), max: 1 },
+    ],
+  },
+  effects: [{ type: 'GainSurge', cardId: thatCard() }],
+};
+
 const destinationsCleared: readonly Ability[] = [
   { window: { on: 'becameCurrent' }, condition: destinationsClear, effects: [advanceIchtacasDeck] },
   {
@@ -494,14 +514,15 @@ function backedBy(act: CardStats, back: string): CardStats {
  * destinations (`ICHTACAS_PREY`, `ICHTACAS_DESTINATION`), The Brotherhood Is Revealed advancing
  * once its last prey is defeated and giving the prey +1 fight, +1 health per
  * investigator and +1 evade at a location with no clues, Strange Occurrences once each destination is revealed and
- * cleared of clues, each investigator discarding the top encounter card and drawing it if a
+ * cleared of clues and surging the first treachery each investigator draws in a round at a
+ * destination, each investigator discarding the top encounter card and drawing it if a
  * treachery, Harlan's Curse searching for Acolytes with 2 or fewer act decks, the act 3s of the
  * Relic's and Alejandro's decks adding +2 shroud to the location or +2 health per investigator to
  * the enemy holding them and advancing once that location is cleared or that enemy defeated, the
  * last act 3 of all leading to Resolution 1. The three act decks run side by side
  * (`ScenarioDefinition.furtherActDecks`). By hand, from the cards' details: the rest of the act
  * 2s' and the act 3s' reverse sides (a Hunting Nightgaunt already in play
- * moved instead of one spawned, Ichtaca taken control of), Strange Occurrences' surge, the objectives of the acts that advance with clues on a Bystander, the act 3s'
+ * moved instead of one spawned, Ichtaca taken control of), the objectives of the acts that advance with clues on a Bystander, the act 3s'
  * objectives when the enemy holding the Relic or Alejandro leaves play without being defeated, the Black Cave's no-clues condition, the Police Station's and Train Tracks'
  * actions (Velma's Diner's runs), the Town Hall's hand limit, the Bystanders' Parleys
  * and the cursed Harlan's Forced ability.
@@ -791,7 +812,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     code: codes.strangeOccurrences,
     name: 'Strange Occurrences',
     stage: 3,
-    abilities: [...destinationsCleared, lastActOfAll],
+    abilities: [surgesAtADestination, ...destinationsCleared, lastActOfAll],
   }),
   {
     ...build.act({

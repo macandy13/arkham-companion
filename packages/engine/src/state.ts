@@ -736,6 +736,12 @@ export interface AmountRange {
   max?: number;
 }
 
+/** One card drawn from the encounter deck this round (`GameMeta.encounterDraws`): who drew which. */
+export interface EncounterDraw {
+  investigatorId: InvestigatorId;
+  cardId: InstanceId;
+}
+
 /** One discovery of clues this round (`GameMeta.cluesDiscovered`): who, where and how many. */
 export interface ClueDiscovery {
   investigatorId: InvestigatorId;
@@ -800,6 +806,13 @@ export interface GameMeta {
    * when absent.
    */
   cluesDiscovered?: ClueDiscovery[];
+  /**
+   * The cards drawn from the top of an encounter deck this round, oldest first
+   * (`EncounterCardDrawn.fromEncounterDeck`), so "the first treachery you draw from the encounter
+   * deck each round" (Strange Occurrences) knows whether one came before (`drawnThisRound`);
+   * cleared when the round ends. None when absent.
+   */
+  encounterDraws?: EncounterDraw[];
   /**
    * What effects change for a while (`ModifierAdded`), oldest first; each is cleared as its
    * duration ends or its card leaves play (`lasting_modifiers.ts`). None when absent.
