@@ -31,6 +31,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Caverns of Yoth enters play with its clues plus one per depth level.
 - [ ] Lightless Shadow and Bathophobia test against 1 plus the depth level, 2 damage or 2 horror on a fail.
 - [ ] Children of Valusia goes next to the agenda deck; each copy there gives each Serpent enemy +1 fight and +1 evade, and one copy is discarded as the round ends.
+- [ ] Serpent's Ire surges while no Serpent is in pursuit; otherwise the Serpent in pursuit with the highest fight spawns engaged with the drawer, who tests agility against its fight and is attacked on a fail.
 - [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
 - [ ] Entering Bright Canyon while poisoned deals 1 damage.
 - [ ] Drawing Pit Warden spawns it at Yig's location while Yig is in play, otherwise it goes into the pursuit area.

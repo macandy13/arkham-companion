@@ -361,6 +361,7 @@ export {
   cardsInYourHand,
   spawnEachSetAsideAt,
   spawnEnemyAt,
+  spawnEnemyEngagedWith,
   placeYourClues,
   direct,
   takeDamage,

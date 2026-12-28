@@ -1094,6 +1094,101 @@ describe('The Depths of Yoth Bright Canyon, entered by Roland from Abandoned Sit
   });
 });
 
+describe('The Depths of Yoth Serpent’s Ire, drawn by Roland at Bright Canyon', () => {
+  const serpentsIre = instanceId(`${codes.serpentsIre}#1`);
+  const bathophobia = instanceId(`${codes.bathophobia}#1`);
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+  const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+  const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
+  const children = instanceId(`${codes.childrenOfValusia}#1`);
+  /** Yig's Fury 3 keeps the Pit Wardens in the game, and the Harbinger is still alive. */
+  const log = logWith({
+    [story.yigsFury]: count(3),
+    [story.harbingerIsStillAlive]: yes,
+    [story.harbingerDamage]: count(2),
+  });
+
+  /**
+   * Roland's draw of Serpent's Ire, with Bathophobia below it for a surge, its revelation
+   * resolving, after `before` has laid out the pursuit area.
+   */
+  function rolandDrawsAfter(...before: Command[]): PlayTable {
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    for (const command of before) table.play(command);
+    table.play({ type: 'MoveCard', cardId: bathophobia, to: encounterDeck, index: 0 });
+    table.play({ type: 'MoveCard', cardId: serpentsIre, to: encounterDeck, index: 0 });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(serpentsIre);
+    return table;
+  }
+  const intoPursuit = (cardId: InstanceId): Command => ({ type: 'MoveCard', cardId, to: pursuit });
+  const outOfPursuit = (cardId: InstanceId): Command => ({
+    type: 'MoveCard',
+    cardId,
+    to: setAside,
+  });
+
+  it('surges into Bathophobia with only the Eater of the Depths, no Serpent, in pursuit', () => {
+    const table = rolandDrawsAfter(
+      outOfPursuit(pitWarden),
+      outOfPursuit(harbinger),
+      intoPursuit(eater),
+    );
+
+    expect(table.state.cards[eater]?.zone).toEqual(pursuit);
+    expect(table.state.cards[bathophobia]?.zone).not.toEqual(encounterDeck);
+  });
+
+  it('spawns the Pit Warden, fight 4, not the Harbinger, fight 3, engaged with Roland', () => {
+    const table = rolandDrawsAfter(intoPursuit(pitWarden), intoPursuit(harbinger));
+
+    expect(table.state.cards[pitWarden]?.zone).toEqual({ kind: 'engaged', investigatorId: roland });
+    expect(table.state.cards[harbinger]?.zone).toEqual(pursuit);
+  });
+
+  type Difficulty = { name: string; before: Command[]; difficulty: number };
+  it.each<Difficulty>([
+    { name: 'its fight 4', before: [], difficulty: 4 },
+    {
+      name: 'its fight 4 plus 1 from Children of Valusia in play',
+      before: [{ type: 'MoveCard', cardId: children, to: nextToDeck('agenda') }],
+      difficulty: 5,
+    },
+  ])(
+    'tests Roland’s agility against the spawned Pit Warden’s fight: $name',
+    ({ before, difficulty }) => {
+      const table = rolandDrawsAfter(intoPursuit(pitWarden), outOfPursuit(harbinger), ...before);
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'agility', difficulty });
+    },
+  );
+
+  it('has the Pit Warden attack Roland for its 1 damage and 1 horror when he fails the test', () => {
+    const table = rolandDrawsAfter(intoPursuit(pitWarden), outOfPursuit(harbinger));
+
+    table.resolveTest('fail');
+
+    expect(table.state.pending).toMatchObject([
+      {
+        prompt: 'decision.cardAttack',
+        subject: pitWarden,
+        decider: { kind: 'investigator', investigatorId: roland },
+        options: [{ amounts: { damage: { default: 1 }, horror: { default: 1 } } }, { id: 'skip' }],
+      },
+    ]);
+  });
+
+  it('leaves Roland unharmed when he passes the test', () => {
+    const table = rolandDrawsAfter(intoPursuit(pitWarden), outOfPursuit(harbinger));
+
+    table.resolveTest('pass');
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.investigator(roland)).toMatchObject({ damage: 0, horror: 0 });
+  });
+});
+
 describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland at depth 3', () => {
   const lightlessShadow = instanceId(`${codes.lightlessShadow}#1`);
   const bathophobia = instanceId(`${codes.bathophobia}#1`);

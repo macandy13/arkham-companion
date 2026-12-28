@@ -126,6 +126,7 @@ import {
   byMargin,
   spawnEachSetAsideAt,
   spawnEnemyAt,
+  spawnEnemyEngagedWith,
   spendClues,
   moveTo,
   putIntoThreatArea,
@@ -1890,6 +1891,51 @@ describe('trigger bus', () => {
 
         expect(tokensOf(state, alice).clue).toBe(kept);
         expect(state.cards[hall]?.tokens.clue).toBe(placed);
+      },
+    );
+  });
+
+  describe('a treachery that spawns the set-aside stalker engaged with its drawer (spawnEnemyEngagedWith)', () => {
+    const bob = investigatorId('bob');
+    const stalker = instanceId('stalker');
+    const aliceDraws: Command = { type: 'DrawCard', investigatorId: alice, from: encounterDeck };
+    const ambushCard = blankTreachery('ambush', {
+      abilities: [whenRevealed(spawnEnemyEngagedWith(setAsideCopy(cardCode('stalker'))))],
+    });
+
+    it.each<{ name: string; stalkerCard: CardStats }>([
+      { name: 'a plain stalker', stalkerCard: blankEnemy('stalker') },
+      {
+        name: 'a stalker whose spawn instruction names the cellar',
+        stalkerCard: blankEnemy('stalker', {
+          spawnAt: [
+            {
+              kind: 'location',
+              select: {
+                ref: 'pick',
+                among: { ref: 'eachInPlay', typeCode: 'location', name: 'cellar' },
+                chooser: 'you',
+              },
+            },
+          ],
+        }),
+      },
+    ])(
+      'engages alice, who drew it, in the hall with bob there too, without asking: $name',
+      ({ stalkerCard }) => {
+        const { context, state: started } = newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+          .withInvestigator(alice, { locationId: hall })
+          .withInvestigator(bob, { locationId: hall })
+          .withCard(stalker, stalkerCard, { kind: 'setAside' })
+          .withCard(instanceId('ambush'), ambushCard, { kind: 'encounterDeck' })
+          .start();
+
+        const state = stateAfter(context, started, aliceDraws, resolveRevelation('ambush'));
+
+        expect(state.pending).toEqual([]);
+        expect(state.cards[stalker]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
       },
     );
   });

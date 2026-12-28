@@ -42,6 +42,9 @@ import {
   enemyWithHighest,
   exploreAction,
   fixed,
+  enemyAttacks,
+  enemyValueOf,
+  gainSurge,
   ifThereAre,
   forEachCard,
   flipBackOver,
@@ -63,6 +66,7 @@ import {
   setAsideCopy,
   skillTest,
   spawnEnemyAt,
+  spawnEnemyEngagedWith,
   takeDamage,
   takeHorror,
   threatAreaOf,
@@ -74,8 +78,8 @@ import {
   whenAdvanced,
   whenEntersPlay,
   whenRevealed,
-  you,
   yourLocation,
+  you,
   type AbilityCondition,
   type CardAction,
   type CardDb,
@@ -183,6 +187,9 @@ const whereThisLevelBegan = anyLocation({ onCell: levelStart });
 
 /** The location on the level's starting place, none once the players moved it away by hand. */
 const startingLocation = eachInPlay({ typeCode: 'location', onCell: levelStart });
+
+/** Serpent's Ire's "[[Serpent]] enemies in pursuit". */
+const serpentsInPursuit = eachInZone(pursuit, { typeCode: 'enemy', trait: trait('Serpent') });
 
 /**
  * "Find the enemy that is in pursuit with the highest evade value, and spawn it at the location
@@ -405,6 +412,8 @@ const oneLevelDeeper = whenAdvanced(
  *   (`afterThirdDoomSpawning`, `afterDoomSpawning`);
  * - Children of Valusia next to the agenda deck, each copy giving each Serpent enemy +1 fight
  *   and +1 evade, one copy discarded at the end of the round;
+ * - Serpent's Ire surging while no Serpent is in pursuit, otherwise spawning the one with the
+ *   highest fight engaged with its drawer and testing agility against that fight;
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
  * agenda 7's extra encounter cards for each doom in play, the Eater's spawn at a random set-aside location (spawn text the
@@ -689,11 +698,25 @@ export const depthsOfYothOwnCardDefs: readonly CardStats[] = [
     name: "Serpent's Ire",
     traits: ['Scheme'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility' }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifThereAre(serpentsInPursuit, { max: 0 }, whenRevealed(gainSurge())),
+      ifThereAre(
+        serpentsInPursuit,
+        { min: 1 },
+        whenRevealed(
+          // The pick compares printed fight values, the pursuit area being out of play; the test
+          // reads the value of the enemy in play, with what Children of Valusia adds by then.
+          onChosen(
+            enemyWithHighest('fight', serpentsInPursuit),
+            spawnEnemyEngagedWith(thatCard()),
+            skillTest('agility', 0, {
+              difficultyChanges: [plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))],
+              onFail: [enemyAttacks(thatCard())],
+            }),
+          ),
+        ),
+      ),
+    ],
   }),
   {
     code: codes.relicOfAgesRepossessThePast,
