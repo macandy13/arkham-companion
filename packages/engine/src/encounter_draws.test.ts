@@ -6,6 +6,7 @@ import {
   blankTreachery,
   drawnThisRound,
   encounterDeck,
+  encounterDiscard,
   execute,
   instanceId,
   investigatorId,
@@ -17,6 +18,7 @@ import {
 } from './index';
 
 const alice = investigatorId('alice');
+const bob = investigatorId('bob');
 const hall = instanceId('hall');
 
 describe('the cards each investigator drew from the encounter deck this round', () => {
@@ -81,6 +83,57 @@ describe('the cards each investigator drew from the encounter deck this round', 
       ghoul,
       firstTreachery,
       secondTreachery,
+    ]);
+  });
+
+  it('surges the first treachery alice draws from the deck after one she drew from the discard pile, which the act does not count', () => {
+    const { context, state } = newGame()
+      .withAct(instanceId('act'), surgingAct)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(thirdTreachery, blankTreachery('third_treachery'), encounterDiscard)
+      .withCard(firstTreachery, blankTreachery('first_treachery'), encounterDeck)
+      .withCard(secondTreachery, blankTreachery('second_treachery'), encounterDeck)
+      .start();
+    const fromTheDiscard = execute(context, state, {
+      type: 'DrawCard',
+      investigatorId: alice,
+      from: encounterDiscard,
+      pick: { card: thirdTreachery },
+    }).state;
+
+    const drawn = execute(context, fromTheDiscard, aliceDraws).state;
+
+    expect(drawn.meta.encounterDraws?.map(({ cardId }) => cardId)).toEqual([
+      firstTreachery,
+      secondTreachery,
+    ]);
+  });
+
+  it('surges the first treachery alice draws after bob drew one: each investigator counts their own', () => {
+    const { context, state } = newGame()
+      .withAct(instanceId('act'), surgingAct)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(thirdTreachery, blankTreachery('third_treachery'), encounterDeck)
+      .withCard(firstTreachery, blankTreachery('first_treachery'), encounterDeck)
+      .withCard(secondTreachery, blankTreachery('second_treachery'), encounterDeck)
+      .withCard(instanceId('fourth_treachery'), blankTreachery('fourth_treachery'), encounterDeck)
+      .start();
+    const bobDrawn = execute(context, state, {
+      type: 'DrawCard',
+      investigatorId: bob,
+      from: encounterDeck,
+    }).state;
+
+    const drawn = execute(context, bobDrawn, aliceDraws).state;
+
+    expect(drawn.meta.encounterDraws).toEqual([
+      { investigatorId: bob, cardId: thirdTreachery },
+      { investigatorId: bob, cardId: firstTreachery },
+      { investigatorId: alice, cardId: secondTreachery },
+      { investigatorId: alice, cardId: instanceId('fourth_treachery') },
     ]);
   });
 

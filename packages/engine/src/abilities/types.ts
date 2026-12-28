@@ -129,7 +129,7 @@ export type WindowEvent =
    */
   | { on: 'becameCurrent' }
   /**
-   * An investigator drew a card from the top of an encounter deck (`EncounterCardDrawn` with
+   * An investigator drew a card from an encounter deck (its top, or a card searched out of it) (`EncounterCardDrawn` with
    * `fromEncounterDeck`), heard by the current agenda and act, naming the drawer and the card
    * (`thatCard()`, which a `filter` narrows): "the first treachery you draw from the encounter deck
    * each round gains surge" (Strange Occurrences). It opens as the card is drawn, while it is still

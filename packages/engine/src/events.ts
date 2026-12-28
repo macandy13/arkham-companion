@@ -664,7 +664,7 @@ export interface EncounterCardDrawn {
   peril: boolean;
   surge: boolean;
   /**
-   * Set when the card came off the top of an encounter deck, not a discard pile, a scenario deck
+   * Set when the card came out of an encounter deck (its top, or a card a search found there), not a discard pile, a scenario deck
    * or a player's deck: "the first treachery you draw from the encounter deck each round" counts
    * only these (`GameMeta.encounterDraws`).
    */

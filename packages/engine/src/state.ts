@@ -807,7 +807,7 @@ export interface GameMeta {
    */
   cluesDiscovered?: ClueDiscovery[];
   /**
-   * The cards drawn from the top of an encounter deck this round, oldest first
+   * The cards drawn from an encounter deck (its top, or a card searched out of it) this round, oldest first
    * (`EncounterCardDrawn.fromEncounterDeck`), so "the first treachery you draw from the encounter
    * deck each round" (Strange Occurrences) knows whether one came before (`drawnThisRound`);
    * cleared when the round ends. None when absent.
