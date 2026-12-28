@@ -207,6 +207,8 @@ describe('appStore', () => {
           investigatorId: investigatorId('alder'),
           code: stalker.code,
         });
+        // A game started in the app shows the drawn enemy on its page first; Done spawns it.
+        await store.getState().actions.answer('spawn');
         const reopened = createAppStore(new IndexedDbStore(db), undefined, undefined, async () => [
           stalker,
         ]);
@@ -238,6 +240,7 @@ describe('appStore', () => {
           investigatorId: investigatorId('alder'),
           code: catalogMinion.code,
         });
+        await store.getState().actions.answer('spawn');
 
         expect(store.getState().current?.board?.enemy(instanceId('alder:weakness:1')).name).toBe(
           cardStats(theGatheringCards, GATHERING_CODES.ghoulMinion).name,

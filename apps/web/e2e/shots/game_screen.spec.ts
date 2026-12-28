@@ -28,6 +28,7 @@ import {
   mythosDrawnExport,
   mythosDrawnStepsExport,
   pilesFilledExport,
+  twoGhoulsOnTopExport,
   pitViperDefeatedExport,
   pursuitFilledExport,
   twoDecksExport,
@@ -695,6 +696,19 @@ test('the decision dialog asking for the result of an investigation, a token dra
   await expect(decision.getByRole('status')).toBeVisible();
 });
 
+test('Roland Banks spending a resource from the investigation decision, his resource bubble opened on its page', async ({
+  page,
+}) => {
+  await resumeImportedGame(page, 'Investigating', investigationOpenExport('Investigating'));
+  const decision = page.getByRole('dialog', { name: 'Investigate Hallway' });
+
+  await decision.locator('[data-counters] [data-stat="resources"] dd > *').dblclick();
+  const bubble = decision.getByRole('complementary', { name: 'Roland Banks · Resources' });
+  await bubble.getByRole('button', { name: 'Spend a resource' }).click();
+
+  await expect(bubble.getByText('4', { exact: true })).toBeVisible();
+});
+
 test('the investigation decision lowered to reach the board, its title left in a strip along the bottom', async ({
   page,
 }) => {
@@ -1058,6 +1072,25 @@ test(
     const revelation = page.getByRole('dialog', { name: 'Revelation of Crypt Chill' });
     await expect(revelation.getByRole('button', { name: 'Resolve' })).toBeVisible();
     await expect(revelation.getByRole('button', { name: 'Cancel revelation' })).toBeVisible();
+  },
+);
+
+test(
+  'the Ghoul Minion drawn for Roland Banks before it spawns, Hand over to Daisy Walker beside it',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
+    await resumeImportedGame(
+      page,
+      'Two ghouls',
+      twoGhoulsOnTopExport('Two ghouls', { asksDrawnEnemies: true }),
+    );
+
+    await page.getByRole('button', { name: 'Next' }).click();
+
+    const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
+    await expect(minion.getByRole('button', { name: 'Hand over to Daisy Walker' })).toBeVisible();
+    await expect(minion.getByRole('button', { name: 'Done' })).toBeVisible();
   },
 );
 

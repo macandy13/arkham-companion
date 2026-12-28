@@ -6,6 +6,7 @@ import {
   ghoulPriestInCellarExport,
   graspingHandsDrawnExport,
   graspingHandsForTwoExport,
+  twoGhoulsOnTopExport,
   graveyardTestExport,
   tangledThicketRevealedExport,
   corpseRiddenClearingRevealedExport,
@@ -502,7 +503,7 @@ test('Grasping Hands failed by 2 with no token drawn in the app, its margin of f
   await resumeImportedGame(page, 'Grasping Hands', graspingHandsDrawnExport('Grasping Hands'));
   const decision = page.getByRole('dialog', { name: 'Test for Grasping Hands' });
 
-  await decision.getByRole('button', { name: 'Failed' }).click();
+  await decision.getByRole('radio', { name: 'Failed' }).check();
   await decision.getByRole('button', { name: 'Raise the Margin of failure' }).click();
 
   await expect(
@@ -528,11 +529,34 @@ test('Grasping Hands drawn by Roland Banks, handed over to Daisy Walker, her tes
   await expect(daisysTest.getByText('Daisy Walker decides')).toBeVisible();
 });
 
+test('the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker before it spawns', async ({
+  page,
+}) => {
+  await resumeImportedGame(
+    page,
+    'Two ghouls',
+    twoGhoulsOnTopExport('Two ghouls', { asksDrawnEnemies: true }),
+  );
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
+  await expect(minion.getByText(/drawn for Roland Banks/)).toBeVisible();
+  await minion.getByRole('button', { name: 'Hand over to Daisy Walker' }).click();
+  await expect(minion.getByText(/drawn for Daisy Walker/)).toBeVisible();
+  await minion.getByRole('button', { name: 'Done' }).click();
+
+  await expect(
+    page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByText('Ghoul Minion engages Daisy Walker', { exact: false }),
+  ).toBeVisible();
+});
+
 test('the Graveyard’s failed willpower test, its choice under the Failed row', async ({ page }) => {
   await resumeImportedGame(page, 'In the Graveyard', graveyardTestExport('In the Graveyard'));
   const decision = page.getByRole('dialog').filter({ hasText: 'Willpower test (3)' });
 
-  await decision.getByRole('button', { name: 'Failed' }).click();
+  await decision.getByRole('radio', { name: 'Failed' }).check();
 
   await expect(decision.getByRole('button', { name: 'Take 2 horror' })).toBeVisible();
   await expect(decision.getByRole('button', { name: 'Move to Rivertown' })).toBeVisible();
