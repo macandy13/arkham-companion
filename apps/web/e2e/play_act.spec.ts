@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures/test';
 import { headerSlots } from './fixtures/game_regions';
 import { dragTo } from './fixtures/drag';
+import { readNewLocation } from './fixtures/location_pages';
 import {
   naomiInPlayExport,
   resumeImportedGame,
@@ -50,8 +51,9 @@ test('advance the act at the end of the round', async ({ page, pictureOf }) => {
     await expect(atTheTable).toContainText(
       'The Barrier: spawning the enemy was skipped, as the game does not hold exactly one copy of Ghoul Priest.',
     );
-    await atTheTable.getByRole('button', { name: 'Done' }).click();
-    await expect(atTheTable).toBeHidden();
+    await atTheTable.getByRole('button', { name: 'Continue' }).click();
+    await readNewLocation(page, 'Parlor');
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 });
 
@@ -169,12 +171,16 @@ test('advance the act by hand and end the scenario with a resolution', async ({ 
     await expect(act.getByText('The Barrier')).toBeVisible();
   });
 
-  await test.step('Read what the act did: the Hallway and the Attic enter play', async () => {
+  await test.step('Read what the act did, then a page for each location it put into play', async () => {
     const changes = page.getByRole('dialog', { name: 'What the game did' });
     await expect(
       changes.getByRole('checkbox', { name: /Attic enters play \(Trapped\)/ }),
     ).toBeChecked();
-    await changes.getByRole('button', { name: 'Done' }).click();
+    await changes.getByRole('button', { name: 'Continue' }).click();
+    await readNewLocation(page, 'Hallway', 'Continue');
+    await readNewLocation(page, 'Attic', 'Continue');
+    await readNewLocation(page, 'Cellar', 'Continue');
+    await readNewLocation(page, 'Parlor');
   });
 
   await test.step('End the scenario from the menu with Resolution 2', async () => {
@@ -215,8 +221,12 @@ test('advance the act to a chosen act, then reset the act deck', async ({ page, 
     await expect(act.getByText('What Have You Done?')).toBeVisible();
     await page
       .getByRole('dialog', { name: 'What the game did' })
-      .getByRole('button', { name: 'Done' })
+      .getByRole('button', { name: 'Continue' })
       .click();
+    await readNewLocation(page, 'Hallway', 'Continue');
+    await readNewLocation(page, 'Attic', 'Continue');
+    await readNewLocation(page, 'Cellar', 'Continue');
+    await readNewLocation(page, 'Parlor');
   });
 
   await test.step('Reset the act deck to Trapped', async () => {

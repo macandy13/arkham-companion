@@ -14,11 +14,13 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  revealLocation,
   type Reliance,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
 import type { SkippedEffect } from '../state/gameSession';
 import type { DrawnCard } from '../encounter/drawnCards';
+import type { NewLocation } from '../map/newLocations';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { StepPages } from './StepPages';
 import type { AutomaticChanges } from '../log/gameLog';
@@ -29,7 +31,7 @@ const roland = investigatorId('roland');
 /**
  * The step's dialog for what `table` holds now: its log, as the app store hands it over, for
  * players relying on the helpers as much as `reliance`, with the cards drawn and jobs at the table
- * named at the call (none unless given).
+ * named at the call, and the locations that entered play or were revealed (none unless given).
  */
 const pagesFor = (
   table: PlayTable,
@@ -37,6 +39,8 @@ const pagesFor = (
     reliance = 'display' as Reliance,
     drawn = [] as readonly DrawnCard[],
     skipped = [] as readonly SkippedEffect[],
+    locations = [] as readonly NewLocation[],
+    onDismissLocations = () => {},
     onUndo = () => {},
     canUndo = true,
     toldElsewhere = false,
@@ -63,6 +67,8 @@ const pagesFor = (
       reliance={reliance}
       drawn={drawn}
       skipped={skipped}
+      locations={locations}
+      onDismissLocations={onDismissLocations}
       onPutIntoPlay={() => {}}
       onDismissDrawn={onDismissDrawn}
       onDismissTasks={onDismissTasks}
@@ -728,6 +734,70 @@ describe('StepPages', () => {
 
       const page = screen.getByRole('dialog', { name: 'At the table' });
       expect(page.querySelector('hgroup > p')?.textContent).toBe(kicker);
+    });
+  });
+  describe('with a location revealed and a card drawn in the same step', () => {
+    /** Roland Banks's turn in the Study, beside the unrevealed Hallway; Crypt Chill lies discarded. */
+    const hallway = instanceId('hallway');
+    const crypt = instanceId('crypt_chill');
+    const rolandsTurn = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withLocation(hallway, blankLocation('Hallway'))
+          .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+          .withCard(crypt, blankTreachery('Crypt Chill'), { kind: 'encounterDiscard' })
+          .withTurnOf(roland),
+      );
+    const hallwayRevealed: NewLocation[] = [{ id: hallway, came: 'revealed' }];
+
+    it('gives the Hallway a page of its own before the card drawn, its card beside the page', () => {
+      const table = rolandsTurn();
+      const cryptChillDrawn: DrawnCard[] = [
+        { card: table.board.encounterCard(crypt), place: { kind: 'encounterDiscard' } },
+      ];
+      const { rerender } = render(pagesFor(table));
+
+      table.play(revealLocation(hallway));
+      rerender(pagesFor(table, { locations: hallwayRevealed, drawn: cryptChillDrawn }));
+      const hallwayPage = screen.getByRole('dialog', { name: 'Hallway' });
+      const pips = screen.getByRole('list', { name: 'Page 1 of 2' });
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+      expect(hallwayPage.querySelector('hgroup > p')?.textContent).toBe(
+        'Round 1, Investigation · revealed',
+      );
+      expect(hallwayPage.querySelector("[data-part='subject']")).not.toBeNull();
+      expect([...pips.children].map((pip) => pip.getAttribute('data-pip'))).toEqual([
+        'card',
+        'card',
+      ]);
+      expect(screen.getByRole('dialog', { name: 'Crypt Chill' })).toBeTruthy();
+    });
+
+    it("clears the locations' notice on Done", () => {
+      const table = rolandsTurn();
+      const onDismissLocations = vi.fn();
+      const { rerender } = render(pagesFor(table));
+
+      table.play(revealLocation(hallway));
+      rerender(pagesFor(table, { locations: hallwayRevealed, onDismissLocations }));
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(onDismissLocations).toHaveBeenCalledOnce();
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    it('tells a location put into play so in its kicker', () => {
+      const table = rolandsTurn();
+      const { rerender } = render(pagesFor(table));
+
+      table.play(revealLocation(hallway));
+      rerender(pagesFor(table, { locations: [{ id: hallway, came: 'enteredPlay' }] }));
+
+      expect(
+        screen.getByRole('dialog', { name: 'Hallway' }).querySelector('hgroup > p')?.textContent,
+      ).toBe('Round 1, Investigation · put into play');
     });
   });
 });

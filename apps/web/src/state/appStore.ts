@@ -43,6 +43,7 @@ import {
 import { gameActions, type GameActions } from './gameActions';
 import { GameSession, startGame, type PlayStep, type SkippedEffect } from './gameSession';
 import type { DrawnCard } from '../encounter/drawnCards';
+import type { NewLocation } from '../map/newLocations';
 import {
   findCampaign,
   findScenario,
@@ -231,7 +232,8 @@ export interface OpenGame {
 /** A notice of the last step (`OpenGame.notices`), by the `StepNotice` it is stored as. */
 export type OpenNotice =
   | { kind: 'skippedEffects'; effects: readonly SkippedEffect[] }
-  | { kind: 'drawnCards'; cards: readonly DrawnCard[] };
+  | { kind: 'drawnCards'; cards: readonly DrawnCard[] }
+  | { kind: 'newLocations'; locations: readonly NewLocation[] };
 
 /** The open game's notice of kind `kind`, if its last step left one. */
 export function noticeOf<K extends OpenNotice['kind']>(
@@ -663,6 +665,8 @@ export function createAppStore(
       if (played?.skippedEffects.length)
         notices.push({ kind: 'skippedEffects', effects: played.skippedEffects });
       if (played?.drawnCards.length) notices.push({ kind: 'drawnCards', cards: played.drawnCards });
+      if (played?.newLocations.length)
+        notices.push({ kind: 'newLocations', locations: played.newLocations });
       return { notices };
     }
 

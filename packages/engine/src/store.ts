@@ -167,8 +167,11 @@ export interface LoadedCampaign {
   log: CampaignLog;
 }
 
-/** A notice the app shows the players after a step: effects to do by hand, or cards drawn. */
-export type StepNotice = 'skippedEffects' | 'drawnCards';
+/**
+ * A notice the app shows the players after a step: effects to do by hand, cards drawn, or
+ * locations that entered play or were revealed.
+ */
+export type StepNotice = 'skippedEffects' | 'drawnCards' | 'newLocations';
 
 /**
  * For each `StepNotice`, the step (`StoredEvent.commandId`) whose notice the players dismissed, so a

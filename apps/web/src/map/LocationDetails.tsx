@@ -84,7 +84,7 @@ export function LocationDetails({
  * A location's values on the details' page: its shroud and the clues left of its clue value for
  * the player count (`LocationView.clueValue`) once revealed; only that it is unrevealed before.
  */
-function LocationValues({ location }: { location: LocationView }) {
+export function LocationValues({ location }: { location: LocationView }) {
   const { t } = useTranslation();
   if (!location.revealed) return <p>{t('location.unrevealed')}</p>;
   return (

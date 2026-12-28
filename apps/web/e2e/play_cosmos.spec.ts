@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures/test';
+import { readNewLocation } from './fixtures/location_pages';
 import { blackThroneOnRolandsTurnExport, resumeImportedGame } from './fixtures/saved_games';
 
 // Journey: in Before the Black Throne, Roland Banks spends his 2 clues on the act's action to draw
@@ -46,7 +47,8 @@ test('draw from the Cosmos and connect the drawn location', async ({ page, pictu
     await expect(cosmos.getByRole('group', { name: 'Cosmic Gate', exact: true })).toBeVisible();
   });
 
-  await test.step("Close the act's page, back after the action: the Gate is on the map", async () => {
+  await test.step("Read the Gate's page, then close the act's page, back after the action", async () => {
+    await readNewLocation(page, 'Cosmic Gate');
     const act = page.getByRole('dialog', { name: 'The Cosmos Beckons' });
     await act.getByRole('button', { name: 'Close' }).click();
     await expect(act).toBeHidden();
