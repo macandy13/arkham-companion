@@ -330,8 +330,11 @@ export function StepPages({
       : page.kind === 'upkeep'
         ? t('header.round', { round: board.round })
         : phaseOf(board, t);
+  // The enemy phase's moves are one moment of their own, so a page of only those says so.
+  const huntersMoved =
+    page.kind === 'changes' && page.changes.lines.every(({ step }) => step === 'huntersMove');
   const title = {
-    changes: t('changes.label'),
+    changes: t(huntersMoved ? 'stepPages.enemiesMove' : 'changes.label'),
     tasks: t('tableTasks.title'),
     upkeep: t('tableTasks.upkeep'),
   }[page.kind];
