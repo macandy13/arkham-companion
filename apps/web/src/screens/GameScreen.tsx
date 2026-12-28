@@ -181,13 +181,24 @@ export function GameScreen({
   // What the step did before a drawn card's question (the mythos phase's doom) is a page of its
   // own ahead of the question, so the players read it before the card rather than after its
   // question, and the question's dialog tells only the card.
+  // A location the asking step put into play or revealed is read before the question too (the
+  // Attic before its horror), with what that step did; but for an advancing card's back, whose own
+  // page tells what it did, so the players read the back through before turning to the locations.
   const asking =
     pending !== undefined && open.log ? askingOf(open.log.entries, pending) : undefined;
+  const unread = decision !== undefined && asking !== undefined && readBefore !== asking;
+  const locationsBefore =
+    unread && !isUpkeepDraw(decision) && decision.kind !== 'reverseSide'
+      ? (noticeOf(open, 'newLocations')?.locations ?? []).filter(({ id }) =>
+          board.locations.some((location) => location.id === id),
+        )
+      : [];
   const before =
-    decision !== undefined && board.resolving !== undefined && readBefore !== asking
+    unread && (board.resolving !== undefined || locationsBefore.length > 0)
       ? changesBefore(open.reliance)
       : undefined;
-  const readsBefore = before !== undefined && before.lines.length > 0;
+  const readsBefore =
+    (before !== undefined && before.lines.length > 0) || locationsBefore.length > 0;
   const spawning = open.picking?.kind === 'spawn' ? open.picking.enemy : undefined;
   const placing = open.picking?.kind === 'place' ? open.picking.location : undefined;
   const attaching = open.picking?.kind === 'attach' ? open.picking.card : undefined;
@@ -469,11 +480,16 @@ export function GameScreen({
                     held={decision !== undefined && board.phase !== 'setup' && !upkeepDraw}
                     toldElsewhere={
                       decision?.kind === 'reverseSide' ||
-                      (board.resolving !== undefined && readBefore === asking)
+                      (asking !== undefined && readBefore === asking)
                     }
+                    locationsRead={asking !== undefined && readBefore === asking}
                     picking={open.picking !== undefined}
                     closesAfter={closesAfter}
-                    {...(readsBefore && { before, onReadBefore: () => setReadBefore(asking) })}
+                    {...(readsBefore && {
+                      ...(before && before.lines.length > 0 && { before }),
+                      locationsBefore,
+                      onReadBefore: () => setReadBefore(asking),
+                    })}
                     {...(drawnAnswer !== undefined && {
                       onAnswer: (gaining) =>
                         void store.getState().actions.answerAfter(

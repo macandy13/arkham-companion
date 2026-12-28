@@ -115,6 +115,14 @@
     "back_text": "Mock text for the screenshots, not the printed card's back."
   },
   {
+    "code": "01113",
+    "name": "Attic",
+    "type_code": "location",
+    "pack_code": "core",
+    "text": "Mock text for the screenshots, not the printed card.\n<b>Forced</b> – A mock effect after you enter the Attic: take 1 mock horror.",
+    "back_text": "Mock text for the screenshots, not the printed card's back."
+  },
+  {
     "code": "01108",
     "name": "Trapped",
     "type_code": "act",

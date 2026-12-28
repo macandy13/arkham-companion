@@ -92,8 +92,8 @@ test('move on the map', async ({ page, pictureOf }) => {
   await test.step('Drag Roland Banks to the Attic, which connects to the Hallway: his move action', async () => {
     await expect(page.getByRole('list', { name: '3 actions left' })).toBeVisible();
     await dragTo(page, room('Hallway').getByRole('img', { name: 'Roland Banks' }), room('Attic'));
-    await takeTheWounds(page, 'Attic');
     await readNewLocation(page, 'Attic');
+    await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(room('Hallway').getByRole('img', { name: 'Roland Banks' })).toBeHidden();
     await expect(page.getByRole('list', { name: '2 actions left' })).toBeVisible();
@@ -225,8 +225,8 @@ test('move and take a clue from the location details', async ({ page, pictureOf 
     await room('Attic').click();
     await expect(details('Attic')).toContainText('Unrevealed');
     await details('Attic').getByRole('button', { name: 'Move here · 1 action' }).click();
-    await takeTheWounds(page, 'Attic');
     await readNewLocation(page, 'Attic');
+    await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(room('Attic').getByRole('img', { name: /^Shroud/ })).toBeVisible();
   });
@@ -409,6 +409,7 @@ test('swap Roland Banks with a Ghoul Minion as a card says', async ({ page, pict
 
   await test.step('Swap them: Roland Banks stands in the Attic, the Ghoul Minion in the Hallway', async () => {
     await details.getByRole('button', { name: 'Swap places with Roland Banks' }).click();
+    await readNewLocation(page, 'Attic');
     await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(minion('Hallway')).toBeVisible();
@@ -498,6 +499,7 @@ test('remove the Hallway, moving Roland Banks to the Attic', async ({ page, pict
 
   await test.step('Move everything to the Attic: Roland Banks stands there, the Hallway is gone', async () => {
     await details.getByRole('button', { name: 'Move everything to Attic' }).click();
+    await readNewLocation(page, 'Attic');
     await takeTheWounds(page, 'Attic');
     await expect(room('Attic').getByRole('img', { name: 'Roland Banks' })).toBeVisible();
     await expect(room('Hallway')).toHaveCount(0);

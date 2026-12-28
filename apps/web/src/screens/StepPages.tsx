@@ -85,10 +85,12 @@ export function StepPages({
   busy = false,
   held = false,
   toldElsewhere = false,
+  locationsRead = false,
   picking = false,
   closesAfter,
   onAnswer,
   before,
+  locationsBefore = [],
   onReadBefore,
 }: {
   board: BoardView;
@@ -120,10 +122,15 @@ export function StepPages({
   held?: boolean;
   /**
    * Whether the open decision's page tells the step's changes itself (an advancing card's back,
-   * `ReverseSidePage`, or the page of what came before a drawn card's question, `before`): the
-   * pages drop them once it is answered, so no change is told twice.
+   * `ReverseSidePage`, or the pages of what came before the question, `before` and
+   * `locationsBefore`): the pages drop them once it is answered, so no change is told twice.
    */
   toldElsewhere?: boolean;
+  /**
+   * Whether the players read the asking step's locations before its question (`locationsBefore`):
+   * the pages drop them once it is answered, so no location is told twice.
+   */
+  locationsRead?: boolean;
   /**
    * Whether the players pick a place on the map (Put into play on a drawn card): the dialog steps
    * aside, since a modal page would keep the map out of reach. A pick called off brings it back on
@@ -147,6 +154,13 @@ export function StepPages({
    * read (`onReadBefore`), and the question's dialog follows.
    */
   before?: AutomaticChanges;
+  /**
+   * The locations the step that asks the open question put into play or revealed (the Attic
+   * entered, before its horror), a page each ahead of the question, as the players read a new
+   * location before they answer what it asks; after `before`, and Done on the last says all was
+   * read (`onReadBefore`).
+   */
+  locationsBefore?: readonly NewLocation[];
   onReadBefore?: () => void;
 }) {
   const { t } = useTranslation();
@@ -156,6 +170,7 @@ export function StepPages({
     { skipped: skippedNow, drawn: drawnNow, locations: locationsNow },
     held,
     toldElsewhere,
+    locationsRead,
   );
   // The upkeep happens to every investigator at once, so what the app did and what the players
   // do in it are one page (MO.3), not two.
@@ -201,8 +216,14 @@ export function StepPages({
   const locationPages = toldLocations
     .filter(({ id }) => inPlay.has(id))
     .map((location) => ({ kind: 'location', location }) as const);
-  const pages: StepPage[] = before
-    ? [{ kind: 'changes', changes: before }]
+  const readsBefore = before !== undefined || locationsBefore.length > 0;
+  const pages: StepPage[] = readsBefore
+    ? [
+        ...(before ? [{ kind: 'changes', changes: before } as const] : []),
+        ...locationsBefore
+          .filter(({ id }) => inPlay.has(id))
+          .map((location) => ({ kind: 'location', location }) as const),
+      ]
     : asksUpkeep
       ? [
           { kind: 'upkeep', ...(changes && { changes }), effects: upkeeps },
@@ -230,13 +251,13 @@ export function StepPages({
   // A new step told starts on its first page.
   const index = Math.min(turned.told === told ? turned.page : 0, pages.length - 1);
   const page = pages[index];
-  const shown = page !== undefined && !picking && (!held || before !== undefined);
+  const shown = page !== undefined && !picking && (!held || readsBefore);
   const warning =
     asksUpkeep && page?.kind === 'upkeep' && warned === told && withoutResource.length > 0;
   const closing =
     shown && closesAfter !== undefined && pages.every(({ kind }) => kind === 'changes');
   const done = () => {
-    if (before !== undefined) {
+    if (readsBefore) {
       onReadBefore?.();
       return;
     }
@@ -480,7 +501,8 @@ interface ToldStep {
  * a step was told (which keys the dialog): the changes of the last step played while the screen
  * showed it that changed something by itself, and the jobs and cards drawn the notices hold, until
  * cleared or undone. `held` tells whether a decision waits, which the players answer before they
- * read the pages; `changesTold` whether that decision's own page tells the changes.
+ * read the pages; `changesTold` whether that decision's own page tells the changes, `locationsTold` whether
+ * the players read the asking step's locations before it.
  */
 function useToldStep(
   log: GameLogSource | undefined,
@@ -488,6 +510,7 @@ function useToldStep(
   notices: Omit<ToldStep, 'changes'>,
   held: boolean,
   changesTold: boolean,
+  locationsTold: boolean,
 ): [ToldStep, () => void, number] {
   const { t } = useTranslation();
   const changes = useMemo(
@@ -501,14 +524,17 @@ function useToldStep(
   const [told, setTold] = useState(0);
   const [answering, setAnswering] = useState(held);
   const [answeringTold, setAnsweringTold] = useState(changesTold);
+  const [answeringRead, setAnsweringRead] = useState(locationsTold);
   // Worked out while rendering rather than in an effect, so the page shows with the step's board.
   // A step that answers a decision keeps what the step before it told and adds its own, as the
   // players read the pages only once the questions are answered; any other step starts afresh, so
   // the pages never tell two moments. Undo back to an open question tells the asking step again
   // once it is answered anew; any other Undo drops what was told. A decision whose page told the
-  // changes (a card's back) drops them once answered, so none is told twice.
+  // changes (a card's back), or whose question waited for its locations' pages, drops those once
+  // answered, so none is told twice.
   if (held !== answering) setAnswering(held);
   if (changesTold !== answeringTold) setAnsweringTold(changesTold);
+  if (locationsTold !== answeringRead) setAnsweringRead(locationsTold);
   if (length < seen && held) {
     setSeen(length);
     setShown(changes);
@@ -525,7 +551,7 @@ function useToldStep(
     setKept({
       skipped: [...(keepsNotices ? kept.skipped : []), ...notices.skipped],
       drawn: [...(keepsNotices ? kept.drawn : []), ...notices.drawn],
-      locations: [...(keepsNotices ? kept.locations : []), ...notices.locations],
+      locations: [...(keepsNotices && !answeringRead ? kept.locations : []), ...notices.locations],
     });
   }
   const clear = useCallback(() => {

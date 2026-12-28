@@ -7,6 +7,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  gainResources,
   byName,
   engagedWith,
   fixed,
@@ -45,6 +46,7 @@ const pagesFor = (
     onUndo = () => {},
     canUndo = true,
     toldElsewhere = false,
+    locationsRead = false,
     onDismissDrawn = () => {},
     onDismissTasks = () => {},
     busy = false,
@@ -53,6 +55,7 @@ const pagesFor = (
     closesAfter = undefined as number | undefined,
     onAnswer = undefined as (() => void) | undefined,
     before = undefined as AutomaticChanges | undefined,
+    locationsBefore = [] as readonly NewLocation[],
     onReadBefore = undefined as (() => void) | undefined,
   } = {},
 ) => (
@@ -78,10 +81,12 @@ const pagesFor = (
       busy={busy}
       held={held}
       toldElsewhere={toldElsewhere}
+      locationsRead={locationsRead}
       picking={picking}
       closesAfter={closesAfter}
       {...(onAnswer && { onAnswer })}
       {...(before && { before })}
+      locationsBefore={locationsBefore}
       {...(onReadBefore && { onReadBefore })}
     />
   </PlayingOn>
@@ -779,6 +784,41 @@ describe('StepPages', () => {
         'card',
       ]);
       expect(screen.getByRole('dialog', { name: 'Crypt Chill' })).toBeTruthy();
+    });
+
+    it('shows the Hallway ahead of the question its step asks, Done saying it was read', () => {
+      const table = rolandsTurn();
+      const onReadBefore = vi.fn();
+      const { rerender } = render(pagesFor(table));
+
+      table.play(revealLocation(hallway));
+      rerender(
+        pagesFor(table, {
+          held: true,
+          locations: hallwayRevealed,
+          locationsBefore: hallwayRevealed,
+          onReadBefore,
+        }),
+      );
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Hallway' })).getByRole('button', {
+          name: 'Done',
+        }),
+      );
+
+      expect(onReadBefore).toHaveBeenCalledOnce();
+    });
+
+    it('tells the Hallway read before the question no more once the question is answered', () => {
+      const table = rolandsTurn();
+      const { rerender } = render(pagesFor(table));
+      table.play(revealLocation(hallway));
+      rerender(pagesFor(table, { held: true, locations: hallwayRevealed, locationsRead: true }));
+
+      table.play(gainResources(1, roland));
+      rerender(pagesFor(table, { locationsRead: true }));
+
+      expect(screen.queryByRole('dialog', { name: 'Hallway' })).toBeNull();
     });
 
     it("clears the locations' notice on Done", () => {

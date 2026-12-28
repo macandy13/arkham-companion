@@ -39,7 +39,6 @@ import {
 } from '../fixtures/saved_games';
 import { headerSlots } from '../fixtures/game_regions';
 import { dragTo } from '../fixtures/drag';
-import { takeTheWounds } from '../fixtures/wounds';
 
 /** Why a table skin or card style is pictured on the tablet only: it is a look, not a layout. */
 const ONE_PICTURE_PER_LOOK =
@@ -247,11 +246,13 @@ test('the Attic revealed as Roland Banks enters it, its card beside the page wit
     house.getByRole('group', { name: 'Hallway' }).getByRole('img', { name: 'Roland Banks' }),
     house.getByRole('group', { name: 'Attic' }),
   );
-  await takeTheWounds(page, 'Attic');
 
+  // The Attic's page comes before the horror it asks Roland Banks to take.
   const attic = page.getByRole('dialog', { name: 'Attic' });
   await expect(attic.locator('hgroup > p')).toHaveText('Round 1, Investigation · revealed');
-  await expect(attic.getByRole('region', { name: 'Card text' })).toBeVisible();
+  await expect(attic.getByRole('region', { name: 'Card text' })).toContainText(
+    'A mock effect after you enter the Attic',
+  );
 });
 
 test('Trapped’s full card offline, its story printed on its page above its objective', async ({

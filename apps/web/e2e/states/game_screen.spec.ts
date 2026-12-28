@@ -648,8 +648,8 @@ test('the move-anyway dialog after Roland Banks is dragged from the Attic to the
   const roland = (location: string) =>
     house.getByRole('group', { name: location }).getByRole('img', { name: 'Roland Banks' });
   await dragTo(page, roland('Hallway'), house.getByRole('group', { name: 'Attic' }));
-  await takeTheWounds(page, 'Attic');
   await readNewLocation(page, 'Attic');
+  await takeTheWounds(page, 'Attic');
 
   await dragTo(page, roland('Attic'), house.getByRole('group', { name: 'Cellar' }));
 
