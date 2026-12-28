@@ -1,7 +1,7 @@
 # Playtest: The Depths of Yoth
 
 A checklist for playing _The Depths of Yoth_ (the seventh scenario of _The Forgotten Age_) at the table with the app, and the interlude _The Darkness_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, and the resolutions; Pit Warden's spawn; the rest of each level's reset, the Eater's spawn and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, the resolutions and Pit Warden's spawn; the rest of each level's reset, the Eater's spawn and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 

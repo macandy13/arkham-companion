@@ -1937,4 +1937,23 @@ describe('SpawnEnemy with "If Yig is in play, spawn at Yig’s location. Otherwi
 
     expect(zoneOf(after, warden)).toEqual(wardenZone);
   });
+  it('discards the warden alice draws when Yig is at gates enemies cannot spawn at, not putting it into pursuit', () => {
+    const gates = instanceId('gates');
+    const gatesCard = blankLocation('gates', {
+      restrictions: [{ cannot: 'enemiesSpawn', of: 'self' }],
+    });
+    const { context, state } = aliceInHall
+      .withLocation(gates, gatesCard, { revealed: true })
+      .withCard(yig, yigCard, atLocation(gates))
+      .withCard(warden, wardenCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: warden,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, warden)).toEqual(encounterDiscard);
+  });
 });

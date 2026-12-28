@@ -822,30 +822,6 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
   });
 });
 
-describe('The Depths of Yoth Pit Warden', () => {
-  const pitWarden = instanceId(`${codes.pitWarden}#1`);
-
-  const yig = instanceId(`${codes.yig}#1`);
-
-  it.each<{ yigIn: string; moves: Command[]; wardenTo: string; warden: Zone }>([
-    { yigIn: 'set aside', moves: [], wardenTo: 'into the pursuit area', warden: pursuit },
-    {
-      yigIn: 'at Bright Canyon',
-      moves: [{ type: 'SpawnEnemy', enemyId: yig, at: brightCanyon }],
-      wardenTo: 'at Bright Canyon too',
-      warden: atLocation(brightCanyon),
-    },
-  ])('puts the Pit Warden Roland draws $wardenTo with Yig $yigIn', ({ moves, warden }) => {
-    const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), ...moves, {
-      type: 'SpawnEnemy',
-      enemyId: pitWarden,
-      investigatorId: roland,
-    });
-
-    expect(state.cards[pitWarden]?.zone).toMatchObject(warden);
-  });
-});
-
 describe('The Depths of Yoth agenda 7, Vengeance', () => {
   it('ends the game with Resolution 1 as it advances', () => {
     const state = stateAfter(
