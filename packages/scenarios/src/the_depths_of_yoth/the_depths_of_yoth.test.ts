@@ -1101,6 +1101,7 @@ describe('The Depths of Yoth Serpent’s Ire, drawn by Roland at Bright Canyon',
   const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
   const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
   const children = instanceId(`${codes.childrenOfValusia}#1`);
+  const yig = instanceId(`${codes.yig}#1`);
   /** Yig's Fury 3 keeps the Pit Wardens in the game, and the Harbinger is still alive. */
   const log = logWith({
     [story.yigsFury]: count(3),
@@ -1137,7 +1138,7 @@ describe('The Depths of Yoth Serpent’s Ire, drawn by Roland at Bright Canyon',
     );
 
     expect(table.state.cards[eater]?.zone).toEqual(pursuit);
-    expect(table.state.cards[bathophobia]?.zone).not.toEqual(encounterDeck);
+    expect(table.state.pending).toMatchObject([{ subject: bathophobia }]);
   });
 
   it('spawns the Pit Warden, fight 4, not the Harbinger, fight 3, engaged with Roland', () => {
@@ -1176,6 +1177,52 @@ describe('The Depths of Yoth Serpent’s Ire, drawn by Roland at Bright Canyon',
         decider: { kind: 'investigator', investigatorId: roland },
         options: [{ amounts: { damage: { default: 1 }, horror: { default: 1 } } }, { id: 'skip' }],
       },
+    ]);
+  });
+
+  it('puts Yig, massive, at Bright Canyon, not into Roland’s threat area, and tests Roland against its fight 4', () => {
+    const table = rolandDrawsAfter(
+      outOfPursuit(pitWarden),
+      outOfPursuit(harbinger),
+      intoPursuit(yig),
+    );
+
+    expect(table.state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(table.state.pending).toMatchObject([
+      {
+        decider: { kind: 'investigator', investigatorId: roland },
+        skillTest: { skill: 'agility', difficulty: 4 },
+      },
+    ]);
+  });
+
+  it('has Yig attack Roland only, not Daisy at the same location, when Roland fails the test', () => {
+    const table = rolandDrawsAfter(
+      outOfPursuit(pitWarden),
+      outOfPursuit(harbinger),
+      intoPursuit(yig),
+    );
+
+    table.resolveTest('fail');
+
+    expect(table.state.pending).toMatchObject([
+      {
+        prompt: 'decision.cardAttack',
+        subject: yig,
+        decider: { kind: 'investigator', investigatorId: roland },
+      },
+    ]);
+  });
+
+  it('asks the lead investigator between the Pit Warden and Yig, both fight 4', () => {
+    const table = rolandDrawsAfter(
+      intoPursuit(pitWarden),
+      outOfPursuit(harbinger),
+      intoPursuit(yig),
+    );
+
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ id: pitWarden }, { id: yig }] },
     ]);
   });
 
