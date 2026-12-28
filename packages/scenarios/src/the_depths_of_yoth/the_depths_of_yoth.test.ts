@@ -3,6 +3,7 @@ import {
   campaign,
   cardCode,
   boardView,
+  byName,
   cardDbWith,
   cardStats,
   counterValue,
@@ -20,6 +21,9 @@ import {
   explorationDeck,
   atLocation,
   pursuit,
+  nextToDeck,
+  encounterDeck,
+  encounterDiscard,
   setAside,
   scenario,
   type CampaignInvestigator,
@@ -826,6 +830,78 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
       'Caverns of Yoth',
       'City of the Serpents',
     ]);
+  });
+});
+
+describe('The Depths of Yoth Children of Valusia', () => {
+  const firstChildren = instanceId(`${codes.childrenOfValusia}#1`);
+  const secondChildren = instanceId(`${codes.childrenOfValusia}#2`);
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+  const eater = instanceId(`${codes.eaterOfTheDepths}#1`);
+  const log = logWith({ [story.yigsFury]: count(3) });
+  /** The campaign game with the Pit Warden, a Serpent (fight 4, evade 1), and the Eater, no Serpent (fight 5), at Bright Canyon. */
+  const serpentAndEater = (): GameState =>
+    stateAfter(
+      ctx,
+      started(log),
+      { type: 'MoveCard', cardId: pitWarden, to: atLocation(brightCanyon) },
+      { type: 'MoveCard', cardId: eater, to: atLocation(brightCanyon) },
+    );
+  const nextToTheAgenda = (cardId: InstanceId): Command => ({
+    type: 'MoveCard',
+    cardId,
+    to: nextToDeck('agenda'),
+  });
+
+  it('goes next to the agenda deck when Roland draws it', () => {
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'MoveCard', cardId: firstChildren, to: encounterDeck, index: 0 });
+
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(byName('Children of Valusia'));
+
+    expect(table.state.cards[firstChildren]?.zone).toEqual(nextToDeck('agenda'));
+  });
+
+  type Copies = { copies: InstanceId[]; fight: number; evade: number };
+  it.each<Copies>([
+    { copies: [], fight: 4, evade: 1 },
+    { copies: [firstChildren], fight: 5, evade: 2 },
+    { copies: [firstChildren, secondChildren], fight: 6, evade: 3 },
+  ])(
+    'gives the Pit Warden fight $fight and evade $evade with $copies.length copies in play',
+    ({ copies, fight, evade }) => {
+      const state = stateAfter(ctx, serpentAndEater(), ...copies.map(nextToTheAgenda));
+
+      expect(boardView(ctx, state).enemyStats(pitWarden)).toMatchObject({ fight, evade });
+    },
+  );
+
+  it('leaves the Eater of the Depths, no Serpent, at fight 5 with a copy in play', () => {
+    const state = stateAfter(ctx, serpentAndEater(), nextToTheAgenda(firstChildren));
+
+    expect(boardView(ctx, state).enemyStats(eater).fight).toBe(5);
+  });
+
+  it('discards only one of its two copies as the round ends', () => {
+    const table = PlayTable.from(ctx, campaignSetup(log));
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play(nextToTheAgenda(firstChildren));
+    table.play(nextToTheAgenda(secondChildren));
+    table.nextPhase();
+    table.startTurn(roland);
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect([
+      table.state.cards[firstChildren]?.zone,
+      table.state.cards[secondChildren]?.zone,
+    ]).toEqual([encounterDiscard, nextToDeck('agenda')]);
   });
 });
 
