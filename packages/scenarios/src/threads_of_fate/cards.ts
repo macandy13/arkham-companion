@@ -675,6 +675,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     name: "Harlan's Curse",
     stage: 2,
     abilities: [
+      cluesOnBystander(codes.harlanEarnstone, advanceRelicDeck),
       switchesWithElite(
         codes.harlanEarnstone,
         codes.cursedHarlanEarnstone,

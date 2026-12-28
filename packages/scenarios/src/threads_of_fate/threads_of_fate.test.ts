@@ -1133,6 +1133,13 @@ describe("Threads of Fate: the act 2s' objectives on a Bystander's clues", () =>
       next: codes.findTheRelic,
     },
     {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      bystander: codes.harlanEarnstone,
+      next: codes.recoverTheRelic,
+    },
+    {
       act: 'Friends in High Places (Town Hall)',
       code: codes.friendsInHighPlacesTownHall,
       choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
@@ -1141,12 +1148,28 @@ describe("Threads of Fate: the act 2s' objectives on a Bystander's clues", () =>
       next: codes.alejandrosPrison,
     },
     {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      bystander: codes.henryDeveau,
+      next: codes.alejandrosPlight,
+    },
+    {
       act: 'Strange Relics (destinations)',
       code: codes.strangeRelicsDestinations,
       choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
       deck: 3,
       bystander: codes.mariaDeSilva,
       next: codes.strangeOccurrences,
+    },
+    {
+      act: 'Strange Relics (conspirator)',
+      code: codes.strangeRelicsConspirator,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+      deck: 3,
+      bystander: codes.mariaDeSilva,
+      next: codes.theBrotherhoodIsRevealed,
     },
   ])(
     'removes the 2 clues on the Bystander and advances $act once the second clue for Roland and Daisy is placed there',
@@ -1234,8 +1257,12 @@ describe("Threads of Fate: the Bystanders' Parleys", () => {
 describe("Threads of Fate: the Police Station's and the Train Tracks' actions", () => {
   const policeStation = instanceId(`${codes.arkhamPoliceStation}#1`);
   const trainTracks = instanceId(`${codes.trainTracks}#1`);
-  /** Roland, at the start of his turn, at `location`, which acts of Alejandro's deck put into play. */
-  const rolandsTurnAt = (location: InstanceId, actsAdvanced: number) =>
+  /**
+   * Roland at the start of his turn at `location`, once Alejandro's deck has advanced
+   * `actsAdvanced` times: once for Missing Persons to bring the Police Station, twice for At the
+   * Station to bring the Train Tracks too.
+   */
+  const rolandsTurnAt = (location: InstanceId, { actsAdvanced }: { actsAdvanced: 1 | 2 }) =>
     stateAfter(
       ctx,
       advanceActs(
@@ -1256,7 +1283,9 @@ describe("Threads of Fate: the Police Station's and the Train Tracks' actions", 
     events.flatMap((event) => (event.type === 'CommandDeferred' ? [event.command] : []));
 
   it('has Roland search the top 6 cards of his deck for a Weapon at the Police Station', () => {
-    const { events } = runFrom(ctx, rolandsTurnAt(policeStation, 1), [useAction(policeStation)]);
+    const { events } = runFrom(ctx, rolandsTurnAt(policeStation, { actsAdvanced: 1 }), [
+      useAction(policeStation),
+    ]);
 
     expect(leftToPlayers(events)).toMatchObject([
       { type: 'SearchDeck', investigatorId: roland, traits: [trait('Weapon')], top: 6 },
@@ -1264,7 +1293,7 @@ describe("Threads of Fate: the Police Station's and the Train Tracks' actions", 
   });
 
   it('has Roland spend 1 clue to draw 4 cards at the Train Tracks', () => {
-    const withClue = stateAfter(ctx, rolandsTurnAt(trainTracks, 2), {
+    const withClue = stateAfter(ctx, rolandsTurnAt(trainTracks, { actsAdvanced: 2 }), {
       type: 'DiscoverClues',
       investigatorId: roland,
       locationId: trainTracks,
@@ -1279,8 +1308,8 @@ describe("Threads of Fate: the Police Station's and the Train Tracks' actions", 
     ]);
   });
 
-  it("refuses the Train Tracks' draw a second time in the game", () => {
-    const withClues = stateAfter(ctx, rolandsTurnAt(trainTracks, 2), {
+  it("refuses Roland the Train Tracks' draw a second time in the game", () => {
+    const withClues = stateAfter(ctx, rolandsTurnAt(trainTracks, { actsAdvanced: 2 }), {
       type: 'DiscoverClues',
       investigatorId: roland,
       locationId: trainTracks,
