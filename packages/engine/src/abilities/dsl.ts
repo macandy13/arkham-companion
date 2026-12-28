@@ -4,6 +4,7 @@ import type {
   ChangeChaosBag,
   CommandSource,
   DefeatEnemy,
+  DiscardHandDownTo,
   DisengageEnemy,
   EndScenario,
   ExhaustCard,
@@ -1045,10 +1046,12 @@ export function discardFromHand(
 
 /**
  * "Choose and discard cards from your hand until you have N cards in your hand", of `who` (Town
- * Hall), left to the players (`DiscardHandDownTo`), who also check whether they hold more.
+ * Hall), left to the players (`DiscardHandDownTo`), who also check whether they hold more. In a
+ * test's outcomes, `discardHandDownTo('testedSkillValue')` is "choose and discard all but X cards
+ * from your hand. X is your modified skill value for this test" (Captive Mind).
  */
 export function discardHandDownTo(
-  keep: number,
+  keep: DiscardHandDownTo['keep'],
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'DiscardHandDownTo', investigatorId: who, keep };

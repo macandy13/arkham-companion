@@ -129,6 +129,10 @@ describe('TableTaskGroups', () => {
       text: 'If you have more than 3 cards in your hand, choose and discard cards until you have 3',
     },
     {
+      command: { type: 'DiscardHandDownTo', investigatorId: roland, keep: 'testedSkillValue' },
+      text: 'Choose and discard all but X cards from your hand. X is your modified skill value for this test',
+    },
+    {
       command: { type: 'DiscardFromDeck', investigatorId: roland, amount: 3 },
       text: 'Discard the top 3 cards of your deck',
     },

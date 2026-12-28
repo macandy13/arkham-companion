@@ -688,7 +688,12 @@ export interface DiscardFromDeck {
 export interface DiscardHandDownTo {
   type: 'DiscardHandDownTo';
   investigatorId: InvestigatorId;
-  keep: number;
+  /**
+   * How many cards stay. `testedSkillValue` is "all but X cards, X is your modified skill value
+   * for this test" (Captive Mind): the game hears a test's outcome, not the value it was made
+   * with, so the players, who just worked it out, count X themselves.
+   */
+  keep: number | 'testedSkillValue';
 }
 
 /**
