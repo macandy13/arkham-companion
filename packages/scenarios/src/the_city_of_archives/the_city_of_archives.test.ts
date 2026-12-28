@@ -420,8 +420,11 @@ describe('The City of Archives Great Library, put into play by act 1 and reveale
         table.startTurn(investigator);
         table.endTurn(investigator);
       }
-      while (table.state.meta.round === 1 && table.state.pending.length === 0) table.nextPhase();
+      table.nextPhase();
+      table.nextPhase();
+      const roundTwo = table.nextPhase();
 
+      expect(roundTwo).toMatchObject({ round: 2, phase: 'mythos' });
       expect(table.state.cards[greatLibrary]?.tokens.clue).toBe(4);
     },
   );
