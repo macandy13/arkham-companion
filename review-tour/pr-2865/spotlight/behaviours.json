@@ -1,14 +1,14 @@
 {
-  "head": "d9e3b9a6a34d8236dd0a3ee92be0b5d93481c4ef",
+  "head": "86f0e53b866c1293a55e77046b581b8cf362bd10",
   "behaviours": [
     {
       "texts": [
         "Pursuit",
         "Pursuit area, {{count}} enemies"
       ],
-      "test": "game_screen.spec.ts › the pursuit area in The Depths of Yoth beside the exploration deck, Yig and a Pit Warden fanned in it",
+      "test": "game_screen.spec.ts › the pursuit area in The Depths of Yoth left of the encounter deck, Yig and a Pit Warden fanned in it",
       "tablet": {
-        "after": "after-spotlight-5270e11b7df01d3e6458-a896a8e4c40dc5db1d87-0-end.png"
+        "after": "after-spotlight-5270e11b7df01d3e6458-6bdae4fa3a4f4a40e17c-0-end.png"
       },
       "phone": {}
     }
