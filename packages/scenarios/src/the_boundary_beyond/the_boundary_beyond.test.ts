@@ -17,10 +17,8 @@ import {
   scenario,
   scenarioDeck,
   requireInvestigator,
-  setAside,
   skillTestSuggestion,
   skillValues,
-  trait,
   type CampaignLog,
   type CardCode,
   type ChaosToken,
@@ -816,21 +814,23 @@ describe('The Boundary Beyond Ancient locations’ lasting texts', () => {
     });
   }
 
-  it('shuffles the encounter discard pile back, digs to the Serpent of Tenochtitlán, the only Serpent enemy left in the deck, and spawns it in Templo Mayor over the Temple Ruins', () => {
-    const otherSerpents = idsIn(started(), { kind: 'encounterDeck' }).filter((id) => {
-      const card = cardStats(ctx.cards, started().cards[id]!.code);
-      return card.typeCode === 'enemy' && card.traits?.includes(trait('Serpent')) && id !== serpent;
-    });
-    const onlyOneSerpent = stateAfter(
-      ctx,
-      started(),
-      ...otherSerpents.map((id): Command => ({ type: 'MoveCard', cardId: id, to: setAside })),
-    );
+  it.each<{ from: string; zone: Zone }>([
+    { from: 'the encounter deck', zone: { kind: 'encounterDeck' } },
+    { from: 'the encounter discard pile, shuffled back first', zone: { kind: 'encounterDiscard' } },
+  ])(
+    'digs to the Serpent of Tenochtitlán, the standalone deck’s only Serpent enemy, from $from and spawns it in Templo Mayor over the Temple Ruins',
+    ({ zone }) => {
+      const serpentPlaced = stateAfter(ctx, started(), {
+        type: 'MoveCard',
+        cardId: serpent,
+        to: zone,
+      });
 
-    const state = covered(templeRuins, codes.temploMayorSerpents, onlyOneSerpent);
+      const state = covered(templeRuins, codes.temploMayorSerpents, serpentPlaced);
 
-    expect(state.cards[serpent]?.zone).toEqual(atLocation(templeRuins));
-  });
+      expect(state.cards[serpent]?.zone).toEqual(atLocation(templeRuins));
+    },
+  );
 
   describe('Canals of Tenochtitlán (shroud 5) over the Zócalo, the Serpent of Tenochtitlán (evade 3) in it', () => {
     const serpentInCanals = () =>
