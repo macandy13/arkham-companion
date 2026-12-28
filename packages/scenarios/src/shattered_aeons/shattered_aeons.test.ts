@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
+  boardView,
   campaign,
   cardCode,
   cardDbWith,
@@ -12,6 +13,7 @@ import {
   instanceId,
   investigatorId,
   neighbours,
+  placeDoomOn,
   scenario,
   scenarioDeck,
   skillTestSuggestion,
@@ -482,6 +484,56 @@ describe('Shattered Aeons Shores of R’lyeh', () => {
 
     expect(state.cards[shores]?.tokens.doom).toBe(1);
   });
+
+  it.each<{ devourerDoom: number; shroud: number }>([
+    { devourerDoom: 0, shroud: 2 },
+    { devourerDoom: 2, shroud: 4 },
+  ])(
+    'has shroud $shroud, 1 + its own doom + the $devourerDoom doom on the Temporal Devourer there',
+    ({ devourerDoom, shroud }) => {
+      const shores = instanceId(`${codes.shoresOfRLyeh}#1`);
+      const devourer = instanceId(`${codes.temporalDevourer}#1`);
+      const state = stateAfter(
+        ctx,
+        started(logWith({})),
+        { type: 'PutLocationIntoPlay', locationId: shores, mapId: NKAI },
+        { type: 'RevealLocation', locationId: shores },
+        { type: 'SpawnEnemy', enemyId: devourer, at: shores },
+        ...(devourerDoom > 0 ? [placeDoomOn(devourer, devourerDoom)] : []),
+      );
+
+      expect(boardView(ctx, state).location(shores)).toMatchObject({ shroud });
+    },
+  );
+});
+
+describe('Shattered Aeons Formless Spawn in the Nexus of N’kai, a Temporal Devourer there engaged with Roland', () => {
+  const formlessSpawn = instanceId(`${codes.formlessSpawn}#1`);
+  const devourer = instanceId(`${codes.temporalDevourer}#1`);
+
+  it.each<{ nexusDoom: number; devourerDoom: number; value: number }>([
+    { nexusDoom: 0, devourerDoom: 0, value: 2 },
+    { nexusDoom: 2, devourerDoom: 0, value: 4 },
+    { nexusDoom: 2, devourerDoom: 1, value: 5 },
+  ])(
+    'has fight and evade $value with $nexusDoom doom on the Nexus and $devourerDoom on the Temporal Devourer there',
+    ({ nexusDoom, devourerDoom, value }) => {
+      const state = stateAfter(
+        ctx,
+        started(logWith({})),
+        { type: 'SpawnEnemy', enemyId: formlessSpawn, at: nexus },
+        { type: 'SpawnEnemy', enemyId: devourer, at: nexus },
+        answer(`engage:${devourer}`, roland),
+        ...(nexusDoom > 0 ? [placeDoomOn(nexus, nexusDoom)] : []),
+        ...(devourerDoom > 0 ? [placeDoomOn(devourer, devourerDoom)] : []),
+      );
+
+      expect(boardView(ctx, state).enemyStats(formlessSpawn)).toMatchObject({
+        fight: value,
+        evade: value,
+      });
+    },
+  );
 });
 
 describe('Shattered Aeons resolutions', () => {

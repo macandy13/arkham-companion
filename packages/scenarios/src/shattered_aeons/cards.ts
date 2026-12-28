@@ -4,6 +4,7 @@ import {
   cardCode,
   cardDbFrom,
   decisionId,
+  eachInPlay,
   encounterSetCode,
   endScenario,
   explorationDeck,
@@ -17,9 +18,11 @@ import {
   placeDoomOnSelf,
   resolutionId,
   scenarioDeck,
+  self,
   setAsideCopy,
   shuffleEncounterDiscard,
   spawnEnemyAt,
+  tokensOn,
   trait,
   whenAdvanced,
   whenAnInvestigatorEnters,
@@ -28,6 +31,7 @@ import {
   type CardCode,
   type CardDb,
   type CardStats,
+  type RelativeCard,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -206,15 +210,24 @@ const otherworld = ['Otherworld'];
  *   entering A Pocket in Time; act 2b's Shattered locations and missing relic
  *   (`searchForTheBrotherhood`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
  *   R1 by the relic's version (`itIsDone`); Paradise Lost's R2 and Timelock's R3;
- * - Shores of R'lyeh's doom as it enters play.
+ * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it;
+ * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
- * the locations' forced and action abilities and modifiers; Formless Spawn's fight, evade and
- * health; Temporal Devourer's spawn and clues; the relic's ability; and every treachery.
+ * the other locations' forced and action abilities and modifiers; Formless Spawn's health (Creeping
+ * Darkness) and staying put; Temporal Devourer's spawn and clues; the relic's ability; and every treachery.
  */
+/**
+ * "Each doom on each card in <location> (including <location>)": the doom on the location and on
+ * every card at it, enemies and attachments included (`eachInPlay` with `at`, whose cards at the
+ * location count the location itself), for Shores of R'lyeh's shroud and Formless Spawn's fight
+ * and evade.
+ */
+const doomOnEachCardIn = (location: RelativeCard) => tokensOn(eachInPlay({ at: location }), 'doom');
+
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
     code: codes.threadsOfTime,
@@ -314,6 +327,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['diamond'],
     }),
     clues: fixed(2),
+    modifiers: [{ value: 'shroud', of: 'self', by: { per: doomOnEachCardIn(self()), by: 1 } }],
   },
   {
     ...build.location({
@@ -409,6 +423,18 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     horror: 3,
     victory: 2,
     keywords: [spawn("Nexus of N'kai"), { name: 'massive' }],
+    modifiers: [
+      {
+        value: 'fight',
+        of: 'self',
+        by: { per: doomOnEachCardIn(onlyCopy(codes.nexusOfNKai)), by: 1 },
+      },
+      {
+        value: 'evade',
+        of: 'self',
+        by: { per: doomOnEachCardIn(onlyCopy(codes.nexusOfNKai)), by: 1 },
+      },
+    ],
   }),
   build.enemy({
     code: codes.temporalDevourer,
