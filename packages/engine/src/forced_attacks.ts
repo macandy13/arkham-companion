@@ -1,12 +1,6 @@
 import { assertNever } from '@arkham/util';
-import { cardStats, type EngineContext } from './cards';
-import {
-  decisionId,
-  type CardCode,
-  type DecisionId,
-  type InstanceId,
-  type InvestigatorId,
-} from './ids';
+import { cardStats, printsAbilityOn, type EngineContext } from './cards';
+import { decisionId, type DecisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requireCard } from './lookup';
 import { enemyAttackValues } from './enemies';
 import type { AnswerableCommand, Decision, DecisionOption, GameState } from './state';
@@ -108,7 +102,7 @@ function attackOptions(
     damage: { answer: 'damage' },
     horror: { answer: 'horror' },
   };
-  const begin: AnswerableCommand[] = hasWhenAttackingAbility(ctx, enemy.code)
+  const begin: AnswerableCommand[] = printsAbilityOn(cardStats(ctx.cards, enemy.code), 'attacks')
     ? [{ type: 'BeginEnemyAttack', enemyId, investigatorId }]
     : [];
   const { damage, horror } = enemyAttackValues(ctx, state, enemy);
@@ -143,11 +137,6 @@ function attackOptions(
       assignsWounds: true,
     },
   ];
-}
-
-/** Whether the enemy prints a "when it attacks you" ability (`attacks` window). */
-function hasWhenAttackingAbility(ctx: EngineContext, code: CardCode): boolean {
-  return (cardStats(ctx.cards, code).abilities ?? []).some(({ window }) => window.on === 'attacks');
 }
 
 /**

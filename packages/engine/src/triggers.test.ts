@@ -1126,45 +1126,51 @@ describe('trigger bus', () => {
       damage: 1,
       abilities: [whenAttacking(direct(takeHorror(1)))],
     });
-    /** Alice in the hall, engaged with the lurker, in the enemy phase. */
-    const enemyPhaseWithLurker = () => {
-      const { context, state } = newGame()
-        .withLocation(hall, blankLocation('hall'), { revealed: true })
-        .withInvestigator(alice, { locationId: hall })
-        .withCard(lurker, lurkerCard, engagedWith(alice))
-        .withTurnOf(alice)
-        .start();
-      return {
-        context,
-        state: stateAfter(
-          context,
-          state,
+    /** Alice in the hall, engaged with the lurker, on her turn. */
+    const aliceWithLurker = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(lurker, lurkerCard, engagedWith(alice))
+      .withTurnOf(alice);
+
+    it.each<{ name: string; commands: Command[] }>([
+      {
+        name: 'in the enemy phase',
+        commands: [
           { type: 'EndTurn', investigatorId: alice },
           { type: 'NextPhase' },
-        ),
-      };
-    };
+          answer('enemyAttack:lurker:alice', 'attack'),
+        ],
+      },
+      {
+        name: 'when a card makes it attack',
+        commands: [
+          { type: 'EnemyAttacks', enemyId: lurker, investigatorId: alice },
+          answer('cardAttack:lurker:alice', 'attack'),
+        ],
+      },
+    ])('deals alice the ability’s horror before the attack’s damage $name', ({ commands }) => {
+      const { context, state } = aliceWithLurker.start();
 
-    it('deals alice the ability’s horror before the attack’s damage', () => {
-      const { context, state } = enemyPhaseWithLurker();
+      const { events } = runFrom(context, state, commands);
 
-      const { events } = runFrom(context, state, [answer('enemyAttack:lurker:alice', 'attack')]);
-
-      expect(events.map((event) => event.type)).toEqual([
-        'DecisionResolved',
-        'EnemyAttackBegan',
-        'TokensChanged', // the ability's horror
-        'PhaseStepsChanged',
-        'TokensChanged', // the attack's damage
-        'EnemyAttacked',
-        'ExhaustChanged',
-      ]);
+      const woundsThenAttack = events.flatMap((event) => {
+        if (event.type === 'EnemyAttacked') return ['attacked'];
+        return event.type === 'TokensChanged' && 'investigatorId' in event ? [event.token] : [];
+      });
+      expect(woundsThenAttack).toEqual(['horror', 'damage', 'attacked']);
     });
 
     it('resolves nothing when alice cancels the attack', () => {
-      const { context, state } = enemyPhaseWithLurker();
+      const { context, state } = aliceWithLurker.start();
 
-      const after = stateAfter(context, state, answer('enemyAttack:lurker:alice', 'skip'));
+      const after = stateAfter(
+        context,
+        state,
+        { type: 'EndTurn', investigatorId: alice },
+        { type: 'NextPhase' },
+        answer('enemyAttack:lurker:alice', 'skip'),
+      );
 
       expect(tokensOf(after, alice)).toMatchObject({ damage: 0, horror: 0 });
     });
