@@ -1198,7 +1198,7 @@ describe("Threads of Fate: the Bystanders' Parleys", () => {
     choices: Omit<Parameters<typeof started>[0], 'seed'>;
     deck: 2 | 3;
     location: CardCode;
-    resources: number;
+    resourcesLeft: number;
     handDiscards: number;
   };
 
@@ -1210,7 +1210,7 @@ describe("Threads of Fate: the Bystanders' Parleys", () => {
       choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
       deck: 2,
       location: codes.velmasDiner,
-      resources: 5,
+      resourcesLeft: 5,
       handDiscards: 1,
     },
     {
@@ -1220,12 +1220,12 @@ describe("Threads of Fate: the Bystanders' Parleys", () => {
       choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
       deck: 3,
       location: codes.curiositieShoppe,
-      resources: 4,
+      resourcesLeft: 4,
       handDiscards: 0,
     },
   ])(
     'tests Roland’s intellect (3) as he Parleys with $bystander and places 1 clue on them on a success',
-    ({ code, act, choices, deck, location, resources, handDiscards }) => {
+    ({ code, act, choices, deck, location, resourcesLeft, handDiscards }) => {
       const bystanderId = instanceId(`${code}#1`);
       const game = advanceActs(startedWithActs([act], choices), 1, deck);
       const there = stateAfter(ctx, game, {
@@ -1248,7 +1248,7 @@ describe("Threads of Fate: the Bystanders' Parleys", () => {
           (event) => event.type === 'CommandDeferred' && event.command.type === 'DiscardFromHand',
         ),
       ).toHaveLength(handDiscards);
-      expect(tokensOf(passed, roland).resource).toBe(resources);
+      expect(tokensOf(passed, roland).resource).toBe(resourcesLeft);
       expect(passed.cards[bystanderId]?.tokens.clue).toBe(1);
     },
   );

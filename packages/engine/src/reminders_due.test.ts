@@ -3,17 +3,20 @@ import {
   addReminder,
   atEndOfTurn,
   atLocation,
+  blankAgenda,
   blankEnemy,
   blankLocation,
   blankTreachery,
   direct,
   explore,
   explorationDeck,
+  fixed,
   encounterDiscard,
   instanceId,
   investigatorId,
   mapId,
   newGame,
+  placeDoomOn,
   PlayTable,
   reminderId,
   scenarioDeck,
@@ -240,6 +243,43 @@ describe('a reminder on a location or an enemy', () => {
     expect(table.state.pending).toMatchObject([
       { subject: ghoul, prompt: 'Heal 2', options: [{ id: 'done' }] },
     ]);
+  });
+});
+
+describe('a reminder on the agenda', () => {
+  const agenda = instanceId('agenda');
+  /** Alice and Bob's table with "Take 1 horror" on the agenda, coming back as doom is placed on it. */
+  const agendaRemindsOnDoom = () => {
+    const table = PlayTable.start(
+      aliceAndBob()
+        .withAgenda(agenda, blankAgenda('agenda', fixed(5)))
+        .withCard(ghoul, blankEnemy('ghoul'), atLocation(hall)),
+    );
+    table.play(
+      addReminder({
+        on: { card: agenda },
+        text: 'Take 1 horror',
+        ends: 'scenario',
+        trigger: { on: 'tokensPlaced', token: 'doom' },
+      }),
+    );
+    return table;
+  };
+
+  it('asks about the agenda as doom is placed on it', () => {
+    const table = agendaRemindsOnDoom();
+
+    table.play(placeDoomOn(agenda, 1));
+
+    expect(table.state.pending).toMatchObject([{ subject: agenda, prompt: 'Take 1 horror' }]);
+  });
+
+  it('asks nothing as doom is placed on the ghoul, which the agenda hears only for objectives', () => {
+    const table = agendaRemindsOnDoom();
+
+    table.play(placeDoomOn(ghoul, 1));
+
+    expect(table.state.pending).toEqual([]);
   });
 });
 

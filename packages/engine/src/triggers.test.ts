@@ -2995,7 +2995,13 @@ describe("objectives on another card's tokens", () => {
     ],
   });
   /** Alice in the hall with the witness and another bystander; the witness act is current. */
-  const witnessTable = (witnessClues: number, bystanderClues: number) =>
+  const witnessTable = ({
+    witnessClues,
+    bystanderClues,
+  }: {
+    witnessClues: number;
+    bystanderClues: number;
+  }) =>
     newGame()
       .withAgenda(agenda1, firstAgendaCard)
       .withAct(act1, witnessAct)
@@ -3013,7 +3019,7 @@ describe("objectives on another card's tokens", () => {
   ])(
     '$outcome when a clue is placed on the witness holding $witnessClues',
     ({ witnessClues, current, left }) => {
-      const { context, state: started } = witnessTable(witnessClues, 0).start();
+      const { context, state: started } = witnessTable({ witnessClues, bystanderClues: 0 }).start();
 
       const { state } = execute(context, started, placeCluesOn(witness, 1));
 
@@ -3023,7 +3029,10 @@ describe("objectives on another card's tokens", () => {
   );
 
   it('stays when the clue is placed on another card, however many it holds', () => {
-    const { context, state: started } = witnessTable(2, 1).start();
+    const { context, state: started } = witnessTable({
+      witnessClues: 2,
+      bystanderClues: 1,
+    }).start();
 
     const { state } = execute(context, started, placeCluesOn(bystander, 1));
 
