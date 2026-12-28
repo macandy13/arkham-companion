@@ -94,6 +94,7 @@ import {
   you,
 } from './dsl';
 import { heldTokens } from '../tokens';
+import { isRemembered } from '../reminders';
 
 /**
  * The effects of the abilities the card `opened` names has in its window, as
@@ -554,6 +555,8 @@ function quantities(
               matchesCard(ctx, state, requireCard(state.cards, cardId), quantity.filter),
           ).length,
       );
+    case 'remembered':
+      return [quantity.facts.filter((fact) => isRemembered(state.meta, fact)).length];
     default:
       return assertNever(quantity);
   }

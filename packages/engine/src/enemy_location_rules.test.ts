@@ -16,7 +16,9 @@ import {
   newGame,
   onlyCopy,
   setAside,
+  rememberedOf,
   trait,
+  type AbilityCondition,
   type Command,
   type Zone,
 } from './index';
@@ -278,6 +280,99 @@ describe('a card whose keyword grant stops being current', () => {
 
     expect(state.cards[enemy]?.zone).toEqual(atLocation(hall));
     expect(after.cards[enemy]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
+  });
+});
+
+describe('an enemy that loses aloof and gains hunter once the table remembers the sign or the song', () => {
+  const hall = instanceId('hall');
+  const cellar = instanceId('cellar');
+  const watcher = instanceId('watcher');
+  const sawTheSign = 'scenario.test.sawTheSign';
+  const heardTheSong = 'scenario.test.heardTheSong';
+  const remembered: AbilityCondition = {
+    kind: 'valueOf',
+    value: rememberedOf(sawTheSign, heardTheSong),
+    min: 1,
+  };
+  /** "Aloof. If an investigator has 'seen the sign' or 'heard the song', loses aloof and gains hunter." */
+  const watcherCard = blankEnemy('watcher', {
+    keywords: [{ name: 'aloof' }],
+    keywordGrants: [
+      { loses: 'aloof', of: 'self', while: remembered },
+      { gains: 'hunter', of: 'self', while: remembered },
+    ],
+  });
+  /** A reminder on the table until the scenario ends; `textIsKey` marks a card effect's fact. */
+  const onTheTable = (text: string, textIsKey?: true): Command => ({
+    type: 'AddReminder',
+    on: 'table',
+    text,
+    ...(textIsKey && { textIsKey }),
+    ends: 'scenario',
+  });
+  /** Alice in the hall, the watcher in `watcherAt`. */
+  const aliceInTheHall = (watcherAt: typeof hall) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(watcher, watcherCard, atLocation(watcherAt))
+      .start();
+
+  type Noted = { table: string; notes: Command[]; aloof: boolean; hunter: boolean };
+  it.each<Noted>([
+    { table: 'nothing', notes: [], aloof: true, hunter: false },
+    { table: 'the sign', notes: [onTheTable(sawTheSign, true)], aloof: false, hunter: true },
+    { table: 'the song', notes: [onTheTable(heardTheSong, true)], aloof: false, hunter: true },
+    {
+      table: 'the sign and the song',
+      notes: [onTheTable(sawTheSign, true), onTheTable(heardTheSong, true)],
+      aloof: false,
+      hunter: true,
+    },
+    {
+      table: 'another fact, the open gate',
+      notes: [onTheTable('scenario.test.openedTheGate', true)],
+      aloof: true,
+      hunter: false,
+    },
+    {
+      table: 'the sign’s key typed by a player as a note',
+      notes: [onTheTable(sawTheSign)],
+      aloof: true,
+      hunter: false,
+    },
+  ])(
+    'reads the watcher in the cellar as aloof: $aloof and hunter: $hunter while the table remembers $table',
+    ({ notes, aloof, hunter }) => {
+      const { context, state } = aliceInTheHall(cellar);
+
+      const after = notes.reduce((game, note) => stateAfter(context, game, note), state);
+
+      const keywords = (name: 'aloof' | 'hunter') =>
+        cardHasKeyword(context, after, after.cards[watcher]!, name);
+      expect({ aloof: keywords('aloof'), hunter: keywords('hunter') }).toEqual({ aloof, hunter });
+    },
+  );
+
+  it('makes the watcher in the cellar aloof again, and no hunter, once a player removes the sign from the table', () => {
+    const { context, state } = aliceInTheHall(cellar);
+    const noted = stateAfter(context, state, onTheTable(sawTheSign, true));
+    const sign = noted.meta.reminders![0]!;
+
+    const after = stateAfter(context, noted, { type: 'RemoveReminder', reminderId: sign.id });
+
+    expect(cardHasKeyword(context, after, after.cards[watcher]!, 'aloof')).toBe(true);
+    expect(cardHasKeyword(context, after, after.cards[watcher]!, 'hunter')).toBe(false);
+  });
+
+  it('has the watcher in the hall engage alice there as the table remembers the sign', () => {
+    const { context, state } = aliceInTheHall(hall);
+
+    const after = stateAfter(context, state, onTheTable(sawTheSign, true));
+
+    expect(state.cards[watcher]?.zone).toEqual(atLocation(hall));
+    expect(after.cards[watcher]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
   });
 });
 

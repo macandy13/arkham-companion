@@ -288,6 +288,7 @@ export {
   tokensOn,
   counterOf,
   vengeancePoints,
+  rememberedOf,
   actDecksInPlay,
   drawnThisRound,
   enemyValueOf,

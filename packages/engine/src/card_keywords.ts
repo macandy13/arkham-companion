@@ -1,4 +1,5 @@
 import { includesAny, unique } from '@arkham/util';
+import { constantConditionHolds } from './abilities/resolve';
 import { cardStats, type EngineContext } from './cards';
 import { cardsInPlay, hasActiveAbilities, isBlank } from './doom';
 import { isAtLocationMatching, traitsOf } from './lookup';
@@ -53,7 +54,8 @@ function appliesTo(
     (grant.unique === undefined ||
       grant.unique === (cardStats(ctx.cards, card.code).unique === true)) &&
     (grant.whileAt === undefined || isAtLocationMatching(ctx, state, card, grant.whileAt)) &&
-    namesCard(ctx, state, source, grant.of, card)
+    namesCard(ctx, state, source, grant.of, card) &&
+    (grant.while === undefined || constantConditionHolds(ctx, state, grant.while, source))
   );
 }
 

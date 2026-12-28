@@ -957,6 +957,9 @@ export type TokenX =
  * - `drawnThisRound`: the cards `filter` matches that each investigator `who` names drew from an
  *   encounter deck this round (its top, or a card searched out of it) (`GameMeta.encounterDraws`), the one just drawn included:
  *   "the first treachery you draw from the encounter deck each round" is at most 1.
+ * - `remembered`: how many of `facts`, the i18n keys of "Remember that …" effects, the table
+ *   remembers (`isRemembered`): "If an investigator has 'interviewed a subject'" is at least 1
+ *   (Cruel Interrogations).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
@@ -966,7 +969,8 @@ export type Quantity =
   | { kind: 'vengeance' }
   | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
   | { kind: 'actDecks' }
-  | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter };
+  | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
+  | { kind: 'remembered'; facts: readonly string[] };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

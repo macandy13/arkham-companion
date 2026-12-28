@@ -680,3 +680,167 @@ describe('The City of Archives tasks, taken by Roland on his turn after act 1 pu
     expect(remembered(table)).toEqual([onTheTable(tasks.realizedWhatYearItIs)]);
   });
 });
+
+describe('The City of Archives cards that read the tasks, on Roland’s turn in the Interview Room after act 1', () => {
+  const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
+  const laboratory = instanceId(`${codes.laboratoryOfTheGreatRace}#1`);
+  const keeper = instanceId(`${codes.keeperOfTheGreatLibrary}#1`);
+  const scientist = instanceId(`${codes.scientistOfYith}#1`);
+  const cruelInterrogations = instanceId(`${codes.cruelInterrogations}#1`);
+  const tasks = CITY_OF_ARCHIVES_TASKS;
+
+  /**
+   * Roland's turn in the Interview Room, the Keeper in the Great Library and the Scientist in the
+   * Laboratory, with `facts` remembered on the table as the tasks' actions leave them.
+   */
+  function rolandsTurnRemembering(...facts: string[]): PlayTable {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play({
+      type: 'MoveCard',
+      cardId: keeper,
+      to: { kind: 'atLocation', locationId: greatLibrary },
+    });
+    table.play({
+      type: 'MoveCard',
+      cardId: scientist,
+      to: { kind: 'atLocation', locationId: laboratory },
+    });
+    for (const fact of facts)
+      table.play({
+        type: 'AddReminder',
+        on: 'table',
+        text: fact,
+        textIsKey: true,
+        ends: 'scenario',
+      });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+  const keywordsOf = (table: PlayTable, enemy: InstanceId) =>
+    table.board.enemyStats(enemy).keywords.map(({ name }) => name);
+
+  type Hunts = { noted: string; facts: string[]; keywords: string[] };
+  it.each<Hunts>([
+    { noted: 'nothing', facts: [], keywords: ['spawn', 'alert', 'aloof'] },
+    {
+      noted: 'the process found',
+      facts: [tasks.foundTheProcess],
+      keywords: ['spawn', 'alert', 'hunter'],
+    },
+    {
+      noted: 'what year it is',
+      facts: [tasks.realizedWhatYearItIs],
+      keywords: ['spawn', 'alert', 'hunter'],
+    },
+    {
+      noted: 'the device activated and an organ dissected, the Scientist’s two',
+      facts: [tasks.activatedTheDevice, tasks.dissectedAnOrgan],
+      keywords: ['spawn', 'alert', 'aloof'],
+    },
+  ])(
+    'gives the Keeper of the Great Library $keywords while the table remembers $noted',
+    ({ facts, keywords }) => {
+      const table = rolandsTurnRemembering(...facts);
+
+      expect(keywordsOf(table, keeper)).toEqual(keywords);
+    },
+  );
+
+  it.each<Hunts>([
+    { noted: 'nothing', facts: [], keywords: ['spawn', 'aloof'] },
+    {
+      noted: 'the device activated',
+      facts: [tasks.activatedTheDevice],
+      keywords: ['spawn', 'hunter'],
+    },
+    {
+      noted: 'an organ dissected',
+      facts: [tasks.dissectedAnOrgan],
+      keywords: ['spawn', 'hunter'],
+    },
+    {
+      noted: 'the process found and what year it is, the Keeper’s two',
+      facts: [tasks.foundTheProcess, tasks.realizedWhatYearItIs],
+      keywords: ['spawn', 'aloof'],
+    },
+  ])(
+    'gives the Scientist of Yith $keywords while the table remembers $noted',
+    ({ facts, keywords }) => {
+      const table = rolandsTurnRemembering(...facts);
+
+      expect(keywordsOf(table, scientist)).toEqual(keywords);
+    },
+  );
+
+  /** Roland's draw of Cruel Interrogations, put on top of the encounter deck, its revelation resolving. */
+  function rolandDrawsCruelInterrogations(table: PlayTable): void {
+    table.play({
+      type: 'MoveCard',
+      cardId: cruelInterrogations,
+      to: { kind: 'encounterDeck' },
+      index: 0,
+    });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(cruelInterrogations);
+  }
+  const surged = (table: PlayTable) => table.events.some(({ type }) => type === 'SurgeGained');
+
+  it('puts Cruel Interrogations into Roland’s threat area without horror or surge while nobody has interviewed a subject', () => {
+    const table = rolandsTurnRemembering(tasks.foundTheProcess);
+
+    rolandDrawsCruelInterrogations(table);
+
+    expect(table.state.cards[cruelInterrogations]?.zone).toEqual({
+      kind: 'threatArea',
+      investigatorId: roland,
+    });
+    expect(table.board.investigator(roland).horror).toBe(0);
+    expect(surged(table)).toBe(false);
+  });
+
+  it('deals Roland 1 horror and gives Cruel Interrogations surge once the table remembers the interview', () => {
+    const table = rolandsTurnRemembering(tasks.interviewedASubject);
+
+    rolandDrawsCruelInterrogations(table);
+    table.takeWounds(roland, { horror: 1 });
+
+    expect(table.state.cards[cruelInterrogations]?.zone).toEqual({
+      kind: 'threatArea',
+      investigatorId: roland,
+    });
+    expect(table.board.investigator(roland).horror).toBe(1);
+    expect(surged(table)).toBe(true);
+  });
+
+  it('forbids Roland the draw action with Cruel Interrogations in his threat area, not Daisy', () => {
+    const table = rolandsTurnRemembering();
+
+    rolandDrawsCruelInterrogations(table);
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      roland: { actions: ['draw'] },
+      daisy: undefined,
+    });
+  });
+
+  it.each<{ result: 'pass' | 'fail'; kept: boolean }>([
+    { result: 'pass', kept: false },
+    { result: 'fail', kept: true },
+  ])(
+    'keeps Cruel Interrogations in Roland’s threat area: $kept, after his willpower (2) test for an action ends in a $result',
+    ({ result, kept }) => {
+      const table = rolandsTurnRemembering();
+      rolandDrawsCruelInterrogations(table);
+
+      table.useCardAction(roland, cruelInterrogations);
+      const asked = table.state.pending[0]?.skillTest;
+      table.resolveTest(result);
+
+      expect(asked).toMatchObject({ skill: 'willpower', difficulty: 2 });
+      expect(table.state.cards[cruelInterrogations]?.zone.kind === 'threatArea').toBe(kept);
+      expect(table.board.investigator(roland).actions).toBe(2);
+    },
+  );
+});

@@ -198,6 +198,16 @@ export function handleAddReminder(state: GameState, cmd: AddReminder): ReminderA
 }
 
 /** Whether `on` already holds a card effect's reminder with the i18n key `textKey`. */
+/**
+ * Whether the table remembers the fact `textKey`: a card's "Remember that …" put it there
+ * (`rememberThat`) and no player took it off again. Cards that ask "if an investigator has
+ * '…'" read it through the `remembered` quantity, so removing the reminder is how the players
+ * correct a fact noted by mistake.
+ */
+export function isRemembered(meta: GameMeta, textKey: string): boolean {
+  return alreadyRemembered(meta, 'table', textKey);
+}
+
 function alreadyRemembered(meta: GameMeta, on: ReminderHolder, textKey: string): boolean {
   return remindersOn(meta, on).some(
     (reminder) => reminder.textIsKey === true && reminder.text === textKey,

@@ -1,3 +1,4 @@
+import type { AbilityCondition } from './abilities/types';
 import type { CardStats, Trait } from './cards';
 import type { CardCode } from './ids';
 import type { CardFilter } from './lookup';
@@ -75,4 +76,10 @@ export interface KeywordGrantScope {
    * Wherever it is when absent.
    */
   whileAt?: CardFilter;
+  /**
+   * Only while this holds, read as a constant ability of the card that prints the grant
+   * (`constantConditionHolds`): "If an investigator has 'found the process' …, Keeper of the Great
+   * Library loses aloof and gains hunter". Always when absent.
+   */
+  while?: AbilityCondition;
 }

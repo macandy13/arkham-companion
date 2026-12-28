@@ -107,6 +107,23 @@ export function engagementsOnceGrantsChange(
 }
 
 /**
+ * The engagements once `events` have the table remember a fact (`rememberThat`): an enemy that
+ * loses aloof for it (Keeper of the Great Library, a `KeywordGrant` with `while`) is left ready
+ * and unaloof next to an investigator and engages them (RR "Enemy Engagement"). `state` is the
+ * state before `events`.
+ */
+export function engagementsOnceRemembered(
+  ctx: EngineContext,
+  state: GameState,
+  events: readonly Event[],
+): Event[] {
+  const remembered = events.some(
+    (event) => event.type === 'ReminderAdded' && event.reminder.textIsKey === true,
+  );
+  return remembered ? readyEnemyEngagements(ctx, replay(events, state)) : [];
+}
+
+/**
  * Rules Reference, "Enemy Engagement": every ready, unengaged enemy at a
  * location with an investigator engages one (`engageEvents`). For the enemies
  * that start the scenario at a location, so a setup `spawn` next to the
