@@ -478,6 +478,7 @@ export {
   returnToTheDepthsOfYothResolutions,
 } from './return_to_the_depths_of_yoth/scenario';
 export {
+  CREEPING_DARKNESS_DECISION,
   SHATTERED_AEONS_CODES,
   SHATTERED_AEONS_RESOLUTIONS,
   SHATTERED_AEONS_SETS,

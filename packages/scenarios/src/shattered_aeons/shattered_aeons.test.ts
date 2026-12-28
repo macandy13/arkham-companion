@@ -8,12 +8,15 @@ import {
   cardStats,
   currentCard,
   emptyState,
+  encounterDeck,
+  encounterDiscard,
   execute,
   explorationDeck,
   instanceId,
   investigatorId,
   neighbours,
   placeDoomOn,
+  PlayTable,
   scenario,
   scenarioDeck,
   skillTestSuggestion,
@@ -23,6 +26,7 @@ import {
   type Command,
   type Difficulty,
   type GameState,
+  type InstanceId,
   type ResolutionId,
   type ScenarioContext,
   type ScenarioOutcome,
@@ -38,6 +42,7 @@ import {
   stateAfter,
 } from '@arkham/engine/test/utils';
 import {
+  CREEPING_DARKNESS_DECISION,
   FORGOTTEN_AGE_STORY,
   NKAI,
   SHATTERED_AEONS_CODES,
@@ -547,6 +552,119 @@ describe('Shattered Aeons Formless Spawn in the Nexus of N’kai, a Temporal Dev
         fight: value,
         evade: value,
       });
+    },
+  );
+});
+
+describe('Shattered Aeons Shattered Ages and Creeping Darkness, drawn by Roland at the Nexus of N’kai', () => {
+  const shatteredAges = instanceId(`${codes.shatteredAges}#1`);
+  const creepingDarkness = instanceId(`${codes.creepingDarkness}#1`);
+  const formlessSpawn = instanceId(`${codes.formlessSpawn}#1`);
+  const log = logWith({});
+
+  /** Roland's draw of `card`, put on top of the encounter deck, its revelation resolving. */
+  function rolandDraws(card: InstanceId): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI });
+    table.play({ type: 'MoveCard', cardId: card, to: encounterDeck, index: 0 });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(card);
+    return table;
+  }
+  const cluesOn = (table: PlayTable) => ({
+    nexus: table.state.cards[nexus]?.tokens.clue ?? 0,
+    pocketInTime: table.state.cards[pocketInTime]?.tokens.clue ?? 0,
+  });
+
+  it('tests Roland’s willpower against 4 for Shattered Ages', () => {
+    const table = rolandDraws(shatteredAges);
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty: 4 });
+  });
+
+  it.each<{ result: 'pass' | 'fail'; more: number }>([
+    { result: 'fail', more: 1 },
+    { result: 'pass', more: 0 },
+  ])(
+    'places $more more clues on A Pocket in Time and none on the Nexus when Roland’s test for Shattered Ages ends in a $result',
+    ({ result, more }) => {
+      const table = rolandDraws(shatteredAges);
+      const before = cluesOn(table);
+
+      table.resolveTest(result);
+
+      expect(cluesOn(table)).toEqual({
+        nexus: before.nexus,
+        pocketInTime: before.pocketInTime + more,
+      });
+    },
+  );
+
+  it('attaches Creeping Darkness to the Nexus of N’kai with 1 doom on it', () => {
+    const table = rolandDraws(creepingDarkness);
+
+    expect(table.state.cards[creepingDarkness]).toMatchObject({
+      zone: { kind: 'attachedTo', hostId: nexus },
+      tokens: { doom: 1 },
+    });
+  });
+
+  it('gives the Formless Spawn 10 + 2 health, 1 for each of the two investigators, with Creeping Darkness in play', () => {
+    const table = rolandDraws(creepingDarkness);
+    table.play({ type: 'SpawnEnemy', enemyId: formlessSpawn, at: nexus });
+
+    expect(table.board.enemy(formlessSpawn).health).toBe(12);
+  });
+
+  it('gives the Formless Spawn at the Nexus fight and evade 3: its 2 plus the doom on Creeping Darkness there', () => {
+    const table = rolandDraws(creepingDarkness);
+    table.play({ type: 'SpawnEnemy', enemyId: formlessSpawn, at: nexus });
+
+    expect(boardView(ctx, table.state).enemyStats(formlessSpawn)).toMatchObject({
+      fight: 3,
+      evade: 3,
+    });
+  });
+
+  type Dispelled = { name: string; answers: string[]; zone: Zone; actionsLeft: number };
+  it.each<Dispelled>([
+    { name: 'with torches', answers: ['torches'], zone: encounterDiscard, actionsLeft: 1 },
+    {
+      name: 'on a passed willpower (3) test',
+      answers: ['test', 'pass'],
+      zone: encounterDiscard,
+      actionsLeft: 1,
+    },
+    {
+      name: 'not on a failed test',
+      answers: ['test', 'fail'],
+      zone: { kind: 'attachedTo', hostId: nexus },
+      actionsLeft: 1,
+    },
+  ])(
+    'discards Creeping Darkness for two of Roland’s actions $name',
+    ({ answers, zone, actionsLeft }) => {
+      const table = rolandDraws(creepingDarkness);
+      table.nextPhase();
+      table.startTurn(roland);
+
+      table.play({
+        type: 'UseCardAction',
+        investigatorId: roland,
+        cardId: creepingDarkness,
+        action: 0,
+      });
+      const [choice, result] = answers;
+      table.answerDecision(
+        CREEPING_DARKNESS_DECISION,
+        `scenario.shatteredAeons.creepingDarkness.${choice!}`,
+      );
+      if (result === 'pass' || result === 'fail') table.resolveTest(result);
+
+      expect(table.state.cards[creepingDarkness]?.zone).toEqual(zone);
+      expect(table.board.investigator(roland).actions).toBe(actionsLeft);
     },
   );
 });

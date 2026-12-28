@@ -254,6 +254,11 @@ export const theForgottenAgeTexts = {
         vengeance:
           "For every 10 tally marks under Yig's Fury, place the top card of the lead investigator's deck facedown in the victory display. Each of those cards has Vengeance 1.",
       },
+      creepingDarkness: {
+        prompt: '{{card}}: test or check your supplies',
+        torches: 'You have torches: discard Creeping Darkness',
+        test: 'No torches: test willpower (3) and discard it if you succeed',
+      },
       itIsDone: {
         prompt: 'Act 4b, It Is Done: which Relic of Ages do the investigators control?',
         repossessThePast: 'Relic of Ages (Repossess the Past): Resolution 5.',
