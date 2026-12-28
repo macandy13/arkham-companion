@@ -18,6 +18,7 @@ import {
   type ResolutionId,
   type ScenarioOutcome,
   type ScenarioContext,
+  type SkillName,
   type Zone,
 } from '@arkham/engine';
 import {
@@ -776,8 +777,8 @@ describe('Union and Disillusion Geists of the missing persons, spawned where tan
 
 describe('Union and Disillusion Eager for Death and Marked for Death, drawn by tank', () => {
   const tank = investigatorId('tank');
-  const eagerForDeath = instanceId('05268#1');
-  const markedForDeath = instanceId('05271#1');
+  const eagerForDeath = instanceId(`${codes.eagerForDeath}#1`);
+  const markedForDeath = instanceId(`${codes.markedForDeath}#1`);
 
   /**
    * Round 1's investigation phase, tank holding `damage` damage and `horror` horror, drawing
@@ -840,6 +841,8 @@ describe('Union and Disillusion Eager for Death and Marked for Death, drawn by t
 });
 
 describe('Union and Disillusion Whippoorwill, at the Miskatonic River with tank and seeker', () => {
+  const tank = investigatorId('tank');
+  const seeker = investigatorId('seeker');
   const whippoorwill = instanceId(`${codes.whippoorwill}#1`);
 
   it('gives tank and seeker there -1 to each skill', () => {
@@ -852,15 +855,22 @@ describe('Union and Disillusion Whippoorwill, at the Miskatonic River with tank 
       }),
     );
     table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    const before = table.board.perInvestigator('skillValues');
     table.play({
       type: 'SpawnEnemy',
       enemyId: whippoorwill,
       at: table.board.location(byName('Miskatonic River')).id,
     });
+    const lessOne = (skills: Readonly<Record<SkillName, number>>) => ({
+      willpower: skills.willpower - 1,
+      intellect: skills.intellect - 1,
+      combat: skills.combat - 1,
+      agility: skills.agility - 1,
+    });
 
     expect(table.board.perInvestigator('skillValues')).toEqual({
-      tank: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
-      seeker: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+      [tank]: lessOne(before[tank]!),
+      [seeker]: lessOne(before[seeker]!),
     });
   });
 });

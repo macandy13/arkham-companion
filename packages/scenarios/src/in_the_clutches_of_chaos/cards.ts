@@ -45,6 +45,7 @@ import {
   advanceAct,
   type AbilityCondition,
   type AbilityEffect,
+  type ActionCost,
   type SkillName,
   type CardCode,
   type CardDb,
@@ -220,16 +221,17 @@ function breachesForEachPointBy(skill: SkillName): CardAction {
 }
 
 /**
- * "[fast] <cost>: Move 1 breach from <this location> to the current act" (Merchant District's
- * resources, the Shrouded locations' horror or damage). Taking the wound is the cost, so it comes
- * first; with no breach here the ability would change nothing, so it is not offered (Rules
- * Reference, "Costs").
+ * "[fast] <cost>: Move 1 breach from <this location> to the current act": the second Merchant
+ * District pays 2 resources (a `cost`), the Shrouded locations take 1 horror or damage (a
+ * `wound`), which may go to assets, before the move. With no breach here the ability could not
+ * change the game state, so it is not offered (Rules Reference, "Triggered Abilities").
  */
-function breachForAPrice(...cost: AbilityEffect[]): CardAction {
+function breachForAPrice(price: { cost: ActionCost } | { wound: AbilityEffect }): CardAction {
   return {
     free: true,
     condition: { kind: 'valueOf', value: tokensOn(self(), 'breach'), min: 1 },
-    effects: [...cost, moveBreachesFromSelfToCurrentAct(1)],
+    ...('cost' in price ? { cost: price.cost } : {}),
+    effects: [...('wound' in price ? [price.wound] : []), moveBreachesFromSelfToCurrentAct(1)],
   };
 }
 
@@ -361,7 +363,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
       'square',
       'plus',
     ]),
-    actions: [{ ...breachForAPrice(), cost: { spend: 'resources', amount: 2 } }],
+    actions: [breachForAPrice({ cost: { spend: 'resources', amount: 2 } })],
   },
   music.location({
     code: codes.hangmansHillWhereItAllEnds,
@@ -381,7 +383,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     traits: arkham,
     symbol: 'star',
     connectsTo: ['t'],
-    actions: [breachForAPrice(takeHorror(1))],
+    actions: [breachForAPrice({ wound: takeHorror(1) })],
   }),
   secrets.location({
     code: codes.hangmansHillShrouded,
@@ -392,7 +394,7 @@ export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
     traits: arkham,
     symbol: 'moon',
     connectsTo: ['plus'],
-    actions: [breachForAPrice(takeDamage(1))],
+    actions: [breachForAPrice({ wound: takeDamage(1) })],
   }),
   secrets.location({
     code: codes.silverTwilightLodgeWhereItAllEnds,

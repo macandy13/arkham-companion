@@ -114,6 +114,8 @@ export const UNION_AND_DISILLUSION_CODES = {
   pennysGeist: cardCode('05264b'),
   valentinosGeist: cardCode('05265b'),
   whippoorwill: cardCode('05266'),
+  eagerForDeath: cardCode('05268'),
+  markedForDeath: cardCode('05271'),
   watchersGaze: cardCode('05272'),
   theSpectralWatcher: TWILIGHT_ESTATE_CODES.theSpectralWatcher,
   watchersGrasp: DEATHS_DOORSTEP_CODES.watchersGrasp,
@@ -556,7 +558,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '05268',
+    code: codes.eagerForDeath,
     name: 'Eager for Death',
     traits: ['Omen'],
     quantity: 2,
@@ -594,7 +596,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '05271',
+    code: codes.markedForDeath,
     name: 'Marked for Death',
     traits: ['Curse'],
     quantity: 2,

@@ -344,7 +344,7 @@ describe("At Death's Doorstep Silver Twilight doom, in round 1", () => {
       balconyDoom: 0,
     },
   ])(
-    'adds $balconyDoom doom to the 1 the Lodge Neophyte on the Balcony, the nearest to the Master Bedroom, placed on itself as it entered play, and none to the one in the Office as the round ends with tank in $tankAt',
+    'leaves the Lodge Neophyte on the Balcony, the nearest to the Master Bedroom, with 1 + $balconyDoom doom (1 from entering play) and the one in the Office with 1 as the round ends with tank in $tankAt',
     ({ reachIt, balconyDoom }) => {
       const table = roundOne();
       reachIt.forEach((command) => table.play(command));

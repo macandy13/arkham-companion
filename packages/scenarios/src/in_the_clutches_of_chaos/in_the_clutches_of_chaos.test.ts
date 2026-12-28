@@ -758,11 +758,12 @@ describe('In the Clutches of Chaos neighbourhoods that move their breaches to th
     },
   );
 
-  it('moves 1 breach from the second Merchant District to the act for 2 of tank’s 5 resources', () => {
+  it('moves 1 breach from the second Merchant District to the act for 2 of tank’s 5 resources, as a fast ability that leaves tank 3 actions', () => {
     const { table, location } = tankAt(codes.merchantDistrictTwo);
     table.useCardAction(tank, location);
 
     expect(table.board.investigator(tank).resources).toBe(3);
+    expect(requireInvestigator(table.state, tank)).toMatchObject({ actionsRemaining: 3 });
     expect(breaches(table, location)).toEqual({ location: 1, act: 1 });
   });
 
@@ -770,13 +771,14 @@ describe('In the Clutches of Chaos neighbourhoods that move their breaches to th
     { code: codes.silverTwilightLodgeShrouded, name: 'Silver Twilight Lodge', wound: 'horror' },
     { code: codes.hangmansHillShrouded, name: 'Hangman’s Hill', wound: 'damage' },
   ])(
-    'moves 1 breach from the Shrouded $name to the act for 1 $wound on tank',
+    'moves 1 breach from the Shrouded $name to the act for 1 $wound on tank, as a fast ability that leaves tank 3 actions',
     ({ code, wound }) => {
       const { table, location } = tankAt(code);
       table.useCardAction(tank, location);
       table.takeWounds(tank);
 
       expect(table.board.investigator(tank)[wound]).toBe(1);
+      expect(requireInvestigator(table.state, tank)).toMatchObject({ actionsRemaining: 3 });
       expect(breaches(table, location)).toEqual({ location: 1, act: 1 });
     },
   );
