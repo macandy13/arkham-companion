@@ -489,7 +489,7 @@ describe('Shattered Aeons Shores of R’lyeh', () => {
     { devourerDoom: 0, shroud: 2 },
     { devourerDoom: 2, shroud: 4 },
   ])(
-    'has shroud $shroud, 1 + its own doom + the $devourerDoom doom on the Temporal Devourer there',
+    'has shroud $shroud: 1 printed, +1 for the doom it placed as it entered and +$devourerDoom for the doom on the Temporal Devourer there',
     ({ devourerDoom, shroud }) => {
       const shores = instanceId(`${codes.shoresOfRLyeh}#1`);
       const devourer = instanceId(`${codes.temporalDevourer}#1`);
@@ -511,21 +511,36 @@ describe('Shattered Aeons Formless Spawn in the Nexus of N’kai, a Temporal Dev
   const formlessSpawn = instanceId(`${codes.formlessSpawn}#1`);
   const devourer = instanceId(`${codes.temporalDevourer}#1`);
 
-  it.each<{ nexusDoom: number; devourerDoom: number; value: number }>([
-    { nexusDoom: 0, devourerDoom: 0, value: 2 },
-    { nexusDoom: 2, devourerDoom: 0, value: 4 },
-    { nexusDoom: 2, devourerDoom: 1, value: 5 },
+  it.each<{ nexusDoom: number; devourerDoom: number; rolandsDoom: number; value: number }>([
+    { nexusDoom: 0, devourerDoom: 0, rolandsDoom: 0, value: 2 },
+    { nexusDoom: 2, devourerDoom: 0, rolandsDoom: 0, value: 4 },
+    { nexusDoom: 2, devourerDoom: 1, rolandsDoom: 0, value: 5 },
+    { nexusDoom: 0, devourerDoom: 0, rolandsDoom: 1, value: 3 },
   ])(
-    'has fight and evade $value with $nexusDoom doom on the Nexus and $devourerDoom on the Temporal Devourer there',
-    ({ nexusDoom, devourerDoom, value }) => {
+    'has fight and evade $value with $nexusDoom doom on the Nexus, $devourerDoom on the Temporal Devourer there and $rolandsDoom on Roland’s player cards',
+    ({ nexusDoom, devourerDoom, rolandsDoom, value }) => {
+      const doom: Command[] = [
+        ...(nexusDoom > 0 ? [placeDoomOn(nexus, nexusDoom)] : []),
+        ...(devourerDoom > 0 ? [placeDoomOn(devourer, devourerDoom)] : []),
+        ...(rolandsDoom > 0
+          ? [
+              {
+                type: 'MoveTokens',
+                token: 'doom',
+                amount: rolandsDoom,
+                from: 'pool',
+                to: { investigator: roland },
+              } satisfies Command,
+            ]
+          : []),
+      ];
       const state = stateAfter(
         ctx,
         started(logWith({})),
         { type: 'SpawnEnemy', enemyId: formlessSpawn, at: nexus },
         { type: 'SpawnEnemy', enemyId: devourer, at: nexus },
         answer(`engage:${devourer}`, roland),
-        ...(nexusDoom > 0 ? [placeDoomOn(nexus, nexusDoom)] : []),
-        ...(devourerDoom > 0 ? [placeDoomOn(devourer, devourerDoom)] : []),
+        ...doom,
       );
 
       expect(boardView(ctx, state).enemyStats(formlessSpawn)).toMatchObject({
