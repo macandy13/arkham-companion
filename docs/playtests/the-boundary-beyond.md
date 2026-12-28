@@ -40,10 +40,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Acts and agendas**
 
-- [ ] Acts 1 and 2 advance by hand when their objective is met.
+- [ ] Act 1 advances as the first Tenochtitlán location is placed by exploring; its reverse side's willpower test (4) is played by hand. Act 2 advances once 6 revealed Tenochtitlán locations hold no clues.
 - [ ] Act 2 or agenda 2 advancing puts the Tenochtitlán locations in the victory display (agenda: only those without clues), covers each Present-Day location again, spawns Padma Amrita at the Templo Mayor and removes the other deck, leaving act 3 and agenda 3 in play.
 - [ ] Act 2 or agenda 2 advancing makes each investigator lose their clues.
-- [ ] Act 3 also advances by hand when the investigators in the Templo Mayor spend 2 clues per investigator.
+- [ ] Act 3 also advances when the investigators in the Templo Mayor (either version) spend 2 clues per investigator.
 - [ ] Defeating Padma Amrita advances act 3, which ends the game with Resolution 1; agenda 3 advancing ends it with Resolution 2.
 
 **Treacheries**

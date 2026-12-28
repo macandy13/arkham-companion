@@ -1,10 +1,9 @@
 import { cardStats, resolveValue, type EngineContext } from './cards';
 import type { ClueSpend } from './commands';
 import type { TokensChanged } from './events';
-import { cluesHeldForObjective } from './abilities/objectives';
+import { cluesHeldForObjective, objectiveLocationId } from './abilities/objectives';
 import type { GroupClueCost } from './card_actions';
 import { cluePaymentsAt } from './investigators';
-import { theOnlyCopy } from './lookup';
 import { CommandRejected } from './rejection';
 import type { CardInstance, GameState, Investigator } from './state';
 import type { InstanceId } from './ids';
@@ -47,8 +46,8 @@ export function canPayEnterCost(
 }
 
 /**
- * The location whose investigators alone pay the cost to enter `location`: the only copy of the
- * cost's `at`, or undefined when anyone may pay (`canPayEnterCost` found it in play first).
+ * The location whose investigators alone pay the cost to enter `location`: the copy in play of the
+ * cost's `at` (`objectiveLocationId`), or undefined when anyone may pay (`canPayEnterCost` found it in play first).
  */
 export function enterCostPayersAt(
   ctx: EngineContext,
@@ -56,7 +55,7 @@ export function enterCostPayersAt(
   location: CardInstance,
 ): InstanceId | undefined {
   const at = enterCostOf(ctx, location)?.at;
-  return at === undefined ? undefined : theOnlyCopy(state, at);
+  return at === undefined ? undefined : objectiveLocationId(state, at);
 }
 
 /**
