@@ -27,6 +27,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back, agenda 2 makes everyone resign.
 - [ ] Act 1 advancing puts The Winged Serpent into play at the Mouth; it makes no attacks of opportunity.
 - [ ] Act 2's action at the Mouth spends 1 clue per investigator for a pillar token; the sixth pillar token advances act 2 to Resolution 1.
+- [ ] Poisonous Spores attaches to the drawer's location; at the end of the round it deals 2 horror to each poisoned investigator there, gives each one there who isn't poisoned a set-aside Poisoned, and is discarded.
 
 **Part 1 end**
 

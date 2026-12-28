@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   campaign,
   atLocation,
+  attachedTo,
   cardCode,
   cardDbWith,
   dealDamageTo,
@@ -17,6 +18,7 @@ import {
   scenario,
   scenarioDeck,
   skillTestSuggestion,
+  threatAreaOf,
   type CampaignLog,
   type Difficulty,
   type GameState,
@@ -35,6 +37,7 @@ import {
   takeWounds,
 } from '@arkham/engine/test/utils';
 import {
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   FORGOTTEN_AGE_SUPPLIES,
   HEART_OF_THE_ELDERS_CODES,
@@ -294,6 +297,44 @@ describe('Heart of the Elders, Part 1 agenda 1, The Jungle’s Heart', () => {
 
     expect(codesIn(state, { kind: 'encounterDiscard' })).toEqual([]);
     expect(state.cards[firstBasilisk]?.zone).toEqual({ kind: 'encounterDeck' });
+  });
+});
+
+describe('Heart of the Elders, Part 1 Poisonous Spores on the Mouth of K’n-yan, Roland and Daisy there, Daisy already poisoned', () => {
+  const spores = instanceId(`${codes.poisonousSpores}#1`);
+  const daisysPoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
+  const anotherPoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#2`);
+
+  /** The table after the first round ends with the spores on the Mouth. */
+  function roundOver(): PlayTable {
+    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    for (const key of setupOf().byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'MoveCard', cardId: spores, to: attachedTo(mouth) });
+    table.play({ type: 'MoveCard', cardId: daisysPoisoned, to: threatAreaOf(daisy) });
+    table.nextPhase();
+    for (const investigator of [roland, daisy]) {
+      table.startTurn(investigator);
+      table.endTurn(investigator);
+    }
+    while (table.state.meta.round === 1 && table.state.pending.length === 0) table.nextPhase();
+    return table;
+  }
+
+  it('deals Daisy, who is poisoned, 2 horror, leaving her the one Poisoned she had', () => {
+    const table = roundOver();
+    table.takeWounds(daisy);
+
+    expect(table.board.perInvestigator('horror')).toEqual({ roland: 0, daisy: 2 });
+    expect(idsIn(table.state, threatAreaOf(daisy))).toEqual([daisysPoisoned]);
+  });
+
+  it('puts a set-aside Poisoned into Roland’s threat area, with no horror, then discards the spores', () => {
+    const table = roundOver();
+    table.takeWounds(daisy);
+
+    expect(idsIn(table.state, threatAreaOf(roland))).toEqual([anotherPoisoned]);
+    expect(table.board.perInvestigator('horror')).toEqual({ roland: 0, daisy: 2 });
+    expect(table.state.cards[spores]?.zone).toEqual({ kind: 'encounterDiscard' });
   });
 });
 
