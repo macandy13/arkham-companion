@@ -59,6 +59,11 @@ export function TableTaskGroups({
             { count: command.amount },
           ),
         };
+      case 'DiscardFromDeck':
+        return {
+          kind: 'discard',
+          text: t('skipped.deferred.discardFromDeck', { count: command.amount }),
+        };
       case 'DiscardAsset':
         return { kind: 'asset', text: t('skipped.deferred.discardAsset') };
       case 'ShuffleAssetIntoDeck':

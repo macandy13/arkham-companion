@@ -1363,13 +1363,16 @@ describe('the card a deferred step came from', () => {
   });
 });
 
-describe('hand card costs', () => {
-  it('leaves alice’s discard of 4 cards to the players and still scares her', () => {
+describe('hand and deck card costs', () => {
+  it.each<{ cost: 'handCards' | 'deckCards'; left: 'DiscardFromHand' | 'DiscardFromDeck' }>([
+    { cost: 'handCards', left: 'DiscardFromHand' },
+    { cost: 'deckCards', left: 'DiscardFromDeck' },
+  ])('leaves alice’s $left of 4 cards to the players and still scares her', ({ cost, left }) => {
     const { context, state } = newGame()
       .withLocation(
         hall,
         blankLocation('hall', {
-          actions: [{ ...scareAction, cost: { spend: 'handCards', amount: 4 } }],
+          actions: [{ ...scareAction, cost: { spend: cost, amount: 4 } }],
         }),
         { revealed: true },
       )
@@ -1382,7 +1385,7 @@ describe('hand card costs', () => {
     expect(events).toContainEqual({
       type: 'CommandDeferred',
       command: {
-        type: 'DiscardFromHand',
+        type: left,
         investigatorId: alice,
         amount: 4,
         source: { cardId: hall, window: 'action' },

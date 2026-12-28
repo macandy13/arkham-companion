@@ -21,6 +21,7 @@ import {
   type InvestigatorId,
   type GridCell,
   type ScenarioContext,
+  type SkillName,
   type CampaignLog,
   type ChaosToken,
   type Event,
@@ -1190,42 +1191,62 @@ describe("Threads of Fate: the act 2s' objectives on a Bystander's clues", () =>
 });
 
 describe("Threads of Fate: the Bystanders' Parleys", () => {
-  /** A Bystander's Parley, which its deck's act 1 put into play at `location`. */
+  /**
+   * A Bystander's Parley, which its deck's act 1 put into play at `location`: its test, the
+   * resources Roland has left of his 5 and the discard it leaves to him at the table.
+   */
   type ParleyRow = {
     bystander: string;
     code: CardCode;
     act: CardCode;
     choices: Omit<Parameters<typeof started>[0], 'seed'>;
-    deck: 2 | 3;
+    deck?: 2 | 3;
     location: CardCode;
+    skill: SkillName;
+    difficulty: number;
     resourcesLeft: number;
-    handDiscards: number;
+    leftToRoland: readonly { type: string; amount: number }[];
   };
 
   it.each<ParleyRow>([
     {
-      bystander: 'Henry Deveau, paid for with a card Roland discards by hand,',
+      bystander: 'Harlan Earnstone, paying with the top 3 cards of his deck',
+      code: codes.harlanEarnstone,
+      act: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      location: arkham.easttown,
+      skill: 'willpower',
+      difficulty: 4,
+      resourcesLeft: 5,
+      leftToRoland: [{ type: 'DiscardFromDeck', amount: 3 }],
+    },
+    {
+      bystander: 'Henry Deveau, paying with a card from his hand',
       code: codes.henryDeveau,
       act: codes.friendsInHighPlacesTownHall,
       choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
       deck: 2,
       location: codes.velmasDiner,
+      skill: 'intellect',
+      difficulty: 3,
       resourcesLeft: 5,
-      handDiscards: 1,
+      leftToRoland: [{ type: 'DiscardFromHand', amount: 1 }],
     },
     {
-      bystander: 'Maria DeSilva, paid for with 1 of Roland’s 5 resources,',
+      bystander: 'Maria DeSilva, paying 1 of his 5 resources',
       code: codes.mariaDeSilva,
       act: codes.strangeRelicsDestinations,
       choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
       deck: 3,
       location: codes.curiositieShoppe,
+      skill: 'intellect',
+      difficulty: 3,
       resourcesLeft: 4,
-      handDiscards: 0,
+      leftToRoland: [],
     },
   ])(
-    'tests Roland’s intellect (3) as he Parleys with $bystander and places 1 clue on them on a success',
-    ({ code, act, choices, deck, location, resourcesLeft, handDiscards }) => {
+    'tests Roland’s $skill ($difficulty) as he Parleys with $bystander, and places 1 clue on them on a success',
+    ({ code, act, choices, deck, location, skill, difficulty, resourcesLeft, leftToRoland }) => {
       const bystanderId = instanceId(`${code}#1`);
       const game = advanceActs(startedWithActs([act], choices), 1, deck);
       const there = stateAfter(ctx, game, {
@@ -1242,12 +1263,10 @@ describe("Threads of Fate: the Bystanders' Parleys", () => {
 
       const passed = stateAfter(ctx, tested, answer(`test:${bystanderId}`, 'pass'));
 
-      expect(tested.pending).toMatchObject([{ skillTest: { skill: 'intellect', difficulty: 3 } }]);
+      expect(tested.pending).toMatchObject([{ skillTest: { skill, difficulty } }]);
       expect(
-        events.filter(
-          (event) => event.type === 'CommandDeferred' && event.command.type === 'DiscardFromHand',
-        ),
-      ).toHaveLength(handDiscards);
+        events.flatMap((event) => (event.type === 'CommandDeferred' ? [event.command] : [])),
+      ).toMatchObject(leftToRoland.map((command) => ({ ...command, investigatorId: roland })));
       expect(tokensOf(passed, roland).resource).toBe(resourcesLeft);
       expect(passed.cards[bystanderId]?.tokens.clue).toBe(1);
     },
