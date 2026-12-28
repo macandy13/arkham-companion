@@ -1,4 +1,9 @@
-import { decisionId, type GameState, type ResolveDecision } from '../../src/index';
+import {
+  decisionId,
+  type AddReminder,
+  type GameState,
+  type ResolveDecision,
+} from '../../src/index';
 
 /**
  * The players' answer `optionId` to the pending decision with ID `id`,
@@ -45,4 +50,12 @@ export function resolveRevelation(card: string): ResolveDecision {
 /** The players' answer to the drawn treachery `card`'s question: cancel its revelation. */
 export function cancelRevelation(card: string): ResolveDecision {
   return answer(`revelation:${card}`, 'cancel');
+}
+
+/**
+ * A card effect's "Remember that …" on the table, as `rememberThat(textKey)` leaves it: the fact
+ * with the i18n key `textKey`, until the scenario ends.
+ */
+export function rememberFact(textKey: string): AddReminder {
+  return { type: 'AddReminder', on: 'table', text: textKey, textIsKey: true, ends: 'scenario' };
 }

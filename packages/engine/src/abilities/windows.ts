@@ -131,6 +131,21 @@ function enteredPlay(ctx: EngineContext, state: GameState, moved: CardMoved): Op
 }
 
 /**
+ * The `controlTaken` window of a card `moved` into an investigator's play area, for the card and the current agenda and act, naming that investigator; nothing for any
+ * other move.
+ */
+function controlTaken(ctx: EngineContext, state: GameState, moved: CardMoved): OpenedWindow[] {
+  if (moved.to.kind !== 'playArea') return [];
+  const { investigatorId } = moved.to;
+  return openFor(
+    ctx,
+    state,
+    { window: { on: 'controlTaken' }, subjectId: moved.cardId, investigatorId },
+    'currentActOrAgenda',
+  );
+}
+
+/**
  * The `leftPlay` window of a card `moved` from in play to out of play, for the cards at the
  * location it was at (`here`); nothing for a move within play or outside it, or a card that was
  * at no location.
@@ -400,7 +415,12 @@ export function windowsOpenedBy(
         ...leftPlay(ctx, state, event),
         ...enteredPlay(ctx, state, event),
         ...movedToLocation(ctx, state, event),
+        ...controlTaken(ctx, state, event),
       ];
+    case 'ReminderAdded':
+      return event.reminder.on === 'table' && event.reminder.textIsKey === true
+        ? openFor(ctx, state, { window: { on: 'remembered' } }, 'currentActOrAgenda')
+        : [];
     case 'CurrentCardChanged': {
       const current =
         event.cardId === undefined

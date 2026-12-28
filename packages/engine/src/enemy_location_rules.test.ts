@@ -24,7 +24,7 @@ import {
 } from './index';
 import { cardHasKeyword } from './card_keywords';
 import { dealDamageTo } from './abilities/dsl';
-import { answer, rejectionFrom, stateAfter } from '../test/utils';
+import { answer, rejectionFrom, rememberFact, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const misty = instanceId('misty_glade');
@@ -302,12 +302,11 @@ describe('an enemy that loses aloof and gains hunter once the table remembers th
       { gains: 'hunter', of: 'self', while: remembered },
     ],
   });
-  /** A reminder on the table until the scenario ends; `textIsKey` marks a card effect's fact. */
-  const onTheTable = (text: string, textIsKey?: true): Command => ({
+  /** Words a player typed as a note on the table, not a card effect's fact. */
+  const typedNote = (text: string): Command => ({
     type: 'AddReminder',
     on: 'table',
     text,
-    ...(textIsKey && { textIsKey }),
     ends: 'scenario',
   });
   /** Alice in the hall, the watcher in `watcherAt`. */
@@ -322,23 +321,23 @@ describe('an enemy that loses aloof and gains hunter once the table remembers th
   type Noted = { table: string; notes: Command[]; aloof: boolean; hunter: boolean };
   it.each<Noted>([
     { table: 'nothing', notes: [], aloof: true, hunter: false },
-    { table: 'the sign', notes: [onTheTable(sawTheSign, true)], aloof: false, hunter: true },
-    { table: 'the song', notes: [onTheTable(heardTheSong, true)], aloof: false, hunter: true },
+    { table: 'the sign', notes: [rememberFact(sawTheSign)], aloof: false, hunter: true },
+    { table: 'the song', notes: [rememberFact(heardTheSong)], aloof: false, hunter: true },
     {
       table: 'the sign and the song',
-      notes: [onTheTable(sawTheSign, true), onTheTable(heardTheSong, true)],
+      notes: [rememberFact(sawTheSign), rememberFact(heardTheSong)],
       aloof: false,
       hunter: true,
     },
     {
       table: 'another fact, the open gate',
-      notes: [onTheTable('scenario.test.openedTheGate', true)],
+      notes: [rememberFact('scenario.test.openedTheGate')],
       aloof: true,
       hunter: false,
     },
     {
       table: 'the sign’s key typed by a player as a note',
-      notes: [onTheTable(sawTheSign)],
+      notes: [typedNote(sawTheSign)],
       aloof: true,
       hunter: false,
     },
@@ -357,7 +356,7 @@ describe('an enemy that loses aloof and gains hunter once the table remembers th
 
   it('makes the watcher in the cellar aloof again, and no hunter, once a player removes the sign from the table', () => {
     const { context, state } = aliceInTheHall(cellar);
-    const noted = stateAfter(context, state, onTheTable(sawTheSign, true));
+    const noted = stateAfter(context, state, rememberFact(sawTheSign));
     const sign = noted.meta.reminders![0]!;
 
     const after = stateAfter(context, noted, { type: 'RemoveReminder', reminderId: sign.id });
@@ -369,7 +368,7 @@ describe('an enemy that loses aloof and gains hunter once the table remembers th
   it('has the watcher in the hall engage alice there as the table remembers the sign', () => {
     const { context, state } = aliceInTheHall(hall);
 
-    const after = stateAfter(context, state, onTheTable(sawTheSign, true));
+    const after = stateAfter(context, state, rememberFact(sawTheSign));
 
     expect(state.cards[watcher]?.zone).toEqual(atLocation(hall));
     expect(after.cards[watcher]?.zone).toEqual({ kind: 'engaged', investigatorId: alice });
