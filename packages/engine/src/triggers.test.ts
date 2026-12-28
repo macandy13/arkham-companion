@@ -5834,8 +5834,9 @@ describe('an act that spawns the set-aside ghoul at the location in the middle o
     expect(state.cards[ghoul]?.zone).toEqual(atLocation(cellar));
   });
 
-  it('leaves the ghoul set aside with the cellar one place to the right of the middle', () => {
-    const { context, state: started } = house({ column: 6, row: 3 }).start();
+  it('leaves the ghoul set aside with the cellar right of the middle', () => {
+    const rightOfMiddle = { column: 6, row: 3 };
+    const { context, state: started } = house(rightOfMiddle).start();
 
     const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
 

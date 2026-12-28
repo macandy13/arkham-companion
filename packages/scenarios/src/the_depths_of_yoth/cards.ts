@@ -199,7 +199,9 @@ const yigRises = (at: RelativeCard): AbilityEffect => spawnEnemyAt(setAsideCopy(
  * An agenda's reverse side whose `effects` spawn at the location where the investigators began
  * at this depth level. Should the players have moved that location off its place by hand, the
  * game no longer knows it, and the lead investigator picks the location instead of nothing
- * spawning.
+ * spawning, once for each spawn (agenda 5's two: the same location is theirs to pick twice). A
+ * map the players rearranged further, with another location on the starting place, is theirs
+ * to correct by hand: the game goes by the place.
  */
 const whenAdvancedSpawning = (effects: (at: RelativeCard) => AbilityEffect[]): Ability[] => [
   ifThereAre(
