@@ -892,12 +892,27 @@ describe('StepPages', () => {
 
       fireEvent.click(within(page).getByRole('button', { name: 'Put into play' }));
 
-      expect([
-        page.textContent?.includes(
-          'Alder found River Canyon: put it into play on the map, then Alder moves there',
-        ),
-        handed,
-      ]).toEqual([true, ['River Canyon']]);
+      expect(page.textContent).toContain(
+        'Alder found River Canyon: put it into play on the map, then Alder moves there',
+      );
+      expect(handed).toEqual(['River Canyon']);
+    });
+
+    it("shows River Canyon's page only once the step's own page is read", () => {
+      const alderToDraw: SkippedEffect[] = [
+        { kind: 'upkeep', investigatorId: alder, investigator: 'Alder', draw: 1 },
+      ];
+      render(pagesFor(alderExplored(), { skipped: alderToDraw }));
+      const canyonBefore = screen.queryByRole('dialog', { name: 'River Canyon' });
+
+      fireEvent.click(
+        within(screen.getByRole('dialog', { name: 'Upkeep phase' })).getByRole('button', {
+          name: 'Done',
+        }),
+      );
+
+      expect(canyonBefore).toBeNull();
+      expect(screen.getByRole('dialog', { name: 'River Canyon' })).toBeDefined();
     });
 
     it('waits while a question is open', () => {
