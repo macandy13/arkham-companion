@@ -22,6 +22,7 @@ import {
   type InstanceId,
 } from './index';
 import { rejectionFrom, stateAfter } from '../test/utils';
+import { enemiesMatching } from './enemies';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -222,5 +223,25 @@ describe('an act granting a keyword to each copy of one enemy', () => {
       .start();
 
     expect(zoneOf(state, observer)).toEqual(atLocation(hall));
+  });
+});
+
+describe('enemies doom can be placed on, with Handcuffs on the ghoul', () => {
+  it.each([
+    { name: 'leaves out a non-Elite enemy', enemy: plainGhoul, takesDoom: [] },
+    { name: 'keeps an Elite enemy', enemy: eliteGhoul, takesDoom: [ghoul] },
+  ])('$name', ({ enemy, takesDoom }) => {
+    const { context, state } = newGame()
+      .withLocation(hall, location)
+      .withInvestigator(alice, { locationId: hall })
+      .withCardData(handcuffs)
+      .withCard(ghoul, enemy, atLocation(hall))
+      .start();
+
+    const handcuffed = stateAfter(context, state, handcuffsOnGhoul);
+
+    expect(
+      enemiesMatching(context, handcuffed, { takesDoom: true }).map((card) => card.id),
+    ).toEqual(takesDoom);
   });
 });
