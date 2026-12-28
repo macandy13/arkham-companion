@@ -793,7 +793,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
    * Roland's draw of Wracked by Time, its revelation resolving, with Atlantis, a Shattered
    * location, in play beside the Nexus and `inAtlantis` moved there from the Nexus first.
    */
-  function rolandDrawsWith(inAtlantis: readonly InvestigatorId[]): PlayTable {
+  function rolandDrawsWith({ inAtlantis }: { inAtlantis: readonly InvestigatorId[] }): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
     for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
@@ -820,7 +820,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
   });
 
   it('tests Roland’s willpower against 3 and nobody else’s with both at the Nexus, which is not Shattered', () => {
-    const table = rolandDrawsWith([]);
+    const table = rolandDrawsWith({ inAtlantis: [] });
 
     expect(testedNow(table)).toEqual([willpower3Of(roland)]);
     table.resolveTest('pass');
@@ -828,7 +828,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
   });
 
   it('tests Daisy in Atlantis, a Shattered location, after Roland at the Nexus', () => {
-    const table = rolandDrawsWith([daisy]);
+    const table = rolandDrawsWith({ inAtlantis: [daisy] });
 
     expect(testedNow(table)).toEqual([willpower3Of(roland)]);
     table.resolveTest('pass');
@@ -836,7 +836,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
   });
 
   it('tests Roland once when he drew it in Atlantis himself, and not Daisy at the Nexus', () => {
-    const table = rolandDrawsWith([roland]);
+    const table = rolandDrawsWith({ inAtlantis: [roland] });
 
     table.resolveTest('pass');
 
@@ -844,7 +844,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
   });
 
   it('deals Roland 2 damage for a failed test, part of it for his assets to take, and has him shuffle the assets that took some and survived into their owners’ decks', () => {
-    const table = rolandDrawsWith([]);
+    const table = rolandDrawsWith({ inAtlantis: [] });
 
     table.resolveTest('fail');
     table.takeWounds(roland, { damage: 1 });
@@ -856,7 +856,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
   });
 
   it('deals Daisy in Atlantis 2 damage for her failed test and none to Roland, who passed his', () => {
-    const table = rolandDrawsWith([daisy]);
+    const table = rolandDrawsWith({ inAtlantis: [daisy] });
 
     table.resolveTest('pass');
     table.resolveTest('fail');
@@ -870,7 +870,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
   });
 
   it('defeats Roland, at 8 of his 9 health, when he keeps the 2 damage of a failed test, and has him shuffle nothing: his cards leave with him', () => {
-    const table = rolandDrawsWith([]);
+    const table = rolandDrawsWith({ inAtlantis: [] });
     table.takeDamage(roland, 8);
 
     table.resolveTest('fail');
@@ -885,7 +885,7 @@ describe('Shattered Aeons Wracked by Time, drawn by Roland', () => {
   });
 
   it('leaves Roland unhurt and his assets in play after a passed test', () => {
-    const table = rolandDrawsWith([]);
+    const table = rolandDrawsWith({ inAtlantis: [] });
 
     table.resolveTest('pass');
 
