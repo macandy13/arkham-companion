@@ -463,6 +463,18 @@ export function waitsForStepsByHand(kind: DecisionKind): boolean {
 }
 
 /**
+ * Whether the players may change the board while `decision` is open, as it stands at a player
+ * window or reaction point of the rules: a skill test until its result is entered (the windows
+ * after ST.1 and ST.2 of the Skill Test Timing) or a question that says so (`Decision.playerWindow`,
+ * the enemy phase's attacks, framework step 3.3). Fast cards, free abilities and reactions are
+ * played there, and they can do anything to the board. Every other question is asked in the middle
+ * of a resolution, where the rules open no window, so the board waits for its answer.
+ */
+export function opensPlayerWindow(decision: Pick<Decision, 'kind' | 'playerWindow'>): boolean {
+  return decision.kind === 'skillTestResult' || decision.playerWindow === true;
+}
+
+/**
  * Who answers a decision: the lead investigator (ties, "of your choice" rules
  * the lead settles), one named investigator (a choice only they make) or the
  * group. A hint for the UI only; the engine accepts an answer from anyone,
@@ -599,6 +611,12 @@ export interface Decision {
   decider: Decider;
   /** Only for `skillTestResult`: what the players are testing. */
   skillTest?: SkillTest;
+  /**
+   * Set when the question stands at a player window of the rules that is no skill test (an enemy
+   * phase attack, asked in the windows before each investigator's attacks): the players may change
+   * the board while it is open (`opensPlayerWindow`).
+   */
+  playerWindow?: true;
   /**
    * Only for `skillTestResult` decided by one investigator: the modified
    * values before the players enter their modifier or reveal a token,
@@ -888,6 +906,12 @@ export interface GameMeta {
  * command's own steps.
  */
 export type QueuedStep = QueuedStepKind & {
+  /**
+   * The decisions that were already pending when the step was stored (`StepsQueued.over`): it
+   * does not wait for those, only for the ones raised since. Absent, it waits until nothing is
+   * pending.
+   */
+  over?: readonly DecisionId[];
   /**
    * Why the step's events happen (`ChangeCause`): set when a step queues it, so a step stored
    * for an answer keeps the cause it was queued with. Absent for the player command's own steps.

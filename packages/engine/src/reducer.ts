@@ -22,6 +22,7 @@ import type {
   ConnectionChanged,
   DeckShuffled,
   DecisionRequested,
+  StepsQueued,
   DrawerChanged,
   Defeat,
   EnemyDefeated,
@@ -56,6 +57,7 @@ import {
   type CardInstance,
   type GameState,
   type Investigator,
+  type QueuedStep,
   type SkillName,
   type StageDeckState,
 } from './state';
@@ -423,7 +425,10 @@ export function apply(state: GameState, event: Event): GameState {
     case 'StepsQueued':
       return {
         ...state,
-        meta: { ...state.meta, queue: [...event.steps, ...(state.meta.queue ?? [])] },
+        meta: {
+          ...state.meta,
+          queue: [...storedSteps(event), ...(state.meta.queue ?? [])],
+        },
       };
     case 'StepResumed':
     case 'ActionDropped':
@@ -662,7 +667,18 @@ function applyConnectionChanged(state: GameState, e: ConnectionChanged): GameSta
 }
 
 function applyDecisionRequested(state: GameState, e: DecisionRequested): GameState {
-  return { ...state, pending: [...state.pending, e.decision] };
+  const at = e.before === undefined ? -1 : state.pending.findIndex((d) => d.id === e.before);
+  if (at === -1) return { ...state, pending: [...state.pending, e.decision] };
+  return {
+    ...state,
+    pending: [...state.pending.slice(0, at), e.decision, ...state.pending.slice(at)],
+  };
+}
+
+/** The steps of `e` as they are stored, each knowing the decisions it does not wait for. */
+function storedSteps(e: StepsQueued): QueuedStep[] {
+  const { over } = e;
+  return over === undefined ? e.steps : e.steps.map((step) => ({ ...step, over }));
 }
 
 function applyMapAdded(state: GameState, e: MapAdded): GameState {
