@@ -1,4 +1,10 @@
 import {
+  you,
+  whenRevealed,
+  takeHorror,
+  statOf,
+  skillTest,
+  plusDifficultyPer,
   cardCode,
   afterEngaging,
   afterEvadingSuccessfully,
@@ -333,13 +339,15 @@ const geistTrapIntoPlay: readonly AbilityEffect[] = putLocationIntoPlay(
  * doom and the acts' clue thresholds, the Miskatonic River's resign action, The Geist-Trap's "You
  * cannot enter" while unrevealed, agenda 1's shuffle of the discard pile, agenda 2's defeat with 1
  * physical trauma (no resolution leads to R5), act 2's back but for returning the locations, each
- * act 3 version's back but for v. II's chaos bag change and v. III's and IV's parley ban, and act
- * 4's two ends (R1, R4), and the forced abilities of the three Geists of the missing persons. By hand, from the cards' texts: every circle action and brazier, the
- * haunted abilities, the Unvisited Isles' entry restriction by the Forbidding Shore's brazier,
- * The Geist-Trap's retaliate for The Spectral Watcher, agenda 1's stolen souls, act 1's back (an
- * isle in front of each investigator, the Fate cards), act 2's "cannot leave", the objectives and
- * fast abilities of acts 3 and 4, v. II's removal of each [cultist] token (R8 reminds of it), the
- * enemies' other abilities and every treachery.
+ * act 3 version's back but for v. II's chaos bag change and v. III's and IV's parley ban, act 4's
+ * two ends (R1, R4), the forced abilities of the three Geists of the missing persons, the
+ * Whippoorwill's -1 to each skill at its location, and Eager for Death and Marked for Death. By
+ * hand, from the cards' texts: every circle action and brazier, the haunted abilities, the
+ * Unvisited Isles' entry restriction by the Forbidding Shore's brazier, The Geist-Trap's retaliate
+ * for The Spectral Watcher, agenda 1's stolen souls, act 1's back (an isle in front of each
+ * investigator, the Fate cards), act 2's "cannot leave", the objectives and fast abilities of
+ * acts 3 and 4, v. II's removal of each [cultist] token (R8 reminds of it), the enemies' other
+ * abilities and every other treachery.
  */
 export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
   {
@@ -524,6 +532,11 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     damage: 0,
     horror: 1,
     keywords: [{ name: 'aloof' }, { name: 'hunter' }],
+    modifiers: (['willpower', 'intellect', 'combat', 'agility'] as const).map((skill) => ({
+      value: skill,
+      of: 'investigatorsHere',
+      by: -1,
+    })),
   }),
   build.enemy({
     code: '05267',
@@ -547,11 +560,14 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     name: 'Eager for Death',
     traits: ['Omen'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 2 }],
-    revelationWounds: [{ damage: 0, horror: 2 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 2, {
+          difficultyChanges: [plusDifficultyPer(statOf(you(), 'damage'))],
+          onFail: [takeHorror(2)],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: '05269',
@@ -582,11 +598,14 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     name: 'Marked for Death',
     traits: ['Curse'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 2 }],
-    revelationWounds: [{ damage: 2, horror: 0 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(
+        skillTest('agility', 2, {
+          difficultyChanges: [plusDifficultyPer(statOf(you(), 'horror'))],
+          onFail: [takeDamage(2)],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.watchersGaze,

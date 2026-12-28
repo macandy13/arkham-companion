@@ -1,7 +1,7 @@
 # Playtest: At Death's Doorstep
 
 A checklist for playing _At Death's Doorstep_ (scenario II of _The Circle Undone_) at the table with the app, from setup to Interlude II, _The Price of Progress_.
-It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app sets up the manor and runs the decks, the enemies' printed values and keywords, the rounds, the doom and clue thresholds, the Trophy Room's and Billiards Room's actions, the Master Bedroom's doom, the Keeper of Secrets' doom and Parley and the resolutions. The other rooms' actions, the agendas' and acts' forced abilities and backs, Josef Meiger's Parley, the Lodge Neophytes' doom and Mysteries of the Lodge are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app sets up the manor and runs the decks, the enemies' printed values and keywords, the rounds, the doom and clue thresholds, the Trophy Room's and Billiards Room's actions, the Master Bedroom's doom, the Lodge Neophytes' and Keeper of Secrets' doom and Parleys and the resolutions. The other rooms' actions, the agendas' and acts' forced abilities and backs, Josef Meiger's Parley and Mysteries of the Lodge are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -27,7 +27,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
   - Balcony: discard 3 intellect icons to Parley for 2 clues.
 - [ ] At the end of the round, with an investigator in the Master Bedroom, the nearest Silver Twilight enemy gets 1 doom (the lead picks between equally near ones).
 - [ ] The Entry Hall's Resign action is in the app.
-- [ ] Lodge Neophyte and Keeper of Secrets spawn at an empty location you pick, and they are aloof. The Keeper of Secrets gets 1 doom as each mythos phase ends, and its Parley (intellect 3) removes all of it. The Neophytes' doom is done by hand with the doom control.
+- [ ] Lodge Neophyte and Keeper of Secrets spawn at an empty location you pick, and they are aloof. A Lodge Neophyte enters play with 1 doom, and its Parley (willpower 2) removes all of it. The Keeper of Secrets gets 1 doom as each mythos phase ends, and its Parley (intellect 3) removes all of it.
 - [ ] Agenda 1 is done by hand:
   - A drawn Monster enemy is set aside, out of play, and puts 1 doom on the agenda.
   - Silver Twilight enemies can't be damaged.

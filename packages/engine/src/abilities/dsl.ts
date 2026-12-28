@@ -2421,6 +2421,15 @@ export function removeBreachesFromCurrentAct(amount: TokenAmount): AbilityEffect
   return tokenMove('breach', amount, 'currentAct', 'pool');
 }
 
+/**
+ * "Move N breaches from [this location] to the current act" (In the Clutches of Chaos's
+ * neighbourhoods), as many as it holds. A test's "for each point you succeed by" scales it into
+ * one move (`forEachPoint`), like `removeBreachesFromCurrentAct`.
+ */
+export function moveBreachesFromSelfToCurrentAct(amount: number): AbilityEffect {
+  return tokenMove('breach', amount, { card: { ref: 'self' } }, 'currentAct');
+}
+
 /** "Resolve an incursion at [location]" (`ResolveIncursion`), such as `resolveIncursion(yourLocation())`. */
 export function resolveIncursion(location: RelativeCard): AbilityEffect {
   return { type: 'ResolveIncursion', locationId: location };

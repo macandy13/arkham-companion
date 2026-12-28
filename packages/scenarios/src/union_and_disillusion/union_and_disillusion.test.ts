@@ -13,6 +13,7 @@ import {
   type CampaignLog,
   type CardCode,
   type GameState,
+  type InstanceId,
   type ProposedChange,
   type ResolutionId,
   type ScenarioOutcome,
@@ -770,5 +771,96 @@ describe('Union and Disillusion Geists of the missing persons, spawned where tan
     table.takeWounds(tank);
 
     expect(table.board.investigator(tank).damage).toBe(1);
+  });
+});
+
+describe('Union and Disillusion Eager for Death and Marked for Death, drawn by tank', () => {
+  const tank = investigatorId('tank');
+  const eagerForDeath = instanceId('05268#1');
+  const markedForDeath = instanceId('05271#1');
+
+  /**
+   * Round 1's investigation phase, tank holding `damage` damage and `horror` horror, drawing
+   * `card` from the top of the encounter deck and resolving its revelation.
+   */
+  function tankDraws(
+    card: InstanceId,
+    { damage, horror }: { damage: number; horror: number },
+  ): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    table.nextPhase();
+    if (damage > 0) table.takeDamage(tank, damage);
+    if (horror > 0) table.takeHorror(tank, horror);
+    table.play({ type: 'MoveCard', cardId: card, to: { kind: 'encounterDeck' }, index: 0 });
+    table.drawEncounterCard(tank);
+    table.resolveRevelation(card);
+    return table;
+  }
+
+  it.each<{ damage: number; difficulty: number }>([
+    { damage: 0, difficulty: 2 },
+    { damage: 3, difficulty: 5 },
+  ])(
+    'tests tank’s willpower against $difficulty for Eager for Death with $damage damage on tank',
+    ({ damage, difficulty }) => {
+      const table = tankDraws(eagerForDeath, { damage, horror: 0 });
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty });
+    },
+  );
+
+  it.each<{ horror: number; difficulty: number }>([
+    { horror: 0, difficulty: 2 },
+    { horror: 2, difficulty: 4 },
+  ])(
+    'tests tank’s agility against $difficulty for Marked for Death with $horror horror on tank',
+    ({ horror, difficulty }) => {
+      const table = tankDraws(markedForDeath, { damage: 0, horror });
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'agility', difficulty });
+    },
+  );
+
+  it.each<{ name: string; card: InstanceId; wounds: { damage: number; horror: number } }>([
+    { name: 'Eager for Death', card: eagerForDeath, wounds: { damage: 0, horror: 2 } },
+    { name: 'Marked for Death', card: markedForDeath, wounds: { damage: 2, horror: 0 } },
+  ])('gives tank $wounds for a failed test of $name', ({ card, wounds }) => {
+    const table = tankDraws(card, { damage: 0, horror: 0 });
+    table.resolveTest('fail');
+    table.takeWounds(tank);
+
+    expect(table.board.investigator(tank)).toMatchObject(wounds);
+  });
+});
+
+describe('Union and Disillusion Whippoorwill, at the Miskatonic River with tank and seeker', () => {
+  const whippoorwill = instanceId(`${codes.whippoorwill}#1`);
+
+  it('gives tank and seeker there -1 to each skill', () => {
+    const table = PlayTable.from(
+      ctx,
+      scenario.compileSetup(ctx, {
+        seed: 1,
+        difficulty: 'standard',
+        investigators: investigatorSeats(2),
+      }),
+    );
+    table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    table.play({
+      type: 'SpawnEnemy',
+      enemyId: whippoorwill,
+      at: table.board.location(byName('Miskatonic River')).id,
+    });
+
+    expect(table.board.perInvestigator('skillValues')).toEqual({
+      tank: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+      seeker: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
+    });
   });
 });
