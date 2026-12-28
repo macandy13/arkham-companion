@@ -12,6 +12,7 @@ import {
   type CardAction,
   type CardFilter,
   type TestedAction,
+  type VengeanceInDisplayWhile,
   type CardCode,
   type Modifier,
   type GroupClueCost,
@@ -238,8 +239,8 @@ export interface LocationOptions {
   victory?: number;
   /** Its vengeance points (The Forgotten Age), counted for Yig's Fury in the victory display. */
   vengeance?: number;
-  /** Counts as in the victory display for vengeance while an enemy is there (Underground Ruins). */
-  vengeanceWhileEnemyHere?: true;
+  /** When it counts as in the victory display for vengeance (Underground Ruins, Hall of Heresy). */
+  vengeanceInDisplayWhile?: VengeanceInDisplayWhile;
   abilities?: Ability[];
   /** Its action abilities, such as `resignAction()`. */
   actions?: readonly CardAction[];
@@ -277,7 +278,7 @@ function location({
   traits = [],
   victory,
   vengeance,
-  vengeanceWhileEnemyHere,
+  vengeanceInDisplayWhile,
   abilities,
   actions,
   symbol,
@@ -303,7 +304,7 @@ function location({
     ...(investigatedWith === undefined ? {} : { investigatedWith }),
     ...(victory === undefined ? {} : { victory }),
     ...(vengeance === undefined ? {} : { vengeance }),
-    ...(vengeanceWhileEnemyHere === undefined ? {} : { vengeanceWhileEnemyHere }),
+    ...(vengeanceInDisplayWhile === undefined ? {} : { vengeanceInDisplayWhile }),
     ...(abilities === undefined ? {} : { abilities }),
     ...(actions === undefined ? {} : { actions }),
     ...(symbol === undefined ? {} : { symbol }),
