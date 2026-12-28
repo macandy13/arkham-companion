@@ -74,7 +74,10 @@ export function TableTaskGroups({
       case 'DiscardHandDownTo':
         return {
           kind: 'discard',
-          text: t('skipped.deferred.discardHandDownTo', { count: command.keep }),
+          text:
+            command.keep === 'testedSkillValue'
+              ? t('skipped.deferred.discardHandDownToSkillValue')
+              : t('skipped.deferred.discardHandDownTo', { count: command.keep }),
         };
       case 'DiscardFromDeck':
         return {

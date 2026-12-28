@@ -58,6 +58,7 @@ import {
   advanceAct,
   removeTopOfDeckFromGame,
   youMustEither,
+  discardHandDownTo,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -102,6 +103,7 @@ export const CITY_OF_ARCHIVES_CODES = {
   scientistOfYith: cardCode('04258'),
   cruelInterrogations: cardCode('04261'),
   lostHumanity: cardCode('04262'),
+  captiveMind: cardCode('04263'),
   scholarFromYith: cardCode('04259'),
   yithianObserver: cardCode('01177'),
 } as const;
@@ -283,8 +285,10 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * Custodian's move as agenda 1 advances and its draw for the investigators with it, agenda 2b's
  * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who
  * carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 3's
- * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards left, which its drawer answers, and
- * the other treacheries but Cruel Interrogations, which are marked `byHand`.
+ * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
+ * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
+ * counts by their own skill value, and Yithian Presence and Out of Body Experience, which are
+ * marked `byHand`.
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -619,15 +623,20 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     ],
   }),
   build.treachery({
-    code: '04263',
+    code: codes.captiveMind,
     name: 'Captive Mind',
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 0 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    // "Regardless of whether this skill test succeeds or fails": a test against 0 fails only
+    // automatically, which makes the skill value 0, so a fail keeps no card.
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 0, {
+          onPass: [discardHandDownTo('testedSkillValue')],
+          onFail: [discardHandDownTo(0)],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: '04264',

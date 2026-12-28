@@ -198,6 +198,8 @@ export const appTexts = {
       discardAtRandom_other: '{{investigator}} wirft {{count}} zufällige Karten aus der Hand ab',
       discardHandDownTo_one: '{{investigator}} wirft bis auf {{count}} Handkarte ab',
       discardHandDownTo_other: '{{investigator}} wirft bis auf {{count}} Handkarten ab',
+      discardHandDownToSkillValue:
+        '{{investigator}} wirft bis auf so viele Handkarten ab, wie der Fertigkeitswert der Probe beträgt',
       discardFromDeck_one: '{{investigator}} wirft die oberste Karte des eigenen Decks ab',
       discardFromDeck_other:
         '{{investigator}} wirft die obersten {{count}} Karten des eigenen Decks ab',
@@ -648,6 +650,8 @@ export const appTexts = {
         'Wenn du mehr als 1 Karte auf der Hand hast, wähle Karten aus und wirf sie ab, bis du 1 hast',
       discardHandDownTo_other:
         'Wenn du mehr als {{count}} Karten auf der Hand hast, wähle Karten aus und wirf sie ab, bis du {{count}} hast',
+      discardHandDownToSkillValue:
+        'Wähle alle bis auf X Karten von deiner Hand und wirf sie ab. X ist dein modifizierter Fertigkeitswert bei dieser Probe',
       discardFromDeck_one: 'Wirf die oberste Karte deines Decks ab',
       discardFromDeck_other: 'Wirf die obersten {{count}} Karten deines Decks ab',
       removeFromDeck_one: 'Entferne die oberste Karte deines Decks aus dem Spiel',

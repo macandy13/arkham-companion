@@ -1249,3 +1249,42 @@ describe('The City of Archives’ Lost Humanity, drawn by Roland in the Intervie
     },
   );
 });
+
+describe('The City of Archives’ Captive Mind, drawn by Roland in the Interview Room', () => {
+  const captiveMind = instanceId(`${codes.captiveMind}#1`);
+
+  /** Roland's draw of Captive Mind, put on top of the encounter deck, its willpower (0) test asked. */
+  function rolandDrawsCaptiveMind(): PlayTable {
+    const table = startedTable('resist');
+    table.play({
+      type: 'MoveCard',
+      cardId: captiveMind,
+      to: { kind: 'encounterDeck' },
+      index: 0,
+    });
+    table.drawEncounterCard(roland);
+    table.resolveRevelation(captiveMind);
+    return table;
+  }
+
+  it('tests Roland’s willpower against 0', () => {
+    const table = rolandDrawsCaptiveMind();
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty: 0 });
+  });
+
+  type Discard = { result: 'pass' | 'fail'; keep: number | 'testedSkillValue'; kept: string };
+
+  it.each<Discard>([
+    { result: 'pass', keep: 'testedSkillValue', kept: 'as many cards as his skill value' },
+    { result: 'fail', keep: 0, kept: 'no card, an automatic failure making his skill value 0' },
+  ])('has Roland discard his hand after a $result, keeping $kept', ({ result, keep }) => {
+    const table = rolandDrawsCaptiveMind();
+
+    table.resolveTest(result);
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardHandDownTo', investigatorId: roland, keep },
+    ]);
+  });
+});

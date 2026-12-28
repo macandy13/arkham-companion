@@ -671,7 +671,9 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
         count: command.amount,
       });
     case 'DiscardHandDownTo':
-      return t('log.playerCards.discardHandDownTo', { investigator, count: command.keep });
+      return command.keep === 'testedSkillValue'
+        ? t('log.playerCards.discardHandDownToSkillValue', { investigator })
+        : t('log.playerCards.discardHandDownTo', { investigator, count: command.keep });
     case 'DiscardFromDeck':
       return t(
         command.removedFromGame === true
