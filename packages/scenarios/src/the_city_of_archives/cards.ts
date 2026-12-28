@@ -42,6 +42,19 @@ import {
   type CardStats,
   type GridCell,
   type InvestigatorCard,
+  atLocation,
+  eachInPlay,
+  eachInZone,
+  forEachCard,
+  move,
+  onChosen,
+  placeYourClues,
+  playAreaOf,
+  randomCard,
+  setAside,
+  setAsideCopy,
+  thatCard,
+  you,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -174,6 +187,12 @@ export function exploringPnakotus(cells: Readonly<Record<CardCode, GridCell>>): 
       cluesPerInvestigator: 2,
       abilities: [
         whenAdvanced(
+          // Picked while they are still set aside, so the pick is among "those locations"; The
+          // Custodian arrives once they are in play (`onChosen` resolves its effects afterwards).
+          onChosen(
+            randomCard(eachInZone(setAside, { typeCode: 'location' })),
+            move(setAsideCopy(codes.theCustodian), atLocation(thatCard())),
+          ),
           ...Object.entries(cells).flatMap(([code, at]) =>
             putLocationIntoPlay(cardCode(code), PNAKOTUS, { at }),
           ),
@@ -210,11 +229,12 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * the five set-aside locations into play, act 3 ending the game with Resolution 1, the hand size
  * changes of agendas 2 and 3 and the Yithian Orrery, Great Library refilling its clues to 4 at the
  * end of the round and the Ichor-Filled Chamber's willpower test after entering it. By hand, from
- * the cards' details: agenda 1's Item restriction, agenda 1b's search, The Custodian's moves and
- * placement, agenda 2b's pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 1b's
- * Custodian at a random new location, act 2's objective, act 3's draw action and objective, the Scholar's attack and Parley, and the treacheries but Cruel
+ * the cards' details: agenda 1's Item restriction, agenda 1b's search, The Custodian's move as agenda 1
+ * advances and its draw for the investigators with it, agenda 2b's pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 2's objective, act 3's draw action and objective, the Scholar's attack and Parley, and the treacheries but Cruel
  * Interrogations, which are marked `byHand`. The Keeper's and the Scientist's aloof and hunter and
- * Cruel Interrogations read the tasks the table remembers (`rememberedOf`).
+ * Cruel Interrogations read the tasks the table remembers (`rememberedOf`). Act 1b puts The
+ * Custodian at one of the new locations at random, and its Parley places clues on it and hands
+ * it over.
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -425,6 +445,27 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     traits: [trait('Ally'), trait('Yithian')],
     encounterCode: sets.theCityOfArchives,
     quantity: 1,
+    // "If The Custodian is not controlled by a player": the game offers a card's actions to the
+    // investigators at its location and none once it is in a play area.
+    actions: [
+      {
+        designator: 'parley',
+        effects: [
+          skillTest('intellect', 3, {
+            onPass: [
+              placeYourClues(1, you(), self()),
+              forEachCard(
+                eachInPlay({
+                  code: codes.theCustodian,
+                  holding: { token: 'clue', min: perInvestigator(1) },
+                }),
+                move(thatCard(), playAreaOf(you())),
+              ),
+            ],
+          }),
+        ],
+      },
+    ],
     ...picturesOf(codes.theCustodian, 'front'),
   },
   {
