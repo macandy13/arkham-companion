@@ -341,7 +341,12 @@ export type PhaseStep =
     }
   | { id: 'resetActions' }
   | { id: 'readyExhausted' }
-  | { id: 'drawAndGain' }
+  /**
+   * Where the players confirm upkeep draws (`GameMeta.confirmsUpkeepDraws`), `drawn` once the
+   * investigators drew and `asked` once the step asked them so (`upkeepDrawDecision`); the
+   * players give the resources by hand while it asks.
+   */
+  | { id: 'drawAndGain'; drawn?: true; asked?: true }
   | { id: 'endRound' };
 
 /**
@@ -640,6 +645,13 @@ export interface Decision {
    */
   moment?: ReminderTrigger;
   /**
+   * Whether the players may make their by-hand changes (`CommandSpec.byHand`) while it waits, as
+   * they may on a `byHand` or `reverseSide` page: the upkeep draw's question
+   * (`upkeepDrawDecision`), whose page gives each investigator the resource the players ticked,
+   * since a card can skip one.
+   */
+  byHandWhileOpen?: true;
+  /**
    * The answers. Each carries the commands it triggers, so the mapping from
    * answer to consequence is data and any module (or scenario) can raise a
    * decision.
@@ -805,6 +817,12 @@ export interface GameMeta {
    * `SetupOptions.readsReverseSides`.
    */
   readsReverseSides?: true;
+  /**
+   * The players say they have drawn in the upkeep and give the resources they ticked
+   * (`upkeepDrawDecision`), as each investigator draws, then gains (Rules Reference 4.4); set by
+   * `ScenarioStarted` from `SetupOptions.confirmsUpkeepDraws`.
+   */
+  confirmsUpkeepDraws?: true;
   /**
    * A drawn enemy waits on its page in `resolving` before it spawns (`drawnEnemyDecision`), as a
    * drawn treachery waits on its question, so its drawer sees it first and may hand it over; set by

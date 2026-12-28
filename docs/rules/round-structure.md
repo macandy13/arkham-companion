@@ -25,7 +25,7 @@ In a window the players use free abilities and play fast cards, and a reaction i
 - A step taken in a window may not defeat an investigator while a question is open; the players answer first (an app limitation: the rules defeat at once).
   Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › refuses damage from a card that would defeat bob while the attacks are asked`](../../packages/engine/src/phases.test.ts#L1084)
 - Upkeep runs from 4.1 to 4.6 on one tap, so its window (4.1) is the pause after the last enemy attack: only the end of the enemy phase and the beginning of upkeep lie between (our simplification).
-  Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1205)
+  Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1254)
 
 ## Mythos
 
@@ -56,7 +56,7 @@ In a window the players use free abilities and play fast cards, and a reaction i
   - [Basic actions](https://arkhamdb.com/rules#Basic_Action_Types) are draw, resource, move, investigate, fight, engage and evade.
   - Move: a move action costs the investigator whose turn it is one action ([Move Action](https://arkhamdb.com/rules#Move_Action)), the map's pawn drag included; a move a card effect makes costs none ([Activate Action](https://arkhamdb.com/rules#Activate_Action): only the [action] icons of a cost use actions).
     Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › counts the move off as one of their three actions`](../../apps/web/src/map/MapBoard.test.tsx#L915)
-    Test: [`apps/web/src/state/gameActions.test.ts › gameActions › a move by card › moves brook to the unconnected attic on alder's turn, with no action and no attack, her lurker along`](../../apps/web/src/state/gameActions.test.ts#L121)
+    Test: [`apps/web/src/state/gameActions.test.ts › gameActions › a move by card › moves brook to the unconnected attic on alder's turn, with no action and no attack, her lurker along`](../../apps/web/src/state/gameActions.test.ts#L122)
     Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › onto a cellar that is not connected to the study › moves alder as a card does once the players confirm, leaving his three actions`](../../apps/web/src/map/MapBoard.test.tsx#L1100)
     - A move the move action can't make (no connection, or too few actions left) needs a card effect: one that moves to any revealed location (Astral Travel), one that moves without an action (Shortcut), or one that moves the investigator as part of what it does (a successful Explore moves the explorer to the location it found, [Explore](https://arkhamdb.com/rules#Explore)); what the card asked for first (playing it, its test) is a step of its own.
       Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › says why the pawn stays when $reason, and which card moves alder anyway`](../../apps/web/src/map/MapBoard.test.tsx#L1038)
@@ -127,9 +127,14 @@ In a window the players use free abilities and play fast cards, and a reaction i
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L1116)
    The app tracks only the encounter side's cards, so it readies the enemies and assets in play it holds (a story asset an investigator controls, a player card attached to an enemy); the players ready the cards they keep at the table.
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies an exhausted story asset an investigator controls (4.3)`](../../packages/engine/src/phases.test.ts#L1135)
-3. In player order each investigator draws 1 card, then each gains 1 resource.
+3. In player order each investigator draws 1 card, then each gains 1 resource. In the app's games the players tick each investigator's resource on the upkeep page once they drew, and the app gives it with their Done, as a card can skip one ([Dark Horse](https://arkhamdb.com/card/02234)).
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › has each investigator draw 1 card at the table, then each gain 1 resource (4.4)`](../../packages/engine/src/phases.test.ts#L1161)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › at a table whose players confirm the upkeep draw › takes the resource the players give alice while it asks, before the answer (4.4)`](../../packages/engine/src/phases.test.ts#L1201)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › at a table whose players confirm the upkeep draw › asks once alice drew, and gives her no resource by itself (4.4)`](../../packages/engine/src/phases.test.ts#L1184)
+   Test: [`apps/web/src/state/gameActions.test.ts › gameActions › gives alder the upkeep resource the players ticked while the draw's question waits, then answers it`](../../apps/web/src/state/gameActions.test.ts#L188)
+   Test: [`apps/web/src/screens/StepPages.test.tsx › StepPages › at a table whose players say they drew in the upkeep › lists his readying, draw, resource and discard to hand size, and gives the resource he ticked with Done`](../../apps/web/src/screens/StepPages.test.tsx#L437)
+   Test: [`apps/web/src/screens/StepPages.test.tsx › StepPages › at a table whose players say they drew in the upkeep › warns once on Done with Roland's resource unticked, and goes on without it with the second`](../../apps/web/src/screens/StepPages.test.tsx#L478)
 4. In player order, anyone holding more than 8 cards discards down to 8. A card can change that hand size ([modified values](card-abilities-and-modifiers.md)); the players discard themselves, and an investigator's panel shows the changed size.
 5. The upkeep phase and the round end together (framework step 4.6): "until the end of the round" effects expire and "at the end of the round" forced abilities resolve (Dissonant Voices is discarded), then a round-end objective that is not forced, such as The Barrier's clue spend ([objectives](cards/objectives.md)).
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1205)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1254)
    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L1311)

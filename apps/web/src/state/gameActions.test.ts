@@ -8,6 +8,7 @@ import {
   direct,
   engagedWith,
   fixed,
+  gainResources,
   instanceId,
   investigatorId,
   newGame,
@@ -182,6 +183,27 @@ describe('gameActions', () => {
     expect(attacks).toEqual(['ghoul']);
     expect(resourcesDuringAttack).toBe(2);
     expect(table.board.investigator(alder)).toMatchObject({ resources: 3, actions: 2 });
+  });
+
+  it("gives alder the upkeep resource the players ticked while the draw's question waits, then answers it", async () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withInvestigator(alder, { locationId: study, tokens: { resource: 0 } })
+        .withUpkeepDrawsConfirmed()
+        .withTurnOf(alder),
+    );
+    const actions = actionsOn(table);
+    await actions.endTurn();
+    await actions.nextPhase();
+    await actions.nextPhase();
+    const asked = table.board.decisions.map(({ prompt }) => prompt);
+
+    await actions.answerAfter([gainResources(1, alder)], 'drawn');
+
+    expect(asked).toEqual(['decision.upkeepDraw']);
+    expect(table.board.investigator(alder).resources).toBe(1);
+    expect(table.board.decisions).toEqual([]);
   });
 
   it("gives brook a clue from the study on alder's turn, as a clue dragged onto their pawn", async () => {

@@ -594,28 +594,54 @@ test('the game log after two rounds, scrolled to the newest step under its round
   ).toBeVisible();
 });
 
-test("the upkeep on one page: Roland Banks' resource ticked as done by the app, then his jobs at the table", async ({
+test("the upkeep on one page: Roland Banks' readying, draw, resource and hand size to tick", async ({
   page,
   pictureOf,
   isMobile,
 }) => {
   test.skip(isMobile, SAME_ON_A_PHONE);
   pictureOf(page.getByRole('dialog', { name: 'Upkeep phase' }));
-  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  await resumeImportedGame(
+    page,
+    'The house is open',
+    houseOpenedExport('The house is open', { confirmsUpkeepDraws: true }),
+  );
 
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
   const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
-  await expect(
-    upkeep.getByRole('checkbox', { name: /Roland Banks gains 1 resource \(upkeep phase\)/ }),
-  ).toBeChecked();
   await expect(upkeep.getByRole('group', { name: 'Roland Banks' }).locator('label')).toHaveText([
     'Ready your exhausted cards',
     'Draw 1 card',
+    'Gain 1 resource',
     'Discard down to your hand size of 8 cards',
   ]);
+});
+
+test("the upkeep's warning on Done with Roland Banks' resource unticked", async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('dialog', { name: 'Upkeep phase' }));
+  await resumeImportedGame(
+    page,
+    'The house is open',
+    houseOpenedExport('The house is open', { confirmsUpkeepDraws: true }),
+  );
+  await page.getByRole('button', { name: 'End turn' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  const upkeep = page.getByRole('dialog', { name: 'Upkeep phase' });
+  await upkeep.getByRole('checkbox', { name: 'Ready your exhausted cards' }).check();
+  await upkeep.getByRole('checkbox', { name: 'Draw 1 card' }).check();
+  await upkeep.getByRole('button', { name: 'Done' }).click();
+
+  await expect(upkeep.getByRole('alert')).toHaveText(
+    'Roland Banks gains no resource this round. Tick it, or press Done again to go on without it.',
+  );
 });
 
 test('the opening hands at the table as The Gathering starts, asked once for each investigator', async ({
@@ -1087,6 +1113,11 @@ test(
     );
 
     await page.getByRole('button', { name: 'Next' }).click();
+    // The mythos phase's doom comes first, on a page of its own.
+    await page
+      .getByRole('dialog', { name: 'What the game did' })
+      .getByRole('button', { name: 'Done' })
+      .click();
 
     const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
     await expect(minion.getByRole('button', { name: 'Hand over to Daisy Walker' })).toBeVisible();
