@@ -10,6 +10,8 @@ import {
   instanceId,
   investigatorId,
   scenario,
+  PlayTable,
+  PRINTED_HAND_SIZE,
   type CampaignLog,
   type Command,
   type GameState,
@@ -80,6 +82,19 @@ function started(captivity: 'cooperate' | 'resist'): GameState {
     execute(ctx, emptyState(), setup).state,
     ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
   );
+}
+
+/** `started(captivity)` as a table to play on, its setup's steps by hand done. */
+function startedTable(captivity: 'cooperate' | 'resist'): PlayTable {
+  const setup = scenario.compileSetup(ctx, {
+    seed: 1,
+    investigators,
+    campaign: logBefore,
+    choices: { [`${setupKey}.captivity`]: `${setupKey}.${captivity}` },
+  });
+  const table = PlayTable.from(ctx, setup);
+  for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+  return table;
 }
 
 /** Card names in `zone`, sorted. */
@@ -300,6 +315,116 @@ describe('The City of Archives act 3 and agenda 3', () => {
     expect(state.meta.ended).toBe(true);
     expect(state.meta.resolution).toBeUndefined();
   });
+});
+
+describe('The City of Archives hand size, Roland and Daisy in the Restraining Chamber', () => {
+  const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
+  const yithianOrrery = instanceId(`${codes.yithianOrrery}#1`);
+  /** Roland steps into the Yithian Orrery, which act 1 put into play. */
+  const rolandIntoTheOrrery: Command = {
+    type: 'MoveInvestigator',
+    investigatorId: roland,
+    to: yithianOrrery,
+    ignoreConnections: true,
+  };
+
+  it.each<{ agenda: string; reachIt: Command[]; handSizes: Record<string, number> }>([
+    { agenda: 'agenda 1', reachIt: [], handSizes: { roland: 8, daisy: 8 } },
+    { agenda: 'agenda 2', reachIt: [advanceAgenda], handSizes: { roland: 6, daisy: 6 } },
+    {
+      agenda: 'agenda 3',
+      reachIt: [advanceAgenda, advanceAgenda],
+      handSizes: { roland: 4, daisy: 4 },
+    },
+  ])('is $handSizes under $agenda', ({ reachIt, handSizes }) => {
+    const table = startedTable('resist');
+    reachIt.forEach((command) => table.play(command));
+
+    expect({
+      roland: table.board.investigator(roland).handSize ?? PRINTED_HAND_SIZE,
+      daisy: table.board.investigator(daisy).handSize ?? PRINTED_HAND_SIZE,
+    }).toEqual(handSizes);
+  });
+
+  it('is 2 more for Roland in the Yithian Orrery under agenda 2, 8, while Daisy outside has 6', () => {
+    const table = startedTable('resist');
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play(advanceAgenda);
+    table.play(rolandIntoTheOrrery);
+
+    expect({
+      roland: table.board.investigator(roland).handSize ?? PRINTED_HAND_SIZE,
+      daisy: table.board.investigator(daisy).handSize ?? PRINTED_HAND_SIZE,
+    }).toEqual({ roland: 8, daisy: 6 });
+  });
+});
+
+describe('The City of Archives Ichor-Filled Chamber, Roland entering it from the Eastern Corridors', () => {
+  const easternCorridors = instanceId(`${codes.easternCorridors}#1`);
+  const ichorFilledChamber = instanceId(`${codes.ichorFilledChamber}#1`);
+
+  /** Roland's turn in which he walks from the Arrival Chamber into the Ichor-Filled Chamber. */
+  function rolandEnters(): PlayTable {
+    const table = startedTable('cooperate');
+    table.nextPhase();
+    table.startTurn(roland);
+    table.moveTo(roland, easternCorridors);
+    table.moveTo(roland, ichorFilledChamber);
+    return table;
+  }
+
+  it('tests his willpower against 3 as he enters', () => {
+    const table = rolandEnters();
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty: 3 });
+  });
+
+  it.each<{ failedBy: number }>([{ failedBy: 1 }, { failedBy: 3 }])(
+    'gives him 1 horror for each of the $failedBy points he fails his willpower test by',
+    ({ failedBy }) => {
+      const table = rolandEnters();
+      table.resolveTest({ failedBy });
+      table.takeWounds(roland);
+
+      expect(table.board.perInvestigator('horror')).toEqual({ roland: failedBy, daisy: 0 });
+    },
+  );
+
+  it('gives him no horror when he passes his willpower test', () => {
+    const table = rolandEnters();
+    table.resolveTest('pass');
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.perInvestigator('horror')).toEqual({ roland: 0, daisy: 0 });
+  });
+});
+
+describe('The City of Archives Great Library, put into play by act 1 and revealed with its 4 clues', () => {
+  const greatLibrary = instanceId(`${codes.greatLibrary}#1`);
+
+  it.each<{ taken: number }>([{ taken: 1 }, { taken: 4 }])(
+    'has 4 clues again at the end of the round after $taken of them were taken',
+    ({ taken }) => {
+      const table = startedTable('resist');
+      table.play({ type: 'Advance', deck: 'act' });
+      table.play({ type: 'RevealLocation', locationId: greatLibrary });
+      table.play({
+        type: 'MoveTokens',
+        token: 'clue',
+        amount: taken,
+        from: { card: greatLibrary },
+        to: 'pool',
+      });
+      table.nextPhase();
+      for (const investigator of [roland, daisy]) {
+        table.startTurn(investigator);
+        table.endTurn(investigator);
+      }
+      while (table.state.meta.round === 1 && table.state.pending.length === 0) table.nextPhase();
+
+      expect(table.state.cards[greatLibrary]?.tokens.clue).toBe(4);
+    },
+  );
 });
 
 describe('The City of Archives resolutions', () => {

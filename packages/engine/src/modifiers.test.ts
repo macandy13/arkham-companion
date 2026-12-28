@@ -837,6 +837,26 @@ describe('a hand size modifier', () => {
     expect(board.investigator(bob).handSize).toBeUndefined();
   });
 
+  it('lowers alice’s hand size in the study and bob’s in the hall to 6 under an agenda of each investigator -2', () => {
+    const bob = investigatorId('bob');
+    const { context, state } = newGame()
+      .withLocation(study, blankLocation('study'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: study })
+      .withInvestigator(bob, { locationId: hall })
+      .withAgenda(
+        instanceId('lost_memories'),
+        blankAgenda('lost_memories', null, {
+          modifiers: [{ value: 'handSize', of: 'eachInvestigator', by: -2 }],
+        }),
+      )
+      .start();
+
+    const board = boardView(context, state);
+    expect(board.investigator(alice).handSize).toBe(6);
+    expect(board.investigator(bob).handSize).toBe(6);
+  });
+
   it.each([
     {
       corrections: [2],
