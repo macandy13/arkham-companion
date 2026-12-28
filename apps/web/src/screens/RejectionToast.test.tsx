@@ -62,6 +62,28 @@ describe('RejectionToast', () => {
       says: 'leo cannot take draw actions.',
     },
     {
+      refused: 'an investigation Entombed forbids him where he stands',
+      rejection: {
+        code: 'restrictedFor',
+        cannot: 'investigate',
+        what: 'self',
+        investigatorId: leo,
+        cardId: entombed,
+      },
+      says: 'Entombed: leo cannot investigate this location.',
+    },
+    {
+      refused: 'a card action Entombed forbids him',
+      rejection: {
+        code: 'restrictedFor',
+        cannot: 'trigger',
+        what: 'actions',
+        investigatorId: leo,
+        cardId: entombed,
+      },
+      says: 'Entombed: leo cannot take the actions on scenario cards.',
+    },
+    {
       refused: 'a move into the Hall, which forbids it itself',
       rejection: { code: 'restricted', cannot: 'moveInto', locationId: hall, cardId: hall },
       says: 'Nobody can move into Hall.',

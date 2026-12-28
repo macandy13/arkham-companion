@@ -59,6 +59,7 @@ import {
   removeTopOfDeckFromGame,
   youMustEither,
   discardHandDownTo,
+  discardFromHand,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -103,6 +104,7 @@ export const CITY_OF_ARCHIVES_CODES = {
   scientistOfYith: cardCode('04258'),
   cruelInterrogations: cardCode('04261'),
   lostHumanity: cardCode('04262'),
+  yithianPresence: cardCode('04260'),
   captiveMind: cardCode('04263'),
   scholarFromYith: cardCode('04259'),
   yithianObserver: cardCode('01177'),
@@ -171,6 +173,9 @@ const threeTasksDone: AbilityCondition = {
     },
   ],
 };
+
+/** "A [[Yithian]] enemy", which The Custodian, a Yithian asset, is not: only enemies are asked. */
+const yithianEnemy = { trait: trait('Yithian') };
 
 const lostHumanityKey = 'scenario.theCityOfArchives.lostHumanity';
 
@@ -287,7 +292,8 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 3's
  * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards
  * left, which its drawer answers, Captive Mind's discard, which its drawer gets as a task and
- * counts by their own skill value, and Yithian Presence and Out of Body Experience, which are
+ * counts by their own skill value, the two cards Yithian Presence's action discards from
+ * the hand, which is its cost and handed over as a task, and Out of Body Experience, which is
  * marked `byHand`.
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
@@ -582,15 +588,18 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     keywords: [{ name: 'prey', detail: 'Most cards in hand' }],
   }),
   build.treachery({
-    code: '04260',
+    code: codes.yithianPresence,
     name: 'Yithian Presence',
     traits: ['Power', 'Terror'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea())],
+    restrictions: [
+      { cannot: ['investigate'], what: 'self', of: 'threatArea', whileEnemyHere: yithianEnemy },
+      { cannot: ['trigger'], what: 'actions', of: 'threatArea', whileEnemyHere: yithianEnemy },
+    ],
+    // "Choose and discard 2 cards from your hand" is the cost: the game holds no hand, so the
+    // players see to it that they can pay before they take the action.
+    actions: [{ effects: [discardFromHand(2), discardSelf()] }],
   }),
   build.treachery({
     code: codes.cruelInterrogations,

@@ -22,6 +22,8 @@ A "cannot" is a `CardStats.restrictions` entry, never an ability.
   `restrictions: [{ cannot: ['play'], what: 'cards', of: 'threatArea', cards: { types: ['asset', 'event'] } }]`.
 - Words of Power, "If there are 1 or more enemies at your location with doom on them, you cannot damage those enemies or discover clues at your location": one restriction per noun, each held only while such an enemy is there (`whileEnemyHereWith`), which also narrows "those enemies" and "your location":
   `restrictions: [{ cannot: ['damage'], what: 'enemies', of: 'threatArea', whileEnemyHereWith: 'doom' }, { cannot: ['discover'], what: 'clues', of: 'threatArea', whileEnemyHereWith: 'doom' }]`.
+- Yithian Presence, "If there is a [[Yithian]] enemy at your location, you cannot investigate that location or trigger [action] abilities on encounter cards": one restriction per noun, each held only while such an enemy is there (`whileEnemyHere`).
+  `restrictions: [{ cannot: ['investigate'], what: 'self', of: 'threatArea', whileEnemyHere: { trait: yithian } }, { cannot: ['trigger'], what: 'actions', of: 'threatArea', whileEnemyHere: { trait: yithian } }]`.
 
 ## Modifiers
 

@@ -48,14 +48,18 @@ export const LOCATION_RESTRICTIONS = [
  * restriction's `with` matches), Lost in the Wilds' "You cannot move or explore" `self: move,
  * explore`, Entombed's "You cannot disengage from enemies or move" `self: disengage, move` (an
  * evaded enemy still exhausts but stays engaged) and Words of Power's "you cannot damage those
- * enemies" `enemies: damage` (the attack of a passed fight deals none). A new "cannot" (healing horror, gaining resources)
+ * enemies" `enemies: damage` (the attack of a passed fight deals none). Yithian Presence's "you
+ * cannot investigate that location or trigger [action] abilities on encounter cards" is `self:
+ * investigate` (their own location only; a card effect that investigates another one still does)
+ * and `actions: trigger` (every card action that costs an action, `UseCardAction`; [free] ones
+ * and the basic actions stay). A new "cannot" (healing horror, gaining resources)
  * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
-  actions: ['draw', 'parley'],
-  self: ['move', 'explore', 'disengage'],
+  actions: ['draw', 'parley', 'trigger'],
+  self: ['move', 'explore', 'disengage', 'investigate'],
   enemies: ['damage'],
 } as const;
 
@@ -219,12 +223,16 @@ export type InvestigatorRestriction =
  * `whileEnemyHereWith` it holds only while an enemy with that token on it is at the investigator's
  * location, and only there: Words of Power's "If there are 1 or more enemies at your location with
  * doom on them, you cannot damage those enemies or discover clues at your location" forbids
- * damaging just those enemies and discovering clues at that location, not elsewhere.
+ * damaging just those enemies and discovering clues at that location, not elsewhere. With
+ * `whileEnemyHere` it holds only while an enemy the filter matches is at the investigator's
+ * location, for everything it forbids: Yithian Presence's "If there is a [[Yithian]] enemy at your
+ * location, you cannot …".
  */
 export type InvestigatorCardRestriction = InvestigatorRestriction & {
   of: InvestigatorScope;
   whileReady?: true;
   whileEnemyHereWith?: TokenKind;
+  whileEnemyHere?: CardFilter;
 };
 
 /**
@@ -604,7 +612,9 @@ export function restrictingCardFor<N extends RestrictedNoun>(
         forbidsStep(ctx, state, restriction, cannot, what, on) &&
         binds(ctx, state, source, restriction.of, investigator) &&
         (restriction.whileEnemyHereWith === undefined ||
-          holdsHere(ctx, state, investigator, restriction.whileEnemyHereWith, on)),
+          holdsHere(ctx, state, investigator, restriction.whileEnemyHereWith, on)) &&
+        (restriction.whileEnemyHere === undefined ||
+          isEnemyHere(ctx, state, investigator, restriction.whileEnemyHere)),
     ),
   );
 }
@@ -681,6 +691,20 @@ function holdsHere(
   const enemies = enemiesAt(ctx, state, here).filter((enemy) => (enemy.tokens[token] ?? 0) > 0);
   if (on === undefined || on.id === here) return enemies.length > 0;
   return enemies.some((enemy) => enemy.id === on.id);
+}
+
+/** Whether an enemy `filter` matches is at `investigator`'s location (`whileEnemyHere`). */
+function isEnemyHere(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  filter: CardFilter,
+): boolean {
+  const here = findInvestigator(state, investigator)?.locationId;
+  return (
+    here !== undefined &&
+    enemiesAt(ctx, state, here).some((enemy) => matchesCard(ctx, state, enemy, filter))
+  );
 }
 
 /** What effects forbid `investigator` until the round ends (`LastingRestriction`), oldest first. */

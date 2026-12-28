@@ -6,6 +6,7 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  discardSelf,
   engagedWith,
   perInvestigator,
   takeHorror,
@@ -852,5 +853,136 @@ describe('a treachery that keeps its investigator from damaging enemies with doo
     });
 
     expect(tokensOf(discovered, investigator).clue).toBe(1);
+  });
+});
+
+describe('a treachery that keeps its investigator from investigating their location and triggering action abilities while a watcher is there (Yithian Presence)', () => {
+  const bob = investigatorId('bob');
+  const watcher = instanceId('watcher');
+  /** "If there is a [[Watcher]] enemy at your location, you cannot investigate that location or trigger [action] abilities on encounter cards (including this card). [action]: Discard it." */
+  const gazeCard = blankTreachery('gaze', {
+    restrictions: [
+      {
+        cannot: ['investigate'],
+        what: 'self',
+        of: 'threatArea',
+        whileEnemyHere: { trait: trait('Watcher') },
+      },
+      {
+        cannot: ['trigger'],
+        what: 'actions',
+        of: 'threatArea',
+        whileEnemyHere: { trait: trait('Watcher') },
+      },
+    ],
+    actions: [{ effects: [discardSelf()] }],
+  });
+  /** A location with an [action] ability and a [free] one. */
+  const leverHall = blankLocation('lever_hall', {
+    actions: [{ effects: [takeHorror(1)] }, { free: true, effects: [takeHorror(1)] }],
+  });
+  /**
+   * Alice and bob in the lever hall (2 clues) next to the revealed parlor (2 clues), the gaze in
+   * alice's threat area, an enemy with `enemyTraits` engaged with her. Alice's turn.
+   */
+  const watchedAlice = (enemyTraits: readonly string[]) =>
+    newGame()
+      .withLocation(hall, leverHall, { revealed: true, clues: 2 })
+      .withLocation(parlor, blankLocation('parlor'), { revealed: true, clues: 2 })
+      .withConnection(hall, parlor)
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(instanceId('gaze'), gazeCard, threatAreaOf(alice))
+      .withCard(
+        watcher,
+        blankEnemy('watcher', { traits: enemyTraits.map(trait) }),
+        engagedWith(alice),
+      )
+      .withTurnOf(alice);
+  /** The cards of the card actions offered to alice, each as an action or a free one. */
+  const offered = (table: PlayTable) =>
+    table.board.cardActions(alice).map(({ card, free }) => `${card} ${free ? 'free' : 'action'}`);
+
+  it('refuses alice an investigation of the hall she stands in while the Watcher is there', () => {
+    const { context, state } = watchedAlice(['Watcher']).start();
+
+    expect(rejectionFrom(context, state, { type: 'Investigate', investigatorId: alice })).toEqual({
+      code: 'restrictedFor',
+      cannot: 'investigate',
+      what: 'self',
+      investigatorId: alice,
+      cardId: instanceId('gaze'),
+    });
+  });
+
+  it.each([
+    {
+      who: 'alice',
+      where: 'the hall with a Ghoul in place of the Watcher',
+      traits: ['Ghoul'],
+      at: hall,
+    },
+    {
+      who: 'bob',
+      where: 'the hall, the Watcher engaged with alice',
+      traits: ['Watcher'],
+      at: hall,
+    },
+    { who: 'alice', where: 'the parlor from the hall, by a card', traits: ['Watcher'], at: parlor },
+  ])('asks $who the test of an investigation of $where', ({ who, traits, at }) => {
+    const investigator = investigatorId(who);
+    const table = PlayTable.start(watchedAlice(traits).withTurnOf(investigator));
+
+    table.play({ type: 'Investigate', investigatorId: investigator, locationId: at });
+
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'intellect' });
+  });
+
+  it.each([
+    { enemy: 'Watcher', forbidden: { actions: ['trigger'], self: ['investigate'] } },
+    { enemy: 'Ghoul', forbidden: undefined },
+  ])('shows alice $forbidden forbidden with a $enemy at her location', ({ enemy, forbidden }) => {
+    const table = PlayTable.start(watchedAlice([enemy]));
+
+    expect(table.board.investigator(alice).forbidden).toEqual(forbidden);
+  });
+
+  it.each([
+    { enemy: 'Watcher', actions: ['lever_hall free'] },
+    { enemy: 'Ghoul', actions: ['gaze action', 'lever_hall action', 'lever_hall free'] },
+  ])('offers alice $actions with a $enemy at her location', ({ enemy, actions }) => {
+    const table = PlayTable.start(watchedAlice([enemy]));
+
+    expect([...offered(table)].sort()).toEqual(actions);
+  });
+
+  it.each([
+    { of: 'the hall', cardId: hall },
+    { of: 'the gaze itself', cardId: instanceId('gaze') },
+  ])('refuses alice the action of $of while the Watcher is there', ({ cardId }) => {
+    const { context, state } = watchedAlice(['Watcher']).start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'UseCardAction',
+        investigatorId: alice,
+        cardId,
+        action: 0,
+      }),
+    ).toEqual({
+      code: 'restrictedFor',
+      cannot: 'trigger',
+      what: 'actions',
+      investigatorId: alice,
+      cardId: instanceId('gaze'),
+    });
+  });
+
+  it('lets bob take the hall’s action while the Watcher is engaged with alice', () => {
+    const table = PlayTable.start(watchedAlice(['Watcher']).withTurnOf(bob));
+
+    table.play({ type: 'UseCardAction', investigatorId: bob, cardId: hall, action: 0 });
+
+    expect(table.state.pending).toMatchObject([{ decider: { investigatorId: bob } }]);
   });
 });

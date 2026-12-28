@@ -722,6 +722,8 @@ export const appTexts = {
       move: '{{investigator}} cannot move.',
       explore: '{{investigator}} cannot explore.',
       disengage: '{{investigator}} cannot disengage.',
+      investigate: '{{investigator}} cannot investigate this location.',
+      trigger: '{{investigator}} cannot take the actions on scenario cards.',
       damage: '{{investigator}} cannot damage enemies.',
     },
     decisionPending: 'Answer the open decision first.',

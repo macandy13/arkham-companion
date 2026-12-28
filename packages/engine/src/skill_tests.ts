@@ -13,7 +13,12 @@ import { cardHasKeyword } from './card_keywords';
 import { requireCard } from './lookup';
 import { requireLocationInPlay } from './board';
 import { CommandRejected, requirePositiveAmount } from './rejection';
-import { isEnemyRestricted, isRestricted, isRestrictedFor } from './restrictions';
+import {
+  isEnemyRestricted,
+  isRestricted,
+  isRestrictedFor,
+  requireNotRestrictedFor,
+} from './restrictions';
 import { withSuggestion } from './skill_modifiers';
 import type {
   AmountRange,
@@ -91,6 +96,8 @@ export function handleInvestigate(
       cannot: 'investigate',
       locationId: location.id,
     });
+  if (location.id === investigator.locationId)
+    requireNotRestrictedFor(ctx, state, investigator.id, 'investigate', 'self');
   const clues = location.tokens.clue ?? 0;
   const discovery: AnswerableCommand = {
     type: 'DiscoverClues',

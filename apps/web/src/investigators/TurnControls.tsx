@@ -31,7 +31,8 @@ const BASIC_ACTIONS = ['investigate', 'takeResource', 'drawCard', 'playCard'] as
  * investigate (its test goes to the decision dialog), take a resource, and draw and play, whose cards
  * the players handle at the table (`BASIC_ACTIONS`; play asks first which resources pay for the card,
  * `PlayCardDialog`), investigate off where a card forbids it
- * (`LocationView.forbidden`, Locked Door) and play while a card forbids them to
+ * (`LocationView.forbidden`, Locked Door) or forbids them to investigate where they stand
+ * (`InvestigatorView.forbidden`, Yithian Presence), and play while a card forbids them to
  * play or draw (`InvestigatorView.forbidden`, Dissonant Voices, the Guest Hall); then a button per card action the cards offer them (`BoardView.cardActions`, named by its
  * designator and card: "Resign · Parlor"; one with a group clue cost asks who pays, `useCluePayment`) and End, as in the prototype's turn row.
  * End on the round's last turn first asks whether to advance the act when the group holds its
@@ -72,7 +73,8 @@ export function TurnControls({
   const slots = range(Math.max(BASE_ACTIONS_PER_TURN, left));
   const at = board.locationOf(investigator.id);
   const cannotInvestigate =
-    at !== undefined && board.location(at).forbidden?.includes('investigate') === true;
+    (at !== undefined && board.location(at).forbidden?.includes('investigate') === true) ||
+    investigator.forbidden?.self?.includes('investigate') === true;
   const isOff = (action: (typeof BASIC_ACTIONS)[number]) =>
     (action === 'investigate' && cannotInvestigate) ||
     (action === 'playCard' && investigator.forbidden?.cards?.includes('play') === true) ||

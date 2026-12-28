@@ -36,7 +36,7 @@ import {
   objectiveLocations,
 } from './abilities/objectives';
 import { CommandRejected } from './rejection';
-import { isRestricted, isRestrictedFor } from './restrictions';
+import { isRestricted, isRestrictedFor, requireNotRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { withinLimit, type UsageLimit } from './usage_limits';
 import { requireTurnOf } from './turns';
@@ -158,6 +158,21 @@ function isDesignatorRestricted(
   return (
     designator === 'parley' && isRestrictedFor(ctx, state, investigator, 'parley', 'actions', card)
   );
+}
+
+/**
+ * Whether a card forbids `investigator` to trigger [action] abilities on encounter cards
+ * (`isRestrictedFor` `trigger`, Yithian Presence) and this is one: every card action is printed
+ * on a scenario card, and only a [free] one costs no action.
+ */
+function isTriggerRestricted(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  free: CardAction['free'],
+  card: CardInstance,
+): boolean {
+  return free !== true && isRestrictedFor(ctx, state, investigator, 'trigger', 'actions', card);
 }
 
 /**
@@ -589,6 +604,7 @@ export function cardActionsOfferedTo(
       ({ designator, free, actions: actionCost, limit, cost, condition, effects }, action) => {
         const explores = exploredDeckOf(effects);
         return !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
+          !isTriggerRestricted(ctx, state, investigator.id, free, card) &&
           !(explores !== undefined && cannotExploreHere(ctx, state, investigator)) &&
           actionWithinLimit(state, card, action, limit, investigator.id) &&
           canPay(ctx, state, investigator, cost) &&
@@ -726,6 +742,8 @@ export function handleUseCardAction(
       what: 'actions',
       investigatorId: investigator.id,
     });
+  if (free !== true)
+    requireNotRestrictedFor(ctx, state, investigator.id, 'trigger', 'actions', card);
   if (!actionWithinLimit(state, card, cmd.action, limit, investigator.id))
     throw new CommandRejected({
       code: 'cardActionLimitReached',
