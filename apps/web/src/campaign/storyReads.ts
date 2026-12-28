@@ -112,7 +112,10 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
     case 'placeTokens':
       return [
         t(`nextScenario.steps.tokens.${step.token}`, {
-          count: resolveAmount(step.amount, log.investigators.length),
+          count: resolveAmount(
+            scenario.tokensPlaced(step.amount, log.story),
+            log.investigators.length,
+          ),
           card: scenarioCardName(step.target),
         }),
       ];

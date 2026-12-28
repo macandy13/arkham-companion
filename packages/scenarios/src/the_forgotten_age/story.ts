@@ -21,6 +21,17 @@ export const FORGOTTEN_AGE_STORY = {
   alejandroFollowedIntoTheRuins: 'alejandroFollowedIntoTheRuins',
   /** "The investigators cleared a path to the Eztli ruins." (The Untamed Wilds, R1 and R2). */
   clearedAPathToTheRuins: 'clearedAPathToTheRuins',
+  /**
+   * "The Harbinger is still alive." (`true`, The Doom of Eztli while it is in play or set aside),
+   * crossed out (`false`) once a later scenario ends with it in the victory display
+   * (`harbingersFate`).
+   */
+  harbingerIsStillAlive: 'harbingerIsStillAlive',
+  /**
+   * The damage in parentheses beside "The Harbinger is still alive": a count each scenario it
+   * survives replaces with the damage on it now (`harbingersFate`).
+   */
+  harbingerDamage: 'harbingerDamage',
   /** "The investigators recovered the Relic of Ages." (The Doom of Eztli, R1 and R5). */
   investigatorsRecoveredTheRelic: 'investigatorsRecoveredTheRelic',
   /** "Alejandro recovered the Relic of Ages." (The Doom of Eztli, R2). */

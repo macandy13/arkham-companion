@@ -384,7 +384,6 @@ describe('Heart of the Elders, Part 2 resolutions', () => {
           campaign.proposeResolution(ctx, state, heartOfTheEldersPartTwoResolutions, ending),
         ),
       ).toEqual([
-        'scenario.heartOfTheEldersPartTwo.resolution.harbinger',
         `${story.yigsFury}: 6`,
         'AwardXp 2',
         'AwardXp 2',

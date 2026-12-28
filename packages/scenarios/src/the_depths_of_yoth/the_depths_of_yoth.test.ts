@@ -788,7 +788,6 @@ describe('The Depths of Yoth resolutions', () => {
       `${story.ichtacaIsSetAgainstYou}: true`,
       `${story.fellIntoTheDepths}: true`,
       ...steps,
-      `${resolutionKey}.harbinger`,
       `${resolutionKey}.poisoned`,
     ]);
   });
@@ -813,7 +812,6 @@ describe('The Depths of Yoth resolutions', () => {
       `${story.ichtacaIsSetAgainstYou}: true`,
       `${story.theNexusIsNear}: true`,
       ...xp,
-      `${resolutionKey}.harbinger`,
       `${resolutionKey}.poisoned`,
     ]);
   });

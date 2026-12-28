@@ -89,8 +89,6 @@ export const theForgottenAgeTexts = {
           "Read the first introduction if you had to wait for more supplies, otherwise the second. An investigator Low on Rations begins with 3 fewer resources. A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones. After a replay (Resolution 4), place 1 doom on the Entryway for each time it was reached.",
       },
       resolution: {
-        harbinger:
-          'If the Harbinger of Valusia is still in play or set aside, write in the log that the Harbinger is still alive, with the damage on it in parentheses.',
         poisoned:
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
         goBackOrDestroy:
@@ -391,6 +389,11 @@ export const theForgottenAgeTexts = {
       expeditionLeader:
         'If Ursula Downs, Leo Anderson or Monterey Jack plays in this campaign, choose one of them as the expedition leader: they begin the first two scenarios as the lead investigator.',
       pathsKnown: 'Paths known to you',
+      harbingerDamage: 'Damage on the Harbinger of Valusia',
+      harbingerIsStillAlive: {
+        yes: 'The Harbinger is still alive.',
+        no: 'The Harbinger of Valusia was defeated.',
+      },
       theJungleWatches: 'The jungle watches',
       outOfGas: { yes: 'You ran out of gas on the drive south.' },
       ichtacaHasConfidence: { yes: 'Ichtaca has confidence in you.' },

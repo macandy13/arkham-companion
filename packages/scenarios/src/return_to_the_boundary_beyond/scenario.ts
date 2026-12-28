@@ -1,3 +1,4 @@
+import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
@@ -52,9 +53,7 @@ function returnToStep(step: SetupStep): SetupStep[] {
       // Flux, which the Temporal Hunters replace.
       return [{ ...step, codes: step.codes.filter((code) => !explorationTreacheries.has(code)) }];
     case 'setAside':
-      return [
-        { ...step, codes: [...step.codes, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia] },
-      ];
+      return [step, ...setAsideHarbinger(RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia)];
     case 'buildEncounterDeck':
       return [{ ...step, sets: returnToSets(step.sets) }];
     default:

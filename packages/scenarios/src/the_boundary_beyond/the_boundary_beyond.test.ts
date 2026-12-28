@@ -589,7 +589,6 @@ describe('The Boundary Beyond resolutions', () => {
       'AwardXp 3',
       'AwardXp 3',
       `${story.ichtacaHasConfidence}: true`,
-      'scenario.theBoundaryBeyond.resolution.harbinger',
       'scenario.theBoundaryBeyond.resolution.poisoned',
     ]);
   });
@@ -644,9 +643,30 @@ describe('The Boundary Beyond resolutions', () => {
       'AwardXp 1',
       'AwardXp 1',
       'AwardXp 1',
-      'scenario.theBoundaryBeyond.resolution.harbinger',
       'scenario.theBoundaryBeyond.resolution.poisoned',
     ]);
+  });
+
+  it('leaves the Harbinger’s fate to the players when the log says it is still alive: they brought it from the collection', () => {
+    const ended = endedWith([], 'act 2');
+    const alive: GameState = {
+      ...ended,
+      campaign: makeCampaignLog({
+        investigators: [rolandMember, daisyMember],
+        story: {
+          [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
+          [story.harbingerDamage]: { kind: 'count', value: 2 },
+        },
+      }),
+    };
+
+    expect(
+      resolutionSummary(
+        campaign.proposeResolution(ctx, alive, boundaryBeyondResolutions, {
+          kind: 'noResolution',
+        }),
+      ),
+    ).toEqual(expect.arrayContaining(['scenario.theBoundaryBeyond.resolution.harbinger']));
   });
 });
 

@@ -1,3 +1,4 @@
+import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { HEART_OF_THE_ELDERS_PART_TWO_CODES } from '../heart_of_the_elders/part_two_cards';
@@ -37,9 +38,7 @@ function returnToStep(step: SetupStep): SetupStep[] {
         })),
       ];
     case 'setAside':
-      return [
-        { ...step, codes: [...step.codes, RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia] },
-      ];
+      return [step, ...setAsideHarbinger(RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia)];
     case 'buildEncounterDeck':
       return [{ ...step, sets: returnToSets(step.sets) }];
     default:

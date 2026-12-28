@@ -7,6 +7,7 @@ import {
   execute,
   explorationDeck,
   instanceId,
+  victoryDisplay,
   investigatorCode,
   investigatorId,
   placeLocation,
@@ -389,7 +390,9 @@ describe('The end of The Doom of Eztli', () => {
         'MarkKilled',
         'MarkKilled',
         `${story.alejandroRecoveredTheRelic}: true`,
-        'scenario.theDoomOfEztli.resolution.harbinger',
+        // The Harbinger of Valusia waited set aside, unhurt.
+        `${story.harbingerIsStillAlive}: true`,
+        `${story.harbingerDamage}: 0`,
         'scenario.theDoomOfEztli.resolution.poisoned',
       ],
     },
@@ -406,6 +409,36 @@ describe('The end of The Doom of Eztli', () => {
         { skip: ['AddTrauma'] },
       ),
     ).toEqual(changes);
+  });
+
+  describe('the Harbinger of Valusia, everyone defeated with 4 marks of Yig’s Fury', () => {
+    const harbinger = instanceId(`${codes.harbingerOfValusia}#1`);
+    /** The changes the Harbinger's fate proposes for `game`. */
+    const harbingerLines = (game: GameState) =>
+      resolutionSummary(
+        campaign.proposeResolution(ctx, game, doomOfEztliResolutions, { kind: 'noResolution' }),
+      ).filter((line) => line.startsWith('harbinger'));
+
+    it('records that it is still alive with its 3 damage while it waits set aside', () => {
+      const game = stateAfter(ctx, endedWith({ status: 'defeated', fury: 4 }), {
+        type: 'ManualAdjust',
+        adjustment: { kind: 'tokens', cardId: harbinger, token: 'damage', delta: 3 },
+      });
+
+      expect(harbingerLines(game)).toEqual([
+        `${story.harbingerIsStillAlive}: true`,
+        `${story.harbingerDamage}: 3`,
+      ]);
+    });
+
+    it('records nothing once it is defeated into the victory display', () => {
+      const game = stateAfter(ctx, endedWith({ status: 'defeated', fury: 4 }), {
+        type: 'ManualAdjust',
+        adjustment: { kind: 'moveCard', cardId: harbinger, to: victoryDisplay },
+      });
+
+      expect(harbingerLines(game)).toEqual([]);
+    });
   });
 
   it.each<{ ending: string; game: () => GameState; resolution: ResolutionId }>([

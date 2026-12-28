@@ -51,4 +51,4 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 **Part 2 end**
 
-- [ ] The Harbinger and Poisoned weaknesses are by hand; vengeance in the victory display (the jungle watches' cards too) adds marks under Yig's Fury; the victory points are experience.
+- [ ] The Harbinger (taken from the collection) and Poisoned weaknesses are by hand; vengeance in the victory display (the jungle watches' cards too) adds marks under Yig's Fury; the victory points are experience.

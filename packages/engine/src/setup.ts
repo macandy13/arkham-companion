@@ -1,6 +1,7 @@
 import type { Key } from './keys';
 import { assertNever, drawWithoutReplacement, duplicates, unique } from '@arkham/util';
 import {
+  countRecord,
   findCurrentScenarioId,
   findInvestigator,
   listRecord,
@@ -281,9 +282,21 @@ export interface PlaceTokensStep {
   kind: 'placeTokens';
   target: CardCode;
   token: TokenKind;
-  amount: TokenAmount;
+  amount: TokenAmount | LoggedCount;
   onlyOnTheMap?: true;
 }
+
+/**
+ * "It enters play with damage on it equal to the amount of damage recorded in parentheses in your
+ * Campaign Log" (the Harbinger of Valusia): the number the count record `loggedCount` holds, none
+ * before it is written or in a standalone game. Setup reads it off the log (`placingSteps`).
+ */
+export interface LoggedCount {
+  readonly loggedCount: string;
+}
+
+/** A `PlaceTokensStep` with its amount read off the log already (`placingSteps`). */
+type PlacedTokensStep = PlaceTokensStep & { amount: TokenAmount };
 
 /**
  * Spawns an enemy at the location with code `at` (see `spawnZone`), with `tokens` on it: a
@@ -522,7 +535,13 @@ export interface SpawnAtRandomStep {
  * (`placeTokens`, `spawn.at`, `moveInvestigators`) needs exactly one instance
  * of that code created by an earlier step.
  */
-export type SetupStep = PlacingStep | WhenStep | ChooseStep | OneAtRandomStep | SpawnAtRandomStep;
+export type SetupStep =
+  | Exclude<PlacingStep, PlacedTokensStep>
+  | PlaceTokensStep
+  | WhenStep
+  | ChooseStep
+  | OneAtRandomStep
+  | SpawnAtRandomStep;
 
 /**
  * A setup step that changes the table; `WhenStep`s, `ChooseStep`s,
@@ -540,7 +559,7 @@ type PlacingStep =
   | ReplaceDeckCardStep
   | AttachStep
   | DealBeneathStep
-  | PlaceTokensStep
+  | PlacedTokensStep
   | SpawnStep
   | NextToDeckStep
   | MoveInvestigatorsStep
@@ -1048,6 +1067,9 @@ function placingSteps(
             codes: victoryDisplayCodes(step, facts.story, cardName),
           });
           break;
+        case 'placeTokens':
+          placed.push({ ...step, amount: tokensPlaced(step.amount, facts.story) });
+          break;
         default:
           placed.push(step);
       }
@@ -1055,6 +1077,19 @@ function placingSteps(
   };
   walk(steps);
   return placed;
+}
+
+/**
+ * The tokens a `PlaceTokensStep` places when `story` is the log: its amount, or the number the
+ * count record a `LoggedCount` names holds. Setup and the next-scenario preview both read it here.
+ */
+export function tokensPlaced(
+  amount: TokenAmount | LoggedCount,
+  story: CampaignLog['story'],
+): TokenAmount {
+  return typeof amount === 'object' && 'loggedCount' in amount
+    ? countRecord(story[amount.loggedCount])
+    : amount;
 }
 
 /** The option of `step` the players picked; rejects a setup without a pick or with an unknown one. */
@@ -1679,7 +1714,7 @@ function cellTargetId(draft: SetupDraft, cell: MapCell): InstanceId {
 }
 
 /** The draft with the step's tokens added to its target card. */
-function withTokens(draft: SetupDraft, step: PlaceTokensStep, playerCount: number): SetupDraft {
+function withTokens(draft: SetupDraft, step: PlacedTokensStep, playerCount: number): SetupDraft {
   const id = targetId(draft.cards, step.target);
   const amount = resolveAmount(step.amount, playerCount);
   const onTheMap = draft.cards.some((card) => card.id === id && card.zone.kind === 'location');

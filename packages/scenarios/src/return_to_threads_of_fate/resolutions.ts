@@ -4,6 +4,7 @@ import {
   type ScenarioResolutions,
   type StoryValue,
 } from '@arkham/engine';
+import { harbingersFate } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { THREADS_OF_FATE_CODES, THREADS_OF_FATE_RESOLUTIONS } from '../threads_of_fate/cards';
 import {
@@ -39,8 +40,7 @@ const completedActs = eachInZone({ kind: 'outOfGame' }, { typeCode: 'act' });
 
 /**
  * Resolution 1, also read when no resolution was reached: each of the four threads' outcomes, the
- * lead investigator's Expedition Journal, the Harbinger of Valusia's damage (by hand, as the log
- * keeps it in parentheses), the victory display's vengeance as tally marks under Yig's Fury, and
+ * lead investigator's Expedition Journal, the Harbinger of Valusia's damage, the victory display's vengeance as tally marks under Yig's Fury, and
  * experience for the victory display plus 1 for each act completed, of any stage. That act
  * experience may only remove poison, cure trauma or turn into supply points at the Resupply Point,
  * which the players keep apart by hand.
@@ -51,7 +51,7 @@ const backAtYourHouse: readonly ResolutionStep[] = [
   ichtacaThread,
   anotherExpeditionThread,
   { kind: 'earnCard', to: 'lead', card: THREADS_OF_FATE_CODES.expeditionJournal },
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.harbinger` },
+  harbingersFate(`${byHandKeyPrefix}.harbinger`),
   { kind: 'addVengeance', key: story.yigsFury },
   { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true, perCardIn: completedActs },
   { kind: 'byHand', textKey: `${byHandKeyPrefix}.actExperience` },

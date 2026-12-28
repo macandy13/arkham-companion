@@ -230,7 +230,6 @@ describe('Return to Threads of Fate resolution', () => {
       `${story.recruitedHelpOfAnotherExpedition}: true`,
       'choice of EarnCard',
       `EarnCard ${original.expeditionJournal}`,
-      'scenario.returnToThreadsOfFate.resolution.harbinger',
       'AwardXp 3',
       'AwardXp 3',
       'scenario.returnToThreadsOfFate.resolution.actExperience',
