@@ -411,27 +411,48 @@ function stepNotices(
  * the scenario start's, whose opening hands the players may have dismissed during the setup. Each
  * step's notices of a kind the players dismissed for it (`read`) are left out.
  */
-function lastStepNotices(ctx: ScenarioContext, table: PlayTable, read: ReadNotices): StepNotices {
+function lastStepNotices(
+  ctx: ScenarioContext,
+  table: PlayTable,
+  read: ReadNotices,
+  dismissed: ReadonlySet<StepNotice> = new Set(),
+): StepNotices {
   const { kept, removed } = undoLastGroup(table.entries);
   const [first] = removed;
   if (!table.canUndo || removed.some(({ event }) => event.type === 'ScenarioStarted'))
-    return unread(startNotices(ctx, table), read);
+    return unread(startNotices(ctx, table), read, dismissed);
   if (first === undefined) return { skipped: [], drawn: [], locations: [] };
   const before = PlayTable.resume(ctx, kept);
-  const own = unread(stepNotices(first.commandId, ctx, before.board, table, removed), read);
+  const own = stepNotices(first.commandId, ctx, before.board, table, removed);
+  // Done on a step dismissed the notices it showed, the asking steps' among them.
+  const dismissedHere = new Set([
+    ...dismissed,
+    ...STEP_NOTICES.filter((notice) => read[notice] === first.commandId),
+  ]);
+  const shown = unread(own, read, dismissedHere);
   return before.state.pending.length > 0 && before.canUndo
-    ? withEarlier(lastStepNotices(ctx, before, read), own)
-    : own;
+    ? withEarlier(lastStepNotices(ctx, before, read, dismissedHere), shown)
+    : shown;
 }
 
-/** `notices` without those of a kind the players dismissed for its step (`ReadNotices`). */
-function unread(notices: StepNotices, read: ReadNotices): StepNotices {
-  const { step } = notices;
+/** Every `StepNotice`, for walking the notices of a step kind by kind. */
+const STEP_NOTICES: readonly StepNotice[] = ['skippedEffects', 'drawnCards', 'newLocations'];
+
+/**
+ * `notices` without those of a kind the players dismissed: for its step (`read`), or for a later
+ * step that showed them too (`dismissed`).
+ */
+function unread(
+  notices: StepNotices,
+  read: ReadNotices,
+  dismissed: ReadonlySet<StepNotice> = new Set(),
+): StepNotices {
+  const gone = (notice: StepNotice) => dismissed.has(notice) || read[notice] === notices.step;
   return {
     ...notices,
-    skipped: read.skippedEffects === step ? [] : notices.skipped,
-    drawn: read.drawnCards === step ? [] : notices.drawn,
-    locations: read.newLocations === step ? [] : notices.locations,
+    skipped: gone('skippedEffects') ? [] : notices.skipped,
+    drawn: gone('drawnCards') ? [] : notices.drawn,
+    locations: gone('newLocations') ? [] : notices.locations,
   };
 }
 

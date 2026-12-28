@@ -312,7 +312,7 @@ describe('StepPages', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    it("keeps the step's jobs at the table through answering its question", () => {
+    it("tells the step's jobs at the table once its question is answered", () => {
       const table = beforeUpkeep();
       const rolandsDraw: SkippedEffect[] = [
         { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },

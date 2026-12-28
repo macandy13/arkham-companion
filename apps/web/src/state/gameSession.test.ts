@@ -373,6 +373,23 @@ describe('GameSession on The Gathering', () => {
     ]);
   });
 
+  it("shows the Attic no more when opened anew once the answer's notices were dismissed", async () => {
+    const { store, gameId } = await storedGame('session-asking-step-dismissed-test');
+    const session = await GameSession.open(store, gameId, ctx);
+    await session.play((table) => table.nextPhase());
+    await session.play((table) => table.startTurn(investigatorId('alder')));
+    await session.play((table) => table.investigate(byName('Alder'), { result: 'pass' }));
+    await session.play((table) => table.investigate(byName('Alder'), { result: 'pass' }));
+    await session.play((table) => table.spendCluesToAdvanceAct());
+    await session.play((table) => table.moveTo(investigatorId('alder'), byName('Attic')));
+    await session.play((table) => table.takeWounds(byName('Alder')));
+
+    await session.dismissNotice('newLocations');
+    const reopened = await GameSession.open(store, gameId, ctx);
+
+    expect(reopened.newLocations).toEqual([]);
+  });
+
   it('reloads what another tab stored when its own write is refused', async () => {
     const { store, gameId } = await storedGame('session-two-tabs-test');
     const firstTab = await GameSession.open(store, gameId, ctx);
