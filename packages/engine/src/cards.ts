@@ -649,6 +649,11 @@ export function cardStats(cards: CardDb, code: CardCode): CardStats {
   return stats;
 }
 
+/** Whether the card prints an ability that `on` opens ("when it attacks you", "when revealed"). */
+export function printsAbilityOn(stats: CardStats, on: Ability['window']['on']): boolean {
+  return (stats.abilities ?? []).some(({ window }) => window.on === on);
+}
+
 /** Which side of a location card is up: its symbol and connection symbols can differ between them. */
 export type LocationSide = 'revealed' | 'unrevealed';
 

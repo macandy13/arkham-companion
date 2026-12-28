@@ -133,6 +133,7 @@ export function noticeKindOf(event: Event): NoticeKind | undefined {
     case 'HandSizeChanged':
       return 'investigator';
     case 'EnemyEngaged':
+    case 'EnemyAttackBegan':
     case 'EnemyAttacked':
     case 'EnemyDisengaged':
     case 'EnemyEvaded':

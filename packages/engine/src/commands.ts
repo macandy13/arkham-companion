@@ -161,6 +161,7 @@ export type Command = AskedByCard &
     | RestrictInvestigator
     | Modify
     | SpendActions
+    | BeginEnemyAttack
     | DealEnemyAttack
     | EnemyAttacks
     | Investigate
@@ -2231,6 +2232,19 @@ export interface SpendActions {
   investigatorId: InvestigatorId;
   amount: number;
   for: ActionPaidFor;
+}
+
+/**
+ * The enemy begins its attack on the investigator: its "when it attacks you" abilities resolve now,
+ * before the attack's damage and horror (`attacks` window). The attack question puts it ahead of
+ * `DealEnemyAttack` for an enemy with such an ability (`attackDecision`); a cancelled attack has
+ * none. Nothing for an enemy not on the table or an investigator no longer active.
+ * Produces `EnemyAttackBegan`.
+ */
+export interface BeginEnemyAttack {
+  type: 'BeginEnemyAttack';
+  enemyId: InstanceId;
+  investigatorId: InvestigatorId;
 }
 
 /**

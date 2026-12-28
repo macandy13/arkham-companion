@@ -115,4 +115,26 @@ describe('The Dunwich Legacy shared enemies', () => {
 
     expect(table.board.investigator(alice).resources).toBe(2);
   });
+
+  it('hands over 2 cards discarded from alice’s deck as the Servant of the Lurker engaged with her attacks', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(field, blankLocation('field'), { revealed: true })
+        .withInvestigator(alice, { locationId: field, health: 8, sanity: 8 })
+        .withCard(
+          instanceId('servant'),
+          cardOf(DUNWICH_CODES.servantOfTheLurker),
+          engagedWith(alice),
+        )
+        .withTurnOf(alice),
+    );
+    table.endTurn(alice);
+    table.nextPhase();
+
+    table.resolveEnemyAttacks();
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromDeck', investigatorId: alice, amount: 2 },
+    ]);
+  });
 });

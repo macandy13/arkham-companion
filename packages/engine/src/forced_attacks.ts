@@ -1,5 +1,5 @@
 import { assertNever } from '@arkham/util';
-import { cardStats, type EngineContext } from './cards';
+import { cardStats, printsAbilityOn, type EngineContext } from './cards';
 import { decisionId, type DecisionId, type InstanceId, type InvestigatorId } from './ids';
 import { requireCard } from './lookup';
 import { enemyAttackValues } from './enemies';
@@ -80,7 +80,8 @@ export function attackDecision(
 
 /**
  * The ways the enemy's attack can be taken: `attack` at its damage and horror, which the players
- * may lower. An enemy whose "when it attacks you" effect hangs on the attacked investigator's hand
+ * may lower. Each begins with `BeginEnemyAttack` for an enemy with a "when it attacks you" ability,
+ * so that ability resolves before the damage. An enemy whose "when it attacks you" effect hangs on the attacked investigator's hand
  * (`CardStats.attackDiscard`, Yithian Observer) splits it in two, as the app doesn't track hands:
  * `attack` first discards at random (left to the players), `attackHandEmpty` is the attack with
  * the bonus an investigator who cannot discard takes instead.
@@ -101,6 +102,9 @@ function attackOptions(
     damage: { answer: 'damage' },
     horror: { answer: 'horror' },
   };
+  const begin: AnswerableCommand[] = printsAbilityOn(cardStats(ctx.cards, enemy.code), 'attacks')
+    ? [{ type: 'BeginEnemyAttack', enemyId, investigatorId }]
+    : [];
   const { damage, horror } = enemyAttackValues(ctx, state, enemy);
   const discard = cardStats(ctx.cards, enemy.code).attackDiscard;
   if (discard === undefined)
@@ -108,7 +112,7 @@ function attackOptions(
       {
         id: 'attack',
         label: 'decision.attack',
-        commands: [deal],
+        commands: [...begin, deal],
         amounts: amounts(damage, horror),
         assignsWounds: true,
       },
@@ -118,6 +122,7 @@ function attackOptions(
       id: 'attack',
       label: 'decision.attackDiscarding',
       commands: [
+        ...begin,
         { type: 'DiscardFromHand', investigatorId, amount: discard.atRandom, atRandom: true },
         deal,
       ],
@@ -127,7 +132,7 @@ function attackOptions(
     {
       id: 'attackHandEmpty',
       label: 'decision.attackHandEmpty',
-      commands: [deal],
+      commands: [...begin, deal],
       amounts: amounts(damage + discard.damage, horror + discard.horror),
       assignsWounds: true,
     },

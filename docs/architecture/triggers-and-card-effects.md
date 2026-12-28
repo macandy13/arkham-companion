@@ -41,6 +41,7 @@ An `Ability` is:
     - `succeeded` after any passed test, at ST.6, heard `here` at the location of what the test was about (the tester's own location for a card at no location, such as a revelation), once more with the basic action it belongs to (`afterSucceedingHere({ action: 'investigate' }, …)`, David Renfield's "after you successfully investigate [his] location"), naming the tester and the margin when the answer gave one,
     - `testEnded` once that test has ended (`EndSkillTest`, the last command of each outcome of every test, after its results, ST.8), for "after applying all results" keywords; like `tested`, once for any test and once more with its action,
     - `engaged` either way round,
+    - `attacks` as the attack begins, before its damage and horror (`whenAttacking`, Servant of the Lurker): the attack question puts `BeginEnemyAttack`, whose `EnemyAttackBegan` opens it, ahead of `DealEnemyAttack` for an enemy with such an ability, so its effects resolve first; a cancelled attack opens none,
     - `attacked` (attacks of opportunity included),
     - `evaded` for the enemy, naming the evader, once `EvadeEnemy` (a passed evasion or an effect) has exhausted and disengaged it, so later than `tested` (`afterEvaded`, Ruth Turner), and once more with `successful` after a passed evasion test only, not an automatic evade (`afterEvadingSuccessfully`, Cornelia Akely),
     - `cluesDiscovered` for the location, also heard by the current agenda and act (`of: 'currentActOrAgenda'`) for an objective on the clues left on locations (Strange Occurrences),
