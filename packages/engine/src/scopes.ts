@@ -19,10 +19,18 @@ import type { CardInstance, GameState } from './state';
  *   ones included ("Each non-Elite enemy at attached location gains aloof", Hiding Spot).
  * - `eachEnemy`: every enemy on the table, wherever it is ("Each enemy gets +1 fight and +1 evade",
  *   The Ritual Begins).
+ * - `eachLocation`: every location in play, which a modifier narrows with `matching` ("while Relic
+ *   of Ages is attached to a location, that location gets +2 shroud", Find the Relic).
  * - `currentAgenda`: each current agenda ("The current agenda gets +1 doom threshold").
  */
 export type CardScope =
-  'self' | 'host' | 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda';
+  | 'self'
+  | 'host'
+  | 'enemiesHere'
+  | 'enemiesAtHost'
+  | 'eachEnemy'
+  | 'eachLocation'
+  | 'currentAgenda';
 
 /**
  * The investigators a constant ability binds, relative to the card that has it, shared by
@@ -78,6 +86,8 @@ export function namesCard(
       );
     case 'eachEnemy':
       return isEnemyCardOnTable(ctx, card);
+    case 'eachLocation':
+      return card.zone.kind === 'location';
     case 'currentAgenda':
       return currentCardIds(state, 'agenda').includes(card.id);
     default:

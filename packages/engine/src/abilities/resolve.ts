@@ -17,6 +17,7 @@ import { enemiesAt, enemiesMatching } from '../enemies';
 import { investigatorsAt, isEmptyLocation } from '../engagement';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
 import {
+  activeInvestigators,
   findInvestigator,
   isActiveInvestigator,
   playerOrder,
@@ -523,6 +524,15 @@ function quantities(
       });
     case 'actDecks':
       return [currentCardIds(state, 'act').length];
+    case 'drawnThisRound':
+      return namedIds(ctx, state, quantity.who, refs).map(
+        (id) =>
+          (state.meta.encounterDraws ?? []).filter(
+            ({ investigatorId, cardId }) =>
+              investigatorId === id &&
+              matchesCard(ctx, state, requireCard(state.cards, cardId), quantity.filter),
+          ).length,
+      );
     default:
       return assertNever(quantity);
   }
@@ -949,6 +959,17 @@ function measureOf(
     case 'tokens':
       return card?.tokens[measure.token] ?? 0;
     case 'distance': {
+      if (measure.from === 'investigators') {
+        const to = card === undefined ? undefined : locationOfCard(state, card);
+        if (to === undefined) return Infinity;
+        return Math.min(
+          ...activeInvestigators(state).map((investigator) =>
+            investigator.locationId === undefined
+              ? Infinity
+              : distance(ctx, state, investigator.locationId, to),
+          ),
+        );
+      }
       const from =
         measure.from === 'self'
           ? refs.selfLocation
@@ -1241,6 +1262,7 @@ function eachId(
             (there === undefined || (location !== undefined && there.includes(location))) &&
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
+            (each.revealed === undefined || card.faceUp === each.revealed) &&
             (each.empty === undefined ||
               (location !== undefined && isEmptyLocation(ctx, state, location))) &&
             (each.investigators === undefined ||

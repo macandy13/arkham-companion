@@ -29,7 +29,7 @@ Card rulings: [Children of Blood](cards/children-of-blood.md) (Predator).
   Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › deals nothing when the players cancel the attack`](../../packages/engine/src/forced_attacks.test.ts#L154)
   - A card can lift this for retaliate: the Harbinger of Valusia (The Doom of Eztli) "can retaliate while exhausted" (`CardStats.retaliatesWhileExhausted`). Alert still needs it ready.
     Test: [`packages/engine/src/forced_attacks.test.ts › retaliate › asks alice to resolve the attack of an exhausted enemy that can retaliate while exhausted`](../../packages/engine/src/forced_attacks.test.ts#L204)
-    Test: [`packages/scenarios/src/the_doom_of_eztli/cards.test.ts › Harbinger of Valusia › retaliates while exhausted when alice fails to attack it`](../../packages/scenarios/src/the_doom_of_eztli/cards.test.ts#L329)
+    Test: [`packages/scenarios/src/the_doom_of_eztli/cards.test.ts › Harbinger of Valusia › retaliates while exhausted when alice fails to attack it`](../../packages/scenarios/src/the_doom_of_eztli/cards.test.ts#L332)
     Test: [`packages/engine/src/forced_attacks.test.ts › alert › does not attack after $name`](../../packages/engine/src/forced_attacks.test.ts#L254)
 - [Elusive](https://arkhamdb.com/rules#Elusive) (also on Core Set (2026) cards, e.g. Bat Horror): after it attacks or is attacked while ready, it disengages, moves to a connecting location (without investigators if possible) and exhausts.
   Test: [`packages/engine/src/elusive.test.ts › an elusive enemy after it attacks or is attacked › retreats after it attacks`](../../packages/engine/src/elusive.test.ts#L198)

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blankEnemy,
   blankLocation,
   blankTreachery,
   encounterDeck,
   encounterDiscard,
   engagedWith,
+  effectiveValue,
   explore,
   explorationDeck,
   instanceId,
@@ -17,6 +19,7 @@ import {
   scenarioDeck,
   setAside,
   type GameState,
+  type InstanceId,
   type EngineContext,
 } from '@arkham/engine';
 import {
@@ -422,7 +425,7 @@ describe('Entryway', () => {
   });
 });
 
-describe('Escape the Ruins', () => {
+describe('Escape the Ruins, act 3, its line of locations', () => {
   const chamberOfTime = instanceId('chamber_of_time');
   const hall = instanceId('hall');
   const entryway = instanceId('entryway');
@@ -578,5 +581,68 @@ describe('Into the Ruins and Magic and Science, acts 1 and 2', () => {
     const advanced = stateAfter(context, atActTwo, answer(pendingIds(atActTwo)[0]!, bob));
 
     expect(advanced.cards[relicOfAges]?.zone).toEqual({ kind: 'playArea', investigatorId: bob });
+  });
+});
+
+describe('Escape the Ruins, act 3, its evade for Serpents', () => {
+  const alice = investigatorId('alice');
+  const hall = instanceId('hall');
+  const harbinger = instanceId('harbinger');
+  const ghoul = instanceId('ghoul');
+  const undergroundRuins = instanceId('underground_ruins');
+
+  /**
+   * Act 3 in play, alice in the hall, the Harbinger (evade 3) and a ghoul (evade 2) in the parlor
+   * or, with `ghoulIn`, the ghoul in Underground Ruins (Vengeance 1, counted while an enemy is
+   * there), and a card worth `vengeance` vengeance points in the victory display.
+   */
+  const withVengeance = (vengeance: number, ghoulIn: InstanceId = instanceId('parlor')) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(instanceId('parlor'), blankLocation('parlor'), { revealed: true })
+      .withLocation(
+        undergroundRuins,
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.undergroundRuins),
+        { revealed: true },
+      )
+      .withInvestigator(alice, { locationId: hall })
+      .withAct(
+        instanceId('escape_the_ruins'),
+        cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.escapeTheRuins),
+      )
+      .withCard(harbinger, cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.harbingerOfValusia), {
+        kind: 'atLocation',
+        locationId: instanceId('parlor'),
+      })
+      .withCard(ghoul, blankEnemy('ghoul', { evade: 2 }), {
+        kind: 'atLocation',
+        locationId: ghoulIn,
+      })
+      .withCard(
+        instanceId('card_worth_vengeance'),
+        blankEnemy('card_worth_vengeance', { vengeance }),
+        {
+          kind: 'victoryDisplay',
+        },
+      )
+      .start();
+
+  it.each([
+    { vengeance: 3, harbingerEvade: 4, ghoulEvade: 2 },
+    { vengeance: 2, harbingerEvade: 3, ghoulEvade: 2 },
+  ])(
+    'gives the Harbinger (evade 3) evade $harbingerEvade and the ghoul (evade 2) $ghoulEvade with $vengeance vengeance points in the victory display',
+    ({ vengeance, harbingerEvade, ghoulEvade }) => {
+      const { context, state } = withVengeance(vengeance);
+
+      expect(effectiveValue(context, state, state.cards[harbinger]!, 'evade')).toBe(harbingerEvade);
+      expect(effectiveValue(context, state, state.cards[ghoul]!, 'evade')).toBe(ghoulEvade);
+    },
+  );
+
+  it('gives the Harbinger evade 4 with 2 vengeance points in the victory display and the ghoul in Underground Ruins', () => {
+    const { context, state } = withVengeance(2, undergroundRuins);
+
+    expect(effectiveValue(context, state, state.cards[harbinger]!, 'evade')).toBe(4);
   });
 });

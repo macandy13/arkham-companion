@@ -154,6 +154,7 @@ export const appTexts = {
     drawn: '{{investigator}} zieht {{card}}',
     explored: '{{investigator}} erkundet und findet {{card}}',
     surge: '{{card}} erhält Nachrücken',
+    cardMarked: 'Merkt euch: {{card}} ist {{mark}}',
     drawerChanged: '{{card}} gilt als von {{investigator}} gezogen',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
@@ -557,6 +558,10 @@ export const appTexts = {
     cosmos: 'Kosmos',
     potentialSacrifices: 'Mögliche Opfer',
     sacrificed: 'Unter dem Agendadeck',
+  },
+  cardMarks: {
+    ichtacasPrey: 'Ichtacas Beute',
+    ichtacasDestination: 'Ichtacas Ziel',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {

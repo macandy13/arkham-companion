@@ -3,7 +3,10 @@ import {
   campaign,
   cardCode,
   cardDbWith,
+  trait,
+  cardsInZones,
   cardStats,
+  effectiveValue,
   emptyState,
   execute,
   instanceId,
@@ -13,6 +16,8 @@ import {
   type CampaignInvestigator,
   type CardCode,
   type GameState,
+  type InstanceId,
+  type InvestigatorId,
   type GridCell,
   type ScenarioContext,
   type CampaignLog,
@@ -26,11 +31,15 @@ import {
   makeCampaignLog,
   resolutionSummary,
   rolandMember,
+  wendyMember,
   runFrom,
   stateAfter,
 } from '@arkham/engine/test/utils';
 import {
+  ICHTACAS_DESTINATION,
+  ICHTACAS_PREY,
   THREADS_OF_FATE_MAP,
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   MIDNIGHT_MASKS_CODES,
   THREADS_OF_FATE_CODES,
@@ -39,7 +48,7 @@ import {
   threadsOfFateCards,
   threadsOfFateResolutions,
 } from '../index';
-import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+import { daisyWalker, rolandBanks, wendyAdams, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(threadsOfFateCards, zealotInvestigatorCards),
@@ -50,6 +59,7 @@ const arkham = MIDNIGHT_MASKS_CODES;
 const story = FORGOTTEN_AGE_STORY;
 const roland = investigatorId('roland');
 const daisy = investigatorId('daisy');
+const wendy = investigatorId('wendy');
 const yes = { kind: 'flag', value: true } as const;
 /** The players' answers to the setup's question about Alejandro. */
 type AlejandroChoice =
@@ -78,6 +88,7 @@ function started({
   ownPath,
   alejandro = 'scenario.threadsOfFate.setup.searchAlone',
   chaosBag,
+  withWendy = false,
   seed = 1,
 }: {
   records?: StoryRecords;
@@ -86,6 +97,8 @@ function started({
   ichtaca?: IchtacaChoice;
   ownPath?: OwnPathChoice;
   alejandro?: AlejandroChoice;
+  /** Wendy Adams takes a third seat. */
+  withWendy?: boolean;
   seed?: number;
 } = {}): GameState {
   const member: CampaignInvestigator = { ...rolandMember, earnedCards };
@@ -94,9 +107,10 @@ function started({
     investigators: [
       { id: roland, code: rolandBanks.code },
       { id: daisy, code: daisyWalker.code },
+      ...(withWendy ? [{ id: wendy, code: wendyAdams.code }] : []),
     ],
     campaign: makeCampaignLog({
-      investigators: [member, daisyMember],
+      investigators: [member, daisyMember, ...(withWendy ? [wendyMember] : [])],
       story: records,
       ...(chaosBag && { chaosBag }),
       scenarioIds: [threadsOfFate.id],
@@ -714,10 +728,28 @@ function startedWithActs(
   throw new Error(`no seed from 1 to 8 builds act decks with ${acts.join(', ')}`);
 }
 
-/** Advances act deck `number` (1, the first, when left out) `times` times. */
+/**
+ * Advances act deck `number` (1, the first, when left out) `times` times. A back that has the
+ * investigators draw encounter cards (The Cave of Darkness, Strange Relics) may leave their
+ * revelations asking something: each is answered with its first option, as these tests are about
+ * the acts, not the cards drawn (the draws have tests of their own).
+ */
 function advanceActs(game: GameState, times: number, number?: 2 | 3): GameState {
   const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-  return stateAfter(ctx, game, ...Array.from({ length: times }, () => advance));
+  return Array.from({ length: times }).reduce<GameState>(
+    (advanced) => withDecisionsAnswered(stateAfter(ctx, advanced, advance)),
+    game,
+  );
+}
+
+/** `game` with each pending decision answered with its first option, until none is left. */
+function withDecisionsAnswered(game: GameState): GameState {
+  const asked = game.pending[0];
+  const option = asked?.options[0];
+  if (asked === undefined || option === undefined) return game;
+  return withDecisionsAnswered(
+    stateAfter(ctx, game, { type: 'ResolveDecision', decisionId: asked.id, optionId: option.id }),
+  );
 }
 
 describe('Threads of Fate act 2 reverse sides', () => {
@@ -958,10 +990,547 @@ describe('Threads of Fate act 2 Elite versions', () => {
   );
 });
 
+describe("Threads of Fate: Ichtaca's prey and destinations", () => {
+  const maria = instanceId(`${codes.conspiratorMariaDeSilva}#1`);
+  const strangeRelicsAdvanced = () =>
+    advanceActs(
+      startedWithActs([codes.strangeRelicsConspirator], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      2,
+      3,
+    );
+
+  it("remembers the Elite Maria DeSilva as Ichtaca's prey as Strange Relics (conspirator) advances", () => {
+    const advanced = strangeRelicsAdvanced();
+
+    expect(advanced.cards[maria]?.flags[ICHTACAS_PREY]).toBe(true);
+  });
+
+  it('completes Ichtaca’s act deck once Maria, the only prey, is defeated, letting the game go on', () => {
+    const advanced = strangeRelicsAdvanced();
+
+    const defeated = execute(ctx, advanced, { type: 'DefeatEnemy', enemyId: maria }).state;
+
+    expect(codesIn(defeated, { kind: 'actDeck', number: 3 })).toEqual([]);
+    expect(defeated.meta.ended).toBeUndefined();
+  });
+
+  it.each<{
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    places: string;
+    destinations: CardCode[];
+  }>([
+    {
+      act: 'The Cave of Darkness (tunnels)',
+      code: codes.theCaveOfDarknessTunnels,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.letHerGo' },
+      places: 'the Town Hall',
+      destinations: [codes.townHall],
+    },
+    {
+      act: 'Strange Relics (destinations)',
+      code: codes.strangeRelicsDestinations,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+      places: 'Downtown and Rivertown',
+      destinations: [arkham.downtownFirstBank, arkham.rivertown],
+    },
+  ])(
+    "remembers $places as Ichtaca's destinations as $act advances",
+    ({ code, choices, destinations }) => {
+      const advanced = advanceActs(startedWithActs([code], choices), 2, 3);
+
+      const marked = Object.values(advanced.cards)
+        .filter((card) => card.flags[ICHTACAS_DESTINATION] === true)
+        .map((card) => card.code);
+      expect(marked).toEqual(destinations);
+    },
+  );
+});
+
+describe("Threads of Fate: Strange Occurrences, clearing Ichtaca's destinations", () => {
+  const downtown = instanceId(`${arkham.downtownFirstBank}#1`);
+  const rivertown = instanceId(`${arkham.rivertown}#1`);
+  /** Strange Relics (destinations) in Ichtaca's deck, Roland and Daisy in Rivertown. */
+  const destinationsGame = () =>
+    startedWithActs([codes.strangeRelicsDestinations], {
+      ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+    });
+  /** `investigator` discovers every clue on `location`, where they are. */
+  const discoverEveryClue = (game: GameState, investigator: InvestigatorId, location: InstanceId) =>
+    stateAfter(ctx, game, {
+      type: 'DiscoverClues',
+      investigatorId: investigator,
+      locationId: location,
+      amount: game.cards[location]?.tokens.clue ?? 0,
+    });
+  /** Daisy moves straight to Downtown from Rivertown, revealing it, and discovers its clues; Roland clears Rivertown. */
+  const clearDowntownAndRivertown = (game: GameState) =>
+    discoverEveryClue(
+      discoverEveryClue(
+        stateAfter(ctx, game, {
+          type: 'MoveInvestigator',
+          investigatorId: daisy,
+          to: downtown,
+          ignoreConnections: true,
+        }),
+        daisy,
+        downtown,
+      ),
+      roland,
+      rivertown,
+    );
+
+  it('leaves Strange Occurrences current while Downtown, one of the destinations, is unrevealed and Rivertown is cleared', () => {
+    const occurring = advanceActs(destinationsGame(), 2, 3);
+
+    const cleared = discoverEveryClue(occurring, roland, rivertown);
+
+    expect(codesIn(cleared, { kind: 'actDeck', number: 3 })).toEqual([codes.strangeOccurrences]);
+  });
+
+  it('completes Ichtaca’s act deck as Roland discovers the last clue on Rivertown, with Daisy’s Downtown cleared', () => {
+    const occurring = advanceActs(destinationsGame(), 2, 3);
+
+    const cleared = clearDowntownAndRivertown(occurring);
+
+    expect(codesIn(cleared, { kind: 'actDeck', number: 3 })).toEqual([]);
+    expect(cleared.meta.ended).toBeUndefined();
+  });
+
+  it('completes Ichtaca’s act deck as Strange Occurrences turns up with Downtown and Rivertown already cleared', () => {
+    const cleared = clearDowntownAndRivertown(destinationsGame());
+
+    const occurring = advanceActs(cleared, 2, 3);
+
+    expect(codesIn(occurring, { kind: 'actDeck', number: 3 })).toEqual([]);
+  });
+});
+
+describe('Threads of Fate act 2 backs drawing and searching the encounter deck', () => {
+  /** The cards in `zone`, top first. */
+  const idsIn = (game: GameState, zone: Zone) =>
+    cardsInZones(ctx, game, [zone], {}).map((card) => card.id);
+  /** Harlan's Curse (safekeeping) with the other act decks `otherDecks` leaves, for `investigators`. */
+  type HarlansCurseRow = {
+    decks: string;
+    otherDecks: (game: GameState) => GameState;
+    investigators: string;
+    withWendy: boolean;
+    acolytes: number;
+  };
+  const huntingShadow = instanceId('01135#1');
+  const cultist = instanceId(`${FORGOTTEN_AGE_CODES.brotherhoodCultist}#1`);
+  /** `cards` moved onto the top of the encounter deck, the first on top. */
+  const onTopOfTheDeck = (game: GameState, ...cards: InstanceId[]) =>
+    stateAfter(
+      ctx,
+      game,
+      ...cards.map(
+        (cardId, index) =>
+          ({ type: 'MoveCard', cardId, to: { kind: 'encounterDeck' }, index }) as const,
+      ),
+    );
+
+  it.each<{ act: string; code: CardCode; choices: Omit<Parameters<typeof started>[0], 'seed'> }>([
+    {
+      act: 'The Cave of Darkness (tunnels)',
+      code: codes.theCaveOfDarknessTunnels,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.letHerGo' },
+    },
+    {
+      act: 'Strange Relics (destinations)',
+      code: codes.strangeRelicsDestinations,
+      choices: { ichtaca: 'scenario.threadsOfFate.setup.stopHer' },
+    },
+  ])(
+    'has Roland discard the Brotherhood Cultist on top and Daisy draw the Hunting Shadow under it, its revelation hers to resolve, as $act advances',
+    ({ code, choices }) => {
+      const game = advanceActs(startedWithActs([code], choices), 1, 3);
+
+      const advanced = stateAfter(ctx, onTopOfTheDeck(game, cultist, huntingShadow), {
+        type: 'Advance',
+        deck: 'act',
+        number: 3,
+      });
+
+      expect(advanced.cards[cultist]?.zone).toEqual({ kind: 'encounterDiscard' });
+      expect(advanced.pending).toMatchObject([
+        { id: `revelation:${huntingShadow}`, decider: { investigatorId: daisy } },
+      ]);
+    },
+  );
+
+  it('has Roland draw the Hunting Shadow on top and resolve it before Daisy discards the Brotherhood Cultist under it', () => {
+    const game = advanceActs(
+      startedWithActs([codes.strangeRelicsDestinations], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      1,
+      3,
+    );
+
+    const advanced = stateAfter(ctx, onTopOfTheDeck(game, huntingShadow, cultist), {
+      type: 'Advance',
+      deck: 'act',
+      number: 3,
+    });
+
+    expect(advanced.pending).toMatchObject([
+      { id: `revelation:${huntingShadow}`, decider: { investigatorId: roland } },
+    ]);
+    expect(advanced.cards[cultist]?.zone).toEqual({ kind: 'encounterDeck' });
+  });
+
+  it('refills the encounter deck only once Roland has discarded its last card, the Brotherhood Cultist, and Daisy has found nothing to discard', () => {
+    const game = advanceActs(
+      startedWithActs([codes.strangeRelicsDestinations], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      1,
+      3,
+    );
+    const onlyTheCultistLeft = stateAfter(
+      ctx,
+      game,
+      ...idsIn(game, { kind: 'encounterDeck' })
+        .filter((card) => card !== cultist)
+        .map((cardId) => ({ type: 'MoveCard', cardId, to: { kind: 'encounterDiscard' } }) as const),
+    );
+
+    const { state: advanced, events } = execute(ctx, onlyTheCultistLeft, {
+      type: 'Advance',
+      deck: 'act',
+      number: 3,
+    });
+
+    expect(advanced.pending).toEqual([]);
+    expect(idsIn(advanced, { kind: 'encounterDiscard' })).toEqual([]);
+    expect(idsIn(advanced, { kind: 'encounterDeck' })).toContain(cultist);
+    expect(events.filter((event) => event.type === 'DeckShuffled')).toHaveLength(1);
+  });
+
+  it('discards the whole encounter deck for its 2 prey when only one Cultist enemy is left, spawns it, then shuffles the discard pile back as The Cave of Darkness (prey) advances with 2 act decks', () => {
+    const game = completeDeck(
+      advanceActs(
+        startedWithActs([codes.theCaveOfDarknessPrey], {
+          ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+        }),
+        1,
+        3,
+      ),
+    );
+    const [lastCultist, ...otherCultists] = cardsInZones(
+      ctx,
+      game,
+      [{ kind: 'encounterDeck' }, { kind: 'encounterDiscard' }],
+      { trait: trait('Cultist'), typeCode: 'enemy' },
+    ).map(({ id }) => id);
+    const oneCultistLeft = stateAfter(
+      ctx,
+      game,
+      ...otherCultists.map(
+        (cardId) => ({ type: 'MoveCard', cardId, to: { kind: 'outOfGame' } }) as const,
+      ),
+    );
+
+    const { state: advanced, events } = execute(ctx, oneCultistLeft, {
+      type: 'Advance',
+      deck: 'act',
+      number: 3,
+    });
+
+    expect(advanced.cards[lastCultist!]).toMatchObject({
+      zone: { kind: 'atLocation', locationId: instanceId(`${codes.blackCave}#1`) },
+      flags: { [ICHTACAS_PREY]: true },
+    });
+    const spawned = events.findIndex(
+      (event) =>
+        event.type === 'CardMoved' &&
+        event.cardId === lastCultist &&
+        event.to.kind === 'atLocation',
+    );
+    const refilled = events
+      .map((event) => event.type === 'DeckShuffled' && event.zone.kind === 'encounterDeck')
+      .lastIndexOf(true);
+    expect(refilled).toBeGreaterThan(spawned);
+    expect(idsIn(advanced, { kind: 'encounterDiscard' })).toEqual([]);
+  });
+
+  it('shuffles the encounter discard pile, with a Brotherhood Cultist in it, into the deck before The Cave of Darkness (prey) discards', () => {
+    const game = advanceActs(
+      startedWithActs([codes.theCaveOfDarknessPrey], {
+        ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+      }),
+      1,
+      3,
+    );
+    const discarded = stateAfter(ctx, game, {
+      type: 'MoveCard',
+      cardId: cultist,
+      to: { kind: 'encounterDiscard' },
+    });
+
+    const { events } = execute(ctx, discarded, { type: 'Advance', deck: 'act', number: 3 });
+
+    const shuffled = events.findIndex(
+      (event) => event.type === 'DeckShuffled' && event.zone.kind === 'encounterDeck',
+    );
+    const firstDiscard = events.findIndex(
+      (event) => event.type === 'CardMoved' && event.to.kind === 'encounterDiscard',
+    );
+    expect(shuffled).toBeGreaterThanOrEqual(0);
+    expect(shuffled).toBeLessThan(firstDiscard);
+  });
+
+  it.each<{ decks: string; otherDecks: (game: GameState) => GameState; prey: number }>([
+    { decks: 'all 3 act decks', otherDecks: (game) => game, prey: 1 },
+    { decks: '2 act decks', otherDecks: (game) => completeDeck(game), prey: 2 },
+  ])(
+    "spawns $prey Cultist enemies in the Black Cave as Ichtaca's prey as The Cave of Darkness (prey) advances with $decks in play",
+    ({ otherDecks, prey }) => {
+      const game = otherDecks(
+        advanceActs(
+          startedWithActs([codes.theCaveOfDarknessPrey], {
+            ichtaca: 'scenario.threadsOfFate.setup.letHerGo',
+          }),
+          1,
+          3,
+        ),
+      );
+
+      const advanced = advanceActs(game, 1, 3);
+
+      const preyInTheCave = Object.values(advanced.cards).filter(
+        (card) =>
+          card.flags[ICHTACAS_PREY] === true &&
+          card.zone.kind === 'atLocation' &&
+          card.zone.locationId === instanceId(`${codes.blackCave}#1`),
+      );
+      expect(preyInTheCave).toHaveLength(prey);
+    },
+  );
+
+  it("shuffles the encounter deck it searched for Acolytes as Harlan's Curse (safekeeping) advances with 2 act decks in play", () => {
+    const game = completeDeck(
+      advanceActs(
+        startedWithActs([codes.harlansCurseSafekeeping], {
+          records: { [story.gaveRelicToHarlan]: yes },
+        }),
+        1,
+      ),
+      3,
+    );
+
+    const { events } = execute(ctx, game, { type: 'Advance', deck: 'act' });
+
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: { kind: 'encounterDeck' } }),
+    );
+  });
+
+  it.each<HarlansCurseRow>([
+    {
+      decks: 'all 3 act decks',
+      otherDecks: (game) => game,
+      investigators: 'Roland and Daisy',
+      withWendy: false,
+      acolytes: 0,
+    },
+    {
+      decks: '2 act decks',
+      otherDecks: (game) => completeDeck(game, 3),
+      investigators: 'Roland and Daisy',
+      withWendy: false,
+      acolytes: 1,
+    },
+    {
+      decks: '2 act decks',
+      otherDecks: (game) => completeDeck(game, 3),
+      investigators: 'Roland, Daisy and Wendy',
+      withWendy: true,
+      acolytes: 2,
+    },
+    {
+      decks: '2 act decks',
+      otherDecks: (game) =>
+        completeDeck(
+          stateAfter(ctx, game, { type: 'Resign', investigatorId: wendy, immediately: true }),
+          3,
+        ),
+      investigators: 'Roland and Daisy, Wendy having resigned,',
+      withWendy: true,
+      acolytes: 1,
+    },
+  ])(
+    "spawns $acolytes Acolytes in the Curiositie Shoppe for $investigators as Harlan's Curse (safekeeping) advances with $decks in play",
+    ({ otherDecks, withWendy, acolytes }) => {
+      const game = otherDecks(
+        advanceActs(
+          startedWithActs([codes.harlansCurseSafekeeping], {
+            records: { [story.gaveRelicToHarlan]: yes },
+            withWendy,
+          }),
+          1,
+        ),
+      );
+
+      const advanced = advanceActs(game, 1);
+
+      expect(
+        codesIn(advanced, {
+          kind: 'atLocation',
+          locationId: instanceId(`${codes.curiositieShoppe}#1`),
+        }).filter((code) => code === arkham.acolyte),
+      ).toHaveLength(acolytes);
+    },
+  );
+});
+
+describe('Threads of Fate act 2 spawns farthest from all investigators', () => {
+  const cultist = FORGOTTEN_AGE_CODES.brotherhoodCultist;
+  const nightgaunt = cardCode('01172');
+  /** An act 2 of act deck `deck` (the first when left out) that spawns `enemy` with `asset` on it. */
+  type SpawningAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2;
+    enemy: CardCode;
+    asset: CardCode;
+  };
+  it.each<SpawningAct>([
+    {
+      act: 'At the Exhibit (cultist)',
+      code: codes.atTheExhibitCultist,
+      choices: { records: relicWithAlejandro },
+      enemy: cultist,
+      asset: codes.relicOfAges,
+    },
+    {
+      act: 'At the Station (Nightgaunt)',
+      code: codes.atTheStationNightgaunt,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      enemy: nightgaunt,
+      asset: codes.alejandroVela,
+    },
+  ])(
+    'spawns its enemy in the Curiositie Shoppe, farthest from Roland and Daisy in Rivertown, with its story asset, as $act advances',
+    ({ code, choices, deck, enemy, asset }) => {
+      const game = advanceActs(startedWithActs([code], choices), 1, deck);
+
+      const advanced = advanceActs(game, 1, deck);
+
+      const spawned = instanceId(`${enemy}#1`);
+      expect(advanced.cards[spawned]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: instanceId(`${codes.curiositieShoppe}#1`),
+      });
+      expect(advanced.cards[instanceId(`${asset}#1`)]?.zone).toEqual({
+        kind: 'attachedTo',
+        hostId: spawned,
+      });
+    },
+  );
+
+  it.each<Omit<SpawningAct, 'enemy' | 'asset'>>([
+    {
+      act: 'At the Exhibit (cultist)',
+      code: codes.atTheExhibitCultist,
+      choices: { records: relicWithAlejandro },
+    },
+    {
+      act: 'At the Station (Nightgaunt)',
+      code: codes.atTheStationNightgaunt,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+    },
+  ])('shuffles the encounter deck it searched as $act advances', ({ code, choices, deck }) => {
+    const game = advanceActs(startedWithActs([code], choices), 1, deck);
+
+    const { events } = execute(ctx, game, {
+      type: 'Advance',
+      deck: 'act',
+      ...(deck && { number: deck }),
+    });
+
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: { kind: 'encounterDeck' } }),
+    );
+  });
+
+  it.each<{ zone: string; to: Zone }>([
+    { zone: 'the encounter discard pile', to: { kind: 'encounterDiscard' } },
+    { zone: 'the victory display', to: { kind: 'victoryDisplay' } },
+    { zone: 'the set-aside cards', to: { kind: 'setAside' } },
+    { zone: 'the cards removed from the game', to: { kind: 'outOfGame' } },
+  ])(
+    'finds the Hunting Nightgaunt in $zone, the other one in Easttown, as At the Station advances',
+    ({ to }) => {
+      const searchedFor = instanceId(`${nightgaunt}#1`);
+      const game = stateAfter(
+        ctx,
+        advanceActs(
+          startedWithActs([codes.atTheStationNightgaunt], {
+            alejandro: 'scenario.threadsOfFate.setup.goToThePolice',
+          }),
+          1,
+          2,
+        ),
+        { type: 'MoveCard', cardId: searchedFor, to },
+        {
+          type: 'SpawnEnemy',
+          enemyId: instanceId(`${nightgaunt}#2`),
+          at: instanceId(`${arkham.easttown}#1`),
+        },
+      );
+
+      const advanced = advanceActs(game, 1, 2);
+
+      expect(advanced.cards[searchedFor]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: instanceId(`${codes.curiositieShoppe}#1`),
+      });
+    },
+  );
+
+  it('heals the damage of a Brotherhood Cultist already in Easttown as At the Exhibit spawns another', () => {
+    const inEasttown = instanceId(`${cultist}#2`);
+    const game = stateAfter(
+      ctx,
+      advanceActs(startedWithActs([codes.atTheExhibitCultist], { records: relicWithAlejandro }), 1),
+      { type: 'SpawnEnemy', enemyId: inEasttown, at: instanceId(`${arkham.easttown}#1`) },
+      { type: 'MoveTokens', token: 'damage', amount: 2, from: 'pool', to: { card: inEasttown } },
+    );
+
+    const advanced = advanceActs(game, 1);
+
+    expect(advanced.cards[inEasttown]?.tokens.damage ?? 0).toBe(0);
+  });
+
+  it.each<{ decks: string; otherDecks: (game: GameState) => GameState; doom: number }>([
+    { decks: 'all 3 act decks', otherDecks: (game) => game, doom: 0 },
+    { decks: '2 act decks', otherDecks: (game) => completeDeck(game, 3), doom: 1 },
+  ])(
+    'places $doom doom on the Brotherhood Cultist with the Relic as At the Exhibit advances with $decks in play',
+    ({ otherDecks, doom }) => {
+      const game = otherDecks(
+        startedWithActs([codes.atTheExhibitCultist], { records: relicWithAlejandro }),
+      );
+
+      const advanced = advanceActs(game, 2);
+
+      expect(advanced.cards[instanceId(`${cultist}#1`)]?.tokens.doom ?? 0).toBe(doom);
+    },
+  );
+});
+
 /** Advances act deck `number` (1, the first, when left out) from its act 1 past its act 3. */
 function completeDeck(game: GameState, number?: 2 | 3): GameState {
-  const advance = { type: 'Advance', deck: 'act', ...(number && { number }) } as const;
-  return stateAfter(ctx, game, advance, advance, advance);
+  return advanceActs(game, 3, number);
 }
 
 describe('Threads of Fate agendas with fewer act decks', () => {
@@ -1018,5 +1587,377 @@ describe('Threads of Fate act 3s', () => {
         `${story.forgedABondWithIchtaca}: true`,
       ]),
     );
+  });
+});
+
+describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela at a location', () => {
+  /** An act 2 of act deck `deck` (the first when left out) whose back attaches `held` to `location`. */
+  type HeldAtLocationAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2;
+    held: string;
+    location: CardCode;
+    printedShroud: number;
+  };
+  /** Roland moves straight to `location`, revealing it, and discovers all clues on it but `left`. */
+  const rolandClears = (game: GameState, location: InstanceId, left = 0) => {
+    const there = stateAfter(ctx, game, {
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: location,
+      ignoreConnections: true,
+    });
+    return stateAfter(ctx, there, {
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: location,
+      amount: (there.cards[location]?.tokens.clue ?? 0) - left,
+    });
+  };
+
+  it.each<HeldAtLocationAct>([
+    {
+      act: 'At the Exhibit (Town Hall)',
+      code: codes.atTheExhibitTownHall,
+      choices: { records: relicWithAlejandro },
+      held: 'the Relic',
+      location: codes.townHall,
+      printedShroud: 4,
+    },
+    {
+      act: "Harlan's Curse (safekeeping)",
+      code: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      location: codes.curiositieShoppe,
+      printedShroud: 2,
+    },
+    {
+      act: 'At the Station (Train Tracks)',
+      code: codes.atTheStationTrainTracks,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      held: 'Alejandro',
+      location: codes.trainTracks,
+      printedShroud: 3,
+    },
+    {
+      act: 'Friends in High Places (Town Hall)',
+      code: codes.friendsInHighPlacesTownHall,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      location: codes.townHall,
+      printedShroud: 4,
+    },
+  ])(
+    'gives $location +2 shroud while $held is attached to it, after $act',
+    ({ code, choices, deck, location, printedShroud }) => {
+      const game = startedWithActs([code], choices);
+
+      const advanced = advanceActs(game, 2, deck);
+
+      const place = advanced.cards[instanceId(`${location}#1`)]!;
+      expect(effectiveValue(ctx, advanced, place, 'shroud')).toBe(printedShroud + 2);
+    },
+  );
+
+  it.each<Omit<HeldAtLocationAct, 'printedShroud'>>([
+    {
+      act: 'At the Exhibit (Town Hall)',
+      code: codes.atTheExhibitTownHall,
+      choices: { records: relicWithAlejandro },
+      held: 'the Relic',
+      location: codes.townHall,
+    },
+    {
+      act: "Harlan's Curse (safekeeping)",
+      code: codes.harlansCurseSafekeeping,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      location: codes.curiositieShoppe,
+    },
+    {
+      act: 'At the Station (Train Tracks)',
+      code: codes.atTheStationTrainTracks,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.goToThePolice' },
+      deck: 2,
+      held: 'Alejandro',
+      location: codes.trainTracks,
+    },
+    {
+      act: 'Friends in High Places (Town Hall)',
+      code: codes.friendsInHighPlacesTownHall,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      location: codes.townHall,
+    },
+  ])(
+    'completes the act deck as Roland discovers the last clue on $location, where $held is, after $act',
+    ({ code, choices, deck, location }) => {
+      const game = advanceActs(startedWithActs([code], choices), 2, deck);
+
+      const cleared = rolandClears(game, instanceId(`${location}#1`));
+
+      expect(codesIn(game, { kind: 'actDeck', ...(deck && { number: deck }) })).toHaveLength(1);
+      expect(codesIn(cleared, { kind: 'actDeck', ...(deck && { number: deck }) })).toEqual([]);
+      expect(cleared.meta.ended).toBeUndefined();
+    },
+  );
+
+  it('completes the act deck as Find the Relic turns up with the Curiositie Shoppe, where Harlan kept the Relic, already cleared', () => {
+    const game = startedWithActs([codes.harlansCurseSafekeeping], {
+      records: { [story.gaveRelicToHarlan]: yes },
+    });
+    const cleared = rolandClears(game, instanceId(`${codes.curiositieShoppe}#1`));
+
+    const turnedUp = advanceActs(cleared, 2);
+
+    expect(codesIn(turnedUp, { kind: 'actDeck' })).toEqual([]);
+  });
+
+  it('leaves Find the Relic current while the Town Hall, where the Relic is, is unrevealed and so has no clues yet', () => {
+    const game = advanceActs(startedWithActs([codes.atTheExhibitTownHall]), 2);
+
+    const discovered = stateAfter(ctx, game, {
+      type: 'DiscoverClues',
+      investigatorId: roland,
+      locationId: instanceId(`${arkham.rivertown}#1`),
+      amount: 1,
+    });
+
+    expect(discovered.cards[instanceId(`${codes.townHall}#1`)]?.tokens.clue).toBeUndefined();
+    expect(codesIn(discovered, { kind: 'actDeck' })).toEqual([codes.findTheRelic]);
+  });
+
+  it('leaves Find the Relic current while the Town Hall, where the Relic is, still holds a clue', () => {
+    const game = advanceActs(startedWithActs([codes.atTheExhibitTownHall]), 2);
+
+    const discovered = rolandClears(game, instanceId(`${codes.townHall}#1`), 1);
+
+    expect(discovered.cards[instanceId(`${codes.townHall}#1`)]?.tokens.clue).toBe(1);
+    expect(codesIn(discovered, { kind: 'actDeck' })).toEqual([codes.findTheRelic]);
+  });
+});
+
+describe('Threads of Fate act 3s holding the Relic of Ages or Alejandro Vela on an enemy', () => {
+  /** An act 2 of act deck `deck` (the first when left out) whose back attaches `held` to `elite`. */
+  type HeldByEnemyAct = {
+    act: string;
+    code: CardCode;
+    choices: Omit<Parameters<typeof started>[0], 'seed'>;
+    deck?: 2;
+    held: string;
+    elite: CardCode;
+    printedHealth: number;
+  };
+
+  it.each<HeldByEnemyAct>([
+    {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      elite: codes.cursedHarlanEarnstone,
+      printedHealth: 2,
+    },
+    {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      elite: codes.conspiratorHenryDeveau,
+      printedHealth: 3,
+    },
+  ])(
+    'gives the Elite +2 health per investigator (4 for two) while $held is attached to it, after $act',
+    ({ code, choices, deck, elite, printedHealth }) => {
+      const game = startedWithActs([code], choices);
+
+      const advanced = advanceActs(game, 2, deck);
+
+      const enemy = advanced.cards[instanceId(`${elite}#1`)]!;
+      expect(effectiveValue(ctx, advanced, enemy, 'health')).toBe(printedHealth + 4);
+    },
+  );
+
+  it.each<Omit<HeldByEnemyAct, 'printedHealth'>>([
+    {
+      act: "Harlan's Curse (cursed)",
+      code: codes.harlansCurseCursed,
+      choices: { records: { [story.gaveRelicToHarlan]: yes } },
+      held: 'the Relic',
+      elite: codes.cursedHarlanEarnstone,
+    },
+    {
+      act: 'Friends in High Places (conspirator)',
+      code: codes.friendsInHighPlacesConspirator,
+      choices: { alejandro: 'scenario.threadsOfFate.setup.searchAlone' },
+      deck: 2,
+      held: 'Alejandro',
+      elite: codes.conspiratorHenryDeveau,
+    },
+  ])(
+    'completes the act deck as the Elite holding $held is defeated, after $act',
+    ({ code, choices, deck, elite }) => {
+      const game = advanceActs(startedWithActs([code], choices), 2, deck);
+
+      const defeated = stateAfter(ctx, game, {
+        type: 'DefeatEnemy',
+        enemyId: instanceId(`${elite}#1`),
+      });
+
+      expect(codesIn(game, { kind: 'actDeck', ...(deck && { number: deck }) })).toHaveLength(1);
+      expect(codesIn(defeated, { kind: 'actDeck', ...(deck && { number: deck }) })).toEqual([]);
+      expect(defeated.meta.ended).toBeUndefined();
+    },
+  );
+
+  it('leaves Recover the Relic current as Henry Deveau, holding Alejandro, not the Relic, is defeated', () => {
+    const game = startedWithActs([codes.harlansCurseCursed, codes.friendsInHighPlacesConspirator], {
+      records: { [story.gaveRelicToHarlan]: yes },
+      alejandro: 'scenario.threadsOfFate.setup.searchAlone',
+    });
+    const bothHeld = advanceActs(advanceActs(game, 2), 2, 2);
+
+    const defeated = stateAfter(ctx, bothHeld, {
+      type: 'DefeatEnemy',
+      enemyId: instanceId(`${codes.conspiratorHenryDeveau}#1`),
+    });
+
+    expect(codesIn(defeated, { kind: 'actDeck' })).toEqual([codes.recoverTheRelic]);
+    expect(codesIn(defeated, { kind: 'actDeck', number: 2 })).toEqual([]);
+  });
+});
+
+describe("Threads of Fate: The Brotherhood Is Revealed's bonuses for Ichtaca's prey", () => {
+  const maria = instanceId(`${codes.conspiratorMariaDeSilva}#1`);
+  const shoppe = instanceId(`${codes.curiositieShoppe}#1`);
+  /**
+   * Strange Relics (conspirator) advanced with Roland and Daisy playing: Maria, Ichtaca's prey,
+   * waits in the Curiositie Shoppe.
+   */
+  const preyRevealed = () =>
+    advanceActs(
+      startedWithActs([codes.strangeRelicsConspirator], {
+        ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+      }),
+      2,
+      3,
+    );
+  /** Roland moves straight to the Curiositie Shoppe, revealing it with its clues. */
+  const rolandRevealsTheShoppe = (game: GameState) =>
+    stateAfter(ctx, game, {
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: shoppe,
+      ignoreConnections: true,
+    });
+
+  it.each<{ value: 'fight' | 'evade' | 'health'; printed: number; raised: number }>([
+    { value: 'fight', printed: 3, raised: 4 },
+    { value: 'evade', printed: 2, raised: 3 },
+    { value: 'health', printed: 4, raised: 6 },
+  ])(
+    'gives Maria $value $raised (printed $printed; health +1 per investigator, 2 for two) while the Curiositie Shoppe holds no clue',
+    ({ value, raised }) => {
+      const game = preyRevealed();
+
+      const cleared = stateAfter(ctx, rolandRevealsTheShoppe(game), {
+        type: 'DiscoverClues',
+        investigatorId: roland,
+        locationId: shoppe,
+        amount: 4,
+      });
+
+      expect(cleared.cards[shoppe]?.tokens.clue).toBeUndefined();
+      expect(cleared.cards[maria]?.zone.kind).toBe('engaged');
+      expect(effectiveValue(ctx, cleared, cleared.cards[maria]!, value)).toBe(raised);
+    },
+  );
+
+  it.each<{ value: 'fight' | 'evade' | 'health'; printed: number }>([
+    { value: 'fight', printed: 3 },
+    { value: 'evade', printed: 2 },
+    { value: 'health', printed: 4 },
+  ])(
+    'leaves Maria her printed $value $printed while the revealed Curiositie Shoppe holds clues',
+    ({ value, printed }) => {
+      const revealed = rolandRevealsTheShoppe(preyRevealed());
+
+      expect(revealed.cards[shoppe]?.tokens.clue).toBe(4);
+      expect(effectiveValue(ctx, revealed, revealed.cards[maria]!, value)).toBe(printed);
+    },
+  );
+});
+
+describe("Threads of Fate: Strange Occurrences' surge at Ichtaca's destinations", () => {
+  const huntingShadow = instanceId('01135#1');
+  const secondHuntingShadow = instanceId('01135#2');
+  const easttown = instanceId(`${arkham.easttown}#1`);
+  const rivertown = instanceId(`${arkham.rivertown}#1`);
+  /**
+   * Strange Occurrences current, Rivertown and Downtown Ichtaca's destinations, Roland and Daisy
+   * in Rivertown, and Hunting Shadow on top of the encounter deck with a second copy below it.
+   */
+  const occurring = () =>
+    stateAfter(
+      ctx,
+      advanceActs(
+        startedWithActs([codes.strangeRelicsDestinations], {
+          ichtaca: 'scenario.threadsOfFate.setup.stopHer',
+        }),
+        2,
+        3,
+      ),
+      { type: 'MoveCard', cardId: secondHuntingShadow, to: { kind: 'encounterDeck' }, index: 0 },
+      { type: 'MoveCard', cardId: huntingShadow, to: { kind: 'encounterDeck' }, index: 0 },
+    );
+  /** Roland draws the top encounter card, and every revelation asked is answered. */
+  const rolandDraws = (game: GameState) =>
+    withDecisionsAnswered(
+      stateAfter(ctx, game, {
+        type: 'DrawCard',
+        investigatorId: roland,
+        from: { kind: 'encounterDeck' },
+      }),
+    );
+  /** Roland moves straight to `location`. */
+  const rolandMovesTo = (game: GameState, location: InstanceId) =>
+    stateAfter(ctx, game, {
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: location,
+      ignoreConnections: true,
+    });
+  /** The cards Roland drew from the encounter deck this round, in order. */
+  const rolandsDraws = (game: GameState) =>
+    (game.meta.encounterDraws ?? [])
+      .filter(({ investigatorId }) => investigatorId === roland)
+      .map(({ cardId }) => cardId);
+
+  it('gives Hunting Shadow surge as Roland draws it in Rivertown, one of the destinations, so he draws a second Hunting Shadow next', () => {
+    const drawn = rolandDraws(occurring());
+
+    expect(rolandsDraws(drawn)).toEqual([huntingShadow, secondHuntingShadow]);
+  });
+
+  it('gives Hunting Shadow no surge as Roland draws it in Easttown, which is no destination', () => {
+    const drawn = rolandDraws(rolandMovesTo(occurring(), easttown));
+
+    expect(rolandsDraws(drawn)).toEqual([huntingShadow]);
+    expect(drawn.cards[secondHuntingShadow]?.zone).toEqual({ kind: 'encounterDeck' });
+  });
+
+  it('gives a second Hunting Shadow no surge as Roland draws it in Rivertown after drawing Hunting Shadow in Easttown this round', () => {
+    const firstDrawn = rolandDraws(rolandMovesTo(occurring(), easttown));
+
+    const secondDrawn = rolandDraws(rolandMovesTo(firstDrawn, rivertown));
+
+    expect(rolandsDraws(secondDrawn)).toEqual([huntingShadow, secondHuntingShadow]);
   });
 });

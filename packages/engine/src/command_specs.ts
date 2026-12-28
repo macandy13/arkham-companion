@@ -21,6 +21,7 @@ import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from 
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
 import { readyEnemyEngagements } from './engagement';
+import { handleMarkCard } from './handle_card_marks';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
 import {
   handleAttachAtRandom,
@@ -439,6 +440,7 @@ const COMMAND_SPECS: CommandSpecs = {
   DisengageEnemy: { handle: handleDisengageEnemy, byHand: true },
   DefeatEnemy: { handle: handleDefeatEnemy, byHand: true },
   ExhaustCard: { handle: handleExhaustCard, byHand: true },
+  MarkCard: { handle: handleMarkCard },
   RetreatEnemy: { handle: handleRetreatEnemy },
   EvadeEnemy: { handle: handleEvadeEnemy, byHand: true },
   SwapPlaces: { handle: handleSwapPlaces, byHand: true },

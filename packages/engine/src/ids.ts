@@ -44,6 +44,16 @@ export type CounterName = Brand<string, 'CounterName'>;
 export function counterName(name: string): CounterName {
   return name.trim() as CounterName;
 }
+/**
+ * What a card says to remember about another card until the end of the scenario ("remember that
+ * those enemies are 'Ichtaca's prey'"), kept in `CardInstance.flags` (`MarkCard`) and matched by
+ * `CardFilter.marked`; each mark has a translation under `cardMarks.<mark>`.
+ */
+export type CardMark = Brand<string, 'CardMark'>;
+/** Brands `mark` as a `CardMark`. */
+export function cardMark(mark: string): CardMark {
+  return mark as CardMark;
+}
 /** ArkhamDB encounter set code, e.g. 'rats'; `CardStats.encounterCode`. */
 export type EncounterSetCode = Brand<string, 'EncounterSetCode'>;
 /** `ScenarioDefinition.id`, e.g. 'the-gathering'; wherever a game or campaign refers to a scenario. */

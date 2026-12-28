@@ -871,7 +871,8 @@ function revealDrawn(
   investigator: Investigator,
   cardId: InstanceId,
 ): Event[] {
-  const stats = cardStats(ctx.cards, requireCard(state.cards, cardId).code);
+  const card = requireCard(state.cards, cardId);
+  const stats = cardStats(ctx.cards, card.code);
   // A revelation the app resolves asks, and a card it runs no rules of waits on its by-hand page;
   // a treachery without a revealed ability asks nothing, its text being left to the players. An
   // enemy waits on its own page whatever its rules where the players see drawn enemies first
@@ -892,9 +893,10 @@ function revealDrawn(
     cardId,
     peril: hasKeyword(stats, 'peril'),
     surge: hasKeyword(stats, 'surge'),
+    ...(card.zone.kind === 'encounterDeck' && { fromEncounterDeck: true }),
     ...(asksRevelation && { asksRevelation: true }),
   };
-  const resolving = cardMoved(state, requireCard(state.cards, cardId), resolvingZone);
+  const resolving = cardMoved(state, card, resolvingZone);
   const revealed: CardFlipped = { type: 'CardFlipped', cardId, faceUp: true };
   const decision = asksSpawn
     ? drawnEnemyDecision(cardId, investigator.id)

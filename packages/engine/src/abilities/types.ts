@@ -118,9 +118,24 @@ export type WindowEvent =
   | { on: 'evaded'; successful?: true }
   /**
    * "After you discover clues at [this location]": opened by
-   * `CluesDiscovered` for the location, naming the investigator.
+   * `CluesDiscovered` for the location, naming the investigator. The current agenda and act hear it
+   * too (`of: 'currentActOrAgenda'`), for an objective on the clues left on locations.
    */
   | { on: 'cluesDiscovered' }
+  /**
+   * An agenda or act became the current card of its deck (`CurrentCardChanged`), opened for that
+   * card: an "If …, advance" objective that may hold already as its card turns up (Strange
+   * Occurrences: "If there are no clues remaining on each of 'Ichtaca's destinations', advance").
+   */
+  | { on: 'becameCurrent' }
+  /**
+   * An investigator drew a card from an encounter deck (its top, or a card searched out of it) (`EncounterCardDrawn` with
+   * `fromEncounterDeck`), heard by the current agenda and act, naming the drawer and the card
+   * (`thatCard()`, which a `filter` narrows): "the first treachery you draw from the encounter deck
+   * each round gains surge" (Strange Occurrences). It opens as the card is drawn, while it is still
+   * resolving, so a `GainSurge` on it lands before its revelation is done.
+   */
+  | { on: 'drawn' }
   /**
    * "After you enter [this location]": an investigator moved into the
    * location (`InvestigatorMoved`), naming them. When the move turned it
@@ -374,6 +389,11 @@ export type EachInPlayRef = {
   investigators?: StatRange;
   holding?: { token: TokenKind } & StatRange;
   beneathIt?: StatRange;
+  /**
+   * Meant for locations: only revealed (face-up) ones, or with `false` only unrevealed ones: "no clues remaining on each
+   * of 'Ichtaca's destinations'" isn't met by an unrevealed one, which has yet to get its clues.
+   */
+  revealed?: boolean;
 } & CardFilter;
 
 /**
@@ -457,7 +477,9 @@ interface Selector<Among> {
  *   number away. Without that location every candidate is as near as any other, so the players
  *   choose among them all. With `from: 'self'` it counts from the location of the card with the
  *   ability instead (`selfLocation`): "toward Rivertown or Main Path" on an enemy heads for the
- *   one nearer to it.
+ *   one nearer to it. With `from: 'investigators'` it counts to the nearest active investigator
+ *   (RR "Farthest from all investigators": the candidate whose shortest distance to any
+ *   investigator is the highest is farthest from them all).
  * - `stat`: an investigator's counter, remaining health or sanity, or skill with its lasting
  *   boosts (`InvestigatorMeasure`): "Highest [combat]", "Most clues".
  * - `distanceToOther`: the connections from an investigator's location to the nearest enemy `of`
@@ -471,7 +493,7 @@ interface Selector<Among> {
 export type PickMeasure =
   | { kind: 'tokens'; token: TokenKind }
   | { kind: 'column' }
-  | { kind: 'distance'; from?: 'self' }
+  | { kind: 'distance'; from?: 'self' | 'investigators' }
   | { kind: 'stat'; stat: InvestigatorMeasure }
   | { kind: 'distanceToOther'; of: EachEnemyRef };
 
@@ -566,6 +588,7 @@ export type AbilityCommand =
           | 'EngageReadyEnemies'
           | 'ReadyCard'
           | 'ExhaustCard'
+          | 'MarkCard'
           | 'RetreatEnemy'
           | 'GainSurge'
           | 'UseAbility'
@@ -885,6 +908,9 @@ export type TokenX =
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
  * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
  *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
+ * - `drawnThisRound`: the cards `filter` matches that each investigator `who` names drew from an
+ *   encounter deck this round (its top, or a card searched out of it) (`GameMeta.encounterDraws`), the one just drawn included:
+ *   "the first treachery you draw from the encounter deck each round" is at most 1.
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
@@ -893,7 +919,8 @@ export type Quantity =
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
   | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
-  | { kind: 'actDecks' };
+  | { kind: 'actDecks' }
+  | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

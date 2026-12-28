@@ -22,7 +22,7 @@ import type { AbilityCondition, InvestigatorMeasure, Quantity } from './abilitie
 import { constantConditionHolds, quantityFrom } from './abilities/resolve';
 import { boostedSkills, remainingHealth, remainingSanity } from './investigators';
 import { heldTokens } from './tokens';
-import { matchesCard, type CardFilter } from './lookup';
+import { locationOfCard, matchesCard, type CardFilter } from './lookup';
 import type {
   CardChange,
   CardInstance,
@@ -30,6 +30,7 @@ import type {
   Investigator,
   SkillName,
   SkillValues,
+  TokenKind,
 } from './state';
 
 /** The printed values of a location a modifier may change. */
@@ -145,8 +146,29 @@ type ModifierChange =
       value: LocationValue;
       of: Exclude<CardScope, 'enemiesHere' | 'enemiesAtHost' | 'eachEnemy' | 'currentAgenda'>;
       by: ModifierAmount;
+      /**
+       * Only the locations of the scope this matches ("while Relic of Ages is attached to a
+       * location, that location gets +2 shroud", Find the Relic:
+       * `{ of: 'eachLocation', matching: { hosting: relicOfAges } }`).
+       */
+      matching?: CardFilter;
     }
-  | { value: EnemyValue; of: Exclude<CardScope, 'currentAgenda'>; by: ModifierAmount }
+  | {
+      value: EnemyValue;
+      of: Exclude<CardScope, 'eachLocation' | 'currentAgenda'>;
+      by: ModifierAmount;
+      /**
+       * Only the enemies of the scope this matches ("each [[Serpent]] enemy gets +1 evade",
+       * Escape the Ruins: `{ of: 'eachEnemy', matching: { trait: trait('Serpent') } }`).
+       */
+      matching?: CardFilter;
+      /**
+       * Only while the enemy is at a location with none of these tokens on it: "'Ichtaca's prey'
+       * each get +1 fight … while at a location with no clues on it" (The Brotherhood Is
+       * Revealed: `whileAtLocationWithout: 'clue'`). An enemy at no location gets nothing.
+       */
+      whileAtLocationWithout?: TokenKind;
+    }
   | { value: AgendaValue; of: 'self' | 'currentAgenda'; by: ModifierAmount }
   | { value: SkillName; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
@@ -424,13 +446,19 @@ function names(
     case 'damage':
     case 'horror':
     case 'doomThreshold':
-      return subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
+      return (
+        subject.kind === 'card' &&
+        namesCard(ctx, state, source, modifier.of, subject.card) &&
+        matchesModifier(ctx, state, modifier, subject.card)
+      );
     // An enemy's health and an investigator's share the word; the scope says whose it is.
     case 'health':
       return isInvestigatorScope(modifier.of)
         ? subject.kind === 'investigator' &&
             binds(ctx, state, source, modifier.of, subject.investigatorId)
-        : subject.kind === 'card' && namesCard(ctx, state, source, modifier.of, subject.card);
+        : subject.kind === 'card' &&
+            namesCard(ctx, state, source, modifier.of, subject.card) &&
+            matchesModifier(ctx, state, modifier, subject.card);
     case 'willpower':
     case 'intellect':
     case 'combat':
@@ -452,6 +480,33 @@ function names(
     default:
       return assertNever(modifier);
   }
+}
+
+/**
+ * Whether `card` is one an enemy or location modifier's `matching` filter lets through, and an
+ * enemy modifier's `whileAtLocationWithout` holds for; any card when a modifier has neither.
+ */
+function matchesModifier(
+  ctx: EngineContext,
+  state: GameState,
+  modifier: Modifier,
+  card: CardInstance,
+): boolean {
+  return (
+    (!('matching' in modifier) ||
+      modifier.matching === undefined ||
+      matchesCard(ctx, state, card, modifier.matching)) &&
+    (!('whileAtLocationWithout' in modifier) ||
+      modifier.whileAtLocationWithout === undefined ||
+      isAtLocationWithout(state, card, modifier.whileAtLocationWithout))
+  );
+}
+
+/** Whether `card` is at a location (`locationOfCard`) holding no `token`. */
+function isAtLocationWithout(state: GameState, card: CardInstance, token: TokenKind): boolean {
+  const location = locationOfCard(state, card);
+  const locationCard = location === undefined ? undefined : state.cards[location];
+  return locationCard !== undefined && heldTokens(locationCard, token) === 0;
 }
 
 /** Whether a cost modifier names a location (`LocationActionCostModifier`), not investigators. */
