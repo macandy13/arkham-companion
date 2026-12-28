@@ -76,6 +76,7 @@ export function handleStartScenario(
     chaosBag: cmd.chaosBag ?? [],
     ...(cmd.campaign ? { campaign: cmd.campaign } : {}),
     ...(cmd.readsReverseSides && { readsReverseSides: true }),
+    ...(cmd.asksDrawnEnemies && { asksDrawnEnemies: true }),
   };
   const shuffled =
     (cmd.shuffleEncounterDeck ?? true)

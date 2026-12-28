@@ -274,8 +274,13 @@ export type Rejection =
   | { code: 'enemyCannotBeEngaged'; cardId: InstanceId }
   /** `MoveEnemy` to a `to` that is no first step of its way `toward`. */
   | { code: 'enemyCannotMove'; cardId: InstanceId; to: InstanceId }
-  /** A command other than `ManualAdjust`/`ResolveDecision` while `decisionId` is pending. */
+  /** A command no decision waits for (`CommandSpec.allowedWhilePending`) while `decisionId` is pending. */
   | { code: 'decisionPending'; decisionId: DecisionId }
+  /**
+   * A payment accepted while `decisionId` is pending (`CommandSpec.paysWhilePending`, an
+   * `AdjustInvestigator`) that would defeat `investigatorId`: the players answer first.
+   */
+  | { code: 'defeatWhileDecisionPending'; investigatorId: InvestigatorId; decisionId: DecisionId }
   /** `RequestDecision` with an id that is already pending. */
   | { code: 'duplicateDecision'; decisionId: DecisionId }
   /** `RequestDecision` without options, or with two options of the same id. */
@@ -679,6 +684,8 @@ function describe(r: Rejection): string {
       return `${r.cardId} cannot move to ${r.to}`;
     case 'decisionPending':
       return `decision ${r.decisionId} must be resolved first`;
+    case 'defeatWhileDecisionPending':
+      return `${r.investigatorId} would be defeated while decision ${r.decisionId} is pending`;
     case 'duplicateDecision':
       return `decision ${r.decisionId} is already pending`;
     case 'invalidDecisionOptions':

@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import {
   NAMED_AMOUNTS,
   answeredTokens,
+  isDrawnEnemyDecision,
   isSetupByHandStep,
   type BoardView,
   type ChoiceView,
@@ -31,10 +32,12 @@ import {
 } from '../investigators/PlaceWoundsDialog';
 import { ActionGroup } from './ActionRow';
 import { ByHandPage } from './ByHandPage';
+import { DrawnEnemyPage } from './DrawnEnemyPage';
 import { HandOverAction } from './HandOverAction';
 import { SetupByHandPage } from './SetupByHandPage';
 import { ReadReverseSidePage, ReverseSidePage } from './ReverseSidePage';
 import { ReminderDuePage } from './ReminderDuePage';
+import { phaseOf } from './StepPages';
 import { triggerKey } from './reminderTriggers';
 import { usePlay } from './PlayContext';
 import { usePhone } from './usePhone';
@@ -45,13 +48,15 @@ import { usePhone } from './usePhone';
  * answers it in the kicker over the question in the players' words, the encounter card being
  * resolved, its text and keywords, if its revelation asked (`ResolvingCard`), for an
  * attack of opportunity the action that provoked it (`DecisionView.provokedBy`), for a drawn card's
- * question before its revelation the Hand over pill (`HandOverAction`), the test of a skill test, and
+ * question before its revelation the Hand over pill (`HandOverAction`), a drawn enemy's page before
+ * it spawns (`DrawnEnemyPage`), the test of a skill test, and
  * one button per option, answered through `GameActions.answer` with the default
- * counts. A skill test one investigator takes also brings the test block of the skill test
+ * counts. A skill test's outcomes are no buttons but ruled radio lines (Passed, Failed), answered
+ * with Done. A skill test one investigator takes also brings the test block of the skill test
  * dialog (`SkillTestBlock`): the players keep the test's skill, switch to another or add one (a
  * card can test a different one), set their modifier and let the app draw, and the calculation
- * (`BoardView.skillTest`) marks the option it suggests, which then answers with its margin; the
- * other option overrides it without one. Either answer passes the tokens drawn, so the bless and
+ * (`BoardView.skillTest`) picks the outcome it works out, which then answers with its margin; the
+ * other outcome, picked by hand, overrides it without one. Either answer passes the tokens drawn, so the bless and
  * curse among them go back to their pool. The screen mounts one dialog per decision, so a draw
  * never carries over to the next.
  * The game cannot go on before it is answered, so Escape does not close it; Undo takes back
@@ -97,6 +102,7 @@ export function DecisionDialog({
       whole={reverseSide && !phone}
       justDrawn={justDrawn}
       {...decisionHeading(t, board, decision)}
+      board={board}
       onCancel={(event) => event.preventDefault()}
       lowered={lowered || picking}
       onLower={lower}
@@ -130,6 +136,14 @@ export function decisionHeading(
       kicker: t(`reminders.moment.${triggerKey(decision.moment)}`),
       title: t('tableTasks.title'),
     };
+  // A drawn enemy's page before it spawns reads like the page of any card drawn: the phase and its
+  // drawer in the kicker, the card as the title, Done to go on.
+  if (isDrawnEnemyDecision(decision) && actor)
+    return {
+      actor,
+      kicker: t('stepPages.drawnFor', { phase: phaseOf(board, t), name: actor.name }),
+      title: t(decision.prompt, { card: decision.about }),
+    };
   return {
     ...(decision.waiting ? { waiting: decision.waiting } : {}),
     ...(actor ? { actor, kicker: t('decision.decides', { name: actor.name }) } : {}),
@@ -153,6 +167,7 @@ export function DecisionPage({
   onPicking?: (picking: boolean) => void;
 }) {
   if (decision.kind === 'byHand') return <ByHandPage board={board} decision={decision} />;
+  if (isDrawnEnemyDecision(decision)) return <DrawnEnemyPage board={board} decision={decision} />;
   if (decision.kind === 'readReverseSide') return <ReadReverseSidePage decision={decision} />;
   if (decision.kind === 'reverseSide') return <ReverseSidePage decision={decision} />;
   if (isSetupByHandStep(decision)) return <SetupByHandPage decision={decision} />;
@@ -187,8 +202,14 @@ function AnswerPage({
       (option === 'fail' && drawnReadsFailMargin)) &&
     suggested?.outcome !== option;
   const [margins, setMargins] = useState<Record<SkillTestOutcome, number>>({ pass: 0, fail: 1 });
-  const [chosen, setPicked] = useState<string>();
-  const picked = chosen ?? pickedFirst(decision, suggested?.outcome);
+  // A pick made before the draw worked out another outcome gives way to that outcome: the draw
+  // re-picks, and the players can still pick the other row after it.
+  const [chosen, setChosen] = useState<{ option: string; under: string | undefined }>();
+  const picked =
+    chosen !== undefined && chosen.under === suggested?.outcome
+      ? chosen.option
+      : pickedFirst(decision, suggested?.outcome);
+  const setPicked = (option: string) => setChosen({ option, under: suggested?.outcome });
   const [nextPicks, setNextPicks] = useState<Record<string, string>>({});
   const [nextCounts, setNextCounts] = useState(() =>
     defaultCounts(
@@ -253,8 +274,12 @@ function AnswerPage({
 
   const actor = actorOf(board, decision);
   // A row with counts, a follow-up or a margin to give is picked first and answered with Done; a
-  // plain row answers on its tap, so a dialog of plain rows shows no Done it could never use.
+  // plain row answers on its tap, so a dialog of plain rows shows no Done it could never use. A
+  // test's outcomes are always picked, then answered with Done: the draw picks its outcome, and a
+  // tap on the other one must not close the page before the players see what they picked.
+  const picksOutcome = test !== undefined;
   const picksFirst = (option: string) =>
+    picksOutcome ||
     decision.counts?.[option] !== undefined ||
     decision.followUps?.[option] !== undefined ||
     asksMarginOf(option);
@@ -310,7 +335,11 @@ function AnswerPage({
           if (picked !== undefined) answer(picked);
         }}
       >
-        <ul aria-label={t('decision.options')} data-tray={decision.cosmos ? '' : undefined}>
+        <ul
+          aria-label={t('decision.options')}
+          data-tray={decision.cosmos ? '' : undefined}
+          data-outcomes={picksOutcome ? '' : undefined}
+        >
           {/* Two options can share a name (two enemies of one card), so the position is the key. */}
           {decision.options.map((option, index) => {
             const followUp = decision.followUps?.[option];
@@ -320,18 +349,33 @@ function AnswerPage({
             // row with counts; no max, since the dialog doesn't know the test's modified difficulty.
             const marginHere = asksMarginOf(option);
             const withCounts = picksFirst(option);
+            const key = <span aria-hidden="true">{optionKey(option, index)}</span>;
+            const label = <span>{optionLabel(t, decision, option)}</span>;
             return (
               <li key={index}>
-                <button
-                  type="button"
-                  disabled={busy}
-                  data-suggested={option === suggested?.outcome || undefined}
-                  aria-pressed={withCounts ? option === picked : undefined}
-                  onClick={() => (withCounts ? setPicked(option) : answer(option))}
-                >
-                  <span aria-hidden="true">{optionKey(option, index)}</span>
-                  <span>{optionLabel(t, decision, option)}</span>
-                </button>
+                {picksOutcome ? (
+                  <label>
+                    <input
+                      type="radio"
+                      name="outcome"
+                      disabled={busy}
+                      checked={option === picked}
+                      onChange={() => setPicked(option)}
+                    />
+                    {key}
+                    {label}
+                  </label>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={withCounts ? option === picked : undefined}
+                    onClick={() => (withCounts ? setPicked(option) : answer(option))}
+                  >
+                    {key}
+                    {label}
+                  </button>
+                )}
                 {decision.cosmos?.[option] && (
                   <CosmosCardNote
                     view={decision.cosmos[option]}
@@ -447,17 +491,16 @@ function readsFailMargin(board: BoardView, drawn: TestDraw): boolean {
 }
 
 /**
- * The option Done answers before the players pick one: the outcome the draw works out when it
- * has counts to confirm (the clues a passed investigation discovers), else the first option with
- * counts when no test decides between them (an attack of opportunity: take the attack). An
- * option without counts is never picked for them, since a tap on it answers at once.
+ * The option Done answers before the players pick one: a test's outcome the draw works out (none
+ * before the draw), else the first option with counts (an attack of opportunity: take the
+ * attack). An option without counts is never picked for them, since a tap on it answers at once.
  */
 function pickedFirst(decision: DecisionView, suggested: string | undefined): string | undefined {
-  const fromTheGame = (option: string) =>
-    decision.counts?.[option] !== undefined || decision.followUps?.[option] !== undefined;
-  if (decision.test)
-    return suggested !== undefined && fromTheGame(suggested) ? suggested : undefined;
-  return decision.options.find(fromTheGame);
+  if (decision.test) return suggested;
+  return decision.options.find(
+    (option) =>
+      decision.counts?.[option] !== undefined || decision.followUps?.[option] !== undefined,
+  );
 }
 
 /** The key of an option's row, like the guide's: ✓ for a pass, ✗ for a fail, else its number. */

@@ -198,7 +198,7 @@ test('fight an enemy from the map', async ({ page }) => {
 
   await test.step('Report the fight as passed: the details come back with the damage dealt', async () => {
     const fight = page.getByRole('dialog', { name: 'Fight Ghoul Priest' });
-    await fight.getByRole('button', { name: 'Passed' }).click();
+    await fight.getByRole('radio', { name: 'Passed' }).check();
     await fight.getByRole('button', { name: 'Done' }).click();
     await expect(details.getByRole('img', { name: 'Health 4 of 5' })).toBeVisible();
   });

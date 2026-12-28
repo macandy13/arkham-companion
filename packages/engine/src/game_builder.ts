@@ -119,6 +119,7 @@ interface GameSpec {
   readonly seed: number;
   readonly shuffleEncounterDeck: boolean;
   readonly readsReverseSides: boolean;
+  readonly asksDrawnEnemies: boolean;
   readonly chaosBag: readonly ChaosToken[];
   /** The text keys of the setup instructions the players carry out by hand (`StartScenario.byHand`). */
   readonly byHand: readonly string[];
@@ -162,6 +163,7 @@ const EMPTY_SPEC: GameSpec = {
   seed: 1,
   shuffleEncounterDeck: false,
   readsReverseSides: false,
+  asksDrawnEnemies: false,
   chaosBag: [],
   byHand: [],
   keys: [],
@@ -260,6 +262,11 @@ export class GameBuilder {
   /** The table whose players read each reverse side as a deck advances (`GameMeta.readsReverseSides`). */
   withReverseSidesRead(): GameBuilder {
     return this.with({ readsReverseSides: true });
+  }
+
+  /** The table whose drawn enemies wait on their page before they spawn (`GameMeta.asksDrawnEnemies`). */
+  withDrawnEnemiesShown(): GameBuilder {
+    return this.with({ asksDrawnEnemies: true });
   }
 
   /** The table with an investigator (`blankInvestigator` stats unless `options` sets them). */
@@ -384,6 +391,7 @@ export class GameBuilder {
       ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
       ...(this.spec.keys.length > 0 ? { keys: [...this.spec.keys] } : {}),
       ...(this.spec.readsReverseSides && { readsReverseSides: true as const }),
+      ...(this.spec.asksDrawnEnemies && { asksDrawnEnemies: true as const }),
     };
   }
 

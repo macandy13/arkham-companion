@@ -1,0 +1,26 @@
+/*
+ * The counters of the investigator a dialog is about (ActorCounters), under its title: the panel's
+ * tokens and printed heart and brain in one centred row, small enough to leave the page to the
+ * dialog's own content. Their names stay for screen readers only, as on the investigator card.
+ */
+#app [data-counters] > dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+#app [data-counters] dt {
+  position: absolute;
+  width: var(--hidden-size);
+  height: var(--hidden-size);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Our drawing of the heart and brain, as on the panel outside the card pictures' theme. */
+#app [data-counters] dd > [data-printed] [data-printed-art] {
+  display: none;
+}
