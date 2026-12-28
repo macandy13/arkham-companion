@@ -1079,8 +1079,9 @@ export function shuffleAssetIntoDeck(
  * "Remember that you have 'collected a strange liquid'" (Horrific Descent): a fact of this game a
  * later card or the resolution asks about, never written to the campaign log (Rules Reference,
  * "Remember that…"). It goes on the table as a reminder that lasts the scenario, its words the
- * i18n key `textKey` (`AddReminder.textIsKey`), so the players see what the game remembers. The
- * players can remove a reminder, so nothing reads it back: whoever asks later asks the players.
+ * i18n key `textKey` (`AddReminder.textIsKey`), so the players see what the game remembers. A
+ * card that asks about the fact reads it back with `rememberedOf`; the players can remove the
+ * reminder, which takes the fact back. A resolution asks the players.
  */
 export function rememberThat(textKey: string): AbilityEffect {
   return { type: 'AddReminder', on: 'table', text: textKey, textIsKey: true, ends: 'scenario' };
@@ -2274,6 +2275,16 @@ export function statOf(who: RelativeInvestigator, stat: TokenKind): Quantity {
 /** The `token`s on the card or cards `on` names, for `ifValue`. */
 export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
   return { kind: 'tokens', token, on };
+}
+
+/**
+ * How many of `facts` the table remembers (`rememberThat`), for `ifValue`, a modifier's or a
+ * keyword grant's `while` and a test's difficulty: "If an investigator has 'found the process' or
+ * 'realized what year it is'" is `{ kind: 'valueOf', value: rememberedOf(foundTheProcess,
+ * realizedWhatYearItIs), min: 1 }` (Keeper of the Great Library).
+ */
+export function rememberedOf(...facts: string[]): Quantity {
+  return { kind: 'remembered', facts };
 }
 
 /**

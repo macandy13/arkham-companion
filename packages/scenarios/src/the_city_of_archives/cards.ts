@@ -6,10 +6,13 @@ import {
   cardImagePath,
   decisionId,
   defeatEachInvestigator,
+  discardSelf,
   encounterSetCode,
   endScenario,
   fixed,
   forEachPoint,
+  gainSurge,
+  ifValue,
   investigatorCardStats,
   investigatorCode,
   mapId,
@@ -17,7 +20,9 @@ import {
   placeCluesOn,
   placeCluesOnSelfUpTo,
   plusDifficultyPer,
+  putIntoThreatArea,
   putLocationIntoPlay,
+  rememberedOf,
   rememberThat,
   resolutionId,
   self,
@@ -28,8 +33,10 @@ import {
   tokensOn,
   trait,
   whenAdvanced,
+  whenRevealed,
   GRID_CELLS_PER_CARD,
   type AbilityCondition,
+  type KeywordGrant,
   type CardCode,
   type CardDb,
   type CardStats,
@@ -77,6 +84,7 @@ export const CITY_OF_ARCHIVES_CODES = {
   theCustodian: cardCode('04256'),
   keeperOfTheGreatLibrary: cardCode('04257'),
   scientistOfYith: cardCode('04258'),
+  cruelInterrogations: cardCode('04261'),
   scholarFromYith: cardCode('04259'),
   yithianObserver: cardCode('01177'),
 } as const;
@@ -106,6 +114,20 @@ export const CITY_OF_ARCHIVES_TASKS = {
 export const INTERVIEW_DECISION = decisionId('theCityOfArchives.interview');
 
 const tasks = CITY_OF_ARCHIVES_TASKS;
+
+/**
+ * "If an investigator has '…' or '…', this enemy loses aloof and gains hunter" (Keeper of the
+ * Great Library, Scientist of Yith): both for the enemy itself while the table remembers at least
+ * one of `facts`.
+ */
+function huntsOnceRemembered(...facts: string[]): KeywordGrant[] {
+  const remembered: AbilityCondition = { kind: 'valueOf', value: rememberedOf(...facts), min: 1 };
+  return [
+    { loses: 'aloof', of: 'self', while: remembered },
+    { gains: 'hunter', of: 'self', while: remembered },
+  ];
+}
+
 /** "If there are no clues on [this location]:", the condition of the Orrery's and the Laboratory's actions. */
 const noCluesHere: AbilityCondition = {
   kind: 'valueOf',
@@ -190,9 +212,9 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * end of the round and the Ichor-Filled Chamber's willpower test after entering it. By hand, from
  * the cards' details: agenda 1's Item restriction, agenda 1b's search, The Custodian's moves and
  * placement, agenda 2b's pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 1b's
- * Custodian at a random new location, act 2's objective, act 3's draw action and objective, the enemies'
- * conditional aloof and hunter, the Scholar's attack and Parley, and the treacheries, which are
- * marked `byHand`.
+ * Custodian at a random new location, act 2's objective, act 3's draw action and objective, the Scholar's attack and Parley, and the treacheries but Cruel
+ * Interrogations, which are marked `byHand`. The Keeper's and the Scientist's aloof and hunter and
+ * Cruel Interrogations read the tasks the table remembers (`rememberedOf`).
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -423,6 +445,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     damage: 1,
     horror: 1,
     keywords: [spawn('Great Library'), { name: 'alert' }, { name: 'aloof' }],
+    keywordGrants: huntsOnceRemembered(tasks.foundTheProcess, tasks.realizedWhatYearItIs),
   }),
   build.enemy({
     code: codes.scientistOfYith,
@@ -435,6 +458,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     damage: 2,
     horror: 0,
     keywords: [spawn('Laboratory of the Great Race'), { name: 'aloof' }],
+    keywordGrants: huntsOnceRemembered(tasks.activatedTheDevice, tasks.dissectedAnOrgan),
   }),
   build.enemy({
     code: codes.scholarFromYith,
@@ -460,15 +484,20 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     revelationDoom: [],
   }),
   build.treachery({
-    code: '04261',
+    code: codes.cruelInterrogations,
     name: 'Cruel Interrogations',
     traits: ['Injury', 'Terror'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [{ damage: 0, horror: 1 }],
-    revelationDoom: [],
+    abilities: [
+      whenRevealed(putIntoThreatArea()),
+      ifValue(
+        rememberedOf(tasks.interviewedASubject),
+        { min: 1 },
+        whenRevealed(takeHorror(1), gainSurge()),
+      ),
+    ],
+    restrictions: [{ cannot: ['draw'], what: 'actions', of: 'threatArea' }],
+    actions: [{ effects: [skillTest('willpower', 2, { onPass: [discardSelf()] })] }],
   }),
   build.treachery({
     code: '04262',

@@ -24,6 +24,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Agenda 1 advancing shuffles the encounter discard pile back (its search for Item assets and The Custodian's move are by hand); agenda 2 does the same.
 - [ ] Act 1 advancing puts the Great Library, the Laboratory, the Yithian Orrery, the Deconstruction Room and the Towers of Pnakotus into play; place The Custodian at a random one by hand. The Yithian Observer is no longer aloof.
 - [ ] The five task actions run: the Interview Room's Parley (intellect or combat 4, 2 horror on a fail), the Great Library (1 clue per investigator, intellect 3), the Yithian Orrery (two actions, no clues on it), the Laboratory (no clues on it, agility 3, a clue back on a fail) and the Deconstruction Room (combat 4 plus its clues). Each task done appears among the reminders.
+- [ ] With "found the process" or "realized what year it is" among the reminders a Keeper of the Great Library hunts and is no longer aloof; a Scientist of Yith does with "activated the device" or "dissected an organ". Removing the reminder makes them aloof again.
+- [ ] Cruel Interrogations goes into the drawer's threat area, with 1 horror and a surge once "interviewed a subject" is remembered; its holder has no draw action, and its action's willpower (2) test discards it on a pass.
 - [ ] Count the tasks among the reminders and whether someone controls The Custodian; advance act 2 by hand once three are true.
 - [ ] Under act 3 the Yithian Observers hunt; act 3's objective is by hand, and advancing it ends the game with Resolution 1.
 - [ ] Agenda 3 advancing defeats everyone, so the game ends without a resolution.
