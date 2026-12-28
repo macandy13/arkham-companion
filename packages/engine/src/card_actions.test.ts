@@ -1176,6 +1176,51 @@ describe('advancing an act whose clues only the investigators in the guest hall 
   });
 });
 
+describe('advancing an act whose clues are spent in a location printed as two cards', () => {
+  const firstAct = instanceId('first_act');
+  const dayVault = instanceId('day_vault');
+  const nightVault = instanceId('night_vault');
+  /**
+   * The first act advances for 3 clues spent by the investigators in the vault, printed as a day
+   * and a night card (Templo Mayor's two versions); the night vault is on the map with alice in it
+   * holding 3 clues, the day vault set aside, on alice's turn.
+   */
+  const nightVaultOnTheMap = () =>
+    newGame()
+      .withLocation(nightVault, blankLocation('night_vault'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withCard(dayVault, blankLocation('day_vault'), setAside)
+      .withAct(
+        firstAct,
+        blankAct('first_act', {
+          advance: {
+            kind: 'spendClues',
+            clues: fixed(3),
+            location: [cardCode('day_vault'), cardCode('night_vault')],
+          },
+        }),
+      )
+      .withAct(instanceId('second_act'), blankAct('second_act'))
+      .withInvestigator(alice, { locationId: nightVault, tokens: { clue: 3 } })
+      .withInvestigator(bob, { locationId: hall, tokens: { clue: 4 } })
+      .withTurnOf(alice);
+
+  it('counts alice’s 3 clues in the night vault on the map, not the set-aside day vault', () => {
+    const table = PlayTable.start(nightVaultOnTheMap());
+
+    expect(table.board.act?.advance).toEqual({ kind: 'spendClues', held: 3, threshold: 3 });
+  });
+
+  it('advances it with alice’s 3 clues in the night vault, bob keeping his 4 in the hall', () => {
+    const table = PlayTable.start(nightVaultOnTheMap());
+
+    table.play(useCardAction(alice, firstAct));
+
+    expect(table.board.act?.name).toBe('second_act');
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 0, bob: 4 });
+  });
+});
+
 describe('advancing the act by spending clues at the end of the round', () => {
   const firstAct = instanceId('first_act');
   const spendAtRoundEnd = decisionId('spend_at_round_end');

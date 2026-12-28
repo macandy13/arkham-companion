@@ -42,6 +42,7 @@ import {
   whenRevealed,
   youMustEither,
   move,
+  type Ability,
   type AbilityEffect,
   type CardAction,
   type CardDb,
@@ -163,17 +164,52 @@ function intoThePast(leaving: Parameters<typeof eachInPlay>[0]): AbilityEffect[]
 }
 
 /**
+ * Crossing the Threshold's objective, "After the first [[Tenochtitlán]] location enters play by
+ * exploring successfully, advance": heard as an exploration ends with its explorer moved to the
+ * place found (`explored`, whose subject is that place), here a Tenochtitlán location put on top
+ * of a Present-Day one. The act is gone once it advances, so only the first one counts.
+ */
+const firstTenochtitlanExplored: Ability = {
+  window: { on: 'explored', filter: { typeCode: 'location', trait: tenochtitlan } },
+  effects: [advanceAct()],
+};
+
+/**
+ * Past and Present's objective, "If there are 6 [[Tenochtitlán]] locations in play with no clues
+ * on them, advance": read as a clue is discovered and as the act turns up, the moments the count
+ * can change. An unrevealed location has yet to get its clues, so only revealed ones count, as
+ * with Threads of Fate's destinations.
+ */
+const sixTenochtitlanCleared: readonly Ability[] = (() => {
+  const cleared = thereAre(
+    eachInPlay({
+      typeCode: 'location',
+      trait: tenochtitlan,
+      revealed: true,
+      holding: { token: 'clue', max: 0 },
+    }),
+    { min: 6 },
+  );
+  return [
+    { window: { on: 'becameCurrent' }, condition: cleared, effects: [advanceAct()] },
+    {
+      window: { on: 'cluesDiscovered', of: 'currentActOrAgenda' },
+      condition: cleared,
+      effects: [advanceAct()],
+    },
+  ];
+})();
+
+/**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures (both sides of a Present-Day location print the same). Rules are printed
  * values, keywords, the Present-Day locations' Explore actions (their costs where the game tracks
  * them), the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act and agenda 2's reverse sides, act 3's Padma Amrita objective, the agendas' and act
- * 3's resolutions, Window to Another Time, Timeline Destabilization and the Ancient locations'
+ * 3's resolutions, the acts' objectives (act 1's first Tenochtitlán location explored, act 2's 6
+ * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another Time, Timeline Destabilization and the Ancient locations'
  * "after it enters play" effects on the investigators there, an enemy or the location itself. By
  * hand:
- * - act 1's objective ("After the first [[Tenochtitlán]] location enters play by exploring
- *   successfully, advance") and its reverse side's [willpower] test, act 2's objective (6
- *   [[Tenochtitlán]] locations with no clues), act 3's group clue spend in Templo Mayor (two
- *   versions of it may be the one in play);
+ * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
  * - agenda 1's reverse side (the Harbinger of Valusia, when the log says it is still alive);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
@@ -208,12 +244,18 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     doom: 6,
     abilities: [whenAdvanced(endScenario(BOUNDARY_BEYOND_RESOLUTIONS.leftBehind))],
   }),
-  build.act({ code: codes.crossingTheThreshold, name: 'Crossing the Threshold', stage: 1 }),
+  build.act({
+    code: codes.crossingTheThreshold,
+    name: 'Crossing the Threshold',
+    stage: 1,
+    abilities: [firstTenochtitlanExplored],
+  }),
   build.act({
     code: codes.pastAndPresent,
     name: 'Past and Present',
     stage: 2,
     abilities: [
+      ...sixTenochtitlanCleared,
       whenAdvanced(
         ...intoThePast({ typeCode: 'location', trait: tenochtitlan }),
         replaceStageDeck('agenda', onlyCopy(codes.timeCollapsing)),
@@ -224,6 +266,8 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     code: codes.theReturnTrip,
     name: 'The Return Trip',
     stage: 3,
+    cluesPerInvestigator: 2,
+    spentAt: [codes.temploMayorSerpents, codes.temploMayorWeakness],
     abilities: [
       whenEnemyDefeated(codes.padmaAmrita, advanceAct()),
       whenAdvanced(endScenario(BOUNDARY_BEYOND_RESOLUTIONS.backThroughTheRift)),

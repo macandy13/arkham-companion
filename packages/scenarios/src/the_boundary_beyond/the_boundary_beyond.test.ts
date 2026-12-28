@@ -17,6 +17,7 @@ import {
   scenarioDeck,
   skillTestSuggestion,
   type CampaignLog,
+  type CardCode,
   type ChaosToken,
   type Difficulty,
   type GameState,
@@ -32,6 +33,7 @@ import {
   makeCampaignLog,
   resolutionSummary,
   rolandMember,
+  rejectionFrom,
   stateAfter,
 } from '@arkham/engine/test/utils';
 import {
@@ -245,6 +247,25 @@ describe('The Boundary Beyond Explore actions', () => {
     });
     expect(codesIn(table.state, beneath(zocalo))).toEqual([codes.zocalo]);
     expect(table.state.investigators[0]?.locationId).toBe(zocalo);
+  });
+
+  it.each([
+    {
+      found: 'the diamond Canals of Tenochtitlán, placed on the Zócalo',
+      top: canals,
+      act: codes.pastAndPresent,
+    },
+    {
+      found: 'the star Sacred Woods, matching nothing',
+      top: sacredWoods,
+      act: codes.crossingTheThreshold,
+    },
+  ])('leaves act $act current once Roland explores $found', ({ top, act }) => {
+    const table = rolandsTurn(top);
+
+    table.useCardAction(roland, zocalo);
+
+    expect(codesIn(table.state, { kind: 'actDeck' })[0]).toBe(act);
   });
 
   it('leaves the Zócalo in place when the explored star Sacred Woods doesn’t match its diamond', () => {
@@ -797,6 +818,142 @@ describe('The Boundary Beyond act 2, Past and Present', () => {
 
     expect(codesIn(state, { kind: 'agendaDeck' })).toEqual([codes.timeCollapsing]);
     expect(codesIn(state, { kind: 'actDeck' })).toEqual([codes.theReturnTrip]);
+  });
+});
+
+describe('The Boundary Beyond act 2, Past and Present, advancing on 6 cleared Tenochtitlán locations', () => {
+  /** Each Present-Day location and the Ancient location of its symbol placed on top of it. */
+  const ancientOnTop: readonly [InstanceId, InstanceId][] = [
+    [templeRuins, instanceId(`${codes.temploMayorSerpents}#1`)],
+    [cathedral, instanceId(`${codes.templesOfTenochtitlanDamage}#1`)],
+    [chapultepecPark, instanceId(`${codes.chapultepecHillDiscard}#1`)],
+    [zocalo, instanceId(`${codes.canalsOfTenochtitlanResources}#1`)],
+    [xochimilco, instanceId(`${codes.lakeXochimilcoActions}#1`)],
+    [coyoacan, instanceId(`${codes.sacredWoodsDeck}#1`)],
+  ];
+  /** Act 2 current, the six Present-Day locations covered by Tenochtitlán ones holding their clues. */
+  const allCovered = () =>
+    stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'act' },
+      ...ancientOnTop.map(
+        ([locationId, topId]) =>
+          ({ type: 'CoverLocation', locationId, deck: explorationDeck, topId }) as const,
+      ),
+    );
+  /** Roland moves to each of `places` in turn and discovers every clue on the Tenochtitlán location covering it. */
+  const rolandClears = (game: GameState, places: readonly InstanceId[]) =>
+    places.reduce(
+      (state, locationId) =>
+        stateAfter(
+          ctx,
+          state,
+          {
+            type: 'MoveInvestigator',
+            investigatorId: roland,
+            to: locationId,
+            ignoreConnections: true,
+          },
+          {
+            type: 'DiscoverClues',
+            investigatorId: roland,
+            locationId,
+            amount: state.cards[locationId]?.tokens.clue ?? 0,
+          },
+        ),
+      game,
+    );
+
+  it('stays current with 5 of the 6 Tenochtitlán locations cleared, the Sacred Woods over Coyoacán still holding clues', () => {
+    const cleared = rolandClears(allCovered(), [
+      templeRuins,
+      cathedral,
+      chapultepecPark,
+      zocalo,
+      xochimilco,
+    ]);
+
+    expect(codesIn(cleared, { kind: 'actDeck' })[0]).toBe(codes.pastAndPresent);
+  });
+
+  it('advances as Roland discovers the last clue on the sixth Tenochtitlán location, the Sacred Woods over Coyoacán', () => {
+    const cleared = rolandClears(
+      allCovered(),
+      ancientOnTop.map(([place]) => place),
+    );
+
+    expect(codesIn(cleared, { kind: 'actDeck' })).toEqual([codes.theReturnTrip]);
+  });
+});
+
+describe('The Boundary Beyond act 3, The Return Trip, spending clues in Templo Mayor', () => {
+  const returnTrip = instanceId(`${codes.theReturnTrip}#1`);
+  /**
+   * Act 3 current, the Templo Mayor `version` on top of the Temple Ruins, Roland there and Daisy
+   * in the Zócalo, each holding 2 clues: 4, the 2 per investigator the act asks, between them.
+   */
+  const withTemploMayor = (version: CardCode, daisyAt: InstanceId) =>
+    stateAfter(
+      ctx,
+      started(),
+      { type: 'Advance', deck: 'act', to: returnTrip },
+      {
+        type: 'CoverLocation',
+        locationId: templeRuins,
+        deck: explorationDeck,
+        topId: instanceId(`${version}#1`),
+      },
+      {
+        type: 'MoveInvestigator',
+        investigatorId: roland,
+        to: templeRuins,
+        ignoreConnections: true,
+      },
+      ...(daisyAt === zocalo
+        ? []
+        : [
+            {
+              type: 'MoveInvestigator',
+              investigatorId: daisy,
+              to: daisyAt,
+              ignoreConnections: true,
+            } as const,
+          ]),
+      { type: 'AdjustInvestigator', investigatorId: roland, token: 'clue', delta: 2 },
+      { type: 'AdjustInvestigator', investigatorId: daisy, token: 'clue', delta: 2 },
+      { type: 'NextPhase' },
+      { type: 'StartTurn', investigatorId: roland },
+    );
+  /** Roland's free spend of the group's clues, act 3's only action. */
+  const spendClues = {
+    type: 'UseCardAction',
+    investigatorId: roland,
+    cardId: returnTrip,
+    action: 0,
+  } as const;
+
+  it.each([
+    { version: codes.temploMayorSerpents, name: 'with the Serpents' },
+    { version: codes.temploMayorWeakness, name: 'with the weakness' },
+  ])(
+    'ends the game with Resolution 1 as Roland and Daisy spend 4 clues in Templo Mayor $name',
+    ({ version }) => {
+      const game = withTemploMayor(version, templeRuins);
+
+      const ended = stateAfter(ctx, game, spendClues);
+
+      expect(ended.meta).toMatchObject({
+        ended: true,
+        resolution: BOUNDARY_BEYOND_RESOLUTIONS.backThroughTheRift,
+      });
+    },
+  );
+
+  it('refuses the spend while Daisy, with half the clues, waits in the Zócalo', () => {
+    const game = withTemploMayor(codes.temploMayorWeakness, zocalo);
+
+    expect(rejectionFrom(ctx, game, spendClues)).toBeDefined();
   });
 });
 
