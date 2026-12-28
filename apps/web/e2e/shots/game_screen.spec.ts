@@ -1027,7 +1027,7 @@ test('the victory display in The Untamed Wilds with a Pit Viper in it: its 1 ven
   await expect(pile).toBeVisible();
 });
 
-test('the pursuit area in The Depths of Yoth beside the exploration deck, Yig and a Pit Warden fanned in it', async ({
+test('the pursuit area in The Depths of Yoth left of the encounter deck, Yig and a Pit Warden fanned in it', async ({
   page,
   isMobile,
   pictureOf,
