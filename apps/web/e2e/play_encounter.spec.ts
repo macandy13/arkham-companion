@@ -40,7 +40,8 @@ test('draw an encounter card for Roland Banks on his turn', { tag: '@flow' }, as
   await test.step('Roland Banks passes its willpower test', async () => {
     const cryptChill = page.getByRole('dialog', { name: 'Test for Crypt Chill' });
     await page.reload();
-    await cryptChill.getByRole('button', { name: 'Passed' }).click();
+    await cryptChill.getByRole('radio', { name: 'Passed' }).check();
+    await cryptChill.getByRole('button', { name: 'Done' }).click();
   });
 
   await test.step('Crypt Chill resolves: the discard pile says where it went, no slip tells it again', async () => {

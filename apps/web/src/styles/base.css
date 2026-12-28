@@ -567,7 +567,7 @@ fieldset[data-choices] > :is(label, div):has(:focus-visible) {
 }
 
 /* Its radio is Settings' ruled one (data-ruled), quieter until picked. */
-fieldset[data-choices] input[type='radio']:not(:checked) {
+:is(fieldset[data-choices], ul[data-outcomes]) input[type='radio']:not(:checked) {
   border-color: var(--color-ink-muted);
 }
 
@@ -717,7 +717,7 @@ fieldset[data-ruled] > label:last-child {
   border-bottom: 0;
 }
 
-:is(fieldset[data-ruled], fieldset[data-choices]) input[type='radio'] {
+:is(fieldset[data-ruled], fieldset[data-choices], ul[data-outcomes]) input[type='radio'] {
   flex: none;
   width: var(--form-mark-size);
   height: var(--form-mark-size);
@@ -728,7 +728,7 @@ fieldset[data-ruled] > label:last-child {
   appearance: none;
 }
 
-:is(fieldset[data-ruled], fieldset[data-choices]) input[type='radio']:checked {
+:is(fieldset[data-ruled], fieldset[data-choices], ul[data-outcomes]) input[type='radio']:checked {
   background: radial-gradient(var(--color-ink) 45%, transparent 50%);
 }
 
