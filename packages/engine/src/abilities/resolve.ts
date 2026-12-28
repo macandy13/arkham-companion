@@ -378,6 +378,13 @@ export function conditionHolds(
         opened.margin >= (condition.min ?? 0) &&
         opened.margin <= (condition.max ?? Number.POSITIVE_INFINITY)
       );
+    case 'placedNth': {
+      const placed = opened?.placed;
+      const card = opened?.cardId === undefined ? undefined : state.cards[opened.cardId];
+      if (placed === undefined || card === undefined) return false;
+      const now = heldTokens(card, placed.token);
+      return now >= condition.nth && now - placed.amount < condition.nth;
+    }
     case 'revealedToken':
       return opened?.revealed?.some((token) => condition.tokens.includes(token)) ?? false;
     case 'turn': {

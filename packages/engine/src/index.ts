@@ -295,6 +295,8 @@ export {
   ifThereAre,
   thereAre,
   ifNoCandidate,
+  alsoIf,
+  afterNthTokenPlaced,
   attachAtRandom,
   enemyWithMost,
   placeBreachesForEach,

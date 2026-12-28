@@ -49,6 +49,7 @@ import {
   afterTest,
   afterSucceedingHere,
   afterEnemyDefeatedHere,
+  afterNthTokenPlaced,
   anyLocation,
   type GridCell,
   atLocation,
@@ -152,6 +153,8 @@ import {
   whenEntersPlay,
   forEachCard,
   placeResourcesOnSelf,
+  placeTokens,
+  removeTokens,
   whenTurnBegins,
   you,
   youMustEither,
@@ -5841,6 +5844,47 @@ describe('an act that spawns the set-aside ghoul at the location in the middle o
     const { state } = execute(context, started, { type: 'Advance', deck: 'act' });
 
     expect(state.cards[ghoul]?.zone).toEqual(setAside);
+  });
+});
+
+describe('an agenda that takes a resource after the third doom is placed on it', () => {
+  /** "Forced - After the third doom is placed on this agenda: Place 1 resource on it." */
+  const countingAgenda = blankAgenda('counting_agenda', fixed(9), {
+    abilities: [afterNthTokenPlaced('doom', 3, placeResourcesOnSelf(1))],
+  });
+  const table = () => newGame().withAgenda(agenda1, countingAgenda).start();
+  const doomPlaced = (amount: number): Command => placeTokens(agenda1, 'doom', amount);
+
+  type Placements = { placements: number[]; resources: number };
+  it.each<Placements>([
+    { placements: [1, 1], resources: 0 },
+    { placements: [2, 1], resources: 1 },
+    { placements: [2, 2], resources: 1 },
+    { placements: [3], resources: 1 },
+    { placements: [3, 1], resources: 1 },
+  ])(
+    'holds $resources resources after doom placements of $placements',
+    ({ placements, resources }) => {
+      const { context, state: started } = table();
+
+      const state = stateAfter(context, started, ...placements.map(doomPlaced));
+
+      expect(state.cards[agenda1]?.tokens.resource ?? 0).toBe(resources);
+    },
+  );
+
+  it('takes a second resource when a doom is removed from its 3 and placed again', () => {
+    const { context, state: started } = table();
+
+    const state = stateAfter(
+      context,
+      started,
+      doomPlaced(3),
+      removeTokens(agenda1, 'doom', 1),
+      doomPlaced(1),
+    );
+
+    expect(state.cards[agenda1]?.tokens.resource).toBe(2);
   });
 });
 

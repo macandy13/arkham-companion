@@ -512,6 +512,49 @@ describe('The Depths of Yoth agendas 5 to 7 bringing an enemy back as doom is pl
     expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
   });
 
+  it('spawns Yig with 2 doom placed at once on agenda 5’s 2, the third among them', () => {
+    const state = stateAfter(
+      ctx,
+      beginningWith(20),
+      placeTokens(furyThatShakesTheEarth, 'doom', 2),
+      placeTokens(furyThatShakesTheEarth, 'doom', 2),
+    );
+
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+  });
+
+  it('brings nothing back with the fourth doom on agenda 5 when the third found no enemy in pursuit', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(20) })),
+      placeTokens(furyThatShakesTheEarth, 'doom', 3),
+      { type: 'MoveCard', cardId: pitWarden, to: pursuit },
+      placeTokens(furyThatShakesTheEarth, 'doom', 1),
+    );
+
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
+  it('brings nothing back with the fourth doom on agenda 5 once Bright Canyon was moved off its place by hand', () => {
+    const state = stateAfter(
+      ctx,
+      beginningWith(20),
+      placeTokens(furyThatShakesTheEarth, 'doom', 3),
+      { type: 'MoveLocationOnMap', locationId: brightCanyon, at: { column: 0, row: 0 } },
+      placeTokens(furyThatShakesTheEarth, 'doom', 1),
+    );
+
+    expect(state.pending).toEqual([]);
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
+  it('spawns only Yig with 4 doom placed at once on agenda 6', () => {
+    const state = stateAfter(ctx, beginningWith(21), placeTokens(theRedDepths, 'doom', 4));
+
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
   it('spawns Yig with the first doom on agenda 6, then the Pit Warden with the next', () => {
     const first = stateAfter(ctx, beginningWith(21), placeTokens(theRedDepths, 'doom', 1));
     const next = stateAfter(ctx, first, placeTokens(theRedDepths, 'doom', 1));
@@ -521,7 +564,7 @@ describe('The Depths of Yoth agendas 5 to 7 bringing an enemy back as doom is pl
     expect(next.cards[pitWarden]?.zone).not.toEqual(pursuit);
   });
 
-  it('spawns Yig with doom placed on agenda 7, which gained agenda 6’s ability as that advanced with nothing in pursuit', () => {
+  it('spawns Yig, back in pursuit, with doom placed on agenda 7, which gained agenda 6’s ability as that advanced', () => {
     const state = stateAfter(
       ctx,
       started(logWith({ [story.yigsFury]: count(21) })),

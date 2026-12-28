@@ -32,10 +32,10 @@ import {
   type Ability,
   type AbilityEffect,
   type RelativeCard,
+  afterNthTokenPlaced,
   afterTokensPlaced,
+  alsoIf,
   thereAre,
-  limited,
-  whenTokensOnSelf,
   eachInZone,
   encounterSetCode,
   endScenario,
@@ -214,12 +214,6 @@ const spawningWhereThisLevelBegan = (ability: (at: RelativeCard) => Ability): Ab
   alsoIf(thereAre(startingLocation, { max: 0 }), ability(anyLocation())),
 ];
 
-/** `ability` with `condition` on top of its own, where `ifThereAre` would replace it. */
-function alsoIf(condition: AbilityCondition, ability: Ability): Ability {
-  const conditions = ability.condition === undefined ? [condition] : [condition, ability.condition];
-  return { ...ability, condition: { kind: 'allOf', conditions } };
-}
-
 /** An agenda's reverse side whose `effects` spawn where the level began (`spawningWhereThisLevelBegan`). */
 const whenAdvancedSpawning = (effects: (at: RelativeCard) => AbilityEffect[]): Ability[] =>
   spawningWhereThisLevelBegan((at) => whenAdvanced(...effects(at)));
@@ -236,11 +230,12 @@ const afterDoomSpawning = spawningWhereThisLevelBegan((at) =>
 );
 
 /**
- * Agenda 5's "Forced - After the third doom is placed on this agenda: Find the enemy …": once, by
- * the placement that brings the agenda to 3 doom or past it (2 doom placed at once on 2).
+ * Agenda 5's "Forced - After the third doom is placed on this agenda: Find the enemy …": by the
+ * placement that puts the third doom on it, not by a later one, whether or not an enemy was in
+ * pursuit then.
  */
 const afterThirdDoomSpawning = spawningWhereThisLevelBegan((at) =>
-  limited(whenTokensOnSelf('doom', fixed(3), spawnFromPursuit(at)), { per: 'game', group: true }),
+  afterNthTokenPlaced('doom', 3, spawnFromPursuit(at)),
 );
 
 /**

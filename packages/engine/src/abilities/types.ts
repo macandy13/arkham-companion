@@ -858,6 +858,14 @@ export type AbilityCondition =
    */
   | { kind: 'margin'; min?: number; max?: number }
   /**
+   * The placement that opened the window (`tokensPlaced` on the card itself) put the `nth` token
+   * of its kind on the card: "after the third doom is placed on this agenda" (Fury That Shakes
+   * the Earth). It holds when the card held fewer than `nth` before and holds `nth` or more now,
+   * so 2 tokens placed at once on 2 place the third, a fourth placed later does not, and tokens
+   * removed and placed again place it again.
+   */
+  | { kind: 'placedNth'; nth: number }
+  /**
    * The test that opened the window (`tested`) revealed at least one of `tokens` ("after you
    * reveal a [skull], [cultist], [tablet] or [auto_fail] symbol", Bathroom). Holds only for
    * tokens the app drew (`SkillTestResolved.revealed`): tokens drawn from a real bag are left to
