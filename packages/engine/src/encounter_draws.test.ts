@@ -111,15 +111,19 @@ describe('the cards each investigator drew from the encounter deck this round', 
   });
 
   it('surges the first treachery alice draws after bob drew one: each investigator counts their own', () => {
+    const bobsFirst = instanceId('bobs_first');
+    const bobsSecond = instanceId('bobs_second');
+    const alicesFirst = instanceId('alices_first');
+    const alicesSecond = instanceId('alices_second');
     const { context, state } = newGame()
       .withAct(instanceId('act'), surgingAct)
       .withLocation(hall, blankLocation('hall'), { revealed: true })
       .withInvestigator(alice, { locationId: hall })
       .withInvestigator(bob, { locationId: hall })
-      .withCard(thirdTreachery, blankTreachery('third_treachery'), encounterDeck)
-      .withCard(firstTreachery, blankTreachery('first_treachery'), encounterDeck)
-      .withCard(secondTreachery, blankTreachery('second_treachery'), encounterDeck)
-      .withCard(instanceId('fourth_treachery'), blankTreachery('fourth_treachery'), encounterDeck)
+      .withCard(bobsFirst, blankTreachery('bobs_first'), encounterDeck)
+      .withCard(bobsSecond, blankTreachery('bobs_second'), encounterDeck)
+      .withCard(alicesFirst, blankTreachery('alices_first'), encounterDeck)
+      .withCard(alicesSecond, blankTreachery('alices_second'), encounterDeck)
       .start();
     const bobDrawn = execute(context, state, {
       type: 'DrawCard',
@@ -130,10 +134,30 @@ describe('the cards each investigator drew from the encounter deck this round', 
     const drawn = execute(context, bobDrawn, aliceDraws).state;
 
     expect(drawn.meta.encounterDraws).toEqual([
-      { investigatorId: bob, cardId: thirdTreachery },
-      { investigatorId: bob, cardId: firstTreachery },
-      { investigatorId: alice, cardId: secondTreachery },
-      { investigatorId: alice, cardId: instanceId('fourth_treachery') },
+      { investigatorId: bob, cardId: bobsFirst },
+      { investigatorId: bob, cardId: bobsSecond },
+      { investigatorId: alice, cardId: alicesFirst },
+      { investigatorId: alice, cardId: alicesSecond },
+    ]);
+  });
+
+  it('counts a treachery a search finds in the deck and alice draws, so it surges like one off the top', () => {
+    const { context, state } = aliceDrawingFrom(
+      [firstTreachery, 'treachery'],
+      [secondTreachery, 'treachery'],
+      [thirdTreachery, 'treachery'],
+    );
+
+    const drawn = execute(context, state, {
+      type: 'DrawCard',
+      investigatorId: alice,
+      from: encounterDeck,
+      pick: { card: secondTreachery },
+    }).state;
+
+    expect(drawn.meta.encounterDraws?.map(({ cardId }) => cardId)).toEqual([
+      secondTreachery,
+      firstTreachery,
     ]);
   });
 

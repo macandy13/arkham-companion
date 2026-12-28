@@ -908,8 +908,8 @@ export type TokenX =
  *   (`effectiveValue`): "test [willpower] (X), where X is that enemy's fight value" (Shadowed).
  * - `actDecks`: the act decks still in play, those holding a card (`actDecksInPlay`): "if there
  *   are only 2 act decks in play" (Threads of Fate, whose acts run in three decks side by side).
- * - `drawnThisRound`: the cards `filter` matches that each investigator `who` names drew from the
- *   top of an encounter deck this round (`GameMeta.encounterDraws`), the one just drawn included:
+ * - `drawnThisRound`: the cards `filter` matches that each investigator `who` names drew from an
+ *   encounter deck this round (its top, or a card searched out of it) (`GameMeta.encounterDraws`), the one just drawn included:
  *   "the first treachery you draw from the encounter deck each round" is at most 1.
  */
 export type Quantity =
