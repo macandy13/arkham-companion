@@ -614,6 +614,7 @@ export const appTexts = {
       '{{names}} gains no resource this round. Tick it, or press Done again to go on without it.',
     noResource_other:
       '{{names}} gain no resource this round. Tick them, or press Done again to go on without them.',
+    enemiesMove: 'Enemies move',
     position: 'Page {{page}} of {{of}}',
     drawnFor: '{{phase}} · drawn for {{name}}',
     continue: 'Continue',
