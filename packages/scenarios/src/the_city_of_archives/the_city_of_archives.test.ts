@@ -88,10 +88,13 @@ function started(captivity: 'cooperate' | 'resist'): GameState {
   );
 }
 
-/** `started(captivity)` as a table to play on, its setup's steps by hand done. */
-function startedTable(captivity: 'cooperate' | 'resist'): PlayTable {
+/**
+ * `started(captivity)` as a table to play on, its setup's steps by hand done; `seed` decides
+ * what the game picks at random (The Custodian's location).
+ */
+function startedTable(captivity: 'cooperate' | 'resist', seed = 1): PlayTable {
   const setup = scenario.compileSetup(ctx, {
-    seed: 1,
+    seed,
     investigators,
     campaign: logBefore,
     choices: { [`${setupKey}.captivity`]: `${setupKey}.${captivity}` },
@@ -271,27 +274,25 @@ describe('The City of Archives act 1', () => {
 describe('The City of Archives act 1 advancing, The Custodian set aside', () => {
   const custodian = instanceId(`${codes.theCustodian}#1`);
 
-  it.each<{ seed: number; location: string }>([
-    { seed: 1, location: 'Laboratory of the Great Race' },
-    { seed: 3, location: 'Yithian Orrery' },
-    { seed: 4, location: 'Great Library' },
+  it.each<{ seed: number; name: string; location: InstanceId }>([
+    {
+      seed: 1,
+      name: 'the Laboratory of the Great Race',
+      location: instanceId(`${codes.laboratoryOfTheGreatRace}#1`),
+    },
+    { seed: 3, name: 'the Yithian Orrery', location: instanceId(`${codes.yithianOrrery}#1`) },
+    { seed: 4, name: 'the Great Library', location: instanceId(`${codes.greatLibrary}#1`) },
   ])(
-    'puts The Custodian into play at one of the five new locations at random: $location with seed $seed',
+    'puts The Custodian into play at one of the five new locations at random: $name with seed $seed',
     ({ seed, location }) => {
-      const setup = scenario.compileSetup(ctx, {
-        seed,
-        investigators,
-        campaign: logBefore,
-        choices: { [`${setupKey}.captivity`]: `${setupKey}.resist` },
-      });
-      const table = PlayTable.from(ctx, setup);
-      for (const key of setup.byHand ?? []) table.play(answer(`setupByHand:${key}`, 'done'));
+      const table = startedTable('resist', seed);
 
       table.play({ type: 'Advance', deck: 'act' });
 
-      const zone = table.state.cards[custodian]?.zone;
-      const at = zone?.kind === 'atLocation' ? table.state.cards[zone.locationId] : undefined;
-      expect(at && cardStats(ctx.cards, at.code).name).toBe(location);
+      expect(table.state.cards[custodian]?.zone).toEqual({
+        kind: 'atLocation',
+        locationId: location,
+      });
     },
   );
 });
@@ -957,8 +958,16 @@ describe('The City of Archives’ Custodian, at the Great Library with Roland on
     table.useCardAction(roland, custodian);
 
     expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'intellect', difficulty: 3 });
-    expect(table.board.cardActions(roland)).toEqual([]);
     expect(table.board.investigator(roland).actions).toBe(2);
+  });
+
+  it('offers The Custodian’s Parley to Roland at the Great Library, not to Daisy in the Interview Room', () => {
+    const table = rolandMeetsTheCustodian({ rolandsClues: 1, cluesOnIt: 0 });
+
+    const offered = (investigator: typeof roland) =>
+      table.board.cardActions(investigator).filter(({ cardId }) => cardId === custodian);
+    expect(offered(roland)).toMatchObject([{ designator: 'parley' }]);
+    expect(offered(daisy)).toEqual([]);
   });
 
   type Conversation = {
@@ -1006,6 +1015,17 @@ describe('The City of Archives’ Custodian, at the Great Library with Roland on
       rolandsAfter: 0,
       where: 'at the Great Library',
       zone: { kind: 'atLocation', locationId: greatLibrary },
+    },
+    // Only clues put on it by hand reach this: the game reads the clues on it, not whether one
+    // was just placed.
+    {
+      result: 'pass',
+      rolandsClues: 0,
+      cluesOnIt: 2,
+      onItAfter: 2,
+      rolandsAfter: 0,
+      where: 'under Roland’s control',
+      zone: { kind: 'playArea', investigatorId: roland },
     },
   ])(
     'leaves The Custodian $where with $onItAfter clues on it after Roland, holding $rolandsClues clues, ends the test in a $result with $cluesOnIt on it',

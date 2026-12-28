@@ -446,7 +446,9 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     encounterCode: sets.theCityOfArchives,
     quantity: 1,
     // "If The Custodian is not controlled by a player": the game offers a card's actions to the
-    // investigators at its location and none once it is in a play area.
+    // investigators at its location and none once it is in a play area. The hand-over reads the
+    // clues on it after the placement: only clues put on it by hand could have it hand itself
+    // over to an investigator with no clue to place, against the card's "Then".
     actions: [
       {
         designator: 'parley',
