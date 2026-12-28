@@ -263,6 +263,7 @@ export {
   investigatorNearestTo,
   farthestEnemy,
   enemyFarthestFromAllInvestigators,
+  enemyWithHighest,
   locationFarthestFromAllInvestigators,
   healAllDamage,
   host,

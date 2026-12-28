@@ -1639,6 +1639,23 @@ export function enemyFarthestFromAllInvestigators(filter: EnemyFilter = {}): Pic
   return { ref: 'pick', among: eachEnemy(filter), best: FARTHEST_FROM_ALL, chooser: 'lead' };
 }
 
+/**
+ * "The enemy that is in pursuit with the highest evade value" (`Selector`): of the enemies
+ * `among` names, the one whose `value` (with its modifiers) is the highest; the lead investigator
+ * picks between equal ones. `enemyWithHighest('evade', eachInZone(pursuit, { typeCode: 'enemy' }))`.
+ */
+export function enemyWithHighest(
+  value: 'fight' | 'evade',
+  among: Extract<RelativeCard, { ref: 'eachInZone' | 'eachInPlay' | 'eachEnemy' }>,
+): PickedCard {
+  return {
+    ref: 'pick',
+    among,
+    best: { measure: { kind: 'enemyValue', value }, extreme: 'most' },
+    chooser: 'lead',
+  };
+}
+
 /** "Heal all damage from each <enemy>": every damage token on each enemy `enemy` names. */
 export function healAllDamage(enemy: RelativeCard): AbilityEffect {
   return tokenMove('damage', 'all', { card: enemy }, 'pool');

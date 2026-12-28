@@ -53,6 +53,7 @@ function placeName(t: TFunction, board: BoardView, place: CardPlaceView): string
         ? t('encounter.place.encounterDiscard')
         : t(`encounterDecks.${place.deck}.discard`);
     case 'setAside':
+    case 'pursuit':
     case 'victoryDisplay':
     case 'resolving':
     case 'elsewhere':

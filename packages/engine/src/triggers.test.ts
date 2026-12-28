@@ -95,6 +95,8 @@ import {
   farthestEnemy,
   locationFarthestFromAllInvestigators,
   enemyFarthestFromAllInvestigators,
+  enemyWithHighest,
+  pursuit,
   host,
   nearestToIt,
   newGame,
@@ -5577,6 +5579,105 @@ describe('spawning at the location farthest from all investigators', () => {
     table.resolveRevelation(curse);
 
     expect(table.state.cards[curse]?.zone).toEqual(attachedTo(cellarGhoul));
+  });
+});
+
+describe('spawning the enemy in pursuit with the highest evade', () => {
+  const bob = investigatorId('bob');
+  const parlor = instanceId('parlor');
+  const howl = instanceId('howl');
+  const hound = instanceId('hound');
+  const ghoul = instanceId('ghoul');
+  const swiftGhoul = instanceId('swift_ghoul');
+  /** "Find the enemy in pursuit with the highest evade value, and spawn it at the Parlor." */
+  const howlCard = blankTreachery('howl', {
+    abilities: [
+      whenRevealed(
+        spawnEnemyAt(
+          enemyWithHighest('evade', eachInZone(pursuit, { typeCode: 'enemy' })),
+          onlyCopy(cardCode('parlor')),
+        ),
+      ),
+    ],
+  });
+  /** Alice draws in the hall, the parlor next to it, bob in the cellar. */
+  const house = () =>
+    newGame()
+      .withLocation(parlor, blankLocation('parlor'), { revealed: true })
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withConnection(parlor, hall)
+      .withCard(howl, howlCard, encounterDeck)
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: cellar })
+      .withTurnOf(alice);
+
+  it('spawns the hound, evade 4, with its 2 damage, not the ghoul with evade 2 or the swift ghoul with evade 5 at the cellar', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(hound, blankEnemy('hound', { evade: 4, health: fixed(5) }), pursuit, {
+          tokens: { damage: 2 },
+        })
+        .withCard(ghoul, blankEnemy('ghoul', { evade: 2 }), pursuit)
+        .withCard(swiftGhoul, blankEnemy('swift_ghoul', { evade: 5 }), atLocation(cellar)),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(howl);
+
+    expect(table.state.cards[hound]?.zone).toEqual(atLocation(parlor));
+    expect(table.state.cards[hound]?.tokens.damage).toBe(2);
+    expect(table.state.cards[ghoul]?.zone).toEqual(pursuit);
+  });
+
+  it('asks the lead, alice, between the hound and the ghoul, both evade 3', () => {
+    const table = PlayTable.start(
+      house()
+        .withCard(hound, blankEnemy('hound', { evade: 3 }), pursuit)
+        .withCard(ghoul, blankEnemy('ghoul', { evade: 3 }), pursuit),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(howl);
+
+    expect(table.state.pending.map(({ decider }) => decider)).toEqual([{ kind: 'lead' }]);
+
+    table.answer(howl, 'ghoul');
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(parlor));
+    expect(table.state.cards[hound]?.zone).toEqual(pursuit);
+  });
+
+  it('spawns nothing with no enemy in pursuit', () => {
+    const table = PlayTable.start(house().withCard(ghoul, blankEnemy('ghoul'), setAside));
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(howl);
+
+    expect(table.state.cards[ghoul]?.zone).toEqual(setAside);
+    expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('moving an enemy into the pursuit area', () => {
+  const ghoul = instanceId('ghoul');
+  const ghoulCard = blankEnemy('ghoul', { health: fixed(5) });
+
+  it.each<{ from: Zone; place: string; damageAfter: number }>([
+    { from: atLocation(hall), place: 'from the hall, leaving play', damageAfter: 0 },
+    { from: setAside, place: 'from set aside, out of play already', damageAfter: 2 },
+  ])('keeps $damageAfter of its 2 damage $place', ({ from, damageAfter }) => {
+    const { context, state: started } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: cellar })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withCard(ghoul, ghoulCard, from, { tokens: { damage: 2 } })
+      .start();
+
+    const { state } = execute(context, started, move(ghoul, pursuit));
+
+    expect(state.cards[ghoul]?.zone).toEqual(pursuit);
+    expect(state.cards[ghoul]?.tokens.damage ?? 0).toBe(damageAfter);
   });
 });
 

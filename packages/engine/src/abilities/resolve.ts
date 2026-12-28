@@ -971,6 +971,8 @@ function measureOf(
   switch (measure.kind) {
     case 'tokens':
       return card?.tokens[measure.token] ?? 0;
+    case 'enemyValue':
+      return card === undefined ? 0 : effectiveValue(ctx, state, card, measure.value);
     case 'distance': {
       if (measure.from === 'investigators') {
         const to = card === undefined ? undefined : locationOfCard(state, card);

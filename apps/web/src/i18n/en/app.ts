@@ -413,6 +413,7 @@ export const appTexts = {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',
       setAside: 'set aside',
+      pursuit: 'in the pursuit area',
       victoryDisplay: 'victory display',
       resolving: 'still resolving',
       elsewhere: 'out of play',

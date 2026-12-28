@@ -9,6 +9,14 @@ export type Zone =
   /** An encounter deck's discard pile; `deck` as for `encounterDeck`. */
   | { kind: 'encounterDiscard'; deck?: EncounterDeckName }
   | { kind: 'setAside' }
+  /**
+   * The pursuit area (The Depths of Yoth): out of play beside the act and agenda decks, where
+   * enemies wait until an agenda brings one back ("Find the enemy in pursuit with the highest
+   * evade value, and spawn it …"). An enemy moved there from play leaves play and loses its
+   * tokens (RR "Leaves Play"); one that was already out of play, as the set-aside Harbinger of
+   * Valusia is, keeps them.
+   */
+  | { kind: 'pursuit' }
   /** A deck of the scenario's own, apart from the encounter deck (The Midnight Masks' Cultist deck). */
   | { kind: 'scenarioDeck'; deck: ScenarioDeck }
   | { kind: 'victoryDisplay' }
@@ -165,6 +173,9 @@ export function namedEncounterDiscard(deck: EncounterDeckName): ZoneOf<'encounte
 
 /** Cards the scenario set aside, out of play until a card or setup brings them in. */
 export const setAside: ZoneOf<'setAside'> = { kind: 'setAside' };
+
+/** The pursuit area (`Zone` `pursuit`). */
+export const pursuit: ZoneOf<'pursuit'> = { kind: 'pursuit' };
 
 /** Cards out of the scenario: removed from the game, or back with the player who owns them. */
 export const outOfGame: ZoneOf<'outOfGame'> = { kind: 'outOfGame' };
