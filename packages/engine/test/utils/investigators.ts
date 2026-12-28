@@ -4,6 +4,7 @@ import {
   investigatorCardStats,
   TOKEN_KINDS,
   type CardStats,
+  type Command,
   type Event,
   type GameState,
   type Investigator,
@@ -79,6 +80,14 @@ export function tokensOf(state: GameState, id: InvestigatorId | string): Record<
   return Object.fromEntries(
     TOKEN_KINDS.map((token) => [token, heldTokens(investigator, token)]),
   ) as Record<TokenKind, number>;
+}
+
+/**
+ * The commands among `events` the game handed over to the players (`CommandDeferred`), in order:
+ * the player-card steps it cannot do itself, such as a discard from a hand or deck it doesn't know.
+ */
+export function deferredCommands(events: readonly Event[]): Command[] {
+  return events.flatMap((event) => (event.type === 'CommandDeferred' ? [event.command] : []));
 }
 
 /**

@@ -78,7 +78,6 @@ These are done by hand at the table; the app does not do them.
 - Adding the Mark of Elokoss to each deck and its damage as its holder's turn ends.
 - The Arkham locations' other reactions and actions, and the damage Miskatonic University (In Flames) deals to allies.
 - Two Rogue Gangsters engaging the same investigator at once with 1 resource left: the second should attack instead of taking a resource.
-- Whippoorwill's -1 to each skill at its location.
 - The cultist's "reveal another token" against an Elite enemy, the tablet's clue placed on a failure, and Dr. Henry Armitage in play under his bearer's control.
 - The resolutions' deck changes and upgrades.
 

@@ -43,7 +43,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Enemies and treacheries**
 
 - [ ] The Experiment has 7 + 3 per investigator health and Massive; its forced ability (ready in the enemy phase) is done by hand, and so is its objective before act 3 (advance to act 3b).
-- [ ] Each treachery waits on the "do this by hand" page.
+- [ ] Each treachery waits on the "do this by hand" page, but Visions of Futures Past (willpower (5), discard the top card of your deck per point you fail by) and Eager for Death (willpower (2), +1 per damage on you, 2 horror on a fail), which the app runs.
+- [ ] Each investigator at a Whippoorwill's location gets -1 to each skill.
 
 **The end**
 

@@ -298,7 +298,7 @@ function withMargin(entry: Command, margin: number): Command[] {
 
 /**
  * `command` with its amount multiplied by `margin`, for an effect that is an amount (damage,
- * horror, clues, doom, breaches on random locations), also when deferred as a card's effect
+ * horror, clues, doom, breaches on random locations, cards discarded from a deck), also when deferred as a card's effect
  * (`ResolveEffect`); undefined for any other.
  */
 function timesMargin(command: Command, margin: number): Command | undefined {
@@ -317,6 +317,10 @@ function timesMargin(command: Command, margin: number): Command | undefined {
       return typeof command.amount === 'number'
         ? { ...command, amount: command.amount * margin }
         : undefined;
+    // "For each point, discard the top card of your deck" is one discard of N (RR "For Each"),
+    // so the players get one task, not N.
+    case 'DiscardFromDeck':
+      return { ...command, amount: command.amount * margin };
     // "Place 1 breach on X different random locations": one pick of X, never X picks of one,
     // which could land on the same location twice.
     case 'PlaceBreachesAtRandom':

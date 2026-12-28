@@ -996,6 +996,17 @@ export function discardHandDownTo(
 }
 
 /**
+ * "Discard the top N cards of your deck", of `who` (Visions of Futures Past, once per point failed
+ * by): the game holds no player deck, so it is left to the players (`DiscardFromDeck`).
+ */
+export function discardTopOfDeck(
+  amount: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardFromDeck', investigatorId: who, amount };
+}
+
+/**
  * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
  * asset to your investigator" (Lost in Time), left to the players (`ShuffleAssetIntoDeck`).
  */
