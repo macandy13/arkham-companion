@@ -1,19 +1,19 @@
 # Playtest: The Depths of Yoth
 
 A checklist for playing _The Depths of Yoth_ (the seventh scenario of _The Forgotten Age_) at the table with the app, and the interlude _The Darkness_ after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, and the resolutions; the pursuit area, each level's reset, the Harbinger of Valusia and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the random start, the exploration deck, the current depth level, act 1's objective and its flip back over, the rope at Steps of Yoth, the agendas Yig's Fury skips, the pursuit area (its own place in the header) with the agendas that bring enemies back from it, the Harbinger of Valusia, and the resolutions; the rest of each level's reset, Pit Warden's and the Eater's spawns and the Poisoned weaknesses are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
 - Play on from _The City of Archives_ in a campaign of _The Forgotten Age_, or start a standalone game.
-- Keep a spot beside the act and agenda decks as the pursuit area.
 
 ## What to check, in game order
 
 **Setup**
 
 - [ ] Standalone, the app asks how many marks are under Yig's Fury (0 to 21); in a campaign it reads them from the log.
-- [ ] At 0 marks Yig and each Pit Warden are out of the game; from 10, 14, 17, 20 and 21 marks the game begins at agenda 2, 3, 4, 5 and 6.
+- [ ] At 0 marks each Pit Warden is out of the game and Yig is left out; from 10, 14, 17, 20 and 21 marks the game begins at agenda 2, 3, 4, 5 and 6, and at 21 Yig starts in the pursuit area.
+- [ ] With the Harbinger still alive in the log, it waits set aside with its logged damage, or in the pursuit area when the game begins at agenda 5 or 6.
 - [ ] Forging your own path: the log notes that Ichtaca is set against you and an elder thing token joins the bag. Otherwise, unless her faith was restored, she is set against you too, and the by-hand lines remove her (and, with no pocketknife, the found relic) from the decks.
 - [ ] One random location other than Steps of Yoth is in play with everyone there; the exploration deck holds Steps of Yoth and 4 random others, the other 4 wait set aside.
 - [ ] The current depth level shows 1.
@@ -23,13 +23,14 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] The Explore action works with no clues on your location.
 - [ ] At the end of a round with 3 clues per investigator at Steps of Yoth, the app asks whether to advance act 1; the clues stay.
-- [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then act 1 flips back over; reset the level by hand from act 1b: investigators not at Steps of Yoth are left behind and defeated, enemies go to the pursuit area, doom leaves the locations, clues are lost, then a new start and exploration deck.
+- [ ] Advancing adds 1 to the depth; with 5 clues per investigator at Steps of Yoth the app offers the rope for 1 more. Then each enemy in play goes to the pursuit area and act 1 flips back over; reset the rest of the level by hand from act 1b: investigators not at Steps of Yoth are left behind and defeated, doom leaves the locations, clues are lost, then a new start and exploration deck.
+- [ ] As agendas 1 to 6 advance, the enemy in pursuit with the highest evade spawns where the lead picks (the level's start); agenda 4 first moves a set-aside Harbinger into pursuit, agenda 5 also spawns the set-aside Yig.
 - [ ] In a campaign, reaching depth 5 ends the game with Resolution 2.
 - [ ] Abandoned Site's shroud and Eater of the Depths' evade follow the depth.
 - [ ] Caverns of Yoth enters play with its clues plus one per depth level.
 - [ ] Lightless Shadow and Bathophobia test against 1 plus the depth level, 2 damage or 2 horror on a fail.
 - [ ] Bridge over N'kai's shroud rises by 1 for each vengeance point in the victory display.
-- [ ] Drawing Pit Warden or Eater of the Depths offers to set it aside, so you can place it by hand.
+- [ ] Drawing Pit Warden or Eater of the Depths offers to set it aside, so you can place it by hand (Move to… offers the pursuit area for Pit Warden).
 - [ ] Agenda 7 ends the game with Resolution 1.
 
 **End**

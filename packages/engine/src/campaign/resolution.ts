@@ -333,8 +333,9 @@ function gameReader(
 }
 
 /**
- * The `token`s on the card `filter` names in play or set aside in the ended `game` (the
- * Harbinger of Valusia, still alive while it is there); `undefined` when it is elsewhere.
+ * The `token`s on the card `filter` names in play, set aside or in the pursuit area in the ended
+ * `game` (the Harbinger of Valusia, still alive while it is there); `undefined` when it is
+ * elsewhere.
  */
 function tokensOnCardAtLarge(
   ctx: EngineContext,
@@ -344,7 +345,7 @@ function tokensOnCardAtLarge(
 ): number | undefined {
   const card = Object.values(game.cards).find(
     (each) =>
-      (each.zone.kind === 'setAside' || isInPlay(game, each)) &&
+      (each.zone.kind === 'setAside' || each.zone.kind === 'pursuit' || isInPlay(game, each)) &&
       matchesCard(ctx, game, each, filter),
   );
   return card === undefined ? undefined : (card.tokens[token] ?? 0);

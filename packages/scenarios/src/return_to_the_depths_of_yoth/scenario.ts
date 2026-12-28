@@ -1,4 +1,4 @@
-import { isHarbingersFate } from '../the_forgotten_age/harbinger';
+import { isHarbingersFate, withTheNewHarbinger } from '../the_forgotten_age/harbinger';
 import {
   scenarioId,
   type ResolutionStep,
@@ -15,7 +15,6 @@ import { RETURN_TO_THE_DEPTHS_OF_YOTH_CODES, RETURN_TO_THE_DEPTHS_OF_YOTH_SET } 
 
 const original = DEPTHS_OF_YOTH_CODES;
 const codes = RETURN_TO_THE_DEPTHS_OF_YOTH_CODES;
-const setupKey = 'scenario.returnToTheDepthsOfYoth.setup';
 const resolutionKey = 'scenario.returnToTheDepthsOfYoth.resolution';
 
 /** One of The Depths of Yoth's setup steps as the Return to scenario card changes it. */
@@ -29,11 +28,10 @@ function returnToStep(step: SetupStep): SetupStep[] {
         : [step];
     case 'buildEncounterDeck':
       return [{ ...step, sets: [...returnToSets(step.sets), RETURN_TO_THE_DEPTHS_OF_YOTH_SET] }];
-    case 'byHand':
+    case 'setAside':
+    case 'placeTokens':
       // The Harbinger of Valusia waits set aside or in pursuit as before, but as its new version.
-      return step.textKey.endsWith('.harbinger')
-        ? [{ ...step, textKey: `${setupKey}.harbinger` }]
-        : [step];
+      return [withTheNewHarbinger(step)];
     default:
       return [step];
   }
@@ -79,7 +77,7 @@ export const returnToTheDepthsOfYothResolutions: ScenarioResolutions = {
 /**
  * Return to The Depths of Yoth (Return to The Forgotten Age, 2020): The Depths of Yoth with the
  * Return to box's exceptions, as its scenario card lists them. Perils of Yoth is shuffled into the
- * exploration deck with Steps of Yoth; the Harbinger of Valusia is its new version, still by hand;
+ * exploration deck with Steps of Yoth; the Harbinger of Valusia is its new version, set aside or in the pursuit area as in The Depths of Yoth;
  * Venomous Hate and the Doomed Expedition replace Yig's Venom and the Expedition; the scenario card
  * waits next to the agenda deck as the reminder of its rule for each new depth's exploration deck,
  * which the players build by hand. Both resolutions ask about the strange liquid by hand, as the Return to campaign guide adds. Chaos

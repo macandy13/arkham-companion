@@ -215,10 +215,6 @@ export const theForgottenAgeTexts = {
           'Ichtaca is set against you: remove Ichtaca from the deck she is in for the rest of the campaign.',
         removeRelic:
           'Ichtaca took the relic: remove Relic of Ages (Forestalling the Future) from the deck it is in for the rest of the campaign.',
-        yigInPursuit:
-          'The game begins at agenda 6: put the set-aside Yig in the pursuit area, beside the act and agenda decks.',
-        harbinger:
-          'If the log says the Harbinger is still alive, take the Harbinger of Valusia from the collection with the damage noted in parentheses on it: set it aside, or put it in the pursuit area if the game begins at agenda 5 or 6.',
         poisoned:
           "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
         noMulligan:
@@ -240,7 +236,7 @@ export const theForgottenAgeTexts = {
         prompt: 'One level deeper:',
         nexus: 'The nexus is near: the game ends with Resolution 2.',
         deeper:
-          'Flip act 1 back over and reset the level by hand from act 1b: each investigator not at Steps of Yoth is left behind and defeated, enemies go to the pursuit area, doom leaves the locations, clues are lost, then a new start and exploration deck.',
+          'Each enemy in play goes to the pursuit area and act 1 flips back over. Reset the rest of the level by hand from act 1b: each investigator not at Steps of Yoth is left behind and defeated, doom leaves the locations, clues are lost, then a new start and exploration deck.',
       },
       resolution: {
         harbinger:
@@ -297,10 +293,6 @@ export const theForgottenAgeTexts = {
       },
     },
     returnToTheDepthsOfYoth: {
-      setup: {
-        harbinger:
-          'If the campaign log says the Harbinger is still alive, search the collection for the new Harbinger of Valusia (The Sleeper Returns) and place on it the damage recorded in parentheses: set it aside, or in the pursuit area if the game starts with agenda 5 or 6. It replaces the original whenever the Harbinger would enter play.',
-      },
       resolution: {
         strangeLiquid:
           'If you remember that you “collected a strange liquid” and an investigator has sticky goop in their supplies, the liquid dissolves the goop: record the Key of Eztli in any one investigator’s supplies.',

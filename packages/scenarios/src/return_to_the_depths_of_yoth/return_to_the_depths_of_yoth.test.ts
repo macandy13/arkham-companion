@@ -23,7 +23,9 @@ import {
   stateAfter,
 } from '@arkham/engine/test/utils';
 import {
+  DOOM_OF_EZTLI_CODES,
   FORGOTTEN_AGE_STORY,
+  RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
   returnToTheDepthsOfYoth,
   returnToTheDepthsOfYothCards,
   returnToTheDepthsOfYothResolutions,
@@ -85,11 +87,33 @@ describe('Return to The Depths of Yoth setup', () => {
     expect(deck).not.toContain('Perils of Yoth');
   });
 
-  it('asks the players to set aside the new Harbinger of Valusia instead of the original', () => {
-    const byHand = campaignSetup().byHand ?? [];
+  it('sets aside the new Harbinger of Valusia, still alive with 4 damage, instead of the original', () => {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      investigators,
+      campaign: makeCampaignLog({
+        investigators: [rolandMember, daisyMember],
+        story: {
+          [story.yigsFury]: { kind: 'count', value: 3 },
+          [story.harbingerIsStillAlive]: { kind: 'flag', value: true },
+          [story.harbingerDamage]: { kind: 'count', value: 4 },
+        },
+        scenarioIds: [returnToTheDepthsOfYoth.id],
+      }),
+    });
+    const harbingers = setup.cards.filter(
+      ({ code }) =>
+        code === RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia ||
+        code === DOOM_OF_EZTLI_CODES.harbingerOfValusia,
+    );
 
-    expect(byHand).toContain('scenario.returnToTheDepthsOfYoth.setup.harbinger');
-    expect(byHand).not.toContain('scenario.theDepthsOfYoth.setup.harbinger');
+    expect(harbingers).toMatchObject([
+      {
+        code: RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia,
+        zone: { kind: 'setAside' },
+        tokens: { damage: 4 },
+      },
+    ]);
   });
 
   it('keeps the Return to scenario card next to the agenda deck as the reminder of its rule', () => {

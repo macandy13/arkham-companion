@@ -10,6 +10,7 @@ import {
   gainClues,
   PlayTable,
   removeTokens,
+  placeTokens,
   skillTestSuggestion,
   emptyState,
   execute,
@@ -17,6 +18,9 @@ import {
   investigatorId,
   scenarioDeck,
   explorationDeck,
+  atLocation,
+  pursuit,
+  setAside,
   scenario,
   type CampaignInvestigator,
   type CampaignLog,
@@ -48,6 +52,7 @@ import {
   FORGOTTEN_AGE_SUPPLIES,
   THREADS_OF_FATE_CODES,
   YOTH,
+  DOOM_OF_EZTLI_CODES,
   depthsOfYothCards,
   depthsOfYothResolutions,
   theDepthsOfYoth,
@@ -69,7 +74,8 @@ const investigators = [
 /** The location setup picks with seed 1. */
 const brightCanyon = instanceId(`${codes.brightCanyon}#1`);
 const yes = { kind: 'flag', value: true } as const;
-const fury = (count: number) => ({ kind: 'count', value: count }) as const;
+/** A count record of the log: Yig's Fury marks or the Harbinger's damage. */
+const count = (value: number) => ({ kind: 'count', value }) as const;
 const exploration = scenarioDeck(explorationDeck);
 const setupKey = 'scenario.theDepthsOfYoth.setup';
 const advanceAct: Command = { type: 'Advance', deck: 'act' };
@@ -139,23 +145,21 @@ function currentName(state: GameState, deck: 'agenda' | 'act'): string | undefin
 }
 
 describe('The Depths of Yoth setup', () => {
-  it('leaves the Harbinger and the Poisoned weaknesses to the players, and allows mulligans', () => {
-    expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }))).toEqual(
-      expect.arrayContaining([`${setupKey}.harbinger`, `${setupKey}.poisoned`]),
-    );
-    expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }))).not.toContain(
+  it('leaves the Poisoned weaknesses to the players, and allows mulligans', () => {
+    expect(byHandLines(logWith({ [story.yigsFury]: count(3) }))).toContain(`${setupKey}.poisoned`);
+    expect(byHandLines(logWith({ [story.yigsFury]: count(3) }))).not.toContain(
       `${setupKey}.noMulligan`,
     );
   });
 
   it('forbids mulligans by hand when the way is shut', () => {
     expect(
-      byHandLines(logWith({ [story.yigsFury]: fury(3), [story.theWayIsShut]: yes })),
+      byHandLines(logWith({ [story.yigsFury]: count(3), [story.theWayIsShut]: yes })),
     ).toContain(`${setupKey}.noMulligan`);
   });
 
   it('puts one of the nine locations other than Steps of Yoth into play at random, Roland and Daisy there', () => {
-    const state = started(logWith({ [story.yigsFury]: fury(3) }));
+    const state = started(logWith({ [story.yigsFury]: count(3) }));
 
     expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Bright Canyon']);
     expect(state.investigators.map(({ locationId }) => locationId)).toEqual([
@@ -165,7 +169,7 @@ describe('The Depths of Yoth setup', () => {
   });
 
   it('shuffles Steps of Yoth and 4 random others into the exploration deck and sets the other 4 aside with Yig, the relic and the Poisoned weaknesses', () => {
-    const state = started(logWith({ [story.yigsFury]: fury(3) }));
+    const state = started(logWith({ [story.yigsFury]: count(3) }));
 
     expect(namesIn(state, exploration)).toEqual([
       'Abandoned Site',
@@ -189,7 +193,7 @@ describe('The Depths of Yoth setup', () => {
   });
 
   it('builds the encounter deck from the six gathered sets, every copy of Pit Warden in it and Yig left out', () => {
-    const deck = namesIn(started(logWith({ [story.yigsFury]: fury(3) })), {
+    const deck = namesIn(started(logWith({ [story.yigsFury]: count(3) })), {
       kind: 'encounterDeck',
     });
 
@@ -199,7 +203,7 @@ describe('The Depths of Yoth setup', () => {
   });
 
   it('starts the current depth level at 1', () => {
-    const state = started(logWith({ [story.yigsFury]: fury(3) }));
+    const state = started(logWith({ [story.yigsFury]: count(3) }));
 
     expect(counterValue(state, CURRENT_DEPTH)).toBe(1);
   });
@@ -239,15 +243,15 @@ describe('The Depths of Yoth standalone chaos bag', () => {
 });
 
 describe('The Depths of Yoth setup by Yig’s Fury', () => {
-  it('removes Yig and each Pit Warden from the game when Yig’s Fury is 0', () => {
+  it('removes each Pit Warden from the game and leaves Yig out when Yig’s Fury is 0', () => {
     const state = started(logWith({}));
 
     expect(namesIn(state, { kind: 'outOfGame' })).toEqual([
       'Pit Warden',
       'Pit Warden',
       'Pit Warden',
-      'Yig',
     ]);
+    expect(Object.values(state.cards).some(({ code }) => code === codes.yig)).toBe(false);
     expect(currentName(state, 'agenda')).toBe('The Descent Begins');
   });
 
@@ -264,7 +268,7 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
     { tally: 20, agenda: 'Fury That Shakes the Earth' },
     { tally: 21, agenda: 'The Red Depths' },
   ])('begins the game at $agenda when Yig’s Fury is $tally', ({ tally, agenda }) => {
-    const state = started(logWith({ [story.yigsFury]: fury(tally) }));
+    const state = started(logWith({ [story.yigsFury]: count(tally) }));
 
     expect(currentName(state, 'agenda')).toBe(agenda);
   });
@@ -296,10 +300,121 @@ describe('The Depths of Yoth setup by Yig’s Fury', () => {
     ]);
   });
 
-  it('puts Yig in pursuit by hand when Yig’s Fury is 21', () => {
-    expect(byHandLines(logWith({ [story.yigsFury]: fury(21) }))).toContain(
-      `${setupKey}.yigInPursuit`,
+  it.each<{ tally: number; zone: Zone }>([
+    { tally: 20, zone: setAside },
+    { tally: 21, zone: pursuit },
+  ])('puts Yig $zone.kind when Yig’s Fury is $tally', ({ tally, zone }) => {
+    const state = started(logWith({ [story.yigsFury]: count(tally) }));
+
+    expect(namesIn(state, zone)).toContain('Yig');
+  });
+});
+
+describe('The Depths of Yoth setup of the Harbinger of Valusia', () => {
+  const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+
+  it.each<{ tally: number; agenda: string; zone: Zone }>([
+    { tally: 3, agenda: 'agenda 1', zone: setAside },
+    { tally: 18, agenda: 'agenda 5', zone: pursuit },
+  ])(
+    'puts the Harbinger, still alive with 3 damage, $zone.kind when the game begins at $agenda',
+    ({ tally, zone }) => {
+      const state = started(
+        logWith({
+          [story.yigsFury]: count(tally),
+          [story.harbingerIsStillAlive]: yes,
+          [story.harbingerDamage]: count(3),
+        }),
+      );
+
+      expect(state.cards[harbinger]).toMatchObject({ zone, tokens: { damage: 3 } });
+    },
+  );
+
+  it('leaves the Harbinger out when the log has it defeated', () => {
+    const state = started(
+      logWith({
+        [story.yigsFury]: count(3),
+        [story.harbingerIsStillAlive]: { kind: 'flag', value: false },
+      }),
     );
+
+    expect(state.cards[harbinger]).toBeUndefined();
+  });
+});
+
+describe('The Depths of Yoth agendas bringing an enemy back from the pursuit area', () => {
+  const yig = instanceId(`${codes.yig}#1`);
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+  const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+  const harbingerAlive = {
+    [story.harbingerIsStillAlive]: yes,
+    [story.harbingerDamage]: count(2),
+  };
+
+  it('spawns Yig, evade 4, not the Pit Warden, evade 1, at Bright Canyon as agenda 1 advances', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(3) })),
+      { type: 'MoveCard', cardId: yig, to: pursuit },
+      { type: 'MoveCard', cardId: pitWarden, to: pursuit },
+      advanceAgenda,
+    );
+
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
+  it('spawns nothing as agenda 1 advances with no enemy in pursuit', () => {
+    const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), advanceAgenda);
+
+    expect(state.cards[yig]?.zone).toEqual(setAside);
+    expect(currentName(state, 'agenda')).toBe('Horrific Descent');
+  });
+
+  it('moves the set-aside Harbinger into pursuit as agenda 4 advances, then spawns it, evade 3, with its 2 damage engaged with Roland, over the Pit Warden', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(15), ...harbingerAlive })),
+      { type: 'MoveCard', cardId: pitWarden, to: pursuit },
+      advanceAgenda,
+      answer(`engage:${harbinger}`, 'roland'),
+    );
+
+    expect(state.cards[harbinger]).toMatchObject({
+      zone: { kind: 'engaged', investigatorId: roland },
+      tokens: { damage: 2 },
+    });
+    expect(state.cards[pitWarden]?.zone).toEqual(pursuit);
+  });
+
+  it('spawns the Harbinger from pursuit engaged with Roland, then the set-aside Yig at Bright Canyon, as agenda 5 advances', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(18), ...harbingerAlive })),
+      advanceAgenda,
+      answer(`engage:${harbinger}`, 'roland'),
+    );
+
+    expect(state.cards[harbinger]?.zone).toEqual({ kind: 'engaged', investigatorId: roland });
+    expect(state.cards[yig]?.zone).toEqual(atLocation(brightCanyon));
+  });
+});
+
+describe('The Depths of Yoth act 1b sending each enemy in play to the pursuit area', () => {
+  const pitWarden = instanceId(`${codes.pitWarden}#1`);
+
+  it('moves the Pit Warden at Bright Canyon into pursuit with its 2 damage', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({ [story.yigsFury]: count(3) })),
+      { type: 'SpawnEnemy', enemyId: pitWarden, at: brightCanyon },
+      answer(`engage:${pitWarden}`, 'roland'),
+      placeTokens(pitWarden, 'damage', 2),
+      advanceAct,
+    );
+
+    expect(state.cards[pitWarden]).toMatchObject({ zone: pursuit, tokens: { damage: 2 } });
   });
 });
 
@@ -308,7 +423,7 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
   function atDepthThree(difficulty: Difficulty): GameState {
     return stateAfter(
       ctx,
-      started(makeCampaignLog({ ...logWith({ [story.yigsFury]: fury(3) }), difficulty })),
+      started(makeCampaignLog({ ...logWith({ [story.yigsFury]: count(3) }), difficulty })),
       { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 },
     );
   }
@@ -370,7 +485,7 @@ describe('The Depths of Yoth chaos tokens in Roland’s willpower test at Bright
 
 describe('The Depths of Yoth introduction', () => {
   it('sets Ichtaca against the investigators and adds an elder thing for the campaign when they forge their own path', () => {
-    const state = started(logWith({ [story.yigsFury]: fury(3), [story.forgingOwnPath]: yes }));
+    const state = started(logWith({ [story.yigsFury]: count(3), [story.forgingOwnPath]: yes }));
 
     expect(state.storyRecordedInGame).toEqual([story.ichtacaIsSetAgainstYou]);
     expect(state.chaosBagChanges).toEqual([{ token: 'elderThing', change: 'add' }]);
@@ -378,14 +493,14 @@ describe('The Depths of Yoth introduction', () => {
 
   it('leaves Ichtaca on their side when her faith was restored', () => {
     const state = started(
-      logWith({ [story.yigsFury]: fury(3), [story.ichtacasFaithRestored]: yes }),
+      logWith({ [story.yigsFury]: count(3), [story.ichtacasFaithRestored]: yes }),
     );
 
     expect(state.storyRecordedInGame ?? []).toEqual([]);
   });
 
   it('sets Ichtaca against the investigators when her faith was not restored', () => {
-    expect(started(logWith({ [story.yigsFury]: fury(3) })).storyRecordedInGame).toEqual([
+    expect(started(logWith({ [story.yigsFury]: count(3) })).storyRecordedInGame).toEqual([
       story.ichtacaIsSetAgainstYou,
     ]);
   });
@@ -393,14 +508,14 @@ describe('The Depths of Yoth introduction', () => {
   it('has Daisy, who earned Ichtaca, take her out of her deck by hand when her faith was not restored', () => {
     const daisyWithIchtaca = { ...daisyMember, earnedCards: [THREADS_OF_FATE_CODES.ichtaca] };
 
-    expect(byHandLines(logWith({ [story.yigsFury]: fury(3) }, daisyWithIchtaca))).toContain(
+    expect(byHandLines(logWith({ [story.yigsFury]: count(3) }, daisyWithIchtaca))).toContain(
       `${setupKey}.removeIchtaca`,
     );
   });
 
   it('lets Ichtaca take the found relic, so the relic is missing again, when nobody carries a pocketknife', () => {
     const state = started(
-      logWith({ [story.yigsFury]: fury(3), [story.foundTheMissingRelic]: yes }),
+      logWith({ [story.yigsFury]: count(3), [story.foundTheMissingRelic]: yes }),
     );
 
     expect(state.storyRecordedInGame).toEqual([
@@ -417,7 +532,7 @@ describe('The Depths of Yoth introduction', () => {
 
   it('has the players take the found relic out of its deck by hand when Ichtaca takes it', () => {
     expect(
-      byHandLines(logWith({ [story.yigsFury]: fury(3), [story.foundTheMissingRelic]: yes })),
+      byHandLines(logWith({ [story.yigsFury]: count(3), [story.foundTheMissingRelic]: yes })),
     ).toContain(`${setupKey}.removeRelic`);
   });
 
@@ -429,7 +544,7 @@ describe('The Depths of Yoth introduction', () => {
 
     const state = started(
       logWith(
-        { [story.yigsFury]: fury(3), [story.foundTheMissingRelic]: yes },
+        { [story.yigsFury]: count(3), [story.foundTheMissingRelic]: yes },
         daisyWithPocketknife,
       ),
     );
@@ -440,7 +555,7 @@ describe('The Depths of Yoth introduction', () => {
 
 describe('The Depths of Yoth act 1, Journey to the Nexus', () => {
   it('goes one level deeper and flips back over as it advances', () => {
-    const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: fury(3) })), advanceAct);
+    const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), advanceAct);
 
     expect(counterValue(state, CURRENT_DEPTH)).toBe(2);
     expect(currentName(state, 'act')).toBe('Journey to the Nexus');
@@ -450,7 +565,7 @@ describe('The Depths of Yoth act 1, Journey to the Nexus', () => {
   it('ends the campaign game with Resolution 2 as it advances to depth 5', () => {
     const state = stateAfter(
       ctx,
-      started(logWith({ [story.yigsFury]: fury(3) })),
+      started(logWith({ [story.yigsFury]: count(3) })),
       advanceAct,
       advanceAct,
       advanceAct,
@@ -483,8 +598,8 @@ describe('The Depths of Yoth act 1’s Explore action', () => {
 
   /** Roland's turn in the investigation phase of the campaign game, at Bright Canyon with its 4 clues. */
   function rolandsTurn(): PlayTable {
-    const table = PlayTable.from(ctx, campaignSetup(logWith({ [story.yigsFury]: fury(3) })));
-    for (const key of byHandLines(logWith({ [story.yigsFury]: fury(3) })))
+    const table = PlayTable.from(ctx, campaignSetup(logWith({ [story.yigsFury]: count(3) })));
+    for (const key of byHandLines(logWith({ [story.yigsFury]: count(3) })))
       table.play(answer(`setupByHand:${key}`, 'done'));
     table.nextPhase();
     table.startTurn(roland);
@@ -513,7 +628,7 @@ describe('The Depths of Yoth cards that read the current depth level', () => {
   function atDepth(deeper: number): GameState {
     return stateAfter(
       ctx,
-      started(logWith({ [story.yigsFury]: fury(3) })),
+      started(logWith({ [story.yigsFury]: count(3) })),
       { type: 'PutLocationIntoPlay', locationId: abandonedSite, mapId: YOTH },
       { type: 'RevealLocation', locationId: abandonedSite },
       { type: 'SpawnEnemy', enemyId: eaterOfTheDepths, at: brightCanyon },
@@ -542,7 +657,7 @@ describe('The Depths of Yoth Caverns of Yoth, the starting location or found by 
     const setup = scenario.compileSetup(ctx, {
       seed: 32,
       investigators,
-      campaign: logWith({ [story.yigsFury]: fury(3) }),
+      campaign: logWith({ [story.yigsFury]: count(3) }),
     });
 
     expect(setup.cards.find(({ code }) => code === codes.cavernsOfYoth)).toMatchObject({
@@ -552,7 +667,7 @@ describe('The Depths of Yoth Caverns of Yoth, the starting location or found by 
   });
 
   it('gets no clues at setup when seed 1 leaves it in the exploration deck', () => {
-    const setup = campaignSetup(logWith({ [story.yigsFury]: fury(3) }));
+    const setup = campaignSetup(logWith({ [story.yigsFury]: count(3) }));
     const caverns = setup.cards.find(({ code }) => code === codes.cavernsOfYoth);
 
     expect(caverns?.zone).toEqual(exploration);
@@ -567,7 +682,7 @@ describe('The Depths of Yoth Caverns of Yoth, the starting location or found by 
     ({ deeper, clues }) => {
       const state = stateAfter(
         ctx,
-        started(logWith({ [story.yigsFury]: fury(3) })),
+        started(logWith({ [story.yigsFury]: count(3) })),
         { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: deeper },
         { type: 'MoveCard', cardId: cavernsOfYoth, to: exploration, index: 0 },
         { type: 'Explore', investigatorId: roland, deck: explorationDeck },
@@ -591,7 +706,7 @@ describe("The Depths of Yoth Bridge over N'kai, in play", () => {
     ({ wardens, shroud }) => {
       const state = stateAfter(
         ctx,
-        started(logWith({ [story.yigsFury]: fury(3) })),
+        started(logWith({ [story.yigsFury]: count(3) })),
         { type: 'PutLocationIntoPlay', locationId: bridgeOverNKai, mapId: YOTH },
         { type: 'RevealLocation', locationId: bridgeOverNKai },
         ...pitWardens.slice(0, wardens).map((warden): Command => ({
@@ -612,8 +727,8 @@ describe('The Depths of Yoth Lightless Shadow and Bathophobia, drawn by Roland a
 
   /** Roland's draw of `card`, put on top of the encounter deck, at depth 3, its revelation resolving. */
   function rolandDraws(card: InstanceId): PlayTable {
-    const table = PlayTable.from(ctx, campaignSetup(logWith({ [story.yigsFury]: fury(3) })));
-    for (const key of byHandLines(logWith({ [story.yigsFury]: fury(3) })))
+    const table = PlayTable.from(ctx, campaignSetup(logWith({ [story.yigsFury]: count(3) })));
+    for (const key of byHandLines(logWith({ [story.yigsFury]: count(3) })))
       table.play(answer(`setupByHand:${key}`, 'done'));
     table.play({ type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 2 });
     table.play({ type: 'MoveCard', cardId: card, to: { kind: 'encounterDeck' }, index: 0 });
@@ -657,7 +772,7 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
    * round 1, where act 1 asks whether to advance.
    */
   function roundEndAtTheSteps(clues: number): PlayTable {
-    const log = logWith({ [story.yigsFury]: fury(3) });
+    const log = logWith({ [story.yigsFury]: count(3) });
     const table = PlayTable.from(ctx, campaignSetup(log));
     for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
     table.play({ type: 'PutLocationIntoPlay', locationId: stepsOfYoth, mapId: YOTH });
@@ -711,7 +826,7 @@ describe('The Depths of Yoth Pit Warden', () => {
   const pitWarden = instanceId(`${codes.pitWarden}#1`);
 
   it('lets Roland, who spawns it, set it aside for the pursuit area by hand', () => {
-    const asked = stateAfter(ctx, started(logWith({ [story.yigsFury]: fury(3) })), {
+    const asked = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), {
       type: 'SpawnEnemy',
       enemyId: pitWarden,
       investigatorId: roland,
@@ -729,7 +844,7 @@ describe('The Depths of Yoth agenda 7, Vengeance', () => {
   it('ends the game with Resolution 1 as it advances', () => {
     const state = stateAfter(
       ctx,
-      started(logWith({ [story.yigsFury]: fury(21) })),
+      started(logWith({ [story.yigsFury]: count(21) })),
       advanceAgenda,
       advanceAgenda,
     );
@@ -750,7 +865,7 @@ describe('The Depths of Yoth resolutions', () => {
     const oneLevelDeeper: Command = { type: 'ChangeScenarioCounter', name: CURRENT_DEPTH, by: 1 };
     const state = stateAfter(
       ctx,
-      started(logWith({ [story.yigsFury]: fury(3) })),
+      started(logWith({ [story.yigsFury]: count(3) })),
       ...Array.from({ length: depth - 1 }, () => oneLevelDeeper),
     );
     return { ...state, meta: { ...state.meta, ended: true } };
@@ -798,6 +913,26 @@ describe('The Depths of Yoth resolutions', () => {
     expect(campaign.proposeResolution(ctx, endedAt(4), depthsOfYothResolutions, none)).toEqual(
       campaign.proposeResolution(ctx, endedAt(4), depthsOfYothResolutions, fall),
     );
+  });
+
+  it('records the 2 damage on the Harbinger, still alive in the pursuit area, as the nexus is near', () => {
+    const begunAtAgenda5 = started(
+      logWith({
+        [story.yigsFury]: count(18),
+        [story.harbingerIsStillAlive]: yes,
+        [story.harbingerDamage]: count(2),
+      }),
+    );
+    const harbinger = instanceId(`${DOOM_OF_EZTLI_CODES.harbingerOfValusia}#1`);
+    const ended: GameState = { ...begunAtAgenda5, meta: { ...begunAtAgenda5.meta, ended: true } };
+
+    const summary = resolutionSummary(
+      campaign.proposeResolution(ctx, ended, depthsOfYothResolutions, nexus),
+    );
+
+    expect(ended.cards[harbinger]?.zone).toEqual(pursuit);
+    expect(summary).toContain(`${story.harbingerDamage}: 2`);
+    expect(summary).not.toContain(`${resolutionKey}.harbinger`);
   });
 
   it.each<{ depth: number; xp: string[] }>([

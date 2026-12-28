@@ -1935,6 +1935,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} werden in das Begegnungsdeck gemischt',
       setAside_one: '{{cards}} wird beiseitegelegt',
       setAside_other: '{{cards}} werden beiseitegelegt',
+      inPursuit_one: '{{cards}} beginnt im Verfolgungsbereich',
+      inPursuit_other: '{{cards}} beginnen im Verfolgungsbereich',
       removedFromGame_one: '{{cards}} wird aus dem Spiel entfernt',
       removedFromGame_other: '{{cards}} werden aus dem Spiel entfernt',
       victoryDisplay_one: '{{cards}} kommt in die Siegpunktanzeige',

@@ -1913,6 +1913,8 @@ export const appTexts = {
       shuffleIn_other: '{{cards}} are shuffled into the encounter deck',
       setAside_one: '{{cards}} is set aside',
       setAside_other: '{{cards}} are set aside',
+      inPursuit_one: '{{cards}} starts in the pursuit area',
+      inPursuit_other: '{{cards}} start in the pursuit area',
       removedFromGame_one: '{{cards}} is removed from the game',
       removedFromGame_other: '{{cards}} are removed from the game',
       victoryDisplay_one: '{{cards}} goes to the victory display',

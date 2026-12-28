@@ -62,7 +62,6 @@ import {
   type RelativeInvestigator,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
-import { DEPTHS_OF_YOTH_CODES } from '../the_depths_of_yoth/cards';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import {
   FORGOTTEN_AGE_SETS,
@@ -152,12 +151,12 @@ const checkForTorches: CardAction = {
  * "Forced – After Chamber of Time enters play: Attach the set-aside Relic of Ages asset to Chamber
  * of Time. Place 1 doom on Chamber of Time.", printed alike on Return to The Doom of Eztli's
  * Chamber of Time. The set-aside Relic of Ages is this scenario's, or in Turn Back Time The
- * Depths of Yoth's (Repossess the Past); only one is ever set aside, and a move of a copy that
- * isn't there is left out.
+ * Depths of Yoth's (Repossess the Past); only one is ever set aside, so it is found by name. (By
+ * name rather than by The Depths of Yoth's code, as The Depths of Yoth's cards take the Harbinger
+ * of Valusia from this scenario's.)
  */
 export const chamberOfTimeEntersPlay: Ability = whenEntersPlay(
-  move(setAsideCopy(DOOM_OF_EZTLI_CODES.relicOfAges), attachedTo(self())),
-  move(setAsideCopy(DEPTHS_OF_YOTH_CODES.relicOfAgesRepossessThePast), attachedTo(self())),
+  move(eachInZone(setAside, { name: 'Relic of Ages', typeCode: 'asset' }), attachedTo(self())),
   placeDoomOnSelf(1),
 );
 

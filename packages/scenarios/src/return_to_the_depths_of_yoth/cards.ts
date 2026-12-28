@@ -7,6 +7,10 @@ import {
 } from '@arkham/engine';
 import { scenarioCard, setBuilders } from '../card_builders';
 import { returnToTheForgottenAgeEncounterCardDefs } from '../return_to_the_forgotten_age/encounter_sets';
+import {
+  RETURN_TO_THE_DOOM_OF_EZTLI_CODES,
+  returnToTheDoomOfEztliCardDefs,
+} from '../return_to_the_doom_of_eztli/cards';
 import { depthsOfYothCards } from '../the_depths_of_yoth/cards';
 
 /** ArkhamDB encounter set code of Return to The Depths of Yoth's own set. */
@@ -57,9 +61,13 @@ export { returnToTheDepthsOfYothOwnCardDefs as returnToTheDepthsOfYothCardDefs }
 
 /**
  * Card data for Return to The Depths of Yoth: The Depths of Yoth's cards, the shared Return to
- * sets and the set's own cards. Put it in the `EngineContext` to play it.
+ * sets, the set's own cards and the new Harbinger of Valusia, which the setup takes instead of the
+ * original. Put it in the `EngineContext` to play it.
  */
 export const returnToTheDepthsOfYothCards: CardDb = cardDbWith(depthsOfYothCards, [
   ...returnToTheForgottenAgeEncounterCardDefs,
   ...returnToTheDepthsOfYothOwnCardDefs,
+  ...returnToTheDoomOfEztliCardDefs.filter(
+    (card) => card.code === RETURN_TO_THE_DOOM_OF_EZTLI_CODES.harbingerOfValusia,
+  ),
 ]);
