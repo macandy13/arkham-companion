@@ -1,16 +1,11 @@
 import {
   afterEntering,
   cardCode,
-  decisionId,
   drawTopEncounterCards,
-  forEachInvestigator,
-  placeDoomOnSelf,
   plusDifficultyPer,
   skillTest,
   takeDamageAndHorror,
   vengeancePoints,
-  whenEntersPlay,
-  youMustEither,
   type Ability,
   cardDbFrom,
   defeatEachInvestigator,
@@ -75,11 +70,6 @@ const exploreWithoutCluesHere: CardAction = {
   condition: { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
 };
 
-/** Id of the choice Descent to Yoth asks each investigator as it enters play. */
-export const DESCENT_TO_YOTH_DECISION = decisionId('heartOfTheEldersPartTwo.descentToYoth');
-
-const descentKey = 'scenario.heartOfTheEldersPartTwo.descentToYoth';
-
 /** "If there are N or more tally marks under 'Yig's Fury'", read from the game's copy of the log. */
 function yigsFuryAtLeast(count: number): AbilityCondition {
   return {
@@ -92,8 +82,7 @@ function yigsFuryAtLeast(count: number): AbilityCondition {
  * Hall of Idolatry's "Forced - After you put Hall of Idolatry into play by successfully exploring:
  * Check Campaign Log. If there are 5 or more tally marks under 'Yig's Fury', draw the top card of
  * the encounter deck (top 2 cards instead if there are 10 or more tally marks)": heard as an
- * exploration ends with the Hall the place found, the explorer drawing. A standalone game's empty
- * log has no marks, so nothing is drawn.
+ * exploration ends with the Hall the place found, the explorer drawing.
  */
 const hallOfIdolatryDraws: Ability[] = [
   {
@@ -122,13 +111,13 @@ const rescuedAlejandro: AbilityCondition = {
  *   agenda 2 defeats each investigator with 1 physical trauma;
  * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
  * - act 2 ending the game with R1 when the log says the investigators rescued Alejandro, else R2;
- * - Hall of Idolatry's draws for Yig's Fury, Crystal Pillars' willpower test and Descent to Yoth
- *   asking each investigator for doom or 2 encounter cards.
+ * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 1's Harbinger of Valusia
  * (spawned from the collection with its logged damage), act 1's scout and chalk, act 2's objective
  * (each surviving investigator at Descent to Yoth with no doom on it: the players may advance),
- * The Depths Beneath's map action, the locations' supply checks, Descent to Yoth's reaction, and
- * every treachery.
+ * The Depths Beneath's map action, the locations' supply checks, Descent to Yoth's doom or draw
+ * as it enters play (each investigator chooses before any choice resolves, which the engine's
+ * one-by-one choices can't do yet, #2822) and its reaction, and every treachery.
  */
 export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -257,16 +246,6 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     vengeance: 2,
     symbol: 'heart',
     connectsTo: ['square', 'moon'],
-    abilities: [
-      forEachInvestigator(
-        whenEntersPlay(
-          youMustEither(DESCENT_TO_YOTH_DECISION, `${descentKey}.prompt`, [
-            { id: 'doom', label: `${descentKey}.doom`, effects: [placeDoomOnSelf(1)] },
-            { id: 'draw', label: `${descentKey}.draw`, effects: [drawTopEncounterCards(2)] },
-          ]),
-        ),
-      ),
-    ],
   }),
   build.treachery({
     code: codes.noTurningBack,

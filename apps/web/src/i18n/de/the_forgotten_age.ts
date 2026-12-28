@@ -187,11 +187,6 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartTwo: {
-      descentToYoth: {
-        prompt: '{{card}}: Du musst entweder',
-        doom: '1 Verderben auf Abstieg nach Yoth legen',
-        draw: 'Die obersten 2 Karten des Begegnungsdecks ziehen',
-      },
       setup: {
         fromTheLog:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten.',

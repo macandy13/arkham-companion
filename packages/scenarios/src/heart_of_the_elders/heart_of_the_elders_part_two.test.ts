@@ -40,7 +40,6 @@ import {
   HEART_OF_THE_ELDERS_CODES,
   HEART_OF_THE_ELDERS_PART_TWO_CODES,
   HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS,
-  DESCENT_TO_YOTH_DECISION,
   KNYAN,
   heartOfTheEldersPartTwo,
   heartOfTheEldersPartTwoCards,
@@ -298,19 +297,6 @@ describe('Heart of the Elders, Part 2 locations found by exploring', () => {
     table.takeWounds(roland);
 
     expect(table.state.investigators[0]?.tokens).toMatchObject({ damage: 1, horror: 1 });
-  });
-
-  it('places 1 doom on Descent to Yoth for Roland, who picks doom, and draws 2 encounter cards for Daisy, who picks the draw, as it enters play', () => {
-    const entered = stateAfter(ctx, started(), putIntoPlay(descentToYoth));
-    const rolandAnswered = stateAfter(ctx, entered, answer(DESCENT_TO_YOTH_DECISION, 'doom'));
-    const daisyAnswered = stateAfter(ctx, rolandAnswered, answer(DESCENT_TO_YOTH_DECISION, 'draw'));
-
-    expect(rolandAnswered.cards[descentToYoth]?.tokens.doom).toBe(1);
-    expect(drawnFromEncounterDeck(rolandAnswered, daisyAnswered)).toBe(2);
-    expect(daisyAnswered.pending[0]?.decider).toEqual({
-      kind: 'investigator',
-      investigatorId: daisy,
-    });
   });
 
   it.each([
