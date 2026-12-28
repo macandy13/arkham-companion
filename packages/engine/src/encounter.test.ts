@@ -43,6 +43,7 @@ import {
   threatAreaOf,
   trait,
   whenRevealed,
+  searchAndDraw,
   you,
   type Command,
   type Event,
@@ -1926,5 +1927,134 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
     expect(rejectionFrom(context, asked, changeDrawer(instanceId('drawn_card'), to))).toEqual(
       rejection,
     );
+  });
+
+  describe('a drawn enemy, which waits on its page before it spawns', () => {
+    const attic = instanceId('attic');
+    const spawnFoe = answer('drawnEnemy:foe_card', 'spawn');
+    /** Alice in the hall drew the foe, at a table that sees drawn enemies first; bob is in the attic. */
+    const foeDrawnByAlice = (foe: typeof foeCard) => {
+      const { context, state } = aliceInHall
+        .withDrawnEnemiesShown()
+        .withLocation(attic, blankLocation('attic'))
+        .withInvestigator(bob, { locationId: attic })
+        .withCard(instanceId('foe_card'), foe, encounterDeck)
+        .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+        .start();
+      return { context, drawn: stateAfter(context, state, draw) };
+    };
+    const perilFoe = blankEnemy('peril_foe', { keywords: [{ name: 'peril' }] });
+
+    it('keeps the foe alice drew resolving on her page, and spawns it engaged with her on its answer', () => {
+      const { context, drawn } = foeDrawnByAlice(foeCard);
+
+      const after = stateAfter(context, drawn, spawnFoe);
+
+      expect(drawn.cards[instanceId('foe_card')]?.zone).toEqual({ kind: 'resolving' });
+      expect(drawn.pending).toEqual([
+        expect.objectContaining({
+          id: 'drawnEnemy:foe_card',
+          decider: { kind: 'investigator', investigatorId: alice },
+        }),
+      ]);
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+    });
+
+    it('spawns the foe alice drew engaged with bob in the attic once he takes it over', () => {
+      const { context, drawn } = foeDrawnByAlice(foeCard);
+
+      const after = stateAfter(context, drawn, bobTakesOver('foe_card'), spawnFoe);
+
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(bob));
+    });
+
+    it('spawns a foe with a spawn instruction where it says, whoever takes it over', () => {
+      const hallFoe = blankEnemy('hall_foe', { keywords: [{ name: 'spawn', detail: 'hall' }] });
+      const { context, drawn } = foeDrawnByAlice(hallFoe);
+
+      const after = stateAfter(context, drawn, bobTakesOver('foe_card'), spawnFoe);
+
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+    });
+
+    it('draws the next card for bob once the surge foe he took over spawns engaged with him', () => {
+      const { context, drawn } = foeDrawnByAlice(surgeFoe);
+
+      const { state: after, events } = runFrom(context, drawn, [
+        bobTakesOver('foe_card'),
+        spawnFoe,
+      ]);
+
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(bob));
+      expect(events).toContainEqual(
+        expect.objectContaining({
+          type: 'EncounterCardDrawn',
+          cardId: 'next_card',
+          investigatorId: bob,
+        }),
+      );
+    });
+
+    it('keeps the chanting card resolving while the foe its revelation drew waits, then discards it once the foe spawns', () => {
+      const chanting = blankTreachery('chanting', {
+        abilities: [whenRevealed(searchAndDraw({ typeCode: 'enemy' }))],
+      });
+      const { context, state } = aliceInHall
+        .withDrawnEnemiesShown()
+        .withCard(instanceId('chanting_card'), chanting, encounterDeck)
+        .withCard(instanceId('foe_card'), foeCard, encounterDeck)
+        .withCard(instanceId('bottom_card'), plainTreachery, encounterDeck)
+        .start();
+
+      const waiting = stateAfter(context, state, draw, resolveRevelation('chanting_card'));
+      const after = stateAfter(context, waiting, spawnFoe);
+
+      expect(waiting.pending.map(({ id }) => id)).toEqual(['drawnEnemy:foe_card']);
+      expect(idsIn(waiting, { kind: 'resolving' })).toEqual(['chanting_card', 'foe_card']);
+      expect(after.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+      expect(idsIn(after, encounterDiscard)).toEqual(['chanting_card']);
+    });
+
+    it('spawns the foe at once at a table that does not see drawn enemies first', () => {
+      const { context, state } = aliceInHall
+        .withCard(instanceId('foe_card'), foeCard, encounterDeck)
+        .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+        .start();
+
+      const drawn = stateAfter(context, state, draw);
+
+      expect(drawn.cards[instanceId('foe_card')]?.zone).toEqual(engagedWith(alice));
+      expect(drawn.pending).toEqual([]);
+    });
+
+    it.each([
+      { drawn: 'the foe', foe: foeCard, choices: [bob] },
+      { drawn: 'a foe with peril', foe: perilFoe, choices: undefined },
+    ])('offers $choices to take over $drawn from alice', ({ foe, choices }) => {
+      const { context, drawn } = foeDrawnByAlice(foe);
+
+      expect(boardView(context, drawn).decisions[0]?.drawerChoices).toEqual(choices);
+    });
+
+    it.each([
+      {
+        refusal: 'a foe with peril',
+        foe: perilFoe,
+        to: bob,
+        rejection: { code: 'perilDraw', cardId: 'foe_card' },
+      },
+      {
+        refusal: 'alice, who drew the foe',
+        foe: foeCard,
+        to: alice,
+        rejection: { code: 'alreadyDrawer', cardId: 'foe_card', investigatorId: alice },
+      },
+    ])('refuses $refusal', ({ foe, to, rejection }) => {
+      const { context, drawn } = foeDrawnByAlice(foe);
+
+      expect(rejectionFrom(context, drawn, changeDrawer(instanceId('foe_card'), to))).toEqual(
+        rejection,
+      );
+    });
   });
 });

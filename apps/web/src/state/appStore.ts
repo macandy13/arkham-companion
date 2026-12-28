@@ -319,7 +319,8 @@ export interface AppState {
    * Sets a scenario up as a new saved game (`startGame`) and opens it. Rejects with
    * `CommandRejected` for invalid scenario data before anything is stored. Every game the players
    * start, standalone or of a campaign, reads each reverse side as a deck advances
-   * (`SetupOptions.readsReverseSides`); a replayed play tester run does not, as its bot answered none.
+   * (`SetupOptions.readsReverseSides`) and shows each drawn enemy before it spawns
+   * (`SetupOptions.asksDrawnEnemies`); a replayed play tester run does neither, as its bot answered none.
    */
   startScenario(start: ScenarioStart): Promise<GameId>;
   /**
@@ -778,6 +779,7 @@ export function createAppStore(
           investigators,
           ...(choices && { choices }),
           readsReverseSides: true as const,
+          asksDrawnEnemies: true as const,
         };
         const gameId = await startGame(gameStore, title, ctx, options, { reliance });
         await get().refresh();
@@ -806,6 +808,7 @@ export function createAppStore(
           investigators: standIns ?? investigators,
           ...(choices && { choices }),
           readsReverseSides: true as const,
+          asksDrawnEnemies: true as const,
         };
         const gameId = await startGame(gameStore, title, ctx, options, { campaignId });
         await get().refresh();
@@ -828,6 +831,7 @@ export function createAppStore(
           investigators: seatsFor(log.investigators),
           ...(choices && { choices }),
           readsReverseSides: true as const,
+          asksDrawnEnemies: true as const,
         };
         const gameId = await startGame(gameStore, title, ctx, options, { campaignId });
         await get().refresh();
