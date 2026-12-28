@@ -41,13 +41,13 @@ describe('The Dunwich Legacy shared treacheries', () => {
   };
 
   describe('Visions of Futures Past', () => {
-    const oneCard = { type: 'DiscardFromDeck', investigatorId: alice, amount: 1 } as const;
+    const twoCards = { type: 'DiscardFromDeck', investigatorId: alice, amount: 2 } as const;
 
     it.each<{ result: string; failedBy: number; discards: Command[] }>([
       { result: 'passes', failedBy: 0, discards: [] },
-      { result: 'fails by 2', failedBy: 2, discards: [oneCard, oneCard] },
+      { result: 'fails by 2', failedBy: 2, discards: [twoCards] },
     ])(
-      'tests alice willpower (5) and hands over one discard from her deck per point she $result',
+      'tests alice willpower (5) and hands over $discards.length discards from her deck when she $result',
       ({ failedBy, discards }) => {
         const table = aliceDraws(DUNWICH_CODES.visionsOfFuturesPast, 'Visions of Futures Past');
         expect(table.board.decisions).toMatchObject([
@@ -89,12 +89,13 @@ describe('The Dunwich Legacy shared enemies', () => {
   it("gives each investigator at the Whippoorwill's location -1 to each skill, none elsewhere", () => {
     const bob = investigatorId('bob');
     const elsewhere = instanceId('elsewhere');
+    const threeInEachSkill = { willpower: 3, intellect: 3, combat: 3, agility: 3 };
     const table = PlayTable.start(
       newGame()
         .withLocation(field, blankLocation('field'), { revealed: true })
         .withLocation(elsewhere, blankLocation('elsewhere'), { revealed: true })
-        .withInvestigator(alice, { locationId: field, skills: printedSkills })
-        .withInvestigator(bob, { locationId: elsewhere, skills: printedSkills })
+        .withInvestigator(alice, { locationId: field, skills: threeInEachSkill })
+        .withInvestigator(bob, { locationId: elsewhere, skills: threeInEachSkill })
         .withCard(
           instanceId('whippoorwill'),
           cardOf(DUNWICH_CODES.whippoorwill),
@@ -104,7 +105,7 @@ describe('The Dunwich Legacy shared enemies', () => {
 
     expect(table.board.perInvestigator('skillValues')).toEqual({
       alice: { willpower: 2, intellect: 2, combat: 2, agility: 2 },
-      bob: printedSkills,
+      bob: threeInEachSkill,
     });
   });
 
