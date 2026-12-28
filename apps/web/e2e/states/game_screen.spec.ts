@@ -501,6 +501,11 @@ test('Grasping Hands failed by 2 with no token drawn in the app, its margin of f
   page,
 }) => {
   await resumeImportedGame(page, 'Grasping Hands', graspingHandsDrawnExport('Grasping Hands'));
+  // What the mythos phase did before the draw comes first, on a page of its own.
+  await page
+    .getByRole('dialog', { name: 'What the game did' })
+    .getByRole('button', { name: 'Done' })
+    .click();
   const decision = page.getByRole('dialog', { name: 'Test for Grasping Hands' });
 
   await decision.getByRole('radio', { name: 'Failed' }).check();
@@ -538,6 +543,11 @@ test('the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker befor
     twoGhoulsOnTopExport('Two ghouls', { asksDrawnEnemies: true }),
   );
   await page.getByRole('button', { name: 'Next' }).click();
+  // The mythos phase's doom comes first, on a page of its own.
+  await page
+    .getByRole('dialog', { name: 'What the game did' })
+    .getByRole('button', { name: 'Done' })
+    .click();
 
   const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
   await expect(minion.getByText(/drawn for Roland Banks/)).toBeVisible();
