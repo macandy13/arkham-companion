@@ -20,9 +20,9 @@ const cardOf = (code: string) => cardIn(dunwichCards, code);
 
 const alice = investigatorId('alice');
 const field = instanceId('field');
-const printedSkills = { willpower: 3, intellect: 3, combat: 3, agility: 3 };
 
 describe('The Dunwich Legacy shared treacheries', () => {
+  const printedSkills = { willpower: 3, intellect: 3, combat: 3, agility: 3 };
   /** Alice, with printed skills 3 and `damage` damage, draws `code` at the field and resolves it. */
   const aliceDraws = (code: string, name: string, damage = 0) => {
     const table = PlayTable.start(
@@ -43,18 +43,18 @@ describe('The Dunwich Legacy shared treacheries', () => {
   describe('Visions of Futures Past', () => {
     const twoCards = { type: 'DiscardFromDeck', investigatorId: alice, amount: 2 } as const;
 
-    it.each<{ result: string; failedBy: number; discards: Command[] }>([
-      { result: 'passes', failedBy: 0, discards: [] },
-      { result: 'fails by 2', failedBy: 2, discards: [twoCards] },
+    it.each<{ result: string; answer: 'pass' | { failedBy: number }; discards: Command[] }>([
+      { result: 'passes', answer: 'pass', discards: [] },
+      { result: 'fails by 2', answer: { failedBy: 2 }, discards: [twoCards] },
     ])(
       'tests alice willpower (5) and hands over $discards.length discards from her deck when she $result',
-      ({ failedBy, discards }) => {
+      ({ answer, discards }) => {
         const table = aliceDraws(DUNWICH_CODES.visionsOfFuturesPast, 'Visions of Futures Past');
         expect(table.board.decisions).toMatchObject([
           { test: { skill: 'willpower', difficulty: 5 } },
         ]);
 
-        table.resolveTest(failedBy === 0 ? 'pass' : { failedBy });
+        table.resolveTest(answer);
 
         expect(deferredCommands(table.events)).toMatchObject(discards);
       },
