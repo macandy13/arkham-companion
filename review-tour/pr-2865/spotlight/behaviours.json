@@ -1,5 +1,5 @@
 {
-  "head": "e6baeb33c119a783d30c64bad3e4f1074eebcdea",
+  "head": "d9e3b9a6a34d8236dd0a3ee92be0b5d93481c4ef",
   "behaviours": [
     {
       "texts": [
@@ -10,9 +10,7 @@
       "tablet": {
         "after": "after-spotlight-5270e11b7df01d3e6458-a896a8e4c40dc5db1d87-0-end.png"
       },
-      "phone": {
-        "after": "after-spotlight-phone-5270e11b7df01d3e6458-ffa04b5e24eb4b5500ad-0-end.png"
-      }
+      "phone": {}
     }
   ]
 }
