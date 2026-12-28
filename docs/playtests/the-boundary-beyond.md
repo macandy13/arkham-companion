@@ -27,6 +27,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Exploring passes over Ancient locations until one matches the symbol of the location explored from (or a treachery turns up); that one goes on top of the explored location, which moves underneath with everything on it.
 - [ ] Coyoacán's action asks whether to take 1 damage or 1 horror, then explores.
+- [ ] Templo Mayor with the Serpents (04174) shuffles the encounter discard pile into the deck as it enters play, discards down to the first Serpent enemy and spawns it there.
+- [ ] Canals of Tenochtitlán gives the enemies there +2 evade and loses 3 shroud while one of them is exhausted; the other Canals shows 1 more shroud per resource on it and drops a resource as each round ends.
+- [ ] An investigator at Chapultepec Hill with the Hex reaction shows 2 less willpower.
 - [ ] Window to Another Time asks whether to shuffle an Ancient location in play back into the exploration deck (the Present-Day one under it comes back) or to place 1 doom on the agenda.
 
 **The reference card**
