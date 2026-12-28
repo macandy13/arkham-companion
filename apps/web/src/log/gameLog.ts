@@ -679,7 +679,12 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
     case 'DamageAsset':
       return t('log.playerCards.damageAsset', { investigator });
     case 'ShuffleAssetIntoDeck':
-      return t('log.playerCards.shuffleAsset', { investigator });
+      return t(
+        command.damagedNow === true
+          ? 'log.playerCards.shuffleDamagedAssets'
+          : 'log.playerCards.shuffleAsset',
+        { investigator },
+      );
     case 'ReadCodexEntry':
       return t('log.playerCards.codex', { investigator, entry: command.entry });
     case 'TakeRandomBasicWeakness':

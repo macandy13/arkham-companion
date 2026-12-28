@@ -288,6 +288,11 @@ describe('gameLog', () => {
     },
     {
       step: (table: PlayTable) =>
+        table.play({ type: 'ShuffleAssetIntoDeck', investigatorId: roland, damagedNow: true }),
+      line: 'Roland Banks shuffles each asset that took the damage and survived into its owner’s deck',
+    },
+    {
+      step: (table: PlayTable) =>
         table.play({ type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) }),
       line: 'Roland Banks reads codex entry 6',
     },
