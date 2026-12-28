@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next';
 import {
   NAMED_AMOUNTS,
   answeredTokens,
+  isDrawnEnemyDecision,
   isSetupByHandStep,
   type BoardView,
   type ChoiceView,
@@ -31,10 +32,12 @@ import {
 } from '../investigators/PlaceWoundsDialog';
 import { ActionGroup } from './ActionRow';
 import { ByHandPage } from './ByHandPage';
+import { DrawnEnemyPage } from './DrawnEnemyPage';
 import { HandOverAction } from './HandOverAction';
 import { SetupByHandPage } from './SetupByHandPage';
 import { ReadReverseSidePage, ReverseSidePage } from './ReverseSidePage';
 import { ReminderDuePage } from './ReminderDuePage';
+import { phaseOf } from './StepPages';
 import { triggerKey } from './reminderTriggers';
 import { usePlay } from './PlayContext';
 import { usePhone } from './usePhone';
@@ -45,7 +48,8 @@ import { usePhone } from './usePhone';
  * answers it in the kicker over the question in the players' words, the encounter card being
  * resolved, its text and keywords, if its revelation asked (`ResolvingCard`), for an
  * attack of opportunity the action that provoked it (`DecisionView.provokedBy`), for a drawn card's
- * question before its revelation the Hand over pill (`HandOverAction`), the test of a skill test, and
+ * question before its revelation the Hand over pill (`HandOverAction`), a drawn enemy's page before
+ * it spawns (`DrawnEnemyPage`), the test of a skill test, and
  * one button per option, answered through `GameActions.answer` with the default
  * counts. A skill test one investigator takes also brings the test block of the skill test
  * dialog (`SkillTestBlock`): the players keep the test's skill, switch to another or add one (a
@@ -131,6 +135,14 @@ export function decisionHeading(
       kicker: t(`reminders.moment.${triggerKey(decision.moment)}`),
       title: t('tableTasks.title'),
     };
+  // A drawn enemy's page before it spawns reads like the page of any card drawn: the phase and its
+  // drawer in the kicker, the card as the title, Done to go on.
+  if (isDrawnEnemyDecision(decision) && actor)
+    return {
+      actor,
+      kicker: t('stepPages.drawnFor', { phase: phaseOf(board, t), name: actor.name }),
+      title: t(decision.prompt, { card: decision.about }),
+    };
   return {
     ...(decision.waiting ? { waiting: decision.waiting } : {}),
     ...(actor ? { actor, kicker: t('decision.decides', { name: actor.name }) } : {}),
@@ -154,6 +166,7 @@ export function DecisionPage({
   onPicking?: (picking: boolean) => void;
 }) {
   if (decision.kind === 'byHand') return <ByHandPage board={board} decision={decision} />;
+  if (isDrawnEnemyDecision(decision)) return <DrawnEnemyPage board={board} decision={decision} />;
   if (decision.kind === 'readReverseSide') return <ReadReverseSidePage decision={decision} />;
   if (decision.kind === 'reverseSide') return <ReverseSidePage decision={decision} />;
   if (isSetupByHandStep(decision)) return <SetupByHandPage decision={decision} />;

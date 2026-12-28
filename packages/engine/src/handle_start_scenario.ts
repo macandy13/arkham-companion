@@ -77,6 +77,7 @@ export function handleStartScenario(
     ...(cmd.campaign ? { campaign: cmd.campaign } : {}),
     ...(cmd.readsReverseSides && { readsReverseSides: true }),
     ...(cmd.confirmsUpkeepDraws && { confirmsUpkeepDraws: true }),
+    ...(cmd.asksDrawnEnemies && { asksDrawnEnemies: true }),
   };
   const shuffled =
     (cmd.shuffleEncounterDeck ?? true)

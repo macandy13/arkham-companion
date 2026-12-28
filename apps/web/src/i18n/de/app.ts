@@ -1715,6 +1715,8 @@ export const appTexts = {
     byHand: '{{card}} von Hand abhandeln',
     setupByHandDone: 'Am Tisch erledigt',
     doneByHand: 'Fertig',
+    drawnEnemy: '{{card}}',
+    spawnEnemy: 'Fertig',
     reminderAgain: 'Beim nächsten Mal wieder fragen',
     reminderRemove: 'Erinnerung entfernen',
     reminderDiscard: 'Karte abwerfen',

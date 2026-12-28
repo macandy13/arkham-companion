@@ -28,6 +28,7 @@ import {
   mythosDrawnExport,
   mythosDrawnStepsExport,
   pilesFilledExport,
+  twoGhoulsOnTopExport,
   pitViperDefeatedExport,
   twoDecksExport,
   victoryEarnedExport,
@@ -1080,6 +1081,25 @@ test(
     const revelation = page.getByRole('dialog', { name: 'Revelation of Crypt Chill' });
     await expect(revelation.getByRole('button', { name: 'Resolve' })).toBeVisible();
     await expect(revelation.getByRole('button', { name: 'Cancel revelation' })).toBeVisible();
+  },
+);
+
+test(
+  'the Ghoul Minion drawn for Roland Banks before it spawns, Hand over to Daisy Walker beside it',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
+    await resumeImportedGame(
+      page,
+      'Two ghouls',
+      twoGhoulsOnTopExport('Two ghouls', { asksDrawnEnemies: true }),
+    );
+
+    await page.getByRole('button', { name: 'Next' }).click();
+
+    const minion = page.getByRole('dialog', { name: 'Ghoul Minion' });
+    await expect(minion.getByRole('button', { name: 'Hand over to Daisy Walker' })).toBeVisible();
+    await expect(minion.getByRole('button', { name: 'Done' })).toBeVisible();
   },
 );
 

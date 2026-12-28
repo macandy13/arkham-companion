@@ -209,8 +209,8 @@ test('take damage, horror and resources from the token pool and heal it back', a
 });
 
 // Journey: an investigator draws a weakness enemy from their deck: the players pick it on the
-// page the whole card turns to with "Draw a weakness", the card closes, and it spawns engaged with
-// them, in their threat area.
+// page the whole card turns to with "Draw a weakness", the card closes, it waits on its page as
+// every drawn enemy does, and on Done it spawns engaged with them, in their threat area.
 test('draw a weakness enemy from the deck', async ({ page, pictureOf }) => {
   pictureOf(page.getByRole('region', { name: 'Investigators' }));
   const seeker = page.getByRole('region', { name: 'Fake Seeker' });
@@ -227,6 +227,12 @@ test('draw a weakness enemy from the deck', async ({ page, pictureOf }) => {
     await picker.getByRole('searchbox', { name: 'Search weaknesses' }).fill('stalker');
     await picker.getByRole('button', { name: 'Fake Stalker' }).click();
     await expect(picker).toBeHidden();
+  });
+
+  await test.step('Fake Stalker waits on its page until Done', async () => {
+    const stalker = page.getByRole('dialog', { name: 'Fake Stalker' });
+    await expect(stalker.getByText(/drawn for Fake Seeker/)).toBeVisible();
+    await stalker.getByRole('button', { name: 'Done' }).click();
   });
 
   await test.step('Fake Stalker is engaged with Fake Seeker', async () => {

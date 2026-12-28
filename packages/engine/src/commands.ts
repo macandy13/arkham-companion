@@ -244,6 +244,8 @@ export interface StartScenario {
   readsReverseSides?: true;
   /** Whether the players confirm the upkeep draw before they gain (`SetupOptions.confirmsUpkeepDraws`). */
   confirmsUpkeepDraws?: true;
+  /** Whether a drawn enemy waits on its page before it spawns (`SetupOptions.asksDrawnEnemies`). */
+  asksDrawnEnemies?: true;
 }
 
 /** Manual correction by the players ("assistant, not referee"). */
@@ -1559,12 +1561,13 @@ export interface ResolveRevelation {
 /**
  * Another investigator is "considered to have drawn that encounter card, instead" ("Let me handle
  * this!", "You handle this one!", Martyr's Vambrace): the drawn card that waits for its revelation
- * question (`revelationDecision`) or its by-hand page (`byHandDecision`) asks `investigatorId`
- * instead, and is placed and surges for them (their threat area, their location). Accepted only
- * while that question or page is open, since the players' cards say "before resolving that card's
- * effects". Rejected for a card that waits for neither (`notResolving`), a weakness drawn from a
- * player deck (`weaknessDraw`) or a card with peril (`perilDraw`), which those cards can't take,
- * and the investigator who drew it (`alreadyDrawer`).
+ * question (`revelationDecision`), a drawn enemy's page before it spawns (`drawnEnemyDecision`) or
+ * its by-hand page (`byHandDecision`) asks `investigatorId` instead, and is placed and surges for
+ * them (their threat area, their location, engaged with them). Accepted only while that question
+ * or page is open, since the players' cards say "before resolving that card's effects". Rejected
+ * for a card that waits for none (`notResolving`), a weakness drawn from a player deck
+ * (`weaknessDraw`) or a card with peril (`perilDraw`), which those cards can't take, and the
+ * investigator who drew it (`alreadyDrawer`).
  * Produces `DrawerChanged`.
  */
 export interface ChangeDrawer {

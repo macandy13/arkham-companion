@@ -335,7 +335,7 @@ export type PhaseStep =
   /**
    * Where the players confirm upkeep draws (`GameMeta.confirmsUpkeepDraws`), `drawn` once the
    * investigators drew and `asked` once the step asked them so (`upkeepDrawDecision`); the
-   * resources follow when the answer goes on with it.
+   * players give the resources by hand while it asks.
    */
   | { id: 'drawAndGain'; drawn?: true; asked?: true }
   | { id: 'endRound' };
@@ -790,11 +790,17 @@ export interface GameMeta {
    */
   readsReverseSides?: true;
   /**
-   * The players say they have drawn in the upkeep before the game gives the resources
+   * The players say they have drawn in the upkeep and give the resources they ticked
    * (`upkeepDrawDecision`), as each investigator draws, then gains (Rules Reference 4.4); set by
    * `ScenarioStarted` from `SetupOptions.confirmsUpkeepDraws`.
    */
   confirmsUpkeepDraws?: true;
+  /**
+   * A drawn enemy waits on its page in `resolving` before it spawns (`drawnEnemyDecision`), as a
+   * drawn treachery waits on its question, so its drawer sees it first and may hand it over; set by
+   * `ScenarioStarted` from `SetupOptions.asksDrawnEnemies`. Without it the enemy spawns at once.
+   */
+  asksDrawnEnemies?: true;
   /**
    * Set by `ScenarioEnded`, with or without a resolution. Kept apart from
    * `resolution` because a scenario in which every investigator was

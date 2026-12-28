@@ -596,12 +596,19 @@ interface SeatedSetupOptions {
    */
   readsReverseSides?: true;
   /**
-   * The players say they have drawn in the upkeep before the game gives the resources
-   * (`upkeepDrawDecision`): the app's games do, as a card drawn there can matter before the
-   * resource comes. Left out, the step draws and gains at once, as engine and scenario tests and
+   * The players say they have drawn in the upkeep and give each investigator the resource they
+   * ticked (`upkeepDrawDecision`): the app's games do, as a card drawn there can matter before the
+   * resource comes and a card can skip one. Left out, the step draws and gains at once, as engine and scenario tests and
    * the play tester expect.
    */
   confirmsUpkeepDraws?: true;
+  /**
+   * A drawn enemy waits on its page before it spawns (`drawnEnemyDecision`), as a treachery waits
+   * on its question: the app's games do, so every drawn card reaches its drawer the same way and
+   * may be handed over there. Left out, it spawns at once, as engine and scenario tests and the play
+   * tester expect.
+   */
+  asksDrawnEnemies?: true;
 }
 
 /** A standalone scenario: the players pick the difficulty, and the bag is the scenario's for it. */
@@ -749,6 +756,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     ...(log ? { campaign: log } : {}),
     ...(options.readsReverseSides && { readsReverseSides: true }),
     ...(options.confirmsUpkeepDraws && { confirmsUpkeepDraws: true }),
+    ...(options.asksDrawnEnemies && { asksDrawnEnemies: true }),
     ...(draft.campaignChaosTokens.length > 0 && { campaignChaosTokens: draft.campaignChaosTokens }),
     ...(draft.campaignChaosTokensRemoved.length > 0 && {
       campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,

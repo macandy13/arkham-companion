@@ -842,6 +842,45 @@ describe('DecisionDialog', () => {
     },
   );
 
+  describe('a drawn enemy at a table that sees it before it spawns', () => {
+    const bea = investigatorId('bea');
+    /** Alder in the study and Bea in the hall; Alder draws the Ghoul Minion in round 1. */
+    const ghoulMinionDrawnByAlder = () => {
+      const hall = instanceId('hall');
+      const table = PlayTable.start(
+        newGame()
+          .withDrawnEnemiesShown()
+          .withLocation(study, blankLocation('study', { name: 'Study' }), { revealed: true })
+          .withLocation(hall, blankLocation('hall', { name: 'Hall' }), { revealed: true })
+          .withInvestigator(alder, { name: 'Alder', locationId: study })
+          .withInvestigator(bea, { name: 'Bea', locationId: hall })
+          .withCard(ghoul, blankEnemy('Ghoul Minion'), { kind: 'encounterDeck' })
+          .withTurnOf(alder),
+      );
+      table.drawEncounterCard(alder);
+      return table;
+    };
+
+    it('names the enemy and whom it was drawn for, and offers it to Bea', () => {
+      const table = ghoulMinionDrawnByAlder();
+
+      renderFirstDecision(table);
+
+      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Ghoul Minion');
+      expect(screen.getByText('Round 1, Investigation · drawn for Alder')).toBeDefined();
+      expect(screen.getByRole('button', { name: 'Hand over to Bea' })).toBeDefined();
+    });
+
+    it('spawns the Ghoul Minion engaged with Alder on Done', () => {
+      const table = ghoulMinionDrawnByAlder();
+      renderFirstDecision(table);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+      expect(table.board.enemy(ghoul).engagedWith).toBe(alder);
+    });
+  });
+
   describe('a test that costs 1 damage for each point failed, no token drawn in the app', () => {
     /** Alder draws "Test agility (3). Take 1 damage for each point you fail by." */
     const graspingHandsDrawn = () => {

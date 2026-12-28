@@ -464,6 +464,7 @@ function applyScenarioStarted(e: ScenarioStarted): GameState {
       leadInvestigator: e.investigators[0]?.id,
       ...(e.readsReverseSides && { readsReverseSides: true }),
       ...(e.confirmsUpkeepDraws && { confirmsUpkeepDraws: true }),
+      ...(e.asksDrawnEnemies && { asksDrawnEnemies: true }),
     },
     ...(e.campaign ? { campaign: e.campaign } : {}),
     investigators: e.investigators,
