@@ -12,9 +12,8 @@ export type Zone =
   /**
    * The pursuit area (The Depths of Yoth): out of play beside the act and agenda decks, where
    * enemies wait until an agenda brings one back ("Find the enemy in pursuit with the highest
-   * evade value, and spawn it …"). An enemy moved there from play leaves play and loses its
-   * tokens (RR "Leaves Play"); one that was already out of play, as the set-aside Harbinger of
-   * Valusia is, keeps them.
+   * evade value, and spawn it …"). Out of play, but an enemy moved there keeps all its tokens and
+   * attachments, by the scenario's Pursuit rule (`handleMoveCard`).
    */
   | { kind: 'pursuit' }
   /** A deck of the scenario's own, apart from the encounter deck (The Midnight Masks' Cultist deck). */
