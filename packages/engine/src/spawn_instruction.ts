@@ -16,7 +16,19 @@ export type SpawnInstruction = readonly SpawnAlternative[];
  * name). The investigator who drew the enemy is "you", the one distances count from.
  */
 export type SpawnAlternative =
-  { kind: 'engagedWithPrey' } | { kind: 'location'; select: SpawnSelector };
+  | { kind: 'engagedWithPrey' }
+  | { kind: 'location'; select: SpawnSelector }
+  /**
+   * "If Yig is in play, spawn Pit Warden at Yig's location": the location of the enemy `name`
+   * names while it is in play (at a location or engaged), otherwise nothing, so the next
+   * alternative gets its turn.
+   */
+  | { kind: 'locationOfEnemy'; name: string }
+  /**
+   * "Place Pit Warden in the pursuit area" (The Depths of Yoth): out of play instead of spawning,
+   * so it neither engages nor counts as spawned.
+   */
+  | { kind: 'pursuit' };
 
 /** A `Selector` among the locations in play. */
 type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPlayRef };
@@ -34,6 +46,8 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  *   fewest of those tokens, none counting as fewest.
  * - "A (or B if there are no locations in play with breaches on them)": A among the locations
  *   holding at least one of those tokens, otherwise B (Lodge Enforcer).
+ * - "If Yig is in play, spawn Pit Warden at Yig's location": that enemy's location.
+ * - "Place Pit Warden in the pursuit area": into The Depths of Yoth's pursuit area.
  * - Anything else names a location ("Cellar"); `spawnPlan` lets the players choose when no location
  *   in the game has that name, as the text is then no instruction the engine can read.
  */
@@ -70,11 +84,17 @@ const FILTERS: Readonly<Record<string, readonly SpawnAlternative[] | undefined>>
   'any location connected to yours': [locations({ connectedTo: { ref: 'windowLocation' } })],
 };
 
+const AT_ENEMYS_LOCATION = /^if (.+) is in play, spawn .+ at (.+)'s location$/i;
+const INTO_PURSUIT = /^place .+ in the pursuit area$/i;
+
 function parseAlternative(text: string): readonly SpawnAlternative[] {
   const plain = stripTrailingDot(text);
   const lower = plain.toLowerCase().replace(/^the /, '');
   const filtered = FILTERS[lower];
   if (filtered !== undefined) return filtered;
+  const atEnemy = AT_ENEMYS_LOCATION.exec(plain);
+  if (atEnemy && atEnemy[1] === atEnemy[2]) return [{ kind: 'locationOfEnemy', name: atEnemy[1]! }];
+  if (INTO_PURSUIT.test(plain)) return [{ kind: 'pursuit' }];
   const unlessNoneHold = splitUnlessNoneHold(plain);
   const held = unlessNoneHold && TOKENS_BY_PLURAL[unlessNoneHold.tokens.toLowerCase()];
   if (unlessNoneHold && held)

@@ -7,7 +7,7 @@ import type { Event } from './events';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
 import type { InstanceId, InvestigatorId } from './ids';
-import { matchesStats, requireCard } from './lookup';
+import { cardsNamed, locationOfCard, matchesStats, requireCard } from './lookup';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
 import { preferredByPrey, preyPrompt } from './prey';
@@ -16,7 +16,7 @@ import { CommandRejected } from './rejection';
 import { isClosedToSpawn } from './restrictions';
 import type { SpawnAlternative, SpawnInstruction } from './spawn_instruction';
 import type { CardInstance, DecisionOption, GameState, Investigator } from './state';
-import type { Zone } from './zone';
+import { pursuit, type Zone } from './zone';
 
 /**
  * The zone an enemy enters when it spawns at the location `locationId`.
@@ -96,6 +96,7 @@ export function spawnEvents(
         : { kind: 'investigator', investigatorId: target.investigatorId },
       plan.unreadable ? [spawnByHand(enemyId)] : [],
     );
+  if (plan.kind === 'pursuit') return [cardMoved(state, enemy, pursuit)];
   if (plan.kind === 'discard') {
     const blocked: Event[] =
       plan.notInPlay === undefined
@@ -140,6 +141,8 @@ type SpawnPlan =
    */
   | { kind: 'choose'; candidates: InstanceId[]; unreadable?: true }
   | { kind: 'chooseInvestigator'; candidates: Investigator[] }
+  /** Out of play into the pursuit area instead of spawning (`SpawnAlternative` `pursuit`). */
+  | { kind: 'pursuit' }
   | Discard;
 
 type Discard = { kind: 'discard'; notInPlay?: InstanceId };
@@ -173,6 +176,7 @@ function spawnPlan(
       return locationAmong(open);
     }
     case 'chooseInvestigator':
+    case 'pursuit':
     case 'discard':
       return plan;
   }
@@ -268,7 +272,16 @@ function alternativeSpawn(
   alternative: SpawnAlternative,
   drawer: InvestigatorId | undefined,
 ): SpawnPlan {
-  if (alternative.kind === 'engagedWithPrey') return preySpawn(ctx, state, enemy);
+  switch (alternative.kind) {
+    case 'engagedWithPrey':
+      return preySpawn(ctx, state, enemy);
+    case 'pursuit':
+      return alternative;
+    case 'locationOfEnemy':
+      return locationOfEnemySpawn(ctx, state, enemy, alternative.name);
+    case 'location':
+      break;
+  }
   const { select } = alternative;
   // A closed location doesn't qualify, so the next alternative ("…, or else …") gets its turn.
   const candidates = (candidatesOf(ctx, state, select, enemy.id, drawer) as InstanceId[]).filter(
@@ -288,6 +301,26 @@ function alternativeSpawn(
   const notInPlay =
     plan.kind === 'discard' && name !== undefined ? setAsideNamed(ctx, state, name) : undefined;
   return notInPlay === undefined ? plan : { kind: 'discard', notInPlay };
+}
+
+/**
+ * At the location of the enemy named `name` while it is in play, unless a card closes it to the
+ * spawn; otherwise nothing, for the next alternative.
+ */
+function locationOfEnemySpawn(
+  ctx: EngineContext,
+  state: GameState,
+  enemy: CardInstance,
+  name: string,
+): SpawnPlan {
+  const locationId = cardsNamed(ctx, state, name, { typeCode: 'enemy' })
+    .filter(isEnemyOnTable)
+    .map((other) => locationOfCard(state, other))
+    .find((id) => id !== undefined);
+  if (locationId === undefined) return { kind: 'discard' };
+  return isClosedToSpawn(ctx, state, enemy, requireCard(state.cards, locationId))
+    ? { kind: 'discard' }
+    : { kind: 'at', locationId };
 }
 
 /** The first set-aside location with one of `names`, for a spawn its absence blocks. */

@@ -233,12 +233,13 @@ const oneLevelDeeper = whenAdvanced(
  * - agendas 1 to 6's reverse sides spawning the enemy in pursuit with the highest evade
  *   (`spawnFromPursuit`), agenda 4's first moving a set-aside Harbinger of Valusia into pursuit
  *   and agenda 5's then spawning a set-aside Yig;
+ * - Pit Warden's spawn at Yig's location, or into the pursuit area while Yig is out of play
+ *   (read from its text, `parseSpawn`);
  * - agenda 7 ending the game with R1.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): agenda 2's canteen, agenda 3's scout,
  * agenda 6's lasting forced ability (and agenda 5's, 6's and 7's forced abilities), the rest of
- * act 1b's reset of the level, Pit Warden's spawn in the pursuit area
- * and the Eater's at a random set-aside location (spawn text the engine can't read: the players
- * set the enemy aside and place it, or pick a location in play such as Yig's), Yig's
+ * act 1b's reset of the level, the Eater's spawn at a random set-aside location (spawn text the
+ * engine can't read: the players set it aside and place it, or pick a location in play), Yig's
  * abilities, the other locations' forced abilities, costs and supply checks, the locations that
  * count as vengeance in the victory display, the Relic's action, and the other treacheries.
  */

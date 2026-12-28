@@ -825,18 +825,24 @@ describe('The Depths of Yoth act 1’s objective and Steps of Yoth’s rope', ()
 describe('The Depths of Yoth Pit Warden', () => {
   const pitWarden = instanceId(`${codes.pitWarden}#1`);
 
-  it('lets Roland, who spawns it, set it aside for the pursuit area by hand', () => {
-    const asked = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), {
+  const yig = instanceId(`${codes.yig}#1`);
+
+  it.each<{ yigIn: string; moves: Command[]; wardenTo: string; warden: Zone }>([
+    { yigIn: 'set aside', moves: [], wardenTo: 'into the pursuit area', warden: pursuit },
+    {
+      yigIn: 'at Bright Canyon',
+      moves: [{ type: 'SpawnEnemy', enemyId: yig, at: brightCanyon }],
+      wardenTo: 'at Bright Canyon too',
+      warden: atLocation(brightCanyon),
+    },
+  ])('puts the Pit Warden Roland draws $wardenTo with Yig $yigIn', ({ moves, warden }) => {
+    const state = stateAfter(ctx, started(logWith({ [story.yigsFury]: count(3) })), ...moves, {
       type: 'SpawnEnemy',
       enemyId: pitWarden,
       investigatorId: roland,
     });
-    const setAside = stateAfter(ctx, asked, answer(`spawn:${pitWarden}`, 'byHand'));
 
-    expect(asked.pending).toMatchObject([
-      { kind: 'chooseLocation', options: [{ target: brightCanyon }, { id: 'byHand' }] },
-    ]);
-    expect(setAside.cards[pitWarden]?.zone).toEqual({ kind: 'setAside' });
+    expect(state.cards[pitWarden]?.zone).toMatchObject(warden);
   });
 });
 

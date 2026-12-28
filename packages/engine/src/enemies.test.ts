@@ -22,6 +22,7 @@ import {
   trait,
   zoneOf,
   perInvestigator,
+  pursuit,
   takeHorror,
   zoneKey,
   type GameBuilder,
@@ -1890,5 +1891,50 @@ describe('SpawnEnemy with a location enemies cannot spawn at', () => {
     });
 
     expect(zoneOf(after, ghoul)).toEqual(engagedWith(alice));
+  });
+});
+
+describe('SpawnEnemy with "If Yig is in play, spawn at Yig’s location. Otherwise, place in the pursuit area"', () => {
+  const warden = instanceId('warden');
+  const yig = instanceId('yig');
+  /** Like Pit Warden (The Depths of Yoth). */
+  const wardenCard = blankEnemy('warden', {
+    keywords: [
+      {
+        name: 'spawn',
+        detail:
+          "If Yig is in play, spawn Warden at Yig's location. Otherwise, place Warden in the pursuit area",
+      },
+    ],
+  });
+  const yigCard = blankEnemy('yig', { name: 'Yig' });
+
+  it.each<{ yig: string; yigZone: Zone; warden: string; wardenZone: Zone }>([
+    {
+      yig: 'in the cellar',
+      yigZone: atLocation(cellar),
+      warden: 'in the cellar',
+      wardenZone: atLocation(cellar),
+    },
+    {
+      yig: 'engaged with alice',
+      yigZone: engagedWith(alice),
+      warden: 'engaged with alice too',
+      wardenZone: engagedWith(alice),
+    },
+    { yig: 'set aside', yigZone: setAside, warden: 'into the pursuit area', wardenZone: pursuit },
+  ])('puts the warden alice draws $warden when Yig is $yig', ({ yigZone, wardenZone }) => {
+    const { context, state } = aliceInHall
+      .withCard(yig, yigCard, yigZone)
+      .withCard(warden, wardenCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: warden,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, warden)).toEqual(wardenZone);
   });
 });
