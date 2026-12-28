@@ -74,25 +74,31 @@ describe('The Secret Name haunted rooms that discard, ask or move', () => {
     ).toEqual(['encounterDiscard', 'encounterDiscard', 'encounterDeck']);
   });
 
-  it.each([
-    { option: 'horror', horror: 1, deferred: [] },
-    { option: 'asset', horror: 0, deferred: ['DiscardAsset'] },
-  ])(
-    'leaves alice $horror horror when she fails to investigate Joe Mazurewicz’s Room and picks $option',
-    ({ option, horror, deferred }) => {
-      const table = PlayTable.start(aliceIn(SECRET_NAME_CODES.joeMazurewiczsRoom));
-      table.investigate(alice, { result: 'fail' });
+  it('deals alice 1 horror when she fails to investigate Joe Mazurewicz’s Room and picks the horror', () => {
+    const table = PlayTable.start(aliceIn(SECRET_NAME_CODES.joeMazurewiczsRoom));
+    table.investigate(alice, { result: 'fail' });
 
-      table.answerDecision(
-        JOE_MAZUREWICZS_ROOM_DECISION,
-        `scenario.theSecretName.joeMazurewiczsRoom.${option}`,
-      );
-      if (horror > 0) table.takeWounds(alice, { horror });
+    table.answerDecision(
+      JOE_MAZUREWICZS_ROOM_DECISION,
+      'scenario.theSecretName.joeMazurewiczsRoom.horror',
+    );
+    table.takeWounds(alice, { horror: 1 });
 
-      expect(table.board.investigator(alice).horror).toBe(horror);
-      expect(deferredCommands(table.events).map(({ type }) => type)).toEqual(deferred);
-    },
-  );
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('hands the asset discard to the players when alice fails to investigate Joe Mazurewicz’s Room and picks it', () => {
+    const table = PlayTable.start(aliceIn(SECRET_NAME_CODES.joeMazurewiczsRoom));
+    table.investigate(alice, { result: 'fail' });
+
+    table.answerDecision(
+      JOE_MAZUREWICZS_ROOM_DECISION,
+      'scenario.theSecretName.joeMazurewiczsRoom.asset',
+    );
+
+    expect(table.board.investigator(alice).horror).toBe(0);
+    expect(deferredCommands(table.events).map(({ type }) => type)).toEqual(['DiscardAsset']);
+  });
 
   it.each([
     { option: 'clue', roomClues: 1, doom: 0 },

@@ -129,7 +129,7 @@ export const twilightEstateCardDefs: readonly CardStats[] = [
     connectsTo: ['triangle'],
     abilities: [
       haunted(
-        // "If you cannot" discard an asset: the players know whether they control one, the game doesn't.
+        // Both offered (Must): the players know whether they control an asset, the game doesn't.
         youMustEither(BILLIARDS_ROOM_DECISION, `${billiardsRoomKey}.prompt`, [
           { id: 'asset', label: `${billiardsRoomKey}.asset`, effects: [discardAsset()] },
           { id: 'damage', label: `${billiardsRoomKey}.damage`, effects: [takeDamage(1)] },

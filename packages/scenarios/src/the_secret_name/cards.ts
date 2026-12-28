@@ -234,7 +234,7 @@ export const secretNameOwnCardDefs: readonly CardStats[] = [
   behindADoor(codes.landlordsQuarters, "Landlord's Quarters", 'circle', 2),
   behindADoor(codes.joeMazurewiczsRoom, "Joe Mazurewicz's Room", 'heart', 3, [
     haunted(
-      // "If you cannot" discard an asset: the players know whether they control one, the game doesn't.
+      // Both offered (Must): the players know whether they control an asset, the game doesn't.
       youMustEither(JOE_MAZUREWICZS_ROOM_DECISION, `${joesRoomKey}.prompt`, [
         { id: 'horror', label: `${joesRoomKey}.horror`, effects: [takeHorror(1)] },
         { id: 'asset', label: `${joesRoomKey}.asset`, effects: [discardAsset()] },

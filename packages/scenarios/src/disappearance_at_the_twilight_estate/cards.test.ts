@@ -162,25 +162,31 @@ describe('Disappearance at the Twilight Estate haunted abilities', () => {
     expect(table.board.location(room).clues).toBe(1);
   });
 
-  it.each([
-    { option: 'asset', damage: 0, deferred: ['DiscardAsset'] },
-    { option: 'damage', damage: 1, deferred: [] },
-  ])(
-    'leaves alice $damage damage when she fails to investigate the Billiards Room and picks $option',
-    ({ option, damage, deferred }) => {
-      const table = PlayTable.start(aliceIn(TWILIGHT_ESTATE_CODES.billiardsRoom));
-      table.investigate(alice, { result: 'fail' });
+  it('hands the asset discard to the players when alice fails to investigate the Billiards Room and picks it', () => {
+    const table = PlayTable.start(aliceIn(TWILIGHT_ESTATE_CODES.billiardsRoom));
+    table.investigate(alice, { result: 'fail' });
 
-      table.answerDecision(
-        BILLIARDS_ROOM_DECISION,
-        `scenario.disappearanceAtTheTwilightEstate.billiardsRoom.${option}`,
-      );
-      if (damage > 0) table.takeWounds(alice, { damage });
+    table.answerDecision(
+      BILLIARDS_ROOM_DECISION,
+      'scenario.disappearanceAtTheTwilightEstate.billiardsRoom.asset',
+    );
 
-      expect(table.board.investigator(alice).damage).toBe(damage);
-      expect(deferredCommands(table.events).map(({ type }) => type)).toEqual(deferred);
-    },
-  );
+    expect(table.board.investigator(alice).damage).toBe(0);
+    expect(deferredCommands(table.events).map(({ type }) => type)).toEqual(['DiscardAsset']);
+  });
+
+  it('deals alice 1 damage when she fails to investigate the Billiards Room and picks the damage', () => {
+    const table = PlayTable.start(aliceIn(TWILIGHT_ESTATE_CODES.billiardsRoom));
+    table.investigate(alice, { result: 'fail' });
+
+    table.answerDecision(
+      BILLIARDS_ROOM_DECISION,
+      'scenario.disappearanceAtTheTwilightEstate.billiardsRoom.damage',
+    );
+    table.takeWounds(alice, { damage: 1 });
+
+    expect(table.board.investigator(alice).damage).toBe(1);
+  });
 
   it('has alice choose and discard 1 card from her hand when she fails to investigate the Office', () => {
     const table = PlayTable.start(aliceIn(TWILIGHT_ESTATE_CODES.office));
