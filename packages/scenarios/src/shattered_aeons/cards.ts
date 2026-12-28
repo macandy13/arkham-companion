@@ -4,6 +4,8 @@ import {
   cardCode,
   cardDbFrom,
   decisionId,
+  eachInPlay,
+  eachInvestigator,
   encounterSetCode,
   endScenario,
   explorationDeck,
@@ -17,9 +19,12 @@ import {
   placeDoomOnSelf,
   resolutionId,
   scenarioDeck,
+  self,
   setAsideCopy,
   shuffleEncounterDiscard,
   spawnEnemyAt,
+  statOf,
+  tokensOn,
   trait,
   whenAdvanced,
   whenAnInvestigatorEnters,
@@ -28,6 +33,8 @@ import {
   type CardCode,
   type CardDb,
   type CardStats,
+  type Modifier,
+  type RelativeCard,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -195,6 +202,22 @@ const itIsDone = whenAdvanced(
 const otherworld = ['Otherworld'];
 
 /**
+ * "Gets +1 <value> for each doom on each card in <location> (including <location>)", for Shores of
+ * R'lyeh's shroud and Formless Spawn's fight and evade: +1 for each doom on the location and on
+ * every card at it (`eachInPlay` with `at` counts the location itself, enemies there or engaged
+ * with an investigator there, their attachments and the encounter cards in those investigators'
+ * threat areas; Rules Reference, "Location Cards" and "Enemy Engagement"), and +1 for each doom
+ * on the player cards of the investigators there, which the game keeps as their own doom tokens.
+ */
+const plusOnePerDoomIn = (
+  value: 'shroud' | 'fight' | 'evade',
+  location: RelativeCard,
+): readonly Modifier[] => [
+  { value, of: 'self', by: { per: tokensOn(eachInPlay({ at: location }), 'doom'), by: 1 } },
+  { value, of: 'self', by: { per: statOf(eachInvestigator({ at: location }), 'doom'), by: 1 } },
+];
+
+/**
  * Shattered Aeons' own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures: the Nexus of N'kai (diamond) connects to the [[Otherworld]] locations
  * (comma) and A Pocket in Time (star), which connects to the [[Shattered]] locations (double
@@ -206,14 +229,16 @@ const otherworld = ['Otherworld'];
  *   entering A Pocket in Time; act 2b's Shattered locations and missing relic
  *   (`searchForTheBrotherhood`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
  *   R1 by the relic's version (`itIsDone`); Paradise Lost's R2 and Timelock's R3;
- * - Shores of R'lyeh's doom as it enters play.
+ * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
+ *   (`plusOnePerDoomIn`);
+ * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
- * the locations' forced and action abilities and modifiers; Formless Spawn's fight, evade and
- * health; Temporal Devourer's spawn and clues; the relic's ability; and every treachery.
+ * the other locations' forced and action abilities and modifiers; Formless Spawn's health (Creeping
+ * Darkness) and staying put; Temporal Devourer's spawn and clues; the relic's ability; and every treachery.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -314,6 +339,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['diamond'],
     }),
     clues: fixed(2),
+    modifiers: plusOnePerDoomIn('shroud', self()),
   },
   {
     ...build.location({
@@ -409,6 +435,10 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     horror: 3,
     victory: 2,
     keywords: [spawn("Nexus of N'kai"), { name: 'massive' }],
+    modifiers: [
+      ...plusOnePerDoomIn('fight', onlyCopy(codes.nexusOfNKai)),
+      ...plusOnePerDoomIn('evade', onlyCopy(codes.nexusOfNKai)),
+    ],
   }),
   build.enemy({
     code: codes.temporalDevourer,

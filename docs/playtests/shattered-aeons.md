@@ -18,6 +18,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Play**
 
 - [ ] Agenda 1 shuffles the encounter discard pile back and spawns Formless Spawn in the Nexus; agenda 2 shuffles the discard back; agenda 3 ends the game with Resolution 4.
+- [ ] Formless Spawn's fight and evade rise by 1 for each doom on the Nexus and the cards there; Shores of R'lyeh's shroud rises by 1 for each doom on it and the cards there.
 - [ ] Act 1 shuffles A Pocket in Time into the exploration deck; entering it advances act 2, which shuffles in the six Shattered locations and, with the relic missing, puts the Relic of Ages at A Pocket in Time.
 - [ ] Act 3 spawns Ichtaca in the Nexus or Alejandro in A Pocket in Time when the log sets them against you.
 - [ ] The skull reads -4 (-5) with the encounter relic at your location; with a relic from your deck there, adjust it when you confirm the test.
