@@ -670,14 +670,14 @@ export interface DiscardFromHand {
 /**
  * "Discard the top N cards of your deck" (Harlan Earnstone's Parley cost): the investigator's own
  * deck, which the game doesn't hold, so it is left to the players like `DrawCards`. With
- * `removed` the cards leave the game instead of going to the discard pile: "remove the top card
+ * `removedFromGame` the cards leave the game instead of going to the discard pile: "remove the top card
  * of your deck from the game" (Lost Humanity).
  */
 export interface DiscardFromDeck {
   type: 'DiscardFromDeck';
   investigatorId: InvestigatorId;
   amount: number;
-  removed?: true;
+  removedFromGame?: true;
 }
 
 /**

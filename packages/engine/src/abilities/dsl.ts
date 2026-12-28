@@ -1067,13 +1067,13 @@ export function discardTopOfDeck(
 
 /**
  * "Remove the top N cards of your deck from the game", of `who` (Lost Humanity, once per point
- * failed by), left to the players like `discardTopOfDeck` (`DiscardFromDeck.removed`).
+ * failed by), left to the players like `discardTopOfDeck` (`DiscardFromDeck.removedFromGame`).
  */
 export function removeTopOfDeckFromGame(
   amount: number,
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
-  return { type: 'DiscardFromDeck', investigatorId: who, amount, removed: true };
+  return { type: 'DiscardFromDeck', investigatorId: who, amount, removedFromGame: true };
 }
 
 /**

@@ -1130,7 +1130,7 @@ describe('a per-point discard from the deck', () => {
     table.resolveTest({ failedBy: 2 });
 
     expect(deferredCommands(table.events)).toMatchObject([
-      { type: 'DiscardFromDeck', investigatorId: alice, amount: 2, removed: true },
+      { type: 'DiscardFromDeck', investigatorId: alice, amount: 2, removedFromGame: true },
     ]);
   });
 });

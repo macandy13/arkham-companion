@@ -80,7 +80,7 @@ export function TableTaskGroups({
         return {
           kind: 'discard',
           text: t(
-            command.removed === true
+            command.removedFromGame === true
               ? 'skipped.deferred.removeFromDeck'
               : 'skipped.deferred.discardFromDeck',
             { count: command.amount },

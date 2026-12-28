@@ -308,7 +308,12 @@ describe('gameLog', () => {
     },
     {
       step: (table: PlayTable) =>
-        table.play({ type: 'DiscardFromDeck', investigatorId: roland, amount: 2, removed: true }),
+        table.play({
+          type: 'DiscardFromDeck',
+          investigatorId: roland,
+          amount: 2,
+          removedFromGame: true,
+        }),
       line: 'Roland Banks removes the top 2 cards of their deck from the game',
     },
     {

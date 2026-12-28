@@ -137,7 +137,12 @@ describe('TableTaskGroups', () => {
       text: 'Choose and discard 1 asset you control',
     },
     {
-      command: { type: 'DiscardFromDeck', investigatorId: roland, amount: 2, removed: true },
+      command: {
+        type: 'DiscardFromDeck',
+        investigatorId: roland,
+        amount: 2,
+        removedFromGame: true,
+      },
       text: 'Remove the top 2 cards of your deck from the game',
     },
     {

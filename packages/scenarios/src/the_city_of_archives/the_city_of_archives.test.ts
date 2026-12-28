@@ -37,6 +37,7 @@ import {
   CITY_OF_ARCHIVES_RESOLUTIONS,
   CITY_OF_ARCHIVES_TASKS,
   INTERVIEW_DECISION,
+  LOST_HUMANITY_DECISION,
   FORGOTTEN_AGE_STORY,
   PNAKOTUS,
   cityOfArchivesCards,
@@ -1216,7 +1217,7 @@ describe('The City of Archives’ Lost Humanity, drawn by Roland in the Intervie
     table.resolveTest({ failedBy: 3 });
 
     expect(deferredCommands(table.events)).toMatchObject([
-      { type: 'DiscardFromDeck', investigatorId: roland, amount: 3, removed: true },
+      { type: 'DiscardFromDeck', investigatorId: roland, amount: 3, removedFromGame: true },
     ]);
   });
 
@@ -1227,4 +1228,24 @@ describe('The City of Archives’ Lost Humanity, drawn by Roland in the Intervie
 
     expect(deferredCommands(table.events)).toEqual([]);
   });
+
+  it.each<{ result: 'pass' | 'fail'; answer: 'enough' | 'insane'; status: string }>([
+    { result: 'pass', answer: 'enough', status: 'active' },
+    { result: 'fail', answer: 'enough', status: 'active' },
+    { result: 'pass', answer: 'insane', status: 'defeated' },
+    { result: 'fail', answer: 'insane', status: 'defeated' },
+  ])(
+    'asks Roland after a $result whether fewer than 10 cards are left, and leaves him $status once he answers $answer',
+    ({ result, answer, status }) => {
+      const table = rolandDrawsLostHumanity();
+      table.resolveTest(result);
+
+      table.answerDecision(
+        LOST_HUMANITY_DECISION,
+        `scenario.theCityOfArchives.lostHumanity.${answer}`,
+      );
+
+      expect(table.state.investigators.find(({ id }) => id === roland)?.status).toBe(status);
+    },
+  );
 });

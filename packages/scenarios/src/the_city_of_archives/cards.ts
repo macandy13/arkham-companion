@@ -57,6 +57,7 @@ import {
   you,
   advanceAct,
   removeTopOfDeckFromGame,
+  youMustEither,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEVOURER_BELOW_SETS, theDevourerBelowCardDefs } from '../the_devourer_below/cards';
@@ -129,6 +130,9 @@ export const CITY_OF_ARCHIVES_TASKS = {
 /** The Interview Room's choice of the skill its Parley tests. */
 export const INTERVIEW_DECISION = decisionId('theCityOfArchives.interview');
 
+/** Lost Humanity's question to its drawer: fewer than 10 cards left? */
+export const LOST_HUMANITY_DECISION = decisionId('theCityOfArchives.lostHumanity');
+
 const tasks = CITY_OF_ARCHIVES_TASKS;
 
 /**
@@ -165,6 +169,23 @@ const threeTasksDone: AbilityCondition = {
     },
   ],
 };
+
+const lostHumanityKey = 'scenario.theCityOfArchives.lostHumanity';
+
+/**
+ * Lost Humanity's "If there are fewer than 10 total cards in your hand, deck and discard pile, you
+ * are driven insane", its own sentence, so it is checked whether the test passed or failed. The
+ * game holds none of the three, so the drawer counts and answers; with fewer they are defeated.
+ * The campaign log has no word for insanity yet, so the players note it there themselves.
+ */
+const countYourCards = youMustEither(LOST_HUMANITY_DECISION, `${lostHumanityKey}.prompt`, [
+  { id: 'enough', label: `${lostHumanityKey}.enough`, effects: [] },
+  {
+    id: 'insane',
+    label: `${lostHumanityKey}.insane`,
+    effects: [{ type: 'DefeatInvestigator', investigatorId: you() }],
+  },
+]);
 
 /** "If there are no clues on [this location]:", the condition of the Orrery's and the Laboratory's actions. */
 const noCluesHere: AbilityCondition = {
@@ -262,7 +283,7 @@ const pnakotusLocation = (options: Omit<Parameters<typeof build.location>[0], 't
  * Custodian's move as agenda 1 advances and its draw for the investigators with it, agenda 2b's
  * pendant (its holders correct agenda 3's hand size by 4 themselves, as the game doesn't know who
  * carries one), the Halls' move, the first Interview Room's draw and the Towers' action, act 3's
- * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards left (fewer than 10 drives insane), and
+ * draw action and objective, the Scholar's attack and Parley, Lost Humanity's count of the cards left, which its drawer answers, and
  * the other treacheries but Cruel Interrogations, which are marked `byHand`.
  */
 const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
@@ -588,11 +609,12 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     name: 'Lost Humanity',
     traits: ['Terror'],
     quantity: 2,
-    // "If there are fewer than 10 total cards in your hand, deck and discard pile, you are driven
-    // insane": the game holds none of the three, so the players count and defeat the investigator.
     abilities: [
       whenRevealed(
-        skillTest('willpower', 5, { onFail: [forEachPoint(removeTopOfDeckFromGame(1))] }),
+        skillTest('willpower', 5, {
+          onPass: [countYourCards],
+          onFail: [forEachPoint(removeTopOfDeckFromGame(1)), countYourCards],
+        }),
       ),
     ],
   }),
