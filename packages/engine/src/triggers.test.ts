@@ -5708,6 +5708,7 @@ describe('the revealed cellar, holding 2 clues, leaving play', () => {
   it.each<{ to: Zone; where: string; revealed: boolean }>([
     { to: setAside, where: 'set aside', revealed: false },
     { to: scenarioDeck(explorationDeck), where: 'put into the exploration deck', revealed: false },
+    { to: encounterDeck, where: 'put into the encounter deck', revealed: false },
     { to: victoryDisplay, where: 'added to the victory display', revealed: true },
   ])('is revealed: $revealed once $where', ({ to, revealed }) => {
     const { context, state: started } = table().start();

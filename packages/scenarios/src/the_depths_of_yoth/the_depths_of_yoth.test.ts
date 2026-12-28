@@ -44,6 +44,8 @@ import {
   rolandMember,
   stateAfter,
   takeWounds,
+  investigatorOf,
+  tokensOf,
 } from '@arkham/engine/test/utils';
 import {
   CURRENT_DEPTH,
@@ -84,19 +86,6 @@ const advanceAct: Command = { type: 'Advance', deck: 'act' };
 const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
 const stepsOfYoth = instanceId(`${codes.stepsOfYoth}#1`);
 const crumblingPrecipice = instanceId(`${codes.crumblingPrecipice}#1`);
-/** The nine locations other than Steps of Yoth, by name. */
-const caves = [
-  'Abandoned Site',
-  "Bridge over N'kai",
-  'Bright Canyon',
-  'Broken Passage',
-  'Caverns of Yoth',
-  'City of the Serpents',
-  'Crumbling Precipice',
-  'Forked Path',
-  'Hall of Heresy',
-];
-
 /** Steps of Yoth put into play from the exploration deck and each of `who` moved there. */
 function toTheSteps(who: readonly InvestigatorId[]): Command[] {
   return [
@@ -631,7 +620,7 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
       { id: roland, status: 'active' },
       { id: daisy, status: 'defeated' },
     ]);
-    expect(state.investigators[0]?.tokens.clue).toBeUndefined();
+    expect(tokensOf(state, roland).clue).toBe(0);
   });
 
   it('ends the game with nobody at Steps of Yoth, everyone left behind', () => {
@@ -665,7 +654,7 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
     expect(namesIn(state, { kind: 'location', mapId: YOTH })).toEqual(['Crumbling Precipice']);
     expect(state.cards[crumblingPrecipice]?.faceUp).toBe(true);
     expect(state.board.maps[YOTH]?.layout[crumblingPrecipice]).toEqual({ column: 6, row: 6 });
-    expect(state.investigators[0]?.locationId).toBe(crumblingPrecipice);
+    expect(investigatorOf(state, roland).locationId).toBe(crumblingPrecipice);
   });
 
   it('brings Bright Canyon back revealed with its 4 clues again, without the doom, when the second reset draws it as the start', () => {
@@ -676,6 +665,18 @@ describe('The Depths of Yoth act 1b resetting the level, Roland at Steps of Yoth
   });
 
   it('builds the exploration deck of Steps of Yoth and 4 of the other locations, the last 4 set aside', () => {
+    /** The nine locations other than Steps of Yoth, by name. */
+    const caves = [
+      'Abandoned Site',
+      "Bridge over N'kai",
+      'Bright Canyon',
+      'Broken Passage',
+      'Caverns of Yoth',
+      'City of the Serpents',
+      'Crumbling Precipice',
+      'Forked Path',
+      'Hall of Heresy',
+    ];
     const state = stateAfter(ctx, levelOne(), advanceAct);
 
     expect(namesIn(state, exploration)).toEqual([

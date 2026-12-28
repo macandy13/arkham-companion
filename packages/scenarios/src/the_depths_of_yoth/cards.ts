@@ -12,6 +12,8 @@ import {
   eachEnemy,
   eachInPlay,
   eachInvestigator,
+  encounterDeck,
+  encounterDiscard,
   explorationDeck,
   defeatEachInvestigator,
   GRID_CELLS_PER_CARD,
@@ -77,6 +79,15 @@ import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/c
 
 /** ArkhamDB encounter set code of The Depths of Yoth, The Forgotten Age's seventh scenario. */
 export const DEPTHS_OF_YOTH_SET = encounterSetCode('the_depths_of_yoth');
+
+/**
+ * Perils of Yoth, the treachery Return to The Depths of Yoth adds to the exploration deck. It is
+ * named here, where no copy of it exists, because the Return to scenario card's rule belongs to
+ * act 1b's reset: "After a new exploration deck is created during act 1b: Search the encounter
+ * deck, discard pile, and all out-of-play areas for Perils of Yoth and shuffle it into the
+ * exploration deck" (`resetTheLevel`).
+ */
+export const PERILS_OF_YOTH = cardCode('53060');
 
 /** ArkhamDB card codes of the scenario's cards that its definition refers to by name. */
 export const DEPTHS_OF_YOTH_CODES = {
@@ -244,7 +255,9 @@ const randomSetAsideCave = () => randomCard(eachInZone(setAside, cave));
  * leave first, which frees the middle of the map for the new start. A location set aside loses
  * its tokens and attachments and is unrevealed again (`MoveCard`), so the new start is revealed
  * for its clues. Everything from the draw on waits its turn inside `onChosen`: each random
- * location is drawn from what the one before left set aside.
+ * location is drawn from what the one before left set aside. Only locations leave the old
+ * exploration deck, as printed, so Return to's Perils of Yoth stays in it, or is fetched from
+ * the encounter deck, its discard pile or set aside before the shuffle (`PERILS_OF_YOTH`).
  */
 const resetTheLevel: AbilityEffect[] = [
   defeatEachInvestigator({ notAt: onlyCopy(codes.stepsOfYoth) }),
@@ -252,7 +265,7 @@ const resetTheLevel: AbilityEffect[] = [
   move(eachEnemy(), pursuit),
   removeDoomFrom(eachInPlay({ typeCode: 'location' }), 'all'),
   move(eachInPlay(cave), setAside),
-  move(eachInZone(scenarioDeck(explorationDeck), {}), setAside),
+  move(eachInZone(scenarioDeck(explorationDeck), { typeCode: 'location' }), setAside),
   onChosen(
     randomSetAsideCave(),
     ...putLocationIntoPlay(thatCard(), YOTH, { at: LEVEL_START }),
@@ -263,6 +276,9 @@ const resetTheLevel: AbilityEffect[] = [
     move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
     move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
     move(randomSetAsideCave(), scenarioDeck(explorationDeck)),
+    ...[encounterDeck, encounterDiscard, setAside].map((zone) =>
+      move(eachInZone(zone, { code: PERILS_OF_YOTH }), scenarioDeck(explorationDeck)),
+    ),
     shuffleScenarioDeck(explorationDeck),
     flipBackOver(),
   ),

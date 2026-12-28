@@ -80,7 +80,7 @@ export const returnToTheDepthsOfYothResolutions: ScenarioResolutions = {
  * exploration deck with Steps of Yoth; the Harbinger of Valusia is its new version, set aside or in the pursuit area as in The Depths of Yoth;
  * Venomous Hate and the Doomed Expedition replace Yig's Venom and the Expedition; the scenario card
  * waits next to the agenda deck as the reminder of its rule for each new depth's exploration deck,
- * which the players build by hand. Both resolutions ask about the strange liquid by hand, as the Return to campaign guide adds. Chaos
+ * which act 1b's reset follows. Both resolutions ask about the strange liquid by hand, as the Return to campaign guide adds. Chaos
  * bags, reference card, agendas, act and the rest of the resolutions are The Depths of Yoth's.
  */
 export const returnToTheDepthsOfYoth: ScenarioDefinition = {
