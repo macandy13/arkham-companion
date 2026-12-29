@@ -70,6 +70,8 @@ export interface AgendaOptions {
    * its reverse side places "on agenda 2a as it is revealed" (Threads of Fate's Three Fates).
    */
   passesTokensOn?: CardStats['passesTokensOn'];
+  /** The vengeance points it gains in the victory display (Shattered Aeons), as on an act. */
+  vengeance?: number;
 }
 
 /** Card stats for a hand-entered agenda of `set`, with both printed sides. */
@@ -87,6 +89,7 @@ function agenda({
   keepsLocationDoom,
   keepsEnemyDoom,
   passesTokensOn,
+  vengeance,
 }: AgendaOptions): CardStats {
   return {
     ...singleCard(code, name, set, pictures),
@@ -100,6 +103,7 @@ function agenda({
     ...(keepsLocationDoom ? { keepsLocationDoom } : {}),
     ...(keepsEnemyDoom ? { keepsEnemyDoom } : {}),
     ...(passesTokensOn ? { passesTokensOn } : {}),
+    ...(vengeance === undefined ? {} : { vengeance }),
   };
 }
 

@@ -277,6 +277,7 @@ describe('Shattered Aeons skull token in Roland’s test at the Nexus of N’kai
 });
 
 describe('Shattered Aeons agendas', () => {
+  const formlessSpawn = instanceId(`${codes.formlessSpawn}#1`);
   const creepingDarkness = instanceId(`${codes.creepingDarkness}#1`);
 
   it.each([1, 2])(
@@ -302,6 +303,34 @@ describe('Shattered Aeons agendas', () => {
 
     expect(namesIn(state, atLocation(nexus))).toContain('Formless Spawn');
     expect(currentName(state, 'agenda')).toBe('Pendulous Threads');
+  });
+
+  it('puts agendas 1 and 2, worth 1 vengeance each, into the victory display as they advance', () => {
+    const state = stateAfter(ctx, started(logWith({})), advanceAgenda, advanceAgenda);
+
+    expect(namesIn(state, victoryDisplay)).toEqual(['Pendulous Threads', 'Threads of Time']);
+    expect(boardView(ctx, state).vengeancePoints).toBe(2);
+    expect(currentName(state, 'agenda')).toBe('Snapped Threads');
+  });
+
+  it('places 2 doom on the Nexus of N’kai as agenda 2 advances with Formless Spawn in play', () => {
+    const state = stateAfter(ctx, started(logWith({})), advanceAgenda, advanceAgenda);
+
+    expect(state.cards[nexus]?.tokens.doom).toBe(2);
+    expect(state.cards[formlessSpawn]?.zone).toEqual(atLocation(nexus));
+  });
+
+  it('shuffles the defeated Formless Spawn from the victory display into the encounter deck as agenda 2 advances, with no doom on the Nexus', () => {
+    const state = stateAfter(
+      ctx,
+      started(logWith({})),
+      advanceAgenda,
+      { type: 'DefeatEnemy', enemyId: formlessSpawn },
+      advanceAgenda,
+    );
+
+    expect(state.cards[formlessSpawn]).toMatchObject({ zone: encounterDeck, tokens: {} });
+    expect(state.cards[nexus]?.tokens.doom ?? 0).toBe(0);
   });
 
   it('ends the game with Resolution 4 as agenda 3 advances', () => {

@@ -26,6 +26,8 @@ import {
   decisionId,
   discardSelf,
   eachInPlay,
+  eachInZone,
+  encounterDeck,
   eachInvestigator,
   forEachInvestigator,
   encounterSetCode,
@@ -39,6 +41,7 @@ import {
   onlyCopy,
   perInvestigator,
   placeCluesOn,
+  placeDoomOn,
   placeDoomOnSelf,
   resolutionId,
   scenarioDeck,
@@ -74,6 +77,7 @@ import {
   setAside,
   takeDamageAndHorror,
   turnOver,
+  victoryDisplay,
   randomCard,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
@@ -309,7 +313,9 @@ const dispelTheDarkness: CardAction = {
  *   from it, and A Pocket in Time's 1 damage for each clue on the [[Shattered]] one, taken as one
  *   amount and not for an Explore's own move;
  * - agenda 1b shuffling the encounter discard pile back and spawning Formless Spawn in the Nexus;
- *   agenda 2b shuffling the discard pile back; agenda 3 ending the game with R4;
+ *   agenda 2b shuffling the discard pile back, then 2 doom on the Nexus with Formless Spawn in play,
+ *   or Formless Spawn shuffled into the encounter deck from the victory display; both agendas going
+ *   to the victory display with Vengeance 1; agenda 3 ending the game with R4;
  * - act 1b shuffling A Pocket in Time into the exploration deck; act 2's objective, an investigator
  *   entering A Pocket in Time; act 2b's Shattered locations and missing relic
  *   (`searchForTheBrotherhood`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
@@ -337,8 +343,7 @@ const dispelTheDarkness: CardAction = {
  * - Pnakotus' and Valusia's actions once 3 tablet or cultist tokens are in the bag or sealed
  *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
- * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
- * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
+ * relic; act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
  * Ruins of New York's Flying Polyps; Formless Spawn
@@ -350,10 +355,12 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     name: 'Threads of Time',
     stage: 1,
     doom: 6,
+    vengeance: 1,
     abilities: [
       whenAdvanced(
         shuffleEncounterDiscard(),
         spawnEnemyAt(setAsideCopy(codes.formlessSpawn), onlyCopy(codes.nexusOfNKai)),
+        move(self(), victoryDisplay),
       ),
     ],
   }),
@@ -362,7 +369,21 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     name: 'Pendulous Threads',
     stage: 2,
     doom: 7,
-    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    vengeance: 1,
+    abilities: [
+      whenAdvanced(
+        shuffleEncounterDiscard(),
+        forEachCard(
+          eachInPlay({ code: codes.formlessSpawn }),
+          placeDoomOn(onlyCopy(codes.nexusOfNKai), 2),
+        ),
+        forEachCard(
+          eachInZone(victoryDisplay, { code: codes.formlessSpawn }),
+          move(thatCard(), encounterDeck, 'shuffled'),
+        ),
+        move(self(), victoryDisplay),
+      ),
+    ],
   }),
   build.agenda({
     code: codes.snappedThreads,

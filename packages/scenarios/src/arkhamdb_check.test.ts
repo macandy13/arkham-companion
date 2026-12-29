@@ -222,8 +222,9 @@ function enteredStats(stats: CardStats): PrintedStats {
     damage: stats.damage,
     horror: stats.horror,
     victory: stats.victory,
-    // An act gains its vengeance on its back ("It gains Vengeance 1"), which ArkhamDB doesn't list.
-    vengeance: stats.typeCode === 'act' ? undefined : stats.vengeance,
+    // An act or agenda gains its vengeance on its back ("It gains Vengeance 1"), which ArkhamDB doesn't list.
+    vengeance:
+      stats.typeCode === 'act' || stats.typeCode === 'agenda' ? undefined : stats.vengeance,
     doom: stats.doom && printedValue(stats.doom),
     keywords: (stats.keywords ?? []).map(keywordLine).sort(),
     usualPlaces: stats.usualPlaces,
