@@ -5774,6 +5774,50 @@ describe('spawning at the location farthest from all investigators', () => {
     expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(attic));
   });
 
+  it('asks the lead between the hall without exits, where everyone stands, and a vault with no way to it', () => {
+    const vault = instanceId('vault');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
+        .withCard(ghoul, blankEnemy('ghoul'), setAside)
+        .withCard(summons, summonsCard, encounterDeck)
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: hall })
+        .withTurnOf(bob),
+    );
+
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(summons);
+
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ target: hall }, { target: vault }] },
+    ]);
+  });
+
+  it('attaches the curse to a ghoul in a vault with no way to it when it is the only ghoul', () => {
+    const vault = instanceId('vault');
+    const curse = instanceId('curse');
+    const vaultGhoul = instanceId('vault_ghoul');
+    /** "Attach to the ghoul farthest from all investigators." */
+    const curseCard = blankTreachery('curse', {
+      abilities: [whenRevealed(attachTo(enemyFarthestFromAllInvestigators({ name: 'Ghoul' })))],
+    });
+    const table = PlayTable.start(
+      house()
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
+        .withCard(curse, curseCard, encounterDeck)
+        .withCard(vaultGhoul, blankEnemy('vault_ghoul', { name: 'Ghoul' }), atLocation(vault))
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(curse);
+
+    expect(table.state.cards[curse]?.zone).toEqual(attachedTo(vaultGhoul));
+  });
+
   it('attaches the curse to the cellar ghoul, 2 from alice in the parlor, not to the study ghoul next to bob in the garden', () => {
     const curse = instanceId('curse');
     const cellarGhoul = instanceId('cellar_ghoul');
