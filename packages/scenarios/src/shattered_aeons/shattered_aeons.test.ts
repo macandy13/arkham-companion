@@ -499,7 +499,8 @@ describe('Shattered Aeons acts 1 to 3', () => {
 describe('Shattered Aeons act 3, the Relic of Ages attached to A Pocket in Time', () => {
   /**
    * Roland's turn at act 3, which begins as he enters A Pocket in Time: the relic is missing in the
-   * log and so attached there. `clues` of its 2 clues are left, and Roland stands at `rolandAt`.
+   * log and so attached there. `clues` of its 2 clues are left, none at the Nexus, and Roland
+   * stands at `rolandAt`.
    */
   function rolandsTurn({ rolandAt, clues }: { rolandAt: InstanceId; clues: 0 | 1 }): PlayTable {
     const log = logWith({ [story.relicIsMissing]: yes });
@@ -514,6 +515,13 @@ describe('Shattered Aeons act 3, the Relic of Ages attached to A Pocket in Time'
       token: 'clue',
       amount: 2 - clues,
       from: { card: pocketInTime },
+      to: 'pool',
+    });
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 'all',
+      from: { card: nexus },
       to: 'pool',
     });
     if (rolandAt !== pocketInTime)
@@ -534,7 +542,7 @@ describe('Shattered Aeons act 3, the Relic of Ages attached to A Pocket in Time'
 
   it.each<{ where: string; rolandAt: InstanceId; clues: 0 | 1 }>([
     { where: 'A Pocket in Time with 1 clue left', rolandAt: pocketInTime, clues: 1 },
-    { where: 'the Nexus, away from the relic', rolandAt: nexus, clues: 0 },
+    { where: 'the Nexus without clues, away from the relic', rolandAt: nexus, clues: 0 },
   ])('refuses Roland the action at $where', ({ rolandAt, clues }) => {
     const table = rolandsTurn({ rolandAt, clues });
 
