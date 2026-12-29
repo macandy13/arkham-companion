@@ -121,6 +121,17 @@ describe('skillTestOdds', () => {
     expect(result.unknown).toBeCloseTo(odds.unknown);
   });
 
+  it('counts the cultist, which has no number here, as a pass of a test it passes automatically', () => {
+    const bag: ChaosToken[] = ['cultist', '-3'];
+    const passedByCultist: SkillTestContext = { ...investigateStudy, succeedsOn: ['cultist'] };
+
+    expect(skillTestOdds(context, state, passedByCultist, bag)).toEqual({
+      pass: 1 / 2,
+      fail: 1 / 2,
+      unknown: 0,
+    });
+  });
+
   it('works out a bag of ten bless and ten curse tokens and a 0, its chances adding up to 1', () => {
     const bag: ChaosToken[] = [
       ...Array<ChaosToken>(10).fill('bless'),

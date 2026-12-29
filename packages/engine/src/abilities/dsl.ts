@@ -620,6 +620,8 @@ export interface TestOutcomes {
   onPass?: AbilityEffect[];
   onFail?: AbilityEffect[];
   difficultyChanges?: DifficultyChange[];
+  /** "If a [token] symbol is revealed during this test, you automatically succeed" (`SkillTest.succeedsOn`). */
+  succeedsOn?: readonly ChaosToken[];
 }
 
 function testOf(
@@ -631,7 +633,11 @@ function testOf(
     type: 'TestSkill',
     investigatorId: { ref: 'windowInvestigator' },
     cardId: { ref: 'self' },
-    test: { skill, difficulty },
+    test: {
+      skill,
+      difficulty,
+      ...(outcomes.succeedsOn === undefined ? {} : { succeedsOn: outcomes.succeedsOn }),
+    },
     ...(outcomes.difficultyChanges === undefined
       ? {}
       : { difficultyChanges: outcomes.difficultyChanges }),
