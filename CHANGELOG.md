@@ -2,6 +2,17 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.84](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.83...arkham-companion-v0.1.84) (2026-12-29)
+
+
+### Features
+
+* **scenarios:** City of the Unseen's additional doom on Cultists (MF.25da) ([#2932](https://github.com/macandy13/arkham-companion/issues/2932)) ([5fc0af2](https://github.com/macandy13/arkham-companion/commit/5fc0af23a78ef7636224b45fdcc813d8057d54bd))
+* **scenarios:** Mu's first symbol token reveals another (MF.25dd) ([#2942](https://github.com/macandy13/arkham-companion/issues/2942)) ([512e482](https://github.com/macandy13/arkham-companion/commit/512e482c3b027860bb787e66870de6eadd566d2a))
+* **scenarios:** spawn the Temporal Devourer by its own text (MF.25de) ([#2944](https://github.com/macandy13/arkham-companion/issues/2944)) ([03dc45b](https://github.com/macandy13/arkham-companion/commit/03dc45b9b91eb5dc402cdbcd5085443ed87534fe))
+* **scenarios:** the actions of Pnakotus and Valusia (MF.25dc) ([#2938](https://github.com/macandy13/arkham-companion/issues/2938)) ([87b6233](https://github.com/macandy13/arkham-companion/commit/87b62335fe5e5103c0837be80cca764f883fd408))
+* **web:** a location found by Explore as a card page (MO.4b) ([#2919](https://github.com/macandy13/arkham-companion/issues/2919)) ([75d9b7d](https://github.com/macandy13/arkham-companion/commit/75d9b7dedd53741c0fcce5304e21fe5c93df5955))
+
 ## [0.1.83](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.82...arkham-companion-v0.1.83) (2026-12-29)
 
 
