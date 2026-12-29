@@ -6,7 +6,9 @@ import {
   type ResolutionStep,
   type ScenarioDeck,
   type ScenarioResolutions,
-  type StoryValue,
+  byHand,
+  record,
+  victoryXp,
 } from '@arkham/engine';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import {
@@ -19,7 +21,6 @@ import {
 
 const codes = BLOOD_ON_THE_ALTAR_CODES;
 const story = DUNWICH_STORY;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the questions and by-hand steps the resolutions ask. */
 const keyPrefix = 'scenario.bloodOnTheAltar.resolution';
@@ -48,7 +49,7 @@ function recordTheSacrificed(piles: readonly ScenarioDeck[]): readonly Resolutio
         when: thereAre(eachInZone(zones, { code }), { min: 1 }),
       })),
     },
-    { kind: 'byHand', textKey: `${keyPrefix}.removeTheSacrificed` },
+    byHand(`${keyPrefix}.removeTheSacrificed`),
   ];
 }
 
@@ -68,8 +69,8 @@ const loseTheNecronomicon: ResolutionStep = {
         {
           labelKey: `${keyPrefix}.necronomicon.yes`,
           steps: [
-            { kind: 'record', key: story.necronomiconWasStolen, value: yes },
-            { kind: 'byHand', textKey: `${keyPrefix}.necronomicon.removeFromDeck` },
+            record(story.necronomiconWasStolen),
+            byHand(`${keyPrefix}.necronomicon.removeFromDeck`),
           ],
         },
         { labelKey: `${keyPrefix}.necronomicon.no`, steps: [] },
@@ -82,12 +83,7 @@ const loseTheNecronomicon: ResolutionStep = {
  * "Each investigator earns experience equal to the Victory X value of each card in the victory
  * display. Each investigator earns 2 bonus experience."
  */
-const experience: ResolutionStep = {
-  kind: 'awardXp',
-  to: 'each',
-  amount: 2,
-  victoryDisplay: true,
-};
+const experience: ResolutionStep = victoryXp(2);
 
 /**
  * No resolution: the ritual was completed. The potential sacrifices left go underneath the agenda
@@ -95,7 +91,7 @@ const experience: ResolutionStep = {
  * (the campaign then skips The Survivors, which reads `ritualWasCompleted`).
  */
 const ritualCompleted: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.ritualWasCompleted, value: yes },
+  record(story.ritualWasCompleted),
   ...recordTheSacrificed([SACRIFICED, POTENTIAL_SACRIFICES]),
   {
     kind: 'when',
@@ -105,7 +101,7 @@ const ritualCompleted: readonly ResolutionStep[] = [
       }),
       { max: 0 },
     ),
-    then: [{ kind: 'record', key: story.henryArmitageSurvived, value: yes }],
+    then: [record(story.henryArmitageSurvived)],
   },
   loseTheNecronomicon,
   experience,
@@ -113,7 +109,7 @@ const ritualCompleted: readonly ResolutionStep[] = [
 
 /** Resolution 1: Silas Bishop was defeated. */
 const killedSilas: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.putSilasBishopOutOfHisMisery, value: yes },
+  record(story.putSilasBishopOutOfHisMisery),
   ...recordTheSacrificed([SACRIFICED]),
   loseTheNecronomicon,
   experience,
@@ -121,14 +117,14 @@ const killedSilas: readonly ResolutionStep[] = [
 
 /** Resolution 2: the Necronomicon restored Silas Bishop. */
 const restoredSilas: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.restoredSilasBishop, value: yes },
+  record(story.restoredSilasBishop),
   ...recordTheSacrificed([SACRIFICED]),
   experience,
 ];
 
 /** Resolution 3: Silas Bishop was banished without the Necronomicon. */
 const banishedSilas: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.banishedSilasBishop, value: yes },
+  record(story.banishedSilasBishop),
   ...recordTheSacrificed([SACRIFICED]),
   loseTheNecronomicon,
   experience,

@@ -1,8 +1,6 @@
-import type { ResolutionStep, ScenarioResolutions } from '@arkham/engine';
+import { record, victoryXp, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
 import {
   defeatedGoInsane,
-  earnXp,
-  record,
   trauma,
   blackThroneResolutions,
   upgradeDecks,
@@ -18,7 +16,7 @@ import { RETURN_TO_BEFORE_THE_BLACK_THRONE_RESOLUTIONS } from './cards';
 const bindAzathoth: readonly ResolutionStep[] = [
   defeatedGoInsane,
   record(CIRCLE_STORY.azathothSlumbers),
-  earnXp(5),
+  victoryXp(5),
   trauma('physical', 1),
   trauma('mental', 1),
   upgradeDecks,

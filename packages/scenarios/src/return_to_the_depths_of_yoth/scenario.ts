@@ -5,6 +5,7 @@ import {
   type ScenarioDefinition,
   type ScenarioResolutions,
   type SetupStep,
+  byHand,
 } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
@@ -47,7 +48,7 @@ function withStrangeLiquid(
   steps: readonly ResolutionStep[],
   where: 'beforeHarbinger' | 'afterHarbinger',
 ): ResolutionStep[] {
-  const question: ResolutionStep = { kind: 'byHand', textKey: `${resolutionKey}.strangeLiquid` };
+  const question: ResolutionStep = byHand(`${resolutionKey}.strangeLiquid`);
   return steps.flatMap((step) => {
     if (!isHarbingersFate(step)) return [step];
     return where === 'beforeHarbinger' ? [question, step] : [step, question];

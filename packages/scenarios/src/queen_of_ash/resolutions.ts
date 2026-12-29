@@ -1,8 +1,12 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import {
+  byHand,
+  record,
+  victoryXp,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { ASH_STORY } from '../brethren_of_ash/story';
 import { QUEEN_OF_ASH_RESOLUTIONS } from './cards';
-
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.queenOfAsh.resolution';
@@ -11,7 +15,7 @@ const byHandKeyPrefix = 'scenario.queenOfAsh.resolution';
  * "The investigators have earned the Collector campaign reward card. Add both copies of this
  * card to the player card pool": the pool is the players' own, so it is done by hand.
  */
-const collector: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.collector` };
+const collector: ResolutionStep = byHand(`${byHandKeyPrefix}.collector`);
 
 /** "Each investigator suffers 2 mental trauma and 2 physical trauma" (R1 and R2). */
 const twoAndTwoTrauma: readonly ResolutionStep[] = [
@@ -28,27 +32,27 @@ const twoAndTwoTrauma: readonly ResolutionStep[] = [
  */
 export const queenOfAshResolutions: ScenarioResolutions = {
   none: [
-    { kind: 'record', key: ASH_STORY.elokossWasReborn, value: yes },
+    record(ASH_STORY.elokossWasReborn),
     { kind: 'markKilled', to: 'each' },
     { kind: 'endCampaign', result: 'lost' },
   ],
   byId: {
     [QUEEN_OF_ASH_RESOLUTIONS.elokossDefeated]: [
-      { kind: 'record', key: ASH_STORY.defeatedElokossAndTheBrethren, value: yes },
-      { kind: 'awardXp', to: 'each', amount: 5, victoryDisplay: true },
+      record(ASH_STORY.defeatedElokossAndTheBrethren),
+      victoryXp(5),
       collector,
       ...twoAndTwoTrauma,
       { kind: 'endCampaign', result: 'won' },
     ],
     [QUEEN_OF_ASH_RESOLUTIONS.rebirthStopped]: [
-      { kind: 'record', key: ASH_STORY.stoppedElokosssRebirth, value: yes },
-      { kind: 'awardXp', to: 'each', amount: 5, victoryDisplay: true },
+      record(ASH_STORY.stoppedElokosssRebirth),
+      victoryXp(5),
       collector,
       ...twoAndTwoTrauma,
       { kind: 'endCampaign', result: 'won' },
     ],
     [QUEEN_OF_ASH_RESOLUTIONS.ritualFlooded]: [
-      { kind: 'record', key: ASH_STORY.floodedTheSummoningRitual, value: yes },
+      record(ASH_STORY.floodedTheSummoningRitual),
       { kind: 'markKilled', to: 'notResigned' },
       { kind: 'awardXp', to: 'resigned', amount: 3, victoryDisplay: true },
       collector,

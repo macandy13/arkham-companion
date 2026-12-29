@@ -49,6 +49,7 @@ import {
   type CardDb,
   type CardStats,
   type GridCell,
+  logSays,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import { DEATHS_DOORSTEP_CODES, deathsDoorstepOwnCardDefs } from '../at_deaths_doorstep/cards';
@@ -199,10 +200,7 @@ const forbiddingShoreKey = 'scenario.unionAndDisillusion.forbiddingShore';
 const woods = ['Woods'];
 
 /** "If the witches' spell was broken" (`false` records that it was cast). */
-const spellBroken: AbilityCondition = {
-  kind: 'story',
-  story: { kind: 'flag', key: CIRCLE_STORY.witchesSpellWasBroken, value: true },
-};
+const spellBroken: AbilityCondition = logSays(CIRCLE_STORY.witchesSpellWasBroken);
 
 /** "If the witches' spell was cast." */
 const spellCast: AbilityCondition = {
@@ -211,10 +209,7 @@ const spellCast: AbilityCondition = {
 };
 
 /** "If Josef is alive and well." */
-const josefIsAlive: AbilityCondition = {
-  kind: 'story',
-  story: { kind: 'flag', key: CIRCLE_STORY.josefIsAlive, value: true },
-};
+const josefIsAlive: AbilityCondition = logSays(CIRCLE_STORY.josefIsAlive);
 
 /** "1 … (2 instead if there are 3 or 4 investigators in the game)": the smaller count. */
 const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });

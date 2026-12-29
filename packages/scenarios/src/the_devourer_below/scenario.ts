@@ -16,6 +16,8 @@ import {
   type SetupStep,
   eachEnemy,
   type CountedToken,
+  byHand,
+  logSays,
 } from '@arkham/engine';
 import {
   asRevealed,
@@ -202,19 +204,13 @@ export const theDevourerBelow: ScenarioDefinition = {
     { kind: 'addChaosTokens', tokens: ['elderThing'] },
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
-      },
+      condition: logSays(ZEALOT_STORY.ghoulPriestStillAlive),
       then: [{ kind: 'shuffleIntoEncounterDeck', codes: [GATHERING_CODES.ghoulPriest] }],
     },
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ZEALOT_STORY.itIsPastMidnight, value: true },
-      },
-      then: [{ kind: 'byHand', textKey: 'scenario.theDevourerBelow.setup.pastMidnight' }],
+      condition: logSays(ZEALOT_STORY.itIsPastMidnight),
+      then: [byHand('scenario.theDevourerBelow.setup.pastMidnight')],
     },
   ],
   resolutions: theDevourerBelowResolutions,

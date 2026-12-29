@@ -66,7 +66,6 @@ import {
   you,
   yourLocation,
   type Ability,
-  type AbilityCondition,
   type CardAction,
   type CardCode,
   type CardDb,
@@ -85,6 +84,7 @@ import {
   turnOver,
   victoryDisplay,
   randomCard,
+  logSays,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -176,11 +176,6 @@ export const NKAI = mapId('nkai');
 const story = FORGOTTEN_AGE_STORY;
 const build = setBuilders(SHATTERED_AEONS_SETS.shatteredAeons);
 
-const logged = (key: string): AbilityCondition => ({
-  kind: 'story',
-  story: { kind: 'flag', key, value: true },
-});
-
 /**
  * Act 2, Search for the Brotherhood: it advances once an investigator enters A Pocket in Time. Its
  * reverse side, Gateways to Other Times, shuffles each [[Shattered]] location of
@@ -215,7 +210,7 @@ export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[])
         ),
       ),
       ifCondition(
-        logged(story.relicIsMissing),
+        logSays(story.relicIsMissing),
         whenAdvanced(
           move(
             setAsideCopy(codes.relicOfAgesUnleashTheTimestream),
@@ -272,11 +267,11 @@ const advancesOnceTheRelicIsControlled: readonly Ability[] = [
  */
 const theRelicIsTheKey = [
   ifCondition(
-    logged(story.ichtacaIsSetAgainstYou),
+    logSays(story.ichtacaIsSetAgainstYou),
     whenAdvanced(spawnEnemyAt(setAsideCopy(codes.ichtaca), onlyCopy(codes.nexusOfNKai))),
   ),
   ifCondition(
-    logged(story.alejandroIsSetAgainstYou),
+    logSays(story.alejandroIsSetAgainstYou),
     whenAdvanced(spawnEnemyAt(setAsideCopy(codes.alejandroVela), onlyCopy(codes.aPocketInTime))),
   ),
 ];

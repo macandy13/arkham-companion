@@ -57,6 +57,7 @@ import {
   discardSelf,
   skillTestOfEither,
   thisLocation,
+  logSays,
 } from '@arkham/engine';
 import { decisionTextKey, setBuilders } from '../card_builders';
 import { DEATHS_DOORSTEP_SETS, deathsDoorstepOwnCardDefs } from '../at_deaths_doorstep/cards';
@@ -149,10 +150,7 @@ const arkham = ['Arkham'];
  * "If Anette Mason is possessed by evil": Anette's version of the scenario. Setup, the agenda's
  * back and the resolutions all take Carl Sanford's version otherwise, a standalone game too.
  */
-const ANETTE_POSSESSED: AbilityCondition = {
-  kind: 'story',
-  story: { kind: 'flag', key: CIRCLE_STORY.anetteMasonIsPossessedByEvil, value: true },
-};
+const ANETTE_POSSESSED: AbilityCondition = logSays(CIRCLE_STORY.anetteMasonIsPossessedByEvil);
 
 /** The opposite of `ANETTE_POSSESSED`: Carl Sanford's version. */
 const notAnettePossessed: AbilityCondition = { kind: 'not', condition: ANETTE_POSSESSED };

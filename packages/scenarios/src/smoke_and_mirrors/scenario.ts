@@ -16,6 +16,7 @@ import {
   statOf,
   you,
   type CountedToken,
+  logSays,
 } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { ASH_STORY } from '../brethren_of_ash/story';
@@ -144,10 +145,7 @@ export const smokeAndMirrors: ScenarioDefinition = {
   setup: [
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ASH_STORY.savedMiskatonicUniversity, value: true },
-      },
+      condition: logSays(ASH_STORY.savedMiskatonicUniversity),
       then: [
         arkham(codes.miskatonicUniversityQuietCampus),
         { kind: 'placeTokens', target: codes.arkhamAlive, token: 'doom', amount: 1 },

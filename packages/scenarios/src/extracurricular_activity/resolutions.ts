@@ -1,29 +1,19 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import { record, victoryXp, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import { EXTRACURRICULAR_ACTIVITY_CODES, EXTRACURRICULAR_ACTIVITY_RESOLUTIONS } from './cards';
 
 const story = DUNWICH_STORY;
-const yes: StoryValue = { kind: 'flag', value: true };
 
-const warrenRiceKidnapped: ResolutionStep = {
-  kind: 'record',
-  key: story.warrenRiceKidnapped,
-  value: yes,
-};
+const warrenRiceKidnapped: ResolutionStep = record(story.warrenRiceKidnapped);
 
 /**
  * "Record that the investigators failed to save the students. You are haunted by guilt. Add 1
  * [tablet] token to the chaos bag for the remainder of the campaign."
  */
 const failedToSaveTheStudents: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.failedToSaveTheStudents, value: yes },
+  record(story.failedToSaveTheStudents),
   { kind: 'addChaosToken', token: 'tablet' },
 ];
-
-/** "Each investigator earns experience equal to the Victory X value of each card in the victory display", plus `bonus`. */
-function victoryXp(bonus = 0): ResolutionStep {
-  return { kind: 'awardXp', to: 'each', amount: bonus, victoryDisplay: true };
-}
 
 /**
  * Extracurricular Activity's resolutions, in the campaign guide's order of steps. Which scenario
@@ -33,7 +23,7 @@ export const extracurricularActivityResolutions: ScenarioResolutions = {
   none: [warrenRiceKidnapped, ...failedToSaveTheStudents, victoryXp(1)],
   byId: {
     [EXTRACURRICULAR_ACTIVITY_RESOLUTIONS.foundRice]: [
-      { kind: 'record', key: story.rescuedWarrenRice, value: yes },
+      record(story.rescuedWarrenRice),
       {
         kind: 'earnCard',
         to: 'each',
@@ -45,16 +35,16 @@ export const extracurricularActivityResolutions: ScenarioResolutions = {
     ],
     [EXTRACURRICULAR_ACTIVITY_RESOLUTIONS.rescuedStudents]: [
       warrenRiceKidnapped,
-      { kind: 'record', key: story.studentsWereRescued, value: yes },
+      record(story.studentsWereRescued),
       victoryXp(),
     ],
     [EXTRACURRICULAR_ACTIVITY_RESOLUTIONS.defeatedExperiment]: [
       warrenRiceKidnapped,
-      { kind: 'record', key: story.experimentWasDefeated, value: yes },
+      record(story.experimentWasDefeated),
       victoryXp(),
     ],
     [EXTRACURRICULAR_ACTIVITY_RESOLUTIONS.knockedOut]: [
-      { kind: 'record', key: story.unconsciousForSeveralHours, value: yes },
+      record(story.unconsciousForSeveralHours),
       warrenRiceKidnapped,
       victoryXp(1),
       ...failedToSaveTheStudents,

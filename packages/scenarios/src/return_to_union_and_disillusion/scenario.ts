@@ -1,7 +1,13 @@
-import { scenarioId, type ScenarioDefinition, type SetupStep, type WhenStep } from '@arkham/engine';
+import {
+  scenarioId,
+  type ScenarioDefinition,
+  type SetupStep,
+  type WhenStep,
+  logSays,
+} from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
-import { CIRCLE_STORY, recorded } from '../the_circle_undone/story';
+import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { UNION_AND_DISILLUSION_CODES } from '../union_and_disillusion/cards';
 import { chooseActs, unionAndDisillusion, useActs } from '../union_and_disillusion/scenario';
 import {
@@ -23,7 +29,7 @@ const chooseActsWithErynn: WhenStep = {
   then: [
     {
       kind: 'when',
-      condition: recorded(CIRCLE_STORY.erynnJoinedTheInvestigators),
+      condition: logSays(CIRCLE_STORY.erynnJoinedTheInvestigators),
       then: useActs(codes.beyondTheMistFive, UNION_AND_DISILLUSION_CODES.theBindingRite),
       otherwise: chooseActs.then,
     },

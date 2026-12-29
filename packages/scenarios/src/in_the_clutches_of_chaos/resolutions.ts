@@ -1,13 +1,9 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import { victoryXp, record, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { CLUTCHES_OF_CHAOS_RESOLUTIONS } from './cards';
 
 /** Translation key prefix of the resolutions' questions. */
 const keyPrefix = 'scenario.inTheClutchesOfChaos.resolution';
-const yes: StoryValue = { kind: 'flag', value: true };
-
-const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
-const earnXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
 
 /** One answer to the defeated leader: its words (`label`, a text key under the question's) and its record. */
 interface Answer {
@@ -30,7 +26,7 @@ function decideFate(question: string, answers: readonly Answer[]): readonly Reso
         steps: [record(answer.record)],
       })),
     },
-    earnXp,
+    victoryXp(),
   ];
 }
 
@@ -53,7 +49,7 @@ const sanfordDefeated = decideFate('sanfordsFate', [
 /** R3 and R4: the agenda ran out, and the void above Arkham grows. */
 const doomDrawsCloser: readonly ResolutionStep[] = [
   record(CIRCLE_STORY.doomDrawsEverCloser),
-  earnXp,
+  victoryXp(),
 ];
 
 /**

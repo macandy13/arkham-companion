@@ -5,6 +5,7 @@ import {
   scenarioDeck,
   scenarioId,
   type ScenarioDefinition,
+  byHand,
 } from '@arkham/engine';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
@@ -55,7 +56,7 @@ export const heartOfTheEldersPartTwo: ScenarioDefinition = {
   actDeck: [codes.cavernOfTheForgottenAge, codes.descentIntoDark],
   scenarioDecks: [explorationDeck],
   setup: [
-    { kind: 'byHand', textKey: `${setupKey}.fromTheLog` },
+    byHand(`${setupKey}.fromTheLog`),
     {
       kind: 'addMap',
       mapId: KNYAN,

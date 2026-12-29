@@ -6,9 +6,10 @@ import {
   type CountedToken,
   type ScenarioDefinition,
   type SetupStep,
+  logSays,
 } from '@arkham/engine';
 import { AFFLICTED_COPIES, CHILDREN_OF_BLOOD_CODES } from '../children_of_blood/cards';
-import { BLOOD_STORY, logSays } from '../children_of_blood/story';
+import { BLOOD_STORY } from '../children_of_blood/story';
 import { referenceCard } from '../reference_card';
 import { BLOOD_MONEY_CODES, BLOOD_MONEY_SETS, PENTHOUSE_CELLS } from './cards';
 import { bloodMoneyResolutions } from './resolutions';
@@ -74,7 +75,7 @@ const howardWilkes: SetupStep = {
  */
 const juliaStern: SetupStep = {
   kind: 'when',
-  condition: { kind: 'story', story: logSays(BLOOD_STORY.killedJuliaStern) },
+  condition: logSays(BLOOD_STORY.killedJuliaStern),
   then: [],
   otherwise: [
     {
@@ -187,7 +188,7 @@ export const bloodMoney: ScenarioDefinition = {
     ...suspiciousGuests,
     {
       kind: 'when',
-      condition: { kind: 'story', story: logSays(BLOOD_STORY.defeatedZburamoarte) },
+      condition: logSays(BLOOD_STORY.defeatedZburamoarte),
       then: [
         {
           kind: 'replaceDeckCard',

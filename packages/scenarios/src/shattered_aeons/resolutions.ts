@@ -1,41 +1,40 @@
-import type { ResolutionStep, ScenarioResolutions } from '@arkham/engine';
+import {
+  record,
+  victoryXp,
+  byHand,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { SHATTERED_AEONS_RESOLUTIONS } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
-const yes = { kind: 'flag', value: true } as const;
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.shatteredAeons.resolution';
 
-const byHand = (textKey: string): ResolutionStep => ({
-  kind: 'byHand',
-  textKey: `${byHandKeyPrefix}.${textKey}`,
-});
+const byHandStep = (textKey: string): ResolutionStep => byHand(`${byHandKeyPrefix}.${textKey}`);
 
 /**
  * "Each location attached to the Relic of Ages with Victory X is added to the victory display",
  * then its victory points as experience. The app doesn't follow what the relic holds, so the
  * players add those locations' points to the proposed experience by hand.
  */
-const victoryWithTheRelic: readonly ResolutionStep[] = [
-  byHand('relicLocations'),
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
-];
+const victoryWithTheRelic: readonly ResolutionStep[] = [byHandStep('relicLocations'), victoryXp()];
 
 /**
  * Resolution 2 and 3: the Earth is saved in another time, the campaign won, but these
  * investigators can't join another campaign (by hand: the app keeps no such mark).
  */
 const anotherTime = (key: string): readonly ResolutionStep[] => [
-  { kind: 'record', key, value: yes },
-  byHand('anotherTime'),
+  record(key),
+  byHandStep('anotherTime'),
   { kind: 'endCampaign', result: 'won' },
 ];
 
 /** Resolution 4, also read with no resolution: each investigator is driven insane, the campaign lost. */
 const unwoven: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.fabricOfTimeUnwoven, value: yes },
+  record(story.fabricOfTimeUnwoven),
   { kind: 'markInsane', to: 'each' },
   { kind: 'endCampaign', result: 'lost' },
 ];
@@ -51,7 +50,7 @@ export const shatteredAeonsResolutions: ScenarioResolutions = {
   none: unwoven,
   byId: {
     [SHATTERED_AEONS_RESOLUTIONS.mendedTheTearInTime]: [
-      { kind: 'record', key: story.mendedTheTearInTime, value: yes },
+      record(story.mendedTheTearInTime),
       { kind: 'addTrauma', to: 'each', trauma: 'physical', amount: 2 },
       { kind: 'addTrauma', to: 'each', trauma: 'mental', amount: 2 },
       ...victoryWithTheRelic,
@@ -62,7 +61,7 @@ export const shatteredAeonsResolutions: ScenarioResolutions = {
     [SHATTERED_AEONS_RESOLUTIONS.savedTheYithians]: anotherTime(story.savedTheYithians),
     [SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven]: unwoven,
     [SHATTERED_AEONS_RESOLUTIONS.turnedBackTime]: [
-      { kind: 'record', key: story.turnedBackTime, value: yes },
+      record(story.turnedBackTime),
       ...victoryWithTheRelic,
     ],
   },

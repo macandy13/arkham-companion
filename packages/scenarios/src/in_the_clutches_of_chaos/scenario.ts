@@ -15,6 +15,7 @@ import {
   type ScenarioDefinition,
   type SetupCondition,
   type SetupStep,
+  logSays,
 } from '@arkham/engine';
 import { combinations } from '@arkham/util';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
@@ -30,10 +31,7 @@ const oneCard = GRID_CELLS_PER_CARD;
 /** Arkham, the scenario's map. */
 export const CLUTCHES_OF_CHAOS_MAP = mapId('arkham');
 
-const anettePossessed: SetupCondition = {
-  kind: 'story',
-  story: { kind: 'flag', key: CIRCLE_STORY.anetteMasonIsPossessedByEvil, value: true },
-};
+const anettePossessed: SetupCondition = logSays(CIRCLE_STORY.anetteMasonIsPossessedByEvil);
 
 /**
  * The eight locations in play, by the code each is named with in setup: the first of the six

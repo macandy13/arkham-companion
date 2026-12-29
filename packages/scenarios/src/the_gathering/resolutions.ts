@@ -1,9 +1,13 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import {
+  byHand,
+  no,
+  record,
+  victoryXp,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
 import { GATHERING_CODES, GATHERING_RESOLUTIONS } from './cards';
-
-const yes: StoryValue = { kind: 'flag', value: true };
-const no: StoryValue = { kind: 'flag', value: false };
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.theGathering.resolution';
@@ -14,15 +18,10 @@ const leadEarnsLita: ResolutionStep = {
   to: 'lead',
   card: GATHERING_CODES.litaChantler,
 };
-const litaJoinsTheLead: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.earnLita` };
-const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.upgradeDecks` };
+const litaJoinsTheLead: ResolutionStep = byHand(`${byHandKeyPrefix}.earnLita`);
+const upgradeDecks: ResolutionStep = byHand(`${byHandKeyPrefix}.upgradeDecks`);
 /** Victory points plus 2 "as they gain insight into the hidden world of the Mythos". */
-const victoryPlusInsight: ResolutionStep = {
-  kind: 'awardXp',
-  to: 'each',
-  amount: 2,
-  victoryDisplay: true,
-};
+const victoryPlusInsight: ResolutionStep = victoryXp(2);
 
 /**
  * The Gathering's resolutions, in the campaign guide's order of steps.
@@ -36,8 +35,8 @@ const victoryPlusInsight: ResolutionStep = {
  */
 export const theGatheringResolutions: ScenarioResolutions = {
   none: [
-    { kind: 'record', key: ZEALOT_STORY.houseStillStanding, value: yes },
-    { kind: 'record', key: ZEALOT_STORY.ghoulPriestStillAlive, value: yes },
+    record(ZEALOT_STORY.houseStillStanding),
+    record(ZEALOT_STORY.ghoulPriestStillAlive),
     leadEarnsLita,
     litaJoinsTheLead,
     victoryPlusInsight,
@@ -45,7 +44,7 @@ export const theGatheringResolutions: ScenarioResolutions = {
   ],
   byId: {
     [GATHERING_RESOLUTIONS.burnedDown]: [
-      { kind: 'record', key: ZEALOT_STORY.houseStillStanding, value: no },
+      record(ZEALOT_STORY.houseStillStanding, no),
       leadEarnsLita,
       litaJoinsTheLead,
       { kind: 'addTrauma', to: 'lead', trauma: 'mental', amount: 1 },
@@ -53,19 +52,19 @@ export const theGatheringResolutions: ScenarioResolutions = {
       upgradeDecks,
     ],
     [GATHERING_RESOLUTIONS.leftStanding]: [
-      { kind: 'record', key: ZEALOT_STORY.houseStillStanding, value: yes },
+      record(ZEALOT_STORY.houseStillStanding),
       { kind: 'awardXp', to: 'lead', amount: 1 },
       victoryPlusInsight,
       upgradeDecks,
     ],
     [GATHERING_RESOLUTIONS.trapped]: [
-      { kind: 'record', key: ZEALOT_STORY.litaForcedToFindOthers, value: yes },
-      { kind: 'record', key: ZEALOT_STORY.houseStillStanding, value: yes },
-      { kind: 'record', key: ZEALOT_STORY.ghoulPriestStillAlive, value: yes },
+      record(ZEALOT_STORY.litaForcedToFindOthers),
+      record(ZEALOT_STORY.houseStillStanding),
+      record(ZEALOT_STORY.ghoulPriestStillAlive),
       { kind: 'markKilled', to: 'notResigned' },
-      { kind: 'byHand', textKey: `${byHandKeyPrefix}.replaceKilled` },
+      byHand(`${byHandKeyPrefix}.replaceKilled`),
       { kind: 'earnCard', to: 'resigned', card: GATHERING_CODES.litaChantler, choose: true },
-      { kind: 'byHand', textKey: `${byHandKeyPrefix}.earnLitaIfLeadKilled` },
+      byHand(`${byHandKeyPrefix}.earnLitaIfLeadKilled`),
       upgradeDecks,
     ],
   },

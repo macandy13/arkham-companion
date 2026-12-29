@@ -9,6 +9,8 @@ import {
   type EncounterSetCode,
   type ScenarioDefinition,
   type SetupStep,
+  logSays,
+  byHand,
 } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
@@ -21,10 +23,7 @@ const sets = SHATTERED_AEONS_SETS;
 const story = FORGOTTEN_AGE_STORY;
 const setupKey = 'scenario.shatteredAeons.setup';
 
-const byHand = (textKey: string): SetupStep => ({
-  kind: 'byHand',
-  textKey: `${setupKey}.${textKey}`,
-});
+const byHandStep = (textKey: string): SetupStep => byHand(`${setupKey}.${textKey}`);
 
 const gather = (...extra: EncounterSetCode[]): SetupStep => ({
   kind: 'buildEncounterDeck',
@@ -56,7 +55,7 @@ const encounterDeck: SetupStep = {
 const vengeanceFromTheLeadsDeck: SetupStep = {
   kind: 'when',
   condition: { kind: 'story', story: { kind: 'atLeastCount', key: story.yigsFury, count: 10 } },
-  then: [byHand('vengeance')],
+  then: [byHandStep('vengeance')],
 };
 
 /**
@@ -110,11 +109,8 @@ export const shatteredAeons: ScenarioDefinition = {
   setup: [
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: story.braziersRemainUnlit, value: true },
-      },
-      then: [byHand('twoFewerCards')],
+      condition: logSays(story.braziersRemainUnlit),
+      then: [byHandStep('twoFewerCards')],
     },
     {
       kind: 'addMap',

@@ -3,13 +3,15 @@ import {
   type AbilityCondition,
   type ResolutionStep,
   type ScenarioResolutions,
+  byHand,
+  record,
+  victoryXp,
 } from '@arkham/engine';
 import { harbingersFate } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { CURRENT_DEPTH, DEPTHS_OF_YOTH_RESOLUTIONS } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
-const yes = { kind: 'flag', value: true } as const;
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.theDepthsOfYoth.resolution';
@@ -30,8 +32,8 @@ const atDepth = (depth: number): AbilityCondition => ({
 const endOfScenario: readonly ResolutionStep[] = [
   harbingersFate(`${byHandKeyPrefix}.harbinger`),
   { kind: 'addVengeance', key: story.yigsFury },
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` },
+  victoryXp(),
+  byHand(`${byHandKeyPrefix}.poisoned`),
 ];
 
 /**
@@ -41,7 +43,7 @@ const endOfScenario: readonly ResolutionStep[] = [
  * 4 experience. At 5 or more (standalone only, as Campaign Mode goes to R2 there) nothing more.
  */
 const theFall: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.fellIntoTheDepths, value: yes },
+  record(story.fellIntoTheDepths),
   {
     kind: 'when',
     condition: atDepth(1),
@@ -55,7 +57,7 @@ const theFall: readonly ResolutionStep[] = [
     condition: atDepth(2),
     then: [
       { kind: 'addTrauma', to: 'each', trauma: 'physical', amount: 2 },
-      { kind: 'byHand', textKey: `${byHandKeyPrefix}.injury` },
+      byHand(`${byHandKeyPrefix}.injury`),
       { kind: 'awardXp', to: 'each', amount: 2 },
     ],
   },
@@ -81,7 +83,7 @@ export const depthsOfYothResolutions: ScenarioResolutions = {
   byId: {
     [DEPTHS_OF_YOTH_RESOLUTIONS.fellIntoTheDepths]: theFall,
     [DEPTHS_OF_YOTH_RESOLUTIONS.theNexusIsNear]: [
-      { kind: 'record', key: story.theNexusIsNear, value: yes },
+      record(story.theNexusIsNear),
       { kind: 'awardXp', to: 'each', amount: 5 },
       {
         kind: 'when',

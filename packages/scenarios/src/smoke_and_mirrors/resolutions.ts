@@ -9,14 +9,15 @@ import {
   victoryDisplay,
   type ResolutionStep,
   type ScenarioResolutions,
-  type StoryValue,
+  byHand,
+  no,
+  record,
+  yes,
 } from '@arkham/engine';
 import { ASH_STORY } from '../brethren_of_ash/story';
 import { SMOKE_AND_MIRRORS_CODES, SMOKE_AND_MIRRORS_RESOLUTIONS } from './cards';
 
 const codes = SMOKE_AND_MIRRORS_CODES;
-const yes: StoryValue = { kind: 'flag', value: true };
-const no: StoryValue = { kind: 'flag', value: false };
 const elite = trait('Elite');
 /**
  * Beneath the scenario's one act, where the questioned suspects lie face up. It has advanced out
@@ -50,7 +51,7 @@ const revealTheHarbinger: ResolutionStep = {
 const killedTheServant: ResolutionStep = {
   kind: 'when',
   condition: thereAre(eachInZone(victoryDisplay, { code: codes.servantOfFlame }), { min: 1 }),
-  then: [{ kind: 'record', key: ASH_STORY.killedTheServantOfFlame, value: yes }],
+  then: [record(ASH_STORY.killedTheServantOfFlame)],
 };
 
 /** Victory points plus "1 bonus experience for each enemy beneath the act". */
@@ -74,7 +75,7 @@ const bearMarkOfElokoss: ResolutionStep = {
   then: [{ kind: 'earnCard', to: 'each', card: codes.markOfElokoss }],
 };
 
-const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.upgradeDecks` };
+const upgradeDecks: ResolutionStep = byHand(`${byHandKeyPrefix}.upgradeDecks`);
 
 /**
  * The end both resolutions share: with the Servant of Flame beneath the act, Resolution 2 follows
@@ -84,7 +85,7 @@ const servantBeneathTheAct: ResolutionStep = {
   kind: 'when',
   condition: thereAre(eachInZone(beneathTheAct, { code: codes.servantOfFlame }), { min: 1 }),
   then: [
-    { kind: 'record', key: ASH_STORY.theServantOfFlameEscaped, value: yes },
+    record(ASH_STORY.theServantOfFlameEscaped),
     { kind: 'awardXp', to: 'each', amount: 1 },
     bearMarkOfElokoss,
     upgradeDecks,
@@ -102,7 +103,7 @@ export const smokeAndMirrorsResolutions: ScenarioResolutions = {
   none: [
     ...twoCultistTokens,
     revealTheHarbinger,
-    { kind: 'byHand', textKey: `${byHandKeyPrefix}.drawForTheHarbinger` },
+    byHand(`${byHandKeyPrefix}.drawForTheHarbinger`),
     { kind: 'recordChoice', key: ASH_STORY.discoveredTheCultsWhereabouts, values: [no, yes] },
     killedTheServant,
     experience,
@@ -111,18 +112,18 @@ export const smokeAndMirrorsResolutions: ScenarioResolutions = {
   byId: {
     [SMOKE_AND_MIRRORS_RESOLUTIONS.culpritFound]: [
       ...twoCultistTokens,
-      { kind: 'record', key: ASH_STORY.discoveredTheCultsWhereabouts, value: yes },
+      record(ASH_STORY.discoveredTheCultsWhereabouts),
       revealTheHarbinger,
       killedTheServant,
       {
         kind: 'when',
         condition: thereAre(eachInZone(beneathTheAct, { trait: elite }), { min: 6 }),
-        then: [{ kind: 'record', key: ASH_STORY.scouredArkhamForAnswers, value: yes }],
+        then: [record(ASH_STORY.scouredArkhamForAnswers)],
       },
       {
         kind: 'when',
         condition: thereAre(eachInZone(victoryDisplay, { trait: elite }), { min: 6 }),
-        then: [{ kind: 'record', key: ASH_STORY.stirredUpTrouble, value: yes }],
+        then: [record(ASH_STORY.stirredUpTrouble)],
       },
       experience,
       servantBeneathTheAct,

@@ -10,6 +10,7 @@ import {
   fogOnHallwayExport,
   gatheringStartedForTwoExport,
   emptySpaceLaidExport,
+  ghoulPriestEngagedExhaustedExport,
   ghoulPriestExhaustedExport,
   ghoulPriestInCellarExport,
   lockedDoorOnRivertownExport,
@@ -389,7 +390,7 @@ test('the Ghoul Priest in the Cellar, its token cut from the card art', async ({
   await expect(priest.locator('[data-part="avatar"]')).toHaveAttribute('data-picture', 'shown');
 });
 
-test('the Ghoul Priest exhausted in the Cellar, its token on its side in a grey ring', async ({
+test('the Ghoul Priest exhausted in the Cellar, its picture greyed on its side in a grey ring', async ({
   page,
   pictureOf,
 }) => {
@@ -401,7 +402,27 @@ test('the Ghoul Priest exhausted in the Cellar, its token on its side in a grey 
   );
 
   const cellar = page.getByRole('figure', { name: 'House' }).getByRole('group', { name: 'Cellar' });
-  await expect(cellar.getByRole('img', { name: 'Ghoul Priest, exhausted' })).toBeVisible();
+  const priest = cellar.getByRole('img', { name: 'Ghoul Priest, exhausted' });
+  await expect(priest.locator('[data-part="avatar"]')).toHaveAttribute('data-picture', 'shown');
+});
+
+test('the Ghoul Priest exhausted while engaged with Roland Banks, its card grey in his threat area', async ({
+  page,
+  pictureOf,
+}) => {
+  const roland = page.getByRole('region', { name: 'Roland Banks' });
+  pictureOf(roland.getByRole('list', { name: 'Threat area' }));
+  await resumeImportedGame(
+    page,
+    'The Ghoul Priest is exhausted, engaged',
+    ghoulPriestEngagedExhaustedExport('The Ghoul Priest is exhausted, engaged'),
+  );
+
+  await expect(
+    roland
+      .getByRole('list', { name: 'Threat area' })
+      .getByRole('listitem', { name: /^Ghoul Priest, .*exhausted$/ }),
+  ).toBeVisible();
 });
 
 test('empty space right of the Attic and the Cellar, as facedown cards in the Cosmos', async ({

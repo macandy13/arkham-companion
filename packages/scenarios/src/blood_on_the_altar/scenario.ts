@@ -6,11 +6,12 @@ import {
   type AddMapStep,
   type MapLocation,
   type ScenarioDefinition,
+  logSays,
 } from '@arkham/engine';
 import { copiesInSet } from '../card_builders';
 import { extracurricularActivity } from '../extracurricular_activity/scenario';
 import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
-import { DUNWICH_STORY, logSays } from '../the_dunwich_legacy/story';
+import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import { dunwichEncounterCardDefs } from '../the_dunwich_legacy/encounter_sets';
 import {
   BLOOD_ON_THE_ALTAR_CODES,

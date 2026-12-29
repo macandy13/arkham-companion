@@ -1,5 +1,3 @@
-import type { LogCondition } from '@arkham/engine';
-
 /**
  * The story record keys of The Dunwich Legacy's campaign log, shared by the scenario that writes a
  * record (its resolutions) and the ones whose setup reads it. A flag is named after the sentence
@@ -82,8 +80,3 @@ export const DUNWICH_STORY = {
 
 /** A flag of The Dunwich Legacy's story. */
 export type DunwichStoryKey = (typeof DUNWICH_STORY)[keyof typeof DUNWICH_STORY];
-
-/** "If the Campaign Log says <sentence>": the flag `key` of The Dunwich Legacy's story is set. */
-export function logSays(key: DunwichStoryKey): Extract<LogCondition, { kind: 'story' }> {
-  return { kind: 'story', story: { kind: 'flag', key, value: true } };
-}

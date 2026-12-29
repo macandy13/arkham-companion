@@ -4,6 +4,8 @@ import {
   interludeId,
   type CampaignDefinition,
   type InterludeDefinition,
+  byHand,
+  record,
 } from '@arkham/engine';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
 import { theWitchingHour } from '../the_witching_hour/scenario';
@@ -51,28 +53,20 @@ const chooseYourFate: InterludeDefinition = {
         {
           labelKey: `${fateKeyPrefix}.accept`,
           steps: [
-            {
-              kind: 'record',
-              key: CIRCLE_STORY.acceptedYourFate,
-              value: { kind: 'flag', value: true },
-            },
+            record(CIRCLE_STORY.acceptedYourFate),
             { kind: 'addChaosToken', token: 'tablet' },
             { kind: 'addChaosToken', token: 'tablet' },
             // The lead investigator earns both. An interlude can only name the team ('each'), so
             // the players pick the lead for each card, and the by-hand line says both go to them.
             { kind: 'earnCard', to: 'each', choose: true, card: cardCode('05042') },
             { kind: 'earnCard', to: 'each', choose: true, card: cardCode('05040') },
-            { kind: 'byHand', textKey: `${fateKeyPrefix}.addTarot` },
+            byHand(`${fateKeyPrefix}.addTarot`),
           ],
         },
         {
           labelKey: `${fateKeyPrefix}.reject`,
           steps: [
-            {
-              kind: 'record',
-              key: CIRCLE_STORY.rejectedYourFate,
-              value: { kind: 'flag', value: true },
-            },
+            record(CIRCLE_STORY.rejectedYourFate),
             { kind: 'addChaosToken', token: 'elderThing' },
             { kind: 'addChaosToken', token: 'elderThing' },
           ],

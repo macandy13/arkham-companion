@@ -1,4 +1,4 @@
-import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
+import { scenarioId, type ScenarioDefinition, type SetupStep, byHand } from '@arkham/engine';
 import { BLACK_THRONE_CODES } from '../before_the_black_throne/cards';
 import { beforeTheBlackThrone } from '../before_the_black_throne/scenario';
 import { returnToSetup } from '../return_to';
@@ -28,7 +28,7 @@ function returnToStep(step: SetupStep): SetupStep[] {
       // "When the game begins, the investigators may remove 2 resources from the scenario
       // reference card to have each investigator begin the game with a Nightgaunt Steed"; the
       // reference card's resources are laid by hand too, so the offer is.
-      return [step, { kind: 'byHand', textKey: `${setupKeyPrefix}.nightgauntSteeds` }];
+      return [step, byHand(`${setupKeyPrefix}.nightgauntSteeds`)];
     default:
       return [step];
   }

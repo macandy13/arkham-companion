@@ -6,7 +6,8 @@ import {
   type CardCode,
   type ScenarioDefinition,
   type SetupStep,
-  type StoryValue,
+  byHand,
+  record,
 } from '@arkham/engine';
 import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
@@ -23,7 +24,6 @@ import { cityOfArchivesResolutions } from './resolutions';
 const codes = CITY_OF_ARCHIVES_CODES;
 const sets = CITY_OF_ARCHIVES_SETS;
 const story = FORGOTTEN_AGE_STORY;
-const yes: StoryValue = { kind: 'flag', value: true };
 const setupKey = 'scenario.theCityOfArchives.setup';
 
 /**
@@ -61,7 +61,7 @@ const cooperateOrResist: SetupStep = {
     {
       key: `${setupKey}.cooperate`,
       steps: [
-        { kind: 'record', key: story.cooperatedWithYithians, value: yes },
+        record(story.cooperatedWithYithians),
         pnakotus(codes.arrivalChamber, [codes.restrainingChamber, codes.ichorFilledChamber]),
         { kind: 'moveInvestigators', to: codes.arrivalChamber },
         { kind: 'spawn', code: codes.yithianObserver, at: codes.arrivalChamber },
@@ -71,7 +71,7 @@ const cooperateOrResist: SetupStep = {
     {
       key: `${setupKey}.resist`,
       steps: [
-        { kind: 'record', key: story.resistedCaptivity, value: yes },
+        record(story.resistedCaptivity),
         pnakotus(codes.restrainingChamber, [codes.arrivalChamber, codes.ichorFilledChamber]),
         { kind: 'moveInvestigators', to: codes.restrainingChamber },
         { kind: 'victoryDisplay', codes: [codes.yithianObserver] },
@@ -116,7 +116,7 @@ export const theCityOfArchives: ScenarioDefinition = {
   actDeck: [codes.exploringPnakotus, codes.restrictedAccess, codes.repossession],
   investigatorBody: investigatorCode(codes.bodyOfAYithian),
   setup: [
-    { kind: 'byHand', textKey: `${setupKey}.setAsideItems` },
+    byHand(`${setupKey}.setAsideItems`),
     cooperateOrResist,
     {
       kind: 'setAside',

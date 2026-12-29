@@ -1,4 +1,11 @@
-import { atStage, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
+import {
+  victoryXp,
+  atStage,
+  type ResolutionStep,
+  type ScenarioResolutions,
+  byHand,
+  record,
+} from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { WITCHING_HOUR_RESOLUTIONS } from './cards';
 
@@ -23,29 +30,15 @@ const mementos = (...names: readonly string[]): readonly ResolutionStep[] => [
   { kind: 'awardXp', to: 'each', amount: 1 },
 ];
 
-const spellBroken: ResolutionStep = {
-  kind: 'record',
-  key: CIRCLE_STORY.witchesSpellWasBroken,
-  value: { kind: 'flag', value: true },
-};
+const spellBroken: ResolutionStep = record(CIRCLE_STORY.witchesSpellWasBroken);
 /** "The witches' spell was cast." (R3, R4, and Return to The Witching Hour's R5). */
 export const spellCast: ResolutionStep = {
   kind: 'record',
   key: CIRCLE_STORY.witchesSpellWasBroken,
   value: { kind: 'flag', value: false },
 };
-/** Each investigator earns the experience of the victory display. */
-export const victoryXp: ResolutionStep = {
-  kind: 'awardXp',
-  to: 'each',
-  amount: 0,
-  victoryDisplay: true,
-};
 /** The deck upgrades every resolution ends with, done at the table. */
-export const upgradeDecks: ResolutionStep = {
-  kind: 'byHand',
-  textKey: `${byHandKeyPrefix}.upgradeDecks`,
-};
+export const upgradeDecks: ResolutionStep = byHand(`${byHandKeyPrefix}.upgradeDecks`);
 
 /**
  * The Witching Hour's resolutions in the campaign guide's order of steps. R1 (Anette Mason
@@ -58,25 +51,25 @@ export const witchingHourResolutions: ScenarioResolutions = {
     [WITCHING_HOUR_RESOLUTIONS.anetteDefeated]: [
       spellBroken,
       ...mementos(MEMENTOS.mesmerizingFlute, MEMENTOS.ritualComponents),
-      victoryXp,
+      victoryXp(),
       upgradeDecks,
     ],
     [WITCHING_HOUR_RESOLUTIONS.circleBroken]: [
       spellBroken,
       ...mementos(MEMENTOS.mesmerizingFlute, MEMENTOS.scrapOfTornShadow),
-      victoryXp,
+      victoryXp(),
       upgradeDecks,
     ],
   },
   none: [
     spellCast,
-    { kind: 'byHand', textKey: `${byHandKeyPrefix}.nightHowls` },
+    byHand(`${byHandKeyPrefix}.nightHowls`),
     {
       kind: 'when',
       condition: atStage('act', [3, 4]),
       then: mementos(MEMENTOS.mesmerizingFlute),
     },
-    victoryXp,
+    victoryXp(),
     upgradeDecks,
   ],
 };

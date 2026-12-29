@@ -490,6 +490,9 @@ export { undoLastGroup } from './undo';
 // Campaign functions are reached as `campaign.handleCommand` and so on, so
 // their names don't repeat "campaign" (Andy on #64); the types stay flat.
 export * as campaign from './campaign';
+// Scenario authoring vocabulary for setup, resolution and interlude steps, flat like the card
+// vocabulary, as scenarios write them beside card data.
+export { byHand, logSays, no, record, victoryXp, yes } from './campaign/story_steps';
 export type * from './campaign/campaign_commands';
 export type * from './campaign/campaign_events';
 export type {

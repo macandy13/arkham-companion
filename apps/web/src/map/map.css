@@ -415,7 +415,7 @@
 /*
  * A piece's avatar (`TokenPicture`) shows once its picture has loaded, over the initial, which
  * stays beneath until then and for good when the picture fails. An exhausted enemy's avatar lies
- * on its side like its initial.
+ * on its side like its initial and loses its colour, so it can't pass for a ready one.
  */
 #map svg :is([data-pawn], [data-enemy]) > [data-part='avatar']:not([data-picture]) {
   display: none;
@@ -431,6 +431,7 @@
 }
 
 #map svg [data-enemy][data-exhausted] > [data-part='avatar'] {
+  filter: var(--enemy-exhausted-art-filter);
   transform: rotate(90deg);
   transform-box: fill-box;
   transform-origin: center;

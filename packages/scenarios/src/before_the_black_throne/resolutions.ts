@@ -1,25 +1,18 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import {
+  byHand,
+  record,
+  victoryXp,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { BLACK_THRONE_RESOLUTIONS } from './cards';
 
 /** Translation key prefix of the steps the players do by hand and of R4's question. */
 const keyPrefix = 'scenario.beforeTheBlackThrone.resolution';
-const yes: StoryValue = { kind: 'flag', value: true };
 
-/** Records `key` as true in the campaign log. */
-export const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
 /** "Each investigator may upgrade their deck", done by hand. */
-export const upgradeDecks: ResolutionStep = {
-  kind: 'byHand',
-  textKey: `${keyPrefix}.upgradeDecks`,
-};
-/** "Each investigator earns experience equal to the Victory X value …" and `bonus` more. */
-export const earnXp = (bonus: number): ResolutionStep => ({
-  kind: 'awardXp',
-  to: 'each',
-  amount: bonus,
-  victoryDisplay: true,
-});
+export const upgradeDecks: ResolutionStep = byHand(`${keyPrefix}.upgradeDecks`);
 /** Each investigator suffers `amount` trauma of `kind`. */
 export const trauma = (kind: 'physical' | 'mental', amount: number): ResolutionStep => ({
   kind: 'addTrauma',
@@ -48,7 +41,7 @@ const joinThePipers: readonly ResolutionStep[] = [
   record(CIRCLE_STORY.leadInvestigatorJoinedThePipers),
   record(CIRCLE_STORY.azathothSlumbers),
   { kind: 'markInsane', to: 'lead' },
-  earnXp(5),
+  victoryXp(5),
   trauma('mental', 2),
   upgradeDecks,
   { kind: 'endCampaign', result: 'won' },
@@ -58,7 +51,7 @@ const joinThePipers: readonly ResolutionStep[] = [
 const weaveTheBarrier: readonly ResolutionStep[] = [
   defeatedGoInsane,
   record(CIRCLE_STORY.azathothSlumbers),
-  earnXp(5),
+  victoryXp(5),
   trauma('physical', 2),
   upgradeDecks,
   { kind: 'endCampaign', result: 'won' },
@@ -69,7 +62,7 @@ const signTheBlackBook: readonly ResolutionStep[] = [
   defeatedGoInsane,
   record(CIRCLE_STORY.azathothSlumbers),
   record(CIRCLE_STORY.signedTheBlackBook),
-  earnXp(10),
+  victoryXp(10),
   trauma('physical', 2),
   trauma('mental', 2),
   upgradeDecks,

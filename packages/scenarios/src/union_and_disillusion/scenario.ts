@@ -6,6 +6,8 @@ import {
   type SetupCondition,
   type SetupStep,
   type WhenStep,
+  byHand,
+  logSays,
 } from '@arkham/engine';
 import { copiesInSet } from '../card_builders';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
@@ -25,11 +27,6 @@ import { unionAndDisillusionResolutions } from './resolutions';
 const codes = UNION_AND_DISILLUSION_CODES;
 const sets = UNION_AND_DISILLUSION_SETS;
 const oneCard = GRID_CELLS_PER_CARD;
-
-/** "If the investigators [sentence]": a flag of the campaign log the setup reads. */
-function logSays(key: string): SetupCondition {
-  return { kind: 'story', story: { kind: 'flag', key, value: true } };
-}
 
 /** A setup `when` step with only a `then`, for the guide's nested "if … and …". */
 function when(condition: SetupCondition, ...then: SetupStep[]): SetupStep {
@@ -170,7 +167,7 @@ export const unionAndDisillusion: ScenarioDefinition = {
         ...MISSING_PERSONS_CARDS,
       ],
     },
-    { kind: 'byHand', textKey: 'scenario.unionAndDisillusion.setup.missingPersons' },
+    byHand('scenario.unionAndDisillusion.setup.missingPersons'),
     lightTheBraziers,
     chooseActs,
     ...hereticsDoom,

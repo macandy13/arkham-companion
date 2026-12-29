@@ -2,7 +2,8 @@ import {
   eachInZone,
   type ResolutionStep,
   type ScenarioResolutions,
-  type StoryValue,
+  byHand,
+  record,
 } from '@arkham/engine';
 import { harbingersFate } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
@@ -17,7 +18,6 @@ import { RETURN_TO_THREADS_OF_FATE_CODES } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
 const codes = RETURN_TO_THREADS_OF_FATE_CODES;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.returnToThreadsOfFate.resolution';
@@ -30,7 +30,7 @@ const anotherExpeditionThread: ResolutionStep = {
   kind: 'when',
   condition: actDeckCompleted(codes.discoverTheTruth, codes.impossiblePursuit),
   then: [
-    { kind: 'record', key: story.recruitedHelpOfAnotherExpedition, value: yes },
+    record(story.recruitedHelpOfAnotherExpedition),
     { kind: 'earnCard', to: 'each', card: codes.vedaWhitsley, choose: true },
   ],
 };
@@ -54,7 +54,7 @@ const backAtYourHouse: readonly ResolutionStep[] = [
   harbingersFate(`${byHandKeyPrefix}.harbinger`),
   { kind: 'addVengeance', key: story.yigsFury },
   { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true, perCardIn: completedActs },
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.actExperience` },
+  byHand(`${byHandKeyPrefix}.actExperience`),
 ];
 
 /** Return to Threads of Fate's resolutions: Resolution 1, whether or not one was reached. */
