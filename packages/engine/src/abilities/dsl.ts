@@ -1745,8 +1745,8 @@ export function nearestEnemy(filter: EnemyFilter = {}): PickedCard {
 
 /**
  * "The farthest [[Cultist]] enemy" (`Selector`): the enemies `filter` matches with the most
- * connections from the location of the investigator the window names, one with no path there
- * farthest of all; the lead investigator picks between equally far ones (Mask of Umôrdhoth).
+ * connections from the location of the investigator the window names, one with no path there only
+ * when no other has one (between it and one at that location itself no rule decides); the lead investigator picks between equally far ones (Mask of Umôrdhoth).
  */
 export function farthestEnemy(filter: EnemyFilter = {}): PickedCard {
   return {

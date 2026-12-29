@@ -1568,15 +1568,46 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     expect(zoneOf(after, spawner)).toEqual(engagedWith(alice));
   });
 
-  it('counts a location with no path there as the farthest', () => {
-    const { context, state } = hallToWoodsAttic
+  it.each([
+    { spawn: 'Location farthest from you', spawnsIn: attic, why: 'the attic has a path' },
+    { spawn: 'Farthest [[Swamp]] location', spawnsIn: den, why: 'no other Swamp is in play' },
+    { spawn: 'Nearest [[Swamp]] location', spawnsIn: den, why: 'no other Swamp is in play' },
+    {
+      spawn: 'Nearest [[Swamp]] or [[Woods]] location',
+      spawnsIn: attic,
+      why: 'the attic has a path',
+    },
+  ])(
+    'spawns "$spawn" in the $spawnsIn when the Swamp den has no path there: $why',
+    ({ spawn, spawnsIn }) => {
+      const { context, state } = hallToWoodsAttic
+        .withLocation(den, blankLocation('den', { traits: [trait('Swamp')] }))
+        .withCard(spawner, spawnerCard(spawn), setAside)
+        .start();
+
+      const after = stateAfter(context, state, aliceSpawns);
+
+      expect(zoneOf(after, spawner)).toEqual(atLocation(spawnsIn));
+    },
+  );
+
+  it('asks alice, in a hall without exits, between it and the den with no path there for "Location farthest from you"', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, hallCard)
       .withLocation(den, blankLocation('den'))
+      .withInvestigator(alice, { locationId: hall })
       .withCard(spawner, spawnerCard('Location farthest from you'), setAside)
       .start();
 
     const after = stateAfter(context, state, aliceSpawns);
 
-    expect(zoneOf(after, spawner)).toEqual(atLocation(den));
+    expect(after.pending).toMatchObject([
+      {
+        kind: 'chooseLocation',
+        decider: { kind: 'investigator', investigatorId: alice },
+        options: [{ target: hall }, { target: den }],
+      },
+    ]);
   });
 
   it('asks between the locations tied for the most clues', () => {

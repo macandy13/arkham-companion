@@ -93,7 +93,10 @@ const FILTERS: Readonly<Record<string, readonly SpawnAlternative[] | undefined>>
 
 const AT_ENEMYS_LOCATION = /^if (.+) is in play, spawn .+ at (.+)'s location$/i;
 const ELSE_SURGE = /\.\s*if there are no such locations in play, .+ gains surge$/i;
-/** "Farthest [[Shattered]] or [[Extradimensional]] location": the extreme and its traits. */
+/**
+ * "Farthest [[Shattered]] or [[Extradimensional]] location": the extreme and its traits. The
+ * brackets, which text fetched from ArkhamDB has lost, tell a trait from a location's name.
+ */
 const EXTREME_OF_TRAITS = /^(nearest|farthest) \[\[(.+)\]\] location$/i;
 const INTO_PURSUIT = /^place .+ in the pursuit area$/i;
 
