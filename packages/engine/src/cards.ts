@@ -133,7 +133,7 @@ export type VengeanceInDisplayWhile = 'enemyHere' | 'investigatorHere' | 'noClue
 
 /**
  * What an act or agenda does differently as it advances (`CardStats.onAdvance`, read by
- * `completeAdvance` in `handle_scenario.ts`):
+ * `handleAdvance` in `handle_scenario.ts`):
  * - `keepsDoomOn`: the card types whose doom stays as the agenda advances ("Forced – When this
  *   agenda advances: Do not remove doom from each location in play", The Doom of Eztli's agenda 1;
  *   "Do not remove doom from enemies when this agenda advances", Before the Black Throne's agendas,
