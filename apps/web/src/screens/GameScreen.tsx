@@ -519,50 +519,48 @@ export function GameScreen({
                       },
                     })}
                   />
-                  <>
-                    {spawning && (
-                      <MapPickStrip
-                        label={t('encounter.spawnLabel')}
-                        prompt={t('encounter.spawnPrompt', { card: spawning.name })}
-                        onCancel={() => store.getState().cancelPick()}
-                      />
-                    )}
-                    {placing && (
-                      <MapPickStrip
-                        label={t('encounter.placeLabel')}
-                        prompt={t('encounter.placePrompt', { card: placing.name })}
-                        onCancel={() => store.getState().cancelPick()}
-                      />
-                    )}
-                    {relocating && (
-                      <MapPickStrip
-                        label={t('location.moveOnMap.label')}
-                        prompt={t('location.moveOnMap.prompt', { location: relocating.name })}
-                        onCancel={() => store.getState().cancelPick()}
-                      />
-                    )}
-                    {attaching && (
-                      <MapPickStrip
-                        label={t('encounter.attachLabel')}
-                        prompt={t('encounter.attachPrompt', { card: attaching.name })}
-                        onCancel={() => store.getState().cancelPick()}
-                      />
-                    )}
-                    {mover && (
-                      <MapPickStrip
-                        label={t('moveByCard.label')}
-                        prompt={t('moveByCard.prompt', { investigator: mover.name })}
-                        onCancel={() => store.getState().cancelPick()}
-                      />
-                    )}
-                    {open.rejection && (
-                      <RefusalPage
-                        rejection={open.rejection}
-                        board={board}
-                        onDismiss={() => store.getState().dismissRejection()}
-                      />
-                    )}
-                  </>
+                  {spawning && (
+                    <MapPickStrip
+                      label={t('encounter.spawnLabel')}
+                      prompt={t('encounter.spawnPrompt', { card: spawning.name })}
+                      onCancel={() => store.getState().cancelPick()}
+                    />
+                  )}
+                  {placing && (
+                    <MapPickStrip
+                      label={t('encounter.placeLabel')}
+                      prompt={t('encounter.placePrompt', { card: placing.name })}
+                      onCancel={() => store.getState().cancelPick()}
+                    />
+                  )}
+                  {relocating && (
+                    <MapPickStrip
+                      label={t('location.moveOnMap.label')}
+                      prompt={t('location.moveOnMap.prompt', { location: relocating.name })}
+                      onCancel={() => store.getState().cancelPick()}
+                    />
+                  )}
+                  {attaching && (
+                    <MapPickStrip
+                      label={t('encounter.attachLabel')}
+                      prompt={t('encounter.attachPrompt', { card: attaching.name })}
+                      onCancel={() => store.getState().cancelPick()}
+                    />
+                  )}
+                  {mover && (
+                    <MapPickStrip
+                      label={t('moveByCard.label')}
+                      prompt={t('moveByCard.prompt', { investigator: mover.name })}
+                      onCancel={() => store.getState().cancelPick()}
+                    />
+                  )}
+                  {open.rejection && (
+                    <RefusalPage
+                      rejection={open.rejection}
+                      board={board}
+                      onDismiss={() => store.getState().dismissRejection()}
+                    />
+                  )}
                 </div>
               </DecisionHostContext.Provider>
             </InvestigatorClassContext>

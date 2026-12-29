@@ -178,11 +178,6 @@
   display: none;
 }
 
-/* A refusal is a sentence and OK (MO.5): the narrow page, like a question before removing something. */
-dialog[data-dialog='refusal'] {
-  max-width: min(var(--dialog-width-narrow), 100%);
-}
-
 /* A pick's job is a sentence, not a name: the smaller print keeps a long one on one line on a tablet. */
 #app dialog[data-shell][data-dialog='pick'] > article > hgroup > h2 {
   font-size: var(--font-size-subtitle);

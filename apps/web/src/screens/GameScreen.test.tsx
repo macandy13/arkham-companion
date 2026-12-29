@@ -130,8 +130,8 @@ describe('GameScreen header', () => {
 
     fireEvent.click(button('Next'));
 
-    const toast = await screen.findByRole('dialog', { name: 'Not possible' });
-    expect(toast.textContent).toContain('First Alder must take a turn.');
+    const refusal = await screen.findByRole('dialog', { name: 'Not possible' });
+    expect(refusal.textContent).toContain('First Alder must take a turn.');
     fireEvent.click(button('OK'));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Not possible' })).toBeNull());
   });
@@ -326,8 +326,8 @@ describe('GameScreen header', () => {
 
     fireEvent.click(button('Advance'));
 
-    const toast = await screen.findByRole('dialog', { name: 'Not possible' });
-    expect(toast.textContent).toContain('Start an investigator’s turn first.');
+    const refusal = await screen.findByRole('dialog', { name: 'Not possible' });
+    expect(refusal.textContent).toContain('Start an investigator’s turn first.');
     expect(screen.getByText('Trapped')).toBeTruthy();
     expect(store.getState().current?.board?.investigator(investigatorId('alder')).clues).toBe(2);
   });

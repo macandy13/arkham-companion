@@ -801,7 +801,8 @@ dialog[data-shell] > article {
   padding: var(--dialog-padding);
 }
 
-dialog[role='alertdialog'] {
+/* A page of one sentence and its answer: a question before removing something, a refusal (MO.5). */
+dialog:is([role='alertdialog'], [data-dialog='refusal']) {
   max-width: min(var(--dialog-width-narrow), 100%);
 }
 
