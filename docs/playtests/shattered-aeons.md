@@ -1,7 +1,7 @@
 # Playtest: Shattered Aeons
 
 A checklist for playing _Shattered Aeons_ (the eighth scenario of _The Forgotten Age_) at the table with the app, and the epilogue after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question and the resolutions; the relic's attachments, the other act 4 objectives, Formless Spawn's doom and the treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question and the resolutions; the relic's attachments, the other act 4 objectives, the agendas' rule for an eliminated relic holder and act 2's Hex treacheries are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -17,7 +17,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Play**
 
-- [ ] Agenda 1 shuffles the encounter discard pile back and spawns Formless Spawn in the Nexus; agenda 2 shuffles the discard back; agenda 3 ends the game with Resolution 4.
+- [ ] Agenda 1 shuffles the encounter discard pile back and spawns Formless Spawn in the Nexus; agenda 2 shuffles the discard back, then puts 2 doom on the Nexus, or shuffles Formless Spawn into the encounter deck once you defeated it. Both agendas lie in the victory display afterwards, worth 1 vengeance each. Agenda 3 ends the game with Resolution 4.
 - [ ] Formless Spawn's fight and evade rise by 1 for each doom on the Nexus and the cards there; Shores of R'lyeh's shroud rises by 1 for each doom on it and the cards there.
 - [ ] Shattered Ages tests willpower (4); on a fail every location except the Nexus of N'kai gains a clue.
 - [ ] Wracked by Time tests the drawer's willpower (3), then each other investigator at a Shattered location; whoever fails takes 2 damage and is told to shuffle the assets that took part of it and survived into their owners' decks.
