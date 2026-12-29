@@ -747,6 +747,15 @@
   opacity: var(--eliminated-opacity);
 }
 
+/* An exhausted enemy's card greys out like its token on the map, frame and picture. */
+#board > #investigators > section li[data-card='enemy'][data-exhausted] {
+  border-color: var(--color-enemy-exhausted);
+}
+
+#board > #investigators > section li[data-card='enemy'][data-exhausted] > img {
+  filter: var(--enemy-exhausted-art-filter);
+}
+
 /*
  * A phone held upright, in the compact view: the panels in a row under the map, each the width of
  * the screen, snapped sideways so a swipe brings the next investigator in (InvestigatorBar

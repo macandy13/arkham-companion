@@ -785,6 +785,22 @@ export function ghoulPriestExhaustedExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, but the Ghoul Priest has spawned in the Hallway, so it is engaged with
+ * Roland Banks, and was then exhausted by hand, as after an evasion that left it engaged.
+ */
+export function ghoulPriestEngagedExhaustedExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  const ghoulPriest = cardIn(table, GATHERING_CODES.ghoulPriest);
+  table.play({
+    type: 'SpawnEnemy',
+    enemyId: ghoulPriest,
+    at: cardIn(table, GATHERING_CODES.hallway),
+  });
+  table.play({ type: 'ExhaustCard', cardId: ghoulPriest });
+  return exportOf(title, table, 'ghoul_priest_engaged_exhausted');
+}
+
+/**
  * Like `houseOpenedExport`, with Roland Banks hurt: 3 damage and 1 horror, given by hand, so his
  * health and sanity show what is left with some pips greyed.
  */
