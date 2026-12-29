@@ -210,6 +210,8 @@ export {
   afterEntering,
   afterRevealing,
   afterRevealingAt,
+  afterTokensPlacedHere,
+  placeAdditionalDoomOn,
   afterTest,
   afterTokensPlaced,
   atEndOfPhase,

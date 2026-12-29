@@ -1,7 +1,7 @@
 import { assertNever, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
 import { cardsWithActiveAbilities, doomGatheredOn, isInPlay } from '../doom';
-import type { CardMoved, Event, SkillTestResolved } from '../events';
+import type { CardMoved, Event, SkillTestResolved, TokensChanged } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
 import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
@@ -346,11 +346,11 @@ export function windowsOpenedBy(
     }
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId, revealed, margin } = event;
-      const succeeded = [
+      const atTheTestLocation = [
         ...(outcome === 'pass' ? succeededWindows(ctx, state, event) : []),
         ...tokenRevealedWindows(ctx, state, event),
       ];
-      if (subject === undefined) return succeeded;
+      if (subject === undefined) return atTheTestLocation;
       const self = [subject, ...cardsInZone(state, { kind: 'attachedTo', hostId: subject })];
       const tested = testWindows('tested', outcome, action).flatMap((window) =>
         openFor(
@@ -368,7 +368,7 @@ export function windowsOpenedBy(
           'self',
         ),
       );
-      return [...tested, ...succeeded];
+      return [...tested, ...atTheTestLocation];
     }
     case 'SkillTestEnded': {
       const { action, outcome, subject, investigatorId } = event;
@@ -464,6 +464,7 @@ export function windowsOpenedBy(
                 'self',
               ),
               ...openFor(ctx, state, { window, subjectId: event.cardId }, 'currentActOrAgenda'),
+              ...placedHereWindows(ctx, state, event),
             ]
           : event.token === 'clue'
             ? openFor(
@@ -555,6 +556,33 @@ function succeededWindows(
       },
       'here',
     ),
+  );
+}
+
+/**
+ * The `tokensPlaced` window for the cards at the location of the card the tokens went on ("after
+ * doom is placed on a [[Cultist]] enemy at [this location]"), which binds that card as `thatCard`.
+ * None for tokens an ability placed in addition (`TokensChanged.additional`), so "place 1
+ * additional doom on that enemy" is not heard as a placement of its own.
+ */
+function placedHereWindows(
+  ctx: EngineContext,
+  state: GameState,
+  event: Extract<TokensChanged, { cardId: InstanceId }>,
+): OpenedWindow[] {
+  const card = state.cards[event.cardId];
+  const locationId = card === undefined ? undefined : locationOfCard(state, card);
+  if (event.additional || locationId === undefined) return [];
+  return openFor(
+    ctx,
+    state,
+    {
+      window: { on: 'tokensPlaced', token: event.token },
+      subjectId: event.cardId,
+      thatCardId: event.cardId,
+      locationId,
+    },
+    'here',
   );
 }
 

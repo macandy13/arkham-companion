@@ -1031,6 +1031,13 @@ export interface MoveTokens {
    * stay `token`.
    */
   as?: TokenKind;
+  /**
+   * The tokens are placed "in addition" by an ability that heard a placement on the card ("after
+   * doom is placed on a [[Cultist]] enemy here: place 1 additional doom on that enemy"): the
+   * `TokensChanged` it produces is marked `additional`, so the cards at the location do not hear
+   * it as a new placement and the ability cannot feed itself.
+   */
+  additional?: true;
 }
 /** The two decks of stage cards a scenario advances through (`Advance`). */
 export type StageDeck = 'agenda' | 'act';

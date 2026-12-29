@@ -74,7 +74,9 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   }
   return [
     ...changed(from, cmd.token, -moved),
-    ...changed(to, token, moved),
+    ...changed(to, token, moved).map((event) =>
+      cmd.additional ? { ...event, additional: true as const } : event,
+    ),
     ...defeatOf(ctx, state, to, token, moved),
   ];
 }
