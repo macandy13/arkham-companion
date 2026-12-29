@@ -462,6 +462,18 @@ describe('Shattered Aeons acts 1 to 3', () => {
     expect(namesIn(state, { kind: 'setAside' })).toContain('Relic of Ages');
   });
 
+  it('keeps act 3 current with a relic from an investigator’s deck until the players advance it by hand', () => {
+    const atAct3 = stateAfter(
+      ctx,
+      pocketInPlay(logWith({ [story.foundTheMissingRelic]: yes })),
+      advanceAct,
+    );
+    const advanced = stateAfter(ctx, atAct3, advanceAct);
+
+    expect(currentName(atAct3, 'act')).toBe('The Yithian Relic');
+    expect(currentName(advanced, 'act')).toBe('Mend the Shatter');
+  });
+
   it('spawns Ichtaca in the Nexus of N’kai as act 3 advances when she is set against the investigators', () => {
     const ichtaca = instanceId(`${codes.ichtaca}#1`);
     const state = stateAfter(
@@ -755,6 +767,17 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
 
     expect(table.state.pending).toEqual([]);
     expect(currentName(table.state, 'act')).toBe('Mend the Shatter');
+  });
+
+  it('goes back to act 3 by hand once the relic has left play, Mu shuffled from beneath the act into the exploration deck', () => {
+    const table = rolandsTurn({ at: nexus, clues: 0, attached: [mu] });
+
+    table.play({ type: 'MoveCard', cardId: mu, to: exploration });
+    table.play({ type: 'ShuffleScenarioDeck', deck: explorationDeck });
+    table.play({ type: 'ResetDeck', deck: 'act', to: theYithianRelic });
+
+    expect(table.state.cards[mu]?.zone).toEqual(exploration);
+    expect(currentName(table.state, 'act')).toBe('The Yithian Relic');
   });
 
   type Objective = {
@@ -1097,22 +1120,36 @@ describe('Shattered Aeons resolutions', () => {
     ]);
   });
 
-  it.each<{ ending: string; option: string; resolution: ResolutionId }>([
+  type Attached = {
+    ending: string;
+    option: string;
+    resolution: ResolutionId;
+    names: string;
+    locations: CardCode[];
+    points: number;
+  };
+  it.each<Attached>([
     {
       ending: 'Resolution 1',
       option: 'otherRelic',
       resolution: SHATTERED_AEONS_RESOLUTIONS.mendedTheTearInTime,
+      names: 'Mu, Pnakotus and Valusia',
+      locations: [codes.mu, codes.pnakotus, codes.valusia],
+      points: 3,
     },
     {
       ending: 'Resolution 5',
       option: 'repossessThePast',
       resolution: SHATTERED_AEONS_RESOLUTIONS.turnedBackTime,
+      names: 'Mu, Valusia and Atlantis, which has no victory points',
+      locations: [codes.mu, codes.valusia, codes.atlantis],
+      points: 2,
     },
   ])(
-    'adds 1 point each for Mu and Valusia attached to the relic, none for Atlantis, with $ending',
-    ({ option, resolution }) => {
+    'adds $points points with $ending for the relic’s locations $names',
+    ({ option, resolution, locations, points }) => {
       const mendTheShatter = instanceId(`${codes.mendTheShatter}#1`);
-      const attached = [codes.mu, codes.valusia, codes.atlantis].flatMap((code): Command[] => {
+      const attachesEach = locations.flatMap((code): Command[] => {
         const locationId = instanceId(`${code}#1`);
         return [
           { type: 'PutLocationIntoPlay', locationId, mapId: NKAI },
@@ -1131,7 +1168,8 @@ describe('Shattered Aeons resolutions', () => {
         advanceAct,
         advanceAct,
         advanceAct,
-        ...attached,
+        // The third location, 1 more than the two investigators, advances Mend the Shatter.
+        ...attachesEach,
         answer('itIsDone', option),
       );
 
@@ -1139,7 +1177,7 @@ describe('Shattered Aeons resolutions', () => {
         campaign.proposeResolution(ctx, state, shatteredAeonsResolutions, outcome(resolution)),
       );
 
-      expect(summary.filter((line) => line === 'AwardXp 2')).toHaveLength(2);
+      expect(summary.filter((line) => line === `AwardXp ${points}`)).toHaveLength(2);
     },
   );
 
