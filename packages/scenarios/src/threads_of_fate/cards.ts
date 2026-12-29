@@ -634,7 +634,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     doom: 6,
     actions: [resignAction()],
-    passesTokensOn: ['doom'],
+    onAdvance: { passesOn: ['doom'] },
     abilities: [
       whenAdvanced(shuffleEncounterDiscard()),
       ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1))),
@@ -646,7 +646,7 @@ const threadsOfFateOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     doom: 6,
     actions: [resignAction()],
-    passesTokensOn: ['doom'],
+    onAdvance: { passesOn: ['doom'] },
     abilities: [
       whenAdvanced(shuffleEncounterDiscard()),
       ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1))),

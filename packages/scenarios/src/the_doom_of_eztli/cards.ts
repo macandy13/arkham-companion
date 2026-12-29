@@ -338,7 +338,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     name: 'Something Stirs…',
     stage: 1,
     doom: { fixed: 6, perInvestigator: 1 },
-    keepsLocationDoom: true,
+    onAdvance: { keepsDoomOn: ['location'] },
     abilities: [harbingerSpawns],
   }),
   build.agenda({

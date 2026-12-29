@@ -253,7 +253,7 @@ function darkKnowledge(
   });
   return {
     ...act,
-    passesTokensOn: ['breach'],
+    onAdvance: { passesOn: ['breach'] },
     abilities: [
       ...(act.abilities ?? []),
       whenAdvanced(spawnEnemyAt(setAsideCopy(boss), onlyCopy(spawnAt))),

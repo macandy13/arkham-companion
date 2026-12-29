@@ -670,8 +670,11 @@ describe('an agenda whose doom becomes breaches (doomInstead)', () => {
   });
 });
 
-describe('an act that hands its breaches on to the next act (passesTokensOn)', () => {
-  const darkKnowledge = { ...blankAct('dark_knowledge'), passesTokensOn: ['breach'] as const };
+describe('an act that hands its breaches on to the next act (onAdvance passesOn)', () => {
+  const darkKnowledge = {
+    ...blankAct('dark_knowledge'),
+    onAdvance: { passesOn: ['breach'] } as const,
+  };
   const beyondTheGrave = blankAct('beyond_the_grave');
   const firstAct = instanceId('dark_knowledge');
   const nextAct = instanceId('beyond_the_grave');
