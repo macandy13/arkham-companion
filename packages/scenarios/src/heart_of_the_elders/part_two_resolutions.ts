@@ -1,4 +1,4 @@
-import type { ResolutionStep, ScenarioResolutions } from '@arkham/engine';
+import { byHand, victoryXp, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
 import { harbingersFate } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { HEART_OF_THE_ELDERS_PART_TWO_RESOLUTIONS } from './part_two_cards';
@@ -16,8 +16,8 @@ const byHandKeyPrefix = 'scenario.heartOfTheEldersPartTwo.resolution';
 const endOfScenario: readonly ResolutionStep[] = [
   harbingersFate(`${byHandKeyPrefix}.harbinger`),
   { kind: 'addVengeance', key: FORGOTTEN_AGE_STORY.yigsFury },
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` },
+  victoryXp(),
+  byHand(`${byHandKeyPrefix}.poisoned`),
 ];
 
 /**

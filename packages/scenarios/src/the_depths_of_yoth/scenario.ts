@@ -10,7 +10,9 @@ import {
   type ScenarioDefinition,
   type SetupCondition,
   type SetupStep,
-  type StoryValue,
+  no,
+  record,
+  byHand,
 } from '@arkham/engine';
 import { ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { FORGOTTEN_AGE_CODES, FORGOTTEN_AGE_SETS } from '../the_forgotten_age/encounter_sets';
@@ -31,8 +33,6 @@ import { depthsOfYothResolutions } from './resolutions';
 const codes = DEPTHS_OF_YOTH_CODES;
 const sets = FORGOTTEN_AGE_SETS;
 const story = FORGOTTEN_AGE_STORY;
-const yes: StoryValue = { kind: 'flag', value: true };
-const no: StoryValue = { kind: 'flag', value: false };
 const setupKey = 'scenario.theDepthsOfYoth.setup';
 
 const logged = (key: string, value = true): SetupCondition => ({
@@ -43,10 +43,7 @@ const furyAtLeast = (count: number): SetupCondition => ({
   kind: 'story',
   story: { kind: 'atLeastCount', key: story.yigsFury, count },
 });
-const byHand = (textKey: string): SetupStep => ({
-  kind: 'byHand',
-  textKey: `${setupKey}.${textKey}`,
-});
+const byHandStep = (textKey: string): SetupStep => byHand(`${setupKey}.${textKey}`);
 
 /**
  * Intro 2 to 8: forging their own path, the investigators turn on Ichtaca (Ichtaca is set against
@@ -60,7 +57,7 @@ const ichtacasChoice: SetupStep = {
   kind: 'when',
   condition: logged(story.forgingOwnPath),
   then: [
-    { kind: 'record', key: story.ichtacaIsSetAgainstYou, value: yes },
+    record(story.ichtacaIsSetAgainstYou),
     { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
   ],
   otherwise: [
@@ -69,11 +66,11 @@ const ichtacasChoice: SetupStep = {
       condition: logged(story.ichtacasFaithRestored),
       then: [],
       otherwise: [
-        { kind: 'record', key: story.ichtacaIsSetAgainstYou, value: yes },
+        record(story.ichtacaIsSetAgainstYou),
         {
           kind: 'when',
           condition: { kind: 'earnedCard', card: THREADS_OF_FATE_CODES.ichtaca },
-          then: [byHand('removeIchtaca')],
+          then: [byHandStep('removeIchtaca')],
         },
         {
           kind: 'when',
@@ -84,9 +81,9 @@ const ichtacasChoice: SetupStep = {
               condition: { kind: 'supply', supply: FORGOTTEN_AGE_SUPPLIES.pocketknife },
               then: [],
               otherwise: [
-                { kind: 'record', key: story.foundTheMissingRelic, value: no },
-                { kind: 'record', key: story.relicIsMissing, value: yes },
-                byHand('removeRelic'),
+                record(story.foundTheMissingRelic, no),
+                record(story.relicIsMissing),
+                byHandStep('removeRelic'),
               ],
             },
           ],
@@ -333,8 +330,8 @@ export const theDepthsOfYoth: ScenarioDefinition = {
     ...yigsFury,
     { kind: 'startCounter', name: CURRENT_DEPTH, value: 1 },
     harbingerInTheDepths(DOOM_OF_EZTLI_CODES.harbingerOfValusia, furyAtLeast(18)),
-    byHand('poisoned'),
-    { kind: 'when', condition: logged(story.theWayIsShut), then: [byHand('noMulligan')] },
+    byHandStep('poisoned'),
+    { kind: 'when', condition: logged(story.theWayIsShut), then: [byHandStep('noMulligan')] },
   ],
   resolutions: depthsOfYothResolutions,
 };

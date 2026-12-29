@@ -1,14 +1,17 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import {
+  byHand,
+  victoryXp,
+  record,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { GREATER_GOOD_CODES, GREATER_GOOD_RESOLUTIONS } from './cards';
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.forTheGreaterGood.resolution';
-const yes: StoryValue = { kind: 'flag', value: true };
 
-const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
-const earnXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
-const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.upgradeDecks` };
+const upgradeDecks: ResolutionStep = byHand(`${byHandKeyPrefix}.upgradeDecks`);
 
 /**
  * "Record the investigators discovered how to open the puzzle box. Any one investigator may choose
@@ -17,7 +20,7 @@ const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPref
  */
 const thePuzzleBox: readonly ResolutionStep[] = [
   record(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox),
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.thePuzzleBox` },
+  byHand(`${byHandKeyPrefix}.thePuzzleBox`),
   { kind: 'earnCard', to: 'each', choose: true, card: GREATER_GOOD_CODES.puzzleBox },
 ];
 
@@ -25,22 +28,22 @@ const thePuzzleBox: readonly ResolutionStep[] = [
  * R1: Carl Sanford closed the box and invites the investigators into the Inner Circle. The
  * guide goes on to Interlude III, The Inner Circle, with the decks upgraded after it.
  */
-const sanfordTakesNotice: readonly ResolutionStep[] = [...thePuzzleBox, earnXp];
+const sanfordTakesNotice: readonly ResolutionStep[] = [...thePuzzleBox, victoryXp()];
 
 /** R2: the investigators closed the box themselves and hid from the Lodge. */
-const hiddenFromTheLodge: readonly ResolutionStep[] = [...thePuzzleBox, earnXp, upgradeDecks];
+const hiddenFromTheLodge: readonly ResolutionStep[] = [...thePuzzleBox, victoryXp(), upgradeDecks];
 
 /** R3: the guardian of the trap was slain, and the box with it. */
 const guardianDefeated: readonly ResolutionStep[] = [
   record(CIRCLE_STORY.guardianOfTheTrapEmergedAndWasDefeated),
-  earnXp,
+  victoryXp(),
   upgradeDecks,
 ];
 
 /** No resolution: the investigators fled the manor as the guardian emerged. */
 const guardianEmerged: readonly ResolutionStep[] = [
   record(CIRCLE_STORY.guardianOfTheTrapEmerged),
-  earnXp,
+  victoryXp(),
   upgradeDecks,
 ];
 

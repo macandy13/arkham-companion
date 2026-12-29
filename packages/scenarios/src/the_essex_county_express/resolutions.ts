@@ -1,9 +1,15 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import {
+  byHand,
+  record,
+  yes,
+  victoryXp,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import { ESSEX_COUNTY_EXPRESS_CODES, ESSEX_COUNTY_EXPRESS_RESOLUTIONS } from './cards';
 
 const story = DUNWICH_STORY;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the questions the resolutions ask. */
 const keyPrefix = 'scenario.theEssexCountyExpress.resolution';
@@ -20,10 +26,7 @@ function lostWithTheDefeated(card: string, key: string): ResolutionStep {
     options: [
       {
         labelKey: `${keyPrefix}.${card}.yes`,
-        steps: [
-          { kind: 'record', key, value: yes },
-          { kind: 'byHand', textKey: `${keyPrefix}.${card}.removeFromDeck` },
-        ],
+        steps: [{ kind: 'record', key, value: yes }, byHand(`${keyPrefix}.${card}.removeFromDeck`)],
       },
       { labelKey: `${keyPrefix}.${card}.no`, steps: [] },
     ],
@@ -53,17 +56,14 @@ const investigatorDefeat: ResolutionStep = {
   ],
 };
 
-/** "Each investigator earns experience equal to the Victory X value of each card in the victory display." */
-const victoryXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
-
 /** Resolution 1: the gate collapsed behind the train. */
-const forwardMotion: readonly ResolutionStep[] = [investigatorDefeat, victoryXp];
+const forwardMotion: readonly ResolutionStep[] = [investigatorDefeat, victoryXp()];
 
 /** Resolution 2, also "no resolution": the investigators walk on to Dunwich, late. */
 const suckedIn: readonly ResolutionStep[] = [
   investigatorDefeat,
-  { kind: 'record', key: story.investigatorsWereDelayed, value: yes },
-  victoryXp,
+  record(story.investigatorsWereDelayed),
+  victoryXp(),
 ];
 
 /**

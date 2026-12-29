@@ -14,6 +14,7 @@ import {
   type EncounterSetCode,
   type ScenarioDefinition,
   type SetupStep,
+  byHand,
 } from '@arkham/engine';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
@@ -96,7 +97,7 @@ function whenLogged(
   return {
     kind: 'when',
     condition: { kind: 'story', story: { kind: 'flag', key, value: true } },
-    then: [{ kind: 'byHand', textKey: `${setupKey}.${textKey}` }],
+    then: [byHand(`${setupKey}.${textKey}`)],
   };
 }
 
@@ -170,7 +171,7 @@ export const theBoundaryBeyond: ScenarioDefinition = {
     whenLogged(story.outOfGas, 'noMulligan'),
     mexicoCity,
     { kind: 'moveInvestigators', to: codes.zocalo },
-    { kind: 'byHand', textKey: `${setupKey}.zocaloOrCoyoacan` },
+    byHand(`${setupKey}.zocaloOrCoyoacan`),
     {
       kind: 'scenarioDeck',
       deck: explorationDeck,

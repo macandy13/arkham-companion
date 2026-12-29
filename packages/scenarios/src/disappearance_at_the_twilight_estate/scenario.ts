@@ -4,6 +4,7 @@ import {
   scenarioId,
   type AddMapStep,
   type ScenarioDefinition,
+  byHand,
 } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { TWILIGHT_ESTATE_CODES, TWILIGHT_ESTATE_SETS } from './cards';
@@ -77,8 +78,8 @@ export const disappearanceAtTheTwilightEstate: ScenarioDefinition = {
       ],
     },
     { kind: 'moveInvestigators', to: codes.victorianHalls },
-    { kind: 'byHand', textKey: 'scenario.disappearanceAtTheTwilightEstate.setup.missingPersons' },
-    { kind: 'byHand', textKey: 'scenario.disappearanceAtTheTwilightEstate.setup.noWayOut' },
+    byHand('scenario.disappearanceAtTheTwilightEstate.setup.missingPersons'),
+    byHand('scenario.disappearanceAtTheTwilightEstate.setup.noWayOut'),
   ],
   resolutions: twilightEstateResolutions,
 };

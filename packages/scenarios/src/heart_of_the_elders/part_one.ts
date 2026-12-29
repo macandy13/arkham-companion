@@ -14,6 +14,7 @@ import {
   type CountedToken,
   type ScenarioDefinition,
   type SetupStep,
+  byHand,
 } from '@arkham/engine';
 import { ifYouFail, referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
@@ -69,7 +70,7 @@ function whenLogged(
   };
 }
 
-const byHand = (name: string): SetupStep => ({ kind: 'byHand', textKey: `${setupKey}.${name}` });
+const byHandStep = (name: string): SetupStep => byHand(`${setupKey}.${name}`);
 
 /**
  * "For each path that is known to you, place 1 resource on the Mouth of K'n-yan, as a pillar
@@ -135,13 +136,13 @@ export const heartOfTheEldersPartOne: ScenarioDefinition = {
   actDeck: [codes.searchForThePattern, codes.openingTheMaw],
   scenarioDecks: [explorationDeck],
   setup: [
-    byHand('consult'),
-    byHand('fromTheLog'),
-    whenLogged(story.outOfGasInTheJungle, [byHand('noMulligan')]),
+    byHandStep('consult'),
+    byHandStep('fromTheLog'),
+    whenLogged(story.outOfGasInTheJungle, [byHandStep('noMulligan')]),
     {
       kind: 'when',
       condition: { kind: 'supply', supply: FORGOTTEN_AGE_SUPPLIES.canteen },
-      then: [byHand('canteenClue')],
+      then: [byHandStep('canteenClue')],
     },
     whenLogged(
       story.mappedOutTheWayForward,
@@ -150,7 +151,7 @@ export const heartOfTheEldersPartOne: ScenarioDefinition = {
     ),
     { kind: 'moveInvestigators', to: codes.mouthOfKnYan },
     ...pillarTokens,
-    whenLogged(story.reachedOpeningTheMaw, [byHand('reachedActTwo')]),
+    whenLogged(story.reachedOpeningTheMaw, [byHandStep('reachedActTwo')]),
     {
       kind: 'scenarioDeck',
       deck: explorationDeck,

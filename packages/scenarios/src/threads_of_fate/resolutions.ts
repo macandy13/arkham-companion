@@ -5,14 +5,15 @@ import {
   type CardCode,
   type ResolutionStep,
   type ScenarioResolutions,
-  type StoryValue,
+  byHand,
+  logSays,
+  record,
 } from '@arkham/engine';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { THREADS_OF_FATE_CODES, THREADS_OF_FATE_RESOLUTIONS } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
 const codes = THREADS_OF_FATE_CODES;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.threadsOfFate.resolution';
@@ -30,10 +31,7 @@ export function actDeckCompleted(...lastActs: readonly CardCode[]): AbilityCondi
   };
 }
 
-const forgingOwnPath: AbilityCondition = {
-  kind: 'story',
-  story: { kind: 'flag', key: story.forgingOwnPath, value: true },
-};
+const forgingOwnPath: AbilityCondition = logSays(story.forgingOwnPath);
 
 /**
  * A story asset any one investigator may include, "unless you are forging your own path: each
@@ -58,7 +56,7 @@ export const relicThread: ResolutionStep = {
   kind: 'when',
   condition: actDeckCompleted(codes.findTheRelic, codes.recoverTheRelic),
   then: [
-    { kind: 'record', key: story.foundTheMissingRelic, value: yes },
+    record(story.foundTheMissingRelic),
     {
       kind: 'when',
       condition: { kind: 'earnedCard', card: codes.relicOfAges },
@@ -67,11 +65,11 @@ export const relicThread: ResolutionStep = {
     },
   ],
   otherwise: [
-    { kind: 'record', key: story.relicIsMissing, value: yes },
+    record(story.relicIsMissing),
     {
       kind: 'when',
       condition: { kind: 'earnedCard', card: codes.relicOfAges },
-      then: [{ kind: 'byHand', textKey: `${byHandKeyPrefix}.removeRelic` }],
+      then: [byHand(`${byHandKeyPrefix}.removeRelic`)],
     },
   ],
 };
@@ -81,7 +79,7 @@ export const alejandroThread: ResolutionStep = {
   kind: 'when',
   condition: actDeckCompleted(codes.alejandrosPrison, codes.alejandrosPlight),
   then: [
-    { kind: 'record', key: story.rescuedAlejandro, value: yes },
+    record(story.rescuedAlejandro),
     {
       kind: 'when',
       condition: { kind: 'earnedCard', card: codes.alejandroVela },
@@ -90,11 +88,11 @@ export const alejandroThread: ResolutionStep = {
     },
   ],
   otherwise: [
-    { kind: 'record', key: story.alejandroIsMissing, value: yes },
+    record(story.alejandroIsMissing),
     {
       kind: 'when',
       condition: { kind: 'earnedCard', card: codes.alejandroVela },
-      then: [{ kind: 'byHand', textKey: `${byHandKeyPrefix}.removeAlejandro` }],
+      then: [byHand(`${byHandKeyPrefix}.removeAlejandro`)],
     },
   ],
 };
@@ -103,11 +101,8 @@ export const alejandroThread: ResolutionStep = {
 export const ichtacaThread: ResolutionStep = {
   kind: 'when',
   condition: actDeckCompleted(codes.strangeOccurrences, codes.theBrotherhoodIsRevealed),
-  then: [
-    { kind: 'record', key: story.forgedABondWithIchtaca, value: yes },
-    earnUnlessForgingOwnPath(codes.ichtaca),
-  ],
-  otherwise: [{ kind: 'record', key: story.ichtacaIsInTheDark, value: yes }],
+  then: [record(story.forgedABondWithIchtaca), earnUnlessForgingOwnPath(codes.ichtaca)],
+  otherwise: [record(story.ichtacaIsInTheDark)],
 };
 
 /**

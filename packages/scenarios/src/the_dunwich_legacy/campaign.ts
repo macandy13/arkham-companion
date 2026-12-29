@@ -6,6 +6,8 @@ import {
   type InterludeDefinition,
   type InterludeStep,
   type LogCondition,
+  logSays,
+  record,
 } from '@arkham/engine';
 import { BLOOD_ON_THE_ALTAR_CODES } from '../blood_on_the_altar/cards';
 import { bloodOnTheAltar } from '../blood_on_the_altar/scenario';
@@ -17,7 +19,6 @@ import { DUNWICH_STORY } from './story';
 import { DUNWICH_STORY_CARD_CODES } from './story_cards';
 
 const story = DUNWICH_STORY;
-const yes = { kind: 'flag', value: true } as const;
 
 /** The translation keys of the campaign's interludes, below its story key. */
 const textKey = 'story.theDunwichLegacy';
@@ -65,16 +66,10 @@ export const ARMITAGES_FATE: InterludeDefinition = {
   steps: [
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: story.unconsciousForSeveralHours, value: true },
-      },
-      then: [
-        { kind: 'record', key: story.henryArmitageKidnapped, value: yes },
-        { kind: 'awardXp', to: 'each', amount: 2 },
-      ],
+      condition: logSays(story.unconsciousForSeveralHours),
+      then: [record(story.henryArmitageKidnapped), { kind: 'awardXp', to: 'each', amount: 2 }],
       otherwise: [
-        { kind: 'record', key: story.rescuedHenryArmitage, value: yes },
+        record(story.rescuedHenryArmitage),
         {
           kind: 'earnCard',
           to: 'each',
@@ -182,7 +177,7 @@ export const THE_SURVIVORS: InterludeDefinition = {
       kind: 'when',
       condition: sacrificed(survivor),
       then: [],
-      otherwise: [{ kind: 'record', key: survivor.survived, value: yes }, mayEarn(survivor.code)],
+      otherwise: [record(survivor.survived), mayEarn(survivor.code)],
     })),
     ...powderUnlessAllSacrificed(
       POSSIBLE_SURVIVORS.filter(({ bringsThePowder }) => bringsThePowder),

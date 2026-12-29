@@ -1,10 +1,9 @@
-import type { ResolutionStep, ScenarioResolutions } from '@arkham/engine';
+import { victoryXp, record, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import {
   MEMENTOS,
   spellCast,
   upgradeDecks,
-  victoryXp,
   witchingHourResolutions,
 } from '../the_witching_hour/resolutions';
 import { RETURN_TO_THE_WITCHING_HOUR_RESOLUTIONS } from './cards';
@@ -30,13 +29,9 @@ export const returnToTheWitchingHourResolutions: ScenarioResolutions = {
     ...witchingHourResolutions.byId,
     [RETURN_TO_THE_WITCHING_HOUR_RESOLUTIONS.erynnWantsToMeet]: [
       spellCast,
-      {
-        kind: 'record',
-        key: CIRCLE_STORY.erynnWantsToMeet,
-        value: { kind: 'flag', value: true },
-      },
+      record(CIRCLE_STORY.erynnWantsToMeet),
       ...fluteAndIncantation,
-      victoryXp,
+      victoryXp(),
       upgradeDecks,
     ],
   },

@@ -1,9 +1,8 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import { victoryXp, record, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import { MISKATONIC_MUSEUM_CODES, MISKATONIC_MUSEUM_RESOLUTIONS } from './cards';
 
 const story = DUNWICH_STORY;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the questions the resolutions ask. */
 const keyPrefix = 'scenario.theMiskatonicMuseum.resolution';
@@ -27,21 +26,18 @@ const allyLeftPlay: ResolutionStep = {
   ],
 };
 
-/** "Each investigator earns experience equal to the Victory X value of each card in the victory display." */
-const victoryXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
-
 /** No resolution: everyone resigned or was defeated, without the Necronomicon. */
 const failedToRecover: readonly ResolutionStep[] = [
   allyLeftPlay,
-  { kind: 'record', key: story.failedToRecoverTheNecronomicon, value: yes },
-  victoryXp,
+  record(story.failedToRecoverTheNecronomicon),
+  victoryXp(),
 ];
 
 /** Resolution 1: the investigators burned the Necronomicon. */
 const destroyed: readonly ResolutionStep[] = [
   allyLeftPlay,
-  { kind: 'record', key: story.destroyedTheNecronomicon, value: yes },
-  victoryXp,
+  record(story.destroyedTheNecronomicon),
+  victoryXp(),
 ];
 
 /**
@@ -50,10 +46,10 @@ const destroyed: readonly ResolutionStep[] = [
  */
 const tookCustody: readonly ResolutionStep[] = [
   allyLeftPlay,
-  { kind: 'record', key: story.tookCustodyOfTheNecronomicon, value: yes },
+  record(story.tookCustodyOfTheNecronomicon),
   { kind: 'earnCard', to: 'each', card: MISKATONIC_MUSEUM_CODES.theNecronomicon, choose: true },
   { kind: 'addChaosToken', token: 'elderThing' },
-  victoryXp,
+  victoryXp(),
 ];
 
 /**

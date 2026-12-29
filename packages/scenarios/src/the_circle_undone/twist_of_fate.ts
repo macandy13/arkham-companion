@@ -5,6 +5,7 @@ import {
   type InterludeDefinition,
   type InterludeStep,
   type LogCondition,
+  byHand,
 } from '@arkham/engine';
 import { inTheClutchesOfChaos } from '../in_the_clutches_of_chaos/scenario';
 import { SECRET_NAME_CODES } from '../the_secret_name/cards';
@@ -74,7 +75,7 @@ export const twistOfFate: InterludeDefinition = {
       then: [tallyMarks(1)],
     },
     { kind: 'when', condition: recorded(CIRCLE_STORY.doomDrawsEverCloser), then: [tallyMarks(2)] },
-    { kind: 'byHand', textKey: 'story.theCircleUndone.twistOfFate.upgradeDecks' },
+    byHand('story.theCircleUndone.twistOfFate.upgradeDecks'),
   ],
 };
 
@@ -129,7 +130,7 @@ export const returnToTwistOfFate: InterludeDefinition = {
     {
       kind: 'when',
       condition: recorded(CIRCLE_STORY.anetteTaughtYouTheSpellsOfOld),
-      then: [{ kind: 'byHand', textKey: `${returnToKeyPrefix}.spellsOfOld` }],
+      then: [byHand(`${returnToKeyPrefix}.spellsOfOld`)],
     },
     {
       kind: 'when',
@@ -142,7 +143,7 @@ export const returnToTwistOfFate: InterludeDefinition = {
       then: [
         { kind: 'addChaosToken', token: 'cultist' },
         { kind: 'addChaosToken', token: 'cultist' },
-        { kind: 'byHand', textKey: `${returnToKeyPrefix}.controlOfTheLodge` },
+        byHand(`${returnToKeyPrefix}.controlOfTheLodge`),
       ],
     },
     ...twistOfFate.steps.slice(-1),

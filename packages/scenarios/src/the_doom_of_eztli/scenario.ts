@@ -12,6 +12,7 @@ import {
   type CountedToken,
   type ScenarioDefinition,
   type SetupStep,
+  byHand,
 } from '@arkham/engine';
 import { ifYouFail, referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
@@ -161,7 +162,7 @@ export const theDoomOfEztli: ScenarioDefinition = {
         sets.chillingCold,
       ],
     },
-    { kind: 'byHand', textKey: 'scenario.theDoomOfEztli.setup.fromTheLog' },
+    byHand('scenario.theDoomOfEztli.setup.fromTheLog'),
   ],
   resolutions: doomOfEztliResolutions,
 };

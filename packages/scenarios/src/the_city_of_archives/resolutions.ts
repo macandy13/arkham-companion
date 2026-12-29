@@ -1,4 +1,4 @@
-import type { ScenarioResolutions } from '@arkham/engine';
+import { record, victoryXp, type ScenarioResolutions } from '@arkham/engine';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { CITY_OF_ARCHIVES_RESOLUTIONS } from './cards';
 
@@ -19,7 +19,7 @@ const possibleTaskCounts = [6, 5, 4, 3];
  */
 export const cityOfArchivesResolutions: ScenarioResolutions = {
   none: [
-    { kind: 'record', key: story.hadMemoriesExpunged, value: { kind: 'flag', value: true } },
+    record(story.hadMemoriesExpunged),
     { kind: 'markInsane', to: 'each' },
     { kind: 'endCampaign', result: 'lost' },
   ],
@@ -30,7 +30,7 @@ export const cityOfArchivesResolutions: ScenarioResolutions = {
         key: story.tasksCompleted,
         values: possibleTaskCounts.map((value) => ({ kind: 'count', value })),
       },
-      { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
+      victoryXp(),
     ],
   },
 };

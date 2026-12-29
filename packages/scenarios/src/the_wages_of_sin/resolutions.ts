@@ -1,16 +1,17 @@
 import {
+  victoryXp,
   eachInPlay,
   type CardCode,
   type ResolutionStep,
   type ScenarioResolutions,
-  type StoryValue,
+  byHand,
+  record,
 } from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { WAGES_OF_SIN_CODES, WAGES_OF_SIN_RESOLUTIONS } from './cards';
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.theWagesOfSin.resolution';
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** The mementos' names as the campaign log lists them under "Mementos Discovered". */
 export const MEMENTOS = {
@@ -57,19 +58,8 @@ const hereticsUnleashed = (firstActs: readonly CardCode[]): ResolutionStep => ({
   })),
 });
 
-/** Each investigator earns the experience of the victory display. */
-export const victoryXp: ResolutionStep = {
-  kind: 'awardXp',
-  to: 'each',
-  amount: 0,
-  victoryDisplay: true,
-};
-
 /** The players spend their experience by hand. */
-export const upgradeDecks: ResolutionStep = {
-  kind: 'byHand',
-  textKey: `${byHandKeyPrefix}.upgradeDecks`,
-};
+export const upgradeDecks: ResolutionStep = byHand(`${byHandKeyPrefix}.upgradeDecks`);
 
 /**
  * The resolutions of The Wages of Sin played with the act 1s `firstActs`: R1 from act 2, R2 from
@@ -79,7 +69,7 @@ export const upgradeDecks: ResolutionStep = {
 export function wagesOfSinResolutionsWith(firstActs: readonly CardCode[]): ScenarioResolutions {
   const afterTheHill: readonly ResolutionStep[] = [
     hereticsUnleashed(firstActs),
-    victoryXp,
+    victoryXp(),
     upgradeDecks,
   ];
   // R1: the mist receded. Act 2's back records the Corn Husk Doll before it, so only the act's
@@ -87,7 +77,7 @@ export function wagesOfSinResolutionsWith(firstActs: readonly CardCode[]): Scena
   const laidToRest: readonly ResolutionStep[] = [memento(MEMENTOS.cornHuskDoll), ...afterTheHill];
   // R2: the watcher came and left the investigators alive.
   const watchersEmbrace: readonly ResolutionStep[] = [
-    { kind: 'record', key: CIRCLE_STORY.survivedTheWatchersEmbrace, value: yes },
+    record(CIRCLE_STORY.survivedTheWatchersEmbrace),
     ...afterTheHill,
   ];
   return {

@@ -1,14 +1,9 @@
-import { interludeId, type InterludeDefinition, type InterludeStep } from '@arkham/engine';
+import { interludeId, type InterludeDefinition, record } from '@arkham/engine';
 import { forTheGreaterGood } from '../for_the_greater_good/scenario';
 import { CIRCLE_STORY } from './story';
 
 /** Translation key prefix of the choice's question and answers. */
 const keyPrefix = 'story.theCircleUndone.pointOfNoReturn';
-
-/** Writes the flag `key` as `true`: the guide's sentence goes into the log. */
-function record(key: string): InterludeStep {
-  return { kind: 'record', key, value: { kind: 'flag', value: true } };
-}
 
 /**
  * Union and Disillusion's intro, the point of no return: the investigators help complete the

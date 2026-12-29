@@ -1,4 +1,10 @@
-import { atStage, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
+import {
+  atStage,
+  type ResolutionStep,
+  type ScenarioResolutions,
+  byHand,
+  victoryXp,
+} from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { SECRET_NAME_CODES, SECRET_NAME_RESOLUTIONS } from './cards';
 
@@ -17,7 +23,7 @@ const mementos = (...names: readonly string[]): ResolutionStep => ({
   key: CIRCLE_STORY.mementosDiscovered,
   names,
 });
-const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.upgradeDecks` };
+const upgradeDecks: ResolutionStep = byHand(`${byHandKeyPrefix}.upgradeDecks`);
 
 /**
  * "Any one investigator may choose to add The Black Book to their deck … add 1 skull token":
@@ -25,7 +31,7 @@ const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPref
  * nobody wants the book; the by-hand line says so.
  */
 const theBlackBook: readonly ResolutionStep[] = [
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.theBlackBook` },
+  byHand(`${byHandKeyPrefix}.theBlackBook`),
   { kind: 'earnCard', to: 'each', choose: true, card: SECRET_NAME_CODES.theBlackBook },
   { kind: 'addChaosToken', token: 'skull' },
 ];
@@ -37,8 +43,8 @@ const theBlackBook: readonly ResolutionStep[] = [
  * keep, so their bonus experience is a by-hand line.
  */
 const wokeOutside: readonly ResolutionStep[] = [
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.familiarAndWitch` },
+  victoryXp(),
+  byHand(`${byHandKeyPrefix}.familiarAndWitch`),
   {
     kind: 'when',
     condition: atStage('act', [2]),
@@ -54,7 +60,7 @@ const wokeOutside: readonly ResolutionStep[] = [
 
 /** R2: the ritual stopped, 2 bonus experience, all three mementos and The Black Book offered. */
 const stoppedTheRitual: readonly ResolutionStep[] = [
-  { kind: 'awardXp', to: 'each', amount: 2, victoryDisplay: true },
+  victoryXp(2),
   mementos(MEMENTOS.gilmansJournal, MEMENTOS.keziahsFormulae, MEMENTOS.wornCrucifix),
   ...theBlackBook,
   upgradeDecks,

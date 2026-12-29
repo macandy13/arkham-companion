@@ -1,11 +1,16 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import {
+  byHand,
+  record,
+  victoryXp,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { harbingerIsStillAlive } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { DOOM_OF_EZTLI_CODES, DOOM_OF_EZTLI_RESOLUTIONS } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
 const codes = DOOM_OF_EZTLI_CODES;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.theDoomOfEztli.resolution';
@@ -23,20 +28,20 @@ const fourOrMoreFury = {
 const endOfScenario: readonly ResolutionStep[] = [
   harbingerIsStillAlive,
   { kind: 'addVengeance', key: story.yigsFury },
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` },
+  victoryXp(),
+  byHand(`${byHandKeyPrefix}.poisoned`),
 ];
 
 /** Resolution 1: the investigators escaped with the Relic of Ages. */
 const relicRecovered: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.investigatorsRecoveredTheRelic, value: yes },
+  record(story.investigatorsRecoveredTheRelic),
   { kind: 'earnCard', to: 'each', card: codes.relicOfAges, choose: true },
   ...endOfScenario,
 ];
 
 /** Resolution 2: nobody made it out, but Alejandro recovered the relic. */
 const alejandroRecovered: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.alejandroRecoveredTheRelic, value: yes },
+  record(story.alejandroRecoveredTheRelic),
   ...endOfScenario,
 ];
 
@@ -46,7 +51,7 @@ const alejandroRecovered: readonly ResolutionStep[] = [
  * the decision and the resolution it leads to are done by hand (follow-up #2103).
  */
 const escapedWithoutTheRelic: readonly ResolutionStep[] = [
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.goBackOrDestroy` },
+  byHand(`${byHandKeyPrefix}.goBackOrDestroy`),
 ];
 
 /**

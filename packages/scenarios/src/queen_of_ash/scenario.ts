@@ -13,6 +13,7 @@ import {
   thereAre,
   yourLocation,
   type CountedToken,
+  logSays,
 } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { ASH_STORY } from '../brethren_of_ash/story';
@@ -107,10 +108,7 @@ export const queenOfAsh: ScenarioDefinition = {
     { kind: 'addChaosTokens', tokens: INTRO_TOKENS },
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ASH_STORY.discoveredTheCultsWhereabouts, value: true },
-      },
+      condition: logSays(ASH_STORY.discoveredTheCultsWhereabouts),
       then: [],
       otherwise: [
         { kind: 'placeTokens', target: codes.aGathering, token: 'doom', amount: fixed(1) },
@@ -132,18 +130,12 @@ export const queenOfAsh: ScenarioDefinition = {
     },
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ASH_STORY.scouredArkhamForAnswers, value: true },
-      },
+      condition: logSays(ASH_STORY.scouredArkhamForAnswers),
       then: [{ kind: 'investigatorsStartWith', clues: 1 }],
     },
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ASH_STORY.stirredUpTrouble, value: true },
-      },
+      condition: logSays(ASH_STORY.stirredUpTrouble),
       then: [
         {
           kind: 'spawnAtRandom',
@@ -157,10 +149,7 @@ export const queenOfAsh: ScenarioDefinition = {
     },
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ASH_STORY.killedTheServantOfFlame, value: true },
-      },
+      condition: logSays(ASH_STORY.killedTheServantOfFlame),
       then: [],
       otherwise: [{ kind: 'setAside', codes: [codes.servantOfFlame] }],
     },

@@ -1,4 +1,10 @@
-import { GRID_CELLS_PER_CARD, mapId, scenarioId, type ScenarioDefinition } from '@arkham/engine';
+import {
+  GRID_CELLS_PER_CARD,
+  mapId,
+  scenarioId,
+  type ScenarioDefinition,
+  byHand,
+} from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
 import { DEATHS_DOORSTEP_CODES, DEATHS_DOORSTEP_SETS, MANOR_ROOMS } from './cards';
@@ -76,7 +82,7 @@ export const atDeathsDoorstep: ScenarioDefinition = {
       ],
     },
     { kind: 'moveInvestigators', to: codes.entryHall },
-    { kind: 'byHand', textKey: 'scenario.atDeathsDoorstep.setup.missingPersons' },
+    byHand('scenario.atDeathsDoorstep.setup.missingPersons'),
   ],
   resolutions: deathsDoorstepResolutions,
 };

@@ -1,4 +1,9 @@
-import type { AbilityCondition, ResolutionStep, ScenarioResolutions } from '@arkham/engine';
+import {
+  record,
+  type AbilityCondition,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { SECRET_NAME_CODES } from '../the_secret_name/cards';
 import { CIRCLE_STORY, recorded } from '../the_circle_undone/story';
 import { UNION_AND_DISILLUSION_RESOLUTIONS } from '../union_and_disillusion/cards';
@@ -12,11 +17,7 @@ const keyPrefix = 'scenario.returnToUnionAndDisillusion.resolution';
 
 /** R9: the investigators accept Keziah's offer, and the coven wins the campaign. */
 const covenWins: readonly ResolutionStep[] = [
-  {
-    kind: 'record',
-    key: CIRCLE_STORY.covenOfKeziahHoldsTheWorldInItsGrasp,
-    value: { kind: 'flag', value: true },
-  },
+  record(CIRCLE_STORY.covenOfKeziahHoldsTheWorldInItsGrasp),
   { kind: 'endCampaign', result: 'won' },
 ];
 

@@ -1,19 +1,24 @@
-import type { ResolutionStep, ScenarioResolutions, StoryValue } from '@arkham/engine';
+import {
+  byHand,
+  no,
+  record,
+  victoryXp,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { UNTAMED_WILDS_CODES, UNTAMED_WILDS_RESOLUTIONS } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
 const codes = UNTAMED_WILDS_CODES;
-const yes: StoryValue = { kind: 'flag', value: true };
-const no: StoryValue = { kind: 'flag', value: false };
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.theUntamedWilds.resolution';
 
 /** "Ichtaca is leading the way" (act 2's reverse side added its cultist token in play). */
 const ichtacaLeadsTheWay: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.earnedIchtacasTrust, value: yes },
-  { kind: 'record', key: story.alejandroFollowedIntoTheRuins, value: no },
+  record(story.earnedIchtacasTrust),
+  record(story.alejandroFollowedIntoTheRuins, no),
 ];
 
 /**
@@ -21,13 +26,13 @@ const ichtacaLeadsTheWay: readonly ResolutionStep[] = [
  * Alejandro Vela to their deck."
  */
 const alejandroFollows: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.alejandroFollowedIntoTheRuins, value: yes },
+  record(story.alejandroFollowedIntoTheRuins),
   { kind: 'earnCard', to: 'each', card: codes.alejandroVela, choose: true },
 ];
 
 /** "You fought with Ichtaca" (act 2's reverse side added its tablet token in play). */
 const ichtacaWasFought: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.ichtacaIsWary, value: yes },
+  record(story.ichtacaIsWary),
   ...alejandroFollows,
 ];
 
@@ -38,8 +43,8 @@ const ichtacaWasFought: readonly ResolutionStep[] = [
  */
 const endOfScenario: readonly ResolutionStep[] = [
   { kind: 'addVengeance', key: story.yigsFury },
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` },
+  victoryXp(),
+  byHand(`${byHandKeyPrefix}.poisoned`),
 ];
 
 /**
@@ -52,14 +57,11 @@ const endOfScenario: readonly ResolutionStep[] = [
  */
 export const untamedWildsResolutions: ScenarioResolutions = {
   none: [
-    { kind: 'record', key: story.waitedForAdditionalSupplies, value: yes },
+    record(story.waitedForAdditionalSupplies),
     {
       kind: 'when',
       condition: { kind: 'currentStage', deck: 'act', stages: [1, 2] },
-      then: [
-        { kind: 'record', key: story.ichtacaObservedYourProgress, value: yes },
-        ...alejandroFollows,
-      ],
+      then: [record(story.ichtacaObservedYourProgress), ...alejandroFollows],
     },
     {
       kind: 'when',
@@ -75,12 +77,12 @@ export const untamedWildsResolutions: ScenarioResolutions = {
   ],
   byId: {
     [UNTAMED_WILDS_RESOLUTIONS.ledByIchtaca]: [
-      { kind: 'record', key: story.clearedAPathToTheRuins, value: yes },
+      record(story.clearedAPathToTheRuins),
       ...ichtacaLeadsTheWay,
       ...endOfScenario,
     ],
     [UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca]: [
-      { kind: 'record', key: story.clearedAPathToTheRuins, value: yes },
+      record(story.clearedAPathToTheRuins),
       ...ichtacaWasFought,
       ...endOfScenario,
     ],

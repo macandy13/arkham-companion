@@ -1,5 +1,3 @@
-import type { StoryCondition } from '@arkham/engine';
-
 /**
  * The story record keys of Children of Blood's campaign log, shared by the scenario that writes a
  * record (its resolutions) and the ones whose setup reads it. A flag is named after the sentence
@@ -29,11 +27,3 @@ export const BLOOD_STORY = {
   /** "The investigators failed to stop the children of blood." (Blood Money's R2, no resolution). */
   failedToStopTheChildrenOfBlood: 'failedToStopTheChildrenOfBlood',
 } as const;
-
-/** One of Children of Blood's story flags, a value of `BLOOD_STORY`. */
-export type BloodStoryKey = (typeof BLOOD_STORY)[keyof typeof BLOOD_STORY];
-
-/** "If the investigators …": the log holds the flag `key` as true. */
-export function logSays(key: BloodStoryKey): StoryCondition {
-  return { kind: 'flag', key, value: true };
-}
