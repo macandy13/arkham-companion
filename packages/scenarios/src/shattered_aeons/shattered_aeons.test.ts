@@ -1722,7 +1722,7 @@ describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis
   });
 });
 
-describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both exhausted and engaged with Roland at the Nexus of N’kai on his turn', () => {
+describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both ready and engaged with Roland at the Nexus of N’kai on his turn', () => {
   const ichtaca = instanceId(`${codes.ichtaca}#1`);
   const alejandro = instanceId(`${codes.alejandroVela}#1`);
   const mendTheShatter = instanceId(`${codes.mendTheShatter}#1`);
@@ -1741,10 +1741,8 @@ describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both
     table.play(advanceAct);
     table.play(advanceAct);
     table.play(advanceAct);
-    for (const enemy of [ichtaca, alejandro]) {
+    for (const enemy of [ichtaca, alejandro])
       table.play({ type: 'MoveCard', cardId: enemy, to: engagedWithRoland });
-      table.play({ type: 'ExhaustCard', cardId: enemy });
-    }
     table.nextPhase();
     table.startTurn(roland);
     return table;
@@ -1897,8 +1895,10 @@ describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both
     expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'intellect' });
   });
 
-  it('keeps Ichtaca at the Nexus as the offer is refused with her engaged with nobody', () => {
+  it('keeps Ichtaca at the Nexus as the offer is refused with her exhausted and engaged with nobody', () => {
     const table = rolandsTurn({ yigsFury: 0 });
+    // Exhausted, so that she doesn't engage Roland again at once.
+    table.play({ type: 'ExhaustCard', cardId: ichtaca });
     table.play({ type: 'DisengageEnemy', enemyId: ichtaca });
 
     rolandAnswers(table, ichtaca, 'refuse');

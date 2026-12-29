@@ -295,7 +295,6 @@ export const theForgottenAgeTexts = {
             'Refuse: Ichtaca stays, exhausted and unengaged, and you cannot parley with her again.',
           accept:
             'Accept: Ichtaca and Mend the Shatter leave the game, and you advance to Paradise Lost. You cannot parley with Alejandro Vela any more. By hand: Serpent enemies do not engage or attack you.',
-          noOffer: "16 or more tally marks under Yig's Fury: Ichtaca refuses.",
         },
         alejandro: {
           prompt: 'Alejandro Vela makes you an offer: join him?',

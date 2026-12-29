@@ -304,7 +304,6 @@ export const theForgottenAgeTexts = {
             'Ablehnen: Ichtaca bleibt, erschöpft und nicht in einen Kampf verwickelt, und ihr könnt nicht mehr mit ihr verhandeln.',
           accept:
             'Annehmen: Ichtaca und „Repariere das Zerbrochene“ verlassen das Spiel, und ihr rückt zu „Das verlorene Paradies“ vor. Ihr könnt nicht mehr mit Alejandro Vela verhandeln. Von Hand: Schlange-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
-          noOffer: '16 oder mehr Zählstriche unter „Yigs Zorn“: Ichtaca lehnt ab.',
         },
         alejandro: {
           prompt: 'Alejandro Vela macht euch ein Angebot: Schließt ihr euch ihm an?',

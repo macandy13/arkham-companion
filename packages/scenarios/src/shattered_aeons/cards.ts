@@ -373,8 +373,7 @@ interface Offer {
 /**
  * The reverse side of Ichtaca and Alejandro Vela: "The investigators must decide (choose one)",
  * which the lead answers. The card isn't turned over: refused, it is turned back at once, and
- * accepted, it leaves the game. An offer that is not made is an answer left alone, which applies
- * without a question. Mend the Shatter leaves without its reverse side being read
+ * accepted, it leaves the game. Nothing is asked when the offer is not made (`madeIf`). Mend the Shatter leaves without its reverse side being read
  * (`replaceStageDeck`), so `itIsDone` isn't asked. The act replaces it last: with its location
  * attached already it advances at once, which ends the game.
  */
@@ -402,9 +401,6 @@ function offerOf({ key, act, other, madeIf }: Offer): AbilityEffect {
         replaceStageDeck('act', setAsideCopy(act)),
       ],
     },
-    ...(madeIf === undefined
-      ? []
-      : [{ id: 'noOffer', label: `${words}.noOffer`, when: not(madeIf), effects: [] }]),
   ]);
 }
 
@@ -561,8 +557,7 @@ const dispelTheDarkness: CardAction = {
  * relic; act 1's spawn rule, act 3's search for the relic, its objective with a relic from an
  * investigator's deck, and its reset with the locations beneath act 4; after an accepted offer, the
  * [[Serpent]] or [[Cultist]] enemies that no longer engage or attack; Ruins of New York's Flying
- * Polyps; Formless Spawn
- * staying put; the relic's ability.
+ * Polyps; Formless Spawn staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
