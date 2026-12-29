@@ -457,7 +457,7 @@ const dispelTheDarkness: CardAction = {
  *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic; act 1's spawn rule, act 3's search for the relic, its objective with a relic from an
- * investigator's deck, and its reset; Ichtaca's and Alejandro's parleys and their story sides,
+ * investigator's deck, and its reset with the locations beneath act 4; Ichtaca's and Alejandro's parleys and their story sides,
  * which have the players advance to a set-aside act 4; Ruins of New York's Flying Polyps; Formless Spawn
  * staying put; the relic's ability.
  */

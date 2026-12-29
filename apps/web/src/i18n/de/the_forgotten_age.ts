@@ -298,8 +298,6 @@ export const theForgottenAgeTexts = {
           'Keines: Wir haben Ichtacas oder Alejandros Angebot angenommen und rücken zu „Das verlorene Paradies“ oder „Die Zeit ist angehalten“ vor.',
       },
       resolution: {
-        relicLocations:
-          'Legt jeden an das Relikt der Zeitalter angehängten Ort (in der App unter Szene 4) mit Sieg X in die Siegpunktezone und zählt seine Punkte zu der Erfahrung, die jeder Ermittler erhält.',
         anotherTime:
           'Diese Ermittler leben nun in einer anderen Zeit: Sie können in keiner weiteren Kampagne gespielt werden.',
       },

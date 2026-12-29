@@ -626,11 +626,11 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
    */
   function rolandsTurn({
     at,
-    clues = 0,
+    clues,
     attached = [],
   }: {
     at: InstanceId;
-    clues?: 0 | 1;
+    clues: 0 | 1;
     attached?: readonly InstanceId[];
   }): PlayTable {
     const log = logWith({});
@@ -675,23 +675,18 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
     return table;
   }
 
-  /** Roland takes the action of `act` and ends its test of `skill` with `result`. */
-  function rolandAttaches(
-    table: PlayTable,
-    act: InstanceId,
-    skill: 'willpower' | 'intellect' = 'willpower',
-    result: 'pass' | 'fail' = 'pass',
-  ): void {
+  /** Roland takes the action of `act` and passes its willpower test. */
+  function rolandAttaches(table: PlayTable, act: InstanceId): void {
     table.useCardAction(roland, act);
-    table.answerDecision(MEND_DECISION, `skill.${skill}`);
-    table.resolveTest(result);
+    table.answerDecision(MEND_DECISION, 'skill.willpower');
+    table.resolveTest('pass');
   }
 
   it.each<{ skill: 'willpower' | 'intellect' }>([{ skill: 'willpower' }, { skill: 'intellect' }])(
     'puts Atlantis beneath the act as Roland passes a test of $skill (3) there, he, Daisy and Ichtaca moving to A Pocket in Time',
     ({ skill }) => {
       const ichtaca = instanceId(`${codes.ichtaca}#1`);
-      const table = rolandsTurn({ at: atlantis });
+      const table = rolandsTurn({ at: atlantis, clues: 0 });
       // Exhausted, she neither attacks for the action nor engages anyone as she arrives.
       table.play({ type: 'MoveCard', cardId: ichtaca, to: atLocation(atlantis) });
       table.play({ type: 'ExhaustCard', cardId: ichtaca });
@@ -713,9 +708,11 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
   );
 
   it('leaves Atlantis in play with Roland there as he fails the test', () => {
-    const table = rolandsTurn({ at: atlantis });
+    const table = rolandsTurn({ at: atlantis, clues: 0 });
 
-    rolandAttaches(table, mendTheShatter, 'willpower', 'fail');
+    table.useCardAction(roland, mendTheShatter);
+    table.answerDecision(MEND_DECISION, 'skill.willpower');
+    table.resolveTest('fail');
 
     expect(table.state.cards[atlantis]?.zone).toEqual({ kind: 'location', mapId: NKAI });
     expect(table.state.investigators.find(({ id }) => id === roland)?.locationId).toBe(atlantis);
@@ -742,13 +739,23 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
   ])(
     'advances Mend the Shatter, which asks for the relic’s version, only at 3 locations: the relic held $held',
     ({ attached, asked }) => {
-      const table = rolandsTurn({ at: atlantis, attached });
+      const table = rolandsTurn({ at: atlantis, clues: 0, attached });
 
       rolandAttaches(table, mendTheShatter);
 
       expect(table.state.pending.map(({ id }) => id)).toEqual(asked);
     },
   );
+
+  it('still counts Daisy, who has resigned: 2 locations do not advance Mend the Shatter', () => {
+    const table = rolandsTurn({ at: atlantis, clues: 0, attached: [mu] });
+    table.play({ type: 'Resign', investigatorId: daisy, immediately: true });
+
+    rolandAttaches(table, mendTheShatter);
+
+    expect(table.state.pending).toEqual([]);
+    expect(currentName(table.state, 'act')).toBe('Mend the Shatter');
+  });
 
   type Objective = {
     act: string;
@@ -779,7 +786,7 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
     const toTheOffer: Command = { type: 'Advance', deck: 'act', to: actCard };
 
     it('ends the game with $resolution as Roland attaches $name', () => {
-      const table = rolandsTurn({ at: location });
+      const table = rolandsTurn({ at: location, clues: 0 });
       table.play(toTheOffer);
       table.play(acceptsTheOffer);
 
@@ -789,7 +796,7 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
     });
 
     it('goes on as Roland attaches the location the other offer asks for', () => {
-      const table = rolandsTurn({ at: other });
+      const table = rolandsTurn({ at: other, clues: 0 });
       table.play(toTheOffer);
       table.play(acceptsTheOffer);
 
@@ -800,7 +807,7 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
     });
 
     it('ends the game with $resolution at once when $name was attached before the offer was accepted', () => {
-      const table = rolandsTurn({ at: atlantis, attached: [location] });
+      const table = rolandsTurn({ at: atlantis, clues: 0, attached: [location] });
       table.play(toTheOffer);
       table.play(acceptsTheOffer);
 
@@ -1082,7 +1089,6 @@ describe('Shattered Aeons resolutions', () => {
       'AddTrauma physical 2',
       'AddTrauma mental 2',
       'AddTrauma mental 2',
-      `${resolutionKey}.relicLocations`,
       'AwardXp 1',
       'AwardXp 1',
       'AwardXp 5',
@@ -1090,6 +1096,52 @@ describe('Shattered Aeons resolutions', () => {
       'EndCampaign',
     ]);
   });
+
+  it.each<{ ending: string; option: string; resolution: ResolutionId }>([
+    {
+      ending: 'Resolution 1',
+      option: 'otherRelic',
+      resolution: SHATTERED_AEONS_RESOLUTIONS.mendedTheTearInTime,
+    },
+    {
+      ending: 'Resolution 5',
+      option: 'repossessThePast',
+      resolution: SHATTERED_AEONS_RESOLUTIONS.turnedBackTime,
+    },
+  ])(
+    'adds 1 point each for Mu and Valusia attached to the relic, none for Atlantis, with $ending',
+    ({ option, resolution }) => {
+      const mendTheShatter = instanceId(`${codes.mendTheShatter}#1`);
+      const attached = [codes.mu, codes.valusia, codes.atlantis].flatMap((code): Command[] => {
+        const locationId = instanceId(`${code}#1`);
+        return [
+          { type: 'PutLocationIntoPlay', locationId, mapId: NKAI },
+          { type: 'RevealLocation', locationId },
+          {
+            type: 'RemoveLocation',
+            locationId,
+            moveTo: nexus,
+            to: { kind: 'beneath', hostId: mendTheShatter },
+          },
+        ];
+      });
+      const state = stateAfter(
+        ctx,
+        started(logWith({})),
+        advanceAct,
+        advanceAct,
+        advanceAct,
+        ...attached,
+        answer('itIsDone', option),
+      );
+
+      const summary = resolutionSummary(
+        campaign.proposeResolution(ctx, state, shatteredAeonsResolutions, outcome(resolution)),
+      );
+
+      expect(summary.filter((line) => line === 'AwardXp 2')).toHaveLength(2);
+    },
+  );
 
   it.each<{ resolution: ResolutionId; key: string }>([
     { resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents, key: story.savedTheSerpents },
@@ -1121,12 +1173,7 @@ describe('Shattered Aeons resolutions', () => {
           outcome(SHATTERED_AEONS_RESOLUTIONS.turnedBackTime),
         ),
       ),
-    ).toEqual([
-      `${story.turnedBackTime}: true`,
-      `${resolutionKey}.relicLocations`,
-      'AwardXp 1',
-      'AwardXp 1',
-    ]);
+    ).toEqual([`${story.turnedBackTime}: true`, 'AwardXp 1', 'AwardXp 1']);
   });
 });
 
