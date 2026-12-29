@@ -17,8 +17,10 @@ import {
   PlayTable,
   explorationDeck,
   explore,
+  placeDoomOnAgenda,
   revealLocation,
   scenarioDeck,
+  whenRevealed,
   type EncounterCardView,
   type Reliance,
 } from '@arkham/engine';
@@ -28,6 +30,7 @@ import type { DrawnCard } from '../encounter/drawnCards';
 import type { NewLocation } from '../map/newLocations';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { StepPages } from './StepPages';
+import type { ComponentProps } from 'react';
 import type { AutomaticChanges } from '../log/gameLog';
 
 const study = instanceId('study');
@@ -60,6 +63,7 @@ const pagesFor = (
     locationsBefore = [] as readonly NewLocation[],
     onReadBefore = undefined as (() => void) | undefined,
     onPutIntoPlay = (() => {}) as (card: EncounterCardView) => void,
+    moved = undefined as ComponentProps<typeof StepPages>['moved'],
   } = {},
 ) => (
   <PlayingOn table={table}>
@@ -90,6 +94,7 @@ const pagesFor = (
       {...(before && { before })}
       locationsBefore={locationsBefore}
       {...(onReadBefore && { onReadBefore })}
+      {...(moved && { moved })}
     />
   </PlayingOn>
 );
@@ -919,6 +924,51 @@ describe('StepPages', () => {
       render(pagesFor(alderExplored(), { held: true }));
 
       expect(screen.queryByRole('dialog', { name: 'River Canyon' })).toBeNull();
+    });
+  });
+  describe('after a pawn dragged to a connected location', () => {
+    const hallway = instanceId('hallway');
+
+    /**
+     * Roland Banks in the Study on his turn, the unrevealed Hallway connected to it, whose forced
+     * ability places 1 doom on the agenda What Lurks Below when it is revealed.
+     */
+    const rolandInTheStudy = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('Study'), { revealed: true })
+          .withLocation(
+            hallway,
+            blankLocation('Hallway', { abilities: [whenRevealed(placeDoomOnAgenda(1))] }),
+          )
+          .withConnection(study, hallway)
+          .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
+          .withInvestigator(roland, { locationId: study, name: 'Roland Banks' })
+          .withTurnOf(roland),
+      );
+
+    it("tells the move, then the doom the Hallway's reveal placed, with Make free beside Done", () => {
+      const table = rolandInTheStudy();
+      const onMakeFree = vi.fn();
+      const onDone = vi.fn();
+      const { rerender } = render(pagesFor(table));
+      table.moveTo(roland, hallway);
+      rerender(
+        pagesFor(table, {
+          moved: { text: 'Roland Banks moved to Hallway, for 1 action.', onMakeFree, onDone },
+        }),
+      );
+      const page = screen.getByRole('dialog', { name: 'Move' });
+      const rows = doneRows();
+
+      fireEvent.click(within(page).getByRole('button', { name: 'Make free' }));
+      fireEvent.click(within(page).getByRole('button', { name: 'Done' }));
+
+      expect(rows).toEqual([
+        'Roland Banks moved to Hallway, for 1 action.',
+        '1 doom on What Lurks Below (Hallway)',
+      ]);
+      expect([onMakeFree.mock.calls.length, onDone.mock.calls.length]).toEqual([1, 1]);
     });
   });
 });

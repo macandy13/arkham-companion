@@ -39,6 +39,7 @@ import './step_pages.css';
 type StepPage =
   | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
   | { readonly kind: 'found'; readonly found: ExploredLocationView }
+  | { readonly kind: 'move'; readonly text: string; readonly changes?: AutomaticChanges }
   | { readonly kind: 'location'; readonly location: NewLocation }
   | { readonly kind: 'drawn'; readonly drawn: DrawnCard }
   | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] }
@@ -55,6 +56,7 @@ type StepPage =
 const PIP_OF: Readonly<Record<StepPage['kind'], 'card' | 'page'>> = {
   changes: 'page',
   found: 'card',
+  move: 'page',
   location: 'card',
   drawn: 'card',
   tasks: 'page',
@@ -85,6 +87,7 @@ export function StepPages({
   skipped: skippedNow,
   locations: locationsNow,
   onPutIntoPlay,
+  moved,
   onDismissDrawn,
   onDismissTasks,
   onDismissLocations,
@@ -110,6 +113,17 @@ export function StepPages({
   /** The locations the step put into play or revealed (`newLocations`), a page each. */
   locations: readonly NewLocation[];
   onPutIntoPlay: (card: EncounterCardView) => void;
+  /**
+   * The move a pawn's drag just played, which spent an action (`MapBoard.onDragMove`): what it
+   * cost (`text`), a way to make it free instead, as a card grants (`onMakeFree`), and to forget it
+   * once the page is read (`onDone`). The step's first page then tells the move with what it set
+   * off (MO.4c).
+   */
+  moved?: {
+    readonly text: string;
+    readonly onMakeFree: () => void;
+    readonly onDone: () => void;
+  };
   /** Clears the drawn cards' notice in the store, so a reload doesn't show them again. */
   onDismissDrawn: () => void;
   /** Clears the jobs' notice in the store, so a reload doesn't ask again. */
@@ -236,7 +250,12 @@ export function StepPages({
           ...(onlyUpkeep
             ? [{ kind: 'upkeep', ...(changes && { changes }), effects: skipped } as const]
             : []),
-          ...(changes && !onlyUpkeep ? [{ kind: 'changes', changes } as const] : []),
+          // A pawn dragged to a connected location spent an action: the move and what it set off
+          // are one page, with Make free beside it (MO.4c).
+          ...(moved
+            ? [{ kind: 'move', text: moved.text, ...(changes && { changes }) } as const]
+            : []),
+          ...(changes && !onlyUpkeep && !moved ? [{ kind: 'changes', changes } as const] : []),
           // The drawn cards last: Put into play on one plays a step of its own, which replaces this
           // step's notices, so a page after it would be lost unread.
           ...(skipped.length > 0 && !onlyUpkeep
@@ -271,6 +290,7 @@ export function StepPages({
       return;
     }
     clearTold();
+    moved?.onDone();
     if (drawnNow.length > 0) onDismissDrawn();
     if (locationsNow.length > 0) onDismissLocations();
     // The upkeep's jobs go before its answer, as the store keeps the asking step's notices through
@@ -341,6 +361,11 @@ export function StepPages({
         {canUndo && (
           <button type="button" disabled={busy} onClick={onUndo}>
             {t('header.undo')}
+          </button>
+        )}
+        {page.kind === 'move' && moved && (
+          <button type="button" disabled={busy} onClick={moved.onMakeFree}>
+            {t('moveNotice.makeFree')}
           </button>
         )}
         <button type="submit">{t(last ? 'stepPages.done' : 'stepPages.continue')}</button>
@@ -457,6 +482,7 @@ export function StepPages({
     changes: t(huntersMoved ? 'stepPages.enemiesMove' : 'changes.label'),
     tasks: t('tableTasks.title'),
     upkeep: t('tableTasks.upkeep'),
+    move: t('moveNotice.label'),
   }[page.kind];
   return (
     <ModalDialog
@@ -502,6 +528,23 @@ function PageBody({
   );
   const correct = <p data-part="correct">{t('changes.correct')}</p>;
   switch (page.kind) {
+    case 'move':
+      return (
+        <>
+          <TaskRows
+            label={t('stepPages.doneByTheApp')}
+            tasks={[
+              { kind: 'effect', text: page.text, done: true },
+              ...(page.changes?.lines ?? []).map((line) => ({
+                kind: 'effect' as const,
+                text: <LineText line={line} />,
+                done: true as const,
+              })),
+            ]}
+          />
+          {correct}
+        </>
+      );
     case 'changes':
       return (
         <>

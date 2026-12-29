@@ -40,6 +40,8 @@ import {
 } from '../fixtures/saved_games';
 import { headerSlots } from '../fixtures/game_regions';
 import { dragTo } from '../fixtures/drag';
+import { readNewLocation } from '../fixtures/location_pages';
+import { takeTheWounds } from '../fixtures/wounds';
 
 /** Why a table skin or card style is pictured on the tablet only: it is a look, not a layout. */
 const ONE_PICTURE_PER_LOOK =
@@ -1178,6 +1180,27 @@ test(
 
     const found = page.getByRole('dialog', { name: 'Path of Thorns' });
     await expect(found.getByRole('button', { name: 'Put into play' })).toBeVisible();
+  },
+);
+
+// A pawn dragged to a connected location spends an action: the move is a page of its own, with
+// Make free beside Done (MO.4c).
+test(
+  'Roland Banks dragged back from the Attic to the Hallway, the page telling the action it cost',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
+    await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+    const house = page.getByRole('figure', { name: 'House' });
+    const roland = (room: string) =>
+      house.getByRole('group', { name: room }).getByRole('img', { name: 'Roland Banks' });
+    await dragTo(page, roland('Hallway'), house.getByRole('group', { name: 'Attic' }));
+    await readNewLocation(page, 'Attic');
+    await takeTheWounds(page, 'Attic');
+    await dragTo(page, roland('Attic'), house.getByRole('group', { name: 'Hallway' }));
+
+    const move = page.getByRole('dialog', { name: 'Move' });
+    await expect(move.getByRole('button', { name: 'Make free' })).toBeVisible();
   },
 );
 
