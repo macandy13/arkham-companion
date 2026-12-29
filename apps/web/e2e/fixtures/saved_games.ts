@@ -7,6 +7,8 @@ import {
   cosmosDeck,
   decisionId,
   encounterDeck,
+  explorationDeck,
+  explore,
   gameId,
   investigatorCardStats,
   investigatorCode,
@@ -18,6 +20,7 @@ import {
   placeTokens,
   pursuit,
   putAssetIntoPlay,
+  scenarioDeck,
   zoneOf,
   type CardCode,
   type CardStats,
@@ -1062,6 +1065,34 @@ export function pitViperDefeatedExport(title: string): Buffer {
     },
   });
   return exportOf(title, table, 'pit_viper_defeated');
+}
+
+/**
+ * An export file of a solo game of The Untamed Wilds titled `title`, set up from the hand-entered
+ * scenario cards with seed 3, in which Roland Banks explored from the Expedition Camp and found the
+ * Path of Thorns, moved by hand to the top of the exploration deck first: it waits set aside for
+ * the players to put it into play.
+ */
+export function pathOfThornsFoundExport(title: string): Buffer {
+  const table = PlayTable.setUp(
+    {
+      cards: cardDbWith(untamedWildsCards, [investigatorCardStats(roland)]),
+      scenario: theUntamedWilds,
+    },
+    { investigators: [{ id: rolandId, code: roland.code }], seed: 3 },
+  );
+  table.nextPhase();
+  table.play({
+    type: 'ManualAdjust',
+    adjustment: {
+      kind: 'moveCard',
+      cardId: cardIn(table, FORGOTTEN_AGE_CODES.pathOfThorns),
+      to: scenarioDeck(explorationDeck),
+      index: 0,
+    },
+  });
+  table.play(explore(rolandId, explorationDeck));
+  return exportOf(title, table, 'path_of_thorns_found');
 }
 
 /**

@@ -22,7 +22,7 @@ export interface DrawnCard {
  * The encounter cards `events` (one step's) drew or moved out of the `resolving` zone, in the order
  * they were drawn, each read where it is now on `board`. A location an Explore found is no line
  * here: it waits set aside until placed, so the play screen asks for it for as long as that
- * (`ExploredLocationPrompts`) rather than in a slip that OK closes. A card the players see in a dialog
+ * (the `found` page of `StepPages`) rather than in a page that Done closes. A card the players see in a dialog
  * is left out (MI.2b): one still resolving, which the decision dialog shows until its revelation is
  * answered, and the one the board before the step (`before`) had resolving, whose dialog the step
  * answered, so the slip never tells a card twice.

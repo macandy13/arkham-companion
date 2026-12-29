@@ -22,6 +22,7 @@ import {
   rolandWithAlliesExport,
   rolandWithAlliesEngagedExport,
   houseOpenedExport,
+  pathOfThornsFoundExport,
   investigationOpenExport,
   keysPlacedExport,
   labAssistantControlledExport,
@@ -1164,6 +1165,19 @@ test(
     await expect(
       page.getByRole('dialog', { name: 'Tap the location where Ghoul Priest spawns' }),
     ).toBeVisible();
+  },
+);
+
+// A location an Explore found is a page of its own until it is placed (MO.4b).
+test(
+  'the Path of Thorns Roland Banks found by exploring, its page asking to put it into play',
+  { tag: '@shot' },
+  async ({ page, isMobile }) => {
+    test.skip(isMobile, SAME_ON_A_PHONE);
+    await resumeImportedGame(page, 'Path found', pathOfThornsFoundExport('Path found'));
+
+    const found = page.getByRole('dialog', { name: 'Path of Thorns' });
+    await expect(found.getByRole('button', { name: 'Put into play' })).toBeVisible();
   },
 );
 

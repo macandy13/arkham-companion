@@ -50,7 +50,6 @@ import { useJustDrawn } from '../encounter/justDrawn';
 import { closingSeconds, loadSettings } from '../settings/settings';
 import { StepPages } from './StepPages';
 import { MoveNotice } from './MoveNotice';
-import { ExploredLocationPrompts } from '../encounter/ExploredLocationPrompts';
 import { useDetailView } from './useDetailView';
 import { usePhone } from './usePhone';
 import { useVerticalSwipe } from './useVerticalSwipe';
@@ -523,9 +522,6 @@ export function GameScreen({
                         }}
                         onDismiss={() => setDragged(undefined)}
                       />
-                    )}
-                    {open.picking === undefined && (
-                      <ExploredLocationPrompts board={board} onPutIntoPlay={putIntoPlay} />
                     )}
                     {spawning && (
                       <MapPickStrip
