@@ -299,6 +299,8 @@ export const theForgottenAgeTexts = {
       },
       offer: {
         ichtaca: {
+          accepted:
+            'Merkt euch, dass ihr Ichtacas Angebot angenommen habt: Schlange-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
           prompt: 'Ichtaca hört zu: Schließt ihr euch ihr an, um Valusias Ruhm wiederherzustellen?',
           refuse:
             'Ablehnen: Ichtaca bleibt, erschöpft und nicht in einen Kampf verwickelt, und ihr könnt nicht mehr mit ihr verhandeln.',
@@ -306,6 +308,8 @@ export const theForgottenAgeTexts = {
             'Annehmen: Ichtaca und „Repariere das Zerbrochene“ verlassen das Spiel, und ihr rückt zu „Das verlorene Paradies“ vor. Ihr könnt nicht mehr mit Alejandro Vela verhandeln. Schlange-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
         },
         alejandro: {
+          accepted:
+            'Merkt euch, dass ihr Alejandro Velas Angebot angenommen habt: Kultist-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
           prompt: 'Alejandro Vela macht euch ein Angebot: Schließt ihr euch ihm an?',
           refuse:
             'Ablehnen: Alejandro Vela bleibt, erschöpft und nicht in einen Kampf verwickelt, und ihr könnt nicht mehr mit ihm verhandeln.',

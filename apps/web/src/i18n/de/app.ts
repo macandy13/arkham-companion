@@ -1448,7 +1448,6 @@ export const appTexts = {
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
         enemiesSpawn: 'Gegner können hier nicht erscheinen',
         engaged: 'Kann nicht in einen Kampf verwickelt werden',
-        engage: 'Verwickelt niemanden in einen Kampf',
         attack: 'Greift nicht an',
         ready: 'Kann nicht spielbereit gemacht werden',
         placeDoom: 'Kein Verderben kann darauf platziert werden',

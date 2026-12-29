@@ -73,7 +73,7 @@ export function handleEngageEnemy(
  * investigator's threat area from wherever it is, so it ends up at their location without moving
  * (our reading of Rules Reference, "Enemy Engagement"; a card that means a move says "moves to …
  * and engages you"). A massive enemy never enters a threat area, nor does one that cannot be
- * engaged where it is ("cannot" is absolute: Rules Reference, "Cannot") or engages nobody, and an enemy engaged with the
+ * engaged where it is ("cannot" is absolute: Rules Reference, "Cannot"), and an enemy engaged with the
  * investigator already, one that has left play or an investigator no longer active leave
  * nothing to do, so all of them change nothing.
  */
@@ -85,7 +85,6 @@ function cardEngagement(ctx: EngineContext, state: GameState, cmd: EngageEnemy):
     investigator.status !== 'active' ||
     cardHasKeyword(ctx, state, enemy, 'massive') ||
     isEnemyRestricted(ctx, state, enemy, 'engaged') ||
-    isEnemyRestricted(ctx, state, enemy, 'engage') ||
     isEngagedWith(enemy, investigator) ||
     boundTo(ctx, state, enemy) !== undefined
   )

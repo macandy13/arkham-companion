@@ -12,6 +12,8 @@ import {
   investigatorId,
   newGame,
   onlyCopy,
+  rememberedOf,
+  reminderId,
   setAside,
   threatAreaOf,
   trait,
@@ -20,7 +22,7 @@ import {
   type InstanceId,
   type Zone,
 } from './index';
-import { answer, pendingIds, stateAfter } from '../test/utils';
+import { answer, pendingIds, rejectionFrom, rememberFact, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const hall = instanceId('hall');
@@ -31,7 +33,7 @@ const rat = instanceId('rat');
 /** An act like Paradise Lost: "[[Serpent]] enemies do not engage or attack you." */
 const peaceWithSerpents = blankAct('peace_with_serpents', {
   restrictions: [
-    { cannot: 'engage', of: 'eachEnemy', matching: { trait: trait('Serpent') } },
+    { cannot: 'engaged', of: 'eachEnemy', matching: { trait: trait('Serpent') } },
     { cannot: 'attack', of: 'eachEnemy', matching: { trait: trait('Serpent') } },
   ],
 });
@@ -154,19 +156,19 @@ describe('Serpents that do not engage, a rat that does', () => {
     });
   });
 
-  it('lets alice take the engage action against the snake', () => {
+  it('refuses alice the engage action against the snake', () => {
     const { context, state } = aliceInTheHall()
       .withCard(snake, snakeCard, atLocation(hall))
       .start();
 
-    const after = stateAfter(context, state, {
-      type: 'EngageEnemy',
-      enemyId: snake,
-      investigatorId: alice,
-      asAction: true,
-    });
-
-    expect(zoneOf(after, snake)).toEqual(engagedWith(alice));
+    expect(
+      rejectionFrom(context, state, {
+        type: 'EngageEnemy',
+        enemyId: snake,
+        investigatorId: alice,
+        asAction: true,
+      }),
+    ).toEqual({ code: 'enemyCannotBeEngaged', cardId: snake });
   });
 });
 
@@ -198,12 +200,33 @@ describe('Serpents that do not attack, a rat that does, both ready and engaged w
     expect(pendingIds(after)).toEqual([`attackOfOpportunity:${rat}`]);
   });
 
-  type Attack = { enemy: string; id: InstanceId; attacks: 0 | 1 };
+  type Attack = {
+    enemy: string;
+    id: InstanceId;
+    attacks: 'no attack' | 'an attack';
+    asked: AttackIds;
+  };
+  /** The questions open after each kind of attack. */
+  type AttackIds = { retaliate: string[]; alert: string[]; cardAttack: string[] };
   describe.each<Attack>([
-    { enemy: 'the snake', id: snake, attacks: 0 },
-    { enemy: 'the rat', id: rat, attacks: 1 },
-  ])('$enemy', ({ id, attacks }) => {
-    it('makes $attacks attacks when alice fails to hit it, though it retaliates', () => {
+    {
+      enemy: 'the snake',
+      id: snake,
+      attacks: 'no attack',
+      asked: { retaliate: [], alert: [], cardAttack: [] },
+    },
+    {
+      enemy: 'the rat',
+      id: rat,
+      attacks: 'an attack',
+      asked: {
+        retaliate: ['retaliate:rat'],
+        alert: ['alert:rat'],
+        cardAttack: ['cardAttack:rat:alice'],
+      },
+    },
+  ])('$enemy', ({ id, asked }) => {
+    it('makes $attacks when alice fails to hit it, though it retaliates', () => {
       const { context, state } = engagedWithBoth();
 
       const after = stateAfter(
@@ -213,10 +236,10 @@ describe('Serpents that do not attack, a rat that does, both ready and engaged w
         answer(`fight:${alice}:${id}`, 'fail'),
       );
 
-      expect(pendingIds(after)).toEqual(attacks === 1 ? [`retaliate:${id}`] : []);
+      expect(pendingIds(after)).toEqual(asked.retaliate);
     });
 
-    it('makes $attacks attacks when alice fails to evade it, though it is alert', () => {
+    it('makes $attacks when alice fails to evade it, though it is alert', () => {
       const { context, state } = engagedWithBoth();
 
       const after = stateAfter(
@@ -226,10 +249,10 @@ describe('Serpents that do not attack, a rat that does, both ready and engaged w
         answer(`evade:${alice}:${id}`, 'fail'),
       );
 
-      expect(pendingIds(after)).toEqual(attacks === 1 ? [`alert:${id}`] : []);
+      expect(pendingIds(after)).toEqual(asked.alert);
     });
 
-    it('makes $attacks attacks when a card has it attack alice', () => {
+    it('makes $attacks when a card has it attack alice', () => {
       const { context, state } = engagedWithBoth();
 
       const after = stateAfter(context, state, {
@@ -238,7 +261,7 @@ describe('Serpents that do not attack, a rat that does, both ready and engaged w
         investigatorId: alice,
       });
 
-      expect(pendingIds(after)).toEqual(attacks === 1 ? [`cardAttack:${id}:${alice}`] : []);
+      expect(pendingIds(after)).toEqual(asked.cardAttack);
     });
   });
 
@@ -248,5 +271,47 @@ describe('Serpents that do not attack, a rat that does, both ready and engaged w
       .start();
 
     expect(enemyAttackList(context, state)).toEqual([]);
+  });
+});
+
+describe('Serpents that do not attack while the table remembers a truce', () => {
+  it.each<{ name: string; remembered: Command[]; attackers: InstanceId[] }>([
+    { name: 'attacks alice before the truce', remembered: [], attackers: [snake] },
+    {
+      name: 'attacks nobody once it is remembered',
+      remembered: [rememberFact('truce')],
+      attackers: [],
+    },
+    {
+      name: 'attacks alice again once the reminder is taken away',
+      remembered: [
+        rememberFact('truce'),
+        { type: 'RemoveReminder', reminderId: reminderId('reminder_1') },
+      ],
+      attackers: [snake],
+    },
+  ])('the snake engaged with alice $name', ({ remembered, attackers }) => {
+    const { context, state } = newGame()
+      .withAct(
+        instanceId('act'),
+        blankAct('truce_with_serpents', {
+          restrictions: [
+            {
+              cannot: 'attack',
+              of: 'eachEnemy',
+              matching: { trait: trait('Serpent') },
+              while: { kind: 'valueOf', value: rememberedOf('truce'), min: 1 },
+            },
+          ],
+        }),
+      )
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(snake, snakeCard, engagedWith(alice))
+      .start();
+
+    const after = stateAfter(context, state, ...remembered);
+
+    expect(enemyAttackList(context, after).map(({ enemyId }) => enemyId)).toEqual(attackers);
   });
 });

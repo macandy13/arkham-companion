@@ -1917,6 +1917,21 @@ describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both
     },
   );
 
+  it('has the Serpent from Yoth that was engaged with Roland before he accepted Ichtaca’s offer stay engaged with him and not attack, also after act 3 is current again', () => {
+    const table = rolandsTurn({ yigsFury: 0 });
+    // Exhausted, so that Alejandro doesn't attack for the resource action.
+    table.play({ type: 'ExhaustCard', cardId: alejandro });
+    table.play({ type: 'MoveCard', cardId: serpentFromYoth, to: engagedWithRoland });
+
+    rolandAnswers(table, ichtaca, 'accept');
+    table.play({ type: 'ResetDeck', deck: 'act', to: theYithianRelic });
+    table.takeResource(roland);
+
+    expect(currentName(table.state, 'act')).toBe('The Yithian Relic');
+    expect(table.state.cards[serpentFromYoth]?.zone).toEqual(engagedWithRoland);
+    expect(table.state.pending).toEqual([]);
+  });
+
   it.each<{ enemy: string; id: InstanceId; tallyMarks: number; asked: string[] }>([
     { enemy: 'Ichtaca', id: ichtaca, tallyMarks: 15, asked: [OFFER_DECISION] },
     { enemy: 'Ichtaca', id: ichtaca, tallyMarks: 16, asked: [] },

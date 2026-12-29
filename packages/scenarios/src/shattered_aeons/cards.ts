@@ -76,6 +76,7 @@ import {
   type AbilityCondition,
   type AbilityEffect,
   type CardStats,
+  type Trait,
   type ChaosToken,
   type Modifier,
   type RelativeCard,
@@ -98,6 +99,8 @@ import {
   outOfGame,
   parleyAction,
   remember,
+  rememberedOf,
+  rememberThat,
   replaceStageDeck,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
@@ -356,6 +359,12 @@ const attachToTheRelic: CardAction = {
 /** The mark of an enemy the investigators cannot parley with any more (`offerOf`). */
 const NO_MORE_PARLEYS = cardMark('noMoreParleys');
 
+/** The facts the table remembers once an offer is accepted, by whose it was (`rememberThat`). */
+const OFFERS_ACCEPTED = {
+  ichtaca: 'scenario.shatteredAeons.offer.ichtaca.accepted',
+  alejandro: 'scenario.shatteredAeons.offer.alejandro.accepted',
+} as const;
+
 /** Id of the question a successful parley asks: the offer on Ichtaca's or Alejandro's reverse side. */
 export const OFFER_DECISION = decisionId('shatteredAeons.offer');
 
@@ -399,6 +408,7 @@ function offerOf({ key, act, other, madeIf }: Offer): AbilityEffect {
       ...when,
       effects: [
         forEachCard(eachInPlay({ code: other }), remember(thatCard(), NO_MORE_PARLEYS)),
+        rememberThat(OFFERS_ACCEPTED[key]),
         move(self(), outOfGame),
         replaceStageDeck('act', setAsideCopy(act)),
       ],
@@ -460,14 +470,17 @@ function advancesWithAttached(location: CardCode): readonly Ability[] {
 }
 
 /**
- * "For the remainder of the scenario, … [trait] enemies do not engage or attack you", of an
- * accepted offer (`offerOf`). Printed on Ichtaca and Alejandro, who leave the game with it, so the
- * act the offer leads to carries it: that act stays until the scenario ends.
+ * "For the remainder of the scenario, … [trait] enemies do not engage or attack you", once the table
+ * remembers `fact`, an accepted offer (`offerOf`). The card that says so leaves the game and the
+ * act may be reset (act 3b), so the Nexus of N'kai, which is always in play, carries it.
  */
-const atPeaceWith = (enemies: string): readonly CardRestriction[] => [
-  { cannot: 'engage', of: 'eachEnemy', matching: { trait: trait(enemies) } },
-  { cannot: 'attack', of: 'eachEnemy', matching: { trait: trait(enemies) } },
-];
+const atPeaceWith = (enemies: Trait, fact: string): readonly CardRestriction[] => {
+  const accepted: AbilityCondition = { kind: 'valueOf', value: rememberedOf(fact), min: 1 };
+  return [
+    { cannot: 'engaged', of: 'eachEnemy', matching: { trait: enemies }, while: accepted },
+    { cannot: 'attack', of: 'eachEnemy', matching: { trait: enemies }, while: accepted },
+  ];
+};
 
 const otherworld = ['Otherworld'];
 
@@ -651,7 +664,6 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.paradiseLost,
     name: 'Paradise Lost',
     stage: 4,
-    restrictions: atPeaceWith('Serpent'),
     actions: [attachToTheRelic],
     abilities: [
       ...advancesWithAttached(codes.valusia),
@@ -662,7 +674,6 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.timelock,
     name: 'Timelock',
     stage: 4,
-    restrictions: atPeaceWith('Cultist'),
     actions: [attachToTheRelic],
     abilities: [
       ...advancesWithAttached(codes.pnakotus),
@@ -675,6 +686,10 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     traits: ['Ancient', 'Ruins'],
     shroud: 4,
     cluesPerInvestigator: 1,
+    restrictions: [
+      ...atPeaceWith(trait('Serpent'), OFFERS_ACCEPTED.ichtaca),
+      ...atPeaceWith(trait('Cultist'), OFFERS_ACCEPTED.alejandro),
+    ],
     actions: [exploreAction()],
     // "After you move from Nexus of N'kai to an [[Otherworld]] location, or vice versa: Take 1
     // horror for each clue on that [[Otherworld]] location." Not for its Explore's own move.

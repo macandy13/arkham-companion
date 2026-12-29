@@ -290,6 +290,8 @@ export const theForgottenAgeTexts = {
       },
       offer: {
         ichtaca: {
+          accepted:
+            'Remember that you accepted Ichtaca’s offer: Serpent enemies do not engage or attack you.',
           prompt: 'Ichtaca listens: join her and return Valusia to glory?',
           refuse:
             'Refuse: Ichtaca stays, exhausted and unengaged, and you cannot parley with her again.',
@@ -297,6 +299,8 @@ export const theForgottenAgeTexts = {
             'Accept: Ichtaca and Mend the Shatter leave the game, and you advance to Paradise Lost. You cannot parley with Alejandro Vela any more. Serpent enemies do not engage or attack you.',
         },
         alejandro: {
+          accepted:
+            'Remember that you accepted Alejandro Vela’s offer: Cultist enemies do not engage or attack you.',
           prompt: 'Alejandro Vela makes you an offer: join him?',
           refuse:
             'Refuse: Alejandro Vela stays, exhausted and unengaged, and you cannot parley with him again.',
