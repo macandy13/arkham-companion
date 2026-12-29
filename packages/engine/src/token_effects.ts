@@ -192,8 +192,9 @@ export function revealRules(
     action !== undefined &&
     location !== undefined &&
     cardStats(ctx.cards, location.code).extraTokenWhile === action;
-  const testerAt = locationId === undefined ? undefined : state.cards[locationId];
-  const firstRevealing = testerAt && cardStats(ctx.cards, testerAt.code).firstTokenRevealsAnother;
+  const testersLocation = locationId === undefined ? undefined : state.cards[locationId];
+  const firstRevealing =
+    testersLocation && cardStats(ctx.cards, testersLocation.code).firstTokenRevealsAnother;
   return {
     revealing: tokensRevealingAnother(ctx, state, investigatorId, locationId),
     ...(firstRevealing === undefined ? {} : { firstRevealing }),

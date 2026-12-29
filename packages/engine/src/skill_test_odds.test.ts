@@ -158,7 +158,7 @@ describe('skillTestOdds', () => {
     expect(odds.fail).toBeCloseTo(1 / 3);
   });
 
-  it('reveals another token after the first skull (-2) of a test at a well that says so: only two skulls fail by 4', () => {
+  it('reveals another token after the first skull (-2) of a test at a well that says so: only two skulls (-4) fail', () => {
     const well = instanceId('well');
     const atWell = newGame()
       .withLocation(well, blankLocation('well', { firstTokenRevealsAnother: ['skull'] }), {

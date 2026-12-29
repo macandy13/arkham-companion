@@ -1488,8 +1488,8 @@ describe('Shattered Aeons actions of Pnakotus and Valusia', () => {
 describe('Shattered Aeons tests at Mu, Roland there and Daisy at the Nexus of N’kai', () => {
   const mu = instanceId(`${codes.mu}#1`);
 
-  /** The tokens of which the first one makes `investigator` reveal another in a willpower test. */
-  function firstRevealing(investigator: InvestigatorId): readonly ChaosToken[] | undefined {
+  /** The table with Roland moved to Mu. */
+  function rolandAtMu(): PlayTable {
     const log = logWith({});
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
@@ -1500,15 +1500,32 @@ describe('Shattered Aeons tests at Mu, Roland there and Daisy at the Nexus of N�
       to: mu,
       ignoreConnections: true,
     });
-    return table.board.revealRules(investigator, { skill: 'willpower', difficulty: 3 })
-      .firstRevealing;
+    return table;
   }
+  const willpowerTest = { skill: 'willpower', difficulty: 3 } as const;
+  const investigation = { skill: 'intellect', difficulty: 1, action: 'investigate' } as const;
 
   it('has Roland reveal another token after the first skull, cultist, tablet or elder thing', () => {
-    expect(firstRevealing(roland)).toEqual(['skull', 'cultist', 'tablet', 'elderThing']);
+    const { board } = rolandAtMu();
+
+    expect(board.revealRules(roland, willpowerTest).firstRevealing).toEqual([
+      'skull',
+      'cultist',
+      'tablet',
+      'elderThing',
+    ]);
   });
 
   it('leaves Daisy’s tests at the Nexus alone', () => {
-    expect(firstRevealing(daisy)).toBeUndefined();
+    const { board } = rolandAtMu();
+
+    expect(board.revealRules(daisy, willpowerTest).firstRevealing).toBeUndefined();
+  });
+
+  it('counts for the investigator at Mu, not for one investigating Mu from the Nexus', () => {
+    const { board } = rolandAtMu();
+
+    expect(board.revealRules(roland, investigation, nexus).firstRevealing).toContain('skull');
+    expect(board.revealRules(daisy, investigation, mu).firstRevealing).toBeUndefined();
   });
 });
