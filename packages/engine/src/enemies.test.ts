@@ -1525,6 +1525,7 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     { spawn: 'Any location connected to yours', spawnsIn: cellar },
     { spawn: 'Location with the most clues', spawnsIn: attic },
     { spawn: 'Any Woods location', spawnsIn: attic },
+    { spawn: 'Farthest [[Woods]] or [[Swamp]] location', spawnsIn: attic },
     { spawn: 'Attic or Cellar (whichever is nearest to you)', spawnsIn: cellar },
     { spawn: 'Attic or Library (whichever is nearest to you)', spawnsIn: attic },
     { spawn: 'Cellar. Otherwise, Attic', spawnsIn: cellar },

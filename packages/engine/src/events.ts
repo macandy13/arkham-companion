@@ -740,7 +740,8 @@ export interface DrawerChanged {
 
 /**
  * The drawn card `cardId` gained surge while it resolved
- * (`CardInstance.gainedSurge`). Produced by `GainSurge`.
+ * (`CardInstance.gainedSurge`). Produced by `GainSurge`, and by the spawn of a drawn enemy whose
+ * instruction finds no location and gives it surge instead.
  */
 export interface SurgeGained {
   type: 'SurgeGained';
