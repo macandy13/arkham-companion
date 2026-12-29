@@ -1,0 +1,22 @@
+{
+  "head": "35f470067fecda9b3684b0a0ef6861cf94c0dad8",
+  "behaviours": [
+    {
+      "texts": [
+        "Small pages",
+        "Over the board",
+        "Keep the board free",
+        "A move, a refused action or what the game did can leave the board free to play on while it is open. Jobs at the table, cards drawn and questions always come over the board."
+      ],
+      "test": "game_screen.spec.ts › each table with its own playmat › the house map on the parchment table",
+      "tablet": {
+        "before": "before-spotlight-5270e11b7df01d3e6458-e961337f8eb75833905b-0-3.png",
+        "after": "after-spotlight-5270e11b7df01d3e6458-e961337f8eb75833905b-0-3.png"
+      },
+      "phone": {
+        "before": "before-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png",
+        "after": "after-spotlight-phone-a67bb132fb446797a059-ede97cb7812d8a8fff0f-0-3.png"
+      }
+    }
+  ]
+}
