@@ -49,7 +49,6 @@ import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
 import { closingSeconds, loadSettings } from '../settings/settings';
 import { StepPages } from './StepPages';
-import { MoveNotice } from './MoveNotice';
 import { useDetailView } from './useDetailView';
 import { usePhone } from './usePhone';
 import { useVerticalSwipe } from './useVerticalSwipe';
@@ -122,7 +121,7 @@ export function GameScreen({
   const [shownInvestigator, setShownInvestigator] = useState<InvestigatorId>();
   // Read once: the setting changes only on the Settings screen, which the board is left for.
   const [closesAfter] = useState(() => closingSeconds(loadSettings().pagesClose));
-  // The pawn's last dragged move, with the log's length right after it (`MoveNotice`).
+  // The pawn's last dragged move, with the log's length right after it (`StepPages`' `moved`).
   const [dragged, setDragged] = useState<{ move: DraggedMove; entries: number }>();
   const boardElement = useRef<HTMLDivElement>(null);
   const resolving = open?.board?.resolving?.id;
@@ -498,18 +497,14 @@ export function GameScreen({
                     onDismissDrawn={() => store.getState().dismissNotice('drawnCards')}
                     onDismissTasks={() => store.getState().dismissNotice('skippedEffects')}
                     onDismissLocations={() => store.getState().dismissNotice('newLocations')}
-                  />
-                  <div id="notices">
-                    {draggedNow && (
-                      <MoveNotice
-                        board={board}
-                        move={draggedNow}
-                        busy={open.busy}
-                        onUndo={() => {
-                          setDragged(undefined);
-                          void store.getState().actions.undo();
-                        }}
-                        onMakeFree={() => {
+                    {...(draggedNow && {
+                      moved: {
+                        text: t('moveNotice.moved', {
+                          name: board.investigator(draggedNow.investigator).name,
+                          location: board.location(draggedNow.to).name,
+                          count: draggedNow.actions,
+                        }),
+                        onMakeFree: () => {
                           setDragged(undefined);
                           void store
                             .getState()
@@ -519,10 +514,12 @@ export function GameScreen({
                                 .getState()
                                 .actions.move(draggedNow.to, 'free', draggedNow.spend),
                             );
-                        }}
-                        onDismiss={() => setDragged(undefined)}
-                      />
-                    )}
+                        },
+                        onDone: () => setDragged(undefined),
+                      },
+                    })}
+                  />
+                  <div id="notices">
                     {spawning && (
                       <MapPickStrip
                         label={t('encounter.spawnLabel')}

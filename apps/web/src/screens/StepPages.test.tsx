@@ -10,6 +10,7 @@ import {
   byName,
   engagedWith,
   fixed,
+  gainResources,
   instanceId,
   investigatorId,
   mapId,
@@ -28,6 +29,7 @@ import type { DrawnCard } from '../encounter/drawnCards';
 import type { NewLocation } from '../map/newLocations';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { StepPages } from './StepPages';
+import type { ComponentProps } from 'react';
 import type { AutomaticChanges } from '../log/gameLog';
 
 const study = instanceId('study');
@@ -60,6 +62,7 @@ const pagesFor = (
     locationsBefore = [] as readonly NewLocation[],
     onReadBefore = undefined as (() => void) | undefined,
     onPutIntoPlay = (() => {}) as (card: EncounterCardView) => void,
+    moved = undefined as ComponentProps<typeof StepPages>['moved'],
   } = {},
 ) => (
   <PlayingOn table={table}>
@@ -90,6 +93,7 @@ const pagesFor = (
       {...(before && { before })}
       locationsBefore={locationsBefore}
       {...(onReadBefore && { onReadBefore })}
+      {...(moved && { moved })}
     />
   </PlayingOn>
 );
@@ -919,6 +923,51 @@ describe('StepPages', () => {
       render(pagesFor(alderExplored(), { held: true }));
 
       expect(screen.queryByRole('dialog', { name: 'River Canyon' })).toBeNull();
+    });
+  });
+  describe('after a pawn dragged to a connected location', () => {
+    const hallway = instanceId('hallway');
+
+    /** Roland Banks in the Study, the Hallway connected to it. */
+    const rolandInTheStudy = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(
+            study,
+            blankLocation('Study', { symbol: 'circle', connectsTo: ['square'] }),
+            {
+              revealed: true,
+            },
+          )
+          .withLocation(
+            hallway,
+            blankLocation('Hallway', { symbol: 'square', connectsTo: ['circle'] }),
+            {
+              revealed: true,
+            },
+          )
+          .withInvestigator(roland, { locationId: study, name: 'Roland Banks' }),
+      );
+
+    it('tells the move and the action it cost on a page of its own, with Make free beside Done', () => {
+      const table = rolandInTheStudy();
+      const onMakeFree = vi.fn();
+      const onDone = vi.fn();
+      const { rerender } = render(pagesFor(table));
+      table.play(gainResources(1, roland));
+      rerender(
+        pagesFor(table, {
+          moved: { text: 'Roland Banks moved to Hallway, for 1 action.', onMakeFree, onDone },
+        }),
+      );
+      const page = screen.getByRole('dialog', { name: 'Move' });
+      const rows = doneRows();
+
+      fireEvent.click(within(page).getByRole('button', { name: 'Make free' }));
+      fireEvent.click(within(page).getByRole('button', { name: 'Done' }));
+
+      expect(rows).toEqual(['Roland Banks moved to Hallway, for 1 action.']);
+      expect([onMakeFree.mock.calls.length, onDone.mock.calls.length]).toEqual([1, 1]);
     });
   });
 });
