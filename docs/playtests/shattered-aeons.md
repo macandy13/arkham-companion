@@ -1,7 +1,7 @@
 # Playtest: Shattered Aeons
 
 A checklist for playing _Shattered Aeons_ (the eighth scenario of _The Forgotten Age_) at the table with the app, and the epilogue after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question and the resolutions; the relic's attachments, the other act 4 objectives and the agendas' rule for an eliminated relic holder are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question and the resolutions; the offers' parleys and the agendas' rule for an eliminated relic holder are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -33,6 +33,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] With the relic at A Pocket in Time and no clues left there, act 3's action gives it to you and act 3 advances. With a relic from your own deck, advance act 3 by hand once you control it.
 - [ ] Act 3 spawns Ichtaca in the Nexus or Alejandro in A Pocket in Time when the log sets them against you.
 - [ ] The skull reads -4 (-5) with the encounter relic at your location; with a relic from your deck there, adjust it when you confirm the test.
+- [ ] At a Shattered location with no clues, act 4's action tests your willpower or intellect (3); on a success the location goes beneath the act (the app's place for what is attached to the relic) and everyone there moves to A Pocket in Time.
+- [ ] Mend the Shatter advances with 1 more location attached than investigators who started; Paradise Lost ends the game with Valusia attached, Timelock with Pnakotus.
 - [ ] Act 4 asks which relic you control: Repossess the Past leads to Resolution 5, another version to Resolution 1. Accepting an offer: advance to Paradise Lost or Timelock by hand and answer "Neither".
 
 **End**

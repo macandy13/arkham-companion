@@ -21,6 +21,7 @@ import {
   whenEntersLocation,
   attachTo,
   attachedTo,
+  beneath,
   cardCode,
   cardDbFrom,
   decisionId,
@@ -51,6 +52,7 @@ import {
   shuffleDamagedAssetsIntoDeck,
   shuffleEncounterDiscard,
   skillTest,
+  skillTestOfEither,
   spawnEnemyAt,
   statOf,
   takeDamage,
@@ -59,6 +61,7 @@ import {
   whenAdvanced,
   whenAnInvestigatorEnters,
   whenEntersPlay,
+  whenVictoryDisplayHolds,
   whenRevealed,
   youMustEither,
   playAreaOf,
@@ -303,6 +306,61 @@ const itIsDone = whenAdvanced(
   ]),
 );
 
+/** Id of the question act 4's action asks its taker: a willpower or an intellect test. */
+export const MEND_DECISION = decisionId('shatteredAeons.mend');
+
+/**
+ * The action of each act 4: "[action] If you are at a [[Shattered]] location with no clues: Test
+ * [willpower] or [intellect] (3). If you succeed, attach your location facedown to the Relic of
+ * Ages. Each investigator and enemy at that location is moved to A Pocket in Time." The location
+ * goes beneath the act instead: most Relics of Ages are player cards, which the game doesn't see,
+ * so there is often nothing to attach it to. It stays face up, so the objectives and the players
+ * can read it.
+ */
+const attachToTheRelic: CardAction = {
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      thereAre(
+        eachInPlay({ typeCode: 'location', trait: trait('Shattered'), at: yourLocation() }),
+        { min: 1 },
+      ),
+      { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
+    ],
+  },
+  effects: [
+    skillTestOfEither(MEND_DECISION, ['willpower', 'intellect'], 3, {
+      onPass: [
+        {
+          type: 'RemoveLocation',
+          locationId: yourLocation(),
+          moveTo: onlyCopy(codes.aPocketInTime),
+          to: beneath(self()),
+        },
+      ],
+    }),
+  ],
+};
+
+/**
+ * "Objective - If [location] is attached to the Relic of Ages, advance" (Paradise Lost, Timelock),
+ * checked as the act becomes current too: the location may have been attached at Mend the Shatter,
+ * before the investigators accepted the offer, and then lies beneath that act.
+ */
+function advancesWithAttached(location: CardCode): readonly Ability[] {
+  const attached = eachInZone([beneath(self()), beneath(onlyCopy(codes.mendTheShatter))], {
+    code: location,
+  });
+  return [
+    {
+      window: { on: 'becameCurrent' },
+      condition: thereAre(attached, { min: 1 }),
+      effects: [advanceAct()],
+    },
+    whenVictoryDisplayHolds(attached, 1, advanceAct()),
+  ];
+}
+
 const otherworld = ['Otherworld'];
 
 /**
@@ -372,7 +430,8 @@ const dispelTheDarkness: CardAction = {
  *   entering A Pocket in Time; act 2b's Shattered locations, Hex treacheries and missing relic
  *   (`searchForTheBrotherhood`); act 3's action to take control of the encounter Relic of Ages
  *   (`takeTheRelic`) and its objective, an investigator controlling it; act 3b's Ichtaca and
- *   Alejandro (`theRelicIsTheKey`); act 4b's R5 or R1 by the relic's version (`itIsDone`);
+ *   Alejandro (`theRelicIsTheKey`); each act 4's action attaching a Shattered location
+ *   (`attachToTheRelic`) and its objective; act 4b's R5 or R1 by the relic's version (`itIsDone`);
  *   Paradise Lost's R2 and Timelock's R3;
  * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
  *   (`plusOnePerDoomIn`);
@@ -398,9 +457,8 @@ const dispelTheDarkness: CardAction = {
  *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic; act 1's spawn rule, act 3's search for the relic, its objective with a relic from an
- * investigator's deck, and its reset, act 4's action attaching locations to the relic and the
- * other act 4 objectives, which the players advance to from the set-aside cards; Ichtaca's and
- * Alejandro's parleys and their story sides; Ruins of New York's Flying Polyps; Formless Spawn
+ * investigator's deck, and its reset; Ichtaca's and Alejandro's parleys and their story sides,
+ * which have the players advance to a set-aside act 4; Ruins of New York's Flying Polyps; Formless Spawn
  * staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
@@ -469,19 +527,36 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.mendTheShatter,
     name: 'Mend the Shatter',
     stage: 4,
-    abilities: [itIsDone],
+    actions: [attachToTheRelic],
+    abilities: [
+      // "… equal to 1 plus the number of investigators who started the game".
+      whenVictoryDisplayHolds(
+        eachInZone(beneath(self()), { typeCode: 'location' }),
+        { fixed: 1, perInvestigator: 1 },
+        advanceAct(),
+      ),
+      itIsDone,
+    ],
   }),
   build.act({
     code: codes.paradiseLost,
     name: 'Paradise Lost',
     stage: 4,
-    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents))],
+    actions: [attachToTheRelic],
+    abilities: [
+      ...advancesWithAttached(codes.valusia),
+      whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents)),
+    ],
   }),
   build.act({
     code: codes.timelock,
     name: 'Timelock',
     stage: 4,
-    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheYithians))],
+    actions: [attachToTheRelic],
+    abilities: [
+      ...advancesWithAttached(codes.pnakotus),
+      whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheYithians)),
+    ],
   }),
   build.location({
     code: codes.nexusOfNKai,

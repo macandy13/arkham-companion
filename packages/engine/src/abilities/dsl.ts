@@ -471,13 +471,14 @@ export function whenEachUndefeatedInvestigatorResigned(...effects: AbilityEffect
 
 /**
  * An objective of an agenda or act on the victory display: `effects` resolve once a card entering
- * it (or beneath the act) brings the cards `cards` names to `atLeast`. "If there are 6 unique
+ * it (or beneath the act) brings the cards `cards` names to `atLeast`, which may grow with the
+ * investigators who started the game. "If there are 6 unique
  * [[Cultist]] enemies in the victory display, advance" is
  * `whenVictoryDisplayHolds(eachInZone(victoryDisplay, { trait: trait('Cultist'), unique: true }), 6, advanceAct())`.
  */
 export function whenVictoryDisplayHolds(
   cards: Extract<RelativeCard, { ref: 'eachInZone' }>,
-  atLeast: number,
+  atLeast: TokenAmount,
   ...effects: AbilityEffect[]
 ): Ability {
   return {
