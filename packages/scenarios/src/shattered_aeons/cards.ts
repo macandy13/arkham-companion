@@ -353,7 +353,7 @@ const attachToTheRelic: CardAction = {
 };
 
 /** The mark of an enemy the investigators cannot parley with any more (`offerOf`). */
-export const NO_MORE_PARLEYS = cardMark('noMoreParleys');
+const NO_MORE_PARLEYS = cardMark('noMoreParleys');
 
 /** Id of the question a successful parley asks: the offer on Ichtaca's or Alejandro's reverse side. */
 export const OFFER_DECISION = decisionId('shatteredAeons.offer');
