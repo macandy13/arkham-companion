@@ -831,7 +831,10 @@ describe('suggestions on skill test decisions', () => {
 describe('skillTestSuggestion: an enemy that doubles negative tokens while evaded', () => {
   const gaunt = instanceId('gaunt');
   /** Like Hunting Nightgaunt: evade 1, each revealed token's negative modifier doubled while evading it. */
-  const gauntCard = blankEnemy('gaunt', { evade: 1, negativeTokensDoubledWhile: 'evade' });
+  const gauntCard = blankEnemy('gaunt', {
+    evade: 1,
+    tokenRule: { during: 'evade', effect: { kind: 'doubleNegative' } },
+  });
   /** A reference card whose skull is -2 on Easy/Standard. */
   const skullMinusTwo: ScenarioReference = {
     easyStandard: { skull: { modifier: -2, effectKey: 'skull' } },
