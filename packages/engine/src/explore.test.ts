@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,
+  afterYouMoveBetweenThisAnd,
+  direct,
   placeResourcesOnSelf,
   threatAreaOf,
   blankLocation,
@@ -350,5 +352,50 @@ describe('After you explore successfully', () => {
       after.cards[instanceId('alice_voice')]?.tokens.resource,
       after.cards[instanceId('bob_voice')]?.tokens.resource,
     ]).toEqual([1, undefined]);
+  });
+});
+
+describe('a camp that deals 1 horror for a move between it and a river location', () => {
+  const tollCamp = instanceId('toll_camp');
+  const canyon = instanceId('river_canyon');
+  /** "Forced - After you move from the camp to a [[River]] location, or vice versa: Take 1 horror." */
+  const tollCampStats = blankLocation('toll_camp', {
+    symbol: 'square',
+    connectsTo: ['circle'],
+    abilities: [afterYouMoveBetweenThisAnd({ trait: trait('River') }, direct(takeHorror(1)))],
+  });
+  /** A [[River]] path the camp connects to, and which connects back to the camp. */
+  const riverPath = blankLocation('river_canyon', {
+    symbol: 'circle',
+    connectsTo: ['square'],
+    traits: [trait('River')],
+  });
+  const horrorOfAlice = (state: ReturnType<typeof stateAfter>) =>
+    state.investigators.find(({ id }) => id === alice)?.tokens.horror ?? 0;
+
+  it('deals alice nothing for the move of her exploration onto the canyon it found, and 1 horror for walking back', () => {
+    const { context, state } = newGame()
+      .withLocation(tollCamp, tollCampStats, { revealed: true })
+      .withInvestigator(alice, { locationId: tollCamp })
+      .withScenarioDecks([explorationDeck])
+      .withCard(canyon, riverPath, exploration)
+      .withTurnOf(alice)
+      .start();
+
+    const explored = stateAfter(
+      context,
+      state,
+      aliceExplores,
+      placeLocation(canyon, mapId('main'), { column: 4, row: 2 }),
+    );
+    const walkedBack = stateAfter(context, explored, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: tollCamp,
+    });
+
+    expect(explored.investigators.find(({ id }) => id === alice)?.locationId).toBe(canyon);
+    expect(horrorOfAlice(explored)).toBe(0);
+    expect(horrorOfAlice(walkedBack)).toBe(1);
   });
 });

@@ -937,7 +937,7 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
    * clue still on it.
    */
   function rolandWalksBackToTheNexus(table: PlayTable): void {
-    table.play({ type: 'MoveInvestigator', investigatorId: roland, to: nexus });
+    table.moveTo(roland, nexus);
     table.takeWounds(roland, { horror: 1 });
   }
 
@@ -1304,16 +1304,18 @@ describe('Shattered Aeons moves between the Nexus of N’kai and Yuggoth, an Oth
 describe('Shattered Aeons moves between A Pocket in Time and Atlantis, a Shattered location with 2 clues', () => {
   const pocket = instanceId(`${codes.aPocketInTime}#1`);
   const atlantis = instanceId(`${codes.atlantis}#1`);
+  const devourer = instanceId(`${codes.temporalDevourer}#1`);
   const log = logWith({});
 
-  it('deals Roland 2 damage for moving from A Pocket in Time to Atlantis', () => {
+  /** Roland's turn in A Pocket in Time, Atlantis in play beside it with its 2 clues. */
+  function rolandInThePocket(): PlayTable {
     const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
     const table = PlayTable.from(ctx, setup);
     for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
     for (const locationId of [pocket, atlantis])
       table.play({ type: 'PutLocationIntoPlay', locationId, mapId: NKAI });
-    // Roland starts at the Nexus; the test sets him in the Pocket, which no clue-holding
-    // Otherworld or Shattered location is part of, so nothing is dealt for it.
+    // Set there from the Nexus, which deals nothing: the Nexus is not Shattered and the Pocket is
+    // not an Otherworld location.
     table.play({
       type: 'MoveInvestigator',
       investigatorId: roland,
@@ -1322,10 +1324,33 @@ describe('Shattered Aeons moves between A Pocket in Time and Atlantis, a Shatter
     });
     table.nextPhase();
     table.startTurn(roland);
+    return table;
+  }
+
+  it('deals Roland 2 damage for moving from A Pocket in Time to Atlantis', () => {
+    const table = rolandInThePocket();
 
     table.moveTo(roland, atlantis);
     table.takeWounds(roland, { damage: 2 });
 
     expect(table.board.perInvestigator('damage')).toMatchObject({ roland: 2, daisy: 0 });
+  });
+
+  it('deals Roland 2 damage, not 3, when a Temporal Devourer engaged with him enters Atlantis with him and leaves a third clue', () => {
+    const table = rolandInThePocket();
+    // The Devourer is in the encounter deck at setup; exhausted, it makes no attack of
+    // opportunity as Roland moves.
+    table.play({
+      type: 'MoveCard',
+      cardId: devourer,
+      to: { kind: 'engaged', investigatorId: roland },
+    });
+    table.play({ type: 'ExhaustCard', cardId: devourer });
+
+    table.moveTo(roland, atlantis);
+    table.takeWounds(roland, { damage: 2 });
+
+    expect(table.board.perInvestigator('damage')).toMatchObject({ roland: 2, daisy: 0 });
+    expect(cluesAndDoomOn(table.state, atlantis).clue).toBe(3);
   });
 });

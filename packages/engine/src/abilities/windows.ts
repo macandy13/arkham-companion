@@ -285,10 +285,14 @@ export function windowsOpenedBy(
       const engaged = cardsInZone(state, { kind: 'engaged', investigatorId }).flatMap((cardId) =>
         enteredLocation(ctx, state, cardId, event.to),
       );
+      // The locations' "after you move from … to …" come before the abilities of the enemies moved
+      // along: the lead orders simultaneous forced effects (RR "Priority of Simultaneous
+      // Resolution") and would take A Pocket in Time's damage per clue before an engaged Temporal
+      // Devourer adds a clue to the location entered.
       return [
         ...openFor(ctx, state, entered, 'self', 'currentActOrAgenda'),
-        ...engaged,
         ...movedBetweenWindows(ctx, state, event),
+        ...engaged,
       ];
     }
     case 'TurnEnded': {

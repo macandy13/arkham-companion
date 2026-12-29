@@ -6505,7 +6505,6 @@ describe('a hub that deals 1 horror per clue on the far location for a move betw
     from: typeof hub;
     to: typeof hub;
     cluesOnTheShore: number;
-    explored?: true;
     horror: number;
   };
   it.each<Moved>([
@@ -6526,24 +6525,15 @@ describe('a hub that deals 1 horror per clue on the far location for a move betw
       cluesOnTheShore: 2,
       horror: 0,
     },
-    {
-      move: 'the hub to the far shore as an exploration’s own move',
-      from: hub,
-      to: farShore,
-      cluesOnTheShore: 2,
-      explored: true,
-      horror: 0,
-    },
   ])(
     'deals alice $horror horror for a move from $move with $cluesOnTheShore clues on the far shore',
-    ({ from, to, cluesOnTheShore, explored, horror }) => {
+    ({ from, to, cluesOnTheShore, horror }) => {
       const { context, state } = aliceAt(from, cluesOnTheShore);
 
       const after = stateAfter(context, state, {
         type: 'MoveInvestigator',
         investigatorId: alice,
         to,
-        ...(explored && { explored }),
       });
 
       expect(tokensOf(after, alice).horror).toBe(horror);
