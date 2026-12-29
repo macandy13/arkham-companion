@@ -1,7 +1,7 @@
 import { assertNever, unique } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
 import { cardsWithActiveAbilities, doomGatheredOn, isInPlay } from '../doom';
-import type { CardMoved, Event, SkillTestResolved } from '../events';
+import type { CardMoved, Event, InvestigatorMoved, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
 import { cardsInZone, cardsWhoseLocationIs, currentCardIds, locationOfCard } from '../lookup';
@@ -285,7 +285,11 @@ export function windowsOpenedBy(
       const engaged = cardsInZone(state, { kind: 'engaged', investigatorId }).flatMap((cardId) =>
         enteredLocation(ctx, state, cardId, event.to),
       );
-      return [...openFor(ctx, state, entered, 'self', 'currentActOrAgenda'), ...engaged];
+      return [
+        ...openFor(ctx, state, entered, 'self', 'currentActOrAgenda'),
+        ...engaged,
+        ...movedBetweenWindows(ctx, state, event),
+      ];
     }
     case 'TurnEnded': {
       const { investigatorId } = event;
@@ -554,6 +558,38 @@ function succeededWindows(
         ...(margin === undefined ? {} : { margin }),
       },
       'here',
+    ),
+  );
+}
+
+/**
+ * The `movedBetween` windows of a move: one for the location left, about the destination, and one
+ * for the destination, about the location left ("from [this] to an [[Otherworld]] location, or
+ * vice versa"). None for an Explore's move onto the location it found.
+ */
+function movedBetweenWindows(
+  ctx: EngineContext,
+  state: GameState,
+  event: InvestigatorMoved,
+): OpenedWindow[] {
+  const { from, to, investigatorId } = event;
+  if (from === undefined || from === to || event.explored) return [];
+  const pairs = [
+    { listener: from, other: to },
+    { listener: to, other: from },
+  ];
+  return pairs.flatMap(({ listener, other }) =>
+    openFor(
+      ctx,
+      state,
+      {
+        window: { on: 'movedBetween' },
+        subjectId: other,
+        thatCardId: other,
+        investigatorId,
+        self: [listener],
+      },
+      'self',
     ),
   );
 }

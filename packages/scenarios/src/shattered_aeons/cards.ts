@@ -1,6 +1,8 @@
 import {
   advanceAct,
   afterRevealingAt,
+  afterYouMoveBetweenThisAnd,
+  takeForEach,
   defeatEnemy,
   eachEnemy,
   removeLocationOutright,
@@ -295,6 +297,9 @@ const dispelTheDarkness: CardAction = {
  * (comma) and A Pocket in Time (star), which connects to the [[Shattered]] locations (double
  * slash). Rules are printed values, keywords and:
  * - the Nexus' and A Pocket in Time's Explore actions;
+ * - the Nexus' 1 horror for each clue on the [[Otherworld]] location an investigator moves to or
+ *   from it, and A Pocket in Time's 1 damage for each clue on the [[Shattered]] one, taken as one
+ *   amount and not for an Explore's own move;
  * - agenda 1b shuffling the encounter discard pile back and spawning Formless Spawn in the Nexus;
  *   agenda 2b shuffling the discard pile back; agenda 3 ending the game with R4;
  * - act 1b shuffling A Pocket in Time into the exploration deck; act 2's objective, an investigator
@@ -395,6 +400,14 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     shroud: 4,
     cluesPerInvestigator: 1,
     actions: [exploreAction()],
+    // "After you move from Nexus of N'kai to an [[Otherworld]] location, or vice versa: Take 1
+    // horror for each clue on that [[Otherworld]] location." Not for its Explore's own move.
+    abilities: [
+      afterYouMoveBetweenThisAnd(
+        { trait: trait('Otherworld') },
+        takeForEach(tokensOn(thatCard(), 'clue'), takeHorror(1)),
+      ),
+    ],
     symbol: 'diamond',
     connectsTo: ['comma', 'star'],
   }),
@@ -451,6 +464,12 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     victory: 1,
     actions: [exploreAction()],
+    abilities: [
+      afterYouMoveBetweenThisAnd(
+        { trait: trait('Shattered') },
+        takeForEach(tokensOn(thatCard(), 'clue'), takeDamage(1)),
+      ),
+    ],
     symbol: 'star',
     connectsTo: ['diamond', 'double_slash'],
   }),

@@ -203,9 +203,11 @@ function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
 
 /**
  * The command a rejection of `effect`'s step names (`QueuedStep.origin`): the effect's own, or
- * `ResolveEffect` for a `Repeat` or an `OnChosen`, which no command type stands for.
+ * `ResolveEffect` for a `Repeat` or an `OnChosen`, which no command type stands for, and the
+ * wound's for a `WoundsPer`.
  */
 export function effectOrigin(effect: AbilityEffect): Command['type'] {
+  if (effect.type === 'WoundsPer') return effect.wound.type;
   return effect.type === 'Repeat' || effect.type === 'OnChosen' ? 'ResolveEffect' : effect.type;
 }
 
@@ -643,6 +645,12 @@ export function resolveEffect(
       { ...effect, total: tokenX(ctx, state, effect.total, opened) },
       opened,
     );
+  if (effect.type === 'WoundsPer') {
+    const times = tokenX(ctx, state, effect.per, opened);
+    const { damage, horror } = effect.wound;
+    const multiplied = { ...effect.wound, damage: damage * times, horror: horror * times };
+    return times > 0 ? resolveEffect(ctx, state, multiplied, opened) : [];
+  }
   if (effect.type === 'Repeat')
     return repeatsOf(ctx, state, effect.repeatCount, opened).flatMap((each) =>
       effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, each)),

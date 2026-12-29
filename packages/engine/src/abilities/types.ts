@@ -235,6 +235,14 @@ export type WindowEvent =
    */
   | { on: 'enteredLocation' }
   /**
+   * An investigator moved from the location to another one or from another one to it
+   * (`InvestigatorMoved` with a `from`), heard by the location, with the other location as the
+   * card the window is about (its `filter`) and as `thatCard`: "After you move from Nexus of N'kai
+   * to an [[Otherworld]] location, or vice versa". Not opened for the move an Explore makes onto
+   * the location it found (`InvestigatorMoved.explored`), which such cards except.
+   */
+  | { on: 'movedBetween' }
+  /**
    * Tokens of `token` were placed on the card (`TokensChanged` with a positive delta): for an
    * objective on the card's own tokens ("If there are 2 clues per investigator on this Act,
    * advance", `whenTokensOnSelf`), which checks the count with a `valueOf` condition on the card's `tokens`. Names
@@ -701,6 +709,7 @@ export type AbilityCommand =
   | AbilityByMargin
   | AbilityChoice
   | AbilityRepeat
+  | AbilityWoundsPer
   | AbilityOnChosen
   | AbilityDividedWounds;
 
@@ -720,6 +729,18 @@ interface AbilityRepeat {
   type: 'Repeat';
   repeatCount: TokenX;
   commands: readonly AbilityCommand[];
+}
+
+/**
+ * "Take 1 horror for each clue on that location" (Nexus of N'kai): `wound` with its damage and
+ * horror multiplied by `per`, counted as the ability resolves, as one amount the investigator
+ * assigns once (`takeForEach`); nothing at a count of 0. An `AbilityRepeat` would ask for each
+ * point by itself. Only card data has it.
+ */
+interface AbilityWoundsPer {
+  type: 'WoundsPer';
+  per: TokenX;
+  wound: Extract<AbilityCommand, { readonly type: 'TakeDamageAndHorror' }>;
 }
 
 /**
