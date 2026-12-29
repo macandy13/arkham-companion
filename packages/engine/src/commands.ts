@@ -1639,6 +1639,7 @@ export interface PickAtRandom {
 export interface ResolveAtRandom extends AskedByCard {
   type: 'ResolveAtRandom';
   options: readonly RandomOutcome[];
+  /** How many different options it picks; one when absent. */
   count?: number;
 }
 

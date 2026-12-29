@@ -198,9 +198,7 @@ describe('breaches placed at random for each point a test fails by', () => {
       { ...answer('test:manifest', 'fail'), margin: 3 },
     );
 
-    const picked = result.events.flatMap((event) =>
-      event.type === 'PickedAtRandom' && 'card' in event.picked ? [event.picked.card] : [],
-    );
+    const picked = pickedCards(result.events);
     expect(new Set(picked).size).toBe(3);
     for (const id of picked) expect(result.state.cards[id]!.tokens).toEqual({ breach: 1 });
   });
@@ -672,6 +670,58 @@ function pickedCards(events: readonly Event[]): InstanceId[] {
     event.type === 'PickedAtRandom' && 'card' in event.picked ? [event.picked.card] : [],
   );
 }
+
+describe('breaches placed on 2 random locations one at a time', () => {
+  const chaosManifest = instanceId('chaos_manifest');
+  const chariot = {
+    ...blankAgenda('the_chariot', fixed(7)),
+    doomInstead: { breachesOnRandomLocations: fixed(2) },
+  };
+
+  /**
+   * Only Rivertown, with 3 breaches, and Southside, with 2, connected; whichever is picked first,
+   * its breach or incursion lands before the second pick's breach, so each ends in an incursion.
+   */
+  const twoLocations = () =>
+    newGame()
+      .withScenarioTokens(['breach'])
+      .withLocation(rivertown, blankLocation('rivertown'), { breaches: 3 })
+      .withLocation(southside, blankLocation('southside'), { breaches: 2 })
+      .withConnection(rivertown, southside)
+      .withInvestigator(alice, { locationId: rivertown })
+      .withAgenda(agenda, chariot);
+
+  it('resolves an incursion at each from a treachery, never a 4th breach', () => {
+    const chaosManifestTreachery = blankTreachery('chaos_manifest_treachery', {
+      abilities: [whenRevealed(placeBreachesAtRandom(fixed(2)))],
+    });
+    const { context, state } = twoLocations()
+      .withCard(chaosManifest, chaosManifestTreachery, { kind: 'encounterDeck' })
+      .withCard(instanceId('keeps_deck_from_reshuffling'), blankTreachery('filler'), {
+        kind: 'encounterDeck',
+      })
+      .start();
+
+    const after = stateAfter(
+      context,
+      state,
+      encounterDraw(alice),
+      resolveRevelation('chaos_manifest'),
+    );
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[southside]!.tokens).toEqual({ doom: 1 });
+  });
+
+  it('resolves an incursion at each from doom The Chariot turns into breaches, never a 4th breach', () => {
+    const { context, state } = twoLocations().start();
+
+    const after = stateAfter(context, state, placeDoomOnAgenda(1));
+
+    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[southside]!.tokens).toEqual({ doom: 1 });
+  });
+});
 
 describe('an agenda whose doom becomes breaches (doomInstead)', () => {
   const chariot = {

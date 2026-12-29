@@ -93,6 +93,31 @@ describe('PickAtRandom', () => {
   });
 });
 
+describe('ResolveAtRandom with a count', () => {
+  /** One option per set-aside location, each writing a note that names it. */
+  const noteEach = {
+    type: 'ResolveAtRandom',
+    count: 2,
+    options: [attic, cellar, parlor].map((card) => ({
+      pick: { card },
+      commands: [{ type: 'WriteNote', text: `picked ${card}` }],
+    })),
+  } as const;
+
+  it('picks 2 different options and runs their commands in the order they were picked', () => {
+    const { context, state } = threeSetAside.start();
+
+    const { events } = execute(context, state, noteEach);
+
+    const picked = events.flatMap((event) =>
+      event.type === 'PickedAtRandom' && 'card' in event.picked ? [event.picked.card] : [],
+    );
+    const notes = events.flatMap((event) => (event.type === 'NoteWritten' ? [event.text] : []));
+    expect(new Set(picked).size).toBe(2);
+    expect(notes).toEqual(picked.map((card) => `picked ${card}`));
+  });
+});
+
 describe('a treachery that attaches to a random location (attachAtRandom)', () => {
   const study = instanceId('study');
   const gate = instanceId('gate');
@@ -126,7 +151,7 @@ describe('a treachery that attaches to a random location (attachAtRandom)', () =
       .withInvestigator(alice, { locationId: hall })
       .withCard(gateInHall, gateCard, attachedTo(hall))
       .withCard(gate, gateCard, { kind: 'encounterDeck' })
-      .withCard(instanceId('next_in_deck'), blankTreachery('next_in_deck'), {
+      .withCard(instanceId('keeps_deck_from_reshuffling'), blankTreachery('filler'), {
         kind: 'encounterDeck',
       })
       .start();
