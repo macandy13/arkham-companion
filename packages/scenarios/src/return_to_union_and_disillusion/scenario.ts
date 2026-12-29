@@ -6,7 +6,7 @@ import {
   logSays,
 } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
+import { RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS } from '../return_to_the_circle_undone/encounter_sets';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { UNION_AND_DISILLUSION_CODES } from '../union_and_disillusion/cards';
 import { chooseActs, unionAndDisillusion, useActs } from '../union_and_disillusion/scenario';
@@ -40,11 +40,7 @@ const chooseActsWithErynn: WhenStep = {
 function returnToStep(step: SetupStep): SetupStep[] {
   switch (step.kind) {
     case 'buildEncounterDeck':
-      // The return set adds its two Brazier Enchantments; its other cards are no deck cards.
-      return [
-        { ...step, sets: [...returnToSets(step.sets), RETURN_TO_UNION_AND_DISILLUSION_SET] },
-        { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
-      ];
+      return [step, { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' }];
     default:
       return [step];
   }
@@ -64,7 +60,12 @@ export const returnToUnionAndDisillusion: ScenarioDefinition = {
   id: scenarioId('return-to-union-and-disillusion'),
   setup: returnToSetup(
     unionAndDisillusion.setup.map((step) => (step === chooseActs ? chooseActsWithErynn : step)),
-    returnToStep,
+    {
+      setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+      // The return set adds its two Brazier Enchantments; its other cards are no deck cards.
+      addedSets: [RETURN_TO_UNION_AND_DISILLUSION_SET],
+      change: returnToStep,
+    },
   ),
   resolutions: returnToUnionAndDisillusionResolutions,
 };

@@ -1,6 +1,6 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
+import { RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS } from '../return_to_the_circle_undone/encounter_sets';
 import { SECRET_NAME_CODES, UNKNOWN_PLACES } from '../the_secret_name/cards';
 import { theSecretName, UNKNOWN_PLACES_DECK } from '../the_secret_name/scenario';
 import { NEW_UNKNOWN_PLACES } from './cards';
@@ -24,8 +24,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
         step.bottom === undefined
         ? [{ ...step, keep: UNKNOWN_PLACES.length }]
         : [step];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -42,5 +40,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
 export const returnToTheSecretName: ScenarioDefinition = {
   ...theSecretName,
   id: scenarioId('return-to-the-secret-name'),
-  setup: returnToSetup(theSecretName.setup, returnToStep),
+  setup: returnToSetup(theSecretName.setup, {
+    setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+    change: returnToStep,
+  }),
 };

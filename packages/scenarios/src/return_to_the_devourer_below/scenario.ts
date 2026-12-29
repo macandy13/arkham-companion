@@ -115,5 +115,5 @@ function returnToStep(step: SetupStep): SetupStep[] {
 export const returnToTheDevourerBelow: ScenarioDefinition = {
   ...theDevourerBelow,
   id: scenarioId('return-to-the-devourer-below'),
-  setup: returnToSetup(theDevourerBelow.setup, returnToStep),
+  setup: returnToSetup(theDevourerBelow.setup, { change: returnToStep }),
 };

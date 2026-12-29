@@ -8,7 +8,7 @@ import {
   byHand,
 } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { DEPTHS_OF_YOTH_CODES, DEPTHS_OF_YOTH_RESOLUTIONS } from '../the_depths_of_yoth/cards';
 import { depthsOfYothResolutions } from '../the_depths_of_yoth/resolutions';
 import { theDepthsOfYoth } from '../the_depths_of_yoth/scenario';
@@ -27,8 +27,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
       return step.codes.includes(original.stepsOfYoth)
         ? [{ ...step, codes: [...step.codes, codes.perilsOfYoth] }]
         : [step];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: [...returnToSets(step.sets), RETURN_TO_THE_DEPTHS_OF_YOTH_SET] }];
     case 'setAside':
     case 'placeTokens':
       // The Harbinger of Valusia waits set aside or in pursuit as before, but as its new version.
@@ -88,7 +86,11 @@ export const returnToTheDepthsOfYoth: ScenarioDefinition = {
   ...theDepthsOfYoth,
   id: scenarioId('return-to-the-depths-of-yoth'),
   setup: [
-    ...returnToSetup(theDepthsOfYoth.setup, returnToStep),
+    ...returnToSetup(theDepthsOfYoth.setup, {
+      setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+      addedSets: [RETURN_TO_THE_DEPTHS_OF_YOTH_SET],
+      change: returnToStep,
+    }),
     { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
   ],
   resolutions: returnToTheDepthsOfYothResolutions,

@@ -1,46 +1,76 @@
 import type {
   CampaignDefinition,
   CampaignDefinitionId,
+  EncounterSetCode,
   ScenarioId,
   SetupStep,
 } from '@arkham/engine';
 
 /**
- * A Return to scenario's setup: the Core Set scenario's `steps` with `change` applied to each
- * placing step, inside the branches of `when`, `choose` and `oneAtRandom` steps too, so a step the Core Set
- * setup nests (The Midnight Masks' Acolytes for 2 or more players) changes like a top-level one.
- * The Return to scenario cards list their exceptions to the Core Set setup the same way.
+ * What a Return to scenario changes in the original setup, as its scenario card lists it:
+ * - `setSwaps`: the box's new encounter sets in place of the originals it replaces, in every
+ *   encounter deck the setup builds (Return to The Forgotten Age's Return to Rainforest for
+ *   Rainforest), which every scenario of the box shares;
+ * - `addedSets`: the scenario's own Return to set, shuffled into the encounter deck too;
+ * - `change`: the scenario's other exceptions, step by step. It sees an encounter deck step with
+ *   the sets above already in place, so it lists only what is its own.
  */
-export function returnToSetup(
-  steps: readonly SetupStep[],
-  change: (step: SetupStep) => SetupStep[],
-): SetupStep[] {
+export interface ReturnToChanges {
+  readonly setSwaps?: ReadonlyMap<EncounterSetCode, EncounterSetCode>;
+  readonly addedSets?: readonly EncounterSetCode[];
+  readonly change?: (step: SetupStep) => SetupStep[];
+}
+
+/**
+ * A Return to scenario's setup: the original scenario's `steps` with `changes` applied to each
+ * placing step, inside the branches of `when`, `choose` and `oneAtRandom` steps too, so a step the
+ * original setup nests (The Midnight Masks' Acolytes for 2 or more players) changes like a
+ * top-level one.
+ */
+export function returnToSetup(steps: readonly SetupStep[], changes: ReturnToChanges): SetupStep[] {
   return steps.flatMap((step): SetupStep[] => {
     switch (step.kind) {
       case 'when':
         return [
           {
             ...step,
-            then: returnToSetup(step.then, change),
-            ...(step.otherwise && { otherwise: returnToSetup(step.otherwise, change) }),
+            then: returnToSetup(step.then, changes),
+            ...(step.otherwise && { otherwise: returnToSetup(step.otherwise, changes) }),
           },
         ];
       case 'oneAtRandom':
-        return [{ ...step, options: step.options.map((option) => returnToSetup(option, change)) }];
+        return [{ ...step, options: step.options.map((option) => returnToSetup(option, changes)) }];
       case 'choose':
         return [
           {
             ...step,
             options: step.options.map((option) => ({
               ...option,
-              steps: returnToSetup(option.steps, change),
+              steps: returnToSetup(option.steps, changes),
             })),
           },
         ];
+      case 'buildEncounterDeck':
+        return (changes.change ?? keep)(withReturnToSets(step, changes));
       default:
-        return change(step);
+        return (changes.change ?? keep)(step);
     }
   });
+}
+
+/** `step`'s sets with the box's swaps made and the scenario's own sets added. */
+function withReturnToSets(
+  step: Extract<SetupStep, { kind: 'buildEncounterDeck' }>,
+  { setSwaps, addedSets = [] }: ReturnToChanges,
+): SetupStep {
+  return {
+    ...step,
+    sets: [...step.sets.map((set) => setSwaps?.get(set) ?? set), ...addedSets],
+  };
+}
+
+function keep(step: SetupStep): SetupStep[] {
+  return [step];
 }
 
 /**

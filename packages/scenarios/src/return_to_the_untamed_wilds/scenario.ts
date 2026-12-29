@@ -1,6 +1,9 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { RAINFOREST_PAIRS, returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import {
+  RAINFOREST_PAIRS,
+  RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+} from '../return_to_the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import { theUntamedWilds } from '../the_untamed_wilds/scenario';
 import { RETURN_TO_THE_UNTAMED_WILDS_CODE } from './cards';
@@ -21,8 +24,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
           options: pair.map((code) => [{ ...step, codes: [code] }]),
         })),
       ];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -41,7 +42,10 @@ export const returnToTheUntamedWilds: ScenarioDefinition = {
   ...theUntamedWilds,
   id: scenarioId('return-to-the-untamed-wilds'),
   setup: [
-    ...returnToSetup(theUntamedWilds.setup, returnToStep),
+    ...returnToSetup(theUntamedWilds.setup, {
+      setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+      change: returnToStep,
+    }),
     { kind: 'nextToDeck', code: RETURN_TO_THE_UNTAMED_WILDS_CODE, deck: 'agenda' },
   ],
 };

@@ -1,7 +1,7 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { withTheNewHarbinger } from '../the_forgotten_age/harbinger';
-import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { BOUNDARY_BEYOND_CODES } from '../the_boundary_beyond/cards';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
 import { RETURN_TO_THE_BOUNDARY_BEYOND_CODES } from './cards';
@@ -54,8 +54,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
     case 'setAside':
     case 'placeTokens':
       return [withTheNewHarbinger(step)];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -73,5 +71,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
 export const returnToTheBoundaryBeyond: ScenarioDefinition = {
   ...theBoundaryBeyond,
   id: scenarioId('return-to-the-boundary-beyond'),
-  setup: returnToSetup(theBoundaryBeyond.setup, returnToStep),
+  setup: returnToSetup(theBoundaryBeyond.setup, {
+    setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+    change: returnToStep,
+  }),
 };

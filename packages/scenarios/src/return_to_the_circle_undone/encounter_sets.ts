@@ -14,7 +14,7 @@ import { WITCHING_HOUR_SETS } from '../the_witching_hour/cards';
  * ArkhamDB encounter set codes of the Return to The Circle Undone box's sets that several of its
  * scenarios gather: Return to At Death's Doorstep, whose Spectral Wine Cellar the prologue puts
  * into play too, and the seven new sets that replace a set of The Circle Undone or the Core Set
- * (`returnToSets`).
+ * (`RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS`).
  */
 export const RETURN_TO_THE_CIRCLE_UNDONE_SETS = {
   returnToAtDeathsDoorstep: encounterSetCode('return_to_at_deaths_doorstep'),
@@ -44,7 +44,10 @@ const sets = RETURN_TO_THE_CIRCLE_UNDONE_SETS;
  * Impending Evils for the Core Set's Ancient Evils. Every Return to scenario of the box swaps all
  * of those it would gather, so one map serves them all.
  */
-const SET_SWAPS: ReadonlyMap<EncounterSetCode, EncounterSetCode> = new Map([
+export const RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS: ReadonlyMap<
+  EncounterSetCode,
+  EncounterSetCode
+> = new Map([
   [TWILIGHT_ESTATE_SETS.inexorableFate, sets.unspeakableFate],
   [TWILIGHT_ESTATE_SETS.realmOfDeath, sets.unstableRealm],
   [TWILIGHT_ESTATE_SETS.trappedSpirits, sets.bloodthirstySpirits],
@@ -53,11 +56,6 @@ const SET_SWAPS: ReadonlyMap<EncounterSetCode, EncounterSetCode> = new Map([
   [WITCHING_HOUR_SETS.witchcraft, sets.hexcraft],
   [GATHERING_SETS.ancientEvils, sets.impendingEvils],
 ]);
-
-/** A base scenario's encounter sets with each one the Return to box replaces swapped for its new set. */
-export function returnToSets(sets: readonly EncounterSetCode[]): EncounterSetCode[] {
-  return sets.map((set) => SET_SWAPS.get(set) ?? set);
-}
 
 const build = setBuilders(sets.returnToAtDeathsDoorstep);
 const spectral = ['Spectral'];
