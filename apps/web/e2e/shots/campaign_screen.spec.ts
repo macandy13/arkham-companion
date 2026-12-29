@@ -158,5 +158,7 @@ test('the campaign notes with a line and a tally the players wrote on the log pa
   await notes.getByRole('button', { name: 'Tally' }).click();
   await page.getByRole('button', { name: 'OK' }).click();
 
+  // The written notice slides away after OK; the picture waits until it is gone.
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
   await expect(notes.getByRole('button', { name: 'Doubt: 1, change' })).toBeVisible();
 });
