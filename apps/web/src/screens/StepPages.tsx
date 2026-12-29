@@ -39,7 +39,7 @@ import './step_pages.css';
 type StepPage =
   | { readonly kind: 'changes'; readonly changes: AutomaticChanges }
   | { readonly kind: 'found'; readonly found: ExploredLocationView }
-  | { readonly kind: 'move'; readonly move: string; readonly changes?: AutomaticChanges }
+  | { readonly kind: 'move'; readonly text: string; readonly changes?: AutomaticChanges }
   | { readonly kind: 'location'; readonly location: NewLocation }
   | { readonly kind: 'drawn'; readonly drawn: DrawnCard }
   | { readonly kind: 'tasks'; readonly effects: readonly SkippedEffect[] }
@@ -253,7 +253,7 @@ export function StepPages({
           // A pawn dragged to a connected location spent an action: the move and what it set off
           // are one page, with Make free beside it (MO.4c).
           ...(moved
-            ? [{ kind: 'move', move: moved.text, ...(changes && { changes }) } as const]
+            ? [{ kind: 'move', text: moved.text, ...(changes && { changes }) } as const]
             : []),
           ...(changes && !onlyUpkeep && !moved ? [{ kind: 'changes', changes } as const] : []),
           // The drawn cards last: Put into play on one plays a step of its own, which replaces this
@@ -534,7 +534,7 @@ function PageBody({
           <TaskRows
             label={t('stepPages.doneByTheApp')}
             tasks={[
-              { kind: 'effect', text: page.move, done: true },
+              { kind: 'effect', text: page.text, done: true },
               ...(page.changes?.lines ?? []).map((line) => ({
                 kind: 'effect' as const,
                 text: <LineText line={line} />,
