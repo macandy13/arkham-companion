@@ -72,6 +72,7 @@ import {
   type Zone,
 } from '../zone';
 import type {
+  MultipliedEffect,
   Ability,
   AbilityChoice,
   AbilityCondition,
@@ -150,7 +151,7 @@ export function whenEntersLocation(...effects: AbilityEffect[]): Ability {
 /**
  * A location's forced ability "after you move from [this location] to a [[trait]] location, or
  * vice versa" (`movedBetween`), where `thatCard()` is that other location, written
- * `afterYouMoveBetweenThisAnd({ trait: trait('Otherworld') }, takeForEach(tokensOn(thatCard(),
+ * `afterYouMoveBetweenThisAnd({ trait: trait('Otherworld') }, amountForEach(tokensOn(thatCard(),
  * 'clue'), takeHorror(1)))` (Nexus of N'kai). An Explore's move onto the location it found does
  * not count ("do not take horror … when moving via this effect").
  */
@@ -1020,12 +1021,14 @@ function wounds(amounts: WoundAmounts, who: InvestigatorId | RelativeInvestigato
 }
 
 /**
- * "Take 1 horror for each clue on that location" (`AbilityWoundsPer`): `wound` multiplied by
- * `quantity` as the ability resolves, one amount assigned once, written
- * `takeForEach(tokensOn(thatCard(), 'clue'), takeHorror(1))`; nothing when it counts 0.
+ * "Take 1 horror for each clue on that location" (`AbilityAmountPer`): the amount of each effect
+ * multiplied by `quantity`, counted once as the ability resolves, written
+ * `amountForEach(tokensOn(thatCard(), 'clue'), takeHorror(1))`; nothing when it counts 0.
+ * "Discover all of the clues on Pnakotus and draw that many cards" is
+ * `amountForEach(tokensOn(self(), 'clue'), discoverClues(1, self()), drawCards(1))`.
  */
-export function takeForEach(quantity: Quantity, wound: WoundEffect): AbilityEffect {
-  return { type: 'WoundsPer', per: { kind: 'sum', of: quantity }, wound };
+export function amountForEach(quantity: Quantity, ...effects: MultipliedEffect[]): AbilityEffect {
+  return { type: 'AmountPer', per: { kind: 'sum', of: quantity }, effects };
 }
 
 /**
@@ -1074,7 +1077,7 @@ export function drawBeneathYourLocation(
 export function drawCards(
   amount: number,
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
-): AbilityEffect {
+): Extract<AbilityEffect, { readonly type: 'DrawCards' }> {
   return { type: 'DrawCards', investigatorId: who, amount };
 }
 
@@ -1262,7 +1265,7 @@ export function gainClues(
 export function discoverClues(
   amount: number,
   location: RelativeCard = { ref: 'windowLocation' },
-): AbilityEffect {
+): Extract<AbilityEffect, { readonly type: 'DiscoverClues' }> {
   return {
     type: 'DiscoverClues',
     investigatorId: { ref: 'windowInvestigator' },
@@ -1325,6 +1328,14 @@ export function modify(
   return isSkillName(value)
     ? { type: 'Modify', investigatorId: target as RelativeInvestigator, value, by, until }
     : { type: 'Modify', cardId: target as RelativeCard, value, by, until };
+}
+
+/**
+ * "Set Valusia's shroud to 0 for the remainder of the game" (`Modify.setTo`), written
+ * `setForTheGame(self(), 'shroud', 0)`.
+ */
+export function setForTheGame(card: RelativeCard, value: CardValue, setTo: number): AbilityEffect {
+  return { type: 'Modify', cardId: card, value, setTo, until: 'game' };
 }
 
 /** "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names. */
@@ -1721,7 +1732,7 @@ export function placeDoomOn(card: InstanceId | RelativeCard, amount: number): To
  * placement it heard, which the cards at the location do not hear as a placement again.
  */
 export function placeAdditionalDoomOn(card: RelativeCard, amount: number): AbilityEffect {
-  return { ...tokenMove('doom', amount, 'pool', { card }), additional: true } as AbilityEffect;
+  return { ...tokenMove('doom', amount, 'pool', { card }), additional: true };
 }
 
 /**
@@ -2404,6 +2415,15 @@ export function enemyValueOf(of: RelativeCard, value: 'fight' | 'evade'): Quanti
 /** The count of the scenario card's counter `name`, for `ifValue` and a modifier's X. */
 export function counterOf(name: CounterName): Quantity {
   return { kind: 'counter', name };
+}
+
+/**
+ * The copies of `token` "in the chaos bag or sealed on cards in play", for a condition: "if there
+ * are at least 3 [tablet] tokens …" is
+ * `{ kind: 'valueOf', value: chaosTokensInBagOrSealed('tablet'), min: 3 }` (Pnakotus).
+ */
+export function chaosTokensInBagOrSealed(token: ChaosToken): Quantity {
+  return { kind: 'chaosTokens', token };
 }
 
 /**

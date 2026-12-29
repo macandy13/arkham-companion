@@ -42,6 +42,7 @@ import {
   makeCampaignLog,
   resolutionSummary,
   rejectionFrom,
+  rejectionOf,
   rolandMember,
   stateAfter,
   cluesAndDoomOn,
@@ -1384,5 +1385,92 @@ describe('Shattered Aeons moves between A Pocket in Time and Atlantis, a Shatter
 
     expect(table.board.perInvestigator('damage')).toMatchObject({ roland: 2, daisy: 0 });
     expect(cluesAndDoomOn(table.state, atlantis).clue).toBe(3);
+  });
+});
+
+describe('Shattered Aeons actions of Pnakotus and Valusia', () => {
+  const pnakotus = instanceId(`${codes.pnakotus}#1`);
+  const valusia = instanceId(`${codes.valusia}#1`);
+  const threeOfEach: readonly ChaosToken[] = [
+    'tablet',
+    'tablet',
+    'tablet',
+    'cultist',
+    'cultist',
+    'cultist',
+  ];
+  const twoOfEach: readonly ChaosToken[] = ['tablet', 'tablet', 'cultist', 'cultist'];
+
+  /** Roland's turn at `location`, put into play for him and Daisy, with `chaosBag` in the bag. */
+  function rolandsTurnAt(location: InstanceId, chaosBag: readonly ChaosToken[]): PlayTable {
+    const log = logWith({}, chaosBag);
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play({ type: 'PutLocationIntoPlay', locationId: location, mapId: NKAI });
+    for (const investigatorId of [roland, daisy])
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId,
+        to: location,
+        ignoreConnections: true,
+      });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('gives Roland the 3 clues on Pnakotus and tells him to draw 3 cards', () => {
+    const table = rolandsTurnAt(pnakotus, threeOfEach);
+
+    const { state, events } = execute(ctx, table.state, {
+      type: 'UseCardAction',
+      investigatorId: roland,
+      cardId: pnakotus,
+      action: 0,
+    });
+
+    expect(cluesAndDoomOn(state, pnakotus).clue).toBe(0);
+    expect(state.investigators.find(({ id }) => id === roland)?.tokens.clue).toBe(3);
+    expect(deferredCommands(events)).toEqual([
+      expect.objectContaining({ type: 'DrawCards', investigatorId: roland, amount: 3 }),
+    ]);
+  });
+
+  it('heals 2 of Roland’s 3 damage and 2 of his 3 horror at Valusia, whose shroud goes from 4 to 0', () => {
+    const table = rolandsTurnAt(valusia, threeOfEach);
+    table.play({ type: 'AdjustInvestigator', investigatorId: roland, token: 'damage', delta: 3 });
+    table.play({ type: 'AdjustInvestigator', investigatorId: roland, token: 'horror', delta: 3 });
+
+    table.useCardAction(roland, valusia);
+
+    expect(table.board.perInvestigator('damage')).toMatchObject({ roland: 1, daisy: 0 });
+    expect(table.board.perInvestigator('horror')).toMatchObject({ roland: 1, daisy: 0 });
+    expect(table.board.location(valusia)).toMatchObject({ printedShroud: 4, shroud: 0 });
+  });
+
+  it.each<{ name: string; location: InstanceId }>([
+    { name: 'Pnakotus', location: pnakotus },
+    { name: 'Valusia', location: valusia },
+  ])(
+    'refuses the action of $name with 2 tablet and 2 cultist tokens in the bag',
+    ({ location }) => {
+      const table = rolandsTurnAt(location, twoOfEach);
+
+      expect(rejectionOf(() => table.useCardAction(roland, location))).toMatchObject({
+        code: 'cardActionConditionUnmet',
+      });
+    },
+  );
+
+  it('refuses Daisy the action of Valusia once Roland used it', () => {
+    const table = rolandsTurnAt(valusia, threeOfEach);
+    table.useCardAction(roland, valusia);
+    table.endTurn(roland);
+    table.startTurn(daisy);
+
+    expect(rejectionOf(() => table.useCardAction(daisy, valusia))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
   });
 });

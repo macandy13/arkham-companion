@@ -709,7 +709,7 @@ export type AbilityCommand =
   | AbilityByMargin
   | AbilityChoice
   | AbilityRepeat
-  | AbilityWoundsPer
+  | AbilityAmountPer
   | AbilityOnChosen
   | AbilityDividedWounds;
 
@@ -732,16 +732,23 @@ interface AbilityRepeat {
 }
 
 /**
- * "Take 1 horror for each clue on that location" (Nexus of N'kai): `wound` with its damage and
- * horror multiplied by `per`, counted as the ability resolves, as one amount the investigator
- * assigns once (`takeForEach`); nothing at a count of 0. An `AbilityRepeat` would ask for each
- * point by itself. Only card data has it.
+ * "Take 1 horror for each clue on that location" (Nexus of N'kai), "discover all of the clues on
+ * Pnakotus and draw that many cards": `effects`, each with its amount multiplied by `per`
+ * (`amountForEach`). `per` is counted once as the ability resolves, before any of the effects
+ * changes it; nothing happens at a count of 0. An `AbilityRepeat` would deal, discover and draw
+ * each point by itself. Only card data has it.
  */
-interface AbilityWoundsPer {
-  type: 'WoundsPer';
+interface AbilityAmountPer {
+  type: 'AmountPer';
   per: TokenX;
-  wound: Extract<AbilityCommand, { readonly type: 'TakeDamageAndHorror' }>;
+  effects: readonly Extract<AbilityCommand, { readonly type: MultipliedType }>[];
 }
+
+/** The commands with an amount an `AbilityAmountPer` can multiply. */
+type MultipliedType = 'TakeDamageAndHorror' | 'DiscoverClues' | 'DrawCards';
+
+/** One of an `AbilityAmountPer`'s effects as card data writes it, its references still templated. */
+export type MultipliedEffect = Extract<AbilityEffect, { readonly type: MultipliedType }>;
 
 /**
  * "Choose a location where there is at least 1 investigator. Place 1 doom on that location. Each
@@ -1021,6 +1028,9 @@ export type TokenX =
  * - `remembered`: how many of `facts`, the i18n keys of "Remember that …" effects, the table
  *   remembers (`isRemembered`): "If an investigator has 'interviewed a subject'" is at least 1
  *   (Cruel Interrogations).
+ * - `chaosTokens`: the copies of `token` in the chaos bag or sealed on cards
+ *   (`copiesInBagOrSealed`): "if there are at least 3 [tablet] tokens in the chaos bag or sealed on
+ *   cards in play" (Pnakotus).
  */
 export type Quantity =
   | { kind: 'stat'; stat: TokenKind; who: RelativeInvestigator }
@@ -1031,7 +1041,8 @@ export type Quantity =
   | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
   | { kind: 'actDecks' }
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
-  | { kind: 'remembered'; facts: readonly string[] };
+  | { kind: 'remembered'; facts: readonly string[] }
+  | { kind: 'chaosTokens'; token: ChaosToken };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

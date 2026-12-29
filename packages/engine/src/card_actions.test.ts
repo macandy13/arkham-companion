@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  amountForEach,
+  chaosTokensInBagOrSealed,
+  discoverClues,
+  tokensOn,
+  type ChaosToken,
   direct,
   eachInPlay,
   eachInvestigator,
@@ -49,7 +54,15 @@ import {
   type ActAdvance,
   type UseCardAction,
 } from './index';
-import { answer, investigatorOf, rejectionFrom, stateAfter, tokensOf } from '../test/utils';
+import {
+  answer,
+  cluesAndDoomOn,
+  deferredCommands,
+  investigatorOf,
+  rejectionFrom,
+  stateAfter,
+  tokensOf,
+} from '../test/utils';
 import { heldTokens } from './tokens';
 
 const alice = investigatorId('alice');
@@ -1723,5 +1736,84 @@ describe('the agenda’s explore action', () => {
 
     expect(after.pending).toMatchObject([{ id: `attackOfOpportunity:${ghoul}` }]);
     expect(after.cards[riverCanyon]?.zone).toEqual(scenarioDeck(explorationDeck));
+  });
+});
+
+describe('an action once 3 tablet tokens are in the chaos bag or sealed on cards', () => {
+  /** "[action] If there are at least 3 [tablet] tokens in the chaos bag or sealed on cards in play: Take 1 horror." */
+  const tabletAction: CardAction = {
+    ...scareAction,
+    condition: { kind: 'valueOf', value: chaosTokensInBagOrSealed('tablet'), min: 3 },
+  };
+  /** Alice's turn in the hall with that action, the chaos bag holding `chaosBag`. */
+  const aliceWithBag = (chaosBag: readonly ChaosToken[]) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall', { actions: [tabletAction] }), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice)
+        .withChaosBag([...chaosBag]),
+    );
+
+  it('is open to alice with 3 tablets in the bag', () => {
+    const table = aliceWithBag(['tablet', 'tablet', 'tablet', 'cultist']);
+
+    table.useCardAction(alice, hall);
+
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 1 });
+  });
+
+  it('counts a tablet sealed on alice with the 2 left in the bag', () => {
+    const table = aliceWithBag(['tablet', 'tablet', 'tablet']);
+    table.play({ type: 'SealChaosToken', token: 'tablet', investigatorId: alice });
+
+    table.useCardAction(alice, hall);
+
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 1 });
+  });
+
+  it('is refused with 2 tablets and 2 cultists in the bag', () => {
+    const table = aliceWithBag(['tablet', 'tablet', 'cultist', 'cultist']);
+
+    expect(rejectionFrom(table.ctx, table.state, useCardAction(alice, hall))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+});
+
+describe('an action that discovers all clues of the hall and draws that many cards', () => {
+  /** "[action]: Discover all of the clues on the hall and draw that many cards." */
+  const emptyTheHall: CardAction = {
+    effects: [amountForEach(tokensOn(self(), 'clue'), discoverClues(1, self()), drawCards(1))],
+  };
+  /** Alice's turn in the hall with that action and `clues` clues on it. */
+  const aliceAtClues = (clues: number) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall', { actions: [emptyTheHall] }), {
+        revealed: true,
+        clues,
+      })
+      .withInvestigator(alice, { locationId: hall })
+      .withTurnOf(alice)
+      .start();
+
+  it('gives alice its 3 clues and hands her one draw of 3 cards, counted before the clues left', () => {
+    const { context, state } = aliceAtClues(3);
+
+    const { state: after, events } = execute(context, state, useCardAction(alice, hall));
+
+    expect(tokensOf(after, alice).clue).toBe(3);
+    expect(cluesAndDoomOn(after, hall).clue).toBe(0);
+    expect(deferredCommands(events)).toEqual([
+      expect.objectContaining({ type: 'DrawCards', investigatorId: alice, amount: 3 }),
+    ]);
+  });
+
+  it('is refused with no clue on the hall, as it would change nothing', () => {
+    const { context, state } = aliceAtClues(0);
+
+    expect(rejectionFrom(context, state, useCardAction(alice, hall))).toMatchObject({
+      code: 'changesNothing',
+    });
   });
 });

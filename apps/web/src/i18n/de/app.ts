@@ -244,6 +244,7 @@ export const appTexts = {
       turn: '{{target}} erhält {{by}} {{value}} bis zum Ende des Zuges ({{card}})',
       round: '{{target}} erhält {{by}} {{value}} bis zum Ende der Runde ({{card}})',
     },
+    valueSet: '{{target}} hat für den Rest des Spiels {{setTo}} {{value}} ({{card}})',
     modifiedValue: {
       shroud: 'Schleier',
       fight: 'Kampf',

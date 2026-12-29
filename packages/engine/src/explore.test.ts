@@ -365,7 +365,7 @@ describe('a camp that deals 1 horror for a move between it and a river location'
     abilities: [afterYouMoveBetweenThisAnd({ trait: trait('River') }, direct(takeHorror(1)))],
   });
   /** A [[River]] path the camp connects to, and which connects back to the camp. */
-  const riverPath = blankLocation('river_canyon', {
+  const riverCanyonStats = blankLocation('river_canyon', {
     symbol: 'circle',
     connectsTo: ['square'],
     traits: [trait('River')],
@@ -378,7 +378,7 @@ describe('a camp that deals 1 horror for a move between it and a river location'
       .withLocation(tollCamp, tollCampStats, { revealed: true })
       .withInvestigator(alice, { locationId: tollCamp })
       .withScenarioDecks([explorationDeck])
-      .withCard(canyon, riverPath, exploration)
+      .withCard(canyon, riverCanyonStats, exploration)
       .withTurnOf(alice)
       .start();
 

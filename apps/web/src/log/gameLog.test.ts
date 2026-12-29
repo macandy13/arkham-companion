@@ -565,6 +565,21 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
+  it('tells a value an effect set for the rest of the game', () => {
+    const table = PlayTable.start(rolandsTurn);
+
+    table.play({
+      type: 'Modify',
+      cardId: study,
+      value: 'shroud',
+      setTo: 0,
+      until: 'game',
+      source: { cardId: study, window: 'revealed' },
+    });
+
+    expect(lastStepOf(t, table)).toEqual(['Study has 0 shroud for the rest of the game (Study)']);
+  });
+
   it.each<{ case: string; to: KeyPlace; line: string }>([
     { case: 'set aside', to: { kind: 'setAside' }, line: 'The Tablet key is set aside' },
     {

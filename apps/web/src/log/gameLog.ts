@@ -595,8 +595,18 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
   }
 }
 
-/** "The ghoul gets -2 fight until the end of the round (Dark Ritual)" for a lasting modifier. */
+/**
+ * "The ghoul gets -2 fight until the end of the round (Dark Ritual)" for a lasting modifier,
+ * "Valusia's shroud is 0 for the rest of the game" for a value an effect set.
+ */
 function modifiedLine(t: TFunction, names: Names, { modifier }: ModifierAdded): string {
+  if ('setTo' in modifier)
+    return t('log.valueSet', {
+      target: names.card(modifier.cardId),
+      setTo: modifier.setTo,
+      value: t(`log.modifiedValue.${modifier.value}`),
+      card: names.card(modifier.sourceId),
+    });
   const target =
     'cardId' in modifier
       ? names.card(modifier.cardId)

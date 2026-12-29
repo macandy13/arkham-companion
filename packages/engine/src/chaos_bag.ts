@@ -42,6 +42,14 @@ export function poolTokensLeft(
   bag: readonly ChaosToken[],
   sealed: readonly SealedToken[],
 ): number {
-  const inPlay = [...bag, ...sealed.map((each) => each.token)].filter((each) => each === token);
-  return POOL_TOKEN_COUNT - inPlay.length;
+  return POOL_TOKEN_COUNT - copiesInBagOrSealed(token, bag, sealed);
+}
+
+/** How many copies of `token` are "in the chaos bag or sealed on cards in play" (Pnakotus). */
+export function copiesInBagOrSealed(
+  token: ChaosToken,
+  bag: readonly ChaosToken[],
+  sealed: readonly SealedToken[],
+): number {
+  return [...bag, ...sealed.map((each) => each.token)].filter((each) => each === token).length;
 }

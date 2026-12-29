@@ -57,6 +57,7 @@ import {
   type TestedAction,
 } from '../state';
 import { beneath, threatAreaOf, type Zone } from '../zone';
+import { copiesInBagOrSealed } from '../chaos_bag';
 import { encounterPilesOf, type EncounterPiles } from '../encounter_decks';
 import { locationAtCell } from '../map';
 import {
@@ -66,6 +67,7 @@ import {
   type AbilityEffect,
   type CountedToken,
   type DifficultyChange,
+  type MultipliedEffect,
   type PickedRef,
   type PickMeasure,
   type Quantity,
@@ -203,12 +205,13 @@ function abilityStep(effect: AbilityEffect, opened: OpenedWindow): AbilityStep {
 
 /**
  * The command a rejection of `effect`'s step names (`QueuedStep.origin`): the effect's own, or
- * `ResolveEffect` for a `Repeat` or an `OnChosen`, which no command type stands for, and the
- * wound's for a `WoundsPer`.
+ * `ResolveEffect` for a `Repeat`, an `AmountPer` or an `OnChosen`, which no command type stands
+ * for.
  */
 export function effectOrigin(effect: AbilityEffect): Command['type'] {
-  if (effect.type === 'WoundsPer') return effect.wound.type;
-  return effect.type === 'Repeat' || effect.type === 'OnChosen' ? 'ResolveEffect' : effect.type;
+  return effect.type === 'Repeat' || effect.type === 'AmountPer' || effect.type === 'OnChosen'
+    ? 'ResolveEffect'
+    : effect.type;
 }
 
 /**
@@ -564,9 +567,18 @@ function quantities(
       );
     case 'remembered':
       return [quantity.facts.filter((fact) => isRemembered(state.meta, fact)).length];
+    case 'chaosTokens':
+      return [copiesInBagOrSealed(quantity.token, state.chaosBag, state.sealedTokens)];
     default:
       return assertNever(quantity);
   }
+}
+
+/** `effect` with its amount, or its damage and horror, `times` over (`AbilityAmountPer`). */
+function multiplied(effect: MultipliedEffect, times: number): MultipliedEffect {
+  return effect.type === 'TakeDamageAndHorror'
+    ? { ...effect, damage: effect.damage * times, horror: effect.horror * times }
+    : { ...effect, amount: effect.amount * times };
 }
 
 /**
@@ -645,11 +657,12 @@ export function resolveEffect(
       { ...effect, total: tokenX(ctx, state, effect.total, opened) },
       opened,
     );
-  if (effect.type === 'WoundsPer') {
+  if (effect.type === 'AmountPer') {
     const times = tokenX(ctx, state, effect.per, opened);
-    const { damage, horror } = effect.wound;
-    const multiplied = { ...effect.wound, damage: damage * times, horror: horror * times };
-    return times > 0 ? resolveEffect(ctx, state, multiplied, opened) : [];
+    if (times === 0) return [];
+    return effect.effects.flatMap((each) =>
+      resolveEffect(ctx, state, multiplied(each, times), opened),
+    );
   }
   if (effect.type === 'Repeat')
     return repeatsOf(ctx, state, effect.repeatCount, opened).flatMap((each) =>
