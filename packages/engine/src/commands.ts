@@ -341,7 +341,7 @@ export interface PutLocationIntoPlay {
  * ("Move the placement of each location to form a straight line", The Doom of Eztli's act 2): only
  * where the map draws it changes, so its tokens, attachments and the pieces there go with it.
  * Connections follow the printed symbols and the declared edges, not the layout, so they stay
- * unless a card connects adjacent locations (`CardStats.connectsAdjacent`). A cell another location
+ * unless a card connects adjacent locations (`ConnectionRule` `adjacent`). A cell another location
  * holds is refused, and so is one holding empty space, which a location put into play would cover
  * but nothing can enter (`handleMoveLocationOnMap`). Produces `LayoutCellSet`.
  */

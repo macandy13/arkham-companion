@@ -4,6 +4,7 @@ import {
   printedSymbols,
   printsConnectionTo,
   resolveValue,
+  type ConnectionRule,
   type EngineContext,
   type PrintedSymbols,
 } from './cards';
@@ -68,10 +69,10 @@ function printedConnections(ctx: EngineContext, state: GameState): Edge[] {
  * then the open ones the maps declare for what no card prints (`GameMap.connections`: card text
  * such as the Main Path's "is connected to each other Woods location", or an effect), less those
  * the printed ones already make; neither while a card has the players ignore all connections
- * (`CardStats.ignoresConnections`), which leaves those other cards make (`connectsInRow`).
+ * (`ConnectionRule.replacesPrinted`), which leaves those cards make (`ConnectionRule.link`).
  */
 export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const ignored = cardInPlayWith(ctx, state, 'ignoresConnections');
+  const ignored = connectionRulesInPlay(ctx, state).some((rule) => rule.replacesPrinted === true);
   const printed = ignored ? [] : uncutPrintedConnections(ctx, state);
   const declared = ignored
     ? []
@@ -87,18 +88,21 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
   return joinOpposites([...printed, ...made]);
 }
 
-/**
- * Whether a card in play, not blank, carries the board flag `flag` (`CardStats.connectsInFront`,
- * `connectsAdjacent`, `connectsInRow`, `ignoresConnections`).
- */
-function cardInPlayWith(
+/** The connection rules of the cards in play that are not blank (`CardStats.connections`). */
+function connectionRulesInPlay(ctx: EngineContext, state: GameState): ConnectionRule[] {
+  return cardsInPlay(state).flatMap((card) => {
+    const rule = cardStats(ctx.cards, card.code).connections;
+    return rule === undefined || isBlank(ctx, state, card) ? [] : [rule];
+  });
+}
+
+/** Whether a card in play, not blank, connects locations by `link` (`ConnectionRule.link`). */
+function cardInPlayLinking(
   ctx: EngineContext,
   state: GameState,
-  flag: 'connectsInFront' | 'connectsAdjacent' | 'connectsInRow' | 'ignoresConnections',
+  link: NonNullable<ConnectionRule['link']>,
 ): boolean {
-  return cardsInPlay(state).some(
-    (card) => cardStats(ctx.cards, card.code)[flag] === true && !isBlank(ctx, state, card),
-  );
+  return connectionRulesInPlay(ctx, state).some((rule) => rule.link === link);
 }
 
 /**
@@ -118,12 +122,12 @@ function placedLocations(
 
 /**
  * The connections a card such as The Doom of Eztli's act 3 makes along each row of the layout
- * (`CardStats.connectsInRow`): one two-way edge between each location and the nearest one to its
+ * (`ConnectionRule` `sameRow`): one two-way edge between each location and the nearest one to its
  * right in the same row of its map, none while no such card is in play. Derived from the layout,
  * so a location the players reposition connects to its new neighbours at once.
  */
 function rowConnections(ctx: EngineContext, state: GameState): Edge[] {
-  if (!cardInPlayWith(ctx, state, 'connectsInRow')) return [];
+  if (!cardInPlayLinking(ctx, state, 'sameRow')) return [];
   return (Object.entries(state.board.maps) as [MapId, GameMap][]).flatMap(([mapId, map]) => {
     const placed = placedLocations(state, mapId, map);
     return groupBy(placed, ({ at }) => at.row).flatMap(({ items }) =>
@@ -138,12 +142,12 @@ function rowConnections(ctx: EngineContext, state: GameState): Edge[] {
 
 /**
  * The connections a card such as The Witching Hour's acts makes between the locations in front of
- * each investigator (`CardStats.connectsInFront`): one two-way edge for each pair in front of the
+ * each investigator (`ConnectionRule` `inFront`): one two-way edge for each pair in front of the
  * same investigator, none while no such card is in play. Derived like the printed ones, so a
  * location entering a lane or the act advancing needs nothing kept in sync.
  */
 function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
-  if (!cardInPlayWith(ctx, state, 'connectsInFront')) return [];
+  if (!cardInPlayLinking(ctx, state, 'inFront')) return [];
   const lanes = new Map<InvestigatorId, InstanceId[]>();
   for (const location of locationsInPlay(ctx, state))
     if (location.inFrontOf !== undefined)
@@ -154,21 +158,21 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
 }
 
 /**
- * Whether adjacent locations connect (`CardStats.connectsAdjacent`): a card in play, not blank,
+ * Whether adjacent locations connect (`ConnectionRule` `adjacent`): a card in play, not blank,
  * says so, or the last agenda that said so has gone on (`agendaGoneOn`).
  */
 function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolean {
   const goneOn = agendaGoneOn(ctx, state);
   // Our reading: "the scenario is not over" keeps the last agenda's adjacency, as the Cosmos's
   // locations print no symbols and would otherwise leave the investigators stranded.
-  if (goneOn !== undefined && cardStats(ctx.cards, goneOn.code).connectsAdjacent === true)
+  if (goneOn !== undefined && cardStats(ctx.cards, goneOn.code).connections?.link === 'adjacent')
     return true;
-  return cardInPlayWith(ctx, state, 'connectsAdjacent');
+  return cardInPlayLinking(ctx, state, 'adjacent');
 }
 
 /**
  * The connections a card such as Before the Black Throne's agendas makes between adjacent
- * locations (`CardStats.connectsAdjacent`): one two-way edge for each pair of locations of one map
+ * locations (`ConnectionRule` `adjacent`): one two-way edge for each pair of locations of one map
  * one card step apart in its layout, none while no such card is in play or has gone on as the
  * last agenda (`agendaGoneOn`). Derived from the layout, so a location entering play next to
  * another needs nothing kept in sync.

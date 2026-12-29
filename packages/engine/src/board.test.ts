@@ -307,7 +307,7 @@ describe('PutLocationIntoPlay', () => {
   });
 });
 
-describe('a card that has the players ignore all connections (ignoresConnections)', () => {
+describe('a card that has the players ignore all connections (connections replacesPrinted)', () => {
   /**
    * Study, hall and cellar on main: study and hall connected by their printed symbols, hall and
    * cellar by a connection the map declares; an act in play that ignores all connections.
@@ -324,7 +324,7 @@ describe('a card that has the players ignore all connections (ignoresConnections
   it.each([
     {
       name: 'an act that ignores them',
-      act: blankAct('lost_ways', { ignoresConnections: true }),
+      act: blankAct('lost_ways', { connections: { replacesPrinted: true } }),
       hall: [],
     },
     { name: 'an ordinary act', act: blankAct('plain_act'), hall: [cellar, study] },
@@ -335,14 +335,14 @@ describe('a card that has the players ignore all connections (ignoresConnections
   });
 });
 
-describe('a card that connects each location to its neighbours in its row (connectsInRow)', () => {
+describe('a card that connects each location to its neighbours in its row (connections sameRow)', () => {
   /**
    * An act connecting rows: study at column 0, hall at column 6 and cellar at column 3 of row 0,
    * the attic alone in row 3 below the study.
    */
   const rows = () =>
     newGame()
-      .withAct(instanceId('act'), blankAct('line_act', { connectsInRow: true }))
+      .withAct(instanceId('act'), blankAct('line_act', { connections: { link: 'sameRow' } }))
       .withLocation(study, studyCard, { at: { column: 0, row: 0 } })
       .withLocation(hall, hallCard, { at: { column: 6, row: 0 } })
       .withLocation(cellar, cellarCard, { at: { column: 3, row: 0 } })
