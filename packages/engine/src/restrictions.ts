@@ -109,6 +109,9 @@ export interface EnemyLocationRestriction {
  * What a constant "cannot" ability forbids an enemy (`EnemyCardRestriction.cannot`):
  * - `engaged`: nobody engages it, by rule, by an engage action or by a card ("cannot be engaged",
  *   Heretic).
+ * - `engage`: it engages nobody by itself, by rule or by a card ("enemies do not engage … you",
+ *   Paradise Lost's Serpents); an investigator can still take the engage action against it.
+ * - `attack`: it makes no attack of any kind ("enemies do not … attack you").
  * - `ready`: it stays exhausted ("it cannot ready", Handcuffs).
  * - `placeDoom`: no doom is placed on it ("doom cannot be placed on it", Handcuffs).
  * - `damaged`: no damage is dealt or moved onto it ("cannot be damaged", A Gathering).
@@ -125,6 +128,8 @@ export type EnemyRestriction = (typeof ENEMY_RESTRICTIONS)[number];
 /** Every `EnemyRestriction`. */
 const ENEMY_RESTRICTIONS = [
   'engaged',
+  'engage',
+  'attack',
   'ready',
   'placeDoom',
   'damaged',
@@ -145,13 +150,16 @@ const ENEMY_RESTRICTIONS = [
  * `whileAnotherReadyHere` only while another ready enemy that matches is at the enemy's location,
  * engaged ones included: `{ cannot: 'damaged', of: 'self', whileAnotherReadyHere: { trait:
  * trait('Serpent') } }` is Yig ("cannot be damaged while there is another ready [[Serpent]] enemy
- * at its location").
+ * at its location"). `matching` names only the enemies the filter matches: `{ cannot: 'attack', of:
+ * 'eachEnemy', matching: { trait: trait('Serpent') } }` is "[[Serpent]] enemies do not … attack you"
+ * (Paradise Lost).
  * Read by `isEnemyRestricted`.
  */
 export interface EnemyCardRestriction {
   cannot: EnemyRestriction;
   of: Extract<CardScope, 'self' | 'host' | 'eachEnemy' | 'enemiesHere'>;
   exceptTraits?: readonly Trait[];
+  matching?: CardFilter;
   atLocationWith?: CardFilter;
   whileAt?: CardFilter;
   whileAnotherReadyHere?: CardFilter;
@@ -490,6 +498,8 @@ export function isEnemyRestricted(
           restriction.cannot === cannot &&
           !includesAny(traits, restriction.exceptTraits) &&
           namesCard(ctx, state, source, restriction.of, enemy) &&
+          (restriction.matching === undefined ||
+            matchesCard(ctx, state, enemy, restriction.matching)) &&
           (restriction.atLocationWith === undefined ||
             isAtLocationWith(ctx, state, enemy, restriction.atLocationWith)) &&
           (restriction.whileAt === undefined ||

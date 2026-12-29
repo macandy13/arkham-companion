@@ -72,6 +72,7 @@ import {
   type CardAction,
   type CardCode,
   type CardDb,
+  type CardRestriction,
   type AbilityCondition,
   type AbilityEffect,
   type CardStats,
@@ -373,9 +374,10 @@ interface Offer {
 /**
  * The reverse side of Ichtaca and Alejandro Vela: "The investigators must decide (choose one)",
  * which the lead answers. The card isn't turned over: refused, it is turned back at once, and
- * accepted, it leaves the game. Nothing is asked when the offer is not made (`madeIf`). Mend the Shatter leaves without its reverse side being read
- * (`replaceStageDeck`), so `itIsDone` isn't asked. The act replaces it last: with its location
- * attached already it advances at once, which ends the game.
+ * accepted, it leaves the game. Nothing is asked when the offer is not made (`madeIf`). Mend the
+ * Shatter leaves without its reverse side being read (`replaceStageDeck`), so `itIsDone` isn't
+ * asked. The act replaces it last: with its location attached already it advances at once, which
+ * ends the game.
  */
 function offerOf({ key, act, other, madeIf }: Offer): AbilityEffect {
   const words = `scenario.shatteredAeons.offer.${key}`;
@@ -457,6 +459,16 @@ function advancesWithAttached(location: CardCode): readonly Ability[] {
   ];
 }
 
+/**
+ * "For the remainder of the scenario, … [trait] enemies do not engage or attack you", of an
+ * accepted offer (`offerOf`). Printed on Ichtaca and Alejandro, who leave the game with it, so the
+ * act the offer leads to carries it: that act stays until the scenario ends.
+ */
+const atPeaceWith = (enemies: string): readonly CardRestriction[] => [
+  { cannot: 'engage', of: 'eachEnemy', matching: { trait: trait(enemies) } },
+  { cannot: 'attack', of: 'eachEnemy', matching: { trait: trait(enemies) } },
+];
+
 const otherworld = ['Otherworld'];
 
 /**
@@ -530,7 +542,7 @@ const dispelTheDarkness: CardAction = {
  *   (`attachToTheRelic`) and its objective; act 4b's R5 or R1 by the relic's version (`itIsDone`);
  *   Paradise Lost's R2 and Timelock's R3;
  * - Ichtaca's and Alejandro's parleys (`pleadForYourLife`) and the offers on their reverse sides
- *   (`offerOf`);
+ *   (`offerOf`), after which Serpent or Cultist enemies neither engage nor attack (`atPeaceWith`);
  * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
  *   (`plusOnePerDoomIn`);
  * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus;
@@ -555,8 +567,7 @@ const dispelTheDarkness: CardAction = {
  *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic; act 1's spawn rule, act 3's search for the relic, its objective with a relic from an
- * investigator's deck, and its reset with the locations beneath act 4; after an accepted offer, the
- * [[Serpent]] or [[Cultist]] enemies that no longer engage or attack; Ruins of New York's Flying
+ * investigator's deck, and its reset with the locations beneath act 4; Ruins of New York's Flying
  * Polyps; Formless Spawn staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
@@ -640,6 +651,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.paradiseLost,
     name: 'Paradise Lost',
     stage: 4,
+    restrictions: atPeaceWith('Serpent'),
     actions: [attachToTheRelic],
     abilities: [
       ...advancesWithAttached(codes.valusia),
@@ -650,6 +662,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.timelock,
     name: 'Timelock',
     stage: 4,
+    restrictions: atPeaceWith('Cultist'),
     actions: [attachToTheRelic],
     abilities: [
       ...advancesWithAttached(codes.pnakotus),

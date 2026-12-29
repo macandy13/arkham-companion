@@ -40,7 +40,8 @@ export function isEmptyLocation(
  * `EngageEnemy`). `drawerId` is the investigator who drew an enemy without a
  * spawn instruction: that one is engaged whatever the prey (Rules Reference,
  * "Spawn"), unless an "only" prey leaves them out; `whateverPrey` engages
- * `drawerId` even then, for an effect that names whom the enemy spawns engaged with. Nothing for aloof or exhausted enemies, one that cannot be engaged, and when nobody is there.
+ * `drawerId` even then, for an effect that names whom the enemy spawns engaged with. Nothing for aloof or exhausted enemies, one that cannot be engaged or
+ * engages nobody (`isEnemyRestricted`), and when nobody is there.
  * Massive enemies never use the engaged zone (see `enemyAttackList`).
  */
 export function engageEvents(
@@ -55,7 +56,8 @@ export function engageEvents(
   if (
     cardHasKeyword(ctx, state, enemy, 'aloof') ||
     cardHasKeyword(ctx, state, enemy, 'massive') ||
-    isEnemyRestricted(ctx, state, enemy, 'engaged')
+    isEnemyRestricted(ctx, state, enemy, 'engaged') ||
+    isEnemyRestricted(ctx, state, enemy, 'engage')
   )
     return [];
   // Rules Reference, "Prey": with "only" the enemy engages nobody else, not even the drawer.

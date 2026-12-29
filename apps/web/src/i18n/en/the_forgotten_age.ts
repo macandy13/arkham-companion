@@ -294,14 +294,14 @@ export const theForgottenAgeTexts = {
           refuse:
             'Refuse: Ichtaca stays, exhausted and unengaged, and you cannot parley with her again.',
           accept:
-            'Accept: Ichtaca and Mend the Shatter leave the game, and you advance to Paradise Lost. You cannot parley with Alejandro Vela any more. By hand: Serpent enemies do not engage or attack you.',
+            'Accept: Ichtaca and Mend the Shatter leave the game, and you advance to Paradise Lost. You cannot parley with Alejandro Vela any more. Serpent enemies do not engage or attack you.',
         },
         alejandro: {
           prompt: 'Alejandro Vela makes you an offer: join him?',
           refuse:
             'Refuse: Alejandro Vela stays, exhausted and unengaged, and you cannot parley with him again.',
           accept:
-            'Accept: Alejandro Vela and Mend the Shatter leave the game, and you advance to Timelock. You cannot parley with Ichtaca any more. By hand: Cultist enemies do not engage or attack you.',
+            'Accept: Alejandro Vela and Mend the Shatter leave the game, and you advance to Timelock. You cannot parley with Ichtaca any more. Cultist enemies do not engage or attack you.',
         },
       },
       resolution: {

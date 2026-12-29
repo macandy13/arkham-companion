@@ -163,6 +163,8 @@ interface ActPrintedValues {
    * carry it all along.
    */
   vengeance?: number;
+  /** Its constant "cannot" abilities, such as the Serpents Paradise Lost keeps from attacking. */
+  restrictions?: readonly CardRestriction[];
 }
 
 /** Card stats for a hand-entered act of `set`, with both printed sides. */
@@ -181,6 +183,7 @@ function act({
   actions,
   pictures,
   vengeance,
+  restrictions,
 }: ActOptions): CardStats {
   const threshold =
     clues === undefined
@@ -207,6 +210,7 @@ function act({
     ...(actions ? { actions } : {}),
     ...(rule ? { advance: rule } : {}),
     ...(vengeance === undefined ? {} : { vengeance }),
+    ...(restrictions ? { restrictions } : {}),
   });
 }
 
