@@ -17,6 +17,7 @@ import {
   investigatorId,
   neighbours,
   placeDoomOn,
+  playAreaOf,
   PlayTable,
   scenario,
   scenarioDeck,
@@ -75,6 +76,7 @@ const investigators = [
 ];
 const nexus = instanceId(`${codes.nexusOfNKai}#1`);
 const pocketInTime = instanceId(`${codes.aPocketInTime}#1`);
+const theYithianRelic = instanceId(`${codes.theYithianRelic}#1`);
 const relic = instanceId(`${codes.relicOfAgesUnleashTheTimestream}#1`);
 const yes = { kind: 'flag', value: true } as const;
 const exploration = scenarioDeck(explorationDeck);
@@ -408,12 +410,17 @@ describe('Shattered Aeons acts 1 to 3', () => {
     const topHex = instanceId(`${codes.shatteredAges}#1`);
     const nextHex = instanceId(`${codes.wrackedByTime}#1`);
 
+    const discardsTopFirst = [topHex, nextHex].map((cardId): Command => ({
+      type: 'MoveCard',
+      cardId,
+      to: encounterDiscard,
+    }));
+
     const state = stateAfter(
       ctx,
       pocketInPlay(logWith({})),
       { type: 'Resign', investigatorId: daisy, immediately: true },
-      { type: 'MoveCard', cardId: topHex, to: encounterDiscard },
-      { type: 'MoveCard', cardId: nextHex, to: encounterDiscard },
+      ...discardsTopFirst,
       advanceAct,
     );
 
@@ -486,6 +493,62 @@ describe('Shattered Aeons acts 1 to 3', () => {
     expect(namesIn(state, { kind: 'setAside' })).toEqual(
       expect.arrayContaining(['Alejandro Vela', 'Ichtaca']),
     );
+  });
+});
+
+describe('Shattered Aeons act 3, the Relic of Ages attached to A Pocket in Time', () => {
+  /**
+   * Roland's turn at act 3, which begins as he enters A Pocket in Time: the relic is missing in the
+   * log and so attached there. `clues` of its 2 clues are left, none at the Nexus, and Roland
+   * stands at `rolandAt`.
+   */
+  function rolandsTurn({ rolandAt, clues }: { rolandAt: InstanceId; clues: 0 | 1 }): PlayTable {
+    const log = logWith({ [story.relicIsMissing]: yes });
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play(advanceAct);
+    table.play({ type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI });
+    table.play({ type: 'MoveInvestigator', investigatorId: roland, to: pocketInTime });
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2 - clues,
+      from: { card: pocketInTime },
+      to: 'pool',
+    });
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 'all',
+      from: { card: nexus },
+      to: 'pool',
+    });
+    if (rolandAt !== pocketInTime)
+      table.play({ type: 'MoveInvestigator', investigatorId: roland, to: rolandAt });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('gives Roland there the relic for an action once it has no clues, which advances the act', () => {
+    const table = rolandsTurn({ rolandAt: pocketInTime, clues: 0 });
+
+    table.useCardAction(roland, theYithianRelic);
+
+    expect(table.state.cards[relic]?.zone).toEqual(playAreaOf(roland));
+    expect(currentName(table.state, 'act')).toBe('Mend the Shatter');
+  });
+
+  it.each<{ where: string; rolandAt: InstanceId; clues: 0 | 1 }>([
+    { where: 'A Pocket in Time with 1 clue left', rolandAt: pocketInTime, clues: 1 },
+    { where: 'the Nexus without clues, away from the relic', rolandAt: nexus, clues: 0 },
+  ])('refuses Roland the action at $where', ({ rolandAt, clues }) => {
+    const table = rolandsTurn({ rolandAt, clues });
+
+    expect(rejectionOf(() => table.useCardAction(roland, theYithianRelic))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
   });
 });
 

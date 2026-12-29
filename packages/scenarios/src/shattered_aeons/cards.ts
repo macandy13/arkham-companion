@@ -61,6 +61,11 @@ import {
   whenEntersPlay,
   whenRevealed,
   youMustEither,
+  playAreaOf,
+  thereAre,
+  you,
+  yourLocation,
+  type Ability,
   type CardAction,
   type CardCode,
   type CardDb,
@@ -217,6 +222,44 @@ export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[])
   });
 }
 
+/** "An investigator controls the Relic of Ages": the encounter copy, the only one the game sees. */
+const relicIsControlled = thereAre(
+  eachInPlay({ code: codes.relicOfAgesUnleashTheTimestream, controlled: true }),
+  { min: 1 },
+);
+
+/**
+ * Act 3, The Yithian Relic: "[action] If the Relic of Ages is attached to your location and there
+ * are no clues on that location: Take control of the Relic of Ages."
+ */
+const takeTheRelic: CardAction = {
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      thereAre(
+        eachInPlay({
+          code: codes.relicOfAgesUnleashTheTimestream,
+          at: yourLocation(),
+          controlled: false,
+        }),
+        { min: 1 },
+      ),
+      { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
+    ],
+  },
+  effects: [move(onlyCopy(codes.relicOfAgesUnleashTheTimestream), playAreaOf(you()))],
+};
+
+/**
+ * Act 3's "Objective - If an investigator controls the Relic of Ages, advance", checked as the act
+ * becomes current and as an investigator takes control of a card. A relic from an investigator's
+ * own deck is a player card, which the game doesn't see: the players advance the act themselves.
+ */
+const advancesOnceTheRelicIsControlled: readonly Ability[] = [
+  { window: { on: 'becameCurrent' }, condition: relicIsControlled, effects: [advanceAct()] },
+  { window: { on: 'controlTaken' }, condition: relicIsControlled, effects: [advanceAct()] },
+];
+
 /**
  * Act 3b, The Relic Is the Key: whoever the log sets against the investigators joins the fight,
  * Ichtaca in the Nexus of N'kai, Alejandro in A Pocket in Time. Its lasting rule (the relic
@@ -327,8 +370,10 @@ const dispelTheDarkness: CardAction = {
  *   to the victory display with Vengeance 1; agenda 3 ending the game with R4;
  * - act 1b shuffling A Pocket in Time into the exploration deck; act 2's objective, an investigator
  *   entering A Pocket in Time; act 2b's Shattered locations, Hex treacheries and missing relic
- *   (`searchForTheBrotherhood`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
- *   R1 by the relic's version (`itIsDone`); Paradise Lost's R2 and Timelock's R3;
+ *   (`searchForTheBrotherhood`); act 3's action to take control of the encounter Relic of Ages
+ *   (`takeTheRelic`) and its objective, an investigator controlling it; act 3b's Ichtaca and
+ *   Alejandro (`theRelicIsTheKey`); act 4b's R5 or R1 by the relic's version (`itIsDone`);
+ *   Paradise Lost's R2 and Timelock's R3;
  * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
  *   (`plusOnePerDoomIn`);
  * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus;
@@ -352,10 +397,10 @@ const dispelTheDarkness: CardAction = {
  * - Pnakotus' and Valusia's actions once 3 tablet or cultist tokens are in the bag or sealed
  *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
- * relic; act 1's spawn rule, act 3's actions, objective and reset, act 4's
- * action attaching locations to the relic and the other act 4 objectives, which the players
- * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
- * Ruins of New York's Flying Polyps; Formless Spawn
+ * relic; act 1's spawn rule, act 3's search for the relic, its objective with a relic from an
+ * investigator's deck, and its reset, act 4's action attaching locations to the relic and the
+ * other act 4 objectives, which the players advance to from the set-aside cards; Ichtaca's and
+ * Alejandro's parleys and their story sides; Ruins of New York's Flying Polyps; Formless Spawn
  * staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
@@ -417,7 +462,8 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.theYithianRelic,
     name: 'The Yithian Relic',
     stage: 3,
-    abilities: theRelicIsTheKey,
+    actions: [takeTheRelic],
+    abilities: [...advancesOnceTheRelicIsControlled, ...theRelicIsTheKey],
   }),
   build.act({
     code: codes.mendTheShatter,
