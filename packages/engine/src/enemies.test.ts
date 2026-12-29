@@ -1880,6 +1880,32 @@ describe('SpawnEnemy with a location enemies cannot spawn at', () => {
     expect(zoneOf(after, hunter)).toEqual(engagedWith(bob));
   });
 
+  it.each([
+    { spawn: 'Nearest empty location', first: gates, second: attic },
+    { spawn: 'Farthest empty location', first: attic, second: gates },
+  ])(
+    'spawns "$spawn" in the attic, passing over the gates, with alice in the hall, then the $first, then the $second',
+    ({ spawn, first, second }) => {
+      const { context, state } = aliceAt(hall)
+        .withConnection(hall, first)
+        .withConnection(first, second)
+        .withCard(
+          ghoul,
+          blankEnemy('ghoul', { keywords: [{ name: 'spawn', detail: spawn }] }),
+          setAside,
+        )
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'SpawnEnemy',
+        enemyId: ghoul,
+        investigatorId: alice,
+      });
+
+      expect(zoneOf(after, ghoul)).toEqual(atLocation(attic));
+    },
+  );
+
   it('spawns a ghoul with "Spawn - Gates. Otherwise, Attic" in the attic', () => {
     const gatesSpawnGhoulCard = blankEnemy('gates_spawn_ghoul', {
       keywords: [{ name: 'spawn', detail: 'Gates. Otherwise, Attic' }],
