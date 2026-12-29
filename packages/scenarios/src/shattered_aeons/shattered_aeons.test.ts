@@ -1260,6 +1260,38 @@ describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis
   });
 });
 
+describe('Shattered Aeons City of the Unseen, in play beside the Nexus of N’kai', () => {
+  const city = instanceId(`${codes.cityOfTheUnseen}#1`);
+  const alejandro = instanceId(`${codes.alejandroVela}#1`);
+  const devourer = instanceId(`${codes.temporalDevourer}#1`);
+  const log = logWith({});
+
+  type Placed = { name: string; enemy: InstanceId; traits: string; doom: number };
+  it.each<Placed>([
+    { name: 'Alejandro Vela', enemy: alejandro, traits: 'Cultist', doom: 2 },
+    { name: 'a Temporal Devourer', enemy: devourer, traits: 'Monster', doom: 1 },
+  ])(
+    'leaves $doom doom on $name, a $traits enemy there, after 1 doom is placed on it',
+    ({ enemy, doom }) => {
+      const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+      const table = PlayTable.from(ctx, setup);
+      for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+      table.play({ type: 'PutLocationIntoPlay', locationId: city, mapId: NKAI });
+      // Both enemies start out of play (set aside, in the encounter deck), so the test puts the
+      // enemy at the city itself; `moveEnemy` only moves one in play.
+      table.play({
+        type: 'MoveCard',
+        cardId: enemy,
+        to: { kind: 'atLocation', locationId: city },
+      });
+
+      table.play(placeDoomOn(enemy, 1));
+
+      expect(cluesAndDoomOn(table.state, enemy).doom).toBe(doom);
+    },
+  );
+});
+
 describe('Shattered Aeons moves between the Nexus of N’kai and Yuggoth, an Otherworld location with 3 clues', () => {
   const yuggoth = instanceId(`${codes.yuggoth}#1`);
   const log = logWith({});

@@ -318,6 +318,11 @@ export type TokensChanged = {
   type: 'TokensChanged';
   token: TokenKind;
   delta: number;
+  /**
+   * Placed in addition by an ability that heard another placement (`MoveTokens.additional`): the
+   * card itself and the objectives count it, the cards at its location do not hear it again.
+   */
+  additional?: true;
 } & TokenHolderRef;
 
 /** The holder a `TokensChanged` names: a card instance or an investigator. */

@@ -1,6 +1,8 @@
 import {
   advanceAct,
   afterRevealingAt,
+  afterTokensPlacedHere,
+  placeAdditionalDoomOn,
   afterYouMoveBetweenThisAnd,
   takeForEach,
   defeatEnemy,
@@ -322,6 +324,8 @@ const dispelTheDarkness: CardAction = {
  * - With the tokens the app draws: 1 horror for an elder thing revealed in a test at the Plateau of
  *   Leng, and 1 doom on Atlantis for an auto-fail revealed anywhere, which at 3 doom is removed
  *   from the game with the enemies and investigators there defeated.
+ * - City of the Unseen places 1 additional doom on a Cultist enemy there each time the game places
+ *   doom on it.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
@@ -454,6 +458,13 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       connectsTo: ['diamond'],
     }),
     clues: fixed(1),
+    abilities: [
+      afterTokensPlacedHere(
+        'doom',
+        { typeCode: 'enemy', trait: trait('Cultist') },
+        placeAdditionalDoomOn(thatCard(), 1),
+      ),
+    ],
   },
   build.location({
     code: codes.aPocketInTime,

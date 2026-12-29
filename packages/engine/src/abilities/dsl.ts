@@ -497,6 +497,20 @@ export function afterTokensPlaced(token: TokenKind, ...effects: AbilityEffect[])
 }
 
 /**
+ * A location's forced ability "after 1 or more [tokens] is placed on a [card] at [this location]",
+ * written `afterTokensPlacedHere('doom', { typeCode: 'enemy', trait: trait('Cultist') },
+ * placeAdditionalDoomOn(thatCard(), 1))` (City of the Unseen): `thatCard()` is the card the tokens
+ * went on. It hears each placement by the game once, not the tokens an ability placed in addition.
+ */
+export function afterTokensPlacedHere(
+  token: TokenKind,
+  on: CardFilter,
+  ...effects: AbilityEffect[]
+): Ability {
+  return { window: { on: 'tokensPlaced', token, of: 'here', filter: on }, effects };
+}
+
+/**
  * A forced ability "after the third [token] is placed on [this card]", written
  * `afterNthTokenPlaced('doom', 3, …)` (Fury That Shakes the Earth): for the placement that puts
  * the `nth` token on the card (`placedNth`), not for the ones after it.
@@ -1700,6 +1714,14 @@ export function placeDoomOn(card: InstanceId, amount: number): MoveTokens;
 export function placeDoomOn(card: RelativeCard, amount: number): AbilityEffect;
 export function placeDoomOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
   return tokenMove('doom', amount, 'pool', { card });
+}
+
+/**
+ * "Place N additional doom on that [card]" (`MoveTokens.additional`): doom an ability adds to a
+ * placement it heard, which the cards at the location do not hear as a placement again.
+ */
+export function placeAdditionalDoomOn(card: RelativeCard, amount: number): AbilityEffect {
+  return { ...tokenMove('doom', amount, 'pool', { card }), additional: true } as AbilityEffect;
 }
 
 /**
