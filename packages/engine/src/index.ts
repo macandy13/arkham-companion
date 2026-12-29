@@ -212,6 +212,8 @@ export {
   afterRevealingAt,
   afterTokensPlacedHere,
   placeAdditionalDoomOn,
+  afterYouMoveBetweenThisAnd,
+  takeForEach,
   afterTest,
   afterTokensPlaced,
   atEndOfPhase,

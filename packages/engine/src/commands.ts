@@ -532,6 +532,11 @@ export interface MoveInvestigator extends ActionCommand {
    * the move that test's pass resumes, which asks no second time.
    */
   leaveTested?: true;
+  /**
+   * The move is the one an Explore makes onto the location it found (`explorerMoves`): marked on
+   * its `InvestigatorMoved`, for a location's "do not take horror … when moving via this effect".
+   */
+  explored?: true;
 }
 
 /**

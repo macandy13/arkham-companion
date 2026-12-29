@@ -470,6 +470,8 @@ export interface InvestigatorMoved {
   investigatorId: InvestigatorId;
   from?: InstanceId;
   to: InstanceId;
+  /** The move an Explore made onto the location it found (`MoveInvestigator.explored`). */
+  explored?: true;
 }
 
 /**
