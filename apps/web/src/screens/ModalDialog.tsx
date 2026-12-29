@@ -6,24 +6,34 @@ import { useEffect, useRef, type ComponentProps } from 'react';
  * `onCancel` and leaves closing to the caller, who unmounts the dialog (or keeps it, as the
  * resolution's "Not yet" decides), so the screen's state, not the browser, says what is open. It
  * also stops `cancel` from reaching the dialogs around it, since React passes it on to them: Escape
- * in a dialog opened from another closes only the top one.
+ * in a dialog opened from another closes only the top one. A small page that leaves the board
+ * free (`modal` false, MO.8) opens as a plain dialog instead, which keeps the board in reach and
+ * can change between the two while it stays open.
  */
 export function ModalDialog({
   onCancel,
+  modal = true,
   children,
   ...dialog
 }: Omit<ComponentProps<'dialog'>, 'ref' | 'open' | 'onCancel'> & {
   /** Escape: what the dialog's own Cancel, Close or Not yet does. */
   onCancel: () => void;
+  /** False for a page that leaves the board free (`Settings.smallPages`). */
+  modal?: boolean;
 }) {
   const element = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    element.current?.showModal();
-  }, []);
+    const current = element.current;
+    if (!current) return;
+    if (current.open) current.close();
+    if (modal) current.showModal();
+    else current.show();
+  }, [modal]);
   return (
     <dialog
       ref={element}
       {...dialog}
+      {...(!modal && { 'data-free': true })}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();

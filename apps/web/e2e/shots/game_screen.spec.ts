@@ -768,6 +768,22 @@ test('the refusal of moving on during Roland Banks’ turn, a small page centred
   );
 });
 
+test('the refusal at the foot of the map once the players keep the board free', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+  await page.getByRole('button', { name: 'Next' }).click();
+  const refusal = page.getByRole('dialog', { name: 'Not possible' });
+
+  await refusal.getByRole('checkbox', { name: 'Keep the board free' }).check();
+
+  // Beside the board, the map's controls take a tap again.
+  await expect(page.getByRole('button', { name: 'Next' })).not.toHaveAttribute('inert');
+  await expect(refusal.getByRole('checkbox', { name: 'Keep the board free' })).toBeChecked();
+});
+
 test('the decision dialog asking for the result of an investigation, a token drawn', async ({
   page,
   isMobile,

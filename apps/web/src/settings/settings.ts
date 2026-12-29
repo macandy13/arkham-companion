@@ -69,6 +69,14 @@ type ScreenMode = (typeof SCREEN_MODES)[number];
 export const PAGE_CLOSINGS = ['never', 'after10', 'after30'] as const;
 export type PageClosing = (typeof PAGE_CLOSINGS)[number];
 
+/**
+ * Whether the small pages of the play screen (a pawn's move, a refusal, what the game did) block
+ * the board like every other page, or leave it free to play on beside them (MO.8): the players
+ * pick it from a box at the foot of those pages as well as in Settings.
+ */
+export const SMALL_PAGES = ['blockBoard', 'leaveBoardFree'] as const;
+type SmallPages = (typeof SMALL_PAGES)[number];
+
 /** The seconds a page closing by itself waits, none for one that waits for Done. */
 export function closingSeconds(closing: PageClosing): number | undefined {
   return { never: undefined, after10: 10, after30: 30 }[closing];
@@ -100,6 +108,7 @@ export interface Settings {
   readonly reliance: Reliance;
   readonly screen: ScreenMode;
   readonly pagesClose: PageClosing;
+  readonly smallPages: SmallPages;
 }
 
 /** Defaults for a fresh device; a dark table because the app is used at a dim one. */
@@ -114,6 +123,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reliance: DEFAULT_RELIANCE,
   screen: 'stayOn',
   pagesClose: 'never',
+  smallPages: 'blockBoard',
 };
 
 /**
@@ -153,6 +163,7 @@ function parseSettings(value: unknown): Settings {
     reliance: oneOf(RELIANCES, raw.reliance) ?? DEFAULT_SETTINGS.reliance,
     screen: oneOf(SCREEN_MODES, raw.screen) ?? DEFAULT_SETTINGS.screen,
     pagesClose: oneOf(PAGE_CLOSINGS, raw.pagesClose) ?? DEFAULT_SETTINGS.pagesClose,
+    smallPages: oneOf(SMALL_PAGES, raw.smallPages) ?? DEFAULT_SETTINGS.smallPages,
   };
 }
 

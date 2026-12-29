@@ -64,6 +64,7 @@ const pagesFor = (
     onReadBefore = undefined as (() => void) | undefined,
     onPutIntoPlay = (() => {}) as (card: EncounterCardView) => void,
     moved = undefined as ComponentProps<typeof StepPages>['moved'],
+    freeBoard = undefined as ComponentProps<typeof StepPages>['freeBoard'],
   } = {},
 ) => (
   <PlayingOn table={table}>
@@ -95,6 +96,7 @@ const pagesFor = (
       locationsBefore={locationsBefore}
       {...(onReadBefore && { onReadBefore })}
       {...(moved && { moved })}
+      {...(freeBoard && { freeBoard })}
     />
   </PlayingOn>
 );
@@ -478,6 +480,54 @@ describe('StepPages', () => {
       act(() => vi.advanceTimersByTime(60_000));
 
       expect(screen.getByRole('dialog', { name: 'What the game did' })).toBeTruthy();
+    });
+  });
+
+  describe('with the box that keeps the board free', () => {
+    it('opens what the game did beside the board, the box ticked, when the players keep it free', () => {
+      const show = vi.spyOn(HTMLDialogElement.prototype, 'show');
+      const freeBoard = { free: true, onFree: vi.fn() };
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { freeBoard }));
+      table.nextPhase();
+      rerender(pagesFor(table, { freeBoard }));
+      const page = screen.getByRole('dialog', { name: 'What the game did' });
+
+      fireEvent.click(within(page).getByRole('checkbox', { name: 'Keep the board free' }));
+
+      expect(show).toHaveBeenCalledOnce();
+      expect(freeBoard.onFree).toHaveBeenCalledWith(false);
+    });
+
+    it('opens it over the board while the players let it block the board', () => {
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
+      const freeBoard = { free: false, onFree: vi.fn() };
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { freeBoard }));
+      table.nextPhase();
+      rerender(pagesFor(table, { freeBoard }));
+      const page = screen.getByRole('dialog', { name: 'What the game did' });
+
+      fireEvent.click(within(page).getByRole('checkbox', { name: 'Keep the board free' }));
+
+      expect(showModal).toHaveBeenCalledOnce();
+      expect(freeBoard.onFree).toHaveBeenCalledWith(true);
+    });
+
+    it('keeps the upkeep over the board, without the box, as it asks the players to act', () => {
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
+      const freeBoard = { free: true, onFree: vi.fn() };
+      const rolandsDraw: SkippedEffect[] = [
+        { kind: 'upkeep', investigatorId: roland, investigator: 'Roland Banks', draw: 1 },
+      ];
+      const table = beforeUpkeep();
+      const { rerender } = render(pagesFor(table, { freeBoard }));
+      table.nextPhase();
+      rerender(pagesFor(table, { freeBoard, skipped: rolandsDraw }));
+      const page = screen.getByRole('dialog', { name: 'Upkeep phase' });
+
+      expect(within(page).queryByRole('checkbox', { name: 'Keep the board free' })).toBeNull();
+      expect(showModal).toHaveBeenCalledOnce();
     });
   });
 

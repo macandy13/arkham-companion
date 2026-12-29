@@ -10,6 +10,7 @@ import {
   CHAOS_DRAWS,
   ENEMY_TOKEN_FACES,
   PAGE_CLOSINGS,
+  SMALL_PAGES,
   SCREEN_MODES,
   TABLE_SKINS,
   TOKEN_SETS,
@@ -33,7 +34,8 @@ interface SettingsScreenProps {
  * by a row of its tokens, who draws the chaos tokens is a segmented choice, and what the app tells
  * the players (`Settings.reliance`, the level new games start with) is a ruled list, with whether
  * the pages telling what the game did close by themselves (`Settings.pagesClose`) as a segmented
- * choice under it; whether the screen stays on while nobody touches it is another segmented choice. Every change is saved at once (`useSettings`).
+ * choice under it, and whether the small pages keep the board free (`Settings.smallPages`) as
+ * another; whether the screen stays on while nobody touches it is another segmented choice. Every change is saved at once (`useSettings`).
  */
 export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
   const { t, i18n } = useTranslation();
@@ -181,6 +183,20 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
           ))}
         </fieldset>
         <p>{t('settings.pagesCloseNote')}</p>
+        <fieldset aria-label={t('settings.smallPages')} data-segmented>
+          {SMALL_PAGES.map((smallPages) => (
+            <label key={smallPages}>
+              <input
+                type="radio"
+                name="smallPages"
+                checked={settings.smallPages === smallPages}
+                onChange={() => update({ smallPages })}
+              />
+              {t(`settings.smallPagesModes.${smallPages}`)}
+            </label>
+          ))}
+        </fieldset>
+        <p>{t('settings.smallPagesNote')}</p>
       </section>
       <section aria-labelledby="settings-cards">
         <h2 id="settings-cards">{t('settings.cards')}</h2>

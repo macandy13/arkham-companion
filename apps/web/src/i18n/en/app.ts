@@ -543,6 +543,7 @@ export const appTexts = {
       'The move itself then costs no action and provokes no attack of opportunity. Whatever the card asked for first (playing it, its test) is a step of its own.',
     confirm: 'Move by a card effect',
   },
+  smallPages: { leaveBoardFree: 'Keep the board free' },
   moveNotice: {
     label: 'Move',
     moved_one: '{{name}} moved to {{location}}, for {{count}} action.',
@@ -1594,6 +1595,10 @@ export const appTexts = {
     pageClosings: { never: 'Never', after10: 'After 10 s', after30: 'After 30 s' },
     pagesCloseNote:
       'A page that only tells what the game did closes by itself after this time. Jobs at the table and cards drawn always wait for Done.',
+    smallPages: 'Small pages',
+    smallPagesModes: { blockBoard: 'Over the board', leaveBoardFree: 'Keep the board free' },
+    smallPagesNote:
+      'A move, a refused action or what the game did can leave the board free to play on while it is open. Jobs at the table, cards drawn and questions always come over the board.',
     chaosDrawNote:
       'With your own bag the skill test shows no Draw button, only your total to hold against the token you draw.',
     tokenSet: 'Token set',
