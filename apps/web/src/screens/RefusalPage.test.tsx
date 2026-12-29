@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   blankEnemy,
   blankLocation,
@@ -13,7 +13,7 @@ import {
   type Rejection,
 } from '@arkham/engine';
 import { initI18n } from '../i18n';
-import { RejectionToast } from './RejectionToast';
+import { RefusalPage } from './RefusalPage';
 
 const study = instanceId('study');
 const hall = instanceId('hall');
@@ -22,7 +22,7 @@ const ghoul = instanceId('ghoul');
 const leo = investigatorId('leo');
 const ursula = investigatorId('ursula');
 
-describe('RejectionToast', () => {
+describe('RefusalPage', () => {
   // Leo and Ursula in the Study, the Hall beside it, Entombed ("You cannot move") in Leo's threat
   // area and a Ghoul in the Hall; the investigator names are their ids.
   const table = () =>
@@ -131,8 +131,23 @@ describe('RejectionToast', () => {
   ])('says why $refused was refused', ({ rejection, says }) => {
     const { board } = table();
 
-    render(<RejectionToast rejection={rejection} board={board} onDismiss={() => {}} />);
+    render(<RefusalPage rejection={rejection} board={board} onDismiss={() => {}} />);
 
-    expect(screen.getByRole('alert').textContent).toContain(says);
+    expect(screen.getByRole('dialog', { name: 'Not possible' }).textContent).toContain(says);
+  });
+
+  it('closes on OK after refusing a draw action', () => {
+    const onDismiss = vi.fn();
+    render(
+      <RefusalPage
+        rejection={{ code: 'restrictedFor', cannot: 'draw', what: 'actions', investigatorId: leo }}
+        board={table().board}
+        onDismiss={onDismiss}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+
+    expect(onDismiss).toHaveBeenCalledOnce();
   });
 });

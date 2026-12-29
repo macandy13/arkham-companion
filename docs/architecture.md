@@ -74,7 +74,7 @@ sequenceDiagram
   PT-->>GS: new table, or the step's Rejection
   GS->>DB: appendEvents (one undo group)
   GS-->>AS: played
-  AS-->>UI: publish OpenGame (new BoardView), or a toast
+  AS-->>UI: publish OpenGame (new BoardView), or a refusal
 ```
 
 1. A component calls an action on the app store's [`GameActions`](../apps/web/src/state/gameActions.ts) (`actions.move(hallway)`).

@@ -1,0 +1,45 @@
+import { useTranslation } from 'react-i18next';
+import type { BoardView, Rejection } from '@arkham/engine';
+import { ModalDialog } from './ModalDialog';
+import { rejectionText } from './rejectionText';
+
+/**
+ * Says why the last action was refused (`OpenGame.rejection`) as a small page centred over the
+ * board (MO.5), in the guide's frame like every other page of the game: "Not possible" as its
+ * title, the reason in the players' words, naming the cards and investigators it is about, read
+ * from `board` (`rejectionText`), and OK. A refusal stops the players' own action, so it waits
+ * for OK rather than slipping past at the foot of the map. A plain dialog, not an `alertdialog`,
+ * whose submit base.css draws red for removing something: OK is the page's ordinary brass action.
+ */
+export function RefusalPage({
+  rejection,
+  board,
+  onDismiss,
+}: {
+  rejection: Rejection;
+  board: BoardView;
+  onDismiss: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  return (
+    <ModalDialog
+      aria-labelledby="refusal-title"
+      aria-describedby="refusal-reason"
+      data-dialog="refusal"
+      onCancel={onDismiss}
+    >
+      <h2 id="refusal-title">{t('toast.label')}</h2>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          onDismiss();
+        }}
+      >
+        <p id="refusal-reason">{rejectionText(t, i18n.language, board, rejection)}</p>
+        <footer>
+          <button type="submit">{t('toast.dismiss')}</button>
+        </footer>
+      </form>
+    </ModalDialog>
+  );
+}
