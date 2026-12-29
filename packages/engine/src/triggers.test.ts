@@ -6431,6 +6431,25 @@ describe('attaching to the farthest enemy, then an effect on that enemy', () => 
     expect(table.state.cards[mask]?.zone).toEqual(attachedTo(vaultGhoul));
   });
 
+  it('asks the lead between a ghoul in the hall with alice and one in a vault with no way there', () => {
+    const vault = instanceId('vault');
+    const vaultGhoul = instanceId('vault_ghoul');
+    const hallGhoul = instanceId('hall_ghoul');
+    const table = PlayTable.start(
+      hallCellarAttic()
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
+        .withCard(hallGhoul, ghoulCard, atLocation(hall))
+        .withCard(vaultGhoul, ghoulCard, atLocation(vault)),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mask);
+
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ target: hallGhoul }, { target: vaultGhoul }] },
+    ]);
+  });
+
   it('attaches to nothing and places no doom when no ghoul is in play', () => {
     const table = PlayTable.start(hallCellarAttic());
 

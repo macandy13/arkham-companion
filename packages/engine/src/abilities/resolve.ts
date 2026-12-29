@@ -991,20 +991,28 @@ function candidatesFor(
     id,
     value: measureOf(ctx, state, best.measure, id, refs),
   }));
-  const values = measured.map(({ value }) => value);
-  const extreme = best.extreme === 'most' ? mostOf(values, best.measure) : Math.min(...values);
-  return measured.filter(({ value }) => value === extreme).map(({ id }) => id);
+  const extremes = extremesOf(
+    measured.map(({ value }) => value),
+    best,
+  );
+  return measured.filter(({ value }) => extremes.includes(value)).map(({ id }) => id);
 }
 
 /**
- * The highest of `values`. "Farthest" goes by the candidates with a path as long as one has any
- * (FAQ v2.5: a location with no valid path is the farthest only without other eligible locations).
- * The place it measures from, 0 away, needs no path and is never farther than one without (our
- * reading).
+ * Those of `values` that count as `best`: the highest or the lowest. "Farthest" goes by the
+ * candidates with a path as long as one has any (FAQ v2.5: one with no valid path is the farthest
+ * only without other eligible locations with a valid path). No rule says whether the place it
+ * measures from, 0 away, has such a path, so between that and places without one all qualify and
+ * the players choose.
  */
-function mostOf(values: readonly number[], measure: PickMeasure): number {
-  const reachable = values.filter((value) => value > 0 && value !== Infinity);
-  return Math.max(...(measure.kind === 'distance' && reachable.length > 0 ? reachable : values));
+function extremesOf(
+  values: readonly number[],
+  { measure, extreme }: NonNullable<PickedRef['best']>,
+): readonly number[] {
+  if (extreme === 'fewest') return [Math.min(...values)];
+  if (measure.kind !== 'distance') return [Math.max(...values)];
+  const awayWithAPath = values.filter((value) => value > 0 && value !== Infinity);
+  return awayWithAPath.length > 0 ? [Math.max(...awayWithAPath)] : values;
 }
 
 /** What `id` measures for a `Selector`'s `best` (`PickMeasure`). */

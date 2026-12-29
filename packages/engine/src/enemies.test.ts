@@ -1591,7 +1591,7 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     },
   );
 
-  it('spawns "Location farthest from you" in the den with no path there, not in the hall alice cannot leave', () => {
+  it('asks alice, in a hall without exits, between it and the den with no path there for "Location farthest from you"', () => {
     const { context, state } = newGame()
       .withLocation(hall, hallCard)
       .withLocation(den, blankLocation('den'))
@@ -1601,7 +1601,13 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
 
     const after = stateAfter(context, state, aliceSpawns);
 
-    expect(zoneOf(after, spawner)).toEqual(atLocation(den));
+    expect(after.pending).toMatchObject([
+      {
+        kind: 'chooseLocation',
+        decider: { kind: 'investigator', investigatorId: alice },
+        options: [{ target: hall }, { target: den }],
+      },
+    ]);
   });
 
   it('asks between the locations tied for the most clues', () => {
