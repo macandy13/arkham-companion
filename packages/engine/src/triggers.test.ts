@@ -6057,7 +6057,7 @@ describe('an act that spawns the set-aside ghoul at the location in the middle o
 describe('a location that adds 1 doom to each placement of doom on a cultist there', () => {
   const temple = instanceId('doom_temple');
   const street = instanceId('quiet_street');
-  const acolyte = instanceId('acolyte');
+  const enemy = instanceId('enemy_in_the_temple_or_street');
   /** "Forced - After 1 or more doom is placed on a [[Cultist]] enemy here: Place 1 additional doom on that enemy." */
   const doomTemple = blankLocation('doom_temple', {
     abilities: [
@@ -6070,13 +6070,13 @@ describe('a location that adds 1 doom to each placement of doom on a cultist the
   });
   const cultist = blankEnemy('acolyte', { traits: [trait('Cultist')], health: fixed(3) });
   const ghoulStats = blankEnemy('ghoul', { traits: [trait('Ghoul')], health: fixed(3) });
-  /** Alice in the temple, the street beside it, and the `acolyte` instance with `stats` at `zone`. */
-  const withAcolyte = (stats: typeof cultist, zone: Zone) =>
+  /** Alice in the temple, the street beside it, and the enemy with `stats` at `zone`. */
+  const withEnemy = (stats: typeof cultist, zone: Zone) =>
     newGame()
       .withLocation(temple, doomTemple, { revealed: true })
       .withLocation(street, blankLocation('quiet_street'), { revealed: true })
       .withInvestigator(alice, { locationId: temple })
-      .withCard(acolyte, stats, zone)
+      .withCard(enemy, stats, zone)
       .start();
 
   type Placed = {
@@ -6132,25 +6132,50 @@ describe('a location that adds 1 doom to each placement of doom on a cultist the
   ])(
     'leaves $doom doom on $enemy after doom placements of $placements',
     ({ stats, zone, placements, doom }) => {
-      const { context, state: started } = withAcolyte(stats, zone);
+      const { context, state: started } = withEnemy(stats, zone);
 
       const state = stateAfter(
         context,
         started,
-        ...placements.map((amount) => placeDoomOn(acolyte, amount)),
+        ...placements.map((amount) => placeDoomOn(enemy, amount)),
       );
 
-      expect(state.cards[acolyte]?.tokens.doom ?? 0).toBe(doom);
+      expect(state.cards[enemy]?.tokens.doom ?? 0).toBe(doom);
     },
   );
 
   it('adds nothing to doom placed on the temple itself', () => {
-    const { context, state: started } = withAcolyte(cultist, atLocation(temple));
+    const { context, state: started } = withEnemy(cultist, atLocation(temple));
 
     const state = stateAfter(context, started, placeDoomOn(temple, 1));
 
     expect(state.cards[temple]?.tokens.doom ?? 0).toBe(1);
-    expect(state.cards[acolyte]?.tokens.doom ?? 0).toBe(0);
+    expect(state.cards[enemy]?.tokens.doom ?? 0).toBe(0);
+  });
+
+  it('adds nothing to doom the players put on the cultist as a correction', () => {
+    const { context, state: started } = withEnemy(cultist, atLocation(temple));
+
+    const { state } = execute(context, started, {
+      type: 'ManualAdjust',
+      adjustment: { kind: 'tokens', cardId: enemy, token: 'doom', delta: 1 },
+    });
+
+    expect(state.cards[enemy]?.tokens.doom ?? 0).toBe(1);
+  });
+
+  it('leaves 2 doom on a cultist that places 1 doom on itself as it spawns in the temple', () => {
+    /** "Forced - After this enemy enters play: Place 1 doom on it." */
+    const doomBringer = blankEnemy('doom_bringer', {
+      traits: [trait('Cultist')],
+      health: fixed(3),
+      abilities: [whenEntersPlay(placeDoomOnSelf(1))],
+    });
+    const { context, state: started } = withEnemy(doomBringer, setAside);
+
+    const state = stateAfter(context, started, { type: 'SpawnEnemy', enemyId: enemy, at: temple });
+
+    expect(state.cards[enemy]?.tokens.doom ?? 0).toBe(2);
   });
 });
 
