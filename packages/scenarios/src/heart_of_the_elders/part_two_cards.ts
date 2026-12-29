@@ -126,7 +126,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     doom: 7,
     actions: [exploreWithoutCluesHere],
-    keepsLocationDoom: true,
+    onAdvance: { keepsDoomOn: ['location'] },
     abilities: harbingerReturns(8),
   }),
   build.agenda({

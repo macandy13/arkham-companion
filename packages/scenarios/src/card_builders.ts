@@ -8,6 +8,7 @@ import {
   type Ability,
   type AbilityCondition,
   type ActAdvanceRule,
+  type OnAdvance,
   type AttackDiscard,
   type CardAction,
   type CardFilter,
@@ -61,15 +62,8 @@ export interface AgendaOptions {
   modifiers?: readonly Modifier[];
   /** Its constant "cannot" abilities while it is the current agenda. */
   restrictions?: readonly CardRestriction[];
-  /** "Do not remove doom from each location in play" as it advances (`CardStats.keepsLocationDoom`). */
-  keepsLocationDoom?: true;
-  /** "Do not remove doom from enemies when this agenda advances" (`CardStats.keepsEnemyDoom`). */
-  keepsEnemyDoom?: true;
-  /**
-   * The tokens it hands on to the next agenda as it advances (`CardStats.passesTokensOn`): the doom
-   * its reverse side places "on agenda 2a as it is revealed" (Threads of Fate's Three Fates).
-   */
-  passesTokensOn?: CardStats['passesTokensOn'];
+  /** What it leaves in play or hands on as it advances (`OnAdvance`). */
+  onAdvance?: OnAdvance;
   /** The vengeance points it gains in the victory display (Shattered Aeons), as on an act. */
   vengeance?: number;
 }
@@ -86,9 +80,7 @@ function agenda({
   modifiers,
   restrictions,
   pictures,
-  keepsLocationDoom,
-  keepsEnemyDoom,
-  passesTokensOn,
+  onAdvance,
   vengeance,
 }: AgendaOptions): CardStats {
   return {
@@ -100,9 +92,7 @@ function agenda({
     ...(actions ? { actions } : {}),
     ...(modifiers ? { modifiers } : {}),
     ...(restrictions ? { restrictions } : {}),
-    ...(keepsLocationDoom ? { keepsLocationDoom } : {}),
-    ...(keepsEnemyDoom ? { keepsEnemyDoom } : {}),
-    ...(passesTokensOn ? { passesTokensOn } : {}),
+    ...(onAdvance ? { onAdvance } : {}),
     ...(vengeance === undefined ? {} : { vengeance }),
   };
 }

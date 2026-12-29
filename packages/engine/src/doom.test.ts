@@ -605,7 +605,7 @@ describe('threshold check', () => {
 describe('an agenda that hands the doom its reverse side places on to the next agenda', () => {
   /** "Place 1 doom on agenda 2a as it is revealed" (Threads of Fate's Three Fates). */
   const handingAgendaCard = blankAgenda('handing_agenda', fixed(3), {
-    passesTokensOn: ['doom'],
+    onAdvance: { passesOn: ['doom'] },
     abilities: [whenAdvanced(placeDoomOnAgenda(1))],
   });
 
@@ -704,7 +704,9 @@ describe('Advance the agenda', () => {
 });
 
 describe('Advance an agenda that leaves the doom on locations (The Doom of Eztli)', () => {
-  const keepingAgenda = blankAgenda('keeping_agenda', fixed(3), { keepsLocationDoom: true });
+  const keepingAgenda = blankAgenda('keeping_agenda', fixed(3), {
+    onAdvance: { keepsDoomOn: ['location'] },
+  });
   const { context, state: started } = newGame()
     .withAgenda(agenda1, keepingAgenda)
     .withAgenda(agenda2, secondAgendaCard)
@@ -808,7 +810,7 @@ describe('All doom in play counts as on Azathoth after The Final Countdown', () 
 
   it('ends the game as The Final Countdown advances with 10 doom in play already', () => {
     const keepingCountdown = blankAgenda('keeping_countdown', fixed(8), {
-      keepsEnemyDoom: true,
+      onAdvance: { keepsDoomOn: ['enemy'] },
       goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
     });
     const { context: keeping, state: before } = newGame()
@@ -833,7 +835,9 @@ describe('All doom in play counts as on Azathoth after The Final Countdown', () 
 });
 
 describe('Advance an agenda that leaves the doom on enemies (Before the Black Throne)', () => {
-  const keepingAgenda = blankAgenda('keeping_agenda', fixed(3), { keepsEnemyDoom: true });
+  const keepingAgenda = blankAgenda('keeping_agenda', fixed(3), {
+    onAdvance: { keepsDoomOn: ['enemy'] },
+  });
   const { context, state: started } = newGame()
     .withAgenda(agenda1, keepingAgenda)
     .withAgenda(agenda2, secondAgendaCard)

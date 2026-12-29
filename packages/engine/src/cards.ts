@@ -132,6 +132,26 @@ export interface AttackDiscard {
 export type VengeanceInDisplayWhile = 'enemyHere' | 'investigatorHere' | 'noClues';
 
 /**
+ * What an act or agenda does differently as it advances (`CardStats.onAdvance`, read by
+ * `handleAdvance` in `handle_scenario.ts`):
+ * - `keepsDoomOn`: the card types whose doom stays as the agenda advances ("Forced – When this
+ *   agenda advances: Do not remove doom from each location in play", The Doom of Eztli's agenda 1;
+ *   "Do not remove doom from enemies when this agenda advances", Before the Black Throne's agendas,
+ *   so the doom on Azathoth grows towards its end of the world). The doom on every other card
+ *   still goes (`doomRemoval`).
+ * - `passesOn`: the tokens it hands on ("When this act advances, move all of the breaches on it to
+ *   the next act", In the Clutches of Chaos's acts 1). They go onto the card that becomes current
+ *   in its place once its reverse side has resolved, as the next card is not in play before that;
+ *   none when no card follows. An agenda still loses its doom first, as every advancing agenda
+ *   does, so it hands on only the doom its reverse side places ("place 1 doom on agenda 2a as it
+ *   is revealed", Threads of Fate's Three Fates).
+ */
+export interface OnAdvance {
+  readonly keepsDoomOn?: readonly CardType[];
+  readonly passesOn?: readonly TokenKind[];
+}
+
+/**
  * The static card data the rules read (doom threshold, clues, shroud, enemy
  * stats). The engine declares its own type instead of using carddata's
  * `CardDef`, so it never depends on `carddata` (and its zod schemas) at
@@ -217,17 +237,10 @@ export interface CardStats {
   /** Doom threshold of an agenda. */
   doom?: ScaledValue;
   /**
-   * An agenda that leaves the doom on locations as it advances: "Forced – When this agenda
-   * advances: Do not remove doom from each location in play" (The Doom of Eztli's agenda 1). The
-   * doom on every other card still goes (`doomRemoval`).
+   * What the card leaves in play or hands on as it advances, where it differs from the rule that
+   * an advancing agenda removes all doom in play and an act loses its tokens (`OnAdvance`).
    */
-  keepsLocationDoom?: true;
-  /**
-   * An agenda that leaves the doom on enemies as it advances: "Do not remove doom from enemies when
-   * this agenda advances" (Before the Black Throne's agendas, so the doom on Azathoth grows towards
-   * its end of the world). The doom on every other card still goes (`doomRemoval`).
-   */
-  keepsEnemyDoom?: true;
+  onAdvance?: OnAdvance;
   /**
    * A last agenda after which the scenario goes on: "There is no longer an agenda deck, but the
    * scenario is not over. Until the end of the scenario, doom that would be placed on the current
@@ -243,16 +256,6 @@ export interface CardStats {
    * on it. A field rather than an ability because the engine has no "would" window to trigger in.
    */
   doomInstead?: DoomReplacement;
-  /**
-   * Only on acts and agendas: the tokens it hands on as it advances ("When this act advances,
-   * move all of the breaches on it to the next act", In the Clutches of Chaos's acts 1). They go
-   * onto the card that becomes current in its place (`completeAdvance`), once its reverse side
-   * has resolved, as the next card is not in play before that; none when no card follows. An
-   * agenda still loses its doom first, as every advancing agenda does, so it hands on only the
-   * doom its reverse side places ("place 1 doom on agenda 2a as it is revealed", Threads of
-   * Fate's Three Fates).
-   */
-  passesTokensOn?: readonly TokenKind[];
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */
