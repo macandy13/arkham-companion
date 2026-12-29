@@ -297,6 +297,23 @@ export const theForgottenAgeTexts = {
         acceptedAnOffer:
           'Keines: Wir haben Ichtacas oder Alejandros Angebot angenommen und rücken zu „Das verlorene Paradies“ oder „Die Zeit ist angehalten“ vor.',
       },
+      offer: {
+        ichtaca: {
+          prompt: 'Ichtaca hört zu: Schließt ihr euch ihr an, um Valusias Ruhm wiederherzustellen?',
+          refuse:
+            'Ablehnen: Ichtaca bleibt, erschöpft und nicht in einen Kampf verwickelt, und ihr könnt nicht mehr mit ihr verhandeln.',
+          accept:
+            'Annehmen: Ichtaca und „Repariere das Zerbrochene“ verlassen das Spiel, und ihr rückt zu „Das verlorene Paradies“ vor. Ihr könnt nicht mehr mit Alejandro Vela verhandeln. Von Hand: Schlange-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
+          noOffer: '16 oder mehr Zählstriche unter „Yigs Zorn“: Ichtaca lehnt ab.',
+        },
+        alejandro: {
+          prompt: 'Alejandro Vela macht euch ein Angebot: Schließt ihr euch ihm an?',
+          refuse:
+            'Ablehnen: Alejandro Vela bleibt, erschöpft und nicht in einen Kampf verwickelt, und ihr könnt nicht mehr mit ihm verhandeln.',
+          accept:
+            'Annehmen: Alejandro Vela und „Repariere das Zerbrochene“ verlassen das Spiel, und ihr rückt zu „Die Zeit ist angehalten“ vor. Ihr könnt nicht mehr mit Ichtaca verhandeln. Von Hand: Kultist-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
+        },
+      },
       resolution: {
         anotherTime:
           'Diese Ermittler leben nun in einer anderen Zeit: Sie können in keiner weiteren Kampagne gespielt werden.',

@@ -957,6 +957,13 @@ describe('skillTestSuggestion: a test that a revealed cultist passes automatical
       outcome: 'fail',
       margin: 5,
     },
+    {
+      tokens: ['frost', 'frost', 'cultist'],
+      name: 'fails with a second frost beside the cultist, an automatic failure too',
+      difficulty: 5,
+      outcome: 'fail',
+      margin: 5,
+    },
   ])('$name: $tokens', ({ tokens, difficulty, outcome, margin }) => {
     const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, { tokens });
 

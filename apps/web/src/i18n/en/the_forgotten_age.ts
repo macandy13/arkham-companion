@@ -288,6 +288,23 @@ export const theForgottenAgeTexts = {
         acceptedAnOffer:
           "Neither: we accepted Ichtaca's or Alejandro's offer and advance to Paradise Lost or Timelock.",
       },
+      offer: {
+        ichtaca: {
+          prompt: 'Ichtaca listens: join her and return Valusia to glory?',
+          refuse:
+            'Refuse: Ichtaca stays, exhausted and unengaged, and you cannot parley with her again.',
+          accept:
+            'Accept: Ichtaca and Mend the Shatter leave the game, and you advance to Paradise Lost. You cannot parley with Alejandro Vela any more. By hand: Serpent enemies do not engage or attack you.',
+          noOffer: "16 or more tally marks under Yig's Fury: Ichtaca refuses.",
+        },
+        alejandro: {
+          prompt: 'Alejandro Vela makes you an offer: join him?',
+          refuse:
+            'Refuse: Alejandro Vela stays, exhausted and unengaged, and you cannot parley with him again.',
+          accept:
+            'Accept: Alejandro Vela and Mend the Shatter leave the game, and you advance to Timelock. You cannot parley with Ichtaca any more. By hand: Cultist enemies do not engage or attack you.',
+        },
+      },
       resolution: {
         anotherTime:
           'These investigators now live in another time: they cannot be used in another campaign.',
