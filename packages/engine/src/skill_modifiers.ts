@@ -41,6 +41,8 @@ export interface SkillTestContext {
   action?: TestedAction;
   /** What the test is about (`Decision.subject`): the location investigated, which In the Know puts elsewhere. */
   subject?: InstanceId;
+  /** Tokens whose reveal passes the test by itself (`SkillTest.succeedsOn`). */
+  succeedsOn?: SkillTest['succeedsOn'];
 }
 
 /**
@@ -206,6 +208,7 @@ export function skillTestContext(
     ...(test.modifiedFrom ? { modifiedFrom: test.modifiedFrom } : {}),
     ...(locationId === undefined ? {} : { locationId }),
     ...(test.action === undefined ? {} : { action: test.action }),
+    ...(test.succeedsOn === undefined ? {} : { succeedsOn: test.succeedsOn }),
     ...(decision.subject === undefined ? {} : { subject: decision.subject }),
   };
 }
@@ -228,7 +231,8 @@ export function withSuggestion(ctx: EngineContext, state: GameState, decision: D
  * "Skill Tests", ST.5). Neither value goes below 0 (Rules Reference,
  * "Modifiers": a modified quantity cannot be reduced below zero), and the
  * auto-fail token, or a second frost token, makes the skill value 0 (ST.6;
- * `failsAutomatically`). Rejects a modifier that is
+ * `failsAutomatically`), while a token the test succeeds on makes the difficulty 0 instead
+ * (`succeedsAutomatically`). Rejects a modifier that is
  * not a whole number (`invalidModifierAmount`), so a broken input or token
  * value shows up instead of skewing the numbers.
  */
@@ -261,9 +265,19 @@ export function skillTestSuggestion(
   ];
   for (const change of changes) assertWhole(change.change);
   const autoFail = failsAutomatically(tokens);
-  const skill = targetTrace('skill', investigator.skills[test.skill], changes, autoFail);
+  const skill = targetTrace(
+    'skill',
+    investigator.skills[test.skill],
+    changes,
+    autoFail ? 'autoFail' : undefined,
+  );
   const printed = test.modifiedFrom?.printed ?? test.difficulty;
-  const difficulty = targetTrace('difficulty', printed, changes, false);
+  const difficulty = targetTrace(
+    'difficulty',
+    printed,
+    changes,
+    succeedsAutomatically(test, tokens) ? 'autoSuccess' : undefined,
+  );
   const passes = !autoFail && skill.total >= difficulty.total;
   return {
     skill: skill.total,
@@ -286,23 +300,36 @@ function failsAutomatically(tokens: readonly ChaosToken[]): boolean {
 }
 
 /**
+ * Whether the revealed `tokens` pass the test whatever the values: one it succeeds on
+ * (`SkillTest.succeedsOn`), unless the test fails automatically too, which takes precedence (FAQ,
+ * "Automatic Failure/Success").
+ */
+export function succeedsAutomatically(
+  test: Pick<SkillTestContext, 'succeedsOn'>,
+  tokens: readonly ChaosToken[],
+): boolean {
+  return !failsAutomatically(tokens) && tokens.some((token) => test.succeedsOn?.includes(token));
+}
+
+/**
  * The steps of one target: its base value, its changes, and the rules that
- * cap the result (nothing below 0; auto-fail sets the skill value to 0), each
- * as a step of its own so the trace explains the final number.
+ * cap the result (nothing below 0; `automatic` sets it to 0: the skill value after an auto-fail,
+ * the difficulty after an automatic success), each as a step of its own so the trace explains the
+ * final number.
  */
 function targetTrace(
   target: ModifierTarget,
   base: number,
   changes: readonly Change[],
-  autoFail: boolean,
+  automatic: 'autoFail' | 'autoSuccess' | undefined,
 ): { steps: ModifierStep[]; total: number } {
   const own = changes.filter((change) => change.target === target);
   const sum = own.reduce((total, change) => total + change.change, base);
   const floored = Math.max(sum, 0);
   const caps: Change[] = [
     ...(sum < 0 ? [{ target, source: { kind: 'minimumZero' } as const, change: -sum }] : []),
-    ...(autoFail && floored > 0
-      ? [{ target, source: { kind: 'autoFail' } as const, change: -floored }]
+    ...(automatic !== undefined && floored > 0
+      ? [{ target, source: { kind: automatic }, change: -floored }]
       : []),
   ];
   const baseStep: Change = {
@@ -312,7 +339,7 @@ function targetTrace(
   };
   return {
     steps: withRunningTotals([baseStep, ...own, ...caps], (step) => step.change),
-    total: autoFail ? 0 : floored,
+    total: automatic === undefined ? floored : 0,
   };
 }
 

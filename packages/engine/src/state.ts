@@ -524,6 +524,11 @@ export interface SkillTest {
    * `testEnded` for its subject and says what its pass `amount` counts. Absent for a card's test.
    */
   action?: TestedAction;
+  /**
+   * Tokens whose reveal passes the test by itself ("If a [cultist] symbol is revealed during this
+   * test, you automatically succeed", Ichtaca's parley), unless it fails automatically too.
+   */
+  succeedsOn?: readonly ChaosToken[];
 }
 
 /** What one card in play changes a number by (`SkillTest.modifiedFrom`, `modifiedValue`). */
@@ -553,7 +558,7 @@ export type ModifierTarget = 'skill' | 'difficulty';
  * difficulty (`SkillTest.modifiedFrom`), the one modifier the players enter
  * (`SkillTestInput.modifier`), a revealed chaos token (with the reference
  * card's effect text, if it has one), or the rules that cap the result
- * (auto-fail, nothing below 0).
+ * (auto-fail, automatic success, nothing below 0).
  */
 export type ModifierSource =
   | { kind: 'baseSkill' }
@@ -564,6 +569,7 @@ export type ModifierSource =
   | { kind: 'playerModifier' }
   | { kind: 'chaosToken'; token: ChaosToken; effectKey?: string }
   | { kind: 'autoFail' }
+  | { kind: 'autoSuccess' }
   | { kind: 'minimumZero' };
 
 /** One line of the explanation trace: what `source` changed and the running total after it. */
@@ -585,7 +591,10 @@ export interface ModifierStep {
 export interface SkillTestSuggestion {
   skill: number;
   difficulty: number;
-  /** `pass` when the skill value reaches the difficulty and no auto-fail was revealed. */
+  /**
+   * `pass` when the skill value reaches the difficulty (0 after an automatic success) and the
+   * test did not fail automatically.
+   */
   outcome: 'pass' | 'fail';
   /**
    * How much the test succeeds or fails by (Rules Reference, "Skill Test

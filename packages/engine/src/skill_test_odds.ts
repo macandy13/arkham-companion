@@ -4,6 +4,7 @@ import { tokenCounts } from './chaos_bag';
 import {
   revealsMore,
   skillTestSuggestion,
+  succeedsAutomatically,
   type SkillTestContext,
   type SkillTestInput,
 } from './skill_modifiers';
@@ -54,7 +55,8 @@ export function skillTestOdds(
   const outcome = (tokens: readonly ChaosToken[]): SkillTestOdds => {
     const board = boardFor(tokens);
     const suggestion = skillTestSuggestion(ctx, board, test, { ...input, tokens });
-    if (suggestion.unknownTokens.length > 0) return { pass: 0, fail: 0, unknown: 1 };
+    if (suggestion.unknownTokens.length > 0 && !succeedsAutomatically(test, tokens))
+      return { pass: 0, fail: 0, unknown: 1 };
     return suggestion.outcome === 'pass'
       ? { pass: 1, fail: 0, unknown: 0 }
       : { pass: 0, fail: 1, unknown: 0 };
