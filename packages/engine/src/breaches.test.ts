@@ -679,47 +679,49 @@ describe('breaches placed on 2 random locations one at a time', () => {
   };
 
   /**
-   * Only Rivertown, with 3 breaches, and Southside, with 2, connected; whichever is picked first,
-   * its breach or incursion lands before the second pick's breach, so each ends in an incursion.
+   * Only Rivertown and Southside, connected, each with 3 breaches. The first pick's breach is an
+   * incursion whose breach on the other location is an incursion there too; only then does the
+   * second pick's own breach go on, placed directly, so it lands on that emptied location.
+   * Placing both breaches before any incursion would leave both locations without breaches.
    */
-  const twoLocations = () =>
+  const twoFullLocations = () =>
     newGame()
       .withScenarioTokens(['breach'])
       .withLocation(rivertown, blankLocation('rivertown'), { breaches: 3 })
-      .withLocation(southside, blankLocation('southside'), { breaches: 2 })
+      .withLocation(southside, blankLocation('southside'), { breaches: 3 })
       .withConnection(rivertown, southside)
       .withInvestigator(alice, { locationId: rivertown })
       .withAgenda(agenda, chariot);
 
-  it('resolves an incursion at each from a treachery, never a 4th breach', () => {
+  it('resolves the first pick’s incursion before the second pick’s breach, from a treachery', () => {
     const chaosManifestTreachery = blankTreachery('chaos_manifest_treachery', {
       abilities: [whenRevealed(placeBreachesAtRandom(fixed(2)))],
     });
-    const { context, state } = twoLocations()
+    const { context, state } = twoFullLocations()
       .withCard(chaosManifest, chaosManifestTreachery, { kind: 'encounterDeck' })
       .withCard(instanceId('keeps_deck_from_reshuffling'), blankTreachery('filler'), {
         kind: 'encounterDeck',
       })
       .start();
 
-    const after = stateAfter(
-      context,
-      state,
+    const { events, state: after } = runFrom(context, state, [
       encounterDraw(alice),
       resolveRevelation('chaos_manifest'),
-    );
+    ]);
 
-    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
-    expect(after.cards[southside]!.tokens).toEqual({ doom: 1 });
+    const [first, second] = pickedCards(events);
+    expect(after.cards[first!]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[second!]!.tokens).toEqual({ doom: 1, breach: 1 });
   });
 
-  it('resolves an incursion at each from doom The Chariot turns into breaches, never a 4th breach', () => {
-    const { context, state } = twoLocations().start();
+  it('resolves the first pick’s incursion before the second pick’s breach, from doom The Chariot turns into breaches', () => {
+    const { context, state } = twoFullLocations().start();
 
-    const after = stateAfter(context, state, placeDoomOnAgenda(1));
+    const { events, state: after } = runFrom(context, state, [placeDoomOnAgenda(1)]);
 
-    expect(after.cards[rivertown]!.tokens).toEqual({ doom: 1 });
-    expect(after.cards[southside]!.tokens).toEqual({ doom: 1 });
+    const [first, second] = pickedCards(events);
+    expect(after.cards[first!]!.tokens).toEqual({ doom: 1 });
+    expect(after.cards[second!]!.tokens).toEqual({ doom: 1, breach: 1 });
   });
 });
 
