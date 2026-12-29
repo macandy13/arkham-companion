@@ -911,9 +911,14 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
     return table;
   }
 
+  /**
+   * Roland draws Between Worlds and moves to it from the Nexus, which deals him 1 horror for the
+   * 1 clue on it, an Otherworld location.
+   */
   function rolandDraws(table: PlayTable): void {
     table.drawEncounterCard(roland);
     table.resolveRevelation(betweenWorlds);
+    table.takeWounds(roland, { horror: 1 });
   }
 
   /** Plays round 1 from its investigation phase to the end of its upkeep phase, nobody acting. */
@@ -927,11 +932,14 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
     table.nextPhase();
   }
 
-  const moveRolandToTheNexus: Command = {
-    type: 'MoveInvestigator',
-    investigatorId: roland,
-    to: nexus,
-  };
+  /**
+   * Roland walks from Between Worlds back to the Nexus, which deals him 1 horror again for the 1
+   * clue still on it.
+   */
+  function rolandWalksBackToTheNexus(table: PlayTable): void {
+    table.moveTo(roland, nexus);
+    table.takeWounds(roland, { horror: 1 });
+  }
 
   it('enters play as a Hex and Otherworld location with 3 shroud and 1 clue, and Roland moves to it', () => {
     const table = withBetweenWorldsOnTop();
@@ -957,19 +965,19 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
     const table = withBetweenWorldsOnTop();
     rolandDraws(table);
 
-    table.play(moveRolandToTheNexus);
+    rolandWalksBackToTheNexus(table);
 
     expect(table.board.locationOf(roland)).toBe(nexus);
   });
 
-  it('deals Roland in it 1 damage and 1 horror at the end of the round, none to Daisy at the Nexus, and stays in play', () => {
+  it('deals Roland in it 1 damage and 1 horror at the end of the round, on top of the 1 horror of his move there, none to Daisy at the Nexus, and stays in play', () => {
     const table = withBetweenWorldsOnTop();
     rolandDraws(table);
 
     endTheRound(table);
     table.takeWounds(roland);
 
-    expect(table.board.investigator(roland)).toMatchObject({ damage: 1, horror: 1 });
+    expect(table.board.investigator(roland)).toMatchObject({ damage: 1, horror: 2 });
     expect(table.board.investigator(daisy)).toMatchObject({ damage: 0, horror: 0 });
     expect(table.state.cards[betweenWorlds]?.zone).toEqual({ kind: 'location', mapId: NKAI });
   });
@@ -1004,7 +1012,7 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
     });
     // A hunter: exhausted, it stays in Between Worlds through the enemy phase.
     table.play({ type: 'ExhaustCard', cardId: temporalDevourer });
-    table.play(moveRolandToTheNexus);
+    rolandWalksBackToTheNexus(table);
 
     endTheRound(table);
 
@@ -1033,12 +1041,12 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
   it('enters play again, connected to the Nexus, when Roland draws it a second time after its discard', () => {
     const table = withBetweenWorldsOnTop();
     rolandDraws(table);
-    table.play(moveRolandToTheNexus);
+    rolandWalksBackToTheNexus(table);
     endTheRound(table);
     table.play({ type: 'MoveCard', cardId: betweenWorlds, to: encounterDeck, index: 0 });
 
     rolandDraws(table);
-    table.play(moveRolandToTheNexus);
+    rolandWalksBackToTheNexus(table);
 
     expect(table.state.cards[betweenWorlds]?.zone).toEqual({ kind: 'location', mapId: NKAI });
     expect(table.board.locationOf(roland)).toBe(nexus);
@@ -1050,6 +1058,9 @@ describe('Shattered Aeons Between Worlds, drawn by Roland at the Nexus of N’ka
 
     table.play({ type: 'Explore', investigatorId: roland, deck: explorationDeck });
     table.resolveRevelation(betweenWorlds);
+    // The move is the treachery's own "move to it", not the exploration's, which found nothing:
+    // the Nexus deals its horror.
+    table.takeWounds(roland, { horror: 1 });
 
     expect(table.events.map(({ type }) => type)).not.toContain('LocationExplored');
     expect(table.board.locationOf(roland)).toBe(betweenWorlds);
@@ -1072,6 +1083,8 @@ describe('Shattered Aeons Yuggoth, Roland on his turn there', () => {
       to: yuggoth,
       ignoreConnections: true,
     });
+    // The Nexus deals him 1 horror for each of Yuggoth's 3 clues as he moves there.
+    table.takeWounds(roland, { horror: 3 });
     if (cluesLeft < 3)
       table.play({
         type: 'MoveTokens',
@@ -1244,5 +1257,100 @@ describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis
     expect(table.state.cards[atlantis]?.zone).toEqual({ kind: 'outOfGame' });
     expect(table.state.cards[ichtaca]?.zone).toEqual({ kind: 'victoryDisplay' });
     expect(table.board.investigator(roland).status).toBe('defeated');
+  });
+});
+
+describe('Shattered Aeons moves between the Nexus of N’kai and Yuggoth, an Otherworld location with 3 clues', () => {
+  const yuggoth = instanceId(`${codes.yuggoth}#1`);
+  const log = logWith({});
+
+  /** Roland's turn at the Nexus, Daisy beside him, Yuggoth still in the exploration deck. */
+  function rolandsTurn(): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('deals Roland 3 horror for moving from the Nexus to Yuggoth, and 3 more for moving back', () => {
+    const table = rolandsTurn();
+    table.play({ type: 'PutLocationIntoPlay', locationId: yuggoth, mapId: NKAI });
+
+    table.moveTo(roland, yuggoth);
+    table.takeWounds(roland, { horror: 3 });
+    const afterTheWayThere = table.board.perInvestigator('horror');
+    table.moveTo(roland, nexus);
+    table.takeWounds(roland, { horror: 3 });
+
+    expect(afterTheWayThere).toMatchObject({ roland: 3, daisy: 0 });
+    expect(table.board.perInvestigator('horror')).toMatchObject({ roland: 6, daisy: 0 });
+  });
+
+  it('deals Roland no horror for the move of his exploration from the Nexus that finds Yuggoth', () => {
+    const table = rolandsTurn();
+    table.play({ type: 'MoveCard', cardId: yuggoth, to: exploration, index: 0 });
+
+    table.play({ type: 'Explore', investigatorId: roland, deck: explorationDeck });
+    table.play({ type: 'PutLocationIntoPlay', locationId: yuggoth, mapId: NKAI });
+
+    expect(table.board.locationOf(roland)).toBe(yuggoth);
+    expect(table.board.perInvestigator('horror')).toMatchObject({ roland: 0, daisy: 0 });
+    expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('Shattered Aeons moves between A Pocket in Time and Atlantis, a Shattered location with 2 clues', () => {
+  const pocket = instanceId(`${codes.aPocketInTime}#1`);
+  const atlantis = instanceId(`${codes.atlantis}#1`);
+  const devourer = instanceId(`${codes.temporalDevourer}#1`);
+  const log = logWith({});
+
+  /** Roland's turn in A Pocket in Time, Atlantis in play beside it with its 2 clues. */
+  function rolandInThePocket(): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    for (const locationId of [pocket, atlantis])
+      table.play({ type: 'PutLocationIntoPlay', locationId, mapId: NKAI });
+    // Set there from the Nexus, which deals nothing: the Nexus is not Shattered and the Pocket is
+    // not an Otherworld location.
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: pocket,
+      ignoreConnections: true,
+    });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('deals Roland 2 damage for moving from A Pocket in Time to Atlantis', () => {
+    const table = rolandInThePocket();
+
+    table.moveTo(roland, atlantis);
+    table.takeWounds(roland, { damage: 2 });
+
+    expect(table.board.perInvestigator('damage')).toMatchObject({ roland: 2, daisy: 0 });
+  });
+
+  it('deals Roland 2 damage, not 3, when a Temporal Devourer engaged with him enters Atlantis with him and leaves a third clue', () => {
+    const table = rolandInThePocket();
+    // The Devourer is in the encounter deck at setup; exhausted, it makes no attack of
+    // opportunity as Roland moves.
+    table.play({
+      type: 'MoveCard',
+      cardId: devourer,
+      to: { kind: 'engaged', investigatorId: roland },
+    });
+    table.play({ type: 'ExhaustCard', cardId: devourer });
+
+    table.moveTo(roland, atlantis);
+    table.takeWounds(roland, { damage: 2 });
+
+    expect(table.board.perInvestigator('damage')).toMatchObject({ roland: 2, daisy: 0 });
+    expect(cluesAndDoomOn(table.state, atlantis).clue).toBe(3);
   });
 });

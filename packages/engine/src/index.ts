@@ -210,6 +210,8 @@ export {
   afterEntering,
   afterRevealing,
   afterRevealingAt,
+  afterYouMoveBetweenThisAnd,
+  takeForEach,
   afterTest,
   afterTokensPlaced,
   atEndOfPhase,

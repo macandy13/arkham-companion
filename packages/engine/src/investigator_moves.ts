@@ -60,6 +60,7 @@ export function investigatorMoveEvents(
     investigatorId: investigator.id,
     ...(from !== undefined && { from }),
     to: cmd.to,
+    ...(cmd.explored && { explored: true as const }),
   };
   const reveal = destination.faceUp ? [] : revealEvents(ctx, state, cmd.to);
   const arrived = [...paid, ...leftBehind, moved, ...reveal];

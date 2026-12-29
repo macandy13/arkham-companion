@@ -148,6 +148,20 @@ export function whenEntersLocation(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * A location's forced ability "after you move from [this location] to a [[trait]] location, or
+ * vice versa" (`movedBetween`), where `thatCard()` is that other location, written
+ * `afterYouMoveBetweenThisAnd({ trait: trait('Otherworld') }, takeForEach(tokensOn(thatCard(),
+ * 'clue'), takeHorror(1)))` (Nexus of N'kai). An Explore's move onto the location it found does
+ * not count ("do not take horror … when moving via this effect").
+ */
+export function afterYouMoveBetweenThisAnd(
+  other: CardFilter,
+  ...effects: AbilityEffect[]
+): Ability {
+  return { window: { on: 'movedBetween', filter: other }, effects };
+}
+
+/**
  * "… for each act remaining in the act deck": `effects` once for each card `of` names, counted as
  * the ability resolves (`AbilityRepeat`), written
  * `forEachCard(eachInZone({ kind: 'actDeck' }), placeResourcesOnSelf(1))`; each repetition names
@@ -989,6 +1003,15 @@ type WoundEffect = Extract<AbilityEffect, { readonly type: 'TakeDamageAndHorror'
 function wounds(amounts: WoundAmounts, who: InvestigatorId | RelativeInvestigator): Wounds {
   // One literal for both shapes, as in `tokenMove`.
   return { type: 'TakeDamageAndHorror', investigatorId: who, ...amounts } as Wounds;
+}
+
+/**
+ * "Take 1 horror for each clue on that location" (`AbilityWoundsPer`): `wound` multiplied by
+ * `quantity` as the ability resolves, one amount assigned once, written
+ * `takeForEach(tokensOn(thatCard(), 'clue'), takeHorror(1))`; nothing when it counts 0.
+ */
+export function takeForEach(quantity: Quantity, wound: WoundEffect): AbilityEffect {
+  return { type: 'WoundsPer', per: { kind: 'sum', of: quantity }, wound };
 }
 
 /**

@@ -47,6 +47,8 @@ import {
   nextAgendaBecomesActAndAgenda,
   afterRevealing,
   afterRevealingAt,
+  afterYouMoveBetweenThisAnd,
+  takeForEach,
   afterTest,
   afterSucceedingHere,
   afterEnemyDefeatedHere,
@@ -6464,4 +6466,77 @@ describe('a card in play when the agenda advances', () => {
     expect(omenDiscarded).toBeGreaterThan(-1);
     expect(omenDiscarded).toBeLessThan(aliceHorror);
   });
+});
+
+describe('a hub that deals 1 horror per clue on the far location for a move between them', () => {
+  const hub = instanceId('hub');
+  const farShore = instanceId('far_shore');
+  const plainField = instanceId('plain_field');
+  /** "Forced - After you move from the hub to a [[Faraway]] location, or vice versa: Take 1 horror for each clue on that [[Faraway]] location." */
+  const hubStats = blankLocation('hub', {
+    abilities: [
+      afterYouMoveBetweenThisAnd(
+        { trait: trait('Faraway') },
+        takeForEach(tokensOn(thatCard(), 'clue'), direct(takeHorror(1))),
+      ),
+    ],
+  });
+  /**
+   * Alice at `start`; the hub connected to the far shore, a [[Faraway]] location with
+   * `cluesOnTheShore` clues, and to a plain field with 2 clues; the shore and the field connected.
+   */
+  const aliceAt = (start: typeof hub, cluesOnTheShore: number) =>
+    newGame()
+      .withLocation(hub, hubStats, { revealed: true })
+      .withLocation(farShore, blankLocation('far_shore', { traits: [trait('Faraway')] }), {
+        revealed: true,
+        clues: cluesOnTheShore,
+      })
+      .withLocation(plainField, blankLocation('plain_field'), { revealed: true, clues: 2 })
+      .withConnection(hub, farShore)
+      .withConnection(hub, plainField)
+      .withConnection(farShore, plainField)
+      .withInvestigator(alice, { locationId: start })
+      .withTurnOf(alice)
+      .start();
+
+  type Moved = {
+    move: string;
+    from: typeof hub;
+    to: typeof hub;
+    cluesOnTheShore: number;
+    horror: number;
+  };
+  it.each<Moved>([
+    { move: 'the hub to the far shore', from: hub, to: farShore, cluesOnTheShore: 2, horror: 2 },
+    { move: 'the far shore to the hub', from: farShore, to: hub, cluesOnTheShore: 3, horror: 3 },
+    { move: 'the hub to the far shore', from: hub, to: farShore, cluesOnTheShore: 0, horror: 0 },
+    {
+      move: 'the hub to the plain field',
+      from: hub,
+      to: plainField,
+      cluesOnTheShore: 2,
+      horror: 0,
+    },
+    {
+      move: 'the plain field to the far shore',
+      from: plainField,
+      to: farShore,
+      cluesOnTheShore: 2,
+      horror: 0,
+    },
+  ])(
+    'deals alice $horror horror for a move from $move with $cluesOnTheShore clues on the far shore',
+    ({ from, to, cluesOnTheShore, horror }) => {
+      const { context, state } = aliceAt(from, cluesOnTheShore);
+
+      const after = stateAfter(context, state, {
+        type: 'MoveInvestigator',
+        investigatorId: alice,
+        to,
+      });
+
+      expect(tokensOf(after, alice).horror).toBe(horror);
+    },
+  );
 });

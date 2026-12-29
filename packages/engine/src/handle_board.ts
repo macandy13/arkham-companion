@@ -214,6 +214,7 @@ function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance)
     to: card.id,
     ignoreConnections: true,
     paidAtTable: true,
+    explored: true,
   });
 }
 
