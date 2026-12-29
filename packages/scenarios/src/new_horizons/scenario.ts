@@ -7,6 +7,7 @@ import {
   type CountedToken,
   type ScenarioDefinition,
   type SetupStep,
+  byHand,
 } from '@arkham/engine';
 import { copiesInSet } from '../card_builders';
 import { referenceCard } from '../reference_card';
@@ -79,7 +80,7 @@ function placeWarehouse(warehouse: Warehouse): readonly SetupStep[] {
   return [
     map,
     { kind: 'moveInvestigators', to: warehouse.factoryFloorWest },
-    { kind: 'byHand', textKey: `${setupKey}.startingFactoryFloor` },
+    byHand(`${setupKey}.startingFactoryFloor`),
   ];
 }
 

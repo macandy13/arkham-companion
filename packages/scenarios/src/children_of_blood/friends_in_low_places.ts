@@ -1,7 +1,7 @@
-import { interludeId, type InterludeDefinition, type InterludeStep } from '@arkham/engine';
+import { interludeId, type InterludeDefinition, type InterludeStep, logSays } from '@arkham/engine';
 import { newHorizons } from '../new_horizons/scenario';
 import { CHILDREN_OF_BLOOD_CODES } from './cards';
-import { BLOOD_STORY, logSays } from './story';
+import { BLOOD_STORY } from './story';
 
 /** The translation keys of the interlude's texts, below the campaign's story key. */
 const textKey = 'story.childrenOfBlood.friendsInLowPlaces';
@@ -44,7 +44,7 @@ const askForTheBloodBlight: InterludeStep = {
 /** Charlie joins only if the search was completed and nobody holds The Blood Blight. */
 const ifTheSearchWasCompleted: InterludeStep = {
   kind: 'when',
-  condition: { kind: 'story', story: logSays(BLOOD_STORY.completedTheirSearch) },
+  condition: logSays(BLOOD_STORY.completedTheirSearch),
   then: [askForTheBloodBlight],
 };
 
@@ -79,12 +79,12 @@ export const friendsInLowPlaces: InterludeDefinition = {
                 // "spared … or killed Julia Stern": the log holds at most one of the two.
                 {
                   kind: 'when',
-                  condition: { kind: 'story', story: logSays(BLOOD_STORY.sparedJuliaStern) },
+                  condition: logSays(BLOOD_STORY.sparedJuliaStern),
                   then: [ifTheSearchWasCompleted],
                   otherwise: [
                     {
                       kind: 'when',
-                      condition: { kind: 'story', story: logSays(BLOOD_STORY.killedJuliaStern) },
+                      condition: logSays(BLOOD_STORY.killedJuliaStern),
                       then: [ifTheSearchWasCompleted],
                     },
                   ],

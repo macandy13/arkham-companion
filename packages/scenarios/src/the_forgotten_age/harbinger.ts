@@ -17,6 +17,9 @@ import {
   type ResolutionStep,
   type SetupCondition,
   type SetupStep,
+  byHand,
+  logSays,
+  record,
 } from '@arkham/engine';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
@@ -41,10 +44,7 @@ const recordDamage: ResolutionStep = {
 const defeated = thereAre(eachInZone(victoryDisplay, harbinger), { min: 1 });
 
 /** "If the Harbinger is still alive", as the log says before this scenario's end. */
-const stillAlive: AbilityCondition = {
-  kind: 'story',
-  story: { kind: 'flag', key: story.harbingerIsStillAlive, value: true },
-};
+const stillAlive: AbilityCondition = logSays(story.harbingerIsStillAlive);
 
 /**
  * The Doom of Eztli's "If the Harbinger of Valusia is still in play or set aside, record in your
@@ -55,10 +55,7 @@ export const harbingerIsStillAlive: ResolutionStep = {
   kind: 'when',
   condition: defeated,
   then: [],
-  otherwise: [
-    { kind: 'record', key: story.harbingerIsStillAlive, value: { kind: 'flag', value: true } },
-    recordDamage,
-  ],
+  otherwise: [record(story.harbingerIsStillAlive), recordDamage],
 };
 
 /**
@@ -101,7 +98,7 @@ export function harbingersFate(byHandKey: string): ResolutionStep {
             kind: 'when',
             condition: atLarge,
             then: [recordDamage],
-            otherwise: [{ kind: 'byHand', textKey: byHandKey }],
+            otherwise: [byHand(byHandKey)],
           },
         ],
       },
@@ -150,10 +147,7 @@ export function harbingerInTheDepths(code: CardCode, fromAgenda5: SetupCondition
 }
 
 /** The log's "the Harbinger is still alive", read by setup. */
-const stillAliveLog: SetupCondition = {
-  kind: 'story',
-  story: { kind: 'flag', key: story.harbingerIsStillAlive, value: true },
-};
+const stillAliveLog: SetupCondition = logSays(story.harbingerIsStillAlive);
 
 /** The damage the log notes in parentheses, placed on the Harbinger `code` (`LoggedCount`). */
 function withLoggedDamage(code: CardCode): SetupStep {

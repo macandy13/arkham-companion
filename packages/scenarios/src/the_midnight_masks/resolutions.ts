@@ -1,4 +1,5 @@
 import {
+  victoryXp,
   eachInPlay,
   eachInZone,
   scenarioDeck,
@@ -8,15 +9,15 @@ import {
   type CardCode,
   type ResolutionStep,
   type ScenarioResolutions,
-  type StoryValue,
+  byHand,
+  no,
+  record,
 } from '@arkham/engine';
 import { ZEALOT_STORY } from '../night_of_the_zealot/story';
 import { GATHERING_CODES } from '../the_gathering/cards';
 import { CULTIST_DECK, MIDNIGHT_MASKS_CODES, MIDNIGHT_MASKS_RESOLUTIONS } from './cards';
 
 const codes = MIDNIGHT_MASKS_CODES;
-const yes: StoryValue = { kind: 'flag', value: true };
-const no: StoryValue = { kind: 'flag', value: false };
 
 /** The five unique Cultists of the Core Set's Cultist deck. */
 const coreSetCultists: readonly CardCode[] = [
@@ -101,14 +102,10 @@ const ghoulPriestDefeated: ResolutionStep = {
   condition: thereAre(eachInZone(victoryDisplay, { code: GATHERING_CODES.ghoulPriest }), {
     min: 1,
   }),
-  then: [{ kind: 'record', key: ZEALOT_STORY.ghoulPriestStillAlive, value: no }],
+  then: [record(ZEALOT_STORY.ghoulPriestStillAlive, no)],
 };
 
-const victoryXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
-const upgradeDecks: ResolutionStep = {
-  kind: 'byHand',
-  textKey: 'scenario.theMidnightMasks.resolution.upgradeDecks',
-};
+const upgradeDecks: ResolutionStep = byHand('scenario.theMidnightMasks.resolution.upgradeDecks');
 
 /**
  * The Midnight Masks' resolutions for a version that plays with `cultists`, in the campaign guide's
@@ -120,7 +117,7 @@ export function midnightMasksResolutions(cultists: MidnightMasksCultists): Scena
     cultistsWeInterrogated(cultists),
     cultistsWhoGotAway(cultists, { hunterAtAgenda1: true }),
     ghoulPriestDefeated,
-    victoryXp,
+    victoryXp(),
     upgradeDecks,
   ];
   return {
@@ -130,9 +127,9 @@ export function midnightMasksResolutions(cultists: MidnightMasksCultists): Scena
       [MIDNIGHT_MASKS_RESOLUTIONS.pastMidnight]: [
         cultistsWeInterrogated(cultists),
         cultistsWhoGotAway(cultists, { hunterAtAgenda1: false }),
-        { kind: 'record', key: ZEALOT_STORY.itIsPastMidnight, value: yes },
+        record(ZEALOT_STORY.itIsPastMidnight),
         ghoulPriestDefeated,
-        victoryXp,
+        victoryXp(),
         upgradeDecks,
       ],
     },

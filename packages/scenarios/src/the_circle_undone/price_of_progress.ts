@@ -1,14 +1,16 @@
-import { interludeId, type InterludeDefinition, type InterludeStep } from '@arkham/engine';
+import {
+  interludeId,
+  type InterludeDefinition,
+  type InterludeStep,
+  byHand,
+  logSays,
+  record,
+} from '@arkham/engine';
 import { atDeathsDoorstep } from '../at_deaths_doorstep/scenario';
 import { CIRCLE_STORY } from './story';
 
 /** Translation key prefix of the interlude's questions and answers. */
 const keyPrefix = 'story.theCircleUndone.priceOfProgress';
-
-/** Writes the flag `key` as `true`: the guide's sentence goes into the log. */
-function record(key: string): InterludeStep {
-  return { kind: 'record', key, value: { kind: 'flag', value: true } };
-}
 
 /** Josef got away, and Carl Sanford's men take the investigators for enemies. */
 const josefDisappeared: readonly InterludeStep[] = [
@@ -50,10 +52,7 @@ const answerTheLodge: InterludeStep = {
 export const thePriceOfProgress: InterludeDefinition = {
   id: interludeId('the-price-of-progress'),
   afterScenario: atDeathsDoorstep.id,
-  when: {
-    kind: 'story',
-    story: { kind: 'flag', key: CIRCLE_STORY.escapedTheSpectralRealm, value: true },
-  },
+  when: logSays(CIRCLE_STORY.escapedTheSpectralRealm),
   steps: [
     {
       kind: 'decide',
@@ -88,6 +87,6 @@ export const thePriceOfProgress: InterludeDefinition = {
       ],
     },
     // R1 leaves the deck upgrade to the interlude, after Josef's bonus experience.
-    { kind: 'byHand', textKey: 'scenario.atDeathsDoorstep.resolution.upgradeDecks' },
+    byHand('scenario.atDeathsDoorstep.resolution.upgradeDecks'),
   ],
 };

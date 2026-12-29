@@ -5,14 +5,15 @@ import {
   victoryDisplay,
   type ResolutionStep,
   type ScenarioResolutions,
-  type StoryValue,
+  byHand,
+  record,
+  victoryXp,
 } from '@arkham/engine';
 import { harbingersFate } from '../the_forgotten_age/harbinger';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { BOUNDARY_BEYOND_CODES, BOUNDARY_BEYOND_RESOLUTIONS } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.theBoundaryBeyond.resolution';
@@ -100,8 +101,8 @@ function pathsKnown(actTwo: boolean): ResolutionStep[] {
 const endOfScenario: readonly ResolutionStep[] = [
   harbingersFate(`${byHandKeyPrefix}.harbinger`),
   { kind: 'addVengeance', key: story.yigsFury },
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` },
+  victoryXp(),
+  byHand(`${byHandKeyPrefix}.poisoned`),
 ];
 
 /**
@@ -114,7 +115,7 @@ const backThroughTheRift: readonly ResolutionStep[] = [
   {
     kind: 'when',
     condition: { kind: 'countOf', of: pathsInVictoryDisplay, min: 3 },
-    then: [{ kind: 'record', key: story.ichtacaHasConfidence, value: yes }],
+    then: [record(story.ichtacaHasConfidence)],
   },
   ...endOfScenario,
 ];

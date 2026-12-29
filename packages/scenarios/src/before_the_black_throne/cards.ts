@@ -17,6 +17,7 @@ import {
   type ChoiceOption,
   type CosmosInstruction,
   type EncounterSetCode,
+  logSays,
 } from '@arkham/engine';
 import { decisionTextKey, setBuilders } from '../card_builders';
 import {
@@ -30,7 +31,7 @@ import {
   WITCHING_HOUR_SETS,
   witchingHourCardDefs,
 } from '../the_witching_hour/cards';
-import { CIRCLE_STORY, recorded } from '../the_circle_undone/story';
+import { CIRCLE_STORY } from '../the_circle_undone/story';
 
 /**
  * ArkhamDB encounter set codes of Before the Black Throne, The Circle Undone's eighth and last
@@ -108,14 +109,14 @@ function twoOf(a: AbilityCondition, b: AbilityCondition, c: AbilityCondition): A
 
 /** Act 3's way to R2: two of "You accepted your fate", the Mesmerizing Flute, the Ritual Components. */
 const towardsThePipers = twoOf(
-  recorded(CIRCLE_STORY.acceptedYourFate),
+  logSays(CIRCLE_STORY.acceptedYourFate),
   memento('Mesmerizing Flute'),
   memento('Ritual Components'),
 );
 
 /** Act 3's way to R3: two of "You rejected your fate", the Scrap of Torn Shadow, the Wisp of Spectral Mist. */
 const towardsTheBarrier = twoOf(
-  recorded(CIRCLE_STORY.rejectedYourFate),
+  logSays(CIRCLE_STORY.rejectedYourFate),
   memento('Scrap of Torn Shadow'),
   memento('Wisp of Spectral Mist'),
 );

@@ -1,32 +1,36 @@
-import { atStage, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
+import {
+  atStage,
+  type ResolutionStep,
+  type ScenarioResolutions,
+  byHand,
+  victoryXp,
+  record,
+} from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { DEATHS_DOORSTEP_RESOLUTIONS } from './cards';
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.atDeathsDoorstep.resolution';
 
-const note = (key: string): ResolutionStep => ({
-  kind: 'record',
-  key,
-  value: { kind: 'flag', value: true },
-});
-const victoryXp: ResolutionStep = { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true };
-const upgradeDecks: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.upgradeDecks` };
+const upgradeDecks: ResolutionStep = byHand(`${byHandKeyPrefix}.upgradeDecks`);
 
 /** R1: out of the manor, into Carl Sanford's arms; the decks are upgraded after the interlude. */
-const escaped: readonly ResolutionStep[] = [note(CIRCLE_STORY.escapedTheSpectralRealm), victoryXp];
+const escaped: readonly ResolutionStep[] = [
+  record(CIRCLE_STORY.escapedTheSpectralRealm),
+  victoryXp(),
+];
 
 /** R2: the investigators left before the spectral realm took the manor. */
 const learnedNothing: readonly ResolutionStep[] = [
-  note(CIRCLE_STORY.learnedNothingOfTheLodgesSchemes),
-  victoryXp,
+  record(CIRCLE_STORY.learnedNothingOfTheLodgesSchemes),
+  victoryXp(),
   upgradeDecks,
 ];
 
 /** R3: trapped in the spectral realm; whoever did not resign is killed. */
 const trapped: readonly ResolutionStep[] = [
-  note(CIRCLE_STORY.neverSeenOrHeardFromAgain),
-  victoryXp,
+  record(CIRCLE_STORY.neverSeenOrHeardFromAgain),
+  victoryXp(),
   { kind: 'markKilled', to: 'notResigned' },
   upgradeDecks,
 ];
@@ -50,7 +54,7 @@ export const deathsDoorstepResolutions: ScenarioResolutions = {
     {
       kind: 'when',
       condition: atStage('act', [3]),
-      then: [{ kind: 'byHand', textKey: `${byHandKeyPrefix}.overTheThreshold` }, ...escaped],
+      then: [byHand(`${byHandKeyPrefix}.overTheThreshold`), ...escaped],
     },
   ],
 };

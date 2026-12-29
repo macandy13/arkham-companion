@@ -7,6 +7,7 @@ import {
   type GridCell,
   type ScenarioDefinition,
   type SetupStep,
+  byHand,
 } from '@arkham/engine';
 import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilight_estate/scenario';
 import { ifYouFail, referenceCard, revealAnother, searchForEnemyAndDraw } from '../reference_card';
@@ -127,8 +128,8 @@ export const beforeTheBlackThrone: ScenarioDefinition = {
       ],
     },
     { kind: 'moveInvestigators', to: codes.cosmicIngress },
-    { kind: 'byHand', textKey: `${setupKeyPrefix}.emptySpace` },
-    { kind: 'byHand', textKey: `${setupKeyPrefix}.pathWinds` },
+    byHand(`${setupKeyPrefix}.emptySpace`),
+    byHand(`${setupKeyPrefix}.pathWinds`),
   ],
   resolutions: blackThroneResolutions,
 };

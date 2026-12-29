@@ -5,10 +5,12 @@ import {
   type InterludeDefinition,
   type InterludeStep,
   type LogCondition,
+  byHand,
+  logSays,
 } from '@arkham/engine';
 import { inTheClutchesOfChaos } from '../in_the_clutches_of_chaos/scenario';
 import { SECRET_NAME_CODES } from '../the_secret_name/cards';
-import { CIRCLE_STORY, recorded } from './story';
+import { CIRCLE_STORY } from './story';
 
 /** "Record `amount` tally marks" next to "the path winds before you". */
 function tallyMarks(amount: number): InterludeStep {
@@ -59,9 +61,9 @@ export const twistOfFate: InterludeDefinition = {
       key: CIRCLE_STORY.pathWindsBeforeYou,
       value: { kind: 'count', value: 0 },
     },
-    { kind: 'when', condition: recorded(CIRCLE_STORY.acceptedYourFate), then: [tallyMarks(1)] },
-    { kind: 'when', condition: recorded(CIRCLE_STORY.askedAnetteForAssistance), then: allyHelps },
-    { kind: 'when', condition: recorded(CIRCLE_STORY.askedSanfordForAssistance), then: allyHelps },
+    { kind: 'when', condition: logSays(CIRCLE_STORY.acceptedYourFate), then: [tallyMarks(1)] },
+    { kind: 'when', condition: logSays(CIRCLE_STORY.askedAnetteForAssistance), then: allyHelps },
+    { kind: 'when', condition: logSays(CIRCLE_STORY.askedSanfordForAssistance), then: allyHelps },
     {
       kind: 'when',
       condition: mementos(6),
@@ -73,8 +75,8 @@ export const twistOfFate: InterludeDefinition = {
       condition: { kind: 'earnedCard', card: SECRET_NAME_CODES.theBlackBook },
       then: [tallyMarks(1)],
     },
-    { kind: 'when', condition: recorded(CIRCLE_STORY.doomDrawsEverCloser), then: [tallyMarks(2)] },
-    { kind: 'byHand', textKey: 'story.theCircleUndone.twistOfFate.upgradeDecks' },
+    { kind: 'when', condition: logSays(CIRCLE_STORY.doomDrawsEverCloser), then: [tallyMarks(2)] },
+    byHand('story.theCircleUndone.twistOfFate.upgradeDecks'),
   ],
 };
 
@@ -103,10 +105,10 @@ function eraseTallyMarkIfAny([first, ...rest]: readonly LogCondition[]): Interlu
  * mark; the leaders' assistance is left out, as a team that arrested a leader asked neither.
  */
 const eraseTallyMark: readonly InterludeStep[] = eraseTallyMarkIfAny([
-  recorded(CIRCLE_STORY.acceptedYourFate),
+  logSays(CIRCLE_STORY.acceptedYourFate),
   mementos(3),
   { kind: 'earnedCard', card: SECRET_NAME_CODES.theBlackBook },
-  recorded(CIRCLE_STORY.doomDrawsEverCloser),
+  logSays(CIRCLE_STORY.doomDrawsEverCloser),
 ]);
 
 /**
@@ -123,26 +125,26 @@ export const returnToTwistOfFate: InterludeDefinition = {
     ...twistOfFate.steps.slice(0, -1),
     {
       kind: 'when',
-      condition: recorded(CIRCLE_STORY.arrestedAnette),
+      condition: logSays(CIRCLE_STORY.arrestedAnette),
       then: [...eraseTallyMark, { kind: 'removeChaosToken', token: 'skull' }],
     },
     {
       kind: 'when',
-      condition: recorded(CIRCLE_STORY.anetteTaughtYouTheSpellsOfOld),
-      then: [{ kind: 'byHand', textKey: `${returnToKeyPrefix}.spellsOfOld` }],
+      condition: logSays(CIRCLE_STORY.anetteTaughtYouTheSpellsOfOld),
+      then: [byHand(`${returnToKeyPrefix}.spellsOfOld`)],
     },
     {
       kind: 'when',
-      condition: recorded(CIRCLE_STORY.arrestedSanford),
+      condition: logSays(CIRCLE_STORY.arrestedSanford),
       then: [...eraseTallyMark, { kind: 'addChaosToken', token: '-1' }],
     },
     {
       kind: 'when',
-      condition: recorded(CIRCLE_STORY.assumedControlOfTheSilverTwilightLodge),
+      condition: logSays(CIRCLE_STORY.assumedControlOfTheSilverTwilightLodge),
       then: [
         { kind: 'addChaosToken', token: 'cultist' },
         { kind: 'addChaosToken', token: 'cultist' },
-        { kind: 'byHand', textKey: `${returnToKeyPrefix}.controlOfTheLodge` },
+        byHand(`${returnToKeyPrefix}.controlOfTheLodge`),
       ],
     },
     ...twistOfFate.steps.slice(-1),

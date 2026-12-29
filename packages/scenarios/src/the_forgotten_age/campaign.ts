@@ -6,6 +6,9 @@ import {
   type Difficulty,
   type CampaignStep,
   type InterludeDefinition,
+  byHand,
+  logSays,
+  record,
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
@@ -43,7 +46,7 @@ const supplies = FORGOTTEN_AGE_SUPPLIES;
 export const FORGOTTEN_AGE_PROLOGUE: InterludeDefinition = {
   id: interludeId('the-forgotten-age-prologue'),
   steps: [
-    { kind: 'byHand', textKey: 'story.theForgottenAge.expeditionLeader' },
+    byHand('story.theForgottenAge.expeditionLeader'),
     { kind: 'supplyShop', shop: PROLOGUE_SHOP },
   ],
 };
@@ -74,7 +77,7 @@ export const RESTLESS_NIGHTS: InterludeDefinition = {
       to: 'each',
       supply: supplies.provisions,
       count: 'perInvestigator',
-      short: [{ kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' }],
+      short: [byHand('story.theForgottenAge.lowOnRations')],
     },
     {
       kind: 'pickBySupply',
@@ -82,11 +85,10 @@ export const RESTLESS_NIGHTS: InterludeDefinition = {
       carrying: { kind: 'awardXp', amount: 2 },
       lacking: { kind: 'addTrauma', trauma: 'mental', amount: 1 },
     },
-    { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+    byHand('story.theForgottenAge.medicineAndPoison'),
   ],
 };
 
-const yes = { kind: 'flag', value: true } as const;
 const expeditionsEnd = 'story.theForgottenAge.expeditionsEnd';
 
 /**
@@ -100,10 +102,7 @@ const expeditionsEnd = 'story.theForgottenAge.expeditionsEnd';
 export const EXPEDITIONS_END: InterludeDefinition = {
   id: interludeId('expeditions-end'),
   afterScenario: theDoomOfEztli.id,
-  when: {
-    kind: 'story',
-    story: { kind: 'flag', key: story.investigatorsRecoveredTheRelic, value: true },
-  },
+  when: logSays(story.investigatorsRecoveredTheRelic),
   steps: [
     {
       kind: 'decide',
@@ -112,8 +111,8 @@ export const EXPEDITIONS_END: InterludeDefinition = {
         {
           labelKey: `${expeditionsEnd}.museum`,
           steps: [
-            { kind: 'record', key: story.gaveRelicToAlejandro, value: yes },
-            { kind: 'record', key: story.earnedAlejandrosTrust, value: yes },
+            record(story.gaveRelicToAlejandro),
+            record(story.earnedAlejandrosTrust),
             {
               kind: 'when',
               condition: { kind: 'earnedCard', card: UNTAMED_WILDS_CODES.alejandroVela },
@@ -133,12 +132,12 @@ export const EXPEDITIONS_END: InterludeDefinition = {
         {
           labelKey: `${expeditionsEnd}.hide`,
           steps: [
-            { kind: 'record', key: story.gaveRelicToHarlan, value: yes },
-            { kind: 'record', key: story.alejandroOnHisOwn, value: yes },
+            record(story.gaveRelicToHarlan),
+            record(story.alejandroOnHisOwn),
             {
               kind: 'when',
               condition: { kind: 'earnedCard', card: UNTAMED_WILDS_CODES.alejandroVela },
-              then: [{ kind: 'byHand', textKey: `${expeditionsEnd}.removeAlejandro` }],
+              then: [byHand(`${expeditionsEnd}.removeAlejandro`)],
               otherwise: [],
             },
           ],
@@ -158,7 +157,7 @@ export const RESUPPLY_POINT: InterludeDefinition = {
   id: interludeId('resupply-point'),
   afterScenario: threadsOfFate.id,
   steps: [
-    { kind: 'byHand', textKey: 'story.theForgottenAge.resupplyPoint.hospital' },
+    byHand('story.theForgottenAge.resupplyPoint.hospital'),
     { kind: 'supplyShop', shop: RESUPPLY_SHOP },
   ],
 };
@@ -180,7 +179,7 @@ export const THE_DRIVE_SOUTH: InterludeDefinition = {
       then: [
         { kind: 'useSupplies', to: 'each', supply: supplies.gasoline, count: 'one', choose: true },
       ],
-      otherwise: [{ kind: 'record', key: story.outOfGas, value: yes }],
+      otherwise: [record(story.outOfGas)],
     },
   ],
 };
@@ -192,7 +191,7 @@ function whenRecorded(
 ): CampaignStep<'log'> {
   return {
     kind: 'when',
-    condition: { kind: 'story', story: { kind: 'flag', key, value: true } },
+    condition: logSays(key),
     then,
   };
 }
@@ -216,28 +215,28 @@ export const JUNGLE_BECKONS: InterludeDefinition = {
       then: [
         { kind: 'useSupplies', to: 'each', supply: supplies.gasoline, count: 'one', choose: true },
       ],
-      otherwise: [{ kind: 'record', key: story.outOfGasInTheJungle, value: yes }],
+      otherwise: [record(story.outOfGasInTheJungle)],
     },
     {
       kind: 'when',
       condition: { kind: 'supply', supply: supplies.map },
-      then: [{ kind: 'record', key: story.mappedOutTheWayForward, value: yes }],
+      then: [record(story.mappedOutTheWayForward)],
     },
     {
       kind: 'useSupplies',
       to: 'each',
       supply: supplies.provisions,
       count: 'perInvestigator',
-      short: [{ kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' }],
+      short: [byHand('story.theForgottenAge.lowOnRations')],
     },
-    { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+    byHand('story.theForgottenAge.medicineAndPoison'),
     {
       kind: 'when',
       condition: { kind: 'chaosBag', token: 'cultist', atLeast: 2 },
       then: [
         whenRecorded(story.forgedABondWithIchtaca, [
           whenRecorded(story.ichtacaHasConfidence, [
-            { kind: 'record', key: story.ichtacasFaithRestored, value: yes },
+            record(story.ichtacasFaithRestored),
             { kind: 'addChaosToken', token: 'cultist' },
           ]),
         ]),
@@ -264,7 +263,7 @@ export const SIX_PATHS_KNOWN: InterludeDefinition = {
   afterScenario: theBoundaryBeyond.id,
   when: { kind: 'story', story: { kind: 'atLeastCount', key: story.pathsKnown, count: 6 } },
   skipsTo: HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan,
-  steps: [{ kind: 'byHand', textKey: 'story.theForgottenAge.sixPathsKnown.jungleBeckons' }],
+  steps: [byHand('story.theForgottenAge.sixPathsKnown.jungleBeckons')],
 };
 
 const thoseHeldCaptive = 'story.theForgottenAge.thoseHeldCaptive';
@@ -276,7 +275,7 @@ function processOutcome(
   then: readonly CampaignStep<'log'>[] = [],
 ): CampaignStep<'log'>[] {
   return [
-    { kind: 'record', key, value: yes },
+    record(key),
     ...(xp > 0 ? [{ kind: 'awardXp', to: 'each', amount: xp } as const] : []),
     ...then,
   ];
@@ -311,11 +310,9 @@ const processOfTheTasks: CampaignStep<'log'> = tasksAtLeast(
     tasksAtLeast(5, processOutcome(story.processWasSuccessful, 2), [
       tasksAtLeast(
         4,
-        processOutcome(story.processBackfired, 1, [
-          { kind: 'byHand', textKey: `${thoseHeldCaptive}.revealOneToken` },
-        ]),
+        processOutcome(story.processBackfired, 1, [byHand(`${thoseHeldCaptive}.revealOneToken`)]),
         processOutcome(story.processBackfiredSpectacularly, 0, [
-          { kind: 'byHand', textKey: `${thoseHeldCaptive}.revealTwoTokens` },
+          byHand(`${thoseHeldCaptive}.revealTwoTokens`),
         ]),
       ),
     ]),
@@ -324,8 +321,8 @@ const processOfTheTasks: CampaignStep<'log'> = tasksAtLeast(
 
 /** Forever Lost: Alejandro is set against the investigators and leaves any deck he is in (by hand). */
 const foreverLost: readonly CampaignStep<'log'>[] = [
-  { kind: 'record', key: story.alejandroIsSetAgainstYou, value: yes },
-  { kind: 'byHand', textKey: `${thoseHeldCaptive}.removeAlejandro` },
+  record(story.alejandroIsSetAgainstYou),
+  byHand(`${thoseHeldCaptive}.removeAlejandro`),
 ];
 
 /**
@@ -340,10 +337,7 @@ const mindRecoveredOrForeverLost: CampaignStep<'log'> = {
   then: [
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: story.rescuedAlejandro, value: true },
-      },
+      condition: logSays(story.rescuedAlejandro),
       then: [
         {
           kind: 'decide',
@@ -352,7 +346,7 @@ const mindRecoveredOrForeverLost: CampaignStep<'log'> = {
             {
               labelKey: `${thoseHeldCaptive}.custodian.controlled`,
               steps: [
-                { kind: 'record', key: story.alejandroRemembersEverything, value: yes },
+                record(story.alejandroRemembersEverything),
                 { kind: 'addChaosToken', token: 'tablet' },
               ],
             },
@@ -390,16 +384,16 @@ export const THOSE_HELD_CAPTIVE: InterludeDefinition = {
       kind: 'when',
       condition: { kind: 'supply', supply: supplies.chalk },
       then: [],
-      otherwise: [{ kind: 'record', key: story.theWayIsShut, value: yes }],
+      otherwise: [record(story.theWayIsShut)],
     },
     {
       kind: 'useSupplies',
       to: 'each',
       supply: supplies.provisions,
       count: 'perInvestigator',
-      short: [{ kind: 'byHand', textKey: 'story.theForgottenAge.lowOnRations' }],
+      short: [byHand('story.theForgottenAge.lowOnRations')],
     },
-    { kind: 'byHand', textKey: 'story.theForgottenAge.medicineAndPoison' },
+    byHand('story.theForgottenAge.medicineAndPoison'),
     {
       kind: 'addTrauma',
       to: { lacking: supplies.blanket },
@@ -428,24 +422,15 @@ const growingConcernTokens: readonly { difficulty: Difficulty; token: ChaosToken
  */
 const relicSection: CampaignStep<'log'> = {
   kind: 'when',
-  condition: {
-    kind: 'story',
-    story: { kind: 'flag', key: story.foundTheMissingRelic, value: true },
-  },
+  condition: logSays(story.foundTheMissingRelic),
   then: [
     {
       kind: 'when',
       condition: {
         kind: 'allOf',
-        conditions: [
-          {
-            kind: 'story',
-            story: { kind: 'flag', key: story.investigatorsRecoveredTheRelic, value: true },
-          },
-          { kind: 'story', story: { kind: 'flag', key: story.forgingOwnPath, value: true } },
-        ],
+        conditions: [logSays(story.investigatorsRecoveredTheRelic), logSays(story.forgingOwnPath)],
       },
-      then: [{ kind: 'byHand', textKey: `${theDarkness}.swapRelic` }],
+      then: [byHand(`${theDarkness}.swapRelic`)],
     },
   ],
   otherwise: [
@@ -479,10 +464,10 @@ export const THE_DARKNESS: InterludeDefinition = {
       kind: 'when',
       condition: { kind: 'supply', supply: supplies.torches },
       then: [
-        { kind: 'record', key: story.braziersAreLit, value: yes },
+        record(story.braziersAreLit),
         { kind: 'awardXp', to: { carrying: supplies.map }, amount: 2 },
       ],
-      otherwise: [{ kind: 'record', key: story.braziersRemainUnlit, value: yes }],
+      otherwise: [record(story.braziersRemainUnlit)],
     },
     { kind: 'useSupplies', to: 'each', supply: supplies.provisions, count: 'all' },
     { kind: 'useSupplies', to: 'each', supply: supplies.medicine, count: 'all' },
@@ -498,8 +483,8 @@ export const THE_DARKNESS: InterludeDefinition = {
 export const FORGOTTEN_AGE_EPILOGUE: InterludeDefinition = {
   id: interludeId('the-forgotten-age-epilogue'),
   afterScenario: shatteredAeons.id,
-  when: { kind: 'story', story: { kind: 'flag', key: story.turnedBackTime, value: true } },
-  steps: [{ kind: 'byHand', textKey: 'story.theForgottenAge.epilogue' }],
+  when: logSays(story.turnedBackTime),
+  steps: [byHand('story.theForgottenAge.epilogue')],
 };
 
 /**

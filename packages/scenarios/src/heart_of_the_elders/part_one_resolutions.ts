@@ -5,7 +5,9 @@ import {
   victoryDisplay,
   type ResolutionStep,
   type ScenarioResolutions,
-  type StoryValue,
+  byHand,
+  record,
+  victoryXp,
 } from '@arkham/engine';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import {
@@ -16,13 +18,12 @@ import {
 
 const story = FORGOTTEN_AGE_STORY;
 const codes = HEART_OF_THE_ELDERS_CODES;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.heartOfTheEldersPartOne.resolution';
 
 /** "Did any investigator gain the Poisoned weakness?": by hand, as the app keeps no decks. */
-const poisoned: ResolutionStep = { kind: 'byHand', textKey: `${byHandKeyPrefix}.poisoned` };
+const poisoned: ResolutionStep = byHand(`${byHandKeyPrefix}.poisoned`);
 
 /**
  * "Record that X paths are known to you. X is the number of pillar tokens on the Mouth of
@@ -70,9 +71,9 @@ const vengeanceInVictoryDisplay = heartOfTheEldersCardDefs
  */
 const enteredKnYan: readonly ResolutionStep[] = [
   { kind: 'recordNames', key: story.theJungleWatches, names: vengeanceInVictoryDisplay },
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
+  victoryXp(),
   poisoned,
-  { kind: 'byHand', textKey: `${byHandKeyPrefix}.noDeckChanges` },
+  byHand(`${byHandKeyPrefix}.noDeckChanges`),
 ];
 
 /**
@@ -88,7 +89,7 @@ const replay: readonly ResolutionStep[] = [
       of: eachInZone(outOfGame, { code: codes.searchForThePattern }),
       min: 1,
     },
-    then: [{ kind: 'record', key: story.reachedOpeningTheMaw, value: yes }],
+    then: [record(story.reachedOpeningTheMaw)],
   },
   poisoned,
   { kind: 'replay', keep: 'trauma' },

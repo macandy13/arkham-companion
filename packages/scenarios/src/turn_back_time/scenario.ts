@@ -6,6 +6,7 @@ import {
   yourLocation,
   type ScenarioDefinition,
   type SetupStep,
+  byHand,
 } from '@arkham/engine';
 import { asRevealed, ifYouFail, referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
@@ -22,10 +23,7 @@ import { turnBackTimeResolutions } from './resolutions';
 const codes = { ...TURN_BACK_TIME_CODES, ...FORGOTTEN_AGE_CODES };
 const sets = TURN_BACK_TIME_SETS;
 
-const byHand = (textKey: string): SetupStep => ({
-  kind: 'byHand',
-  textKey: `scenario.turnBackTime.setup.${textKey}`,
-});
+const byHandStep = (textKey: string): SetupStep => byHand(`scenario.turnBackTime.setup.${textKey}`);
 
 /**
  * Turn Back Time, The Forgotten Age's hidden last scenario after Shattered Aeons' Resolution 5, set
@@ -61,7 +59,7 @@ export const turnBackTime: ScenarioDefinition = {
   actDeck: [codes.intoTheRuinsOnceAgain, codes.theChamberOfStillRemains, codes.momentOfDoom],
   scenarioDecks: [explorationDeck],
   setup: [
-    byHand('crossOff'),
+    byHandStep('crossOff'),
     templeRuins,
     { kind: 'moveInvestigators', to: codes.entryway },
     templeExplorationDeck,
@@ -79,8 +77,8 @@ export const turnBackTime: ScenarioDefinition = {
         codes.poisoned,
       ],
     },
-    byHand('relics'),
-    byHand('poisoned'),
+    byHandStep('relics'),
+    byHandStep('poisoned'),
     { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
     {
       kind: 'buildEncounterDeck',

@@ -1,4 +1,4 @@
-import type { ScenarioResolutions } from '@arkham/engine';
+import { byHand, type ScenarioResolutions } from '@arkham/engine';
 
 /** Translation key prefix for the steps the players do by hand. */
 const byHandKeyPrefix = 'scenario.disappearanceAtTheTwilightEstate.resolution';
@@ -13,8 +13,5 @@ const byHandKeyPrefix = 'scenario.disappearanceAtTheTwilightEstate.resolution';
  */
 export const twilightEstateResolutions: ScenarioResolutions = {
   byId: {},
-  none: [
-    { kind: 'byHand', textKey: `${byHandKeyPrefix}.piecesOfEvidence` },
-    { kind: 'byHand', textKey: `${byHandKeyPrefix}.fates` },
-  ],
+  none: [byHand(`${byHandKeyPrefix}.piecesOfEvidence`), byHand(`${byHandKeyPrefix}.fates`)],
 };

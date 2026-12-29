@@ -1,4 +1,4 @@
-import { interludeId, type InterludeDefinition } from '@arkham/engine';
+import { interludeId, type InterludeDefinition, logSays, record } from '@arkham/engine';
 import { atDeathsDoorstep } from '../at_deaths_doorstep/scenario';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 
@@ -15,10 +15,7 @@ const keyPrefix = 'story.theCircleUndone.tellTheLodge';
 export const tellTheLodge: InterludeDefinition = {
   id: interludeId('tell-the-lodge'),
   afterScenario: atDeathsDoorstep.id,
-  when: {
-    kind: 'story',
-    story: { kind: 'flag', key: CIRCLE_STORY.membersOfTheLodge, value: true },
-  },
+  when: logSays(CIRCLE_STORY.membersOfTheLodge),
   steps: [
     {
       kind: 'decide',
@@ -27,23 +24,13 @@ export const tellTheLodge: InterludeDefinition = {
         {
           labelKey: `${keyPrefix}.tell`,
           steps: [
-            {
-              kind: 'record',
-              key: CIRCLE_STORY.toldTheLodgeAboutTheCoven,
-              value: { kind: 'flag', value: true },
-            },
+            record(CIRCLE_STORY.toldTheLodgeAboutTheCoven),
             { kind: 'addChaosToken', token: 'cultist' },
           ],
         },
         {
           labelKey: `${keyPrefix}.lie`,
-          steps: [
-            {
-              kind: 'record',
-              key: CIRCLE_STORY.hidTheirKnowledgeOfTheCoven,
-              value: { kind: 'flag', value: true },
-            },
-          ],
+          steps: [record(CIRCLE_STORY.hidTheirKnowledgeOfTheCoven)],
         },
       ],
     },

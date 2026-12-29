@@ -46,6 +46,7 @@ import {
   type CardStats,
   type GridCell,
   type LogCondition,
+  logSays,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { DEATHS_DOORSTEP_SETS, deathsDoorstepOwnCardDefs } from '../at_deaths_doorstep/cards';
@@ -157,10 +158,9 @@ const silverTwilight = ['Humanoid', 'Cultist', 'Silver Twilight'];
  * "Check Campaign Log. If the investigators are members of the Lodge, …": asked by the setup
  * (`WhenStep`) and by act 3's back (`AbilityCondition`), so a log condition both can read.
  */
-export const MEMBERS_OF_THE_LODGE: Extract<LogCondition, { kind: 'story' }> = {
-  kind: 'story',
-  story: { kind: 'flag', key: CIRCLE_STORY.membersOfTheLodge, value: true },
-};
+export const MEMBERS_OF_THE_LODGE: Extract<LogCondition, { kind: 'story' }> = logSays(
+  CIRCLE_STORY.membersOfTheLodge,
+);
 
 /**
  * "If [location] is not in play, put it into play": the set-aside copy, if there is one, comes

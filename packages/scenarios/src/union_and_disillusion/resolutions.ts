@@ -1,21 +1,18 @@
-import type {
-  AbilityCondition,
-  ResolutionStep,
-  ScenarioResolutions,
-  StoryValue,
+import {
+  victoryXp,
+  byHand,
+  record,
+  type AbilityCondition,
+  type ResolutionStep,
+  type ScenarioResolutions,
 } from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { UNION_AND_DISILLUSION_RESOLUTIONS } from './cards';
 
 /** Translation key prefix of the steps the players do by hand and of R1's question. */
 const keyPrefix = 'scenario.unionAndDisillusion.resolution';
-const yes: StoryValue = { kind: 'flag', value: true };
 
-const record = (key: string): ResolutionStep => ({ kind: 'record', key, value: yes });
-const byHand = (step: string): ResolutionStep => ({
-  kind: 'byHand',
-  textKey: `${keyPrefix}.${step}`,
-});
+const byHandStep = (step: string): ResolutionStep => byHand(`${keyPrefix}.${step}`);
 const flag = (key: string, value = true): AbilityCondition => ({
   kind: 'story',
   story: { kind: 'flag', key, value },
@@ -38,7 +35,7 @@ const removeCultistTokens: ResolutionStep = {
       flag(CIRCLE_STORY.inductedIntoTheInnerCircle),
     ],
   },
-  then: [byHand('removeCultistTokens')],
+  then: [byHandStep('removeCultistTokens')],
 };
 
 /**
@@ -48,10 +45,10 @@ const removeCultistTokens: ResolutionStep = {
  */
 const returnToTheRiverbank: readonly ResolutionStep[] = [
   removeCultistTokens,
-  byHand('removePuzzleBox'),
-  byHand('missingPersons'),
-  { kind: 'awardXp', to: 'each', amount: 0, victoryDisplay: true },
-  byHand('upgradeDecks'),
+  byHandStep('removePuzzleBox'),
+  byHandStep('missingPersons'),
+  victoryXp(),
+  byHandStep('upgradeDecks'),
 ];
 
 /** R3 and R6: the Lodge's ritual bound the revenant for Carl Sanford. */

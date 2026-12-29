@@ -15,6 +15,7 @@ import {
   eachEnemy,
   thereAre,
   type CountedToken,
+  logSays,
 } from '@arkham/engine';
 import { asRevealed, ifYouFail, referenceCard, revealAnother } from '../reference_card';
 import { GATHERING_CODES, GATHERING_SETS } from '../the_gathering/cards';
@@ -122,10 +123,7 @@ export const theMidnightMasks: ScenarioDefinition = {
   setup: [
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ZEALOT_STORY.houseStillStanding, value: true },
-      },
+      condition: logSays(ZEALOT_STORY.houseStillStanding),
       then: [arkham(true), { kind: 'moveInvestigators', to: codes.yourHouse }],
       otherwise: [arkham(false), { kind: 'moveInvestigators', to: codes.rivertown }],
     },
@@ -168,10 +166,7 @@ export const theMidnightMasks: ScenarioDefinition = {
     },
     {
       kind: 'when',
-      condition: {
-        kind: 'story',
-        story: { kind: 'flag', key: ZEALOT_STORY.ghoulPriestStillAlive, value: true },
-      },
+      condition: logSays(ZEALOT_STORY.ghoulPriestStillAlive),
       then: [{ kind: 'shuffleIntoEncounterDeck', codes: [GATHERING_CODES.ghoulPriest] }],
     },
     {

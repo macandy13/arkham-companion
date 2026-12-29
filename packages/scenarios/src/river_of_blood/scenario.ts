@@ -6,6 +6,7 @@ import {
   type ScenarioDefinition,
   type CountedToken,
   type SetupStep,
+  byHand,
 } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { AFFLICTED_COPIES, CHILDREN_OF_BLOOD_CODES } from '../children_of_blood/cards';
@@ -220,11 +221,11 @@ export const riverOfBlood: ScenarioDefinition = {
       condition: { kind: 'players', atLeast: 3 },
       then: [{ kind: 'shuffleIntoEncounterDeck', codes: AFFLICTED_COPIES }],
     },
-    { kind: 'byHand', textKey: 'scenario.riverOfBlood.setup.beneathTheLairs' },
+    byHand('scenario.riverOfBlood.setup.beneathTheLairs'),
     {
       kind: 'when',
       condition: hardOrExpert,
-      then: [{ kind: 'byHand', textKey: 'scenario.riverOfBlood.setup.prologueExperience' }],
+      then: [byHand('scenario.riverOfBlood.setup.prologueExperience')],
     },
   ],
   resolutions: riverOfBloodResolutions,

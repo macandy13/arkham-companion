@@ -1,14 +1,15 @@
-import { searchAndDraw, shuffleEncounterDeck } from '@arkham/engine';
-import type {
-  AbilityCondition,
-  CountedToken,
-  ReferenceSide,
-  RevealsAnother,
-  ScenarioReference,
-  SymbolToken,
-  SymbolTokenEffect,
-  TokenEffect,
-  Trait,
+import {
+  searchAndDraw,
+  shuffleEncounterDeck,
+  type AbilityCondition,
+  type CountedToken,
+  type ReferenceSide,
+  type RevealsAnother,
+  type ScenarioReference,
+  type SymbolToken,
+  type SymbolTokenEffect,
+  type TokenEffect,
+  type Trait,
 } from '@arkham/engine';
 
 /**

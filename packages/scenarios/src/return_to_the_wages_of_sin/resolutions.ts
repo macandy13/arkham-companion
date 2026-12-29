@@ -1,11 +1,16 @@
-import type { ResolutionStep, ScenarioResolutions } from '@arkham/engine';
+import {
+  victoryXp,
+  byHand,
+  record,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { WAGES_OF_SIN_CODES } from '../the_wages_of_sin/cards';
 import {
   MEMENTOS,
   memento,
   upgradeDecks,
-  victoryXp,
   wagesOfSinResolutionsWith,
 } from '../the_wages_of_sin/resolutions';
 import { RETURN_TO_THE_WAGES_OF_SIN_CODES, RETURN_TO_THE_WAGES_OF_SIN_RESOLUTIONS } from './cards';
@@ -22,14 +27,10 @@ const codes = RETURN_TO_THE_WAGES_OF_SIN_CODES;
 const erynnJoins: readonly ResolutionStep[] = [
   { kind: 'record', key: CIRCLE_STORY.hereticsUnleashed, value: { kind: 'count', value: 1 } },
   memento(MEMENTOS.bloodyTreeCarvings),
-  {
-    kind: 'record',
-    key: CIRCLE_STORY.erynnJoinedTheInvestigators,
-    value: { kind: 'flag', value: true },
-  },
-  { kind: 'byHand', textKey: 'scenario.returnToTheWagesOfSin.resolution.erynn' },
+  record(CIRCLE_STORY.erynnJoinedTheInvestigators),
+  byHand('scenario.returnToTheWagesOfSin.resolution.erynn'),
   { kind: 'earnCard', to: 'each', choose: true, card: codes.erynnMacAoidh },
-  victoryXp,
+  victoryXp(),
   upgradeDecks,
 ];
 

@@ -12,6 +12,10 @@ import {
   type SetupCondition,
   type ScenarioDefinition,
   type SetupStep,
+  byHand,
+  logSays,
+  record,
+  yes,
 } from '@arkham/engine';
 import { referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
@@ -58,7 +62,6 @@ const arkham: AddMapStep = {
   ],
 };
 
-const yes = { kind: 'flag', value: true } as const;
 const setupKey = 'scenario.threadsOfFate.setup';
 
 /** Whether the log holds no record `key` yet. */
@@ -120,7 +123,7 @@ const relicCustody: SetupStep = {
  */
 const ownPath: SetupStep = {
   kind: 'when',
-  condition: { kind: 'story', story: { kind: 'flag', key: story.gaveRelicToHarlan, value: true } },
+  condition: logSays(story.gaveRelicToHarlan),
   then: [
     {
       kind: 'choose',
@@ -131,7 +134,7 @@ const ownPath: SetupStep = {
           steps: [
             { kind: 'removeChaosTokens', tokens: ['cultist', 'tablet'], lasts: 'campaign' },
             { kind: 'addChaosTokens', tokens: ['elderThing'], lasts: 'campaign' },
-            { kind: 'record', key: story.forgingOwnPath, value: yes },
+            record(story.forgingOwnPath),
           ],
         },
         { key: `${setupKey}.listenAfterAll`, steps: [] },
@@ -181,7 +184,7 @@ function replace(code: CardCode, replacement: CardCode): SetupStep {
  */
 const relicActDeck: SetupStep = {
   kind: 'when',
-  condition: { kind: 'story', story: { kind: 'flag', key: story.gaveRelicToHarlan, value: true } },
+  condition: logSays(story.gaveRelicToHarlan),
   then: [
     replace(codes.theRelicIsMissing, codes.harlanIsInDanger),
     { kind: 'setAside', codes: [codes.harlanEarnstone] },
@@ -268,10 +271,7 @@ const alejandroActDeck: SetupStep = {
  */
 const ichtacaActDeck: SetupStep = {
   kind: 'when',
-  condition: {
-    kind: 'story',
-    story: { kind: 'flag', key: story.listenedToIchtaca, value: true },
-  },
+  condition: logSays(story.listenedToIchtaca),
   then: [
     replace(codes.trialOfTheHuntress, codes.theGuardiansInquiry),
     { kind: 'setAside', codes: [codes.mariaDeSilva] },
@@ -390,7 +390,7 @@ export const threadsOfFate: ScenarioDefinition = {
         codes.conspiratorMariaDeSilva,
       ],
     },
-    { kind: 'byHand', textKey: 'scenario.threadsOfFate.setup.fromTheDecks' },
+    byHand('scenario.threadsOfFate.setup.fromTheDecks'),
   ],
   resolutions: threadsOfFateResolutions,
 };

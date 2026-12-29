@@ -26,6 +26,7 @@ import {
   type CardAction,
   type CardDb,
   type CardStats,
+  logSays,
 } from '@arkham/engine';
 import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/cards';
 import { harbingerReturns } from '../the_forgotten_age/harbinger';
@@ -99,10 +100,7 @@ const hallOfIdolatryDraws: Ability[] = [
   },
 ];
 
-const rescuedAlejandro: AbilityCondition = {
-  kind: 'story',
-  story: { kind: 'flag', key: FORGOTTEN_AGE_STORY.rescuedAlejandro, value: true },
-};
+const rescuedAlejandro: AbilityCondition = logSays(FORGOTTEN_AGE_STORY.rescuedAlejandro);
 
 /**
  * Part 2's own cards as printed, entered by hand from ArkhamDB, the connection symbols read from

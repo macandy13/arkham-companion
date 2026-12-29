@@ -1,30 +1,23 @@
-import type {
-  AbilityCondition,
-  CardCode,
-  ResolutionStep,
-  ScenarioResolutions,
-  StoryValue,
+import {
+  byHand,
+  record,
+  victoryXp,
+  type AbilityCondition,
+  type CardCode,
+  type ResolutionStep,
+  type ScenarioResolutions,
 } from '@arkham/engine';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import { HOUSE_ALWAYS_WINS_CODES, HOUSE_ALWAYS_WINS_RESOLUTIONS } from './cards';
 
 const story = DUNWICH_STORY;
 const codes = HOUSE_ALWAYS_WINS_CODES;
-const yes: StoryValue = { kind: 'flag', value: true };
 
 /** Translation key prefix for the questions and the steps the players do by hand. */
 const keyPrefix = 'scenario.theHouseAlwaysWins.resolution';
 
-const boneToPick: ResolutionStep = {
-  kind: 'record',
-  key: story.oBannionGangHasABoneToPick,
-  value: yes,
-};
-const morganKidnapped: ResolutionStep = {
-  kind: 'record',
-  key: story.francisMorganKidnapped,
-  value: yes,
-};
+const boneToPick: ResolutionStep = record(story.oBannionGangHasABoneToPick);
+const morganKidnapped: ResolutionStep = record(story.francisMorganKidnapped);
 
 /**
  * "Did any player 'cheat'?" (act 1's reaction): if so, add 1 [elder_thing] token to the chaos bag
@@ -42,11 +35,6 @@ const cheated: ResolutionStep = {
   ],
 };
 
-/** "Each investigator earns experience equal to the Victory X value of each card in the victory display", plus `bonus`. */
-function victoryXp(bonus = 0): ResolutionStep {
-  return { kind: 'awardXp', to: 'each', amount: bonus, victoryDisplay: true };
-}
-
 /** Resolution 1: the investigators got out, without Dr. Morgan. */
 const leftEmptyHanded: readonly ResolutionStep[] = [
   boneToPick,
@@ -58,7 +46,7 @@ const leftEmptyHanded: readonly ResolutionStep[] = [
 /** Resolution 2: an investigator got out with Dr. Morgan, who may join one of their decks. */
 const rescuedMorgan: readonly ResolutionStep[] = [
   boneToPick,
-  { kind: 'record', key: story.rescuedFrancisMorgan, value: yes },
+  record(story.rescuedFrancisMorgan),
   { kind: 'earnCard', to: 'each', card: codes.drFrancisMorgan, choose: true },
   cheated,
   victoryXp(),
@@ -66,7 +54,7 @@ const rescuedMorgan: readonly ResolutionStep[] = [
 
 /** Resolution 3: an investigator got out with Peter Clover, and Naomi owes them. */
 const leftWithPeter: readonly ResolutionStep[] = [
-  { kind: 'record', key: story.naomiHasTheInvestigatorsBack, value: yes },
+  record(story.naomiHasTheInvestigatorsBack),
   morganKidnapped,
   cheated,
   victoryXp(),
@@ -78,7 +66,7 @@ const buildingCollapsed: readonly ResolutionStep[] = [
   morganKidnapped,
   cheated,
   { kind: 'addTrauma', to: 'each', trauma: 'physical', amount: 1 },
-  { kind: 'record', key: story.unconsciousForSeveralHours, value: yes },
+  record(story.unconsciousForSeveralHours),
   victoryXp(1),
 ];
 
@@ -110,7 +98,7 @@ function ifNobodyDefeated(then: readonly ResolutionStep[]): ResolutionStep {
   return {
     kind: 'when',
     condition: { kind: 'left', status: 'defeated' },
-    then: [{ kind: 'byHand', textKey: `${keyPrefix}.allyHolder` }],
+    then: [byHand(`${keyPrefix}.allyHolder`)],
     otherwise: then,
   };
 }
