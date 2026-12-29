@@ -257,6 +257,7 @@ describe('a devourer that spawns at the farthest [[Broken]] or [[Eerie]] locatio
     const { context, state } = lineWith({ ruin: [], cave: [] })
       .withCard(devourer, devourerCard, encounterDeck)
       .withCard(nextCard, blankTreachery('next_card'), encounterDeck)
+      .withCard(instanceId('bottom_card'), blankTreachery('bottom_card'), encounterDeck)
       .start();
 
     const after = execute(context, state, aliceDraws).state;
