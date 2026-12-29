@@ -5757,7 +5757,7 @@ describe('spawning at the location farthest from all investigators', () => {
     expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(garden));
   });
 
-  it('spawns in a vault with no way to it rather than in the attic, 2 from both', () => {
+  it('spawns in the attic, 2 from both, not in a vault with no way to it', () => {
     const vault = instanceId('vault');
     const table = PlayTable.start(
       house()
@@ -5771,7 +5771,7 @@ describe('spawning at the location farthest from all investigators', () => {
     table.drawEncounterCard(alice);
     table.resolveRevelation(summons);
 
-    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(vault));
+    expect(table.state.cards[ghoul]?.zone).toEqual(atLocation(attic));
   });
 
   it('attaches the curse to the cellar ghoul, 2 from alice in the parlor, not to the study ghoul next to bob in the garden', () => {
@@ -6400,13 +6400,28 @@ describe('attaching to the farthest enemy, then an effect on that enemy', () => 
     expect(table.state.cards[firstAtticGhoul]?.tokens.doom).toBeUndefined();
   });
 
-  it('counts a ghoul in a room with no way there as farther than the attic ghoul', () => {
+  it('attaches to the attic ghoul, not to a ghoul in a vault with no way there', () => {
     const vault = instanceId('vault');
     const vaultGhoul = instanceId('vault_ghoul');
     const table = PlayTable.start(
       hallCellarAttic()
         .withLocation(vault, blankLocation('vault'), { revealed: true })
         .withCard(atticGhoul, ghoulCard, atLocation(attic))
+        .withCard(vaultGhoul, ghoulCard, atLocation(vault)),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(mask);
+
+    expect(table.state.cards[mask]?.zone).toEqual(attachedTo(atticGhoul));
+  });
+
+  it('attaches to a ghoul in a vault with no way there when it is the only ghoul', () => {
+    const vault = instanceId('vault');
+    const vaultGhoul = instanceId('vault_ghoul');
+    const table = PlayTable.start(
+      hallCellarAttic()
+        .withLocation(vault, blankLocation('vault'), { revealed: true })
         .withCard(vaultGhoul, ghoulCard, atLocation(vault)),
     );
 

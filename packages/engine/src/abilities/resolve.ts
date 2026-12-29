@@ -992,8 +992,17 @@ function candidatesFor(
     value: measureOf(ctx, state, best.measure, id, refs),
   }));
   const values = measured.map(({ value }) => value);
-  const extreme = best.extreme === 'most' ? Math.max(...values) : Math.min(...values);
+  const extreme = best.extreme === 'most' ? mostOf(values, best.measure) : Math.min(...values);
   return measured.filter(({ value }) => value === extreme).map(({ id }) => id);
+}
+
+/**
+ * The highest of `values`. "Farthest" goes by the candidates with a path as long as one has any
+ * (FAQ v2.5: a location with no valid path is the farthest only without other eligible locations).
+ */
+function mostOf(values: readonly number[], measure: PickMeasure): number {
+  const reachable = values.filter((value) => value !== Infinity);
+  return Math.max(...(measure.kind === 'distance' && reachable.length > 0 ? reachable : values));
 }
 
 /** What `id` measures for a `Selector`'s `best` (`PickMeasure`). */
