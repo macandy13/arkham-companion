@@ -142,7 +142,7 @@ export interface CardInstance {
    * The investigator a location in play lies in front of (The Witching Hour's "Lost and
    * Separated": "put it into play in front of you", `PutLocationIntoPlay.inFrontOf`). The
    * location is still on its map, connected by its symbols; what "in front of" changes comes from
-   * the cards that name it (`CardStats.connectsInFront`, a `moveInto` restriction `of:
+   * the cards that name it (`ConnectionRule` `inFront`, a `moveInto` restriction `of:
    * 'inFrontOfOthers'`). Kept on the card, not its map, so it leaves with the card when the
    * location leaves play (`moveCard`) and a location put back into play starts in front of no one.
    */

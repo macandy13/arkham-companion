@@ -102,7 +102,7 @@ const woods = ['Woods'];
 const witch = ['Humanoid', 'Witch'];
 
 /** "Locations in front of you are connected to one another", printed on all four acts. */
-const connectsInFront = { connectsInFront: true } as const;
+const connectsInFront = { connections: { link: 'inFront' } } as const;
 
 /** "You cannot enter locations in front of other investigators", printed on acts 1 and 2. */
 const cannotEnterOthers: readonly CardRestriction[] = [

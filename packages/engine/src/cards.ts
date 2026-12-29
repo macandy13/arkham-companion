@@ -132,6 +132,31 @@ export interface AttackDiscard {
 export type VengeanceInDisplayWhile = 'enemyHere' | 'investigatorHere' | 'noClues';
 
 /**
+ * A card's rule for how locations connect while it is in play and not blank
+ * (`CardStats.connections`, read by `openConnections` in `board.ts`); the connections it makes are
+ * derived from the board each time, so a location entering play, moving or the card leaving needs
+ * nothing kept in sync. `link` says which locations it connects to one another, both ways and
+ * whatever their symbols say:
+ * - `inFront`: the locations in front of each investigator (`CardInstance.inFrontOf`): "Locations
+ *   in front of you are connected to one another" (The Witching Hour's acts);
+ * - `adjacent`: two locations of one map one card step apart in its layout, side by side or one
+ *   above the other: "Each location is connected to each location adjacent to it" (Before the
+ *   Black Throne's agendas, The Essex County Express's train cars). Empty space between them is no
+ *   location, so it connects nothing;
+ * - `sameRow`: each location and the nearest one on its left and on its right in the same row of
+ *   its map's layout, however far apart the players laid them: "each location is connected to each
+ *   location to its left and right" (The Doom of Eztli's act 2 back, once the locations lie in a
+ *   straight line); our reading, as the line would change nothing if every location reached every
+ *   other one.
+ * With `replacesPrinted`, neither the printed connections nor those the maps declare hold, only
+ * those cards make: "Ignore all location connections. Instead, …" (Magic and Science).
+ */
+export interface ConnectionRule {
+  readonly link?: 'inFront' | 'adjacent' | 'sameRow';
+  readonly replacesPrinted?: true;
+}
+
+/**
  * What an act or agenda does differently as it advances (`CardStats.onAdvance`, read by
  * `handleAdvance` in `handle_scenario.ts`):
  * - `keepsDoomOn`: the card types whose doom stays as the agenda advances ("Forced – When this
@@ -322,35 +347,10 @@ export interface CardStats {
    */
   restrictions?: readonly CardRestriction[];
   /**
-   * "Locations in front of you are connected to one another" (The Witching Hour's acts): while
-   * the card is in play and not blank, the locations in front of each investigator
-   * (`CardInstance.inFrontOf`) are connected to one another both ways, whatever their symbols say
-   * (`openConnections`). Their printed connections still hold besides.
+   * How locations connect while the card is in play and not blank, beside or instead of their
+   * printed symbols (`ConnectionRule`, read by `openConnections`). None when absent.
    */
-  connectsInFront?: true;
-  /**
-   * "Each location is connected to each location adjacent to it" (Before the Black Throne's
-   * agendas): while the card is in play and not blank, two locations of one map one card step
-   * apart in its layout, side by side or one above the other, are connected both ways
-   * (`openConnections`), whatever their symbols say. Empty space between them is no location, so
-   * it connects nothing.
-   */
-  connectsAdjacent?: true;
-  /**
-   * "Ignore all location connections. Instead, each location is connected to each location to its
-   * left and right" (The Doom of Eztli's act 2 back, Magic and Science): while the card is in play
-   * and not blank, neither the printed connections nor those the maps declare hold
-   * (`openConnections`), only those other cards make, such as `connectsInRow` on the same card.
-   */
-  ignoresConnections?: true;
-  /**
-   * "Each location is connected to each location to its left and right" (The Doom of Eztli's act 2
-   * back, once the locations lie in a straight line): while the card is in play and not blank,
-   * each location of a map is connected both ways to the nearest one on its left and on its right
-   * in the same layout row (`openConnections`), however far apart the players laid them; our
-   * reading, as the line would change nothing if every location reached every other one.
-   */
-  connectsInRow?: true;
+  connections?: ConnectionRule;
   /**
    * "Treat the attached location as if its printed text box were blank (except for Traits)"
    * (Primordial Gateway), "Treat Lodge Enforcer's location as …" (Lodge Enforcer): while the card is

@@ -423,7 +423,7 @@ describe('Before the Black Throne cards', () => {
     { name: 'The Final Countdown', agenda: codes.theFinalCountdown },
   ])('$name connects adjacent locations and keeps the doom on enemies', ({ agenda }) => {
     expect(ctx.cards.get(agenda)).toMatchObject({
-      connectsAdjacent: true,
+      connections: { link: 'adjacent' },
       onAdvance: { keepsDoomOn: ['enemy'] },
     });
   });

@@ -35,9 +35,9 @@ const step = 3;
 const at = (column: number, row: number): GridCell => ({ column: column * step, row: row * step });
 
 /** "Each location is connected to each location adjacent to it." */
-const wheelOfFortune = blankAgenda('wheel_of_fortune', null, { connectsAdjacent: true });
+const wheelOfFortune = blankAgenda('wheel_of_fortune', null, { connections: { link: 'adjacent' } });
 
-describe('locations connected to each adjacent location (connectsAdjacent)', () => {
+describe('locations connected to each adjacent location (connections adjacent)', () => {
   /**
    * Alice at the Cosmic Ingress in the middle cell (1, 1), no printed connections; the Cosmic Gate
    * at `gateAt` and the Pathway into Void set aside; with `withAgenda`, Wheel of Fortune is the
@@ -86,7 +86,7 @@ describe('locations connected to each adjacent location (connectsAdjacent)', () 
 
   it('keeps connecting after The Final Countdown has advanced and left no agenda', () => {
     const finalCountdown = blankAgenda('the_final_countdown', null, {
-      connectsAdjacent: true,
+      connections: { link: 'adjacent' },
       goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
     });
     const { context, state: initial } = cosmos({ gateAt: at(2, 1), withAgenda: false })
@@ -294,7 +294,7 @@ describe('distance across empty space', () => {
 
   it('counts empty space after The Final Countdown has advanced and left no agenda', () => {
     const finalCountdown = blankAgenda('the_final_countdown', null, {
-      connectsAdjacent: true,
+      connections: { link: 'adjacent' },
       goesOnWithoutAgenda: { doomOn: cardCode('azathoth') },
     });
     const { context, state: initial } = newGame()

@@ -31,7 +31,7 @@ const ghoul = instanceId('ghoul');
  * enter locations in front of other investigators."
  */
 const lostInTheWoods = blankAct('lost_in_the_woods', {
-  connectsInFront: true,
+  connections: { link: 'inFront' },
   restrictions: [{ cannot: 'moveInto', of: 'inFrontOfOthers' }],
 });
 

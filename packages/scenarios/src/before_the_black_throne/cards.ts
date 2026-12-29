@@ -137,7 +137,7 @@ const whatMustBeDone = decisionTextKey(WHAT_MUST_BE_DONE_DECISION);
 function agenda(code: CardCode, name: string, stage: number, doom: number): CardStats {
   return {
     ...build.agenda({ code, name, stage, doom, onAdvance: { keepsDoomOn: ['enemy'] } }),
-    connectsAdjacent: true,
+    connections: { link: 'adjacent' },
   };
 }
 

@@ -357,8 +357,7 @@ const doomOfEztliOwnCardDefs: readonly CardStats[] = [
     // location is connected to each location to its left and right." Act 3 stays in play until
     // the scenario ends, so it carries that lasting effect; the players lay the line out in one
     // row of the map, so its row is the line.
-    connectsInRow: true,
-    ignoresConnections: true,
+    connections: { link: 'sameRow', replacesPrinted: true },
     // "While there are 3 or more vengeance points in the victory display, each [[Serpent]] enemy
     // gets +1 evade", counted from the victory display now, Underground Ruins with an enemy there
     // included.
