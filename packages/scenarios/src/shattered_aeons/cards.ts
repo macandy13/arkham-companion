@@ -28,6 +28,7 @@ import {
   eachInPlay,
   eachInZone,
   encounterDeck,
+  encounterDiscard,
   eachInvestigator,
   forEachInvestigator,
   encounterSetCode,
@@ -178,10 +179,10 @@ const logged = (key: string): AbilityCondition => ({
 /**
  * Act 2, Search for the Brotherhood: it advances once an investigator enters A Pocket in Time. Its
  * reverse side, Gateways to Other Times, shuffles each [[Shattered]] location of
- * `shatteredLocations` into the exploration deck, and if the relic is missing the set-aside Relic
- * of Ages (Unleash the Timestream) waits at A Pocket in Time under no one's control. Each
- * investigator's Hex treachery from the discard pile is by hand. Return to Shattered Aeons plays
- * it with two more Shattered locations.
+ * `shatteredLocations` into the exploration deck, then the topmost [[Hex]] treachery of the
+ * encounter discard pile for each investigator still in the game. If the relic is missing the
+ * set-aside Relic of Ages (Unleash the Timestream) waits at A Pocket in Time under no one's
+ * control. Return to Shattered Aeons plays it with two more Shattered locations.
  */
 export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[]): CardStats {
   return build.act({
@@ -193,6 +194,19 @@ export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[])
       whenAdvanced(
         ...shatteredLocations.map((location) =>
           move(setAsideCopy(location), scenarioDeck(explorationDeck), 'shuffled'),
+        ),
+      ),
+      forEachInvestigator(
+        whenAdvanced(
+          move(
+            eachInZone(encounterDiscard, {
+              typeCode: 'treachery',
+              trait: trait('Hex'),
+              first: fixed(1),
+            }),
+            scenarioDeck(explorationDeck),
+            'shuffled',
+          ),
         ),
       ),
       ifCondition(
@@ -317,7 +331,7 @@ const dispelTheDarkness: CardAction = {
  *   or Formless Spawn shuffled into the encounter deck from the victory display; both agendas going
  *   to the victory display with Vengeance 1; agenda 3 ending the game with R4;
  * - act 1b shuffling A Pocket in Time into the exploration deck; act 2's objective, an investigator
- *   entering A Pocket in Time; act 2b's Shattered locations and missing relic
+ *   entering A Pocket in Time; act 2b's Shattered locations, Hex treacheries and missing relic
  *   (`searchForTheBrotherhood`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
  *   R1 by the relic's version (`itIsDone`); Paradise Lost's R2 and Timelock's R3;
  * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
@@ -343,7 +357,7 @@ const dispelTheDarkness: CardAction = {
  * - Pnakotus' and Valusia's actions once 3 tablet or cultist tokens are in the bag or sealed
  *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
- * relic; act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
+ * relic; act 1's spawn rule, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
  * Ruins of New York's Flying Polyps; Formless Spawn

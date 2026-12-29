@@ -386,6 +386,54 @@ describe('Shattered Aeons acts 1 to 3', () => {
     );
   });
 
+  it('shuffles the topmost Hex treachery of the discard pile for each of Roland and Daisy into the exploration deck as act 2 advances', () => {
+    const topHex = instanceId(`${codes.shatteredAges}#1`);
+    const nextHex = instanceId(`${codes.wrackedByTime}#1`);
+    const thirdHex = instanceId(`${codes.shatteredAges}#2`);
+    const hazardOnTop = instanceId(`${codes.creepingDarkness}#1`);
+    const discardsTopFirst = [hazardOnTop, topHex, nextHex, thirdHex].map((cardId): Command => ({
+      type: 'MoveCard',
+      cardId,
+      to: encounterDiscard,
+    }));
+
+    const state = stateAfter(ctx, pocketInPlay(logWith({})), ...discardsTopFirst, advanceAct);
+
+    expect(state.cards[topHex]?.zone).toEqual(exploration);
+    expect(state.cards[nextHex]?.zone).toEqual(exploration);
+    expect(codesIn(state, encounterDiscard)).toEqual([codes.creepingDarkness, codes.shatteredAges]);
+  });
+
+  it('leaves the second Hex treachery in the discard pile as act 2 advances once Daisy has resigned', () => {
+    const topHex = instanceId(`${codes.shatteredAges}#1`);
+    const nextHex = instanceId(`${codes.wrackedByTime}#1`);
+
+    const state = stateAfter(
+      ctx,
+      pocketInPlay(logWith({})),
+      { type: 'Resign', investigatorId: daisy, immediately: true },
+      { type: 'MoveCard', cardId: topHex, to: encounterDiscard },
+      { type: 'MoveCard', cardId: nextHex, to: encounterDiscard },
+      advanceAct,
+    );
+
+    expect(state.cards[topHex]?.zone).toEqual(exploration);
+    expect(state.cards[nextHex]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('shuffles no treachery into the exploration deck as act 2 advances with no Hex in the discard pile', () => {
+    const hazard = instanceId(`${codes.creepingDarkness}#1`);
+
+    const state = stateAfter(
+      ctx,
+      pocketInPlay(logWith({})),
+      { type: 'MoveCard', cardId: hazard, to: encounterDiscard },
+      advanceAct,
+    );
+
+    expect(state.cards[hazard]?.zone).toEqual(encounterDiscard);
+  });
+
   it('attaches the set-aside Relic of Ages to A Pocket in Time as act 2 advances when the relic is missing', () => {
     const state = stateAfter(
       ctx,
