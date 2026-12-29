@@ -1591,6 +1591,19 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     },
   );
 
+  it('spawns "Location farthest from you" in the den with no path there, not in the hall alice cannot leave', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, hallCard)
+      .withLocation(den, blankLocation('den'))
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(spawner, spawnerCard('Location farthest from you'), setAside)
+      .start();
+
+    const after = stateAfter(context, state, aliceSpawns);
+
+    expect(zoneOf(after, spawner)).toEqual(atLocation(den));
+  });
+
   it('asks between the locations tied for the most clues', () => {
     const { context, state } = hallToWoodsAttic
       .withLocation(den, blankLocation('den'), { clues: 2 })

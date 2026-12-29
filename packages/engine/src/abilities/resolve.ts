@@ -999,9 +999,11 @@ function candidatesFor(
 /**
  * The highest of `values`. "Farthest" goes by the candidates with a path as long as one has any
  * (FAQ v2.5: a location with no valid path is the farthest only without other eligible locations).
+ * The place it measures from, 0 away, needs no path and is never farther than one without (our
+ * reading).
  */
 function mostOf(values: readonly number[], measure: PickMeasure): number {
-  const reachable = values.filter((value) => value !== Infinity);
+  const reachable = values.filter((value) => value > 0 && value !== Infinity);
   return Math.max(...(measure.kind === 'distance' && reachable.length > 0 ? reachable : values));
 }
 
