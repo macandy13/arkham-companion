@@ -597,7 +597,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
 
 /**
  * "The ghoul gets -2 fight until the end of the round (Dark Ritual)" for a lasting modifier,
- * "Valusia's shroud is 0 for the rest of the game" for a value an effect set.
+ * "Valusia has 0 shroud for the rest of the game (Valusia)" for a value an effect set.
  */
 function modifiedLine(t: TFunction, names: Names, { modifier }: ModifierAdded): string {
   if ('setTo' in modifier)

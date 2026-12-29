@@ -238,8 +238,8 @@ function drawOn(
   while (!drawFinished(drawn, rules)) {
     const [token, rest] = takeOne(left, random);
     if (token === undefined) break;
-    const last = resolvedTokens(drawn).at(-1);
-    const calledFor = last !== undefined && callsForAnother(last, rules);
+    const revealed = resolvedTokens(drawn);
+    const calledFor = callsForAnother(revealed, revealed.length - 1, rules);
     drawn = [...drawn, calledFor ? chained(token) : resolved(token)];
     left = rest;
   }

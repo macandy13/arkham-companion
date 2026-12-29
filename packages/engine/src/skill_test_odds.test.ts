@@ -157,4 +157,34 @@ describe('skillTestOdds', () => {
     expect(odds.pass).toBeCloseTo(2 / 3);
     expect(odds.fail).toBeCloseTo(1 / 3);
   });
+
+  it('reveals another token after the first skull (-2) of a test at a well that says so: only two skulls fail by 4', () => {
+    const well = instanceId('well');
+    const atWell = newGame()
+      .withLocation(well, blankLocation('well', { firstTokenRevealsAnother: ['skull'] }), {
+        revealed: true,
+      })
+      .withInvestigator(alice, {
+        locationId: well,
+        skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+      })
+      .withDifficulty('standard')
+      .withReferenceCard(reference)
+      .start();
+    const intellectTest: SkillTestContext = {
+      investigatorId: alice,
+      skill: 'intellect',
+      difficulty: 1,
+      locationId: well,
+    };
+
+    const odds = skillTestOdds(atWell.context, atWell.state, intellectTest, [
+      'skull',
+      'skull',
+      '0',
+    ]);
+
+    expect(odds.pass).toBeCloseTo(2 / 3);
+    expect(odds.fail).toBeCloseTo(1 / 3);
+  });
 });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { withoutEach } from '@arkham/util';
+import type { RevealRules } from './skill_modifiers';
 import type { ChaosToken } from './state';
 import {
   answeredTokens,
@@ -98,6 +99,53 @@ describe('a draw with a symbol token that says "Reveal another token"', () => {
     expect(drawnTokens(drawn)).toEqual(['cultist', '-1']);
     expect(drawFinished(cultist, cultistRevealsAnother)).toBe(false);
     expect(drawFinished(drawn, cultistRevealsAnother)).toBe(true);
+  });
+});
+
+describe('a draw at a location where the first skull or cultist reveals another token', () => {
+  const firstRevealsAnother: RevealRules = {
+    revealing: [],
+    firstRevealing: ['skull', 'cultist'],
+    extra: 0,
+  };
+
+  it.each<{ bag: ChaosToken[]; drawn: ChaosToken[] }>([
+    { bag: ['skull', '-1', '0'], drawn: ['skull', '-1'] },
+    { bag: ['-1', 'skull', '0'], drawn: ['-1'] },
+    { bag: ['skull', 'skull', '0'], drawn: ['skull', 'skull'] },
+    { bag: ['skull', 'cultist', '0'], drawn: ['skull', 'cultist'] },
+    { bag: ['bless', 'skull', '-1', '0'], drawn: ['bless', 'skull', '-1'] },
+    { bag: ['skull', 'bless', 'cultist', '0'], drawn: ['skull', 'bless', 'cultist'] },
+    { bag: ['skull'], drawn: ['skull'] },
+  ])('draws $drawn from $bag', ({ bag, drawn }) => {
+    expect(drawTokens(bag, [], firstLeft, firstRevealsAnother)).toEqual(drawn);
+  });
+
+  it('puts the 0 the skull revealed back as the skull is ignored, and lets the cultist drawn next reveal another', () => {
+    const bag: ChaosToken[] = ['skull', '0', 'cultist', '-1'];
+    const drawn = continueDraw(bag, [], firstLeft, firstRevealsAnother);
+
+    const ignored = withTokenState(drawn, 0, 'ignored');
+    const goneOn = revealAnother(
+      ['skull', 'cultist', '-1'],
+      ignored,
+      firstLeft,
+      firstRevealsAnother,
+    );
+
+    expect(drawnTokens(drawn)).toEqual(['skull', '0']);
+    expect(drawnTokens(ignored)).toEqual(['skull']);
+    expect(drawnTokens(goneOn)).toEqual(['skull', 'cultist', '-1']);
+  });
+
+  it('adds the reveal of a location’s extra token to the one the skull calls for', () => {
+    const alsoOneExtra: RevealRules = { ...firstRevealsAnother, extra: 1 };
+
+    expect(drawTokens(['skull', '-1', 'cultist', '0'], [], firstLeft, alsoOneExtra)).toEqual([
+      'skull',
+      '-1',
+      'cultist',
+    ]);
   });
 });
 

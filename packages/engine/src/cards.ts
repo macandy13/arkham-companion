@@ -8,7 +8,7 @@ import type { CardRestriction } from './restrictions';
 import type { Brand, CardCode, CardImagePath, DecisionId, EncounterSetCode } from './ids';
 import type { Keyword, KeywordGrant } from './keywords';
 import type { CardFilter } from './lookup';
-import type { ScenarioDefinition } from './scenario';
+import type { ScenarioDefinition, SymbolToken } from './scenario';
 import type { SkillName, SkillTest, SkillValues, TestedAction, TokenKind } from './state';
 import { CommandRejected } from './rejection';
 import { parsePrey, type PreyInstruction } from './prey_instruction';
@@ -279,6 +279,13 @@ export interface CardStats {
    * (Limit once per test.)", Lakeside; Wooden Bridge for evading). `revealRules` reads it.
    */
   extraTokenWhile?: TestedAction;
+  /**
+   * Only on locations: the symbols of which the first one an investigator here reveals during each
+   * skill test makes them reveal another token ("While you are at Mu, the first [skull],
+   * [cultist], [tablet], or [elder_thing] symbol you reveal during each skill test gains: 'Reveal
+   * another token.'"). `revealRules` reads it.
+   */
+  firstTokenRevealsAnother?: readonly SymbolToken[];
   /**
    * Only on enemies: the basic action against it during which each revealed chaos token's negative
    * modifier counts twice ("While attempting to evade Hunting Nightgaunt, double the negative

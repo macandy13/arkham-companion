@@ -1399,7 +1399,6 @@ describe('Shattered Aeons actions of Pnakotus and Valusia', () => {
     'cultist',
     'cultist',
   ];
-  const twoOfEach: readonly ChaosToken[] = ['tablet', 'tablet', 'cultist', 'cultist'];
 
   /** Roland's turn at `location`, put into play for him and Daisy, with `chaosBag` in the bag. */
   function rolandsTurnAt(location: InstanceId, chaosBag: readonly ChaosToken[]): PlayTable {
@@ -1449,13 +1448,24 @@ describe('Shattered Aeons actions of Pnakotus and Valusia', () => {
     expect(table.board.location(valusia)).toMatchObject({ printedShroud: 4, shroud: 0 });
   });
 
-  it.each<{ name: string; location: InstanceId }>([
-    { name: 'Pnakotus', location: pnakotus },
-    { name: 'Valusia', location: valusia },
+  type TooFew = { name: string; location: InstanceId; token: string; chaosBag: ChaosToken[] };
+  it.each<TooFew>([
+    {
+      name: 'Pnakotus',
+      location: pnakotus,
+      token: 'tablet',
+      chaosBag: ['tablet', 'tablet', 'cultist', 'cultist', 'cultist'],
+    },
+    {
+      name: 'Valusia',
+      location: valusia,
+      token: 'cultist',
+      chaosBag: ['cultist', 'cultist', 'tablet', 'tablet', 'tablet'],
+    },
   ])(
-    'refuses the action of $name with 2 tablet and 2 cultist tokens in the bag',
-    ({ location }) => {
-      const table = rolandsTurnAt(location, twoOfEach);
+    'refuses the action of $name with only 2 $token tokens in the bag',
+    ({ location, chaosBag }) => {
+      const table = rolandsTurnAt(location, chaosBag);
 
       expect(rejectionOf(() => table.useCardAction(roland, location))).toMatchObject({
         code: 'cardActionConditionUnmet',
@@ -1472,5 +1482,33 @@ describe('Shattered Aeons actions of Pnakotus and Valusia', () => {
     expect(rejectionOf(() => table.useCardAction(daisy, valusia))).toMatchObject({
       code: 'cardActionLimitReached',
     });
+  });
+});
+
+describe('Shattered Aeons tests at Mu, Roland there and Daisy at the Nexus of N’kai', () => {
+  const mu = instanceId(`${codes.mu}#1`);
+
+  /** The tokens of which the first one makes `investigator` reveal another in a willpower test. */
+  function firstRevealing(investigator: InvestigatorId): readonly ChaosToken[] | undefined {
+    const log = logWith({});
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    table.play({ type: 'PutLocationIntoPlay', locationId: mu, mapId: NKAI });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: roland,
+      to: mu,
+      ignoreConnections: true,
+    });
+    return table.board.revealRules(investigator, { skill: 'willpower', difficulty: 3 })
+      .firstRevealing;
+  }
+
+  it('has Roland reveal another token after the first skull, cultist, tablet or elder thing', () => {
+    expect(firstRevealing(roland)).toEqual(['skull', 'cultist', 'tablet', 'elderThing']);
+  });
+
+  it('leaves Daisy’s tests at the Nexus alone', () => {
+    expect(firstRevealing(daisy)).toBeUndefined();
   });
 });
