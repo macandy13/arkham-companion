@@ -1,12 +1,14 @@
 import {
+  beneath,
+  eachInZone,
+  onlyCopy,
   record,
-  victoryXp,
   byHand,
   type ResolutionStep,
   type ScenarioResolutions,
 } from '@arkham/engine';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
-import { SHATTERED_AEONS_RESOLUTIONS } from './cards';
+import { SHATTERED_AEONS_CODES, SHATTERED_AEONS_RESOLUTIONS } from './cards';
 
 const story = FORGOTTEN_AGE_STORY;
 
@@ -17,10 +19,19 @@ const byHandStep = (textKey: string): ResolutionStep => byHand(`${byHandKeyPrefi
 
 /**
  * "Each location attached to the Relic of Ages with Victory X is added to the victory display",
- * then its victory points as experience. The app keeps those locations beneath act 4, and the
- * players add those locations' points to the proposed experience by hand.
+ * then its victory points as experience. The app keeps those locations beneath Mend the Shatter, the
+ * only act 4 that leads here. Each of the named Shattered locations prints Victory 1, so one point
+ * for each is what they add; the others print none.
  */
-const victoryWithTheRelic: readonly ResolutionStep[] = [byHandStep('relicLocations'), victoryXp()];
+const victoryWithTheRelic: ResolutionStep = {
+  kind: 'awardXp',
+  to: 'each',
+  amount: 0,
+  victoryDisplay: true,
+  perCardIn: eachInZone(beneath(onlyCopy(SHATTERED_AEONS_CODES.mendTheShatter)), {
+    name: ['Mu', 'Pnakotus', 'Valusia'],
+  }),
+};
 
 /**
  * Resolution 2 and 3: the Earth is saved in another time, the campaign won, but these
@@ -53,7 +64,7 @@ export const shatteredAeonsResolutions: ScenarioResolutions = {
       record(story.mendedTheTearInTime),
       { kind: 'addTrauma', to: 'each', trauma: 'physical', amount: 2 },
       { kind: 'addTrauma', to: 'each', trauma: 'mental', amount: 2 },
-      ...victoryWithTheRelic,
+      victoryWithTheRelic,
       { kind: 'awardXp', to: 'each', amount: 5 },
       { kind: 'endCampaign', result: 'won' },
     ],
@@ -62,7 +73,7 @@ export const shatteredAeonsResolutions: ScenarioResolutions = {
     [SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven]: unwoven,
     [SHATTERED_AEONS_RESOLUTIONS.turnedBackTime]: [
       record(story.turnedBackTime),
-      ...victoryWithTheRelic,
+      victoryWithTheRelic,
     ],
   },
 };

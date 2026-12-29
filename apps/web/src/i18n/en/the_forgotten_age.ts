@@ -289,8 +289,6 @@ export const theForgottenAgeTexts = {
           "Neither: we accepted Ichtaca's or Alejandro's offer and advance to Paradise Lost or Timelock.",
       },
       resolution: {
-        relicLocations:
-          'Add each location attached to the Relic of Ages (beneath act 4 in the app) with Victory X to the victory display, and add its points to the experience each investigator earns.',
         anotherTime:
           'These investigators now live in another time: they cannot be used in another campaign.',
       },

@@ -35,11 +35,12 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The skull reads -4 (-5) with the encounter relic at your location; with a relic from your deck there, adjust it when you confirm the test.
 - [ ] At a Shattered location with no clues, act 4's action tests your willpower or intellect (3); on a success the location goes beneath the act (the app's place for what is attached to the relic) and everyone there moves to A Pocket in Time.
 - [ ] Mend the Shatter advances with 1 more location attached than investigators who started; Paradise Lost ends the game with Valusia attached, Timelock with Pnakotus.
+- [ ] If the relic leaves play, shuffle the locations beneath the act into the exploration deck and go back to act 3 by hand.
 - [ ] Act 4 asks which relic you control: Repossess the Past leads to Resolution 5, another version to Resolution 1. Accepting an offer: advance to Paradise Lost or Timelock by hand and answer "Neither".
 
 **End**
 
-- [ ] Resolution 1: 2 physical and 2 mental trauma each, victory points plus 5 experience, the campaign won.
+- [ ] Resolution 1: 2 physical and 2 mental trauma each, victory points plus 5 experience, the campaign won. Resolutions 1 and 5 count the relic's locations with Victory 1 (Mu, Pnakotus, Valusia) themselves.
 - [ ] Resolutions 2 and 3: the campaign won; these investigators can't join another campaign.
 - [ ] Resolution 4 or no resolution: everyone insane, the campaign lost.
 - [ ] Resolution 5: the log notes that you turned back time, then the epilogue points to the campaign guide, and Turn Back Time comes next.
