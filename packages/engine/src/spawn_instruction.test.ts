@@ -85,6 +85,22 @@ describe('parseSpawn', () => {
       reads: [{ kind: 'locationOfEnemy', name: 'Yig' }, { kind: 'pursuit' }],
     },
     {
+      text: 'Farthest [[Shattered]] or [[Extradimensional]] location. If there are no such locations in play, Temporal Devourer gains surge',
+      reads: [
+        {
+          select: {
+            among: { ...location, trait: [trait('Shattered'), trait('Extradimensional')] },
+            best: farthest,
+          },
+        },
+        { kind: 'surge' },
+      ],
+    },
+    {
+      text: 'Nearest [[Woods]] location',
+      reads: [{ select: { among: { ...location, trait: [trait('Woods')] }, best: nearest } }],
+    },
+    {
       text: 'Your House. Otherwise, Rivertown.',
       reads: [
         { select: { among: { ...location, name: 'Your House' } } },

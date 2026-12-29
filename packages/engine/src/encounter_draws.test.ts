@@ -3,6 +3,7 @@ import {
   blankAct,
   blankEnemy,
   blankLocation,
+  atLocation,
   blankTreachery,
   drawnThisRound,
   encounterDeck,
@@ -13,10 +14,13 @@ import {
   newGame,
   putIntoThreatArea,
   replay,
+  setAside,
   thatCard,
+  trait,
   whenRevealed,
   you,
   type InstanceId,
+  type Trait,
 } from './index';
 import { resolveRevelation } from '../test/utils';
 
@@ -196,5 +200,87 @@ describe('the cards each investigator drew from the encounter deck this round', 
 
     expect(drawn.meta.encounterDraws).toHaveLength(1);
     expect(nextRound.meta.encounterDraws).toBeUndefined();
+  });
+});
+
+describe('a devourer that spawns at the farthest [[Broken]] or [[Eerie]] location, or gains surge', () => {
+  const nearRuin = instanceId('near_ruin');
+  const farCave = instanceId('far_cave');
+  const devourer = instanceId('devourer');
+  const nextCard = instanceId('next_card');
+  const devourerCard = blankEnemy('devourer', {
+    keywords: [
+      {
+        name: 'spawn',
+        detail:
+          'Farthest [[Broken]] or [[Eerie]] location. If there are no such locations in play, Devourer gains surge',
+      },
+    ],
+  });
+  /**
+   * Hall - near ruin - far cave in a line, alice in the hall, the ruin and the cave with the
+   * traits `ruin` and `cave`; `next_card` lies in the encounter deck.
+   */
+  const lineWith = ({ ruin, cave }: { ruin: readonly Trait[]; cave: readonly Trait[] }) =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(nearRuin, blankLocation('near_ruin', { traits: [...ruin] }))
+      .withLocation(farCave, blankLocation('far_cave', { traits: [...cave] }))
+      .withConnection(hall, nearRuin)
+      .withConnection(nearRuin, farCave)
+      .withInvestigator(alice, { locationId: hall });
+  const aliceDraws = { type: 'DrawCard', investigatorId: alice, from: encounterDeck } as const;
+  const broken = trait('Broken');
+  const eerie = trait('Eerie');
+
+  type Spawned = { traits: string; ruin: Trait[]; cave: Trait[]; spawnsAt: InstanceId };
+  it.each<Spawned>([
+    { traits: 'Broken and Eerie', ruin: [broken], cave: [eerie], spawnsAt: farCave },
+    { traits: 'Eerie and Broken', ruin: [eerie], cave: [broken], spawnsAt: farCave },
+    { traits: 'Broken and without a trait', ruin: [broken], cave: [], spawnsAt: nearRuin },
+  ])(
+    'spawns at the $spawnsAt when the ruin and the cave are $traits, and alice draws no second card',
+    ({ ruin, cave, spawnsAt }) => {
+      const { context, state } = lineWith({ ruin, cave })
+        .withCard(devourer, devourerCard, encounterDeck)
+        .withCard(nextCard, blankTreachery('next_card'), encounterDeck)
+        .start();
+
+      const after = execute(context, state, aliceDraws).state;
+
+      expect(after.cards[devourer]?.zone).toEqual(atLocation(spawnsAt));
+      expect(after.cards[nextCard]?.zone).toEqual(encounterDeck);
+    },
+  );
+
+  it('is discarded with neither trait in play, and alice draws the next card', () => {
+    const { context, state } = lineWith({ ruin: [], cave: [] })
+      .withCard(devourer, devourerCard, encounterDeck)
+      .withCard(nextCard, blankTreachery('next_card'), encounterDeck)
+      .start();
+
+    const after = execute(context, state, aliceDraws).state;
+
+    expect(after.cards[devourer]?.zone).toEqual(encounterDiscard);
+    expect(after.meta.encounterDraws).toEqual([
+      { investigatorId: alice, cardId: devourer },
+      { investigatorId: alice, cardId: nextCard },
+    ]);
+  });
+
+  it('draws nobody a card when an effect spawns it from the set-aside cards with neither trait in play', () => {
+    const { context, state } = lineWith({ ruin: [], cave: [] })
+      .withCard(devourer, devourerCard, setAside)
+      .withCard(nextCard, blankTreachery('next_card'), encounterDeck)
+      .start();
+
+    const after = execute(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: devourer,
+      investigatorId: alice,
+    }).state;
+
+    expect(after.cards[devourer]?.zone).toEqual(encounterDiscard);
+    expect(after.cards[nextCard]?.zone).toEqual(encounterDeck);
   });
 });

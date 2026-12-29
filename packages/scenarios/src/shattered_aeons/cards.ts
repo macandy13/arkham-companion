@@ -325,7 +325,8 @@ const dispelTheDarkness: CardAction = {
  *   nobody is there, its enemies moving to the Nexus. The card is a treachery in every deck and
  *   discard pile and a location only in play: it turns into `betweenWorldsAsLocation` and back
  *   (`back`), so an exploration that draws it stays unsuccessful.
- * - Yuggoth's action, a clue on it flipped to doom and a card drawn; Temporal Devourer's clue on
+ * - Yuggoth's action, a clue on it flipped to doom and a card drawn; Temporal Devourer's spawn at
+ *   the farthest Shattered or Extradimensional location, or its surge without one, and its clue on
  *   the Shattered or Extradimensional location it enters.
  * - With the tokens the app draws: 1 horror for an elder thing revealed in a test at the Plateau of
  *   Leng, and 1 doom on Atlantis for an auto-fail revealed anywhere, which at 3 doom is removed
@@ -341,7 +342,7 @@ const dispelTheDarkness: CardAction = {
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
  * Ruins of New York's Flying Polyps; Formless Spawn
- * staying put; Temporal Devourer's spawn; the relic's ability.
+ * staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({

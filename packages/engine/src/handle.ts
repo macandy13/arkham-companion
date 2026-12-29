@@ -505,9 +505,14 @@ function resolveQueuedStep(
     }
     case 'placeDrawnCard': {
       const { drawn } = step;
-      // A printed surge is queued with the draw already (`surgeDraw`); placing the card clears a gained one.
-      const gained = !drawn.surge && state.cards[drawn.cardId]?.gainedSurge === true;
-      const placed = emitWithEffects(resolution, placeDrawnCard(ctx, state, drawn));
+      const events = placeDrawnCard(ctx, state, drawn);
+      // A printed surge is queued with the draw already (`surgeDraw`); placing the card clears a
+      // gained one, and an enemy without a spawn location may gain it only then.
+      const gained =
+        !drawn.surge &&
+        (state.cards[drawn.cardId]?.gainedSurge === true ||
+          events.some(({ type }) => type === 'SurgeGained'));
+      const placed = emitWithEffects(resolution, events);
       if (!gained) return placed;
       // Counted as before the draw, like a printed surge: the drawn card is still resolving.
       budget.encounterCards ??= encounterCardCount(ctx, state) + 1;
