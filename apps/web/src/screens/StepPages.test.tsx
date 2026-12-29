@@ -491,10 +491,15 @@ describe('StepPages', () => {
       const { rerender } = render(pagesFor(table, { freeBoard }));
       table.nextPhase();
       rerender(pagesFor(table, { freeBoard }));
-      const page = screen.getByRole('dialog', { name: 'What the game did' });
+      const box = within(screen.getByRole('dialog', { name: 'What the game did' })).getByRole(
+        'checkbox',
+        { name: 'Keep the board free' },
+      );
+      const tickedAtFirst = (box as HTMLInputElement).checked;
 
-      fireEvent.click(within(page).getByRole('checkbox', { name: 'Keep the board free' }));
+      fireEvent.click(box);
 
+      expect(tickedAtFirst).toBe(true);
       expect(show).toHaveBeenCalledOnce();
       expect(freeBoard.onFree).toHaveBeenCalledWith(false);
     });

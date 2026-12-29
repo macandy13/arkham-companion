@@ -780,7 +780,8 @@ test('the refusal at the foot of the map once the players keep the board free', 
   await refusal.getByRole('checkbox', { name: 'Keep the board free' }).check();
 
   // Beside the board, the map's controls take a tap again.
-  await expect(page.getByRole('button', { name: 'Next' })).not.toHaveAttribute('inert');
+  // A trial tap fails while a modal page covers the board.
+  await page.getByRole('button', { name: 'Next' }).click({ trial: true });
   await expect(refusal.getByRole('checkbox', { name: 'Keep the board free' })).toBeChecked();
 });
 
