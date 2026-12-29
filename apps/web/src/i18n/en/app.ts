@@ -580,6 +580,7 @@ export const appTexts = {
   cardMarks: {
     ichtacasPrey: "Ichtaca's prey",
     ichtacasDestination: "Ichtaca's destination",
+    noMoreParleys: 'done talking: you cannot parley with this enemy any more',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {

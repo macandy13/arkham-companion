@@ -301,8 +301,8 @@ function failsAutomatically(tokens: readonly ChaosToken[]): boolean {
 
 /**
  * Whether the revealed `tokens` pass the test whatever the values: one it succeeds on
- * (`SkillTest.succeedsOn`), unless the test fails automatically too, which takes precedence (FAQ,
- * "Automatic Failure/Success").
+ * (`SkillTest.succeedsOn`), unless the test fails automatically too, which takes precedence (FAQ
+ * on Father Mateo).
  */
 export function succeedsAutomatically(
   test: Pick<SkillTestContext, 'succeedsOn'>,

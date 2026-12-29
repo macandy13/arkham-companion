@@ -72,6 +72,7 @@ import {
   type CardAction,
   type CardCode,
   type CardDb,
+  type AbilityCondition,
   type AbilityEffect,
   type CardStats,
   type ChaosToken,
@@ -88,6 +89,15 @@ import {
   victoryDisplay,
   randomCard,
   logSays,
+  cardMark,
+  disengageEnemy,
+  enemyAttacks,
+  exhaustCard,
+  not,
+  outOfGame,
+  parleyAction,
+  remember,
+  replaceStageDeck,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -282,9 +292,9 @@ const theRelicIsTheKey = [
 /**
  * Act 4b, It Is Done: R5 when the investigators control Relic of Ages (Repossess the Past), R1 with
  * any other version. The lead says which: the app doesn't follow who controls a player card.
- * Accepting Ichtaca's or Alejandro's offer removes Mend the Shatter and advances to a set-aside
- * act 4 instead, which the players do with "advance to" that card. The act deck still turns Mend
- * the Shatter over then, so its reverse side offers a third answer that does nothing.
+ * Accepting Ichtaca's or Alejandro's offer (`offerOf`) removes Mend the Shatter without turning it
+ * over. Players who do that by hand, with "advance to" the set-aside act 4, do turn it over, so
+ * its reverse side offers a third answer that does nothing.
  */
 const itIsDone = whenAdvanced(
   leadDecides(decisionId('itIsDone'), 'scenario.shatteredAeons.itIsDone.prompt', [
@@ -341,6 +351,92 @@ const attachToTheRelic: CardAction = {
     }),
   ],
 };
+
+/** The mark of an enemy the investigators cannot parley with any more (`offerOf`). */
+const NO_MORE_PARLEYS = cardMark('noMoreParleys');
+
+/** Id of the question a successful parley asks: the offer on Ichtaca's or Alejandro's reverse side. */
+export const OFFER_DECISION = decisionId('shatteredAeons.offer');
+
+/**
+ * What Ichtaca's or Alejandro's reverse side offers: accepted, the act deck goes on with `act`,
+ * and the investigators cannot parley with `other` any more.
+ */
+interface Offer {
+  key: 'ichtaca' | 'alejandro';
+  act: CardCode;
+  other: CardCode;
+  /** The offer is made only while this holds; without it the card just turns back over. */
+  madeIf?: AbilityCondition;
+}
+
+/**
+ * The reverse side of Ichtaca and Alejandro Vela: "The investigators must decide (choose one)",
+ * which the lead answers. The card isn't turned over: refused, it is turned back at once, and
+ * accepted, it leaves the game. Nothing is asked when the offer is not made (`madeIf`). Mend the Shatter leaves without its reverse side being read
+ * (`replaceStageDeck`), so `itIsDone` isn't asked. The act replaces it last: with its location
+ * attached already it advances at once, which ends the game.
+ */
+function offerOf({ key, act, other, madeIf }: Offer): AbilityEffect {
+  const words = `scenario.shatteredAeons.offer.${key}`;
+  const when = madeIf === undefined ? {} : { when: madeIf };
+  return leadDecides(OFFER_DECISION, `${words}.prompt`, [
+    {
+      id: 'refuse',
+      label: `${words}.refuse`,
+      ...when,
+      effects: [
+        exhaustCard(self()),
+        forEachCard(eachInvestigator({ engagedWith: self() }), disengageEnemy(self())),
+        remember(self(), NO_MORE_PARLEYS),
+      ],
+    },
+    {
+      id: 'accept',
+      label: `${words}.accept`,
+      ...when,
+      effects: [
+        forEachCard(eachInPlay({ code: other }), remember(thatCard(), NO_MORE_PARLEYS)),
+        move(self(), outOfGame),
+        replaceStageDeck('act', setAsideCopy(act)),
+      ],
+    },
+  ]);
+}
+
+/**
+ * "[action] Parley. Test [intellect] (5) … If a [symbol] symbol is revealed during this test, you
+ * automatically succeed. If you fail, this enemy attacks you. If you succeed, flip this card over
+ * and resolve its text", until an offer rules out more parleys with it.
+ */
+const pleadForYourLife = (symbol: ChaosToken, offer: Offer): CardAction =>
+  parleyAction({
+    condition: thereAre(eachInPlay({ itself: true, marked: NO_MORE_PARLEYS }), { max: 0 }),
+    effects: [
+      skillTest('intellect', 5, {
+        succeedsOn: [symbol],
+        onPass: [offerOf(offer)],
+        onFail: [enemyAttacks()],
+      }),
+    ],
+  });
+
+/** Ichtaca refuses to talk with 16 or more tally marks under Yig's Fury. */
+const parleyWithIchtaca = pleadForYourLife('cultist', {
+  key: 'ichtaca',
+  act: codes.paradiseLost,
+  other: codes.alejandroVela,
+  madeIf: not({
+    kind: 'story',
+    story: { kind: 'atLeastCount', key: story.yigsFury, count: 16 },
+  }),
+});
+
+const parleyWithAlejandro = pleadForYourLife('tablet', {
+  key: 'alejandro',
+  act: codes.timelock,
+  other: codes.ichtaca,
+});
 
 /**
  * "Objective - If [location] is attached to the Relic of Ages, advance" (Paradise Lost, Timelock),
@@ -433,6 +529,8 @@ const dispelTheDarkness: CardAction = {
  *   Alejandro (`theRelicIsTheKey`); each act 4's action attaching a Shattered location
  *   (`attachToTheRelic`) and its objective; act 4b's R5 or R1 by the relic's version (`itIsDone`);
  *   Paradise Lost's R2 and Timelock's R3;
+ * - Ichtaca's and Alejandro's parleys (`pleadForYourLife`) and the offers on their reverse sides
+ *   (`offerOf`);
  * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
  *   (`plusOnePerDoomIn`);
  * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus;
@@ -457,9 +555,9 @@ const dispelTheDarkness: CardAction = {
  *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic; act 1's spawn rule, act 3's search for the relic, its objective with a relic from an
- * investigator's deck, and its reset with the locations beneath act 4; Ichtaca's and Alejandro's parleys and their story sides,
- * which have the players advance to a set-aside act 4; Ruins of New York's Flying Polyps; Formless Spawn
- * staying put; the relic's ability.
+ * investigator's deck, and its reset with the locations beneath act 4; after an accepted offer, the
+ * [[Serpent]] or [[Cultist]] enemies that no longer engage or attack; Ruins of New York's Flying
+ * Polyps; Formless Spawn staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -744,6 +842,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 2,
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
+    actions: [parleyWithIchtaca],
   }),
   build.enemy({
     code: codes.alejandroVela,
@@ -757,6 +856,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     horror: 2,
     victory: 2,
     keywords: [{ name: 'alert' }, { name: 'hunter' }],
+    actions: [parleyWithAlejandro],
   }),
   build.enemy({
     code: codes.formlessSpawn,

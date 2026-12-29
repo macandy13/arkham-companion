@@ -57,6 +57,7 @@ import {
   SHATTERED_AEONS_CODES,
   SHATTERED_AEONS_RESOLUTIONS,
   shatteredAeons,
+  OFFER_DECISION,
   shatteredAeonsCards,
   shatteredAeonsResolutions,
   theUntamedWilds,
@@ -1718,6 +1719,194 @@ describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis
     expect(table.state.cards[atlantis]?.zone).toEqual({ kind: 'outOfGame' });
     expect(table.state.cards[ichtaca]?.zone).toEqual({ kind: 'victoryDisplay' });
     expect(table.board.investigator(roland).status).toBe('defeated');
+  });
+});
+
+describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both ready and engaged with Roland at the Nexus of N’kai on his turn', () => {
+  const ichtaca = instanceId(`${codes.ichtaca}#1`);
+  const alejandro = instanceId(`${codes.alejandroVela}#1`);
+  const mendTheShatter = instanceId(`${codes.mendTheShatter}#1`);
+  const valusia = instanceId(`${codes.valusia}#1`);
+  const pnakotus = instanceId(`${codes.pnakotus}#1`);
+  const engagedWithRoland = { kind: 'engaged', investigatorId: roland } as const;
+
+  /** Roland's turn, with `yigsFury` tally marks under Yig's Fury. */
+  function rolandsTurn({ yigsFury }: { yigsFury: number }): PlayTable {
+    const log = logWith({ [story.yigsFury]: { kind: 'count', value: yigsFury } });
+    const table = PlayTable.from(
+      ctx,
+      scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log }),
+    );
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    table.play(advanceAct);
+    table.play(advanceAct);
+    table.play(advanceAct);
+    for (const enemy of [ichtaca, alejandro])
+      table.play({ type: 'MoveCard', cardId: enemy, to: engagedWithRoland });
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  /** Roland parleys with `enemy`, passes the test and the lead, Roland, picks `option`. */
+  function rolandAnswers(table: PlayTable, enemy: InstanceId, option: 'refuse' | 'accept'): void {
+    table.useCardAction(roland, enemy);
+    table.resolveTest('pass');
+    table.play(answer(OFFER_DECISION, option));
+  }
+
+  type Parley = {
+    name: string;
+    enemy: InstanceId;
+    symbol: ChaosToken;
+    other: InstanceId;
+    act: string;
+    attached: string;
+    location: InstanceId;
+    resolution: ResolutionId;
+  };
+  describe.each<Parley>([
+    {
+      name: 'Ichtaca',
+      enemy: ichtaca,
+      symbol: 'cultist',
+      other: alejandro,
+      act: 'Paradise Lost',
+      attached: 'Valusia',
+      location: valusia,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents,
+    },
+    {
+      name: 'Alejandro Vela',
+      enemy: alejandro,
+      symbol: 'tablet',
+      other: ichtaca,
+      act: 'Timelock',
+      attached: 'Pnakotus',
+      location: pnakotus,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.savedTheYithians,
+    },
+  ])('with $name', ({ enemy, symbol, other, act, location, resolution }) => {
+    it('has Roland test intellect (5) for an action, which a revealed $symbol passes', () => {
+      const table = rolandsTurn({ yigsFury: 0 });
+
+      table.useCardAction(roland, enemy);
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({
+        skill: 'intellect',
+        difficulty: 5,
+        succeedsOn: [symbol],
+      });
+      expect(table.board.investigator(roland).actions).toBe(2);
+    });
+
+    it('has $name attack Roland as he fails the test', () => {
+      const table = rolandsTurn({ yigsFury: 0 });
+
+      table.useCardAction(roland, enemy);
+      table.resolveTest('fail');
+
+      expect(table.state.pending.map(({ id }) => id)).toEqual([`cardAttack:${enemy}:${roland}`]);
+    });
+
+    it('leaves $name exhausted at the Nexus, engaged with nobody, as the offer is refused', () => {
+      const table = rolandsTurn({ yigsFury: 0 });
+
+      rolandAnswers(table, enemy, 'refuse');
+
+      expect(table.state.cards[enemy]).toMatchObject({ zone: atLocation(nexus), exhausted: true });
+      expect(currentName(table.state, 'act')).toBe('Mend the Shatter');
+    });
+
+    it('refuses Roland another parley with $name after a refusal, but not one with the other', () => {
+      const table = rolandsTurn({ yigsFury: 0 });
+
+      rolandAnswers(table, enemy, 'refuse');
+
+      expect(rejectionOf(() => table.useCardAction(roland, enemy))).toMatchObject({
+        code: 'cardActionConditionUnmet',
+      });
+      table.useCardAction(roland, other);
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'intellect' });
+    });
+
+    it('goes on with $act as the offer is accepted, $name and Mend the Shatter out of the game and act 4b not asked', () => {
+      const table = rolandsTurn({ yigsFury: 0 });
+
+      rolandAnswers(table, enemy, 'accept');
+
+      expect(currentName(table.state, 'act')).toBe(act);
+      expect(table.state.cards[enemy]?.zone).toEqual({ kind: 'outOfGame' });
+      expect(table.state.cards[mendTheShatter]?.zone).toEqual({ kind: 'outOfGame' });
+      expect(table.state.pending).toEqual([]);
+    });
+
+    it('refuses Roland a parley with the other after he accepted the offer of $name', () => {
+      const table = rolandsTurn({ yigsFury: 0 });
+
+      rolandAnswers(table, enemy, 'accept');
+
+      expect(rejectionOf(() => table.useCardAction(roland, other))).toMatchObject({
+        code: 'cardActionConditionUnmet',
+      });
+    });
+
+    it('ends the game with $resolution as the offer is accepted with $attached attached to the relic before', () => {
+      const table = rolandsTurn({ yigsFury: 0 });
+      table.play({ type: 'PutLocationIntoPlay', locationId: location, mapId: NKAI });
+      table.play({ type: 'RevealLocation', locationId: location });
+      table.play({
+        type: 'RemoveLocation',
+        locationId: location,
+        moveTo: nexus,
+        to: { kind: 'beneath', hostId: mendTheShatter },
+      });
+
+      rolandAnswers(table, enemy, 'accept');
+
+      expect(table.state.meta).toMatchObject({ ended: true, resolution });
+    });
+  });
+
+  it.each<{ enemy: string; id: InstanceId; tallyMarks: number; asked: string[] }>([
+    { enemy: 'Ichtaca', id: ichtaca, tallyMarks: 15, asked: [OFFER_DECISION] },
+    { enemy: 'Ichtaca', id: ichtaca, tallyMarks: 16, asked: [] },
+    { enemy: 'Alejandro Vela', id: alejandro, tallyMarks: 16, asked: [OFFER_DECISION] },
+  ])(
+    'asks $asked after Roland passes the test with $enemy at $tallyMarks tally marks under Yig’s Fury',
+    ({ id, tallyMarks, asked }) => {
+      const table = rolandsTurn({ yigsFury: tallyMarks });
+
+      table.useCardAction(roland, id);
+      table.resolveTest('pass');
+
+      expect(table.state.pending.map((decision) => decision.id)).toEqual(asked);
+    },
+  );
+
+  it('leaves Ichtaca engaged with Roland as she refuses at 16 tally marks, and he may parley with her again', () => {
+    const table = rolandsTurn({ yigsFury: 16 });
+
+    table.useCardAction(roland, ichtaca);
+    table.resolveTest('pass');
+
+    expect(table.state.cards[ichtaca]?.zone).toEqual(engagedWithRoland);
+    table.useCardAction(roland, ichtaca);
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'intellect' });
+  });
+
+  it('keeps Ichtaca at the Nexus as the offer is refused with her exhausted and engaged with nobody', () => {
+    const table = rolandsTurn({ yigsFury: 0 });
+    // Exhausted, so that she doesn't engage Roland again at once.
+    table.play({ type: 'ExhaustCard', cardId: ichtaca });
+    table.play({ type: 'DisengageEnemy', enemyId: ichtaca });
+
+    rolandAnswers(table, ichtaca, 'refuse');
+
+    expect(table.state.cards[ichtaca]).toMatchObject({ zone: atLocation(nexus), exhausted: true });
+    expect(rejectionOf(() => table.useCardAction(roland, ichtaca))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
   });
 });
 

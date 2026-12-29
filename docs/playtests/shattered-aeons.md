@@ -1,7 +1,7 @@
 # Playtest: Shattered Aeons
 
 A checklist for playing _Shattered Aeons_ (the eighth scenario of _The Forgotten Age_) at the table with the app, and the epilogue after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question and the resolutions; the offers' parleys and the agendas' rule for an eliminated relic holder are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question, the parleys with Ichtaca and Alejandro and the resolutions; the enemies an accepted offer keeps from engaging and attacking and the agendas' rule for an eliminated relic holder are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -36,7 +36,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] At a Shattered location with no clues, act 4's action tests your willpower or intellect (3); on a success the location goes beneath the act (the app's place for what is attached to the relic) and everyone there moves to A Pocket in Time.
 - [ ] Mend the Shatter advances with 1 more location attached than investigators who started; Paradise Lost ends the game with Valusia attached, Timelock with Pnakotus.
 - [ ] If the relic leaves play, shuffle the locations beneath the act into the exploration deck and go back to act 3 by hand.
-- [ ] Act 4 asks which relic you control: Repossess the Past leads to Resolution 5, another version to Resolution 1. Accepting an offer: advance to Paradise Lost or Timelock by hand and answer "Neither".
+- [ ] Act 4 asks which relic you control: Repossess the Past leads to Resolution 5, another version to Resolution 1.
+- [ ] Parleying with Ichtaca or Alejandro tests intellect (5), and a passed test asks for your answer. Accepting goes on with Paradise Lost or Timelock without act 4b's question; from then on Serpent (Ichtaca) or Cultist (Alejandro) enemies do not engage or attack you, by hand.
 
 **End**
 

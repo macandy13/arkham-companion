@@ -17,7 +17,8 @@ import { revealRules } from './token_effects';
  * How likely a skill test is to pass before its tokens are drawn (`skillTestOdds`), as chances
  * from 0 to 1 that add up to 1. `unknown` is the chance of a draw whose result the engine cannot
  * tell: one with a token whose value the players work out (the elder sign by the investigator's
- * ability, a symbol token whose effect says what to do instead of a number).
+ * ability, a symbol token whose effect says what to do instead of a number). A draw that passes the
+ * test automatically (`succeedsAutomatically`) is a pass even with such a token.
  */
 export interface SkillTestOdds {
   pass: number;
