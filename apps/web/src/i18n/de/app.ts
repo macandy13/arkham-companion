@@ -160,7 +160,6 @@ export const appTexts = {
     drawerChanged: '{{card}} gilt als von {{investigator}} gezogen',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
-    locationsPickedAtRandom: 'Zufällige Orte: {{names}}',
     incursion: 'Ein Einfall wird bei {{location}} abgehandelt',
     counterAdded: 'Zähler {{name}} mit {{to}} hinzugefügt',
     keySetAside: 'Der Schlüssel {{key}} wird beiseitegelegt',

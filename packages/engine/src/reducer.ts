@@ -127,8 +127,6 @@ export function apply(state: GameState, event: Event): GameState {
           },
         },
       };
-    case 'LocationsPickedAtRandom':
-      return { ...state, meta: { ...state.meta, rngState: event.rngState } };
     case 'IncursionResolved':
       return {
         ...state,
@@ -150,9 +148,6 @@ export function apply(state: GameState, event: Event): GameState {
       return {
         ...state,
         keys: { ...state.keys, [event.key]: event.to },
-        ...(event.rngState === undefined
-          ? {}
-          : { meta: { ...state.meta, rngState: event.rngState } }),
       };
     case 'CampaignStoryRecorded': {
       if (state.campaign === undefined) return state;

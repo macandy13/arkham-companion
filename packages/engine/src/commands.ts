@@ -102,8 +102,6 @@ export type Command = AskedByCard &
     | ShuffleEncounterDeck
     | ShuffleScenarioDeck
     | MoveKey
-    | PlaceRandomKey
-    | PlaceBreachesAtRandom
     | ResolveIncursion
     | TakeKeys
     | GiveKeys
@@ -123,7 +121,6 @@ export type Command = AskedByCard &
     | BlankCard
     | PickAtRandom
     | ResolveAtRandom
-    | AttachAtRandom
     | ChangeScenarioCounter
     | RecordCampaignStory
     | WriteNote
@@ -1362,36 +1359,21 @@ export interface UncoverLocation {
 
 /**
  * Puts `key` at `to`: set aside at setup, on a card ("place the [skull] key on …"), or under an
- * investigator's control, as a card effect or the players by hand say. Produces `KeyMoved`;
- * rejected for a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for
- * a card not in play or an investigator out of the game.
+ * investigator's control, as a card effect or the players by hand say. With `RandomKey`, one of
+ * the set-aside keys picked with the game's RNG ("place 1 random set-aside key on it"), nothing
+ * when none is set aside. Produces `KeyMoved`, after a random pick's `PickedAtRandom`; rejected for
+ * a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for a card not in
+ * play or an investigator out of the game.
  */
 export interface MoveKey {
   type: 'MoveKey';
-  key: Key;
+  key: Key | RandomKey;
   to: KeyPlace;
 }
 
-/**
- * "Place 1 random set-aside key on it": one of the set-aside keys, picked with the game's RNG, goes
- * onto `cardId`. Produces `KeyMoved` with the new RNG state; nothing when no key is set aside
- * (all four are out, so there is none to place).
- */
-export interface PlaceRandomKey {
-  type: 'PlaceRandomKey';
-  cardId: InstanceId;
-}
-
-/**
- * "Place 1 breach on a number of different random locations" (In the Clutches of Chaos): `count`
- * different locations in play are chosen at random with the game's RNG, all of them when fewer are
- * in play, and 1 breach goes on each in turn, so an incursion one of them causes resolves before
- * the next breach (`breaches.ts`). Produces `LocationsPickedAtRandom`, then the breaches'
- * `TokensChanged` and any `IncursionResolved`; nothing when no location is in play.
- */
-export interface PlaceBreachesAtRandom {
-  type: 'PlaceBreachesAtRandom';
-  count: TokenAmount;
+/** A key `MoveKey` picks at random among the set-aside ones. */
+export interface RandomKey {
+  random: 'setAside';
 }
 
 /**
@@ -1649,28 +1631,21 @@ export interface PickAtRandom {
  * agendas): a card's effect on one of several candidates that nobody chooses (`Selector` with
  * `chooser: 'random'`). The game picks one of `options` with its seeded RNG, so the pick is logged,
  * replayed and undone like any step, then the picked option's commands follow. Rejected without
- * options (`nothingToPick`). Produces `PickedAtRandom`.
+ * options (`nothingToPick`). With `count`, that many different options ("place 1 breach on 3
+ * different random locations"), all of them when there are fewer, whose commands follow in the
+ * order they were picked, so an incursion one breach causes resolves before the next breach.
+ * Produces a `PickedAtRandom` for each pick.
  */
 export interface ResolveAtRandom extends AskedByCard {
   type: 'ResolveAtRandom';
   options: readonly RandomOutcome[];
+  count?: number;
 }
 
 /** One candidate of a `ResolveAtRandom`, and what the effect does to it once picked. */
 export interface RandomOutcome {
   pick: RandomPick;
   commands: readonly Command[];
-}
-
-/**
- * "Attach to a random location" (Primordial Gateway): the card attaches to one of the locations in
- * play it may attach to (within its `CardStats.limit`), picked with the game's seeded RNG, so the
- * pick is logged, replayed and undone like any step. Nothing happens when there is none. Produces
- * `PickedAtRandom`, then `CardMoved`.
- */
-export interface AttachAtRandom extends AskedByCard {
-  type: 'AttachAtRandom';
-  cardId: InstanceId;
 }
 
 /**

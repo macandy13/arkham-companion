@@ -1,6 +1,6 @@
 import { isLocationInPlay, locationsInPlay, neighbours } from './board';
-import { resolveAmount, type EngineContext } from './cards';
-import type { PlaceBreachesAtRandom, ResolveIncursion } from './commands';
+import { resolveAmount, type EngineContext, type TokenAmount } from './cards';
+import type { ResolveIncursion } from './commands';
 import type { Event } from './events';
 import type { InstanceId } from './ids';
 import { requireCard } from './lookup';
@@ -62,19 +62,25 @@ export function placeBreachEvents(
   return placing.events;
 }
 
-/** `PlaceBreachesAtRandom`: see the command. */
-export function handlePlaceBreachesAtRandom(
+/**
+ * 1 breach on each of `count` different locations in play picked at random, all of them when
+ * fewer are in play, each pick's `PickedAtRandom` before its breach, so an incursion one of them
+ * causes resolves before the next breach: an agenda's doom turned into breaches
+ * (`DoomReplacement`, The Chariot · VII). A card effect picks them through its selector instead
+ * (`placeBreachesAtRandom`, `ResolveAtRandom`), as it runs a command per location.
+ */
+export function randomBreachEvents(
   ctx: EngineContext,
   state: GameState,
-  cmd: PlaceBreachesAtRandom,
+  count: TokenAmount,
 ): Event[] {
   const candidates = locationsInPlay(ctx, state).map((card) => card.id);
-  const wanted = resolveAmount(cmd.count, state.meta.playerCount);
-  if (wanted <= 0 || candidates.length === 0) return [];
-  const [picked, rngState] = pickDistinct(candidates, wanted, state.meta.rngState);
+  const wanted = resolveAmount(count, state.meta.playerCount);
   const placing = startPlacing(ctx, state);
-  placing.events.push({ type: 'LocationsPickedAtRandom', locationIds: picked, rngState });
-  for (const locationId of picked) placeBreach(placing, locationId, false);
+  for (const [locationId, rngState] of pickDistinct(candidates, wanted, state.meta.rngState)) {
+    placing.events.push({ type: 'PickedAtRandom', picked: { card: locationId }, rngState });
+    placeBreach(placing, locationId, false);
+  }
   return placing.events;
 }
 

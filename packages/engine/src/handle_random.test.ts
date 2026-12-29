@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachAtRandom,
   attachedTo,
   blankLocation,
   blankTreachery,
@@ -8,9 +9,11 @@ import {
   investigatorId,
   newGame,
   setAside,
+  whenRevealed,
   type PickedAtRandom,
 } from './index';
-import { rejectionFrom, stateAfter } from '../test/utils';
+import { encounterDraw } from './handle_encounter';
+import { rejectionFrom, resolveRevelation, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -90,13 +93,16 @@ describe('PickAtRandom', () => {
   });
 });
 
-describe('AttachAtRandom', () => {
+describe('a treachery that attaches to a random location (attachAtRandom)', () => {
   const study = instanceId('study');
   const gate = instanceId('gate');
   const gateInHall = instanceId('gate_in_hall');
   const gateInStudy = instanceId('gate_in_study');
-  /** A treachery that attaches to a random location, at most one copy per location. */
-  const gateCard = blankTreachery('gate', { limit: 'onePerLocation' });
+  /** "Revelation – Attach to a random location", at most one copy per location. */
+  const gateCard = blankTreachery('gate', {
+    limit: 'onePerLocation',
+    abilities: [whenRevealed(attachAtRandom())],
+  });
 
   it('attaches only to the location without a copy of the card yet', () => {
     const { context, state } = newGame()
@@ -109,7 +115,7 @@ describe('AttachAtRandom', () => {
       .withCard(gate, gateCard, { kind: 'encounterDeck' })
       .start();
 
-    const after = stateAfter(context, state, { type: 'AttachAtRandom', cardId: gate });
+    const after = stateAfter(context, state, encounterDraw(alice), resolveRevelation('gate'));
 
     expect(after.cards[gate]!.zone).toEqual(attachedTo(attic));
   });
@@ -120,10 +126,13 @@ describe('AttachAtRandom', () => {
       .withInvestigator(alice, { locationId: hall })
       .withCard(gateInHall, gateCard, attachedTo(hall))
       .withCard(gate, gateCard, { kind: 'encounterDeck' })
+      .withCard(instanceId('next_in_deck'), blankTreachery('next_in_deck'), {
+        kind: 'encounterDeck',
+      })
       .start();
 
-    const after = stateAfter(context, state, { type: 'AttachAtRandom', cardId: gate });
+    const after = stateAfter(context, state, encounterDraw(alice), resolveRevelation('gate'));
 
-    expect(after.cards[gate]!.zone).toEqual({ kind: 'encounterDeck' });
+    expect(after.cards[gate]!.zone).toEqual({ kind: 'encounterDiscard' });
   });
 });
