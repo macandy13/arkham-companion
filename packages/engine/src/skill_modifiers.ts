@@ -115,10 +115,13 @@ export function revealsAnotherToken(token: ChaosToken): boolean {
  * `revealing` are the symbol tokens the reference card makes the tester reveal another after
  * (`tokensRevealingAnother`), and `extra` is how many more tokens the test reveals and resolves
  * once a reveal is done, each starting a reveal of its own ("Reveal and resolve an additional
- * chaos token", Lakeside and Wooden Bridge).
+ * chaos token", Lakeside and Wooden Bridge). `firstRevealing` are the tokens of which only the
+ * first one revealed in the test makes the tester reveal another (`CardStats.firstTokenRevealsAnother`,
+ * Mu); absent where no location says so.
  */
 export interface RevealRules {
   readonly revealing: readonly ChaosToken[];
+  readonly firstRevealing?: readonly ChaosToken[];
   readonly extra: number;
 }
 
@@ -128,7 +131,7 @@ export const NO_REVEAL_RULES: RevealRules = { revealing: [], extra: 0 };
 /**
  * Whether a test that has `revealed` these tokens reveals one more: the last one says so, as a
  * bless, curse, frost or blood token, or as one of the symbol tokens that make the tester reveal
- * another in this test (`RevealRules.revealing`); or it ended a reveal and the test reveals
+ * another in this test (`callsForAnother`); or it ended a reveal and the test reveals
  * `extra` more than one. Never after a second frost, which ends the reveals at once (Rules
  * Reference, "Frost Tokens").
  */
@@ -136,16 +139,28 @@ export function revealsMore(
   revealed: readonly ChaosToken[],
   rules: RevealRules = NO_REVEAL_RULES,
 ): boolean {
-  const last = revealed.at(-1);
-  if (last === undefined || hasSecondFrost(revealed)) return false;
-  if (callsForAnother(last, rules)) return true;
-  const revealsDone = revealed.filter((token) => !callsForAnother(token, rules)).length;
+  if (revealed.length === 0 || hasSecondFrost(revealed)) return false;
+  if (callsForAnother(revealed, revealed.length - 1, rules)) return true;
+  const revealsDone = revealed.filter(
+    (_, index) => !callsForAnother(revealed, index, rules),
+  ).length;
   return revealsDone <= rules.extra;
 }
 
-/** Whether `token` makes the tester reveal another as it comes out (`RevealRules.revealing`). */
-export function callsForAnother(token: ChaosToken, rules: RevealRules): boolean {
-  return revealsAnotherToken(token) || rules.revealing.includes(token);
+/**
+ * Whether the token at `index` of `revealed` makes the tester reveal another as it comes out: by
+ * itself (`revealsAnotherToken`), by the reference card (`RevealRules.revealing`), or as the first
+ * of the tokens the location names (`RevealRules.firstRevealing`).
+ */
+export function callsForAnother(
+  revealed: readonly ChaosToken[],
+  index: number,
+  rules: RevealRules,
+): boolean {
+  const token = revealed[index];
+  if (token === undefined) return false;
+  const first = revealed.findIndex((each) => rules.firstRevealing?.includes(each));
+  return revealsAnotherToken(token) || rules.revealing.includes(token) || index === first;
 }
 
 /** Whether `revealed` holds a second frost, which ends the reveals (`revealsMore`). */

@@ -27,7 +27,8 @@ export interface SkillTestOdds {
 /**
  * The odds of `test` with what the players entered so far (`input`, without tokens) when they
  * draw from `bag`: every way the draw can go, one token and another while the last one says so
- * (bless, curse, frost, blood, a symbol token the reference card makes reveal another, and an
+ * (bless, curse, frost, blood, a symbol token the reference card makes reveal another, the first
+ * of some symbols at a location (Mu), and an
  * extra reveal a location adds: `revealRules`; not after a second frost), each weighed by its chance and valued as `skillTestSuggestion`
  * values the revealed tokens on the board as their effects leave it (`boardAsRevealed`). An empty bag reveals nothing, so the test is decided by its values
  * alone. Pure, so the skill test dialog can ask again for every extra committed icon.

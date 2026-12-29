@@ -332,6 +332,7 @@ const dispelTheDarkness: CardAction = {
  *   from the game with the enemies and investigators there defeated.
  * - City of the Unseen places 1 additional doom on a Cultist enemy there each time the game places
  *   doom on it.
+ * - The first skull, cultist, tablet or elder thing of each test at Mu revealing another token.
  * - Pnakotus' and Valusia's actions once 3 tablet or cultist tokens are in the bag or sealed
  *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
@@ -339,7 +340,7 @@ const dispelTheDarkness: CardAction = {
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
- * the abilities of Ruins of New York and Mu; Formless Spawn
+ * Ruins of New York's Flying Polyps; Formless Spawn
  * staying put; Temporal Devourer's spawn; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
@@ -499,7 +500,17 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     shroud: 1,
     clues: 3,
   }),
-  shattered({ code: codes.mu, name: 'Mu', traits: ['Ancient'], shroud: 1, clues: 4, victory: 1 }),
+  {
+    ...shattered({
+      code: codes.mu,
+      name: 'Mu',
+      traits: ['Ancient'],
+      shroud: 1,
+      clues: 4,
+      victory: 1,
+    }),
+    firstTokenRevealsAnother: ['skull', 'cultist', 'tablet', 'elderThing'],
+  },
   {
     ...shattered({
       code: codes.atlantis,

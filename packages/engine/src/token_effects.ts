@@ -173,7 +173,9 @@ function tokensRevealingAnother(
  * What makes `test` reveal more than one token (`RevealRules`): the symbol tokens that make the
  * tester reveal another (`tokensRevealingAnother`), and one extra reveal when the tester's location
  * adds a token to tests of the test's basic action (`CardStats.extraTokenWhile`: Lakeside while
- * investigating, Wooden Bridge while evading; once per test, so never more than one). The draw
+ * investigating, Wooden Bridge while evading; once per test, so never more than one). A location can
+ * also make the first of some tokens in every test of an investigator there reveal another
+ * (`CardStats.firstTokenRevealsAnother`, Mu), whichever location the test is against. The draw
  * (`drawTokens`, `continueDraw`) and the odds (`skillTestOdds`) take them.
  */
 export function revealRules(
@@ -190,8 +192,12 @@ export function revealRules(
     action !== undefined &&
     location !== undefined &&
     cardStats(ctx.cards, location.code).extraTokenWhile === action;
+  const testersLocation = locationId === undefined ? undefined : state.cards[locationId];
+  const firstRevealing =
+    testersLocation && cardStats(ctx.cards, testersLocation.code).firstTokenRevealsAnother;
   return {
     revealing: tokensRevealingAnother(ctx, state, investigatorId, locationId),
+    ...(firstRevealing === undefined ? {} : { firstRevealing }),
     extra: adds ? 1 : 0,
   };
 }
