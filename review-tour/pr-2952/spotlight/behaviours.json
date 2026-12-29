@@ -1,15 +1,4 @@
 {
-  "head": "e676666420b987dbb140c4da2e80946e47a8ddac",
-  "behaviours": [
-    {
-      "texts": [],
-      "test": "campaign_screen.spec.ts › the campaign notes with a line and a tally the players wrote on the log page",
-      "goldens": 1,
-      "tablet": {
-        "before": "before-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-notes-with-a-line-and-a-tally-the-players-wrote-on-the-log-page.png",
-        "after": "after-golden-screenshot_shots_campaign_screen.spec.ts_the-campaign-notes-with-a-line-and-a-tally-the-players-wrote-on-the-log-page.png"
-      },
-      "phone": {}
-    }
-  ]
+  "head": "94384ae8afe93c5c1648d404518468826f5219ba",
+  "behaviours": []
 }
