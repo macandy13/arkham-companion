@@ -44,7 +44,7 @@ import { GameStatus } from './GameStatus';
 import { moveByCardTargets } from '../map/moveByCard';
 import { MapPickStrip } from './MapPickStrip';
 import { MapStrip } from './MapStrip';
-import { RejectionToast } from './RejectionToast';
+import { RefusalPage } from './RefusalPage';
 import { ResolutionPrompt } from '../campaign/ResolutionPrompt';
 import { useJustDrawn } from '../encounter/justDrawn';
 import { closingSeconds, loadSettings } from '../settings/settings';
@@ -519,7 +519,7 @@ export function GameScreen({
                       },
                     })}
                   />
-                  <div id="notices">
+                  <>
                     {spawning && (
                       <MapPickStrip
                         label={t('encounter.spawnLabel')}
@@ -556,13 +556,13 @@ export function GameScreen({
                       />
                     )}
                     {open.rejection && (
-                      <RejectionToast
+                      <RefusalPage
                         rejection={open.rejection}
                         board={board}
                         onDismiss={() => store.getState().dismissRejection()}
                       />
                     )}
-                  </div>
+                  </>
                 </div>
               </DecisionHostContext.Provider>
             </InvestigatorClassContext>

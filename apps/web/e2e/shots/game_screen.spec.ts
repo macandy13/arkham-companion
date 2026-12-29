@@ -733,6 +733,20 @@ test('Roland Banks’ health bubble, opened by a double tap on his heart', async
   ).toBeEnabled();
 });
 
+test('the refusal of moving on during Roland Banks’ turn, a small page centred over the board', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, SAME_ON_A_PHONE);
+  await resumeImportedGame(page, 'The house is open', houseOpenedExport('The house is open'));
+
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Not possible' })).toContainText(
+    'Finish Roland Banks’s turn first.',
+  );
+});
+
 test('the decision dialog asking for the result of an investigation, a token drawn', async ({
   page,
   isMobile,

@@ -29,7 +29,7 @@ const INVESTIGATOR_FIELDS = {
 
 /**
  * Says why the engine refused a step, in the players' words, with the cards and investigators it
- * names (`RejectionToast`). A refusal a step's own effect caused (`triggeredCommandRejected`) says
+ * names (`RefusalPage`). A refusal a step's own effect caused (`triggeredCommandRejected`) says
  * that effect's reason. A refusal by a card's "cannot" (`restricted`, `restrictedFor`) says what
  * is forbidden and, where the engine names it, which card forbids it ("Entombed: Leo Anderson
  * cannot move."). A code with no text of its own means the screen offered something the engine
