@@ -290,10 +290,12 @@ function alternativeSpawn(
       break;
   }
   const { select } = alternative;
-  // A closed location doesn't qualify, so the next alternative ("…, or else …") gets its turn.
-  const candidates = (candidatesOf(ctx, state, select, enemy.id, drawer) as InstanceId[]).filter(
-    (id) => !isClosedToSpawn(ctx, state, enemy, requireCard(state.cards, id)),
-  );
+  // A closed location doesn't qualify, so an open one is the nearest or farthest instead, and with
+  // none the next alternative ("…, or else …") gets its turn.
+  const open = locationsInPlay(ctx, state)
+    .filter((location) => !isClosedToSpawn(ctx, state, enemy, location))
+    .map((location) => location.id);
+  const candidates = candidatesOf(ctx, state, select, enemy.id, drawer, open) as InstanceId[];
   const { name, connectedTo } = select.among;
   const namesNothing = name !== undefined && !namesALocation(ctx, state, name);
   const unreadable =
