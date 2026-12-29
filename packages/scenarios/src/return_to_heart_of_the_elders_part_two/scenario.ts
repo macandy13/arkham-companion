@@ -3,7 +3,7 @@ import { heartOfTheEldersPartTwo } from '../heart_of_the_elders/part_two';
 import { HEART_OF_THE_ELDERS_PART_TWO_CODES } from '../heart_of_the_elders/part_two_cards';
 import { returnToSetup } from '../return_to';
 import { withTheNewHarbinger } from '../the_forgotten_age/harbinger';
-import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { RETURN_TO_HEART_OF_THE_ELDERS_PART_TWO_CODES } from './cards';
 
 const original = HEART_OF_THE_ELDERS_PART_TWO_CODES;
@@ -39,8 +39,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
     case 'setAside':
     case 'placeTokens':
       return [withTheNewHarbinger(step)];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -60,7 +58,10 @@ export const returnToHeartOfTheEldersPartTwo: ScenarioDefinition = {
   ...heartOfTheEldersPartTwo,
   id: scenarioId('return-to-heart-of-the-elders-part-2'),
   setup: [
-    ...returnToSetup(heartOfTheEldersPartTwo.setup, returnToStep),
+    ...returnToSetup(heartOfTheEldersPartTwo.setup, {
+      setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+      change: returnToStep,
+    }),
     { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
   ],
 };

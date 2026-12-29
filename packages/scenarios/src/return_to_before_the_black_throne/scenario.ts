@@ -2,7 +2,7 @@ import { scenarioId, type ScenarioDefinition, type SetupStep, byHand } from '@ar
 import { BLACK_THRONE_CODES } from '../before_the_black_throne/cards';
 import { beforeTheBlackThrone } from '../before_the_black_throne/scenario';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
+import { RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS } from '../return_to_the_circle_undone/encounter_sets';
 import { RETURN_TO_BEFORE_THE_BLACK_THRONE_CODES } from './cards';
 import { returnToBeforeTheBlackThroneResolutions } from './resolutions';
 
@@ -22,8 +22,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
           codes: [...step.codes, codes.nightmareBreach, codes.interstellarAbyss, codes.windingGulf],
         },
       ];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     case 'moveInvestigators':
       // "When the game begins, the investigators may remove 2 resources from the scenario
       // reference card to have each investigator begin the game with a Nightgaunt Steed"; the
@@ -48,6 +46,9 @@ export const returnToBeforeTheBlackThrone: ScenarioDefinition = {
   actDeck: beforeTheBlackThrone.actDeck.map((code) =>
     code === BLACK_THRONE_CODES.whatMustBeDone ? codes.whatMustBeDoneTwo : code,
   ),
-  setup: returnToSetup(beforeTheBlackThrone.setup, returnToStep),
+  setup: returnToSetup(beforeTheBlackThrone.setup, {
+    setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+    change: returnToStep,
+  }),
   resolutions: returnToBeforeTheBlackThroneResolutions,
 };

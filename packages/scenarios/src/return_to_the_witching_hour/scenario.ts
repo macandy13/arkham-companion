@@ -1,6 +1,6 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
+import { RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS } from '../return_to_the_circle_undone/encounter_sets';
 import { DEVOURER_BELOW_CODES } from '../the_devourer_below/cards';
 import { theWitchingHour } from '../the_witching_hour/scenario';
 import { DEVOURER_WOODS, RETURN_TO_THE_WITCHING_HOUR_CODES } from './cards';
@@ -44,8 +44,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
           ],
         },
       ];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -63,6 +61,9 @@ function returnToStep(step: SetupStep): SetupStep[] {
 export const returnToTheWitchingHour: ScenarioDefinition = {
   ...theWitchingHour,
   id: scenarioId('return-to-the-witching-hour'),
-  setup: returnToSetup(theWitchingHour.setup, returnToStep),
+  setup: returnToSetup(theWitchingHour.setup, {
+    setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+    change: returnToStep,
+  }),
   resolutions: returnToTheWitchingHourResolutions,
 };

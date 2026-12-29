@@ -1,6 +1,6 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep, logSays } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
+import { RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS } from '../return_to_the_circle_undone/encounter_sets';
 import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { WAGES_OF_SIN_CODES } from '../the_wages_of_sin/cards';
 import { theWagesOfSin } from '../the_wages_of_sin/scenario';
@@ -54,9 +54,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
       // "Shuffle the 2 new Heretic enemies in with the original 6, for a total of 8
       // possibilities"; the setup still keeps 4.
       return [{ ...step, codes: [...step.codes, ...NEW_HERETICS] }];
-    case 'buildEncounterDeck':
-      // The return set adds its two Witchweed; its other cards are placed or are no deck cards.
-      return [{ ...step, sets: [...returnToSets(step.sets), RETURN_TO_THE_WAGES_OF_SIN_SET] }];
     case 'moveInvestigators':
       // Setup moves the investigators to whichever version of the brook it picked.
       return [step, { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' }];
@@ -77,6 +74,11 @@ function returnToStep(step: SetupStep): SetupStep[] {
 export const returnToTheWagesOfSin: ScenarioDefinition = {
   ...theWagesOfSin,
   id: scenarioId('return-to-the-wages-of-sin'),
-  setup: returnToSetup(theWagesOfSin.setup, returnToStep),
+  setup: returnToSetup(theWagesOfSin.setup, {
+    setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+    // The return set adds its two Witchweed; its other cards are placed or are no deck cards.
+    addedSets: [RETURN_TO_THE_WAGES_OF_SIN_SET],
+    change: returnToStep,
+  }),
   resolutions: returnToTheWagesOfSinResolutions,
 };

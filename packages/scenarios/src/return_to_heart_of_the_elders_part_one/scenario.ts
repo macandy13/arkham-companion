@@ -2,7 +2,10 @@ import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/eng
 import { HEART_OF_THE_ELDERS_CODES } from '../heart_of_the_elders/cards';
 import { heartOfTheEldersPartOne } from '../heart_of_the_elders/part_one';
 import { returnToSetup } from '../return_to';
-import { RAINFOREST_PAIRS, returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import {
+  RAINFOREST_PAIRS,
+  RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+} from '../return_to_the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import {
   RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES,
@@ -44,7 +47,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
       return [
         {
           ...step,
-          sets: [...returnToSets(step.sets), RETURN_TO_PILLARS_OF_JUDGMENT_SET],
           exclude: [...(step.exclude ?? []), original.theWingedSerpent],
         },
       ];
@@ -73,7 +75,11 @@ export const returnToHeartOfTheEldersPartOne: ScenarioDefinition = {
     code === original.searchForThePattern ? codes.aFamiliarPattern : code,
   ),
   setup: [
-    ...returnToSetup(heartOfTheEldersPartOne.setup, returnToStep),
+    ...returnToSetup(heartOfTheEldersPartOne.setup, {
+      setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+      addedSets: [RETURN_TO_PILLARS_OF_JUDGMENT_SET],
+      change: returnToStep,
+    }),
     { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
   ],
 };
