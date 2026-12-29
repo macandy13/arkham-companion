@@ -15,6 +15,7 @@ import {
   type ScenarioDefinition,
   type SetupStep,
   byHand,
+  logSays,
 } from '@arkham/engine';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
@@ -96,7 +97,7 @@ function whenLogged(
 ): SetupStep {
   return {
     kind: 'when',
-    condition: { kind: 'story', story: { kind: 'flag', key, value: true } },
+    condition: logSays(key),
     then: [byHand(`${setupKey}.${textKey}`)],
   };
 }

@@ -4,9 +4,10 @@ import {
   type InterludeStep,
   byHand,
   record,
+  logSays,
 } from '@arkham/engine';
 import { forTheGreaterGood } from '../for_the_greater_good/scenario';
-import { CIRCLE_STORY, recorded } from './story';
+import { CIRCLE_STORY } from './story';
 
 /** Translation key prefix of the interlude's question and answers. */
 const keyPrefix = 'story.theCircleUndone.innerCircle';
@@ -34,8 +35,8 @@ const giveSanfordEverything: readonly InterludeStep[] = [
     condition: {
       kind: 'allOf',
       conditions: [
-        recorded(CIRCLE_STORY.rescuedJosef),
-        recorded(CIRCLE_STORY.toldTheLodgeAboutTheCoven),
+        logSays(CIRCLE_STORY.rescuedJosef),
+        logSays(CIRCLE_STORY.toldTheLodgeAboutTheCoven),
       ],
     },
     then: [record(CIRCLE_STORY.inductedIntoTheInnerCircle)],
@@ -54,8 +55,8 @@ export const theInnerCircle: InterludeDefinition = {
   when: {
     kind: 'allOf',
     conditions: [
-      recorded(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox),
-      recorded(CIRCLE_STORY.membersOfTheLodge),
+      logSays(CIRCLE_STORY.discoveredHowToOpenThePuzzleBox),
+      logSays(CIRCLE_STORY.membersOfTheLodge),
     ],
   },
   steps: [

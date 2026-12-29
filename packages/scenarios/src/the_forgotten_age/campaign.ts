@@ -9,7 +9,6 @@ import {
   byHand,
   logSays,
   record,
-  yes,
 } from '@arkham/engine';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
 import { theBoundaryBeyond } from '../the_boundary_beyond/scenario';
@@ -192,7 +191,7 @@ function whenRecorded(
 ): CampaignStep<'log'> {
   return {
     kind: 'when',
-    condition: { kind: 'story', story: { kind: 'flag', key, value: true } },
+    condition: logSays(key),
     then,
   };
 }
@@ -276,7 +275,7 @@ function processOutcome(
   then: readonly CampaignStep<'log'>[] = [],
 ): CampaignStep<'log'>[] {
   return [
-    { kind: 'record', key, value: yes },
+    record(key),
     ...(xp > 0 ? [{ kind: 'awardXp', to: 'each', amount: xp } as const] : []),
     ...then,
   ];

@@ -15,6 +15,7 @@ import {
   type ScenarioDefinition,
   type SetupStep,
   byHand,
+  logSays,
 } from '@arkham/engine';
 import { ifYouFail, referenceCard } from '../reference_card';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
@@ -64,7 +65,7 @@ function whenLogged(
 ): SetupStep {
   return {
     kind: 'when',
-    condition: { kind: 'story', story: { kind: 'flag', key, value: true } },
+    condition: logSays(key),
     then,
     ...(otherwise && { otherwise }),
   };

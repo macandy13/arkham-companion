@@ -1,7 +1,6 @@
 import {
   byHand,
   record,
-  yes,
   victoryXp,
   type ResolutionStep,
   type ScenarioResolutions,
@@ -26,7 +25,7 @@ function lostWithTheDefeated(card: string, key: string): ResolutionStep {
     options: [
       {
         labelKey: `${keyPrefix}.${card}.yes`,
-        steps: [{ kind: 'record', key, value: yes }, byHand(`${keyPrefix}.${card}.removeFromDeck`)],
+        steps: [record(key), byHand(`${keyPrefix}.${card}.removeFromDeck`)],
       },
       { labelKey: `${keyPrefix}.${card}.no`, steps: [] },
     ],

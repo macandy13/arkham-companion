@@ -1,7 +1,7 @@
-import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
+import { scenarioId, type ScenarioDefinition, type SetupStep, logSays } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
-import { CIRCLE_STORY, recorded } from '../the_circle_undone/story';
+import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { WAGES_OF_SIN_CODES } from '../the_wages_of_sin/cards';
 import { theWagesOfSin } from '../the_wages_of_sin/scenario';
 import {
@@ -21,7 +21,7 @@ const codes = RETURN_TO_THE_WAGES_OF_SIN_CODES;
  */
 const erynnsActs: SetupStep = {
   kind: 'when',
-  condition: recorded(CIRCLE_STORY.erynnWantsToMeet),
+  condition: logSays(CIRCLE_STORY.erynnWantsToMeet),
   then: [
     {
       kind: 'replaceDeckCard',

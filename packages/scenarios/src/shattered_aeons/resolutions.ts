@@ -1,7 +1,6 @@
 import {
   record,
   victoryXp,
-  yes,
   byHand,
   type ResolutionStep,
   type ScenarioResolutions,
@@ -28,7 +27,7 @@ const victoryWithTheRelic: readonly ResolutionStep[] = [byHandStep('relicLocatio
  * investigators can't join another campaign (by hand: the app keeps no such mark).
  */
 const anotherTime = (key: string): readonly ResolutionStep[] => [
-  { kind: 'record', key, value: yes },
+  record(key),
   byHandStep('anotherTime'),
   { kind: 'endCampaign', result: 'won' },
 ];

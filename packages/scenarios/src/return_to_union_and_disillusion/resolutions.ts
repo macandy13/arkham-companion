@@ -3,9 +3,10 @@ import {
   type AbilityCondition,
   type ResolutionStep,
   type ScenarioResolutions,
+  logSays,
 } from '@arkham/engine';
 import { SECRET_NAME_CODES } from '../the_secret_name/cards';
-import { CIRCLE_STORY, recorded } from '../the_circle_undone/story';
+import { CIRCLE_STORY } from '../the_circle_undone/story';
 import { UNION_AND_DISILLUSION_RESOLUTIONS } from '../union_and_disillusion/cards';
 import {
   anettePossessed,
@@ -29,7 +30,7 @@ const mayAcceptKeziahsOffer: AbilityCondition = {
   kind: 'allOf',
   conditions: [
     { kind: 'earnedCard', card: SECRET_NAME_CODES.theBlackBook },
-    recorded(CIRCLE_STORY.erynnJoinedTheInvestigators),
+    logSays(CIRCLE_STORY.erynnJoinedTheInvestigators),
   ],
 };
 
