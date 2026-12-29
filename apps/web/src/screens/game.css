@@ -173,27 +173,6 @@
   grid-area: investigators;
 }
 
-/*
- * Floats over the foot of the map, so a refusal or a skipped effect never pushes the map aside;
- * both stack. Positioned, so it paints over the map's panned layer, which comes before it.
- */
-#notices {
-  position: relative;
-  grid-area: map;
-  align-self: end;
-  justify-self: center;
-  max-width: var(--layout-sheet-width);
-  overflow: visible;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-/* A dialog lowered for a pick on the map lies along the foot of the screen: its prompt stands above it. */
-#board:has(dialog[data-lowered][open]) > #notices {
-  margin-block-end: var(--card-dialog-lowered-height);
-}
-
 /* While a pick is open any other lowered dialog (the question whose page started it) hides behind its strip, so one strip names the job (MO.4a). */
 #board:has(dialog[data-dialog='pick'][open]) dialog[data-lowered]:not([data-dialog='pick']) {
   display: none;
@@ -202,24 +181,6 @@
 /* A pick's job is a sentence, not a name: the smaller print keeps a long one on one line on a tablet. */
 #app dialog[data-shell][data-dialog='pick'] > article > hgroup > h2 {
   font-size: var(--font-size-subtitle);
-}
-
-/* Without a notice the empty stack would still draw its frame over the map. */
-#notices:empty {
-  display: none;
-}
-
-/* Plain lines, not the framed ones `#app > main ul > li` gives the home screen: the attribute beats its elements. */
-#notices > aside[data-notice] li {
-  display: block;
-  padding: 0;
-  border: none;
-  background: none;
-}
-
-#notices ul {
-  padding-inline-start: 0;
-  list-style: none;
 }
 
 /* The header's own names; a dialog opened from the header titles itself (base.css). */
@@ -1276,11 +1237,6 @@
     border-radius: var(--radius-round);
   }
 
-  /* The notices leave the expand button's corner free, so it stays in reach under them. */
-  #board:not([data-view='map']) #notices {
-    margin-inline-end: calc(var(--touch-target) + var(--space-3));
-  }
-
   #board:not([data-view='map']) > #map > button[data-detail='expand']::before {
     mask-image: url('../map/icons/expand.svg');
   }
@@ -1370,8 +1326,8 @@
  * (`cards`) or the investigator bar (`investigators`) expands in place: its places or panels
  * snapped sideways, each a screen wide, the header's with its label, piles and plate again, the
  * investigators' with the whole card, while the rest stays compact and the map shrinks to the room
- * left. The map (`map`) takes the whole screen, the rest stepping aside. The notices, the × and the
- * dots float over the board.
+ * left. The map (`map`) takes the whole screen, the rest stepping aside. The × and the dots float over
+ * the board.
  */
 @media (orientation: portrait) and (max-width: 40rem) {
   #board[data-view='map'] {
@@ -1757,17 +1713,6 @@
 
   #board[data-view='map'] > #map > button[data-strip] > [data-stat='actions'] {
     --stat-icon: url('../symbols/action.svg');
-  }
-
-  /*
-   * Over the whole-screen map the notices float at the foot; beside an expanded part they keep
-   * their grid place over the map's foot.
-   */
-  #board[data-view='map'] > #notices {
-    position: fixed;
-    inset-inline: calc(var(--space-2) + var(--safe-left)) calc(var(--space-2) + var(--safe-right));
-    inset-block-end: calc(var(--space-5) + var(--safe-bottom));
-    z-index: var(--layer-detail-controls);
   }
 
   #board[data-view] > button[data-detail='close'] {

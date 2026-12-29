@@ -1,6 +1,6 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { SHATTERED_AEONS_CODES, SHATTERED_LOCATIONS } from '../shattered_aeons/cards';
 import { shatteredAeons } from '../shattered_aeons/scenario';
 import {
@@ -42,8 +42,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
           ],
         },
       ];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: [...returnToSets(step.sets), RETURN_TO_SHATTERED_AEONS_SET] }];
     default:
       return [step];
   }
@@ -64,7 +62,11 @@ export const returnToShatteredAeons: ScenarioDefinition = {
   ...shatteredAeons,
   id: scenarioId('return-to-shattered-aeons'),
   setup: [
-    ...returnToSetup(shatteredAeons.setup, returnToStep),
+    ...returnToSetup(shatteredAeons.setup, {
+      setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+      addedSets: [RETURN_TO_SHATTERED_AEONS_SET],
+      change: returnToStep,
+    }),
     { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
   ],
 };

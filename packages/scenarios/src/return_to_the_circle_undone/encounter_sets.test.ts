@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { encounterSetCode } from '@arkham/engine';
-import { returnToSets } from './encounter_sets';
+import { returnToSetup } from '../return_to';
+import { RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS } from './encounter_sets';
 
-describe('returnToSets', () => {
+describe('Return to The Circle Undone set swaps', () => {
   it.each([
     ['inexorable_fate', 'unspeakable_fate'],
     ['realm_of_death', 'unstable_realm'],
@@ -13,6 +14,11 @@ describe('returnToSets', () => {
     ['ancient_evils', 'impending_evils'],
     ['spectral_predators', 'spectral_predators'],
   ])('gathers %s as %s', (original, gathered) => {
-    expect(returnToSets([encounterSetCode(original)])).toEqual([encounterSetCode(gathered)]);
+    const setup = returnToSetup(
+      [{ kind: 'buildEncounterDeck', sets: [encounterSetCode(original)] }],
+      { setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS },
+    );
+
+    expect(setup).toEqual([{ kind: 'buildEncounterDeck', sets: [encounterSetCode(gathered)] }]);
   });
 });

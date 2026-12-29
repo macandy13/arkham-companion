@@ -1,11 +1,12 @@
 import {
   campaignDefinitionId,
+  encounterSetCode,
   interludeId,
   scenarioId,
   type CampaignDefinition,
 } from '@arkham/engine';
 import { describe, expect, it } from 'vitest';
-import { returnToCampaign } from './return_to';
+import { returnToCampaign, returnToSetup } from './return_to';
 
 describe('returnToCampaign', () => {
   const first = scenarioId('first');
@@ -61,5 +62,47 @@ describe('returnToCampaign', () => {
       { id: interludeId('after_first'), afterScenario: returnToFirst, steps: [] },
       { id: interludeId('after_both'), afterScenario: [returnToFirst, returnToSecond], steps: [] },
     ]);
+  });
+});
+
+describe('returnToSetup', () => {
+  const originalSet = encounterSetCode('original_set');
+  const newSet = encounterSetCode('new_set');
+  const keptSet = encounterSetCode('kept_set');
+  const scenarioSet = encounterSetCode('return_to_scenario_set');
+  const setSwaps = new Map([[originalSet, newSet]]);
+
+  it('swaps the box sets and adds the scenario set in an encounter deck nested in a branch', () => {
+    const setup = returnToSetup(
+      [
+        {
+          kind: 'when',
+          condition: { kind: 'players', atLeast: 2 },
+          then: [{ kind: 'buildEncounterDeck', sets: [originalSet, keptSet] }],
+        },
+      ],
+      { setSwaps, addedSets: [scenarioSet] },
+    );
+
+    expect(setup).toEqual([
+      {
+        kind: 'when',
+        condition: { kind: 'players', atLeast: 2 },
+        then: [{ kind: 'buildEncounterDeck', sets: [newSet, keptSet, scenarioSet] }],
+      },
+    ]);
+  });
+
+  it("hands the scenario's own change the deck with the box's sets already in place", () => {
+    const seen: unknown[] = [];
+    returnToSetup([{ kind: 'buildEncounterDeck', sets: [originalSet] }], {
+      setSwaps,
+      change: (step) => {
+        seen.push(step);
+        return [step];
+      },
+    });
+
+    expect(seen).toEqual([{ kind: 'buildEncounterDeck', sets: [newSet] }]);
   });
 });

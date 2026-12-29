@@ -45,8 +45,6 @@ import {
   forEachPoint,
   fromSetAside,
   gainSurge,
-  GRID_CELLS_PER_CARD,
-  type GridCell,
   heal,
   ifYouHave,
   itsLocation,
@@ -86,6 +84,7 @@ import {
   whenRevealed,
   youMustEither,
   yourLocation,
+  cardSteps,
 } from '@arkham/engine';
 import { decisionTextKey, picturesOf, prey, setBuilders } from '../card_builders';
 
@@ -179,23 +178,18 @@ export const SEARCHING_FOR_ARMITAGE_DECISION = decisionId('spreadingFlames.searc
 /** The campus, the one map of Spreading Flames: setup starts it with Your Friend's Room. */
 export const CAMPUS = mapId('campus');
 
-/** The layout cell `columns` and `rows` card steps from the top left corner. */
-function cardStep(columns: number, rows: number): GridCell {
-  return { column: columns * GRID_CELLS_PER_CARD, row: rows * GRID_CELLS_PER_CARD };
-}
-
 /**
  * Where each campus location goes. The campaign guide gives no layout, so the cells are our own:
  * Miskatonic Quad in the middle with Science Hall above it, Warren Observatory to its right, Orne
  * Library below it and the Dormitories to its left, under Your Friend's Room.
  */
 export const CAMPUS_CELLS = {
-  yourFriendsRoom: cardStep(0, 0),
-  dormitories: cardStep(0, 1),
-  miskatonicQuad: cardStep(1, 1),
-  scienceHall: cardStep(1, 0),
-  warrenObservatory: cardStep(2, 1),
-  orneLibrary: cardStep(1, 2),
+  yourFriendsRoom: cardSteps(0, 0),
+  dormitories: cardSteps(0, 1),
+  miskatonicQuad: cardSteps(1, 1),
+  scienceHall: cardSteps(1, 0),
+  warrenObservatory: cardSteps(2, 1),
+  orneLibrary: cardSteps(1, 2),
 } as const;
 
 const codes = SPREADING_FLAMES_CODES;

@@ -1,7 +1,7 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { inTheClutchesOfChaos } from '../in_the_clutches_of_chaos/scenario';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
+import { RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS } from '../return_to_the_circle_undone/encounter_sets';
 import { NEW_NEIGHBOURHOODS } from './cards';
 
 /** One of In the Clutches of Chaos's setup steps as the Return to scenario card changes it. */
@@ -22,8 +22,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
           }),
         },
       ];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -39,5 +37,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
 export const returnToInTheClutchesOfChaos: ScenarioDefinition = {
   ...inTheClutchesOfChaos,
   id: scenarioId('return-to-in-the-clutches-of-chaos'),
-  setup: returnToSetup(inTheClutchesOfChaos.setup, returnToStep),
+  setup: returnToSetup(inTheClutchesOfChaos.setup, {
+    setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+    change: returnToStep,
+  }),
 };

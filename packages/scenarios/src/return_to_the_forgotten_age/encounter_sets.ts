@@ -37,17 +37,15 @@ export const RETURN_TO_THE_FORGOTTEN_AGE_CODES = {
  * the Temporal Hunters for Temporal Flux, Venomous Hate for Yig's Venom and the Cult of Pnakotus for
  * the Dark Cult.
  */
-const SET_SWAPS: ReadonlyMap<EncounterSetCode, EncounterSetCode> = new Map([
+export const RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS: ReadonlyMap<
+  EncounterSetCode,
+  EncounterSetCode
+> = new Map([
   [FORGOTTEN_AGE_SETS.expedition, RETURN_TO_THE_FORGOTTEN_AGE_SETS.doomedExpedition],
   [FORGOTTEN_AGE_SETS.flux, RETURN_TO_THE_FORGOTTEN_AGE_SETS.temporalHunters],
   [FORGOTTEN_AGE_SETS.venom, RETURN_TO_THE_FORGOTTEN_AGE_SETS.venomousHate],
   [MIDNIGHT_MASKS_SETS.darkCult, RETURN_TO_THE_FORGOTTEN_AGE_SETS.cultOfPnakotus],
 ]);
-
-/** A base scenario's encounter sets with each one the Return to box replaces swapped for its new set. */
-export function returnToSets(sets: readonly EncounterSetCode[]): EncounterSetCode[] {
-  return sets.map((set) => SET_SWAPS.get(set) ?? set);
-}
 
 const sets = RETURN_TO_THE_FORGOTTEN_AGE_SETS;
 /**
