@@ -1,6 +1,6 @@
 import type { Key, KeyPlace } from './keys';
 import type { SetupRecord } from './setup';
-import type { ModifiedTarget, ModifierDuration } from './lasting_modifiers';
+import type { LastingChange, LastingSetValue } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
 import type { AbilityEffect, DifficultyChange, OpenedWindow, TimingWindow } from './abilities';
 import type { AttackKind, KeywordAttackKind } from './forced_attacks';
@@ -554,15 +554,11 @@ export interface AdjustInvestigator {
 /**
  * An effect changes a value for a while (`LastingModifier`): "it gets -2 fight until the end of
  * the round" on a card in play, "you get +2 [willpower] for this test" on an investigator's skill.
- * Card data writes it `modify(target, value, by, until)`. Produces `ModifierAdded`, or nothing for
- * a card out of play or an investigator out of the game.
+ * Card data writes it `modify(target, value, by, until)`, and "set Valusia's shroud to 0 for the
+ * remainder of the game" `setForTheGame(target, value, setTo)`. Produces `ModifierAdded`, or
+ * nothing for a card out of play or an investigator out of the game.
  */
-export type Modify = {
-  type: 'Modify';
-  /** The change, negative for "-2". */
-  by: number;
-  until: ModifierDuration;
-} & ModifiedTarget;
+export type Modify = { type: 'Modify' } & (LastingChange | LastingSetValue);
 
 /**
  * An effect forbids the investigator something until the round ends (`LastingRestriction`):

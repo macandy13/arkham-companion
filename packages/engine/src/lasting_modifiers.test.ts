@@ -20,7 +20,7 @@ import {
   you,
   type Command,
   type GameState,
-  type Modify,
+  type ModifierDuration,
 } from './index';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
@@ -47,7 +47,7 @@ const aliceWithGhoul = newGame()
   .withCard(darkRitual, blankTreachery('dark_ritual'), atLocation(hall));
 
 /** "The ghoul gets `by` fight until `until`", asked by the dark ritual. */
-const ghoulGets = (by: number, until: Modify['until']): Command => ({
+const ghoulGets = (by: number, until: ModifierDuration): Command => ({
   type: 'Modify',
   cardId: ghoul,
   value: 'fight',
@@ -55,6 +55,10 @@ const ghoulGets = (by: number, until: Modify['until']): Command => ({
   until,
   source: { cardId: darkRitual, window: 'revealed' },
 });
+
+/** The ghoul's fight now, with what changes it. */
+const ghoulFight = (table: PlayTable) =>
+  effectiveValue(table.ctx, table.state, requireCard(table.state.cards, ghoul), 'fight');
 
 describe('Modify', () => {
   it('gives the ghoul -2 fight, named by the dark ritual', () => {
@@ -175,17 +179,15 @@ describe('Modify', () => {
 
 describe('how long a lasting modifier lasts', () => {
   /** Alice's turn in round 1 with the ghoul at -2 fight until `until`. */
-  const ghoulWeakenedUntil = (until: Modify['until']) => {
+  const ghoulWeakenedUntil = (until: ModifierDuration) => {
     const table = PlayTable.start(aliceWithGhoul);
     table.nextPhase();
     table.startTurn(alice);
     table.play(ghoulGets(-2, until));
     return table;
   };
-  const ghoulFight = (table: PlayTable) =>
-    effectiveValue(table.ctx, table.state, requireCard(table.state.cards, ghoul), 'fight');
 
-  it.each<{ until: Modify['until']; afterTurn: number }>([
+  it.each<{ until: ModifierDuration; afterTurn: number }>([
     { until: 'turn', afterTurn: 3 },
     { until: 'round', afterTurn: 1 },
   ])(
@@ -322,6 +324,69 @@ describe('a modifier for this test', () => {
     expect(combat(boosted)).toBe(4);
     expect(combat(defeated)).toBe(2);
     expect(defeated.pending).toEqual([]);
+  });
+});
+
+describe('a fight set to a number for the rest of the game', () => {
+  /** "Set the ghoul's fight to `setTo` for the remainder of the game", asked by the dark ritual. */
+  const ghoulsFightIsSetTo = (setTo: number): Command => ({
+    type: 'Modify',
+    cardId: ghoul,
+    value: 'fight',
+    setTo,
+    until: 'game',
+    source: { cardId: darkRitual, window: 'revealed' },
+  });
+
+  it.each<{ changed: string; commands: readonly Command[]; fight: number }>([
+    { changed: 'set to 0', commands: [ghoulsFightIsSetTo(0)], fight: 0 },
+    { changed: 'set to 5', commands: [ghoulsFightIsSetTo(5)], fight: 5 },
+    {
+      changed: 'given +2 until the end of the round, then set to 0',
+      commands: [ghoulGets(2, 'round'), ghoulsFightIsSetTo(0)],
+      fight: 0,
+    },
+    {
+      changed: 'set to 0, then given +2 until the end of the round',
+      commands: [ghoulsFightIsSetTo(0), ghoulGets(2, 'round')],
+      fight: 0,
+    },
+    {
+      changed: 'set to 0, then set to 5',
+      commands: [ghoulsFightIsSetTo(0), ghoulsFightIsSetTo(5)],
+      fight: 5,
+    },
+  ])('makes the ghoul’s printed fight 3, $changed, a $fight', ({ commands, fight }) => {
+    const { context, state } = aliceWithGhoul.start();
+
+    const after = stateAfter(context, state, ...commands);
+
+    expect(effectiveValue(context, after, requireCard(after.cards, ghoul), 'fight')).toBe(fight);
+  });
+
+  it('outlasts the round', () => {
+    const table = PlayTable.start(aliceWithGhoul.withTurnOf(alice));
+    table.play(ghoulsFightIsSetTo(0));
+
+    table.endTurn(alice);
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(ghoulFight(table)).toBe(0);
+  });
+
+  it('ends with the ghoul leaving play, and sets nothing on it out of play', () => {
+    const { context, state } = aliceWithGhoul.start();
+    const discarded = stateAfter(context, state, ghoulsFightIsSetTo(0), {
+      type: 'MoveCard',
+      cardId: ghoul,
+      to: { kind: 'encounterDiscard' },
+    });
+
+    const after = stateAfter(context, discarded, ghoulsFightIsSetTo(0));
+
+    expect(discarded.meta.lastingModifiers).toBeUndefined();
+    expect(after.meta.lastingModifiers).toBeUndefined();
   });
 });
 

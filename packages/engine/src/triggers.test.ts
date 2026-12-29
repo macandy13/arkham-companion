@@ -50,7 +50,7 @@ import {
   afterTokensPlacedHere,
   placeAdditionalDoomOn,
   afterYouMoveBetweenThisAnd,
-  takeForEach,
+  amountForEach,
   afterTest,
   afterSucceedingHere,
   afterEnemyDefeatedHere,
@@ -6614,7 +6614,7 @@ describe('a hub that deals 1 horror per clue on the far location for a move betw
     abilities: [
       afterYouMoveBetweenThisAnd(
         { trait: trait('Faraway') },
-        takeForEach(tokensOn(thatCard(), 'clue'), direct(takeHorror(1))),
+        amountForEach(tokensOn(thatCard(), 'clue'), direct(takeHorror(1))),
       ),
     ],
   });

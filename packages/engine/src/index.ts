@@ -213,7 +213,7 @@ export {
   afterTokensPlacedHere,
   placeAdditionalDoomOn,
   afterYouMoveBetweenThisAnd,
-  takeForEach,
+  amountForEach,
   afterTest,
   afterTokensPlaced,
   atEndOfPhase,
@@ -292,6 +292,7 @@ export {
   statOf,
   tokensOn,
   counterOf,
+  chaosTokensInBagOrSealed,
   vengeancePoints,
   rememberedOf,
   actDecksInPlay,
@@ -315,6 +316,7 @@ export {
   reaction,
   limited,
   modify,
+  setForTheGame,
   shuffleEncounterDeck,
   placeRandomKey,
   placeBreachesOn,
@@ -478,7 +480,9 @@ export * from './store';
 export * from './log_migrations';
 export { type AbilityUse, type UsageLimit, type UsagePeriod } from './usage_limits';
 export {
+  type LastingChange,
   type LastingModifier,
+  type LastingSetValue,
   type ModifiedTarget,
   type ModifierDuration,
 } from './lasting_modifiers';

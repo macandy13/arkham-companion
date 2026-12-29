@@ -10,7 +10,7 @@ import {
 import { cardsInPlay, hasActiveAbilities } from './doom';
 import type { InvestigatorId } from './ids';
 import type { UsageLimit, UsagePeriod } from './usage_limits';
-import { lastingChanges } from './lasting_modifiers';
+import { lastingChanges, setValueOf } from './lasting_modifiers';
 import {
   binds,
   isInvestigatorScope,
@@ -259,6 +259,8 @@ export function effectiveValue(
  * modifier naming it changes, with its card, in the order the cards are in play, then what the
  * effects lasting a while change (`lastingChanges`), oldest first. A skill test
  * keeps the parts (`SkillTest.modifiedFrom`), so its trace can say which card raised the difficulty.
+ * A value an effect set for the game (`setValueOf`) is that number whatever the others change, so
+ * the setting card's change is the only part.
  */
 export function modifiedValue(
   ctx: EngineContext,
@@ -266,11 +268,15 @@ export function modifiedValue(
   card: CardInstance,
   value: CardValue,
 ): { printed: number; changes: CardChange[] } {
+  const printed = printedValue(ctx, state, card, value);
+  const set = setValueOf(state, card.id, value);
+  if (set !== undefined)
+    return { printed, changes: [{ cardId: set.sourceId, by: set.setTo - printed }] };
   const changes = modifiersOn(ctx, state, { kind: 'card', card })
     .filter(({ modifier }) => modifier.value === value)
     .map(({ source, by }) => ({ cardId: source.id, by }));
   return {
-    printed: printedValue(ctx, state, card, value),
+    printed,
     changes: [...changes, ...lastingChanges(state, { cardId: card.id, value })],
   };
 }

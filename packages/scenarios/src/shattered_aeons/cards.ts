@@ -4,7 +4,11 @@ import {
   afterTokensPlacedHere,
   placeAdditionalDoomOn,
   afterYouMoveBetweenThisAnd,
-  takeForEach,
+  amountForEach,
+  chaosTokensInBagOrSealed,
+  discoverClues,
+  heal,
+  setForTheGame,
   defeatEnemy,
   eachEnemy,
   removeLocationOutright,
@@ -57,7 +61,9 @@ import {
   type CardAction,
   type CardCode,
   type CardDb,
+  type AbilityEffect,
   type CardStats,
+  type ChaosToken,
   type Modifier,
   type RelativeCard,
   atEndOfRound,
@@ -326,12 +332,14 @@ const dispelTheDarkness: CardAction = {
  *   from the game with the enemies and investigators there defeated.
  * - City of the Unseen places 1 additional doom on a Cultist enemy there each time the game places
  *   doom on it.
+ * - Pnakotus' and Valusia's actions once 3 tablet or cultist tokens are in the bag or sealed
+ *   (`onceWithThreeInTheBag`).
  * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
  * relic and their reverse sides' victory display and vengeance, and agenda 2b's Formless Spawn;
  * act 1's spawn rule, act 2b's Hex treacheries, act 3's actions, objective and reset, act 4's
  * action attaching locations to the relic and the other act 4 objectives, which the players
  * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
- * the other locations' forced and action abilities and modifiers; Formless Spawn
+ * the abilities of Ruins of New York and Mu; Formless Spawn
  * staying put; Temporal Devourer's spawn; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
@@ -409,7 +417,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     abilities: [
       afterYouMoveBetweenThisAnd(
         { trait: trait('Otherworld') },
-        takeForEach(tokensOn(thatCard(), 'clue'), takeHorror(1)),
+        amountForEach(tokensOn(thatCard(), 'clue'), takeHorror(1)),
       ),
     ],
     symbol: 'diamond',
@@ -478,7 +486,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     abilities: [
       afterYouMoveBetweenThisAnd(
         { trait: trait('Shattered') },
-        takeForEach(tokensOn(thatCard(), 'clue'), takeDamage(1)),
+        amountForEach(tokensOn(thatCard(), 'clue'), takeDamage(1)),
       ),
     ],
     symbol: 'star',
@@ -517,22 +525,40 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       ),
     ],
   },
-  shattered({
-    code: codes.pnakotus,
-    name: 'Pnakotus',
-    traits: ['Ancient'],
-    shroud: 2,
-    clues: 3,
-    victory: 1,
-  }),
-  shattered({
-    code: codes.valusia,
-    name: 'Valusia',
-    traits: ['Ancient'],
-    shroud: 4,
-    clues: 2,
-    victory: 1,
-  }),
+  {
+    ...shattered({
+      code: codes.pnakotus,
+      name: 'Pnakotus',
+      traits: ['Ancient'],
+      shroud: 2,
+      clues: 3,
+      victory: 1,
+    }),
+    actions: [
+      onceWithThreeInTheBag(
+        'tablet',
+        amountForEach(tokensOn(self(), 'clue'), discoverClues(1, self()), drawCards(1)),
+      ),
+    ],
+  },
+  {
+    ...shattered({
+      code: codes.valusia,
+      name: 'Valusia',
+      traits: ['Ancient'],
+      shroud: 4,
+      clues: 2,
+      victory: 1,
+    }),
+    actions: [
+      onceWithThreeInTheBag(
+        'cultist',
+        heal('damage', 2),
+        heal('horror', 2),
+        setForTheGame(self(), 'shroud', 0),
+      ),
+    ],
+  },
   {
     ...shattered({
       code: codes.plateauOfLeng,
@@ -760,6 +786,18 @@ function shattered(options: {
       connectsTo: ['star'],
     }),
     clues: fixed(options.clues),
+  };
+}
+
+/**
+ * "[action] If there are at least 3 [`token`] tokens in the chaos bag or sealed on cards in play:
+ * … (Group limit once per game.)" of Pnakotus and Valusia.
+ */
+function onceWithThreeInTheBag(token: ChaosToken, ...effects: AbilityEffect[]): CardAction {
+  return {
+    condition: { kind: 'valueOf', value: chaosTokensInBagOrSealed(token), min: 3 },
+    limit: { per: 'game', group: true },
+    effects,
   };
 }
 

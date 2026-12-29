@@ -241,6 +241,7 @@ export const appTexts = {
       turn: '{{target}} gets {{by}} {{value}} until the end of the turn ({{card}})',
       round: '{{target}} gets {{by}} {{value}} until the end of the round ({{card}})',
     },
+    valueSet: '{{target}} has {{setTo}} {{value}} for the rest of the game ({{card}})',
     modifiedValue: {
       shroud: 'shroud',
       fight: 'fight',

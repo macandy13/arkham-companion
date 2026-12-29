@@ -24,16 +24,27 @@ export type ModifierDuration = 'test' | 'turn' | 'round';
 export type ModifiedTarget =
   { cardId: InstanceId; value: CardValue } | { investigatorId: InvestigatorId; value: SkillName };
 
+/** A value changed by `by`, negative for "-2", until `until` ends. */
+export type LastingChange = ModifiedTarget & { by: number; until: ModifierDuration };
+
+/**
+ * A card's value set to a number until the game ends: "Set Valusia's shroud to 0 for the remainder
+ * of the game". The value is that number whatever else changes it (`modifiedValue`), so it is no
+ * `by` worked out from the printed value.
+ */
+export interface LastingSetValue {
+  cardId: InstanceId;
+  value: CardValue;
+  setTo: number;
+  until: 'game';
+}
+
 /**
  * A modifier an effect gives for a while (`Modify`), kept in `GameMeta.lastingModifiers` until
  * `until` ends, or a card it changes leaves play. `sourceId` is the card whose effect it is, which
  * the skill test trace names, as it names a card's constant modifier.
  */
-export type LastingModifier = ModifiedTarget & {
-  by: number;
-  until: ModifierDuration;
-  sourceId: InstanceId;
-};
+export type LastingModifier = (LastingChange | LastingSetValue) & { sourceId: InstanceId };
 
 /**
  * `Modify`: the lasting modifier, from the card that asked for it (`AskedByCard.source`). Nothing
@@ -47,6 +58,7 @@ export function handleModify(
   cmd: Modify & AskedByCard,
 ): ModifierAdded[] {
   if (cmd.source === undefined) throw new CommandRejected({ code: 'modifierWithoutCard' });
+  if ('setTo' in cmd) return setValue(state, cmd, cmd.source.cardId);
   // RR "Lasting Effects": an effect until the end of a period can only be initiated during it.
   if (cmd.by === 0 || (cmd.until === 'turn' && state.meta.turn === undefined)) return [];
   const { by, until } = cmd;
@@ -62,6 +74,17 @@ export function handleModify(
   ];
 }
 
+/** The set value `cmd` gives a card in play, by the effect of `sourceId`; nothing for one out of play. */
+function setValue(
+  state: GameState,
+  { cardId, value, setTo, until }: LastingSetValue,
+  sourceId: InstanceId,
+): ModifierAdded[] {
+  const card = state.cards[cardId];
+  if (card === undefined || !isInPlay(state, card)) return [];
+  return [modifierAdded({ cardId, value, setTo, until, sourceId })];
+}
+
 function modifierAdded(modifier: LastingModifier): ModifierAdded {
   return { type: 'ModifierAdded', modifier };
 }
@@ -71,9 +94,23 @@ function modifierAdded(modifier: LastingModifier): ModifierAdded {
  * oldest first: `modifiedValue` and `skillChanges` add them after the constant modifiers.
  */
 export function lastingChanges(state: GameState, target: ModifiedTarget): CardChange[] {
+  return (state.meta.lastingModifiers ?? []).flatMap((modifier) =>
+    'by' in modifier && sameTarget(modifier, target)
+      ? [{ cardId: modifier.sourceId, by: modifier.by }]
+      : [],
+  );
+}
+
+/** What an effect set `value` of `card` to, the latest one if several did (`LastingSetValue`). */
+export function setValueOf(
+  state: GameState,
+  cardId: InstanceId,
+  value: CardValue,
+): (LastingSetValue & { sourceId: InstanceId }) | undefined {
   return (state.meta.lastingModifiers ?? [])
-    .filter((modifier) => sameTarget(modifier, target))
-    .map(({ sourceId, by }) => ({ cardId: sourceId, by }));
+    .filter((modifier) => 'setTo' in modifier)
+    .filter((modifier) => modifier.cardId === cardId && modifier.value === value)
+    .at(-1);
 }
 
 function sameTarget(modifier: LastingModifier, target: ModifiedTarget): boolean {
@@ -88,7 +125,7 @@ function sameTarget(modifier: LastingModifier, target: ModifiedTarget): boolean 
  * turn or a test, should one be left, as `withoutRemindersEndingAt` does for reminders.
  */
 export function withoutModifiersEndingAt(meta: GameMeta, point: ModifierDuration): GameMeta {
-  const ending: readonly ModifierDuration[] =
+  const ending: readonly LastingModifier['until'][] =
     point === 'round' ? ['test', 'turn', 'round'] : point === 'turn' ? ['test', 'turn'] : ['test'];
   return withLastingModifiers(
     meta,
