@@ -1150,6 +1150,38 @@ describe('Shattered Aeons Temporal Devourer, moved by the game to a location bes
   );
 });
 
+describe('Shattered Aeons Temporal Devourer, drawn by Roland at the Nexus of N’kai', () => {
+  const devourer = instanceId(`${codes.temporalDevourer}#1`);
+  const atlantis = instanceId(`${codes.atlantis}#1`);
+  const log = logWith({});
+
+  /** Roland's draw of the Devourer from the top of the encounter deck, `inPlay` beside the Nexus. */
+  function rolandDrawsTheDevourer(inPlay: readonly InstanceId[]): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    for (const locationId of inPlay)
+      table.play({ type: 'PutLocationIntoPlay', locationId, mapId: NKAI });
+    table.play({ type: 'MoveCard', cardId: devourer, to: encounterDeck, index: 0 });
+    table.drawEncounterCard(roland);
+    return table;
+  }
+
+  it('spawns at Atlantis, the only Shattered location, and leaves a clue there', () => {
+    const table = rolandDrawsTheDevourer([atlantis]);
+
+    expect(table.state.cards[devourer]?.zone).toEqual(atLocation(atlantis));
+    expect(cluesAndDoomOn(table.state, atlantis).clue).toBe(1);
+  });
+
+  it('surges with only the Nexus, neither Shattered nor Extradimensional, in play: Roland draws a second card', () => {
+    const table = rolandDrawsTheDevourer([]);
+
+    expect(table.state.cards[devourer]?.zone).toEqual(encounterDiscard);
+    expect(table.state.meta.encounterDraws).toHaveLength(2);
+  });
+});
+
 describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis', () => {
   const plateau = instanceId(`${codes.plateauOfLeng}#1`);
   const atlantis = instanceId(`${codes.atlantis}#1`);

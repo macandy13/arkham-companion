@@ -102,8 +102,13 @@ export function spawnEvents(
       plan.notInPlay === undefined
         ? []
         : [{ type: 'EnemySpawnBlocked', enemyId, locationId: plan.notInPlay, ...spawner }];
+    // Only a drawn card draws again; the same spawn text of a card an effect spawns does not.
+    const surged: Event[] =
+      plan.surge && enemy.zone.kind === 'resolving'
+        ? [{ type: 'SurgeGained', cardId: enemyId }]
+        : [];
     // Index 0 is the top, and the discard's top is what "topmost" effects look for.
-    return [...blocked, cardMoved(state, enemy, discardPileOf(ctx, enemy), 0)];
+    return [...blocked, ...surged, cardMoved(state, enemy, discardPileOf(ctx, enemy), 0)];
   }
   const placed = { ...cardMoved(state, enemy, spawnZone(plan.locationId)), ...byOf(target) };
   return [
@@ -144,7 +149,8 @@ type SpawnPlan =
   | { kind: 'pursuit' }
   | Discard;
 
-type Discard = { kind: 'discard'; notInPlay?: InstanceId };
+/** `surge`: the instruction gives the enemy surge without a location (`SpawnAlternative` `surge`). */
+type Discard = { kind: 'discard'; notInPlay?: InstanceId; surge?: true };
 
 /**
  * Where the enemy spawns (`plannedSpawn`), without the locations a card closes to its spawn
@@ -259,7 +265,7 @@ function instructedSpawn(
   for (const alternative of instruction) {
     const plan = alternativeSpawn(ctx, state, enemy, alternative, drawer);
     if (plan.kind !== 'discard') return plan;
-    if (discard.notInPlay === undefined) discard = plan;
+    discard = { ...plan, ...discard };
   }
   return discard;
 }
@@ -276,6 +282,8 @@ function alternativeSpawn(
       return preySpawn(ctx, state, enemy);
     case 'pursuit':
       return alternative;
+    case 'surge':
+      return { kind: 'discard', surge: true };
     case 'locationOfEnemy':
       return locationOfEnemySpawn(ctx, state, alternative.name);
     case 'location':

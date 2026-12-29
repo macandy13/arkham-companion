@@ -237,7 +237,8 @@ export function theOnlyCopy(state: GameState, code: CardCode): InstanceId | unde
  * Which cards a card's text means by what is printed on them: the copies of `code`, those named
  * `name`, or any of a list of names ("Hallway or Parlor"; compared ignoring case and a trailing full
  * stop, as card text writes names), those not named `withoutName` ("each location other than
- * Nexus of N'kai"), those with `trait` and without `withoutTrait`
+ * Nexus of N'kai"), those with `trait`, or any of a list of traits ("[[Shattered]] or
+ * [[Extradimensional]] location"), and without `withoutTrait`
  * ("each non-Elite enemy"), those of type `typeCode`, and with `unique` only unique ones. A field
  * left out matches every card. The one description of a card's print: references filter with it
  * (`eachInZone`, `eachInPlay`, and with what the table adds `eachEnemy` and `locationWith`), and so
@@ -260,7 +261,7 @@ export interface CardFilter {
   hosting?: CardCode;
   name?: string | readonly string[];
   withoutName?: string;
-  trait?: Trait;
+  trait?: Trait | readonly Trait[];
   withoutTrait?: Trait;
   typeCode?: CardType;
   unique?: true;
@@ -366,7 +367,8 @@ export function matchesStats(stats: CardStats, filter: CardFilter): boolean {
       [filter.name].flat().some((name) => comparableName(name) === comparableName(stats.name))) &&
     (filter.withoutName === undefined ||
       comparableName(filter.withoutName) !== comparableName(stats.name)) &&
-    (filter.trait === undefined || stats.traits.includes(filter.trait)) &&
+    (filter.trait === undefined ||
+      [filter.trait].flat().some((each) => stats.traits.includes(each))) &&
     (filter.withoutTrait === undefined || !stats.traits.includes(filter.withoutTrait)) &&
     (filter.typeCode === undefined || stats.typeCode === filter.typeCode) &&
     (filter.unique === undefined || stats.unique === true)

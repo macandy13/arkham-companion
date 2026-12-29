@@ -28,7 +28,12 @@ export type SpawnAlternative =
    * "Place Pit Warden in the pursuit area" (The Depths of Yoth): out of play instead of spawning,
    * so it neither engages nor counts as spawned.
    */
-  | { kind: 'pursuit' };
+  | { kind: 'pursuit' }
+  /**
+   * "If there are no such locations in play, Temporal Devourer gains surge": without a location
+   * the enemy is discarded all the same, and its drawer draws again.
+   */
+  | { kind: 'surge' };
 
 /** A `Selector` among the locations in play. */
 type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPlayRef };
@@ -40,6 +45,8 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  * - "Any empty location": no investigators and no enemies there; "Any location (empty, if able)"
  *   tries the empty ones first, then any.
  * - "Nearest / Farthest [empty] location", "Location nearest to / farthest from you".
+ * - "Farthest [[Trait]] or [[Trait]] location" (or nearest): among the locations with any of them.
+ * - "A. If there are no such locations in play, Temporal Devourer gains surge": A, otherwise surge.
  * - "Any [[Trait]] location", "Any empty [[Trait]] location", "Location with the most clues", "Any location connected to yours".
  * - "A or B (whichever is nearest to you)".
  * - "Most breaches" / "Fewest breaches" (and clues or doom): the locations holding the most or the
@@ -85,6 +92,9 @@ const FILTERS: Readonly<Record<string, readonly SpawnAlternative[] | undefined>>
 };
 
 const AT_ENEMYS_LOCATION = /^if (.+) is in play, spawn .+ at (.+)'s location$/i;
+const ELSE_SURGE = /\.\s*if there are no such locations in play, .+ gains surge$/i;
+/** "Farthest [[Shattered]] or [[Extradimensional]] location": the extreme and its traits. */
+const EXTREME_OF_TRAITS = /^(nearest|farthest) \[\[(.+)\]\] location$/i;
 const INTO_PURSUIT = /^place .+ in the pursuit area$/i;
 
 function parseAlternative(text: string): readonly SpawnAlternative[] {
@@ -92,6 +102,16 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
   const lower = plain.toLowerCase().replace(/^the /, '');
   const filtered = FILTERS[lower];
   if (filtered !== undefined) return filtered;
+  const elseSurge = ELSE_SURGE.exec(plain);
+  if (elseSurge) return [...parseAlternative(plain.slice(0, elseSurge.index)), { kind: 'surge' }];
+  const extreme = EXTREME_OF_TRAITS.exec(plain);
+  if (extreme)
+    return [
+      locations(
+        { trait: extreme[2]!.split(']] or [[').map((each) => trait(each)) },
+        extreme[1]!.toLowerCase() === 'nearest' ? NEAREST : FARTHEST,
+      ),
+    ];
   const atEnemy = AT_ENEMYS_LOCATION.exec(plain);
   if (atEnemy && atEnemy[1] === atEnemy[2]) return [{ kind: 'locationOfEnemy', name: atEnemy[1]! }];
   if (INTO_PURSUIT.test(plain)) return [{ kind: 'pursuit' }];
