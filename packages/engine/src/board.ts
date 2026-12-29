@@ -72,7 +72,7 @@ function printedConnections(ctx: EngineContext, state: GameState): Edge[] {
  * (`ConnectionRule.replacesPrinted`), which leaves those cards make (`ConnectionRule.link`).
  */
 export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
-  const ignored = cardsInPlayRuling(ctx, state).some((rule) => rule.replacesPrinted === true);
+  const ignored = connectionRulesInPlay(ctx, state).some((rule) => rule.replacesPrinted === true);
   const printed = ignored ? [] : uncutPrintedConnections(ctx, state);
   const declared = ignored
     ? []
@@ -89,7 +89,7 @@ export function openConnections(ctx: EngineContext, state: GameState): Edge[] {
 }
 
 /** The connection rules of the cards in play that are not blank (`CardStats.connections`). */
-function cardsInPlayRuling(ctx: EngineContext, state: GameState): ConnectionRule[] {
+function connectionRulesInPlay(ctx: EngineContext, state: GameState): ConnectionRule[] {
   return cardsInPlay(state).flatMap((card) => {
     const rule = cardStats(ctx.cards, card.code).connections;
     return rule === undefined || isBlank(ctx, state, card) ? [] : [rule];
@@ -102,7 +102,7 @@ function cardInPlayLinking(
   state: GameState,
   link: NonNullable<ConnectionRule['link']>,
 ): boolean {
-  return cardsInPlayRuling(ctx, state).some((rule) => rule.link === link);
+  return connectionRulesInPlay(ctx, state).some((rule) => rule.link === link);
 }
 
 /**
