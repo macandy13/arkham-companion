@@ -518,6 +518,22 @@ describe('RemoveLocation', () => {
     expect(after.cards[study]?.zone).toEqual({ kind: 'setAside' });
   });
 
+  it('puts the study beneath the hall, face up without its clues, for a card that collects locations', () => {
+    const { context, state } = studyAboutToGo();
+
+    const after = stateAfter(context, state, {
+      ...removeStudyToHall,
+      to: { kind: 'beneath', hostId: hall },
+    });
+
+    expect(after.cards[study]).toMatchObject({
+      zone: { kind: 'beneath', hostId: hall },
+      faceUp: true,
+      tokens: {},
+    });
+    expect(checkInvariants(after)).toEqual([]);
+  });
+
   it('refuses to move alice into a parlor that prints "You cannot move into the parlor"', () => {
     const parlor = instanceId('parlor');
     const { context, state } = newGame()

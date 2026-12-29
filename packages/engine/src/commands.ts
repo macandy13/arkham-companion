@@ -380,7 +380,8 @@ export interface RemoveEmptySpace {
  * active investigators there move to the location `moveTo` as a card effect moves them, ignoring
  * connections and without paying a cost to enter, the enemies there follow, every other card there
  * is discarded, and the location goes to `to` (out of the game unless given; set aside for one a
- * scenario brings back), losing its tokens and attachments as any card leaving play does. Enemies
+ * scenario brings back; beneath a card that collects locations, as Shattered Aeons' act 4 does),
+ * losing its tokens and attachments as any card leaving play does. Enemies
  * that end next to an investigator engage them. `moveTo` must be another location in play.
  * Without `moveTo`, the card leaves nobody anywhere to go: each investigator there is defeated
  * and each enemy there discarded with the other cards ("Each investigator at that location is
@@ -395,7 +396,7 @@ export interface RemoveLocation {
   type: 'RemoveLocation';
   locationId: InstanceId;
   moveTo?: InstanceId;
-  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'>;
+  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'> | ZoneOf<'beneath'>;
   victory?: true;
 }
 

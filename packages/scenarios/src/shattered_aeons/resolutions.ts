@@ -17,7 +17,7 @@ const byHandStep = (textKey: string): ResolutionStep => byHand(`${byHandKeyPrefi
 
 /**
  * "Each location attached to the Relic of Ages with Victory X is added to the victory display",
- * then its victory points as experience. The app doesn't follow what the relic holds, so the
+ * then its victory points as experience. The app keeps those locations beneath act 4, and the
  * players add those locations' points to the proposed experience by hand.
  */
 const victoryWithTheRelic: readonly ResolutionStep[] = [byHandStep('relicLocations'), victoryXp()];
