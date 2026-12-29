@@ -83,7 +83,8 @@ export const returnToAtDeathsDoorstep: ScenarioDefinition = {
   id: scenarioId('return-to-at-deaths-doorstep'),
   setup: [
     ...returnToSetup(atDeathsDoorstep.setup, {
-      setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS, // The Return to set's only encounter card is Dmitri Konstantinov: the Senator, both Wine
+      setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+      // The Return to set's only encounter card is Dmitri Konstantinov: the Senator, both Wine
       // Cellars and the scenario card are placed by other steps.
       addedSets: [sets.returnToAtDeathsDoorstep],
       change: returnToStep,

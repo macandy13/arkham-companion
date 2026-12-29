@@ -75,7 +75,8 @@ export const returnToTheWagesOfSin: ScenarioDefinition = {
   ...theWagesOfSin,
   id: scenarioId('return-to-the-wages-of-sin'),
   setup: returnToSetup(theWagesOfSin.setup, {
-    setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS, // The return set adds its two Witchweed; its other cards are placed or are no deck cards.
+    setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+    // The return set adds its two Witchweed; its other cards are placed or are no deck cards.
     addedSets: [RETURN_TO_THE_WAGES_OF_SIN_SET],
     change: returnToStep,
   }),
