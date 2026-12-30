@@ -310,7 +310,10 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
       table.drawEncounterCard(tank);
       table.resolveRevelation(byName('Vast Expanse'));
 
-      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty });
+      expect(table.state.pending.find((pending) => pending.skillTest)?.skillTest).toMatchObject({
+        skill: 'willpower',
+        difficulty,
+      });
     },
   );
 
@@ -661,9 +664,42 @@ describe('Lost in Time and Space resolutions', () => {
       'AwardXp',
       'EndCampaign',
     ]);
-    expect(proposedCommands(started().state, outcome)).toContainEqual(
-      expect.objectContaining({ type: 'AwardXp', amount: 5 }),
+    const commands = proposedCommands(started().state, outcome);
+    expect(commands).toContainEqual(
+      expect.objectContaining({ type: 'AddTrauma', kind: 'physical', amount: 2 }),
     );
+    expect(commands).toContainEqual(
+      expect.objectContaining({ type: 'AddTrauma', kind: 'mental', amount: 2 }),
+    );
+    expect(commands).toContainEqual(expect.objectContaining({ type: 'AwardXp', amount: 5 }));
+  });
+
+  /** The by-hand pages a resolution proposes for `state` once the game has ended with `outcome`. */
+  function byHandPages(state: GameState, outcome: ScenarioOutcome): string[] {
+    const ended: GameState = { ...state, meta: { ...state.meta, ended: true } };
+    const proposal = campaign.askResolution(ctx, ended, lostInTimeAndSpaceResolutions, outcome, []);
+    const changes = proposal?.kind === 'changes' ? proposal.changes : [];
+    return changes.flatMap((change) => (change.kind === 'byHand' ? [change.textKey] : []));
+  }
+
+  it.each<{ calmed: boolean; epilogue: string }>([
+    { calmed: true, epilogue: 'story.theDunwichLegacy.epilogueOne' },
+    { calmed: false, epilogue: 'story.theDunwichLegacy.epilogueTwo' },
+  ])(
+    'points the players to $epilogue after Resolution 1 when calming the townsfolk is $calmed',
+    ({ calmed, epilogue }) => {
+      const log = logWith({ [DUNWICH_STORY.calmedTheTownsfolk]: { kind: 'flag', value: calmed } });
+      const outcome = {
+        kind: 'resolution',
+        id: LOST_IN_TIME_AND_SPACE_RESOLUTIONS.closedTheTear,
+      } as const;
+
+      expect(byHandPages(started({ log }).state, outcome)).toEqual([epilogue]);
+    },
+  );
+
+  it('reads no epilogue when the investigators lose the campaign without a resolution on act 2', () => {
+    expect(byHandPages(onAct(2), { kind: 'noResolution' })).toEqual([]);
   });
 
   it('records that Yog-Sothoth fled, kills both investigators and wins the campaign after Resolution 3', () => {
