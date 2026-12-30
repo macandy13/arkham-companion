@@ -9,12 +9,13 @@ import {
 } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type {
-  BoardView,
-  EncounterCardView,
-  ExploredLocationView,
-  InvestigatorId,
-  Reliance,
+import {
+  cannotGainResources,
+  type BoardView,
+  type EncounterCardView,
+  type ExploredLocationView,
+  type InvestigatorId,
+  type Reliance,
 } from '@arkham/engine';
 import type { GameLogSource } from '../state/appStore';
 import type { SkippedEffect } from '../state/gameSession';
@@ -230,7 +231,10 @@ export function StepPages({
       setGaining({ told, ids });
     },
   };
-  const withoutResource = upkeeps.filter(({ investigatorId }) => !ticked.has(investigatorId));
+  const withoutResource = upkeeps.filter(
+    ({ investigatorId }) =>
+      !ticked.has(investigatorId) && !cannotGainResources(board.investigator(investigatorId)),
+  );
   // Done with a resource left unticked warns once, as forgetting it is likelier than a card
   // skipping it; a second Done goes on without it.
   const [warned, setWarned] = useState<number>();

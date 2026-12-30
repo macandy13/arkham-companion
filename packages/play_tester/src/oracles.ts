@@ -1,5 +1,6 @@
 import { sum, unique } from '@arkham/util';
 import {
+  cannotGainResources,
   ROUND_PHASES,
   type BoardView,
   type InstanceId,
@@ -109,7 +110,12 @@ const ORACLES: readonly Oracle[] = [
         // Gangster), so for an investigator an enemy newly engaged only a gain above 1 is wrong.
         const gained = investigator.resources - was.resources;
         const engagedNow = newlyEngaged(before, after, investigator.id);
-        if (ran('drawAndGain') && (engagedNow ? gained > 1 : gained !== 1))
+        // A card may forbid gaining any (Xochimilco). One that starts or stops to within the
+        // upkeep may have done so before or after the gain, so 0 and 1 are both right then.
+        const forbidden = [was, investigator].filter(cannotGainResources).length;
+        const least = forbidden > 0 ? 0 : 1;
+        const most = forbidden === 2 ? 0 : 1;
+        if (ran('drawAndGain') && (gained > most || (gained < least && !engagedNow)))
           return `${investigator.name} went from ${was.resources} to ${investigator.resources} resources in the upkeep`;
       }
       const exhausted = after.enemies.find(({ exhausted }) => exhausted);

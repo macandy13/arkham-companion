@@ -25,6 +25,7 @@ import {
   explore,
   explorationDeck,
   fixed,
+  gainResources,
   disengageEnemy,
   PlayTable,
   setAside,
@@ -32,6 +33,7 @@ import {
 } from './index';
 import {
   answer,
+  deferredCommands,
   investigatorOf,
   rejectionFrom,
   rejectionOf,
@@ -603,6 +605,116 @@ describe('a location whose investigators cannot take draw actions (the Guest Hal
 
     expect(table.board.perInvestigator('forbidden')).toEqual({
       alice: { actions: ['draw'] },
+      bob: undefined,
+    });
+  });
+});
+
+describe('a location whose investigators cannot gain resources (Xochimilco)', () => {
+  const bob = investigatorId('bob');
+  const market = instanceId('market');
+  /** A location that forbids each investigator in it to gain resources. */
+  const marketCard = blankLocation('market', {
+    restrictions: [{ cannot: ['gain'], what: 'resources', of: 'investigatorsHere' }],
+  });
+  /** Alice in the market and bob in the hall next door, each with 2 resources, on alice’s turn. */
+  const aliceInMarket = newGame()
+    .withLocation(market, marketCard, { revealed: true })
+    .withLocation(hall, blankLocation('hall'), { revealed: true })
+    .withConnection(market, hall)
+    .withInvestigator(alice, { locationId: market, tokens: { resource: 2 } })
+    .withInvestigator(bob, { locationId: hall, tokens: { resource: 2 } })
+    .withTurnOf(alice);
+
+  it('refuses alice’s resource action, naming the market, and leaves her 3 actions', () => {
+    const table = PlayTable.start(aliceInMarket);
+
+    expect(rejectionOf(() => table.takeResource(alice))).toEqual({
+      code: 'restrictedFor',
+      cannot: 'gain',
+      what: 'resources',
+      investigatorId: alice,
+      cardId: market,
+    });
+    expect(table.board.investigator(alice)).toMatchObject({ actions: 3, resources: 2 });
+  });
+
+  it('gives bob next door his resource', () => {
+    const table = PlayTable.start(aliceInMarket);
+    table.endTurn(alice);
+    table.startTurn(bob);
+
+    table.takeResource(bob);
+
+    expect(table.board.investigator(bob).resources).toBe(3);
+  });
+
+  it('gives alice a resource again once she has moved to the hall', () => {
+    const table = PlayTable.start(aliceInMarket);
+    table.moveTo(alice, hall);
+
+    table.takeResource(alice);
+
+    expect(table.board.investigator(alice).resources).toBe(3);
+  });
+
+  it('gives bob a resource in the upkeep phase and alice none', () => {
+    const table = PlayTable.start(aliceInMarket);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 2, bob: 3 });
+  });
+
+  it('still has alice draw her upkeep card, like bob', () => {
+    const table = PlayTable.start(aliceInMarket);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(deferredCommands(table.events)).toEqual([
+      { type: 'DrawCards', investigatorId: alice, amount: 1 },
+      { type: 'DrawCards', investigatorId: bob, amount: 1 },
+    ]);
+  });
+
+  it('gives alice nothing and bob 2 for a card’s “each investigator gains 2 resources”', () => {
+    const table = PlayTable.start(aliceInMarket);
+
+    table.play(gainResources(2, alice));
+    table.play(gainResources(2, bob));
+
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 2, bob: 4 });
+  });
+
+  it('still lets alice spend and lose the resources she has', () => {
+    const table = PlayTable.start(aliceInMarket);
+
+    table.play({ type: 'SpendResources', investigatorId: alice, amount: 1 });
+    // "Lose 1 resource".
+    table.play({
+      type: 'MoveTokens',
+      token: 'resource',
+      amount: 1,
+      from: { investigator: alice },
+      to: 'pool',
+    });
+
+    expect(table.board.investigator(alice).resources).toBe(0);
+  });
+
+  it('shows gaining resources forbidden on alice only', () => {
+    const table = PlayTable.start(aliceInMarket);
+
+    expect(table.board.perInvestigator('forbidden')).toEqual({
+      alice: { resources: ['gain'] },
       bob: undefined,
     });
   });

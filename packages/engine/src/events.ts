@@ -820,6 +820,7 @@ export interface SkillTestResolved {
   investigatorId?: InvestigatorId;
   /** The decision's subject: the location, enemy or card the test is about. */
   subject?: InstanceId;
+  /** The test, with the skill the players switched to as they answered (`ResolveDecision.skill`). */
   skillTest: SkillTest;
   /** The basic action the test belongs to (`SkillTest.action`); absent for a card's test. */
   action?: TestedAction;

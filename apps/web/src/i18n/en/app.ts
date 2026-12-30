@@ -701,6 +701,7 @@ export const appTexts = {
     upkeep: 'Upkeep phase',
     ready: 'Ready your exhausted cards',
     resource: 'Gain 1 resource',
+    noResource: 'Gain no resource: a card forbids it',
     handSize: 'Discard down to your hand size of {{count}} cards',
     cardText: 'Do its text at the table',
     cardTextNote: 'with your cards and on the board',
@@ -725,6 +726,7 @@ export const appTexts = {
     restrictedFor: {
       discover: '{{investigator}} cannot discover clues.',
       spend: '{{investigator}} cannot spend clues.',
+      gain: '{{investigator}} cannot gain resources.',
       play: '{{investigator}} cannot play cards.',
       commit: '{{investigator}} cannot commit cards.',
       draw: '{{investigator}} cannot take draw actions.',

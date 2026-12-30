@@ -1883,6 +1883,14 @@ export class BoardView {
   }
 }
 
+/**
+ * Whether a card in play forbids the investigator to gain resources (`InvestigatorView.forbidden`,
+ * Xochimilco), so neither the screen nor the play tester expects their upkeep resource.
+ */
+export function cannotGainResources({ forbidden }: InvestigatorView): boolean {
+  return forbidden?.resources?.includes('gain') === true;
+}
+
 /** The `BoardView` of `state`. */
 export function boardView(ctx: EngineContext, state: GameState): BoardView {
   return new BoardView(ctx, state);

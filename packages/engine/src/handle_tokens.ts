@@ -12,7 +12,7 @@ import { decisionId, type InstanceId, type InvestigatorId, optionId } from './id
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
 import { CommandRejected, requirePositiveAmount } from './rejection';
-import { isEnemyRestricted } from './restrictions';
+import { isEnemyRestricted, isRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { heldTokens } from './tokens';
 import { placementOnCard, type ReplacedPlacement } from './token_replacements';
@@ -27,7 +27,8 @@ type ResolvedHolder =
 /**
  * `MoveTokens`: as many tokens as `from` holds, onto `to` (see the command). The amount must be a
  * positive whole number once resolved, since anything else is a mistake in the card data; a
- * holder that can take or give nothing makes the move do nothing.
+ * holder that can take or give nothing makes the move do nothing, and so does an investigator who
+ * cannot gain resources (`isRestrictedFor`, Xochimilco) for those of the pool.
  */
 export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: MoveTokens): Event[] {
   if (cmd.from === 'pool' && (cmd.to === 'pool' || cmd.amount === 'all'))
@@ -63,6 +64,13 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
       ...placeBreachEvents(ctx, state, to.card.id, moved),
     ];
   if (to.kind === 'card' && !canHold(ctx, state, to.card, token, from.kind === 'pool')) return [];
+  if (
+    to.kind === 'investigator' &&
+    from.kind === 'pool' &&
+    token === 'resource' &&
+    isRestrictedFor(ctx, state, to.investigator.id, 'gain', 'resources')
+  )
+    return [];
   if (to.kind === 'investigator' && (token === 'damage' || token === 'horror')) {
     // Wounds on an investigator can defeat them, with the clean-up of any defeat.
     const wounds = { damage: 0, horror: 0, [token]: moved };

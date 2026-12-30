@@ -18,7 +18,10 @@ export interface TableTask {
   readonly text: ReactNode;
   /** The card that asked for it, or what else the players need to know. */
   readonly from?: string;
-  /** Whether the app already did it: its box comes ticked, and the players can't untick it. */
+  /**
+   * Whether nothing is left to do, as the app already did it or a card forbids it (no resource at
+   * Xochimilco): its box comes ticked, and the players can't untick it.
+   */
   readonly done?: true;
   /**
    * For a box the app acts on (the upkeep's resource, given as the page closes): whether it is

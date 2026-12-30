@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BASE_ACTIONS_PER_TURN,
+  cannotGainResources,
   correctActions,
   type ActView,
   type BoardView,
@@ -32,8 +33,8 @@ const BASIC_ACTIONS = ['investigate', 'takeResource', 'drawCard', 'playCard'] as
  * the players handle at the table (`BASIC_ACTIONS`; play asks first which resources pay for the card,
  * `PlayCardDialog`), investigate off where a card forbids it
  * (`LocationView.forbidden`, Locked Door) or forbids them to investigate where they stand
- * (`InvestigatorView.forbidden`, Yithian Presence), and play while a card forbids them to
- * play or draw (`InvestigatorView.forbidden`, Dissonant Voices, the Guest Hall); then a button per card action the cards offer them (`BoardView.cardActions`, named by its
+ * (`InvestigatorView.forbidden`, Yithian Presence), and take a resource, play or draw while a card
+ * forbids them that (`InvestigatorView.forbidden`, Xochimilco, Dissonant Voices, the Guest Hall); then a button per card action the cards offer them (`BoardView.cardActions`, named by its
  * designator and card: "Resign · Parlor"; one with a group clue cost asks who pays, `useCluePayment`) and End, as in the prototype's turn row.
  * End on the round's last turn first asks whether to advance the act when the group holds its
  * clues (`AdvanceBeforeRoundEnds`), as the clues can't be spent once no turn runs. Before it,
@@ -78,6 +79,7 @@ export function TurnControls({
   const isOff = (action: (typeof BASIC_ACTIONS)[number]) =>
     (action === 'investigate' && cannotInvestigate) ||
     (action === 'playCard' && investigator.forbidden?.cards?.includes('play') === true) ||
+    (action === 'takeResource' && cannotGainResources(investigator)) ||
     (action === 'drawCard' && investigator.forbidden?.actions?.includes('draw') === true);
   return (
     <div role="group" aria-label={t('investigators.turn')}>

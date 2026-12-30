@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import {
+  cannotGainResources,
   PRINTED_HAND_SIZE,
   type BoardView,
   type InvestigatorId,
@@ -37,7 +38,8 @@ interface TaskGroup {
  * other steps done with player cards (Rules Reference 4.3 to 4.5): readying their exhausted cards
  * before it and discarding down to their hand size after it. Where the page gives the resources
  * the players tick (`resources`), each investigator's resource comes between the two, in the
- * rules' order, and every investigator lists all their jobs, as a card can skip one's resource. The scenario start asks each investigator for their
+ * rules' order, and every investigator lists all their jobs, as a card can skip one's resource; an investigator
+ * whom a card forbids to gain resources (Xochimilco) gets a row that says so, with nothing to tick. The scenario start asks each investigator for their
  * opening hand of 5 and its one mulligan.
  */
 export function TableTaskGroups({
@@ -154,14 +156,16 @@ export function TableTaskGroups({
     { kind: 'draw', text: t('skipped.deferred.draw', { count: draw }) },
     ...(resources
       ? [
-          {
-            kind: 'resource',
-            text: t('tableTasks.resource'),
-            tick: {
-              ticked: resources.gaining.has(investigatorId),
-              onTick: (ticked: boolean) => resources.onTick(investigatorId, ticked),
-            },
-          } as const,
+          investigator !== undefined && cannotGainResources(investigator)
+            ? ({ kind: 'resource', text: t('tableTasks.noResource'), done: true } as const)
+            : ({
+                kind: 'resource',
+                text: t('tableTasks.resource'),
+                tick: {
+                  ticked: resources.gaining.has(investigatorId),
+                  onTick: (ticked: boolean) => resources.onTick(investigatorId, ticked),
+                },
+              } as const),
         ]
       : []),
     {
