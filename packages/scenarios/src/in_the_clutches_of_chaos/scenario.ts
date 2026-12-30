@@ -4,7 +4,7 @@ import {
   forEachPoint,
   placeBreachesAtRandom,
   placeBreachesOn,
-  removeBreachesFromCurrentAct,
+  removeTokens,
   scenarioId,
   tokensOn,
   yourLocation,
@@ -177,7 +177,7 @@ const cultistBreach = {
 };
 
 /** The tablet's "For each point you fail by, remove 1 breach from the current act." */
-const breachOffTheActPerPoint = forEachPoint(removeBreachesFromCurrentAct(1));
+const breachOffTheActPerPoint = forEachPoint(removeTokens('currentAct', 'breach', 1));
 
 /**
  * In the Clutches of Chaos, The Circle Undone's seventh scenario, set up as the campaign guide

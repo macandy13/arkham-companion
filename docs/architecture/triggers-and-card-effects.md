@@ -6,7 +6,7 @@ A scenario's own rules are abilities of its agendas and acts.
 The code lives in [`abilities/`](../../packages/engine/src/abilities/), one file per part:
 
 - `types.ts`: `Ability`, `TimingWindow`, `AbilityEffect` and the references (`RelativeCard`, `RelativeInvestigator`);
-- `dsl.ts`: the factories card data is written with (`whenRevealed`, `takeHorror`, `self()`), most of what scenarios use besides the types;
+- `dsl.ts`: the factories card data is written with (`whenRevealed`, `takeHorror`, `self()`), most of what scenarios use besides the types. One verb per effect takes its target as an argument (`placeTokens(self(), 'doom', 1)`, `removeTokens('currentAgenda', 'doom', 'all')`, MS.9), with an id overload the play screen uses for the same step; a shorthand (`placeDoomOnSelf`) stays only where three or more cards say the same;
 - `windows.ts`: which cards an event opens a window for (`windowsOpenedBy`);
 - `resolve.ts`: turning an ability into steps and resolving its effects (`abilitySteps`, `resolveEffect`, `conditionHolds`);
 - `objectives.ts`: the objective thresholds the board shows.

@@ -618,8 +618,8 @@ export function whenTokensOnSelf(
  * An objective of the current agenda or act on the tokens of another card ("If there are 1
  * [per_investigator] clues on Henry Deveau: You must remove them and immediately advance"):
  * `effects` resolve once tokens placed on the only copy of `card` bring it to `atLeast` tokens of
- * `token`, written `whenTokensOn(codes.henryDeveau, 'clue', perInvestigator(1), removeTokensFrom(
- * 'clue', onlyCopy(codes.henryDeveau), 'all'), advanceAct())`. Checked as tokens arrive on that
+ * `token`, written `whenTokensOn(codes.henryDeveau, 'clue', perInvestigator(1), removeTokens(
+ * onlyCopy(codes.henryDeveau), 'clue', 'all'), advanceAct())`. Checked as tokens arrive on that
  * card, which the current agenda and act hear (`tokensPlaced`), like `whenTokensOnSelf`.
  */
 export function whenTokensOn(
@@ -1752,19 +1752,73 @@ function tokenMove(
   return { type: 'MoveTokens', token, amount, from, to } as TokenMove;
 }
 
-/** "Place N resources on this card": resources from the token pool on the card with the ability. */
-export function placeResourcesOnSelf(amount: number): AbilityEffect {
-  return tokenMove('resource', amount, 'pool', { card: { ref: 'self' } });
+/**
+ * A card that holds tokens as `placeTokens` and `removeTokens` name it: by instance (a player's
+ * step), by reference (card data), or the current agenda or act, which are holders of their own
+ * rather than picks ("place 1 doom on the current agenda").
+ */
+type TokenCard = InstanceId | RelativeCard | 'currentAgenda' | 'currentAct';
+
+/** `card` as the `TokenHolder` a `MoveTokens` names. */
+function heldBy(card: TokenCard): AnyTokenHolder {
+  if (card === 'currentAgenda') return 'currentAgenda';
+  if (card === 'currentAct') return 'currentAct';
+  return { card };
 }
 
 /**
- * "Add 1 resource to the Mouth of K'n-yan, as a pillar token": resources from the token pool on
- * `card` (`MoveTokens`).
+ * The one verb for placing tokens on a card: `amount` `token`s from the token pool on `onto`
+ * (`MoveTokens`), any kind on any card in play, or as many as bring it up to a count (`{ upTo }`).
+ * Card data writes `placeTokens(self(), 'doom', 1)`, a player's step `placeTokens(card.id, 'horror',
+ * 1)` (Curtain Call's horror on a location, Fanatic's clues on an enemy); doom placed so counts
+ * towards the agenda's threshold. A shorthand stays beside it only where three or more cards say
+ * the same (`placeDoomOnSelf`).
  */
-export function placeResourcesOn(card: InstanceId, amount: number): MoveTokens;
-export function placeResourcesOn(card: RelativeCard, amount: number): AbilityEffect;
-export function placeResourcesOn(card: InstanceId | RelativeCard, amount: number): TokenMove {
-  return tokenMove('resource', amount, 'pool', { card });
+export function placeTokens(onto: InstanceId, token: TokenKind, amount: number): MoveTokens;
+export function placeTokens(
+  onto: 'currentAgenda' | 'currentAct',
+  token: TokenKind,
+  amount: TokenAmount,
+): TokenMove;
+export function placeTokens(
+  onto: RelativeCard,
+  token: TokenKind,
+  amount: TokenAmount | { upTo: TokenAmount },
+): AbilityEffect;
+export function placeTokens(
+  onto: TokenCard,
+  token: TokenKind,
+  amount: TokenAmount | { upTo: TokenAmount },
+): TokenMove {
+  return tokenMove(token, amount, 'pool', heldBy(onto));
+}
+
+/**
+ * The one verb for removing tokens from a card: `amount` `token`s, or `'all'`, from `from` back to
+ * the token pool (`MoveTokens`), as many as it holds. "Remove all doom from the current agenda" is
+ * `removeTokens('currentAgenda', 'doom', 'all')`.
+ */
+export function removeTokens(
+  from: InstanceId | 'currentAgenda' | 'currentAct',
+  token: TokenKind,
+  amount: TokenAmount | 'all',
+): TokenMove;
+export function removeTokens(
+  from: RelativeCard,
+  token: TokenKind,
+  amount: TokenAmount | 'all',
+): AbilityEffect;
+export function removeTokens(
+  from: TokenCard,
+  token: TokenKind,
+  amount: TokenAmount | 'all',
+): TokenMove {
+  return tokenMove(token, amount, heldBy(from), 'pool');
+}
+
+/** "Place N resources on this card": resources from the token pool on the card with the ability. */
+export function placeResourcesOnSelf(amount: number): AbilityEffect {
+  return tokenMove('resource', amount, 'pool', { card: { ref: 'self' } });
 }
 
 /**
@@ -1939,14 +1993,6 @@ export function placeDoomOnSelf(amount: number): AbilityEffect {
 }
 
 /**
- * "Remove N doom from the current agenda", or `'all'` of it, back to the token pool
- * (`MoveTokens`); as much as there is.
- */
-export function removeDoomFromAgenda(amount: number | 'all'): TokenMove {
-  return tokenMove('doom', amount, 'currentAgenda', 'pool');
-}
-
-/**
  * "Remove all doom from it" or "remove 1 doom from each [[Cultist]] enemy" (`MoveTokens`
  * to the pool): `removeDoomFrom(eachEnemy({ trait: trait('Cultist') }), 1)`, as much as each card
  * holds.
@@ -1955,18 +2001,6 @@ export function removeDoomFrom(card: InstanceId, amount: number | 'all'): MoveTo
 export function removeDoomFrom(card: RelativeCard, amount: number | 'all'): AbilityEffect;
 export function removeDoomFrom(card: InstanceId | RelativeCard, amount: number | 'all'): TokenMove {
   return tokenMove('doom', amount, { card }, 'pool');
-}
-
-/**
- * "Remove them" of the tokens on a card (`MoveTokens` to the pool), as many as it holds:
- * `removeTokensFrom('clue', onlyCopy(codes.henryDeveau), 'all')`.
- */
-export function removeTokensFrom(
-  token: TokenKind,
-  card: RelativeCard,
-  amount: number | 'all',
-): AbilityEffect {
-  return tokenMove(token, amount, { card }, 'pool');
 }
 
 /**
@@ -1979,26 +2013,21 @@ export function moveTokens(
   token: TokenKind,
   amount: number | 'all',
   from: InstanceId,
-  to?: InstanceId,
+  to?: InstanceId | 'currentAgenda' | 'currentAct',
 ): MoveTokens;
 export function moveTokens(
   token: TokenKind,
   amount: number | 'all',
   from: RelativeCard,
-  to?: RelativeCard,
+  to?: RelativeCard | 'currentAgenda' | 'currentAct',
 ): AbilityEffect;
 export function moveTokens(
   token: TokenKind,
   amount: number | 'all',
   from: InstanceId | RelativeCard,
-  to?: InstanceId | RelativeCard,
+  to: TokenCard = 'currentAgenda',
 ): TokenMove {
-  return tokenMove(
-    token,
-    amount,
-    { card: from },
-    to === undefined ? 'currentAgenda' : { card: to },
-  );
+  return tokenMove(token, amount, { card: from }, heldBy(to));
 }
 
 /**
@@ -2776,24 +2805,6 @@ export function placeBreachesAtRandom(count: TokenAmount): AbilityEffect {
     { ref: 'pick', among: eachInPlay({ typeCode: 'location' }), chooser: 'random', count },
     1,
   );
-}
-
-/**
- * "Remove `amount` breaches from the current act", back to the pool. "The current act" is a
- * holder of its own (`currentAct`), not a pick, so "for each point you fail by" scales it into one
- * removal (Rules Reference, "For each"), and with several act decks the players say which act.
- */
-export function removeBreachesFromCurrentAct(amount: TokenAmount): AbilityEffect {
-  return tokenMove('breach', amount, 'currentAct', 'pool');
-}
-
-/**
- * "Move N breaches from [this location] to the current act" (In the Clutches of Chaos's
- * neighbourhoods), as many as it holds. A test's "for each point you succeed by" scales it into
- * one move (`forEachPoint`), like `removeBreachesFromCurrentAct`.
- */
-export function moveBreachesFromSelfToCurrentAct(amount: number): AbilityEffect {
-  return tokenMove('breach', amount, { card: { ref: 'self' } }, 'currentAct');
 }
 
 /** "Resolve an incursion at [location]" (`ResolveIncursion`), such as `resolveIncursion(yourLocation())`. */
