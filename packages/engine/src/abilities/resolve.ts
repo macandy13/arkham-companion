@@ -538,7 +538,12 @@ function quantities(
   switch (quantity.kind) {
     case 'stat':
       return namedIds(ctx, state, quantity.who, refs).map((id) =>
-        heldTokens(requireInvestigator(state, id as InvestigatorId), quantity.stat),
+        investigatorMeasure(
+          ctx,
+          state,
+          requireInvestigator(state, id as InvestigatorId),
+          quantity.stat,
+        ),
       );
     case 'tokens': {
       const gatheredOn = quantity.token === 'doom' ? doomGatheredOn(ctx, state)?.id : undefined;
@@ -589,16 +594,18 @@ function multiplied(effect: MultipliedEffect, times: number): MultipliedEffect {
 /**
  * The total of `quantity` read from `source`'s point of view, outside any window: `self()` is the
  * card, `you()` the investigator in whose threat area it is, an enemy engaged with them included;
- * elsewhere `you()` names nobody, so it counts 0. What a constant modifier's "X" counts
- * (`ModifierAmount`).
+ * elsewhere `you()` names nobody, so it counts 0, unless `you` says who it is: the investigator
+ * investigating a location whose modifier is `whileInvestigating`. What a constant modifier's
+ * "X" counts (`ModifierAmount`).
  */
 export function quantityFrom(
   ctx: EngineContext,
   state: GameState,
   quantity: Quantity,
   source: CardInstance,
+  you?: InvestigatorId,
 ): number {
-  return sum(quantities(ctx, state, quantity, constantWindow(source)));
+  return sum(quantities(ctx, state, quantity, constantWindow(source, you)));
 }
 
 /**
@@ -610,17 +617,18 @@ export function constantConditionHolds(
   state: GameState,
   condition: AbilityCondition,
   source: CardInstance,
+  you?: InvestigatorId,
 ): boolean {
-  return conditionHolds(ctx, state, condition, constantWindow(source));
+  return conditionHolds(ctx, state, condition, constantWindow(source, you));
 }
 
-/** The window a constant ability of `source` reads its references in: its card and holder. */
-function constantWindow(source: CardInstance): WindowView {
+/** The window a constant ability of `source` reads its references in: its card, and its holder or else `you`. */
+function constantWindow(source: CardInstance, you?: InvestigatorId): WindowView {
   // An engaged enemy is in its investigator's threat area too (RR "Threat Area"), as `binds` reads it.
   const holder =
     source.zone.kind === 'threatArea' || source.zone.kind === 'engaged'
       ? source.zone.investigatorId
-      : undefined;
+      : you;
   return { cardId: source.id, ...(holder === undefined ? {} : { investigatorId: holder }) };
 }
 

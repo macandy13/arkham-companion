@@ -7,6 +7,7 @@ import {
   cardCode,
   cardDbWith,
   cardStats,
+  decisionId,
   effectiveValue,
   emptyState,
   engagedWith,
@@ -36,6 +37,7 @@ import {
   answer,
   codesIn,
   idsIn,
+  investigationDifficulty,
   daisyMember,
   makeCampaignLog,
   rejectionOf,
@@ -1348,4 +1350,57 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
       );
     },
   );
+});
+
+describe('The Boundary Beyond’s Ancient locations while Roland investigates them', () => {
+  /** Roland in `place` with the Ancient `top` on it, on his turn with 3 actions. */
+  function rolandAt(place: InstanceId, top: CardCode): PlayTable {
+    const table = PlayTable.from(ctx, setupOf());
+    table.answerDecision(
+      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
+      'setup by hand done',
+    );
+    table.play({
+      type: 'CoverLocation',
+      locationId: place,
+      deck: explorationDeck,
+      topId: instanceId(`${top}#1`),
+    });
+    table.nextPhase();
+    table.startTurn(roland);
+    table.moveTo(roland, place, { free: true });
+    return table;
+  }
+
+  it.each([
+    { damage: 6, left: 3, difficulty: 1 },
+    { damage: 5, left: 4, difficulty: 3 },
+  ])(
+    'test $difficulty at the Temples of Tenochtitlán (shroud 3) with $left remaining health',
+    ({ damage, difficulty }) => {
+      const table = rolandAt(cathedral, codes.templesOfTenochtitlanDamage);
+      table.takeDamage(roland, damage);
+
+      expect(investigationDifficulty(table, roland)).toBe(difficulty);
+    },
+  );
+
+  it.each([
+    { horror: 2, left: 3, difficulty: 2 },
+    { horror: 1, left: 4, difficulty: 4 },
+  ])(
+    'test $difficulty at Lake Xochimilco (shroud 4) with $left remaining sanity',
+    ({ horror, difficulty }) => {
+      const table = rolandAt(xochimilco, codes.lakeXochimilcoHorror);
+      table.takeHorror(roland, horror);
+
+      expect(investigationDifficulty(table, roland)).toBe(difficulty);
+    },
+  );
+
+  it('test 6 at the other Lake Xochimilco (shroud 2) with 2 actions left after the investigation’s', () => {
+    const table = rolandAt(xochimilco, codes.lakeXochimilcoActions);
+
+    expect(investigationDifficulty(table, roland)).toBe(6);
+  });
 });

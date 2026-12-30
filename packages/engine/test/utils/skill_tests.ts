@@ -1,4 +1,5 @@
 import {
+  type PlayTable,
   type ChaosToken,
   type Event,
   type GameBuilder,
@@ -60,4 +61,13 @@ export function answerTest(
 /** The state after `answerTest`, for tests that check only the outcome. */
 export function afterAnsweredTest(table: GameBuilder, test: AnsweredTest): GameState {
   return answerTest(table, test).state;
+}
+
+/** The difficulty of an investigate action `investigator` takes at `table`, its test left open. */
+export function investigationDifficulty(
+  table: PlayTable,
+  investigator: InvestigatorId,
+): number | undefined {
+  table.investigate(investigator, { result: 'open' });
+  return table.state.pending[0]?.skillTest?.difficulty;
 }

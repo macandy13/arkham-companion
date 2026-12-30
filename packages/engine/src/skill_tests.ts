@@ -1,5 +1,11 @@
 import { takeDamage } from './abilities';
-import { attackDamageBonus, effectiveValue, modifiedValue, type CardValue } from './modifiers';
+import {
+  attackDamageBonus,
+  effectiveValue,
+  modifiedValue,
+  type CardValue,
+  type ReadFor,
+} from './modifiers';
 import { cardStats, type EngineContext } from './cards';
 import { hasActiveAbilities } from './doom';
 import type { EndSkillTest, Evade, FailedAttack, Fight, Investigate, TestSkill } from './commands';
@@ -34,7 +40,8 @@ import type {
 
 /**
  * A `skill` test against `value` of `card` now (`effectiveValue`), with the printed value and the
- * cards in play that changed it (`modifiedValue`), so the trace names each card.
+ * cards in play that changed it (`modifiedValue`), so the trace names each card. `readFor` names the
+ * investigator of an investigation.
  */
 function testAgainst(
   ctx: EngineContext,
@@ -42,11 +49,12 @@ function testAgainst(
   skill: SkillName,
   card: CardInstance,
   value: CardValue,
+  readFor?: ReadFor,
 ): SkillTest {
-  const modifiedFrom = modifiedValue(ctx, state, card, value);
+  const modifiedFrom = modifiedValue(ctx, state, card, value, readFor);
   return {
     skill,
-    difficulty: effectiveValue(ctx, state, card, value),
+    difficulty: effectiveValue(ctx, state, card, value, readFor),
     ...(modifiedFrom.changes.length > 0 ? { modifiedFrom } : {}),
   };
 }
@@ -112,7 +120,9 @@ export function handleInvestigate(
     prompt: 'decision.investigate',
     subject: location.id,
     test: {
-      ...testAgainst(ctx, state, investigationSkill(ctx, state, location), location, 'shroud'),
+      ...testAgainst(ctx, state, investigationSkill(ctx, state, location), location, 'shroud', {
+        investigatedBy: investigator.id,
+      }),
       action: 'investigate',
     },
     ...(clues > 0 ? { passAmount: { default: 1, min: 1, max: clues } } : {}),

@@ -81,6 +81,7 @@ import type {
   DifficultyChange,
   EachEnemyFilter,
   EachInPlayRef,
+  InvestigatorMeasure,
   EachInvestigatorRef,
   EndingPhase,
   LocationFilter,
@@ -2441,7 +2442,7 @@ export function atLeast(value: Quantity, than: Quantity): AbilityCondition {
 }
 
 /** A stat of the investigator or investigators `who` names, for `ifValue`. */
-export function statOf(who: RelativeInvestigator, stat: TokenKind): Quantity {
+export function statOf(who: RelativeInvestigator, stat: InvestigatorMeasure): Quantity {
   return { kind: 'stat', stat, who };
 }
 
