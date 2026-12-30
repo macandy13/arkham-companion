@@ -203,7 +203,7 @@ export function afterEntering(...effects: AbilityEffect[]): Ability {
 
 /**
  * A forced ability "at the end of each investigator's turn" of a card in play,
- * written `atEndOfEachTurn(readySelf())` (Umôrdhoth).
+ * written `atEndOfEachTurn(readyCard(self()))` (Umôrdhoth).
  */
 export function atEndOfEachTurn(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'turnEnds', of: 'inPlay' }, effects };
@@ -331,7 +331,7 @@ export function afterEvaded(...effects: AbilityEffect[]): Ability {
 
 /**
  * "After you successfully evade [this enemy]", written
- * `reaction(afterEvadingSuccessfully(readySelf(), codex(2)))` (Cornelia Akely): only after a passed
+ * `reaction(afterEvadingSuccessfully(readyCard(self()), codex(2)))` (Cornelia Akely): only after a passed
  * evasion test, not an automatic evade.
  */
 export function afterEvadingSuccessfully(...effects: AbilityEffect[]): Ability {
@@ -1536,14 +1536,6 @@ export function locationWith({ connected, ...filter }: LocationFilter = {}): Pic
 }
 
 /**
- * "Move to a connecting location": the investigator the window names moves to a location
- * connecting to theirs, picking one when there are several (`locationWith({ connected: true })`).
- */
-export function moveToConnectingLocation(): AbilityEffect {
-  return moveTo(locationWith({ connected: true }));
-}
-
-/**
  * "An enemy at your location", "a [[Cultist]] enemy with no doom on it" (`anEnemy`), picked by
  * the investigator the window names when several match:
  * `dealDamageTo(anEnemy({ at: yourLocation() }), perInvestigator(1))` (Blaze of Glory),
@@ -2096,11 +2088,6 @@ export function placeCluesOn(
   return tokenMove('clue', amount, 'pool', { card });
 }
 
-/** Readies the enemy that has the ability ("ready Umôrdhoth"). */
-export function readySelf(): AbilityEffect {
-  return readyCard({ ref: 'self' });
-}
-
 /**
  * "Deal 1 damage to it / to each [[Monster]] enemy": damage from the pool (`MoveTokens`). An enemy
  * the damage brings to its health is defeated in the same step, so its `defeated` abilities fire,
@@ -2201,7 +2188,7 @@ export function engagesYou(
 /**
  * "It attacks you" (`EnemyAttacks`): the players confirm the printed damage and horror, less what
  * their assets soak, or cancel the attack. "Readies and attacks each investigator at its location"
- * is `readySelf()` followed by `enemyAttacks({ ref: 'self' }, eachInvestigator({ at: itsLocation() }))`.
+ * is `readyCard(self())` followed by `enemyAttacks({ ref: 'self' }, eachInvestigator({ at: itsLocation() }))`.
  */
 export function enemyAttacks(
   enemy: RelativeCard = { ref: 'self' },
@@ -2251,11 +2238,6 @@ export function moveEachInvestigatorTo(location: RelativeCard): AbilityEffect {
     to: location,
     ignoreConnections: true,
   };
-}
-
-/** "Discard each enemy in the Study", engaged ones included (`discard` each). */
-export function discardEachEnemyAt(location: RelativeCard): AbilityEffect {
-  return discardEachEnemy({ at: location });
 }
 
 /**
@@ -2393,19 +2375,8 @@ export function discardEncounterCardsUntil(match: CardFilter, count = 1): Abilit
 }
 
 /**
- * "Discard cards from the top of the encounter deck until a card that fits
- * `match` is discarded; the lead investigator draws it" (Rise of the Ghouls:
- * a Ghoul enemy). Nothing happens when no card in the deck fits, which is
- * what the table ends with when the discard was just shuffled into the deck,
- * as every such card does first.
- */
-export function leadDrawsDiscardingUntil(match: CardFilter): AbilityEffect {
-  return drawDiscardingUntil(match, { ref: 'lead' });
-}
-
-/**
  * "Discard cards from the top of the encounter deck until an enemy is discarded and draw it",
- * drawn by the investigator the window names, or `who`, as `leadDrawsDiscardingUntil` (Infested
+ * drawn by the investigator the window names, or `who`, as `drawDiscardingUntil(match, lead())` (Infested
  * Pipes: the investigator who entered).
  */
 export function drawDiscardingUntil(

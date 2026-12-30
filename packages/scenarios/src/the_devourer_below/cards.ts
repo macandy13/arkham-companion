@@ -12,7 +12,7 @@ import {
   ifCondition,
   type AbilityEffect,
   duringAct,
-  discardEachEnemyAt,
+  discardEachEnemy,
   becomeActAndAgenda,
   perInvestigator,
   advanceAct,
@@ -37,7 +37,7 @@ import {
   placeDoomOnAgenda,
   putIntoThreatArea,
   putLocationIntoPlay,
-  readySelf,
+  readyCard,
   resolutionId,
   skillTest,
   takeRandomBasicWeakness,
@@ -252,7 +252,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
       duringAct(
         [codes.intoTheDarkness, codes.disruptingTheRitual],
         whenAdvanced(
-          discardEachEnemyAt(onlyCopy(codes.ritualSite)),
+          discardEachEnemy({ at: onlyCopy(codes.ritualSite) }),
           spawnEnemyAt(onlyCopy(codes.umordhoth), onlyCopy(codes.ritualSite)),
         ),
       ),
@@ -434,7 +434,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     damage: 3,
     horror: 3,
     keywords: [{ name: 'hunter' }, { name: 'massive' }],
-    abilities: [atEndOfEachTurn(readySelf())],
+    abilities: [atEndOfEachTurn(readyCard(self()))],
     // "[action] If you control Lita Chantler: You throw Lita to Umôrdhoth … (→R3)".
     actions: [
       {

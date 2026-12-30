@@ -6,7 +6,8 @@ import {
   afterEntering,
   afterTest,
   atEndOfPhase,
-  leadDrawsDiscardingUntil,
+  drawDiscardingUntil,
+  lead,
   move,
   outOfGame,
   setAsideCopy,
@@ -20,7 +21,7 @@ import {
   defeatEachInvestigator,
   discardAsset,
   discardAtRandom,
-  discardEachEnemyAt,
+  discardEachEnemy,
   discardSelf,
   eachEnemy,
   eachInvestigator,
@@ -260,7 +261,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     abilities: [
       whenAdvanced(
         shuffleEncounterDiscard(),
-        leadDrawsDiscardingUntil({ trait: trait('Ghoul'), typeCode: 'enemy' }),
+        drawDiscardingUntil({ trait: trait('Ghoul'), typeCode: 'enemy' }, lead()),
       ),
     ],
   }),
@@ -274,7 +275,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
     abilities: [
       whenAdvanced(
         ...putMapIntoPlay(theGatheringHouse),
-        discardEachEnemyAt(onlyCopy(codes.study)),
+        discardEachEnemy({ at: onlyCopy(codes.study) }),
         moveEachInvestigatorTo(onlyCopy(codes.hallway)),
         move(onlyCopy(codes.study), outOfGame),
       ),
