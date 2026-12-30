@@ -21,6 +21,7 @@ import {
   thatCard,
   whenRevealed,
   yourLocation,
+  type AbilityEffect,
   type CardStats,
 } from './index';
 
@@ -63,7 +64,7 @@ const innsmouth = (squareStats: CardStats) =>
     .withTurnOf(alice);
 
 /** The Square with one action that does `effect` ("[action]: Parley. …"). */
-const squareDoing = (effect: ReturnType<typeof removeBarrier>) =>
+const squareDoing = (effect: AbilityEffect) =>
   blankLocation('innsmouth_square', { actions: [{ effects: [effect] }] });
 
 describe('removing a barrier between this location and a connecting location', () => {
@@ -204,9 +205,9 @@ describe('moving to the connecting location to the east, ignoring all barriers',
 });
 
 describe('a location whose shroud rises with the barriers around it', () => {
-  it('gives the Bridge shroud 4, its printed 2 and 1 for each of the 2 barriers toward the Square', () => {
+  it('gives the Bridge shroud 3, its printed 1 and 1 for each of the 2 barriers toward the Square', () => {
     const fishStreetBridge = blankLocation('fish_street_bridge', {
-      shroud: 2,
+      shroud: 1,
       modifiers: [{ value: 'shroud', of: 'self', by: { per: barriersAround(self()), by: 1 } }],
     });
     const table = PlayTable.start(
@@ -218,6 +219,6 @@ describe('a location whose shroud rises with the barriers around it', () => {
         .withInvestigator(alice, { locationId: square }),
     );
 
-    expect(table.board.location(bridge)).toMatchObject({ shroud: 4 });
+    expect(table.board.location(bridge)).toMatchObject({ shroud: 3 });
   });
 });

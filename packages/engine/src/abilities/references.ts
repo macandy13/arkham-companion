@@ -493,11 +493,14 @@ export function eachId(
               resolveRefs(each.connectedTo, refs) as InstanceId | undefined,
               each.orThere,
             );
-      const barriersFrom =
+      const barriersToward =
         each.barriersToward === undefined
           ? undefined
-          : (resolveRefs(each.barriersToward.location, refs) as InstanceId | undefined);
-      if (each.barriersToward !== undefined && barriersFrom === undefined) return [];
+          : {
+              ...each.barriersToward,
+              from: resolveRefs(each.barriersToward.location, refs) as InstanceId | undefined,
+            };
+      if (barriersToward !== undefined && barriersToward.from === undefined) return [];
       const besideOf =
         each.beside === undefined
           ? undefined
@@ -544,10 +547,10 @@ export function eachId(
                 each.beneathIt,
                 state.meta.playerCount,
               )) &&
-            (barriersFrom === undefined ||
+            (barriersToward?.from === undefined ||
               inRange(
-                barriersBetween(state, barriersFrom, card.id),
-                each.barriersToward!,
+                barriersBetween(state, barriersToward.from, card.id),
+                barriersToward,
                 state.meta.playerCount,
               )) &&
             (besideIt === undefined || card.id === besideIt) &&

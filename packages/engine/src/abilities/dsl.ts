@@ -2393,7 +2393,9 @@ export function placeBarrier(
  * "Move 1 barrier between this location and a connecting location so it is between this location
  * and a different connecting location" (Innsmouth Square): the investigator the window names picks
  * a connecting location with a barrier, which loses one, then another connecting location that
- * may take one, which gets it. Nothing moves while no path holds a barrier.
+ * may take one, which gets it. Nothing moves while no path holds a barrier. It assumes another
+ * connecting location can take it, as every In Too Deep layout gives the Square: with none, the
+ * barrier would only be removed.
  */
 export function moveBarrier(from: RelativeCard = self()): AbilityEffect {
   return onChosen(

@@ -1950,8 +1950,9 @@ export interface ExhaustCard {
  * Places (`delta` above 0) or removes (below 0) barriers between two locations (In Too Deep's
  * barriers, `Board.barriers`), as a card effect or the players by hand say; moving one is a
  * removal and a placement. A barrier goes only between connected locations, so placing one
- * between two that aren't is rejected, as is a pair that isn't two locations in play. Removing
- * more than there are leaves none. Produces `BarriersChanged`, or nothing when the count stays.
+ * between two that aren't is rejected, as is a pair that isn't two locations in play, and a card
+ * effect (one with a `source`) places none next to a location with `CardStats.refusesBarriers`.
+ * Removing more than there are leaves none. Produces `BarriersChanged`, or nothing when the count stays.
  */
 export interface ChangeBarriers {
   type: 'ChangeBarriers';
