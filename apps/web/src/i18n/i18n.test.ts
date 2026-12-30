@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KEYWORD_NAMES } from '@arkham/carddata';
 import { duplicates } from '@arkham/util';
@@ -10,6 +11,28 @@ function keys(strings: object, prefix = ''): string[] {
   return Object.entries(strings).flatMap(([key, value]) =>
     typeof value === 'object' ? keys(value as object, `${prefix}${key}.`) : [`${prefix}${key}`],
   );
+}
+
+/** The engine's source files, without its tests, which may make up prompts of their own. */
+const ENGINE_SOURCE = new URL('../../../../packages/engine/src/', import.meta.url);
+
+/** Every `decision.…` key the engine's code writes as a prompt or option label. */
+function engineDecisionKeys(): string[] {
+  const files = readdirSync(ENGINE_SOURCE, { recursive: true, encoding: 'utf8' }).filter(
+    (file) => file.endsWith('.ts') && !file.includes('.test'),
+  );
+  return files.flatMap((file) =>
+    [...readFileSync(new URL(file, ENGINE_SOURCE), 'utf8').matchAll(/'(decision\.[\w.]+)'/g)].map(
+      (match) => match[1] ?? '',
+    ),
+  );
+}
+
+/** The string at the key path `path` of `strings`, if there is one. */
+function stringAt(strings: object, path: string): unknown {
+  return path
+    .split('.')
+    .reduce<unknown>((at, key) => (at as Record<string, unknown> | undefined)?.[key], strings);
 }
 
 describe('i18n resources', () => {
@@ -50,6 +73,14 @@ describe('i18n resources', () => {
     const terms = Object.keys(app.terms).map((term) => term.replace(/_(one|other)$/, ''));
     expect(nested.filter((term) => !terms.includes(term))).toEqual([]);
     expect(nested.length).toBeGreaterThan(0);
+  });
+
+  // The engine's prompts and option labels are keys the play screen translates; a missing one
+  // would show its key in a question dialog.
+  it('has a string for every decision key the engine writes', () => {
+    const written = engineDecisionKeys();
+    expect(written.filter((key) => typeof stringAt(appEn, key) !== 'string')).toEqual([]);
+    expect(written.length).toBeGreaterThan(0);
   });
 
   // An enemy card shows each keyword by `keyword.<name>`; a missing one would show its key.
