@@ -123,7 +123,7 @@ export function handleStartScenario(
     type: 'KeyMoved',
     key,
     to: { kind: 'card', cardId: on },
-    faceDown: true,
+    ...(cmd.faceDownKeys?.includes(key) && { faceDown: true }),
   }));
   const opened = replay(shuffled, state);
   const barriers = (cmd.barriers ?? []).reduce<BarriersChanged[]>(

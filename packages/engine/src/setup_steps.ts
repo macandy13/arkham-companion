@@ -461,12 +461,22 @@ export interface ByHandStep {
  * keys"). Card effects place them later (`MoveKey` of a `RandomKey`). With `faceDown`, they are set aside
  * face down, shuffled so nobody knows which is which (The Pit of Despair: "Set the red, yellow,
  * and purple keys aside, facedown"); a scenario with both kinds takes one step for each.
+ * Face up, they may go onto a location in play instead (`on`).
  */
 export type SetAsideKeysStep = {
   kind: 'setAsideKeys';
   keys: readonly Key[];
 } & (
-  | { faceDown?: undefined; oneOn?: undefined }
+  | {
+      faceDown?: undefined;
+      oneOn?: undefined;
+      /**
+       * The keys go face up onto the location in play with this code as the game starts: "Check
+       * the 'Possible Hideouts' section of the Campaign Log for the location that is underlined.
+       * Place the black key on that location" (In Too Deep).
+       */
+      on?: CardCode;
+    }
   | {
       faceDown: true;
       /**
@@ -476,10 +486,11 @@ export type SetAsideKeysStep = {
        * Chamber" (The Pit of Despair), which it is at setup, as the investigators begin there.
        */
       oneOn?: CardCode;
+      on?: undefined;
     }
 );
 
-/** A key the game starts with face down on a location in play (`SetAsideKeysStep.oneOn`). */
+/** A key the game starts with on a location in play (`SetAsideKeysStep.oneOn` face down, `on` face up). */
 export interface KeyOnLocation {
   readonly key: Key;
   /** The location, resolved from the step's card code once every setup step has placed its cards. */

@@ -2454,6 +2454,26 @@ describe('compileSetup setAsideKeys with one key on the starting location', () =
   });
 });
 
+describe('compileSetup setAsideKeys with the black key on the underlined hideout', () => {
+  /** "Check the 'Possible Hideouts' section … for the location that is underlined. Place the black key on that location." */
+  const def = makeDefinition({
+    setup: [mainMap('jail'), { kind: 'setAsideKeys', keys: ['black'], on: cardCode('jail') }],
+  });
+  const ctx = {
+    cards: cardDbFrom([blankLocation('jail'), ...standardInvestigatorCards]),
+    scenario: def,
+  };
+
+  it('starts the game with the black key face up on the jail', () => {
+    const { state } = execute(ctx, emptyState(), scenario.compileSetup(ctx, makeSetupOptions()));
+
+    expect([state.keys, state.faceDownKeys ?? []]).toEqual([
+      { black: { kind: 'card', cardId: instanceId('jail#1') } },
+      [],
+    ]);
+  });
+});
+
 describe('compileSetup startCounter (Current Depth, The Depths of Yoth)', () => {
   it('starts the game with the counter Current Depth at 1', () => {
     const def = makeDefinition({
