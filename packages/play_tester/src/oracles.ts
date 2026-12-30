@@ -118,7 +118,16 @@ const ORACLES: readonly Oracle[] = [
         if (ran('drawAndGain') && (gained > most || (gained < least && !engagedNow)))
           return `${investigator.name} went from ${was.resources} to ${investigator.resources} resources in the upkeep`;
       }
-      const exhausted = after.enemies.find(({ exhausted }) => exhausted);
+      // A card may keep an enemy exhausted through this upkeep (The Winged Serpent). The round's end
+      // forgets that, so only the board before the upkeep still shows it.
+      const staysExhausted = new Set(
+        before.enemies
+          .filter(({ exhaustedThroughUpkeep }) => exhaustedThroughUpkeep)
+          .map(({ name }) => name),
+      );
+      const exhausted = after.enemies.find(
+        ({ name, exhausted }) => exhausted && !staysExhausted.has(name),
+      );
       if (ran('readyExhausted') && exhausted)
         return `${exhausted.name} is still exhausted after the upkeep`;
       return undefined;

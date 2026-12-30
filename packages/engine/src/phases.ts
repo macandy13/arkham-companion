@@ -403,7 +403,7 @@ function stepCommands(
       return [{ type: 'MoveHunters' }];
     case 'readyExhausted':
       return cardsInPlay(state)
-        .filter((card) => card.exhausted)
+        .filter((card) => card.exhausted && !state.meta.exhaustedThroughUpkeep?.includes(card.id))
         .map((card) => ({ type: 'ReadyCard', cardId: card.id }));
   }
 }

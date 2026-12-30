@@ -369,7 +369,9 @@ function tokensChangedWindows(
   // the clues they gain count towards an act they must advance as soon as they hold its clues
   // ("they must immediately spend them and advance"). The current agenda and act also hear
   // tokens placed on another card, for an objective on that card ("If there are 1
-  // [per_investigator] clues on Henry Deveau", `whenTokensOn`). The `in` test narrows the event.
+  // [per_investigator] clues on Henry Deveau", `whenTokensOn`), and every card in play for a
+  // forced ability about it ("after a pillar token is placed on the Mouth of K'n-yan",
+  // `afterTokensPlacedOn`). The `in` test narrows the event.
   const placed =
     'cardId' in event
       ? [
@@ -383,7 +385,13 @@ function tokensChangedWindows(
             },
             'self',
           ),
-          ...openFor(ctx, state, { window, subjectId: event.cardId }, 'currentActOrAgenda'),
+          ...openFor(
+            ctx,
+            state,
+            { window, subjectId: event.cardId },
+            'currentActOrAgenda',
+            'inPlay',
+          ),
           ...placedHereWindows(ctx, state, event),
         ]
       : event.token === 'clue'

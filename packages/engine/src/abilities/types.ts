@@ -279,7 +279,8 @@ export type WindowEvent =
    * objective on the card's own tokens ("If there are 2 clues per investigator on this Act,
    * advance", `whenTokensOnSelf`), which checks the count with a `valueOf` condition on the card's `tokens`. Names
    * no investigator. The current agenda and act hear it too (`currentActOrAgenda`), with the card as
-   * its subject, for an objective on another card's tokens (`whenTokensOn`). Clues placed on an investigator open it for the current agenda and act,
+   * its subject, for an objective on another card's tokens (`whenTokensOn`), and every card in play
+   * does for a forced ability about it (`inPlay`, `afterTokensPlacedOn`). Clues placed on an investigator open it for the current agenda and act,
    * naming the investigator (`currentActOrAgenda`: "When the investigators have collected the
    * requisite number of clues, they must immediately spend them and advance"). Corrections (`ManualAdjust`) fire no triggers, so tokens put on by hand
    * open nothing.

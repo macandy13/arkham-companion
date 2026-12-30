@@ -314,6 +314,8 @@ export interface EnemyView {
   /** The doom on it (Cult of Umôrdhoth cultists gain doom), left out while there is none. */
   doom?: number;
   exhausted?: true;
+  /** It does not ready in this round's upkeep phase (`GameMeta.exhaustedThroughUpkeep`, The Winged Serpent). */
+  exhaustedThroughUpkeep?: true;
   /** The printed names of the cards attached to it (Handcuffs), in play order; left out when none. */
   attachments?: CardName[];
   /**
@@ -2141,6 +2143,9 @@ function enemyView(ctx: EngineContext, state: GameState, enemy: CardInstance): E
     ...(enemy.tokens.damage ? { damage: enemy.tokens.damage } : {}),
     ...(enemy.tokens.doom ? { doom: enemy.tokens.doom } : {}),
     ...(enemy.exhausted ? { exhausted: true as const } : {}),
+    ...(state.meta.exhaustedThroughUpkeep?.includes(enemy.id)
+      ? { exhaustedThroughUpkeep: true as const }
+      : {}),
     ...listIfAny('attachments', cardNamesIn(ctx, state, { kind: 'attachedTo', hostId: enemy.id })),
     ...otherTokens(enemy, ['damage', 'doom']),
     ...listIfAny('keys', keysOnCard(state, enemy.id)),

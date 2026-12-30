@@ -64,6 +64,11 @@ import {
   UNDIMENSIONED_AND_UNSEEN_SETS,
   undimensionedAndUnseenCardDefs,
 } from './undimensioned_and_unseen/cards';
+import {
+  WHERE_DOOM_AWAITS_CODES,
+  WHERE_DOOM_AWAITS_SETS,
+  whereDoomAwaitsCardDefs,
+} from './where_doom_awaits/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -188,6 +193,12 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // A spawn instruction of two sentences, which `parseKeywords` drops.
   [SHATTERED_AEONS_CODES.temporalDevourer]: [
     'spawn: farthest [[shattered]] or [[extradimensional]] location. if there are no such locations in play, temporal devourer gains surge',
+  ],
+  // `parseKeywords` strips the [[…]] markup from ArkhamDB's spawn line, which our spawn keeps to
+  // tell the Altered trait from a location's name.
+  [WHERE_DOOM_AWAITS_CODES.crazedShoggoth]: [
+    'spawn: nearest [[altered]] location',
+    'spawn: nearest altered location',
   ],
   // And on Anette Mason and Carl Sanford, the backs of In the Clutches of Chaos's acts 1.
   [CLUTCHES_OF_CHAOS_CODES.anetteMason]: ['alert', 'hunter'],
@@ -319,6 +330,7 @@ type CheckedPack =
   | 'tece'
   | 'bota'
   | 'uau'
+  | 'wda'
   | 'tic';
 
 /**
@@ -596,6 +608,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'uau',
     cards: undimensionedAndUnseenCardDefs.filter(
       (card) => card.encounterCode === UNDIMENSIONED_AND_UNSEEN_SETS.undimensionedAndUnseen,
+    ),
+  },
+  {
+    campaign: 'Where Doom Awaits',
+    pack: 'wda',
+    cards: whereDoomAwaitsCardDefs.filter(
+      (card) => card.encounterCode === WHERE_DOOM_AWAITS_SETS.whereDoomAwaits,
     ),
   },
   {

@@ -21,6 +21,7 @@ import type {
   DrawerChanged,
   Defeat,
   EnemyDefeated,
+  ExhaustChanged,
   EnemyDisengaged,
   EnemyEngaged,
   InvestigatorDefeated,
@@ -265,7 +266,7 @@ export function apply(state: GameState, event: Event): GameState {
     case 'EnemyDefeated':
       return applyEnemyDefeated(state, event);
     case 'ExhaustChanged':
-      return updateCard(state, event.cardId, (card) => ({ ...card, exhausted: event.exhausted }));
+      return applyExhaustChanged(state, event);
     case 'CardMarked':
       return updateCard(state, event.cardId, (card) => ({
         ...card,
@@ -460,13 +461,26 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 
 /**
  * `state` without the lasting effects on the card `cardId` once it is out of play, its reminders
- * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated.
+ * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated. It also
+ * readies in the upkeep phase again, should it come back this round.
  */
 function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): GameState {
   const reminded = withoutRemindersOnCardOutOfPlay(state, cardId);
   const card = reminded.cards[cardId];
   if (card === undefined || isInPlay(reminded, card)) return reminded;
-  return { ...reminded, meta: withoutModifiersOn(reminded.meta, { cardId }) };
+  const { exhaustedThroughUpkeep, ...meta } = withoutModifiersOn(reminded.meta, { cardId });
+  const kept = without(exhaustedThroughUpkeep ?? [], cardId);
+  return {
+    ...reminded,
+    meta: kept.length > 0 ? { ...meta, exhaustedThroughUpkeep: kept } : meta,
+  };
+}
+
+function applyExhaustChanged(state: GameState, e: ExhaustChanged): GameState {
+  const changed = updateCard(state, e.cardId, (card) => ({ ...card, exhausted: e.exhausted }));
+  if (!e.throughUpkeep) return changed;
+  const exhaustedThroughUpkeep = [...(state.meta.exhaustedThroughUpkeep ?? []), e.cardId];
+  return { ...changed, meta: { ...changed.meta, exhaustedThroughUpkeep } };
 }
 
 function applyCardMoved(state: GameState, e: CardMoved): GameState {

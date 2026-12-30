@@ -132,8 +132,8 @@
   Test: [`packages/carddata/src/reminder_trigger.test.ts › reminderTriggerOf › waits for $case`](../../packages/carddata/src/reminder_trigger.test.ts#L156)
   Test: [`packages/carddata/src/reminder_trigger.test.ts › reminderTriggerOf › waits for nothing in $case`](../../packages/carddata/src/reminder_trigger.test.ts#L241)
 - Any card in play can be exhausted and readied ([Exhaust](https://arkhamdb.com/rules#Exhaust_Exhausted), [Ready](https://arkhamdb.com/rules#Ready)): the rules name no card type that can't. The screen offers Exhaust and Ready by hand on enemies and assets, the cards that usually exhaust.
-  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts the asset and readies it again`](../../packages/engine/src/handle_exhaust.test.ts#L36)
-  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts a treachery in play too, as any card in play can be exhausted`](../../packages/engine/src/handle_exhaust.test.ts#L54)
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts the asset and readies it again`](../../packages/engine/src/handle_exhaust.test.ts#L37)
+  Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › exhausts a treachery in play too, as any card in play can be exhausted`](../../packages/engine/src/handle_exhaust.test.ts#L55)
 - Choosing "at random" (a set-aside location, an investigator) is no choice: the players name the cards or investigators the card's text allows, and the app picks one of them by chance with the game's seeded RNG, so the pick replays and undoes. The rules use the phrase (ST.3's chaos token, Lead Investigator, Random Basic Weaknesses) but define it no further; a pick from nothing is refused.
   Test: [`packages/engine/src/handle_random.test.ts › PickAtRandom › picks $what from the set only`](../../packages/engine/src/handle_random.test.ts#L47)
   Test: [`packages/engine/src/handle_random.test.ts › PickAtRandom › refuses to pick from $what`](../../packages/engine/src/handle_random.test.ts#L90)
