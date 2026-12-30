@@ -205,6 +205,35 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartTwo: {
+      depthsBeneath: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        map: 'Du hast eine Karte: Wirf jede Verratskarte unter den obersten 2 Karten des Erkundungsdecks ab und mische es dann',
+        none: 'Du hast keine Karte',
+      },
+      darkHollow: {
+        prompt: '{{card}}: Prüft die Vorräte aller Ermittler',
+        map: 'Ein Ermittler hat eine Karte: Nichts passiert',
+        none: 'Niemand hat eine Karte: Lege 1 weiteren Hinweis pro Ermittler darauf',
+      },
+      perilousGulch: {
+        prompt: '{{card}}: Prüft die Vorräte der Ermittler dort',
+        rope: 'Ein Ermittler dort hat ein Seil: Nichts passiert',
+        none: 'Niemand dort hat ein Seil: Lege 1 Verderben darauf',
+      },
+      vastPassages: {
+        binoculars: 'Erkunden (Fernglas vor Ort)',
+        none: 'Erkunden (kein Fernglas vor Ort)',
+      },
+      scout: {
+        prompt: 'Du bist der Späher der Gruppe: Prüfe deine Vorräte',
+        chalk: 'Du hast Kreide: Dir passiert nichts',
+        none: 'Du hast keine Kreide: Lege 1 Hinweis auf jeden Ort; mische dann deinen Ort in das Erkundungsdeck, außer du bist am Maul von K’n-yan, und bewege alle dort zu einem verbundenen Ort, der dem Maul am nächsten ist',
+      },
+      noTurningBack: {
+        prompt: '{{card}}: Probe oder prüfe deine Vorräte',
+        pickaxe: 'Du hast eine Spitzhacke: Wirf Kein Zurück ab',
+        test: 'Keine Spitzhacke: Lege eine Kampfprobe (3) ab und wirf die Karte bei Erfolg ab',
+      },
       setup: {
         fromTheLog:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten.',
@@ -214,6 +243,34 @@ export const theForgottenAgeTexts = {
           'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt: Streicht das durch, wenn der Vorbote von Valusia in der Siegpunktezone ist; ist er noch im Spiel oder beiseitegelegt, ersetzt den Schaden in Klammern durch den Schaden, der jetzt auf ihm liegt.',
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+      },
+    },
+    returnToHeartOfTheEldersPartTwo: {
+      ruinsOfKnYan: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        compass: 'Du hast einen Kompass: Entdecke hier 2 Hinweise',
+        none: 'Du hast keinen Kompass',
+      },
+      swampCanteen: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        canteen:
+          'Du hast eine Feldflasche: Lege 1 Verderben hierher und notiere im Kampagnenlogbuch „Klebrige Substanz“ bei deinen Vorräten',
+        none: 'Du hast keine Feldflasche',
+      },
+      swampPocketknife: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        pocketknife: 'Du hast ein Taschenmesser: Nichts passiert',
+        none: 'Du hast kein Taschenmesser: Verliere alle verbleibenden Aktionen und beende deinen Zug',
+      },
+      chthonianDepths: {
+        prompt: '{{card}}: Prüft die Vorräte der Ermittler dort',
+        torches: 'Ein Ermittler dort hat Fackeln: Nichts passiert',
+        none: 'Niemand dort hat Fackeln: Lege 1 Verderben darauf',
+      },
+      treacherousDescent: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        pickaxe: 'Du hast eine Spitzhacke: Der Ort erhält für den Rest des Spiels -2 Schleier',
+        none: 'Du hast keine Spitzhacke',
       },
     },
     theCityOfArchives: {

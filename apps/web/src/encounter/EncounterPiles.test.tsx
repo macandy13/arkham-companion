@@ -759,6 +759,43 @@ describe('ScenarioDeckPile', () => {
       },
     );
 
+    it('tells two Explore actions of the agenda apart by the names they have', () => {
+      const vastPassages = 'scenario.heartOfTheEldersPartTwo.vastPassages';
+      const dialog = openExplorationDeck(
+        PlayTable.start(
+          newGame()
+            .withLocation(study, blankLocation('study'), { revealed: true })
+            .withInvestigator(alder, { locationId: study, name: 'Alder' })
+            .withScenarioDecks([explorationDeck])
+            .withAgenda(
+              instanceId('caverns'),
+              blankAgenda('The Lonely Caverns', null, {
+                actions: [
+                  { ...exploreAction(), label: `${vastPassages}.binoculars` },
+                  { ...exploreAction(), label: `${vastPassages}.none`, actions: 2 },
+                ],
+              }),
+            )
+            .withCard(
+              instanceId('river_canyon'),
+              blankLocation('River Canyon'),
+              scenarioDeck(explorationDeck),
+            )
+            .withTurnOf(alder),
+        ),
+      );
+
+      expect(
+        dialog
+          .getAllByRole('button', { name: /^Explore/ })
+          .map((button) => [button.textContent, button.dataset['actions']]),
+      ).toEqual([
+        ['Explore (binoculars here) · Alder', undefined],
+        ['Explore (no binoculars here) · Alder', '2'],
+        ['Explore by a card effect for Alder', undefined],
+      ]);
+    });
+
     it('offers no Explore action and turns off Explore for Alder and Brook while Overgrowth on the study forbids it', () => {
       /** "You cannot explore at attached location." */
       const overgrowth = blankTreachery('Overgrowth', {
@@ -810,6 +847,23 @@ describe('HeaderPile', () => {
     const pile = screen.getByRole('button', { name: 'Set aside, 4 cards' });
     expect(within(pile).getAllByRole('listitem')).toHaveLength(3);
     expect(pile.querySelector('data')?.value).toBe('4');
+  });
+
+  it('names the pursuit area the depths in a scenario whose pursuit area they are, The Amalgam in it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withPursuitArea('theDepths')
+        .withCard(instanceId('amalgam'), blankEnemy('The Amalgam'), { kind: 'pursuit' }),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="pursuit" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    expect(screen.getByRole('button', { name: 'The depths, 1 enemy' })).toBeTruthy();
   });
 
   it('shows the victory points earned on the victory display, cleared locations included', () => {

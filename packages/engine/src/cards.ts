@@ -309,6 +309,10 @@ export interface CardStats {
    * effects bring it back (`enemyDefeatedEvent`).
    */
   defeatedTo?: 'pursuit';
+  /**
+   * Its printed Victory X, 0 included ("Victory 0.": to the victory display, worth no
+   * experience); absent without the keyword.
+   */
   victory?: number;
   /**
    * Vengeance X (The Forgotten Age): at the end of the scenario, this card in the victory display
@@ -761,10 +765,11 @@ export function printsConnectionTo(from: PrintedSymbols, to: PrintedSymbols): bo
 
 /**
  * Whether the card goes to the victory display instead of a discard pile as it is defeated, as its
- * revelation completes or, for a location, as the scenario ends cleared: it has victory points
- * or the vengeance keyword (Rules Reference, "Victory Display" and "Vengeance X"). Vengeance 0
- * counts too: Vengeful Serpent waits in the display for its copies (our reading of a printed 0).
+ * revelation completes or, for a location, as the scenario ends cleared: it prints Victory X
+ * or the vengeance keyword (Rules Reference, "Victory Display" and "Vengeance X"). A printed 0 of
+ * either counts too: a Suspect with "Victory 0." waits in the display for act 2's objective, and
+ * Vengeful Serpent for its copies (our reading of Vengeance 0).
  */
 export function goesToVictoryDisplay(stats: CardStats): boolean {
-  return (stats.victory ?? 0) > 0 || stats.vengeance !== undefined;
+  return stats.victory !== undefined || stats.vengeance !== undefined;
 }

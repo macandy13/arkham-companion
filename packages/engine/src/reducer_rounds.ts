@@ -41,7 +41,10 @@ export function applyRoundEnded(state: GameState): GameState {
         withoutRemindersEndingAt(
           withoutKey(
             withoutKey(
-              withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+              withoutKey(
+                withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
+                'exhaustedThroughUpkeep',
+              ),
               'cluesDiscovered',
             ),
             'encounterDraws',

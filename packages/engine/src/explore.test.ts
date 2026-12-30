@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachedTo,
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,
   afterYouMoveBetweenThisAnd,
@@ -190,6 +191,42 @@ describe('PutLocationIntoPlay of an explored location', () => {
     });
     expect(after.cards[instanceId('river_canyon')]?.exploredBy).toBeUndefined();
   });
+
+  it.each([
+    {
+      kept: 'nobody can leave the camp',
+      caveIn: blankTreachery('cave_in', { restrictions: [{ cannot: 'leave', of: 'host' }] }),
+      zone: attachedTo(camp),
+    },
+    {
+      kept: 'she cannot move',
+      caveIn: blankTreachery('cave_in', {
+        restrictions: [{ cannot: ['move'], what: 'self', of: 'threatArea' }],
+      }),
+      zone: threatAreaOf(alice),
+    },
+  ])(
+    'reveals the River Canyon with its clues but leaves alice at the camp while $kept',
+    ({ caveIn, zone }) => {
+      const { context, state } = aliceAtCamp
+        .withCard(instanceId('river_canyon'), riverCanyon, exploration)
+        .withCard(instanceId('cave_in'), caveIn, zone)
+        .start();
+
+      const after = stateAfter(
+        context,
+        state,
+        aliceExplores,
+        placeLocation(instanceId('river_canyon'), mapId('main'), { column: 4, row: 2 }),
+      );
+
+      expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(camp);
+      expect(after.cards[instanceId('river_canyon')]).toMatchObject({
+        faceUp: true,
+        tokens: { clue: 2 },
+      });
+    },
+  );
 
   it("names alice, who explored it, in the River Canyon's enters-play window: she takes its horror", () => {
     const hauntedCanyon = blankLocation('river_canyon', {

@@ -1,7 +1,11 @@
 import { expect, test } from './fixtures/test';
 
 // Journey: change the preferences and see the app react.
-test('change the settings', async ({ page }) => {
+test('change the settings', async ({ page, pictureOf }) => {
+  // Every section but the collection, whose campaign count each campaign added later changes.
+  pictureOf(
+    page.getByRole('region').filter({ hasNot: page.getByRole('link', { name: /Kampagne/ }) }),
+  );
   await test.step('Open the settings', async () => {
     await page.goto('/#/settings');
     await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();

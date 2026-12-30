@@ -37,6 +37,8 @@ export const DEFAULT_PACKS = [
   'tece',
   'bota',
   'uau',
+  'wda',
+  'litas',
   'tic',
 ];
 

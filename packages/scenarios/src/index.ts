@@ -590,6 +590,30 @@ export {
 export { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
 export { undimensionedAndUnseenResolutions } from './undimensioned_and_unseen/resolutions';
 export {
+  ALTERED_PATHS,
+  DIVERGING_PATHS,
+  SENTINEL_HILL,
+  WHERE_DOOM_AWAITS_CODES,
+  WHERE_DOOM_AWAITS_RESOLUTIONS,
+  WHERE_DOOM_AWAITS_SETS,
+  whereDoomAwaitsCardDefs,
+  whereDoomAwaitsCards,
+} from './where_doom_awaits/cards';
+export { whereDoomAwaits } from './where_doom_awaits/scenario';
+export {
+  BEYOND,
+  DIMENSIONAL_DOORWAY_DECISION,
+  LOST_IN_TIME_AND_SPACE_CODES,
+  LOST_IN_TIME_AND_SPACE_RESOLUTIONS,
+  LOST_IN_TIME_AND_SPACE_SETS,
+  TEAR_THROUGH_SPACE_DECISION,
+  lostInTimeAndSpaceCardDefs,
+  lostInTimeAndSpaceCards,
+} from './lost_in_time_and_space/cards';
+export { lostInTimeAndSpace } from './lost_in_time_and_space/scenario';
+export { lostInTimeAndSpaceResolutions } from './lost_in_time_and_space/resolutions';
+export { whereDoomAwaitsResolutions } from './where_doom_awaits/resolutions';
+export {
   INNSMOUTH_CODES,
   INNSMOUTH_SETS,
   TIDAL_TUNNEL,
@@ -599,6 +623,7 @@ export {
 export {
   INNSMOUTH_MEMORIES,
   INNSMOUTH_STORY,
+  outForBlood,
   type InnsmouthMemory,
 } from './the_innsmouth_conspiracy/story';
 export {
@@ -610,6 +635,25 @@ export {
   pitOfDespairOwnCardDefs,
 } from './the_pit_of_despair/cards';
 export { pitOfDespairResolutions } from './the_pit_of_despair/resolutions';
+export {
+  beneathFindingAgentHarper,
+  HIDEOUT_CELLS,
+  HIDEOUTS,
+  INNSMOUTH_STREETS,
+  kidnapperIs,
+  leadsDeck,
+  SUSPECTS,
+  VANISHING_OF_ELINA_HARPER_CODES,
+  VANISHING_OF_ELINA_HARPER_RESOLUTIONS,
+  VANISHING_OF_ELINA_HARPER_SET,
+  vanishingOfElinaHarperCardDefs,
+  vanishingOfElinaHarperCards,
+  vanishingOfElinaHarperOwnCardDefs,
+  type HideoutName,
+  type SuspectName,
+} from './the_vanishing_of_elina_harper/cards';
+export { vanishingOfElinaHarperResolutions } from './the_vanishing_of_elina_harper/resolutions';
+export { STREETS, theVanishingOfElinaHarper } from './the_vanishing_of_elina_harper/scenario';
 export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,

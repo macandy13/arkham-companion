@@ -12,7 +12,13 @@ import type {
   PhaseStepId,
   Reliance,
 } from '@arkham/engine';
-import { DEFAULT_RELIANCE, noticeKindOf, PHASE_OF_STEP, showsNotice } from '@arkham/engine';
+import {
+  DEFAULT_RELIANCE,
+  noticeKindOf,
+  PHASE_OF_STEP,
+  pursuitAreaOf,
+  showsNotice,
+} from '@arkham/engine';
 import { assertNever, runsBy } from '@arkham/util';
 import type { GameLogSource } from '../state/app_state';
 
@@ -165,7 +171,7 @@ function eventLines(
       'key' in event.picked &&
       faceDownPlaced.includes(event.picked.key)
         ? t('log.pickedAtRandom', { name: t('keys.faceDownName') })
-        : eventLine(t, names, state, event);
+        : eventLine(t, names, state, event, pursuitAreaOf(ctx.scenario));
     if (text === undefined) return [];
     const actor = actorOf(names, event);
     const told =

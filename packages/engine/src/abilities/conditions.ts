@@ -289,6 +289,8 @@ export function quantities(
       return [quantity.facts.filter((fact) => isRemembered(state.meta, fact)).length];
     case 'chaosTokens':
       return [copiesInBagOrSealed(quantity.token, state.chaosBag, state.sealedTokens)];
+    case 'carried':
+      return [opened?.carried?.[quantity.token] ?? 0];
     default:
       return assertNever(quantity);
   }

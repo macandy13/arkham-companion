@@ -200,6 +200,35 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartTwo: {
+      depthsBeneath: {
+        prompt: '{{card}}: check your supplies',
+        map: 'You have a map: discard each treachery among the top 2 cards of the exploration deck, then shuffle it',
+        none: 'You have no map',
+      },
+      darkHollow: {
+        prompt: '{{card}}: check the supplies of all investigators',
+        map: 'An investigator has a map: nothing happens',
+        none: 'Nobody has a map: place 1 more clue per investigator on it',
+      },
+      perilousGulch: {
+        prompt: '{{card}}: check the supplies of the investigators there',
+        rope: 'An investigator there has rope: nothing happens',
+        none: 'Nobody there has rope: place 1 doom on it',
+      },
+      vastPassages: {
+        binoculars: 'Explore (binoculars here)',
+        none: 'Explore (no binoculars here)',
+      },
+      scout: {
+        prompt: 'You are the group’s scout: check your supplies',
+        chalk: 'You have chalk: nothing happens to you',
+        none: 'You have no chalk: place 1 clue on each location; then, unless you are at the Mouth of K’n-yan, shuffle your location into the exploration deck and move everyone there to a connecting location nearest to the Mouth',
+      },
+      noTurningBack: {
+        prompt: '{{card}}: test or check your supplies',
+        pickaxe: 'You have a pickaxe: discard No Turning Back',
+        test: 'No pickaxe: test combat (3) and discard it if you succeed',
+      },
       setup: {
         fromTheLog:
           "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",
@@ -209,6 +238,34 @@ export const theForgottenAgeTexts = {
           'If the log says the Harbinger is still alive: cross that out if the Harbinger of Valusia is in the victory display; if it is still in play or set aside, replace the damage in parentheses with the damage on it now.',
         poisoned:
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+      },
+    },
+    returnToHeartOfTheEldersPartTwo: {
+      ruinsOfKnYan: {
+        prompt: '{{card}}: check your supplies',
+        compass: 'You have a compass: discover 2 clues here',
+        none: 'You have no compass',
+      },
+      swampCanteen: {
+        prompt: '{{card}}: check your supplies',
+        canteen:
+          'You have a canteen: place 1 doom here, and write “sticky goop” under your supplies in the campaign log',
+        none: 'You have no canteen',
+      },
+      swampPocketknife: {
+        prompt: '{{card}}: check your supplies',
+        pocketknife: 'You have a pocketknife: nothing happens',
+        none: 'You have no pocketknife: lose all remaining actions and end your turn',
+      },
+      chthonianDepths: {
+        prompt: '{{card}}: check the supplies of the investigators there',
+        torches: 'An investigator there has torches: nothing happens',
+        none: 'Nobody there has torches: place 1 doom on it',
+      },
+      treacherousDescent: {
+        prompt: '{{card}}: check your supplies',
+        pickaxe: 'You have a pickaxe: it gets -2 shroud for the rest of the game',
+        none: 'You have no pickaxe',
       },
     },
     theCityOfArchives: {

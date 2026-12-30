@@ -29,6 +29,8 @@ export interface OpenedWindow {
   revealed?: readonly ChaosToken[];
   /** The card a repetition of a `forEach` ability is for (`thatCard`). */
   thatCardId?: InstanceId;
+  /** The tokens the defeated enemy it is about carried as it left play (`EnemyDefeated.carried`). */
+  carried?: Partial<Record<TokenKind, number>>;
 }
 
 /** One event as the windows see it, before it is opened for each listening card (`openFor`). */
@@ -40,6 +42,7 @@ interface Occurrence {
   margin?: number;
   placed?: { token: TokenKind; amount: number };
   revealed?: readonly ChaosToken[];
+  carried?: Partial<Record<TokenKind, number>>;
   /** The card the effect calls "that enemy" (`thatCard`) when it isn't the subject. */
   thatCardId?: InstanceId;
   /** The `self` listeners when more than the subject: a tested card and its attachments. */
@@ -53,8 +56,17 @@ export function openFor(
   occurrence: Occurrence,
   ...scopes: ListenerScope[]
 ): OpenedWindow[] {
-  const { window, subjectId, investigatorId, locationId, margin, placed, revealed, thatCardId } =
-    occurrence;
+  const {
+    window,
+    subjectId,
+    investigatorId,
+    locationId,
+    margin,
+    placed,
+    revealed,
+    thatCardId,
+    carried,
+  } = occurrence;
   const named = {
     ...(subjectId && { subjectId }),
     ...(thatCardId && { thatCardId }),
@@ -63,6 +75,7 @@ export function openFor(
     ...(margin === undefined ? {} : { margin }),
     ...(placed === undefined ? {} : { placed }),
     ...(revealed === undefined ? {} : { revealed }),
+    ...(carried === undefined ? {} : { carried }),
   };
   return scopes.flatMap((scope) =>
     listeners(ctx, state, occurrence, scope).map((cardId) => ({ window, scope, cardId, ...named })),

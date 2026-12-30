@@ -16,6 +16,7 @@ import {
   investigatorId,
   optionId,
   PlayTable,
+  placeLocation,
   placeTokens,
   scenario,
   scenarioDeck,
@@ -209,8 +210,8 @@ describe('Heart of the Elders, Part 1 acts', () => {
     const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
     for (const line of ['consult', 'fromTheLog'])
       table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
-    table.play({ type: 'Advance', deck: 'act' });
     table.play(placeTokens(mouth, 'resource', pillars));
+    table.play({ type: 'Advance', deck: 'act' });
     table.play(gainClues(2, roland));
     table.play(gainClues(2, daisy));
     table.nextPhase();
@@ -250,6 +251,35 @@ describe('Heart of the Elders, Part 1 acts', () => {
     ]);
 
     expect(table.state.pending).toEqual([]);
+  });
+
+  it('exhausts The Winged Serpent as a pillar token is placed, and leaves it so through the round’s upkeep phase', () => {
+    const table = atActTwo(2);
+
+    table.useCardAction(roland, instanceId(`${codes.openingTheMaw}#1`), 0, [
+      [roland, 1],
+      [daisy, 1],
+    ]);
+    expect(table.state.cards[theWingedSerpent]?.exhausted).toBe(true);
+
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    table.endTurn(daisy);
+    while (table.state.meta.round === 1) table.nextPhase();
+    expect(table.state.cards[theWingedSerpent]?.exhausted).toBe(true);
+  });
+
+  it('exhausts The Winged Serpent away from the Mouth too as a pillar token is placed there', () => {
+    const table = atActTwo(2);
+    table.play(placeLocation(timeWrackedWoods, PILLARS_OF_JUDGMENT, { column: 0, row: 4 }));
+    table.moveEnemy(theWingedSerpent, timeWrackedWoods);
+
+    table.play(placeTokens(mouth, 'resource', 1));
+
+    expect(table.state.cards[theWingedSerpent]).toMatchObject({
+      zone: atLocation(timeWrackedWoods),
+      exhausted: true,
+    });
   });
 
   it('leaves The Winged Serpent at the Mouth after 8 damage, as it cannot be defeated', () => {

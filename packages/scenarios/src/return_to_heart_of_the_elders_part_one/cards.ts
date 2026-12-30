@@ -1,16 +1,22 @@
 import {
   afterSuccessfulExploration,
+  afterTokensPlacedOn,
   cardCode,
   cardDbWith,
   encounterSetCode,
+  exhaustThroughUpkeep,
   explorationDeck,
   fixed,
   onlyCopy,
+  removeTokens,
+  self,
   setAsideCopy,
   shuffleEncounterTopInto,
   spawnEnemyAt,
   tokensOn,
   whenAdvanced,
+  whenTokensOnSelf,
+  type AbilityEffect,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -32,6 +38,12 @@ export const RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES = {
 const codes = RETURN_TO_HEART_OF_THE_ELDERS_PART_ONE_CODES;
 const build = setBuilders(RETURN_TO_PILLARS_OF_JUDGMENT_SET);
 
+/** The new Winged Serpent's "Heal all damage from this enemy and exhaust it. It does not ready during the upkeep phase this round." */
+const healAndExhaust: readonly AbilityEffect[] = [
+  removeTokens(self(), 'damage', 'all'),
+  exhaustThroughUpkeep(self()),
+];
+
 /**
  * The set's cards as printed, entered by hand from ArkhamDB. The scenario card asks to be attached
  * to the scenario reference card as a reminder; the setup keeps it next to the agenda deck
@@ -39,11 +51,11 @@ const build = setBuilders(RETURN_TO_PILLARS_OF_JUDGMENT_SET);
  * successful exploration ends: Shuffle the top card of the encounter deck into the exploration
  * deck." Rules are printed values, keywords, the Feathered Serpent's X fight (the pillar tokens
  * on the Mouth), the new act 1 turning over into the new Winged Serpent at the Mouth of K'n-yan,
- * and that Serpent's "cannot make attacks of opportunity"; with
- * no health it cannot be defeated, as the original. By hand, from the cards' details: the scenario
- * card's other rule (the Mouth's "check your supplies" from any location, which the app offers only
- * to an investigator there), the new Winged Serpent's heal and exhaustion after 5 damage or a
- * pillar token, and the Feathered Serpent's alert and hunter from 3 pillar tokens and its Mysterious Scepter evade.
+ * and that Serpent's "cannot make attacks of opportunity" and its healing and exhaustion after 5
+ * damage or a pillar token; with no health it cannot be defeated, as the original. By hand, from
+ * the cards' details: the scenario card's other rule (the Mouth's "check your supplies" from any
+ * location, which the app offers only to an investigator there), and the Feathered Serpent's alert
+ * and hunter from 3 pillar tokens and its Mysterious Scepter evade.
  */
 export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
   scenarioCard({
@@ -76,6 +88,12 @@ export const returnToHeartOfTheEldersPartOneCardDefs: readonly CardStats[] = [
     horror: 1,
     keywords: [{ name: 'hunter' }, { name: 'massive' }],
     restrictions: [{ cannot: 'attackOfOpportunity', of: 'self' }],
+    // "If there is 5 or more damage on this enemy, or after a pillar token is placed on the Mouth
+    // of K'n-yan".
+    abilities: [
+      whenTokensOnSelf('damage', fixed(5), ...healAndExhaust),
+      afterTokensPlacedOn(HEART_OF_THE_ELDERS_CODES.mouthOfKnYan, 'resource', ...healAndExhaust),
+    ],
   }),
   build.enemy({
     code: codes.featheredSerpent,

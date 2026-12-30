@@ -591,6 +591,13 @@ describe('gameLog', () => {
       line: 'Study gets -1 shroud until the end of the round (Dark Ritual)',
     },
     {
+      what: "the Study's shroud for the rest of the game",
+      target: { cardId: study, value: 'shroud' as const },
+      by: -2,
+      until: 'game' as const,
+      line: 'Study gets -2 shroud for the rest of the game (Dark Ritual)',
+    },
+    {
       what: "Roland's willpower for this test",
       target: { investigatorId: roland, value: 'willpower' as const },
       by: 2,
@@ -845,6 +852,18 @@ describe('gameLog', () => {
     table.play(move(instanceId('yig'), pursuit));
 
     expect(lastStepOf(t, table)).toEqual(['Yig goes into the pursuit area']);
+  });
+
+  it('tells that The Amalgam, set aside, goes into the depths in a scenario whose pursuit area they are', () => {
+    const table = PlayTable.start(
+      rolandsTurn
+        .withPursuitArea('theDepths')
+        .withCard(instanceId('amalgam'), blankEnemy('The Amalgam'), setAside),
+    );
+
+    table.play(move(instanceId('amalgam'), pursuit));
+
+    expect(lastStepOf(t, table)).toEqual(['The Amalgam goes into the depths']);
   });
 
   it('tells that an enemy cannot spawn at a set-aside location, before it is discarded', () => {

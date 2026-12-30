@@ -111,6 +111,26 @@ export const theDunwichLegacyTexts = {
           "If an investigator's deck contains the Powder of Ibn-Ghazi, remove it from that investigator's deck.",
       },
     },
+    whereDoomAwaits: {
+      setup: {
+        naomiOneClue:
+          "Naomi has the investigators' back: the lead investigator gains 1 clue from the token bank.",
+        naomiTwoClues:
+          "Naomi has the investigators' back: the lead investigator gains 2 clues from the token bank.",
+      },
+    },
+    lostInTimeAndSpace: {
+      tearThroughSpace: {
+        prompt: 'The round ends: place 1 doom on Tear Through Space, or discard it?',
+        doom: 'Place 1 doom on it',
+        discard: 'Discard it: whoever is there moves to Another Dimension',
+      },
+      dimensionalDoorway: {
+        prompt: 'Your turn ends at Dimensional Doorway: spend 2 resources, or shuffle it away?',
+        resources: 'Spend 2 resources',
+        shuffle: 'Shuffle it into the encounter deck: whoever is there moves to Another Dimension',
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Extracurricular Activity',
@@ -119,11 +139,17 @@ export const theDunwichLegacyTexts = {
     theEssexCountyExpress: 'The Essex County Express',
     bloodOnTheAltar: 'Blood on the Altar',
     undimensionedAndUnseen: 'Undimensioned and Unseen',
+    whereDoomAwaits: 'Where Doom Awaits',
+    lostInTimeAndSpace: 'Lost in Time and Space',
   },
   campaigns: { theDunwichLegacy: 'The Dunwich Legacy' },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     theDunwichLegacy: {
+      epilogueOne:
+        'You win the campaign. You calmed the townsfolk: read Epilogue 1 in the campaign guide.',
+      epilogueTwo:
+        'You win the campaign. You did not calm the townsfolk: read Epilogue 2 in the campaign guide.',
       interludes: {
         'dunwich-prologue': 'Prologue',
         'the-survivors': 'The Survivors',
@@ -162,6 +188,12 @@ export const theDunwichLegacyTexts = {
       earlSawyerSurvived: { yes: 'Earl Sawyer survived The Dunwich Legacy.' },
       calmedTheTownsfolk: { yes: 'You calmed the townsfolk.' },
       warnedTheTownsfolk: { yes: 'You warned the townsfolk.' },
+      investigatorsEnteredTheGate: { yes: 'You entered the gate.' },
+      investigatorsClosedTheTear: { yes: 'You closed the tear in reality.' },
+      yogSothothFled: { yes: 'Yog-Sothoth fled to another dimension.' },
+      yogSothothBecameOneWithAllReality: {
+        yes: 'Yog-Sothoth tore apart the barrier between worlds and became one with all reality.',
+      },
       noBroodEscapedIntoTheWild: { yes: 'No brood escaped into the wild.' },
       sacrificedToYogSothoth: 'Sacrificed to Yog-Sothoth',
       broodEscapedIntoTheWild: 'Brood escaped into the wild',

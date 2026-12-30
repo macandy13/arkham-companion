@@ -1,5 +1,6 @@
 import {
   advanceAct,
+  afterTokensPlacedOn,
   anyInvestigator,
   discardEncounterCardsUntil,
   eachInZone,
@@ -30,6 +31,7 @@ import {
   whenRevealed,
   youMustEither,
   endScenario,
+  exhaustThroughUpkeep,
   exploreAction,
   fixed,
   onlyCopy,
@@ -37,6 +39,7 @@ import {
   placeTokens,
   resignAction,
   resolutionId,
+  self,
   setAsideCopy,
   shuffleEncounterDiscard,
   spawnEnemyAt,
@@ -167,14 +170,15 @@ const sporesAtRoundEnd: readonly Ability[] = [
 /**
  * Part 1's own cards as printed, entered by hand from ArkhamDB, the connection symbols read from
  * the card pictures. The pillar tokens are resources on the Mouth of K'n-yan. Rules are printed
- * values, keywords, The Winged Serpent's "cannot make attacks of opportunity", the agendas' Explore action, agenda 1 shuffling the encounter discard pile back
- * and having the lead choose a lookout as it advances, agenda 2 making each investigator resign,
- * the Mouth's Resign and compass check, act 1 turning
- * over into The Winged Serpent at the Mouth, act 2's pillar action (1 [per_investigator] clues
- * from the investigators at the Mouth) and its objective, which leads to Resolution 1. By hand,
- * from the cards' details: The Winged Serpent's and the Basilisks' forced abilities after a pillar token,
- * Apex Strangleweed's pocket knife, Time-Wracked Woods' action, Stone Altar's chaos token, and
- * the treacheries but Ants! and Poisonous Spores, which are marked `byHand`.
+ * values, keywords, The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion
+ * after a pillar token, the agendas' Explore action, agenda 1 shuffling the encounter discard pile
+ * back and having the lead choose a lookout as it advances, agenda 2 making each investigator
+ * resign, the Mouth's Resign and compass check, act 1 turning over into The Winged Serpent at the
+ * Mouth, act 2's pillar action (1 [per_investigator] clues from the investigators at the Mouth) and
+ * its objective, which leads to Resolution 1. By hand, from the cards' details: the Basilisks'
+ * forced ability after a pillar token, Apex Strangleweed's pocket knife, Time-Wracked Woods'
+ * action, Stone Altar's chaos token, and the treacheries but Ants! and Poisonous Spores, which are
+ * marked `byHand`.
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -223,6 +227,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     keywords: [{ name: 'alert' }, { name: 'hunter' }, { name: 'massive' }],
     restrictions: [{ cannot: 'attackOfOpportunity', of: 'self' }],
+    abilities: [afterTokensPlacedOn(codes.mouthOfKnYan, 'resource', exhaustThroughUpkeep(self()))],
   }),
   build.location({
     ...heartSet,

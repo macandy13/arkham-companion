@@ -9,6 +9,8 @@ import {
   enemyValueOf,
   plusDifficultyPer,
   tokensOn,
+  tokensItCarried,
+  timesValueOf,
   eachInZone,
   encounterDeck,
   encounterDiscard,
@@ -92,6 +94,7 @@ import {
   disengageFromEachEnemy,
   engageReadyEnemies,
   eachEnemy,
+  yourLocation,
   eachInPlay,
   thereAre,
   playAreaOf,
@@ -5299,6 +5302,91 @@ describe('a picked card put on an end of the exploration deck', () => {
   });
 });
 
+describe('a pick that leaves out closed locations for those who must move there (openFor)', () => {
+  const crypt = instanceId('crypt');
+  const shrine = instanceId('shrine');
+  const rat = instanceId('rat');
+  /** "Investigators cannot enter attached location." */
+  const caveIn = blankTreachery('cave_in', {
+    restrictions: [{ cannot: 'moveInto', of: 'host' }],
+  });
+  /** "Enemies cannot move into attached location." */
+  const barricade = blankTreachery('barricade', {
+    restrictions: [{ cannot: 'enemiesMoveInto', of: 'host' }],
+  });
+  /**
+   * "Revelation – Remove your location from the game. Move each enemy and investigator there to a
+   * connecting location."
+   */
+  const collapse = blankTreachery('collapse', {
+    abilities: [
+      whenRevealed({
+        type: 'RemoveLocation',
+        locationId: yourLocation(),
+        moveTo: {
+          ref: 'pick',
+          among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation() }),
+          openFor: yourLocation(),
+          chooser: 'lead',
+        },
+      }),
+    ],
+  });
+
+  /**
+   * Where the lead may send alice and the rat engaged with her, as the hall next to the crypt and
+   * the shrine collapses with `closing` attached to these: the only place, or the options asked.
+   */
+  const placesOffered = (closing: { crypt?: CardStats; shrine?: CardStats }) => {
+    let game = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(crypt, blankLocation('crypt'), { revealed: true })
+      .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+      .withConnection(hall, crypt)
+      .withConnection(hall, shrine)
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+      .withCard(instanceId('collapse'), collapse, encounterDeck);
+    if (closing.crypt)
+      game = game.withCard(instanceId('on_crypt'), closing.crypt, attachedTo(crypt));
+    if (closing.shrine)
+      game = game.withCard(instanceId('on_shrine'), closing.shrine, attachedTo(shrine));
+    const { context, state } = game.start();
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('collapse'),
+    );
+    const asked = after.pending[0];
+    return asked === undefined
+      ? [requireInvestigator(after, alice).locationId]
+      : asked.options.map(({ id }) => id);
+  };
+
+  it.each([
+    { closed: 'nothing is closed', closing: {}, places: [crypt, shrine] },
+    {
+      closed: 'the crypt is closed to investigators',
+      closing: { crypt: caveIn },
+      places: [shrine],
+    },
+    { closed: 'the crypt is closed to enemies', closing: { crypt: barricade }, places: [shrine] },
+    {
+      closed: 'both are closed to investigators',
+      closing: { crypt: caveIn, shrine: caveIn },
+      places: [crypt, shrine],
+    },
+    {
+      closed: 'the crypt is closed to investigators and the shrine to enemies',
+      closing: { crypt: caveIn, shrine: barricade },
+      places: [shrine],
+    },
+  ])('moves alice and the rat to one of $places when $closed', ({ closing, places }) => {
+    expect(placesOffered(closing)).toEqual(places);
+  });
+});
+
 describe("disengaging and moving after a card's test", () => {
   const wings = instanceId('wings');
   const square = instanceId('square');
@@ -7714,4 +7802,51 @@ describe('a hub that deals 1 horror per clue on the far location for a move betw
       expect(tokensOf(after, alice).horror).toBe(horror);
     },
   );
+});
+
+describe('an agenda that takes the clues a defeated Suspect carried', () => {
+  const street = instanceId('street');
+  const suspect = instanceId('suspect');
+  /** "If you defeat a [[Suspect]] enemy: Take control of each clue on that enemy." */
+  const suspicionAgenda = blankAgenda('suspicion', fixed(6), {
+    abilities: [
+      {
+        window: { on: 'defeated', of: 'currentActOrAgenda', filter: { trait: trait('Suspect') } },
+        effects: [timesValueOf(tokensItCarried('clue'), gainClues(1))],
+      },
+    ],
+  });
+  /** Alice in the street on her turn, with no clues; the suspect there, engaged with her, carries 2. */
+  const suspectInTheStreet = () =>
+    PlayTable.start(
+      newGame()
+        .withAgenda(agenda1, suspicionAgenda)
+        .withAct(act1, firstActCard)
+        .withLocation(street, blankLocation('street'), { revealed: true })
+        .withInvestigator(alice, { locationId: street, tokens: { clue: 0 } })
+        .withCard(
+          suspect,
+          blankEnemy('suspect', { traits: [trait('Suspect')], health: fixed(1) }),
+          engagedWith(alice),
+          { tokens: { clue: 2 } },
+        )
+        .withTurnOf(alice),
+    );
+
+  it('gives alice the 2 clues of the suspect she defeats in a fight', () => {
+    const table = suspectInTheStreet();
+
+    table.fight(alice, suspect);
+
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 2 });
+    expect(table.state.cards[suspect]?.tokens).toEqual({});
+  });
+
+  it('gives nobody the clues when a card effect defeats the suspect, as no one defeated it', () => {
+    const table = suspectInTheStreet();
+
+    table.play({ type: 'DefeatEnemy', enemyId: suspect });
+
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 0 });
+  });
 });

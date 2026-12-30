@@ -166,9 +166,14 @@ export interface CardInstance {
   flood?: Exclude<FloodLevel, 'unflooded'>;
 }
 
-/** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */
+/**
+ * One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). A use of an
+ * ability with a "Max" limit (`UsageLimit.max`) stays on the card as it leaves play, since it still
+ * counts for the other copies.
+ */
 export interface TriggeredAbilityUse extends AbilityUse {
   ability: number;
+  max?: true;
 }
 
 /** One use of action number `action` of a card (`CardInstance.actionUses`), for its limit. */
@@ -884,6 +889,12 @@ export interface GameMeta {
    */
   cluesDiscovered?: ClueDiscovery[];
   /**
+   * The cards that don't ready in this round's upkeep phase ("It does not ready during the upkeep
+   * phase this round", The Winged Serpent; `ExhaustCard.throughUpkeep`). A card effect still
+   * readies them. Cleared as the round ends, and for a card that leaves play.
+   */
+  exhaustedThroughUpkeep?: readonly InstanceId[];
+  /**
    * The cards drawn from an encounter deck (its top, or a card searched out of it) this round, oldest first
    * (`EncounterCardDrawn.fromEncounterDeck`), so "the first treachery you draw from the encounter
    * deck each round" (Strange Occurrences) knows whether one came before (`drawnThisRound`);
@@ -966,7 +977,17 @@ export type QueuedStep = QueuedStepKind & {
 
 /** The kinds of `QueuedStep`, before their cause. */
 type QueuedStepKind =
-  | { kind: 'command'; command: Command; origin?: CommandType }
+  | {
+      kind: 'command';
+      command: Command;
+      origin?: CommandType;
+      /**
+       * An ability's choice held until its open copy is answered: its options are checked against
+       * the state when it is asked (`withResolvableOptions`), not when the ability resolved, as the
+       * first answer may have left only one of them able to change the game state.
+       */
+      checksOptions?: true;
+    }
   /**
    * An action waiting for the attacks of opportunity it provoked. Dropped
    * (`ActionDropped`) rather than rejected if it has become illegal, so the

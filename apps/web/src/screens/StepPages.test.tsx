@@ -29,7 +29,7 @@ import type { SkippedEffect } from '../state/gameSession';
 import type { DrawnCard } from '../encounter/drawnCards';
 import type { NewLocation } from '../map/newLocations';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { investigatorWhere } from '../state/boardWhere.test_support';
+import { boardWhere, investigatorWhere } from '../state/boardWhere.test_support';
 import { StepPages } from './StepPages';
 import type { ComponentProps } from 'react';
 import type { AutomaticChanges } from '../log/gameLog';
@@ -980,6 +980,22 @@ describe('StepPages', () => {
         'Alder found River Canyon: put it into play on the map, then Alder moves there',
       );
       expect(handed).toEqual(['River Canyon']);
+    });
+
+    it("says on River Canyon's page that Alder stays while a card keeps them where they are", () => {
+      const table = alderExplored();
+      const { encounter } = table.board;
+      const board = boardWhere(table.board, {
+        encounter: {
+          ...encounter,
+          explored: encounter.explored.map((found) => ({ ...found, explorerStays: true })),
+        },
+      });
+      render(pagesFor(table, { board }));
+
+      expect(screen.getByRole('dialog', { name: 'River Canyon' }).textContent).toContain(
+        'Alder found River Canyon: put it into play on the map. Alder can’t move now and stays where they are',
+      );
     });
 
     it("shows River Canyon's page only once the step's own page is read", () => {

@@ -279,7 +279,8 @@ export type WindowEvent =
    * objective on the card's own tokens ("If there are 2 clues per investigator on this Act,
    * advance", `whenTokensOnSelf`), which checks the count with a `valueOf` condition on the card's `tokens`. Names
    * no investigator. The current agenda and act hear it too (`currentActOrAgenda`), with the card as
-   * its subject, for an objective on another card's tokens (`whenTokensOn`). Clues placed on an investigator open it for the current agenda and act,
+   * its subject, for an objective on another card's tokens (`whenTokensOn`), and every card in play
+   * does for a forced ability about it (`inPlay`, `afterTokensPlacedOn`). Clues placed on an investigator open it for the current agenda and act,
    * naming the investigator (`currentActOrAgenda`: "When the investigators have collected the
    * requisite number of clues, they must immediately spend them and advance"). Corrections (`ManualAdjust`) fire no triggers, so tokens put on by hand
    * open nothing.
@@ -287,7 +288,8 @@ export type WindowEvent =
   | { on: 'tokensPlaced'; token: TokenKind }
   /**
    * "When [this enemy] is defeated": opened by `EnemyDefeated` for the enemy,
-   * naming the location it was at and no investigator. It resolves once the
+   * naming the location it was at, the investigator who defeated it in a fight when the app knows
+   * (`EnemyDefeated.by`, else nobody) and the tokens it carried (the `carried` quantity). It resolves once the
    * enemy has left play, a stand-in for "when" (before the defeat) that
    * changes nothing while the effect only needs "its location", which the
    * event records, for every card that hears it. The cards at that location hear it next
@@ -478,7 +480,8 @@ type EachInZoneRef = {
  * (`locationOfCard`: the location itself, a card placed there, and what an investigator there
  * is engaged with, controls or has in their threat area): "if Lita Chantler is at your location".
  * With `connectedTo`, only those at a location connecting to the one it names (`neighbours`):
- * "a connecting location"; none while it names none. With `empty`, only those at a location with
+ * "a connecting location"; none while it names none. With `orThere` too, the location it names
+ * counts as well: "your location or a connecting location". With `empty`, only those at a location with
  * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `investigators`,
  * only those at a location with that many investigators. With `holding`, only
  * those holding a number of tokens in range: "the number of locations with doom on them" (The
@@ -500,6 +503,7 @@ export type EachInPlayRef = {
   controlled?: boolean;
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
+  orThere?: true;
   empty?: true;
   /** Only those at a location with a number of investigators in range ("where there is at least 1 investigator"). */
   investigators?: StatRange;
@@ -592,7 +596,10 @@ export type RelativeInvestigator =
  * A reference that stands for one of several candidates: those `among` names, without the one
  * `except` names ("other than your location") and, with `attachable`, only the locations the card
  * with the ability may attach to (its `CardStats.limit`: "without a copy of Locked Door attached").
- * With `best`, only those that measure the most or the fewest (`PickMeasure`). The only candidate
+ * With `best`, only those that measure the most or the fewest (`PickMeasure`). With `openFor`,
+ * for an effect that must move everyone at that location to one of these, those a card keeps
+ * investigators out of (No Turning Back) are left out while another remains, then those a card
+ * keeps an enemy there out of (Barricade) in the same way. The only candidate
  * is taken; of several, `chooser` picks one: the lead investigator for a tie the card leaves open
  * (Rules Reference, "Choices"), the investigator the window names (`you`) for a choice the card
  * gives them. The effect then becomes a decision with an option per candidate; none when there is
@@ -606,6 +613,7 @@ interface Selector<Among> {
   except?: RelativeCard;
   attachable?: true;
   best?: { measure: PickMeasure; extreme: 'most' | 'fewest' };
+  openFor?: RelativeCard;
   chooser: 'lead' | 'you' | 'random';
   /** How many different candidates a `random` chooser picks; one when absent. */
   count?: TokenAmount;
@@ -1147,6 +1155,10 @@ export type TokenX =
  * - `chaosTokens`: the copies of `token` in the chaos bag or sealed on cards
  *   (`copiesInBagOrSealed`): "if there are at least 3 [tablet] tokens in the chaos bag or sealed on
  *   cards in play" (Pnakotus).
+ * - `carried`: the `token`s the enemy the window is about carried as it was defeated
+ *   (`EnemyDefeated.carried`), which went back to the pool as it left play: "If you defeat a
+ *   [[Suspect]] enemy …: Take control of each clue on that enemy" (The Vanishing of Elina
+ *   Harper's agendas); 0 in any other window.
  */
 export type Quantity =
   | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
@@ -1160,7 +1172,8 @@ export type Quantity =
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
-  | { kind: 'chaosTokens'; token: ChaosToken };
+  | { kind: 'chaosTokens'; token: ChaosToken }
+  | { kind: 'carried'; token: TokenKind };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):
