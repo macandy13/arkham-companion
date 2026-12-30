@@ -8,6 +8,7 @@ import {
   blankTreachery,
   eachInPlay,
   forEachCard,
+  thereAre,
   instanceId,
   investigatorId,
   moveBarrier,
@@ -17,6 +18,7 @@ import {
   placeBarrier,
   PlayTable,
   removeBarrier,
+  cardCode,
   changeBarriers,
   thatCard,
   whenRevealed,
@@ -170,6 +172,31 @@ describe('placing a barrier toward a connecting location', () => {
       table.board.barriersBetween(square, bridge),
       table.board.barriersBetween(square, coastline),
     ]).toEqual([2, 1, 0]);
+  });
+
+  it('finds no free path toward the Coastline to place a barrier on, though the one from the Square holds none', () => {
+    const pathsFromTheCoastline = eachInPlay({
+      typeCode: 'location',
+      connectedTo: onlyCopy(desolateCoastline.code),
+      barriersToward: { location: onlyCopy(desolateCoastline.code), max: 0 },
+      takesBarriers: true,
+    });
+    const table = PlayTable.start(
+      innsmouth(
+        blankLocation('innsmouth_square', {
+          actions: [
+            {
+              condition: thereAre(pathsFromTheCoastline, { min: 1 }),
+              effects: [placeBarrier(onlyCopy(cardCode('fish_street_bridge')))],
+            },
+          ],
+        }),
+      ),
+    );
+
+    expect(rejectionOf(() => table.useCardAction(alice, square))?.code).toBe(
+      'cardActionConditionUnmet',
+    );
   });
 });
 

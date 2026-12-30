@@ -14,6 +14,10 @@ export const INNSMOUTH_STORY = {
   theMissionFailed: 'theMissionFailed',
   /** "The mission was successful." (The Vanishing of Elina Harper, R2–R7), which The Syzygy reads. */
   theMissionWasSuccessful: 'theMissionWasSuccessful',
+  /** "The investigators made it safely to their vehicles." (In Too Deep, R1.) */
+  madeItSafelyToTheirVehicles: 'madeItSafelyToTheirVehicles',
+  /** "Innsmouth was consumed by the rising tide." (In Too Deep, agenda 4b.) */
+  innsmouthWasConsumedByTheRisingTide: 'innsmouthWasConsumedByTheRisingTide',
 } as const;
 
 /**
@@ -39,6 +43,14 @@ export const INNSMOUTH_MEMORIES = {
   aDecisionToStickTogether: 'a decision to stick together',
   /** Flashback IV (Idol Chamber and the purple key). */
   anEncounterWithASecretCult: 'an encounter with a secret cult',
+  /** Flashback V (In Too Deep, Innsmouth Square with 2 or more keys). */
+  aDealWithJoeSargent: 'a deal with Joe Sargent',
+  /** Flashback VI (In Too Deep, The Little Bookshop with 5 or more keys). */
+  aFollowedLead: 'a followed lead',
+  /** Flashback VII (In Too Deep, Sawbone Alley with 7 keys). */
+  anIntervention: 'an intervention',
+  /** Flashback VIII (In Too Deep, Innsmouth Jail with the black key). */
+  aJailbreak: 'a jailbreak',
 } as const;
 
 /** One of the memories a flashback records (`INNSMOUTH_MEMORIES`). */

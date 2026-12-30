@@ -657,6 +657,17 @@ export {
 export { vanishingOfElinaHarperResolutions } from './the_vanishing_of_elina_harper/resolutions';
 export { STREETS, theVanishingOfElinaHarper } from './the_vanishing_of_elina_harper/scenario';
 export {
+  IN_TOO_DEEP_CODES,
+  IN_TOO_DEEP_RESOLUTIONS,
+  IN_TOO_DEEP_SET,
+  INNSMOUTH_TOWN,
+  inTooDeepCardDefs,
+  inTooDeepCards,
+  inTooDeepOwnCardDefs,
+} from './in_too_deep/cards';
+export { inTooDeepResolutions } from './in_too_deep/resolutions';
+export { IN_TOO_DEEP_STREETS, STARTING_BARRIERS, inTooDeep } from './in_too_deep/scenario';
+export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,
   THE_PIT,

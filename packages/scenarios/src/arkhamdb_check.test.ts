@@ -93,6 +93,7 @@ import {
 import { heartOfTheEldersPartTwoOwnCardDefs } from './heart_of_the_elders/part_two_cards';
 import { cityOfArchivesOwnCardDefs } from './the_city_of_archives/cards';
 import { depthsOfYothOwnCardDefs } from './the_depths_of_yoth/cards';
+import { inTooDeepOwnCardDefs } from './in_too_deep/cards';
 import { SHATTERED_AEONS_CODES, shatteredAeonsOwnCardDefs } from './shattered_aeons/cards';
 import { returnToTheForgottenAgeEncounterCardDefs } from './return_to_the_forgotten_age/encounter_sets';
 import { returnToTheCircleUndoneEncounterCardDefs } from './return_to_the_circle_undone/encounter_sets';
@@ -348,7 +349,8 @@ type CheckedPack =
   | 'uau'
   | 'wda'
   | 'litas'
-  | 'tic';
+  | 'tic'
+  | 'itd';
 
 /**
  * The cards of ArkhamDB pack `pack` as `pnpm carddata:fetch` cached them, or none when it hasn't
@@ -656,6 +658,11 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'tic',
     // The shared Innsmouth sets are held to The Pit of Despair's entry, which plays with all of them.
     cards: vanishingOfElinaHarperOwnCardDefs,
+  },
+  {
+    campaign: 'In Too Deep',
+    pack: 'itd',
+    cards: inTooDeepOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);
