@@ -420,6 +420,10 @@ describe('The Vanishing of Elina Harper accusation', () => {
     expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.missionFailed);
   });
 
+  /** The Hideouts the campaign log underlines under "Possible Hideouts". */
+  const underlinedIn = (table: PlayTable): string[] =>
+    Object.keys(table.state.campaign?.story ?? {}).filter((key) => key.endsWith('IsUnderlined'));
+
   it.each<{ suspect: string; hideout: string; outcome: string }>([
     { suspect: 'barnabasMarsh', hideout: 'newChurchGreen', outcome: 'both right' },
     { suspect: 'barnabasMarsh', hideout: 'innsmouthJail', outcome: 'half right' },
@@ -433,12 +437,20 @@ describe('The Vanishing of Elina Harper accusation', () => {
       table.answerOnly(`scenario.theVanishingOfElinaHarper.suspect.${suspect}`);
       table.answerOnly(`scenario.theVanishingOfElinaHarper.hideout.${hideout}`);
 
-      const underlined = Object.keys(table.state.campaign?.story ?? {}).filter((key) =>
-        key.endsWith('IsUnderlined'),
-      );
-      expect(underlined).toEqual([underlinedHideout('newChurchGreen')]);
+      expect(underlinedIn(table)).toEqual([underlinedHideout('newChurchGreen')]);
     },
   );
+
+  it('underlines no Hideout when the game ends in R1 before any accusation', () => {
+    const table = inTheCampaign([]);
+    table.answerDecision(spendExperience, 'setup by hand done');
+    table.play(advanceAgenda);
+
+    table.play(advanceAgenda);
+
+    expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.missionFailed);
+    expect(underlinedIn(table)).toEqual([]);
+  });
 });
 
 describe('The Vanishing of Elina Harper act 2', () => {
