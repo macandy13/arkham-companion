@@ -160,6 +160,10 @@ describe('TableTaskGroups', () => {
     },
     {
       command: { type: 'ShuffleAssetIntoDeck', investigatorId: roland },
+      text: 'Choose and shuffle a non-story asset you control into your deck',
+    },
+    {
+      command: { type: 'ShuffleAssetIntoDeck', investigatorId: roland, movingTokens: true },
       text: 'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
     },
     {

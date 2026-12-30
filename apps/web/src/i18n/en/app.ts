@@ -700,7 +700,8 @@ export const appTexts = {
       digForWeakness:
         'Shuffle your discard pile into your deck, discard from the top until a weakness turns up, then draw it',
       shuffleWeakness: 'Shuffle a weakness from your discard pile into your deck',
-      shuffleAsset:
+      shuffleAsset: 'Choose and shuffle a non-story asset you control into your deck',
+      shuffleAssetMovingTokens:
         'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
       shuffleDamagedAssets:
         'Shuffle each asset that took part of this damage and was not defeated into its owner’s deck',

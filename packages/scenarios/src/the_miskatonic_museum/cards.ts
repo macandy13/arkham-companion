@@ -37,7 +37,6 @@ import {
   fixed,
   GRID_CELLS_PER_CARD,
   ifCondition,
-  ifThereAre,
   leadDecides,
   mapId,
   onlyCopy,
@@ -199,10 +198,9 @@ function exhibitHall(
  * Agenda 1's and 2's reverse side, first sentence: "If Hunting Horror is in play, add 1 doom to it."
  * The other sentence (search for it and spawn it in the Museum Halls) is by hand.
  */
-const doomOnTheHuntingHorror = ifThereAre(
-  eachInPlay({ code: codes.huntingHorror }),
-  { min: 1 },
-  whenAdvanced(placeDoomOn(onlyCopy(codes.huntingHorror), 1)),
+const doomOnTheHuntingHorror = ifCondition(
+  huntingHorrorInPlay,
+  whenAdvanced(placeDoomOn(huntingHorror, 1)),
 );
 
 /**

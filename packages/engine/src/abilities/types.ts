@@ -106,7 +106,9 @@ export type WindowEvent =
    * successfully investigate [its] location" with `action` (David Renfield): an investigator
    * passed a test (`SkillTestResolved`), any test, or with `action` the basic action's. Opened at
    * ST.6, like `tested`, for the cards at the test's location (`here`), naming the tester and
-   * carrying the margin when the answer gave one (`OpenedWindow.margin`).
+   * carrying the margin when the answer gave one (`OpenedWindow.margin`). With `of: 'yours'`, the
+   * tester's own cards hear it instead: "After you succeed at a skill test by 1 or more" on a card
+   * in their threat area (Cursed Luck, `afterYouSucceed`).
    */
   | { on: 'succeeded'; action?: TestedAction }
   /**

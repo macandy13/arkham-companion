@@ -265,6 +265,8 @@ export interface CardFilter {
   withoutTrait?: Trait;
   typeCode?: CardType;
   unique?: true;
+  /** Only cards that print vengeance points: "a card worth vengeance points" (Time-Wracked Woods). */
+  vengeance?: true;
 }
 
 /**
@@ -371,7 +373,8 @@ export function matchesStats(stats: CardStats, filter: CardFilter): boolean {
       [filter.trait].flat().some((each) => stats.traits.includes(each))) &&
     (filter.withoutTrait === undefined || !stats.traits.includes(filter.withoutTrait)) &&
     (filter.typeCode === undefined || stats.typeCode === filter.typeCode) &&
-    (filter.unique === undefined || stats.unique === true)
+    (filter.unique === undefined || stats.unique === true) &&
+    (filter.vengeance === undefined || (stats.vengeance ?? 0) > 0)
   );
 }
 

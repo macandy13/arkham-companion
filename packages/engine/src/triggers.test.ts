@@ -62,6 +62,7 @@ import {
   amountForEach,
   afterTest,
   afterSucceedingHere,
+  afterYouSucceed,
   afterYouFail,
   afterEnemyDefeatedHere,
   afterYouDefeatOrEvadeHere,
@@ -1311,6 +1312,61 @@ describe('trigger bus', () => {
         expect(boardView(context, asked).decisions[0]?.asksMargin).toEqual(asks);
       },
     );
+  });
+
+  describe('an ability after you succeed by 1 or more, in your threat area', () => {
+    const bob = investigatorId('bob');
+    const study = instanceId('study');
+    const curse = instanceId('curse');
+    /** Like Cursed Luck: "Forced – After you succeed at a skill test by 1 or more: Discard it." */
+    const curseCard = blankTreachery('curse', {
+      abilities: [afterYouSucceed({ by: 1 }, discardSelf())],
+    });
+    /** Alice, with the curse in her threat area, and bob in the study (2 clues), on alice's turn. */
+    const cursedAlice = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study', { clues: fixed(2) }), { revealed: true })
+          .withInvestigator(alice, { locationId: study })
+          .withInvestigator(bob, { locationId: study })
+          .withCard(curse, curseCard, threatAreaOf(alice))
+          .withTurnOf(alice),
+      );
+
+    it.each<{ ends: string; result: SkillTestResult; discarded: boolean }>([
+      { ends: 'passed by 1', result: { succeededBy: 1 }, discarded: true },
+      { ends: 'passed by 0', result: { succeededBy: 0 }, discarded: false },
+      { ends: 'failed', result: 'fail', discarded: false },
+    ])(
+      'discards the curse when alice’s investigation is $ends: $discarded',
+      ({ result, discarded }) => {
+        const table = cursedAlice();
+
+        table.investigate(alice, { result: 'open' });
+        table.resolveTest(result);
+
+        expect(table.state.cards[curse]?.zone.kind === 'encounterDiscard').toBe(discarded);
+      },
+    );
+
+    it('asks alice’s investigation for its margin, as the curse in her threat area counts it', () => {
+      const table = cursedAlice();
+
+      table.investigate(alice, { result: 'open' });
+
+      expect(table.board.decisions[0]?.asksMargin).toEqual(['pass']);
+    });
+
+    it('keeps the curse when bob, beside alice in the study, succeeds by 2', () => {
+      const table = cursedAlice();
+      table.endTurn(alice);
+      table.startTurn(bob);
+
+      table.investigate(bob, { result: 'open' });
+      table.resolveTest({ succeededBy: 2 });
+
+      expect(table.state.cards[curse]?.zone).toEqual(threatAreaOf(alice));
+    });
   });
 
   describe('abilities after an investigator there fails a test of one skill', () => {

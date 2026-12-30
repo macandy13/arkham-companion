@@ -5,18 +5,23 @@ import {
   blankAgenda,
   fixed,
   blankLocation,
+  blankTreachery,
   byName,
   cardDbFrom,
   encounterDeck,
+  encounterDiscard,
   engagedWith,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
+  skillTestSuggestion,
+  threatAreaOf,
   type Command,
+  type InstanceId,
 } from '@arkham/engine';
-import { cardIn, deferredCommands } from '@arkham/engine/test/utils';
-import { DUNWICH_CODES, dunwichEncounterCardDefs } from './encounter_sets';
+import { cardIn, codesIn, deferredCommands } from '@arkham/engine/test/utils';
+import { DUNWICH_CODES, DUNWICH_DECISIONS, dunwichEncounterCardDefs } from './encounter_sets';
 
 const dunwichCards = cardDbFrom(dunwichEncounterCardDefs);
 const cardOf = (code: string) => cardIn(dunwichCards, code);
@@ -112,6 +117,128 @@ describe('The Dunwich Legacy shared treacheries', () => {
 
       expect(table.state.cards[sordid]?.zone).toEqual(attachedTo(field));
       expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 0 });
+    });
+  });
+
+  describe('Cursed Luck', () => {
+    /** Alice's willpower test (3) now: her willpower 3 with what the cards in play change. */
+    const aliceTestsWillpower = (table: PlayTable) =>
+      skillTestSuggestion(table.ctx, table.state, {
+        investigatorId: alice,
+        skill: 'willpower',
+        difficulty: 3,
+        locationId: field,
+      }).skill;
+
+    it('goes into alice’s threat area and gives her -1 skill value in her tests: willpower 3 tests as 2', () => {
+      const table = aliceDraws(DUNWICH_CODES.cursedLuck);
+
+      expect(table.state.cards[instanceId('drawn_card')]?.zone).toEqual(threatAreaOf(alice));
+      expect(aliceTestsWillpower(table)).toBe(2);
+    });
+
+    it('is discarded once alice succeeds at a skill test by 1, giving back her willpower 3', () => {
+      const table = aliceDraws(DUNWICH_CODES.cursedLuck);
+
+      table.investigate(alice, { result: 'open' });
+      table.resolveTest({ succeededBy: 1 });
+
+      expect(table.state.cards[instanceId('drawn_card')]?.zone).toEqual(encounterDiscard);
+      expect(aliceTestsWillpower(table)).toBe(3);
+    });
+  });
+
+  describe('Pushed into the Beyond', () => {
+    it('hands over the asset alice shuffles in, moving none of its tokens onto her, and the 3 cards she discards, then asks whether a copy came up', () => {
+      const table = aliceDraws(DUNWICH_CODES.pushedIntoTheBeyond);
+
+      const [shuffle, discard] = deferredCommands(table.events);
+      expect(shuffle).toMatchObject({ type: 'ShuffleAssetIntoDeck', investigatorId: alice });
+      expect(shuffle).not.toHaveProperty('movingTokens');
+      expect(discard).toMatchObject({ type: 'DiscardFromDeck', investigatorId: alice, amount: 3 });
+      expect(table.state.pending).toMatchObject([
+        { id: DUNWICH_DECISIONS.pushedIntoTheBeyond, decider: { investigatorId: alice } },
+      ]);
+    });
+
+    it('gives alice 2 horror when a copy of the asset was among the discarded cards', () => {
+      const table = aliceDraws(DUNWICH_CODES.pushedIntoTheBeyond);
+
+      table.answerDecision(
+        DUNWICH_DECISIONS.pushedIntoTheBeyond,
+        'scenario.theDunwichLegacy.pushedIntoTheBeyond.copy',
+      );
+      table.takeWounds(alice);
+
+      expect(table.board.investigator(alice).horror).toBe(2);
+    });
+
+    it('gives alice no horror when no copy was among the discarded cards', () => {
+      const table = aliceDraws(DUNWICH_CODES.pushedIntoTheBeyond);
+
+      table.answerDecision(
+        DUNWICH_DECISIONS.pushedIntoTheBeyond,
+        'scenario.theDunwichLegacy.pushedIntoTheBeyond.noCopy',
+      );
+
+      expect(table.board.investigator(alice).horror).toBe(0);
+      expect(table.state.pending).toEqual([]);
+    });
+  });
+
+  describe('Altered Beast', () => {
+    const alteredBeast = instanceId('altered_beast');
+    const thrall = instanceId('thrall');
+    const lupineThrall = instanceId('lupine_thrall');
+    const mobster = instanceId('mobster');
+    /**
+     * Alice at the field draws Altered Beast from above two filler treacheries, with the enemies
+     * `enemies` lists at the field, each with 1 damage and exhausted, so none engages her.
+     */
+    const aliceDrawsTheBeastWith = (enemies: readonly { id: InstanceId; code: string }[]) => {
+      const game = enemies.reduce(
+        (built, { id, code }) =>
+          built.withCard(id, cardOf(code), atLocation(field), { tokens: { damage: 1 } }),
+        newGame()
+          .withLocation(field, blankLocation('field'), { revealed: true })
+          .withInvestigator(alice, { locationId: field, health: 8 })
+          .withCard(alteredBeast, cardOf(DUNWICH_CODES.alteredBeast), encounterDeck)
+          .withCard(instanceId('filler_one'), blankTreachery('filler_one'), encounterDeck)
+          .withCard(instanceId('filler_two'), blankTreachery('filler_two'), encounterDeck)
+          .withTurnOf(alice),
+      );
+      const table = PlayTable.start(game);
+      for (const { id } of enemies) table.play({ type: 'ExhaustCard', cardId: id });
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Altered Beast'));
+      return table;
+    };
+
+    it('surges with no Abomination enemy in play, a Mobster being none, so alice draws the card below it', () => {
+      const table = aliceDrawsTheBeastWith([{ id: mobster, code: DUNWICH_CODES.mobster }]);
+
+      expect(codesIn(table.state, { kind: 'encounterDeck' })).toEqual(['filler_two']);
+    });
+
+    it('heals all damage from the only Abomination, the Thrall, and attaches to it without surging', () => {
+      const table = aliceDrawsTheBeastWith([{ id: thrall, code: DUNWICH_CODES.thrall }]);
+
+      expect(table.state.cards[alteredBeast]?.zone).toEqual(attachedTo(thrall));
+      expect(table.state.cards[thrall]?.tokens.damage ?? 0).toBe(0);
+      expect(codesIn(table.state, { kind: 'encounterDeck' })).toEqual(['filler_one', 'filler_two']);
+    });
+
+    it('lets alice choose between two Abominations, healing and hosting only the one she picks', () => {
+      const table = aliceDrawsTheBeastWith([
+        { id: thrall, code: DUNWICH_CODES.thrall },
+        { id: lupineThrall, code: DUNWICH_CODES.lupineThrall },
+      ]);
+
+      table.answerOnly('Lupine Thrall');
+
+      expect(table.state.cards[alteredBeast]?.zone).toEqual(attachedTo(lupineThrall));
+      expect(table.state.cards[lupineThrall]?.tokens.damage ?? 0).toBe(0);
+      expect(table.state.cards[thrall]?.tokens.damage).toBe(1);
     });
   });
 });

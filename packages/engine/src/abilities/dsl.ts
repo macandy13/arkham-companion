@@ -375,6 +375,19 @@ export function afterSucceedingHere(
 }
 
 /**
+ * "After you succeed at a skill test by N or more" on a card in your threat area (Cursed Luck,
+ * `afterYouSucceed({ by: 1 }, discardSelf())`): the `succeeded` window heard by the tester's own
+ * cards (`of: 'yours'`), so only the investigator whose threat area holds it triggers it.
+ */
+export function afterYouSucceed({ by }: { by?: number }, ...effects: AbilityEffect[]): Ability {
+  return {
+    window: { on: 'succeeded', of: 'yours' },
+    effects,
+    ...(by === undefined ? {} : { condition: { kind: 'margin', min: by } }),
+  };
+}
+
+/**
  * "When you investigate [this location] and do not succeed by at least N: before resolving any
  * other effects from this skill test, …" (Grand Chamber): the investigate test of the card
  * failed, or passed by less than `by`, at ST.6 before its results (`tested`). Two abilities, one
@@ -1329,17 +1342,28 @@ export function removeTopOfDeckFromGame(
 }
 
 /**
- * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
- * asset to your investigator" (Lost in Time), of `who`, left to the players
- * (`ShuffleAssetIntoDeck`). With `damagedNow`, the assets the damage just before it was assigned
- * to instead: "each asset assigned damage by this effect that is not defeated is shuffled into its
- * owner's deck" (Wracked by Time, `shuffleAssetIntoDeck({ damagedNow: true })`).
+ * "Choose and shuffle a non-story asset you control into your deck" (Pushed into the Beyond), of
+ * `who`, left to the players (`ShuffleAssetIntoDeck`); with `movingTokens`, "moving all damage and
+ * horror from that asset to your investigator" (Lost in Time). With `damagedNow`, the assets the
+ * damage just before it was assigned to instead: "each asset assigned damage by this effect that
+ * is not defeated is shuffled into its owner's deck" (Wracked by Time,
+ * `shuffleAssetIntoDeck({ damagedNow: true })`).
  */
 export function shuffleAssetIntoDeck({
   damagedNow = false,
+  movingTokens = false,
   who = { ref: 'windowInvestigator' },
-}: { damagedNow?: boolean; who?: RelativeInvestigator } = {}): AbilityEffect {
-  return { type: 'ShuffleAssetIntoDeck', investigatorId: who, ...(damagedNow && { damagedNow }) };
+}: {
+  damagedNow?: boolean;
+  movingTokens?: boolean;
+  who?: RelativeInvestigator;
+} = {}): AbilityEffect {
+  return {
+    type: 'ShuffleAssetIntoDeck',
+    investigatorId: who,
+    ...(damagedNow && { damagedNow }),
+    ...(movingTokens && { movingTokens }),
+  };
 }
 
 /**
