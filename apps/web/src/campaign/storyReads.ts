@@ -1,6 +1,8 @@
+import { keyWord } from '../tokens/keyName';
 import type { TFunction } from 'i18next';
 import { assertNever, unique } from '@arkham/util';
 import {
+  isKeyColour,
   resolveAmount,
   scenario,
   type CardCode,
@@ -155,12 +157,13 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           locations: cardNames(step.at),
         }),
       ];
-    case 'setAsideKeys':
-      return [
-        t('nextScenario.steps.keysSetAside', {
-          keys: step.keys.map((key) => t(`chaosToken.${key}`)).join(', '),
-        }),
-      ];
+    case 'setAsideKeys': {
+      const keys = step.keys.map((key) => keyWord(key, t)).join(', ');
+      if (step.faceDown) return [t('nextScenario.steps.keysSetAsideFaceDown', { keys })];
+      return step.keys.every(isKeyColour)
+        ? [t('nextScenario.steps.colouredKeysSetAside', { keys })]
+        : [t('nextScenario.steps.keysSetAside', { keys })];
+    }
     case 'byHand':
       return [t(step.textKey)];
     // Nested branches have reads of their own; the rest build the table the players set up

@@ -194,12 +194,15 @@ export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: Cou
 /**
  * A key went to `to` (`GameState.keys`): set aside at setup, placed on a card, taken or given by
  * an investigator. Produced by `MoveKey`, `TakeKeys` and `GiveKeys`; a random key's
- * `PickedAtRandom` comes first.
+ * `PickedAtRandom` comes first. `faceDown` says it lies face down at `to`
+ * (`GameState.faceDownKeys`); without it the key lies face up, as one an investigator takes
+ * control of is flipped (`keyMoved`).
  */
 export interface KeyMoved {
   type: 'KeyMoved';
   key: Key;
   to: KeyPlace;
+  faceDown?: true;
 }
 
 /** A story record written during a campaign game. Produced by `RecordCampaignStory`. */

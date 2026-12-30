@@ -138,8 +138,8 @@
   --chaos-symbol: url('../symbols/frost.svg');
 }
 
-/* In a drawing (`SvgChaosToken`) the token fills its object, whose size the drawing sets. */
-[data-svg-chaos-token] > [data-chaos-face] {
+/* In a drawing (`SvgKey`) the token fills its object, whose size the drawing sets. */
+[data-svg-chaos-token] > :is([data-chaos-face], [data-key-face]) {
   --chaos-token-size: 100%;
 
   display: grid;

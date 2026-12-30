@@ -1,15 +1,31 @@
 import { assertNever } from '@arkham/util';
 import type { InstanceId, InvestigatorId } from './ids';
 import type { SymbolToken } from './scenario';
+import type { KeyMoved } from './events';
 import type { GameState } from './state';
+
+/**
+ * The seven key tokens The Innsmouth Conspiracy brought (Rules Reference, "Keys (token)"): one
+ * side the same universal key symbol on all of them, the other a colour of its own.
+ */
+const KEY_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'black', 'white'] as const;
+
+/** One of the coloured key tokens (`KEY_COLOURS`). */
+export type KeyColour = (typeof KEY_COLOURS)[number];
 
 /**
  * A key (Rules Reference, "Keys"): a token a scenario sets aside, places on a location, enemy or
  * story asset, and investigators take control of. For the Greater Good uses a skull, cultist,
  * tablet and elder thing token from the collection, which are never in the chaos bag, so its keys
- * are named by those symbols. Keys have no game effect of their own; cards ask who controls them.
+ * are named by those symbols; The Innsmouth Conspiracy and later campaigns use the coloured key
+ * tokens (`KeyColour`). Keys have no game effect of their own; cards ask who controls them.
  */
-export type Key = SymbolToken;
+export type Key = SymbolToken | KeyColour;
+
+/** Whether `key` is one of the coloured key tokens rather than a chaos token used as a key. */
+export function isKeyColour(key: Key): key is KeyColour {
+  return (KEY_COLOURS as readonly Key[]).includes(key);
+}
 
 /**
  * Where a key is: set aside out of play, on a card in play (a location, enemy or story asset), or
@@ -66,4 +82,36 @@ export function keysControlledBy(state: GameState, investigatorId: InvestigatorI
 /** The set-aside keys, in `keysOf` order. */
 export function setAsideKeys(state: GameState): Key[] {
   return keysOf(state).filter((key) => keyPlace(state, key)?.kind === 'setAside');
+}
+
+/**
+ * Whether `key` lies face down (`GameState.faceDownKeys`): set aside face down at setup so nobody
+ * knows which colour it is, and still face down wherever a card placed it "without looking at it".
+ */
+export function isKeyFaceDown(state: GameState, key: Key): boolean {
+  return state.faceDownKeys?.includes(key) ?? false;
+}
+
+/** The keys on `cardId` that lie face down (`GameState.faceDownKeys`), in `keysOf` order. */
+export function faceDownKeysOnCard(state: GameState, cardId: InstanceId): Key[] {
+  return keysOnCard(state, cardId).filter((key) => isKeyFaceDown(state, key));
+}
+
+/** The set-aside keys that lie face down, in `keysOf` order: what "1 of the set-aside facedown keys" picks from. */
+export function setAsideFaceDownKeys(state: GameState): Key[] {
+  return setAsideKeys(state).filter((key) => isKeyFaceDown(state, key));
+}
+
+/**
+ * `key` going to `to` as a `KeyMoved`, face down only while it stays out of an investigator's
+ * hands. Rules Reference, "Keys (token)": "When an investigator takes control of a key, they flip
+ * it faceup (if it is facedown)"; a card placing one keeps it as it was ("without looking at it").
+ */
+export function keyMoved(state: GameState, key: Key, to: KeyPlace): KeyMoved {
+  return {
+    type: 'KeyMoved',
+    key,
+    to,
+    ...(to.kind !== 'investigator' && isKeyFaceDown(state, key) && { faceDown: true }),
+  };
 }

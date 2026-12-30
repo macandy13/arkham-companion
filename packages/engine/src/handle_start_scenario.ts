@@ -118,6 +118,7 @@ export function handleStartScenario(
     type: 'KeyMoved',
     key,
     to: setAsideKey,
+    ...(cmd.faceDownKeys?.includes(key) && { faceDown: true }),
   }));
   const counters = (cmd.counters ?? []).map(({ name, value }): ScenarioCounterChanged => ({
     type: 'ScenarioCounterChanged',

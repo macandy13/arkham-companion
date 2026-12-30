@@ -185,7 +185,7 @@
   > span::before {
   content: '';
   margin: 18%;
-  background: var(--color-face-medallion);
+  background: var(--token-ink, var(--color-face-medallion));
   mask: var(--token-symbol) center / contain no-repeat;
 }
 
@@ -207,6 +207,45 @@
 #board > header > section [data-chaos-token='elderThing'] {
   --token-symbol: url('../symbols/elder_thing.svg');
   --token-colour: var(--color-face-elder-thing);
+}
+
+/* The coloured keys' rows on the scenario page (`ScenarioKeys`): a key in the key's colour. */
+#board > header > section [data-key-colour] {
+  --token-symbol: url('./icons/key.svg');
+}
+
+#board > header > section [data-key-colour='red'] {
+  --token-colour: var(--color-key-red);
+}
+
+#board > header > section [data-key-colour='blue'] {
+  --token-colour: var(--color-key-blue);
+}
+
+#board > header > section [data-key-colour='green'] {
+  --token-colour: var(--color-key-green);
+}
+
+#board > header > section [data-key-colour='yellow'] {
+  --token-colour: var(--color-key-yellow);
+  --token-ink: var(--color-key-glyph-dark);
+}
+
+#board > header > section [data-key-colour='purple'] {
+  --token-colour: var(--color-key-purple);
+}
+
+#board > header > section [data-key-colour='black'] {
+  --token-colour: var(--color-key-black);
+}
+
+#board > header > section [data-key-colour='white'] {
+  --token-colour: var(--color-key-white);
+  --token-ink: var(--color-key-glyph-dark);
+}
+
+#board > header > section [data-key-colour='faceDown'] {
+  --token-colour: var(--color-key-face-down);
 }
 
 /*

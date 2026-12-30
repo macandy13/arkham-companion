@@ -26,8 +26,8 @@ import { InvestigatorCard, WholeCard } from './InvestigatorCard';
 import { CardZoom } from '../screens/CardZoom';
 import type { ShownCard } from '../catalog/cardFace';
 import { usePlay } from '../screens/PlayContext';
-import { ChaosTokenFace } from '../tokens/ChaosTokenFace';
 import { keyName } from '../tokens/keyName';
+import { KeyFace } from '../tokens/KeyFace';
 import { Counters, statusLine } from './Counters';
 import { Skills } from './Skills';
 
@@ -281,7 +281,7 @@ export function InvestigatorPanel({
         )}
         {investigator.keys?.map((key) => (
           <span key={key} role="img" aria-label={keyName(key, t)} data-key="">
-            <ChaosTokenFace token={key} />
+            <KeyFace token={key} />
           </span>
         ))}
         <span>{statusLine(investigator, onTurn, t)}</span>

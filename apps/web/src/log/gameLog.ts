@@ -1,3 +1,4 @@
+import { keyWord } from '../tokens/keyName';
 import type { TFunction } from 'i18next';
 import type {
   CardCode,
@@ -163,6 +164,11 @@ function eventLines(
     event.type === 'CluesDiscovered' ? [event] : [],
   );
   const names = namesIn(ctx, state);
+  // A random face-down key keeps its colour hidden in its pick's line too; the step's own
+  // `KeyMoved` says so, while today's state may show it face up since an investigator took it.
+  const faceDownPlaced = entries.flatMap(({ event }) =>
+    event.type === 'KeyMoved' && event.faceDown ? [event.key] : [],
+  );
   return entries.flatMap(({ event, cause }) => {
     // A discovery is the only clue change of its step: no rule moves clues while a test resolves.
     const isDiscovery =
@@ -174,7 +180,12 @@ function eventLines(
           : found.investigatorId === event.investigatorId,
       );
     if (isDiscovery) return [];
-    const text = eventLine(t, names, state, event);
+    const text =
+      event.type === 'PickedAtRandom' &&
+      'key' in event.picked &&
+      faceDownPlaced.includes(event.picked.key)
+        ? t('log.pickedAtRandom', { name: t('keys.faceDownName') })
+        : eventLine(t, names, state, event);
     if (text === undefined) return [];
     const actor = actorOf(names, event);
     const told =
@@ -468,7 +479,7 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
           'card' in event.picked
             ? names.card(event.picked.card)
             : 'key' in event.picked
-              ? t(`chaosToken.${event.picked.key}`)
+              ? keyWord(event.picked.key, t)
               : names.investigator(event.picked.investigator),
       });
     case 'IncursionResolved':
@@ -479,12 +490,14 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       if (event.to === undefined) return t('log.counterRemoved', { name: event.name });
       return t('log.counterChanged', { name: event.name, from: event.from, to: event.to });
     case 'KeyMoved': {
-      const key = t(`chaosToken.${event.key}`);
+      const key = keyWord(event.key, t);
       switch (event.to.kind) {
         case 'setAside':
-          return t('log.keySetAside', { key });
+          return event.faceDown ? t('log.faceDownKeySetAside') : t('log.keySetAside', { key });
         case 'card':
-          return t('log.keyPlaced', { key, card: names.card(event.to.cardId) });
+          return event.faceDown
+            ? t('log.faceDownKeyPlaced', { card: names.card(event.to.cardId) })
+            : t('log.keyPlaced', { key, card: names.card(event.to.cardId) });
         case 'investigator':
           return t('log.keyTaken', {
             key,
