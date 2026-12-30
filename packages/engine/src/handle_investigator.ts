@@ -50,7 +50,6 @@ import {
   cluesLeftToDiscover,
   discoverableClues,
   isClosedToEnemy,
-  isRestrictedFor,
   requireNotRestrictedFor,
 } from './restrictions';
 import type { Decision, GameState } from './state';

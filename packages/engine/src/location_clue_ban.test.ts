@@ -5,16 +5,22 @@ import {
   blankAct,
   blankEnemy,
   blankLocation,
+  blankTreachery,
+  cluesToDiscoverAt,
+  direct,
   discoverClues,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
+  self,
+  takeHorror,
   takeOneClue,
+  threatAreaOf,
   trait,
   type CardStats,
 } from './index';
-import { rejectionFrom, stateAfter } from '../test/utils';
+import { rejectionFrom, rejectionOf, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const misty = instanceId('misty_glade');
@@ -226,5 +232,84 @@ describe('a card that lets each investigator discover only 1 clue at each locati
     table.play(takeOneClue(hall, alice));
 
     expect(table.board.location(hall).clues).toBe(1);
+  });
+});
+
+describe('an action that costs horror and discovers 2 clues, open while its taker can discover one', () => {
+  const hall = instanceId('hall');
+  /** "[action] Take 1 direct horror: Discover 2 clues at this location." */
+  const hallCard = blankLocation('hall', {
+    actions: [
+      {
+        condition: { kind: 'valueOf', value: cluesToDiscoverAt(self()), min: 1 },
+        effects: [direct(takeHorror(1)), discoverClues(2, self())],
+      },
+    ],
+  });
+  /** Alice's turn in the hall, which holds `clues` clues. */
+  const aliceInTheHallWith = (clues: number) =>
+    newGame()
+      .withLocation(hall, hallCard, { revealed: true, clues })
+      .withInvestigator(alice, { locationId: hall })
+      .withTurnOf(alice);
+
+  it.each([
+    { clues: 1, discovers: 1 },
+    { clues: 3, discovers: 2 },
+  ])('has alice take 1 horror and discover $discovers of $clues clues', ({ clues, discovers }) => {
+    const table = PlayTable.start(aliceInTheHallWith(clues));
+
+    table.useCardAction(alice, hall);
+
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 1 });
+    expect(table.board.perInvestigator('clues')).toMatchObject({ alice: discovers });
+  });
+
+  it.each([
+    { why: 'the hall holds no clue', game: aliceInTheHallWith(0) },
+    {
+      why: 'a treachery in her threat area forbids her to discover clues',
+      game: aliceInTheHallWith(3).withCard(
+        instanceId('blindness'),
+        blankTreachery('blindness', {
+          restrictions: [{ cannot: ['discover'], what: 'clues', of: 'threatArea' }],
+        }),
+        threatAreaOf(alice),
+      ),
+    },
+    {
+      why: 'the act forbids discovering clues at every location',
+      game: aliceInTheHallWith(3).withAct(
+        instanceId('act'),
+        blankAct('no_clues_act', {
+          restrictions: [{ cannot: 'discoverClues', of: 'eachLocation', matching: {} }],
+        }),
+      ),
+    },
+  ])('is refused, with no horror taken, while $why', ({ game }) => {
+    const table = PlayTable.start(game);
+
+    expect(rejectionOf(() => table.useCardAction(alice, hall))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 0 });
+  });
+
+  it('is refused once alice took the 1 clue the act lets her discover in the hall each round', () => {
+    const table = PlayTable.start(
+      aliceInTheHallWith(3).withAct(
+        instanceId('act'),
+        blankAct('one_clue_act', {
+          restrictions: [
+            { cannot: 'discoverClues', of: 'eachLocation', matching: {}, cluesEachRound: 1 },
+          ],
+        }),
+      ),
+    );
+    table.play(takeOneClue(hall, alice));
+
+    expect(rejectionOf(() => table.useCardAction(alice, hall))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
   });
 });

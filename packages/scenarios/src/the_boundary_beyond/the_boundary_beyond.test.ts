@@ -7,6 +7,7 @@ import {
   cardCode,
   cardDbWith,
   cardStats,
+  decisionId,
   effectiveValue,
   emptyState,
   engagedWith,
@@ -29,6 +30,7 @@ import {
   type Difficulty,
   type GameState,
   type InstanceId,
+  type InvestigatorId,
   type ScenarioContext,
   type Zone,
 } from '@arkham/engine';
@@ -36,8 +38,10 @@ import {
   answer,
   codesIn,
   idsIn,
+  investigationDifficulty,
   daisyMember,
   makeCampaignLog,
+  deferredCommands,
   rejectionOf,
   resolutionSummary,
   rolandMember,
@@ -1350,57 +1354,42 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
   );
 });
 
-describe('The Boundary Beyond’s Ancient locations while Roland investigates them', () => {
-  /** Roland in `place` with the Ancient `top` on it, `held` wounds added, on his turn with 3 actions. */
-  function rolandAt(
-    place: InstanceId,
-    top: CardCode,
-    held: { damage: number } | { horror: number } | undefined,
-  ): PlayTable {
-    const table = PlayTable.from(ctx, setupOf());
-    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
-    table.play({
-      type: 'CoverLocation',
-      locationId: place,
-      deck: explorationDeck,
-      topId: instanceId(`${top}#1`),
-    });
-    table.play({
-      type: 'MoveInvestigator',
-      investigatorId: roland,
-      to: place,
-      ignoreConnections: true,
-    });
-    if (held !== undefined) {
-      const token = 'damage' in held ? 'damage' : 'horror';
-      const amount = 'damage' in held ? held.damage : held.horror;
-      table.play({
-        type: 'MoveTokens',
-        token,
-        amount,
-        from: 'pool',
-        to: { investigator: roland },
-      });
-    }
-    table.nextPhase();
-    table.startTurn(roland);
-    return table;
-  }
-  /** The difficulty of Roland's open investigation, whose raw command leaves the test unanswered. */
-  const difficultyFor = (table: PlayTable) => {
-    table.play({ type: 'Investigate', investigatorId: roland, asAction: true });
-    return table.state.pending[0]?.skillTest?.difficulty;
-  };
+/** `who` walks from the Zócalo to `place` without spending actions: to Chapultepec Park through Coyoacán. */
+function walkFromTheZocalo(table: PlayTable, who: InvestigatorId, place: InstanceId): void {
+  if (place === chapultepecPark) table.moveTo(who, coyoacan, { free: true });
+  table.moveTo(who, place, { free: true });
+}
 
+/** Roland in `place` with the Ancient `top` on it, on his turn with 3 actions. */
+function rolandAt(place: InstanceId, top: CardCode): PlayTable {
+  const table = PlayTable.from(ctx, setupOf());
+  table.answerDecision(
+    decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
+    'setup by hand done',
+  );
+  table.play({
+    type: 'CoverLocation',
+    locationId: place,
+    deck: explorationDeck,
+    topId: instanceId(`${top}#1`),
+  });
+  table.nextPhase();
+  table.startTurn(roland);
+  walkFromTheZocalo(table, roland, place);
+  return table;
+}
+
+describe('The Boundary Beyond’s Ancient locations while Roland investigates them', () => {
   it.each([
     { damage: 6, left: 3, difficulty: 1 },
     { damage: 5, left: 4, difficulty: 3 },
   ])(
     'test $difficulty at the Temples of Tenochtitlán (shroud 3) with $left remaining health',
     ({ damage, difficulty }) => {
-      const table = rolandAt(cathedral, codes.templesOfTenochtitlanDamage, { damage });
+      const table = rolandAt(cathedral, codes.templesOfTenochtitlanDamage);
+      table.takeDamage(roland, damage);
 
-      expect(difficultyFor(table)).toBe(difficulty);
+      expect(investigationDifficulty(table, roland)).toBe(difficulty);
     },
   );
 
@@ -1410,15 +1399,126 @@ describe('The Boundary Beyond’s Ancient locations while Roland investigates th
   ])(
     'test $difficulty at Lake Xochimilco (shroud 4) with $left remaining sanity',
     ({ horror, difficulty }) => {
-      const table = rolandAt(xochimilco, codes.lakeXochimilcoHorror, { horror });
+      const table = rolandAt(xochimilco, codes.lakeXochimilcoHorror);
+      table.takeHorror(roland, horror);
 
-      expect(difficultyFor(table)).toBe(difficulty);
+      expect(investigationDifficulty(table, roland)).toBe(difficulty);
     },
   );
 
   it('test 6 at the other Lake Xochimilco (shroud 2) with 2 actions left after the investigation’s', () => {
-    const table = rolandAt(xochimilco, codes.lakeXochimilcoActions, undefined);
+    const table = rolandAt(xochimilco, codes.lakeXochimilcoActions);
 
-    expect(difficultyFor(table)).toBe(6);
+    expect(investigationDifficulty(table, roland)).toBe(6);
+  });
+});
+
+describe('The Boundary Beyond’s Ancient locations’ actions that discover clues', () => {
+  const serpent = instanceId(`${codes.serpentOfTenochtitlan}#1`);
+  const hand = instanceId(`${codes.handOfTheBrotherhood}#1`);
+  /** The clues Roland holds and those left on `place`. */
+  const cluesOf = ({ board }: PlayTable, place: InstanceId) => ({
+    roland: board.investigator(roland).clues,
+    left: board.location(place).clues,
+  });
+
+  it('give Roland 2 of the 4 clues of the Temples of Tenochtitlán for 1 doom on the Hand he picks over the Serpent', () => {
+    const table = rolandAt(cathedral, codes.templesOfTenochtitlanDoom);
+    table.play({ type: 'MoveCard', cardId: serpent, to: atLocation(xochimilco) });
+    table.play({ type: 'MoveCard', cardId: hand, to: atLocation(coyoacan) });
+    // A ready Hand would lock the actions next to it.
+    table.play({ type: 'ExhaustCard', cardId: hand });
+
+    table.useCardAction(roland, cathedral);
+    table.play(answer(`pick:${cathedral}`, hand));
+
+    expect(table.state.cards[hand]?.tokens.doom).toBe(1);
+    expect(table.state.cards[serpent]?.tokens.doom ?? 0).toBe(0);
+    expect(cluesOf(table, cathedral)).toEqual({ roland: 2, left: 2 });
+  });
+
+  it('give Roland, with Words of Power, no clue once the doom is on the Serpent at the Temples of Tenochtitlán', () => {
+    const table = rolandAt(cathedral, codes.templesOfTenochtitlanDoom);
+    const wordsOfPower = instanceId(`${FORGOTTEN_AGE_CODES.wordsOfPower}#1`);
+    table.play({ type: 'MoveCard', cardId: wordsOfPower, to: threatAreaOf(roland) });
+    table.play({ type: 'MoveCard', cardId: serpent, to: atLocation(cathedral) });
+    table.play({ type: 'ExhaustCard', cardId: serpent });
+
+    table.useCardAction(roland, cathedral);
+
+    expect(table.state.cards[serpent]?.tokens.doom).toBe(1);
+    expect(cluesOf(table, cathedral)).toEqual({ roland: 0, left: 4 });
+  });
+
+  it('refuse Roland the Temples of Tenochtitlán’s with no enemy in play to place the doom on', () => {
+    const table = rolandAt(cathedral, codes.templesOfTenochtitlanDoom);
+
+    expect(rejectionOf(() => table.useCardAction(roland, cathedral))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('tell Roland to discard his hand for 2 of the 4 clues of Chapultepec Hill', () => {
+    const table = rolandAt(chapultepecPark, codes.chapultepecHillDiscard);
+
+    table.useCardAction(roland, chapultepecPark);
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardHandDownTo', investigatorId: roland, keep: 0 },
+    ]);
+    expect(cluesOf(table, chapultepecPark)).toEqual({ roland: 2, left: 2 });
+  });
+
+  it.each([
+    { name: 'Temples of Tenochtitlán', at: cathedral, top: codes.templesOfTenochtitlanDoom },
+    { name: 'Chapultepec Hill', at: chapultepecPark, top: codes.chapultepecHillDiscard },
+  ])('refuse Daisy the action of $name in the round Roland has used it', ({ at, top }) => {
+    const table = rolandAt(at, top);
+    table.play({ type: 'MoveCard', cardId: serpent, to: atLocation(xochimilco) });
+    table.useCardAction(roland, at);
+    table.endTurn(roland);
+    table.startTurn(daisy);
+    walkFromTheZocalo(table, daisy, at);
+
+    expect(rejectionOf(() => table.useCardAction(daisy, at))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
+  });
+
+  it('refuse Roland Chapultepec Hill’s while a ready Padma Amrita is in play', () => {
+    const table = rolandAt(chapultepecPark, codes.chapultepecHillDiscard);
+    const padma = instanceId(`${codes.padmaAmrita}#1`);
+    table.play({ type: 'MoveCard', cardId: padma, to: atLocation(xochimilco) });
+
+    expect(rejectionOf(() => table.useCardAction(roland, chapultepecPark))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
+  it('give Roland both clues of the Sacred Woods', () => {
+    const table = rolandAt(coyoacan, codes.sacredWoodsDeck);
+
+    table.useCardAction(roland, coyoacan);
+
+    expect(cluesOf(table, coyoacan)).toEqual({ roland: 2, left: 0 });
+  });
+
+  it.each([
+    {
+      name: 'Temples of Tenochtitlán',
+      at: cathedral,
+      top: codes.templesOfTenochtitlanDoom,
+      clues: 4,
+    },
+    { name: 'Chapultepec Hill', at: chapultepecPark, top: codes.chapultepecHillDiscard, clues: 4 },
+    { name: 'Sacred Woods', at: coyoacan, top: codes.sacredWoodsDeck, clues: 2 },
+  ])('refuse Roland the action of $name once its $clues clues are gone', ({ at, top, clues }) => {
+    const table = rolandAt(at, top);
+    table.play({ type: 'MoveCard', cardId: serpent, to: atLocation(xochimilco) });
+    table.play({ type: 'DiscoverClues', investigatorId: roland, locationId: at, amount: clues });
+
+    expect(rejectionOf(() => table.useCardAction(roland, at))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
   });
 });
