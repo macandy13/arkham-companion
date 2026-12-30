@@ -1446,12 +1446,16 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return step.lasts === 'scenario'
         ? draft
         : { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
-    case 'setAsideKeys':
+    case 'setAsideKeys': {
+      // Face-down keys are shuffled as at the table, so the order they are set aside in, which
+      // the scenario page lists them by, says nothing of which colour is which.
+      const keys = step.faceDown ? shuffledKeys(step.keys, env.pick) : step.keys;
       return {
         ...draft,
-        keys: [...draft.keys, ...step.keys],
-        faceDownKeys: step.faceDown ? [...draft.faceDownKeys, ...step.keys] : draft.faceDownKeys,
+        keys: [...draft.keys, ...keys],
+        faceDownKeys: step.faceDown ? [...draft.faceDownKeys, ...keys] : draft.faceDownKeys,
       };
+    }
     case 'startCounter':
       return { ...draft, counters: [...draft.counters, { name: step.name, value: step.value }] };
     case 'removeFromGame':
@@ -1576,6 +1580,12 @@ function withCard(
 }
 
 /** The draft with the cards in `zone` in a random order; every other card keeps its place. */
+/** `keys` in a random order, each place picked from the setup's stream (`SetupEnv.pick`). */
+function shuffledKeys(keys: readonly Key[], pick: (bound: number) => number): Key[] {
+  const remaining = [...keys];
+  return keys.map(() => remaining.splice(pick(remaining.length), 1)[0]!);
+}
+
 function withShuffled(
   draft: SetupDraft,
   zone: Zone,

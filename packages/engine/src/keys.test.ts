@@ -24,6 +24,7 @@ import {
   type InvestigatorId,
   type Key,
   type KeyPlace,
+  type KeyView,
   type Rejection,
 } from './index';
 
@@ -383,6 +384,26 @@ describe('the keys of a defeated enemy', () => {
     expect(table.board.keys).toEqual([{ key: 'cultist', place }]);
   });
 
+  it.each<{ answer: string; key: KeyView }>([
+    { answer: 'bob', key: { key: 'red', place: heldBy(bob) } },
+    { answer: 'keys to location', key: { key: 'red', place: onCard(lobby), faceDown: true } },
+  ])('turns the face-down red key on it face up only if $answer takes it', ({ answer, key }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(lobby, blankLocation('lobby'), { revealed: true })
+        .withInvestigator(alice, { locationId: lobby })
+        .withInvestigator(bob, { locationId: lobby })
+        .withCard(lodgeJailor, blankEnemy('Lodge Jailor'), engagedWith(alice))
+        .withSetAsideKeysFaceDown(['red']),
+    );
+    table.play({ type: 'MoveKey', key: 'red', to: onCard(lodgeJailor) });
+    table.play({ type: 'DefeatEnemy', enemyId: lodgeJailor });
+
+    table.answerOnly(answer);
+
+    expect(table.board.keys).toEqual([key]);
+  });
+
   it('asks too when the players discard the Lodge Jailor by hand', () => {
     const table = jailorWithKey();
 
@@ -451,6 +472,16 @@ describe('the keys of an eliminated investigator', () => {
     table.play({ type: 'DefeatInvestigator', investigatorId: alice });
 
     expect(table.board.keys).toEqual([{ key: 'skull', place: onCard(lobby) }]);
+  });
+
+  it('puts the red key Alice took face down from the Lobby back on it face up as she is defeated', () => {
+    const table = pit({ faceUp: [], faceDown: ['red'] });
+    moveKeys(table, ['red'], onCard(lobby));
+    table.play({ type: 'TakeKeys', investigatorId: alice });
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+
+    expect(table.board.keys).toEqual([{ key: 'red', place: onCard(lobby) }]);
   });
 });
 

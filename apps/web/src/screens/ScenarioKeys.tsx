@@ -7,6 +7,7 @@ import {
   sameKeyPlace,
   type BoardView,
   type Key,
+  type KeyColour,
   type KeyPlace,
 } from '@arkham/engine';
 import { keyName } from '../tokens/keyName';
@@ -80,7 +81,7 @@ export function ScenarioKeys({ board }: { board: BoardView }) {
 function keyFaceAttribute(
   key: Key,
   faceDown: boolean,
-): { 'data-chaos-token': Key } | { 'data-key-colour': string } {
+): { 'data-chaos-token': Key } | { 'data-key-colour': KeyColour | 'faceDown' } {
   if (faceDown) return { 'data-key-colour': 'faceDown' };
   return isKeyColour(key) ? { 'data-key-colour': key } : { 'data-chaos-token': key };
 }

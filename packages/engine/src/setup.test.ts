@@ -2318,8 +2318,24 @@ describe('compileSetup setAsideKeys', () => {
 
     const { state } = execute({ cards: investigatorCards, scenario: def }, emptyState(), command);
 
-    expect(Object.keys(state.keys ?? {})).toEqual(['blue', 'green', 'red', 'yellow', 'purple']);
-    expect(state.faceDownKeys).toEqual(['red', 'yellow', 'purple']);
+    expect(Object.keys(state.keys ?? {}).sort()).toEqual(
+      ['blue', 'green', 'purple', 'red', 'yellow'].sort(),
+    );
+    expect([...(state.faceDownKeys ?? [])].sort()).toEqual(['purple', 'red', 'yellow']);
+  });
+
+  it('shuffles the face-down red, yellow and purple keys, so the seed decides their order', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'setAsideKeys', keys: ['red', 'yellow', 'purple'], faceDown: true }],
+    });
+    const orderWith = (seed: number) =>
+      scenario
+        .compileSetup({ cards: investigatorCards, scenario: def }, makeSetupOptions({ seed }))
+        .faceDownKeys?.join(',');
+
+    const orders = new Set([1, 2, 3, 4, 5, 6, 7, 8].map(orderWith));
+
+    expect(orders.size).toBeGreaterThan(1);
   });
 });
 
