@@ -151,6 +151,7 @@ type ScenarioRules = Partial<
     | 'pursuitArea'
     | 'secondEncounterDeck'
     | 'scenarioTokens'
+    | 'floods'
   >
 >;
 
@@ -379,10 +380,15 @@ export class GameBuilder {
     return this.withRules({ scenarioTokens });
   }
 
+  /** The table playing a scenario that floods locations (`ScenarioDefinition.floods`). */
+  withFloods(): GameBuilder {
+    return this.withRules({ floods: true });
+  }
+
   /**
    * A context whose card db holds the definition of every card on the table,
    * and a scenario when `withReferenceCard`, `withResolutions`, `withStandIns`,
-   * `withScenarioDecks`, `withSecondEncounterDeck` or `withScenarioTokens` gave one.
+   * `withScenarioDecks`, `withSecondEncounterDeck`, `withScenarioTokens` or `withFloods` gave one.
    */
   context(): EngineContext {
     const { rules } = this.spec;
@@ -524,6 +530,7 @@ function scenarioOf({
   pursuitArea,
   secondEncounterDeck,
   scenarioTokens,
+  floods,
 }: ScenarioRules): ScenarioDefinition {
   return {
     id: CUSTOM_SCENARIO,
@@ -539,6 +546,7 @@ function scenarioOf({
     ...(pursuitArea ? { pursuitArea } : {}),
     ...(secondEncounterDeck ? { secondEncounterDeck } : {}),
     ...(scenarioTokens ? { scenarioTokens } : {}),
+    ...(floods ? { floods } : {}),
   };
 }
 

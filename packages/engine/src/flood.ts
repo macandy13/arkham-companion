@@ -14,8 +14,8 @@ export type FloodLevel = 'unflooded' | 'partial' | 'full';
  */
 export type FloodChange = 'increase' | 'decrease' | FloodLevel;
 
-/** The levels from dry to full, the order "increase" and "decrease" step through. */
-const FLOOD_LEVELS: readonly FloodLevel[] = ['unflooded', 'partial', 'full'];
+/** The levels from dry to full, the order "increase" and "decrease" step through and the screen lists them in. */
+export const FLOOD_LEVELS: readonly FloodLevel[] = ['unflooded', 'partial', 'full'];
 
 /**
  * Which locations a card condition asks for by their flood level (`EachInPlayRef.flooded`): `any`

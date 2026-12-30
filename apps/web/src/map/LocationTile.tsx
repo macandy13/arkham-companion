@@ -36,6 +36,7 @@ import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { keyName } from '../tokens/keyName';
 import { SvgKey } from '../tokens/SvgKey';
+import { FloodWater } from './FloodWater';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { HostChanges, TriggerChip } from './HostChanges';
 import { connectionGlyph } from './connectionSymbol';
@@ -198,6 +199,7 @@ export function LocationTile({
       <rect width={TILE.width} height={TILE.height} />
       <rect {...ART_WINDOW} />
       {picture && <ArtWindow picture={picture} area={LOCATION_ART} box={ART_WINDOW} />}
+      {location.flood && <FloodWater level={location.flood} />}
       {page && <NearPage card={page} location={location} />}
       <g data-face="" transform={SCAN_TO_TILE} clipPath="url(#location-face-corners)">
         <LocationOrnament footLift={near ? NEAR_TILE.footLift : 0} />

@@ -91,5 +91,5 @@ export function dropFromCard(
   if (target === 'pool') return removeTokens(from, kind, 1);
   if ('investigator' in target) return undefined;
   const to = 'enemy' in target ? target.enemy : target.card;
-  return to === from ? undefined : moveTokens(kind, 1, from, to);
+  return to === from ? undefined : moveTokens(from, kind, 1, to);
 }

@@ -212,6 +212,12 @@
   --color-key-rim: #2a2218;
   --color-key-glyph: #f4efe2;
   --color-key-glyph-dark: #2a2218;
+  /* A location's flood level (The Innsmouth Conspiracy, `FloodWater`): water over the art, waves. */
+  --color-flood-water: #2f5f73;
+  --color-flood-wave: #e4eef0;
+  --flood-water-opacity: 0.5;
+  --flood-wave-opacity: 0.8;
+  --flood-wave-width: 1.4px;
   /*
    * The ornament lines (the scrolls on enemy and treachery frames: a dark outline, the pale body,
    * a fine highlight), the printed heart and brain with their pale coronary lines, and an enemy's

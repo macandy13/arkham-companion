@@ -46,8 +46,8 @@ describe('dropFromPool', () => {
 describe('dropFromCard', () => {
   it.each<{ target: TokenTarget | 'pool'; effect: PlayerEffect | undefined }>([
     { target: 'pool', effect: removeTokens(study, 'doom', 1) },
-    { target: { card: agenda }, effect: moveTokens('doom', 1, study, agenda) },
-    { target: { enemy: ghoul }, effect: moveTokens('doom', 1, study, ghoul) },
+    { target: { card: agenda }, effect: moveTokens(study, 'doom', 1, agenda) },
+    { target: { enemy: ghoul }, effect: moveTokens(study, 'doom', 1, ghoul) },
     { target: { card: study }, effect: undefined },
     { target: { investigator: alder }, effect: undefined },
   ])('doom dragged off the study onto $target plays $effect.type', ({ target, effect }) => {

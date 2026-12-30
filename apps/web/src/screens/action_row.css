@@ -394,6 +394,24 @@
   mask-image: url('./icons/key.svg');
 }
 
+/* A location's flood level by hand (The Innsmouth Conspiracy). */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='flood']::before {
+  mask-image: url('./icons/flood.svg');
+}
+
 #board
   :is(
     :is(

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import {
   addReminder,
+  setFloodLevel,
   byName,
   cardCode,
   cardDbWith,
@@ -845,6 +846,18 @@ export function breachesOnHallwayExport(title: string): Buffer {
   });
   table.play(placeDoomOn(hallway, 1));
   return exportOf(title, table, 'breaches_on_hallway');
+}
+
+/**
+ * Like `houseOpenedExport`, with the Hallway fully flooded and the Attic partially flooded by
+ * hand, as an Innsmouth Conspiracy card would flood them: the map shows water over both tiles' art,
+ * to the top and to the middle.
+ */
+export function floodedHouseExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  table.play(setFloodLevel(cardIn(table, GATHERING_CODES.hallway), 'full'));
+  table.play(setFloodLevel(cardIn(table, GATHERING_CODES.attic), 'partial'));
+  return exportOf(title, table, 'flooded_house');
 }
 
 /**
