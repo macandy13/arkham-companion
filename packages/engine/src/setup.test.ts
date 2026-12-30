@@ -2400,6 +2400,21 @@ describe('compileSetup setAsideKeys with one key on the starting location', () =
 
     expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map(keyOnTheChamber)).size).toBeGreaterThan(1);
   });
+
+  it('rejects a key for a cellar that no step put on the map', () => {
+    const keyOnTheCellar = makeDefinition({
+      setup: [
+        mainMap('chamber'),
+        { kind: 'setAsideKeys', keys: ['red'], faceDown: true, oneOn: cardCode('cellar') },
+      ],
+    });
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: keyOnTheCellar }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupTargetNotFound', cardCode: 'cellar' });
+  });
 });
 
 describe('compileSetup startCounter (Current Depth, The Depths of Yoth)', () => {
