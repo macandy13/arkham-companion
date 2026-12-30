@@ -1273,9 +1273,9 @@ describe('InvestigatorBar', () => {
 
       expect(
         within(panel('alder')).getByRole('button', {
-          name: 'Explore with binoculars · expedition',
+          name: 'Explore (binoculars here) · expedition',
         }).textContent,
-      ).toBe('Explore with binoculars');
+      ).toBe('Explore (binoculars here)');
     });
 
     it('"Resign · study" takes the study`s Resign for the investigator whose turn it is', async () => {

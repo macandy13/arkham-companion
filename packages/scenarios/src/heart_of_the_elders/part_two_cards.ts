@@ -91,6 +91,9 @@ const codes = HEART_OF_THE_ELDERS_PART_TWO_CODES;
 const build = setBuilders(KNYAN_SET);
 const ancientCave = ['Ancient', 'Cave'];
 
+const partTwoKey = 'scenario.heartOfTheEldersPartTwo';
+const vastPassagesKey = `${partTwoKey}.vastPassages`;
+
 /** Both agendas' "If there are no clues on your location", for an action that asks for `where` too. */
 const noCluesHereAnd = (where: AbilityCondition): AbilityCondition => ({
   kind: 'allOf',
@@ -105,22 +108,24 @@ const atVastPassages: AbilityCondition = thereAre(
 /**
  * Both agendas' "[action] If there are no clues on your location: Explore." with Vast Passages' "As
  * an additional cost for you to explore while at Vast Passages, check your supplies. If no
- * investigator at this location has binoculars, you must spend 1 additional action." The game reads
- * no supplies in play, so there the action is offered twice, with binoculars for 1 action and
- * without them for 2: a question asked as the action resolves would come after its cost and the
- * attacks of opportunity.
+ * investigator at this location has binoculars, you must spend 1 additional action." The supplies are
+ * the players' answer, so there the action is offered twice, for 1 action with binoculars at the
+ * location and for 2 with none. The Rules Reference has the additional action paid after the attacks
+ * of opportunity, as the exploration would resolve ("Additional Costs"); counting it off with the
+ * first one shows the whole cost before the players choose, and keeps an exploration they can't
+ * afford from being taken at all.
  */
 const exploreWithoutCluesHere: readonly CardAction[] = [
   { ...exploreAction(), condition: noCluesHereAnd(not(atVastPassages)) },
   {
     ...exploreAction(),
-    label: 'scenario.heartOfTheEldersPartTwo.vastPassages.binoculars',
+    label: `${vastPassagesKey}.binoculars`,
     condition: noCluesHereAnd(atVastPassages),
   },
   {
     ...exploreAction(),
     actions: 2,
-    label: 'scenario.heartOfTheEldersPartTwo.vastPassages.none',
+    label: `${vastPassagesKey}.none`,
     condition: noCluesHereAnd(atVastPassages),
   },
 ];
@@ -140,7 +145,6 @@ export const NO_TURNING_BACK_DECISION = decisionId('heartOfTheEldersPartTwo.noTu
 /** Id of the question act 1's reverse side asks the group's scout: chalk or not. */
 export const SCOUT_DECISION = decisionId('heartOfTheEldersPartTwo.scout');
 
-const partTwoKey = 'scenario.heartOfTheEldersPartTwo';
 const scoutKey = `${partTwoKey}.scout`;
 const darkHollowKey = `${partTwoKey}.darkHollow`;
 const perilousGulchKey = `${partTwoKey}.perilousGulch`;
@@ -285,7 +289,8 @@ const rescuedAlejandro: AbilityCondition = logSays(FORGOTTEN_AGE_STORY.rescuedAl
  * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test;
  * - the supply checks of The Depths Beneath (its map action), Dark Hollow and Perilous Gulch;
  * - No Turning Back, which keeps everyone out of its location and in it until its action discards it.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): Descent to Yoth's doom or draw as it enters play (each investigator chooses before any choice
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): Descent to Yoth's doom or draw as it
+ * enters play (each investigator chooses before any choice
  * resolves, which the engine's one-by-one choices can't do yet, #2822) and its reaction.
  */
 export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [

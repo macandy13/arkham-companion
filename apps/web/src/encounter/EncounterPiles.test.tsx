@@ -790,8 +790,8 @@ describe('ScenarioDeckPile', () => {
           .getAllByRole('button', { name: /^Explore/ })
           .map((button) => [button.textContent, button.dataset['actions']]),
       ).toEqual([
-        ['Explore with binoculars · Alder', undefined],
-        ['Explore without binoculars · Alder', '2'],
+        ['Explore (binoculars here) · Alder', undefined],
+        ['Explore (no binoculars here) · Alder', '2'],
         ['Explore by a card effect for Alder', undefined],
       ]);
     });

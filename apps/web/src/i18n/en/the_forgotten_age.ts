@@ -200,8 +200,8 @@ export const theForgottenAgeTexts = {
         none: 'Nobody there has rope: place 1 doom on it',
       },
       vastPassages: {
-        binoculars: 'Explore with binoculars',
-        none: 'Explore without binoculars',
+        binoculars: 'Explore (binoculars here)',
+        none: 'Explore (no binoculars here)',
       },
       scout: {
         prompt: 'You are the group’s scout: check your supplies',
