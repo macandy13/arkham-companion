@@ -54,7 +54,7 @@ import {
   scenarioDeck,
   self,
   setAsideCopy,
-  shuffleDamagedAssetsIntoDeck,
+  shuffleAssetIntoDeck,
   shuffleEncounterDiscard,
   skillTest,
   skillTestOfEither,
@@ -622,7 +622,7 @@ const creepingDarknessKey = 'scenario.shatteredAeons.creepingDarkness';
  * shuffled into its owner's deck."
  */
 const wrackedByTimeTest = skillTest('willpower', 3, {
-  onFail: [takeDamage(2), shuffleDamagedAssetsIntoDeck()],
+  onFail: [takeDamage(2), shuffleAssetIntoDeck({ damagedNow: true })],
 });
 
 /**

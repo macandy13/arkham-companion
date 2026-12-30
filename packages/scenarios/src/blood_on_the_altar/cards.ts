@@ -5,7 +5,8 @@ import {
   cardCode,
   cardDbFrom,
   decisionId,
-  drawBeneathYourLocation,
+  drawCard,
+  beneath,
   eachInPlay,
   ifThereAre,
   eachInvestigator,
@@ -194,7 +195,7 @@ const drawTheCardUnderneath: CardAction = {
     eachInPlay({ at: yourLocation(), typeCode: 'location', holding: { token: 'clue', max: 0 } }),
     { min: 1 },
   ),
-  effects: [drawBeneathYourLocation()],
+  effects: [drawCard(beneath(yourLocation()))],
 };
 
 /** What both versions of a village location print alike. */

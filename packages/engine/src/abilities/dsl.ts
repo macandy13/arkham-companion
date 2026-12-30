@@ -61,7 +61,6 @@ import type {
 } from '../state';
 import {
   attachedTo,
-  beneath,
   encounterDeck,
   encounterDiscard,
   playAreaOf,
@@ -555,7 +554,7 @@ export function whenVictoryDisplayHolds(
 
 /**
  * A forced ability "after [tokens] are placed on [this card]", written
- * `afterTokensPlaced('doom', drawFromEncounterDiscard({ name: 'Fire!' }, lead()))` (Wild Flames:
+ * `afterTokensPlaced('doom', drawCard(encounterDiscard, { match: { name: 'Fire!' }, who: lead() }))` (Wild Flames:
  * "after doom is placed on the agenda"). Opened by each placement (`tokensPlaced`), not by
  * corrections made by hand.
  */
@@ -1142,22 +1141,29 @@ export function heal(
   return tokenMove(stat, amount, { investigator: who }, 'pool');
 }
 
-/** "Draw the top card of the Cultist deck" (Uncovering the Conspiracy). */
-export function drawFromScenarioDeck(
-  deck: ScenarioDeck,
-  who: RelativeInvestigator = { ref: 'windowInvestigator' },
-): AbilityEffect {
-  return { type: 'DrawCard', investigatorId: who, from: scenarioDeck(deck) };
-}
-
 /**
- * "Draw the facedown card beneath your location" (Augurs of Flame): Smoke and Mirrors deals only
- * facedown cards beneath its locations, so the top one is the facedown card.
+ * "Draw the top card of" a pile other than the encounter deck (`DrawCard`), by the investigator
+ * the window names or `who`: the Cultist deck (Uncovering the Conspiracy,
+ * `drawCard(scenarioDeck(CULTIST_DECK))`), the facedown card beneath your location (Augurs of
+ * Flame, `drawCard(beneath(yourLocation()))`; Smoke and Mirrors deals only facedown cards there,
+ * so the top one is the facedown card). With `match`, the first card of the pile, top down, that
+ * fits it, and nothing when none does: "the lead investigator draws the topmost copy of Fire! in
+ * the encounter discard pile" (Wild Flames) is
+ * `drawCard(encounterDiscard, { match: { name: 'Fire!' }, who: lead() })`.
  */
-export function drawBeneathYourLocation(
-  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+export function drawCard(
+  from: Extract<AbilityEffect, { readonly type: 'DrawCard' }>['from'],
+  {
+    match,
+    who = { ref: 'windowInvestigator' },
+  }: { match?: CardFilter; who?: RelativeInvestigator } = {},
 ): AbilityEffect {
-  return { type: 'DrawCard', investigatorId: who, from: beneath(yourLocation()) };
+  return {
+    type: 'DrawCard',
+    investigatorId: who,
+    from,
+    ...(match !== undefined && { pick: { match } }),
+  };
 }
 
 /** "Draw N cards" (Your House, Southside's Historical Society). */
@@ -1227,12 +1233,16 @@ export function removeTopOfDeckFromGame(
 
 /**
  * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
- * asset to your investigator" (Lost in Time), left to the players (`ShuffleAssetIntoDeck`).
+ * asset to your investigator" (Lost in Time), of `who`, left to the players
+ * (`ShuffleAssetIntoDeck`). With `damagedNow`, the assets the damage just before it was assigned
+ * to instead: "each asset assigned damage by this effect that is not defeated is shuffled into its
+ * owner's deck" (Wracked by Time, `shuffleAssetIntoDeck({ damagedNow: true })`).
  */
-export function shuffleAssetIntoDeck(
-  who: RelativeInvestigator = { ref: 'windowInvestigator' },
-): AbilityEffect {
-  return { type: 'ShuffleAssetIntoDeck', investigatorId: who };
+export function shuffleAssetIntoDeck({
+  damagedNow = false,
+  who = { ref: 'windowInvestigator' },
+}: { damagedNow?: boolean; who?: RelativeInvestigator } = {}): AbilityEffect {
+  return { type: 'ShuffleAssetIntoDeck', investigatorId: who, ...(damagedNow && { damagedNow }) };
 }
 
 /**
@@ -1245,17 +1255,6 @@ export function shuffleAssetIntoDeck(
  */
 export function rememberThat(textKey: string): AbilityEffect {
   return { type: 'AddReminder', on: 'table', text: textKey, textIsKey: true, ends: 'scenario' };
-}
-
-/**
- * "Each asset assigned damage by this effect that is not defeated is shuffled into its owner's
- * deck" (Wracked by Time), written after the damage of `who`: left to the players
- * (`ShuffleAssetIntoDeck.damagedNow`).
- */
-export function shuffleDamagedAssetsIntoDeck(
-  who: RelativeInvestigator = { ref: 'windowInvestigator' },
-): AbilityEffect {
-  return { type: 'ShuffleAssetIntoDeck', investigatorId: who, damagedNow: true };
 }
 
 /** "Choose and discard 1 asset you control" (Crypt Chill). */
@@ -2618,17 +2617,6 @@ export function forEachInvestigator(
 }
 
 /**
- * "Draws the topmost copy of Fire! in the encounter discard pile": `who` draws the first card of
- * the discard, top down, that fits `match` (`DrawCard` from the discard); nothing when none does.
- */
-export function drawFromEncounterDiscard(
-  match: CardFilter,
-  who: RelativeInvestigator = { ref: 'windowInvestigator' },
-): AbilityEffect {
-  return { type: 'DrawCard', investigatorId: who, from: encounterDiscard, pick: { match } };
-}
-
-/**
  * "Resolve the revelation ability on [card]" for a card nobody is drawing
  * (`ResolveRevelationOf`), as if the investigator the window names had drawn it. "The topmost
  * [[Power]] treachery in the encounter discard pile" (Toil and Trouble) is
@@ -2716,15 +2704,6 @@ export function shuffleSetAsideIntoEncounterDeck(codes: readonly CardCode[]): Ab
   if (only !== undefined && more.length === 0)
     return [move(setAsideCopy(only), encounterDeck, 'shuffled')];
   return [...fromSetAside(codes, encounterDeck), shuffleEncounterDeck()];
-}
-
-/**
- * "Shuffle it into the encounter deck": the card with the ability is shuffled into the deck. A
- * drawn card moved there while it resolves is not placed afterwards; into an empty deck it does
- * not go, as a single card (RR "Discard Piles"), so it is discarded as usual.
- */
-export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
-  return [move(self(), encounterDeck, 'shuffled')];
 }
 
 /**

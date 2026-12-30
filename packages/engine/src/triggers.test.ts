@@ -29,7 +29,7 @@ import {
   heal,
   thisLocation,
   lead,
-  drawFromEncounterDiscard,
+  drawCard,
   self,
   thatCard,
   setAsideCopy,
@@ -4675,8 +4675,8 @@ describe('a card drawn again in the same chain', () => {
   const twiceDrawingAgenda = blankAgenda('twice_drawing_agenda', fixed(3), {
     abilities: [
       whenAdvanced(
-        drawFromEncounterDiscard({ name: 'Omen' }, lead()),
-        drawFromEncounterDiscard({ name: 'Omen' }, lead()),
+        drawCard(encounterDiscard, { match: { name: 'Omen' }, who: lead() }),
+        drawCard(encounterDiscard, { match: { name: 'Omen' }, who: lead() }),
       ),
     ],
   });
