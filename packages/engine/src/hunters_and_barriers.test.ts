@@ -53,19 +53,6 @@ describe('a hunter moving toward an investigator past barriers', () => {
     expect(table.board.enemiesAt(grocery).map(({ id }) => id)).toEqual([ravager]);
   });
 
-  it('takes a longer way around a barrier: Station, Grocery, then the Bookshop, while the Bookshop–Square path is open', () => {
-    const table = PlayTable.start(
-      innsmouth(ravagerFromTheDeep)
-        .withBarriers([station, bookshop], 1)
-        .withBarriers([grocery, square], 1)
-        .withConnection(grocery, bookshop),
-    );
-
-    table.play({ type: 'MoveHunters' });
-
-    expect(table.board.enemiesAt(grocery).map(({ id }) => id)).toEqual([ravager]);
-  });
-
   it('ignores barriers when every way to Alice holds one, and asks which of the 2 equal steps to take', () => {
     const table = PlayTable.start(
       innsmouth(ravagerFromTheDeep)
@@ -75,7 +62,9 @@ describe('a hunter moving toward an investigator past barriers', () => {
 
     table.play({ type: 'MoveHunters' });
 
-    expect(table.state.pending.map(({ options }) => options.length)).toEqual([2]);
+    expect(table.state.pending).toMatchObject([
+      { options: [{ target: bookshop }, { target: grocery }] },
+    ]);
   });
 
   it('lets the Innsmouth Shoggoth choose either way, as it ignores all barriers while hunting', () => {
@@ -85,6 +74,76 @@ describe('a hunter moving toward an investigator past barriers', () => {
 
     table.play({ type: 'MoveHunters' });
 
-    expect(table.state.pending.map(({ options }) => options.length)).toEqual([2]);
+    expect(table.state.pending).toMatchObject([
+      { options: [{ target: bookshop }, { target: grocery }] },
+    ]);
+  });
+});
+
+describe('a hunter choosing its investigator before going around barriers', () => {
+  const church = instanceId('new_church_green');
+  const pier = instanceId('pier');
+  const dock = instanceId('dock');
+  const wharf = instanceId('wharf');
+  const bob = investigatorId('bob');
+
+  /**
+   * The Ravager at the Station. Alice at the Square is 2 steps away through the Bookshop, but a
+   * barrier stands between the Bookshop and the Square, so her way without one is 3 steps long:
+   * Station, Grocery, Church, Square. Bob at the Wharf is 3 steps away (Pier, Dock, Wharf), with no
+   * barrier.
+   */
+  const twoInvestigators = newGame()
+    .withLocation(station, blankLocation('railroad_station'), { revealed: true })
+    .withLocation(bookshop, blankLocation('little_bookshop'), { revealed: true })
+    .withLocation(grocery, blankLocation('first_national_grocery'), { revealed: true })
+    .withLocation(church, blankLocation('new_church_green'), { revealed: true })
+    .withLocation(square, blankLocation('innsmouth_square'), { revealed: true })
+    .withLocation(pier, blankLocation('pier'), { revealed: true })
+    .withLocation(dock, blankLocation('dock'), { revealed: true })
+    .withLocation(wharf, blankLocation('wharf'), { revealed: true })
+    .withConnection(station, bookshop)
+    .withConnection(bookshop, square)
+    .withConnection(station, grocery)
+    .withConnection(grocery, church)
+    .withConnection(church, square)
+    .withConnection(station, pier)
+    .withConnection(pier, dock)
+    .withConnection(dock, wharf)
+    .withBarriers([bookshop, square], 1)
+    .withInvestigator(alice, { locationId: square })
+    .withInvestigator(bob, { locationId: wharf })
+    .withCard(ravager, ravagerFromTheDeep, atLocation(station));
+
+  it('heads for Alice, nearer by the usual distance, along her longer way without a barrier: to the Grocery', () => {
+    const table = PlayTable.start(twoInvestigators);
+
+    table.play({ type: 'MoveHunters' });
+
+    expect([table.state.pending, table.board.enemiesAt(grocery).map(({ id }) => id)]).toEqual([
+      [],
+      [ravager],
+    ]);
+  });
+});
+
+describe('an enemy moving other than as a hunter', () => {
+  it('moves through the barrier between the Station and the Bookshop on its way to the Square', () => {
+    const deepOne = instanceId('deep_one');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(station, blankLocation('railroad_station'), { revealed: true })
+        .withLocation(bookshop, blankLocation('little_bookshop'), { revealed: true })
+        .withLocation(square, blankLocation('innsmouth_square'), { revealed: true })
+        .withConnection(station, bookshop)
+        .withConnection(bookshop, square)
+        .withBarriers([station, bookshop], 1)
+        .withInvestigator(alice, { locationId: square })
+        .withCard(deepOne, blankEnemy('young_deep_one'), atLocation(station)),
+    );
+
+    table.play({ type: 'MoveEnemy', enemyId: deepOne, toward: square });
+
+    expect(table.board.enemiesAt(bookshop).map(({ id }) => id)).toEqual([deepOne]);
   });
 });
