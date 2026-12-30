@@ -6,6 +6,7 @@ import {
   blankLocation,
   blankTreachery,
   engagedWith,
+  execute,
   fixed,
   instanceId,
   investigatorId,
@@ -38,17 +39,22 @@ const songCard: CardStats = {
   ],
 };
 
-/** Alice, 5 health, in the hall with a song in her threat area, a ghoul engaged and an ally in play. */
+/**
+ * Alice, 5 health, in the hall with a song in her threat area, a ghoul engaged and an ally in play
+ * holding 1 damage.
+ */
 const aliceWithSong = newGame()
   .withLocation(hall, blankLocation('hall'))
   .withInvestigator(alice, { locationId: hall, health: 5 })
   .withCard(song, songCard, threatAreaOf(alice))
   .withCard(ghoul, blankEnemy('ghoul'), engagedWith(alice))
-  .withCard(aliceAlly, blankAsset('ally', { health: fixed(3) }), playAreaOf(alice));
+  .withCard(aliceAlly, blankAsset('ally', { health: fixed(3) }), playAreaOf(alice), {
+    tokens: { damage: 1 },
+  });
 
 describe('a threat-area card that adds damage when its investigator would take some', () => {
   it.each<{ dealt: string; command: Command; damage: number; horror: number; allyDamage: number }>([
-    { dealt: '1 damage', command: takeDamage(1, alice), damage: 3, horror: 0, allyDamage: 0 },
+    { dealt: '1 damage', command: takeDamage(1, alice), damage: 3, horror: 0, allyDamage: 1 },
     {
       dealt: 'an attack of 1 damage and 1 horror',
       command: {
@@ -61,7 +67,7 @@ describe('a threat-area card that adds damage when its investigator would take s
       },
       damage: 3,
       horror: 1,
-      allyDamage: 0,
+      allyDamage: 1,
     },
     {
       dealt: '1 damage her ally takes all of',
@@ -75,7 +81,7 @@ describe('a threat-area card that adds damage when its investigator would take s
       },
       damage: 2,
       horror: 0,
-      allyDamage: 1,
+      allyDamage: 2,
     },
   ])('gives alice 2 more damage and goes to the discard on $dealt', (row) => {
     const { context, state } = aliceWithSong.start();
@@ -95,6 +101,18 @@ describe('a threat-area card that adds damage when its investigator would take s
     {
       dealt: 'a correction by hand',
       command: adjustStat('damage', 1, alice),
+      damage: 1,
+      horror: 0,
+    },
+    {
+      dealt: '1 damage moved from her ally onto her',
+      command: {
+        type: 'MoveTokens',
+        token: 'damage',
+        amount: 1,
+        from: { card: aliceAlly },
+        to: { investigator: alice },
+      },
       damage: 1,
       horror: 0,
     },
@@ -120,13 +138,17 @@ describe('a threat-area card that adds damage when its investigator would take s
     expect(idsIn(after, { kind: 'encounterDiscard' }).sort()).toEqual([secondSong, song].sort());
   });
 
-  it('defeats her with the additional damage, after the song is discarded', () => {
+  it('defeats her with the additional damage, after the song is discarded once', () => {
     const { context, state } = aliceWithSong.start();
     const nearlyDefeated = stateAfter(context, state, adjustStat('damage', 4, alice));
 
-    const after = stateAfter(context, nearlyDefeated, takeDamage(1, alice));
+    const { events } = execute(context, nearlyDefeated, takeDamage(1, alice));
 
-    expect(investigatorOf(after, alice).status).toBe('defeated');
-    expect(idsIn(after, threatAreaOf(alice))).toEqual([]);
+    const songMoves = events.flatMap((event, index) =>
+      event.type === 'CardMoved' && event.cardId === song ? [index] : [],
+    );
+    const defeatedAt = events.findIndex((event) => event.type === 'InvestigatorDefeated');
+    expect(songMoves).toHaveLength(1);
+    expect(songMoves[0]).toBeLessThan(defeatedAt);
   });
 });

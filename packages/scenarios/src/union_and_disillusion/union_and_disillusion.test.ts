@@ -14,6 +14,7 @@ import {
   type CardCode,
   type GameState,
   type InstanceId,
+  type InvestigatorId,
   type ProposedChange,
   type ResolutionId,
   type ScenarioOutcome,
@@ -877,11 +878,15 @@ describe('Union and Disillusion Whippoorwill, at the Miskatonic River with tank 
 
 describe("Union and Disillusion Psychopomp's Song and Death Approaches, drawn by tank", () => {
   const tank = investigatorId('tank');
+  const seeker = investigatorId('seeker');
   const psychopompsSong = instanceId('05269#1');
   const deathApproaches = instanceId('05270#1');
 
-  /** Round 1's investigation phase, tank drawing `card` from the top of the encounter deck and resolving it. */
-  function tankDraws(card: InstanceId): PlayTable {
+  /**
+   * Round 1's investigation phase, tank drawing `card` from the top of the encounter deck and
+   * resolving it, then adding it to the threat area of `holder`.
+   */
+  function tankDraws(card: InstanceId, holder: InvestigatorId = tank): PlayTable {
     const setup = scenario.compileSetup(ctx, {
       seed: 1,
       difficulty: 'standard',
@@ -893,16 +898,17 @@ describe("Union and Disillusion Psychopomp's Song and Death Approaches, drawn by
     table.play({ type: 'MoveCard', cardId: card, to: { kind: 'encounterDeck' }, index: 0 });
     table.drawEncounterCard(tank);
     table.resolveRevelation(card);
+    table.play(answer(`pick:${card}`, holder));
     return table;
   }
 
-  it.each<{ name: string; card: InstanceId }>([
-    { name: "Psychopomp's Song", card: psychopompsSong },
-    { name: 'Death Approaches', card: deathApproaches },
-  ])('puts $name into tank’s threat area', ({ card }) => {
-    const table = tankDraws(card);
+  it.each<{ name: string; card: InstanceId; holder: InvestigatorId }>([
+    { name: "Psychopomp's Song", card: psychopompsSong, holder: seeker },
+    { name: 'Death Approaches', card: deathApproaches, holder: tank },
+  ])('adds $name to the threat area of $holder, whom tank picks', ({ card, holder }) => {
+    const table = tankDraws(card, holder);
 
-    expect(table.state.cards[card]?.zone).toEqual({ kind: 'threatArea', investigatorId: tank });
+    expect(table.state.cards[card]?.zone).toEqual({ kind: 'threatArea', investigatorId: holder });
   });
 
   it.each<{ name: string; card: InstanceId; dealt: 'damage' | 'horror' }>([

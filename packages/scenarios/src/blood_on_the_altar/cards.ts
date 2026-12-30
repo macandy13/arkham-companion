@@ -39,7 +39,7 @@ import {
   whenAdvanced,
   whenAnInvestigatorEnters,
   whenEnemyDefeated,
-  putIntoThreatArea,
+  addToAnyThreatArea,
   whenRevealed,
   yourLocation,
   type Ability,
@@ -552,7 +552,7 @@ const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
     traits: ['Omen'],
     quantity: 2,
     keywords: [{ name: 'surge' }, { name: 'peril' }],
-    abilities: [whenRevealed(putIntoThreatArea())],
+    abilities: [whenRevealed(addToAnyThreatArea())],
     tokenReplacements: [
       {
         token: 'damage',

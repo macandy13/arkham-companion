@@ -155,6 +155,8 @@ function reaskedNewLead(state: GameState): Event[] {
  * defeat the other causes, unlike two effects in a row. `assets` are the wounds their assets
  * took of it: they count towards what the investigator "would take" for the cards in their threat
  * area that add to it (`placementOnInvestigator`), whose additional wounds go on the investigator.
+ * With `moved` (damage or horror moved onto them from another holder) none apply: moving wounds
+ * is not dealing them.
  * Amounts are checked by callers.
  */
 export function woundEvents(
@@ -165,10 +167,12 @@ export function woundEvents(
   {
     beforeDefeat = [],
     assets = [],
-  }: { beforeDefeat?: readonly Event[]; assets?: readonly AssetWounds[] } = {},
+    moved = false,
+  }: { beforeDefeat?: readonly Event[]; assets?: readonly AssetWounds[]; moved?: boolean } = {},
 ): Event[] {
   const replaced = (['damage', 'horror'] as const).map((token) => {
     const toAssets = sum(assets.map((asset) => asset[token]));
+    if (moved) return { token, amount: amounts[token], after: [] };
     const placement = placementOnInvestigator(
       ctx,
       state,
@@ -187,17 +191,19 @@ export function woundEvents(
       delta: amount,
     }));
   const discarded = replaced.flatMap(({ after }) => after);
+  // The defeat's clean-up must not discard again the threat-area cards that just discarded themselves.
+  const leaving = discarded.length === 0 ? state : replay(discarded, state);
   const after = changes.reduce(
     (inv, change) => withTokenDelta(inv, change.token, change.delta),
     investigator,
   );
-  const cause = defeatCause(withModifiedLimits(ctx, state, after));
+  const cause = defeatCause(withModifiedLimits(ctx, leaving, after));
   if (cause === undefined) return [...changes, ...discarded, ...beforeDefeat];
   return [
     ...changes,
     ...discarded,
     ...beforeDefeat,
-    ...investigatorLeavesEvents(ctx, state, investigator, {
+    ...investigatorLeavesEvents(ctx, leaving, investigator, {
       type: 'InvestigatorDefeated',
       investigatorId: investigator.id,
       cause,

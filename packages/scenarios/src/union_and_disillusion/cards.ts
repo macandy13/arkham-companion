@@ -1,6 +1,6 @@
 import {
   you,
-  putIntoThreatArea,
+  addToAnyThreatArea,
   whenRevealed,
   takeHorror,
   statOf,
@@ -594,7 +594,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     traits: ['Omen'],
     quantity: 2,
     keywords: [{ name: 'surge' }, { name: 'peril' }],
-    abilities: [whenRevealed(putIntoThreatArea())],
+    abilities: [whenRevealed(addToAnyThreatArea())],
     tokenReplacements: [
       {
         token: 'damage',
@@ -610,7 +610,7 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     traits: ['Terror'],
     quantity: 2,
     keywords: [{ name: 'surge' }, { name: 'peril' }],
-    abilities: [whenRevealed(putIntoThreatArea())],
+    abilities: [whenRevealed(addToAnyThreatArea())],
     tokenReplacements: [
       {
         token: 'horror',

@@ -1,3 +1,4 @@
+import { assertNever } from '@arkham/util';
 import { randomBreachEvents } from './breaches';
 import { cardStats, type EngineContext, type TokenReplacement } from './cards';
 import type { Event } from './events';
@@ -71,13 +72,17 @@ function replaced(
   let instead: Event[] | undefined;
   const after: Event[] = [];
   for (const { card, rule } of rules) {
-    if (rule.change.kind === 'additional') placed += rule.change.amount;
-    else {
-      placed = 0;
-      instead = [
-        ...(instead ?? []),
-        ...randomBreachEvents(ctx, state, rule.change.onRandomLocations),
-      ];
+    const { change } = rule;
+    switch (change.kind) {
+      case 'additional':
+        placed += change.amount;
+        break;
+      case 'breachesInstead':
+        placed = 0;
+        instead = [...(instead ?? []), ...randomBreachEvents(ctx, state, change.onRandomLocations)];
+        break;
+      default:
+        assertNever(change);
     }
     if (rule.thenDiscardSelf) after.push(...discardEncounterCard(ctx, state, card.id));
   }

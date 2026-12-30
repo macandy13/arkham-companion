@@ -68,7 +68,7 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
     const wounds = { damage: 0, horror: 0, [token]: moved };
     return [
       ...changed(from, cmd.token, -moved),
-      ...woundEvents(ctx, state, to.investigator, wounds),
+      ...woundEvents(ctx, state, to.investigator, wounds, { moved: from.kind !== 'pool' }),
     ];
   }
   return [
