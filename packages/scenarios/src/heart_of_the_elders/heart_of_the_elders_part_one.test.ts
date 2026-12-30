@@ -13,14 +13,15 @@ import {
   gainClues,
   instanceId,
   investigatorId,
+  newGame,
   PlayTable,
-  placeLocation,
   placeTokens,
   scenario,
   scenarioDeck,
   skillTestSuggestion,
   threatAreaOf,
   type CampaignLog,
+  type CardCode,
   type Difficulty,
   type GameState,
   type ScenarioContext,
@@ -32,12 +33,15 @@ import {
   idsIn,
   daisyMember,
   makeCampaignLog,
+  rejectionOf,
+  cardIn,
   resolutionSummary,
   rolandMember,
   stateAfter,
   takeWounds,
 } from '@arkham/engine/test/utils';
 import {
+  DOOM_OF_EZTLI_CODES,
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   FORGOTTEN_AGE_SUPPLIES,
@@ -47,6 +51,7 @@ import {
   heartOfTheEldersPartOne,
   heartOfTheEldersPartOneResolutions,
   PILLARS_OF_JUDGMENT,
+  doomOfEztliCards,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
@@ -72,6 +77,7 @@ const theWingedSerpent = instanceId(`${codes.theWingedSerpent}#1`);
 const firstBasilisk = instanceId(`${codes.basilisk}#1`);
 const secondBasilisk = instanceId(`${codes.basilisk}#2`);
 const timeWrackedWoods = instanceId(`${codes.timeWrackedWoods}#1`);
+const heartCard = (code: CardCode) => cardIn(heartOfTheEldersCards, code);
 
 /** The setup of Roland's and Daisy's game, Roland leading: standalone without `log`. */
 function setupOf(log?: CampaignLog, difficulty: Difficulty = 'standard') {
@@ -266,19 +272,6 @@ describe('Heart of the Elders, Part 1 acts', () => {
     expect(table.state.cards[theWingedSerpent]?.exhausted).toBe(true);
   });
 
-  it('exhausts The Winged Serpent away from the Mouth too as a pillar token is placed there', () => {
-    const table = atActTwo(2);
-    table.play(placeLocation(timeWrackedWoods, PILLARS_OF_JUDGMENT, { column: 0, row: 4 }));
-    table.moveEnemy(theWingedSerpent, timeWrackedWoods);
-
-    table.play(placeTokens(mouth, 'resource', 1));
-
-    expect(table.state.cards[theWingedSerpent]).toMatchObject({
-      zone: atLocation(timeWrackedWoods),
-      exhausted: true,
-    });
-  });
-
   it('leaves The Winged Serpent at the Mouth after 8 damage, as it cannot be defeated', () => {
     const state = stateAfter(
       ctx,
@@ -313,6 +306,85 @@ describe('Heart of the Elders, Part 1 Mouth of K’n-yan', () => {
     table.useCardAction(roland, mouth);
 
     expect(table.state.investigators.find(({ id }) => id === roland)?.status).toBe('resigned');
+  });
+});
+
+describe('Heart of the Elders, Part 1 Time-Wracked Woods', () => {
+  const victoryDisplay = { kind: 'victoryDisplay' } as const;
+  const encounterDiscard = { kind: 'encounterDiscard' } as const;
+  const pick = `pick:${timeWrackedWoods}`;
+  const inTheVictoryDisplay = {
+    'the first Basilisk': [firstBasilisk, heartCard(codes.basilisk)],
+    'the second Basilisk': [secondBasilisk, heartCard(codes.basilisk)],
+    'an Apex Strangleweed': [instanceId('strangleweed'), heartCard(codes.apexStrangleweed)],
+    'the Harbinger of Valusia': [
+      instanceId('harbinger'),
+      cardIn(doomOfEztliCards, DOOM_OF_EZTLI_CODES.harbingerOfValusia),
+    ],
+  } as const;
+
+  /**
+   * Roland's turn at Time-Wracked Woods, Daisy there too, with the cards `named` in the victory
+   * display: a Basilisk is worth 2 vengeance points, an Apex Strangleweed none, and the Harbinger
+   * 5, but it is Elite.
+   */
+  function atTheWoodsWith(...named: (keyof typeof inTheVictoryDisplay)[]): PlayTable {
+    let game = newGame()
+      .withLocation(timeWrackedWoods, heartCard(codes.timeWrackedWoods), { revealed: true })
+      .withInvestigator(roland, { locationId: timeWrackedWoods })
+      .withInvestigator(daisy, { locationId: timeWrackedWoods });
+    for (const name of named) {
+      const [id, card] = inTheVictoryDisplay[name];
+      game = game.withCard(id, card, victoryDisplay);
+    }
+    const table = PlayTable.start(game);
+    table.nextPhase();
+    table.startTurn(roland);
+    return table;
+  }
+
+  it('puts the one non-Elite card worth vengeance in the encounter discard pile for 2 actions', () => {
+    const table = atTheWoodsWith(
+      'the first Basilisk',
+      'an Apex Strangleweed',
+      'the Harbinger of Valusia',
+    );
+
+    table.useCardAction(roland, timeWrackedWoods);
+
+    expect(table.state.cards[firstBasilisk]?.zone).toEqual(encounterDiscard);
+    expect(table.board.investigator(roland).actions).toBe(1);
+  });
+
+  it('has Roland, who takes the action, pick between two Basilisks', () => {
+    const table = atTheWoodsWith('the first Basilisk', 'the second Basilisk');
+
+    table.useCardAction(roland, timeWrackedWoods);
+    expect(table.state.pending).toMatchObject([{ id: pick, decider: { investigatorId: roland } }]);
+    table.play(answer(pick, secondBasilisk));
+
+    expect(table.state.cards[firstBasilisk]?.zone).toEqual(victoryDisplay);
+    expect(table.state.cards[secondBasilisk]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('refuses the action to Daisy after Roland took it, as the group has one use per game', () => {
+    const table = atTheWoodsWith('the first Basilisk', 'the second Basilisk');
+    table.useCardAction(roland, timeWrackedWoods);
+    table.play(answer(pick, firstBasilisk));
+    table.endTurn(roland);
+    table.startTurn(daisy);
+
+    expect(rejectionOf(() => table.useCardAction(daisy, timeWrackedWoods))).toMatchObject({
+      code: 'cardActionLimitReached',
+    });
+  });
+
+  it('refuses the action with only an Elite card and one without vengeance in the victory display', () => {
+    const table = atTheWoodsWith('the Harbinger of Valusia', 'an Apex Strangleweed');
+
+    expect(rejectionOf(() => table.useCardAction(roland, timeWrackedWoods))).toMatchObject({
+      code: 'changesNothing',
+    });
   });
 });
 

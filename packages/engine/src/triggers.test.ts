@@ -55,6 +55,7 @@ import {
   afterRevealing,
   afterRevealingAt,
   afterTokensPlacedHere,
+  afterTokensPlacedOn,
   placeAdditionalDoomOn,
   afterYouMoveBetweenThisAnd,
   amountForEach,
@@ -7145,6 +7146,60 @@ describe('a location that adds 1 doom to each placement of doom on a cultist the
     const state = stateAfter(context, started, { type: 'SpawnEnemy', enemyId: enemy, at: temple });
 
     expect(state.cards[enemy]?.tokens.doom ?? 0).toBe(2);
+  });
+});
+
+describe('an enemy that takes 1 doom after a pillar token is placed on the mouth', () => {
+  const mouth = instanceId('mouth');
+  const woods = instanceId('woods');
+  const serpent = instanceId('serpent');
+  /** "Forced - After a pillar token [a resource] is placed on the mouth: Place 1 doom on this enemy." */
+  const serpentCard = blankEnemy('serpent', {
+    abilities: [afterTokensPlacedOn(cardCode('mouth'), 'resource', placeDoomOnSelf(1))],
+  });
+
+  it.each<{ placed: string; command: Command; serpentAt: InstanceId; doom: number }>([
+    {
+      placed: 'a resource on the mouth',
+      command: placeTokens(mouth, 'resource', 1),
+      serpentAt: mouth,
+      doom: 1,
+    },
+    {
+      placed: '2 resources on the mouth',
+      command: placeTokens(mouth, 'resource', 2),
+      serpentAt: mouth,
+      doom: 1,
+    },
+    {
+      placed: 'a resource on the mouth, the serpent in the woods',
+      command: placeTokens(mouth, 'resource', 1),
+      serpentAt: woods,
+      doom: 1,
+    },
+    {
+      placed: 'a clue on the mouth',
+      command: placeTokens(mouth, 'clue', 1),
+      serpentAt: mouth,
+      doom: 0,
+    },
+    {
+      placed: 'a resource on the woods',
+      command: placeTokens(woods, 'resource', 1),
+      serpentAt: woods,
+      doom: 0,
+    },
+  ])('has $doom doom after $placed', ({ command, serpentAt, doom }) => {
+    const { context, state: started } = newGame()
+      .withLocation(mouth, blankLocation('mouth'), { revealed: true })
+      .withLocation(woods, blankLocation('woods'), { revealed: true })
+      .withInvestigator(alice, { locationId: mouth })
+      .withCard(serpent, serpentCard, atLocation(serpentAt))
+      .start();
+
+    const state = stateAfter(context, started, command);
+
+    expect(state.cards[serpent]?.tokens.doom ?? 0).toBe(doom);
   });
 });
 
