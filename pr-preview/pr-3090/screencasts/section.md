@@ -1,6 +1,6 @@
 <!-- screencasts:start -->
 
-_The goldens this PR changes, as of 9dcbc85, from the PR preview workflow; updated on every push that changes `apps/web`._
+_The goldens this PR changes, as of 890b3ba, from the PR preview workflow; updated on every push that changes `apps/web`._
 
 ## Screenshots
 
@@ -8,16 +8,16 @@ _The goldens this PR changes, as of 9dcbc85, from the PR preview workflow; updat
 
 <table>
 <tr><th></th><th>Desktop</th><th>Phone</th></tr>
-<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3090/screencasts/the-victory-display-in-the-untamed-wilds-with-a-pit-viper-in-it-its-1-vengeance-point-on-a-second-disc-desktop-before.png?v=9dcbc85" alt="Desktop before" width="560"></td><td>Unchanged</td></tr>
-<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3090/screencasts/the-victory-display-in-the-untamed-wilds-with-a-pit-viper-in-it-its-1-vengeance-point-on-a-second-disc-desktop-after.png?v=9dcbc85" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
+<tr><th>Before</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3090/screencasts/the-victory-display-in-the-untamed-wilds-with-a-pit-viper-in-it-its-1-vengeance-point-on-a-second-disc-desktop-before.png?v=890b3ba" alt="Desktop before" width="560"></td><td>Unchanged</td></tr>
+<tr><th>After</th><td><img src="https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3090/screencasts/the-victory-display-in-the-untamed-wilds-with-a-pit-viper-in-it-its-1-vengeance-point-on-a-second-disc-desktop-after.png?v=890b3ba" alt="Desktop after" width="560"></td><td>Unchanged</td></tr>
 </table>
 
 ## Screencasts
 
 ### explore the jungle from the Expedition Camp
 
-![explore the jungle from the Expedition Camp](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3090/screencasts/explore-the-jungle-from-the-expedition-camp.gif?v=9dcbc85)
+![explore the jungle from the Expedition Camp](https://raw.githubusercontent.com/macandy13/arkham-companion/gh-pages/pr-preview/pr-3090/screencasts/explore-the-jungle-from-the-expedition-camp.gif?v=890b3ba)
 
-[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-3090/screencasts/player.html?flow=explore-the-jungle-from-the-expedition-camp&v=9dcbc85&speed=0.25)
+[Play with pause and speed controls](https://macandy13.github.io/arkham-companion/pr-preview/pr-3090/screencasts/player.html?flow=explore-the-jungle-from-the-expedition-camp&v=890b3ba&speed=0.25)
 
 <!-- screencasts:end -->
