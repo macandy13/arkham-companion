@@ -18,6 +18,11 @@ export const theInnsmouthConspiracyTexts = {
   story: {
     theInnsmouthConspiracy: {
       memoriesRecovered: 'Memories Recovered',
+      interludes: { 'puzzle-pieces': 'Puzzle Pieces' },
+      puzzlePieces: {
+        doNotSpend:
+          "Record the experience from the memories under Unspent Experience too, but don't spend any of it yet: the campaign guide tells you when.",
+      },
     },
   },
 } satisfies CampaignTexts;

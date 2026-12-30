@@ -18,6 +18,11 @@ export const theInnsmouthConspiracyTexts = {
   story: {
     theInnsmouthConspiracy: {
       memoriesRecovered: 'Wiedererlangte Erinnerungen',
+      interludes: { 'puzzle-pieces': 'Puzzleteile' },
+      puzzlePieces: {
+        doNotSpend:
+          'Notiert auch die Erfahrung aus den Erinnerungen unter „Nicht ausgegebene Erfahrung“, gebt aber noch nichts davon aus: Der Kampagnenleitfaden sagt euch, wann.',
+      },
     },
   },
 } satisfies CampaignTexts;
