@@ -191,8 +191,8 @@ export type CampaignStep<S extends StepSource> =
   /**
    * "Record that X brood escaped into the wild. X is the total number of Brood of Yog-Sothoth
    * still in play or set aside" (Undimensioned and Unseen): writes how many copies of the card
-   * `card` names are in play or set aside as the count record `key`, none included, replacing the
-   * number an earlier scenario wrote. Only a resolution has a table to count.
+   * `card` names are in play or set aside as the count record `key`, writing 0 when none are left
+   * and replacing the number an earlier scenario wrote. Only a resolution has a table to count.
    */
   | {
       readonly kind: 'recordCopies';
