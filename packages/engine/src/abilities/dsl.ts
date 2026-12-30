@@ -733,6 +733,16 @@ function testOf(
 }
 
 /**
+ * A location's "[action]: Investigate. If you succeed, instead of discovering clues, …" (Where Doom
+ * Awaits' Base of the Hill): the investigator who takes the action investigates their location,
+ * and a pass resolves `effects`, after the answer, instead of discovering clues. A card action's
+ * effect, so the action is paid by `UseCardAction` and the investigation itself is no second one.
+ */
+export function investigateInstead(...effects: AbilityEffect[]): AbilityEffect {
+  return { type: 'Investigate', investigatorId: { ref: 'windowInvestigator' }, instead: effects };
+}
+
+/**
  * "+1 difficulty for each damage on you" (`DifficultyChange.per`), a change of a `skillTest`'s
  * difficulty: `by` for each point of `quantity`.
  */

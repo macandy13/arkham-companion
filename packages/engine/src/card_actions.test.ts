@@ -6,6 +6,7 @@ import {
   tokensOn,
   type ChaosToken,
   direct,
+  discard,
   eachInPlay,
   eachInvestigator,
   yourLocation,
@@ -27,6 +28,7 @@ import {
   parleyAction,
   perInvestigator,
   PlayTable,
+  byName,
   resignAction,
   exploreAction,
   explorationDeck,
@@ -46,6 +48,9 @@ import {
   skillTestDecision,
   victoryDisplay,
   youMustEither,
+  investigateInstead,
+  gainResources,
+  type ActionCost,
   type UsageLimit,
   type Command,
   type CardAction,
@@ -59,6 +64,7 @@ import {
   cluesAndDoomOn,
   deferredCommands,
   investigatorOf,
+  pendingIds,
   rejectionFrom,
   stateAfter,
   tokensOf,
@@ -640,6 +646,79 @@ describe('actions that would change nothing', () => {
     expect(table.board.cardActions(alice)).toMatchObject([{ cardId: hall, action: 0 }]);
     table.play(useCardAction(alice, hall));
     expect(table.board.investigator(alice).damage).toBe(0);
+  });
+});
+
+describe('the costs of an action that provokes an attack of opportunity', () => {
+  /** Alice in the hall on her turn with 1 health left, 2 resources and 2 clues, bob beside her, and a ready ghoul engaged with her that deals `damage`. */
+  const aliceWithGhoulAndAction = (cost: ActionCost, damage: number) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall', { actions: [{ ...scareAction, cost }] }), {
+          revealed: true,
+        })
+        .withInvestigator(alice, {
+          locationId: hall,
+          health: 1,
+          tokens: { resource: 2, clue: 2 },
+        })
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(ghoul, blankEnemy('ghoul', { damage, horror: 1 }), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+  it.each<{ cost: ActionCost; left: { resources: number; clues: number } }>([
+    { cost: { spend: 'resources', amount: 2 }, left: { resources: 0, clues: 2 } },
+    { cost: { spend: 'clues', amount: 2 }, left: { resources: 2, clues: 0 } },
+    { cost: { spend: 'groupClues', amount: fixed(2) }, left: { resources: 2, clues: 0 } },
+  ])(
+    'leave alice $left as the ghoul attacks, $cost being paid once, before the scare',
+    ({ cost, left }) => {
+      const table = aliceWithGhoulAndAction(cost, 0);
+
+      table.useCardAction(alice, hall);
+
+      expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${ghoul}`]);
+      expect(table.board.investigator(alice)).toMatchObject({ ...left, horror: 0 });
+      table.answerDecision(decisionId(`attackOfOpportunity:${ghoul}`), 'attack');
+      // 1 horror from the ghoul, then 1 from the action.
+      expect(table.board.investigator(alice)).toMatchObject({ ...left, horror: 2 });
+    },
+  );
+
+  it('stay paid when the attack defeats alice, whose action then scares nobody', () => {
+    const table = aliceWithGhoulAndAction({ spend: 'clues', amount: 2 }, 1);
+    table.useCardAction(alice, hall);
+
+    table.answerDecision(decisionId(`attackOfOpportunity:${ghoul}`), 'attack');
+
+    expect(investigatorOf(table.state, alice)).toMatchObject({ status: 'defeated' });
+    expect(tokensOf(table.state, alice).horror).toBe(1);
+    expect(table.board.location(hall)?.clues).toBe(0);
+  });
+
+  it('buy alice the scare of her trap although the ghoul’s attack discards the trap', () => {
+    const trap = instanceId('trap');
+    const trapCard = blankTreachery('trap', {
+      actions: [{ ...scareAction, cost: { spend: 'resources', amount: 2 } }],
+    });
+    const trapDiscardingGhoul = blankEnemy('ghoul', {
+      abilities: [{ window: { on: 'attacked' }, effects: [discard(onlyCopy(cardCode('trap')))] }],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall, tokens: { resource: 2 } })
+        .withCard(trap, trapCard, threatAreaOf(alice))
+        .withCard(ghoul, trapDiscardingGhoul, engagedWith(alice))
+        .withTurnOf(alice),
+    );
+    table.useCardAction(alice, trap);
+
+    table.answerDecision(decisionId(`attackOfOpportunity:${ghoul}`), 'attack');
+
+    expect(table.state.cards[trap]?.zone).toEqual({ kind: 'encounterDiscard' });
+    expect(table.board.investigator(alice)).toMatchObject({ resources: 0, horror: 1 });
   });
 });
 
@@ -1854,5 +1933,66 @@ describe('an action that discovers all clues of the hall and draws that many car
     expect(rejectionFrom(context, state, useCardAction(alice, hall))).toMatchObject({
       code: 'changesNothing',
     });
+  });
+});
+
+describe('an investigate action that does something instead of discovering clues', () => {
+  /**
+   * Alice in the hall, which has shroud 3, holds 2 clues and whose action is "Investigate. If you succeed,
+   * instead of discovering clues, gain 2 resources"; alice holds no resources and is in her turn
+   * after taking it.
+   */
+  function aliceInvestigatesTheHall(): PlayTable {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(
+          hall,
+          blankLocation('hall', {
+            shroud: 3,
+            actions: [{ effects: [investigateInstead(gainResources(2))] }],
+          }),
+          { revealed: true, clues: 2 },
+        )
+        .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.useCardAction(alice, byName('hall'));
+    return table;
+  }
+
+  it('gives alice 2 resources and leaves both clues in the hall when she passes', () => {
+    const table = aliceInvestigatesTheHall();
+
+    table.resolveTest('pass', { for: alice });
+
+    expect(tokensOf(table.state, alice)).toMatchObject({ clue: 0, resource: 2 });
+    expect(cluesAndDoomOn(table.state, hall).clue).toBe(2);
+  });
+
+  it('gives alice nothing when she fails', () => {
+    const table = aliceInvestigatesTheHall();
+
+    table.resolveTest('fail', { for: alice });
+
+    expect(tokensOf(table.state, alice)).toMatchObject({ clue: 0, resource: 0 });
+  });
+
+  it("tests alice's intellect against the hall's shroud as an investigation", () => {
+    const table = aliceInvestigatesTheHall();
+
+    expect(table.state.pending).toEqual([
+      expect.objectContaining({
+        prompt: 'decision.investigate',
+        subject: hall,
+        skillTest: { skill: 'intellect', difficulty: 3, action: 'investigate' },
+      }),
+    ]);
+  });
+
+  it('takes only the card action from her 3, no second action for the investigation', () => {
+    const table = aliceInvestigatesTheHall();
+
+    expect(investigatorOf(table.state, alice).actionsRemaining).toBe(2);
   });
 });

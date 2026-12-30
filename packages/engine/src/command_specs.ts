@@ -194,6 +194,13 @@ export interface CommandSpec<C extends Command> {
    */
   provokes?(command: C, ctx: EngineContext, state: GameState): HeldAction | undefined;
   /**
+   * Set when `handle` checks the action and pays the card's own costs, and its effects are all in
+   * `continueWith`. Attacks of opportunity are made once all costs are paid (Rules Reference,
+   * "Attack of Opportunity"), so these events come before them, and only the effects wait. The
+   * payment's events must open no windows: nothing resolves between it and the attacks.
+   */
+  paysBeforeAttacks?: true;
+  /**
    * The steps of a command that may only be taken when they change the game state: an ability
    * can't be initiated when its effect can't (Rules Reference, "Triggered Abilities"). `handle`
    * dry-runs them on the state the command is handled in and rejects the command
@@ -525,6 +532,7 @@ const COMMAND_SPECS: CommandSpecs = {
       const { free, designator } = cardActionOf(ctx, state, command);
       return free || designator !== undefined ? undefined : command;
     },
+    paysBeforeAttacks: true,
     mustChangeState: (command, ctx, state) => cardActionSteps(ctx, state, command),
     continueWith: (command, _own, ctx, state) => cardActionSteps(ctx, state, command),
   },
