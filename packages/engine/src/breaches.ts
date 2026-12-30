@@ -66,7 +66,7 @@ export function placeBreachEvents(
  * 1 breach on each of `count` different locations in play picked at random, all of them when
  * fewer are in play, each pick's `PickedAtRandom` before its breach, so an incursion one of them
  * causes resolves before the next breach: an agenda's doom turned into breaches
- * (`DoomReplacement`, The Chariot · VII). A card effect picks them through its selector instead
+ * (`TokenReplacement` `breachesInstead`, The Chariot · VII). A card effect picks them through its selector instead
  * (`placeBreachesAtRandom`, `ResolveAtRandom`), as it runs a command per location.
  */
 export function randomBreachEvents(

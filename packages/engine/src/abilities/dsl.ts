@@ -735,6 +735,15 @@ export function putIntoThreatArea(): AbilityEffect {
 }
 
 /**
+ * "Add it to any investigator's threat area": the card with the ability moves to the threat area
+ * of an investigator the one the window names picks (the drawer, who resolves the revelation:
+ * with peril nobody else can confer), Psychopomp's Song.
+ */
+export function addToAnyThreatArea(): AbilityEffect {
+  return move(self(), threatAreaOf(anInvestigator()));
+}
+
+/**
  * "Take control of Lita Chantler": the card with the ability moves to the play area of the
  * investigator the window names (the one who took the action), out of reach of everyone else's
  * actions (`offersActionsTo`). Player cards aren't modelled, so this is for story assets.

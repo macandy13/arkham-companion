@@ -350,6 +350,7 @@ export {
   enemyAttacks,
   engagesYou,
   putIntoThreatArea,
+  addToAnyThreatArea,
   takeControl,
   putMapIntoPlay,
   putLocationIntoPlay,

@@ -252,7 +252,7 @@ export function handleTakeDamageAndHorror(
     return requestDecision(state, woundsDecision(cmd.source.cardId, investigator.id, amounts));
   return [
     ...assetWoundEvents(ctx, state, investigator.id, cmd.assets ?? []),
-    ...woundEvents(ctx, state, investigator, amounts),
+    ...woundEvents(ctx, state, investigator, amounts, { assets: cmd.assets ?? [] }),
   ];
 }
 
