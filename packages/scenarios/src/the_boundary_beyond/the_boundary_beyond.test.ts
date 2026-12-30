@@ -1314,36 +1314,22 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
     );
   }
 
-  it.each<{ clues: 3 | 4; from: string; ancient: boolean; onTheReadyOne: 0 | 1 }>([
-    { clues: 4, from: 'the Ancient Lake Xochimilco', ancient: true, onTheReadyOne: 1 },
-    { clues: 3, from: 'the Ancient Lake Xochimilco', ancient: true, onTheReadyOne: 0 },
-    { clues: 4, from: 'the Present-Day Xochimilco', ancient: false, onTheReadyOne: 0 },
+  it.each<{ from: string; ancient: boolean; onTheReadyOne: 0 | 1 }>([
+    { from: 'the Ancient Lake Xochimilco', ancient: true, onTheReadyOne: 1 },
+    { from: 'the Present-Day Xochimilco', ancient: false, onTheReadyOne: 0 },
   ])(
-    'have $onTheReadyOne doom on the ready one and none on the exhausted one after Roland discovers $clues of the 4 clues of $from',
-    ({ clues, ancient, onTheReadyOne }) => {
+    'have $onTheReadyOne doom on the ready one and none on the exhausted one after Roland discovers all 4 clues of $from',
+    ({ ancient, onTheReadyOne }) => {
       const after = stateAfter(ctx, rolandAtXochimilco(ancient), {
         type: 'DiscoverClues',
         investigatorId: roland,
         locationId: xochimilco,
-        amount: clues,
+        amount: 4,
       });
 
       expect(doomOnTheHands(after)).toEqual({ ready: onTheReadyOne, exhausted: 0 });
     },
   );
-
-  it('get no doom when a card takes the last clues off the Ancient Lake Xochimilco', () => {
-    const after = stateAfter(ctx, rolandAtXochimilco(true), {
-      type: 'MoveTokens',
-      token: 'clue',
-      amount: 4,
-      from: { card: xochimilco },
-      to: 'pool',
-    });
-
-    expect(after.cards[xochimilco]?.tokens.clue ?? 0).toBe(0);
-    expect(doomOnTheHands(after)).toEqual({ ready: 0, exhausted: 0 });
-  });
 
   it.each([
     { where: 'the connecting Coyoacán', at: coyoacan, explores: false },

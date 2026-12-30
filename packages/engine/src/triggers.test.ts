@@ -4236,6 +4236,49 @@ describe('a ready enemy that gains doom after the last clue is discovered from a
       expect(table.state.cards[watcher]?.tokens.doom ?? 0).toBe(doom);
     },
   );
+
+  /** Alice in the Haunted crypt with 2 clues, two ready watchers in the crypt and the hall. */
+  const twoWatchers = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(crypt, blankLocation('crypt', { traits: [trait('Haunted')] }), {
+          revealed: true,
+          clues: 2,
+        })
+        .withInvestigator(alice, { locationId: crypt })
+        .withCard(watcher, watcherCard, atLocation(hall))
+        .withCard(instanceId('second_watcher'), watcherCard, atLocation(crypt))
+        .withTurnOf(alice),
+    );
+  /** The doom on the watcher and on the second one. */
+  const doomOnEach = ({ state }: PlayTable) => ({
+    watcher: state.cards[watcher]?.tokens.doom ?? 0,
+    secondWatcher: state.cards[instanceId('second_watcher')]?.tokens.doom ?? 0,
+  });
+
+  it('puts 1 doom on each of two ready watchers after alice discovers both clues of the crypt', () => {
+    const table = twoWatchers();
+
+    table.play({ type: 'DiscoverClues', investigatorId: alice, locationId: crypt, amount: 2 });
+
+    expect(doomOnEach(table)).toEqual({ watcher: 1, secondWatcher: 1 });
+  });
+
+  it('puts none on them when a card takes both clues off the crypt, which discovers none', () => {
+    const table = twoWatchers();
+
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2,
+      from: { card: crypt },
+      to: 'pool',
+    });
+
+    expect(table.state.cards[crypt]?.tokens.clue ?? 0).toBe(0);
+    expect(doomOnEach(table)).toEqual({ watcher: 0, secondWatcher: 0 });
+  });
 });
 
 describe('a reaction the investigator may use or pass', () => {
