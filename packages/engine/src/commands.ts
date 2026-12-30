@@ -341,13 +341,15 @@ export interface PutLocationIntoPlay {
 
 /**
  * "Put locations from the top of the Tidal Tunnel deck into play below, to the left, and to the
- * right of that location" (The Pit of Despair): for each of `sides` in turn, the top card of
+ * right of that location" (The Pit of Despair): for each of `sides`, the top card of
  * `from` goes into play on the place one card step that way from `locationId` on its map, as
  * `PutLocationIntoPlay` puts it, unrevealed. A place another location holds takes none, and its
  * card stays on the deck ("You cannot put a location into play where an existing location already
  * is … the new location does not enter play"). A place left of the first column or above the first
  * row shifts the map first (`MapLayoutShifted`), as the Tidal Tunnels have no edge.
- * Nothing more once the deck is empty. Rejected for a location not on a map's layout
+ * With fewer cards in `from` than free places, the lead picks the place for each card in turn
+ * (`placeBeside:<location>`), as the card names places and no order. Nothing once the deck is
+ * empty. Rejected for a location not on a map's layout
  * (`notALocation`), such as one in front of an investigator.
  */
 export interface PutLocationsBeside {

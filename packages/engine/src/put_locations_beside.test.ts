@@ -132,8 +132,9 @@ describe('putting locations from a deck beside a location', () => {
     });
   });
 
-  it('stops once the Tidal Tunnel deck runs out', () => {
-    const table = PlayTable.start(
+  describe('with fewer tunnels left than free places', () => {
+    /** Alice in the revealed chamber at `chamberCell`, only the first tunnel left in the deck. */
+    const pitWithOneTunnel = () =>
       newGame()
         .withMap(caverns, { name: 'Caverns' })
         .withLocation(chamber, blankLocation('unfamiliar_chamber'), {
@@ -142,14 +143,71 @@ describe('putting locations from a deck beside a location', () => {
           at: chamberCell,
         })
         .withCard(firstTunnel, blankLocation('first_tunnel'), scenarioDeck(tidalTunnels))
-        .withInvestigator(alice, { locationId: chamber }),
-    );
+        .withInvestigator(alice, { locationId: chamber });
 
-    table.play(putBeside(['below', 'left', 'right']));
+    it('asks the lead which free place beside the chamber the last tunnel goes to', () => {
+      const table = PlayTable.start(pitWithOneTunnel());
 
-    expect(table.state.board.maps[caverns]?.layout).toEqual({
-      [chamber]: chamberCell,
-      [firstTunnel]: belowChamber,
+      table.play(putBeside(['below', 'left', 'right']));
+
+      expect(table.state.pending).toEqual([
+        expect.objectContaining({
+          prompt: 'decision.choosePlaceBeside',
+          subject: chamber,
+          decider: { kind: 'lead' },
+          options: [
+            expect.objectContaining({ label: 'decision.placeBeside.below' }),
+            expect.objectContaining({ label: 'decision.placeBeside.left' }),
+            expect.objectContaining({ label: 'decision.placeBeside.right' }),
+          ],
+        }),
+      ]);
+    });
+
+    it('puts the last tunnel right of the chamber when the lead picks that place', () => {
+      const table = PlayTable.start(pitWithOneTunnel());
+      table.play(putBeside(['below', 'left', 'right']));
+
+      table.answerOnly('place beside.right');
+
+      expect(table.state.board.maps[caverns]?.layout).toEqual({
+        [chamber]: chamberCell,
+        [firstTunnel]: rightOfChamber,
+      });
+      expect(table.state.pending).toEqual([]);
+    });
+
+    it('asks again for the second of two tunnels, among the places still free', () => {
+      const table = PlayTable.start(
+        pitWithOneTunnel().withCard(
+          secondTunnel,
+          blankLocation('second_tunnel'),
+          scenarioDeck(tidalTunnels),
+        ),
+      );
+      table.play(putBeside(['below', 'left', 'right']));
+      table.answerOnly('place beside.left');
+
+      table.answerOnly('place beside.right');
+
+      expect(table.state.board.maps[caverns]?.layout).toEqual({
+        [chamber]: chamberCell,
+        [firstTunnel]: leftOfChamber,
+        [secondTunnel]: rightOfChamber,
+      });
+    });
+
+    it('puts nothing and asks nothing once the Tidal Tunnel deck is empty', () => {
+      const table = PlayTable.start(pitWithOneTunnel());
+      table.play(putBeside(['below']));
+
+      table.play(putBeside(['left', 'right']));
+
+      expect(table.state.board.maps[caverns]?.layout).toEqual({
+        [chamber]: chamberCell,
+        [firstTunnel]: belowChamber,
+      });
+      expect(table.state.pending).toEqual([]);
     });
   });
 
@@ -181,7 +239,7 @@ describe('putting locations from a deck beside a location', () => {
 });
 
 describe('a card that brings tunnels beside each location revealed', () => {
-  it('puts the top tunnels around the first tunnel once Alice reveals it ("After a location is revealed")', () => {
+  it('puts the top tunnels around the first tunnel once it is revealed ("After a location is revealed")', () => {
     const theEscape = blankAct('the_escape', {
       abilities: [
         afterALocationIsRevealed(
@@ -193,6 +251,9 @@ describe('a card that brings tunnels beside each location revealed', () => {
     table.play(putBeside(['below']));
 
     table.play({ type: 'RevealLocation', locationId: firstTunnel });
+    // Two tunnels are left for three free places around the first tunnel: the lead places them.
+    table.answerOnly('place beside.below');
+    table.answerOnly('place beside.left');
 
     const belowFirstTunnel: GridCell = { column: 3, row: 9 };
     const leftOfFirstTunnel: GridCell = { column: 0, row: 6 };

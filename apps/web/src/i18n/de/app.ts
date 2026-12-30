@@ -1727,6 +1727,14 @@ export const appTexts = {
       goesBackUnnamed: 'Kann nicht angelegt werden: Der Ort geht zurück, niemand bewegt sich',
     },
     chooseCosmosNeighbour: 'Neben welchem Ort wird {{card}} angelegt?',
+    choosePlaceBeside:
+      'Zu wenige Karten übrig: Wohin neben {{card}} kommt der oberste Ort des Decks?',
+    placeBeside: {
+      above: 'Darüber',
+      left: 'Links daneben',
+      right: 'Rechts daneben',
+      below: 'Darunter',
+    },
     chooseCosmosSide: 'Wo wird {{card}} angelegt?',
     cosmosSide: {
       right: 'Rechts daneben',

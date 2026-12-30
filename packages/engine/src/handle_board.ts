@@ -36,6 +36,7 @@ import type {
   CardFlipped,
   CardMoved,
   ConnectionChanged,
+  DecisionRequested,
   EmptySpaceRemoved,
   ExplorationEnded,
   LayoutCellSet,
@@ -55,9 +56,11 @@ import {
   locationAtCell,
   type Edge,
   type GridCell,
+  type MapSide,
 } from './map';
 import { CommandRejected } from './rejection';
-import type { InstanceId, MapId } from './ids';
+import { decisionId, type InstanceId, type MapId, optionId } from './ids';
+import { requestDecision } from './decisions';
 import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
 import { isCleared } from './victory';
@@ -138,21 +141,55 @@ export function handlePutLocationsBeside(
   const mapId = location.zone.kind === 'location' ? location.zone.mapId : undefined;
   if (mapId === undefined || state.board.maps[mapId]?.layout[location.id] === undefined)
     throw new CommandRejected({ code: 'notALocation', cardId: location.id });
+  const at = state.board.maps[mapId]?.layout[location.id];
+  const free = cmd.sides.filter(
+    (side) => at !== undefined && locationAtCell(state, mapId, cellBeside(at, side)) === undefined,
+  );
+  const left = cardsInZone(state, cmd.from).length;
+  if (left === 0 || free.length === 0) return [];
+  // The card names places, not an order: when the deck can't fill them all, which ones get a card
+  // is the lead's choice (Rules Reference, "Priority of Simultaneous Resolution"), one at a time.
+  if (left < free.length) return whichPlaceBeside(state, cmd, location.id, free);
   const events: Event[] = [];
   let current = state;
-  for (const side of cmd.sides) {
+  for (const side of free) {
     const top = cardsInZone(current, cmd.from)[0];
-    if (top === undefined) break;
     // Read afresh: a shift for an earlier side has moved the location's own cell.
-    const at = current.board.maps[mapId]?.layout[location.id];
-    if (at === undefined) break;
-    const cell = cellBeside(at, side);
-    if (locationAtCell(current, mapId, cell) !== undefined) continue;
-    const placed = putLocationIntoPlayAt(ctx, current, top, mapId, cell);
+    const cell = current.board.maps[mapId]?.layout[location.id];
+    if (top === undefined || cell === undefined) break;
+    const placed = putLocationIntoPlayAt(ctx, current, top, mapId, cellBeside(cell, side));
     events.push(...placed);
     current = replay(placed, current);
   }
   return events;
+}
+
+/**
+ * Asks the lead which of the `free` places beside `locationId` the deck's top card goes to, when it
+ * holds fewer cards than there are places. Each option puts it there and then goes on with the
+ * other places, which asks again while the deck still falls short.
+ */
+function whichPlaceBeside(
+  state: GameState,
+  cmd: PutLocationsBeside,
+  locationId: InstanceId,
+  free: readonly MapSide[],
+): DecisionRequested[] {
+  return requestDecision(state, {
+    id: decisionId(`placeBeside:${locationId}`),
+    kind: 'chooseOption',
+    subject: locationId,
+    decider: { kind: 'lead' },
+    prompt: 'decision.choosePlaceBeside',
+    options: free.map((side) => ({
+      id: optionId(side),
+      label: `decision.placeBeside.${side}`,
+      commands: [
+        { ...cmd, sides: [side] },
+        { ...cmd, sides: free.filter((other) => other !== side) },
+      ],
+    })),
+  });
 }
 
 /**
