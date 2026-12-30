@@ -1762,19 +1762,31 @@ describe('Shattered Aeons act 1, an Acolyte that spawns at any empty location dr
     (cardId): Command => ({ type: 'MoveCard', cardId, to: exploration, index: 0 }),
   );
 
-  it('puts the first location of the exploration deck, the City of the Unseen, into play and spawns the Acolyte there', () => {
+  /** The exploration deck without its three locations. */
+  const allLocationsOut = [cityOfTheUnseen, yuggoth, shoresOfRlyeh].map((cardId): Command => ({
+    type: 'MoveCard',
+    cardId,
+    to: { kind: 'outOfGame' },
+  }));
+
+  it('puts the first location of the exploration deck, the City of the Unseen, into play revealed with its clue and spawns the Acolyte there', () => {
     const table = rolandDrawsTheAcolyte(...wrackedThenCityThenYuggoth);
 
     expect(namesIn(table.state, { kind: 'location', mapId: NKAI })).toEqual([
       'City of the Unseen',
       "Nexus of N'kai",
     ]);
+    expect(table.state.cards[cityOfTheUnseen]?.faceUp).toBe(true);
+    expect(cluesAndDoomOn(table.state, cityOfTheUnseen).clue).toBe(1);
     expect(table.state.cards[acolyte]?.zone).toEqual(atLocation(cityOfTheUnseen));
     expect(table.state.cards[wrackedByTime]?.zone).toEqual(exploration);
   });
 
-  it('shuffles the exploration deck afterwards', () => {
-    const { events } = execute(ctx, started(log), {
+  it.each<{ deck: string; before: Command[] }>([
+    { deck: 'which held a location', before: [] },
+    { deck: 'which held none', before: allLocationsOut },
+  ])('shuffles the exploration deck afterwards, $deck', ({ before }) => {
+    const { events } = execute(ctx, stateAfter(ctx, started(log), ...before), {
       type: 'SpawnEnemy',
       enemyId: acolyte,
       investigatorId: roland,
@@ -1800,13 +1812,7 @@ describe('Shattered Aeons act 1, an Acolyte that spawns at any empty location dr
   });
 
   it('discards the Acolyte when no location is left in the exploration deck', () => {
-    const table = rolandDrawsTheAcolyte(
-      ...[cityOfTheUnseen, yuggoth, shoresOfRlyeh].map((cardId): Command => ({
-        type: 'MoveCard',
-        cardId,
-        to: { kind: 'outOfGame' },
-      })),
-    );
+    const table = rolandDrawsTheAcolyte(...allLocationsOut);
 
     expect(table.state.cards[acolyte]?.zone).toEqual(encounterDiscard);
     expect(namesIn(table.state, { kind: 'location', mapId: NKAI })).toEqual(["Nexus of N'kai"]);

@@ -1,4 +1,5 @@
 import {
+  revealLocation,
   anyLocation,
   putLocationIntoPlay,
   advanceAct,
@@ -246,13 +247,14 @@ const nextLocation = eachInZone(scenarioDeck(explorationDeck), {
  * Act 1, Worlds Beyond: "Forced - When an enemy would spawn at an empty location and there are no
  * empty locations in play: Reveal cards from the exploration deck until a location is revealed. Put
  * that location into play and spawn that enemy there. Shuffle the exploration deck." The location is
- * then the only empty one. A deck without a location left leaves the enemy discarded and is
+ * then the only empty one, and revealed with its clues, as it is single-sided. A deck without a location left leaves the enemy discarded and is
  * shuffled all the same, as its cards were revealed.
  */
 const findsAPlaceForTheEnemy: Ability = {
   window: { on: 'noEmptyLocation' },
   effects: [
     ...putLocationIntoPlay(nextLocation, NKAI),
+    revealLocation(anyLocation({ empty: true })),
     spawnEnemyAt(thatCard(), anyLocation({ empty: true })),
     { type: 'ShuffleScenarioDeck', deck: explorationDeck },
   ],

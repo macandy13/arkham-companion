@@ -1404,7 +1404,7 @@ describe('SpawnEnemy with "Spawn - Any empty location"', () => {
   });
 });
 
-describe('SpawnEnemy with "Spawn - Any empty location" while an act answers "when there are no empty locations in play"', () => {
+describe('SpawnEnemy with "Spawn - Any empty location" while a card in play answers "when there are no empty locations in play"', () => {
   /** "Forced - When an enemy would spawn at an empty location and there are no empty locations in play": 1 doom on the hall. */
   const watchfulHallCard = blankLocation('watchful_hall', {
     abilities: [{ window: { on: 'noEmptyLocation' }, effects: [placeDoomOn(self(), 1)] }],
@@ -1420,11 +1420,11 @@ describe('SpawnEnemy with "Spawn - Any empty location" while an act answers "whe
   });
   const acolyte = instanceId('acolyte');
   const rat = instanceId('rat');
-  /** Alice in the hall, which counts the blocked spawns with doom, and `atticCardThen` the only other location. */
-  const aliceInWatchfulHall = (atticCardThen: CardStats) =>
+  /** Alice in the hall, which counts the blocked spawns with doom, and `atticStats` the only other location. */
+  const aliceInWatchfulHall = (atticStats: CardStats) =>
     newGame()
       .withLocation(hall, watchfulHallCard, { revealed: true })
-      .withLocation(attic, atticCardThen, { revealed: true })
+      .withLocation(attic, atticStats, { revealed: true })
       .withInvestigator(alice, { locationId: hall });
 
   it('opens the window for the acolyte with a ghoul in the attic, right before the discard, and names alice who drew it', () => {
