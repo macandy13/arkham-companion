@@ -1823,7 +1823,7 @@ describe('an action that discovers all clues of the hall and draws that many car
 
 describe('an investigate action that does something instead of discovering clues', () => {
   /**
-   * Alice in the hall, which holds 2 clues and whose action is "Investigate. If you succeed,
+   * Alice in the hall, which has shroud 3, holds 2 clues and whose action is "Investigate. If you succeed,
    * instead of discovering clues, gain 2 resources"; alice holds no resources and is in her turn
    * after taking it.
    */
@@ -1832,7 +1832,10 @@ describe('an investigate action that does something instead of discovering clues
       newGame()
         .withLocation(
           hall,
-          blankLocation('hall', { actions: [{ effects: [investigateInstead(gainResources(2))] }] }),
+          blankLocation('hall', {
+            shroud: 3,
+            actions: [{ effects: [investigateInstead(gainResources(2))] }],
+          }),
           { revealed: true, clues: 2 },
         )
         .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } }),
@@ -1864,11 +1867,15 @@ describe('an investigate action that does something instead of discovering clues
     const table = aliceInvestigatesTheHall();
 
     expect(table.state.pending).toEqual([
-      expect.objectContaining({ prompt: 'decision.investigate', subject: hall }),
+      expect.objectContaining({
+        prompt: 'decision.investigate',
+        subject: hall,
+        skillTest: { skill: 'intellect', difficulty: 3, action: 'investigate' },
+      }),
     ]);
   });
 
-  it('takes one of her actions', () => {
+  it('takes only the card action from her 3, no second action for the investigation', () => {
     const table = aliceInvestigatesTheHall();
 
     expect(investigatorOf(table.state, alice).actionsRemaining).toBe(2);
