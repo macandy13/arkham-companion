@@ -91,9 +91,13 @@ export const DUNWICH_STORY = {
   investigatorsEnteredTheGate: 'investigatorsEnteredTheGate',
   /**
    * "Yog-Sothoth tore apart the barrier between worlds and became one with all reality." (Where
-   * Doom Awaits, R2 and no resolution), which loses the campaign.
+   * Doom Awaits, R2 and no resolution; Lost in Time and Space, R4), which loses the campaign.
    */
   yogSothothBecameOneWithAllReality: 'yogSothothBecameOneWithAllReality',
+  /** "The investigators closed the tear in reality." (Lost in Time and Space, R1). */
+  investigatorsClosedTheTear: 'investigatorsClosedTheTear',
+  /** "Yog-Sothoth has fled to another dimension." (Lost in Time and Space, R3). */
+  yogSothothFled: 'yogSothothFled',
 } as const;
 
 /** A flag of The Dunwich Legacy's story. */
