@@ -1,0 +1,15 @@
+{
+  "head": "bd87cf0c49e5c113662cf6734a569111a71370df",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "about_screen.spec.ts › the version this build is and the unofficial fan project notice",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_about_screen.spec.ts_the-version-this-build-is-and-the-unofficial-fan-project-notice.png",
+        "after": "after-golden-screenshot_shots_about_screen.spec.ts_the-version-this-build-is-and-the-unofficial-fan-project-notice.png"
+      },
+      "phone": {}
+    }
+  ]
+}
