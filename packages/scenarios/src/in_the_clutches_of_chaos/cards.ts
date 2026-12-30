@@ -1,6 +1,6 @@
 import {
   cardCode,
-  moveBreachesFromSelfToCurrentAct,
+  moveTokens,
   self,
   takeDamage,
   takeHorror,
@@ -214,7 +214,11 @@ export function neighbourhood(
  */
 function breachesForEachPointBy(skill: SkillName): CardAction {
   return {
-    effects: [skillTest(skill, 2, { onPass: [forEachPoint(moveBreachesFromSelfToCurrentAct(1))] })],
+    effects: [
+      skillTest(skill, 2, {
+        onPass: [forEachPoint(moveTokens('breach', 1, self(), 'currentAct'))],
+      }),
+    ],
   };
 }
 
@@ -229,7 +233,10 @@ function breachForAPrice(price: { cost: ActionCost } | { wound: AbilityEffect })
     free: true,
     condition: { kind: 'valueOf', value: tokensOn(self(), 'breach'), min: 1 },
     ...('cost' in price ? { cost: price.cost } : {}),
-    effects: [...('wound' in price ? [price.wound] : []), moveBreachesFromSelfToCurrentAct(1)],
+    effects: [
+      ...('wound' in price ? [price.wound] : []),
+      moveTokens('breach', 1, self(), 'currentAct'),
+    ],
   };
 }
 
