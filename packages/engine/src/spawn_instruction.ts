@@ -44,6 +44,7 @@ type SpawnSelector = Extract<RelativeCard, { ref: 'pick' }> & { among: EachInPla
  * - "Engaged with prey".
  * - "Any empty location": no investigators and no enemies there; "Any location (empty, if able)"
  *   tries the empty ones first, then any.
+ * - "Any empty location ([[Trait]], if able)": the empty ones with the trait first, then any empty.
  * - "Nearest / Farthest [empty] location", "Location nearest to / farthest from you".
  * - "Farthest [[Trait]] or [[Trait]] location" (or nearest): among the locations with any of them.
  * - "A. If there are no such locations in play, Temporal Devourer gains surge": A, otherwise surge.
@@ -98,6 +99,8 @@ const ELSE_SURGE = /\.\s*if there are no such locations in play, .+ gains surge$
  * brackets, which text fetched from ArkhamDB has lost, tell a trait from a location's name.
  */
 const EXTREME_OF_TRAITS = /^(nearest|farthest) \[\[(.+)\]\] location$/i;
+/** "Any empty location ([[Ancient]], if able)", with or without the trait's brackets. */
+const EMPTY_PREFERRING_TRAIT = /^any empty location \((?:\[\[)?([^\][(),]+)(?:\]\])?, if able\)$/i;
 const INTO_PURSUIT = /^place .+ in the pursuit area$/i;
 
 function parseAlternative(text: string): readonly SpawnAlternative[] {
@@ -107,6 +110,9 @@ function parseAlternative(text: string): readonly SpawnAlternative[] {
   if (filtered !== undefined) return filtered;
   const elseSurge = ELSE_SURGE.exec(plain);
   if (elseSurge) return [...parseAlternative(plain.slice(0, elseSurge.index)), { kind: 'surge' }];
+  const preferred = EMPTY_PREFERRING_TRAIT.exec(plain);
+  if (preferred)
+    return [locations({ empty: true, trait: trait(preferred[1]!) }), locations({ empty: true })];
   const extreme = EXTREME_OF_TRAITS.exec(plain);
   if (extreme)
     return [

@@ -129,7 +129,8 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
 }
 
 /**
- * Step 3.3 when reached: lists the due attacks (in player order, see
+ * Step 3.3 when reached: first marks itself begun, which opens the `enemiesAttack` window for "when
+ * enemies attack during the enemy phase" abilities, then lists the due attacks (in player order, see
  * `enemyAttackList`) and asks the players about each one
  * (`attackDecision` of kind `enemyPhase`); once none of them is due any more (resolved,
  * or the enemy was defeated, evaded or exhausted meanwhile) the step is done.
@@ -146,12 +147,18 @@ function attackStepPlan(
   step: AttackStep,
   rest: PhaseStep[],
 ): StepPlan | undefined {
+  const { began, ...listing } = step;
+  if (step.attacks === undefined && began === undefined)
+    return {
+      events: [{ type: 'PhaseStepsChanged', steps: [{ ...step, began: true }, ...rest] }],
+      commands: [],
+    };
   const attacks = attacksToResolve(ctx, state, step);
   if (step.attacks !== undefined && attacks.length === 0)
     return { events: [{ type: 'PhaseStepsChanged', steps: rest }], commands: [] };
   return {
     events: [
-      { type: 'PhaseStepsChanged', steps: [{ ...step, attacks }, ...rest] },
+      { type: 'PhaseStepsChanged', steps: [{ ...listing, attacks }, ...rest] },
       ...attackDecisions(ctx, state, attacks),
     ],
     commands: [],

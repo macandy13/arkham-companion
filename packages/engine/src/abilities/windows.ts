@@ -132,6 +132,12 @@ export function windowsOpenedBy(
         openFor(ctx, state, { window, subjectId: subject, investigatorId }, 'self'),
       );
     }
+    case 'PhaseStepsChanged': {
+      const [step] = event.steps;
+      return step?.id === 'enemiesAttack' && step.began
+        ? openFor(ctx, state, { window: { on: 'enemiesAttack' } }, 'inPlay')
+        : [];
+    }
     case 'RoundEnded':
       return openFor(ctx, state, { window: { on: 'roundEnds' } }, 'inPlay');
     case 'InvestigatorDefeated':

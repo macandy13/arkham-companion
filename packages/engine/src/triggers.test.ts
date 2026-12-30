@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  enemyAttacks,
+  whenEnemiesAttack,
   currentCard,
   resetStageDeck,
   direct,
@@ -789,6 +791,48 @@ describe('trigger bus', () => {
         expect(after.cards[omen]?.tokens.doom).toBe(1);
       },
     );
+  });
+
+  describe('abilities when enemies attack during the enemy phase', () => {
+    const nextPhase: Command = { type: 'NextPhase' };
+    const endTurn: Command = { type: 'EndTurn', investigatorId: alice };
+    const sentry = instanceId('sentry');
+    const sentryCard = blankEnemy('sentry', {
+      damage: 1,
+      abilities: [whenEnemiesAttack(enemyAttacks(self(), eachInvestigator()))],
+    });
+    /** Alice in the hall and the unengaged sentry in the cellar, on alice's turn. */
+    const sentryInCellar = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(sentry, sentryCard, atLocation(cellar))
+      .withTurnOf(alice);
+
+    it('resolve before the attack of the ghoul engaged with alice is asked', () => {
+      const { context, state } = sentryInCellar
+        .withCard(instanceId('ghoul'), blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))
+        .start();
+
+      const enemyPhase = stateAfter(context, state, endTurn, nextPhase);
+      const answered = stateAfter(context, enemyPhase, answer('cardAttack:sentry:alice', 'attack'));
+      const attacks = stateAfter(context, answered, nextPhase);
+
+      expect(pendingIds(enemyPhase)).toEqual(['cardAttack:sentry:alice']);
+      expect(pendingIds(attacks)).toEqual(['enemyAttack:ghoul:alice']);
+    });
+
+    it('resolve once when no enemy is engaged with anyone', () => {
+      const { context, state } = sentryInCellar.start();
+
+      const enemyPhase = stateAfter(context, state, endTurn, nextPhase);
+      const answered = stateAfter(context, enemyPhase, answer('cardAttack:sentry:alice', 'attack'));
+      const next = stateAfter(context, answered, nextPhase);
+
+      expect(pendingIds(enemyPhase)).toEqual(['cardAttack:sentry:alice']);
+      expect(pendingIds(next)).toEqual([]);
+      expect(tokensOf(next, alice).damage).toBe(1);
+    });
   });
 
   describe("abilities after a basic action's test", () => {
