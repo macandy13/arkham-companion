@@ -331,7 +331,7 @@ describe('The Boundary Beyond Explore actions', () => {
     expect(table.state.cards[chapultepecPark]?.code).toBe(codes.chapultepecHillDiscard);
   });
 
-  it('leaves Chapultepec Park in place when Roland fails its willpower test', () => {
+  it('leaves Chapultepec Park in place and deals Roland 1 horror when he fails its willpower test', () => {
     const table = rolandsTurn(instanceId(`${codes.chapultepecHillDiscard}#1`));
     table.play({
       type: 'MoveInvestigator',
@@ -342,8 +342,10 @@ describe('The Boundary Beyond Explore actions', () => {
 
     table.useCardAction(roland, chapultepecPark);
     table.resolveTest('fail');
+    table.takeWounds(roland);
 
     expect(table.state.cards[chapultepecPark]?.code).toBe(codes.chapultepecPark);
+    expect(table.state.investigators[0]?.tokens.horror).toBe(1);
   });
 
   it('lets Roland take 1 horror in the Cathedral to draw 2 cards, which the players draw', () => {

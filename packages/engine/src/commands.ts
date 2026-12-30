@@ -2057,6 +2057,14 @@ export interface ResolveDecision {
    */
   resolved?: readonly ChaosToken[];
   /**
+   * Only for a `skillTestResult` decision: the skill the players tested when a card has them use
+   * another one than the decision names (Shrivelling's [willpower] instead of [combat]), so the
+   * test counts as one of that skill (`SkillTestResolved.skillTest`, "after you fail a [willpower]
+   * test"; Rules Reference, ST.1). Absent when they tested the decision's own. Ignored for any
+   * other decision.
+   */
+  skill?: SkillName;
+  /**
    * The players' split of an option's group clue spend (`DecisionOption.splitsClues`): who pays
    * how many, filled into its `SpendCluesAsGroup` commands, which reject a split that doesn't pay
    * exactly their clues. Rejected for an option that spends no clues as a group

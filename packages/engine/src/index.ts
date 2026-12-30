@@ -205,6 +205,7 @@ export {
   afterEvadingSuccessfully,
   afterAnEnemyHereLeavesPlay,
   afterSucceedingHere,
+  afterYouFail,
   whenInvestigatedWithoutSucceedingBy,
   flipCluesToDoom,
   flipYourCluesToDoom,

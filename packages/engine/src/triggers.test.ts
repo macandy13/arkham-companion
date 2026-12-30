@@ -56,6 +56,7 @@ import {
   amountForEach,
   afterTest,
   afterSucceedingHere,
+  afterYouFail,
   afterEnemyDefeatedHere,
   afterYouDefeatOrEvadeHere,
   afterYouDraw,
@@ -187,6 +188,7 @@ import {
   type Command,
   type InstanceId,
   type InvestigatorId,
+  type SkillName,
   type ResolutionId,
   type Zone,
   placeCluesOn,
@@ -1187,6 +1189,107 @@ describe('trigger bus', () => {
         expect(boardView(context, asked).decisions[0]?.asksMargin).toEqual(asks);
       },
     );
+  });
+
+  describe('abilities after an investigator there fails a test of one skill', () => {
+    const bob = investigatorId('bob');
+    const park = instanceId('park');
+    const hall = instanceId('hall');
+    const omen = instanceId('omen');
+    /** "Forced – After you fail a [willpower] test while at the park: Take 1 direct horror." Its shroud is 2. */
+    const parkCard = blankLocation('park', {
+      shroud: 2,
+      clues: fixed(1),
+      abilities: [afterYouFail('willpower', direct(takeHorror(1)))],
+    });
+    /** "Revelation – Test willpower (3). If you fail, take 1 damage." */
+    const omenCard = blankTreachery('omen', {
+      abilities: [whenRevealed(skillTest('willpower', 3, { onFail: [takeDamage(1)] }))],
+    });
+    /** Alice on her turn at `place` and bob in the park, the omen on top of the encounter deck. */
+    const aliceAtPlace = (place: InstanceId) =>
+      PlayTable.start(
+        newGame()
+          .withLocation(park, parkCard, { revealed: true })
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: place })
+          .withInvestigator(bob, { locationId: park })
+          .withCard(omen, omenCard, encounterDeck)
+          .withTurnOf(alice),
+      );
+    const drawTheOmen = (table: PlayTable, result: 'pass' | 'fail') => {
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(omen);
+      table.resolveTest(result);
+    };
+    const horrors = (table: PlayTable) => table.board.perInvestigator('horror');
+
+    it('deals alice in the park 1 horror after she fails the omen’s willpower test, before its damage', () => {
+      const table = aliceAtPlace(park);
+
+      drawTheOmen(table, 'fail');
+
+      expect(horrors(table)).toEqual({ alice: 1, bob: 0 });
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 0, bob: 0 });
+      expect(pendingIds(table.state)).toEqual(['wounds:omen:alice']);
+    });
+
+    it('deals nobody horror after alice passes the omen’s willpower test in the park', () => {
+      const table = aliceAtPlace(park);
+
+      drawTheOmen(table, 'pass');
+
+      expect(horrors(table)).toEqual({ alice: 0, bob: 0 });
+    });
+
+    it('deals nobody horror after alice fails the omen’s willpower test in the hall, bob in the park', () => {
+      const table = aliceAtPlace(hall);
+
+      drawTheOmen(table, 'fail');
+
+      expect(horrors(table)).toEqual({ alice: 0, bob: 0 });
+    });
+
+    it.each<{
+      punished: SkillName;
+      action: 'fight' | 'evade';
+      /** The skill alice tests: the action's own, or the one a card has her use instead. */
+      tested: SkillName;
+      horror: number;
+    }>([
+      { punished: 'agility', action: 'evade', tested: 'agility', horror: 1 },
+      { punished: 'agility', action: 'evade', tested: 'willpower', horror: 0 },
+      { punished: 'willpower', action: 'fight', tested: 'combat', horror: 0 },
+      { punished: 'willpower', action: 'fight', tested: 'willpower', horror: 1 },
+    ])(
+      'deals alice $horror horror where $punished tests are punished after she fails to $action the foe with $tested',
+      ({ punished, action, tested, horror }) => {
+        const foe = instanceId('foe');
+        const punishingPark = blankLocation('punishing_park', {
+          abilities: [afterYouFail(punished, direct(takeHorror(1)))],
+        });
+        const table = PlayTable.start(
+          newGame()
+            .withLocation(park, punishingPark, { revealed: true })
+            .withInvestigator(alice, { locationId: park })
+            .withCard(foe, blankEnemy('foe'), engagedWith(alice))
+            .withTurnOf(alice),
+        );
+
+        table[action](alice, foe, { result: 'open' });
+        table.resolveTest('fail', { skill: tested });
+
+        expect(horrors(table)).toEqual({ alice: horror });
+      },
+    );
+
+    it('deals nobody horror after alice fails to investigate the park, an intellect test', () => {
+      const table = aliceAtPlace(park);
+
+      table.investigate(alice, { result: 'fail' });
+
+      expect(horrors(table)).toEqual({ alice: 0, bob: 0 });
+    });
   });
 
   describe('abilities when an investigation does not succeed by enough', () => {

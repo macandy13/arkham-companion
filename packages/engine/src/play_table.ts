@@ -10,7 +10,7 @@ import {
 } from './card_matchers';
 import { type EngineContext, type ScenarioContext } from './cards';
 import { placeDoomOnAgenda, takeDamage, takeHorror } from './abilities';
-import type { ClueSpend, Command } from './commands';
+import type { ClueSpend, Command, ResolveDecision } from './commands';
 import { pendingDecision, FAIL_OPTION, PASS_OPTION } from './decisions';
 import { describeDecision, optionNamed } from './describe_decision';
 import type { ChangeCause } from './change_cause';
@@ -37,6 +37,7 @@ import {
   type Difficulty,
   type GameState,
   type TokenKind,
+  type SkillName,
   type Phase,
   type PhaseStep,
   type PhaseStepId,
@@ -686,7 +687,8 @@ export class PlayTable {
    * The players report the skill test left open by an action (`result: 'open'`)
    * or raised by a card. `for` picks the tested investigator when several
    * tests are open; `amount` is the count a pass confirms; `revealed` are the chaos tokens the app
-   * drew for it (`ResolveDecision.revealed`).
+   * drew for it (`ResolveDecision.revealed`); `skill` is the one tested when a card has the
+   * investigator use another than the test names (`ResolveDecision.skill`).
    */
   resolveTest(
     result: SkillTestResult,
@@ -694,7 +696,13 @@ export class PlayTable {
       for: investigator,
       amount,
       revealed,
-    }: { for?: InvestigatorRef; amount?: number; revealed?: readonly ChaosToken[] } = {},
+      skill,
+    }: {
+      for?: InvestigatorRef;
+      amount?: number;
+      revealed?: readonly ChaosToken[];
+      skill?: SkillName;
+    } = {},
   ): void {
     const tested = investigator === undefined ? undefined : this.board.investigator(investigator);
     const seat = tested?.id;
@@ -707,7 +715,7 @@ export class PlayTable {
       ),
       `open skill test${tested === undefined ? '' : ` for ${tested.name}`}`,
     );
-    this.resolveTestDecision(decision, result, amount, revealed);
+    this.resolveTestDecision(decision, result, amount, { revealed, skill });
   }
 
   /** The basic resource action: 1 resource, provoking attacks of opportunity like any action. */
@@ -863,7 +871,7 @@ export class PlayTable {
     decision: Decision,
     result: SkillTestResult,
     amount?: number,
-    revealed?: readonly ChaosToken[],
+    { revealed, skill }: { [K in 'revealed' | 'skill']?: ResolveDecision[K] | undefined } = {},
   ): void {
     this.play({
       type: 'ResolveDecision',
@@ -875,6 +883,7 @@ export class PlayTable {
           : { optionId: PASS_OPTION, margin: result.succeededBy }),
       ...(amount === undefined ? {} : { amounts: { amount } }),
       ...(revealed === undefined ? {} : { revealed }),
+      ...(skill === undefined ? {} : { skill }),
     });
   }
 

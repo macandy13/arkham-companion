@@ -12,6 +12,7 @@ import {
   type PlayTable,
   type ChaosToken,
   type ResolveDecision,
+  type SkillName,
 } from '@arkham/engine';
 
 /** The investigator's tokens the screen's − / + bubbles change. */
@@ -102,6 +103,8 @@ export interface DecisionAmounts {
   margin?: number;
   /** For a skill test: the tokens the app drew, so the bless and curse among them go back to their pool. */
   revealed?: readonly ChaosToken[];
+  /** For a skill test: the skill the players switched to, when a card tests another than asked for. */
+  skill?: SkillName;
   /** For an option that spends clues as a group (`DecisionView.splitsClues`): who pays how many. */
   spend?: readonly ClueSpend[];
   /**

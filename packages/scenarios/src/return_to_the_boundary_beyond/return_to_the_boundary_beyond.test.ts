@@ -267,6 +267,22 @@ describe('Return to The Boundary Beyond Explore abilities', () => {
     expect(table.state.cards[park]?.code).toBe(original.chapultepecHillDiscard);
   });
 
+  it('deals Roland 1 damage after he fails the agility test of the new Chapultepec Park', () => {
+    const park = instanceId(`${returnTo.chapultepecPark}#1`);
+    const table = rolandsTurnAt(
+      seedWithNewChapultepecPark,
+      park,
+      instanceId(`${original.chapultepecHillDiscard}#1`),
+    );
+
+    table.useCardAction(roland, park);
+    table.resolveTest('fail');
+    table.takeWounds(roland);
+
+    expect(table.state.investigators[0]?.tokens.damage).toBe(1);
+    expect(table.state.cards[park]?.code).toBe(returnTo.chapultepecPark);
+  });
+
   it('gives Roland 2 resources for 1 horror in the new Cathedral', () => {
     const cathedral = instanceId(`${returnTo.metropolitanCathedral}#1`);
     const table = rolandsTurnAt(
