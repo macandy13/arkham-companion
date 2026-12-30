@@ -1798,7 +1798,11 @@ export function placeTokens(
  * the token pool (`MoveTokens`), as many as it holds. "Remove all doom from the current agenda" is
  * `removeTokens('currentAgenda', 'doom', 'all')`.
  */
-export function removeTokens(from: InstanceId, token: TokenKind, amount: number | 'all'): MoveTokens;
+export function removeTokens(
+  from: InstanceId,
+  token: TokenKind,
+  amount: number | 'all',
+): MoveTokens;
 export function removeTokens(
   from: 'currentAgenda' | 'currentAct',
   token: TokenKind,
