@@ -235,6 +235,65 @@ export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[])
   });
 }
 
+/** Id of the question whether an investigator who was just eliminated had the Relic of Ages. */
+export const RELIC_LOST_DECISION = decisionId('shatteredAeons.relicLost');
+
+const encounterRelic = { code: codes.relicOfAgesUnleashTheTimestream };
+const someoneIsLeft = thereAre(eachInvestigator(), { min: 1 });
+/** The encounter relic leaves the game with the investigator who controls it (`investigatorLeavesEvents`). */
+const relicLeftWithItsHolder: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    logSays(story.relicIsMissing),
+    thereAre(eachInZone(outOfGame, encounterRelic), { min: 1 }),
+  ],
+};
+/** The missing relic, the only copy then, is still set aside or in play: nobody left with it. */
+const relicIsSafe: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    logSays(story.relicIsMissing),
+    {
+      kind: 'anyOf',
+      conditions: [
+        thereAre(eachInZone(setAside, encounterRelic), { min: 1 }),
+        thereAre(eachInPlay(encounterRelic), { min: 1 }),
+      ],
+    },
+  ],
+};
+const loseTheRelic = endScenario(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven);
+const relicLostKey = 'scenario.shatteredAeons.relicLost';
+
+/**
+ * Each agenda's "Forced - If an investigator with the Relic of Ages in his or her hand, deck,
+ * discard pile, or play area is eliminated: Immediately advance to agenda 3b", which is Resolution
+ * 4: the reverse sides of the agendas skipped don't resolve. With the relic missing in the log the
+ * game sees the only copy. Otherwise, or once that copy was discarded, it is a player card the
+ * game doesn't see, so the lead says whether it was lost. With nobody left the game ends without a
+ * resolution, which reads Resolution 4 as well.
+ */
+const endsOnceTheRelicIsLost: readonly Ability[] = [
+  {
+    window: { on: 'eliminated' },
+    condition: { kind: 'allOf', conditions: [someoneIsLeft, relicLeftWithItsHolder] },
+    effects: [loseTheRelic],
+  },
+  {
+    window: { on: 'eliminated' },
+    condition: {
+      kind: 'allOf',
+      conditions: [someoneIsLeft, not(relicLeftWithItsHolder), not(relicIsSafe)],
+    },
+    effects: [
+      leadDecides(RELIC_LOST_DECISION, `${relicLostKey}.prompt`, [
+        { id: 'lost', label: `${relicLostKey}.lost`, effects: [loseTheRelic] },
+        { id: 'safe', label: `${relicLostKey}.safe`, effects: [] },
+      ]),
+    ],
+  },
+];
+
 /** "An investigator controls the Relic of Ages": the encounter copy, the only one the game sees. */
 const relicIsControlled = thereAre(
   eachInPlay({ code: codes.relicOfAgesUnleashTheTimestream, controlled: true }),
@@ -553,11 +612,13 @@ const dispelTheDarkness: CardAction = {
  * - The first skull, cultist, tablet or elder thing of each test at Mu revealing another token.
  * - Pnakotus' and Valusia's actions once 3 tablet or cultist tokens are in the bag or sealed
  *   (`onceWithThreeInTheBag`).
- * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
- * relic; act 1's spawn rule, act 3's search for the relic, its objective with a relic from an
- * investigator's deck, and its reset with the locations beneath act 4; after an accepted offer, the
- * [[Serpent]] or [[Cultist]] enemies that no longer engage or attack; Ruins of New York's Flying
- * Polyps; Formless Spawn staying put; the relic's ability.
+ * - The agendas' Resolution 4 as an investigator with the relic is eliminated, asked when the
+ *   relic is a player's (`endsOnceTheRelicIsLost`).
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's spawn rule, act 3's search for
+ * the relic, its objective with a relic from an investigator's deck, and its reset with the
+ * locations beneath act 4; after an accepted offer, the [[Serpent]] or [[Cultist]] enemies that no
+ * longer engage or attack; Ruins of New York's Flying Polyps; Formless Spawn staying put; the
+ * relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -567,6 +628,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     doom: 6,
     vengeance: 1,
     abilities: [
+      ...endsOnceTheRelicIsLost,
       whenAdvanced(
         shuffleEncounterDiscard(),
         spawnEnemyAt(setAsideCopy(codes.formlessSpawn), onlyCopy(codes.nexusOfNKai)),
@@ -581,6 +643,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     doom: 7,
     vengeance: 1,
     abilities: [
+      ...endsOnceTheRelicIsLost,
       whenAdvanced(
         shuffleEncounterDiscard(),
         forEachCard(
@@ -600,7 +663,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     name: 'Snapped Threads',
     stage: 3,
     doom: 12,
-    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven))],
+    abilities: [...endsOnceTheRelicIsLost, whenAdvanced(loseTheRelic)],
   }),
   build.act({
     code: codes.worldsBeyond,
