@@ -2655,6 +2655,20 @@ export function cluesToDiscoverAt(location: RelativeCard): Quantity {
 }
 
 /**
+ * There are clues on the location with the ability that its action's taker can discover: an ability
+ * that would change nothing can't be initiated (Rules Reference, "Triggered Abilities"), so its
+ * cost isn't paid for nothing.
+ */
+export function cluesHere(): AbilityCondition {
+  return { kind: 'valueOf', value: cluesToDiscoverAt(self()), min: 1 };
+}
+
+/** "If there are no clues on [this location]", the location with the ability. */
+export function noCluesHere(): AbilityCondition {
+  return { kind: 'valueOf', value: tokensOn(self(), 'clue'), max: 0 };
+}
+
+/**
  * The keys `who` controls (`Quantity` `keys`), for `ifValue`, an action's condition and a test's
  * difficulty: "if you control the yellow key" is
  * `{ kind: 'valueOf', value: keysControlled(you(), { key: 'yellow' }), min: 1 }`; with

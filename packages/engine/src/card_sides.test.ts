@@ -12,6 +12,7 @@ import {
   fixed,
   instanceId,
   investigatorId,
+  mapId,
   newGame,
   replay,
   setAside,
@@ -313,6 +314,33 @@ describe('a card that changes', () => {
 
     table.play({ type: 'SwapCard', cardId: hall, versionId: spectralHall });
     table.play({ type: 'RevealLocation', locationId: hall });
+    table.useCardAction(alice, hall);
+
+    expect(table.board.investigator(alice).horror).toBe(2);
+  });
+
+  it('offers its action afresh once it has left play and come back, though alice used it before', () => {
+    const attic = instanceId('attic');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall', { actions: [scareOncePerGame] }), {
+          revealed: true,
+        })
+        .withLocation(attic, blankLocation('attic'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.useCardAction(alice, hall);
+
+    table.play({ type: 'RemoveLocation', locationId: hall, moveTo: attic, to: setAside });
+    table.play({ type: 'PutLocationIntoPlay', locationId: hall, mapId: mapId('main') });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: hall,
+      ignoreConnections: true,
+    });
     table.useCardAction(alice, hall);
 
     expect(table.board.investigator(alice).horror).toBe(2);

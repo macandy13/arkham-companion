@@ -12,9 +12,9 @@ import type { CardChange, GameMeta, GameState, SkillName } from './state';
 /**
  * How long an effect's modifier lasts: "for this test" until the skill test ends (ST.8), "until
  * the end of the turn" or "until the end of the round" until that timing point (RR "Lasting
- * Effects").
+ * Effects"), "for the remainder of the scenario" until the game ends.
  */
-export type ModifierDuration = 'test' | 'turn' | 'round';
+export type ModifierDuration = 'test' | 'turn' | 'round' | 'game';
 
 /**
  * What a lasting modifier changes: a value of one card in play ("it gets -2 fight") or a skill of
@@ -124,7 +124,10 @@ function sameTarget(modifier: LastingModifier, target: ModifiedTarget): boolean 
  * `meta` without the lasting modifiers that end at `point`: a round's end also ends what lasts a
  * turn or a test, should one be left, as `withoutRemindersEndingAt` does for reminders.
  */
-export function withoutModifiersEndingAt(meta: GameMeta, point: ModifierDuration): GameMeta {
+export function withoutModifiersEndingAt(
+  meta: GameMeta,
+  point: Exclude<ModifierDuration, 'game'>,
+): GameMeta {
   const ending: readonly LastingModifier['until'][] =
     point === 'round' ? ['test', 'turn', 'round'] : point === 'turn' ? ['test', 'turn'] : ['test'];
   return withLastingModifiers(

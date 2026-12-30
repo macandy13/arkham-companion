@@ -166,9 +166,14 @@ export interface CardInstance {
   flood?: Exclude<FloodLevel, 'unflooded'>;
 }
 
-/** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */
+/**
+ * One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). A use of an
+ * ability with a "Max" limit (`UsageLimit.max`) stays on the card as it leaves play, since it still
+ * counts for the other copies.
+ */
 export interface TriggeredAbilityUse extends AbilityUse {
   ability: number;
+  max?: true;
 }
 
 /** One use of action number `action` of a card (`CardInstance.actionUses`), for its limit. */
