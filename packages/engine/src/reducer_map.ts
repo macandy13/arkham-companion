@@ -16,7 +16,7 @@ import { type GameState } from './state';
 import { updateCard } from './reducer_updates';
 
 /**
- * A connection between two locations added or removed: the state after `ConnectionChanged`
+ * A connection between two locations added, removed or cut: the state after `ConnectionChanged`
  * (`apply`).
  */
 export function applyConnectionChanged(state: GameState, e: ConnectionChanged): GameState {

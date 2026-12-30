@@ -1,6 +1,6 @@
 # Command handling
 
-[`handle`](../../packages/engine/src/handle.ts) turns one command into the complete list of events it causes; [`apply`](../../packages/engine/src/reducer.ts) (with the map events in `reducer_map.ts` and the round, turn and queue events in `reducer_rounds.ts`) folds an event into the state.
+[`handle`](../../packages/engine/src/handle.ts) turns one command into the complete list of events it causes; [`apply`](../../packages/engine/src/reducer.ts) (with the map events in `reducer_map.ts` the round, turn and queue events in `reducer_rounds.ts`, and the card and investigator updates they share in `reducer_updates.ts`) folds an event into the state.
 All logic lives in `handle`: `apply` never validates, generates IDs or draws random numbers, so replaying a log needs neither card data nor the RNG.
 
 ```ts
