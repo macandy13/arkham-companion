@@ -984,13 +984,14 @@ describe('The Forgotten Age shared treacheries', () => {
       expect(table.state.cards[guardian]?.exhausted).toBe(false);
     });
 
-    it('attacks nobody at a connecting location while exhausted', () => {
+    it('attacks nobody once exhausted after the hunters moved', () => {
       const table = PlayTable.start(
         campToRuinsToRiver().withCard(guardian, guardianCard, atLocation(ruins)).withTurnOf(alice),
       );
-      table.play({ type: 'ExhaustCard', cardId: guardian });
 
       table.endTurn(alice);
+      table.nextPhase();
+      table.play({ type: 'ExhaustCard', cardId: guardian });
       table.nextPhase();
 
       expect(pendingIds(table.state)).toEqual([]);
