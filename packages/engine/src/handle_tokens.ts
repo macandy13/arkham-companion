@@ -12,7 +12,7 @@ import { decisionId, type InstanceId, type InvestigatorId, optionId } from './id
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
 import { CommandRejected, requirePositiveAmount } from './rejection';
-import { isEnemyRestricted, isRestrictedFor } from './restrictions';
+import { isEnemyRestricted, isRestricted, isRestrictedFor } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { heldTokens } from './tokens';
 import { placementOnCard, type ReplacedPlacement } from './token_replacements';
@@ -233,8 +233,9 @@ function changed(holder: ResolvedHolder, token: TokenKind, delta: number): Event
 /**
  * Whether `token`s may land on `card`: no damage, placed or moved, on an enemy a card keeps from being
  * damaged (`isEnemyRestricted` `damaged`, A Gathering), damage moved off another card only on a card with health,
- * and horror only on one with sanity (FAQ v2.5, moving damage/horror), and no doom on an enemy a
- * card keeps it off (`isEnemyRestricted`, Handcuffs). Tokens `placed` from the pool land wherever
+ * and horror only on one with sanity (FAQ v2.5, moving damage/horror), no doom on an enemy a
+ * card keeps it off (`isEnemyRestricted`, Handcuffs), and no clue on a location a card keeps them
+ * off (`isRestricted` `placeClues`, Where Doom Awaits' act 2). Tokens `placed` from the pool land wherever
  * the card text puts them, since that text is what lets them be there (Curtain Call's act places
  * horror on locations).
  */
@@ -259,6 +260,8 @@ function canHold(
   if (token === 'horror' && !placed) return stats.sanity !== undefined;
   if (token === 'doom' && stats.typeCode === 'enemy')
     return !isEnemyRestricted(ctx, state, card, 'placeDoom');
+  if (token === 'clue' && stats.typeCode === 'location')
+    return !isRestricted(ctx, state, card, 'placeClues');
   return true;
 }
 

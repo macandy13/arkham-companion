@@ -6,9 +6,11 @@ import {
   cardDbFrom,
   decisionId,
   defeatEachInvestigator,
+  drawCards,
   drawTopEncounterCards,
   eachInPlay,
   eachInZone,
+  eachInvestigator,
   encounterSetCode,
   endScenario,
   enemyAttacks,
@@ -33,6 +35,7 @@ import {
   resignAction,
   resolutionId,
   scenarioDeck,
+  self,
   setAsideCopy,
   shuffleEncounterDiscard,
   shuffleSetAsideIntoEncounterDeck,
@@ -40,6 +43,7 @@ import {
   spawnEnemyAt,
   takeDamageAndHorror,
   thatCard,
+  thereAre,
   threatAreaOf,
   trait,
   victoryDisplay,
@@ -131,8 +135,7 @@ const build = setBuilders(sets.wilds);
  * Eztli, each ending the scenario with its resolution, with what they do to the Eztli Guardians
  * and Arrows from the Trees. By hand:
  * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins;
- * - agenda 2's Poisoned weaknesses (it defeats each investigator), the camp's map check and
- *   Alejandro Vela's abilities.
+ * - agenda 2's Poisoned weaknesses (it defeats each investigator) and the camp's map check.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -280,10 +283,29 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     typeCode: 'asset',
     unique: true,
     traits: [trait('Ally'), trait('Wayfarer')],
-    // His printed sanity (2) isn't entered: no rule reads an ally's sanity yet.
     health: fixed(2),
+    sanity: 2,
     encounterCode: sets.wilds,
     quantity: 1,
+    modifiers: [
+      {
+        value: 'testedSkill',
+        of: 'controller',
+        investigating: { trait: trait('Ancient') },
+        by: 1,
+      },
+    ],
+    actions: [
+      {
+        whileControlled: true,
+        cost: { spend: 'exhaust' },
+        condition: thereAre(
+          eachInvestigator({ controlling: self(), atLocationWith: { trait: trait('Ancient') } }),
+          { min: 1 },
+        ),
+        effects: [drawCards(2)],
+      },
+    ],
     ...picturesOf(codes.alejandroVela, 'front'),
   },
   build.enemy({

@@ -251,7 +251,8 @@ function AnswerPage({
     );
   };
   // An option that spends clues as a group asks who pays first, where the players have a split to
-  // choose (In the Clutches of Chaos's acts 1, spent the moment the clues are held).
+  // choose (In the Clutches of Chaos's acts 1, spent the moment the clues are held, and The Untamed
+  // Wilds' act 1, spent as the round ends).
   // An option that deals wounds the players may assign asks where they go first, where the
   // investigator has allies to take part of them.
   const answer = (option: string) => {

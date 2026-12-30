@@ -40,6 +40,7 @@ const CANNOT_SYMBOL = {
   moveInto: 'enter',
   investigate: 'intellect',
   discoverClues: 'clue',
+  placeClues: 'clue',
   // Crossed-out move: no exploration icon exists yet, and exploring is how the jungle is crossed.
   explore: 'move',
   enemiesMoveInto: 'enemy',

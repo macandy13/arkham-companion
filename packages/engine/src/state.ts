@@ -342,10 +342,13 @@ export type PhaseStep =
    * or cancelled so far, which are not asked again, and `passed` the investigators whose place in
    * player order the attacks have reached: those attacked and everyone before them (a massive
    * enemy's attacks aside), kept by name as a defeat or a new lead changes the order
-   * (`attacksToResolve`).
+   * (`attacksToResolve`). `stage` says how far the step is before its attacks are listed:
+   * `playerWindow` pauses with the board open while a "when enemies attack" ability is about to
+   * resolve, `begun` opens the `enemiesAttack` window such abilities answer.
    */
   | {
       id: 'enemiesAttack';
+      stage?: 'playerWindow' | 'begun';
       attacks?: DueAttack[];
       resolved?: DueAttack[];
       passed?: InvestigatorId[];
@@ -967,9 +970,11 @@ type QueuedStepKind =
   /**
    * An action waiting for the attacks of opportunity it provoked. Dropped
    * (`ActionDropped`) rather than rejected if it has become illegal, so the
-   * answer that released it stays valid.
+   * answer that released it stays valid. `paid` when its own costs were paid before those
+   * attacks (`CommandSpec.paysBeforeAttacks`): only its effects are left, which
+   * are not checked for being legal again.
    */
-  | { kind: 'action'; command: HeldAction }
+  | { kind: 'action'; command: HeldAction; paid?: true }
   /**
    * The rest of `Advance` once the reverse side of
    * `cardId` has resolved (`completeAdvance`). `asked` is set when it had to

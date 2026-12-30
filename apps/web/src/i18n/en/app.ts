@@ -733,6 +733,7 @@ export const appTexts = {
       investigate: '{{location}} cannot be investigated.',
       discoverClues: 'No more clues can be discovered at {{location}} now.',
       explore: 'Nobody can explore at {{location}}.',
+      placeClues: 'No clues can be placed on {{location}}.',
     },
     restrictedFor: {
       discover: '{{investigator}} cannot discover clues.',
@@ -1468,6 +1469,7 @@ export const appTexts = {
         investigate: 'Can’t be investigated',
         discoverClues: 'No clues can be discovered here',
         explore: 'Nobody here can explore',
+        placeClues: 'No clues can be placed here',
         enemiesMoveInto: 'Enemies can’t move in',
         enemiesMoveIntoExcept: 'Enemies can’t move in, except {{traits}} ones',
         enemiesSpawn: 'Enemies can’t spawn here',

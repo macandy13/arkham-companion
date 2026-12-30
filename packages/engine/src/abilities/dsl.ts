@@ -440,6 +440,14 @@ export function afterYouExploreSuccessfully(...effects: AbilityEffect[]): Abilit
   return { window: { on: 'explored', of: 'yours' }, effects };
 }
 
+/**
+ * A forced ability "when enemies attack during the enemy phase" (`enemiesAttack`), before the
+ * engaged enemies' attacks are asked.
+ */
+export function whenEnemiesAttack(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'enemiesAttack' }, effects };
+}
+
 /** A forced ability "at the end of the round", written `atEndOfRound(discardSelf())`. */
 export function atEndOfRound(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'roundEnds' }, effects };
@@ -722,6 +730,16 @@ function testOf(
     onPass: outcomes.onPass ?? [],
     onFail: outcomes.onFail ?? [],
   };
+}
+
+/**
+ * A location's "[action]: Investigate. If you succeed, instead of discovering clues, …" (Where Doom
+ * Awaits' Base of the Hill): the investigator who takes the action investigates their location,
+ * and a pass resolves `effects`, after the answer, instead of discovering clues. A card action's
+ * effect, so the action is paid by `UseCardAction` and the investigation itself is no second one.
+ */
+export function investigateInstead(...effects: AbilityEffect[]): AbilityEffect {
+  return { type: 'Investigate', investigatorId: { ref: 'windowInvestigator' }, instead: effects };
 }
 
 /**
@@ -1655,7 +1673,7 @@ export function loseClues(
 /**
  * "Each investigator [at a location]" (`eachInvestigator`), which repeats the effect for each, in
  * player order: `takeHorror(1, eachInvestigator({ at: itsLocation() }))`; with `notAt`, each one
- * elsewhere; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
+ * elsewhere; with `connectedTo`, each one at a location connecting to that one; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
  * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
  * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison).
@@ -1665,6 +1683,7 @@ export function eachInvestigator(
     EachInvestigatorRef,
     | 'at'
     | 'notAt'
+    | 'connectedTo'
     | 'holding'
     | 'engagedWith'
     | 'measuring'

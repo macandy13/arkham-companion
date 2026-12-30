@@ -26,7 +26,8 @@ import {
 } from './cards';
 import type { ClueSpend, ExploreTarget, UseCardAction } from './commands';
 import { locationOf } from './enemies';
-import type { CardActionUsed, CommandDeferred, TokensChanged } from './events';
+import type { CardActionUsed, CommandDeferred, ExhaustChanged, TokensChanged } from './events';
+import { exhaustChange } from './exhaustion';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from './ids';
 import {
   activeInvestigator,
@@ -68,6 +69,12 @@ export interface CardAction {
    */
   readonly free?: true;
   /**
+   * The investigator who controls the card takes it, from their play area, and nobody else
+   * (Alejandro Vela's "exhaust Alejandro Vela: Draw 2 cards"). Absent for an action that a card
+   * offers where it lies, which it stops doing once somebody controls it (Lita Chantler's Parley).
+   */
+  readonly whileControlled?: true;
+  /**
    * How many actions it costs when more than one ("[action][action]:", Orne Library): the players
    * count them all off (`OfferedCardAction.actions`), as they count one for a plain action.
    * Absent for a one-action or free ability.
@@ -75,7 +82,7 @@ export interface CardAction {
   readonly actions?: number;
   /** "(Limit once per …)", when the card prints one. */
   readonly limit?: UsageLimit;
-  /** "Spend N resources:" or "Spend N clues:", paid before the effects. */
+  /** What the card prints before the colon ("Spend N clues:", "exhaust [this card]:"), paid before the effects. */
   readonly cost?: ActionCost;
   /**
    * What the table must show, or a timing narrower than a free action's any player window,
@@ -137,7 +144,9 @@ export type ActionCost =
       readonly amount: ScaledValue;
       readonly at?: CardCode | readonly CardCode[];
     }
-  | { readonly spend: 'handCards' | 'deckCards'; readonly amount: number };
+  | { readonly spend: 'handCards' | 'deckCards'; readonly amount: number }
+  /** "Exhaust Alejandro Vela:": the card itself, which must be ready. */
+  | { readonly spend: 'exhaust' };
 
 /** A cost the investigators pay together in clues ("2 [per_investigator] clues, as a group"). */
 export type GroupClueCost = Extract<ActionCost, { spend: 'groupClues' }>;
@@ -167,8 +176,9 @@ function isDesignatorRestricted(
 
 /**
  * Whether a card forbids `investigator` to trigger [action] abilities on encounter cards
- * (`isRestrictedFor` `trigger`, Yithian Presence) and this is one: every card action is printed
- * on a scenario card, and only a [free] one costs no action.
+ * (`isRestrictedFor` `trigger`, Yithian Presence) and this is one: every card action the game knows
+ * counts as printed on an encounter card, a story asset's its controller takes included, and only a
+ * [free] one costs no action.
  */
 function isTriggerRestricted(
   ctx: EngineContext,
@@ -183,11 +193,12 @@ function isTriggerRestricted(
 /**
  * Whether `cost` can be paid for `investigator`'s action: they hold the resources or clues, or
  * for a group cost the active investigators hold the clues together, counting only clues no card
- * forbids to spend (`isRestrictedFor`). No cost is always paid.
+ * forbids to spend (`isRestrictedFor`); for `exhaust`, `card`, whose action it is, is ready. No cost is always paid.
  */
 function canPay(
   ctx: EngineContext,
   state: GameState,
+  card: CardInstance,
   investigator: Investigator,
   cost: ActionCost | undefined,
 ): boolean {
@@ -207,6 +218,8 @@ function canPay(
       // The game doesn't know the hand or the deck; the players don't take an action they can't
       // pay for.
       return true;
+    case 'exhaust':
+      return !card.exhausted;
     default:
       return assertNever(cost);
   }
@@ -263,7 +276,7 @@ function groupClueAmount(state: GameState, amount: ScaledValue): number {
 
 /**
  * The events that pay `cost` for `investigator`'s action: their own resources or clues, a group
- * payment by `spend` (default: `defaultCluePayments`), or a discard from their hand or deck left to the
+ * payment by `spend` (default: `defaultCluePayments`), the card exhausted, or a discard from their hand or deck left to the
  * players, naming `cardId`, the card whose action it is. `spend` is for group costs only.
  */
 function costPayment(
@@ -273,7 +286,7 @@ function costPayment(
   investigator: Investigator,
   cost: ActionCost | undefined,
   spend: readonly ClueSpend[] | undefined,
-): (TokensChanged | CommandDeferred)[] {
+): (TokensChanged | CommandDeferred | ExhaustChanged)[] {
   if (spend !== undefined && cost?.spend !== 'groupClues')
     throw new CommandRejected({ code: 'noGroupCost' });
   if (cost === undefined) return [];
@@ -310,6 +323,8 @@ function costPayment(
           },
         },
       ];
+    case 'exhaust':
+      return [exhaustChange(cardId, true)];
     default:
       return assertNever(cost);
   }
@@ -473,9 +488,10 @@ export function exploreAction(
 /**
  * "[action] Spend X clues: Draw the top X cards of the Cosmos. Choose one to put into play using
  * its "Cosmos –" instructions, and move to it." (Before the Black Throne's acts): the taker says
- * how many clues they spend and draws from `deck` (`DrawFromCosmos`). The clues are part of the
- * effect, not the action's cost, as X is the taker's to choose; an investigator without a clue is
- * refused the action.
+ * how many clues they spend and draws from `deck` (`DrawFromCosmos`). The clues are
+ * paid by the effect and not as the action's `cost`, as X is the taker's to choose, so for now they
+ * are spent after the attacks of opportunity instead of before them; an investigator without a clue
+ * is refused the action.
  */
 export function drawFromCosmosAction(deck: ScenarioDeck = cosmosDeck): CardAction {
   return {
@@ -510,24 +526,25 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
 }
 
 /**
- * Whether `investigator` may take the action abilities of `card` (Rules Reference, "Abilities"):
+ * Whether `investigator` may take `action`, an action ability of `card` (Rules Reference, "Abilities"):
  * a revealed location's at that location, an enemy's at its location (engaged with them or not),
  * a card's in a threat area at its owner's location, a card's attached to a location at that
  * location (Locked Door), and the current agenda's and act's anyone.
  * An unrevealed location has only its unrevealed side's text, so it offers none. A card an
- * investigator controls (`playArea`) offers none either: its abilities are its controller's to
- * use by hand, like a player card's, and the one story asset that comes there, Lita Chantler,
- * has an action only while nobody controls her.
+ * investigator controls (`playArea`) offers its controller the actions marked `whileControlled`,
+ * which it offers nowhere else.
  */
 function offersActionsTo(
   ctx: EngineContext,
   state: GameState,
   card: CardInstance,
+  { whileControlled }: Pick<CardAction, 'whileControlled'>,
   investigator: Investigator,
 ): boolean {
   const { zone } = card;
   const here = investigator.locationId;
-  if (isBlank(ctx, state, card)) return false;
+  if (isBlank(ctx, state, card) || (whileControlled ?? false) !== (zone.kind === 'playArea'))
+    return false;
   switch (zone.kind) {
     case 'location':
       return (
@@ -544,7 +561,7 @@ function offersActionsTo(
     case 'attachedTo':
       return here === zone.hostId;
     case 'playArea':
-      return false;
+      return zone.investigatorId === investigator.id;
     default:
       return (
         currentCardIds(state, 'agenda').includes(card.id) ||
@@ -609,35 +626,35 @@ export function cardActionsOfferedTo(
 ): OfferedCardAction[] {
   return Object.values(state.cards).flatMap((card) => {
     const actions = cardStats(ctx.cards, card.code).actions ?? [];
-    if (actions.length === 0 || !offersActionsTo(ctx, state, card, investigator)) return [];
+    if (actions.length === 0) return [];
     const advance = advanceActionOf(ctx, card);
-    return actions.flatMap(
-      ({ designator, free, actions: actionCost, limit, cost, condition, effects }, action) => {
-        const explores = exploredDeckOf(effects);
-        return !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
-          !isTriggerRestricted(ctx, state, investigator.id, free, card) &&
-          !(explores !== undefined && cannotExploreHere(ctx, state, investigator)) &&
-          actionWithinLimit(state, card, action, limit, investigator.id) &&
-          canPay(ctx, state, investigator, cost) &&
-          actionConditionHolds(ctx, state, investigator, card.id, condition)
-          ? [
-              {
-                cardId: card.id,
-                action,
-                ...(designator === undefined ? {} : { designator }),
-                ...(free === undefined ? {} : { free }),
-                ...(actionCost === undefined ? {} : { actions: actionCost }),
-                ...(cost?.spend === 'groupClues'
-                  ? { groupClues: groupClueAmount(state, cost.amount) }
-                  : {}),
-                ...(cost?.spend === 'clues' ? { clues: ownAmount(state, cost.amount) } : {}),
-                ...numberOfKind(actions, action, advance),
-                ...(explores === undefined ? {} : { explores }),
-              },
-            ]
-          : [];
-      },
-    );
+    return actions.flatMap((printed, action) => {
+      const { designator, free, actions: actionCost, limit, cost, condition, effects } = printed;
+      const explores = exploredDeckOf(effects);
+      return offersActionsTo(ctx, state, card, printed, investigator) &&
+        !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
+        !isTriggerRestricted(ctx, state, investigator.id, free, card) &&
+        !(explores !== undefined && cannotExploreHere(ctx, state, investigator)) &&
+        actionWithinLimit(state, card, action, limit, investigator.id) &&
+        canPay(ctx, state, card, investigator, cost) &&
+        actionConditionHolds(ctx, state, investigator, card.id, condition)
+        ? [
+            {
+              cardId: card.id,
+              action,
+              ...(designator === undefined ? {} : { designator }),
+              ...(free === undefined ? {} : { free }),
+              ...(actionCost === undefined ? {} : { actions: actionCost }),
+              ...(cost?.spend === 'groupClues'
+                ? { groupClues: groupClueAmount(state, cost.amount) }
+                : {}),
+              ...(cost?.spend === 'clues' ? { clues: ownAmount(state, cost.amount) } : {}),
+              ...numberOfKind(actions, action, advance),
+              ...(explores === undefined ? {} : { explores }),
+            },
+          ]
+        : [];
+    });
   });
 }
 
@@ -735,12 +752,13 @@ export function handleUseCardAction(
   ctx: EngineContext,
   state: GameState,
   cmd: UseCardAction,
-): (CardActionUsed | TokensChanged | CommandDeferred)[] {
+): (CardActionUsed | TokensChanged | CommandDeferred | ExhaustChanged)[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  const { designator, free, limit, cost, condition } = cardActionOf(ctx, state, cmd);
+  const action = cardActionOf(ctx, state, cmd);
+  const { designator, free, limit, cost, condition } = action;
   if (!free) requireTurnOf(state, investigator.id);
   const card = requireCard(state.cards, cmd.cardId);
-  if (!offersActionsTo(ctx, state, card, investigator))
+  if (!offersActionsTo(ctx, state, card, action, investigator))
     throw new CommandRejected({
       code: 'cardActionUnavailable',
       cardId: cmd.cardId,
@@ -769,7 +787,7 @@ export function handleUseCardAction(
       action: cmd.action,
       investigatorId: investigator.id,
     });
-  if (!canPay(ctx, state, investigator, cost))
+  if (!canPay(ctx, state, card, investigator, cost))
     throw new CommandRejected({
       code: 'cardActionCostUnpaid',
       cardId: cmd.cardId,

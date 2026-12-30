@@ -84,6 +84,9 @@ A cost is `CardAction.cost`, paid before the effects.
 - "Choose and discard 4 cards from your hand" (Herman Collins' Parley):
   `parleyAction({ cost: { spend: 'handCards', amount: 4 }, effects: [move(self(), victoryDisplay)] })`.
 
+- "[action] If you are at an [[Ancient]] location, exhaust Alejandro Vela: Draw 2 cards":
+  `{ whileControlled: true, cost: { spend: 'exhaust' }, condition: thereAre(eachInvestigator({ controlling: self(), atLocationWith: … }), { min: 1 }), effects: [drawCards(2)] }`.
+
 ## Story assets and earned cards
 
 - Lita Chantler's Parley: `parleyAction({ effects: [skillTest('intellect', 4, { onPass: [takeControl()] })] })`.

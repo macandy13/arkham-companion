@@ -352,6 +352,10 @@ export function eachId(
       if (each.at !== undefined && at === undefined) return [];
       // A location out of play has nobody at it, so every investigator is not at it.
       const notAt = each.notAt === undefined ? undefined : resolveRefs(each.notAt, refs);
+      const connecting =
+        each.connectedTo === undefined
+          ? undefined
+          : connectingTo(ctx, state, resolveRefs(each.connectedTo, refs) as InstanceId | undefined);
       const bearer =
         each.bearerOf === undefined
           ? undefined
@@ -376,6 +380,8 @@ export function eachId(
           (inv) =>
             (at === undefined || inv.locationId === at) &&
             (notAt === undefined || inv.locationId !== notAt) &&
+            (connecting === undefined ||
+              (inv.locationId !== undefined && connecting.includes(inv.locationId))) &&
             (bearer === undefined || inv.id === bearer) &&
             (each.name === undefined || comparableName(inv.name) === comparableName(each.name)) &&
             (each.atLocationWith === undefined ||
@@ -454,6 +460,7 @@ export function eachId(
               (location !== undefined && connecting.includes(location))) &&
             (each.revealed === undefined || card.faceUp === each.revealed) &&
             (each.ready === undefined || !card.exhausted) &&
+            (each.unengaged === undefined || card.zone.kind !== 'engaged') &&
             (each.flooded === undefined || matchesFlooded(card, each.flooded)) &&
             (each.itself === undefined || card.id === resolveRefs({ ref: 'self' }, refs)) &&
             (each.controlled === undefined ||

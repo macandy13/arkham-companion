@@ -24,6 +24,7 @@ import {
   isActiveInvestigator,
 } from './investigators';
 import { withModifiedLimits } from './modifiers';
+import { isRestricted } from './restrictions';
 import { cardsInZone, requireCard } from './lookup';
 import { discardEncounterCard, moveCardEvent } from './placement';
 import { sameSealHolder, type GameState, type Investigator } from './state';
@@ -71,7 +72,7 @@ export function investigatorLeavesEvents(
   const events: Event[] = [
     left,
     ...owned.flatMap((cardId) => discardEncounterCard(ctx, state, cardId)),
-    ...clueEvents(investigator),
+    ...clueEvents(ctx, state, investigator),
     ...keyEvents(state, investigator),
     ...engagedEnemyEvents(ctx, state, investigator, owned),
     ...threatAreaEvents(ctx, state, investigator, owned),
@@ -211,10 +212,18 @@ export function woundEvents(
   ];
 }
 
-/** Clues move to the location they were found at, where the remaining investigators can discover them. */
-function clueEvents(investigator: Investigator): Event[] {
+/**
+ * Clues move to the location they were found at, where the remaining investigators can discover
+ * them; to the token pool where a card forbids placing clues there (`placeClues`, Where Doom
+ * Awaits' act 2), as they can't be placed and leave the game with the investigator.
+ */
+function clueEvents(ctx: EngineContext, state: GameState, investigator: Investigator): Event[] {
   const clues = heldTokens(investigator, 'clue');
   if (clues === 0 || investigator.locationId === undefined) return [];
+  if (isRestricted(ctx, state, requireCard(state.cards, investigator.locationId), 'placeClues'))
+    return [
+      { type: 'TokensChanged', investigatorId: investigator.id, token: 'clue', delta: -clues },
+    ];
   return cluesToLocationEvents(investigator.id, investigator.locationId, clues);
 }
 

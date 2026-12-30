@@ -4,6 +4,7 @@ import type {
   ByMargin,
   Command,
   ForEachPoint,
+  Investigate,
   MarginTier,
   TakeDividedWounds,
   TestSkill,
@@ -74,6 +75,12 @@ export type WindowEvent =
    * the phase. The upkeep phase ends with the round, so its end is `roundEnds`.
    */
   | { on: 'phaseEnds'; phase: EndingPhase }
+  /**
+   * "When enemies attack during the enemy phase" (Eztli Guardian): step 3.3 is reached, before its
+   * attacks are listed and whether any enemy is engaged (FAQ on Eztli Guardian), for every card in
+   * play; names no investigator.
+   */
+  | { on: 'enemiesAttack' }
   /**
    * "After [this location / attached location] is successfully
    * investigated", "after you fail to evade [this enemy]": the investigator
@@ -354,6 +361,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'failed':
       return 'yours';
     case 'phaseEnds':
+    case 'enemiesAttack':
     case 'roundEnds':
     case 'explored':
     case 'spawnBlocked':
@@ -504,6 +512,8 @@ export type EachInPlayRef = {
   revealed?: boolean;
   /** Only ready ones: with `itself`, "if [this enemy] is ready" (`thisIsReady`). */
   ready?: true;
+  /** Only those engaged with nobody: with `itself`, "if [this enemy] is unengaged". */
+  unengaged?: true;
   /**
    * Only the location lying on this place of a map: "the location where the investigators began
    * at this depth level" (The Depths of Yoth, whose levels each start in the middle of the map).
@@ -527,6 +537,8 @@ export type EachInPlayRef = {
 export type EachInvestigatorRef = {
   ref: 'eachInvestigator';
   at?: RelativeCard;
+  /** Only those at a location connecting to this one ("each investigator in each connecting location"). */
+  connectedTo?: RelativeCard;
   /** Only those not at this location ("each investigator not at Miskatonic Quad"). */
   notAt?: RelativeCard;
   atLocationWith?: CardFilter;
@@ -773,6 +785,7 @@ export type AbilityCommand =
       }
     >
   | AbilityAdvance
+  | AbilityInvestigate
   | AbilityTest
   | AbilityDrawTogether
   | AbilityForEachPoint
@@ -789,6 +802,15 @@ export type AbilityCommand =
  */
 type AbilityAdvance = Omit<Advance, 'by'> & {
   by?: Extract<RelativeInvestigator, { ref: 'windowInvestigator' }>;
+};
+
+/**
+ * `Investigate` as card data writes it (`investigateInstead`): what a pass does instead of
+ * discovering clues are ability commands too, each resolving after the answer like a test's
+ * outcomes.
+ */
+type AbilityInvestigate = Omit<Investigate, 'instead'> & {
+  instead?: readonly AbilityCommand[];
 };
 
 /**

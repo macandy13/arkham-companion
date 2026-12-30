@@ -22,15 +22,15 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
     Test: [`packages/engine/src/weaknesses.test.ts › DrawWeakness › removes a weakness of alice $name from the game when she is defeated`](../../packages/engine/src/weaknesses.test.ts#L178)
     - So is a weakness of an encounter set that a card put into their threat area (Poisoned, Mark of Elokoss, The Blood Blight): it "remains a part of that investigator's deck" ([Weakness](https://arkhamdb.com/rules#Weakness)), so it never lands in the encounter discard pile.
       Test: [`packages/engine/src/elimination.test.ts › a weakness of an encounter set in alice’s threat area › leaves the game as alice $how, while her Frozen in Fear goes to the encounter discard`](../../packages/engine/src/elimination.test.ts#L102)
-      Test: [`packages/scenarios/src/the_untamed_wilds/the_untamed_wilds.test.ts › The Untamed Wilds agenda 1, Expedition into the Wild, as it advances › takes the tank’s own Poisoned out of the game when the 1 damage defeats them, and leaves the set-aside one`](../../packages/scenarios/src/the_untamed_wilds/the_untamed_wilds.test.ts#L245)
+      Test: [`packages/scenarios/src/the_untamed_wilds/the_untamed_wilds.test.ts › The Untamed Wilds agenda 1, Expedition into the Wild, as it advances › takes the tank’s own Poisoned out of the game when the 1 damage defeats them, and leaves the set-aside one`](../../packages/scenarios/src/the_untamed_wilds/the_untamed_wilds.test.ts#L246)
       Test: [`packages/scenarios/src/river_of_blood/river_of_blood.test.ts › River of Blood’s set-aside The Blood Blight › leaves the game with the tank, whose threat area holds it as they are defeated, not for the encounter discard`](../../packages/scenarios/src/river_of_blood/river_of_blood.test.ts#L81)
   - Cards they control and all their out-of-play cards are removed from the game.
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › removes the cards they control from the game`](../../packages/engine/src/elimination.test.ts#L150)
   - Cards they own but don't control stay until they leave play, and are then removed.
-  - Their clues go to their location, and their resources return to the pool.
+  - Their clues go to their location, and their resources return to the pool. Where a card forbids placing clues on that location, the clues return to the pool too ([Where Doom Awaits' act 2](cards/restrictions.md)).
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › puts their clues on their location`](../../packages/engine/src/elimination.test.ts#L128)
   - Their keys go to their location too ([Keys](keys.md)).
-    Test: [`packages/engine/src/keys.test.ts › the keys of an eliminated investigator › puts the skull key Alice held on the Lobby as she is defeated`](../../packages/engine/src/keys.test.ts#L476)
+    Test: [`packages/engine/src/keys.test.ts › the keys of an eliminated investigator › puts the skull key Alice held on the Lobby as she is defeated`](../../packages/engine/src/keys.test.ts#L472)
   - Engaged enemies are placed unengaged at that location and otherwise keep their state.
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › leaves their enemy at the location, unengaged, with its damage and exhaustion`](../../packages/engine/src/elimination.test.ts#L133)
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › leaves the enemies of the others engaged`](../../packages/engine/src/elimination.test.ts#L141)
@@ -55,3 +55,5 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
 - Eliminated investigators still count for per-investigator values, and only there ([Elimination](https://arkhamdb.com/rules#Elimination)): otherwise they are no longer in the game, so "if there are exactly 1 or 2 investigators in the game" (Miskatonic Quad, Merchant District) counts only those still playing.
   Test: [`packages/engine/src/card_actions.test.ts › a fast action during your turn with 1 or 2 investigators in the game › offers alice the action with $game: $offered`](../../packages/engine/src/card_actions.test.ts#L846)
   Test: [`packages/engine/src/doom.test.ts › Advance the act › keeps the starting player count after bob is defeated, so alice alone cannot pay`](../../packages/engine/src/doom.test.ts#L950)
+- The Sealed Exit's resign returns the investigator's clues to the token pool, and their keys stay on the location as they leave.
+  Test: [`packages/scenarios/src/the_pit_of_despair/the_pit_of_despair.test.ts › The Pit of Despair keys at the Idol Chamber, the Altar to Dagon and the Sealed Exit › lets Roland, holding the green key, resign at the Sealed Exit, his clues returned and his keys left there`](../../packages/scenarios/src/the_pit_of_despair/the_pit_of_despair.test.ts#L401)

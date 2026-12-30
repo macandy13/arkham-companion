@@ -949,6 +949,71 @@ describe('The Forgotten Age shared treacheries', () => {
     });
   });
 
+  describe('Eztli Guardian', () => {
+    const guardian = instanceId('eztli_guardian');
+    const ruins = instanceId('ruins');
+    const river = instanceId('river');
+    const guardianCard = cardOf(FORGOTTEN_AGE_CODES.eztliGuardian);
+    /** The camp, the ruins and the river in a line; alice stands at the camp. */
+    const campToRuinsToRiver = () =>
+      newGame()
+        .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
+        .withLocation(ruins, blankLocation('ruins'), { revealed: true })
+        .withLocation(river, blankLocation('river'), { revealed: true })
+        .withConnection(camp, ruins)
+        .withConnection(ruins, river)
+        .withInvestigator(alice, { locationId: camp });
+
+    it('attacks alice at the camp and bob at the river, both connecting to its ruins, and stays ready', () => {
+      const table = PlayTable.start(
+        campToRuinsToRiver()
+          .withInvestigator(bob, { locationId: river })
+          .withCard(guardian, guardianCard, atLocation(ruins))
+          .withTurnOf(alice),
+      );
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+      table.nextPhase();
+      table.nextPhase();
+
+      table.answer(guardian, 'attack');
+      table.answer(guardian, 'attack');
+
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 1 });
+      expect(table.state.cards[guardian]?.exhausted).toBe(false);
+    });
+
+    it('attacks nobody once exhausted after the hunters moved', () => {
+      const table = PlayTable.start(
+        campToRuinsToRiver().withCard(guardian, guardianCard, atLocation(ruins)).withTurnOf(alice),
+      );
+
+      table.endTurn(alice);
+      table.nextPhase();
+      table.play({ type: 'ExhaustCard', cardId: guardian });
+      table.nextPhase();
+
+      expect(pendingIds(table.state)).toEqual([]);
+    });
+
+    it('makes only its engaged attack on bob while engaged with him, none on alice', () => {
+      const table = PlayTable.start(
+        campToRuinsToRiver()
+          .withInvestigator(bob, { locationId: ruins })
+          .withCard(guardian, guardianCard, engagedWith(bob))
+          .withTurnOf(alice),
+      );
+
+      table.endTurn(alice);
+      table.startTurn(bob);
+      table.endTurn(bob);
+      table.nextPhase();
+
+      expect(pendingIds(table.state)).toEqual([`enemyAttack:${guardian}:bob`]);
+    });
+  });
+
   describe('Snakescourge', () => {
     const snakescourge = instanceId('snakescourge');
     const nextCard = instanceId('next_card');

@@ -2478,7 +2478,9 @@ export interface EndSkillTest {
  * by default, or the count the players confirm in `ResolveDecision.amounts.amount`
  * (cards that discover more, up to the clues on the location). A location
  * without clues when the answer arrives makes the pass discover nothing.
- * Skipping the test and using `DiscoverClues` directly is equally valid.
+ * Skipping the test and using `DiscoverClues` directly is equally valid. A location's own
+ * "Investigate. If you succeed, instead of discovering clues, …" (Where Doom Awaits' Base of the
+ * Hill) passes with `instead`.
  * Produces `DecisionRequested`.
  */
 export interface Investigate extends ActionCommand {
@@ -2491,6 +2493,12 @@ export interface Investigate extends ActionCommand {
    * and `Evade` already name their enemy and only lift a check (`atAnyLocation`).
    */
   locationId?: InstanceId;
+  /**
+   * What a pass does instead of discovering clues ("If you succeed, instead of discovering clues,
+   * put a random set-aside Diverging Path into play"); the pass asks for no count then. Card data
+   * writes it (`investigateInstead`), each command resolving after the answer (`ResolveEffect`).
+   */
+  instead?: readonly Command[];
 }
 
 /**

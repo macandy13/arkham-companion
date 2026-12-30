@@ -15,6 +15,7 @@ import type { InvestigatorId } from './ids';
 import { cardsNamed, cardsOfType, matchesCard, requireCard, type CardFilter } from './lookup';
 import { adjacentCells, mapLocations, type Edge, type GameMap, type GridCell } from './map';
 import { CommandRejected } from './rejection';
+import { isRestricted } from './restrictions';
 import type { CardInstance, GameState } from './state';
 
 /**
@@ -539,9 +540,10 @@ export function validateEnds(
 /**
  * The events of revealing a location: it flips and, if it has clues, they are
  * placed (its printed `clues`, resolved for the player count – the same amount
- * setup places on locations that start revealed). For `RevealLocation` and for
- * a move onto an unrevealed location. Rejects a card that is not a location in
- * play or is already revealed.
+ * setup places on locations that start revealed), unless a card forbids placing clues
+ * there (`placeClues`, Where Doom Awaits' act 2), read on the revealed side. For
+ * `RevealLocation` and for a move onto an unrevealed location. Rejects a card that is not a
+ * location in play or is already revealed.
  */
 export function revealEvents(
   ctx: EngineContext,
@@ -557,5 +559,9 @@ export function revealEvents(
   const printed = cardStats(ctx.cards, card.code).clues;
   const clues = printed ? resolveValue(printed, state.meta.playerCount) : 0;
   if (clues === 0) return [flipped];
+  // Read on the revealed side, so a "cannot" the location itself prints there counts too.
+  const revealed = { ...card, faceUp: true };
+  const after = { ...state, cards: { ...state.cards, [card.id]: revealed } };
+  if (isRestricted(ctx, after, revealed, 'placeClues')) return [flipped];
   return [flipped, { type: 'TokensChanged', cardId: card.id, token: 'clue', delta: clues }];
 }

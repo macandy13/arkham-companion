@@ -87,6 +87,21 @@ export interface AttackDamageModifier {
 }
 
 /**
+ * Changes the skill value an investigator tests with while they investigate, whichever skill the
+ * investigation tests: Alejandro Vela's "You get +1 skill value while investigating an
+ * [[Ancient]] location" is `{ value: 'testedSkill', of: 'controller', investigating: { trait:
+ * trait('Ancient') }, by: 1 }`. Only a test's suggestion reads it (`testedSkillChanges`); the
+ * investigator's skills on the table stay as they are.
+ */
+export interface TestedSkillModifier {
+  value: 'testedSkill';
+  of: InvestigatorScope;
+  /** The investigated location matches this. */
+  investigating: CardFilter;
+  by: ModifierAmount;
+}
+
+/**
  * Raises the cost of basic actions: Frozen in Fear's "The first move, fight, or evade action you
  * perform each round costs 1 additional action" is `{ value: 'actionCost', of: 'threatArea',
  * actions: ['move', 'fight', 'evade'], limit: { per: 'round' }, by: 1 }`; `actionCost` reads it. A
@@ -182,6 +197,7 @@ type ModifierChange =
   | { value: InvestigatorLimit; of: InvestigatorScope; by: ModifierAmount }
   | { value: InvestigatorValue; of: InvestigatorScope; by: ModifierAmount }
   | AttackDamageModifier
+  | TestedSkillModifier
   | ActionCostModifier
   | LocationActionCostModifier;
 
@@ -347,6 +363,25 @@ export function skillChanges(
     .filter(({ modifier }) => modifier.value === skill)
     .map(({ source, by }) => ({ cardId: source.id, by }));
   return [...constant, ...lastingChanges(state, { investigatorId: investigator, value: skill })];
+}
+
+/**
+ * What the cards in play change the skill value of `investigator`'s investigation of `location` by
+ * (`TestedSkillModifier`), each with its card; once per test, also when a card adds a second skill.
+ */
+export function testedSkillChanges(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: InvestigatorId,
+  location: CardInstance,
+): CardChange[] {
+  return modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator })
+    .filter(
+      ({ modifier }) =>
+        modifier.value === 'testedSkill' &&
+        matchesCard(ctx, state, location, modifier.investigating),
+    )
+    .map(({ source, by }) => ({ cardId: source.id, by }));
 }
 
 /**
@@ -527,6 +562,7 @@ function names(
     case 'handSize':
     case 'cardCost':
     case 'attackDamage':
+    case 'testedSkill':
       return (
         subject.kind === 'investigator' &&
         binds(ctx, state, source, modifier.of, subject.investigatorId)

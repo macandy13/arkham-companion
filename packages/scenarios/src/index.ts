@@ -590,3 +590,30 @@ export {
 } from './undimensioned_and_unseen/cards';
 export { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
 export { undimensionedAndUnseenResolutions } from './undimensioned_and_unseen/resolutions';
+export {
+  INNSMOUTH_CODES,
+  INNSMOUTH_SETS,
+  TIDAL_TUNNEL,
+  innsmouthEncounterCardDefs,
+  tidalTunnelDeck,
+} from './the_innsmouth_conspiracy/encounter_sets';
+export {
+  INNSMOUTH_MEMORIES,
+  INNSMOUTH_STORY,
+  type InnsmouthMemory,
+} from './the_innsmouth_conspiracy/story';
+export {
+  PIT_OF_DESPAIR_CODES,
+  PIT_OF_DESPAIR_RESOLUTIONS,
+  PIT_OF_DESPAIR_SET,
+  pitOfDespairCardDefs,
+  pitOfDespairCards,
+  pitOfDespairOwnCardDefs,
+} from './the_pit_of_despair/cards';
+export { pitOfDespairResolutions } from './the_pit_of_despair/resolutions';
+export {
+  CHAMBER_CELL,
+  FIRST_TUNNEL_CELLS,
+  THE_PIT,
+  thePitOfDespair,
+} from './the_pit_of_despair/scenario';

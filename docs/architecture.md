@@ -200,7 +200,7 @@ Where this lives in `GameState` ([`state.ts`](../packages/engine/src/state.ts)):
 
 - `pending: Decision[]`: the open questions. Each option carries the commands it runs, so the answer is data, a basic action's skill test too. While one is pending, only the commands marked `allowedWhilePending` are accepted: answers, corrections and the map's connections and places, and an investigator's own payments (`paysWhilePending`) ([decisions](architecture/decisions.md)).
 - `meta.queue: QueuedStep[]`: the rest of a resolution waiting for those answers, next first. The command that clears the last decision resumes it after its own steps.
-- A held action (`kind: 'action'`) is an action waiting for the attacks of opportunity it provoked. It runs once they are all answered, or is dropped (`ActionDropped`) if the investigator was defeated or the action became illegal meanwhile, so the answer stays valid.
+- A held action (`kind: 'action'`) is an action waiting for the attacks of opportunity it provoked. It runs once they are all answered, or is dropped (`ActionDropped`) if the investigator was defeated or the action became illegal meanwhile, so the answer stays valid. A card action has paid its costs already (`paid`) and is not checked again: only its effects are left.
 - `meta.steps: PhaseStep[]`: the automated steps left in the current phase (doom, encounter draws, hunters, attacks, upkeep). They are not queued: the players go on with the next `NextPhase`.
 - `meta.phase`, `meta.round`, `meta.turn` and `meta.turnsTaken`: where the round stands.
 
