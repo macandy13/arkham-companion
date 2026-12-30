@@ -22,6 +22,7 @@ import { cardsInPlay } from './doom';
 import { CommandRejected } from './rejection';
 import { isRestrictedFor } from './restrictions';
 import type { Decision, DueAttack, GameState, Phase, PhaseStep, PhaseStepId } from './state';
+import { triggeredSteps } from './triggers';
 import { actionsResetEvents, assertTurnsTaken } from './turns';
 
 /** The phase that follows each phase; the first round starts with investigation (no mythos). */
@@ -76,6 +77,8 @@ type AttackStep = Extract<PhaseStep, { id: 'enemiesAttack' }>;
 export interface StepPlan {
   events: Event[];
   commands: Command[];
+  /** Waits for the next `NextPhase` after this one, at a player window with the board open. */
+  pauses?: true;
 }
 
 /**
@@ -129,7 +132,8 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
 }
 
 /**
- * Step 3.3 when reached: lists the due attacks (in player order, see
+ * Step 3.3 when reached: first marks itself begun, which opens the `enemiesAttack` window for "when
+ * enemies attack during the enemy phase" abilities, then lists the due attacks (in player order, see
  * `enemyAttackList`) and asks the players about each one
  * (`attackDecision` of kind `enemyPhase`); once none of them is due any more (resolved,
  * or the enemy was defeated, evaded or exhausted meanwhile) the step is done.
@@ -146,12 +150,29 @@ function attackStepPlan(
   step: AttackStep,
   rest: PhaseStep[],
 ): StepPlan | undefined {
+  const { stage, ...listing } = step;
+  if (step.attacks === undefined && stage !== 'begun') {
+    const begun: PhaseStepsChanged = {
+      type: 'PhaseStepsChanged',
+      steps: [{ ...step, stage: 'begun' }, ...rest],
+    };
+    // A card's attack closes the board, so the player window after the hunters (3.2) comes first.
+    if (stage === undefined && triggeredSteps(ctx, state, [begun]).length > 0)
+      return {
+        events: [
+          { type: 'PhaseStepsChanged', steps: [{ ...step, stage: 'playerWindow' }, ...rest] },
+        ],
+        commands: [],
+        pauses: true,
+      };
+    return { events: [begun], commands: [] };
+  }
   const attacks = attacksToResolve(ctx, state, step);
   if (step.attacks !== undefined && attacks.length === 0)
     return { events: [{ type: 'PhaseStepsChanged', steps: rest }], commands: [] };
   return {
     events: [
-      { type: 'PhaseStepsChanged', steps: [{ ...step, attacks }, ...rest] },
+      { type: 'PhaseStepsChanged', steps: [{ ...listing, attacks }, ...rest] },
       ...attackDecisions(ctx, state, attacks),
     ],
     commands: [],

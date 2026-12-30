@@ -1729,6 +1729,35 @@ describe('SpawnEnemy with a filtered spawn instruction', () => {
     ]);
   });
 
+  it.each([
+    { ghoulAt: cellar, spawnsIn: attic },
+    { ghoulAt: attic, spawnsIn: cellar },
+  ])(
+    'spawns "Any empty location ([[Woods]], if able)" in $spawnsIn while the ghoul stands in $ghoulAt',
+    ({ ghoulAt, spawnsIn }) => {
+      const { context, state } = hallToWoodsAttic
+        .withCard(ghoul, ghoulCard, atLocation(ghoulAt))
+        .withCard(spawner, spawnerCard('Any empty location ([[Woods]], if able)'), setAside)
+        .start();
+
+      const after = stateAfter(context, state, aliceSpawns);
+
+      expect(zoneOf(after, spawner)).toEqual(atLocation(spawnsIn));
+    },
+  );
+
+  it('discards "Any empty location ([[Woods]], if able)" when no location is empty', () => {
+    const { context, state } = hallToWoodsAttic
+      .withCard(ghoul, ghoulCard, atLocation(cellar))
+      .withCard(instanceId('second_ghoul'), ghoulCard, atLocation(attic))
+      .withCard(spawner, spawnerCard('Any empty location ([[Woods]], if able)'), setAside)
+      .start();
+
+    const after = stateAfter(context, state, aliceSpawns);
+
+    expect(zoneOf(after, spawner)).toEqual({ kind: 'encounterDiscard' });
+  });
+
   it('discards a "Farthest empty location" enemy when no location is empty', () => {
     const { context, state } = hallToWoodsAttic
       .withCard(ghoul, ghoulCard, atLocation(cellar))

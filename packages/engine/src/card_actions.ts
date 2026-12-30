@@ -462,9 +462,10 @@ export function exploreAction(
 /**
  * "[action] Spend X clues: Draw the top X cards of the Cosmos. Choose one to put into play using
  * its "Cosmos –" instructions, and move to it." (Before the Black Throne's acts): the taker says
- * how many clues they spend and draws from `deck` (`DrawFromCosmos`). The clues are part of the
- * effect, not the action's cost, as X is the taker's to choose; an investigator without a clue is
- * refused the action.
+ * how many clues they spend and draws from `deck` (`DrawFromCosmos`). The clues are
+ * paid by the effect and not as the action's `cost`, as X is the taker's to choose, so for now they
+ * are spent after the attacks of opportunity instead of before them; an investigator without a clue
+ * is refused the action.
  */
 export function drawFromCosmosAction(deck: ScenarioDeck = cosmosDeck): CardAction {
   return {

@@ -10,6 +10,9 @@ import {
   ifValue,
   eachInPlay,
   enemyValueOf,
+  enemyAttacks,
+  thisLocation,
+  whenEnemiesAttack,
   forEachInvestigator,
   type Ability,
   type AbilityEffect,
@@ -458,6 +461,14 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
       spawn('Any empty location (Ancient, if able)'),
       { name: 'alert' },
       { name: 'aloof' },
+    ],
+    abilities: [
+      {
+        ...whenEnemiesAttack(
+          enemyAttacks(self(), eachInvestigator({ connectedTo: thisLocation() })),
+        ),
+        condition: thereAre(eachInPlay({ itself: true, ready: true, unengaged: true }), { min: 1 }),
+      },
     ],
   }),
   build.treachery({
