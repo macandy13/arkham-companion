@@ -189,6 +189,21 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartTwo: {
+      depthsBeneath: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        map: 'Du hast eine Karte: Wirf jede Verratskarte unter den obersten 2 Karten des Erkundungsdecks ab und mische es dann',
+        none: 'Du hast keine Karte',
+      },
+      darkHollow: {
+        prompt: '{{card}}: Prüft die Vorräte aller Ermittler',
+        map: 'Ein Ermittler hat eine Karte: Nichts passiert',
+        none: 'Niemand hat eine Karte: Lege 1 weiteren Hinweis pro Ermittler darauf',
+      },
+      perilousGulch: {
+        prompt: '{{card}}: Prüft die Vorräte der Ermittler dort',
+        rope: 'Ein Ermittler dort hat ein Seil: Nichts passiert',
+        none: 'Niemand dort hat ein Seil: Lege 1 Verderben darauf',
+      },
       setup: {
         fromTheLog:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten.',

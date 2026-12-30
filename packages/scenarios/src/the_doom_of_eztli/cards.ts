@@ -14,15 +14,12 @@ import {
   afterTest,
   afterEvadingSuccessfully,
   defeatEachInvestigator,
-  discard,
   eachInZone,
   eachInPlay,
   outOfGame,
   playAreaOf,
-  shuffleScenarioDeck,
   spawnEnemyAt,
   victoryDisplay,
-  type CardAction,
   placeResourcesOnSelf,
   setAsideKeeping,
   whenTokensOnSelf,
@@ -67,6 +64,7 @@ import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
+import { discardTopTreacheriesWith } from '../the_forgotten_age/treachery_check';
 
 /**
  * ArkhamDB encounter set codes of The Doom of Eztli, The Forgotten Age's second scenario: its own
@@ -124,28 +122,8 @@ export const ENTRYWAY_DECISION = decisionId('theDoomOfEztli.entryway');
 
 const entrywayKey = 'scenario.theDoomOfEztli.entryway';
 
-/**
- * The Entryway's "[action]: Check your supplies. If you have torches, look at the top 2 cards of
- * the exploration deck. Discard each treachery looked at by this effect. Shuffle the exploration
- * deck." The app doesn't know who carries what into the ruins, so the torches are an answer, as
- * the rope is on Secret Passage; the action is spent and the deck shuffled either way, as the
- * shuffle is a sentence of its own.
- */
-const checkForTorches: CardAction = {
-  effects: [
-    youMustEither(ENTRYWAY_DECISION, `${entrywayKey}.prompt`, [
-      {
-        id: 'torches',
-        label: `${entrywayKey}.torches`,
-        effects: [
-          discard(eachInZone(scenarioDeck(explorationDeck), { top: 2, typeCode: 'treachery' })),
-        ],
-      },
-      { id: 'none', label: `${entrywayKey}.none`, effects: [] },
-    ]),
-    shuffleScenarioDeck(explorationDeck),
-  ],
-};
+/** The Entryway's "[action]: Check your supplies. If you have torches, …" (`discardTopTreacheriesWith`). */
+const checkForTorches = discardTopTreacheriesWith('torches', ENTRYWAY_DECISION, entrywayKey);
 
 /**
  * "Forced – After Chamber of Time enters play: Attach the set-aside Relic of Ages asset to Chamber
