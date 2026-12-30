@@ -101,6 +101,8 @@ describe('the round structure', () => {
       const table = PlayTable.start(
         newGame()
           .withLocation(market, marketCard, { revealed: true })
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withConnection(market, study)
           .withInvestigator(alice, { locationId: market, tokens: { resource: 5 } })
           .withAgenda(instanceId('agenda'), blankAgenda('agenda', fixed(10))),
       );
@@ -115,6 +117,16 @@ describe('the round structure', () => {
       const table = inTheMarket();
       const enemyPhase = table.board;
       table.nextPhase();
+
+      expect(table.board.investigator(alice).resources).toBe(5);
+      expect(brokenRule(enemyPhase, table.board, next)).toBeUndefined();
+    });
+
+    it('lets the upkeep give her none when she is in the study by its end', () => {
+      const table = inTheMarket();
+      const enemyPhase = table.board;
+      table.nextPhase();
+      table.moveTo(alice, study, { free: true });
 
       expect(table.board.investigator(alice).resources).toBe(5);
       expect(brokenRule(enemyPhase, table.board, next)).toBeUndefined();

@@ -669,6 +669,24 @@ describe('a location whose investigators cannot gain resources (Xochimilco)', ()
     expect(table.board.perInvestigator('resources')).toEqual({ alice: 2, bob: 3 });
   });
 
+  it('still has alice draw her upkeep card, like bob', () => {
+    const table = PlayTable.start(aliceInMarket);
+    table.endTurn(alice);
+    table.startTurn(bob);
+    table.endTurn(bob);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    const upkeepDraws = table.entries.flatMap(({ event }) =>
+      event.type === 'CommandDeferred' ? [event.command] : [],
+    );
+    expect(upkeepDraws).toEqual([
+      { type: 'DrawCards', investigatorId: alice, amount: 1 },
+      { type: 'DrawCards', investigatorId: bob, amount: 1 },
+    ]);
+  });
+
   it('gives alice nothing and bob 2 for a card’s “each investigator gains 2 resources”', () => {
     const table = PlayTable.start(aliceInMarket);
 
