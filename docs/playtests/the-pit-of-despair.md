@@ -23,7 +23,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The Bone-Ridden Pit's shroud drops by 1 for each key the investigators there hold; the Fish Graveyard asks for 1 horror from whoever ends their turn there without a key.
 - [ ] The Altar to Dagon gives the set-aside green key for 2 clues per investigator, as a group, to investigators there with the blue key or three other keys.
 - [ ] The Sealed Exit lets an investigator resign while anyone there holds the green key: their clues go back to the pool, their keys stay on the Sealed Exit.
-- [ ] A flashback action (Bone-Ridden Pit with the yellow key, Fish Graveyard with the red, Idol Chamber with the purple, each once clue-less) records its memory under Memories Recovered and takes its token out of the bag for the campaign. Each is offered once per game.
+- [ ] A flashback (a free ability of the Bone-Ridden Pit with the yellow key, the Fish Graveyard with the red, the Idol Chamber with the purple, each once clue-less) records its memory under Memories Recovered and takes its token out of the bag for the campaign. Each is offered once per game.
 
 **Agendas and the flood**
 
