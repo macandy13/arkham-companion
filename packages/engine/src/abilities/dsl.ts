@@ -1960,11 +1960,6 @@ export function enemyWithHighest(
   };
 }
 
-/** "Heal all damage from each <enemy>": every damage token on each enemy `enemy` names. */
-export function healAllDamage(enemy: RelativeCard): AbilityEffect {
-  return tokenMove('damage', 'all', { card: enemy }, 'pool');
-}
-
 /**
  * "That enemy" a card was just attached to, or "attached enemy" (`host`): the card the card with
  * the ability is attached to as the effect resolves. `attachTo(farthestEnemy(cultist)),
@@ -2101,11 +2096,6 @@ export function placeCluesOn(
   return tokenMove('clue', amount, 'pool', { card });
 }
 
-/** Heals up to `amount` damage from the enemy that has the ability ("heal 2 damage from it"). */
-export function healSelf(amount: number): AbilityEffect {
-  return healEnemy({ ref: 'self' }, amount);
-}
-
 /** Readies the enemy that has the ability ("ready Umôrdhoth"). */
 export function readySelf(): AbilityEffect {
   return readyCard({ ref: 'self' });
@@ -2123,10 +2113,14 @@ export function dealDamageTo(enemy: InstanceId | RelativeCard, amount: TokenAmou
   return tokenMove('damage', amount, 'pool', { card: enemy });
 }
 
-/** "Heal N damage from it": up to `amount` of its damage back to the pool (`MoveTokens`). */
-export function healEnemy(enemy: InstanceId, amount: number): MoveTokens;
-export function healEnemy(enemy: RelativeCard, amount: number): AbilityEffect;
-export function healEnemy(enemy: InstanceId | RelativeCard, amount: number): TokenMove {
+/**
+ * "Heal N damage from it", or `'all'` ("heal all damage from each …"): up to `amount` of the enemy's
+ * damage back to the pool (`MoveTokens`), as much as it holds. The enemy with the ability heals
+ * itself as `healEnemy(self(), 2)` (Relentless Dark Young's end of round).
+ */
+export function healEnemy(enemy: InstanceId, amount: number | 'all'): MoveTokens;
+export function healEnemy(enemy: RelativeCard, amount: number | 'all'): AbilityEffect;
+export function healEnemy(enemy: InstanceId | RelativeCard, amount: number | 'all'): TokenMove {
   return tokenMove('damage', amount, { card: enemy }, 'pool');
 }
 

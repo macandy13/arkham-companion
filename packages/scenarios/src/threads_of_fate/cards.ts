@@ -20,7 +20,7 @@ import {
   encounterDeck,
   encounterDiscard,
   enemyFarthestFromAllInvestigators,
-  healAllDamage,
+  healEnemy,
   locationFarthestFromAllInvestigators,
   onChosen,
   placeDoomOn,
@@ -528,7 +528,7 @@ function spawnsFarthest(name: string, zones: readonly Templated<Zone>[]) {
       locationFarthestFromAllInvestigators(),
     ),
     shuffleEncounterDeck(),
-    healAllDamage(eachEnemy({ name })),
+    healEnemy(eachEnemy({ name }), 'all'),
   );
 }
 

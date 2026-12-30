@@ -30,7 +30,7 @@ import {
   endScenario,
   fixed,
   heal,
-  healSelf,
+  healEnemy,
   itsLocation,
   mapId,
   onlyCopy,
@@ -556,7 +556,7 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 1,
     keywords: [prey('Lowest [agility]')],
-    abilities: [atEndOfRound(healSelf(2))],
+    abilities: [atEndOfRound(healEnemy(self(), 2))],
   }),
   build.enemy({
     code: '01180',

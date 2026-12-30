@@ -26,7 +26,7 @@ import {
   attachTo,
   discardSelf,
   heal,
-  healSelf,
+  healEnemy,
   ifNoCandidate,
   ifYouHave,
   locationWith,
@@ -389,7 +389,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     keywords: [spawn('Downtown')],
     // The card heals "when" Drew attacks; after the attack is the nearest window, and the heal
     // lands the same unless a player card (Guard Dog) damages him during his attack.
-    abilities: [afterAttacking(healSelf(1))],
+    abilities: [afterAttacking(healEnemy(self(), 1))],
   }),
   build.enemy({
     code: '01138',
