@@ -102,6 +102,10 @@ import { bloodOnTheAltarCards } from './blood_on_the_altar/cards';
 import { bloodOnTheAltar } from './blood_on_the_altar/scenario';
 import { undimensionedAndUnseenCards } from './undimensioned_and_unseen/cards';
 import { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
+import { whereDoomAwaitsCards } from './where_doom_awaits/cards';
+import { whereDoomAwaits } from './where_doom_awaits/scenario';
+import { lostInTimeAndSpaceCards } from './lost_in_time_and_space/cards';
+import { lostInTimeAndSpace } from './lost_in_time_and_space/scenario';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -124,6 +128,8 @@ import { theBoundaryBeyond } from './the_boundary_beyond/scenario';
 import { theInnsmouthConspiracy } from './the_innsmouth_conspiracy/campaign';
 import { pitOfDespairCards } from './the_pit_of_despair/cards';
 import { thePitOfDespair } from './the_pit_of_despair/scenario';
+import { vanishingOfElinaHarperCards } from './the_vanishing_of_elina_harper/cards';
+import { theVanishingOfElinaHarper } from './the_vanishing_of_elina_harper/scenario';
 import { threadsOfFateCards } from './threads_of_fate/cards';
 import { threadsOfFate } from './threads_of_fate/scenario';
 
@@ -221,6 +227,12 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     definition: undimensionedAndUnseen,
     cards: undimensionedAndUnseenCards,
     textKey: 'undimensionedAndUnseen',
+  },
+  { definition: whereDoomAwaits, cards: whereDoomAwaitsCards, textKey: 'whereDoomAwaits' },
+  {
+    definition: lostInTimeAndSpace,
+    cards: lostInTimeAndSpaceCards,
+    textKey: 'lostInTimeAndSpace',
   },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
@@ -382,6 +394,11 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     packCodes: ['rttcu'],
   },
   { definition: thePitOfDespair, cards: pitOfDespairCards, textKey: 'thePitOfDespair' },
+  {
+    definition: theVanishingOfElinaHarper,
+    cards: vanishingOfElinaHarperCards,
+    textKey: 'theVanishingOfElinaHarper',
+  },
 ];
 
 /** Every playable campaign, in play order. */

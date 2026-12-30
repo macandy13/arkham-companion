@@ -156,6 +156,14 @@ describe('describeDecision', () => {
     { prompt: 'decision.chooseEnemyFor', question: 'Which enemy does Swarm of Rats affect?' },
     { prompt: 'decision.chooseCardFor', question: 'Which card does Swarm of Rats affect?' },
     {
+      prompt: 'decision.chooseCardForDeckTop',
+      question: 'Which card does Swarm of Rats put on top of the deck?',
+    },
+    {
+      prompt: 'decision.chooseCardForDeckBottom',
+      question: 'Which card does Swarm of Rats put on the bottom of the deck?',
+    },
+    {
       prompt: 'decision.chooseInvestigatorFor',
       question: 'Which investigator does Swarm of Rats affect?',
     },

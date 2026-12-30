@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { BoardView, InstanceId, InvestigatorId } from '@arkham/engine';
 import { ConfirmDialog } from '../screens/ConfirmDialog';
+import { isWayBarred } from './moveByCard';
 import { usePlay } from '../screens/PlayContext';
 
 /**
@@ -21,8 +22,7 @@ export function moveAnywayReason(
   to: InstanceId,
 ): MoveAnywayReason | undefined {
   const from = board.locationOf(investigator);
-  // A barrier (`forbidden` moveInto: Locked Door's kind) stops every move, a card's too.
-  if (from === to || board.location(to).forbidden?.includes('moveInto') === true) return undefined;
+  if (from === to || isWayBarred(board, from, to)) return undefined;
   if (from === undefined || !board.connectedTo(from).includes(to)) return 'notConnected';
   if (board.investigator(investigator).actions < board.actionCost(investigator, 'move', { to }))
     return 'noActions';

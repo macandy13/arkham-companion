@@ -3,6 +3,14 @@ import type { CampaignTexts } from '../index';
 /** The Dunwich Legacy's German strings: its name, its scenarios and its log. */
 export const theDunwichLegacyTexts = {
   scenario: {
+    theDunwichLegacy: {
+      pushedIntoTheBeyond: {
+        prompt:
+          '{{card}}: War unter den 3 abgelegten Karten ein Exemplar der Vorteilskarte, die du ins Deck gemischt hast?',
+        copy: 'Ja: Nimm 2 Horror',
+        noCopy: 'Nein',
+      },
+    },
     theHouseAlwaysWins: {
       resolution: {
         cheated: {
@@ -15,6 +23,12 @@ export const theDunwichLegacyTexts = {
       },
     },
     theMiskatonicMuseum: {
+      passageIntoTheVeil: {
+        prompt: '{{card}}: Du musst entweder',
+        discard: 'Die obersten 5 Karten deines Decks ablegen',
+        damage:
+          '1 direkten Schaden erleiden und jeder Verbündeten-Vorteilskarte, die du kontrollierst, 1 Schaden zufügen',
+      },
       theNecronomicon: {
         prompt: 'Ihr habt das Necronomicon gefunden. Was macht ihr damit?',
         destroy: 'Zerstören: es darf nie in falsche Hände geraten (Auflösung 1)',
@@ -112,6 +126,29 @@ export const theDunwichLegacyTexts = {
           'Falls das Deck eines Ermittlers die Karte Pulver von Ibn-Ghazi enthält, wird sie aus dem Deck dieses Ermittlers entfernt.',
       },
     },
+    whereDoomAwaits: {
+      setup: {
+        naomiOneClue:
+          'Naomi steht hinter euch: Der Ermittlungsleiter erhält 1 Hinweis aus dem Vorrat.',
+        naomiTwoClues:
+          'Naomi steht hinter euch: Der Ermittlungsleiter erhält 2 Hinweise aus dem Vorrat.',
+      },
+    },
+    lostInTimeAndSpace: {
+      tearThroughSpace: {
+        prompt:
+          'Die Runde endet: 1 Verderben auf den Riss durch den Raum platzieren oder ihn ablegen?',
+        doom: '1 Verderben darauf platzieren',
+        discard: 'Ablegen: Wer dort ist, bewegt sich auf Eine andere Dimension',
+      },
+      dimensionalDoorway: {
+        prompt:
+          'Dein Zug endet im Tor zwischen den Dimensionen: 2 Ressourcen ausgeben oder es fortmischen?',
+        resources: '2 Ressourcen ausgeben',
+        shuffle:
+          'In das Begegnungsdeck mischen: Wer dort ist, bewegt sich auf Eine andere Dimension',
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Aktivitäten außerhalb des Lehrplans',
@@ -120,11 +157,17 @@ export const theDunwichLegacyTexts = {
     theEssexCountyExpress: 'Der Essex-County-Express',
     bloodOnTheAltar: 'Blut auf dem Altar',
     undimensionedAndUnseen: 'Gestaltlos und unsichtbar',
+    whereDoomAwaits: 'Wo das Verderben wartet',
+    lostInTimeAndSpace: 'Verloren in Zeit und Raum',
   },
   campaigns: { theDunwichLegacy: 'Das Vermächtnis von Dunwich' },
   // The campaign notes in our own words, not the campaign guide's.
   story: {
     theDunwichLegacy: {
+      epilogueOne:
+        'Ihr gewinnt die Kampagne. Ihr habt die Dorfbewohner beruhigt: Lest Epilog 1 im Kampagnenleitfaden.',
+      epilogueTwo:
+        'Ihr gewinnt die Kampagne. Ihr habt die Dorfbewohner nicht beruhigt: Lest Epilog 2 im Kampagnenleitfaden.',
       interludes: {
         'dunwich-prologue': 'Prolog',
         'the-survivors': 'Die Überlebenden',
@@ -173,6 +216,12 @@ export const theDunwichLegacyTexts = {
       earlSawyerSurvived: { yes: 'Earl Sawyer hat Das Vermächtnis von Dunwich überlebt.' },
       calmedTheTownsfolk: { yes: 'Ihr habt die Dorfbewohner beruhigt.' },
       warnedTheTownsfolk: { yes: 'Ihr habt die Dorfbewohner gewarnt.' },
+      investigatorsEnteredTheGate: { yes: 'Ihr habt das Tor betreten.' },
+      investigatorsClosedTheTear: { yes: 'Ihr habt den Riss in der Realität geschlossen.' },
+      yogSothothFled: { yes: 'Yog-Sothoth ist in eine andere Dimension geflohen.' },
+      yogSothothBecameOneWithAllReality: {
+        yes: 'Yog-Sothoth hat die Grenze zwischen den Welten niedergerissen und ist eins mit der gesamten Realität geworden.',
+      },
       noBroodEscapedIntoTheWild: { yes: 'Keine Brut ist in die Wildnis entkommen.' },
       sacrificedToYogSothoth: 'An Yog-Sothoth geopfert',
       broodEscapedIntoTheWild: 'In die Wildnis entkommene Bruten',

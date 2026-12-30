@@ -1,3 +1,4 @@
+import { isClosedToEnemy, isRestricted } from '../restrictions';
 import { matchesFlooded } from '../flood';
 import { assertNever } from '@arkham/util';
 import { comparableName, resolveAmount, type EngineContext } from '../cards';
@@ -61,9 +62,36 @@ export type WindowView = Omit<OpenedWindow, 'window' | 'scope' | 'cardId'> & {
  * The cards or investigators `picked` may stand for when `cardId`'s ability resolves: those its
  * `among` names, left out what `except` names and, with `attachable`, the locations `cardId` may
  * not attach to, and with `within` those it leaves out; with `best`, only those that measure the
- * most or fewest among the rest (`measureOf`).
+ * most or fewest among the rest (`measureOf`). With `openFor`, closed locations count only
+ * when no other is left, for the investigators first, then for each enemy that must move.
  */
 export function candidatesFor(
+  ctx: EngineContext,
+  state: GameState,
+  picked: PickedRef,
+  cardId: InstanceId,
+  refs: ResolvedRefs,
+  within?: readonly (InstanceId | InvestigatorId)[],
+): (InstanceId | InvestigatorId)[] {
+  const candidates = bestCandidates(ctx, state, picked, cardId, refs, within);
+  if (picked.openFor === undefined) return candidates;
+  const leaving = resolveRefs(picked.openFor, refs) as InstanceId;
+  const location = (id: InstanceId | InvestigatorId) => requireCard(state.cards, id as InstanceId);
+  const mayEnter: ((id: InstanceId | InvestigatorId) => boolean)[] = [
+    (id) => !isRestricted(ctx, state, location(id), 'moveInto'),
+    ...enemiesAt(ctx, state, leaving).map(
+      (enemy) => (id: InstanceId | InvestigatorId) =>
+        !isClosedToEnemy(ctx, state, enemy, location(id)),
+    ),
+  ];
+  return mayEnter.reduce((left, isOpen) => {
+    const open = left.filter(isOpen);
+    return open.length > 0 ? open : left;
+  }, candidates);
+}
+
+/** `candidatesFor` before `openFor` leaves out closed locations. */
+function bestCandidates(
   ctx: EngineContext,
   state: GameState,
   picked: PickedRef,
@@ -251,7 +279,8 @@ export function randomPick(
 
 /**
  * How a decision for `picked` asks: by what `among` names, and for a location by what `effect`
- * does there: the investigator moves there, or the card attaches to it.
+ * does there: the investigator moves there, or the card attaches to it. A card put on an end of a
+ * scenario deck is asked for by that end, as a card may ask for both in turn (Expedition Camp).
  */
 function pickQuestion(picked: PickedRef, effect: AbilityEffect): Pick<Decision, 'kind' | 'prompt'> {
   const { among } = picked;
@@ -262,6 +291,14 @@ function pickQuestion(picked: PickedRef, effect: AbilityEffect): Pick<Decision, 
       return { kind: 'chooseCard', prompt: 'decision.chooseEnemyFor' };
     case 'eachInZone':
     case 'eachInPlay':
+      if (effect.type === 'MoveCard' && effect.to.kind === 'scenarioDeck' && !effect.shuffled)
+        return {
+          kind: 'chooseCard',
+          prompt:
+            effect.index === 0
+              ? 'decision.chooseCardForDeckTop'
+              : 'decision.chooseCardForDeckBottom',
+        };
       if (among.typeCode !== 'location')
         return { kind: 'chooseCard', prompt: 'decision.chooseCardFor' };
       if (effect.type === 'MoveInvestigator')
@@ -392,6 +429,7 @@ export function eachId(
             (each.threatenedBy === undefined ||
               isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
             (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
+            (each.withEnemy === undefined || isWithEnemy(ctx, state, inv, each.withEnemy)) &&
             (!each.others || inv.id !== refs.windowInvestigator) &&
             (!each.resolving || !refs.namesInvestigator || inv.id === refs.windowInvestigator) &&
             (measuring === undefined ||
@@ -448,7 +486,12 @@ export function eachId(
       const connecting =
         each.connectedTo === undefined
           ? undefined
-          : connectingTo(ctx, state, resolveRefs(each.connectedTo, refs) as InstanceId | undefined);
+          : connectingTo(
+              ctx,
+              state,
+              resolveRefs(each.connectedTo, refs) as InstanceId | undefined,
+              each.orThere,
+            );
       return cardsInPlay(state)
         .filter((card) => matchesCard(ctx, state, card, each))
         .filter((card) => {
@@ -507,6 +550,21 @@ function isAtLocationWith(
   return location !== undefined && matchesCard(ctx, state, location, filter);
 }
 
+/** Whether an enemy `filter` matches is at `investigator`'s location, engaged or not. */
+function isWithEnemy(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+  filter: CardFilter,
+): boolean {
+  return (
+    investigator.locationId !== undefined &&
+    enemiesAt(ctx, state, investigator.locationId).some((enemy) =>
+      matchesCard(ctx, state, enemy, filter),
+    )
+  );
+}
+
 /** Whether a card `filter` matches is in `investigator`'s threat area. */
 function isThreatenedBy(
   ctx: EngineContext,
@@ -519,13 +577,18 @@ function isThreatenedBy(
   );
 }
 
-/** The locations connecting to `location` (`neighbours`); none while it names none. */
+/**
+ * The locations connecting to `location` (`neighbours`), with `orThere` that location first; none
+ * while it names none.
+ */
 function connectingTo(
   ctx: EngineContext,
   state: GameState,
   location: InstanceId | undefined,
+  orThere = false,
 ): InstanceId[] {
-  return location === undefined ? [] : neighbours(ctx, state, location);
+  if (location === undefined) return [];
+  return [...(orThere ? [location] : []), ...neighbours(ctx, state, location)];
 }
 
 /**

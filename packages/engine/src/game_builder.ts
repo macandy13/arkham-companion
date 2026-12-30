@@ -1,3 +1,4 @@
+import type { Barriers } from './barriers';
 import type { Key } from './keys';
 import { cardDbFrom, resolveValue, type CardStats, type EngineContext } from './cards';
 import type { CampaignLog } from './campaign/campaign_log';
@@ -131,6 +132,8 @@ interface GameSpec {
   readonly keys: readonly Key[];
   /** Those of `keys` set aside face down (`StartScenario.faceDownKeys`). */
   readonly faceDownKeys: readonly Key[];
+  /** The barriers between locations as the game starts (`StartScenario.barriers`). */
+  readonly barriers: readonly Barriers[];
   /** The investigator whose turn `start` begins; none means the table stays at the start of the scenario. */
   readonly turnOf?: InvestigatorId;
   /** The parts of a scenario the engine reads while it plays; set means the context has a scenario. */
@@ -176,6 +179,7 @@ const EMPTY_SPEC: GameSpec = {
   byHand: [],
   keys: [],
   faceDownKeys: [],
+  barriers: [],
 };
 
 /**
@@ -223,6 +227,14 @@ export class GameBuilder {
     const edge: Edge = { from, to, oneWay };
     const entry: ConnectionEntry = { edge, ...(map ? { map } : {}) };
     return this.with({ connections: [...this.spec.connections, entry] });
+  }
+
+  /**
+   * The table with `count` barriers between two of its connected locations (In Too Deep,
+   * `Board.barriers`), placed as the game starts.
+   */
+  withBarriers(between: readonly [InstanceId, InstanceId], count: number): GameBuilder {
+    return this.with({ barriers: [...this.spec.barriers, { between, count }] });
   }
 
   /** The table with a map set up as `options` says; a map with locations needs this only to change its name or visibility. */
@@ -437,6 +449,7 @@ export class GameBuilder {
       ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
       ...(this.spec.keys.length > 0 ? { keys: [...this.spec.keys] } : {}),
       ...(this.spec.faceDownKeys.length > 0 ? { faceDownKeys: [...this.spec.faceDownKeys] } : {}),
+      ...(this.spec.barriers.length > 0 ? { barriers: [...this.spec.barriers] } : {}),
       ...(this.spec.atTable && { atTable: true as const }),
     };
   }

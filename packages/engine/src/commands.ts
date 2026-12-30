@@ -1,4 +1,5 @@
 import type { Key, KeyPlace } from './keys';
+import type { Barriers } from './barriers';
 import type { FloodChange, FloodLevel } from './flood';
 import type { KeyOnLocation, SetupRecord } from './setup_steps';
 import type { LastingChange, LastingSetValue } from './lasting_modifiers';
@@ -139,6 +140,7 @@ export type Command = AskedByCard &
     | DefeatEnemy
     | ExhaustCard
     | ChangeFloodLevel
+    | ChangeBarriers
     | MarkCard
     | ResolveHauntedAbilities
     | RetreatEnemy
@@ -249,6 +251,8 @@ export interface StartScenario {
   faceDownKeys?: readonly Key[];
   /** Those of `faceDownKeys` that start on a location in play instead (`SetAsideKeysStep.oneOn`). */
   keysOn?: readonly KeyOnLocation[];
+  /** The barriers between locations in play as the game starts (`PlaceBarriersStep`). */
+  barriers?: readonly Barriers[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
   /** Whether players play it at the app's table (`SetupOptions.atTable`). */
@@ -328,7 +332,8 @@ export type Adjustment =
  * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`. A cell
  * another location of the map holds is refused ("a new location cannot enter play in a position
  * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
- * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it,
+ * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it
+ * unless a card keeps them where they are (No Turning Back),
  * and `ExplorationEnded` comes last.
  */
 export interface PutLocationIntoPlay {
@@ -341,6 +346,15 @@ export interface PutLocationIntoPlay {
    * Hour), who must be in the game; `CardInstance.inFrontOf`.
    */
   inFrontOf?: InvestigatorId;
+  /**
+   * A single-sided location a card puts into play from the encounter deck as it is drawn ("Revelation
+   * – Put Tear Through Space into play", Lost in Time and Space): it enters revealed, and its printed
+   * clues are placed on it then (`TokensChanged`), as on any revealed location. Drawn, it is already
+   * face up; one an effect discarded first and then resolved (the agendas' "discard cards until a
+   * location … resolve its revelation") still lies face down and is only turned face up
+   * (`CardFlipped`): revealing it as a location would set off its revelation again.
+   */
+  withClues?: true;
 }
 
 /**
@@ -405,7 +419,7 @@ export interface RemoveEmptySpace {
  * Takes a location off the map as a card says, moving what stands there to another location
  * first, since investigators and enemies are never at no location (RR "Being at No Location"): the
  * active investigators there move to the location `moveTo` as a card effect moves them, ignoring
- * connections and without paying a cost to enter, the enemies there follow, every other card there
+ * connections and any card that keeps them out, and without paying a cost to enter, the enemies there follow the same way, every other card there
  * is discarded, and the location goes to `to` (out of the game unless given; set aside for one a
  * scenario brings back; beneath a card that collects locations, as Shattered Aeons' act 4 does),
  * losing its tokens and attachments as any card leaving play does. Enemies
@@ -423,7 +437,21 @@ export interface RemoveLocation {
   type: 'RemoveLocation';
   locationId: InstanceId;
   moveTo?: InstanceId;
-  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'> | ZoneOf<'beneath'>;
+  /**
+   * Where the location goes: out of the game by default. The encounter discard pile ("discard it")
+   * and the encounter deck, which is then shuffled ("shuffle it into the encounter deck"), take a
+   * location that came from the encounter deck (Lost in Time and Space), so drawing it again
+   * resolves its revelation anew; the deck takes it face down. A scenario deck takes one that came
+   * from it the same way, shuffled ("shuffle that location back into the exploration deck", Heart
+   * of the Elders, Part 2).
+   */
+  to?:
+    | ZoneOf<'outOfGame'>
+    | ZoneOf<'setAside'>
+    | ZoneOf<'beneath'>
+    | ZoneOf<'encounterDiscard'>
+    | ZoneOf<'encounterDeck'>
+    | ZoneOf<'scenarioDeck'>;
   victory?: true;
 }
 
@@ -537,8 +565,16 @@ export interface MoveInvestigator extends ActionCommand {
   type: 'MoveInvestigator';
   investigatorId: InvestigatorId;
   to: InstanceId;
-  /** Skip the connection check (card effects). Default false. */
+  /**
+   * Skip the connection check (card effects). Default false. Barriers still stop the move: they
+   * block "even if they are connected", whatever moves the investigator.
+   */
   ignoreConnections?: boolean;
+  /**
+   * The move goes past barriers between the two locations (`Board.barriers`), as an effect says
+   * ("move to the connecting location to the east, ignoring all barriers", In Too Deep).
+   */
+  ignoreBarriers?: true;
   /**
    * The enemies at the destination do not engage (card effects that move
    * "without being engaged"; they stay unengaged there until a rule engages
@@ -748,9 +784,11 @@ export interface HealAsset {
 }
 
 /**
- * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
- * asset to your investigator" (Lost in Time): the investigator does it with their own cards, so it
- * is left to the players like `DiscardAsset`, the damage and horror they move included.
+ * "Choose and shuffle a non-story asset you control into your deck" (Pushed into the Beyond): the
+ * investigator does it with their own cards, so it is left to the players like `DiscardAsset`. The
+ * asset's tokens go back to the pool as it leaves play (RR Leaves Play); with `movingTokens` they
+ * move onto the investigator instead, "moving all damage and horror from that asset to your
+ * investigator" (Lost in Time).
  *
  * With `damagedNow` it is Wracked by Time's "Each asset assigned damage by this effect that is not
  * defeated is shuffled into its owner's deck" instead: every asset of the investigator that took
@@ -761,6 +799,7 @@ export interface ShuffleAssetIntoDeck {
   type: 'ShuffleAssetIntoDeck';
   investigatorId: InvestigatorId;
   damagedNow?: true;
+  movingTokens?: true;
 }
 
 /**
@@ -794,6 +833,11 @@ export interface DamageAsset {
   stat: WoundKind;
   amount: number;
   trait: Trait;
+  /**
+   * To each such asset rather than to one: "deal 1 damage to each of your [[Ally]] assets"
+   * (Passage into the Veil).
+   */
+  each?: true;
 }
 
 /**
@@ -1334,7 +1378,8 @@ export interface ShuffleEncounterDeck {
  * is a connecting location"), or one `CardFilter` matches. Any other location drawn is placed
  * next to the deck and shuffled back in once the exploration ends. A found location is set aside
  * for the players to put into play where they choose (`exploredBy`), and its explorer then moves
- * to it ("put it into play and move to it", `PutLocationIntoPlay`); a treachery is drawn and
+ * to it ("put it into play and move to it", `PutLocationIntoPlay`) unless a card keeps them where
+ * they are (No Turning Back); a treachery is drawn and
  * resolves as an encounter card (`DrawCard`), discarded to the encounter discard pile, since the
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the
@@ -1899,6 +1944,19 @@ export interface ExhaustCard {
    * which holds for a card that was exhausted already, too.
    */
   throughUpkeep?: true;
+}
+
+/**
+ * Places (`delta` above 0) or removes (below 0) barriers between two locations (In Too Deep's
+ * barriers, `Board.barriers`), as a card effect or the players by hand say; moving one is a
+ * removal and a placement. A barrier goes only between connected locations, so placing one
+ * between two that aren't is rejected, as is a pair that isn't two locations in play. Removing
+ * more than there are leaves none. Produces `BarriersChanged`, or nothing when the count stays.
+ */
+export interface ChangeBarriers {
+  type: 'ChangeBarriers';
+  between: readonly [InstanceId, InstanceId];
+  delta: number;
 }
 
 /**

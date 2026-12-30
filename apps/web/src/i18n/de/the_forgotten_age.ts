@@ -50,13 +50,18 @@ export const theForgottenAgeTexts = {
       },
     },
     theUntamedWilds: {
+      expeditionCamp: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        map: 'Du hast eine Landkarte: Sieh dir die obersten 3 Karten des Erkundungsdecks an, lege 1 davon unter das Deck und die anderen 2 in beliebiger Reihenfolge obenauf',
+        none: 'Du hast keine Landkarte, oder das Erkundungsdeck ist leer',
+      },
       actTwo: {
         ichtacaLeadsTheWay: 'Merkt euch, dass „Ichtaca den Weg weist“.',
         foughtWithIchtaca: 'Merkt euch, dass ihr „mit Ichtaca gekämpft habt“.',
       },
       resolution: {
         poisoned:
-          'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Hat Agenda 2 das Spiel beendet, gehören alle dazu, die sie besiegt hat. Sie zählt nicht zur Deckgröße.',
       },
     },
     theDoomOfEztli: {
@@ -169,6 +174,17 @@ export const theForgottenAgeTexts = {
         hand: 'Wirf eine zufällige Karte aus deiner Hand ab',
         playArea: 'Wähle eine Karte aus deinem Spielbereich und wirf sie ab',
       },
+      mouthOfKnYan: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        compass:
+          'Du hast einen Kompass: Sieh dir die obersten 3 Karten des Erkundungsdecks an, lege 1 davon unter das Deck und die anderen 2 in beliebiger Reihenfolge obenauf',
+        none: 'Du hast keinen Kompass, oder das Erkundungsdeck ist leer',
+      },
+      lookout: {
+        prompt: 'Du bist die Wache der Gruppe: Prüfe deine Vorräte',
+        binoculars: 'Du hast ein Fernglas: Dir passiert nichts',
+        none: 'Du hast kein Fernglas: Lege Karten vom Begegnungsdeck ab, bis ein Gegner abgelegt wird, und bringe diesen Gegner an deinem Ort ins Spiel',
+      },
       strangleweed: {
         prompt:
           '{{card}} hat einen Gelegenheitsangriff durchgeführt: Überprüfe deine Vorräte. Hast du ein Taschenmesser?',
@@ -179,9 +195,9 @@ export const theForgottenAgeTexts = {
         prompt:
           '{{card}}: Enthülle einen zufälligen Chaosmarker aus dem Chaosbeutel, eurem eigenen oder dem der App (zieh diese Seite nach unten, um ihn zu erreichen). Welcher Marker ist es?',
         loseAnAction:
-          'Älteres Zeichen, Totenschädel, Kultist, Steintafel, Älteres Wesen oder Automatischer Fehlschlag: Verliere 1 Aktion',
+          'Älteres Zeichen, Schädel, Kultist, Steintafel, Älteres Wesen oder Automatischer Fehlschlag: Verliere 1 Aktion',
         takeHorror:
-          'Älteres Zeichen, Totenschädel, Kultist, Steintafel, Älteres Wesen oder Automatischer Fehlschlag: Nimm 1 Horror, da du keine Aktion zu verlieren hast',
+          'Älteres Zeichen, Schädel, Kultist, Steintafel, Älteres Wesen oder Automatischer Fehlschlag: Nimm 1 Horror, da du keine Aktion zu verlieren hast',
         noSymbol: 'Ein anderer Marker: Nichts passiert',
       },
       setup: {
@@ -204,6 +220,35 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartTwo: {
+      depthsBeneath: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        map: 'Du hast eine Karte: Wirf jede Verratskarte unter den obersten 2 Karten des Erkundungsdecks ab und mische es dann',
+        none: 'Du hast keine Karte',
+      },
+      darkHollow: {
+        prompt: '{{card}}: Prüft die Vorräte aller Ermittler',
+        map: 'Ein Ermittler hat eine Karte: Nichts passiert',
+        none: 'Niemand hat eine Karte: Lege 1 weiteren Hinweis pro Ermittler darauf',
+      },
+      perilousGulch: {
+        prompt: '{{card}}: Prüft die Vorräte der Ermittler dort',
+        rope: 'Ein Ermittler dort hat ein Seil: Nichts passiert',
+        none: 'Niemand dort hat ein Seil: Lege 1 Verderben darauf',
+      },
+      vastPassages: {
+        binoculars: 'Erkunden (Fernglas vor Ort)',
+        none: 'Erkunden (kein Fernglas vor Ort)',
+      },
+      scout: {
+        prompt: 'Du bist der Späher der Gruppe: Prüfe deine Vorräte',
+        chalk: 'Du hast Kreide: Dir passiert nichts',
+        none: 'Du hast keine Kreide: Lege 1 Hinweis auf jeden Ort; mische dann deinen Ort in das Erkundungsdeck, außer du bist am Maul von K’n-yan, und bewege alle dort zu einem verbundenen Ort, der dem Maul am nächsten ist',
+      },
+      noTurningBack: {
+        prompt: '{{card}}: Probe oder prüfe deine Vorräte',
+        pickaxe: 'Du hast eine Spitzhacke: Wirf Kein Zurück ab',
+        test: 'Keine Spitzhacke: Lege eine Kampfprobe (3) ab und wirf die Karte bei Erfolg ab',
+      },
       setup: {
         fromTheLog:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten.',
@@ -213,6 +258,34 @@ export const theForgottenAgeTexts = {
           'Steht im Kampagnenlogbuch, dass der Vorbote noch lebt: Streicht das durch, wenn der Vorbote von Valusia in der Siegpunktezone ist; ist er noch im Spiel oder beiseitegelegt, ersetzt den Schaden in Klammern durch den Schaden, der jetzt auf ihm liegt.',
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
+      },
+    },
+    returnToHeartOfTheEldersPartTwo: {
+      ruinsOfKnYan: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        compass: 'Du hast einen Kompass: Entdecke hier 2 Hinweise',
+        none: 'Du hast keinen Kompass',
+      },
+      swampCanteen: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        canteen:
+          'Du hast eine Feldflasche: Lege 1 Verderben hierher und notiere im Kampagnenlogbuch „Klebrige Substanz“ bei deinen Vorräten',
+        none: 'Du hast keine Feldflasche',
+      },
+      swampPocketknife: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        pocketknife: 'Du hast ein Taschenmesser: Nichts passiert',
+        none: 'Du hast kein Taschenmesser: Verliere alle verbleibenden Aktionen und beende deinen Zug',
+      },
+      chthonianDepths: {
+        prompt: '{{card}}: Prüft die Vorräte der Ermittler dort',
+        torches: 'Ein Ermittler dort hat Fackeln: Nichts passiert',
+        none: 'Niemand dort hat Fackeln: Lege 1 Verderben darauf',
+      },
+      treacherousDescent: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        pickaxe: 'Du hast eine Spitzhacke: Der Ort erhält für den Rest des Spiels -2 Schleier',
+        none: 'Du hast keine Spitzhacke',
       },
     },
     theCityOfArchives: {

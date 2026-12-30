@@ -13,7 +13,7 @@ import {
   atEndOfRound,
   cardCode,
   cardDbFrom,
-  cluesToDiscoverAt,
+  cluesHere,
   checkDoomThreshold,
   decisionId,
   drawCards,
@@ -80,7 +80,6 @@ import {
   youMustEither,
   move,
   type Ability,
-  type AbilityCondition,
   type AbilityEffect,
   type CardAction,
   type Modifier,
@@ -170,12 +169,6 @@ const plusOnePerAncientLocation: DifficultyChange[] = [1, 2, 3, 4, 5, 6].map((co
     1,
   ),
 );
-
-/**
- * There are clues on the location its action's taker can discover: an ability that would change
- * nothing can't be initiated, so its cost isn't paid for nothing.
- */
-const cluesHere: AbilityCondition = { kind: 'valueOf', value: cluesToDiscoverAt(self()), min: 1 };
 
 /** "(Group limit once per round.)" on an Ancient location's action. */
 const groupLimitOncePerRound = { limit: { per: 'round', group: true } } as const;
@@ -475,7 +468,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
       serpentSpawnsInTemploMayor(),
       reaction(
         ifCondition(
-          cluesHere,
+          cluesHere(),
           afterYouDefeatOrEvadeHere({ trait: trait('Serpent') }, discoverClues(1, self())),
         ),
         { per: 'phase', group: true },
@@ -494,7 +487,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     actions: [
       {
         ...groupLimitOncePerRound,
-        condition: cluesHere,
+        condition: cluesHere(),
         effects: [shuffleWeaknessIntoDeck(), discoverClues(2, self())],
       },
     ],
@@ -535,7 +528,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
         ...groupLimitOncePerRound,
         condition: {
           kind: 'allOf',
-          conditions: [cluesHere, thereAre(eachEnemy({ takesDoom: true }), { min: 1 })],
+          conditions: [cluesHere(), thereAre(eachEnemy({ takesDoom: true }), { min: 1 })],
         },
         effects: [
           onChosen(
@@ -559,7 +552,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     actions: [
       {
         ...groupLimitOncePerRound,
-        condition: cluesHere,
+        condition: cluesHere(),
         effects: [discardHandDownTo(0), discoverClues(2, self())],
       },
     ],
@@ -574,7 +567,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     modifiers: [{ value: 'willpower', of: 'investigatorsHere', by: -2 }],
     abilities: [
       reaction(
-        ifCondition(cluesHere, afterYouDraw({ trait: trait('Hex') }, discoverClues(1, self()))),
+        ifCondition(cluesHere(), afterYouDraw({ trait: trait('Hex') }, discoverClues(1, self()))),
         { per: 'phase', group: true },
       ),
     ],
@@ -646,7 +639,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     // "If you have no cards remaining in your deck": the players check their deck.
     actions: [
       {
-        condition: cluesHere,
+        condition: cluesHere(),
         effects: [amountForEach(tokensOn(self(), 'clue'), discoverClues(1, self()))],
       },
     ],

@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import {
+  blankLocation,
+  byName,
+  encounterDeck,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+  type CardStats,
+} from '@arkham/engine';
+import { cardIn, deferredCommands, rejectionOf } from '@arkham/engine/test/utils';
+import { ESSEX_COUNTY_EXPRESS_CODES, theEssexCountyExpressCards } from './cards';
+
+const codes = ESSEX_COUNTY_EXPRESS_CODES;
+/** The card with `code` in the scenario's card data. */
+const cardOf = (code: string): CardStats => cardIn(theEssexCountyExpressCards, code);
+
+describe('The Essex County Express treacheries', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const frontCar = instanceId('front_car');
+  const backCar = instanceId('back_car');
+  /** Alice and bob in the front car, carol in the back car, with the treachery `code` on top. */
+  const drawnByAlice = (code: string, bobsDamage = 0): PlayTable => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(frontCar, blankLocation('front_car', { connectsTo: ['square'] }), {
+          revealed: true,
+        })
+        .withLocation(backCar, blankLocation('back_car', { symbol: 'square' }), { revealed: true })
+        .withInvestigator(alice, { locationId: frontCar })
+        .withInvestigator(bob, { locationId: frontCar, tokens: { damage: bobsDamage } })
+        .withInvestigator(carol, { locationId: backCar })
+        .withCard(instanceId('treachery'), cardOf(code), encounterDeck)
+        .withTurnOf(alice),
+    );
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName(cardOf(code).name));
+    return table;
+  };
+
+  it('hands over the discard of the top 3 cards of alice’s deck as Across Space and Time is revealed', () => {
+    const table = drawnByAlice(codes.acrossSpaceAndTime);
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromDeck', investigatorId: alice, amount: 3 },
+    ]);
+  });
+
+  it('deals alice 2 damage and keeps her in the front car this round when she fails Claws of Steam', () => {
+    const table = drawnByAlice(codes.clawsOfSteam);
+
+    table.resolveTest('fail');
+    table.takeWounds(alice);
+
+    expect(table.board.investigator(alice).damage).toBe(2);
+    expect(rejectionOf(() => table.moveTo(alice, byName('back_car')))).toMatchObject({
+      cannot: 'move',
+      what: 'self',
+    });
+  });
+
+  it('leaves alice unhurt and free to move when she passes Claws of Steam', () => {
+    const table = drawnByAlice(codes.clawsOfSteam);
+
+    table.resolveTest('pass');
+    table.moveTo(alice, byName('back_car'));
+
+    expect(table.board.investigator(alice).damage).toBe(0);
+    expect(table.board.investigator(alice).at).toBe('back_car');
+  });
+
+  it('takes 1 action from alice and bob in the front car as Broken Rails is revealed, not from carol in the back car', () => {
+    const table = drawnByAlice(codes.brokenRails);
+
+    expect(table.board.perInvestigator('actions')).toEqual({ alice: 2, bob: 2, carol: 3 });
+  });
+
+  it.each<{ bobsDamage: number; discards: number }>([
+    { bobsDamage: 3, discards: 0 },
+    { bobsDamage: 4, discards: 1 },
+  ])(
+    'asks bob, with $bobsDamage damage, for $discards asset discards as Broken Rails is revealed beside him',
+    ({ bobsDamage, discards }) => {
+      const table = drawnByAlice(codes.brokenRails, bobsDamage);
+
+      const discarded = deferredCommands(table.events).filter(
+        (command) => command.type === 'DiscardAsset' && command.investigatorId === bob,
+      );
+
+      expect(discarded).toHaveLength(discards);
+    },
+  );
+});

@@ -1,4 +1,13 @@
 import {
+  whenRevealed,
+  discardTopOfDeck,
+  skillTest,
+  takeDamage,
+  youCannotThisRound,
+  forEachInvestigator,
+  loseActions,
+  yourLocation,
+  discardAsset,
   advanceAct,
   afterDiscoveringClues,
   atStage,
@@ -201,8 +210,8 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
  *   discovering them;
  * - the cars' forced abilities and actions (the Passenger Cars' discards, the Sleeping Car's
  *   luggage, the Dining Car's and an Engine Car's Grappling Horror, a leftmost Dining Car's at
- *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, every treachery,
- *   Emergent Monstrosity's spawn to the right (the players name the car right of the drawer) and
+ *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, Claws of Steam's
+ *   damage going to the drawer's assets first (the players assign it when asked), Emergent Monstrosity's spawn to the right (the players name the car right of the drawer) and
  *   its entering play exhausted, and Grappling Horror keeping the investigator engaged with it
  *   from moving.
  */
@@ -328,11 +337,7 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
     name: 'Across Space and Time',
     traits: ['Madness'],
     quantity: 4,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(discardTopOfDeck(3))],
   }),
   {
     code: codes.helplessPassenger,
@@ -352,22 +357,28 @@ const theEssexCountyExpressOwnCardDefs: readonly CardStats[] = [
     name: 'Claws of Steam',
     traits: ['Power'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
-    revelationWounds: [{ damage: 2, horror: 0 }],
-    revelationDoom: [],
+    // "Damage from this effect must be assigned to your assets first, if able": the players
+    // assign the damage when asked, as for every wound an asset can take.
+    abilities: [
+      whenRevealed(
+        skillTest('willpower', 3, {
+          onFail: [takeDamage(2), youCannotThisRound({ cannot: ['move'], what: 'self' })],
+        }),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.brokenRails,
     name: 'Broken Rails',
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      forEachInvestigator(whenRevealed(loseActions(1)), { at: yourLocation() }),
+      forEachInvestigator(whenRevealed(discardAsset()), {
+        at: yourLocation(),
+        measuring: { stat: 'damage', min: 4 },
+      }),
+    ],
   }),
   build.enemy({
     code: codes.grapplingHorror,

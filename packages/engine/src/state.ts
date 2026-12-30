@@ -1,4 +1,5 @@
 import type { ReminderTrigger } from './reminders_due';
+import type { Barriers } from './barriers';
 import type { FloodLevel } from './flood';
 import type { Key, KeyPlace } from './keys';
 import type { LastingModifier } from './lasting_modifiers';
@@ -166,9 +167,14 @@ export interface CardInstance {
   flood?: Exclude<FloodLevel, 'unflooded'>;
 }
 
-/** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */
+/**
+ * One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). A use of an
+ * ability with a "Max" limit (`UsageLimit.max`) stays on the card as it leaves play, since it still
+ * counts for the other copies.
+ */
 export interface TriggeredAbilityUse extends AbilityUse {
   ability: number;
+  max?: true;
 }
 
 /** One use of action number `action` of a card (`CardInstance.actionUses`), for its limit. */
@@ -215,7 +221,8 @@ export interface Investigator {
    * manage (`AdjustActions`): the engine cannot tell an action from a card
    * effect while player cards are not modelled, so it does not count actions
    * itself. Set to `BASE_ACTIONS_PER_TURN` by the scenario start and by
-   * upkeep step 4.2 (`ActionsReset`); never negative. There is deliberately no
+   * upkeep step 4.2 (`ActionsReset`), and to 0 as the investigator's turn ends
+   * (`TurnEnded.forfeitedActions`); never negative. There is deliberately no
    * separate count of extra actions: an investigator whose cards grant one
    * more action gets it by the players adjusting this counter after the reset.
    */
@@ -263,6 +270,12 @@ export type SkillValues = Readonly<Record<SkillName, number>>;
  */
 export interface Board {
   maps: Record<MapId, GameMap>;
+  /**
+   * The barriers between pairs of locations (In Too Deep), one entry per pair that has any,
+   * changed by `BarriersChanged`. Kept on the board rather than a map, as a connection may join
+   * two maps. Absent while there are none.
+   */
+  barriers?: Barriers[];
 }
 
 /** Scenario difficulty; selects the chaos bag and some setup variants. */
@@ -972,7 +985,17 @@ export type QueuedStep = QueuedStepKind & {
 
 /** The kinds of `QueuedStep`, before their cause. */
 type QueuedStepKind =
-  | { kind: 'command'; command: Command; origin?: CommandType }
+  | {
+      kind: 'command';
+      command: Command;
+      origin?: CommandType;
+      /**
+       * An ability's choice held until its open copy is answered: its options are checked against
+       * the state when it is asked (`withResolvableOptions`), not when the ability resolved, as the
+       * first answer may have left only one of them able to change the game state.
+       */
+      checksOptions?: true;
+    }
   /**
    * An action waiting for the attacks of opportunity it provoked. Dropped
    * (`ActionDropped`) rather than rejected if it has become illegal, so the

@@ -49,6 +49,8 @@ import {
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
+import { SCOUT_DECISION } from './part_two_cards';
+
 const ctx: ScenarioContext = {
   cards: cardDbWith(heartOfTheEldersPartTwoCards, zealotInvestigatorCards),
   scenario: heartOfTheEldersPartTwo,
@@ -189,6 +191,8 @@ describe('Heart of the Elders, Part 2 acts', () => {
       ctx,
       started(logWith(records)),
       { type: 'Advance', deck: 'act' },
+      answer(`pick:${codes.cavernOfTheForgottenAge}#1`, roland),
+      answer(SCOUT_DECISION, 'chalk'),
       { type: 'Advance', deck: 'act' },
     );
 

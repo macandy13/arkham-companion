@@ -94,6 +94,8 @@ describe('offeredTargets', () => {
         'the-essex-county-express',
         'blood-on-the-altar',
         'undimensioned-and-unseen',
+        'where-doom-awaits',
+        'lost-in-time-and-space',
         'the-untamed-wilds',
         'the-doom-of-eztli',
         'threads-of-fate',
@@ -133,6 +135,7 @@ describe('offeredTargets', () => {
         'return-to-in-the-clutches-of-chaos',
         'return-to-before-the-black-throne',
         'the-pit-of-despair',
+        'the-vanishing-of-elina-harper',
       ],
     },
     {
@@ -231,9 +234,11 @@ describe('offeredTargets', () => {
         'the-essex-county-express',
         'blood-on-the-altar',
         'undimensioned-and-unseen',
+        'where-doom-awaits',
+        'lost-in-time-and-space',
       ],
     },
-    { owned: ['tic'], scenarios: ['the-pit-of-despair'] },
+    { owned: ['tic'], scenarios: ['the-pit-of-despair', 'the-vanishing-of-elina-harper'] },
     { owned: ['ptc'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);

@@ -38,6 +38,7 @@ export const DEFAULT_PACKS = [
   'bota',
   'uau',
   'wda',
+  'litas',
   'tic',
 ];
 

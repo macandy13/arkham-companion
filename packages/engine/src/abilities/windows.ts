@@ -191,6 +191,10 @@ function cardFlippedWindows(
   if (!event.faceUp) return [];
   const drawn = events.find((e) => e.type === 'EncounterCardDrawn' && e.cardId === event.cardId);
   if (drawn?.type !== 'EncounterCardDrawn') {
+    // Turned face up in the encounter discard pile, it is not revealed: a single-sided location an
+    // effect discarded face down turns up there on its way into play (`PutLocationIntoPlay.withClues`),
+    // and its revelation is what is resolving.
+    if (state.cards[event.cardId]?.zone.kind === 'encounterDiscard') return [];
     // A location turned face up as an investigator enters it is revealed by them ("After you
     // reveal Field of Graves: Test [willpower] (4)", RR "Locations").
     const entered = events.find((e) => e.type === 'InvestigatorMoved' && e.to === event.cardId);
@@ -439,7 +443,7 @@ function enemyDefeatedWindows(
   state: GameState,
   event: Extract<Event, { type: 'EnemyDefeated' }>,
 ): OpenedWindow[] {
-  const { enemyId, locationId } = event;
+  const { enemyId, locationId, by, carried } = event;
   // The enemy's own ability, then those of the cards where it was defeated (Billy Cooper),
   // before the objectives: a fixed stand-in, as the rules let the lead order simultaneous
   // forced effects (M1V).
@@ -447,7 +451,13 @@ function enemyDefeatedWindows(
     ...openFor(
       ctx,
       state,
-      { window: { on: 'defeated' }, subjectId: enemyId, locationId },
+      {
+        window: { on: 'defeated' },
+        subjectId: enemyId,
+        locationId,
+        ...(by && { investigatorId: by }),
+        ...(carried && { carried }),
+      },
       'self',
       'here',
       'currentActOrAgenda',

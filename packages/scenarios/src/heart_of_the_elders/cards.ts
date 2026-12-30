@@ -6,6 +6,14 @@ import {
   loseActions,
   statOf,
   afterTokensPlacedOn,
+  anyInvestigator,
+  discardEncounterCardsUntil,
+  eachInZone,
+  encounterDiscard,
+  forEachCard,
+  onChosen,
+  refillEncounterDeck,
+  thatCard,
   atEndOfRound,
   attachTo,
   discardSelf,
@@ -13,8 +21,11 @@ import {
   forEachInvestigator,
   fromSetAside,
   host,
+  move,
   takeHorror,
   threatAreaOf,
+  trait,
+  victoryDisplay,
   you,
   yourLocation,
   cardCode,
@@ -42,11 +53,6 @@ import {
   spawnEnemyAt,
   whenTokensOnSelf,
   eachInvestigatorResigns,
-  eachInZone,
-  encounterDiscard,
-  move,
-  trait,
-  victoryDisplay,
   whenAdvanced,
   type Ability,
   type CardAction,
@@ -59,6 +65,7 @@ import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
+import { lookAtTheTopThreeWith } from '../the_forgotten_age/supply_checks';
 
 /**
  * ArkhamDB encounter set codes of Heart of the Elders, The Forgotten Age's fifth scenario, played
@@ -111,11 +118,49 @@ export const HEART_OF_THE_ELDERS_RESOLUTIONS = {
   enteredKnYan: resolutionId('R1'),
 } as const;
 
+/** Id of the question the Mouth of K'n-yan's action asks its taker: a compass or not. */
+export const MOUTH_OF_KN_YAN_DECISION = decisionId('heartOfTheEldersPartOne.mouthOfKnYan');
+
+/** Id of the question agenda 1's reverse side asks the lookout: binoculars or not. */
+export const LOOKOUT_DECISION = decisionId('heartOfTheEldersPartOne.lookout');
+
+const lookoutKey = 'scenario.heartOfTheEldersPartOne.lookout';
+
 const sets = HEART_OF_THE_ELDERS_SETS;
 const codes = HEART_OF_THE_ELDERS_CODES;
 const build = setBuilders(sets.pillarsOfJudgment);
 const heartSet = { set: sets.heartOfTheElders } as const;
 const mouth = onlyCopy(codes.mouthOfKnYan);
+
+/**
+ * Agenda 1's reverse side: "Shuffle the encounter discard pile into the encounter deck. The lead
+ * investigator chooses one investigator to be the group's lookout. That investigator checks his or
+ * her supplies. … If the lookout does not have binoculars, discard cards from the top of the
+ * encounter deck until an enemy is discarded. Spawn that enemy at the lookout's location." A
+ * standalone game knows no supplies, so the lookout answers. The discard was just shuffled in, so
+ * the topmost enemy there is the one discarded.
+ */
+const chooseALookout: Ability = whenAdvanced(
+  shuffleEncounterDiscard(),
+  onChosen(
+    anyInvestigator(),
+    youMustEither(LOOKOUT_DECISION, `${lookoutKey}.prompt`, [
+      { id: 'binoculars', label: `${lookoutKey}.binoculars`, effects: [] },
+      {
+        id: 'none',
+        label: `${lookoutKey}.none`,
+        effects: [
+          discardEncounterCardsUntil({ typeCode: 'enemy' }),
+          forEachCard(
+            eachInZone(encounterDiscard, { typeCode: 'enemy', first: fixed(1) }),
+            spawnEnemyAt(thatCard(), yourLocation()),
+          ),
+          refillEncounterDeck(),
+        ],
+      },
+    ]),
+  ),
+);
 
 /**
  * Act 2's objective: "If there are 6 pillar tokens on the Mouth of K'n-yan, advance to act 2b."
@@ -199,19 +244,18 @@ const revealAtTheAltar = youMustEither(STONE_ALTAR_DECISION, `${stoneAltarKey}.p
  * Part 1's own cards as printed, entered by hand from ArkhamDB, the connection symbols read from
  * the card pictures. The pillar tokens are resources on the Mouth of K'n-yan. Rules are printed
  * values, keywords and:
- * - the agendas' Explore action, agenda 1 shuffling the encounter discard pile back as it advances
- *   and agenda 2 making each investigator resign;
+ * - the agendas' Explore action, agenda 1 shuffling the encounter discard pile back and having the
+ *   lead choose a lookout as it advances, and agenda 2 making each investigator resign;
  * - act 1 turning over into The Winged Serpent at the Mouth, act 2's pillar action (1
  *   [per_investigator] clues from the investigators at the Mouth) and its objective, which leads to
  *   Resolution 1;
- * - the Mouth's Resign, Time-Wracked Woods' action and Stone Altar's chaos token, which the players
- *   reveal;
+ * - the Mouth's Resign and compass check, Time-Wracked Woods' action and Stone Altar's chaos token,
+ *   which the players reveal;
  * - The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion after a pillar
  *   token, and Apex Strangleweed's check for a pocketknife.
  *
- * By hand, from the cards' details: agenda 1's lookout and the Mouth's compass action ("check your
- * supplies"), the Basilisks' forced ability after a pillar token, and the treacheries but Ants! and
- * Poisonous Spores, which are marked `byHand`.
+ * By hand, from the cards' details: the Basilisks' forced ability after a pillar token, and the
+ * treacheries but Ants! and Poisonous Spores, which are marked `byHand`.
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -220,7 +264,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     doom: 5,
     actions: [exploreAction()],
-    abilities: [whenAdvanced(shuffleEncounterDiscard())],
+    abilities: [chooseALookout],
   }),
   build.agenda({
     code: codes.settingSun,
@@ -271,7 +315,14 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'double_slash',
     connectsTo: ['tilde', 't', 'hourglass'],
-    actions: [resignAction()],
+    actions: [
+      resignAction(),
+      lookAtTheTopThreeWith(
+        'compass',
+        MOUTH_OF_KN_YAN_DECISION,
+        'scenario.heartOfTheEldersPartOne.mouthOfKnYan',
+      ),
+    ],
     abilities: [sixPillars],
   }),
   build.treachery({

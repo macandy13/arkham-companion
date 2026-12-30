@@ -54,6 +54,7 @@ import {
   type SkillName,
   type StageDeckState,
 } from './state';
+import { withoutBarriersAround } from './barriers';
 import { zoneKey, type Zone, type ZoneKey } from './zone';
 import { DECK_NUMBERS } from './commands';
 import {
@@ -72,6 +73,7 @@ import {
   applyConnectionChanged,
   applyEmptySpace,
   applyFloodLevelChanged,
+  applyBarriersChanged,
   applyLayoutCellSet,
   applyLocationExplored,
   applyLocationPutInFrontOf,
@@ -154,7 +156,11 @@ export function apply(state: GameState, event: Event): GameState {
       }));
     }
     case 'AbilityUsed': {
-      const use = { ability: event.ability, ...currentUse(state, event.investigatorId) };
+      const use = {
+        ability: event.ability,
+        ...(event.max && { max: true as const }),
+        ...currentUse(state, event.investigatorId),
+      };
       return updateCard(state, event.cardId, (card) => ({
         ...card,
         abilityUses: [...(card.abilityUses ?? []), use],
@@ -200,6 +206,8 @@ export function apply(state: GameState, event: Event): GameState {
       return applyLocationExplored(state, event);
     case 'FloodLevelChanged':
       return applyFloodLevelChanged(state, event);
+    case 'BarriersChanged':
+      return applyBarriersChanged(state, event);
     case 'ExplorationEnded':
       // The location's move and its explorer's already changed the state; the event is a timing point.
       return state;
@@ -461,8 +469,9 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 
 /**
  * `state` without the lasting effects on the card `cardId` once it is out of play, its reminders
- * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated. It also
- * readies in the upkeep phase again, should it come back this round.
+ * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated. Should it
+ * come back, it readies in the upkeep phase again this round and its limited abilities start afresh,
+ * as they are new instances (RR "Limits and Maximums").
  */
 function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): GameState {
   const reminded = withoutRemindersOnCardOutOfPlay(state, cardId);
@@ -471,9 +480,16 @@ function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): Ga
   const { exhaustedThroughUpkeep, ...meta } = withoutModifiersOn(reminded.meta, { cardId });
   const kept = without(exhaustedThroughUpkeep ?? [], cardId);
   return {
-    ...reminded,
+    ...updateCard(reminded, cardId, withFreshUses),
     meta: kept.length > 0 ? { ...meta, exhaustedThroughUpkeep: kept } : meta,
   };
+}
+
+/** `card` without the uses of its limited abilities, but those of a "Max", which count for every copy. */
+function withFreshUses(card: CardInstance): CardInstance {
+  const max = (card.abilityUses ?? []).filter((use) => use.max);
+  const fresh = withoutKey(withoutKey(card, 'actionUses'), 'abilityUses');
+  return max.length > 0 ? { ...fresh, abilityUses: max } : fresh;
 }
 
 function applyExhaustChanged(state: GameState, e: ExhaustChanged): GameState {
@@ -504,7 +520,12 @@ function moveCard(state: GameState, cardId: InstanceId, to: Zone, index?: number
   const kept = withoutKey(placed, 'exploredBy');
   // A location leaving play loses its flood token with its other tokens.
   const dried = to.kind === 'location' ? kept : withoutKey(kept, 'flood');
-  return { ...state, cards: { ...state.cards, [cardId]: { ...dried, zone: to } }, order };
+  // Barriers stand between two locations in play, so one leaving play takes those around it away.
+  const board =
+    card.zone.kind === 'location' && to.kind !== 'location'
+      ? withoutBarriersAround(state.board, cardId)
+      : state.board;
+  return { ...state, board, cards: { ...state.cards, [cardId]: { ...dried, zone: to } }, order };
 }
 
 function applyPlayerCardAttached(state: GameState, e: PlayerCardAttached): GameState {

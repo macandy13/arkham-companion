@@ -186,6 +186,9 @@ export const appTexts = {
       partial: '{{card}} ist jetzt teilweise überflutet',
       full: '{{card}} ist jetzt vollständig überflutet',
     },
+    barriers_one: 'Jetzt liegt 1 Barriere zwischen {{one}} und {{other}}',
+    barriers_other: 'Jetzt liegen {{count}} Barrieren zwischen {{one}} und {{other}}',
+    barriersCleared: 'Zwischen {{one}} und {{other}} liegt keine Barriere mehr',
     reminderAdded: 'Erinnerung an {{holder}}: {{text}}',
     reminderOnTable: 'Erinnerung: {{text}}',
     reminderRemoved: 'Erinnerung entfernt: {{text}}',
@@ -258,6 +261,7 @@ export const appTexts = {
       test: '{{target}} erhält {{by}} {{value}} für diese Probe ({{card}})',
       turn: '{{target}} erhält {{by}} {{value}} bis zum Ende des Zuges ({{card}})',
       round: '{{target}} erhält {{by}} {{value}} bis zum Ende der Runde ({{card}})',
+      game: '{{target}} erhält für den Rest des Spiels {{by}} {{value}} ({{card}})',
     },
     valueSet: '{{target}} hat für den Rest des Spiels {{setTo}} {{value}} ({{card}})',
     modifiedValue: {
@@ -434,6 +438,7 @@ export const appTexts = {
     drawFor: 'Für {{name}} ziehen',
     exploreFor: 'Für {{name}} erkunden',
     exploreWith: 'Für {{name}} erkunden · {{card}}',
+    exploreNamed: '{{action}} · {{name}}',
     exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
@@ -445,6 +450,8 @@ export const appTexts = {
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
+    foundPromptStays:
+      '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel. {{name}} kann sich gerade nicht bewegen und bleibt am bisherigen Ort',
     place: {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
@@ -601,6 +608,8 @@ export const appTexts = {
     potentialSacrifices: 'Mögliche Opfer',
     sacrificed: 'Unter dem Agendadeck',
     tidalTunnel: 'Gezeitentunnel-Deck',
+    leads: 'Spurendeck',
+    beneathFindingAgentHarper: 'Unter „Agent Harper finden“',
   },
   cardMarks: {
     ichtacasPrey: 'Ichtacas Beute',
@@ -695,6 +704,8 @@ export const appTexts = {
         'Mische deinen Ablagestapel in dein Deck, lege oberste Karten ab, bis eine Schwäche kommt, und ziehe sie',
       shuffleWeakness: 'Mische eine Schwäche aus deinem Ablagestapel in dein Deck',
       shuffleAsset:
+        'Wähle eine Nicht-Story-Vorteilskarte, die du kontrollierst, und mische sie in dein Deck',
+      shuffleAssetMovingTokens:
         'Mische eine Nicht-Story-Vorteilskarte, die du kontrollierst, in dein Deck und verschiebe ihren Schaden und Horror auf deinen Ermittler',
       shuffleDamagedAssets:
         'Mische jede Vorteilskarte, die einen Teil dieses Schadens genommen hat und nicht besiegt wurde, in das Deck ihres Besitzers',
@@ -702,6 +713,10 @@ export const appTexts = {
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
       damageAssetHorror:
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
+      damageEachAssetDamage:
+        'Füge jeder Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
+      damageEachAssetHorror:
+        'Füge jeder Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
       flashback: 'Lies Rückblende {{flashback}} im Kampagnenbuch',
       randomWeakness:
@@ -746,6 +761,7 @@ export const appTexts = {
     forbiddenBy: '{{card}}: {{rule}}',
     restricted: {
       moveInto: 'Niemand kann sich nach {{location}} bewegen.',
+      leave: 'Niemand kann {{location}} verlassen.',
       investigate: '{{location}} kann nicht untersucht werden.',
       discoverClues: 'An {{location}} können gerade keine Hinweise mehr entdeckt werden.',
       explore: 'An {{location}} kann niemand erkunden.',
@@ -784,6 +800,7 @@ export const appTexts = {
     investigatorHasNoLocation: '{{investigator}} ist an keinem Ort.',
     alreadyLeadInvestigator: '{{investigator}} ist bereits der leitende Ermittler.',
     notConnected: '{{to}} ist nicht mit {{from}} verbunden.',
+    barred: 'Zwischen {{from}} und {{to}} liegt eine Barriere.',
     alreadyAtLocation: '{{investigator}} ist bereits an {{location}}.',
     investigatorNotAtLocation: '{{investigator}} ist nicht an {{location}}.',
     enterCostUnpaid:
@@ -1496,6 +1513,7 @@ export const appTexts = {
       },
       cannot: {
         moveInto: 'Kann nicht betreten werden',
+        leave: 'Kann nicht verlassen werden',
         investigate: 'Hier kann nicht ermittelt werden',
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
         explore: 'Hier kann niemand erkunden',
@@ -1776,6 +1794,8 @@ export const appTexts = {
     chooseEnemyFor: 'Welchen Gegner betrifft {{card}}?',
     chooseLocationFor: 'Welchen Ort betrifft {{card}}?',
     chooseCardFor: 'Welche Karte betrifft {{card}}?',
+    chooseCardForDeckTop: '{{card}}: Welche Karte kommt oben auf das Deck?',
+    chooseCardForDeckBottom: '{{card}}: Welche Karte kommt unter das Deck?',
     chooseSpawnLocation: 'Wo erscheint {{card}}?',
     spawnByHand: 'Beiseitelegen und das Erscheinen von Hand ausführen',
     investigate: 'Ermitteln: {{card}}',
@@ -2039,6 +2059,8 @@ export const appTexts = {
       flooded_partial_other: '{{cards}} beginnen teilweise überflutet',
       flooded_full_one: '{{cards}} beginnt vollständig überflutet',
       flooded_full_other: '{{cards}} beginnen vollständig überflutet',
+      barriers_one: '1 Barriere kommt zwischen zwei Orte',
+      barriers_other: '{{count}} Barrieren kommen zwischen die Orte',
       victoryDisplay_one: '{{cards}} kommt in die Siegpunktanzeige',
       victoryDisplay_other: '{{cards}} kommen in die Siegpunktanzeige',
       spawn: '{{card}} erscheint in {{location}}',

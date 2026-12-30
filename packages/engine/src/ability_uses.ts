@@ -39,6 +39,7 @@ export function handleUseAbility(
       ability: cmd.ability,
       ...(cmd.investigatorId === undefined ? {} : { investigatorId: cmd.investigatorId }),
       ...(reaction ? { reaction: true } : {}),
+      ...(ability?.limit?.max ? { max: true } : {}),
     },
   ];
 }

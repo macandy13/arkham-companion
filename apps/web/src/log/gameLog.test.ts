@@ -591,6 +591,13 @@ describe('gameLog', () => {
       line: 'Study gets -1 shroud until the end of the round (Dark Ritual)',
     },
     {
+      what: "the Study's shroud for the rest of the game",
+      target: { cardId: study, value: 'shroud' as const },
+      by: -2,
+      until: 'game' as const,
+      line: 'Study gets -2 shroud for the rest of the game (Dark Ritual)',
+    },
+    {
       what: "Roland's willpower for this test",
       target: { investigatorId: roland, value: 'willpower' as const },
       by: 2,
@@ -678,6 +685,23 @@ describe('gameLog', () => {
 
     expect(lastStepOf(t, table)).toEqual([line]);
   });
+
+  it.each<{ placed: number; delta: number; line: string }>([
+    { placed: 0, delta: 2, line: 'Now 2 barriers stand between Study and Hallway' },
+    { placed: 2, delta: -1, line: 'Now 1 barrier stands between Study and Hallway' },
+    { placed: 1, delta: -1, line: 'No barrier stands between Study and Hallway any more' },
+  ])(
+    'tells that $delta barriers on $placed changed the path to the Hallway',
+    ({ placed, delta, line }) => {
+      const table = PlayTable.start(
+        placed === 0 ? rolandsTurn : rolandsTurn.withBarriers([study, hallway], placed),
+      );
+
+      table.play({ type: 'ChangeBarriers', between: [study, hallway], delta });
+
+      expect(lastStepOf(t, table)).toEqual([line]);
+    },
+  );
 
   it('tells that the Time counter was removed', () => {
     const table = PlayTable.start(rolandsTurn);

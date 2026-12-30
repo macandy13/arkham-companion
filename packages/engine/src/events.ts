@@ -59,6 +59,7 @@ export type Event =
   | CardMoved
   | TokensChanged
   | FloodLevelChanged
+  | BarriersChanged
   | ChaosBagChanged
   | ChaosTokenSealed
   | PlayerCardAttached
@@ -759,7 +760,7 @@ export interface CardActionUsed {
  * Triggered ability number `ability` (its index among the card's abilities) of the card `cardId`
  * fired: a `reaction` the investigator used, or a limited forced ability, for the investigator its
  * window names if any. The reducer records the use (`CardInstance.abilityUses`) for the ability's
- * limit. Produced by `UseAbility`.
+ * limit; with `max`, a limit for all copies of the card (`UsageLimit.max`). Produced by `UseAbility`.
  */
 export interface AbilityUsed {
   type: 'AbilityUsed';
@@ -767,6 +768,7 @@ export interface AbilityUsed {
   ability: number;
   investigatorId?: InvestigatorId;
   reaction?: true;
+  max?: true;
 }
 
 /**
@@ -950,6 +952,12 @@ export interface EnemyDefeated {
    * when the app doesn't know whose damage or effect it was.
    */
   by?: InvestigatorId;
+  /**
+   * The tokens it carried, which go back to the pool as it leaves play (Rules Reference, "Leaves
+   * Play"): the only record of them for an ability on its defeat that takes them ("take control
+   * of each clue on that enemy", the `carried` quantity). Absent when it carried none.
+   */
+  carried?: Partial<Record<TokenKind, number>>;
 }
 
 /** The players are to remember `mark` about a card (`MarkCard`). */
@@ -957,6 +965,17 @@ export interface CardMarked {
   type: 'CardMarked';
   cardId: InstanceId;
   mark: CardMark;
+}
+
+/**
+ * The barriers between the two locations `between` went from `from` to `to` (`Board.barriers`).
+ * Produced by `ChangeBarriers` and, for those the setup places, `StartScenario`.
+ */
+export interface BarriersChanged {
+  type: 'BarriersChanged';
+  between: readonly [InstanceId, InstanceId];
+  from: number;
+  to: number;
 }
 
 /**
@@ -1097,6 +1116,12 @@ export interface ActionsReset {
 export interface TurnEnded {
   type: 'TurnEnded';
   investigatorId: InvestigatorId;
+  /**
+   * The unused actions they forfeit with it (`Investigator.actionsRemaining`), absent when none are
+   * left. The event names them, as a game saved before the engine forfeited them may take actions
+   * away later that round: its turns must replay with the actions they left then.
+   */
+  forfeitedActions?: number;
 }
 
 /**

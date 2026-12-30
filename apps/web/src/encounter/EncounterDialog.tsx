@@ -32,7 +32,7 @@ import { useCardPicture } from '../catalog/cardImages';
 import { CardDialog } from '../screens/CardDialog';
 import { CardStrip } from '../screens/CardStrip';
 import { PileCardActions, type RandomPick } from './PileCardActions';
-import { ActionButton, ActionGroup } from '../screens/ActionRow';
+import { ActionButton, ActionGroup, cardActionCaption } from '../screens/ActionRow';
 import { SplitAction } from '../screens/SplitAction';
 import { usePlay } from '../screens/PlayContext';
 import { useRandomPick } from '../screens/useRandomPick';
@@ -492,6 +492,24 @@ function ReorderButtons({
 }
 
 /**
+ * What the button of an Explore action says, among the `offered` ones for the investigator called
+ * `name`: whose it is, with the name the action has of its own (`OfferedCardAction.label`), else
+ * the card that prints it when several offer one.
+ */
+function exploreActionName(
+  t: TFunction,
+  name: string,
+  offer: CardActionView,
+  offered: number,
+): string {
+  if (offer.label !== undefined)
+    return t('encounter.exploreNamed', { name, action: cardActionCaption(t, offer) });
+  return offered === 1
+    ? t('encounter.exploreFor', { name })
+    : t('encounter.exploreWith', { name, card: offer.card });
+}
+
+/**
  * The deck's own buttons on the Draw tab (`DrawTab`) while no card is turned over: the count, a
  * draw (or explore) per active investigator, Shuffle the deck, and for a deck with a discard pile
  * a shuffle of that pile into it.
@@ -544,9 +562,7 @@ function DeckButtons({
                     void actions.useCardAction(offer.cardId, offer.action);
                   }}
                 >
-                  {offers.length === 1
-                    ? t('encounter.exploreFor', { name })
-                    : t('encounter.exploreWith', { name, card: offer.card })}
+                  {exploreActionName(t, name, offer, offers.length)}
                 </button>
               ))}
               <button

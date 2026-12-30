@@ -9,6 +9,7 @@ import {
   type KeyPlace,
 } from './keys';
 import type { FloodLevel } from './flood';
+import { acrossBarriers, barriersBetween, barriersOfLocation } from './barriers';
 import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
@@ -143,6 +144,7 @@ import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
   hostRestrictions,
+  isKeptInPlace,
   isRestricted,
   lastingRestrictionsOf,
   LOCATION_RESTRICTIONS,
@@ -388,6 +390,12 @@ export type LocationView = LocationViewBase &
   );
 
 /** What a `LocationView` shows on either side of the card. */
+/** The barriers on the path from a location to the connecting location `to` (`LocationView.barriers`). */
+interface BarriersView {
+  to: InstanceId;
+  count: number;
+}
+
 interface LocationViewBase {
   id: InstanceId;
   name: CardName;
@@ -420,6 +428,11 @@ interface LocationViewBase {
    * it is unflooded (`CardInstance.flood`).
    */
   flood?: Exclude<FloodLevel, 'unflooded'>;
+  /**
+   * The barriers between it and its connecting locations (In Too Deep, `Board.barriers`): how many
+   * stand on the path to each location `to`; left out while there are none.
+   */
+  barriers?: BarriersView[];
   investigators?: InvestigatorId[];
   cards?: CardName[];
   attachments?: CardName[];
@@ -853,11 +866,13 @@ export interface EncounterCardView {
 
 /**
  * A location an Explore found that waits set aside (`EncounterPilesView.explored`): the card and
- * the investigator whose Explore found it, who moves to it once the players place it.
+ * the investigator whose Explore found it, who moves to it once the players place it,
+ * unless a card keeps them where they are (`explorerStays`, No Turning Back).
  */
 export interface ExploredLocationView {
   card: EncounterCardView;
   explorer: InvestigatorId;
+  explorerStays?: true;
 }
 
 /**
@@ -1386,9 +1401,20 @@ export class BoardView {
       setAside: cardsIn(setAside),
       explored: cardsInZone(this.state, setAside).flatMap((id) => {
         const card = requireCard(this.state.cards, id);
-        return card.exploredBy === undefined
-          ? []
-          : [{ card: encounterCardView(this.ctx, card), explorer: card.exploredBy }];
+        const { exploredBy } = card;
+        if (exploredBy === undefined) return [];
+        const stays = isKeptInPlace(
+          this.ctx,
+          this.state,
+          requireInvestigator(this.state, exploredBy),
+        );
+        return [
+          {
+            card: encounterCardView(this.ctx, card),
+            explorer: exploredBy,
+            ...(stays && { explorerStays: true as const }),
+          },
+        ];
       }),
       victoryDisplay: cardsIn(victoryDisplay),
       clearedLocations: clearedLocations(this.ctx, this.state).map((card) =>
@@ -1778,6 +1804,14 @@ export class BoardView {
    */
   enemiesAt(location: InstanceId): readonly MapEnemyView[] {
     return enemiesByLocation(this.ctx, this.state, [location])[location] ?? [];
+  }
+
+  /**
+   * How many barriers stand between locations `a` and `b` (In Too Deep, `Board.barriers`), which
+   * no investigator moves past, card effects included, unless one says to ignore them.
+   */
+  barriersBetween(a: InstanceId, b: InstanceId): number {
+    return barriersBetween(this.state, a, b);
   }
 
   /** The location `investigator` stands at; none until setup places them. */
@@ -2224,6 +2258,13 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
     ...listIfAny('keys', keysOnCard(state, location.id)),
     ...listIfAny('faceDownKeys', faceDownKeysOnCard(state, location.id)),
     ...(location.flood === undefined ? {} : { flood: location.flood }),
+    ...listIfAny(
+      'barriers',
+      barriersOfLocation(state, location.id).map((barriers) => ({
+        to: acrossBarriers(barriers, location.id),
+        count: barriers.count,
+      })),
+    ),
     ...listIfAny(
       'investigators',
       present.map((inv) => inv.id),

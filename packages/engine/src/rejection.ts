@@ -118,6 +118,8 @@ export type Rejection =
   | { code: 'investigatorNotActive'; investigatorId: InvestigatorId }
   /** `MoveInvestigator` to a location that is not a neighbour of the current one. */
   | { code: 'notConnected'; from: InstanceId; to: InstanceId }
+  /** `MoveInvestigator` along a path with one or more barriers on it (`Board.barriers`). */
+  | { code: 'barred'; from: InstanceId; to: InstanceId }
   /**
    * A move into or an investigation of a location a card in play forbids it at (`isRestricted`),
    * with that card (`cardId`, `restrictingCard`) where the handler names it, so the screen can say
@@ -571,6 +573,8 @@ function describe(r: Rejection): string {
       return `investigator ${r.investigatorId} is no longer in the scenario`;
     case 'notConnected':
       return `${r.from} is not connected to ${r.to}`;
+    case 'barred':
+      return `a barrier stands between ${r.from} and ${r.to}`;
     case 'restricted':
       return `a card forbids ${locationRestrictionText(r.cannot)} ${r.locationId}`;
     case 'restrictedFor':
@@ -784,6 +788,8 @@ function locationRestrictionText(cannot: LocationRestriction): string {
   switch (cannot) {
     case 'moveInto':
       return 'moving into';
+    case 'leave':
+      return 'leaving';
     case 'investigate':
       return 'investigating';
     case 'discoverClues':

@@ -537,6 +537,23 @@ export class PlayTable {
   }
 
   /**
+   * Enemy step 3.3: the players take the one attack `enemy` makes on `investigator`, with its
+   * printed damage and horror, leaving the step's other attacks open (the attacked investigator
+   * chooses their order).
+   */
+  takeEnemyAttack(enemy: EnemyRef, investigator: InvestigatorRef): void {
+    this.play({
+      type: 'ResolveDecision',
+      decisionId: attackDecisionId(
+        'enemyPhase',
+        this.board.enemyId(enemy),
+        this.board.investigator(investigator).id,
+      ),
+      optionId: ATTACK_OPTION,
+    });
+  }
+
+  /**
    * Enemy step 3.3: the players take each attack the step asks about
    * (`attackDecision`), in its order, with the printed damage and
    * horror; each enemy exhausts after its attack. An attack that defeats an

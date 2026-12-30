@@ -160,6 +160,10 @@ describe('TableTaskGroups', () => {
     },
     {
       command: { type: 'ShuffleAssetIntoDeck', investigatorId: roland },
+      text: 'Choose and shuffle a non-story asset you control into your deck',
+    },
+    {
+      command: { type: 'ShuffleAssetIntoDeck', investigatorId: roland, movingTokens: true },
       text: 'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
     },
     {
@@ -185,6 +189,17 @@ describe('TableTaskGroups', () => {
         trait: trait('Ally'),
       },
       text: 'Deal 5 damage to an asset with the trait Ally you control',
+    },
+    {
+      command: {
+        type: 'DamageAsset',
+        investigatorId: roland,
+        stat: 'damage',
+        amount: 1,
+        trait: trait('Ally'),
+        each: true,
+      },
+      text: 'Deal 1 damage to each asset with the trait Ally you control',
     },
     {
       command: { type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) },

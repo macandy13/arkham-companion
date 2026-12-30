@@ -3,6 +3,7 @@ import {
   allConnections,
   allowsEveryMove,
   allowsSomeMove,
+  printedCluesPlaced,
   revealEvents,
   sameEdge,
   uncutPrintedConnections,
@@ -30,7 +31,7 @@ import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
 import { activeInvestigator, isActiveInvestigator } from './investigators';
-import { isClosedToEnemy } from './restrictions';
+import { isKeptInPlace } from './restrictions';
 import type {
   Event,
   CardFlipped,
@@ -45,7 +46,7 @@ import type {
   MapLayoutShifted,
   TokensChanged,
 } from './events';
-import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
+import { clearTokensEvents, discardEncounterCard, moveCardEvent, shuffleZone } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import {
@@ -235,7 +236,14 @@ export function handlePutLocationIntoPlay(
     ...moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }),
     ...(card.exploredBy !== undefined && { by: card.exploredBy }),
   };
-  const placed = [moved, ...cell, ...inFront];
+  // Turned face up before it moves, as a location turned over in play would set off its revelation
+  // again (`PutLocationIntoPlay.withClues`).
+  const turnedUp: CardFlipped[] =
+    cmd.withClues && !card.faceUp ? [{ type: 'CardFlipped', cardId: card.id, faceUp: true }] : [];
+  const entered = [...turnedUp, moved, ...cell, ...inFront];
+  const placed = cmd.withClues
+    ? [...entered, ...printedCluesPlaced(ctx, replay(entered, state), card.id)]
+    : entered;
   if (card.exploredBy === undefined) return placed;
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
@@ -294,11 +302,13 @@ export function handleRemoveEmptySpace(state: GameState, cmd: RemoveEmptySpace):
  * it", `CardInstance.exploredBy`), as the explore's own instruction: past any connection, since the
  * players chose where it lies, and paying no cost to enter. It is revealed with its clues first
  * (the guide places them as it is put into play), so an explorer who has left the game meanwhile
- * still leaves the location as it should be. A new location holds no enemy to engage.
+ * still leaves the location as it should be. A new location holds no enemy to engage. An explorer a
+ * card keeps where they are (`isKeptInPlace`: No Turning Back, Entombed) stays, as "cannot" outranks the instruction; the location is in play all the same.
  */
 function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance): Event[] {
   const explorer = card.exploredBy;
   if (explorer === undefined || !isActiveInvestigator(state, explorer)) return [];
+  if (isKeptInPlace(ctx, state, activeInvestigator(state, explorer))) return [];
   return investigatorMoveEvents(ctx, state, {
     type: 'MoveInvestigator',
     investigatorId: explorer,
@@ -312,11 +322,10 @@ function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance)
 /**
  * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
- * revealed, an engaged enemy a card keeps out of `moveTo` stays behind as the Barricade FAQ has
- * it), without paying its cost to enter, as the removal is a mandatory instruction (RR
- * "Additional Costs"). Then each enemy still there is placed at `moveTo`, so neither is left at no
- * location (RR "Being at No Location"); an enemy a card keeps out of `moveTo` (Barricade) has
- * nowhere to go and is discarded with the location's other cards (our ruling). Every other card
+ * revealed), without paying its cost to enter, as the removal is a mandatory instruction (RR
+ * "Additional Costs"). Then each enemy still there is placed at `moveTo`. A card that keeps
+ * investigators (No Turning Back) or enemies (Barricade) out of `moveTo` is ignored, since they
+ * would be at no location otherwise (RR "Being at No Location"). Every other card
  * at the location (a story asset) is discarded, as each card that removes a location says. Then
  * the location leaves play as any card does (RR "Leaves Play"): its attachments are discarded and
  * its tokens returned. Engagement waits until everything has moved, so each enemy engages by the
@@ -352,23 +361,24 @@ export function handleRemoveLocation(
               investigatorId: id,
               cause: 'cardEffect',
             })
-          : investigatorMoveEvents(ctx, current, {
-              type: 'MoveInvestigator',
-              investigatorId: id,
-              to: destination.id,
-              ignoreConnections: true,
-              avoidEngagement: true,
-              paidAtTable: true,
-            }),
+          : investigatorMoveEvents(
+              ctx,
+              current,
+              {
+                type: 'MoveInvestigator',
+                investigatorId: id,
+                to: destination.id,
+                ignoreConnections: true,
+                avoidEngagement: true,
+                paidAtTable: true,
+              },
+              { despiteClosure: true },
+            ),
       );
   play(
     cardsInZone(current, atLocation(location.id)).flatMap((cardId) => {
       const card = requireCard(current.cards, cardId);
-      if (
-        destination === undefined ||
-        cardStats(ctx.cards, card.code).typeCode !== 'enemy' ||
-        isClosedToEnemy(ctx, current, card, requireCard(current.cards, destination.id))
-      )
+      if (destination === undefined || cardStats(ctx.cards, card.code).typeCode !== 'enemy')
         return discardEncounterCard(ctx, current, card.id);
       return [moveCardEvent(card, atLocation(destination.id))];
     }),
@@ -379,8 +389,14 @@ export function handleRemoveLocation(
       discardEncounterCard(ctx, current, attachedId),
     ),
     ...clearTokensEvents(removed),
-    moveCardEvent(removed, goesTo),
+    // A discarded card goes on top of its discard pile (RR "Discard Piles").
+    moveCardEvent(removed, goesTo, goesTo.kind === 'encounterDiscard' ? 0 : undefined),
   ]);
+  if (goesTo.kind === 'encounterDeck' || goesTo.kind === 'scenarioDeck')
+    play([
+      { type: 'CardFlipped', cardId: removed.id, faceUp: false },
+      ...shuffleZone(current, goesTo),
+    ]);
   return [...events, ...readyEnemyEngagements(ctx, current)];
 }
 

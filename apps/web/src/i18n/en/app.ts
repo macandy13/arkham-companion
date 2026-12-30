@@ -186,6 +186,9 @@ export const appTexts = {
       partial: '{{card}} is now partially flooded',
       full: '{{card}} is now fully flooded',
     },
+    barriers_one: 'Now 1 barrier stands between {{one}} and {{other}}',
+    barriers_other: 'Now {{count}} barriers stand between {{one}} and {{other}}',
+    barriersCleared: 'No barrier stands between {{one}} and {{other}} any more',
     reminderAdded: 'Reminder on {{holder}}: {{text}}',
     reminderOnTable: 'Reminder: {{text}}',
     reminderRemoved: 'Reminder removed: {{text}}',
@@ -255,6 +258,7 @@ export const appTexts = {
       test: '{{target}} gets {{by}} {{value}} for this test ({{card}})',
       turn: '{{target}} gets {{by}} {{value}} until the end of the turn ({{card}})',
       round: '{{target}} gets {{by}} {{value}} until the end of the round ({{card}})',
+      game: '{{target}} gets {{by}} {{value}} for the rest of the game ({{card}})',
     },
     valueSet: '{{target}} has {{setTo}} {{value}} for the rest of the game ({{card}})',
     modifiedValue: {
@@ -429,6 +433,7 @@ export const appTexts = {
     drawFor: 'Draw for {{name}}',
     exploreFor: 'Explore for {{name}}',
     exploreWith: 'Explore for {{name}} · {{card}}',
+    exploreNamed: '{{action}} · {{name}}',
     exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
@@ -439,6 +444,8 @@ export const appTexts = {
     went: '{{card}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
+    foundPromptStays:
+      '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',
@@ -597,6 +604,8 @@ export const appTexts = {
     potentialSacrifices: 'Potential sacrifices',
     sacrificed: 'Underneath the agenda deck',
     tidalTunnel: 'Tidal Tunnel deck',
+    leads: 'Leads deck',
+    beneathFindingAgentHarper: 'Beneath Finding Agent Harper',
   },
   /** What a card says to remember about a card (`CardMark`), as the log says it. */
   cardMarks: {
@@ -691,12 +700,17 @@ export const appTexts = {
       digForWeakness:
         'Shuffle your discard pile into your deck, discard from the top until a weakness turns up, then draw it',
       shuffleWeakness: 'Shuffle a weakness from your discard pile into your deck',
-      shuffleAsset:
+      shuffleAsset: 'Choose and shuffle a non-story asset you control into your deck',
+      shuffleAssetMovingTokens:
         'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
       shuffleDamagedAssets:
         'Shuffle each asset that took part of this damage and was not defeated into its owner’s deck',
       damageAssetDamage: 'Deal {{amount}} damage to an asset with the trait {{trait}} you control',
       damageAssetHorror: 'Deal {{amount}} horror to an asset with the trait {{trait}} you control',
+      damageEachAssetDamage:
+        'Deal {{amount}} damage to each asset with the trait {{trait}} you control',
+      damageEachAssetHorror:
+        'Deal {{amount}} horror to each asset with the trait {{trait}} you control',
       codex: 'Read codex entry {{entry}} in the campaign guide',
       flashback: 'Read Flashback {{flashback}} in the campaign guide',
       randomWeakness:
@@ -739,6 +753,7 @@ export const appTexts = {
     forbiddenBy: '{{card}}: {{rule}}',
     restricted: {
       moveInto: 'Nobody can move into {{location}}.',
+      leave: 'Nobody can leave {{location}}.',
       investigate: '{{location}} cannot be investigated.',
       discoverClues: 'No more clues can be discovered at {{location}} now.',
       explore: 'Nobody can explore at {{location}}.',
@@ -777,6 +792,7 @@ export const appTexts = {
     investigatorHasNoLocation: '{{investigator}} is not at any location.',
     alreadyLeadInvestigator: '{{investigator}} is already the lead investigator.',
     notConnected: '{{to}} is not connected to {{from}}.',
+    barred: 'A barrier stands between {{from}} and {{to}}.',
     alreadyAtLocation: '{{investigator}} is already at {{location}}.',
     investigatorNotAtLocation: '{{investigator}} is not at {{location}}.',
     enterCostUnpaid: 'Entering {{location}} costs {{requiredClues}}, more than can be spent.',
@@ -1475,6 +1491,7 @@ export const appTexts = {
       },
       cannot: {
         moveInto: 'Can’t be entered',
+        leave: 'Can’t be left',
         investigate: 'Can’t be investigated',
         discoverClues: 'No clues can be discovered here',
         explore: 'Nobody here can explore',
@@ -1751,6 +1768,8 @@ export const appTexts = {
     chooseEnemyFor: 'Which enemy does {{card}} affect?',
     chooseLocationFor: 'Which location does {{card}} affect?',
     chooseCardFor: 'Which card does {{card}} affect?',
+    chooseCardForDeckTop: '{{card}}: which card goes on top of the deck?',
+    chooseCardForDeckBottom: '{{card}}: which card goes on the bottom of the deck?',
     chooseSpawnLocation: 'Where does {{card}} spawn?',
     spawnByHand: 'Set it aside and do its spawn by hand',
     investigate: 'Investigate {{card}}',
@@ -2013,6 +2032,8 @@ export const appTexts = {
       flooded_partial_other: '{{cards}} start partially flooded',
       flooded_full_one: '{{cards}} starts fully flooded',
       flooded_full_other: '{{cards}} start fully flooded',
+      barriers_one: '1 barrier goes between two locations',
+      barriers_other: '{{count}} barriers go between the locations',
       victoryDisplay_one: '{{cards}} goes to the victory display',
       victoryDisplay_other: '{{cards}} go to the victory display',
       spawn: '{{card}} spawns at {{location}}',

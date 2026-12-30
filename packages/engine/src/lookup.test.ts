@@ -265,16 +265,17 @@ describe('cardsInZones', () => {
   const victoryDisplay = { kind: 'victoryDisplay' } as const;
   const beneathAct = { kind: 'beneath', hostId: act } as const;
   const eliteSuspect = blankEnemy('elite_suspect', { traits: [elite], vengeance: 1 });
+  const ghoulCard = blankEnemy('ghoul', { name: 'Ghoul', vengeance: 0 });
   /**
-   * One Elite suspect, worth 1 vengeance point, and one plain ghoul, named Ghoul, are in the victory
-   * display.
+   * One Elite suspect, worth 1 vengeance point, and one plain ghoul, named Ghoul, with a printed
+   * Vengeance 0, are in the victory display.
    */
   const table = newGame()
     .withAct(act, blankAct('act'))
     .withLocation(study, blankLocation('study'))
     .withInvestigator(investigatorId('alice'), { locationId: study })
     .withCard(instanceId('defeated_suspect'), eliteSuspect, victoryDisplay)
-    .withCard(instanceId('defeated_ghoul'), blankEnemy('ghoul', { name: 'Ghoul' }), victoryDisplay);
+    .withCard(instanceId('defeated_ghoul'), ghoulCard, victoryDisplay);
 
   it.each([
     { beneathAct: 'a face-up suspect', faceUp: true, count: 2 },
@@ -296,7 +297,7 @@ describe('cardsInZones', () => {
     { filter: 'the name Ghoul', by: { name: 'Ghoul' }, count: 1 },
     { filter: 'any name other than Ghoul', by: { withoutName: 'Ghoul' }, count: 1 },
     { filter: 'no Elite trait', by: { withoutTrait: elite }, count: 1 },
-    { filter: 'vengeance points', by: { vengeance: true as const }, count: 1 },
+    { filter: 'vengeance points (not Vengeance 0)', by: { vengeance: true as const }, count: 1 },
   ])('finds $count cards in the victory display with $filter', ({ by, count }) => {
     const { context, state } = table.start();
 

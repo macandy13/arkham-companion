@@ -43,6 +43,8 @@ const twoInvestigators: CampaignLog = {
 };
 const ghoulPriest = cardCode('01116');
 const theArkhamWoods = cardCode('01143');
+const rivertown = cardCode('01125');
+const easttown = cardCode('01132');
 const linesOf = (reads: readonly StoryRead[]) =>
   storyReadLines(
     i18next.t,
@@ -224,6 +226,26 @@ describe('storyReadLines', () => {
     ]);
 
     expect(lines[0]?.effects).toEqual(['The Arkham Woods starts partially flooded']);
+  });
+
+  it('counts the barriers a step places between the locations', () => {
+    const lines = linesOf([
+      {
+        condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+        holds: true,
+        steps: [
+          {
+            kind: 'placeBarriers',
+            barriers: [
+              { between: [theArkhamWoods, rivertown], count: 3 },
+              { between: [rivertown, easttown], count: 1 },
+            ],
+          },
+        ],
+      },
+    ]);
+
+    expect(lines[0]?.effects).toEqual(['4 barriers go between the locations']);
   });
 
   it('names the cards a step puts into the victory display', () => {

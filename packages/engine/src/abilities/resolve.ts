@@ -149,8 +149,8 @@ function forcedSteps(
 /**
  * Whether `card` is the first copy of its card in play that isn't blank: of several copies whose
  * "Max" ability (`UsageLimit.max`) hears the same window, only that one fires, as their uses are
- * recorded only once the first has resolved. Every copy of the one card with a Max (Deep Dark,
- * at the end of the round) hears the windows the others do.
+ * recorded only once the first has resolved. Every copy of a card with a Max so far (Deep Dark, at
+ * the end of the round) hears the windows the others do.
  */
 function isFirstCopyInPlay(ctx: EngineContext, state: GameState, card: CardInstance): boolean {
   const first = cardsInPlay(state).find(

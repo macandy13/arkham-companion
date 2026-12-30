@@ -249,6 +249,30 @@ describe('Where Doom Awaits setup', () => {
       decisionId(`setupByHand:${setupKey}.naomiOneClue`),
     ]);
   });
+
+  it('asks the players to give the lead investigator 2 clues when Naomi has the back of three investigators', () => {
+    const rogue = investigatorId('rogue');
+    const log = makeCampaignLog({
+      investigators: [
+        { ...rolandMember, code: investigatorCode(tank), name: 'Tank' },
+        { ...rolandMember, code: investigatorCode(seeker), name: 'Seeker' },
+        { ...rolandMember, code: investigatorCode(rogue), name: 'Rogue' },
+      ],
+      story: { [story.naomiHasTheInvestigatorsBack]: flag },
+      scenarioIds: [whereDoomAwaits.id],
+      position: 0,
+    });
+
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      investigators: [...tankAndSeeker, { id: rogue, code: investigatorCode(rogue) }],
+      campaign: log,
+    });
+
+    expect(table.state.pending.map(({ id }) => id)).toEqual([
+      decisionId(`setupByHand:${setupKey}.naomiTwoClues`),
+    ]);
+  });
 });
 
 describe('Where Doom Awaits locations', () => {

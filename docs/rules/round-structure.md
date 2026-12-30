@@ -17,7 +17,7 @@ In a window the players use free abilities and play fast cards, and a reaction i
   Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks both attacks at a player window (3.3)`](../../packages/engine/src/phases.test.ts#L598)
   Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › refuses $step while the attacks are asked`](../../packages/engine/src/phases.test.ts#L1076)
 - A question asked inside a resolution (a spawn location, a hunter's move, the doom threshold, a revelation's choice) keeps the board waiting: the rules open no window there.
-  Test: [`packages/engine/src/decisions.test.ts › pending decision invariants › refuses a board step while $name is asked`](../../packages/engine/src/decisions.test.ts#L834)
+  Test: [`packages/engine/src/decisions.test.ts › pending decision invariants › refuses a board step while $name is asked`](../../packages/engine/src/decisions.test.ts#L835)
 - A question raised while others wait belongs to what resolves now, so it is asked before them, and what it holds back goes on with its answer.
   Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks the test of bob’s fight against the rat before the attacks, and deals its damage on a pass`](../../packages/engine/src/phases.test.ts#L1001)
   Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › finishes what bob’s move started once its own question is answered, alice’s attack still asked`](../../packages/engine/src/phases.test.ts#L1021)
@@ -44,12 +44,12 @@ In a window the players use free abilities and play fast cards, and a reaction i
 ## Investigation
 
 - Investigators pick among themselves who goes next. A turn runs to completion before the next one starts, and each investigator takes exactly one turn.
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › starts the turn of the investigator the group picks, in any order`](../../packages/engine/src/turns.test.ts#L51)
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a second turn in the same round`](../../packages/engine/src/turns.test.ts#L82)
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a turn while another one is in progress`](../../packages/engine/src/turns.test.ts#L73)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › starts the turn of the investigator the group picks, in any order`](../../packages/engine/src/turns.test.ts#L52)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a second turn in the same round`](../../packages/engine/src/turns.test.ts#L83)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a turn while another one is in progress`](../../packages/engine/src/turns.test.ts#L74)
 - A turn has 3 actions, in any order and repeatable: investigate, move, draw, resource, play, activate an [action] ability, fight, engage, evade.
-  Test: [`packages/engine/src/turns.test.ts › remaining actions › start at 3 for every investigator when the scenario starts`](../../packages/engine/src/turns.test.ts#L236)
-  Test: [`packages/engine/src/turns.test.ts › remaining actions › count down as the players spend actions in the turn`](../../packages/engine/src/turns.test.ts#L243)
+  Test: [`packages/engine/src/turns.test.ts › remaining actions › start at 3 for every investigator when the scenario starts`](../../packages/engine/src/turns.test.ts#L262)
+  Test: [`packages/engine/src/turns.test.ts › remaining actions › count down as the players spend actions in the turn`](../../packages/engine/src/turns.test.ts#L269)
   - Play: the investigator pays the card's resource cost in full to play it ([Play](https://arkhamdb.com/rules#Play), [Costs](https://arkhamdb.com/rules#Costs)), so a cost above the resources they hold can't be paid. The app spends the cost the players tap (`PlayCard.cost`), after any attacks of opportunity for now, although costs come before them; the action itself is paid before them.
     Test: [`packages/engine/src/investigators.test.ts › PlayCard › spends a cost of $cost of her 3 resources, leaving $left`](../../packages/engine/src/investigators.test.ts#L333)
     Test: [`packages/engine/src/investigators.test.ts › PlayCard › rejects a cost of 4, more than her 3 resources`](../../packages/engine/src/investigators.test.ts#L348)
@@ -61,14 +61,17 @@ In a window the players use free abilities and play fast cards, and a reaction i
     - A move the move action can't make (no connection, or too few actions left) needs a card effect: one that moves to any revealed location (Astral Travel), one that moves without an action (Shortcut), or one that moves the investigator as part of what it does (a successful Explore moves the explorer to the location it found, [Explore](https://arkhamdb.com/rules#Explore)); what the card asked for first (playing it, its test) is a step of its own.
       Test: [`apps/web/src/map/MapBoard.test.tsx › MapBoard › dragging pieces › says why the pawn stays when $reason, and which card moves alder anyway`](../../apps/web/src/map/MapBoard.test.tsx#L1123)
   - Explore: an "[action]: Explore." ability is an activate action with the Explore designator ([Explore](https://arkhamdb.com/rules#Explore)): it costs an action and provokes attacks of opportunity like any action but fight, evade, parley and resign.
-    Test: [`packages/engine/src/card_actions.test.ts › the agenda’s explore action › provokes an attack of opportunity from the ghoul engaged with alice before she explores`](../../packages/engine/src/card_actions.test.ts#L1950)
+    Test: [`packages/engine/src/card_actions.test.ts › the agenda’s explore action › provokes an attack of opportunity from the ghoul engaged with alice before she explores`](../../packages/engine/src/card_actions.test.ts#L2010)
     Test: [`apps/web/src/investigators/InvestigatorBar.test.tsx › InvestigatorBar › the turn controls › names the agenda's Explore action by what it does`](../../apps/web/src/investigators/InvestigatorBar.test.tsx#L1229)
     Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › with the agenda's Explore action on Alder's turn, Brook beside him › takes the action for Alder, counting off one of his three actions`](../../apps/web/src/encounter/EncounterPiles.test.tsx#L720)
   - Effects that grant or take away actions change the actions left; the players correct them by hand as such an effect does, which is no action spent and provokes nothing.
-    Test: [`packages/engine/src/turns.test.ts › remaining actions › change through a manual adjustment as well`](../../packages/engine/src/turns.test.ts#L257)
+    Test: [`packages/engine/src/turns.test.ts › remaining actions › change through a manual adjustment as well`](../../packages/engine/src/turns.test.ts#L283)
     Test: [`apps/web/src/investigators/TurnDock.test.tsx › TurnDock › the bubble on alder's action pips › "$button" leaves alder $after actions`](../../apps/web/src/investigators/TurnDock.test.tsx#L58)
 - An investigator may end the turn early.
-  Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L104)
+  Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L105)
+  - Actions left when the turn ends are forfeited, so an effect that takes an action from the investigator after that, before upkeep gives them new ones, finds none ([Gaining, Spending, and Forfeiting Actions](https://arkhamdb.com/rules#Gaining_Spending_And_Forfeiting_Actions), FAQ 1.31).
+    Test: [`packages/engine/src/turns.test.ts › EndTurn › forfeits alice’s unused actions and leaves bob, whose turn is still to come, his 3`](../../packages/engine/src/turns.test.ts#L113)
+    Test: [`packages/scenarios/src/union_and_disillusion/cards.test.ts › Union and Disillusion Forbidding Shore, alice there without an action and two Shadow Hounds engaged with her in the enemy phase › offers $second for the second attack once the first answer took 2 of her $resources resources, when both attacks come first`](../../packages/scenarios/src/union_and_disillusion/cards.test.ts#L110)
   - A card's "end your turn" resolved outside that investigator's turn (mythos phase) does nothing ([Rite of Seeking FAQ](https://arkhamdb.com/card/02028)).
     Test: [`packages/engine/src/investigator_effects.test.ts › a card effect that ends your turn › ends the turn of the investigator who entered`](../../packages/engine/src/investigator_effects.test.ts#L117)
     Test: [`packages/engine/src/investigator_effects.test.ts › a card effect that ends your turn › does nothing when she enters during bob's turn`](../../packages/engine/src/investigator_effects.test.ts#L129)
@@ -76,10 +79,13 @@ In a window the players use free abilities and play fast cards, and a reaction i
   Test: [`packages/engine/src/investigator_effects.test.ts › card effects that take actions away › lets the players take all remaining actions too, but not from an investigator with none`](../../packages/engine/src/investigator_effects.test.ts#L92)
   - "Lose all remaining actions" takes every action left this round, outside the turn too: drawn in the mythos phase, it leaves the investigator none for their turn, as upkeep has already refilled the round's 3.
   - "At the end of your turn" forced abilities (Frozen in Fear) resolve when the turn ends (framework step 2.2.2).
-    Test: [`packages/engine/src/turns.test.ts › the end of a turn › asks the investigator for the willpower test of Frozen in Fear in their threat area`](../../packages/engine/src/turns.test.ts#L167)
-    Test: [`packages/engine/src/turns.test.ts › the end of a turn › does not test at the end of another investigator's turn`](../../packages/engine/src/turns.test.ts#L196)
+    Test: [`packages/engine/src/turns.test.ts › the end of a turn › asks the investigator for the willpower test of Frozen in Fear in their threat area`](../../packages/engine/src/turns.test.ts#L193)
+    Test: [`packages/engine/src/turns.test.ts › the end of a turn › does not test at the end of another investigator's turn`](../../packages/engine/src/turns.test.ts#L222)
   - A turn cut short by defeat or resignation triggers none: elimination has already discarded the threat area.
   - "When your turn begins" forced abilities resolve as the turn starts (2.2).
+  - Broken Rails takes 1 action from each investigator at the drawer's location, also from those whose turn it isn't; each of them with 4 or more damage also discards an asset, handed to the players.
+    Test: [`packages/scenarios/src/the_essex_county_express/cards.test.ts › The Essex County Express treacheries › takes 1 action from alice and bob in the front car as Broken Rails is revealed, not from carol in the back car`](../../packages/scenarios/src/the_essex_county_express/cards.test.ts#L75)
+    Test: [`packages/scenarios/src/the_essex_county_express/cards.test.ts › The Essex County Express treacheries › asks bob, with $bobsDamage damage, for $discards asset discards as Broken Rails is revealed beside him`](../../packages/scenarios/src/the_essex_county_express/cards.test.ts#L85)
 - The phase ends once every investigator has taken a turn (2.3): "at the end of the investigation phase" forced abilities resolve.
   Test: [`packages/engine/src/phases.test.ts › NextPhase › does not leave the investigation phase before every active investigator had a turn`](../../packages/engine/src/phases.test.ts#L170)
   Test: [`packages/engine/src/elimination.test.ts › an investigator who leaves › is not waited for at the end of the investigation phase`](../../packages/engine/src/elimination.test.ts#L165)
@@ -89,22 +95,22 @@ In a window the players use free abilities and play fast cards, and a reaction i
 1. [Hunter](hunter.md) enemies move (also [patrol](https://arkhamdb.com/rules#Patrol) enemies).
    Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L369)
 2. "When enemies attack during the enemy phase" ([Eztli Guardian](https://arkhamdb.com/card/04086)) resolves as the attack step begins, before the first engaged enemy attacks, and whether or not another enemy attacks ([its FAQ](https://arkhamdb.com/card/04086)).
-   Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve before the attack of the ghoul engaged with alice is asked`](../../packages/engine/src/triggers.test.ts#L826)
-   Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve once when no enemy is engaged with anyone`](../../packages/engine/src/triggers.test.ts#L839)
+   Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve before the attack of the ghoul engaged with alice is asked`](../../packages/engine/src/triggers.test.ts#L829)
+   Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve once when no enemy is engaged with anyone`](../../packages/engine/src/triggers.test.ts#L842)
    - The [player window](#player-windows) after the hunters move comes first: the app waits there, the board open, for each enemy whose ability's conditions are met (for the Guardian: ready and unengaged), even if it then finds nobody to attack, and reads the conditions again afterwards. With no such enemy as the hunters finish, the app doesn't wait, so one that would only become ready and unengaged in that window is missed (our simplification).
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › wait for the player window after the hunters: exhausted there, the sentry attacks nobody`](../../packages/engine/src/triggers.test.ts#L851)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › wait for the player window after the hunters: exhausted there, the sentry attacks nobody`](../../packages/engine/src/triggers.test.ts#L854)
    - The Guardian attacks each investigator at each location connecting to its own, while it is ready and unengaged; such an attack doesn't exhaust it, as its text doesn't say "as if it were the enemy phase" ([As If](https://arkhamdb.com/rules#As_If)).
-     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks alice at the camp and bob at the river, both connecting to its ruins, and stays ready`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L967)
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › with alice in the hall, bob in the cellar next to it and the attic behind the cellar › has the sentry in the $sentryAt attack only $attacked, next to it`](../../packages/engine/src/triggers.test.ts#L886)
-     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks nobody once exhausted after the hunters moved`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L987)
-     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › makes only its engaged attack on bob while engaged with him, none on alice`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L1000)
+     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks alice at the camp and bob at the river, both connecting to its ruins, and stays ready`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L970)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › with alice in the hall, bob in the cellar next to it and the attic behind the cellar › has the sentry in the $sentryAt attack only $attacked, next to it`](../../packages/engine/src/triggers.test.ts#L889)
+     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks nobody once exhausted after the hunters moved`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L990)
+     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › makes only its engaged attack on bob while engaged with him, none on alice`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L1003)
 3. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
-   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1247)
+   Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1248)
    - An attack deals its damage and horror at the same time.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L486)
    - The enemy exhausts after its attack and any triggered abilities resolve.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L427)
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1687)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1745)
    - A cancelled attack (Dodge) has no further consequences, but the enemy still exhausts ([Dodge FAQ](https://arkhamdb.com/card/01023)).
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L472)
    - The app asks about all of the step's attacks at once and leaves their order, across investigators too, to the players at the table.
@@ -152,4 +158,4 @@ In a window the players use free abilities and play fast cards, and a reaction i
 4. In player order, anyone holding more than 8 cards discards down to 8. A card can change that hand size ([modified values](card-abilities-and-modifiers.md)); the players discard themselves, and an investigator's panel shows the changed size.
 5. The upkeep phase and the round end together (framework step 4.6): "until the end of the round" effects expire and "at the end of the round" forced abilities resolve (Dissonant Voices is discarded), then a round-end objective that is not forced, such as The Barrier's clue spend ([objectives](cards/objectives.md)).
    Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1272)
-   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L1544)
+   Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L1568)
