@@ -9,10 +9,13 @@ import {
   cluesToDiscoverAt,
   direct,
   discoverClues,
+  fixed,
   instanceId,
   investigatorId,
   newGame,
+  placeTokens,
   PlayTable,
+  removeTokens,
   self,
   takeHorror,
   takeOneClue,
@@ -312,5 +315,75 @@ describe('an action that costs horror and discovers 2 clues, open while its take
       code: 'cardActionConditionUnmet',
     });
     expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 0 });
+  });
+});
+
+describe('an act that bans placing clues on locations without the Altered trait', () => {
+  const altered = trait('Altered');
+  const hall = instanceId('hall');
+  const twistedPath = instanceId('twisted_path');
+  const plainPath = instanceId('plain_path');
+  /** An act like Where Doom Awaits' act 2: "Clues cannot be placed on non-[[Altered]] locations." */
+  const ascendingAct = blankAct('ascending_act', {
+    restrictions: [
+      { cannot: 'placeClues', of: 'eachLocation', matching: { withoutTrait: altered } },
+    ],
+  });
+  /**
+   * `act` current (the ascending act unless named); the hall, where alice stands with 2 clues,
+   * connects to the unrevealed Altered twisted path and the unrevealed plain path, each printing
+   * 2 clues.
+   */
+  const aliceInTheHall = (act: CardStats = ascendingAct) =>
+    newGame()
+      .withAct(instanceId('act'), act)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(
+        twistedPath,
+        blankLocation('twisted_path', { traits: [altered], clues: fixed(2) }),
+      )
+      .withLocation(plainPath, blankLocation('plain_path', { clues: fixed(2) }))
+      .withConnection(hall, twistedPath)
+      .withConnection(hall, plainPath)
+      .withInvestigator(alice, { locationId: hall, tokens: { clue: 2 } });
+
+  it.each([
+    { path: 'the plain path', at: plainPath, clues: 0 },
+    { path: 'the Altered twisted path', at: twistedPath, clues: 2 },
+  ])('reveals $path with $clues clues as alice moves into it', ({ at, clues }) => {
+    const table = PlayTable.start(aliceInTheHall());
+
+    table.moveTo(alice, at);
+
+    expect(table.board.location(at).clues).toBe(clues);
+  });
+
+  it.each([
+    { path: 'the plain path', at: plainPath, clues: 0 },
+    { path: 'the Altered twisted path', at: twistedPath, clues: 1 },
+  ])('leaves $clues clues on $path when a card places 1 there', ({ at, clues }) => {
+    const table = PlayTable.start(aliceInTheHall());
+    table.play({ type: 'RevealLocation', locationId: at });
+    table.play(removeTokens(at, 'clue', 'all'));
+
+    table.play(placeTokens(at, 'clue', 1));
+
+    expect(table.board.location(at).clues).toBe(clues);
+  });
+
+  it('puts none of the 2 clues alice holds on the hall as she is defeated there', () => {
+    const table = PlayTable.start(aliceInTheHall());
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+
+    expect(table.board.location(hall).clues).toBe(0);
+  });
+
+  it('puts the 2 clues alice holds on the hall as she is defeated there with no act banning it', () => {
+    const table = PlayTable.start(aliceInTheHall(blankAct('plain_act')));
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: alice });
+
+    expect(table.board.location(hall).clues).toBe(2);
   });
 });
