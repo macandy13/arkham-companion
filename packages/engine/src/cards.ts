@@ -365,6 +365,13 @@ export interface CardStats {
   /** "Limit 1 per location / investigator" (`CopyLimit`), entered with the card data. */
   limit?: CopyLimit;
   /**
+   * A weakness of an encounter set (Poisoned): once an effect puts it into a threat area it
+   * belongs to that investigator's deck (Rules Reference, "Weakness"). When discarded it leaves
+   * the game instead of going to an encounter discard, like a weakness drawn from a player deck
+   * (`CardInstance.owner`).
+   */
+  weakness?: true;
+  /**
    * What a player card attaches to, as its text says ("Attach to an enemy"): the players attach it
    * from that card's details (`AttachPlayerCard`), and `AttachPlayerCard` refuses another host.
    * Absent for a card that attaches to nothing the app tracks.

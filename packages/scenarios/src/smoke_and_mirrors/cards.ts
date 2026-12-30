@@ -229,6 +229,7 @@ export const smokeAndMirrorsCardDefs: readonly CardStats[] = [
     name: 'Mark of Elokoss',
     traits: ['Curse'],
     quantity: 4,
+    weakness: true,
     abilities: [whenRevealed(putIntoThreatArea())],
     actions: [{ actions: 2, effects: [discardSelf()] }],
   }),

@@ -400,6 +400,8 @@ export interface TreacheryOptions {
   abilities?: readonly Ability[];
   /** "Limit 1 per location / investigator" (Obscuring Fog, attached to the drawer's location). */
   limit?: CopyLimit;
+  /** Set for a weakness of the set (Poisoned, `CardStats.weakness`): when discarded, it leaves the game instead of going to the encounter discard. */
+  weakness?: true;
   /** Its constant abilities (Obscuring Fog's +2 shroud on its location, Frozen in Fear's action cost). */
   modifiers?: readonly Modifier[];
   /** Its action abilities, offered while it is in a threat area (Dreams of R'lyeh). */
@@ -451,6 +453,7 @@ function treachery({
   keywords,
   abilities,
   limit,
+  weakness,
   modifiers,
   actions,
   restrictions,
@@ -476,6 +479,7 @@ function treachery({
     ...(keywords ? { keywords } : {}),
     ...(abilities ? { abilities } : {}),
     ...(limit ? { limit } : {}),
+    ...(weakness ? { weakness } : {}),
     ...(modifiers ? { modifiers } : {}),
     ...(actions ? { actions } : {}),
     ...(restrictions ? { restrictions } : {}),

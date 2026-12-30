@@ -752,6 +752,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     encounterCode: sets.poison,
     quantity: 4,
     limit: 'onePerInvestigator',
+    weakness: true,
     ...picturesOf(codes.poisoned, 'front'),
   },
 ];

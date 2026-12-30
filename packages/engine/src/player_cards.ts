@@ -11,11 +11,12 @@ import { outOfGame, type Zone } from './zone';
 /**
  * Whether `card` is a player card, which goes back to its owner rather than to the encounter
  * discard: an asset or an event the players put on the table (one they attached), or a weakness
- * drawn from a player deck (`CardInstance.owner`). A story asset is an asset too, but of an
- * encounter set.
+ * drawn from a player deck (`CardInstance.owner`) or of an encounter set (`CardStats.weakness`). A
+ * story asset is an asset too, but of an encounter set.
  */
 function isPlayerCard(ctx: EngineContext, card: CardInstance): boolean {
-  return card.owner !== undefined || isPlayerCardStats(cardStats(ctx.cards, card.code));
+  const stats = cardStats(ctx.cards, card.code);
+  return card.owner !== undefined || stats.weakness === true || isPlayerCardStats(stats);
 }
 
 /**
