@@ -246,7 +246,7 @@ An act declares how it advances (`CardStats.advance`, an `ActAdvanceRule`: `spen
 - A story asset an investigator takes control of (Lita Chantler's Parley at the Parlor, `takeControl()`) moves to their `playArea` zone:
   - it counts as in play,
   - `InvestigatorView.controls` lists it,
-  - it offers no actions (its abilities are the controller's to use by hand, like a player card's),
+  - it offers its controller only the actions marked `whileControlled` (its other abilities are theirs to use by hand, like a player card's),
   - and it is removed from the game when they leave the scenario (`investigatorLeavesEvents`).
 
 ### Offering actions

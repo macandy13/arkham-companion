@@ -788,7 +788,7 @@ describe('Alejandro Vela, controlled by the tank on their turn', () => {
     ]);
     expect(table.state.cards[alejandro]?.exhausted).toBe(true);
     expect(rejectionOf(() => table.useCardAction(tank, alejandro))).toMatchObject({
-      code: 'cardActionConditionUnmet',
+      code: 'cardActionCostUnpaid',
     });
   });
 
@@ -803,7 +803,7 @@ describe('Alejandro Vela, controlled by the tank on their turn', () => {
   it('adds 1 to the tank’s intellect as they investigate the Ancient Ruins of Eztli', () => {
     const table = tanksTurnWithAlejandro(ruinsOfEztli);
 
-    table.play({ type: 'Investigate', investigatorId: tank });
+    table.investigate(tank, { result: 'open' });
     const [investigation] = table.state.pending;
     const suggestion = investigation && suggestSkillTest(ctx, table.state, investigation);
 

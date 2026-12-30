@@ -26,7 +26,8 @@ import {
 } from './cards';
 import type { ClueSpend, ExploreTarget, UseCardAction } from './commands';
 import { locationOf } from './enemies';
-import type { CardActionUsed, CommandDeferred, TokensChanged } from './events';
+import type { CardActionUsed, CommandDeferred, ExhaustChanged, TokensChanged } from './events';
+import { exhaustChange } from './exhaustion';
 import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from './ids';
 import { activeInvestigator, cluePaymentsAt, findInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
@@ -138,7 +139,9 @@ export type ActionCost =
       readonly amount: ScaledValue;
       readonly at?: CardCode | readonly CardCode[];
     }
-  | { readonly spend: 'handCards' | 'deckCards'; readonly amount: number };
+  | { readonly spend: 'handCards' | 'deckCards'; readonly amount: number }
+  /** "Exhaust Alejandro Vela:": the card itself, which must be ready. */
+  | { readonly spend: 'exhaust' };
 
 /** A cost the investigators pay together in clues ("2 [per_investigator] clues, as a group"). */
 export type GroupClueCost = Extract<ActionCost, { spend: 'groupClues' }>;
@@ -184,11 +187,12 @@ function isTriggerRestricted(
 /**
  * Whether `cost` can be paid for `investigator`'s action: they hold the resources or clues, or
  * for a group cost the active investigators hold the clues together, counting only clues no card
- * forbids to spend (`isRestrictedFor`). No cost is always paid.
+ * forbids to spend (`isRestrictedFor`); for `exhaust`, `card`, whose action it is, is ready. No cost is always paid.
  */
 function canPay(
   ctx: EngineContext,
   state: GameState,
+  card: CardInstance,
   investigator: Investigator,
   cost: ActionCost | undefined,
 ): boolean {
@@ -208,6 +212,8 @@ function canPay(
       // The game doesn't know the hand or the deck; the players don't take an action they can't
       // pay for.
       return true;
+    case 'exhaust':
+      return !card.exhausted;
     default:
       return assertNever(cost);
   }
@@ -258,7 +264,7 @@ function groupClueAmount(state: GameState, amount: ScaledValue): number {
 
 /**
  * The events that pay `cost` for `investigator`'s action: their own resources or clues, a group
- * payment by `spend` (default: `defaultCluePayments`), or a discard from their hand or deck left to the
+ * payment by `spend` (default: `defaultCluePayments`), the card exhausted, or a discard from their hand or deck left to the
  * players, naming `cardId`, the card whose action it is. `spend` is for group costs only.
  */
 function costPayment(
@@ -268,7 +274,7 @@ function costPayment(
   investigator: Investigator,
   cost: ActionCost | undefined,
   spend: readonly ClueSpend[] | undefined,
-): (TokensChanged | CommandDeferred)[] {
+): (TokensChanged | CommandDeferred | ExhaustChanged)[] {
   if (spend !== undefined && cost?.spend !== 'groupClues')
     throw new CommandRejected({ code: 'noGroupCost' });
   if (cost === undefined) return [];
@@ -305,6 +311,8 @@ function costPayment(
           },
         },
       ];
+    case 'exhaust':
+      return [exhaustChange(cardId, true)];
     default:
       return assertNever(cost);
   }
@@ -468,9 +476,10 @@ export function exploreAction(
 /**
  * "[action] Spend X clues: Draw the top X cards of the Cosmos. Choose one to put into play using
  * its "Cosmos –" instructions, and move to it." (Before the Black Throne's acts): the taker says
- * how many clues they spend and draws from `deck` (`DrawFromCosmos`). The clues are part of the
- * effect, not the action's cost, as X is the taker's to choose; an investigator without a clue is
- * refused the action.
+ * how many clues they spend and draws from `deck` (`DrawFromCosmos`). The clues are
+ * paid by the effect and not as the action's `cost`, as X is the taker's to choose, so for now they
+ * are spent after the attacks of opportunity instead of before them; an investigator without a clue
+ * is refused the action.
  */
 export function drawFromCosmosAction(deck: ScenarioDeck = cosmosDeck): CardAction {
   return {
@@ -615,7 +624,7 @@ export function cardActionsOfferedTo(
         !isTriggerRestricted(ctx, state, investigator.id, free, card) &&
         !(explores !== undefined && cannotExploreHere(ctx, state, investigator)) &&
         actionWithinLimit(state, card, action, limit, investigator.id) &&
-        canPay(ctx, state, investigator, cost) &&
+        canPay(ctx, state, card, investigator, cost) &&
         actionConditionHolds(ctx, state, investigator, card.id, condition)
         ? [
             {
@@ -731,7 +740,7 @@ export function handleUseCardAction(
   ctx: EngineContext,
   state: GameState,
   cmd: UseCardAction,
-): (CardActionUsed | TokensChanged | CommandDeferred)[] {
+): (CardActionUsed | TokensChanged | CommandDeferred | ExhaustChanged)[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const action = cardActionOf(ctx, state, cmd);
   const { designator, free, limit, cost, condition } = action;
@@ -766,7 +775,7 @@ export function handleUseCardAction(
       action: cmd.action,
       investigatorId: investigator.id,
     });
-  if (!canPay(ctx, state, investigator, cost))
+  if (!canPay(ctx, state, card, investigator, cost))
     throw new CommandRejected({
       code: 'cardActionCostUnpaid',
       cardId: cmd.cardId,

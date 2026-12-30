@@ -13,7 +13,6 @@ import {
   encounterSetCode,
   endScenario,
   enemyAttacks,
-  exhaustCard,
   explorationDeck,
   exploreAction,
   fixed,
@@ -43,7 +42,6 @@ import {
   spawnEnemyAt,
   takeDamageAndHorror,
   thatCard,
-  thisIsReady,
   thereAre,
   threatAreaOf,
   trait,
@@ -274,8 +272,8 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     typeCode: 'asset',
     unique: true,
     traits: [trait('Ally'), trait('Wayfarer')],
-    // His printed sanity (2) isn't entered: no rule reads an ally's sanity yet.
     health: fixed(2),
+    sanity: 2,
     encounterCode: sets.wilds,
     quantity: 1,
     modifiers: [
@@ -289,21 +287,12 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     actions: [
       {
         whileControlled: true,
-        // Only a ready ally can pay "exhaust Alejandro Vela", which nothing can prevent.
-        condition: {
-          kind: 'allOf',
-          conditions: [
-            thisIsReady(),
-            thereAre(
-              eachInvestigator({
-                controlling: self(),
-                atLocationWith: { trait: trait('Ancient') },
-              }),
-              { min: 1 },
-            ),
-          ],
-        },
-        effects: [exhaustCard(self()), drawCards(2)],
+        cost: { spend: 'exhaust' },
+        condition: thereAre(
+          eachInvestigator({ controlling: self(), atLocationWith: { trait: trait('Ancient') } }),
+          { min: 1 },
+        ),
+        effects: [drawCards(2)],
       },
     ],
     ...picturesOf(codes.alejandroVela, 'front'),
