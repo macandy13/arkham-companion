@@ -1,4 +1,4 @@
-import { isRestricted } from '../restrictions';
+import { isClosedToEnemy, isRestricted } from '../restrictions';
 import { matchesFlooded } from '../flood';
 import { assertNever } from '@arkham/util';
 import { comparableName, resolveAmount, type EngineContext } from '../cards';
@@ -62,8 +62,8 @@ export type WindowView = Omit<OpenedWindow, 'window' | 'scope' | 'cardId'> & {
  * The cards or investigators `picked` may stand for when `cardId`'s ability resolves: those its
  * `among` names, left out what `except` names and, with `attachable`, the locations `cardId` may
  * not attach to, and with `within` those it leaves out; with `best`, only those that measure the
- * most or fewest among the rest (`measureOf`). With `enterable`, closed locations count only
- * when no other is left.
+ * most or fewest among the rest (`measureOf`). With `openFor`, closed locations count only
+ * when no other is left, for the investigators first, then for each enemy that must move.
  */
 export function candidatesFor(
   ctx: EngineContext,
@@ -74,14 +74,23 @@ export function candidatesFor(
   within?: readonly (InstanceId | InvestigatorId)[],
 ): (InstanceId | InvestigatorId)[] {
   const candidates = bestCandidates(ctx, state, picked, cardId, refs, within);
-  if (picked.enterable === undefined) return candidates;
-  const enterable = candidates.filter(
-    (id) => !isRestricted(ctx, state, requireCard(state.cards, id as InstanceId), 'moveInto'),
-  );
-  return enterable.length > 0 ? enterable : candidates;
+  if (picked.openFor === undefined) return candidates;
+  const leaving = resolveRefs(picked.openFor, refs) as InstanceId;
+  const location = (id: InstanceId | InvestigatorId) => requireCard(state.cards, id as InstanceId);
+  const mayEnter: ((id: InstanceId | InvestigatorId) => boolean)[] = [
+    (id) => !isRestricted(ctx, state, location(id), 'moveInto'),
+    ...enemiesAt(ctx, state, leaving).map(
+      (enemy) => (id: InstanceId | InvestigatorId) =>
+        !isClosedToEnemy(ctx, state, enemy, location(id)),
+    ),
+  ];
+  return mayEnter.reduce((left, isOpen) => {
+    const open = left.filter(isOpen);
+    return open.length > 0 ? open : left;
+  }, candidates);
 }
 
-/** `candidatesFor` before `enterable` leaves out closed locations. */
+/** `candidatesFor` before `openFor` leaves out closed locations. */
 function bestCandidates(
   ctx: EngineContext,
   state: GameState,

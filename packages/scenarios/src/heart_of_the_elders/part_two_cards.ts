@@ -213,7 +213,7 @@ const theScoutChecksForChalk = onChosen(
                 measure: { kind: 'distanceTo', card: onlyCopy(codes.theDepthsBeneath) },
                 extreme: 'fewest',
               },
-              enterable: 'preferred',
+              openFor: yourLocation(),
               chooser: 'lead',
             },
             to: scenarioDeck(explorationDeck),
