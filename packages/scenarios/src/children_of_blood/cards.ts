@@ -248,6 +248,7 @@ export const childrenOfBloodCardDefs: readonly CardStats[] = [
     name: 'The Blood Blight',
     traits: ['Curse', 'Blight'],
     quantity: 4,
+    weakness: true,
     byHand: true,
     usualPlaces: { threatArea: false, location: false },
     revelationTests: [],

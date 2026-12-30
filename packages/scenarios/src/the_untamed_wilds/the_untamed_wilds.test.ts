@@ -242,7 +242,7 @@ describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances',
     expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
   });
 
-  it('leaves the set-aside Poisoned where it is when the 1 damage defeats the poisoned tank', () => {
+  it('takes the tank’s own Poisoned out of the game when the 1 damage defeats them, and leaves the set-aside one', () => {
     const table = agendaOneAdvanced();
     const { health } = table.board.investigator(tank);
     table.takeDamage(tank, health - 1);
@@ -250,6 +250,7 @@ describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances',
     table.takeWounds(tank);
 
     expect(table.board.investigator(tank).status).toBe('defeated');
+    expect(table.state.cards[tanksPoisoned]?.zone).toEqual({ kind: 'outOfGame' });
     expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
   });
 
@@ -286,6 +287,7 @@ describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances',
 
     expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
     expect(table.board.perInvestigator('damage')).toEqual({ tank: 0, seeker: 0 });
+    expect(table.board.perInvestigator('horror')).toEqual({ tank: 0, seeker: 0 });
     expect(table.state.pending).toEqual([]);
   });
 });

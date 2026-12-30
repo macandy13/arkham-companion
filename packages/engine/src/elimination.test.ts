@@ -91,6 +91,26 @@ function aliceTurn(): BuiltGame {
   };
 }
 
+describe('a weakness of an encounter set in alice’s threat area', () => {
+  const poison = instanceId('poison');
+  const encounterSetWeakness = blankTreachery('encounter_set_weakness', { weakness: true });
+
+  it.each<{ how: string; leave: Command }>([
+    { how: 'is defeated', leave: defeat(alice) },
+    { how: 'resigns', leave: resign(alice) },
+  ])('leaves the game, not for the encounter discard, as alice $how', ({ leave }) => {
+    const { context, state } = threeInvestigators
+      .withCard(poison, encounterSetWeakness, threatAreaOf(alice))
+      .withTurnOf(alice)
+      .start();
+
+    const after = stateAfter(context, state, leave);
+
+    expect(after.cards[poison]?.zone).toEqual({ kind: 'outOfGame' });
+    expect(idsIn(after, { kind: 'encounterDiscard' })).toEqual([frozenInFear]);
+  });
+});
+
 describe.each([
   ['is defeated by damage', takeDamage(8, alice)],
   ['is defeated by horror', takeHorror(6, alice)],
