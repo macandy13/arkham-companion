@@ -186,7 +186,9 @@ type ModifierChange =
 /**
  * How much a value modifier changes: a number, one per investigator ("+1 health per investigator",
  * `perInvestigator(1)`), or `by` for each point of a quantity read from the modifier's own card
- * ("+1 fight for each doom on it", `{ per: tokensOn(self(), 'doom'), by: 1 }`; `quantityFrom`),
+ * ("+1 fight for each doom on it", `{ per: tokensOn(self(), 'doom'), by: 1 }`; `quantityFrom`) or,
+ * for a `whileInvestigating` one, from the investigator who investigates (`you()`, Lake
+ * Xochimilco's `{ per: statOf(you(), 'remainingActions'), by: 2 }`),
  * that `by` one per investigator too ("+X health per investigator", Vault of Earthly Demise:
  * `{ per: tokensOn(self(), 'resource'), by: perInvestigator(1) }`).
  * `modifiersOn` works it out, so readers see a number (`ActiveModifier.by`).

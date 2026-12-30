@@ -30,6 +30,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Templo Mayor with the Serpents (04174) shuffles the encounter discard pile into the deck as it enters play, discards down to the first Serpent enemy and spawns it there.
 - [ ] Canals of Tenochtitlán gives the enemies there +2 evade and loses 3 shroud while one of them is exhausted; the other Canals shows 1 more shroud per resource on it and drops a resource as each round ends.
 - [ ] Investigating the Temples of Tenochtitlán with 3 or fewer health left, or Lake Xochimilco (shroud 4) with 3 or fewer sanity left, tests against 2 less; the other Lake Xochimilco (shroud 2) against 2 more for each action left after the one spent.
+- [ ] Temples of Tenochtitlán (doom on an enemy you pick) and Chapultepec Hill (discard your hand) each offer an action that discovers 2 clues, once per round for the group; Sacred Woods (4 shroud) one that discovers all of its clues. Check your hand (at least 3 cards) or your empty deck yourselves. None is offered without a clue you can discover there.
 - [ ] An investigator at Chapultepec Hill with the Hex reaction shows 2 less willpower.
 - [ ] Window to Another Time asks whether to shuffle an Ancient location in play back into the exploration deck (the Present-Day one under it comes back) or to place 1 doom on the agenda.
 
