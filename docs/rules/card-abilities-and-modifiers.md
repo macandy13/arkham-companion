@@ -353,7 +353,7 @@
     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Arrows from the Trees › spares bob at the camp, not an Ancient location`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L941)
     Test: [`packages/engine/src/triggers.test.ts › each other investigator at a location with a trait › frightens alice once in the Ancient ruins, bob there too, and not carol in the plain hall`](../../packages/engine/src/triggers.test.ts#L6158)
   - Ants! asks once for each point failed by: a random discard from hand, or a card from the play area. The players carry out both, so both options stay.
-    Test: [`packages/scenarios/src/heart_of_the_elders/cards.test.ts › Ants! › asks alice to discard once for each of the 2 points she failed by`](../../packages/scenarios/src/heart_of_the_elders/cards.test.ts#L18)
+    Test: [`packages/scenarios/src/heart_of_the_elders/cards.test.ts › Ants! › asks alice to discard once for each of the 2 points she failed by`](../../packages/scenarios/src/heart_of_the_elders/cards.test.ts#L23)
   - An option done at the table (no effect the engine runs) always stays.
   - With neither possible, nothing happens ([Effects](https://arkhamdb.com/rules#Effects): resolve as much as you are able).
     Test: [`packages/engine/src/triggers.test.ts › a choice without the options that cannot be resolved › asks nothing when alice can resolve no option`](../../packages/engine/src/triggers.test.ts#L4095)

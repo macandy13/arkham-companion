@@ -164,6 +164,14 @@ export const theForgottenAgeTexts = {
         hand: 'Discard a random card from your hand',
         playArea: 'Choose and discard a card from your play area',
       },
+      stoneAltar: {
+        prompt:
+          '{{card}}: reveal a random chaos token from the chaos bag, your own or the app’s (lower this page to reach it). Which token is it?',
+        loseAnAction: 'Elder sign, skull, cultist, tablet, elder thing or auto-fail: lose 1 action',
+        takeHorror:
+          'Elder sign, skull, cultist, tablet, elder thing or auto-fail: take 1 horror, as you have no action to lose',
+        noSymbol: 'Another token: nothing happens',
+      },
       setup: {
         consult:
           'Read the introduction. If you are replaying this scenario, consult the same one as before. Who do you consult? Ichtaca (if an investigator has her in their deck), Alejandro Vela (if an investigator has him in their deck) or the Expedition Journal (if an investigator has it in their deck), or nobody: the investigator with that card begins the scenario with that card in play.',

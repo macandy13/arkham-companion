@@ -27,6 +27,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] The agendas offer Explore; agenda 1 advancing shuffles the encounter discard pile back, agenda 2 makes everyone resign.
 - [ ] Act 1 advancing puts The Winged Serpent into play at the Mouth; it makes no attacks of opportunity. A pillar token exhausts it, and it stays exhausted through that round's upkeep phase (the new one of Return to Heart of the Elders, Part 1 also heals, and does both with 5 damage on it).
 - [ ] Time-Wracked Woods' action puts a non-Elite card worth vengeance back into the encounter discard pile, once per game for the group.
+- [ ] Entering Stone Altar asks which chaos token you revealed; a symbol costs 1 action, or 1 horror when you have none left.
 - [ ] Act 2's action at the Mouth spends 1 clue per investigator for a pillar token; the sixth pillar token advances act 2 to Resolution 1.
 - [ ] Poisonous Spores attaches to the drawer's location; at the end of the round it deals 2 horror to each poisoned investigator there, gives each one there who isn't poisoned a set-aside Poisoned, and is discarded.
 
