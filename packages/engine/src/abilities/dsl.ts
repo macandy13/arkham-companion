@@ -2376,8 +2376,10 @@ export function discardEncounterCardsUntil(match: CardFilter, count = 1): Abilit
 
 /**
  * "Discard cards from the top of the encounter deck until an enemy is discarded and draw it",
- * drawn by the investigator the window names, or `who`, as `drawDiscardingUntil(match, lead())` (Infested
- * Pipes: the investigator who entered).
+ * drawn by the investigator the window names (Infested Pipes: the investigator who entered), or
+ * `who`: Rise of the Ghouls' lead investigator, `drawDiscardingUntil(match, lead())`. Nothing
+ * happens when no card in the deck fits, which is what the table ends with when the discard was
+ * just shuffled into the deck, as every such card does first.
  */
 export function drawDiscardingUntil(
   match: CardFilter,
