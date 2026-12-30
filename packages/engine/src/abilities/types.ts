@@ -97,6 +97,12 @@ export type WindowEvent =
    */
   | { on: 'succeeded'; action?: TestedAction }
   /**
+   * "After you fail a [willpower] test while at [this location]" (Chapultepec Park): an
+   * investigator failed any test of `skill` (`SkillTestResolved`), at ST.6 like `succeeded`.
+   * Heard by the tester's own cards (`yours`), wherever the card the test is about lies.
+   */
+  | { on: 'failed'; skill: SkillName }
+  /**
    * "If you reveal an [elder_thing] symbol during a skill test at [this location]" (Plateau of
    * Leng), or with `of: 'inPlay'` "after an [auto_fail] symbol is revealed during a skill test at
    * any location" (Atlantis): a skill test whose chaos tokens the app drew was resolved
@@ -339,6 +345,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'turnEnds':
     case 'turnBegins':
     case 'drawResolved':
+    case 'failed':
       return 'yours';
     case 'phaseEnds':
     case 'roundEnds':

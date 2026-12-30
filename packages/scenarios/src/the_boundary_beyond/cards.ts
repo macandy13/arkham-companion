@@ -1,4 +1,5 @@
 import {
+  afterYouFail,
   advanceAct,
   afterAttacking,
   afterTheLastClueIsDiscovered,
@@ -270,7 +271,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures (both sides of a Present-Day location print the same). Rules are printed
  * values, keywords, the Present-Day locations' Explore actions (their costs where the game tracks
- * them), the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act and agenda 2's reverse sides, agenda 1's reverse side bringing back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`), act 3's Padma Amrita objective, the agendas' and act
+ * them), Chapultepec Park's horror after a failed [willpower] test there, the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act and agenda 2's reverse sides, agenda 1's reverse side bringing back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`), act 3's Padma Amrita objective, the agendas' and act
  * 3's resolutions, the acts' objectives (act 1's first Tenochtitlán location explored, act 2's 6
  * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
@@ -282,8 +283,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * Brotherhood's doom and its lock on the abilities of the locations around it. By hand:
  * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
- *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
- *   resources);
+ *   at the Zócalo) and their constant texts (Xochimilco's resources);
  * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
  *   for each asset), Templo Mayor's weakness draw
  *   and action, Chapultepec Hill's discards and Sacred Woods' deck discard as they enter play. The
@@ -383,6 +383,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'triangle',
     connectsTo: ['star'],
+    abilities: [afterYouFail('willpower', takeHorror(1))],
     actions: [
       {
         effects: [

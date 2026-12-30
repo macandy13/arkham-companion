@@ -377,7 +377,9 @@ export function windowsOpenedBy(
     case 'SkillTestResolved': {
       const { action, subject, outcome, investigatorId, revealed, margin } = event;
       const atTheTestLocation = [
-        ...(outcome === 'pass' ? succeededWindows(ctx, state, event) : []),
+        ...(outcome === 'pass'
+          ? succeededWindows(ctx, state, event)
+          : failedWindows(ctx, state, event)),
         ...tokenRevealedWindows(ctx, state, event),
       ];
       if (subject === undefined) return atTheTestLocation;
@@ -630,6 +632,16 @@ function succeededWindows(
       'here',
     ),
   );
+}
+
+/** The `failed` window of a failed test, for the tester's location and threat area. */
+function failedWindows(
+  ctx: EngineContext,
+  state: GameState,
+  { skillTest, subject, investigatorId }: SkillTestResolved,
+): OpenedWindow[] {
+  const window = { on: 'failed', skill: skillTest.skill } as const;
+  return openFor(ctx, state, { window, subjectId: subject, investigatorId }, 'yours');
 }
 
 /**

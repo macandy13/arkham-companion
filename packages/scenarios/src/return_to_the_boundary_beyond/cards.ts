@@ -8,6 +8,8 @@ import {
   gainResources,
   reaction,
   afterSucceedingHere,
+  afterYouFail,
+  takeDamage,
   skillTest,
   statOf,
   takeHorror,
@@ -76,9 +78,9 @@ const exploreOnTop = (): CardAction => exploreAction(explorationDeck, 'matchingS
  * location of its name. Rules are printed values, the Explores (Temple Ruins' after a successful
  * investigation, Xochimilco's after a successful fight or evade there, the others' actions,
  * Chapultepec Park's after a passed [agility] (3) test, the Cathedral's with 10 or more resources,
- * Coyoacán's with 5 or more damage and horror) and the Cathedral's "take 1 horror: gain 2
- * resources". By hand: the Zócalo's discard of 4 skill icons, Chapultepec
- * Park's forced damage after a failed [agility] test, and Coyoacán's ban on healing from your
+ * Coyoacán's with 5 or more damage and horror), Chapultepec Park's damage after a failed
+ * [agility] test there and the Cathedral's "take 1 horror: gain 2 resources". By hand: the
+ * Zócalo's discard of 4 skill icons and Coyoacán's ban on healing from your
  * cards. The scenario card only changes the setup and stays out of play.
  */
 const returnToTheBoundaryBeyondOwnCardDefs: readonly CardStats[] = [
@@ -113,6 +115,7 @@ const returnToTheBoundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'triangle',
     connectsTo: ['star'],
+    abilities: [afterYouFail('agility', takeDamage(1))],
     actions: [{ effects: [skillTest('agility', 3, { onPass: [exploresOnTop] })] }],
   }),
   build.location({

@@ -339,6 +339,15 @@ export function afterEvadingSuccessfully(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * "After you fail a [willpower] test while at [this location]" (Chapultepec Park,
+ * `afterYouFail('willpower', takeHorror(1))`): the `failed` window of any test of `skill`, a
+ * card's or a basic action's, before the test's own results.
+ */
+export function afterYouFail(skill: SkillName, ...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'failed', skill }, effects };
+}
+
+/**
  * "After you succeed at a skill test [by N or more] at [this card]'s location" (Margaret Liu,
  * `afterSucceedingHere({ by: 2 }, …)`), or "after you successfully investigate [its] location"
  * (David Renfield, `afterSucceedingHere({ action: 'investigate' }, …)`): the `succeeded` window,
