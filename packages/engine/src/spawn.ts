@@ -2,7 +2,7 @@ import { candidatesOf } from './abilities/resolve';
 import { locationsInPlay, locationsNamed, requireLocationInPlay } from './board';
 import type { CardStats, EngineContext } from './cards';
 import type { SpawnEnemy } from './commands';
-import { chooseInvestigator, chooseLocation, engageEvents } from './engagement';
+import { chooseInvestigator, chooseLocation, engageEvents, isEmptyLocation } from './engagement';
 import type { Event } from './events';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
@@ -99,9 +99,11 @@ export function spawnEvents(
   if (plan.kind === 'pursuit') return [cardMoved(state, enemy, pursuit)];
   if (plan.kind === 'discard') {
     const blocked: Event[] =
-      plan.notInPlay === undefined
-        ? []
-        : [{ type: 'EnemySpawnBlocked', enemyId, locationId: plan.notInPlay, ...spawner }];
+      plan.notInPlay !== undefined
+        ? [{ type: 'EnemySpawnBlocked', enemyId, locationId: plan.notInPlay, ...spawner }]
+        : plan.noneEmpty
+          ? [{ type: 'EnemySpawnBlocked', enemyId, ...spawner }]
+          : [];
     // Only a drawn card draws again; the same spawn text of a card an effect spawns does not.
     const surged: Event[] =
       plan.surge && enemy.zone.kind === 'resolving'
@@ -135,7 +137,8 @@ function spawnByHand(enemyId: InstanceId): DecisionOption {
  * instruction; else the drawer's location. `engageId` is the investigator it engages there
  * before other prey: the drawer (unless an "only" prey leaves them out), or, `whateverPrey`,
  * the one named by `engagedWith` or settled on by "Engaged with prey". A discard names the
- * set-aside location the instruction named, if that is why (`notInPlay`, `EnemySpawnBlocked`).
+ * set-aside location the instruction named, or that no location is empty, if that is why
+ * (`EnemySpawnBlocked`).
  */
 type SpawnPlan =
   | { kind: 'at'; locationId: InstanceId; engageId?: InvestigatorId; whateverPrey?: boolean }
@@ -149,8 +152,12 @@ type SpawnPlan =
   | { kind: 'pursuit' }
   | Discard;
 
-/** `surge`: the instruction gives the enemy surge without a location (`SpawnAlternative` `surge`). */
-type Discard = { kind: 'discard'; notInPlay?: InstanceId; surge?: true };
+/**
+ * `surge`: the instruction gives the enemy surge without a location (`SpawnAlternative` `surge`).
+ * `noneEmpty`: it asks for an empty location and none in play is empty, not even one closed to the
+ * spawn.
+ */
+type Discard = { kind: 'discard'; notInPlay?: InstanceId; surge?: true; noneEmpty?: true };
 
 /**
  * Where the enemy spawns (`plannedSpawn`), without the locations a card closes to its spawn
@@ -252,7 +259,7 @@ function engagedSpawn(state: GameState, investigatorId: InvestigatorId): SpawnPl
  * game has, or locations connected to yours when nobody drew the enemy, is no instruction the
  * engine can read, so the players choose among all locations in play instead of the engine
  * guessing. No location at all discards the enemy, naming the first set-aside location an
- * alternative named (`EnemySpawnBlocked`).
+ * alternative named or that none in play is empty (`EnemySpawnBlocked`).
  */
 function instructedSpawn(
   ctx: EngineContext,
@@ -309,7 +316,12 @@ function alternativeSpawn(
   const plan = locationAmong(candidates);
   const notInPlay =
     plan.kind === 'discard' && name !== undefined ? setAsideNamed(ctx, state, name) : undefined;
-  return notInPlay === undefined ? plan : { kind: 'discard', notInPlay };
+  if (notInPlay !== undefined) return { kind: 'discard', notInPlay };
+  const noneEmpty =
+    plan.kind === 'discard' &&
+    select.among.empty === true &&
+    !locationsInPlay(ctx, state).some((location) => isEmptyLocation(ctx, state, location.id));
+  return noneEmpty ? { kind: 'discard', noneEmpty } : plan;
 }
 
 /**

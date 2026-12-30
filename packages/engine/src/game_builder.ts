@@ -126,6 +126,8 @@ interface GameSpec {
   readonly byHand: readonly string[];
   /** The keys the scenario sets aside as it starts (`StartScenario.keys`). */
   readonly keys: readonly Key[];
+  /** Those of `keys` set aside face down (`StartScenario.faceDownKeys`). */
+  readonly faceDownKeys: readonly Key[];
   /** The investigator whose turn `start` begins; none means the table stays at the start of the scenario. */
   readonly turnOf?: InvestigatorId;
   /** The parts of a scenario the engine reads while it plays; set means the context has a scenario. */
@@ -170,6 +172,7 @@ const EMPTY_SPEC: GameSpec = {
   chaosBag: [],
   byHand: [],
   keys: [],
+  faceDownKeys: [],
 };
 
 /**
@@ -250,6 +253,21 @@ export class GameBuilder {
   /** The table starting with these keys set aside, as For the Greater Good's setup does. */
   withSetAsideKeys(keys: readonly Key[]): GameBuilder {
     return this.with({ keys });
+  }
+
+  /**
+   * The table starting with `faceUp` keys set aside face up and `faceDown` ones face down, as The
+   * Pit of Despair's setup does ("Set the blue and green keys aside, faceup. Set the red, yellow,
+   * and purple keys aside, facedown").
+   */
+  withSetAsideKeysFaceDown({
+    faceDown,
+    faceUp = [],
+  }: {
+    faceDown: readonly Key[];
+    faceUp?: readonly Key[];
+  }): GameBuilder {
+    return this.with({ keys: [...faceUp, ...faceDown], faceDownKeys: faceDown });
   }
 
   /** The table played in the campaign `log` (`GameState.campaign`) instead of standalone. */
@@ -403,6 +421,7 @@ export class GameBuilder {
       ...(this.spec.campaign ? { campaign: this.spec.campaign } : {}),
       ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
       ...(this.spec.keys.length > 0 ? { keys: [...this.spec.keys] } : {}),
+      ...(this.spec.faceDownKeys.length > 0 ? { faceDownKeys: [...this.spec.faceDownKeys] } : {}),
       ...(this.spec.readsReverseSides && { readsReverseSides: true as const }),
       ...(this.spec.confirmsUpkeepDraws && { confirmsUpkeepDraws: true as const }),
       ...(this.spec.asksDrawnEnemies && { asksDrawnEnemies: true as const }),

@@ -51,7 +51,9 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   CREEPING_DARKNESS_DECISION,
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
+  MIDNIGHT_MASKS_CODES,
   MEND_DECISION,
   NKAI,
   SHATTERED_AEONS_CODES,
@@ -398,6 +400,14 @@ describe('Shattered Aeons agendas as an investigator is eliminated, the Relic of
   it.each<{ relic: string; moves: Command[] }>([
     { relic: 'Roland controls', moves: [rolandHasTheRelic] },
     { relic: 'still set aside', moves: [] },
+    {
+      relic: 'at A Pocket in Time under no one’s control',
+      moves: [
+        { type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI },
+        advanceAct,
+        advanceAct,
+      ],
+    },
   ])('goes on without a question as Daisy is defeated, the relic $relic', ({ moves }) => {
     const state = stateAfter(ctx, started(missing), ...moves, defeatDaisy);
 
@@ -1730,6 +1740,92 @@ describe('Shattered Aeons Temporal Devourer, drawn by Roland at the Nexus of N�
   });
 });
 
+describe('Shattered Aeons act 1, an Acolyte that spawns at any empty location drawn by Roland at the Nexus of N’kai', () => {
+  const acolyte = instanceId(`${MIDNIGHT_MASKS_CODES.acolyte}#1`);
+  const wrackedByTime = instanceId(`${codes.wrackedByTime}#1`);
+  const cityOfTheUnseen = instanceId(`${codes.cityOfTheUnseen}#1`);
+  const yuggoth = instanceId(`${codes.yuggoth}#1`);
+  const shoresOfRlyeh = instanceId(`${codes.shoresOfRLyeh}#1`);
+  const log = logWith({});
+
+  /** Roland's draw of the Acolyte from the top of the encounter deck after `before`. */
+  function rolandDrawsTheAcolyte(...before: Command[]): PlayTable {
+    const setup = scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log });
+    const table = PlayTable.from(ctx, setup);
+    for (const key of byHandLines(log)) table.play(answer(`setupByHand:${key}`, 'done'));
+    for (const command of before) table.play(command);
+    table.play({ type: 'MoveCard', cardId: acolyte, to: encounterDeck, index: 0 });
+    table.drawEncounterCard(roland);
+    return table;
+  }
+  /** Wracked by Time on top of the exploration deck, the City of the Unseen below it, then Yuggoth. */
+  const wrackedThenCityThenYuggoth = [yuggoth, cityOfTheUnseen, wrackedByTime].map(
+    (cardId): Command => ({ type: 'MoveCard', cardId, to: exploration, index: 0 }),
+  );
+
+  /** The exploration deck without its three locations. */
+  const allLocationsOut = [cityOfTheUnseen, yuggoth, shoresOfRlyeh].map((cardId): Command => ({
+    type: 'MoveCard',
+    cardId,
+    to: { kind: 'outOfGame' },
+  }));
+
+  it('puts the first location of the exploration deck, the City of the Unseen, into play revealed with its clue and spawns the Acolyte there', () => {
+    const table = rolandDrawsTheAcolyte(...wrackedThenCityThenYuggoth);
+
+    expect(namesIn(table.state, { kind: 'location', mapId: NKAI })).toEqual([
+      'City of the Unseen',
+      "Nexus of N'kai",
+    ]);
+    expect(table.state.cards[cityOfTheUnseen]?.faceUp).toBe(true);
+    expect(cluesAndDoomOn(table.state, cityOfTheUnseen).clue).toBe(1);
+    expect(table.state.cards[acolyte]?.zone).toEqual(atLocation(cityOfTheUnseen));
+    expect(table.state.cards[wrackedByTime]?.zone).toEqual(exploration);
+  });
+
+  it.each<{ deck: string; before: Command[] }>([
+    { deck: 'which held a location', before: [] },
+    { deck: 'which held none', before: allLocationsOut },
+  ])('shuffles the exploration deck afterwards, $deck', ({ before }) => {
+    const { events } = execute(ctx, stateAfter(ctx, started(log), ...before), {
+      type: 'SpawnEnemy',
+      enemyId: acolyte,
+      investigatorId: roland,
+    });
+
+    expect(events).toContainEqual(
+      expect.objectContaining({ type: 'DeckShuffled', zone: exploration }),
+    );
+  });
+
+  it('spawns the Acolyte at Yuggoth, already in play and empty, and leaves the exploration deck alone', () => {
+    const table = rolandDrawsTheAcolyte({
+      type: 'PutLocationIntoPlay',
+      locationId: yuggoth,
+      mapId: NKAI,
+    });
+
+    expect(table.state.cards[acolyte]?.zone).toEqual(atLocation(yuggoth));
+    expect(namesIn(table.state, { kind: 'location', mapId: NKAI })).toEqual([
+      "Nexus of N'kai",
+      'Yuggoth',
+    ]);
+  });
+
+  it('discards the Acolyte when no location is left in the exploration deck', () => {
+    const table = rolandDrawsTheAcolyte(...allLocationsOut);
+
+    expect(table.state.cards[acolyte]?.zone).toEqual(encounterDiscard);
+    expect(namesIn(table.state, { kind: 'location', mapId: NKAI })).toEqual(["Nexus of N'kai"]);
+  });
+
+  it('discards the Acolyte with no empty location in play at act 2, which has no such rule', () => {
+    const table = rolandDrawsTheAcolyte(advanceAct);
+
+    expect(table.state.cards[acolyte]?.zone).toEqual(encounterDiscard);
+  });
+});
+
 describe('Shattered Aeons tokens the app draws: the Plateau of Leng and Atlantis', () => {
   const plateau = instanceId(`${codes.plateauOfLeng}#1`);
   const atlantis = instanceId(`${codes.atlantis}#1`);
@@ -1847,6 +1943,8 @@ describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both
   const mendTheShatter = instanceId(`${codes.mendTheShatter}#1`);
   const valusia = instanceId(`${codes.valusia}#1`);
   const pnakotus = instanceId(`${codes.pnakotus}#1`);
+  const serpentFromYoth = instanceId(`${FORGOTTEN_AGE_CODES.serpentFromYoth}#1`);
+  const acolyte = instanceId(`${MIDNIGHT_MASKS_CODES.acolyte}#1`);
   const engagedWithRoland = { kind: 'engaged', investigatorId: roland } as const;
 
   /** Roland's turn, with `yigsFury` tally marks under Yig's Fury. */
@@ -1985,6 +2083,66 @@ describe('Shattered Aeons parleys at act 4 with Ichtaca and Alejandro Vela, both
 
       expect(table.state.meta).toMatchObject({ ended: true, resolution });
     });
+  });
+
+  type Peace = {
+    name: string;
+    enemy: InstanceId;
+    peaceful: string;
+    attacker: string;
+    attackerId: InstanceId;
+  };
+  it.each<Peace>([
+    {
+      name: 'Ichtaca',
+      enemy: ichtaca,
+      peaceful: 'the Serpent from Yoth',
+      attacker: 'the Acolyte, a Cultist',
+      attackerId: acolyte,
+    },
+    {
+      name: 'Alejandro Vela',
+      enemy: alejandro,
+      peaceful: 'the Acolyte, a Cultist',
+      attacker: 'the Serpent from Yoth',
+      attackerId: serpentFromYoth,
+    },
+  ])(
+    'has only $attacker and not $peaceful engage and attack Roland once he accepted the offer of $name',
+    ({ enemy, attackerId }) => {
+      const table = rolandsTurn({ yigsFury: 0 });
+      // Exhausted, so that neither Ichtaca nor Alejandro attacks for the resource action.
+      table.play({ type: 'ExhaustCard', cardId: ichtaca });
+      table.play({ type: 'ExhaustCard', cardId: alejandro });
+
+      rolandAnswers(table, enemy, 'accept');
+      for (const arriving of [serpentFromYoth, acolyte]) {
+        table.play({ type: 'SpawnEnemy', enemyId: arriving, engagedWith: roland });
+      }
+      table.takeResource(roland);
+
+      expect(
+        [serpentFromYoth, acolyte].filter((id) => table.state.cards[id]?.zone.kind === 'engaged'),
+      ).toEqual([attackerId]);
+      expect(table.state.pending.map(({ id }) => id)).toEqual([
+        `attackOfOpportunity:${attackerId}`,
+      ]);
+    },
+  );
+
+  it('has the Serpent from Yoth that was engaged with Roland before he accepted Ichtaca’s offer stay engaged with him and not attack, also after act 3 is current again', () => {
+    const table = rolandsTurn({ yigsFury: 0 });
+    // Exhausted, so that Alejandro doesn't attack for the resource action.
+    table.play({ type: 'ExhaustCard', cardId: alejandro });
+    table.play({ type: 'MoveCard', cardId: serpentFromYoth, to: engagedWithRoland });
+
+    rolandAnswers(table, ichtaca, 'accept');
+    table.play({ type: 'ResetDeck', deck: 'act', to: theYithianRelic });
+    table.takeResource(roland);
+
+    expect(currentName(table.state, 'act')).toBe('The Yithian Relic');
+    expect(table.state.cards[serpentFromYoth]?.zone).toEqual(engagedWithRoland);
+    expect(table.state.pending).toEqual([]);
   });
 
   it.each<{ enemy: string; id: InstanceId; tallyMarks: number; asked: string[] }>([

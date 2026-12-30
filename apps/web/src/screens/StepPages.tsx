@@ -25,6 +25,7 @@ import type { DrawnCard } from '../encounter/drawnCards';
 import { NewLocationPage } from '../map/NewLocationPage';
 import type { NewLocation } from '../map/newLocations';
 import { CardDialog } from './CardDialog';
+import { FreeBoardBox } from './FreeBoardBox';
 import { ModalDialog } from './ModalDialog';
 import { TaskRows } from './TaskRows';
 import { TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
@@ -98,6 +99,7 @@ export function StepPages({
   toldElsewhere = false,
   picking = false,
   closesAfter,
+  freeBoard,
   onAnswer,
   before,
   locationsBefore = [],
@@ -158,6 +160,12 @@ export function StepPages({
    * (`Settings.pagesClose`); none waits for Done. Jobs, locations and cards drawn always wait.
    */
   closesAfter?: number;
+  /**
+   * Whether the small pages, a pawn's move and what the game did, leave the board free to play on
+   * (`Settings.smallPages`), and the box at their foot that changes that (MO.8). Jobs, locations,
+   * cards drawn and the upkeep always come over the board, as they ask the players to act.
+   */
+  freeBoard?: ComponentProps<typeof FreeBoardBox>;
   /**
    * The open question the pages answer as they close: the upkeep draw's (`isUpkeepDraw`). Its
    * page lists every active investigator's upkeep with a box for their resource, and Done says
@@ -316,6 +324,7 @@ export function StepPages({
   if (!shown) return null;
 
   const last = index === pages.length - 1;
+  const small = page.kind === 'changes' || page.kind === 'move';
   const next = () => {
     if (asksUpkeep && page.kind === 'upkeep' && withoutResource.length > 0 && warned !== told) {
       setWarned(told);
@@ -358,6 +367,7 @@ export function StepPages({
         </p>
       )}
       <footer>
+        {small && freeBoard && <FreeBoardBox {...freeBoard} />}
         {canUndo && (
           <button type="button" disabled={busy} onClick={onUndo}>
             {t('header.undo')}
@@ -491,6 +501,7 @@ export function StepPages({
       aria-labelledby="step-page-title"
       data-dialog="step"
       data-page={page.kind}
+      modal={!(small && freeBoard?.free)}
       {...(closing && { 'data-closes-after': closesAfter })}
       onCancel={next}
     >

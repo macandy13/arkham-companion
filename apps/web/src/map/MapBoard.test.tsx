@@ -727,6 +727,26 @@ describe('MapBoard', () => {
     expect(within(tile('hallway')).getByRole('img', { name: 'rats, Tablet key' })).toBeTruthy();
   });
 
+  it('names the face-down key on the Study and the red key beside the rats by colour', () => {
+    const rats = instanceId('rats');
+    const table = PlayTable.start(
+      house
+        .withCard(rats, blankEnemy('rats'), atLocation(hallway))
+        .withSetAsideKeysFaceDown({ faceDown: ['purple'], faceUp: ['red'] }),
+    );
+    table.play({ type: 'MoveKey', key: 'purple', to: { kind: 'card', cardId: study } });
+    table.play({ type: 'MoveKey', key: 'red', to: { kind: 'card', cardId: rats } });
+
+    render(
+      <PlayingOn table={table}>
+        <MapBoard board={table.board} />
+      </PlayingOn>,
+    );
+
+    expect(within(tile('study')).getByRole('img', { name: 'Face-down key' })).toBeTruthy();
+    expect(within(tile('hallway')).getByRole('img', { name: 'rats, Red key' })).toBeTruthy();
+  });
+
   it('lets the clue taken from a location rise from its count, and marks no count first shown', () => {
     const table = PlayTable.start(house.withInvestigator(alder, { locationId: study }));
     const board = () => (

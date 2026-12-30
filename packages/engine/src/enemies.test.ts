@@ -25,6 +25,9 @@ import {
   pursuit,
   takeHorror,
   zoneKey,
+  placeDoomOn,
+  self,
+  type CardStats,
   type GameBuilder,
   type InstanceId,
   type Zone,
@@ -1398,6 +1401,80 @@ describe('SpawnEnemy with "Spawn - Any empty location"', () => {
 
     expect(zoneOf(after, acolyte)).toEqual(encounterDiscard);
     expect(after.pending).toEqual([]);
+  });
+});
+
+describe('SpawnEnemy with "Spawn - Any empty location" while a card in play answers "when there are no empty locations in play"', () => {
+  /** "Forced - When an enemy would spawn at an empty location and there are no empty locations in play": 1 doom on the hall. */
+  const watchfulHallCard = blankLocation('watchful_hall', {
+    abilities: [{ window: { on: 'noEmptyLocation' }, effects: [placeDoomOn(self(), 1)] }],
+  });
+  const closedAtticCard = blankLocation('closed_attic', {
+    restrictions: [{ cannot: 'enemiesSpawn', of: 'self' }],
+  });
+  const emptySpawnAcolyteCard = blankEnemy('empty_spawn_acolyte', {
+    keywords: [{ name: 'spawn', detail: 'Any empty location' }],
+  });
+  const emptyIfAbleRatCard = blankEnemy('empty_if_able_rat', {
+    keywords: [{ name: 'spawn', detail: 'Any location (empty, if able)' }],
+  });
+  const acolyte = instanceId('acolyte');
+  const rat = instanceId('rat');
+  /** Alice in the hall, which counts the blocked spawns with doom, and `atticStats` the only other location. */
+  const aliceInWatchfulHall = (atticStats: CardStats) =>
+    newGame()
+      .withLocation(hall, watchfulHallCard, { revealed: true })
+      .withLocation(attic, atticStats, { revealed: true })
+      .withInvestigator(alice, { locationId: hall });
+
+  it('opens the window for the acolyte with a ghoul in the attic, right before the discard, and names alice who drew it', () => {
+    const { context, state } = aliceInWatchfulHall(atticCard)
+      .withCard(ghoul, ghoulCard, atLocation(attic))
+      .withCard(acolyte, emptySpawnAcolyteCard, setAside)
+      .start();
+
+    const { events, state: after } = execute(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: acolyte,
+      investigatorId: alice,
+    });
+
+    expect(events.slice(0, 2)).toMatchObject([
+      { type: 'EnemySpawnBlocked', enemyId: acolyte, investigatorId: alice },
+      { type: 'CardMoved', cardId: acolyte, to: encounterDiscard },
+    ]);
+    expect(after.cards[hall]?.tokens.doom).toBe(1);
+  });
+
+  it('opens no window while the attic is empty but closed to spawns, and discards the acolyte', () => {
+    const { context, state } = aliceInWatchfulHall(closedAtticCard)
+      .withCard(acolyte, emptySpawnAcolyteCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: acolyte,
+      investigatorId: alice,
+    });
+
+    expect(zoneOf(after, acolyte)).toEqual(encounterDiscard);
+    expect(after.cards[hall]?.tokens.doom).toBeUndefined();
+  });
+
+  it('opens no window for a rat with "Spawn - Any location (empty, if able)", which asks where it spawns', () => {
+    const { context, state } = aliceInWatchfulHall(atticCard)
+      .withCard(ghoul, ghoulCard, atLocation(attic))
+      .withCard(rat, emptyIfAbleRatCard, setAside)
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'SpawnEnemy',
+      enemyId: rat,
+      investigatorId: alice,
+    });
+
+    expect(after.pending).toMatchObject([{ kind: 'chooseLocation', subject: rat }]);
+    expect(after.cards[hall]?.tokens.doom).toBeUndefined();
   });
 });
 

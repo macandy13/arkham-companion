@@ -235,6 +235,8 @@ export interface StartScenario {
   records?: readonly SetupRecord[];
   /** The scenario's keys, set aside as the game starts (`SetAsideKeysStep`). */
   keys?: readonly Key[];
+  /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
+  faceDownKeys?: readonly Key[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
   /** Whether the players read each reverse side before the deck goes on (`SetupOptions.readsReverseSides`). */
@@ -1372,9 +1374,14 @@ export interface MoveKey {
   to: KeyPlace;
 }
 
-/** A key `MoveKey` picks at random among the set-aside ones. */
+/**
+ * A key `MoveKey` picks at random among the set-aside ones. With `faceDown`, only the face-down
+ * ones are picked from, and the key stays face down ("Randomly choose 1 of the set-aside facedown
+ * keys and place it on … without looking at it", The Innsmouth Conspiracy).
+ */
 export interface RandomKey {
   random: 'setAside';
+  faceDown?: true;
 }
 
 /**
@@ -2091,6 +2098,7 @@ export interface HoldAgendaAdvance {
  * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`), and with a `trigger`
  * asked about each time it comes (`reminderDueDecision`). Produces
  * `ReminderAdded`; nothing when a card effect's reminder (`textIsKey`) is already on that holder.
+ * A fact the table now remembers may have ready enemies engage (`engagementsOnceFactsChange`).
  */
 export interface AddReminder {
   type: 'AddReminder';
@@ -2107,7 +2115,10 @@ export interface AddReminder {
   trigger?: ReminderTrigger;
 }
 
-/** Takes a reminder away before it ends on its own. Produces `ReminderRemoved`. */
+/**
+ * Takes a reminder away before it ends on its own. Produces `ReminderRemoved`; a remembered fact
+ * taken away may have ready enemies engage (`engagementsOnceFactsChange`).
+ */
 export interface RemoveReminder {
   type: 'RemoveReminder';
   reminderId: ReminderId;

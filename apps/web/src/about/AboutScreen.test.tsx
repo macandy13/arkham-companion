@@ -34,11 +34,11 @@ describe('AboutScreen', () => {
   });
   afterEach(cleanup);
 
-  it('names the version, the commit it links to, when it was built and the live app', () => {
+  it('names the version, the commit it links to, when it was built as an ISO date and the live app', () => {
     renderAbout({
       version: '0.1.80',
       commit: 'ec57dad0123456789abcdef0123456789abcdef0' as CommitSha,
-      builtAt: new Date('2026-12-26T10:31:00Z'),
+      builtAt: new Date(2026, 11, 26, 11, 31),
       deployment: { kind: 'live' },
     });
 
@@ -47,9 +47,7 @@ describe('AboutScreen', () => {
     expect(commit.getAttribute('href')).toBe(
       'https://github.com/macandy13/arkham-companion/commit/ec57dad0123456789abcdef0123456789abcdef0',
     );
-    expect(valueOf('Built').querySelector('time')?.getAttribute('dateTime')).toBe(
-      '2026-12-26T10:31:00.000Z',
-    );
+    expect(valueOf('Built').textContent).toBe('2026-12-26 11:31');
     expect(valueOf('Deployment').textContent).toBe('Live app');
   });
 

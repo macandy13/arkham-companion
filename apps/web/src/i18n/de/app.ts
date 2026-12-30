@@ -158,12 +158,15 @@ export const appTexts = {
     cardMarked: 'Merkt euch: {{card}} ist {{mark}}',
     haunted: '{{investigator}} handelt jede Heimgesucht-Fähigkeit auf {{location}} ab',
     drawerChanged: '{{card}} gilt als von {{investigator}} gezogen',
+    noEmptyLocation: '{{enemy}} findet keinen leeren Ort, um zu erscheinen',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
     incursion: 'Ein Einfall wird bei {{location}} abgehandelt',
     counterAdded: 'Zähler {{name}} mit {{to}} hinzugefügt',
     keySetAside: 'Der Schlüssel {{key}} wird beiseitegelegt',
     keyPlaced: 'Der Schlüssel {{key}} wird auf {{card}} gelegt',
+    faceDownKeySetAside: 'Ein verdeckter Schlüssel wird beiseitegelegt',
+    faceDownKeyPlaced: 'Ein verdeckter Schlüssel wird auf {{card}} gelegt',
     keyTaken: '{{investigator}} übernimmt die Kontrolle über den Schlüssel {{key}}',
     counterRemoved: 'Zähler {{name}} entfernt',
     counterChanged: '{{name}}: {{from}} → {{to}}',
@@ -550,6 +553,7 @@ export const appTexts = {
       'Die Bewegung selbst kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff. Was die Karte vorher verlangt (sie zu spielen, ihre Probe), ist ein eigener Schritt.',
     confirm: 'Durch einen Karteneffekt bewegen',
   },
+  smallPages: { leaveBoardFree: 'Als Benachrichtigung zeigen' },
   moveNotice: {
     label: 'Bewegen',
     moved_one: '{{name}} hat sich nach {{location}} bewegt, für {{count}} Aktion.',
@@ -1193,6 +1197,16 @@ export const appTexts = {
   keys: {
     title: 'Schlüssel',
     name: 'Schlüssel {{key}}',
+    faceDownName: 'Verdeckter Schlüssel',
+    colour: {
+      red: 'Rot',
+      blue: 'Blau',
+      green: 'Grün',
+      yellow: 'Gelb',
+      purple: 'Lila',
+      black: 'Schwarz',
+      white: 'Weiß',
+    },
     setAside: 'beiseitegelegt',
     on: 'auf {{card}}',
     controlledBy: 'bei {{investigator}}',
@@ -1447,6 +1461,7 @@ export const appTexts = {
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
         enemiesSpawn: 'Gegner können hier nicht erscheinen',
         engaged: 'Kann nicht in einen Kampf verwickelt werden',
+        attack: 'Greift nicht an',
         ready: 'Kann nicht spielbereit gemacht werden',
         placeDoom: 'Kein Verderben kann darauf platziert werden',
         damaged: 'Kann keinen Schaden nehmen',
@@ -1615,6 +1630,13 @@ export const appTexts = {
     pageClosings: { never: 'Nie', after10: 'Nach 10 s', after30: 'Nach 30 s' },
     pagesCloseNote:
       'Eine Seite, die nur erzählt, was das Spiel tat, schließt nach dieser Zeit von selbst. Aufgaben am Tisch und gezogene Karten warten immer auf Fertig.',
+    smallPages: 'Kleine Seiten',
+    smallPagesModes: {
+      blockBoard: 'Als Seite zeigen',
+      leaveBoardFree: 'Als Benachrichtigung zeigen',
+    },
+    smallPagesNote:
+      'Eine Bewegung, eine abgelehnte Aktion oder was das Spiel tat kann als Benachrichtigung am Fuß der Karte erscheinen, sodass das Spielfeld frei bleibt. Aufgaben am Tisch, gezogene Karten und Fragen liegen immer über dem Spielfeld.',
     chaosDrawNote:
       'Mit eurem eigenen Beutel zeigt die Fertigkeitsprobe keinen Ziehen-Knopf, nur euren Wert für den Marker, den ihr zieht.',
     tokenSet: 'Markerset',
@@ -1966,6 +1988,9 @@ export const appTexts = {
       chaosTokens: '{{tokens}} kommt in den Chaosbeutel',
       chaosTokensRemoved: 'Alle Marker {{tokens}} verlassen den Chaosbeutel für die Kampagne',
       keysSetAside: 'Marker {{keys}} aus der Sammlung werden als Schlüssel beiseitegelegt',
+      colouredKeysSetAside: 'Die Schlüssel {{keys}} werden offen beiseitegelegt',
+      keysSetAsideFaceDown:
+        'Die Schlüssel {{keys}} werden verdeckt beiseitegelegt und gemischt, sodass niemand weiß, welcher welcher ist',
       startClues_one: 'Jeder Ermittler beginnt mit {{count}} Hinweis',
       startClues_other: 'Jeder Ermittler beginnt mit {{count}} Hinweisen',
       spawnAtRandom_one: '1 zufällige Karte aus {{cards}} erscheint an einem Ort aus {{locations}}',

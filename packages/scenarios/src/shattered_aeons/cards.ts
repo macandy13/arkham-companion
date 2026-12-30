@@ -1,4 +1,7 @@
 import {
+  revealLocation,
+  anyLocation,
+  putLocationIntoPlay,
   advanceAct,
   afterRevealingAt,
   afterTokensPlacedHere,
@@ -72,9 +75,11 @@ import {
   type CardAction,
   type CardCode,
   type CardDb,
+  type CardRestriction,
   type AbilityCondition,
   type AbilityEffect,
   type CardStats,
+  type Trait,
   type ChaosToken,
   type Modifier,
   type RelativeCard,
@@ -97,6 +102,8 @@ import {
   outOfGame,
   parleyAction,
   remember,
+  rememberedOf,
+  rememberThat,
   replaceStageDeck,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
@@ -234,6 +241,28 @@ export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[])
     ],
   });
 }
+
+const nextLocation = eachInZone(scenarioDeck(explorationDeck), {
+  typeCode: 'location',
+  first: fixed(1),
+});
+
+/**
+ * Act 1, Worlds Beyond: "Forced - When an enemy would spawn at an empty location and there are no
+ * empty locations in play: Reveal cards from the exploration deck until a location is revealed. Put
+ * that location into play and spawn that enemy there. Shuffle the exploration deck." The location is
+ * then the only empty one, and revealed with its clues, as it is single-sided. A deck without a location left leaves the enemy discarded and is
+ * shuffled all the same, as its cards were revealed.
+ */
+const findsAPlaceForTheEnemy: Ability = {
+  window: { on: 'noEmptyLocation' },
+  effects: [
+    ...putLocationIntoPlay(nextLocation, NKAI),
+    revealLocation(anyLocation({ empty: true })),
+    spawnEnemyAt(thatCard(), anyLocation({ empty: true })),
+    { type: 'ShuffleScenarioDeck', deck: explorationDeck },
+  ],
+};
 
 /** Id of the question whether an investigator who was just eliminated had the Relic of Ages. */
 export const RELIC_LOST_DECISION = decisionId('shatteredAeons.relicLost');
@@ -414,6 +443,12 @@ const attachToTheRelic: CardAction = {
 /** The mark of an enemy the investigators cannot parley with any more (`offerOf`). */
 const NO_MORE_PARLEYS = cardMark('noMoreParleys');
 
+/** The facts the table remembers once an offer is accepted, by whose it was (`rememberThat`). */
+const OFFERS_ACCEPTED = {
+  ichtaca: 'scenario.shatteredAeons.offer.ichtaca.accepted',
+  alejandro: 'scenario.shatteredAeons.offer.alejandro.accepted',
+} as const;
+
 /** Id of the question a successful parley asks: the offer on Ichtaca's or Alejandro's reverse side. */
 export const OFFER_DECISION = decisionId('shatteredAeons.offer');
 
@@ -432,9 +467,10 @@ interface Offer {
 /**
  * The reverse side of Ichtaca and Alejandro Vela: "The investigators must decide (choose one)",
  * which the lead answers. The card isn't turned over: refused, it is turned back at once, and
- * accepted, it leaves the game. Nothing is asked when the offer is not made (`madeIf`). Mend the Shatter leaves without its reverse side being read
- * (`replaceStageDeck`), so `itIsDone` isn't asked. The act replaces it last: with its location
- * attached already it advances at once, which ends the game.
+ * accepted, it leaves the game. Nothing is asked when the offer is not made (`madeIf`). Mend the
+ * Shatter leaves without its reverse side being read (`replaceStageDeck`), so `itIsDone` isn't
+ * asked. The act replaces it last: with its location attached already it advances at once, which
+ * ends the game.
  */
 function offerOf({ key, act, other, madeIf }: Offer): AbilityEffect {
   const words = `scenario.shatteredAeons.offer.${key}`;
@@ -456,6 +492,7 @@ function offerOf({ key, act, other, madeIf }: Offer): AbilityEffect {
       ...when,
       effects: [
         forEachCard(eachInPlay({ code: other }), remember(thatCard(), NO_MORE_PARLEYS)),
+        rememberThat(OFFERS_ACCEPTED[key]),
         move(self(), outOfGame),
         replaceStageDeck('act', setAsideCopy(act)),
       ],
@@ -515,6 +552,19 @@ function advancesWithAttached(location: CardCode): readonly Ability[] {
     whenVictoryDisplayHolds(attached, 1, advanceAct()),
   ];
 }
+
+/**
+ * "For the remainder of the scenario, … [trait] enemies do not engage or attack you", once the table
+ * remembers `fact`, an accepted offer (`offerOf`). The card that says so leaves the game and the
+ * act may be reset (act 3b), so the Nexus of N'kai, which is always in play, carries it.
+ */
+const atPeaceWith = (enemies: Trait, fact: string): readonly CardRestriction[] => {
+  const accepted: AbilityCondition = { kind: 'valueOf', value: rememberedOf(fact), min: 1 };
+  return [
+    { cannot: 'engaged', of: 'eachEnemy', matching: { trait: enemies }, while: accepted },
+    { cannot: 'attack', of: 'eachEnemy', matching: { trait: enemies }, while: accepted },
+  ];
+};
 
 const otherworld = ['Otherworld'];
 
@@ -589,7 +639,7 @@ const dispelTheDarkness: CardAction = {
  *   (`attachToTheRelic`) and its objective; act 4b's R5 or R1 by the relic's version (`itIsDone`);
  *   Paradise Lost's R2 and Timelock's R3;
  * - Ichtaca's and Alejandro's parleys (`pleadForYourLife`) and the offers on their reverse sides
- *   (`offerOf`);
+ *   (`offerOf`), after which Serpent or Cultist enemies neither engage nor attack (`atPeaceWith`);
  * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
  *   (`plusOnePerDoomIn`);
  * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus;
@@ -614,11 +664,10 @@ const dispelTheDarkness: CardAction = {
  *   (`onceWithThreeInTheBag`).
  * - The agendas' Resolution 4 as an investigator with the relic is eliminated, asked when the
  *   relic is a player's (`endsOnceTheRelicIsLost`).
- * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's spawn rule, act 3's search for
- * the relic, its objective with a relic from an investigator's deck, and its reset with the
- * locations beneath act 4; after an accepted offer, the [[Serpent]] or [[Cultist]] enemies that no
- * longer engage or attack; Ruins of New York's Flying Polyps; Formless Spawn staying put; the
- * relic's ability.
+ * - Act 1 putting a location of the exploration deck into play for an enemy that finds no empty one.
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): act 3's search for the relic, its
+ * objective with a relic from an investigator's deck, and its reset with the locations beneath act
+ * 4; Ruins of New York's Flying Polyps; Formless Spawn staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -671,6 +720,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     cluesPerInvestigator: 2,
     abilities: [
+      findsAPlaceForTheEnemy,
       whenAdvanced(
         move(setAsideCopy(codes.aPocketInTime), scenarioDeck(explorationDeck), 'shuffled'),
       ),
@@ -725,6 +775,10 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     traits: ['Ancient', 'Ruins'],
     shroud: 4,
     cluesPerInvestigator: 1,
+    restrictions: [
+      ...atPeaceWith(trait('Serpent'), OFFERS_ACCEPTED.ichtaca),
+      ...atPeaceWith(trait('Cultist'), OFFERS_ACCEPTED.alejandro),
+    ],
     actions: [exploreAction()],
     // "After you move from Nexus of N'kai to an [[Otherworld]] location, or vice versa: Take 1
     // horror for each clue on that [[Otherworld]] location." Not for its Explore's own move.

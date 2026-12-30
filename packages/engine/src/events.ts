@@ -194,12 +194,15 @@ export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: Cou
 /**
  * A key went to `to` (`GameState.keys`): set aside at setup, placed on a card, taken or given by
  * an investigator. Produced by `MoveKey`, `TakeKeys` and `GiveKeys`; a random key's
- * `PickedAtRandom` comes first.
+ * `PickedAtRandom` comes first. `faceDown` says it lies face down at `to`
+ * (`GameState.faceDownKeys`); without it the key lies face up, as one an investigator takes
+ * control of is flipped (`keyMoved`).
  */
 export interface KeyMoved {
   type: 'KeyMoved';
   key: Key;
   to: KeyPlace;
+  faceDown?: true;
 }
 
 /** A story record written during a campaign game. Produced by `RecordCampaignStory`. */
@@ -686,15 +689,16 @@ export interface EncounterCardDrawn {
 
 /**
  * The enemy `enemyId` was to spawn at `locationId`, a set-aside location its spawn instruction
- * names, so it is discarded instead (Rules Reference, "Spawn"). Only a record for the
- * `spawnBlocked` window ("When an enemy attempts to spawn at a location that is not in play", the
- * Study of Return to the Gathering) and the log; the reducer ignores it. Produced by `SpawnEnemy`
+ * names, or without one at an empty location while none in play is empty, so it is discarded
+ * instead (Rules Reference, "Spawn"). Only a record for the `spawnBlocked` window ("When an enemy
+ * attempts to spawn at a location that is not in play", the Study of Return to the Gathering), the
+ * `noEmptyLocation` window (Shattered Aeons' Worlds Beyond) and the log; the reducer ignores it. Produced by `SpawnEnemy`
  * and encounter draws (`spawnEvents`) right before the enemy's discard, naming the drawer, if any.
  */
 export interface EnemySpawnBlocked {
   type: 'EnemySpawnBlocked';
   enemyId: InstanceId;
-  locationId: InstanceId;
+  locationId?: InstanceId;
   investigatorId?: InvestigatorId;
 }
 
