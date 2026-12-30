@@ -36,6 +36,7 @@ import type {
   EmptySpaceRemoved,
   LocationPutInFrontOf,
   LocationExplored,
+  FloodLevelChanged,
   MapAdded,
   PlayerCardAttached,
   AssetPutIntoPlay,
@@ -144,11 +145,15 @@ export function apply(state: GameState, event: Event): GameState {
               );
       return { ...state, counters };
     }
-    case 'KeyMoved':
+    case 'KeyMoved': {
+      const others = (state.faceDownKeys ?? []).filter((key) => key !== event.key);
+      const faceDownKeys = event.faceDown ? [...others, event.key] : others;
       return {
         ...state,
         keys: { ...state.keys, [event.key]: event.to },
+        ...(faceDownKeys.length > 0 || state.faceDownKeys !== undefined ? { faceDownKeys } : {}),
       };
+    }
     case 'CampaignStoryRecorded': {
       if (state.campaign === undefined) return state;
       const written = state.storyRecordedInGame ?? [];
@@ -222,6 +227,8 @@ export function apply(state: GameState, event: Event): GameState {
       return applyLocationPutInFrontOf(state, event);
     case 'LocationExplored':
       return applyLocationExplored(state, event);
+    case 'FloodLevelChanged':
+      return applyFloodLevelChanged(state, event);
     case 'ExplorationEnded':
       // The location's move and its explorer's already changed the state; the event is a timing point.
       return state;
@@ -516,7 +523,9 @@ function moveCard(state: GameState, cardId: InstanceId, to: Zone, index?: number
   const placed = to.kind === 'location' ? drawn : withoutKey(drawn, 'inFrontOf');
   // An explored location waits for the players to place it; once it moves, it has been.
   const kept = withoutKey(placed, 'exploredBy');
-  return { ...state, cards: { ...state.cards, [cardId]: { ...kept, zone: to } }, order };
+  // A location leaving play loses its flood token with its other tokens.
+  const dried = to.kind === 'location' ? kept : withoutKey(kept, 'flood');
+  return { ...state, cards: { ...state.cards, [cardId]: { ...dried, zone: to } }, order };
 }
 
 function applyPlayerCardAttached(state: GameState, e: PlayerCardAttached): GameState {
@@ -744,6 +753,12 @@ function applyMapLayoutShifted(state: GameState, e: MapLayoutShifted): GameState
       },
     },
   };
+}
+
+function applyFloodLevelChanged(state: GameState, e: FloodLevelChanged): GameState {
+  return updateCard(state, e.locationId, (card) =>
+    e.to === 'unflooded' ? withoutKey(card, 'flood') : { ...card, flood: e.to },
+  );
 }
 
 function applyLocationExplored(state: GameState, e: LocationExplored): GameState {

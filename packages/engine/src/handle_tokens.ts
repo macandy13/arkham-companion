@@ -1,6 +1,6 @@
 import { isPositiveInteger } from '@arkham/util';
 import { isLocationInPlay } from './board';
-import { placeBreachEvents, randomBreachEvents } from './breaches';
+import { placeBreachEvents } from './breaches';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, StageDeck, TokenHolder } from './commands';
 import { doomGatheredOn, isInPlay } from './doom';
@@ -15,6 +15,7 @@ import { CommandRejected, requirePositiveAmount } from './rejection';
 import { isEnemyRestricted } from './restrictions';
 import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 import { heldTokens } from './tokens';
+import { placementOnCard, type ReplacedPlacement } from './token_replacements';
 
 /** A `TokenHolder` looked up in the state: the pool, a card or an investigator, or nothing. */
 type ResolvedHolder =
@@ -53,12 +54,9 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
   const moved = wanted === 'all' ? held : Math.min(wanted, held);
   if (moved === 0 || to.kind === 'absent' || (token === cmd.token && sameHolder(from, to)))
     return [];
-  const doomInstead =
-    to.kind === 'card' && token === 'doom'
-      ? cardStats(ctx.cards, to.card.code).doomInstead
-      : undefined;
-  if (doomInstead !== undefined)
-    return randomBreachEvents(ctx, state, doomInstead.breachesOnRandomLocations);
+  const replaced =
+    to.kind === 'card' ? placementOnCard(ctx, state, to.card, token, moved) : unreplaced(moved);
+  if (replaced.instead !== undefined) return [...replaced.instead, ...replaced.after];
   if (token === 'breach' && to.kind === 'card' && isLocationInPlay(state, to.card.id))
     return [
       ...changed(from, cmd.token, -moved),
@@ -70,16 +68,22 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
     const wounds = { damage: 0, horror: 0, [token]: moved };
     return [
       ...changed(from, cmd.token, -moved),
-      ...woundEvents(ctx, state, to.investigator, wounds),
+      ...woundEvents(ctx, state, to.investigator, wounds, { moved: from.kind !== 'pool' }),
     ];
   }
   return [
     ...changed(from, cmd.token, -moved),
-    ...changed(to, token, moved).map((event) =>
+    ...changed(to, token, replaced.amount).map((event) =>
       cmd.additional ? { ...event, additional: true as const } : event,
     ),
-    ...defeatOf(ctx, state, to, token, moved),
+    ...replaced.after,
+    ...defeatOf(ctx, state, to, token, replaced.amount),
   ];
+}
+
+/** A placement no forced ability changes. */
+function unreplaced(amount: number): ReplacedPlacement {
+  return { amount, after: [] };
 }
 
 /** The holder that names the current card of each deck ("the current agenda", "the current act"). */

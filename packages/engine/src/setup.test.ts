@@ -467,6 +467,32 @@ describe('compileSetup', () => {
     expect(command.cards[0]?.tokens).toEqual({ doom: 3 });
   });
 
+  it('partially floods the harbour and the slums on the map, but not the set-aside reef', () => {
+    const def = makeDefinition({
+      setup: [
+        mainMap('harbour', 'slums', 'church'),
+        { kind: 'setAside', codes: [cardCode('reef')] },
+        {
+          kind: 'flood',
+          codes: [cardCode('harbour'), cardCode('slums'), cardCode('reef')],
+          level: 'partial',
+        },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.cards.map((card) => [card.code, card.flood])).toEqual([
+      [cardCode('harbour'), 'partial'],
+      [cardCode('slums'), 'partial'],
+      [cardCode('church'), undefined],
+      [cardCode('reef'), undefined],
+    ]);
+  });
+
   it('places no tokens with onlyOnTheMap on a card that waits set aside', () => {
     const def = makeDefinition({
       setup: [
@@ -2302,6 +2328,40 @@ describe('compileSetup setAsideKeys', () => {
       tablet: { kind: 'setAside' },
       elderThing: { kind: 'setAside' },
     });
+  });
+
+  it('sets the blue and green keys aside face up and the red, yellow and purple face down', () => {
+    const def = makeDefinition({
+      setup: [
+        { kind: 'setAsideKeys', keys: ['blue', 'green'] },
+        { kind: 'setAsideKeys', keys: ['red', 'yellow', 'purple'], faceDown: true },
+      ],
+    });
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    const { state } = execute({ cards: investigatorCards, scenario: def }, emptyState(), command);
+
+    expect(Object.keys(state.keys ?? {}).sort()).toEqual(
+      ['blue', 'green', 'purple', 'red', 'yellow'].sort(),
+    );
+    expect([...(state.faceDownKeys ?? [])].sort()).toEqual(['purple', 'red', 'yellow']);
+  });
+
+  it('shuffles the face-down red, yellow and purple keys, so the seed decides their order', () => {
+    const def = makeDefinition({
+      setup: [{ kind: 'setAsideKeys', keys: ['red', 'yellow', 'purple'], faceDown: true }],
+    });
+    const orderWith = (seed: number) =>
+      scenario
+        .compileSetup({ cards: investigatorCards, scenario: def }, makeSetupOptions({ seed }))
+        .faceDownKeys?.join(',');
+
+    const orders = new Set([1, 2, 3, 4, 5, 6, 7, 8].map(orderWith));
+
+    expect(orders.size).toBeGreaterThan(1);
   });
 });
 

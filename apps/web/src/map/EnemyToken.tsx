@@ -5,7 +5,7 @@ import { RisingDelta } from '../catalog/cardFace';
 import { type CountChange, useCountChange } from '../screens/countChange';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { keyName } from '../tokens/keyName';
-import { SvgChaosToken } from '../tokens/SvgChaosToken';
+import { SvgKey } from '../tokens/SvgKey';
 import { SvgGameToken } from '../tokens/SvgGameToken';
 import {
   BADGE_COUNT_RADIUS,
@@ -141,8 +141,9 @@ export function EnemyToken({
           data-engaged={engaged || undefined}
           data-ghost={ghost || undefined}
         >
-          <SvgChaosToken
+          <SvgKey
             token={key}
+            faceDown={enemy.faceDownKeys?.includes(key) ?? false}
             centre={otherBadgeCentre(centre, otherTokens.length + i)}
             radius={BADGE_RADIUS}
           />
@@ -224,7 +225,7 @@ export function enemyConditions(
     ...(enemy.damage ? [t('map.damage', { count: enemy.damage })] : []),
     ...(enemy.doom ? [t('map.doom', { count: enemy.doom })] : []),
     ...heldTokens(enemy.otherTokens).map(([kind, count]) => t(`tokens.${kind}.count`, { count })),
-    ...(enemy.keys ?? []).map((key) => keyName(key, t)),
+    ...(enemy.keys ?? []).map((key) => keyName(key, t, enemy.faceDownKeys?.includes(key))),
     ...(enemy.exhausted ? [t('map.exhausted')] : []),
   ];
 }

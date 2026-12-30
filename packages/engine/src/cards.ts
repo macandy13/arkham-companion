@@ -76,12 +76,29 @@ export interface ScaledValue {
 }
 
 /**
- * What an agenda does instead of taking doom (`CardStats.doomInstead`): 1 breach on each of
- * `breachesOnRandomLocations` different random locations (`randomBreachEvents`), "place 1 breach on
- * X different random locations" (The Chariot · VII).
+ * A card's forced ability on tokens that would be placed (`CardStats.tokenReplacements`, Rules
+ * Reference "Would", "Instead"): "When `token` would be placed on `onto`: …". It changes the
+ * placement before it happens, so no window opens for it and the players can't skip it, and a
+ * correction by hand (`ManualAdjust`) passes it by. `onto` is the card itself (an agenda's doom) or
+ * `you`, the investigator in whose threat area the card lies ("when you would take 1 or more
+ * damage"). The `change`:
+ * - `additional`: that many more of the token go on too ("Take 2 additional damage", Psychopomp's
+ *   Song; "Take 2 additional horror", Death Approaches);
+ * - `breachesInstead`: none goes on, and 1 breach goes on each of that many different random
+ *   locations instead (`randomBreachEvents`): "When doom would be placed on this agenda: Instead,
+ *   place 1 breach on a number of different random locations equal to 1 more than the number of
+ *   investigators" (The Chariot · VII).
+ * With `thenDiscardSelf` the card is discarded once it has changed a placement ("… and discard
+ * Psychopomp's Song"). Read by `handleMoveTokens` for doom on a card and by `woundEvents` for the
+ * damage and horror an investigator takes, while the card is in play with its text.
  */
-export interface DoomReplacement {
-  readonly breachesOnRandomLocations: TokenAmount;
+export interface TokenReplacement {
+  readonly token: TokenKind;
+  readonly onto: 'self' | 'you';
+  readonly change:
+    | { readonly kind: 'additional'; readonly amount: number }
+    | { readonly kind: 'breachesInstead'; readonly onRandomLocations: TokenAmount };
+  readonly thenDiscardSelf?: true;
 }
 
 /** The total of a `ScaledValue` for `playerCount` investigators. */
@@ -310,12 +327,10 @@ export interface CardStats {
    */
   goesOnWithoutAgenda?: { doomOn: CardCode };
   /**
-   * An agenda that takes no doom: "Forced – When doom would be placed on this agenda: Instead, …"
-   * (In the Clutches of Chaos: breaches on random locations). Any doom moved onto it stays where it
-   * was and this command resolves in its place (`MoveTokens`); a correction by hand still puts doom
-   * on it. A field rather than an ability because the engine has no "would" window to trigger in.
+   * Its forced abilities on tokens that would be placed on it or on the investigator whose threat
+   * area it is in (`TokenReplacement`). None when absent.
    */
-  doomInstead?: DoomReplacement;
+  tokenReplacements?: readonly TokenReplacement[];
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */

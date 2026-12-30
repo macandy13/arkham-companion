@@ -1,4 +1,5 @@
 import type { Key, KeyPlace } from './keys';
+import type { FloodChange, FloodLevel } from './flood';
 import type { SetupRecord } from './setup';
 import type { LastingChange, LastingSetValue } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
@@ -131,6 +132,7 @@ export type Command = AskedByCard &
     | ChangeDrawer
     | DefeatEnemy
     | ExhaustCard
+    | ChangeFloodLevel
     | MarkCard
     | ResolveHauntedAbilities
     | RetreatEnemy
@@ -182,6 +184,8 @@ export interface StartingCard {
   owner?: InvestigatorId;
   /** The investigator a location starts in front of (`CardInstance.inFrontOf`), dealt by setup's `dealInFront`. */
   inFrontOf?: InvestigatorId;
+  /** The flood token a location starts with (`CardInstance.flood`), placed by setup's `flood`. */
+  flood?: Exclude<FloodLevel, 'unflooded'>;
 }
 
 /**
@@ -235,6 +239,8 @@ export interface StartScenario {
   records?: readonly SetupRecord[];
   /** The scenario's keys, set aside as the game starts (`SetAsideKeysStep`). */
   keys?: readonly Key[];
+  /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
+  faceDownKeys?: readonly Key[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
   /** Whether the players read each reverse side before the deck goes on (`SetupOptions.readsReverseSides`). */
@@ -1012,8 +1018,9 @@ export type TokenMoveAmount =
  * `woundEvents`, so they can defeat them ("heal 1 horror" is a move back to the pool). A card counting its own tokens
  * (`whenTokensOnSelf`) sees moved ones like placed ones, and an enemy that ends up with as much
  * damage as its health is defeated. Doom on the agenda is checked at the mythos threshold step
- * only (`CheckDoomThreshold`), and an agenda that takes no doom resolves its replacement instead
- * (`CardStats.doomInstead`). Breaches go onto a location one at a time, an incursion instead of
+ * only (`CheckDoomThreshold`). A card's forced abilities on tokens that would be placed on it or
+ * on the investigator whose threat area it is in change the placement (`TokenReplacement`: The
+ * Chariot · VII takes breaches instead of doom). Breaches go onto a location one at a time, an incursion instead of
  * any 4th (`breaches.ts`). The players' own corrections stay a `ManualAdjust`. Produces
  * `TokensChanged` for each card and investigator, then any
  * `EnemyDefeated`.
@@ -1371,9 +1378,14 @@ export interface MoveKey {
   to: KeyPlace;
 }
 
-/** A key `MoveKey` picks at random among the set-aside ones. */
+/**
+ * A key `MoveKey` picks at random among the set-aside ones. With `faceDown`, only the face-down
+ * ones are picked from, and the key stays face down ("Randomly choose 1 of the set-aside facedown
+ * keys and place it on … without looking at it", The Innsmouth Conspiracy).
+ */
 export interface RandomKey {
   random: 'setAside';
+  faceDown?: true;
 }
 
 /**
@@ -1790,6 +1802,19 @@ export interface RetreatEnemy {
 export interface ExhaustCard {
   type: 'ExhaustCard';
   cardId: InstanceId;
+}
+
+/**
+ * Changes the flood level of the location `locationId` (Rules Reference, "Flood Tokens"): one
+ * step up or down ("increase its flood level") or to a level ("becomes fully flooded"), as a card
+ * effect or the players by hand say. Produces `FloodLevelChanged`; nothing when the level stays
+ * (a fully flooded location increased, an unflooded one decreased); rejected for a card that is
+ * not a location in play.
+ */
+export interface ChangeFloodLevel {
+  type: 'ChangeFloodLevel';
+  locationId: InstanceId;
+  change: FloodChange;
 }
 
 /**

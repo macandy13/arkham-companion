@@ -47,6 +47,7 @@ import {
   type Event,
   type InstanceId,
   type ScaledValue,
+  type CardStats,
 } from './index';
 import { encounterDraw } from './handle_encounter';
 import {
@@ -673,9 +674,15 @@ function pickedCards(events: readonly Event[]): InstanceId[] {
 
 describe('breaches placed on 2 random locations one at a time', () => {
   const chaosManifest = instanceId('chaos_manifest');
-  const chariot = {
+  const chariot: CardStats = {
     ...blankAgenda('the_chariot', fixed(7)),
-    doomInstead: { breachesOnRandomLocations: fixed(2) },
+    tokenReplacements: [
+      {
+        token: 'doom',
+        onto: 'self',
+        change: { kind: 'breachesInstead', onRandomLocations: fixed(2) },
+      },
+    ],
   };
 
   /**
@@ -725,10 +732,16 @@ describe('breaches placed on 2 random locations one at a time', () => {
   });
 });
 
-describe('an agenda whose doom becomes breaches (doomInstead)', () => {
-  const chariot = {
+describe('an agenda whose doom becomes breaches (tokenReplacements breachesInstead)', () => {
+  const chariot: CardStats = {
     ...blankAgenda('the_chariot', fixed(7)),
-    doomInstead: { breachesOnRandomLocations: { fixed: 1, perInvestigator: 1 } },
+    tokenReplacements: [
+      {
+        token: 'doom',
+        onto: 'self',
+        change: { kind: 'breachesInstead', onRandomLocations: { fixed: 1, perInvestigator: 1 } },
+      },
+    ],
   };
 
   it('places 1 breach on 1 more random locations than investigators instead of doom on the agenda', () => {

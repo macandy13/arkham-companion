@@ -1,4 +1,5 @@
 import type { Key } from './keys';
+import type { FloodLevel } from './flood';
 import { assertNever, drawWithoutReplacement, duplicates, unique } from '@arkham/util';
 import {
   countRecord,
@@ -294,6 +295,17 @@ export interface PlaceTokensStep {
 }
 
 /**
+ * Puts a flood token on each location in play with one of `codes` (Rules Reference, "Flood
+ * Tokens"; In Too Deep: "Increase the flood level of each of the following locations: The House on
+ * Water Street, Innsmouth Harbour, and Desolate Coastline", from unflooded to `partial`).
+ */
+export interface FloodStep {
+  kind: 'flood';
+  codes: readonly CardCode[];
+  level: Exclude<FloodLevel, 'unflooded'>;
+}
+
+/**
  * "It enters play with damage on it equal to the amount of damage recorded in parentheses in your
  * Campaign Log" (the Harbinger of Valusia): the number the count record `loggedCount` holds, none
  * before it is written or in a standalone game. Setup reads it off the log (`placingSteps`).
@@ -484,11 +496,14 @@ export interface ByHandStep {
 /**
  * Sets `keys` aside, out of play (Rules Reference, "Keys"; For the Greater Good: "Set 1 [skull]
  * token, 1 [cultist] token, 1 [tablet] token, and 1 [elder_thing] token aside … These tokens are
- * keys"). Card effects place them later (`MoveKey` of a `RandomKey`).
+ * keys"). Card effects place them later (`MoveKey` of a `RandomKey`). With `faceDown`, they are set aside
+ * face down, shuffled so nobody knows which is which (The Pit of Despair: "Set the red, yellow,
+ * and purple keys aside, facedown"); a scenario with both kinds takes one step for each.
  */
 export interface SetAsideKeysStep {
   kind: 'setAsideKeys';
   keys: readonly Key[];
+  faceDown?: true;
 }
 
 /**
@@ -567,6 +582,7 @@ type PlacingStep =
   | AttachStep
   | DealBeneathStep
   | PlacedTokensStep
+  | FloodStep
   | SpawnStep
   | NextToDeckStep
   | MoveInvestigatorsStep
@@ -677,6 +693,8 @@ interface SetupDraft {
   readonly investigatorClues: number;
   /** The keys `setAsideKeys` steps set aside, in setup order. */
   readonly keys: readonly Key[];
+  /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
+  readonly faceDownKeys: readonly Key[];
   /** The counters `startCounter` steps start, in setup order. */
   readonly counters: readonly ScenarioCounter[];
   /** The translation keys of the `byHand` steps taken, in setup order. */
@@ -753,6 +771,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     records: [],
     investigatorClues: 0,
     keys: [],
+    faceDownKeys: [],
     counters: [],
     byHand: [],
   };
@@ -789,6 +808,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     }),
     ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.keys.length > 0 && { keys: draft.keys }),
+    ...(draft.faceDownKeys.length > 0 && { faceDownKeys: draft.faceDownKeys }),
     ...(draft.counters.length > 0 && { counters: draft.counters }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
@@ -977,6 +997,7 @@ export function storyReadsOfSetup(
       case 'attach':
       case 'dealBeneath':
       case 'placeTokens':
+      case 'flood':
       case 'spawn':
       case 'nextToDeck':
       case 'moveInvestigators':
@@ -1176,6 +1197,7 @@ export function setupChoicesOf(
         case 'dealBeneath':
         case 'dealInFront':
         case 'placeTokens':
+        case 'flood':
         case 'spawn':
         case 'nextToDeck':
         case 'moveInvestigators':
@@ -1314,6 +1336,8 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
       };
     case 'placeTokens':
       return { ...step, target: picked(step.target) };
+    case 'flood':
+      return { ...step, codes: step.codes.map(picked) };
     case 'spawn':
       return { ...step, at: picked(step.at) };
     case 'moveInvestigators':
@@ -1394,6 +1418,15 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       );
     case 'placeTokens':
       return withTokens(draft, step, env.playerCount);
+    case 'flood':
+      return {
+        ...draft,
+        cards: draft.cards.map((card) =>
+          step.codes.includes(card.code) && card.zone.kind === 'location'
+            ? { ...card, flood: step.level }
+            : card,
+        ),
+      };
     case 'spawn':
       return withCard(
         draft,
@@ -1439,8 +1472,16 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       return step.lasts === 'scenario'
         ? draft
         : { ...draft, records: [...draft.records, { key: step.key, value: step.value }] };
-    case 'setAsideKeys':
-      return { ...draft, keys: [...draft.keys, ...step.keys] };
+    case 'setAsideKeys': {
+      // Face-down keys are shuffled as at the table, so the order they are set aside in, which
+      // the scenario page lists them by, says nothing of which colour is which.
+      const keys = step.faceDown ? shuffledKeys(step.keys, env.pick) : step.keys;
+      return {
+        ...draft,
+        keys: [...draft.keys, ...keys],
+        faceDownKeys: step.faceDown ? [...draft.faceDownKeys, ...keys] : draft.faceDownKeys,
+      };
+    }
     case 'startCounter':
       return { ...draft, counters: [...draft.counters, { name: step.name, value: step.value }] };
     case 'removeFromGame':
@@ -1562,6 +1603,12 @@ function withCard(
     ...draft,
     cards: [...draft.cards, { id, code, zone, faceUp, ...extra }],
   };
+}
+
+/** `keys` in a random order, each place picked from the setup's stream (`SetupEnv.pick`). */
+function shuffledKeys(keys: readonly Key[], pick: (bound: number) => number): Key[] {
+  const remaining = [...keys];
+  return keys.map(() => remaining.splice(pick(remaining.length), 1)[0]!);
 }
 
 /** The draft with the cards in `zone` in a random order; every other card keeps its place. */

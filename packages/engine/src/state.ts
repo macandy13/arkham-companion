@@ -1,4 +1,5 @@
 import type { ReminderTrigger } from './reminders_due';
+import type { FloodLevel } from './flood';
 import type { Key, KeyPlace } from './keys';
 import type { LastingModifier } from './lasting_modifiers';
 import type { AbilityUse } from './usage_limits';
@@ -156,6 +157,12 @@ export interface CardInstance {
    * (`PutLocationIntoPlay`). Any move of the card clears it.
    */
   exploredBy?: InvestigatorId;
+  /**
+   * The flood token on a location in play (Rules Reference, "Flood Tokens"): partially or fully
+   * flooded; absent while it is unflooded. Changed by `FloodLevelChanged`; a location leaving play
+   * loses it, as it loses its other tokens.
+   */
+  flood?: Exclude<FloodLevel, 'unflooded'>;
 }
 
 /** One use of triggered ability number `ability` of a card (`CardInstance.abilityUses`). */
@@ -1084,6 +1091,12 @@ export interface GameState {
    * (`KeyMoved`). None in a scenario without keys.
    */
   keys?: Partial<Record<Key, KeyPlace>>;
+  /**
+   * The keys that lie face down, set aside so nobody knows which colour each is or placed "without
+   * looking at it" (`KeyMoved.faceDown`); an investigator taking control flips one face up. None
+   * when no key ever lay face down.
+   */
+  faceDownKeys?: readonly Key[];
   /**
    * The keys of the story records the players wrote during this game (`CampaignStoryRecorded`),
    * in the order first written; their values are in `campaign.story`. The resolution writes them

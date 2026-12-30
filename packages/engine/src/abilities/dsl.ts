@@ -1,4 +1,5 @@
 import type { ScaledValue, TokenAmount, Trait } from '../cards';
+import type { FloodChange } from '../flood';
 import type {
   Advance,
   ChangeChaosBag,
@@ -741,6 +742,15 @@ export function skillTestOfEither(
  */
 export function putIntoThreatArea(): AbilityEffect {
   return move(self(), threatAreaOf(you()));
+}
+
+/**
+ * "Add it to any investigator's threat area": the card with the ability moves to the threat area
+ * of an investigator the one the window names picks (the drawer, who resolves the revelation:
+ * with peril nobody else can confer), Psychopomp's Song.
+ */
+export function addToAnyThreatArea(): AbilityEffect {
+  return move(self(), threatAreaOf(anInvestigator()));
 }
 
 /**
@@ -2059,6 +2069,19 @@ export function retreatEnemy(enemy: RelativeCard): AbilityEffect {
 }
 
 /**
+ * A location's flood level changing (`ChangeFloodLevel`, Rules Reference "Flood Tokens"): "increase
+ * its flood level" (`'increase'`), "decrease" (`'decrease'`), or "becomes fully flooded" (`'full'`)
+ * and the other levels; the ability's own card by default. A fully flooded location increased and
+ * an unflooded one decreased stay as they are.
+ */
+export function changeFloodLevel(
+  change: FloodChange,
+  location: RelativeCard = self(),
+): AbilityEffect {
+  return { type: 'ChangeFloodLevel', locationId: location, change };
+}
+
+/**
  * "Exhaust it / each enemy at your location" (`ExhaustCard`), an enemy or an asset; a card that
  * is exhausted already stays as it is.
  */
@@ -2203,6 +2226,15 @@ export function becomeActAndAgenda(): AbilityEffect {
  */
 export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEffect {
   return { type: 'ReplaceStageDeck', deck, with: card };
+}
+
+/**
+ * "Reset the act deck to act 3a" (`ResetDeck`): `card`, the current card or one that left the game,
+ * is current again with the later ones behind it, written
+ * `resetStageDeck('act', onlyCopy(codes.theYithianRelic))`.
+ */
+export function resetStageDeck(deck: StageDeck, card: RelativeCard): AbilityEffect {
+  return { type: 'ResetDeck', deck, to: card };
 }
 
 /**
@@ -2634,6 +2666,19 @@ export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
  */
 export function placeRandomKey(card: RelativeCard = self()): AbilityEffect {
   return { type: 'MoveKey', key: { random: 'setAside' }, to: { kind: 'card', cardId: card } };
+}
+
+/**
+ * "Randomly choose 1 of the set-aside facedown keys and place it on [card] without looking at it"
+ * (The Innsmouth Conspiracy's Unfamiliar Chamber, Tidal Pool): like `placeRandomKey`, among the
+ * face-down set-aside keys only, and the key stays face down on `card`.
+ */
+export function placeRandomFaceDownKey(card: RelativeCard = self()): AbilityEffect {
+  return {
+    type: 'MoveKey',
+    key: { random: 'setAside', faceDown: true },
+    to: { kind: 'card', cardId: card },
+  };
 }
 
 /**

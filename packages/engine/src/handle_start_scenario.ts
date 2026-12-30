@@ -118,6 +118,7 @@ export function handleStartScenario(
     type: 'KeyMoved',
     key,
     to: setAsideKey,
+    ...(cmd.faceDownKeys?.includes(key) && { faceDown: true }),
   }));
   const counters = (cmd.counters ?? []).map(({ name, value }): ScenarioCounterChanged => ({
     type: 'ScenarioCounterChanged',
@@ -215,6 +216,7 @@ function startingInstances(starting: readonly StartingCard[]): CardInstance[] {
       flags: {},
       ...(c.owner === undefined ? {} : { owner: c.owner }),
       ...(c.inFrontOf === undefined ? {} : { inFrontOf: c.inFrontOf }),
+      ...(c.flood === undefined ? {} : { flood: c.flood }),
     };
   });
 }
