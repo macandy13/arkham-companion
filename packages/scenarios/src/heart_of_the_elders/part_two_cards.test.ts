@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   attachedTo,
+  type Command,
   blankLocation,
   blankTreachery,
   encounterDiscard,
   explorationDeck,
   instanceId,
+  type InstanceId,
   investigatorId,
   mapId,
   newGame,
@@ -245,5 +247,68 @@ describe('No Turning Back', () => {
     table.resolveTest(result);
 
     expect(table.state.cards[noTurningBack]?.zone).toEqual(zone);
+  });
+});
+
+describe('Descent into Dark', () => {
+  const descentIntoDark = instanceId('descent_into_dark');
+  const descentToYoth = instanceId('descent_to_yoth');
+  const tunnel = instanceId('tunnel');
+
+  /** Alice at Descent to Yoth, which holds `doom`, on the turn of bob, who is at `bobAt`. */
+  const aliceAtTheDescent = ({ doom, bobAt }: { doom: number; bobAt: InstanceId }) =>
+    PlayTable.start(
+      newGame()
+        .withAct(descentIntoDark, cardIn(heartOfTheEldersPartTwoCards, codes.descentIntoDark))
+        .withLocation(descentToYoth, cardIn(heartOfTheEldersPartTwoCards, codes.descentToYoth), {
+          revealed: true,
+          doom,
+        })
+        .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
+        .withConnection(tunnel, descentToYoth)
+        .withInvestigator(alice, { locationId: descentToYoth })
+        .withInvestigator(bob, { locationId: bobAt })
+        .withTurnOf(bob),
+    );
+
+  const offeredTo = (table: PlayTable) =>
+    table.board.cardActions(alice).filter(({ cardId }) => cardId === descentIntoDark);
+
+  it('offers alice to advance for free once bob joins her at the Descent, but does not advance by itself', () => {
+    const table = aliceAtTheDescent({ doom: 0, bobAt: tunnel });
+
+    table.moveTo(bob, descentToYoth, { free: true });
+
+    expect(table.board.act?.name).toBe('Descent into Dark');
+    expect(offeredTo(table)).toMatchObject([{ free: true }]);
+  });
+
+  it('advances the act, which ends the game, when alice takes the offer on bob’s turn', () => {
+    const table = aliceAtTheDescent({ doom: 0, bobAt: descentToYoth });
+
+    table.useCardAction(alice, descentIntoDark);
+
+    expect(table.state.meta.ended).toBe(true);
+  });
+
+  it.each([
+    { why: 'there is 1 doom on the Descent', doom: 1, bobAt: descentToYoth },
+    { why: 'bob is still in the tunnel', doom: 0, bobAt: tunnel },
+  ])('offers nothing while $why', ({ doom, bobAt }) => {
+    expect(offeredTo(aliceAtTheDescent({ doom, bobAt }))).toEqual([]);
+  });
+
+  it.each<{ leaves: string; command: Command }>([
+    { leaves: 'resigned', command: { type: 'Resign', investigatorId: bob } },
+    {
+      leaves: 'been defeated',
+      command: { type: 'DefeatInvestigator', investigatorId: bob },
+    },
+  ])('offers it once bob, in the tunnel, has $leaves', ({ command }) => {
+    const table = aliceAtTheDescent({ doom: 0, bobAt: tunnel });
+
+    table.play(command);
+
+    expect(offeredTo(table)).toHaveLength(1);
   });
 });
