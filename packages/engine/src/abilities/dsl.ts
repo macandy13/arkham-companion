@@ -1713,7 +1713,7 @@ export function spendClues(amount: number): AbilityEffect {
 
 /**
  * "Move to Rivertown": the investigator the window names, or `who`, goes straight there, ignoring
- * connections as card effects move. "Each investigator moves to the Hallway" (What Have You Done?)
+ * connections as card effects move. "Each investigator moves to the Hallway" (Trapped)
  * is `moveTo(onlyCopy(codes.hallway), eachInvestigator())`.
  */
 export function moveTo(
