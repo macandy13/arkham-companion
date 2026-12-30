@@ -774,12 +774,23 @@ export interface DamageAsset {
 /**
  * "Search the collection for a random basic [[Madness]] weakness and add it to your hand" (The
  * Ritual Begins): the investigator takes a random basic weakness with `trait` from the players'
- * collection into hand. The collection is the players', so it is left to them like `DrawCards`.
+ * collection into hand, or with `into` shuffles it into their deck ("a random basic [[Madness]] or
+ * [[Injury]] weakness and shuffle it into his or her deck", Crossing the Threshold). The collection
+ * is the players', so it is left to them like `DrawCards`.
  */
 export interface TakeRandomBasicWeakness {
   type: 'TakeRandomBasicWeakness';
   investigatorId: InvestigatorId;
   trait: Trait;
+  /** "[[Madness]] or [[Injury]]": the weakness may have this trait instead. */
+  orTrait?: Trait;
+  /** Where it goes; absent for the hand. */
+  into?: 'deck';
+}
+
+/** The traits a `TakeRandomBasicWeakness` allows, one of which the weakness has. */
+export function weaknessTraits({ trait, orTrait }: TakeRandomBasicWeakness): readonly Trait[] {
+  return orTrait === undefined ? [trait] : [trait, orTrait];
 }
 
 /**
@@ -1121,6 +1132,12 @@ export interface Advance {
   to?: InstanceId;
   /** Which deck of that kind advances, when there are several; absent for the first. */
   number?: DeckNumber;
+  /**
+   * The investigator whose doing made it advance, whom its reverse side means by "you" ("the
+   * investigator who just put a [[Tenochtitlán]] location into play", Crossing the Threshold);
+   * they may have left the scenario meanwhile. Absent where no objective names one.
+   */
+  by?: InvestigatorId;
 }
 
 /**

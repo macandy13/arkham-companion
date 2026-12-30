@@ -27,6 +27,7 @@ import {
   anInvestigator,
   anyInvestigator,
   whoeverResolvesIt,
+  advanceActByYou,
   heal,
   thisLocation,
   lead,
@@ -3335,7 +3336,7 @@ describe('an ability whose “you” may be nobody (whoeverResolvesIt)', () => {
     expect(table.board.perInvestigator('resources')).toEqual({ alice: 0, bob: 1 });
   });
 
-  it('asks the lead who resolves it when nobody revealed the shrine, bob here', () => {
+  it('asks the lead who resolves it when nobody revealed the shrine, and gives bob, whom she picks, the resource', () => {
     const table = PlayTable.start(aliceAndBob);
 
     table.play(revealLocation(shrine));
@@ -3354,6 +3355,84 @@ describe('an ability whose “you” may be nobody (whoeverResolvesIt)', () => {
 
     expect(table.state.pending).toEqual([]);
     expect(table.board.perInvestigator('resources')).toEqual({ alice: 1 });
+  });
+});
+
+describe('a reverse side about the investigator who made the act advance (advanceActByYou)', () => {
+  const bob = investigatorId('bob');
+  const vault = instanceId('vault');
+  const secondAct = instanceId('second_act');
+  /**
+   * "After an investigator enters the vault, advance." Its reverse side: "The investigator who just
+   * entered the vault must test [willpower] (4)."
+   */
+  const intoTheVault = blankAct('into_the_vault', {
+    abilities: [
+      whenAnInvestigatorEnters(cardCode('vault'), advanceActByYou()),
+      whenAdvanced(onChosen(whoeverResolvesIt(), skillTest('willpower', 4))),
+    ],
+  });
+  /** Alice in the hall next to `ofVault`, with the act that waits for someone to enter it. */
+  const hallAndVault = (ofVault: CardStats) =>
+    newGame()
+      .withAgenda(agenda1, firstAgendaCard)
+      .withAct(instanceId('first_act'), intoTheVault)
+      .withAct(secondAct, secondActCard)
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(vault, ofVault, { revealed: true })
+      .withConnection(hall, vault)
+      .withInvestigator(alice, { locationId: hall });
+  const quietVault = blankLocation('vault');
+
+  it('has bob, who entered the vault, take the test without asking who does', () => {
+    const table = PlayTable.start(
+      hallAndVault(quietVault).withInvestigator(bob, { locationId: hall }),
+    );
+
+    table.moveTo(bob, vault, { free: true });
+
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'investigator', investigatorId: bob }, skillTest: { difficulty: 4 } },
+    ]);
+  });
+
+  it('asks the lead who takes the test when the act advanced by hand, and gives it to bob, whom she picks', () => {
+    const table = PlayTable.start(
+      hallAndVault(quietVault).withInvestigator(bob, { locationId: hall }),
+    );
+
+    table.play({ type: 'Advance', deck: 'act' });
+    const [asked] = table.state.pending;
+    table.play(answer('pick:first_act', bob));
+
+    expect(asked).toMatchObject({ kind: 'chooseInvestigator', decider: { kind: 'lead' } });
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'investigator', investigatorId: bob }, skillTest: { difficulty: 4 } },
+    ]);
+  });
+
+  it('gives alice the test without asking who takes it when she plays alone and the act advanced by hand', () => {
+    const table = PlayTable.start(hallAndVault(quietVault));
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'investigator', investigatorId: alice }, skillTest: { difficulty: 4 } },
+    ]);
+  });
+
+  it('advances without a test once the vault defeated bob as he entered it', () => {
+    const deadlyVault = blankLocation('vault', {
+      abilities: [afterEntering({ type: 'DefeatInvestigator', investigatorId: you() })],
+    });
+    const table = PlayTable.start(
+      hallAndVault(deadlyVault).withInvestigator(bob, { locationId: hall }),
+    );
+
+    table.moveTo(bob, vault, { free: true });
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.state.act.current).toBe(secondAct);
   });
 });
 

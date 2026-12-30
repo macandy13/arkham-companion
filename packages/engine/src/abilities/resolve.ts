@@ -716,6 +716,8 @@ export function resolveEffect(
       effect.commands.flatMap((inner) => resolveEffect(ctx, state, inner, each)),
     );
   if (effect.type === 'OnChosen') return onChosen(ctx, state, effect, opened);
+  if (effect.type === 'Advance' && effect.by !== undefined)
+    return advanceBy(ctx, state, effect, opened);
   const offered = withOfferedOptions(ctx, state, effect, opened);
   if (Array.isArray(offered))
     return offered.flatMap((inner) => resolveEffect(ctx, state, inner, opened));
@@ -756,6 +758,23 @@ export function resolveEffect(
 }
 
 /**
+ * An `Advance` that names whose doing it is: the window's investigator, even one who has left the
+ * scenario meanwhile (defeated by the location they explored). The act still advances then, and its
+ * reverse side finds nobody to resolve it, where dropping the name would ask the others.
+ */
+function advanceBy(
+  ctx: EngineContext,
+  state: GameState,
+  effect: Extract<AbilityEffect, { type: 'Advance' }>,
+  opened: OpenedWindow,
+): Command[] {
+  const { investigatorId: by } = opened;
+  return resolveEffect(ctx, state, withoutKey(effect, 'by'), opened).map((command) =>
+    command.type === 'Advance' && by !== undefined ? { ...command, by } : command,
+  );
+}
+
+/**
  * The commands of an `OnChosen` effect, deferred (`ResolveEffect`) and queued in order so a later
  * command sees what an earlier one did: with one candidate, its commands for it at once; with
  * several, one choice whose options hold the commands for their card, resolved after the answer.
@@ -772,15 +791,16 @@ function onChosen(
   const candidates = candidatesFor(ctx, state, effect.pick, opened.cardId, refs);
   const [first, ...others] = candidates;
   if (first === undefined) return [];
-  const forCard = (id: InstanceId | InvestigatorId): OpenedWindow => ({
-    ...opened,
-    thatCardId: id as InstanceId,
-  });
+  // Candidates are investigator ids for an investigator reference and card ids otherwise.
+  const forPicked = (id: InstanceId | InvestigatorId): OpenedWindow =>
+    effect.pick.among.ref === 'eachInvestigator'
+      ? { ...opened, investigatorId: id as InvestigatorId }
+      : { ...opened, thatCardId: id as InstanceId };
   // Deferred even without a choice, so each effect reads the state the one before it left:
   // Shadowed's test reads the fight of the Cultist it just placed doom on.
-  if (others.length === 0) return deferred(effect.commands, forCard(first));
+  if (others.length === 0) return deferred(effect.commands, forPicked(first));
   const commandsFor = (id: InstanceId | InvestigatorId): Command[] =>
-    deferred(effect.commands, forCard(id));
+    deferred(effect.commands, forPicked(id));
   if (effect.pick.chooser === 'random')
     return [randomPick(state, effect.pick, candidates, commandsFor)];
   // The question names what happens to the chosen card by the first effect, as the card's text
@@ -1258,6 +1278,8 @@ function pickQuestion(picked: PickedRef, effect: AbilityEffect): Pick<Decision, 
 interface ResolvedRefs {
   /** The card with the ability; none outside a window. */
   self: InstanceId | undefined;
+  /** Whether the window names an investigator, one who has left the scenario included. */
+  namesInvestigator: boolean;
   windowInvestigator: InvestigatorId | undefined;
   lead: InvestigatorId | undefined;
   windowLocation: InstanceId | undefined;
@@ -1361,9 +1383,7 @@ function eachId(
               isThreatenedBy(ctx, state, inv, each.threatenedBy)) &&
             (!each.maySpendClues || maySpendClues(ctx, state, inv.id)) &&
             (!each.others || inv.id !== refs.windowInvestigator) &&
-            (!each.resolving ||
-              refs.windowInvestigator === undefined ||
-              inv.id === refs.windowInvestigator) &&
+            (!each.resolving || !refs.namesInvestigator || inv.id === refs.windowInvestigator) &&
             (measuring === undefined ||
               inRange(
                 investigatorMeasure(ctx, state, inv, measuring.stat),
@@ -1532,6 +1552,7 @@ function windowRefs(
   if (opened === undefined) {
     return {
       self: undefined,
+      namesInvestigator: false,
       windowInvestigator: undefined,
       lead: activeLead(state),
       windowLocation: undefined,
@@ -1550,6 +1571,7 @@ function windowRefs(
       : undefined;
   return {
     self: opened.cardId,
+    namesInvestigator: investigatorId !== undefined,
     windowInvestigator: investigator?.id,
     lead: activeLead(state),
     windowLocation:

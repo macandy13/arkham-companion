@@ -32,6 +32,7 @@ import {
   showsNotice,
   shownName,
   type StoryValue,
+  weaknessTraits,
 } from '@arkham/engine';
 import { assertNever, runsBy } from '@arkham/util';
 import { plainCardText } from '../catalog/cardText';
@@ -730,7 +731,12 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
     case 'ReadCodexEntry':
       return t('log.playerCards.codex', { investigator, entry: command.entry });
     case 'TakeRandomBasicWeakness':
-      return t('log.playerCards.randomWeakness', { investigator, trait: command.trait });
+      return t(
+        command.into === 'deck'
+          ? 'log.playerCards.randomWeaknessIntoDeck'
+          : 'log.playerCards.randomWeakness',
+        { investigator, trait: weaknessTraits(command).join(t('skipped.deferred.or')) },
+      );
     default:
       return assertNever(command);
   }

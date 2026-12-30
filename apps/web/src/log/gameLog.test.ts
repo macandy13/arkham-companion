@@ -375,6 +375,17 @@ describe('gameLog', () => {
     {
       step: (table: PlayTable) =>
         table.play({
+          type: 'TakeRandomBasicWeakness',
+          investigatorId: roland,
+          trait: trait('Madness'),
+          orTrait: trait('Injury'),
+          into: 'deck',
+        }),
+      line: 'Roland Banks shuffles a random basic Madness or Injury weakness into their deck',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
           type: 'RestrictInvestigator',
           investigatorId: roland,
           restriction: { cannot: ['play', 'commit'], what: 'cards', cards: { types: ['skill'] } },

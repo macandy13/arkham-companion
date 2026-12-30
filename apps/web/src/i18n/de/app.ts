@@ -227,6 +227,8 @@ export const appTexts = {
       codex: '{{investigator}} liest Codex-Eintrag {{entry}}',
       randomWeakness:
         '{{investigator}} nimmt eine zufällige Basis-Schwäche ({{trait}}) auf die Hand',
+      randomWeaknessIntoDeck:
+        '{{investigator}} mischt eine zufällige Basis-Schwäche ({{trait}}) in das eigene Deck',
     },
     discovered: '{{investigator}} entdeckt {{amount}} in {{location}}',
     test: {
@@ -693,6 +695,8 @@ export const appTexts = {
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
       randomWeakness:
         'Suche in der Sammlung eine zufällige Basis-Schwäche mit dem Merkmal {{trait}} und nimm sie auf die Hand',
+      randomWeaknessIntoDeck:
+        'Suche in der Sammlung eine zufällige Basis-Schwäche mit dem Merkmal {{trait}} und mische sie in dein Deck',
       play: 'Spiele eine Karte',
       or: ' oder ',
     },

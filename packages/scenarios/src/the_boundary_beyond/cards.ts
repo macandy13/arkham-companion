@@ -1,6 +1,8 @@
 import {
   afterYouFail,
   advanceAct,
+  advanceActByYou,
+  shuffleRandomBasicWeaknessIntoDeck,
   afterAttacking,
   afterTheLastClueIsDiscovered,
   afterYouDefeatOrEvadeHere,
@@ -243,8 +245,23 @@ function intoThePast(leaving: Parameters<typeof eachInPlay>[0]): AbilityEffect[]
  */
 const firstTenochtitlanExplored: Ability = {
   window: { on: 'explored', filter: { typeCode: 'location', trait: tenochtitlan } },
-  effects: [advanceAct()],
+  effects: [advanceActByYou()],
 };
+
+/**
+ * Crossing the Threshold's reverse side: "The investigator who just put a [[Tenochtitlán]] location
+ * into play by exploring successfully must test [willpower] (4). If he or she fails, he or she must
+ * search the collection for a random basic [[Madness]] or [[Injury]] weakness and shuffle it into
+ * his or her deck." An act advanced by hand names no explorer, so the group picks who tests.
+ */
+const explorerTestsWillpower: Ability = whenAdvanced(
+  onChosen(
+    whoeverResolvesIt(),
+    skillTest('willpower', 4, {
+      onFail: [shuffleRandomBasicWeaknessIntoDeck(trait('Madness'), trait('Injury'))],
+    }),
+  ),
+);
 
 /**
  * Past and Present's objective, "If there are 6 [[Tenochtitlán]] locations in play with no clues
@@ -276,7 +293,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols read
  * from the card pictures (both sides of a Present-Day location print the same). Rules are printed
  * values, keywords, the Present-Day locations' Explore actions (their costs where the game tracks
- * them), Chapultepec Park's horror after a failed [willpower] test there, the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act and agenda 2's reverse sides, agenda 1's reverse side bringing back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`), act 3's Padma Amrita objective, the agendas' and act
+ * them), Chapultepec Park's horror after a failed [willpower] test there, the Cathedral's "take 1 horror: draw 2 cards" (the drawing left to the players), act 1's reverse side's [willpower] test (its weakness left to the players), act and agenda 2's reverse sides, agenda 1's reverse side bringing back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`), act 3's Padma Amrita objective, the agendas' and act
  * 3's resolutions, the acts' objectives (act 1's first Tenochtitlán location explored, act 2's 6
  * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
@@ -288,7 +305,6 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * lock on the Ancient locations' clues and what follows her attack, the Hand of the
  * Brotherhood's doom and its lock on the abilities of the locations around it, and Xochimilco's
  * ban on gaining resources. By hand:
- * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo);
  * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
@@ -333,7 +349,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     code: codes.crossingTheThreshold,
     name: 'Crossing the Threshold',
     stage: 1,
-    abilities: [firstTenochtitlanExplored],
+    abilities: [firstTenochtitlanExplored, explorerTestsWillpower],
   }),
   build.act({
     code: codes.pastAndPresent,
