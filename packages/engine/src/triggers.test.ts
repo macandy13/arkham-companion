@@ -132,7 +132,6 @@ import {
   placeDoomOn,
   placeCluesOnSelfUpTo,
   placeDoomOnAgenda,
-  removeDoomFromAgenda,
   placeDoomOnSelf,
   afterAnEnemyHereLeavesPlay,
   putLocationIntoPlay,
@@ -168,7 +167,6 @@ import {
   whenVictoryDisplayHolds,
   whenTokensOnSelf,
   whenTokensOn,
-  removeTokensFrom,
   whenRevealed,
   whenEntersPlay,
   forEachCard,
@@ -2065,7 +2063,12 @@ describe('trigger bus', () => {
 
       it.each([
         { effect: 'place 1 doom', perPoint: placeDoomOnAgenda(1), before: 0, after: 2 },
-        { effect: 'remove all doom', perPoint: removeDoomFromAgenda('all'), before: 3, after: 0 },
+        {
+          effect: 'remove all doom',
+          perPoint: removeTokens('currentAgenda', 'doom', 'all'),
+          before: 3,
+          after: 0,
+        },
       ])(
         '$effect on the agenda for each point failed by 2: $before doom becomes $after',
         ({ perPoint, before, after }) => {
@@ -3506,7 +3509,7 @@ describe("objectives on another card's tokens", () => {
         witnessCard.code,
         'clue',
         fixed(2),
-        removeTokensFrom('clue', onlyCopy(witnessCard.code), 'all'),
+        removeTokens(onlyCopy(witnessCard.code), 'clue', 'all'),
         advanceAct(),
       ),
     ],

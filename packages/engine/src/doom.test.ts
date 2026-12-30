@@ -36,7 +36,7 @@ import {
   type InstanceId,
   type UseCardAction,
   placeDoomOnAgenda,
-  removeDoomFromAgenda,
+  removeTokens,
   placeDoomOn,
   placeCluesOn,
   takeDamage,
@@ -1728,7 +1728,7 @@ describe('doom with two agenda decks (Black Stars Rise)', () => {
     const removed = stateAfter(
       context,
       doomed,
-      removeDoomFromAgenda(1),
+      removeTokens('currentAgenda', 'doom', 1),
       answer('whichAgenda:1', 'agenda:second_deck_agenda1'),
     );
 

@@ -26,7 +26,7 @@ import {
   fixed,
   onlyCopy,
   perInvestigator,
-  placeResourcesOn,
+  placeTokens,
   resignAction,
   resolutionId,
   setAsideCopy,
@@ -161,7 +161,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     actions: [
       {
         cost: { spend: 'groupClues', amount: perInvestigator(1), at: codes.mouthOfKnYan },
-        effects: [placeResourcesOn(mouth, 1)],
+        effects: [placeTokens(mouth, 'resource', 1)],
       },
     ],
     abilities: [whenAdvanced(endScenario(HEART_OF_THE_ELDERS_RESOLUTIONS.enteredKnYan))],
