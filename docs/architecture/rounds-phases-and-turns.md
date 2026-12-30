@@ -13,7 +13,7 @@ The attack questions stand at step 3.3's player windows (`Decision.playerWindow`
 
 Step 4.4 draws, then gains. In the app's games the players also say they drew in the upkeep before the resources come (`GameMeta.atTable`, set from `SetupOptions.atTable`, left out by the play tester and by tests that don't call the builder's `atTable()`): step 4.4 (`drawAndGainPlan`) stays current, marked `drawn` once the draws are deferred, then `asked` with `upkeepDrawDecision`, whose one answer is `NextPhase`, so the step goes on and ends the round. It gives no resource itself there: the question takes by-hand changes while it waits (`Decision.byHandWhileOpen`, like a `byHand` page), and the play screen's upkeep page (`isUpkeepDraw`) gives each investigator the resource the players ticked before it answers, as a card can skip one; one a card in play forbids to gain resources (`isRestrictedFor`, Xochimilco) gets none either way and a fixed row that says so.
 
-Turns ([`turns.ts`](../../packages/engine/src/turns.ts)) record who acts and the actions left.
+Turns ([`turns.ts`](../../packages/engine/src/turns.ts)) record who acts and the actions left. `EndTurn` forfeits the unused ones, and its `TurnEnded` names how many (`forfeitedActions`), so a log written before that replays with the actions it left.
 
 ```mermaid
 flowchart TD

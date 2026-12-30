@@ -9,11 +9,14 @@ import {
   byName,
   cardDbFrom,
   encounterDeck,
+  encounterDiscard,
   engagedWith,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
+  skillTestSuggestion,
+  threatAreaOf,
   type Command,
   type InstanceId,
 } from '@arkham/engine';
@@ -114,6 +117,34 @@ describe('The Dunwich Legacy shared treacheries', () => {
 
       expect(table.state.cards[sordid]?.zone).toEqual(attachedTo(field));
       expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 0 });
+    });
+  });
+
+  describe('Cursed Luck', () => {
+    /** Alice's willpower test (3) now: her willpower 3 with what the cards in play change. */
+    const aliceTestsWillpower = (table: PlayTable) =>
+      skillTestSuggestion(table.ctx, table.state, {
+        investigatorId: alice,
+        skill: 'willpower',
+        difficulty: 3,
+        locationId: field,
+      }).skill;
+
+    it('goes into alice’s threat area and gives her -1 skill value in her tests: willpower 3 tests as 2', () => {
+      const table = aliceDraws(DUNWICH_CODES.cursedLuck);
+
+      expect(table.state.cards[instanceId('drawn_card')]?.zone).toEqual(threatAreaOf(alice));
+      expect(aliceTestsWillpower(table)).toBe(2);
+    });
+
+    it('is discarded once alice succeeds at a skill test by 1, giving back her willpower 3', () => {
+      const table = aliceDraws(DUNWICH_CODES.cursedLuck);
+
+      table.investigate(alice, { result: 'open' });
+      table.resolveTest({ succeededBy: 1 });
+
+      expect(table.state.cards[instanceId('drawn_card')]?.zone).toEqual(encounterDiscard);
+      expect(aliceTestsWillpower(table)).toBe(3);
     });
   });
 

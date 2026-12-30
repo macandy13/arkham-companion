@@ -2,7 +2,7 @@ import { cardStats, type EngineContext } from '../cards';
 import type { Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
-import { cardsInZone, cardsWhoseLocationIs, locationOfCard } from '../lookup';
+import { cardsIn, cardsInZone, cardsWhoseLocationIs, locationOfCard } from '../lookup';
 import type { CardInstance, Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
 import { type WindowEvent } from './types';
 import { type OpenedWindow, openFor } from './window_listeners';
@@ -55,8 +55,10 @@ export function testWindows(
 }
 
 /**
- * The `succeeded` windows of a passed test, for the cards at its location (`testLocation`): one
- * for any test and one more for the basic action it belongs to.
+ * The `succeeded` windows of a passed test, for the cards at its location (`testLocation`) and,
+ * with `of: 'yours'`, for the tester's own cards ("After you succeed at a skill test", Cursed
+ * Luck in their threat area, which another investigator's test at that location must not fire):
+ * one for any test and one more for the basic action it belongs to.
  */
 function succeededWindows(
   ctx: EngineContext,
@@ -83,6 +85,7 @@ function succeededWindows(
         ...(margin === undefined ? {} : { margin }),
       },
       'here',
+      'yours',
     ),
   );
 }
@@ -141,8 +144,9 @@ function testLocation(
 }
 
 /**
- * Whether how much the skill test `decision` passes by matters to a card: one at its location has
- * a `succeeded` ability with a `margin` condition (Margaret Liu's "by 2 or more"), or the card
+ * Whether how much the skill test `decision` passes by matters to a card: one at its location or
+ * in the tester's threat area has a `succeeded` ability with a `margin` condition (Margaret Liu's
+ * "by 2 or more", Cursed Luck's "by 1 or more"), or the card
  * tested or one attached to it has a passed `tested` one (Grand Chamber's "do not succeed by at
  * least 2"). The answer then says the margin (`DecisionView.asksMargin`), as a threshold counts
  * only with a margin the players confirm.
@@ -154,7 +158,11 @@ export function passMarginMatters(
 ): boolean {
   if (decision.decider.kind !== 'investigator') return false;
   const where = testLocation(state, decision.subject, decision.decider.investigatorId);
-  const here = where === undefined ? [] : cardsWhoseLocationIs(state, where);
+  const tester = decision.decider.investigatorId;
+  const hearingSuccess = [
+    ...(where === undefined ? [] : cardsWhoseLocationIs(state, where)),
+    ...cardsIn(state, { kind: 'threatArea', investigatorId: tester }),
+  ];
   const tested =
     decision.subject === undefined
       ? []
@@ -163,7 +171,7 @@ export function passMarginMatters(
           ...cardsInZone(state, { kind: 'attachedTo', hostId: decision.subject }),
         ].flatMap((id) => state.cards[id] ?? []);
   return (
-    here.some((card) => hasMarginAbility(ctx, card, 'succeeded')) ||
+    hearingSuccess.some((card) => hasMarginAbility(ctx, card, 'succeeded')) ||
     tested.some((card) => hasMarginAbility(ctx, card, 'tested'))
   );
 }

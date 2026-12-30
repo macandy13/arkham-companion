@@ -375,6 +375,19 @@ export function afterSucceedingHere(
 }
 
 /**
+ * "After you succeed at a skill test by N or more" on a card in your threat area (Cursed Luck,
+ * `afterYouSucceed({ by: 1 }, discardSelf())`): the `succeeded` window heard by the tester's own
+ * cards (`of: 'yours'`), so only the investigator whose threat area holds it triggers it.
+ */
+export function afterYouSucceed({ by }: { by?: number }, ...effects: AbilityEffect[]): Ability {
+  return {
+    window: { on: 'succeeded', of: 'yours' },
+    effects,
+    ...(by === undefined ? {} : { condition: { kind: 'margin', min: by } }),
+  };
+}
+
+/**
  * "When you investigate [this location] and do not succeed by at least N: before resolving any
  * other effects from this skill test, …" (Grand Chamber): the investigate test of the card
  * failed, or passed by less than `by`, at ST.6 before its results (`tested`). Two abilities, one

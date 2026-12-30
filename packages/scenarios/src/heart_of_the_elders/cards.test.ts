@@ -49,17 +49,17 @@ describe('Stone Altar', () => {
   const jungle = instanceId('jungle');
   const altar = instanceId('altar');
 
+  /** The altar next to a jungle, without investigators. */
+  const jungleAndAltar = newGame()
+    .withLocation(jungle, blankLocation('jungle'), { revealed: true })
+    .withLocation(altar, cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.stoneAltar), {
+      revealed: true,
+    })
+    .withConnection(jungle, altar);
+
   /** Alice, on her turn in the jungle next to the altar with `actions` actions left, moves there. */
   const enteredWith = (actions: number) => {
-    const table = PlayTable.start(
-      newGame()
-        .withLocation(jungle, blankLocation('jungle'), { revealed: true })
-        .withLocation(altar, cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.stoneAltar), {
-          revealed: true,
-        })
-        .withConnection(jungle, altar)
-        .withInvestigator(alice, { locationId: jungle }),
-    );
+    const table = PlayTable.start(jungleAndAltar.withInvestigator(alice, { locationId: jungle }));
     table.nextPhase();
     table.startTurn(alice);
     if (actions < 3) table.spendAction(alice, 3 - actions);
@@ -95,6 +95,29 @@ describe('Stone Altar', () => {
     table.play(takeWounds(altar, alice));
 
     expect(table.board.investigator(alice)).toMatchObject({ actions: 0, horror: 1 });
+  });
+
+  it('asks alice, not bob, and offers her the horror when she is moved there on bob’s turn, her own over with 3 actions unused', () => {
+    const bob = investigatorId('bob');
+    const table = PlayTable.start(
+      jungleAndAltar
+        .withInvestigator(alice, { locationId: jungle })
+        .withInvestigator(bob, { locationId: jungle }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.endTurn(alice);
+    table.startTurn(bob);
+
+    table.moveTo(alice, altar, { free: true });
+
+    expect(table.state.pending).toMatchObject([
+      {
+        id: STONE_ALTAR_DECISION,
+        decider: { investigatorId: alice },
+        options: [{ id: 'takeHorror' }, { id: 'noSymbol' }],
+      },
+    ]);
   });
 
   it.each([

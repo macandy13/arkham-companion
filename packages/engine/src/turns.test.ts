@@ -10,6 +10,7 @@ import {
   investigatorId,
   newGame,
   putIntoThreatArea,
+  replay,
   skillTest,
   takeHorror,
   threatAreaOf,
@@ -107,6 +108,31 @@ describe('EndTurn', () => {
 
     expect(ended.meta.turn).toBeUndefined();
     expect(ended.meta.turnsTaken).toEqual([alice]);
+  });
+
+  it('forfeits alice’s unused actions and leaves bob, whose turn is still to come, his 3', () => {
+    const { context, state } = aliceAndBobInHall.withTurnOf(alice).start();
+
+    const ended = stateAfter(context, state, endTurn(alice));
+
+    expect(ended.investigators).toMatchObject([
+      { id: alice, actionsRemaining: 0 },
+      { id: bob, actionsRemaining: 3 },
+    ]);
+  });
+
+  it('leaves alice the 3 actions of a turn saved without its forfeited ones, so a later loss of 1 still replays', () => {
+    const { state } = aliceAndBobInHall.withTurnOf(alice).start();
+
+    const replayed = replay(
+      [
+        { type: 'TurnEnded', investigatorId: alice },
+        { type: 'ActionsAdjusted', investigatorId: alice, delta: -1 },
+      ],
+      state,
+    );
+
+    expect(investigatorOf(replayed, alice).actionsRemaining).toBe(2);
   });
 
   it('rejects ending the turn of someone else', () => {

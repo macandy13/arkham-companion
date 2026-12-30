@@ -74,14 +74,14 @@ describe('Union and Disillusion Forbidding Shore when alice can lose only one of
   );
 });
 
-describe('Union and Disillusion Forbidding Shore, alice there with 2 resources and two Shadow Hounds engaged with her in the enemy phase', () => {
+describe('Union and Disillusion Forbidding Shore, alice there without an action and two Shadow Hounds engaged with her in the enemy phase', () => {
   const alice = investigatorId('alice');
   const shore = instanceId('shore');
   const firstHound = instanceId('first_hound');
   const secondHound = instanceId('second_hound');
   const shadowHound = cardIn(twilightEstateCards, TWILIGHT_ESTATE_CODES.shadowHound);
 
-  const enemyPhase = (): PlayTable => {
+  const enemyPhaseWith = (resources: number): PlayTable => {
     const table = PlayTable.start(
       newGame()
         .withLocation(
@@ -89,7 +89,7 @@ describe('Union and Disillusion Forbidding Shore, alice there with 2 resources a
           cardIn(unionAndDisillusionCards, UNION_AND_DISILLUSION_CODES.forbiddingShore),
           { revealed: true },
         )
-        .withInvestigator(alice, { locationId: shore, tokens: { resource: 2 } })
+        .withInvestigator(alice, { locationId: shore, tokens: { resource: resources } })
         .withCard(firstHound, shadowHound, engagedWith(alice))
         .withCard(secondHound, shadowHound, engagedWith(alice))
         .withTurnOf(alice),
@@ -103,30 +103,43 @@ describe('Union and Disillusion Forbidding Shore, alice there with 2 resources a
       .filter(({ id }) => id === FORBIDDING_SHORE_DECISION)
       .flatMap(({ options }) => options.map(({ id }) => id));
 
-  it('asks the haunted choice once per attack and offers only the action once the first answer took her resources, when both attacks come first', () => {
-    const table = enemyPhase();
-    table.takeEnemyAttack(firstHound, alice);
-    table.takeEnemyAttack(secondHound, alice);
+  it.each([
+    { resources: 4, second: ['resources'] },
+    { resources: 2, second: [] },
+  ])(
+    'offers $second for the second attack once the first answer took 2 of her $resources resources, when both attacks come first',
+    ({ resources, second }) => {
+      const table = enemyPhaseWith(resources);
+      table.takeEnemyAttack(firstHound, alice);
+      table.takeEnemyAttack(secondHound, alice);
+      expect(offered(table)).toEqual(['resources']);
 
-    table.answerDecision(
-      FORBIDDING_SHORE_DECISION,
-      'scenario.unionAndDisillusion.forbiddingShore.resources',
-    );
+      table.answerDecision(
+        FORBIDDING_SHORE_DECISION,
+        'scenario.unionAndDisillusion.forbiddingShore.resources',
+      );
 
-    expect(table.board.investigator(alice).resources).toBe(0);
-    expect(offered(table)).toEqual(['action']);
-  });
+      expect(table.board.investigator(alice).resources).toBe(resources - 2);
+      expect(offered(table)).toEqual(second);
+    },
+  );
 
-  it('asks the haunted choice once per attack and offers only the action once the first answer took her resources, when the first choice comes before the second attack', () => {
-    const table = enemyPhase();
-    table.takeEnemyAttack(firstHound, alice);
-    table.answerDecision(
-      FORBIDDING_SHORE_DECISION,
-      'scenario.unionAndDisillusion.forbiddingShore.resources',
-    );
-    table.takeEnemyAttack(secondHound, alice);
+  it.each([
+    { resources: 4, second: ['resources'] },
+    { resources: 2, second: [] },
+  ])(
+    'offers $second for the second attack once the first answer took 2 of her $resources resources, when the first choice comes before the second attack',
+    ({ resources, second }) => {
+      const table = enemyPhaseWith(resources);
+      table.takeEnemyAttack(firstHound, alice);
+      table.answerDecision(
+        FORBIDDING_SHORE_DECISION,
+        'scenario.unionAndDisillusion.forbiddingShore.resources',
+      );
+      table.takeEnemyAttack(secondHound, alice);
 
-    expect(table.board.investigator(alice).resources).toBe(0);
-    expect(offered(table)).toEqual(['action']);
-  });
+      expect(table.board.investigator(alice).resources).toBe(resources - 2);
+      expect(offered(table)).toEqual(second);
+    },
+  );
 });

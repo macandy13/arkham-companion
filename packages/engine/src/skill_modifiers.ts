@@ -259,7 +259,7 @@ export function skillTestSuggestion(
   const changes = [
     ...boostChanges(investigator, test.skill),
     ...cardSkillChanges(ctx, state, investigator, test.skill),
-    ...investigationChanges(ctx, state, test),
+    ...testedChanges(ctx, state, test),
     ...addedSkillChanges(investigator.skills, input.addedSkill),
     ...(input.addedSkill ? boostChanges(investigator, input.addedSkill) : []),
     ...(input.addedSkill ? cardSkillChanges(ctx, state, investigator, input.addedSkill) : []),
@@ -376,15 +376,18 @@ function cardSkillChanges(
   return skillChanges(ctx, state, investigator.id, skill).map(cardChangeOfSkill);
 }
 
-/** One step per card in play that changes the skill value of an investigation (`testedSkillChanges`). */
-function investigationChanges(
+/**
+ * One step per card in play that changes the skill value of the test (`testedSkillChanges`): any
+ * test, or an investigation of a matching location.
+ */
+function testedChanges(
   ctx: EngineContext,
   state: GameState,
   { action, subject, investigatorId }: SkillTestContext,
 ): Change[] {
-  const location = subject === undefined ? undefined : state.cards[subject];
-  if (action !== 'investigate' || location === undefined) return [];
-  return testedSkillChanges(ctx, state, investigatorId, location).map(cardChangeOfSkill);
+  const investigated =
+    action === 'investigate' && subject !== undefined ? state.cards[subject] : undefined;
+  return testedSkillChanges(ctx, state, investigatorId, investigated).map(cardChangeOfSkill);
 }
 
 function cardChangeOfSkill({ cardId, by }: CardChange): Change {
