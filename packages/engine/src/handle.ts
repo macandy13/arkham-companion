@@ -378,6 +378,18 @@ function run(
       return;
     }
     const step = queue.shift();
+    const repeated = step && askedAgain(resolution.state, step);
+    if (step && repeated) {
+      // The same question asked again while open: it waits for the open one's answer instead of
+      // being refused, so both are answered in turn (two attacks each setting off a haunted
+      // choice). Every other open decision is let through, as the stored steps would be.
+      suspend(
+        resolution,
+        [step, ...queue],
+        resolution.state.pending.flatMap(({ id }) => (id === repeated ? [] : [id])),
+      );
+      return;
+    }
     if (
       step?.kind === 'drawResolved' &&
       letDrawnTogetherResolve(resolution, step, queue, resumesStored)
@@ -386,6 +398,17 @@ function run(
     if (step) queue.unshift(...resolveCausedStep(resolution, step, budget));
     else if (!resumesStored || !resumeStored(resolution, queue)) return;
   }
+}
+
+/**
+ * The id of the decision `step` asks again while it is still open, or `undefined`: a
+ * `RequestDecision` whose id is pending, unless it is asked only once (`unlessOpen`).
+ */
+function askedAgain(state: GameState, step: Step): DecisionId | undefined {
+  if (step.kind !== 'command' || step.command.type !== 'RequestDecision') return undefined;
+  const { decision, unlessOpen } = step.command;
+  if (unlessOpen) return undefined;
+  return state.pending.some(({ id }) => id === decision.id) ? decision.id : undefined;
 }
 
 /**
@@ -587,6 +610,9 @@ function resolveQueuedStep(
       if (commands.some((command) => command.type === 'ResolveEffect'))
         return commands.map(followUpStep);
       const [command, ...more] = commands;
+      // Queued as its own step, so `run` holds a question asked again until the open one is answered.
+      if (command && more.length === 0 && askedAgain(state, followUpStep(command)))
+        return [followUpStep(command)];
       if (command && more.length === 0) {
         spend(budget);
         return resolveCommand(resolution, command, step.origin, budget);
