@@ -439,6 +439,8 @@ export const appTexts = {
     went: '{{card}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
+    foundPromptStays:
+      '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',

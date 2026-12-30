@@ -50,12 +50,17 @@ export function discardTopTreacheriesWith(
  * do. Having the supply is an answer to `decision`; without it the investigator takes the test. The
  * question's words are at `key`: `prompt`, one named like the supply, and `test`.
  */
-export function discardSelfWith(
-  supply: 'torches' | 'pickaxe',
-  skill: SkillName,
-  decision: DecisionId,
-  key: string,
-): AbilityEffect {
+export function discardSelfByTestOrSupply({
+  skill,
+  supply,
+  decision,
+  key,
+}: {
+  skill: SkillName;
+  supply: 'torches' | 'pickaxe';
+  decision: DecisionId;
+  key: string;
+}): AbilityEffect {
   return youMustEither(decision, `${key}.prompt`, [
     { id: supply, label: `${key}.${supply}`, effects: [discardSelf()] },
     {

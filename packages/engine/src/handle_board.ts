@@ -29,8 +29,8 @@ import type {
 import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
-import { activeInvestigator, findInvestigator, isActiveInvestigator } from './investigators';
-import { isClosedToEnemy, isRestricted, isRestrictedFor } from './restrictions';
+import { activeInvestigator, isActiveInvestigator } from './investigators';
+import { isClosedToEnemy, isKeptInPlace } from './restrictions';
 import type {
   Event,
   CardFlipped,
@@ -295,19 +295,12 @@ export function handleRemoveEmptySpace(state: GameState, cmd: RemoveEmptySpace):
  * players chose where it lies, and paying no cost to enter. It is revealed with its clues first
  * (the guide places them as it is put into play), so an explorer who has left the game meanwhile
  * still leaves the location as it should be. A new location holds no enemy to engage. An explorer a
- * card keeps where they are (`isRestricted` `leave`, No Turning Back; `isRestrictedFor` `move`,
- * Entombed) stays, as "cannot" outranks the instruction; the location is in play all the same.
+ * card keeps where they are (`isKeptInPlace`: No Turning Back, Entombed) stays, as "cannot" outranks the instruction; the location is in play all the same.
  */
 function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance): Event[] {
   const explorer = card.exploredBy;
   if (explorer === undefined || !isActiveInvestigator(state, explorer)) return [];
-  const from = findInvestigator(state, explorer)?.locationId;
-  if (
-    from !== undefined &&
-    (isRestricted(ctx, state, requireCard(state.cards, from), 'leave', explorer) ||
-      isRestrictedFor(ctx, state, explorer, 'move', 'self'))
-  )
-    return [];
+  if (isKeptInPlace(ctx, state, activeInvestigator(state, explorer))) return [];
   return investigatorMoveEvents(ctx, state, {
     type: 'MoveInvestigator',
     investigatorId: explorer,

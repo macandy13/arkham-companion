@@ -1335,7 +1335,8 @@ export interface ShuffleEncounterDeck {
  * is a connecting location"), or one `CardFilter` matches. Any other location drawn is placed
  * next to the deck and shuffled back in once the exploration ends. A found location is set aside
  * for the players to put into play where they choose (`exploredBy`), and its explorer then moves
- * to it ("put it into play and move to it", `PutLocationIntoPlay`); a treachery is drawn and
+ * to it ("put it into play and move to it", `PutLocationIntoPlay`) unless a card keeps them where
+ * they are (No Turning Back); a treachery is drawn and
  * resolves as an encounter card (`DrawCard`), discarded to the encounter discard pile, since the
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the

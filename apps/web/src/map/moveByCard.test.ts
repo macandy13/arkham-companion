@@ -9,6 +9,7 @@ import {
   newGame,
   PlayTable,
 } from '@arkham/engine';
+import { moveAnywayReason } from './MoveAnywayDialog';
 import { moveByCardTargets } from './moveByCard';
 
 const study = instanceId('study');
@@ -38,11 +39,11 @@ describe('moveByCardTargets', () => {
     expect(moveByCardTargets(table.board, alder)).toEqual([hall, attic]);
   });
 
-  it('offers nothing while a cave-in keeps everyone in the study, alder too', () => {
+  it('offers no move, by a card or as "move anyway", while a cave-in keeps everyone in the study, alder too', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
-        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(attic, blankLocation('attic'), { revealed: true })
         .withInvestigator(alder, { locationId: study })
         .withCard(
           instanceId('cave_in'),
@@ -52,6 +53,7 @@ describe('moveByCardTargets', () => {
     );
 
     expect(moveByCardTargets(table.board, alder)).toEqual([]);
+    expect(moveAnywayReason(table.board, alder, attic)).toBeUndefined();
   });
 
   it('leaves out the unrevealed cistern while alder holds fewer than its 3 clues to enter', () => {

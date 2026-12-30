@@ -17,7 +17,7 @@ import {
 } from './lookup';
 import { CommandRejected } from './rejection';
 import { binds, namesCard, type CardScope, type InvestigatorScope } from './scopes';
-import type { CardInstance, GameState, TokenKind } from './state';
+import type { CardInstance, GameState, Investigator, TokenKind } from './state';
 
 /**
  * What a constant "cannot" ability forbids at a location (`LocationCardRestriction.cannot`):
@@ -349,6 +349,24 @@ export function requireNotRestricted(
       locationId: location.id,
       cardId: card.id,
     });
+}
+
+/**
+ * Whether a card keeps `investigator` where they are: one that lets nobody leave their location (No
+ * Turning Back) or forbids them to move (Entombed). Nobody is kept without a location. An explorer
+ * it keeps doesn't go to the location they found (`PutLocationIntoPlay`,
+ * `ExploredLocationView.explorerStays`).
+ */
+export function isKeptInPlace(
+  ctx: EngineContext,
+  state: GameState,
+  { id, locationId }: Pick<Investigator, 'id' | 'locationId'>,
+): boolean {
+  if (locationId === undefined) return false;
+  return (
+    isRestricted(ctx, state, requireCard(state.cards, locationId), 'leave', id) ||
+    isRestrictedFor(ctx, state, id, 'move', 'self')
+  );
 }
 
 /**

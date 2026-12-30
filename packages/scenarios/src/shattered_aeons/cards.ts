@@ -116,7 +116,7 @@ import {
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
-import { discardSelfWith } from '../the_forgotten_age/treachery_check';
+import { discardSelfByTestOrSupply } from '../the_forgotten_age/treachery_check';
 
 /**
  * ArkhamDB encounter set codes of Shattered Aeons, The Forgotten Age's finale: its own set, the
@@ -630,12 +630,17 @@ const wrackedByTimeTest = skillTest('willpower', 3, {
 
 /**
  * Creeping Darkness's "[action][action]: Test [willpower] (3) or check your supplies. If you
- * succeed, or if you have torches, discard Creeping Darkness." (`discardSelfWith`).
+ * succeed, or if you have torches, discard Creeping Darkness." (`discardSelfByTestOrSupply`).
  */
 const dispelTheDarkness: CardAction = {
   actions: 2,
   effects: [
-    discardSelfWith('torches', 'willpower', CREEPING_DARKNESS_DECISION, creepingDarknessKey),
+    discardSelfByTestOrSupply({
+      skill: 'willpower',
+      supply: 'torches',
+      decision: CREEPING_DARKNESS_DECISION,
+      key: creepingDarknessKey,
+    }),
   ],
 };
 

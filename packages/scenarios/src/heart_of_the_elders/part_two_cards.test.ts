@@ -4,7 +4,6 @@ import {
   blankLocation,
   blankTreachery,
   encounterDiscard,
-  encounterDraw,
   explorationDeck,
   instanceId,
   investigatorId,
@@ -13,7 +12,7 @@ import {
   PlayTable,
   scenarioDeck,
 } from '@arkham/engine';
-import { answer, cardIn, resolveRevelation } from '@arkham/engine/test/utils';
+import { answer, cardIn } from '@arkham/engine/test/utils';
 import {
   DARK_HOLLOW_DECISION,
   DEPTHS_BENEATH_DECISION,
@@ -206,8 +205,9 @@ describe('No Turning Back', () => {
           kind: 'encounterDeck',
         }),
     );
-    table.play(encounterDraw(alice));
-    table.play(resolveRevelation('no_turning_back'));
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(noTurningBack);
+    expect(table.state.pending[0]?.options.map(({ id }) => id)).toEqual([cave, tunnel]);
 
     table.play(answer('pick:no_turning_back', 'cave'));
 
