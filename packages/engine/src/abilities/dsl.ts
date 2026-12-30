@@ -1798,8 +1798,9 @@ export function placeTokens(
  * the token pool (`MoveTokens`), as many as it holds. "Remove all doom from the current agenda" is
  * `removeTokens('currentAgenda', 'doom', 'all')`.
  */
+export function removeTokens(from: InstanceId, token: TokenKind, amount: number | 'all'): MoveTokens;
 export function removeTokens(
-  from: InstanceId | 'currentAgenda' | 'currentAct',
+  from: 'currentAgenda' | 'currentAct',
   token: TokenKind,
   amount: TokenAmount | 'all',
 ): TokenMove;
@@ -2007,7 +2008,9 @@ export function removeDoomFrom(card: InstanceId | RelativeCard, amount: number |
  * "Move all doom from each [[Cultist]] enemy to the current agenda" or "move all damage on that
  * enemy to Mother" (`MoveTokens`): `amount` tokens, or `'all'`, from `from` to `to`, by default
  * the current agenda, as many as each card holds:
- * `moveTokens('doom', 'all', eachEnemy({ trait: trait('Cultist') }))`.
+ * `moveTokens('doom', 'all', eachEnemy({ trait: trait('Cultist') }))`. `to` may be the current act
+ * too: "move 1 breach from this location to the current act" (In the Clutches of Chaos) is
+ * `moveTokens('breach', 1, self(), 'currentAct')`.
  */
 export function moveTokens(
   token: TokenKind,
