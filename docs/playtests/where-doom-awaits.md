@@ -7,6 +7,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - Start a new campaign of _The Dunwich Legacy_ and play up to Undimensioned and Unseen first, or start a standalone game of _Where Doom Awaits_.
 - Set up the physical table as the app shows it: Base of the Hill, Ascending Path and Sentinel Peak, everyone at the Base. Shuffle the Diverging Paths and the Altered Paths apart: the app removes one of each at random and sets the other three of each aside, with Seth Bishop.
+- Act 2 comes in the version the log picks: v. I if you restored Silas Bishop, else v. II if you failed to recover the Necronomicon or it was stolen, else v. III. Check the act deck against it.
 - Agenda 1 starts with 1 doom for each brood that escaped into the wild in Undimensioned and Unseen.
 - If you put Silas Bishop out of his misery, a Conglomeration of Spheres starts at Ascending Path; otherwise the Hideous Abominations stay out.
 - If Naomi has your back, the app asks you to give the lead investigator a clue (2 with 3 or 4 investigators): confirm the by-hand step.

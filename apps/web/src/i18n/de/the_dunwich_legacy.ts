@@ -115,9 +115,9 @@ export const theDunwichLegacyTexts = {
     whereDoomAwaits: {
       setup: {
         naomiOneClue:
-          'Naomi steht hinter euch: Der Ermittlungsleiter erhält 1 Hinweis aus dem Markervorrat.',
+          'Naomi steht hinter euch: Der Ermittlungsleiter erhält 1 Hinweis aus dem Vorrat.',
         naomiTwoClues:
-          'Naomi steht hinter euch: Der Ermittlungsleiter erhält 2 Hinweise aus dem Markervorrat.',
+          'Naomi steht hinter euch: Der Ermittlungsleiter erhält 2 Hinweise aus dem Vorrat.',
       },
     },
   },
