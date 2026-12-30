@@ -19,6 +19,7 @@ import {
   threatAreaOf,
   type Command,
   type InstanceId,
+  type Zone,
 } from '@arkham/engine';
 import { cardIn, codesIn, deferredCommands } from '@arkham/engine/test/utils';
 import { DUNWICH_CODES, DUNWICH_DECISIONS, dunwichEncounterCardDefs } from './encounter_sets';
@@ -130,15 +131,10 @@ describe('The Dunwich Legacy shared treacheries', () => {
         locationId: field,
       }).skill;
 
-    it('goes into alice’s threat area and gives her -1 skill value in her tests: willpower 3 tests as 2', () => {
+    it('goes into alice’s threat area, where willpower 3 tests as 2, until she succeeds by 1', () => {
       const table = aliceDraws(DUNWICH_CODES.cursedLuck);
-
       expect(table.state.cards[instanceId('drawn_card')]?.zone).toEqual(threatAreaOf(alice));
       expect(aliceTestsWillpower(table)).toBe(2);
-    });
-
-    it('is discarded once alice succeeds at a skill test by 1, giving back her willpower 3', () => {
-      const table = aliceDraws(DUNWICH_CODES.cursedLuck);
 
       table.investigate(alice, { result: 'open' });
       table.resolveTest({ succeededBy: 1 });
@@ -183,6 +179,64 @@ describe('The Dunwich Legacy shared treacheries', () => {
 
       expect(table.board.investigator(alice).horror).toBe(0);
       expect(table.state.pending).toEqual([]);
+    });
+  });
+
+  describe('Hunted Down', () => {
+    const bob = investigatorId('bob');
+    const road = instanceId('road');
+    const farm = instanceId('farm');
+    const mobster = instanceId('mobster');
+    /**
+     * The field, the road and the farm in a line; alice at the field draws Hunted Down from above
+     * two filler treacheries, the Mobster starting in `mobsterZone`, bob at `bobAt` when given.
+     */
+    const aliceDrawsHuntedDown = ({
+      mobsterZone,
+      bobAt,
+    }: {
+      mobsterZone: Zone;
+      bobAt?: InstanceId;
+    }) => {
+      const withLine = newGame()
+        .withLocation(field, blankLocation('field'), { revealed: true })
+        .withLocation(road, blankLocation('road'), { revealed: true })
+        .withLocation(farm, blankLocation('farm'), { revealed: true })
+        .withConnection(field, road)
+        .withConnection(road, farm)
+        .withInvestigator(alice, { locationId: field, health: 8, sanity: 8 });
+      const table = PlayTable.start(
+        (bobAt === undefined ? withLine : withLine.withInvestigator(bob, { locationId: bobAt }))
+          .withCard(mobster, cardOf(DUNWICH_CODES.mobster), mobsterZone)
+          .withCard(instanceId('hunted_down'), cardOf(DUNWICH_CODES.huntedDown), encounterDeck)
+          .withCard(instanceId('filler_one'), blankTreachery('filler_one'), encounterDeck)
+          .withCard(instanceId('filler_two'), blankTreachery('filler_two'), encounterDeck)
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Hunted Down'));
+      return table;
+    };
+
+    it('moves the Mobster on the road to alice at the field, where it engages and attacks her', () => {
+      const table = aliceDrawsHuntedDown({ mobsterZone: atLocation(road) });
+
+      expect(table.state.cards[mobster]?.zone).toEqual(engagedWith(alice));
+      expect(table.state.pending).toMatchObject([{ id: `cardAttack:${mobster}:${alice}` }]);
+      expect(codesIn(table.state, { kind: 'encounterDeck' })).toEqual(['filler_one', 'filler_two']);
+    });
+
+    it('moves the Mobster at the farm onto the road, where it engages bob and attacks nobody', () => {
+      const table = aliceDrawsHuntedDown({ mobsterZone: atLocation(farm), bobAt: road });
+
+      expect(table.state.cards[mobster]?.zone).toEqual(engagedWith(bob));
+      expect(table.state.pending).toEqual([]);
+    });
+
+    it('surges when the only Criminal is engaged with alice already, so alice draws the card below it', () => {
+      const table = aliceDrawsHuntedDown({ mobsterZone: engagedWith(alice) });
+
+      expect(codesIn(table.state, { kind: 'encounterDeck' })).toEqual(['filler_two']);
     });
   });
 

@@ -1357,6 +1357,16 @@ describe('trigger bus', () => {
       expect(table.board.decisions[0]?.asksMargin).toEqual(['pass']);
     });
 
+    it('doesn’t ask bob’s investigation beside alice for its margin, as her curse hears only her tests', () => {
+      const table = cursedAlice();
+      table.endTurn(alice);
+      table.startTurn(bob);
+
+      table.investigate(bob, { result: 'open' });
+
+      expect(table.board.decisions[0]?.asksMargin).toBeUndefined();
+    });
+
     it('keeps the curse when bob, beside alice in the study, succeeds by 2', () => {
       const table = cursedAlice();
       table.endTurn(alice);

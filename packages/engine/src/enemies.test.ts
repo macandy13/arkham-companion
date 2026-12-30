@@ -953,6 +953,36 @@ describe('MoveEnemy toward a location', () => {
       expect(after.pending).toEqual([]);
     });
   });
+  describe('when the enemy attacks only if it engages alice (Hunted Down)', () => {
+    const attackingAliceOnly = { ...moveGhoulToward(hall), attacksIfItEngages: alice } as const;
+
+    it('engages alice in the hall and attacks her', () => {
+      const { context, state } = aliceInHall.withCard(ghoul, ghoulCard, atLocation(cellar)).start();
+
+      const after = stateAfter(context, state, attackingAliceOnly);
+
+      expect(after.pending).toMatchObject([{ id: `cardAttack:${ghoul}:${alice}` }]);
+    });
+
+    it.each([
+      { picked: alice, attacks: [{ id: `cardAttack:${ghoul}:${alice}` }] },
+      { picked: bob, attacks: [] },
+    ])(
+      'attacks $attacks.length time(s) once the players pick $picked for it to engage',
+      ({ picked, attacks }) => {
+        const { context, state } = aliceAndBobAt(hall, { alice: 0, bob: 0 })
+          .withCard(ghoul, ghoulCard, atLocation(cellar))
+          .start();
+        const asked = stateAfter(context, state, attackingAliceOnly);
+
+        const after = stateAfter(context, asked, answer(`engage:${ghoul}`, picked));
+
+        expect(zoneOf(after, ghoul)).toEqual(engagedWith(picked));
+        expect(after.pending).toMatchObject(attacks);
+        expect(after.pending).toHaveLength(attacks.length);
+      },
+    );
+  });
 });
 
 // Ethereal Slip: "swap places with that enemy". The hall, cellar and attic lie in a line.
