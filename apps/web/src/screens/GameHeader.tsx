@@ -1,3 +1,4 @@
+import { pursuitAreaOf } from '@arkham/engine';
 import { DeckLooksProvider } from '../encounter/DeckLooks';
 import { useTranslation } from 'react-i18next';
 import { type BoardView, type EncounterCardView } from '@arkham/engine';
@@ -64,7 +65,7 @@ export function GameHeader({
       <header>
         {/* Left of the encounter deck, where the enemies it holds wait to come back into play. */}
         {board.encounter.pursuit && (
-          <HeaderSlot label={t('header.pursuitArea')}>
+          <HeaderSlot label={t(`header.${pursuitAreaOf(board.encounter)}Area`)}>
             <HeaderPile pile="pursuit" {...piles} />
           </HeaderSlot>
         )}

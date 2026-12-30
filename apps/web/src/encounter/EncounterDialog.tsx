@@ -1,3 +1,4 @@
+import { pursuitAreaOf } from '@arkham/engine';
 import { Fragment, useCallback, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -612,7 +613,7 @@ function PileDialog({
     beneathAct: t('encounter.beneathAct'),
     nextToAct: t('encounter.nextToAct'),
     nextToAgenda: t('encounter.nextToAgenda'),
-    pursuit: t('encounter.pursuit'),
+    pursuit: t(`encounter.${pursuitAreaOf(board.encounter)}`),
   };
   const title = titles[pile];
   const cards = board.encounter[pile] ?? [];

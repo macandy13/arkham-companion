@@ -1,6 +1,6 @@
 import type { Key, KeyPlace } from './keys';
 import type { FloodChange, FloodLevel } from './flood';
-import type { KeyOnLocation, SetupRecord } from './setup';
+import type { KeyOnLocation, SetupRecord } from './setup_steps';
 import type { LastingChange, LastingSetValue } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
 import type { AbilityEffect, DifficultyChange, OpenedWindow, TimingWindow } from './abilities';

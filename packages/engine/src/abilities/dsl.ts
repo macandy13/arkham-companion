@@ -48,7 +48,7 @@ import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
 import type { InvestigatorRestriction } from '../restrictions';
 import type { KeywordAttackKind } from '../forced_attacks';
-import type { AddMapStep } from '../setup';
+import type { AddMapStep } from '../setup_steps';
 import type {
   AnsweredAmount,
   ChaosBagChangeLasts,
