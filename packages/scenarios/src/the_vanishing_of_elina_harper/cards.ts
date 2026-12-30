@@ -91,6 +91,7 @@ import {
   INNSMOUTH_MEMORIES,
   INNSMOUTH_STORY,
   outForBlood,
+  underlinedHideout,
 } from '../the_innsmouth_conspiracy/story';
 import {
   MIDNIGHT_MASKS_CODES,
@@ -572,9 +573,14 @@ function accuseHideout(suspectRight: boolean): AbilityEffect {
  * Hideout (the guide's "choose the suspect you believe is guilty" and "the location you believe
  * the suspect is hiding at"). The Hideout question is part of the Suspect's answer, so its
  * options are weighed once the Suspect is known; each Suspect offers the version of its answer
- * that fits whether it is the hidden one.
+ * that fits whether it is the hidden one. Whatever the outcome, the accusation reveals the hidden
+ * Hideout, which the log underlines under "Possible Hideouts" for In Too Deep's black key; it is
+ * recorded first, as a wrong accusation ends the game.
  */
 const theAccusation = whenAdvanced(
+  ...HIDEOUTS.map(({ name, code }) =>
+    forEachCard(hiddenCopy(code), recordStory(underlinedHideout(name), yes)),
+  ),
   leadDecides(
     decisionId('theVanishingOfElinaHarper.accuseSuspect'),
     `${texts}.accuseSuspect`,
