@@ -11,6 +11,7 @@ import {
   setAside,
   whenRevealed,
   type PickedAtRandom,
+  type ResolveAtRandom,
 } from './index';
 import { encounterDraw } from './handle_encounter';
 import { rejectionFrom, resolveRevelation, stateAfter } from '../test/utils';
@@ -95,14 +96,14 @@ describe('PickAtRandom', () => {
 
 describe('ResolveAtRandom with a count', () => {
   /** One option per set-aside location, each writing a note that names it. */
-  const noteEach = {
+  const noteEach: ResolveAtRandom = {
     type: 'ResolveAtRandom',
     count: 2,
     options: [attic, cellar, parlor].map((card) => ({
       pick: { card },
       commands: [{ type: 'WriteNote', text: `picked ${card}` }],
     })),
-  } as const;
+  };
 
   it('picks 2 different options and runs their commands in the order they were picked', () => {
     const { context, state } = threeSetAside.start();
