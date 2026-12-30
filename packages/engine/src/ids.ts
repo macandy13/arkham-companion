@@ -91,8 +91,8 @@ export type MapId = Brand<string, 'MapId'>;
 export type DecisionId = Brand<string, 'DecisionId'>;
 /**
  * ID of one answer of a `Decision` (`DecisionOption.id`), unique within it; `ResolveDecision.optionId`
- * names the answer picked. Fixed answers the engine raises are constants (`YES_OPTION`), an answer
- * per card or investigator takes the target's ID (`targetOption`), and card data names its own.
+ * names the answer picked. A fixed answer another module reads is a constant (`PASS_OPTION`), an
+ * answer per card or investigator takes the target's ID (`targetOption`), and card data names its own.
  */
 export type OptionId = Brand<string, 'OptionId'>;
 /** ID of a `Reminder` in `GameMeta.reminders`, numbered by the engine as it adds one. */
