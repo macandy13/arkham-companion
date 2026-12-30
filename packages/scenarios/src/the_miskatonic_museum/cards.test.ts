@@ -12,6 +12,7 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  type CardCode,
   type LocationSymbol,
   type Zone,
 } from '@arkham/engine';
@@ -137,7 +138,7 @@ describe('the Hunting Horror treacheries', () => {
    * drawing the treachery `code` with two plain cards below it in the encounter deck, so a surge
    * leaves one there.
    */
-  const drawnByAlice = (code: string, horrorIn: Zone): PlayTable => {
+  const drawnByAlice = (code: CardCode, horrorIn: Zone): PlayTable => {
     const table = PlayTable.start(
       newGame()
         .withLocation(gallery, blankLocation('gallery'), { revealed: true })
@@ -195,25 +196,34 @@ describe('the Hunting Horror treacheries', () => {
   });
 
   describe('Slithering Behind You', () => {
-    it('places 1 doom on Hunting Horror while it is in play', () => {
+    /** Whether the encounter deck was shuffled after alice drew the card. */
+    const shuffled = (table: PlayTable): boolean =>
+      table.events.some((event) => event.type === 'DeckShuffled');
+
+    it('places 1 doom on Hunting Horror while it is in play, and shuffles the encounter deck', () => {
       const table = drawnByAlice(codes.slitheringBehindYou, atLocation(hall));
 
       expect(table.board.enemies).toEqual([
         expect.objectContaining({ name: 'Hunting Horror', at: 'hall', doom: 1 }),
       ]);
+      expect(shuffled(table)).toBe(true);
     });
 
     it.each<{ from: string; zone: Zone }>([
       { from: 'the encounter deck', zone: encounterDeck },
       { from: 'the encounter discard pile', zone: encounterDiscard },
       { from: 'the void', zone: setAside },
-    ])('spawns Hunting Horror from $from engaged with alice', ({ zone }) => {
-      const table = drawnByAlice(codes.slitheringBehindYou, zone);
+    ])(
+      'spawns Hunting Horror from $from engaged with alice, and shuffles the encounter deck',
+      ({ zone }) => {
+        const table = drawnByAlice(codes.slitheringBehindYou, zone);
 
-      expect(table.board.enemies).toEqual([
-        expect.objectContaining({ name: 'Hunting Horror', at: 'gallery', engagedWith: alice }),
-      ]);
-    });
+        expect(table.board.enemies).toEqual([
+          expect.objectContaining({ name: 'Hunting Horror', at: 'gallery', engagedWith: alice }),
+        ]);
+        expect(shuffled(table)).toBe(true);
+      },
+    );
   });
 
   describe('Passage into the Veil', () => {
@@ -230,6 +240,32 @@ describe('the Hunting Horror treacheries', () => {
         ]);
       },
     );
+
+    it('tests alice’s willpower at 5 with an exhausted, unengaged Hunting Horror in the gallery', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(gallery, blankLocation('gallery'), { revealed: true })
+          .withInvestigator(alice, { locationId: gallery })
+          .withCard(
+            instanceId('passage'),
+            cardIn(theMiskatonicMuseumCards, codes.passageIntoTheVeil),
+            encounterDeck,
+          )
+          .withCard(
+            horror,
+            cardIn(theMiskatonicMuseumCards, codes.huntingHorror),
+            atLocation(gallery),
+          )
+          .withTurnOf(alice),
+      );
+      table.play({ type: 'ExhaustCard', cardId: horror });
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Passage into the Veil'));
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 5 } },
+      ]);
+    });
 
     it('hands over the discard of 5 cards when alice fails and picks it', () => {
       const table = drawnByAlice(codes.passageIntoTheVeil, atLocation(hall));

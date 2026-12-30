@@ -12,7 +12,6 @@ import {
   direct,
   takeDamage,
   damageEachAsset,
-  eachEnemy,
   forEachCard,
   eachInZone,
   encounterDeck,
@@ -52,7 +51,6 @@ import {
   trait,
   whenAdvanced,
   whenAnInvestigatorEnters,
-  type AbilityCondition,
   type CardDb,
   type CardStats,
   type GridCell,
@@ -147,13 +145,11 @@ const passage = decisionTextKey(PASSAGE_INTO_THE_VEIL_DECISION);
 /** Hunting Horror, the scenario's only copy. */
 const huntingHorror = onlyCopy(codes.huntingHorror);
 /** "If Hunting Horror is in play": at a location or engaged, not set aside in the void. */
-const huntingHorrorInPlay = thereAre(eachEnemy({ code: codes.huntingHorror }), { min: 1 });
+const huntingHorrorInPlay = thereAre(eachInPlay({ code: codes.huntingHorror }), { min: 1 });
 /** "If Hunting Horror is at your location", engaged with someone there or not. */
-const huntingHorrorHere: AbilityCondition = {
-  kind: 'countOf',
-  of: eachEnemy({ code: codes.huntingHorror, at: yourLocation() }),
+const huntingHorrorHere = thereAre(eachInPlay({ code: codes.huntingHorror, at: yourLocation() }), {
   min: 1,
-};
+});
 const miskatonic = ['Miskatonic'];
 
 const oneCard = GRID_CELLS_PER_CARD;
@@ -542,9 +538,11 @@ const theMiskatonicMuseumOwnCardDefs: readonly CardStats[] = [
             }),
             spawnEnemyEngagedWith(thatCard()),
           ),
-          shuffleEncounterDeck(),
         ),
       ),
+      // "Shuffle the encounter deck" is its own sentence, so it shuffles with Hunting Horror in play
+      // too, as Mask of Umôrdhoth's does.
+      whenRevealed(shuffleEncounterDeck()),
     ],
   }),
 ];
