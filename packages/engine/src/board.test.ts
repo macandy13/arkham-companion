@@ -11,6 +11,7 @@ import {
   engagedWith,
   checkInvariants,
   emptyState,
+  encounterDiscard,
   fixed,
   instanceId,
   investigatorId,
@@ -508,6 +509,15 @@ describe('RemoveLocation', () => {
     expect(after.cards[study]).toMatchObject({ zone: { kind: 'outOfGame' }, tokens: {} });
     expect(after.cards[fire]?.zone).toEqual({ kind: 'encounterDiscard' });
     expect(checkInvariants(after)).toEqual([]);
+  });
+
+  it('discards the study into the encounter discard pile without its clues, for a scenario that drew it from the encounter deck', () => {
+    const { context, state } = studyAboutToGo();
+
+    const after = stateAfter(context, state, { ...removeStudyToHall, to: encounterDiscard });
+
+    expect(after.cards[study]).toMatchObject({ zone: encounterDiscard, tokens: {} });
+    expect(after.investigators.find(({ id }) => id === alice)?.locationId).toBe(hall);
   });
 
   it('sets the study aside instead, for a scenario that brings it back', () => {

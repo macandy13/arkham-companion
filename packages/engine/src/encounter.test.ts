@@ -20,6 +20,7 @@ import {
   drawCard,
   yourLocation,
   encounterDeck,
+  fixed,
   encounterDiscard,
   victoryDisplay,
   engagedWith,
@@ -34,6 +35,7 @@ import {
   newGame,
   outOfGame,
   placeTokens,
+  putIntoPlayAsDrawn,
   putIntoPlayConnectedToYourLocation,
   putIntoThreatArea,
   replay,
@@ -768,6 +770,55 @@ describe('DrawCard', () => {
       expect(neighbours(context, after, hall)).toEqual([chamber]);
       expect(neighbours(context, after, chamber)).toEqual([hall]);
       expect(after.pending).toEqual([]);
+    });
+  });
+
+  describe('a single-sided location with 2 clues drawn from the encounter deck (Tear Through Space)', () => {
+    const tear = instanceId('tear');
+    /** "Revelation – Put Tear Through Space into play." */
+    const tearCard = blankLocation('tear', {
+      clues: fixed(2),
+      abilities: [whenRevealed(...putIntoPlayAsDrawn(mapId('main')))],
+    });
+    const drawTear: Command = { type: 'DrawCard', investigatorId: alice, from: encounterDeck };
+
+    it('puts the tear into play face up with its 2 clues', () => {
+      const { context, state } = aliceInHall
+        .withCard(tear, tearCard, encounterDeck, { faceUp: false })
+        .start();
+
+      const after = stateAfter(context, state, drawTear);
+
+      expect(after.cards[tear]).toMatchObject({
+        zone: { kind: 'location', mapId: 'main' },
+        faceUp: true,
+        tokens: { clue: 2 },
+      });
+    });
+
+    it('puts the tear into play with its 2 clues again once it was shuffled back into the encounter deck and drawn anew', () => {
+      const { context, state } = aliceInHall
+        .withCard(tear, tearCard, encounterDeck, { faceUp: false })
+        .start();
+      const drawn = stateAfter(context, state, drawTear);
+      const shuffledBack = stateAfter(context, drawn, {
+        type: 'RemoveLocation',
+        locationId: tear,
+        moveTo: hall,
+        to: encounterDeck,
+      });
+
+      const drawnAgain = stateAfter(context, shuffledBack, drawTear);
+
+      expect(shuffledBack.cards[tear]).toMatchObject({
+        zone: encounterDeck,
+        faceUp: false,
+        tokens: {},
+      });
+      expect(drawnAgain.cards[tear]).toMatchObject({
+        zone: { kind: 'location', mapId: 'main' },
+        tokens: { clue: 2 },
+      });
     });
   });
 
