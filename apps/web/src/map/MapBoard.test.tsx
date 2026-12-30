@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addReminder,
+  setFloodLevel,
   afterEntering,
   afterTest,
   atLocation,
@@ -750,9 +751,9 @@ describe('MapBoard', () => {
   describe('a location’s flood level', () => {
     const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
-    it('shows the study’s partially flooded token on its tile', () => {
+    it('shows the water of the partially flooded study on its tile', () => {
       const table = PlayTable.start(house.withFloods());
-      table.play({ type: 'ChangeFloodLevel', locationId: study, change: 'partial' });
+      table.play(setFloodLevel(study, 'partial'));
 
       render(
         <PlayingOn table={table}>
@@ -781,7 +782,7 @@ describe('MapBoard', () => {
 
     it('offers the two other levels for the partially flooded study', () => {
       const table = PlayTable.start(house.withFloods());
-      table.play({ type: 'ChangeFloodLevel', locationId: study, change: 'partial' });
+      table.play(setFloodLevel(study, 'partial'));
       render(
         <PlayingOn table={table}>
           <MapBoard board={table.board} />

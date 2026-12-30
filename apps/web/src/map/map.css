@@ -322,28 +322,20 @@
 }
 
 /*
- * A location's flood token (`FloodToken`): a pale disc whose lower half (partially flooded) or
- * whole (fully flooded) is water, waves across it, ringed like the other discs.
+ * A location's flood level (`FloodWater`): translucent water over the art, so the place still
+ * shows through, with pale waves on its surface.
  */
-#map svg [data-face] [data-flood] circle {
-  fill: var(--color-flood-dry);
-}
-
-#map svg [data-face] [data-flood] [data-part='water'] {
+#map svg [data-flood] [data-part='water'] {
   fill: var(--color-flood-water);
+  opacity: var(--flood-water-opacity);
 }
 
-#map svg [data-face] [data-flood] [data-part='waves'] {
+#map svg [data-flood] [data-part='surface'] {
   fill: none;
   stroke: var(--color-flood-wave);
-  stroke-width: var(--face-disc-line-width);
+  stroke-width: var(--flood-wave-width);
   stroke-linecap: round;
-}
-
-#map svg [data-face] [data-flood] [data-part='rim'] {
-  fill: none;
-  stroke: var(--color-face-ornament);
-  stroke-width: var(--face-disc-line-width);
+  opacity: var(--flood-wave-opacity);
 }
 
 /*

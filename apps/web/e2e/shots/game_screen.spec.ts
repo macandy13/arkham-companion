@@ -562,7 +562,7 @@ test('2 breaches beside a doom on the Hallway’s foot, a violet rift on each to
   ).toBeVisible();
 });
 
-test('the Hallway fully flooded and the Attic partially, water over the whole or the lower half of each token', async ({
+test('the Hallway fully flooded and the Attic partially, water nearly to the top of the art or to its middle', async ({
   page,
   pictureOf,
 }) => {
