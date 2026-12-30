@@ -97,7 +97,9 @@ function actLine(ctx: EngineContext, state: GameState): string {
   const withoutTrait = atRoundEnd?.locationWith?.withoutTrait;
   const heldAt =
     atRoundEnd?.locationWith !== undefined
-      ? ` at ${withoutTrait === undefined ? 'the' : `non-${withoutTrait}`} locations its objective names`
+      ? withoutTrait === undefined
+        ? ' at the locations its objective names'
+        : ` at non-${withoutTrait} locations`
       : places.length === 0
         ? ''
         : ` at ${places.join(' or ')}`;

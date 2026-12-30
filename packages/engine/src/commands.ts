@@ -1210,7 +1210,7 @@ export interface ClueSpend {
 /**
  * "Investigators in the Hallway may, as a group, spend the requisite number of clues" (The
  * Barrier): the active investigators at `locationId`, or at any location `locationWith` matches
- * (Exploring the Rainforest), or anywhere without either, pay `amount`
+ * (Exploring the Rainforest; never sent with both), or anywhere without either, pay `amount`
  * clues together, each what `spend` lists (omitted, the lead pays what they can, then the
  * others in seat order). Rejected like a `groupClues` cost (`groupCluePayments`), and for a
  * payer elsewhere (`investigatorNotAtLocation`, `cannotPayCluesFromHere`). Produces an `TokensChanged` per payment.

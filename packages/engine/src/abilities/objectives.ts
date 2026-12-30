@@ -7,8 +7,8 @@ import type { GameState } from '../state';
 /**
  * The clues an objective can count on: those of the investigators at the only copy of `location`
  * (none while it is out of play), or of every investigator who may spend clues when the objective
- * names no location; `locationWith` counts those at any location it matches instead. A location printed as several cards names them all, and counts the one in
- * play (`objectiveLocationId`).
+ * names no location. A location printed as several cards names them all, and counts the one in
+ * play (`objectiveLocationId`). With `locationWith`, those at any location it matches count instead.
  */
 export function cluesHeldForObjective(
   ctx: EngineContext,

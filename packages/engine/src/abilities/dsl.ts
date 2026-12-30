@@ -1774,10 +1774,10 @@ export function advanceBySpendingCluesAtRoundEnd(
   clues: ScaledValue,
   at?: CardCode | CardFilter,
 ): Ability {
-  const held: Quantity = {
-    kind: 'groupClues',
-    ...(typeof at === 'string' ? { location: at } : at && { locationWith: at }),
-  };
+  const held: Quantity =
+    typeof at === 'object'
+      ? { kind: 'groupClues', locationWith: at }
+      : { kind: 'groupClues', ...(at === undefined ? {} : { location: at }) };
   return {
     window: { on: 'roundEnds' },
     condition: { kind: 'valueOf', value: held, min: clues },

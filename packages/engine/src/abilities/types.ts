@@ -1112,7 +1112,8 @@ export type Quantity =
   | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
   | { kind: 'discoverableClues'; at: RelativeCard }
-  | { kind: 'groupClues'; location?: CardCode; locationWith?: CardFilter }
+  | { kind: 'groupClues'; location?: CardCode; locationWith?: never }
+  | { kind: 'groupClues'; location?: never; locationWith: CardFilter }
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }
   | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }

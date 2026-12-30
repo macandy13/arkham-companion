@@ -154,7 +154,7 @@ describe('formatBoard', () => {
           locationWith: { withoutTrait: trait('Campsite') },
         },
       }),
-      line: 'Act: Smoke – needs 2 clues held by investigators at non-Campsite locations its objective names when the round ends',
+      line: 'Act: Smoke – needs 2 clues held by investigators at non-Campsite locations when the round ends',
     },
   ])('names the round-end clue objective $objective', ({ act, line }) => {
     const { context: actContext, state } = newGame()
