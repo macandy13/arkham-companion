@@ -80,6 +80,12 @@ const macabreMemento = instanceId(`${INNSMOUTH_CODES.macabreMemento}#1`);
 const fracturedConsciousness = instanceId(`${INNSMOUTH_CODES.fracturedConsciousness}#1`);
 /** A free place below the Fish Graveyard, for a location the tests bring into play. */
 const belowTheGraveyard: GridCell = { column: CHAMBER_CELL.column, row: 2 * GRID_CELLS_PER_CARD };
+/** The free places below, left and right of the Fish Graveyard, which lies below the chamber. */
+const aroundTheGraveyard: readonly GridCell[] = [
+  belowTheGraveyard,
+  { column: 0, row: GRID_CELLS_PER_CARD },
+  { column: 2 * GRID_CELLS_PER_CARD, row: GRID_CELLS_PER_CARD },
+];
 const advanceAgenda: Command = { type: 'Advance', deck: 'agenda' };
 const advanceAct: Command = { type: 'Advance', deck: 'act' };
 
@@ -119,6 +125,15 @@ function rolandAt(table: PlayTable, location: InstanceId): void {
     to: location,
     ignoreConnections: true,
   });
+}
+
+/** The name of the location at `cell` of the pit, or none when the place is free. */
+function nameAt(table: PlayTable, cell: GridCell): string | undefined {
+  const layout = table.state.board.maps[THE_PIT]?.layout ?? {};
+  const found = Object.entries(layout).find(
+    ([, at]) => at.column === cell.column && at.row === cell.row,
+  );
+  return found === undefined ? undefined : table.board.location(instanceId(found[0])).name;
 }
 
 /** The flood level of `location` on the board, `unflooded` without a token. */
@@ -251,16 +266,13 @@ describe('The Pit of Despair act 1 advancing', () => {
     ).toHaveLength(5);
   });
 
-  it('shuffles the five in rather than leaving them at the bottom, the encounter discard pile being empty', () => {
+  it('shuffles the Lurking Deep One from the encounter discard pile back into the encounter deck', () => {
     const table = started();
+    table.play({ type: 'MoveCard', cardId: lurkingDeepOne, to: { kind: 'encounterDiscard' } });
 
     table.play(advanceAct);
 
-    expect(
-      namesIn(ctx.cards, table.state, encounterDeck)
-        .slice(-5)
-        .filter((name) => name === 'Blindsense' || name === 'From the Depths'),
-    ).not.toHaveLength(5);
+    expect(table.state.cards[lurkingDeepOne]?.zone).toEqual(encounterDeck);
   });
 
   it('builds the Tidal Tunnel deck of the eight set-aside locations, the chamber having no free place beside it', () => {
@@ -280,7 +292,11 @@ describe('The Pit of Despair act 1 advancing', () => {
 
     table.play(advanceAct);
 
-    expect(namesIn(ctx.cards, table.state, scenarioDeck(tidalTunnelDeck))).toHaveLength(5);
+    expect(aroundTheGraveyard.map((cell) => nameAt(table, cell))).toEqual([
+      'Tidal Tunnel',
+      'Tidal Tunnel',
+      'Tidal Tunnel',
+    ]);
   });
 
   it('records a meeting with Thomas Dawson under Memories Recovered in a campaign (Flashback I)', () => {
@@ -366,6 +382,27 @@ describe('The Pit of Despair keys at the Idol Chamber, the Altar to Dagon and th
     );
   });
 
+  it('gives Roland the green key at the Altar for the red and yellow keys he holds and the purple one Daisy holds there', () => {
+    const table = started();
+    revealedAt(table, altar, belowTheGraveyard);
+    rolandAt(table, altar);
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: altar,
+      ignoreConnections: true,
+    });
+    holdKey(table, 'red', roland);
+    holdKey(table, 'yellow', roland);
+    holdKey(table, 'purple', daisy);
+    table.play(gainClues(4, roland));
+    rolandsTurn(table);
+
+    table.useCardAction(roland, altar, 0, [[roland, 4]]);
+
+    expect(table.state.keys?.green).toEqual({ kind: 'investigator', investigatorId: roland });
+  });
+
   it('refuses Roland the green key at the Altar once Daisy holds it, though he holds the blue key', () => {
     const table = started();
     revealedAt(table, altar, belowTheGraveyard);
@@ -426,13 +463,14 @@ describe('The Pit of Despair act 2', () => {
   it('puts Tidal Tunnels beside the Fish Graveyard as it is revealed', () => {
     const table = started();
     table.play(advanceAct);
-    const deckBefore = namesIn(ctx.cards, table.state, scenarioDeck(tidalTunnelDeck)).length;
 
     table.play({ type: 'RevealLocation', locationId: graveyardBelow });
 
-    expect(namesIn(ctx.cards, table.state, scenarioDeck(tidalTunnelDeck))).toHaveLength(
-      deckBefore - 3,
-    );
+    expect(aroundTheGraveyard.map((cell) => nameAt(table, cell))).toEqual([
+      'Tidal Tunnel',
+      'Tidal Tunnel',
+      'Tidal Tunnel',
+    ]);
   });
 
   it('ends the game with R1 once Roland and Daisy have both resigned', () => {

@@ -257,8 +257,9 @@ export const amalgamRisesEngagedWithYou: AbilityEffect = forEachCard(
  *   there, the Fish Graveyard's horror for an investigator without a key, the Altar's green key
  *   for the blue or three others (`takeTheGreenKey`), the Sealed Exit's resign with it
  *   (`escapeThroughTheGrate`), the three flashback actions (`flashbackAction`);
- * - The Amalgam going to the depths when defeated, its keys too (`CardStats.defeatedTo`), and From
- *   the Depths bringing it back engaged with the drawer, or sending it there and surging.
+ * - The Amalgam going to the depths when defeated, its keys staying on it unless an investigator
+ *   defeated it (`CardStats.defeatedTo`), and From the Depths bringing it back engaged with the
+ *   drawer, or sending it there and surging.
  * By hand: "struggle for air" on each agenda, The Amalgam's key abilities and Blindsense.
  */
 export const pitOfDespairOwnCardDefs: readonly CardStats[] = [

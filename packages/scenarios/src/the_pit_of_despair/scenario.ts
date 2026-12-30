@@ -180,7 +180,10 @@ export const thePitOfDespair: ScenarioDefinition = {
   resolutions: pitOfDespairResolutions,
 };
 
-/** The symbol tokens of every difficulty's bag: two each of skull, cultist, tablet and elder thing. */
+/**
+ * The symbol tokens of every difficulty's bag: two each of skull, cultist, tablet and elder thing,
+ * the auto-fail and the elder sign.
+ */
 function symbols() {
   return [
     'skull',
