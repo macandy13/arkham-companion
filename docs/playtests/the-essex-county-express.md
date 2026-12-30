@@ -1,7 +1,7 @@
 # Playtest: The Essex County Express
 
 A checklist for playing _The Essex County Express_ (Scenario III of _The Dunwich Legacy_) at the table with the app, from the setup to the resolution.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the train, the agendas that remove cars, both acts' objectives, the skull and the rounds. Done by hand: the cars' entry rule, their forced effects and actions, act 1's test, Helpless Passenger, every treachery, and Emergent Monstrosity's and Grappling Horror's texts. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the train, the agendas that remove cars, both acts' objectives, the skull and the rounds. Done by hand: the cars' entry rule, their forced effects and actions, act 1's test, Helpless Passenger, the treacheries of The Beyond, Striking Fear and Ancient Evils, and Emergent Monstrosity's and Grappling Horror's texts. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -37,7 +37,10 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Emergent Monstrosity spawns in the car to the right of whoever drew it (or in their car if there is none to the right): the app asks the players for that location. It enters play exhausted (by hand).
 - [ ] An investigator engaged with Grappling Horror can't move (by hand).
-- [ ] Helpless Passenger, Across Space and Time and each treachery wait on the "do this by hand" page.
+- [ ] Helpless Passenger and the treacheries of the shared sets wait on the "do this by hand" page.
+- [ ] Across Space and Time tells you to discard the top 3 cards of your deck.
+- [ ] Claws of Steam tests willpower (3); on a fail you take 2 damage (put it on your assets first if you can) and cannot move this round.
+- [ ] Broken Rails takes 1 action from each investigator at your location and asks each of them with 4 or more damage to discard an asset.
 
 **The end**
 

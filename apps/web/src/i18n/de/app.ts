@@ -258,6 +258,7 @@ export const appTexts = {
       test: '{{target}} erhält {{by}} {{value}} für diese Probe ({{card}})',
       turn: '{{target}} erhält {{by}} {{value}} bis zum Ende des Zuges ({{card}})',
       round: '{{target}} erhält {{by}} {{value}} bis zum Ende der Runde ({{card}})',
+      game: '{{target}} erhält für den Rest des Spiels {{by}} {{value}} ({{card}})',
     },
     valueSet: '{{target}} hat für den Rest des Spiels {{setTo}} {{value}} ({{card}})',
     modifiedValue: {
@@ -434,6 +435,7 @@ export const appTexts = {
     drawFor: 'Für {{name}} ziehen',
     exploreFor: 'Für {{name}} erkunden',
     exploreWith: 'Für {{name}} erkunden · {{card}}',
+    exploreNamed: '{{action}} · {{name}}',
     exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
@@ -445,6 +447,8 @@ export const appTexts = {
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
+    foundPromptStays:
+      '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel. {{name}} kann sich gerade nicht bewegen und bleibt am bisherigen Ort',
     place: {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
@@ -601,6 +605,8 @@ export const appTexts = {
     potentialSacrifices: 'Mögliche Opfer',
     sacrificed: 'Unter dem Agendadeck',
     tidalTunnel: 'Gezeitentunnel-Deck',
+    leads: 'Spurendeck',
+    beneathFindingAgentHarper: 'Unter „Agent Harper finden“',
   },
   cardMarks: {
     ichtacasPrey: 'Ichtacas Beute',
@@ -695,6 +701,8 @@ export const appTexts = {
         'Mische deinen Ablagestapel in dein Deck, lege oberste Karten ab, bis eine Schwäche kommt, und ziehe sie',
       shuffleWeakness: 'Mische eine Schwäche aus deinem Ablagestapel in dein Deck',
       shuffleAsset:
+        'Wähle eine Nicht-Story-Vorteilskarte, die du kontrollierst, und mische sie in dein Deck',
+      shuffleAssetMovingTokens:
         'Mische eine Nicht-Story-Vorteilskarte, die du kontrollierst, in dein Deck und verschiebe ihren Schaden und Horror auf deinen Ermittler',
       shuffleDamagedAssets:
         'Mische jede Vorteilskarte, die einen Teil dieses Schadens genommen hat und nicht besiegt wurde, in das Deck ihres Besitzers',
@@ -702,6 +710,10 @@ export const appTexts = {
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
       damageAssetHorror:
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
+      damageEachAssetDamage:
+        'Füge jeder Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
+      damageEachAssetHorror:
+        'Füge jeder Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
       flashback: 'Lies Rückblende {{flashback}} im Kampagnenbuch',
       randomWeakness:
@@ -746,6 +758,7 @@ export const appTexts = {
     forbiddenBy: '{{card}}: {{rule}}',
     restricted: {
       moveInto: 'Niemand kann sich nach {{location}} bewegen.',
+      leave: 'Niemand kann {{location}} verlassen.',
       investigate: '{{location}} kann nicht untersucht werden.',
       discoverClues: 'An {{location}} können gerade keine Hinweise mehr entdeckt werden.',
       explore: 'An {{location}} kann niemand erkunden.',
@@ -1496,6 +1509,7 @@ export const appTexts = {
       },
       cannot: {
         moveInto: 'Kann nicht betreten werden',
+        leave: 'Kann nicht verlassen werden',
         investigate: 'Hier kann nicht ermittelt werden',
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
         explore: 'Hier kann niemand erkunden',
@@ -1776,6 +1790,8 @@ export const appTexts = {
     chooseEnemyFor: 'Welchen Gegner betrifft {{card}}?',
     chooseLocationFor: 'Welchen Ort betrifft {{card}}?',
     chooseCardFor: 'Welche Karte betrifft {{card}}?',
+    chooseCardForDeckTop: '{{card}}: Welche Karte kommt oben auf das Deck?',
+    chooseCardForDeckBottom: '{{card}}: Welche Karte kommt unter das Deck?',
     chooseSpawnLocation: 'Wo erscheint {{card}}?',
     spawnByHand: 'Beiseitelegen und das Erscheinen von Hand ausführen',
     investigate: 'Ermitteln: {{card}}',

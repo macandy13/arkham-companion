@@ -38,6 +38,10 @@ const QUESTIONS: Readonly<Record<string, (subject: string) => string>> = {
   'decision.chooseInvestigatorFor': (subject) => `Which investigator does ${subject} affect?`,
   'decision.chooseLocationFor': (subject) => `Which location does ${subject} affect?`,
   'decision.chooseCardFor': (subject) => `Which card does ${subject} affect?`,
+  'decision.chooseCardForDeckTop': (subject) =>
+    `Which card does ${subject} put on top of the deck?`,
+  'decision.chooseCardForDeckBottom': (subject) =>
+    `Which card does ${subject} put on the bottom of the deck?`,
   'decision.chooseLocationToMove': (subject) => `Where do you move for ${subject}?`,
   'decision.chooseLocationToAttach': (subject) => `Where does ${subject} attach?`,
   'decision.chooseSpawnLocation': (subject) => `Where does ${subject} spawn?`,

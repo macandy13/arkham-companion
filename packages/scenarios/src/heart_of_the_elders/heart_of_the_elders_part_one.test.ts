@@ -6,6 +6,7 @@ import {
   cardCode,
   cardDbWith,
   dealDamageTo,
+  decisionId,
   cardStats,
   emptyState,
   execute,
@@ -15,6 +16,7 @@ import {
   investigatorId,
   newGame,
   PlayTable,
+  placeLocation,
   placeTokens,
   scenario,
   scenarioDeck,
@@ -54,6 +56,7 @@ import {
   doomOfEztliCards,
 } from '../index';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
+import { LOOKOUT_DECISION, MOUTH_OF_KN_YAN_DECISION } from './cards';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(heartOfTheEldersCards, zealotInvestigatorCards),
@@ -94,6 +97,14 @@ function started(log?: CampaignLog, difficulty: Difficulty = 'standard'): GameSt
     execute(ctx, emptyState(), setup).state,
     ...(setup.byHand ?? []).map((key) => answer(`setupByHand:${key}`, 'done')),
   );
+}
+
+/** The standalone game on a table, its by-hand setup lines marked done. */
+function standaloneTable(): PlayTable {
+  const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+  for (const line of ['consult', 'fromTheLog'])
+    table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+  return table;
 }
 
 /** A campaign log for this scenario with `records`, Roland and Daisy in the team. */
@@ -210,9 +221,7 @@ describe('Heart of the Elders, Part 1 setup', () => {
 describe('Heart of the Elders, Part 1 acts', () => {
   /** Roland's turn in the investigation phase of the standalone game, at act 2 with `pillars` pillar tokens and 2 clues each. */
   function atActTwo(pillars: number): PlayTable {
-    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
-    for (const line of ['consult', 'fromTheLog'])
-      table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+    const table = standaloneTable();
     table.play(placeTokens(mouth, 'resource', pillars));
     table.play({ type: 'Advance', deck: 'act' });
     table.play(gainClues(2, roland));
@@ -272,6 +281,19 @@ describe('Heart of the Elders, Part 1 acts', () => {
     expect(table.state.cards[theWingedSerpent]?.exhausted).toBe(true);
   });
 
+  it('exhausts The Winged Serpent away from the Mouth too as a pillar token is placed there', () => {
+    const table = atActTwo(2);
+    table.play(placeLocation(timeWrackedWoods, PILLARS_OF_JUDGMENT, { column: 0, row: 4 }));
+    table.moveEnemy(theWingedSerpent, timeWrackedWoods);
+
+    table.play(placeTokens(mouth, 'resource', 1));
+
+    expect(table.state.cards[theWingedSerpent]).toMatchObject({
+      zone: atLocation(timeWrackedWoods),
+      exhausted: true,
+    });
+  });
+
   it('leaves The Winged Serpent at the Mouth after 8 damage, as it cannot be defeated', () => {
     const state = stateAfter(
       ctx,
@@ -296,16 +318,70 @@ describe('Heart of the Elders, Part 1 acts', () => {
 });
 
 describe('Heart of the Elders, Part 1 Mouth of K’n-yan', () => {
-  it('lets Roland resign there', () => {
-    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
-    for (const line of ['consult', 'fromTheLog'])
-      table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+  /** Roland's turn in the investigation phase of the standalone game. */
+  function onRolandsTurn(): PlayTable {
+    const table = standaloneTable();
     table.nextPhase();
     table.startTurn(roland);
+    return table;
+  }
+
+  it('lets Roland resign there', () => {
+    const table = onRolandsTurn();
 
     table.useCardAction(roland, mouth);
 
     expect(table.state.investigators.find(({ id }) => id === roland)?.status).toBe('resigned');
+  });
+
+  it('has Roland with a compass put 1 of the top 3 cards of the exploration deck on the bottom, then say which of the other 2 is on top', () => {
+    const ropeBridge = instanceId(`${FORGOTTEN_AGE_CODES.ropeBridge}#1`);
+    const riverCanyon = instanceId(`${FORGOTTEN_AGE_CODES.riverCanyon}#1`);
+    const pathOfThorns = instanceId(`${FORGOTTEN_AGE_CODES.pathOfThorns}#1`);
+    const serpentsHaven = instanceId(`${FORGOTTEN_AGE_CODES.serpentsHaven}#1`);
+    const table = onRolandsTurn();
+    for (const cardId of idsIn(table.state, exploration).map(instanceId))
+      table.play({ type: 'MoveCard', cardId, to: { kind: 'setAside' } });
+    for (const cardId of [ropeBridge, riverCanyon, pathOfThorns, serpentsHaven])
+      table.play({ type: 'MoveCard', cardId, to: exploration });
+    const pick = decisionId(`pick:${mouth}`);
+
+    table.useCardAction(roland, mouth, 1);
+    table.answerDecision(
+      MOUTH_OF_KN_YAN_DECISION,
+      'scenario.heartOfTheEldersPartOne.mouthOfKnYan.compass',
+    );
+    expect(table.state.pending).toMatchObject([
+      {
+        prompt: 'decision.chooseCardForDeckBottom',
+        decider: { investigatorId: roland },
+        options: [{ target: ropeBridge }, { target: riverCanyon }, { target: pathOfThorns }],
+      },
+    ]);
+    table.answerDecision(pick, 'Rope Bridge');
+    table.answerDecision(pick, 'Path of Thorns');
+
+    expect(table.state.pending).toEqual([]);
+    expect(idsIn(table.state, exploration)).toEqual([
+      pathOfThorns,
+      riverCanyon,
+      serpentsHaven,
+      ropeBridge,
+    ]);
+  });
+
+  it('leaves the exploration deck as it is for Roland without a compass, who spent the action', () => {
+    const table = onRolandsTurn();
+    const deckBefore = idsIn(table.state, exploration);
+
+    table.useCardAction(roland, mouth, 1);
+    table.answerDecision(
+      MOUTH_OF_KN_YAN_DECISION,
+      'scenario.heartOfTheEldersPartOne.mouthOfKnYan.none',
+    );
+
+    expect(idsIn(table.state, exploration)).toEqual(deckBefore);
+    expect(table.board.investigator(roland).actions).toBe(2);
   });
 });
 
@@ -400,6 +476,59 @@ describe('Heart of the Elders, Part 1 agenda 1, The Jungle’s Heart', () => {
     expect(codesIn(state, { kind: 'encounterDiscard' })).toEqual([]);
     expect(state.cards[firstBasilisk]?.zone).toEqual({ kind: 'encounterDeck' });
   });
+
+  /** Agenda 1 advanced with the first Basilisk as the deck's only enemy, Daisy at the Woods chosen as lookout. */
+  function daisyIsTheLookout(): PlayTable {
+    const table = standaloneTable();
+    table.play({
+      type: 'PutLocationIntoPlay',
+      locationId: timeWrackedWoods,
+      mapId: PILLARS_OF_JUDGMENT,
+    });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: daisy,
+      to: timeWrackedWoods,
+      ignoreConnections: true,
+    });
+    for (const cardId of idsIn(table.state, { kind: 'encounterDeck' }).map(instanceId)) {
+      const card = cardStats(ctx.cards, table.state.cards[cardId]?.code ?? cardCode(''));
+      if (card.typeCode === 'enemy' && cardId !== firstBasilisk)
+        table.play({ type: 'MoveCard', cardId, to: { kind: 'setAside' } });
+    }
+    table.play({ type: 'Advance', deck: 'agenda' });
+    expect(table.state.pending).toMatchObject([
+      { decider: { kind: 'lead' }, options: [{ target: roland }, { target: daisy }] },
+    ]);
+    table.answerDecision(table.state.pending[0]?.id ?? decisionId(''), 'Daisy Walker');
+    return table;
+  }
+
+  it('discards from the encounter deck until the Basilisk and spawns it at Daisy, the lookout Roland chose, who has no binoculars', () => {
+    const table = daisyIsTheLookout();
+    const deckBefore = idsIn(table.state, { kind: 'encounterDeck' });
+    const above = deckBefore.slice(0, deckBefore.indexOf(firstBasilisk));
+
+    expect(table.state.pending).toMatchObject([{ decider: { investigatorId: daisy } }]);
+    table.answerDecision(LOOKOUT_DECISION, 'scenario.heartOfTheEldersPartOne.lookout.none');
+
+    expect(above).not.toEqual([]);
+    expect(idsIn(table.state, { kind: 'encounterDiscard' }).sort()).toEqual(above.sort());
+    expect(table.state.cards[firstBasilisk]?.zone).toEqual({
+      kind: 'engaged',
+      investigatorId: daisy,
+    });
+  });
+
+  it('leaves the encounter deck alone when Daisy, the lookout Roland chose, has binoculars', () => {
+    const table = daisyIsTheLookout();
+    const deckBefore = idsIn(table.state, { kind: 'encounterDeck' });
+
+    table.answerDecision(LOOKOUT_DECISION, 'scenario.heartOfTheEldersPartOne.lookout.binoculars');
+
+    expect(table.state.pending).toEqual([]);
+    expect(idsIn(table.state, { kind: 'encounterDeck' })).toEqual(deckBefore);
+  });
 });
 
 describe('Heart of the Elders, Part 1 Poisonous Spores on the Mouth of K’n-yan, Roland and Daisy there, Daisy already poisoned', () => {
@@ -446,6 +575,8 @@ describe('Heart of the Elders, Part 1 agenda 2, Setting Sun', () => {
       ctx,
       started(),
       { type: 'Advance', deck: 'agenda' },
+      answer(`pick:${codes.theJunglesHeart}#1`, roland),
+      answer(LOOKOUT_DECISION, 'binoculars'),
       { type: 'Advance', deck: 'agenda' },
     );
 
@@ -483,9 +614,7 @@ describe('Heart of the Elders, Part 1 symbol tokens in Roland’s intellect test
 describe('Heart of the Elders, Part 1 cultist and elder thing as Roland investigates the Mouth of K’n-yan', () => {
   /** Roland's investigation at the Mouth, its test resolved as `outcome` with `token` revealed. */
   function investigated(token: 'cultist' | 'elderThing', outcome: 'pass' | 'fail'): GameState {
-    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
-    for (const line of ['consult', 'fromTheLog'])
-      table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
+    const table = standaloneTable();
     table.nextPhase();
     table.startTurn(roland);
     table.investigate(roland, { result: 'open' });

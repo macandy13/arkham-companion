@@ -4,6 +4,7 @@ import {
   anyInvestigator,
   cardCode,
   cardDbFrom,
+  decisionId,
   defeatEachInvestigator,
   drawCards,
   drawTopEncounterCards,
@@ -64,6 +65,7 @@ import {
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
+import { lookAtTheTopThreeWith } from '../the_forgotten_age/supply_checks';
 
 /**
  * ArkhamDB encounter set codes of The Untamed Wilds, The Forgotten Age's first scenario: its own
@@ -109,6 +111,9 @@ const ACT_TWO_FACTS = {
   foughtWithIchtaca: 'scenario.theUntamedWilds.actTwo.foughtWithIchtaca',
 } as const;
 
+/** Id of the question the Expedition Camp's action asks its taker: a map or not. */
+export const EXPEDITION_CAMP_DECISION = decisionId('theUntamedWilds.expeditionCamp');
+
 /** "Advance to Act 3a – …": the current act advances and `act` becomes the current one. */
 function advanceActTo(act: CardCode): AbilityEffect {
   return { type: 'Advance', deck: 'act', to: onlyCopy(act) };
@@ -121,16 +126,16 @@ const build = setBuilders(sets.wilds);
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols
  * read from the card pictures. Rules are printed values, keywords, the agendas' Explore action,
- * the Expedition Camp's Resign, the reverse sides of agenda 1 (the Agents of Yig, the willpower
- * tests) and act 1 (Ichtaca entering play), Ichtaca's Parley, act 2's two objectives with their
+ * the Expedition Camp's Resign and map check, the reverse sides of agenda 1 (the Agents of Yig,
+ * the willpower tests), agenda 2 (the Poisoned weaknesses, everyone defeated) and act 1 (Ichtaca
+ * entering play), Ichtaca's Parley, act 2's two objectives with their
  * reverse side (each adds its chaos token for the campaign and leads to its act 3a, of which The
  * Guarded Ruins waits set aside), and acts 3a's advancing: their clues spent at the Ruins of
  * Eztli, each ending the scenario with its resolution, with what they do to the Eztli Guardians
  * and Arrows from the Trees. By hand:
  * - act 1's objective, as only investigators at non-Campsite locations may spend its clues when
  *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085);
- * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins;
- * - agenda 2's Poisoned weaknesses (it defeats each investigator) and the camp's map check.
+ * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -173,9 +178,14 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     stage: 2,
     doom: 9,
     actions: [exploreAction()],
-    // "Each investigator is defeated", so the game ends without a resolution. Each investigator
-    // who isn't poisoned adds a set-aside Poisoned weakness to their deck at the table.
-    abilities: [whenAdvanced(defeatEachInvestigator())],
+    // "Each investigator is defeated. Each investigator who is not poisoned adds a set-aside
+    // Poisoned weakness to his or her deck." The app holds no decks, so the weakness goes to their
+    // threat area first and leaves the game with them; the scenario's last page then has everyone
+    // who left the game with a Poisoned add it to their deck.
+    abilities: [
+      forEachInvestigator(whenAdvanced(...becomePoisoned())),
+      whenAdvanced(defeatEachInvestigator()),
+    ],
   }),
   build.act({
     code: codes.exploringTheRainforest,
@@ -264,7 +274,14 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'circle',
     connectsTo: ['square', 'diamond', 'moon'],
-    actions: [resignAction()],
+    actions: [
+      resignAction(),
+      lookAtTheTopThreeWith(
+        'map',
+        EXPEDITION_CAMP_DECISION,
+        'scenario.theUntamedWilds.expeditionCamp',
+      ),
+    ],
   }),
   {
     code: codes.alejandroVela,

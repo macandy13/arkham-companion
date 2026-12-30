@@ -50,6 +50,10 @@ import { DOOM_OF_EZTLI_SETS, doomOfEztliCardDefs } from './the_doom_of_eztli/car
 import { untamedWildsCardDefs } from './the_untamed_wilds/cards';
 import { pitOfDespairCardDefs } from './the_pit_of_despair/cards';
 import {
+  VANISHING_OF_ELINA_HARPER_CODES,
+  vanishingOfElinaHarperOwnCardDefs,
+} from './the_vanishing_of_elina_harper/cards';
+import {
   EXTRACURRICULAR_ACTIVITY_SETS,
   extracurricularActivityCardDefs,
 } from './extracurricular_activity/cards';
@@ -69,6 +73,11 @@ import {
   WHERE_DOOM_AWAITS_SETS,
   whereDoomAwaitsCardDefs,
 } from './where_doom_awaits/cards';
+import {
+  LOST_IN_TIME_AND_SPACE_CODES,
+  LOST_IN_TIME_AND_SPACE_SETS,
+  lostInTimeAndSpaceCardDefs,
+} from './lost_in_time_and_space/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -188,6 +197,8 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // as none.
   [SHATTERED_AEONS_CODES.ichtaca]: ['hunter', 'retaliate'],
   [SHATTERED_AEONS_CODES.alejandroVela]: ['alert', 'hunter'],
+  // "<p>Hunter. Massive. Retaliate.</p>" on the back of Finding Agent Harper.
+  [VANISHING_OF_ELINA_HARPER_CODES.angryMob]: ['hunter', 'massive', 'retaliate'],
   // "Massive." follows the spawn line, which `parseKeywords` reads to the end of the text.
   [SHATTERED_AEONS_CODES.formlessSpawn]: ['massive'],
   // A spawn instruction of two sentences, which `parseKeywords` drops.
@@ -199,6 +210,11 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   [WHERE_DOOM_AWAITS_CODES.crazedShoggoth]: [
     'spawn: nearest [[altered]] location',
     'spawn: nearest altered location',
+  ],
+  // `parseKeywords` strips the [[…]] markup from ArkhamDB's spawn line, as for the Crazed Shoggoth.
+  [LOST_IN_TIME_AND_SPACE_CODES.interstellarTraveler]: [
+    'spawn: any [[extradimensional]] location',
+    'spawn: any extradimensional location',
   ],
   // And on Anette Mason and Carl Sanford, the backs of In the Clutches of Chaos's acts 1.
   [CLUTCHES_OF_CHAOS_CODES.anetteMason]: ['alert', 'hunter'],
@@ -331,6 +347,7 @@ type CheckedPack =
   | 'bota'
   | 'uau'
   | 'wda'
+  | 'litas'
   | 'tic';
 
 /**
@@ -618,6 +635,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     ),
   },
   {
+    campaign: 'Lost in Time and Space',
+    pack: 'litas',
+    cards: lostInTimeAndSpaceCardDefs.filter(
+      (card) => card.encounterCode === LOST_IN_TIME_AND_SPACE_SETS.lostInTimeAndSpace,
+    ),
+  },
+  {
     campaign: 'The Innsmouth Conspiracy',
     pack: 'tic',
     // Agents of Cthulhu and Rats are the Core Set's sets, held to the Core Set pack above.
@@ -626,6 +650,12 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
         card.encounterCode !== DEVOURER_BELOW_SETS.agentsOfCthulhu &&
         card.encounterCode !== GATHERING_SETS.rats,
     ),
+  },
+  {
+    campaign: 'The Vanishing of Elina Harper',
+    pack: 'tic',
+    // The shared Innsmouth sets are held to The Pit of Despair's entry, which plays with all of them.
+    cards: vanishingOfElinaHarperOwnCardDefs,
   },
 ])('the hand-entered $campaign cards', ({ pack, cards }) => {
   const fetched = cachedPack(pack);

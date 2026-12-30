@@ -5,8 +5,8 @@ import { PIT_OF_DESPAIR_RESOLUTIONS } from './cards';
  * What both endings do: "Each investigator earns experience equal to the Victory X value of each
  * card in the victory display. Record this experience under 'Unspent Experience' in your Campaign
  * Log, but do not spend any of it yet. You will be instructed to spend this experience at a later
- * time." The log keeps it as earned experience; that it waits for Puzzle Pieces or The Syzygy is
- * the players' note (by hand), as the app keeps no decks to upgrade.
+ * time." The log keeps it as earned experience; that it waits for The Vanishing of Elina Harper's
+ * setup is the players' note (by hand), as the app keeps no decks to upgrade.
  */
 const earnButDoNotSpend: readonly ResolutionStep[] = [
   victoryXp(),
