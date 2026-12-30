@@ -41,7 +41,9 @@ import {
   type HeldAction,
   type QueuedStep,
 } from './state';
-import { followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
+import { cardsInZone } from './lookup';
+import { drawnZone } from './zone';
+import { afterDrawSteps, followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } from './triggers';
 
 /**
  * Validates a command against the current state and returns the resulting events.
@@ -365,9 +367,35 @@ function run(
       return;
     }
     const step = queue.shift();
+    if (
+      step?.kind === 'drawResolved' &&
+      letDrawnTogetherResolve(resolution, step, queue, resumesStored)
+    )
+      continue;
     if (step) queue.unshift(...resolveCausedStep(resolution, step, budget));
     else if (!resumesStored || !resumeStored(resolution, queue)) return;
   }
+}
+
+/**
+ * Puts `step`, what comes "after you draw" a card, behind the next step while other cards drawn
+ * together with it still wait: all aspects of an effect resolve before any "after …" they bring
+ * about (Rules Reference, "Effects"), so the reaction waits for "draw 2 cards" to be over. That
+ * next step, taken from the stored ones when `queue` has none (`resumeStored`), draws the
+ * remaining cards. False when no card waits, or nothing is left that could draw it.
+ */
+function letDrawnTogetherResolve(
+  resolution: Resolution,
+  step: Step,
+  queue: Step[],
+  resumesStored: boolean,
+): boolean {
+  if (cardsInZone(resolution.state, drawnZone).length === 0) return false;
+  while (queue.every(({ kind }) => kind === 'drawResolved'))
+    if (!resumesStored || !resumeStored(resolution, queue)) return false;
+  const next = queue.findIndex(({ kind }) => kind !== 'drawResolved');
+  queue.unshift(...queue.splice(next, 1), step);
+  return true;
 }
 
 /**
@@ -532,6 +560,8 @@ function resolveQueuedStep(
       }));
     case 'surge':
       return resolveSurge(resolution, step.draw);
+    case 'drawResolved':
+      return afterDrawSteps(ctx, state, step.drawn);
     case 'newLeadInvestigator':
       return emitWithEffects(resolution, newLeadInvestigatorEvents(state));
     case 'exhaustAfterAttack':

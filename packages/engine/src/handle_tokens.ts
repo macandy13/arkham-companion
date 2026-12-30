@@ -77,7 +77,7 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
       cmd.additional ? { ...event, additional: true as const } : event,
     ),
     ...replaced.after,
-    ...defeatOf(ctx, state, to, token, replaced.amount, cmd.by),
+    ...defeatOf(ctx, state, to, token, { moved: replaced.amount, by: cmd.by }),
   ];
 }
 
@@ -259,8 +259,7 @@ function defeatOf(
   state: GameState,
   to: ResolvedHolder,
   token: TokenKind,
-  moved: number,
-  by: InvestigatorId | undefined,
+  { moved, by }: { moved: number; by: InvestigatorId | undefined },
 ): Event[] {
   if (to.kind !== 'card' || token !== 'damage') return [];
   const stats = cardStats(ctx.cards, to.card.code);

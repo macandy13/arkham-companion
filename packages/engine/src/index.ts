@@ -210,6 +210,7 @@ export {
   flipYourCluesToDoom,
   afterEnemyDefeatedHere,
   afterYouDefeatOrEvadeHere,
+  afterYouDraw,
   becomeActAndAgenda,
   replaceStageDeck,
   resetStageDeck,

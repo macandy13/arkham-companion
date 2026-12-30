@@ -58,6 +58,7 @@ import {
   afterSucceedingHere,
   afterEnemyDefeatedHere,
   afterYouDefeatOrEvadeHere,
+  afterYouDraw,
   afterNthTokenPlaced,
   afterTheLastClueIsDiscovered,
   thisIsReady,
@@ -122,6 +123,9 @@ import {
   shuffleEncounterDiscard,
   leadDrawsDiscardingUntil,
   onlyCopy,
+  parleyAction,
+  drawTopEncounterCards,
+  changeDrawer,
   perInvestigator,
   nearestEnemy,
   placeDoomOn,
@@ -199,6 +203,7 @@ import { requireInvestigator } from './investigators';
 import {
   answer,
   cancelRevelation,
+  pendingIds,
   rejectionFrom,
   resolveRevelation,
   runFrom,
@@ -3991,7 +3996,8 @@ describe('doom on the nearest Cultist enemy, or a search for one', () => {
         .map((event) => (event.type === 'DeckShuffled' ? 'shuffled' : event.cardId)),
     ).toEqual([chanting, instanceId('hidden_cultist'), 'shuffled']);
     expect(after.cards[instanceId('hidden_cultist')]?.zone).toEqual(engagedWith(alice));
-    expect(events.at(-1)).toMatchObject({ type: 'CardMoved', cardId: chanting });
+    const lastChange = events.filter((event) => event.type !== 'StepResumed').at(-1);
+    expect(lastChange).toMatchObject({ type: 'CardMoved', cardId: chanting });
   });
 
   it('searches for nothing while a cultist is in play', () => {
@@ -5977,6 +5983,273 @@ describe('a reaction after you defeat or evade a Serpent at its location, once p
     table.evade(alice, cobra);
 
     expect(asked(table)).toEqual([]);
+  });
+});
+
+describe('a reaction after you draw a Hex card, at your location, once per phase for the group', () => {
+  const bob = investigatorId('bob');
+  const hill = instanceId('hill');
+  const curse = instanceId('curse');
+  const otherCurse = instanceId('other_curse');
+  const rats = instanceId('rats');
+  const witch = instanceId('witch');
+  /** Below the cards a test draws, so the deck never empties and takes the discard pile back in. */
+  const bottomRats = instanceId('bottom_rats');
+  /** "[reaction] After you draw a [[Hex]] card: Gain 1 resource. (Group limit once per phase.)" */
+  const hillCard = blankLocation('hill', {
+    abilities: [
+      reaction(afterYouDraw({ trait: trait('Hex') }, gainResources(1)), {
+        per: 'phase',
+        group: true,
+      }),
+    ],
+  });
+  /** "Revelation – Take 1 direct horror." */
+  const curseCard = blankTreachery('curse', {
+    traits: [trait('Hex')],
+    abilities: [whenRevealed(direct(takeHorror(1)))],
+  });
+  const ratsCard = blankTreachery('rats');
+  /** "Revelation – Take 1 direct damage." */
+  const bitingRatsCard = blankTreachery('biting_rats', {
+    abilities: [whenRevealed(direct(takeDamage(1)))],
+  });
+  const flood = instanceId('flood');
+  /** "Revelation – Move to the hall." */
+  const floodCard = blankTreachery('flood', {
+    abilities: [whenRevealed(moveTo(onlyCopy(cardCode('hall'))))],
+  });
+  const witchCard = blankEnemy('witch', { traits: [trait('Hex')] });
+  const hexWeakness = blankTreachery('hex_weakness', { traits: [trait('Hex')] });
+  /** Alice, on her turn, on the hill and bob in the hall, with `deck` as the encounter deck, top first. */
+  const onTheHill = (deck: readonly (readonly [InstanceId, CardStats])[], onHill = hillCard) =>
+    PlayTable.start(
+      [...deck, [bottomRats, ratsCard] as const].reduce(
+        (game, [id, card]) => game.withCard(id, card, encounterDeck),
+        newGame()
+          .withLocation(hill, onHill, { revealed: true })
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: hill, tokens: { resource: 0 } })
+          .withInvestigator(bob, { locationId: hall, tokens: { resource: 0 } })
+          .withCardData(hexWeakness)
+          .withTurnOf(alice),
+      ),
+    );
+
+  it('asks alice once the curse’s horror is dealt and the curse discarded, and gives her the resource', () => {
+    const table = onTheHill([[curse, curseCard]]);
+
+    table.drawEncounterCard(alice);
+    expect(pendingIds(table.state)).toEqual(['revelation:curse']);
+    table.resolveRevelation(curse);
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 1 });
+    expect(table.state.cards[curse]?.zone).toEqual(encounterDiscard);
+    table.answerOnly('use reaction');
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 1, bob: 0 });
+  });
+
+  it('asks alice once a Hex enemy she draws has spawned engaged with her', () => {
+    const table = onTheHill([[witch, witchCard]]);
+
+    table.drawEncounterCard(alice);
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.state.cards[witch]?.zone).toEqual(engagedWith(alice));
+  });
+
+  it.each<{ surge: string; surgingCurse: CardStats }>([
+    {
+      surge: 'printed',
+      surgingCurse: blankTreachery('surging_curse', {
+        traits: [trait('Hex')],
+        keywords: [{ name: 'surge' }],
+        abilities: [whenRevealed(direct(takeHorror(1)))],
+      }),
+    },
+    {
+      surge: 'gained',
+      surgingCurse: blankTreachery('surging_curse', {
+        traits: [trait('Hex')],
+        abilities: [whenRevealed(gainSurge())],
+      }),
+    },
+  ])('asks alice once the $surge surge of the curse has drawn the rats', ({ surgingCurse }) => {
+    const table = onTheHill([
+      [curse, surgingCurse],
+      [rats, bitingRatsCard],
+    ]);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(curse);
+    expect(pendingIds(table.state)).toEqual(['revelation:rats']);
+    table.resolveRevelation(rats);
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.state.cards[rats]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('asks nobody once the card the surge drew has moved alice to the hall', () => {
+    const surgingHex = blankTreachery('surging_hex', {
+      traits: [trait('Hex')],
+      keywords: [{ name: 'surge' }],
+    });
+    const table = onTheHill([
+      [curse, surgingHex],
+      [flood, floodCard],
+    ]);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(flood);
+
+    expect(requireInvestigator(table.state, alice).locationId).toBe(hall);
+    expect(pendingIds(table.state)).toEqual([]);
+  });
+
+  it('asks alice once the horror that follows with “Then” is dealt', () => {
+    const hillThatDraws = {
+      ...hillCard,
+      actions: [
+        parleyAction({ effects: [drawTopEncounterCards(1, { then: [direct(takeHorror(1))] })] }),
+      ],
+    };
+    const table = onTheHill([[witch, witchCard]], hillThatDraws);
+
+    table.useCardAction(alice, hill);
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 1 });
+  });
+
+  /** The hill with "[action] Parley. Draw the top 2 cards of the encounter deck. Then, take 1 direct horror." */
+  const hillDrawingTwo = {
+    ...hillCard,
+    actions: [
+      parleyAction({ effects: [drawTopEncounterCards(2, { then: [direct(takeHorror(1))] })] }),
+    ],
+  };
+
+  it('asks alice about the witch, the first of 2 cards drawn together, once the rats and the “Then” are resolved', () => {
+    const table = onTheHill(
+      [
+        [witch, witchCard],
+        [rats, ratsCard],
+      ],
+      hillDrawingTwo,
+    );
+
+    table.useCardAction(alice, hill);
+    table.answerOnly('witch');
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.state.cards[rats]?.zone).toEqual(encounterDiscard);
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 1 });
+  });
+
+  it('asks alice about the witch, the first of 2 cards drawn together, once the rats’ own question is answered', () => {
+    const table = onTheHill(
+      [
+        [witch, witchCard],
+        [rats, bitingRatsCard],
+      ],
+      hillDrawingTwo,
+    );
+
+    table.useCardAction(alice, hill);
+    table.answerOnly('witch');
+    expect(pendingIds(table.state)).toEqual(['revelation:rats']);
+    table.resolveRevelation(rats);
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.board.perInvestigator('damage')).toMatchObject({ alice: 1 });
+  });
+
+  it('asks alice about the curse, the first of 2 cards drawn together, only once the rats after its revelation are resolved', () => {
+    const table = onTheHill(
+      [
+        [curse, curseCard],
+        [rats, bitingRatsCard],
+      ],
+      hillDrawingTwo,
+    );
+
+    table.useCardAction(alice, hill);
+    table.answerOnly('curse');
+    table.resolveRevelation(curse);
+    expect(pendingIds(table.state)).toEqual(['revelation:rats']);
+    table.resolveRevelation(rats);
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.board.perInvestigator('damage')).toMatchObject({ alice: 1 });
+  });
+
+  it.each<{ drawer: InvestigatorId; taker: InvestigatorId; asks: string[] }>([
+    { drawer: bob, taker: alice, asks: ['reaction:hill:0'] },
+    { drawer: alice, taker: bob, asks: [] },
+  ])('asks $asks once $taker takes the curse over from $drawer', ({ drawer, taker, asks }) => {
+    const table = onTheHill([[curse, curseCard]]);
+
+    table.drawEncounterCard(drawer);
+    table.play(changeDrawer(curse, taker));
+    table.resolveRevelation(curse);
+
+    expect(pendingIds(table.state)).toEqual(asks);
+  });
+
+  it('asks nobody once the revelation of a Hex has ended the scenario', () => {
+    const endingCurse = blankTreachery('ending_curse', {
+      traits: [trait('Hex')],
+      abilities: [whenRevealed(endScenario(resolutionId('R1')))],
+    });
+    const table = onTheHill([[curse, endingCurse]]);
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(curse);
+
+    expect(table.state.meta.ended).toBe(true);
+    expect(pendingIds(table.state)).toEqual([]);
+  });
+
+  it('asks alice once a Hex weakness she draws is resolved', () => {
+    const table = onTheHill([]);
+
+    table.play({ type: 'DrawWeakness', investigatorId: alice, code: hexWeakness.code });
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+  });
+
+  it('asks nobody when alice draws the rats, without the trait', () => {
+    const table = onTheHill([[rats, ratsCard]]);
+
+    table.drawEncounterCard(alice);
+
+    expect(pendingIds(table.state)).toEqual([]);
+  });
+
+  it('asks nobody when bob, in the hall, draws the curse', () => {
+    const table = onTheHill([[curse, curseCard]]);
+
+    table.drawEncounterCard(bob);
+    table.resolveRevelation(curse);
+
+    expect(pendingIds(table.state)).toEqual([]);
+  });
+
+  it('asks alice nothing for a second curse in the phase she used it', () => {
+    const table = onTheHill([
+      [curse, curseCard],
+      [otherCurse, curseCard],
+    ]);
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(curse);
+    table.answerOnly('use reaction');
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(otherCurse);
+
+    expect(table.state.cards[otherCurse]?.zone).toEqual(encounterDiscard);
+    expect(pendingIds(table.state)).toEqual([]);
   });
 });
 

@@ -1,7 +1,13 @@
-import { abilitySteps, isReactionOffer, windowsOpenedBy, type AbilityStep } from './abilities';
+import {
+  abilitySteps,
+  drawResolvedWindows,
+  isReactionOffer,
+  windowsOpenedBy,
+  type AbilityStep,
+} from './abilities';
 import type { EngineContext } from './cards';
 import type { Command } from './commands';
-import type { Event } from './events';
+import type { EncounterCardDrawn, Event } from './events';
 import { reminderDueDecision, remindersDueWith, type DueReminder } from './reminders_due';
 import { apply } from './reducer';
 import type { GameState, QueuedStep } from './state';
@@ -61,11 +67,30 @@ export function triggeredSteps(
     );
     state = next;
   }
-  const steps = pending.flatMap((trigger) => trigger(state));
+  return forcedFirst(pending.flatMap((trigger) => trigger(state)));
+}
+
+/** Forced abilities on a timing point resolve before the reactions to it are asked. */
+function forcedFirst(steps: readonly TriggeredStep[]): TriggeredStep[] {
   return [
     ...steps.filter((step) => !isReactionOffer(step)),
     ...steps.filter((step) => isReactionOffer(step)),
   ];
+}
+
+/**
+ * The steps of the abilities that wait for the draw of `drawn` to be over ("after you draw a
+ * [[Hex]] card", `drawResolved`); none once the scenario has ended, like `triggeredSteps`.
+ */
+export function afterDrawSteps(
+  ctx: EngineContext,
+  state: GameState,
+  drawn: EncounterCardDrawn,
+): TriggeredStep[] {
+  if (state.meta.ended) return [];
+  return forcedFirst(
+    drawResolvedWindows(ctx, state, drawn).flatMap((opened) => abilitySteps(ctx, state, opened)),
+  );
 }
 
 /**

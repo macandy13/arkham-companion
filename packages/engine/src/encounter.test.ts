@@ -1219,6 +1219,7 @@ describe('surge after the drawn card has resolved', () => {
     expect(asked.meta.queue).toEqual([
       { kind: 'placeDrawnCard', drawn: expect.objectContaining({ cardId: 'testing_card' }) },
       { kind: 'surge', draw: aliceDrawsAgain },
+      { kind: 'drawResolved', drawn: expect.objectContaining({ cardId: 'testing_card' }) },
     ]);
     expect(idsIn(asked, encounterDeck)).toEqual(['after_surge']);
   });
@@ -1285,7 +1286,10 @@ describe('surge after the drawn card has resolved', () => {
 
     const { events } = execute(context, asked, answer('spawn:choosy_card', hall));
 
-    expect(asked.meta.queue).toEqual([{ kind: 'surge', draw: aliceDrawsAgain }]);
+    expect(asked.meta.queue).toEqual([
+      { kind: 'surge', draw: aliceDrawsAgain },
+      { kind: 'drawResolved', drawn: expect.objectContaining({ cardId: 'choosy_card' }) },
+    ]);
     expect(resolutionOrder(events)).toEqual([
       'choosy_card engages alice',
       'draws after_surge',
@@ -1391,7 +1395,11 @@ describe('revelation before the drawn card is placed', () => {
 
     const { events } = execute(context, asked, answer('test:drawn_card', 'pass'));
 
-    expect(asked.meta.queue?.map((step) => step.kind)).toEqual(['ability', 'placeDrawnCard']);
+    expect(asked.meta.queue?.map((step) => step.kind)).toEqual([
+      'ability',
+      'placeDrawnCard',
+      'drawResolved',
+    ]);
     expect(resolutionOrder(events)).toEqual(['alice damage +1', 'drawn_card to encounterDiscard']);
   });
 

@@ -437,6 +437,16 @@ export function afterEnemyDefeatedHere(filter: CardFilter, ...effects: AbilityEf
 }
 
 /**
+ * "After you draw a [[Hex]] card" (Chapultepec Hill), for a drawn encounter card or weakness
+ * `filter` matches, once its whole draw is over (`drawResolved`), written
+ * `reaction(afterYouDraw({ trait: trait('Hex') }, discoverClues(1, self())), { per: 'phase',
+ * group: true })`. It hears only cards the app draws, not player cards the players draw from their decks.
+ */
+export function afterYouDraw(filter: CardFilter, ...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'drawResolved', filter }, effects };
+}
+
+/**
  * "After you defeat or evade a [[Serpent]] enemy at this location" (Templo Mayor), for an enemy
  * `filter` matches, written `reaction(afterYouDefeatOrEvadeHere({ trait: trait('Serpent') },
  * discoverClues(1, self())), { per: 'phase', group: true })`. An evasion asks the evader and a

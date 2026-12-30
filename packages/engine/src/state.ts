@@ -997,6 +997,12 @@ type QueuedStepKind =
   /** The surge draw, once the surging card has been placed (`resolveSurge`). */
   | { kind: 'surge'; draw: DrawCard; origin?: CommandType }
   /**
+   * The draw of `drawn` is over, its surge, the cards drawn together with it
+   * (`letDrawnTogetherResolve`) and a "Then" included: the abilities "after you draw" it
+   * open now (`afterDrawSteps`), seeing where the drawer is by then.
+   */
+  | { kind: 'drawResolved'; drawn: EncounterCardDrawn; origin?: CommandType }
+  /**
    * One effect of a card ability, resolved into its command when its turn
    * comes (`resolveEffect`), so it sees what the effects before it did.
    */
