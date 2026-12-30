@@ -29,10 +29,12 @@ import {
   resolutionSummary,
   rejectionOf,
   rolandMember,
+  tokensOf,
 } from '@arkham/engine/test/utils';
 import {
   beneathFindingAgentHarper,
   HIDEOUT_CELLS,
+  INNSMOUTH_CODES,
   INNSMOUTH_MEMORIES,
   INNSMOUTH_STORY,
   INNSMOUTH_STREETS,
@@ -494,7 +496,7 @@ describe('The Vanishing of Elina Harper act 2', () => {
     expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.barnabasMarsh);
   });
 
-  it('ends in R5 for Roland alone as he discovers the last clue at New Church Green, Barnabas Marsh still in play', () => {
+  it('ends in R5 for Roland alone as he discovers the last of New Church Green’s 3 clues, Barnabas Marsh still in play', () => {
     const table = PlayTable.setUp(ctx, {
       seed: 1,
       investigators: [{ id: roland, code: rolandBanks.code }],
@@ -517,6 +519,10 @@ describe('The Vanishing of Elina Harper act 2', () => {
     table.takeAttackOfOpportunity(barnabasMarsh);
     table.resolveTest('pass');
 
+    expect(table.state.cards[barnabasMarsh]?.zone).toEqual({
+      kind: 'engaged',
+      investigatorId: roland,
+    });
     expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.barnabasMarsh);
   });
 
@@ -555,14 +561,14 @@ describe('The Vanishing of Elina Harper agenda 1', () => {
     ]);
   });
 
-  it('shuffles the encounter discard pile back into the encounter deck as it advances', () => {
+  it('shuffles the encounter discard pile, holding Fog over Innsmouth, back into the encounter deck as it advances', () => {
     const table = started();
-    const [discarded] = cardsIn(table, encounterDeck);
-    if (discarded) table.play({ type: 'MoveCard', cardId: discarded, to: encounterDiscard });
+    const fogOverInnsmouth = at(INNSMOUTH_CODES.fogOverInnsmouth);
+    table.play({ type: 'MoveCard', cardId: fogOverInnsmouth, to: encounterDiscard });
 
     table.play(advanceAgenda);
 
-    expect(discarded && table.state.cards[discarded]?.zone).toEqual(encounterDeck);
+    expect(table.state.cards[fogOverInnsmouth]?.zone).toEqual(encounterDeck);
   });
 
   it('gives Thomas Dawson to the investigator the lead picks as it advances, with a decision to stick together recovered', () => {
@@ -749,6 +755,22 @@ describe('The Vanishing of Elina Harper chaos tokens', () => {
     table.resolveTest('fail', { revealed: ['tablet'] });
 
     expect(table.state.pending.map(({ id }) => id)).toContain(`wounds:${square}:${roland}`);
+  });
+  it('deals Roland 1 horror as the tablet is revealed on Hard, his test passing', () => {
+    const table = testedWith('hard', 'tablet', 'pass');
+
+    table.takeWounds(roland);
+
+    expect(tokensOf(table.state, roland)).toMatchObject({ horror: 1, damage: 0 });
+  });
+
+  it('deals Roland 1 horror and 1 damage for the tablet on Hard, his test failing', () => {
+    const table = testedWith('hard', 'tablet', 'fail');
+
+    table.takeWounds(roland);
+    table.takeWounds(roland);
+
+    expect(tokensOf(table.state, roland)).toMatchObject({ horror: 1, damage: 1 });
   });
 });
 

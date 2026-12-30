@@ -486,6 +486,8 @@ const followALead: CardAction = {
 const theRescueBegins: readonly AbilityEffect[] = [
   // "Advance the agenda directly": an agenda advancing removes all doom from each card in play
   // (Rules Reference, "Act Deck and Agenda Deck", step 1); the replaced agenda's own goes with it.
+  // Our reading of "directly" (no ruling found): the replaced agenda's back is not resolved, so
+  // agenda 1b's shuffle and Thomas Dawson are skipped when the Accusation comes before it.
   forEachCard(
     eachInPlay({ holding: { token: 'doom', min: 1 } }),
     removeDoomFrom(thatCard(), 'all'),
