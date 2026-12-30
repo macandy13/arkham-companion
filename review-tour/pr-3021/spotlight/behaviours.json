@@ -1,0 +1,18 @@
+{
+  "head": "d24a965de656adf52277947eac3a2d1fa2710484",
+  "behaviours": [
+    {
+      "texts": [
+        "Fully flooded",
+        "Partially flooded"
+      ],
+      "test": "game_screen.spec.ts › the Hallway fully flooded and the Attic partially, water over the whole or the lower half of each token",
+      "tablet": {
+        "after": "after-spotlight-5270e11b7df01d3e6458-840ae456b4221099129e-0-end.png"
+      },
+      "phone": {
+        "after": "after-spotlight-phone-5270e11b7df01d3e6458-98446087393313a43a26-0-end.png"
+      }
+    }
+  ]
+}
