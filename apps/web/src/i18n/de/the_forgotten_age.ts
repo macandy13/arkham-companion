@@ -174,6 +174,17 @@ export const theForgottenAgeTexts = {
         hand: 'Wirf eine zufällige Karte aus deiner Hand ab',
         playArea: 'Wähle eine Karte aus deinem Spielbereich und wirf sie ab',
       },
+      mouthOfKnYan: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        compass:
+          'Du hast einen Kompass: Sieh dir die obersten 3 Karten des Erkundungsdecks an, lege 1 davon unter das Deck und die anderen 2 in beliebiger Reihenfolge obenauf',
+        none: 'Du hast keinen Kompass, oder das Erkundungsdeck ist leer',
+      },
+      lookout: {
+        prompt: 'Du bist die Wache der Gruppe: Prüfe deine Vorräte',
+        binoculars: 'Du hast ein Fernglas: Dir passiert nichts',
+        none: 'Du hast kein Fernglas: Lege Karten vom Begegnungsdeck ab, bis ein Gegner abgelegt wird, und bringe diesen Gegner an deinem Ort ins Spiel',
+      },
       setup: {
         consult:
           'Lest die Einleitung. Spielt ihr dieses Szenario erneut, befragt dieselbe Person wie zuvor. Wen befragt ihr? Ichtaca (wenn ein Ermittler sie im Deck hat), Alejandro Vela (wenn ein Ermittler ihn im Deck hat) oder das Tagebuch der Expedition (wenn ein Ermittler es im Deck hat) oder niemanden: Der Ermittler mit dieser Karte beginnt das Szenario mit dieser Karte im Spiel.',
