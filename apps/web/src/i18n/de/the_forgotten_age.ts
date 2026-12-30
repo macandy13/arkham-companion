@@ -50,6 +50,10 @@ export const theForgottenAgeTexts = {
       },
     },
     theUntamedWilds: {
+      actTwo: {
+        ichtacaLeadsTheWay: 'Merkt euch, dass „Ichtaca den Weg weist“.',
+        foughtWithIchtaca: 'Merkt euch, dass ihr „mit Ichtaca gekämpft habt“.',
+      },
       resolution: {
         poisoned:
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',

@@ -327,6 +327,104 @@ describe('The Untamed Wilds act 1, Exploring the Rainforest, as it advances', ()
   });
 });
 
+describe('The Untamed Wilds act 2, Huntress of the Eztli, with Ichtaca engaging the tank on their turn at the camp', () => {
+  const ichtaca = instanceId(`${UNTAMED_WILDS_CODES.ichtaca}#1`);
+  const alejandro = instanceId(`${UNTAMED_WILDS_CODES.alejandroVela}#1`);
+  const ruins = ['Overgrown Ruins', 'Ruins of Eztli', 'Temple of the Fang'];
+
+  function ichtacaBeforeTheTank(): PlayTable {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.play({ type: 'Advance', deck: 'act' });
+    table.answerOnly('tank');
+    table.nextPhase();
+    table.startTurn(tank);
+    return table;
+  }
+
+  /** The [[Ruins]] in the exploration deck, by name. */
+  const ruinsToExplore = (table: PlayTable) =>
+    namesIn(table.state, scenarioDeck(explorationDeck))
+      .filter((name) => ruins.includes(name))
+      .sort();
+
+  const remembered = (table: PlayTable) =>
+    (table.state.meta.reminders ?? []).map(({ text }) => text);
+
+  it('has the tank test intellect (4) to Parley, which places 1 clue from the bank on her for a pass', () => {
+    const table = ichtacaBeforeTheTank();
+    table.useCardAction(tank, ichtaca);
+    const [parley] = table.state.pending;
+    table.resolveTest('pass');
+
+    expect(parley).toMatchObject({ skillTest: { skill: 'intellect', difficulty: 4 } });
+    expect(table.state.cards[ichtaca]?.tokens).toEqual({ clue: 1 });
+    expect(table.board.act?.name).toBe('Huntress of the Eztli');
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('has a ready Ichtaca attack the tank for 2 damage as the Parley fails', () => {
+    const table = ichtacaBeforeTheTank();
+    table.useCardAction(tank, ichtaca);
+    table.resolveTest('fail');
+    table.answerOnly('attack');
+
+    expect(table.board.perInvestigator('damage')).toEqual({ tank: 2, seeker: 0 });
+    expect(table.state.cards[ichtaca]?.tokens).toEqual({});
+  });
+
+  it('leaves the tank alone as the Parley fails after they evaded her', () => {
+    const table = ichtacaBeforeTheTank();
+    table.evade(tank, ichtaca);
+    table.useCardAction(tank, ichtaca);
+    table.resolveTest('fail');
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.perInvestigator('damage')).toEqual({ tank: 0, seeker: 0 });
+  });
+
+  it('puts Ichtaca in the victory display with the second clue, 1 for each of the two, adds a cultist for the campaign and goes on to Search for the Ruins', () => {
+    const table = ichtacaBeforeTheTank();
+    table.useCardAction(tank, ichtaca);
+    table.resolveTest('pass');
+    table.useCardAction(tank, ichtaca);
+    table.resolveTest('pass');
+
+    expect(table.state.cards[ichtaca]?.zone).toEqual(victoryDisplay);
+    expect(remembered(table)).toEqual(['scenario.theUntamedWilds.actTwo.ichtacaLeadsTheWay']);
+    expect(table.state.chaosBagChanges).toEqual([{ token: 'cultist', change: 'add' }]);
+    expect(ruinsToExplore(table)).toEqual(ruins);
+    expect(table.state.cards[alejandro]?.zone).toEqual({ kind: 'setAside' });
+    expect(table.board.act?.name).toBe('Search for the Ruins');
+  });
+
+  it('gives Alejandro to the seeker the lead chooses as Ichtaca is defeated, adds a tablet for the campaign and goes on to The Guarded Ruins', () => {
+    const table = ichtacaBeforeTheTank();
+    table.fight(tank, ichtaca, { damage: 4 });
+    const [choice] = table.board.decisions;
+    table.answerOnly('seeker');
+
+    expect(choice?.options).toEqual(['tank', 'seeker']);
+    expect(table.state.cards[alejandro]?.zone).toEqual({
+      kind: 'playArea',
+      investigatorId: seeker,
+    });
+    expect(table.state.cards[ichtaca]?.zone).toEqual(victoryDisplay);
+    expect(remembered(table)).toEqual(['scenario.theUntamedWilds.actTwo.foughtWithIchtaca']);
+    expect(table.state.chaosBagChanges).toEqual([{ token: 'tablet', change: 'add' }]);
+    expect(ruinsToExplore(table)).toEqual(ruins);
+    expect(table.board.act?.name).toBe('The Guarded Ruins');
+  });
+
+  it('shuffles only the Ruins in as the players advance the act by hand', () => {
+    const table = ichtacaBeforeTheTank();
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(ruinsToExplore(table)).toEqual(ruins);
+    expect(table.state.chaosBagChanges ?? []).toEqual([]);
+    expect(table.state.cards[alejandro]?.zone).toEqual({ kind: 'setAside' });
+  });
+});
+
 describe('The Untamed Wilds acts 3a', () => {
   it.each([
     { name: 'Search for the Ruins', act: UNTAMED_WILDS_CODES.searchForTheRuins, resolution: 'R1' },
