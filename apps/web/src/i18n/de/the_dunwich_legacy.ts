@@ -15,6 +15,12 @@ export const theDunwichLegacyTexts = {
       },
     },
     theMiskatonicMuseum: {
+      passageIntoTheVeil: {
+        prompt: '{{card}}: Du musst entweder',
+        discard: 'Die obersten 5 Karten deines Decks ablegen',
+        damage:
+          '1 direkten Schaden erleiden und jeder Verbündeten-Vorteilskarte, die du kontrollierst, 1 Schaden zufügen',
+      },
       theNecronomicon: {
         prompt: 'Ihr habt das Necronomicon gefunden. Was macht ihr damit?',
         destroy: 'Zerstören: es darf nie in falsche Hände geraten (Auflösung 1)',

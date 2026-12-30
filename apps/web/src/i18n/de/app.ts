@@ -708,6 +708,10 @@ export const appTexts = {
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
       damageAssetHorror:
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
+      damageEachAssetDamage:
+        'Füge jeder Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Schaden zu',
+      damageEachAssetHorror:
+        'Füge jeder Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
       flashback: 'Lies Rückblende {{flashback}} im Kampagnenbuch',
       randomWeakness:

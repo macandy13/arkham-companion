@@ -1,7 +1,7 @@
 # Playtest: The Miskatonic Museum
 
 A checklist for playing _The Miskatonic Museum_ (Scenario II of _The Dunwich Legacy_) at the table with the app, from the setup to the resolution.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the Exhibit deck, the acts' objectives, the doom on Hunting Horror and the rounds; Hunting Horror's searches and the void, Shadow-spawned, the allies, every treachery but Ephemeral Exhibits and most card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the map, the Exhibit deck, the acts' objectives, the doom on Hunting Horror and the rounds; Hunting Horror's searches outside Slithering Behind You, the void, Shadow-spawned, the allies, the shared sets' treacheries but Visions of Futures Past and most card texts are done by hand. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -40,6 +40,9 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Agendas 1 and 2 put 1 doom on Hunting Horror if it is in play as they advance; their other effects (searching for Hunting Horror, the void, attaching Shadow-spawned) are done by hand.
 - [ ] Agenda 3 advancing defeats each investigator who hasn't resigned, with 1 physical trauma each.
 - [ ] Shadow-spawned and each treachery wait on the "do this by hand" page, but Visions of Futures Past: it tests willpower (5) and, for each point you fail by, tells you to discard the top card of your deck; and Ephemeral Exhibits: it tests intellect (3) and takes 1 action per point you fail by.
+- [ ] Stalked in the Dark readies Hunting Horror, has it engage you and attack each investigator at your location; with Hunting Horror out of play it surges.
+- [ ] Slithering Behind You puts 1 doom on Hunting Horror; with it out of play, the app finds it in the encounter deck, the discard pile or the void, spawns it engaged with you and shuffles the encounter deck.
+- [ ] Passage into the Veil tests willpower (3), 5 with Hunting Horror at your location; on a fail you choose between discarding the top 5 cards of your deck and 1 direct damage plus 1 damage on each of your allies.
 
 **The end**
 

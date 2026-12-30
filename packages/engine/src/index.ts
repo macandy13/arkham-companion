@@ -446,6 +446,7 @@ export {
   discardAsset,
   healAsset,
   damageAsset,
+  damageEachAsset,
   rememberThat,
   shuffleAssetIntoDeck,
   removeTopOfDeckFromGame,

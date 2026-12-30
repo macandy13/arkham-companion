@@ -121,9 +121,13 @@ export function TableTaskGroups({
         return {
           kind: 'asset',
           text: t(
-            command.stat === 'damage'
-              ? 'skipped.deferred.damageAssetDamage'
-              : 'skipped.deferred.damageAssetHorror',
+            command.each
+              ? command.stat === 'damage'
+                ? 'skipped.deferred.damageEachAssetDamage'
+                : 'skipped.deferred.damageEachAssetHorror'
+              : command.stat === 'damage'
+                ? 'skipped.deferred.damageAssetDamage'
+                : 'skipped.deferred.damageAssetHorror',
             { amount: command.amount, trait: command.trait },
           ),
         };
