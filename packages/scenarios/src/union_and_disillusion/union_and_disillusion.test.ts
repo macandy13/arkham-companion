@@ -874,3 +874,47 @@ describe('Union and Disillusion Whippoorwill, at the Miskatonic River with tank 
     });
   });
 });
+
+describe("Union and Disillusion Psychopomp's Song and Death Approaches, drawn by tank", () => {
+  const tank = investigatorId('tank');
+  const psychopompsSong = instanceId('05269#1');
+  const deathApproaches = instanceId('05270#1');
+
+  /** Round 1's investigation phase, tank drawing `card` from the top of the encounter deck and resolving it. */
+  function tankDraws(card: InstanceId): PlayTable {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty: 'standard',
+      investigators: investigatorSeats(2),
+    });
+    const table = PlayTable.from(ctx, setup);
+    table.play(answer('setupByHand:scenario.unionAndDisillusion.setup.missingPersons', 'done'));
+    table.nextPhase();
+    table.play({ type: 'MoveCard', cardId: card, to: { kind: 'encounterDeck' }, index: 0 });
+    table.drawEncounterCard(tank);
+    table.resolveRevelation(card);
+    return table;
+  }
+
+  it.each<{ name: string; card: InstanceId }>([
+    { name: "Psychopomp's Song", card: psychopompsSong },
+    { name: 'Death Approaches', card: deathApproaches },
+  ])('puts $name into tank’s threat area', ({ card }) => {
+    const table = tankDraws(card);
+
+    expect(table.state.cards[card]?.zone).toEqual({ kind: 'threatArea', investigatorId: tank });
+  });
+
+  it.each<{ name: string; card: InstanceId; dealt: 'damage' | 'horror' }>([
+    { name: "Psychopomp's Song", card: psychopompsSong, dealt: 'damage' },
+    { name: 'Death Approaches', card: deathApproaches, dealt: 'horror' },
+  ])('turns 1 $dealt on tank into 3 and discards $name', ({ card, dealt }) => {
+    const table = tankDraws(card);
+
+    if (dealt === 'damage') table.takeDamage(tank, 1);
+    else table.takeHorror(tank, 1);
+
+    expect(table.board.investigator(tank)[dealt]).toBe(3);
+    expect(table.state.cards[card]?.zone).toEqual({ kind: 'encounterDiscard' });
+  });
+});

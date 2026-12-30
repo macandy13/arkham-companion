@@ -1,5 +1,6 @@
 import {
   you,
+  putIntoThreatArea,
   whenRevealed,
   takeHorror,
   statOf,
@@ -593,11 +594,15 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     traits: ['Omen'],
     quantity: 2,
     keywords: [{ name: 'surge' }, { name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea())],
+    tokenReplacements: [
+      {
+        token: 'damage',
+        onto: 'you',
+        change: { kind: 'additional', amount: 2 },
+        thenDiscardSelf: true,
+      },
+    ],
   }),
   build.treachery({
     code: '05270',
@@ -605,11 +610,15 @@ export const unionAndDisillusionOwnCardDefs: readonly CardStats[] = [
     traits: ['Terror'],
     quantity: 2,
     keywords: [{ name: 'surge' }, { name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea())],
+    tokenReplacements: [
+      {
+        token: 'horror',
+        onto: 'you',
+        change: { kind: 'additional', amount: 2 },
+        thenDiscardSelf: true,
+      },
+    ],
   }),
   build.treachery({
     code: codes.markedForDeath,

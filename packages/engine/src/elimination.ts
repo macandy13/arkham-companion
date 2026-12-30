@@ -1,4 +1,6 @@
+import { sum } from '@arkham/util';
 import { abilitySteps, windowsOpenedBy } from './abilities';
+import type { AssetWounds } from './commands';
 import { keysControlledBy, setAsideKey, type KeyPlace } from './keys';
 import type { EngineContext } from './cards';
 import { arrivalEngagements } from './engagement';
@@ -26,6 +28,7 @@ import { cardsInZone, requireCard } from './lookup';
 import { discardEncounterCard, moveCardEvent } from './placement';
 import { sameSealHolder, type GameState, type Investigator } from './state';
 import { heldTokens, withTokenDelta } from './tokens';
+import { placementOnInvestigator } from './token_replacements';
 
 /** Id of the decision that asks the group for a new lead investigator. */
 const NEW_LEAD_DECISION = decisionId('newLeadInvestigator');
@@ -145,35 +148,54 @@ function reaskedNewLead(state: GameState): Event[] {
 }
 
 /**
- * `damage` and `horror` placed on an investigator at once (Rules Reference,
- * "Dealing Damage/Horror": placed simultaneously): an `TokensChanged`
- * per amount above 0, then `beforeDefeat` (an attack's `EnemyAttacked`), then the
- * defeat both together cause, if any. Neither amount is lost to a defeat the
- * other causes, unlike two effects in a row. Amounts are checked by callers.
+ * `damage` and `horror` dealt to an investigator at once (Rules Reference, "Dealing
+ * Damage/Horror": placed simultaneously): an `TokensChanged` per amount above 0, then the cards
+ * of their threat area that discard themselves for changing it, then `beforeDefeat` (an attack's
+ * `EnemyAttacked`), then the defeat both together cause, if any. Neither amount is lost to a
+ * defeat the other causes, unlike two effects in a row. `assets` are the wounds their assets
+ * took of it: they count towards what the investigator "would take" for the cards in their threat
+ * area that add to it (`placementOnInvestigator`), whose additional wounds go on the investigator.
+ * Amounts are checked by callers.
  */
 export function woundEvents(
   ctx: EngineContext,
   state: GameState,
   investigator: Investigator,
   amounts: { damage: number; horror: number },
-  beforeDefeat: readonly Event[] = [],
+  {
+    beforeDefeat = [],
+    assets = [],
+  }: { beforeDefeat?: readonly Event[]; assets?: readonly AssetWounds[] } = {},
 ): Event[] {
-  const changes: TokensChanged[] = (['damage', 'horror'] as const)
-    .filter((token) => amounts[token] > 0)
-    .map((token) => ({
+  const replaced = (['damage', 'horror'] as const).map((token) => {
+    const toAssets = sum(assets.map((asset) => asset[token]));
+    const placement = placementOnInvestigator(
+      ctx,
+      state,
+      investigator,
+      token,
+      amounts[token] + toAssets,
+    );
+    return { token, amount: placement.amount - toAssets, after: placement.after };
+  });
+  const changes: TokensChanged[] = replaced
+    .filter(({ amount }) => amount > 0)
+    .map(({ token, amount }) => ({
       type: 'TokensChanged',
       investigatorId: investigator.id,
       token,
-      delta: amounts[token],
+      delta: amount,
     }));
+  const discarded = replaced.flatMap(({ after }) => after);
   const after = changes.reduce(
     (inv, change) => withTokenDelta(inv, change.token, change.delta),
     investigator,
   );
   const cause = defeatCause(withModifiedLimits(ctx, state, after));
-  if (cause === undefined) return [...changes, ...beforeDefeat];
+  if (cause === undefined) return [...changes, ...discarded, ...beforeDefeat];
   return [
     ...changes,
+    ...discarded,
     ...beforeDefeat,
     ...investigatorLeavesEvents(ctx, state, investigator, {
       type: 'InvestigatorDefeated',

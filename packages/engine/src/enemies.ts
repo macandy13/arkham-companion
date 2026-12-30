@@ -101,7 +101,7 @@ export function enemyAttackEvents(
   const amounts = { damage: attackAmount(damage), horror: attackAmount(horror) };
   return [
     ...assetWoundEvents(ctx, state, investigator.id, assets),
-    ...woundEvents(ctx, state, investigator, amounts, [attacked]),
+    ...woundEvents(ctx, state, investigator, amounts, { beforeDefeat: [attacked], assets }),
   ];
 }
 

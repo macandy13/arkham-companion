@@ -410,6 +410,8 @@ export interface TreacheryOptions {
   keywordGrants?: readonly KeywordGrant[];
   /** "Treat the attached location as if its printed text box were blank (except for Traits)" (Primordial Gateway, `CardStats.blanksLocation`). */
   blanksLocation?: CardStats['blanksLocation'];
+  /** Its forced abilities on tokens that would be placed (Psychopomp's Song, `CardStats.tokenReplacements`). */
+  tokenReplacements?: CardStats['tokenReplacements'];
   /**
    * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
    * for the players to do it by hand. Dropped once its abilities are written.
@@ -454,6 +456,7 @@ function treachery({
   restrictions,
   keywordGrants,
   blanksLocation,
+  tokenReplacements,
   byHand,
   usualPlaces,
   revelationTests,
@@ -478,6 +481,7 @@ function treachery({
     ...(restrictions ? { restrictions } : {}),
     ...(keywordGrants ? { keywordGrants } : {}),
     ...(blanksLocation ? { blanksLocation } : {}),
+    ...(tokenReplacements ? { tokenReplacements } : {}),
     ...(byHand ? { byHand } : {}),
     ...(usualPlaces ? { usualPlaces } : {}),
     ...(revelationTests ? { revelationTests } : {}),

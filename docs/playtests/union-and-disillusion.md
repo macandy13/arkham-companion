@@ -54,6 +54,7 @@ It is imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario
 - [ ] Their forced abilities and the Whippoorwill's discard are done by hand.
 - [ ] Ancient Evils (1 doom on the agenda), Crypt Chill and Obscuring Fog resolve in the app.
 - [ ] Each drawn treachery the game doesn't run waits on the "do this by hand" page; Psychopomp's Song, Death Approaches and Shapes in the Mist surge.
+- [ ] Psychopomp's Song and Death Approaches go into the drawer's threat area; the next damage (horror) they take is 2 more, and the card goes to the discard.
 
 **Chaos tokens**
 
