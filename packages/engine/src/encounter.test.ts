@@ -816,6 +816,24 @@ describe('DrawCard', () => {
       });
     });
 
+    it('turns the tear face up and puts it into play with its 2 clues when an effect resolves its revelation from the encounter discard pile, where it lies face down', () => {
+      const { context, state } = aliceInHall
+        .withCard(tear, tearCard, encounterDiscard, { faceUp: false })
+        .start();
+
+      const after = stateAfter(context, state, {
+        type: 'ResolveRevelationOf',
+        cardId: tear,
+        investigatorId: alice,
+      });
+
+      expect(after.cards[tear]).toMatchObject({
+        zone: { kind: 'location', mapId: 'main' },
+        faceUp: true,
+        tokens: { clue: 2 },
+      });
+    });
+
     it('puts the tear into play without clues while the act forbids placing clues on locations', () => {
       const { context, state } = aliceInHall
         .withAct(

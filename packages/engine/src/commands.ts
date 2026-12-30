@@ -343,9 +343,11 @@ export interface PutLocationIntoPlay {
   inFrontOf?: InvestigatorId;
   /**
    * A single-sided location a card puts into play from the encounter deck as it is drawn ("Revelation
-   * – Put Tear Through Space into play", Lost in Time and Space): it is already face up, so it enters
-   * revealed, and its printed clues are placed on it then (`TokensChanged`), as on any revealed
-   * location. Turning it over instead would set off its revelation again.
+   * – Put Tear Through Space into play", Lost in Time and Space): it enters revealed, and its printed
+   * clues are placed on it then (`TokensChanged`), as on any revealed location. Drawn, it is already
+   * face up; one an effect discarded first and then resolved (the agendas' "discard cards until a
+   * location … resolve its revelation") still lies face down and is only turned face up
+   * (`CardFlipped`): revealing it as a location would set off its revelation again.
    */
   withClues?: true;
 }
