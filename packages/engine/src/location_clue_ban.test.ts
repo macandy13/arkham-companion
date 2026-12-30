@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   afterEntering,
+  atLocation,
   blankAct,
+  blankEnemy,
   blankLocation,
   discoverClues,
   instanceId,
@@ -88,6 +90,48 @@ describe('an act that bans discovering clues at locations without the Spectral t
 
     expect(table.board.location(at).forbidden).toEqual(forbidden);
   });
+});
+
+describe('an enemy that bans discovering clues at Spectral locations while it is ready', () => {
+  const seer = instanceId('seer');
+  /** "While the seer is ready, clues cannot be discovered from each [[Spectral]] location." */
+  const seerCard = blankEnemy('seer', {
+    restrictions: [
+      {
+        cannot: 'discoverClues',
+        of: 'eachLocation',
+        matching: { trait: spectral },
+        whileReady: true,
+      },
+    ],
+  });
+
+  it.each([
+    { seerIs: 'ready', exhausted: false, where: 'the Spectral misty glade', at: misty, left: 2 },
+    { seerIs: 'exhausted', exhausted: true, where: 'the Spectral misty glade', at: misty, left: 1 },
+    { seerIs: 'ready', exhausted: false, where: 'the plain glade', at: plain, left: 1 },
+  ])(
+    'leaves $left of 2 clues at $where after alice passes an investigation there, the seer $seerIs next door in the hall',
+    ({ exhausted, at, left }) => {
+      const hall = instanceId('hall');
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(misty, blankLocation('misty_glade', { traits: [spectral] }), {
+            revealed: true,
+            clues: 2,
+          })
+          .withLocation(plain, blankLocation('plain_glade'), { revealed: true, clues: 2 })
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: at })
+          .withCard(seer, seerCard, atLocation(hall)),
+      );
+      if (exhausted) table.play({ type: 'ExhaustCard', cardId: seer });
+
+      table.investigate(alice);
+
+      expect(table.board.location(at).clues).toBe(left);
+    },
+  );
 });
 
 describe('a card that lets each investigator discover only 1 clue at each location each round', () => {

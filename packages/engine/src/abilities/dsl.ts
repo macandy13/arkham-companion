@@ -1728,6 +1728,15 @@ export function flipCluesToDoom(card: RelativeCard, amount: number): AbilityEffe
   return { ...tokenMove('clue', amount, { card }, { card }), as: 'doom' };
 }
 
+/**
+ * "Flip N of your clues to its doom side" (Padma Amrita): clues of the window's investigator turn
+ * into doom they hold, which counts as doom in play like the doom on their player cards.
+ */
+export function flipYourCluesToDoom(amount: number): AbilityEffect {
+  const you = { investigator: { ref: 'windowInvestigator' } } as const;
+  return { ...tokenMove('clue', amount, you, you), as: 'doom' };
+}
+
 /** "Place N doom on the current agenda": doom from the token pool (`MoveTokens`). */
 export function placeDoomOnAgenda(amount: number): TokenMove {
   return tokenMove('doom', amount, 'pool', 'currentAgenda');

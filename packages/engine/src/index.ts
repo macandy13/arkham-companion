@@ -201,6 +201,7 @@ export {
   afterSucceedingHere,
   whenInvestigatedWithoutSucceedingBy,
   flipCluesToDoom,
+  flipYourCluesToDoom,
   afterEnemyDefeatedHere,
   becomeActAndAgenda,
   replaceStageDeck,

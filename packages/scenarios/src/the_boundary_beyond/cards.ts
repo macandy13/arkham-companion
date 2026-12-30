@@ -1,5 +1,6 @@
 import {
   advanceAct,
+  afterAttacking,
   atEndOfRound,
   cardCode,
   cardDbFrom,
@@ -23,8 +24,10 @@ import {
   exploreAction,
   explores,
   fixed,
+  flipYourCluesToDoom,
   loseActions,
   forEachCard,
+  ifYouHave,
   locationOf,
   not,
   onlyCopy,
@@ -234,7 +237,8 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
  * investigators there, an enemy or the location itself, Templo Mayor's dig for a Serpent enemy,
  * the Canals' shroud and evade changes and resource discard, Chapultepec Hill's -2
- * [willpower], and the Serpent of Tenochtitlán's changing keywords and its poison. By hand:
+ * [willpower], the Serpent of Tenochtitlán's changing keywords and its poison, and Padma Amrita's
+ * lock on the Ancient locations' clues and what follows her attack. By hand:
  * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
@@ -242,8 +246,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * - the other Ancient locations' constant texts (the shroud changes while investigating, Sacred
  *   Woods' costs), their reactions and actions, Templo Mayor's weakness draw, Chapultepec Hill's
  *   discards, Sacred Woods' deck discard;
- * - the enemies' texts beyond their keywords (Padma Amrita's clue lock and attack, the Hand of the
- *   Brotherhood's doom and ability lock).
+ * - the Hand of the Brotherhood's doom and ability lock.
  */
 const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -534,6 +537,18 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     victory: 2,
     vengeance: 2,
     keywords: [{ name: 'alert' }, { name: 'retaliate' }, { name: 'hunter' }],
+    restrictions: [
+      {
+        cannot: 'discoverClues',
+        of: 'eachLocation',
+        matching: { trait: ancient },
+        whileReady: true,
+      },
+    ],
+    abilities: [
+      ifYouHave('clue', { min: 1 }, afterAttacking(flipYourCluesToDoom(1))),
+      ifYouHave('clue', { max: 0 }, afterAttacking(takeHorror(3))),
+    ],
   }),
   build.enemy({
     code: codes.serpentOfTenochtitlan,

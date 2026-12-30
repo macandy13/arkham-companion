@@ -188,6 +188,8 @@ export type LocationCardRestriction = {
    * clues than are left to them gets only those (`cluesLeftToDiscover`).
    */
   cluesEachRound?: number;
+  /** Printed on an enemy: it holds only while that enemy is ready ("While Padma Amrita is ready"). */
+  whileReady?: true;
 } & (
   | { of: RestrictedLocation | 'inFrontOfOthers' }
   | {
