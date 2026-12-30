@@ -1454,6 +1454,22 @@ export function damageAsset(
   return { type: 'DamageAsset', investigatorId: who, stat, amount, trait: assetTrait };
 }
 
+/**
+ * "Deal 1 damage to each of your [[Ally]] assets" (`DamageAsset` with `each`), left to the
+ * players like `damageAsset`: `damageEachAsset('damage', 1, trait('Ally'))` (Passage into the
+ * Veil).
+ */
+export function damageEachAsset(stat: WoundKind, amount: number, assetTrait: Trait): AbilityEffect {
+  return {
+    type: 'DamageAsset',
+    investigatorId: { ref: 'windowInvestigator' },
+    stat,
+    amount,
+    trait: assetTrait,
+    each: true,
+  };
+}
+
 /** "Gain N clues from the token pool" (Northside): a `MoveTokens` from the pool. */
 export function gainClues(amount: number, who: InvestigatorId): MoveTokens;
 export function gainClues(amount: number, who?: RelativeInvestigator): AbilityEffect;

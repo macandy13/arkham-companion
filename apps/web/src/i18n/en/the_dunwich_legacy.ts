@@ -15,6 +15,11 @@ export const theDunwichLegacyTexts = {
       },
     },
     theMiskatonicMuseum: {
+      passageIntoTheVeil: {
+        prompt: '{{card}}: you must either',
+        discard: 'Discard the top 5 cards of your deck',
+        damage: 'Take 1 direct damage and deal 1 damage to each of your Ally assets',
+      },
       theNecronomicon: {
         prompt: 'You have found the Necronomicon. What do you do with it?',
         destroy: 'Destroy it: it must never fall into the wrong hands (Resolution 1)',

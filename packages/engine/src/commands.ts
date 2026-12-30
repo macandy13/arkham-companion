@@ -818,6 +818,11 @@ export interface DamageAsset {
   stat: WoundKind;
   amount: number;
   trait: Trait;
+  /**
+   * To each such asset rather than to one: "deal 1 damage to each of your [[Ally]] assets"
+   * (Passage into the Veil).
+   */
+  each?: true;
 }
 
 /**
