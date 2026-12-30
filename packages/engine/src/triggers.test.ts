@@ -110,7 +110,6 @@ import {
   mapId,
   neighbours,
   MAX_TRIGGERED_COMMANDS,
-  moveEachInvestigatorTo,
   moveEnemyTowards,
   attachTo,
   farthestEnemy,
@@ -143,7 +142,6 @@ import {
   forEachPoint,
   discardEncounterTop,
   byMargin,
-  spawnEachSetAsideAt,
   spawnEnemyAt,
   spawnEnemyEngagedWith,
   spendClues,
@@ -2443,7 +2441,10 @@ describe('trigger bus', () => {
               at: { column: 3, row: 0 },
               connectedTo: [cardCode('hall')],
             }),
-            spawnEachSetAsideAt(trait('Cultist'), onlyCopy(cardCode('shrine'))),
+            spawnEnemyAt(
+              eachInZone(setAside, { trait: trait('Cultist'), typeCode: 'enemy' }),
+              onlyCopy(cardCode('shrine')),
+            ),
           ),
         ],
       });
@@ -2477,7 +2478,12 @@ describe('trigger bus', () => {
     it('spawns nobody when no Cultist enemy is set aside', () => {
       const emptyAct = blankAct('empty_act', {
         abilities: [
-          whenAdvanced(spawnEachSetAsideAt(trait('Cultist'), onlyCopy(cardCode('hall')))),
+          whenAdvanced(
+            spawnEnemyAt(
+              eachInZone(setAside, { trait: trait('Cultist'), typeCode: 'enemy' }),
+              onlyCopy(cardCode('hall')),
+            ),
+          ),
         ],
       });
       const { context, state: started } = newGame()
@@ -2588,7 +2594,7 @@ describe('trigger bus', () => {
         whenAdvanced(
           ...putMapIntoPlay(atticStep),
           discardEachEnemy({ at: onlyCopy(cardCode('hall')) }),
-          moveEachInvestigatorTo(onlyCopy(cardCode('attic'))),
+          moveTo(onlyCopy(cardCode('attic')), eachInvestigator()),
           move(onlyCopy(cardCode('hall')), outOfGame),
         ),
       ],
@@ -3610,7 +3616,7 @@ describe("objectives on a card's own tokens", () => {
       .withCard(cultist, blankEnemy('cultist'), atLocation(hall), { tokens: { clue: 1 } })
       .start();
 
-    const { state } = execute(context, started, moveTokens('clue', 1, cultist, act1));
+    const { state } = execute(context, started, moveTokens(cultist, 'clue', 1, act1));
 
     expect(state.act.current).toBe(act2);
   });
@@ -6829,7 +6835,7 @@ describe('an act that puts a random set-aside location into play', () => {
         onChosen(
           randomCard(eachInZone(setAside, { typeCode: 'location' })),
           ...putLocationIntoPlay(thatCard(), main, { at: { column: 3, row: 0 } }),
-          moveEachInvestigatorTo(thatCard()),
+          moveTo(thatCard(), eachInvestigator()),
         ),
       ),
     ],

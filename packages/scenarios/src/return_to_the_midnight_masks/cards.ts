@@ -305,7 +305,7 @@ export const returnToTheMidnightMasksCardDefs: readonly CardStats[] = [
       ifThereAre(
         atRivertownOrMainPath,
         { min: 1 },
-        atEndOfPhase('enemy', moveTokens('doom', 'all', self())),
+        atEndOfPhase('enemy', moveTokens(self(), 'doom', 'all')),
       ),
     ],
   }),

@@ -500,7 +500,7 @@ describe('card effects that move tokens between cards', () => {
       /** "After you enter the attic: move N doom from each [[Cultist]] enemy to the current agenda." */
       const atticCard = blankLocation('attic', {
         abilities: [
-          afterEntering(moveTokens('doom', moves, eachEnemy({ trait: trait('Cultist') }))),
+          afterEntering(moveTokens(eachEnemy({ trait: trait('Cultist') }), 'doom', moves)),
         ],
       });
       const { context, state } = newGame()
@@ -545,7 +545,7 @@ describe('card effects that move tokens between cards', () => {
       const { state: after, events } = execute(
         context,
         state,
-        moveTokens('damage', 'all', acolyte, mother),
+        moveTokens(acolyte, 'damage', 'all', mother),
       );
 
       expect(after.cards[acolyte]?.tokens.damage ?? 0).toBe(0);
@@ -681,7 +681,7 @@ describe('card effects that move tokens between cards', () => {
       .withCard(acolyte, blankEnemy('acolyte'), encounterDiscard, { tokens: { doom: 1 } })
       .start();
 
-    const { events } = execute(context, state, moveTokens('doom', 'all', acolyte));
+    const { events } = execute(context, state, moveTokens(acolyte, 'doom', 'all'));
 
     expect(events).toEqual([]);
   });
@@ -697,7 +697,7 @@ describe('card effects that move tokens between cards', () => {
     const { state: after, events } = execute(
       context,
       state,
-      moveTokens('doom', 'all', acolyte, mother),
+      moveTokens(acolyte, 'doom', 'all', mother),
     );
 
     expect(events).toEqual([]);
@@ -711,7 +711,7 @@ describe('card effects that move tokens between cards', () => {
       .withCard(acolyte, blankEnemy('acolyte'), atLocation(hall), { tokens: { doom: 1 } })
       .start();
 
-    const { events } = execute(context, state, moveTokens('doom', 'all', acolyte, acolyte));
+    const { events } = execute(context, state, moveTokens(acolyte, 'doom', 'all', acolyte));
 
     expect(events).toEqual([]);
   });
@@ -748,7 +748,7 @@ describe('card effects that move tokens between cards', () => {
       .start();
     const to = token === 'damage' ? agenda : mother;
 
-    const { events } = execute(context, state, moveTokens(token, 'all', acolyte, to));
+    const { events } = execute(context, state, moveTokens(acolyte, token, 'all', to));
 
     expect(events).toEqual([]);
   });
@@ -791,7 +791,7 @@ describe('card effects that move tokens between cards', () => {
       .withCard(acolyte, blankEnemy('acolyte'), atLocation(hall), { tokens: { doom: 1 } })
       .start();
 
-    expect(rejectionFrom(context, state, moveTokens('doom', 0, acolyte))).toMatchObject({
+    expect(rejectionFrom(context, state, moveTokens(acolyte, 'doom', 0))).toMatchObject({
       code: 'invalidTokenDelta',
     });
   });
