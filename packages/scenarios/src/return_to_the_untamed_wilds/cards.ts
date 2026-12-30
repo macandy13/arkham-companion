@@ -24,7 +24,7 @@ export const RETURN_TO_THE_UNTAMED_WILDS_CODE = cardCode('53016');
  * for its rule "Forced - After a
  * successful exploration ends: Shuffle the top card of the encounter deck into the exploration
  * deck." Its other rule, the Expedition Camp's "check your supplies" from any location, is the
- * players' (the camp's ability is played from its details).
+ * players' away from the camp: the app offers the camp's action only to an investigator there.
  */
 export const returnToTheUntamedWildsCard: CardStats = scenarioCard({
   code: RETURN_TO_THE_UNTAMED_WILDS_CODE,

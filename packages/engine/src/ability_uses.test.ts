@@ -12,6 +12,7 @@ import {
   heal,
   instanceId,
   investigatorId,
+  mapId,
   limited,
   newGame,
   nextToDeck,
@@ -52,6 +53,27 @@ describe('a forced ability with a limit', () => {
     table.moveTo(alice, attic);
 
     expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('fires again for alice after the attic has left play and come back', () => {
+    const table = bothInHallNextTo({ per: 'game' });
+    table.moveTo(alice, attic);
+
+    table.play({
+      type: 'RemoveLocation',
+      locationId: attic,
+      moveTo: hall,
+      to: { kind: 'setAside' },
+    });
+    table.play({ type: 'PutLocationIntoPlay', locationId: attic, mapId: mapId('main') });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: attic,
+      ignoreConnections: true,
+    });
+
+    expect(table.board.investigator(alice).horror).toBe(2);
   });
 
   it.each([
@@ -233,6 +255,32 @@ describe('a forced ability limited for all copies of its card (Max)', () => {
     table.endTurn(alice);
     return table;
   };
+
+  it('still counts the use of a copy that has left play: alice takes no horror in the second attic', () => {
+    const firstAttic = instanceId('first_attic');
+    const secondAttic = instanceId('second_attic');
+    /** "Forced – After you enter the attic: Take 1 horror. (Max once per game.)" */
+    const atticCard = blankLocation('attic', {
+      abilities: [limited(afterEntering(direct(takeHorror(1))), { per: 'game', max: true })],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(firstAttic, atticCard, { revealed: true })
+        .withLocation(secondAttic, atticCard, { revealed: true })
+        .withConnection(hall, firstAttic)
+        .withConnection(hall, secondAttic)
+        .withInvestigator(alice, { locationId: hall }),
+    );
+    table.nextPhase();
+    table.startTurn(alice);
+    table.moveTo(alice, firstAttic);
+    table.play({ type: 'RemoveLocation', locationId: firstAttic, moveTo: hall });
+
+    table.moveTo(alice, secondAttic);
+
+    expect(table.board.investigator(alice).horror).toBe(1);
+  });
 
   it('discards only the first copy as the first round ends', () => {
     const table = twoCopiesInPlay();

@@ -19,7 +19,7 @@ import {
   type CardStats,
   type Modifier,
 } from '@arkham/engine';
-import { prey, setBuilders } from '../card_builders';
+import { prey, setBuilders, spawn } from '../card_builders';
 
 /** ArkhamDB encounter set codes of The Innsmouth Conspiracy's sets that several scenarios share. */
 export const INNSMOUTH_SETS = {
@@ -27,6 +27,9 @@ export const INNSMOUTH_SETS = {
   risingTide: encounterSetCode('rising_tide'),
   shatteredMemories: encounterSetCode('shattered_memories'),
   floodedCaverns: encounterSetCode('flooded_caverns'),
+  agentsOfDagon: encounterSetCode('agents_of_dagon'),
+  fogOverInnsmouth: encounterSetCode('fog_over_innsmouth'),
+  theLocals: encounterSetCode('the_locals'),
 } as const;
 
 /** ArkhamDB card codes of the shared sets' cards that scenarios refer to by name. */
@@ -43,6 +46,13 @@ export const INNSMOUTH_CODES = {
   underwaterCavern: cardCode('07102'),
   tidalPool: cardCode('07103'),
   undergroundRiver: cardCode('07104'),
+  priestOfDagon: cardCode('07084'),
+  initiateOfDagon: cardCode('07085'),
+  wingedOne: cardCode('07094'),
+  fogOverInnsmouth: cardCode('07095'),
+  innsmouthTroublemaker: cardCode('07105'),
+  innsmouthLook: cardCode('07106'),
+  furtiveLocals: cardCode('07107'),
 } as const;
 
 /**
@@ -59,6 +69,9 @@ const deep = setBuilders(INNSMOUTH_SETS.creaturesOfTheDeep);
 const tide = setBuilders(INNSMOUTH_SETS.risingTide);
 const memories = setBuilders(INNSMOUTH_SETS.shatteredMemories);
 const caverns = setBuilders(INNSMOUTH_SETS.floodedCaverns);
+const dagon = setBuilders(INNSMOUTH_SETS.agentsOfDagon);
+const fog = setBuilders(INNSMOUTH_SETS.fogOverInnsmouth);
+const locals = setBuilders(INNSMOUTH_SETS.theLocals);
 
 /** "Tidal Pool gets +1 shroud while it is partially flooded and +2 shroud while it is fully flooded." */
 const tidalPoolShroud: readonly Modifier[] = [
@@ -84,8 +97,11 @@ const tidalPoolShroud: readonly Modifier[] = [
  *   discards for each point failed by;
  * - Underwater Cavern and Underground River flooding as they are revealed, Underground River never
  *   fully flooded, Tidal Pool's shroud by its flood level and its random face-down key.
- * By hand: Deep One Bull's forced abilities, Deep One Assault, the Rising Tide treacheries, and
- * Underwater Cavern's move to a flooded Cave.
+ * - the spawn instructions and hunters of Agents of Dagon, Fog over Innsmouth and The Locals.
+ * By hand: Deep One Bull's forced abilities, Deep One Assault, the Rising Tide treacheries,
+ * Underwater Cavern's move to a flooded Cave, the Priest's and Initiates' doom, the Winged One's X
+ * evade and damage, Fog over Innsmouth, Innsmouth Troublemaker's parley, Innsmouth Look and Furtive
+ * Locals.
  */
 export const innsmouthEncounterCardDefs: readonly CardStats[] = [
   {
@@ -229,4 +245,97 @@ export const innsmouthEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     floodsAtMost: 'partial',
   },
+  {
+    ...dagon.enemy({
+      code: codes.priestOfDagon,
+      name: 'Priest of Dagon',
+      traits: ['Humanoid', 'Cultist'],
+      fight: 3,
+      evade: 3,
+      health: fixed(2),
+      damage: 1,
+      horror: 1,
+      keywords: [spawn('Any empty location')],
+    }),
+    byHand: true,
+  },
+  {
+    ...dagon.enemy({
+      code: codes.initiateOfDagon,
+      name: 'Initiate of Dagon',
+      traits: ['Humanoid', 'Hybrid', 'Cultist'],
+      quantity: 3,
+      fight: 2,
+      evade: 2,
+      health: fixed(1),
+      damage: 0,
+      horror: 1,
+      keywords: [spawn('Any empty location')],
+    }),
+    byHand: true,
+  },
+  {
+    // "X is the shroud value of Winged One's location": its evade is the players' to read.
+    ...fog.enemy({
+      code: codes.wingedOne,
+      name: 'Winged One',
+      traits: ['Creature', 'Monster'],
+      fight: 3,
+      evade: 0,
+      health: fixed(5),
+      damage: 1,
+      horror: 1,
+      victory: 1,
+      keywords: [{ name: 'hunter' }],
+    }),
+    byHand: true,
+  },
+  fog.treachery({
+    code: codes.fogOverInnsmouth,
+    name: 'Fog over Innsmouth',
+    traits: ['Hazard'],
+    quantity: 2,
+    byHand: true,
+    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
+    revelationTests: [{ skill: 'willpower', difficulty: 3 }],
+    revelationWounds: [{ damage: 0, horror: 1 }],
+    revelationDoom: [],
+  }),
+  {
+    ...locals.enemy({
+      code: codes.innsmouthTroublemaker,
+      name: 'Innsmouth Troublemaker',
+      traits: ['Humanoid', 'Hybrid', 'Criminal'],
+      quantity: 2,
+      fight: 4,
+      evade: 2,
+      health: fixed(3),
+      damage: 2,
+      horror: 0,
+      keywords: [spawn('Location with the most clues'), { name: 'hunter' }],
+    }),
+    byHand: true,
+  },
+  locals.treachery({
+    code: codes.innsmouthLook,
+    name: 'Innsmouth Look',
+    traits: ['Curse', 'Terror'],
+    quantity: 2,
+    byHand: true,
+    usualPlaces: { threatArea: true, location: false },
+    revelationTests: [],
+    revelationWounds: [],
+    revelationDoom: [],
+  }),
+  locals.treachery({
+    code: codes.furtiveLocals,
+    name: 'Furtive Locals',
+    traits: ['Terror'],
+    quantity: 2,
+    byHand: true,
+    usualPlaces: { threatArea: false, location: false, nextToAgenda: true },
+    revelationTests: [{ skill: 'intellect', difficulty: 3 }],
+    revelationWounds: [{ damage: 1, horror: 0 }],
+    revelationDoom: [],
+  }),
 ];

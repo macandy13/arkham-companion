@@ -187,6 +187,17 @@ describe('TableTaskGroups', () => {
       text: 'Deal 5 damage to an asset with the trait Ally you control',
     },
     {
+      command: {
+        type: 'DamageAsset',
+        investigatorId: roland,
+        stat: 'damage',
+        amount: 1,
+        trait: trait('Ally'),
+        each: true,
+      },
+      text: 'Deal 1 damage to each asset with the trait Ally you control',
+    },
+    {
       command: { type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) },
       text: 'Read codex entry 6 in the campaign guide',
     },

@@ -1,7 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import type { LocationSymbol } from '@arkham/engine';
-import { cardIn } from '@arkham/engine/test/utils';
-import { MISKATONIC_MUSEUM_CODES, theMiskatonicMuseumCards } from './cards';
+import {
+  atLocation,
+  blankLocation,
+  blankTreachery,
+  byName,
+  encounterDeck,
+  encounterDiscard,
+  engagedWith,
+  setAside,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+  type CardCode,
+  type LocationSymbol,
+  type Zone,
+} from '@arkham/engine';
+import { cardIn, deferredCommands } from '@arkham/engine/test/utils';
+import {
+  MISKATONIC_MUSEUM_CODES,
+  PASSAGE_INTO_THE_VEIL_DECISION,
+  theMiskatonicMuseumCards,
+} from './cards';
 
 const codes = MISKATONIC_MUSEUM_CODES;
 
@@ -71,4 +91,209 @@ describe('The Miskatonic Museum card data', () => {
       });
     },
   );
+});
+
+describe('Ephemeral Exhibits', () => {
+  const alice = investigatorId('alice');
+  const gallery = instanceId('gallery');
+
+  it.each<{ failedBy: number; actionsLeft: number }>([
+    { failedBy: 1, actionsLeft: 2 },
+    { failedBy: 2, actionsLeft: 1 },
+    { failedBy: 4, actionsLeft: 0 },
+  ])(
+    'leaves alice $actionsLeft of her 3 actions when she fails its intellect (3) test by $failedBy',
+    ({ failedBy, actionsLeft }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(gallery, blankLocation('gallery'), { revealed: true })
+          .withInvestigator(alice, { locationId: gallery })
+          .withCard(
+            instanceId('ephemeral_exhibits'),
+            cardIn(theMiskatonicMuseumCards, codes.ephemeralExhibits),
+            encounterDeck,
+          )
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Ephemeral Exhibits'));
+
+      table.resolveTest({ failedBy });
+
+      expect(table.board.investigator(alice).actions).toBe(actionsLeft);
+    },
+  );
+});
+
+describe('the Hunting Horror treacheries', () => {
+  const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const gallery = instanceId('gallery');
+  const hall = instanceId('hall');
+  const horror = instanceId('hunting_horror');
+  const below = instanceId('card_below');
+  /**
+   * Alice and bob in the gallery, carol in the hall, Hunting Horror in `horrorIn`, and alice
+   * drawing the treachery `code` with two plain cards below it in the encounter deck, so a surge
+   * leaves one there.
+   */
+  const drawnByAlice = (code: CardCode, horrorIn: Zone): PlayTable => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(gallery, blankLocation('gallery'), { revealed: true })
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: gallery })
+        .withInvestigator(bob, { locationId: gallery })
+        .withInvestigator(carol, { locationId: hall })
+        .withCard(instanceId('treachery'), cardIn(theMiskatonicMuseumCards, code), encounterDeck)
+        .withCard(below, blankTreachery('card_below'), encounterDeck)
+        .withCard(instanceId('deck_card'), blankTreachery('deck_card'), encounterDeck)
+        .withCard(horror, cardIn(theMiskatonicMuseumCards, codes.huntingHorror), horrorIn)
+        .withTurnOf(alice),
+    );
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName(cardIn(theMiskatonicMuseumCards, code).name));
+    return table;
+  };
+
+  describe('Stalked in the Dark', () => {
+    it('readies the exhausted Hunting Horror in the hall, engages it with alice and has it attack alice and bob, not carol', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(gallery, blankLocation('gallery'), { revealed: true })
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withInvestigator(alice, { locationId: gallery })
+          .withInvestigator(bob, { locationId: gallery })
+          .withInvestigator(carol, { locationId: hall })
+          .withCard(
+            instanceId('stalked'),
+            cardIn(theMiskatonicMuseumCards, codes.stalkedInTheDark),
+            encounterDeck,
+          )
+          .withCard(horror, cardIn(theMiskatonicMuseumCards, codes.huntingHorror), atLocation(hall))
+          .withTurnOf(alice),
+      );
+      table.play({ type: 'ExhaustCard', cardId: horror });
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Stalked in the Dark'));
+
+      table.answerOnly('attack', { for: alice });
+      table.answerOnly('attack', { for: bob });
+
+      expect(table.board.enemies).toEqual([
+        expect.objectContaining({ name: 'Hunting Horror', at: 'gallery', engagedWith: alice }),
+      ]);
+      expect(table.board.enemies[0]?.exhausted).toBeUndefined();
+      expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 1, carol: 0 });
+    });
+
+    it('surges with Hunting Horror in the void, so alice draws the card below it', () => {
+      const table = drawnByAlice(codes.stalkedInTheDark, setAside);
+
+      expect(table.state.cards[below]?.zone.kind).not.toBe('encounterDeck');
+    });
+  });
+
+  describe('Slithering Behind You', () => {
+    /** Whether the encounter deck was shuffled after alice drew the card. */
+    const shuffled = (table: PlayTable): boolean =>
+      table.events.some((event) => event.type === 'DeckShuffled');
+
+    it('places 1 doom on Hunting Horror while it is in play, and shuffles the encounter deck', () => {
+      const table = drawnByAlice(codes.slitheringBehindYou, atLocation(hall));
+
+      expect(table.board.enemies).toEqual([
+        expect.objectContaining({ name: 'Hunting Horror', at: 'hall', doom: 1 }),
+      ]);
+      expect(shuffled(table)).toBe(true);
+    });
+
+    it.each<{ from: string; zone: Zone }>([
+      { from: 'the encounter deck', zone: encounterDeck },
+      { from: 'the encounter discard pile', zone: encounterDiscard },
+      { from: 'the void', zone: setAside },
+    ])(
+      'spawns Hunting Horror from $from engaged with alice, and shuffles the encounter deck',
+      ({ zone }) => {
+        const table = drawnByAlice(codes.slitheringBehindYou, zone);
+
+        expect(table.board.enemies).toEqual([
+          expect.objectContaining({ name: 'Hunting Horror', at: 'gallery', engagedWith: alice }),
+        ]);
+        expect(shuffled(table)).toBe(true);
+      },
+    );
+  });
+
+  describe('Passage into the Veil', () => {
+    it.each<{ horrorIn: string; zone: Zone; difficulty: number }>([
+      { horrorIn: 'the hall', zone: atLocation(hall), difficulty: 3 },
+      { horrorIn: 'the gallery, engaged with bob', zone: engagedWith(bob), difficulty: 5 },
+    ])(
+      'tests alice’s willpower at $difficulty with Hunting Horror in $horrorIn',
+      ({ zone, difficulty }) => {
+        const table = drawnByAlice(codes.passageIntoTheVeil, zone);
+
+        expect(table.state.pending).toMatchObject([
+          { skillTest: { skill: 'willpower', difficulty } },
+        ]);
+      },
+    );
+
+    it('tests alice’s willpower at 5 with an exhausted, unengaged Hunting Horror in the gallery', () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(gallery, blankLocation('gallery'), { revealed: true })
+          .withInvestigator(alice, { locationId: gallery })
+          .withCard(
+            instanceId('passage'),
+            cardIn(theMiskatonicMuseumCards, codes.passageIntoTheVeil),
+            encounterDeck,
+          )
+          .withCard(
+            horror,
+            cardIn(theMiskatonicMuseumCards, codes.huntingHorror),
+            atLocation(gallery),
+          )
+          .withTurnOf(alice),
+      );
+      table.play({ type: 'ExhaustCard', cardId: horror });
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Passage into the Veil'));
+
+      expect(table.state.pending).toMatchObject([
+        { skillTest: { skill: 'willpower', difficulty: 5 } },
+      ]);
+    });
+
+    it('hands over the discard of 5 cards when alice fails and picks it', () => {
+      const table = drawnByAlice(codes.passageIntoTheVeil, atLocation(hall));
+      table.resolveTest('fail');
+
+      table.answerDecision(
+        PASSAGE_INTO_THE_VEIL_DECISION,
+        'scenario.theMiskatonicMuseum.passageIntoTheVeil.discard',
+      );
+
+      expect(deferredCommands(table.events)).toMatchObject([
+        { type: 'DiscardFromDeck', investigatorId: alice, amount: 5 },
+      ]);
+    });
+
+    it('deals alice 1 direct damage and hands over 1 damage on each of her allies when she fails and picks the damage', () => {
+      const table = drawnByAlice(codes.passageIntoTheVeil, atLocation(hall));
+      table.resolveTest('fail');
+
+      table.answerDecision(
+        PASSAGE_INTO_THE_VEIL_DECISION,
+        'scenario.theMiskatonicMuseum.passageIntoTheVeil.damage',
+      );
+
+      expect(table.board.investigator(alice).damage).toBe(1);
+      expect(deferredCommands(table.events)).toMatchObject([
+        { type: 'DamageAsset', investigatorId: alice, stat: 'damage', amount: 1, each: true },
+      ]);
+    });
+  });
 });

@@ -9,6 +9,8 @@ import {
   enemyValueOf,
   plusDifficultyPer,
   tokensOn,
+  tokensItCarried,
+  timesValueOf,
   eachInZone,
   encounterDeck,
   encounterDiscard,
@@ -55,7 +57,6 @@ import {
   afterRevealing,
   afterRevealingAt,
   afterTokensPlacedHere,
-  afterTokensPlacedOn,
   placeAdditionalDoomOn,
   afterYouMoveBetweenThisAnd,
   amountForEach,
@@ -93,6 +94,7 @@ import {
   disengageFromEachEnemy,
   engageReadyEnemies,
   eachEnemy,
+  yourLocation,
   eachInPlay,
   thereAre,
   playAreaOf,
@@ -5263,6 +5265,128 @@ describe('a picked card the effect neither moves to nor attaches', () => {
   });
 });
 
+describe('a picked card put on an end of the exploration deck', () => {
+  const ruins = instanceId('ruins');
+  const swamp = instanceId('swamp');
+  const deck = scenarioDeck(explorationDeck);
+
+  it.each<{ end: 'top' | 'bottom'; prompt: string; after: InstanceId[] }>([
+    { end: 'top', prompt: 'decision.chooseCardForDeckTop', after: [swamp, ruins] },
+    { end: 'bottom', prompt: 'decision.chooseCardForDeckBottom', after: [ruins, swamp] },
+  ])('asks alice $prompt and puts the swamp on the $end', ({ end, prompt, after }) => {
+    const among = eachInZone(deck, { top: 2 });
+    const map = blankTreachery('map', {
+      abilities: [whenRevealed(move({ ref: 'pick', among, chooser: 'you' }, deck, end))],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withScenarioDecks([explorationDeck])
+      .withCard(ruins, blankLocation('ruins'), deck)
+      .withCard(swamp, blankLocation('swamp'), deck)
+      .withCard(instanceId('map'), map, { kind: 'encounterDeck' })
+      .start();
+
+    const asked = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('map'),
+    );
+
+    expect(asked.pending).toMatchObject([
+      { kind: 'chooseCard', prompt, options: [{ target: ruins }, { target: swamp }] },
+    ]);
+    const placed = stateAfter(context, asked, answer('pick:map', swamp));
+    expect(placed.order[zoneKey(deck)]).toEqual(after);
+  });
+});
+
+describe('a pick that leaves out closed locations for those who must move there (openFor)', () => {
+  const crypt = instanceId('crypt');
+  const shrine = instanceId('shrine');
+  const rat = instanceId('rat');
+  /** "Investigators cannot enter attached location." */
+  const caveIn = blankTreachery('cave_in', {
+    restrictions: [{ cannot: 'moveInto', of: 'host' }],
+  });
+  /** "Enemies cannot move into attached location." */
+  const barricade = blankTreachery('barricade', {
+    restrictions: [{ cannot: 'enemiesMoveInto', of: 'host' }],
+  });
+  /**
+   * "Revelation – Remove your location from the game. Move each enemy and investigator there to a
+   * connecting location."
+   */
+  const collapse = blankTreachery('collapse', {
+    abilities: [
+      whenRevealed({
+        type: 'RemoveLocation',
+        locationId: yourLocation(),
+        moveTo: {
+          ref: 'pick',
+          among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation() }),
+          openFor: yourLocation(),
+          chooser: 'lead',
+        },
+      }),
+    ],
+  });
+
+  /**
+   * Where the lead may send alice and the rat engaged with her, as the hall next to the crypt and
+   * the shrine collapses with `closing` attached to these: the only place, or the options asked.
+   */
+  const placesOffered = (closing: { crypt?: CardStats; shrine?: CardStats }) => {
+    let game = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(crypt, blankLocation('crypt'), { revealed: true })
+      .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+      .withConnection(hall, crypt)
+      .withConnection(hall, shrine)
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+      .withCard(instanceId('collapse'), collapse, encounterDeck);
+    if (closing.crypt)
+      game = game.withCard(instanceId('on_crypt'), closing.crypt, attachedTo(crypt));
+    if (closing.shrine)
+      game = game.withCard(instanceId('on_shrine'), closing.shrine, attachedTo(shrine));
+    const { context, state } = game.start();
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('collapse'),
+    );
+    const asked = after.pending[0];
+    return asked === undefined
+      ? [requireInvestigator(after, alice).locationId]
+      : asked.options.map(({ id }) => id);
+  };
+
+  it.each([
+    { closed: 'nothing is closed', closing: {}, places: [crypt, shrine] },
+    {
+      closed: 'the crypt is closed to investigators',
+      closing: { crypt: caveIn },
+      places: [shrine],
+    },
+    { closed: 'the crypt is closed to enemies', closing: { crypt: barricade }, places: [shrine] },
+    {
+      closed: 'both are closed to investigators',
+      closing: { crypt: caveIn, shrine: caveIn },
+      places: [crypt, shrine],
+    },
+    {
+      closed: 'the crypt is closed to investigators and the shrine to enemies',
+      closing: { crypt: caveIn, shrine: barricade },
+      places: [shrine],
+    },
+  ])('moves alice and the rat to one of $places when $closed', ({ closing, places }) => {
+    expect(placesOffered(closing)).toEqual(places);
+  });
+});
+
 describe("disengaging and moving after a card's test", () => {
   const wings = instanceId('wings');
   const square = instanceId('square');
@@ -6175,6 +6299,46 @@ describe('each other investigator at a location with a trait', () => {
     table.takeWounds(bob);
 
     expect(table.board.perInvestigator('horror')).toEqual({ alice: 1, bob: 1, carol: 0 });
+  });
+});
+
+describe('each investigator at the same location as an enemy', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const glen = instanceId('glen');
+  const heath = instanceId('heath');
+  const roaming = instanceId('roaming_brood');
+  const hunting = instanceId('hunting_brood');
+  const quake = instanceId('quake');
+  const broodCard = blankEnemy('brood');
+  /** "Each investigator at the same location as a Brood takes 1 damage." */
+  const quakeCard = blankTreachery('quake', {
+    abilities: [
+      whenRevealed(takeDamage(1, eachInvestigator({ withEnemy: { code: cardCode('brood') } }))),
+    ],
+  });
+
+  it('hurts alice beside an unengaged Brood and bob engaged with one, not carol in the plain hall', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(glen, blankLocation('glen'), { revealed: true })
+        .withLocation(heath, blankLocation('heath'), { revealed: true })
+        .withCard(quake, quakeCard, encounterDeck)
+        .withInvestigator(alice, { locationId: glen })
+        .withInvestigator(bob, { locationId: heath })
+        .withInvestigator(carol, { locationId: hall })
+        .withCard(roaming, broodCard, atLocation(glen))
+        .withCard(hunting, broodCard, engagedWith(bob))
+        .withTurnOf(alice),
+    );
+
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(quake);
+    table.takeWounds(alice);
+    table.takeWounds(bob);
+
+    expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 1, carol: 0 });
   });
 });
 
@@ -7149,60 +7313,6 @@ describe('a location that adds 1 doom to each placement of doom on a cultist the
   });
 });
 
-describe('an enemy that takes 1 doom after a pillar token is placed on the mouth', () => {
-  const mouth = instanceId('mouth');
-  const woods = instanceId('woods');
-  const serpent = instanceId('serpent');
-  /** "Forced - After a pillar token [a resource] is placed on the mouth: Place 1 doom on this enemy." */
-  const serpentCard = blankEnemy('serpent', {
-    abilities: [afterTokensPlacedOn(cardCode('mouth'), 'resource', placeDoomOnSelf(1))],
-  });
-
-  it.each<{ placed: string; command: Command; serpentAt: InstanceId; doom: number }>([
-    {
-      placed: 'a resource on the mouth',
-      command: placeTokens(mouth, 'resource', 1),
-      serpentAt: mouth,
-      doom: 1,
-    },
-    {
-      placed: '2 resources on the mouth',
-      command: placeTokens(mouth, 'resource', 2),
-      serpentAt: mouth,
-      doom: 1,
-    },
-    {
-      placed: 'a resource on the mouth, the serpent in the woods',
-      command: placeTokens(mouth, 'resource', 1),
-      serpentAt: woods,
-      doom: 1,
-    },
-    {
-      placed: 'a clue on the mouth',
-      command: placeTokens(mouth, 'clue', 1),
-      serpentAt: mouth,
-      doom: 0,
-    },
-    {
-      placed: 'a resource on the woods',
-      command: placeTokens(woods, 'resource', 1),
-      serpentAt: woods,
-      doom: 0,
-    },
-  ])('has $doom doom after $placed', ({ command, serpentAt, doom }) => {
-    const { context, state: started } = newGame()
-      .withLocation(mouth, blankLocation('mouth'), { revealed: true })
-      .withLocation(woods, blankLocation('woods'), { revealed: true })
-      .withInvestigator(alice, { locationId: mouth })
-      .withCard(serpent, serpentCard, atLocation(serpentAt))
-      .start();
-
-    const state = stateAfter(context, started, command);
-
-    expect(state.cards[serpent]?.tokens.doom ?? 0).toBe(doom);
-  });
-});
-
 describe('an agenda that takes a resource after the third doom is placed on it', () => {
   /** "Forced - After the third doom is placed on this agenda: Place 1 resource on it." */
   const countingAgenda = blankAgenda('counting_agenda', fixed(9), {
@@ -7732,4 +7842,51 @@ describe('a hub that deals 1 horror per clue on the far location for a move betw
       expect(tokensOf(after, alice).horror).toBe(horror);
     },
   );
+});
+
+describe('an agenda that takes the clues a defeated Suspect carried', () => {
+  const street = instanceId('street');
+  const suspect = instanceId('suspect');
+  /** "If you defeat a [[Suspect]] enemy: Take control of each clue on that enemy." */
+  const suspicionAgenda = blankAgenda('suspicion', fixed(6), {
+    abilities: [
+      {
+        window: { on: 'defeated', of: 'currentActOrAgenda', filter: { trait: trait('Suspect') } },
+        effects: [timesValueOf(tokensItCarried('clue'), gainClues(1))],
+      },
+    ],
+  });
+  /** Alice in the street on her turn, with no clues; the suspect there, engaged with her, carries 2. */
+  const suspectInTheStreet = () =>
+    PlayTable.start(
+      newGame()
+        .withAgenda(agenda1, suspicionAgenda)
+        .withAct(act1, firstActCard)
+        .withLocation(street, blankLocation('street'), { revealed: true })
+        .withInvestigator(alice, { locationId: street, tokens: { clue: 0 } })
+        .withCard(
+          suspect,
+          blankEnemy('suspect', { traits: [trait('Suspect')], health: fixed(1) }),
+          engagedWith(alice),
+          { tokens: { clue: 2 } },
+        )
+        .withTurnOf(alice),
+    );
+
+  it('gives alice the 2 clues of the suspect she defeats in a fight', () => {
+    const table = suspectInTheStreet();
+
+    table.fight(alice, suspect);
+
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 2 });
+    expect(table.state.cards[suspect]?.tokens).toEqual({});
+  });
+
+  it('gives nobody the clues when a card effect defeats the suspect, as no one defeated it', () => {
+    const table = suspectInTheStreet();
+
+    table.play({ type: 'DefeatEnemy', enemyId: suspect });
+
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 0 });
+  });
 });

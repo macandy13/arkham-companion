@@ -189,6 +189,10 @@ describe('Return to Heart of the Elders, Part 1 act 1, A Familiar Pattern', () =
       expect(state.cards[theWingedSerpent]?.exhausted).toBe(exhausted);
     },
   );
+});
+
+describe('Return to Heart of the Elders, Part 1 The Winged Serpent, through a round', () => {
+  const theWingedSerpent = instanceId(`${returnTo.theWingedSerpent}#1`);
 
   it.each<{ after: string; command: Command }>([
     { after: '5 damage', command: dealDamageTo(theWingedSerpent, 5) },
