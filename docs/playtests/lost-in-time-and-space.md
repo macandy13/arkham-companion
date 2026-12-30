@@ -14,13 +14,13 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **The reference card**
 
 - [ ] The skull reads -1 for each Extradimensional location in play, at most -5 on Easy and Standard.
-- [ ] The cultist reveals another token. On a failed test, discard from the encounter deck until a location and put it into play by hand.
+- [ ] The cultist reveals another token. After the test (on Easy and Standard only a failed one), discard from the encounter deck until a location, put it into play and move there, by hand.
 - [ ] The tablet reads -3 (Hard, Expert: -5); Yog-Sothoth's attack after the test is by hand. The elder thing is read from the card.
 
 **Locations from the encounter deck**
 
 - [ ] A drawn location goes into play at once, face up with its clues, connected to the locations whose symbols it shares. Tear Through Space surges.
-- [ ] When a location leaves play, everyone there moves to Another Dimension.
+- [ ] When a location leaves play, every investigator and unengaged enemy there moves to Another Dimension.
 - [ ] At the end of the round the lead chooses for each Tear Through Space: 1 doom on it or discard it.
 - [ ] Dimensional Doorway draws the topmost Hex treachery from the encounter discard pile. At the end of your turn there you spend 2 resources or shuffle it into the encounter deck; with fewer than 2 resources the app shuffles it without asking.
 - [ ] Prismatic Cascade makes you discard a random card from your hand; Endless Bridge costs 2 resources.

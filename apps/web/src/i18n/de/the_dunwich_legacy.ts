@@ -151,9 +151,9 @@ export const theDunwichLegacyTexts = {
   story: {
     theDunwichLegacy: {
       epilogueOne:
-        'Ihr gewinnt die Kampagne. Ihr habt die Stadtbewohner beruhigt: Lest Epilog 1 im Kampagnenleitfaden.',
+        'Ihr gewinnt die Kampagne. Ihr habt die Dorfbewohner beruhigt: Lest Epilog 1 im Kampagnenleitfaden.',
       epilogueTwo:
-        'Ihr gewinnt die Kampagne. Ihr habt die Stadtbewohner nicht beruhigt: Lest Epilog 2 im Kampagnenleitfaden.',
+        'Ihr gewinnt die Kampagne. Ihr habt die Dorfbewohner nicht beruhigt: Lest Epilog 2 im Kampagnenleitfaden.',
       interludes: {
         'dunwich-prologue': 'Prolog',
         'the-survivors': 'Die Überlebenden',

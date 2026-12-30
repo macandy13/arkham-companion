@@ -674,6 +674,15 @@ describe('Lost in Time and Space resolutions', () => {
     expect(commands).toContainEqual(expect.objectContaining({ type: 'AwardXp', amount: 5 }));
   });
 
+  /** A winning ending, the act it is reached on, the log's townsfolk record and the epilogue read. */
+  type EpilogueRow = {
+    ending: string;
+    outcome: ScenarioOutcome;
+    act: number;
+    calmed: boolean;
+    epilogue: string;
+  };
+
   /** The by-hand pages a resolution proposes for `state` once the game has ended with `outcome`. */
   function byHandPages(state: GameState, outcome: ScenarioOutcome): string[] {
     const ended: GameState = { ...state, meta: { ...state.meta, ended: true } };
@@ -682,19 +691,43 @@ describe('Lost in Time and Space resolutions', () => {
     return changes.flatMap((change) => (change.kind === 'byHand' ? [change.textKey] : []));
   }
 
-  it.each<{ calmed: boolean; epilogue: string }>([
-    { calmed: true, epilogue: 'story.theDunwichLegacy.epilogueOne' },
-    { calmed: false, epilogue: 'story.theDunwichLegacy.epilogueTwo' },
+  it.each<EpilogueRow>([
+    {
+      ending: 'Resolution 1',
+      outcome: { kind: 'resolution', id: LOST_IN_TIME_AND_SPACE_RESOLUTIONS.closedTheTear },
+      act: 4,
+      calmed: true,
+      epilogue: 'story.theDunwichLegacy.epilogueOne',
+    },
+    {
+      ending: 'Resolution 1',
+      outcome: { kind: 'resolution', id: LOST_IN_TIME_AND_SPACE_RESOLUTIONS.closedTheTear },
+      act: 4,
+      calmed: false,
+      epilogue: 'story.theDunwichLegacy.epilogueTwo',
+    },
+    {
+      ending: 'Resolution 3',
+      outcome: { kind: 'resolution', id: LOST_IN_TIME_AND_SPACE_RESOLUTIONS.yogSothothFled },
+      act: 2,
+      calmed: true,
+      epilogue: 'story.theDunwichLegacy.epilogueOne',
+    },
+    {
+      ending: 'no resolution on act 4',
+      outcome: { kind: 'noResolution' },
+      act: 4,
+      calmed: false,
+      epilogue: 'story.theDunwichLegacy.epilogueTwo',
+    },
   ])(
-    'points the players to $epilogue after Resolution 1 when calming the townsfolk is $calmed',
-    ({ calmed, epilogue }) => {
+    'points the players to $epilogue after $ending when calming the townsfolk is $calmed',
+    ({ outcome, act, calmed, epilogue }) => {
       const log = logWith({ [DUNWICH_STORY.calmedTheTownsfolk]: { kind: 'flag', value: calmed } });
-      const outcome = {
-        kind: 'resolution',
-        id: LOST_IN_TIME_AND_SPACE_RESOLUTIONS.closedTheTear,
-      } as const;
+      const table = started({ log });
+      for (let advanced = 1; advanced < act; advanced++) table.play(actAdvances);
 
-      expect(byHandPages(started({ log }).state, outcome)).toEqual([epilogue]);
+      expect(byHandPages(table.state, outcome)).toEqual([epilogue]);
     },
   );
 
