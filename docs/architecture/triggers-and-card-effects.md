@@ -78,6 +78,7 @@ An `Ability` is:
     - the count of a scenario counter (`counterOf(name)`): "X is the current depth level" (The Depths of Yoth), 0 while the game keeps none; `changeCounter(name, by)` is the card effect that moves it (`ChangeScenarioCounter`, act 1b's "add 1 resource to the current depth level");
     - the vengeance points in the victory display (`vengeancePoints()`): Curse of Yig's `plusDifficultyPer(vengeancePoints())`;
     - an enemy's fight or evade with its modifiers (`enemyValueOf(card, 'fight')`): Shadowed's test of 0 with `plusDifficultyPer(enemyValueOf(thatCard(), 'fight'))` on the nearest Cultist it chose (`onChosen`);
+    - the keys each investigator a reference names controls, of one colour or any (`keysControlled(you(), { key: 'yellow' })`: Bone-Ridden Pit's "if you control the yellow key"), or with `together` all of theirs counted as one (Altar to Dagon's "if investigators at Altar to Dagon control … three or more other keys");
     - the copies of a chaos token in the bag or sealed on cards (`chaosTokensInBagOrSealed('tablet')`): Pnakotus' "if there are at least 3 [tablet] tokens in the chaos bag or sealed on cards in play";
   - `atLeast`, one value on the table at least another, each summed over what it names: `atLeast(statOf(you(), 'damage'), statOf(you(), 'horror'))`;
   - `phase`, the phase the game is in: `duringPhase('enemy', afterAttacking(discardAsset()))` for Hellhound's "after it attacks you during the enemy phase";

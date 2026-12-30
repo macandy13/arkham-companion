@@ -10,6 +10,7 @@ import type {
 } from '../commands';
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId } from '../ids';
 import type { GridCell } from '../map';
+import type { Key } from '../keys';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
@@ -1110,6 +1111,10 @@ export type TokenX =
  * - `remembered`: how many of `facts`, the i18n keys of "Remember that …" effects, the table
  *   remembers (`isRemembered`): "If an investigator has 'interviewed a subject'" is at least 1
  *   (Cruel Interrogations).
+ * - `keys`: the keys each investigator `who` names controls (`keysControlledBy`), only `key` when
+ *   given: "if you control the yellow key" is at least 1 (Bone-Ridden Pit), "if you do not
+ *   control a key" at most 0 (Fish Graveyard). With `together`, one number for all of them:
+ *   "if investigators at Altar to Dagon control the blue key" (The Pit of Despair).
  * - `chaosTokens`: the copies of `token` in the chaos bag or sealed on cards
  *   (`copiesInBagOrSealed`): "if there are at least 3 [tablet] tokens in the chaos bag or sealed on
  *   cards in play" (Pnakotus).
@@ -1125,6 +1130,7 @@ export type Quantity =
   | { kind: 'actDecks' }
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }
+  | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
   | { kind: 'chaosTokens'; token: ChaosToken };
 
 /**

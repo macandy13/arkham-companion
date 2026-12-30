@@ -10,6 +10,7 @@ export * from './board';
 export * from './cards';
 export * from './decisions';
 export * from './investigators';
+export * from './keys';
 export * from './scenario';
 export * from './campaign';
 export * from './skill_tests';

@@ -2,6 +2,7 @@ import { vengeanceInDisplay } from '../victory';
 import { assertNever, sum } from '@arkham/util';
 import { cardStats, type EngineContext } from '../cards';
 import { doomGatheredOn, doomInPlay } from '../doom';
+import { keysControlledBy } from '../keys';
 import { type InstanceId, type InvestigatorId } from '../ids';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
 import { discoverableClues } from '../restrictions';
@@ -250,6 +251,15 @@ export function quantities(
       return namedIds(ctx, state, quantity.at, refs).map((id) =>
         discoverableClues(ctx, state, requireCard(state.cards, id as InstanceId), you),
       );
+    }
+    case 'keys': {
+      const counts = namedIds(ctx, state, quantity.who, refs).map(
+        (id) =>
+          keysControlledBy(state, id as InvestigatorId).filter(
+            (key) => quantity.key === undefined || key === quantity.key,
+          ).length,
+      );
+      return quantity.together ? [sum(counts)] : counts;
     }
     case 'groupClues':
       return [cluesHeldForObjective(ctx, state, quantity.location)];
