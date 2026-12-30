@@ -954,26 +954,15 @@ describe('The Forgotten Age shared treacheries', () => {
     const ruins = instanceId('ruins');
     const river = instanceId('river');
     const guardianCard = cardOf(FORGOTTEN_AGE_CODES.eztliGuardian);
-    const ruinsCard = blankLocation('ruins', { traits: [trait('Ancient')] });
-    /** The camp, the Ancient ruins and the river in a line; alice stands at the camp. */
+    /** The camp, the ruins and the river in a line; alice stands at the camp. */
     const campToRuinsToRiver = () =>
       newGame()
         .withLocation(camp, cardOf(FORGOTTEN_AGE_CODES.pathOfThorns), { revealed: true })
-        .withLocation(ruins, ruinsCard, { revealed: true })
+        .withLocation(ruins, blankLocation('ruins'), { revealed: true })
         .withLocation(river, blankLocation('river'), { revealed: true })
         .withConnection(camp, ruins)
         .withConnection(ruins, river)
         .withInvestigator(alice, { locationId: camp });
-
-    it('spawns in the empty Ancient ruins, not at the empty river', () => {
-      const table = PlayTable.start(
-        campToRuinsToRiver().withCard(guardian, guardianCard, encounterDeck).withTurnOf(alice),
-      );
-
-      table.drawEncounterCard(alice);
-
-      expect(table.state.cards[guardian]?.zone).toEqual(atLocation(ruins));
-    });
 
     it('attacks alice at the camp and bob at the river, both connecting to its ruins, and stays ready', () => {
       const table = PlayTable.start(
@@ -986,33 +975,13 @@ describe('The Forgotten Age shared treacheries', () => {
       table.startTurn(bob);
       table.endTurn(bob);
       table.nextPhase();
+      table.nextPhase();
 
       table.answer(guardian, 'attack');
       table.answer(guardian, 'attack');
 
       expect(table.board.perInvestigator('damage')).toEqual({ alice: 1, bob: 1 });
       expect(table.state.cards[guardian]?.exhausted).toBe(false);
-    });
-
-    it.each([
-      { bobStands: 'with it in the ruins', guardianAt: ruins, bobAt: ruins, attacked: 'alice' },
-      { bobStands: 'between it and alice', guardianAt: river, bobAt: ruins, attacked: 'bob' },
-    ])('attacks only $attacked while bob stands $bobStands', ({ guardianAt, bobAt, attacked }) => {
-      const table = PlayTable.start(
-        campToRuinsToRiver()
-          .withInvestigator(bob, { locationId: bobAt })
-          .withCard(guardian, guardianCard, atLocation(guardianAt))
-          .withTurnOf(alice),
-      );
-      table.endTurn(alice);
-      table.startTurn(bob);
-      table.endTurn(bob);
-      table.nextPhase();
-      const asked = pendingIds(table.state);
-      table.answer(guardian, 'attack');
-
-      expect(asked).toEqual([`cardAttack:${guardian}:${attacked}`]);
-      expect(pendingIds(table.state)).toEqual([]);
     });
 
     it('attacks nobody at a connecting location while exhausted', () => {

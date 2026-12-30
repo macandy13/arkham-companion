@@ -734,7 +734,7 @@ function withOrigin(steps: readonly Continuation[], origin: Command['type'] | un
  * The next of the outstanding phase steps after `NextPhase`: a step's
  * commands come first, then the forced effects of its own events
  * (`RoundEnded` -> `roundEnds`), then the next phase step. Nothing once
- * none is left or an enemy attack waits for the players. Each step gets its
+ * none is left, the step pauses at a player window or an enemy attack waits for the players. Each step gets its
  * own loop budget: a phase has a fixed, small number of steps, and the
  * guard is about abilities re-triggering each other within one of them.
  */
@@ -749,7 +749,7 @@ function resolvePhaseStep(resolution: Resolution, budget: TriggerBudget): Step[]
   return [
     ...plan.commands.map(followUpStep),
     ...triggeredSteps(resolution.ctx, before, emitted),
-    { kind: 'phaseStep' },
+    ...(plan.pauses ? [] : [{ kind: 'phaseStep' as const }]),
   ];
 }
 

@@ -134,7 +134,7 @@ export function windowsOpenedBy(
     }
     case 'PhaseStepsChanged': {
       const [step] = event.steps;
-      return step?.id === 'enemiesAttack' && step.began
+      return step?.id === 'enemiesAttack' && step.stage === 'begun'
         ? openFor(ctx, state, { window: { on: 'enemiesAttack' } }, 'inPlay')
         : [];
     }

@@ -22,6 +22,7 @@ import { cardsInPlay } from './doom';
 import { CommandRejected } from './rejection';
 import { isRestrictedFor } from './restrictions';
 import type { Decision, DueAttack, GameState, Phase, PhaseStep, PhaseStepId } from './state';
+import { triggeredSteps } from './triggers';
 import { actionsResetEvents, assertTurnsTaken } from './turns';
 
 /** The phase that follows each phase; the first round starts with investigation (no mythos). */
@@ -76,6 +77,8 @@ type AttackStep = Extract<PhaseStep, { id: 'enemiesAttack' }>;
 export interface StepPlan {
   events: Event[];
   commands: Command[];
+  /** Waits for the next `NextPhase` after this one, at a player window with the board open. */
+  pauses?: true;
 }
 
 /**
@@ -147,12 +150,23 @@ function attackStepPlan(
   step: AttackStep,
   rest: PhaseStep[],
 ): StepPlan | undefined {
-  const { began, ...listing } = step;
-  if (step.attacks === undefined && began === undefined)
-    return {
-      events: [{ type: 'PhaseStepsChanged', steps: [{ ...step, began: true }, ...rest] }],
-      commands: [],
+  const { stage, ...listing } = step;
+  if (step.attacks === undefined && stage !== 'begun') {
+    const begun: PhaseStepsChanged = {
+      type: 'PhaseStepsChanged',
+      steps: [{ ...step, stage: 'begun' }, ...rest],
     };
+    // A card's attack closes the board, so the player window after the hunters (3.2) comes first.
+    if (stage === undefined && triggeredSteps(ctx, state, [begun]).length > 0)
+      return {
+        events: [
+          { type: 'PhaseStepsChanged', steps: [{ ...step, stage: 'playerWindow' }, ...rest] },
+        ],
+        commands: [],
+        pauses: true,
+      };
+    return { events: [begun], commands: [] };
+  }
   const attacks = attacksToResolve(ctx, state, step);
   if (step.attacks !== undefined && attacks.length === 0)
     return { events: [{ type: 'PhaseStepsChanged', steps: rest }], commands: [] };

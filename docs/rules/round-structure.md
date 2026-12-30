@@ -88,21 +88,23 @@ In a window the players use free abilities and play fast cards, and a reaction i
 
 1. [Hunter](hunter.md) enemies move (also [patrol](https://arkhamdb.com/rules#Patrol) enemies).
    Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L368)
-   - "When enemies attack during the enemy phase" ([Eztli Guardian](https://arkhamdb.com/card/04086)) resolves as the attack step begins, before the first engaged enemy attacks, and whether or not another enemy attacks ([its FAQ](https://arkhamdb.com/card/04086)).
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve before the attack of the ghoul engaged with alice is asked`](../../packages/engine/src/triggers.test.ts#L812)
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve once when no enemy is engaged with anyone`](../../packages/engine/src/triggers.test.ts#L825)
+2. "When enemies attack during the enemy phase" ([Eztli Guardian](https://arkhamdb.com/card/04086)) resolves as the attack step begins, before the first engaged enemy attacks, and whether or not another enemy attacks ([its FAQ](https://arkhamdb.com/card/04086)).
+   Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve before the attack of the ghoul engaged with alice is asked`](../../packages/engine/src/triggers.test.ts#L825)
+   Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve once when no enemy is engaged with anyone`](../../packages/engine/src/triggers.test.ts#L838)
+   - The [player window](#player-windows) after the hunters move comes first: the app waits there, the board open, while such an ability is about to resolve, and reads the ability's conditions after it.
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › wait for the player window after the hunters: exhausted there, the sentry attacks nobody`](../../packages/engine/src/triggers.test.ts#L850)
    - The Guardian attacks each investigator at each location connecting to its own, while it is ready and unengaged; such an attack doesn't exhaust it, since only the attacks of engaged enemies in this step do.
-     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks alice at the camp and bob at the river, both connecting to its ruins, and stays ready`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L978)
-     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks only $attacked while bob stands $bobStands`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L1000)
-     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks nobody at a connecting location while exhausted`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L1018)
-     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › makes only its engaged attack on bob while engaged with him, none on alice`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L1030)
-2. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
+     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks alice at the camp and bob at the river, both connecting to its ruins, and stays ready`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L967)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › with alice in the hall, bob in the cellar next to it and the attic behind the cellar › has the sentry in the $sentryAt attack only $attacked, next to it`](../../packages/engine/src/triggers.test.ts#L885)
+     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › attacks nobody at a connecting location while exhausted`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L987)
+     Test: [`packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts › The Forgotten Age shared treacheries › Eztli Guardian › makes only its engaged attack on bob while engaged with him, none on alice`](../../packages/scenarios/src/the_forgotten_age/encounter_sets.test.ts#L999)
+3. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
    Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1247)
    - An attack deals its damage and horror at the same time.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L485)
    - The enemy exhausts after its attack and any triggered abilities resolve.
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L426)
-     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1609)
+     Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1686)
    - A cancelled attack (Dodge) has no further consequences, but the enemy still exhausts ([Dodge FAQ](https://arkhamdb.com/card/01023)).
      Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L471)
    - The app asks about all of the step's attacks at once and leaves their order, across investigators too, to the players at the table.
@@ -125,7 +127,7 @@ In a window the players use free abilities and play fast cards, and a reaction i
      Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks alice to take the printed attack, lowered by what her assets soak`](../../packages/engine/src/enemy_effects.test.ts#L152)
      Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › lets alice cancel the attack`](../../packages/engine/src/enemy_effects.test.ts#L211)
      Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks each investigator in the attic in turn, when the ghoul attacks each of them`](../../packages/engine/src/enemy_effects.test.ts#L231)
-3. The phase ends (3.4): "at the end of the enemy phase" forced abilities resolve.
+4. The phase ends (3.4): "at the end of the enemy phase" forced abilities resolve.
 
 ## Upkeep
 

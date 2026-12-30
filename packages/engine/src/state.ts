@@ -342,12 +342,13 @@ export type PhaseStep =
    * or cancelled so far, which are not asked again, and `passed` the investigators whose place in
    * player order the attacks have reached: those attacked and everyone before them (a massive
    * enemy's attacks aside), kept by name as a defeat or a new lead changes the order
-   * (`attacksToResolve`). `began` marks the step as reached with its attacks not listed yet: "when
-   * enemies attack" abilities resolve in between (`enemiesAttack` window).
+   * (`attacksToResolve`). `stage` says how far the step is before its attacks are listed:
+   * `playerWindow` pauses with the board open while a "when enemies attack" ability is about to
+   * resolve, `begun` opens the `enemiesAttack` window such abilities answer.
    */
   | {
       id: 'enemiesAttack';
-      began?: true;
+      stage?: 'playerWindow' | 'begun';
       attacks?: DueAttack[];
       resolved?: DueAttack[];
       passed?: InvestigatorId[];
