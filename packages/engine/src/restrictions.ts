@@ -28,6 +28,9 @@ import type { CardInstance, GameState, TokenKind } from './state';
  *   cannot be discovered at non-[[Spectral]] locations", In Pursuit of the Living).
  * - `explore`: no investigator there may explore ("You cannot explore at attached location",
  *   Overgrowth), by the Explore action or a card.
+ * - `placeClues`: no clue is placed on it, neither its printed clues as it is revealed nor clues a
+ *   card effect places or an eliminated investigator leaves ("Clues cannot be placed on
+ *   non-[[Altered]] locations", Where Doom Awaits' act 2).
  */
 export type LocationRestriction = (typeof LOCATION_RESTRICTIONS)[number];
 
@@ -37,6 +40,7 @@ export const LOCATION_RESTRICTIONS = [
   'investigate',
   'discoverClues',
   'explore',
+  'placeClues',
 ] as const;
 
 /**
