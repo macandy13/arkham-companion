@@ -49,7 +49,7 @@ import {
   type GridCell,
   type LocationSymbol,
   type Modifier,
-  type PickedCard,
+  type RelativeCard,
 } from '@arkham/engine';
 import { decisionTextKey, picturesOf, setBuilders } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -159,7 +159,7 @@ const aBroodIsSetAside: AbilityCondition = thereAre(setAsideBrood, { min: 1 });
  * "A random location": one of the six locations in play, picked with the seeded RNG. The guide
  * shuffles the six versions setup left out and draws one, which comes to the same odds.
  */
-const aRandomLocation: PickedCard = randomCard(eachInPlay({ typeCode: 'location' }));
+const aRandomLocation: RelativeCard = randomCard(eachInPlay({ typeCode: 'location' }));
 
 /** "Spawn 1 of the set-aside Brood of Yog-Sothoth enemies at a random location". */
 const spawnABroodAtRandom: AbilityEffect = spawnEnemyAt(

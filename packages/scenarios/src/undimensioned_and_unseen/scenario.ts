@@ -1,8 +1,9 @@
 import {
+  yes,
   eachInPlay,
   takeDamageAndHorror,
   takeHorror,
-  type LogCondition,
+  type SetupCondition,
   type MapLocation,
   type ScenarioDefinition,
   type SetupStep,
@@ -66,7 +67,7 @@ const COUNTRYSIDE_LOCATIONS: readonly MapLocation[] = [
 ];
 
 /** "At least `count` names are recorded under 'Sacrificed to Yog-Sothoth'". */
-function sacrificedAtLeast(count: number): LogCondition {
+function sacrificedAtLeast(count: number): SetupCondition {
   return {
     kind: 'story',
     story: { kind: 'atLeastNames', key: story.sacrificedToYogSothoth, count },
@@ -120,8 +121,14 @@ const townsfolkQuestion: SetupStep = {
   kind: 'choose',
   key: `${setupKey}.townsfolk`,
   options: [
-    { key: `${setupKey}.calm`, steps: [{ kind: 'record', key: story.calmedTheTownsfolk }] },
-    { key: `${setupKey}.warn`, steps: [{ kind: 'record', key: story.warnedTheTownsfolk }] },
+    {
+      key: `${setupKey}.calm`,
+      steps: [{ kind: 'record', key: story.calmedTheTownsfolk, value: yes }],
+    },
+    {
+      key: `${setupKey}.warn`,
+      steps: [{ kind: 'record', key: story.warnedTheTownsfolk, value: yes }],
+    },
   ],
 };
 

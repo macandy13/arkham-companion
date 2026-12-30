@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PlayTable,
   attachedTo,
-  boardView,
+  byName,
   campaign,
   cardDbWith,
-  emptyState,
-  execute,
   investigatorCode,
   investigatorId,
-  neighbours,
   playAreaOf,
-  scenario,
   skillTestSuggestion,
   type CampaignLog,
   type CardCode,
@@ -24,13 +21,11 @@ import {
 } from '@arkham/engine';
 import {
   answer,
-  resolveRevelation,
   codesIn,
   makeCampaignLog,
+  rejectionOf,
   rolandMember,
   standardInvestigatorCards,
-  stateAfter,
-  withDecisionsAnswered,
 } from '@arkham/engine/test/utils';
 import {
   CREATURES_TRACKS_DECISION,
@@ -51,106 +46,14 @@ const codes = UNDIMENSIONED_AND_UNSEEN_CODES;
 const story = DUNWICH_STORY;
 const tank = investigatorId('tank');
 const seeker = investigatorId('seeker');
-const townsfolk = 'scenario.undimensionedAndUnseen.setup.townsfolk';
-const calm = 'scenario.undimensionedAndUnseen.setup.calm';
+const setupKey = 'scenario.undimensionedAndUnseen.setup';
+const brood = 'Brood of Yog-Sothoth';
 
 /** Two of the standard test investigators, the tank leading. */
 const tankAndSeeker: InvestigatorSeat[] = [
   { id: tank, code: investigatorCode(tank) },
   { id: seeker, code: investigatorCode(seeker) },
 ];
-
-/**
- * A game of Undimensioned and Unseen with the tank and the seeker, set up with `seed` from `log`
- * (standalone without one), the townsfolk calmed and the setup's by-hand steps confirmed.
- */
-function started({
-  seed = 1,
-  log,
-  difficulty = 'standard',
-}: { seed?: number; log?: CampaignLog; difficulty?: Difficulty } = {}): GameState {
-  const setup = scenario.compileSetup(ctx, {
-    seed,
-    difficulty,
-    investigators: tankAndSeeker,
-    choices: { [townsfolk]: calm },
-    ...(log && { campaign: log }),
-  });
-  return withDecisionsAnswered(ctx, execute(ctx, emptyState(), setup).state);
-}
-
-/** A campaign log that lists `names` under "Sacrificed to Yog-Sothoth". */
-function logSacrificing(...names: string[]): CampaignLog {
-  return logWith({ sacrificed: names, tankEarned: [] });
-}
-
-/**
- * A campaign log that lists `sacrificed` under "Sacrificed to Yog-Sothoth", the tank having earned
- * the story cards `tankEarned`.
- */
-function logWith({
-  sacrificed: names,
-  tankEarned,
-}: {
-  sacrificed: string[];
-  tankEarned: CardCode[];
-}): CampaignLog {
-  return makeCampaignLog({
-    investigators: [
-      { ...rolandMember, code: investigatorCode(tank), name: 'Tank', earnedCards: tankEarned },
-      { ...rolandMember, code: investigatorCode(seeker), name: 'Seeker' },
-    ],
-    story: { [story.sacrificedToYogSothoth]: { kind: 'list', entries: names } },
-    scenarioIds: [undimensionedAndUnseen.id],
-    position: 0,
-  });
-}
-
-/** The location in play named `name`, in whichever version setup picked. */
-function locationNamed(state: GameState, name: string): InstanceId {
-  const found = Object.values(state.cards).find(
-    (card) => card.zone.kind === 'location' && ctx.cards.get(card.code)?.name === name,
-  );
-  if (!found) throw new Error(`${name} is not in play`);
-  return found.id;
-}
-
-/** The names of the locations in play, sorted. */
-function locationNames(state: GameState): string[] {
-  return Object.values(state.cards)
-    .filter((card) => card.zone.kind === 'location')
-    .map((card) => ctx.cards.get(card.code)!.name)
-    .sort();
-}
-
-/** The ids of the Brood of Yog-Sothoth in play. */
-function broodInPlay(state: GameState): InstanceId[] {
-  return Object.values(state.cards)
-    .filter(
-      (card) =>
-        card.code === codes.broodOfYogSothoth &&
-        (card.zone.kind === 'atLocation' || card.zone.kind === 'engaged'),
-    )
-    .map((card) => card.id);
-}
-
-/** The names of the locations the Brood of Yog-Sothoth in play stand at, sorted. */
-function broodLocations(state: GameState): string[] {
-  return broodInPlay(state)
-    .map((id) => {
-      const zone = state.cards[id]!.zone;
-      const at = zone.kind === 'atLocation' ? zone.locationId : undefined;
-      return at === undefined ? 'engaged' : ctx.cards.get(state.cards[at]!.code)!.name;
-    })
-    .sort();
-}
-
-/** The ids of the set-aside Brood of Yog-Sothoth. */
-function setAsideBrood(state: GameState): InstanceId[] {
-  return Object.values(state.cards)
-    .filter((card) => card.code === codes.broodOfYogSothoth && card.zone.kind === 'setAside')
-    .map((card) => card.id);
-}
 
 /** Four names under "Sacrificed to Yog-Sothoth": no Brood in play at the start, 2 set aside. */
 const fourSacrificed = [
@@ -160,19 +63,121 @@ const fourSacrificed = [
   'Dr. Francis Morgan',
 ];
 
-/** How many copies of `code` are set aside. */
-function setAsideCopies(state: GameState, code: string): number {
-  return codesIn(state, { kind: 'setAside' }).filter((each) => each === code).length;
+/**
+ * A table of Undimensioned and Unseen with the tank and the seeker, set up with `seed` from `log`
+ * (standalone on `difficulty` without one), the townsfolk answered with `townsfolk` and the
+ * setup's two by-hand steps confirmed.
+ */
+function started({
+  seed = 1,
+  log,
+  difficulty = 'standard',
+  townsfolk = 'calm',
+}: {
+  seed?: number;
+  log?: CampaignLog;
+  difficulty?: Difficulty;
+  townsfolk?: 'calm' | 'warn';
+} = {}): PlayTable {
+  const choices = { [`${setupKey}.townsfolk`]: `${setupKey}.${townsfolk}` };
+  const table = PlayTable.setUp(
+    ctx,
+    log
+      ? { seed, investigators: tankAndSeeker, choices, campaign: log }
+      : { seed, investigators: tankAndSeeker, choices, difficulty },
+  );
+  table.play(answer(`setupByHand:${setupKey}.powder`, 'done'));
+  table.play(answer(`setupByHand:${setupKey}.weakness`, 'done'));
+  return table;
 }
 
+/**
+ * A campaign log that lists `sacrificed` under "Sacrificed to Yog-Sothoth", the tank having earned
+ * the story cards `tankEarned`.
+ */
+function logWith({
+  sacrificed = [],
+  tankEarned = [],
+}: {
+  sacrificed?: string[];
+  tankEarned?: CardCode[];
+}): CampaignLog {
+  return makeCampaignLog({
+    investigators: [
+      { ...rolandMember, code: investigatorCode(tank), name: 'Tank', earnedCards: tankEarned },
+      { ...rolandMember, code: investigatorCode(seeker), name: 'Seeker' },
+    ],
+    story: { [story.sacrificedToYogSothoth]: { kind: 'list', entries: sacrificed } },
+    scenarioIds: [undimensionedAndUnseen.id],
+    position: 0,
+  });
+}
+
+/** The id of the location named `name`, in whichever version setup picked. */
+function locationId(table: PlayTable, name: string): InstanceId {
+  return table.board.location(byName(name)).id;
+}
+
+/** The names of the locations the Brood of Yog-Sothoth in play stand at, sorted. */
+function broodLocations(table: PlayTable): string[] {
+  return table.board.enemies
+    .filter((enemy) => enemy.name === brood)
+    .map((enemy) => enemy.at ?? 'nowhere')
+    .sort();
+}
+
+/** The ids of the Brood of Yog-Sothoth in play. */
+function broodIds(table: PlayTable): InstanceId[] {
+  const { board } = table;
+  return board.locations
+    .flatMap(({ id }) => board.enemiesAt(id))
+    .filter((enemy) => enemy.name === brood)
+    .map(({ id }) => id);
+}
+
+/** The Brood of Yog-Sothoth standing at the location named `name`. */
+function broodAt(table: PlayTable, name: string): InstanceId {
+  const found = table.board
+    .enemiesAt(locationId(table, name))
+    .find((enemy) => enemy.name === brood);
+  if (!found) throw new Error(`no Brood at ${name}`);
+  return found.id;
+}
+
+/** How many copies of `code` are set aside. */
+function setAsideCopies(table: PlayTable, code: CardCode): number {
+  return codesIn(table.state, { kind: 'setAside' }).filter((each) => each === code).length;
+}
+
+/** One set-aside Brood removed from the game, as a card effect could. */
+function oneSetAsideBroodRemoved(table: PlayTable): Command {
+  const setAside = Object.values(table.state.cards).find(
+    (card) => card.code === codes.broodOfYogSothoth && card.zone.kind === 'setAside',
+  );
+  if (!setAside) throw new Error('no Brood set aside');
+  return { type: 'MoveCard', cardId: setAside.id, to: { kind: 'outOfGame' } };
+}
+
+/** The current agenda advancing; no verb advances it outside the mythos phase's doom check. */
 const agendaAdvances: Command = { type: 'Advance', deck: 'agenda' };
+/** The current act advancing, as the players advance it by hand. */
 const actAdvances: Command = { type: 'Advance', deck: 'act' };
+
+/** The ids of the options the open decision `id` offers. */
+function offered(table: PlayTable, id: string): string[] {
+  const asked = table.state.pending.find((each) => each.id === id);
+  return asked?.options.map((option) => option.id) ?? [];
+}
 
 describe('Undimensioned and Unseen setup', () => {
   it.each([1, 2, 3, 4])(
     'puts one version of each of the six locations into play, seed %i',
     (seed) => {
-      expect(locationNames(started({ seed }))).toEqual([
+      const names = started({ seed })
+        .board.locations.map(({ name }) => name)
+        .sort();
+
+      expect(names).toEqual([
         'Blasted Heath',
         'Cold Spring Glen',
         "Devil's Hop Yard",
@@ -184,151 +189,186 @@ describe('Undimensioned and Unseen setup', () => {
   );
 
   it('starts each investigator in Dunwich Village', () => {
-    const state = started();
-    const village = locationNamed(state, 'Dunwich Village');
+    const table = started();
 
-    expect(state.investigators.map(({ locationId }) => locationId)).toEqual([village, village]);
+    expect(table.board.investigators.map(({ at }) => at)).toEqual([
+      'Dunwich Village',
+      'Dunwich Village',
+    ]);
   });
 
   it("connects Whateley Ruins to Cold Spring Glen, Ten-Acre Meadow and Devil's Hop Yard", () => {
-    const state = started();
-    const names = neighbours(ctx, state, locationNamed(state, 'Whateley Ruins'))
-      .map((id) => ctx.cards.get(state.cards[id]!.code)!.name)
+    const table = started();
+    const { board } = table;
+
+    const names = board
+      .connectedTo(locationId(table, 'Whateley Ruins'))
+      .map((id) => board.location(id).name)
       .sort();
 
     expect(names).toEqual(['Cold Spring Glen', "Devil's Hop Yard", 'Ten-Acre Meadow']);
   });
 
+  it.each<{ townsfolk: 'calm' | 'warn'; recorded: string }>([
+    { townsfolk: 'calm', recorded: story.calmedTheTownsfolk },
+    { townsfolk: 'warn', recorded: story.warnedTheTownsfolk },
+  ])(
+    'records $recorded when the players answer $townsfolk to the townsfolk question',
+    ({ townsfolk, recorded }) => {
+      const table = started({ log: logWith({}), townsfolk });
+
+      expect(table.state.storyRecordedInGame).toEqual([recorded]);
+    },
+  );
+
   it.each<{ sacrificed: string[]; broodAt: string[]; setAside: number }>([
     { sacrificed: [], broodAt: ['Blasted Heath', 'Cold Spring Glen'], setAside: 3 },
     { sacrificed: ['Earl Sawyer'], broodAt: ['Blasted Heath', 'Cold Spring Glen'], setAside: 3 },
-    { sacrificed: ['Earl Sawyer', 'Zebulon Whateley'], broodAt: ['Cold Spring Glen'], setAside: 3 },
+    {
+      sacrificed: ['Earl Sawyer', 'Zebulon Whateley'],
+      broodAt: ['Cold Spring Glen'],
+      setAside: 3,
+    },
     {
       sacrificed: ['Earl Sawyer', 'Zebulon Whateley', 'Dr. Henry Armitage'],
       broodAt: ['Cold Spring Glen'],
       setAside: 2,
     },
-    {
-      sacrificed: ['Earl Sawyer', 'Zebulon Whateley', 'Dr. Henry Armitage', 'Dr. Francis Morgan'],
-      broodAt: [],
-      setAside: 2,
-    },
+    { sacrificed: fourSacrificed, broodAt: [], setAside: 2 },
   ])(
     'puts a Brood of Yog-Sothoth in $broodAt and sets $setAside aside with $sacrificed sacrificed',
     ({ sacrificed, broodAt, setAside }) => {
-      const state = started({ log: logSacrificing(...sacrificed) });
+      const table = started({ log: logWith({ sacrificed }) });
 
-      expect(broodLocations(state)).toEqual(broodAt);
-      expect(setAsideCopies(state, codes.broodOfYogSothoth)).toBe(setAside);
+      expect(broodLocations(table)).toEqual(broodAt);
+      expect(setAsideCopies(table, codes.broodOfYogSothoth)).toBe(setAside);
     },
   );
 
   it('sets the four Esoteric Formulas aside and keeps every Brood and Formula out of the encounter deck', () => {
-    const state = started();
-    const deck = codesIn(state, { kind: 'encounterDeck' });
+    const table = started();
+    const deck = codesIn(table.state, { kind: 'encounterDeck' });
 
-    expect(setAsideCopies(state, codes.esotericFormula)).toBe(4);
+    expect(setAsideCopies(table, codes.esotericFormula)).toBe(4);
     expect(deck).not.toContain(codes.broodOfYogSothoth);
     expect(deck).not.toContain(codes.esotericFormula);
+  });
+
+  it('gives each Brood 1 health plus 1 per investigator: 3 with the tank and the seeker', () => {
+    const table = started();
+
+    expect(table.board.enemiesAt(locationId(table, 'Blasted Heath'))).toEqual([
+      expect.objectContaining({ name: brood, health: 3 }),
+    ]);
   });
 });
 
 describe('Undimensioned and Unseen agendas', () => {
-  it('spawns one of the set-aside Brood at a location as agenda 1 advances', () => {
-    const after = stateAfter(ctx, started(), agendaAdvances);
+  it('shuffles the encounter discard pile back and spawns one of the set-aside Brood as agenda 1 advances', () => {
+    const table = started();
+    const discarded = Object.values(table.state.cards).find(
+      (card) => card.zone.kind === 'encounterDeck',
+    )!;
+    table.play({ type: 'MoveCard', cardId: discarded.id, to: { kind: 'encounterDiscard' } });
 
-    expect(broodInPlay(after)).toHaveLength(3);
-    expect(setAsideCopies(after, codes.broodOfYogSothoth)).toBe(2);
+    table.play(agendaAdvances);
+
+    expect(codesIn(table.state, { kind: 'encounterDiscard' })).toEqual([]);
+    expect(broodLocations(table)).toHaveLength(3);
+    expect(setAsideCopies(table, codes.broodOfYogSothoth)).toBe(2);
   });
 
   it("spawns a set-aside Brood at the lead's location as agenda 2 advances, attacking the tank for 2 damage and 2 horror when they fail the agility test", () => {
-    const atAgenda2 = stateAfter(ctx, started(), agendaAdvances);
-    const spawned = stateAfter(ctx, atAgenda2, agendaAdvances);
-    const tankTest = spawned.pending[0]!;
+    const table = started();
+    table.play(agendaAdvances);
+    table.play(agendaAdvances);
+    const spawned = broodLocations(table);
 
-    const failed = withDecisionsAnswered(
-      ctx,
-      stateAfter(ctx, spawned, { ...answer(tankTest.id, 'fail'), revealed: ['-1'] }),
-    );
+    table.resolveTest('fail', { for: tank, revealed: ['-1'] });
+    table.answerOnly('attack', { for: tank });
 
-    expect(broodLocations(spawned)).toContain('Dunwich Village');
-    expect(tankTest).toMatchObject({ skillTest: { skill: 'agility', difficulty: 4 } });
-    expect(failed.investigators[0]?.tokens).toMatchObject({ damage: 2, horror: 2 });
+    expect(spawned).toContain('Dunwich Village');
+    expect(table.board.investigator(tank)).toMatchObject({ damage: 2, horror: 2 });
   });
 
   it('tests nobody as agenda 2 advances with no Brood left set aside', () => {
-    const atAgenda2 = stateAfter(
-      ctx,
-      started({ log: logSacrificing(...fourSacrificed) }),
-      agendaAdvances,
-    );
-    const lastSetAside = setAsideBrood(atAgenda2)[0]!;
-    const noneSetAside = stateAfter(ctx, atAgenda2, {
-      type: 'MoveCard',
-      cardId: lastSetAside,
-      to: { kind: 'outOfGame' },
-    });
+    const table = started({ log: logWith({ sacrificed: fourSacrificed }) });
+    table.play(agendaAdvances);
+    table.play(oneSetAsideBroodRemoved(table));
+    const before = broodLocations(table);
 
-    const after = stateAfter(ctx, noneSetAside, agendaAdvances);
+    table.play(agendaAdvances);
 
-    expect(broodInPlay(after)).toEqual(broodInPlay(noneSetAside));
-    expect(after.pending).toEqual([]);
+    expect(broodLocations(table)).toEqual(before);
+    expect(table.state.pending).toEqual([]);
   });
 
   it('ends the game with Resolution 1 as agenda 3 advances', () => {
-    const atAgenda3 = withDecisionsAnswered(
-      ctx,
-      stateAfter(ctx, stateAfter(ctx, started(), agendaAdvances), agendaAdvances),
-    );
+    const table = started({ log: logWith({ sacrificed: fourSacrificed }) });
+    table.play(agendaAdvances);
+    table.play(oneSetAsideBroodRemoved(table));
+    table.play(agendaAdvances);
 
-    const after = stateAfter(ctx, atAgenda3, agendaAdvances);
+    table.play(agendaAdvances);
 
-    expect(after.meta.resolution).toBe(UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEscaped);
+    expect(table.state.meta.resolution).toBe(UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEscaped);
   });
 
-  it('moves each Brood one location at most at the end of the enemy phase', () => {
-    const state = started();
-    const before = broodInPlay(state).map((id) => {
-      const zone = state.cards[id]!.zone;
-      return zone.kind === 'atLocation' ? zone.locationId : undefined;
-    });
+  it('moves the Brood of Blasted Heath to Dunwich Village and the one of Cold Spring Glen to Ten-Acre Meadow at the end of the enemy phase, seed 2', () => {
+    const table = started({ seed: 2 });
+    table.nextPhase();
+    table.startTurn(tank);
+    table.endTurn(tank);
+    table.startTurn(seeker);
+    table.endTurn(seeker);
+    table.nextPhase();
 
-    const after = stateAfter(
-      ctx,
-      state,
-      { type: 'NextPhase' },
-      { type: 'StartTurn', investigatorId: tank },
-      { type: 'EndTurn', investigatorId: tank },
-      { type: 'StartTurn', investigatorId: seeker },
-      { type: 'EndTurn', investigatorId: seeker },
-      { type: 'NextPhase' },
-      { type: 'NextPhase' },
-    );
+    table.nextPhase();
 
-    broodInPlay(state).forEach((id, index) => {
-      const from = before[index]!;
-      const zone = after.cards[id]!.zone;
-      const to = zone.kind === 'atLocation' ? zone.locationId : undefined;
-      expect([from, ...neighbours(ctx, state, from)]).toContain(to);
-    });
+    expect(broodLocations(table)).toEqual(['Dunwich Village', 'Ten-Acre Meadow']);
   });
 });
 
 describe('Undimensioned and Unseen acts', () => {
-  it('asks the tank and the seeker for 4 clues at Whateley Ruins to advance act 1, 2 per investigator', () => {
-    expect(boardView(ctx, started()).act?.advance).toEqual({
-      kind: 'spendClues',
-      held: 0,
-      threshold: 4,
-    });
+  /** The tank, holding 4 clues, at the location named `at` in their turn. */
+  function tankWith4CluesAt(at: string): PlayTable {
+    const table = started();
+    table.nextPhase();
+    table.startTurn(tank);
+    if (at !== 'Dunwich Village')
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: tank,
+        to: locationId(table, at),
+        ignoreConnections: true,
+      });
+    table.play({ type: 'AdjustInvestigator', investigatorId: tank, token: 'clue', delta: 4 });
+    return table;
+  }
+
+  it('advances act 1 as the tank spends 4 clues, 2 per investigator, at Whateley Ruins', () => {
+    const table = tankWith4CluesAt('Whateley Ruins');
+
+    table.spendCluesToAdvanceAct([[tank, 4]]);
+
+    expect(table.board.act?.name).toBe('They Must Be Destroyed!');
+  });
+
+  it('refuses act 1 to the tank spending 4 clues in Dunwich Village', () => {
+    const table = tankWith4CluesAt('Dunwich Village');
+
+    expect(rejectionOf(() => table.spendCluesToAdvanceAct([[tank, 4]]))).toBeDefined();
+    expect(table.board.act?.name).toBe('Saracenic Script');
   });
 
   it('puts a set-aside Esoteric Formula into play for each investigator as act 1 advances', () => {
-    const after = stateAfter(ctx, started(), actAdvances);
+    const table = started();
 
-    expect(codesIn(after, playAreaOf(tank))).toEqual([codes.esotericFormula]);
-    expect(codesIn(after, playAreaOf(seeker))).toEqual([codes.esotericFormula]);
-    expect(setAsideCopies(after, codes.esotericFormula)).toBe(2);
+    table.play(actAdvances);
+
+    expect(codesIn(table.state, playAreaOf(tank))).toEqual([codes.esotericFormula]);
+    expect(codesIn(table.state, playAreaOf(seeker))).toEqual([codes.esotericFormula]);
+    expect(setAsideCopies(table, codes.esotericFormula)).toBe(2);
   });
 
   it.each<{ sacrificed: string[]; doom: number }>([
@@ -337,202 +377,193 @@ describe('Undimensioned and Unseen acts', () => {
   ])(
     'places $doom doom on the agenda as act 1 advances with $sacrificed sacrificed',
     ({ sacrificed, doom }) => {
-      const after = stateAfter(ctx, started({ log: logSacrificing(...sacrificed) }), actAdvances);
+      const table = started({ log: logWith({ sacrificed }) });
 
-      expect(after.cards[after.agenda.current!]?.tokens.doom ?? 0).toBe(doom);
+      table.play(actAdvances);
+
+      expect(table.board.agenda?.doom).toBe(doom);
     },
   );
 
-  /** Act 2 with the 4 sacrificed: no Brood in play and 2 set aside, of which `spawned` spawn. */
-  function atActTwoWith(spawned: number): GameState {
-    let state = stateAfter(
-      ctx,
-      started({
-        log: logSacrificing(
-          'Earl Sawyer',
-          'Zebulon Whateley',
-          'Dr. Henry Armitage',
-          'Dr. Francis Morgan',
-        ),
-      }),
-      actAdvances,
-    );
-    for (let i = 0; i < spawned; i++) state = stateAfter(ctx, state, agendaAdvances);
-    return withDecisionsAnswered(ctx, state);
-  }
-
   it('ends the game with Resolution 2 once the last Brood is defeated with none set aside', () => {
-    const state = atActTwoWith(2);
-    const [first, second] = broodInPlay(state);
+    const table = started({ log: logWith({ sacrificed: fourSacrificed }) });
+    table.play(actAdvances);
+    table.play(agendaAdvances);
+    table.play(agendaAdvances);
+    table.resolveTest('pass', { for: tank });
+    table.resolveTest('pass', { for: seeker });
+    const [first, second] = broodIds(table);
 
-    const after = stateAfter(
-      ctx,
-      state,
-      { type: 'DefeatEnemy', enemyId: first! },
-      { type: 'DefeatEnemy', enemyId: second! },
-    );
+    table.play({ type: 'DefeatEnemy', enemyId: first! });
+    table.play({ type: 'DefeatEnemy', enemyId: second! });
 
-    expect(after.meta.resolution).toBe(UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEnded);
+    expect(table.state.meta.resolution).toBe(UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEnded);
   });
 
   it('plays on when the Brood in play is defeated while another is still set aside', () => {
-    const state = atActTwoWith(1);
+    const table = started({ log: logWith({ sacrificed: fourSacrificed }) });
+    table.play(actAdvances);
+    table.play(agendaAdvances);
+    const [only] = broodIds(table);
 
-    const after = stateAfter(ctx, state, { type: 'DefeatEnemy', enemyId: broodInPlay(state)[0]! });
+    table.play({ type: 'DefeatEnemy', enemyId: only! });
 
-    expect(after.meta.ended).toBeFalsy();
+    expect(table.state.meta.ended).toBeFalsy();
   });
 });
 
 describe('Undimensioned and Unseen treacheries', () => {
-  /** `state` with the tank drawing a copy of `code` put on top of the encounter deck. */
-  function tankDraws(state: GameState, code: string): GameState {
-    const card = Object.values(state.cards).find(
+  /** The tank draws a copy of `code`, put on top of the encounter deck, and resolves it. */
+  function tankDraws(table: PlayTable, code: CardCode): void {
+    const card = Object.values(table.state.cards).find(
       (each) => each.code === code && each.zone.kind === 'encounterDeck',
     )!;
-    return stateAfter(
-      ctx,
-      state,
-      { type: 'MoveCard', cardId: card.id, to: { kind: 'encounterDeck' }, index: 0 },
-      { type: 'DrawCard', investigatorId: tank, from: { kind: 'encounterDeck' } },
-      resolveRevelation(card.id),
-    );
-  }
-
-  /** The ids of the options the pending decision `id` offers. */
-  function offered(state: GameState, id: string): string[] {
-    const asked = state.pending.find((each) => each.id === id);
-    return asked?.kind === 'chooseOption' ? asked.options.map((option) => option.id) : [];
+    table.play({ type: 'MoveCard', cardId: card.id, to: { kind: 'encounterDeck' }, index: 0 });
+    table.drawEncounterCard(tank);
+    table.resolveRevelation(card.id);
   }
 
   it("offers the tank 2 horror or a spawn as The Creatures' Tracks is revealed while a Brood is set aside", () => {
-    const drawn = tankDraws(started(), codes.theCreaturesTracks);
+    const table = started();
 
-    expect(offered(drawn, CREATURES_TRACKS_DECISION)).toEqual(['horror', 'spawn']);
+    tankDraws(table, codes.theCreaturesTracks);
+
+    expect(offered(table, CREATURES_TRACKS_DECISION)).toEqual(['horror', 'spawn']);
   });
 
   it("deals the tank 2 horror without asking as The Creatures' Tracks is revealed with no Brood set aside", () => {
-    const atAgenda2 = stateAfter(
-      ctx,
-      started({ log: logSacrificing(...fourSacrificed) }),
-      agendaAdvances,
-    );
-    const noneSetAside = stateAfter(ctx, atAgenda2, {
-      type: 'MoveCard',
-      cardId: setAsideBrood(atAgenda2)[0]!,
-      to: { kind: 'outOfGame' },
-    });
+    const table = started({ log: logWith({ sacrificed: fourSacrificed }) });
+    table.play(agendaAdvances);
+    table.play(oneSetAsideBroodRemoved(table));
 
-    const drawn = tankDraws(noneSetAside, codes.theCreaturesTracks);
+    tankDraws(table, codes.theCreaturesTracks);
+    const asked = offered(table, CREATURES_TRACKS_DECISION);
+    table.takeWounds(tank);
 
-    expect(offered(drawn, CREATURES_TRACKS_DECISION)).toEqual([]);
-    expect(withDecisionsAnswered(ctx, drawn).investigators[0]?.tokens.horror).toBe(2);
+    expect(asked).toEqual([]);
+    expect(table.board.investigator(tank).horror).toBe(2);
   });
 
   it("spawns a set-aside Brood when the tank picks The Creatures' Tracks' spawn", () => {
-    const drawn = tankDraws(started(), codes.theCreaturesTracks);
+    const table = started();
+    tankDraws(table, codes.theCreaturesTracks);
 
-    const after = stateAfter(ctx, drawn, answer(CREATURES_TRACKS_DECISION, 'spawn'));
+    table.play(answer(CREATURES_TRACKS_DECISION, 'spawn'));
 
-    expect(broodInPlay(after)).toHaveLength(3);
+    expect(broodLocations(table)).toHaveLength(3);
   });
 
   it('moves each Brood one location toward the tank as Attracting Attention is revealed', () => {
-    const state = started();
+    const table = started();
 
-    const after = tankDraws(state, codes.attractingAttention);
+    tankDraws(table, codes.attractingAttention);
 
-    expect(broodLocations(after)).toEqual(['Dunwich Village', 'Dunwich Village']);
+    expect(broodLocations(table)).toEqual(['Dunwich Village', 'Dunwich Village']);
   });
 
-  /** The Brood of Yog-Sothoth standing at the location named `name`. */
-  function broodAt(state: GameState, name: string): InstanceId {
-    const location = locationNamed(state, name);
-    return broodInPlay(state).find((id) => {
-      const zone = state.cards[id]!.zone;
-      return zone.kind === 'atLocation' && zone.locationId === location;
-    })!;
-  }
+  it('attaches Towering Beasts to the Brood the tank picks, +1 fight and +1 health, asking nothing with no Brood at their location', () => {
+    const table = started();
+    tankDraws(table, codes.toweringBeasts);
+    const heathBrood = broodAt(table, 'Blasted Heath');
 
-  /** The tank's pick of `brood` for the Towering Beasts they drew. */
-  function toweringBeastsOn(state: GameState, brood: InstanceId): Command {
-    const beasts = Object.values(state.cards).find((card) => card.code === codes.toweringBeasts)!;
-    return answer(`pick:${beasts.id}`, brood);
-  }
+    table.answer(byName('Towering Beasts'), `${brood} (Blasted Heath)`);
 
-  it('attaches Towering Beasts to the Brood the tank picks, asking nothing with no Brood at their location', () => {
-    const drawn = tankDraws(started(), codes.toweringBeasts);
-    const heathBrood = broodAt(drawn, 'Blasted Heath');
-
-    const after = stateAfter(ctx, drawn, toweringBeastsOn(drawn, heathBrood));
-
-    const beasts = Object.values(after.cards).find((card) => card.code === codes.toweringBeasts)!;
+    const beasts = Object.values(table.state.cards).find(
+      (card) => card.code === codes.toweringBeasts,
+    )!;
     expect(beasts.zone).toEqual(attachedTo(heathBrood));
-    expect(after.pending).toEqual([]);
+    expect(table.board.enemyStats(heathBrood).fight).toBe(7);
+    expect(table.board.enemiesAt(locationId(table, 'Blasted Heath'))).toEqual([
+      expect.objectContaining({ id: heathBrood, health: 4 }),
+    ]);
+    expect(table.state.pending).toEqual([]);
   });
 
   it('asks the tank whether Towering Beasts went to the Brood at their location, and deals 1 damage for here', () => {
-    const state = started();
-    const heathBrood = broodAt(state, 'Blasted Heath');
-    const broodWithTank = stateAfter(ctx, state, {
-      type: 'MoveEnemy',
-      enemyId: heathBrood,
-      to: locationNamed(state, 'Dunwich Village'),
-    });
-    const drawn = tankDraws(broodWithTank, codes.toweringBeasts);
-    const asked = stateAfter(ctx, drawn, toweringBeastsOn(drawn, heathBrood));
+    const table = started();
+    const heathBrood = broodAt(table, 'Blasted Heath');
+    table.moveEnemy(heathBrood, byName('Dunwich Village'));
+    tankDraws(table, codes.toweringBeasts);
+    table.answer(byName('Towering Beasts'), `${brood} (Dunwich Village)`);
+    const asked = offered(table, TOWERING_BEASTS_DECISION);
 
-    const after = withDecisionsAnswered(
-      ctx,
-      stateAfter(ctx, asked, answer(TOWERING_BEASTS_DECISION, 'here')),
-    );
+    table.play(answer(TOWERING_BEASTS_DECISION, 'here'));
+    table.takeWounds(tank);
 
-    expect(offered(asked, TOWERING_BEASTS_DECISION)).toEqual(['here', 'elsewhere']);
-    expect(after.investigators[0]?.tokens.damage).toBe(1);
+    expect(asked).toEqual(['here', 'elsewhere']);
+    expect(table.board.investigator(tank).damage).toBe(1);
   });
 });
 
 describe('Undimensioned and Unseen modifiers', () => {
   /**
-   * The fight and evade of the Brood standing at the location named `name`, revealed, as an
-   * unrevealed side prints no ability.
+   * The fight and evade of the Brood at the location named `at`, revealed, as an unrevealed side
+   * prints no ability.
    */
-  function broodValuesAt(game: GameState, name: string) {
-    const location = locationNamed(game, name);
-    const state = stateAfter(ctx, game, { type: 'RevealLocation', locationId: location });
-    const brood = broodInPlay(state).find((id) => {
-      const zone = state.cards[id]!.zone;
-      return zone.kind === 'atLocation' && zone.locationId === location;
-    })!;
-    const { fight, evade } = boardView(ctx, state).enemyStats(brood);
+  function broodValuesAt(table: PlayTable, at: string) {
+    table.play({ type: 'RevealLocation', locationId: locationId(table, at) });
+    const { fight, evade } = table.board.enemyStats(broodAt(table, at));
     return { fight, evade };
   }
 
-  const atAgenda3 = () =>
-    withDecisionsAnswered(
-      ctx,
-      stateAfter(ctx, stateAfter(ctx, started(), agendaAdvances), agendaAdvances),
-    );
+  /** The table at agenda 3, both investigators having passed agenda 2's test. */
+  function atAgenda3(): PlayTable {
+    const table = started();
+    table.play(agendaAdvances);
+    table.play(agendaAdvances);
+    table.resolveTest('pass', { for: tank });
+    table.resolveTest('pass', { for: seeker });
+    return table;
+  }
 
-  it.each<{ agenda: string; at: string; fight: number; evade: number; game: () => GameState }>([
-    { agenda: 'agenda 1', at: 'Blasted Heath', fight: 6, evade: 3, game: () => started() },
-    { agenda: 'agenda 1', at: 'Cold Spring Glen', fight: 6, evade: 2, game: () => started() },
-    { agenda: 'agenda 3', at: 'Blasted Heath', fight: 7, evade: 4, game: atAgenda3 },
-    { agenda: 'agenda 3', at: 'Cold Spring Glen', fight: 7, evade: 3, game: atAgenda3 },
+  it.each<{ agenda: string; at: string; fight: number; evade: number; table: () => PlayTable }>([
+    { agenda: 'agenda 1', at: 'Blasted Heath', fight: 6, evade: 3, table: () => started() },
+    { agenda: 'agenda 1', at: 'Cold Spring Glen', fight: 6, evade: 2, table: () => started() },
+    { agenda: 'agenda 3', at: 'Blasted Heath', fight: 7, evade: 4, table: atAgenda3 },
+    { agenda: 'agenda 3', at: 'Cold Spring Glen', fight: 7, evade: 3, table: atAgenda3 },
   ])(
     'gives the Brood in $at, revealed, fight $fight and evade $evade at $agenda',
-    ({ at, fight, evade, game }) => {
-      expect(broodValuesAt(game(), at)).toEqual({ fight, evade });
+    ({ at, fight, evade, table }) => {
+      expect(broodValuesAt(table(), at)).toEqual({ fight, evade });
     },
   );
+
+  it.each<{ at: string; change: number }>([
+    { at: 'Dunwich Village', change: 0 },
+    { at: 'Whateley Ruins', change: -1 },
+  ])("changes the tank's willpower by $change once they are in $at", ({ at, change }) => {
+    const table = started();
+    if (at !== 'Dunwich Village')
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: tank,
+        to: locationId(table, at),
+        ignoreConnections: true,
+      });
+
+    const { skills, skillValues } = table.board.investigator(tank);
+
+    expect(skillValues.willpower - skills.willpower).toBe(change);
+  });
+
+  it('offers the tank one action of Dunwich Village, its resign, in their turn there', () => {
+    const table = started();
+    table.nextPhase();
+    table.startTurn(tank);
+    const village = locationId(table, 'Dunwich Village');
+
+    const actions = table.board.cardActions(tank).filter(({ cardId }) => cardId === village);
+
+    expect(actions).toHaveLength(1);
+  });
 });
 
 describe('Undimensioned and Unseen reference card', () => {
-  /** The change the token `token` makes to the tank's intellect test (3) in `state`. */
-  function changeOf(state: GameState, token: 'skull' | 'cultist') {
+  /** The change the token `token` makes to the tank's intellect test (3) at `table`. */
+  function changeOf(table: PlayTable, token: 'skull' | 'cultist') {
     const suggestion = skillTestSuggestion(
       ctx,
-      state,
+      table.state,
       { investigatorId: tank, skill: 'intellect', difficulty: 3 },
       { tokens: [token] },
     );
@@ -568,8 +599,8 @@ describe('Undimensioned and Unseen reference card', () => {
 });
 
 describe('Undimensioned and Unseen resolutions', () => {
-  /** The story records a resolution proposes for `state` once the game has ended with `outcome`. */
-  function recordsOf(state: GameState, outcome: ScenarioOutcome): unknown[] {
+  /** What a resolution proposes for `state` once the game has ended with `outcome`. */
+  function proposed(state: GameState, outcome: ScenarioOutcome) {
     const ended: GameState = { ...state, meta: { ...state.meta, ended: true } };
     const proposal = campaign.askResolution(
       ctx,
@@ -578,54 +609,64 @@ describe('Undimensioned and Unseen resolutions', () => {
       outcome,
       [],
     );
-    if (proposal?.kind !== 'changes') return [];
-    return proposal.changes.flatMap((change): unknown[] =>
+    return proposal?.kind === 'changes' ? proposal.changes : [];
+  }
+
+  /** The story records a resolution proposes for `state` once the game has ended with `outcome`. */
+  function recordsOf(state: GameState, outcome: ScenarioOutcome): unknown[] {
+    return proposed(state, outcome).flatMap((change): unknown[] =>
       change.kind === 'command' && change.command.type === 'RecordStory'
         ? [{ [change.command.key]: change.command.value }]
         : [],
     );
   }
 
+  const r1: ScenarioOutcome = {
+    kind: 'resolution',
+    id: UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEscaped,
+  };
+  const r2: ScenarioOutcome = {
+    kind: 'resolution',
+    id: UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEnded,
+  };
+
   it.each<{ ending: string; outcome: ScenarioOutcome }>([
-    {
-      ending: 'Resolution 1',
-      outcome: { kind: 'resolution', id: UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEscaped },
-    },
+    { ending: 'Resolution 1', outcome: r1 },
     { ending: 'no resolution', outcome: { kind: 'noResolution' } },
   ])(
     'records that the 2 Brood in play and 3 set aside escaped into the wild after $ending',
     ({ outcome }) => {
-      expect(recordsOf(started(), outcome)).toEqual([
+      expect(recordsOf(started().state, outcome)).toEqual([
         { [story.broodEscapedIntoTheWild]: { kind: 'count', value: 5 } },
       ]);
     },
   );
 
   it('records that no brood escaped into the wild after Resolution 2', () => {
-    const outcome: ScenarioOutcome = {
-      kind: 'resolution',
-      id: UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEnded,
-    };
-
-    expect(recordsOf(started(), outcome)).toEqual([
+    expect(recordsOf(started().state, r2)).toEqual([
       { [story.noBroodEscapedIntoTheWild]: { kind: 'flag', value: true } },
     ]);
   });
 
-  /** The by-hand steps a resolution proposes for `state` once the game has ended with R2. */
-  function byHandAfterR2(state: GameState): string[] {
-    const ended: GameState = { ...state, meta: { ...state.meta, ended: true } };
-    const proposal = campaign.askResolution(
-      ctx,
-      ended,
-      undimensionedAndUnseenResolutions,
-      { kind: 'resolution', id: UNDIMENSIONED_AND_UNSEEN_RESOLUTIONS.broodEnded },
-      [],
-    );
-    return proposal?.kind === 'changes'
-      ? proposal.changes.flatMap((change) => (change.kind === 'byHand' ? [change.textKey] : []))
-      : [];
-  }
+  it.each<{ ending: string; outcome: ScenarioOutcome }>([
+    { ending: 'Resolution 1', outcome: r1 },
+    { ending: 'Resolution 2', outcome: r2 },
+  ])(
+    'awards each of the two investigators the 1 experience of a defeated Brood after $ending',
+    ({ outcome }) => {
+      const table = started();
+      table.play({ type: 'DefeatEnemy', enemyId: broodAt(table, 'Blasted Heath') });
+
+      const awards = proposed(table.state, outcome).filter(
+        (change) => change.kind === 'command' && change.command.type === 'AwardXp',
+      );
+
+      expect(awards).toEqual([
+        expect.objectContaining({ command: expect.objectContaining({ amount: 1 }) }),
+        expect.objectContaining({ command: expect.objectContaining({ amount: 1 }) }),
+      ]);
+    },
+  );
 
   it.each<{ tankEarned: CardCode[]; byHand: string[] }>([
     { tankEarned: [], byHand: [] },
@@ -636,9 +677,13 @@ describe('Undimensioned and Unseen resolutions', () => {
   ])(
     'tells the players to remove the Powder of Ibn-Ghazi only when an investigator earned it: $tankEarned',
     ({ tankEarned, byHand }) => {
-      const state = started({ log: logWith({ sacrificed: [], tankEarned }) });
+      const state = started({ log: logWith({ tankEarned }) }).state;
 
-      expect(byHandAfterR2(state)).toEqual(byHand);
+      const steps = proposed(state, r2).flatMap((change) =>
+        change.kind === 'byHand' ? [change.textKey] : [],
+      );
+
+      expect(steps).toEqual(byHand);
     },
   );
 });
