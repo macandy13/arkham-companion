@@ -1,10 +1,11 @@
 import { sum, withoutKey } from '@arkham/util';
 
-import { neighbours, requireLocationInPlay } from './board';
+import { neighbours, openConnections, requireLocationInPlay } from './board';
 import { cardStats, type EngineContext } from './cards';
 import type { AskedByCard, ChangeBarriers } from './commands';
 import type { BarriersChanged } from './events';
 import type { InstanceId } from './ids';
+import type { Edge } from './map';
 import { requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import type { Board, GameState } from './state';
@@ -121,4 +122,14 @@ export function refusesBarriers(
   location: InstanceId,
 ): boolean {
   return cardStats(ctx.cards, requireCard(state.cards, location).code).refusesBarriers === true;
+}
+
+/**
+ * The open connections with no barrier on them (`openConnections`): the paths a hunter in In Too
+ * Deep follows first, "the shortest path not blocked by barriers".
+ */
+export function unbarredConnections(ctx: EngineContext, state: GameState): Edge[] {
+  return openConnections(ctx, state).filter(
+    (edge) => barriersBetween(state, edge.from, edge.to) === 0,
+  );
 }
