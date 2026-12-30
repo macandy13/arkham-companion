@@ -1,4 +1,5 @@
 import type { Key } from './keys';
+import type { FloodLevel } from './flood';
 import { assertNever, drawWithoutReplacement, duplicates, unique } from '@arkham/util';
 import {
   countRecord,
@@ -294,6 +295,17 @@ export interface PlaceTokensStep {
 }
 
 /**
+ * Puts a flood token on each location in play with one of `codes` (Rules Reference, "Flood
+ * Tokens"; In Too Deep: "Increase the flood level of each of the following locations: The House on
+ * Water Street, Innsmouth Harbour, and Desolate Coastline", from unflooded to `partial`).
+ */
+export interface FloodStep {
+  kind: 'flood';
+  codes: readonly CardCode[];
+  level: Exclude<FloodLevel, 'unflooded'>;
+}
+
+/**
  * "It enters play with damage on it equal to the amount of damage recorded in parentheses in your
  * Campaign Log" (the Harbinger of Valusia): the number the count record `loggedCount` holds, none
  * before it is written or in a standalone game. Setup reads it off the log (`placingSteps`).
@@ -570,6 +582,7 @@ type PlacingStep =
   | AttachStep
   | DealBeneathStep
   | PlacedTokensStep
+  | FloodStep
   | SpawnStep
   | NextToDeckStep
   | MoveInvestigatorsStep
@@ -984,6 +997,7 @@ export function storyReadsOfSetup(
       case 'attach':
       case 'dealBeneath':
       case 'placeTokens':
+      case 'flood':
       case 'spawn':
       case 'nextToDeck':
       case 'moveInvestigators':
@@ -1183,6 +1197,7 @@ export function setupChoicesOf(
         case 'dealBeneath':
         case 'dealInFront':
         case 'placeTokens':
+        case 'flood':
         case 'spawn':
         case 'nextToDeck':
         case 'moveInvestigators':
@@ -1321,6 +1336,8 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
       };
     case 'placeTokens':
       return { ...step, target: picked(step.target) };
+    case 'flood':
+      return { ...step, codes: step.codes.map(picked) };
     case 'spawn':
       return { ...step, at: picked(step.at) };
     case 'moveInvestigators':
@@ -1401,6 +1418,15 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
       );
     case 'placeTokens':
       return withTokens(draft, step, env.playerCount);
+    case 'flood':
+      return {
+        ...draft,
+        cards: draft.cards.map((card) =>
+          step.codes.includes(card.code) && card.zone.kind === 'location'
+            ? { ...card, flood: step.level }
+            : card,
+        ),
+      };
     case 'spawn':
       return withCard(
         draft,

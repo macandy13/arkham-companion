@@ -216,6 +216,7 @@ function startingInstances(starting: readonly StartingCard[]): CardInstance[] {
       flags: {},
       ...(c.owner === undefined ? {} : { owner: c.owner }),
       ...(c.inFrontOf === undefined ? {} : { inFrontOf: c.inFrontOf }),
+      ...(c.flood === undefined ? {} : { flood: c.flood }),
     };
   });
 }

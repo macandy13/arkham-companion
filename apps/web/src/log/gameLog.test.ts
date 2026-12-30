@@ -21,6 +21,7 @@ import {
   fixed,
   instanceId,
   investigatorId,
+  type FloodChange,
   type KeyPlace,
   type LoggedEvent,
   mapId,
@@ -633,6 +634,17 @@ describe('gameLog', () => {
     const table = PlayTable.start(rolandsTurn.withSetAsideKeysFaceDown({ faceDown: ['red'] }));
 
     table.play({ type: 'MoveKey', key: 'red', to });
+
+    expect(lastStepOf(t, table)).toEqual([line]);
+  });
+
+  it.each<{ change: FloodChange; line: string }>([
+    { change: 'increase', line: 'Study is now partially flooded' },
+    { change: 'full', line: 'Study is now fully flooded' },
+  ])('tells that the Study’s flood level changed by $change', ({ change, line }) => {
+    const table = PlayTable.start(rolandsTurn);
+
+    table.play({ type: 'ChangeFloodLevel', locationId: study, change });
 
     expect(lastStepOf(t, table)).toEqual([line]);
   });

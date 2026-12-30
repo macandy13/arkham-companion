@@ -121,6 +121,13 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
           card: scenarioCardName(step.target),
         }),
       ];
+    case 'flood':
+      return [
+        t(`nextScenario.steps.flooded_${step.level}`, {
+          cards: cardNames(step.codes),
+          count: step.codes.length,
+        }),
+      ];
     case 'spawn':
       return [
         t('nextScenario.steps.spawn', {

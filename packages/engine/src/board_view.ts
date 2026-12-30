@@ -8,6 +8,7 @@ import {
   type Key,
   type KeyPlace,
 } from './keys';
+import type { FloodLevel } from './flood';
 import { handWrittenRecords, type HandWrittenRecord } from './campaign/campaign_log';
 import { resolutionIds } from './campaign/resolution';
 import { poolTokensLeft, type PoolToken } from './chaos_bag';
@@ -404,6 +405,11 @@ interface LocationViewBase {
   keys?: Key[];
   /** Those of `keys` that lie face down, placed "without looking at it" (`KeyView.faceDown`); left out while none. */
   faceDownKeys?: Key[];
+  /**
+   * Its flood token (Rules Reference, "Flood Tokens"): partially or fully flooded; left out while
+   * it is unflooded (`CardInstance.flood`).
+   */
+  flood?: Exclude<FloodLevel, 'unflooded'>;
   investigators?: InvestigatorId[];
   cards?: CardName[];
   attachments?: CardName[];
@@ -2176,6 +2182,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
     ...otherTokens(location, ['clue', 'doom']),
     ...listIfAny('keys', keysOnCard(state, location.id)),
     ...listIfAny('faceDownKeys', faceDownKeysOnCard(state, location.id)),
+    ...(location.flood === undefined ? {} : { flood: location.flood }),
     ...listIfAny(
       'investigators',
       present.map((inv) => inv.id),

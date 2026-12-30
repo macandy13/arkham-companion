@@ -1,3 +1,4 @@
+import type { FloodLevel } from './flood';
 import type { Key, KeyPlace } from './keys';
 import type { LastingModifier } from './lasting_modifiers';
 import type { CampaignLog, StoryValue, TraumaKind } from './campaign/campaign_log';
@@ -57,6 +58,7 @@ export type Event =
   | NoteWritten
   | CardMoved
   | TokensChanged
+  | FloodLevelChanged
   | ChaosBagChanged
   | ChaosTokenSealed
   | PlayerCardAttached
@@ -944,6 +946,17 @@ export interface CardMarked {
   type: 'CardMarked';
   cardId: InstanceId;
   mark: CardMark;
+}
+
+/**
+ * The location `locationId`'s flood level went from `from` to `to` (`CardInstance.flood`).
+ * Produced by `ChangeFloodLevel`.
+ */
+export interface FloodLevelChanged {
+  type: 'FloodLevelChanged';
+  locationId: InstanceId;
+  from: FloodLevel;
+  to: FloodLevel;
 }
 
 /** A card was exhausted or readied. Produced by `ExhaustCard` and `ReadyCard`. */

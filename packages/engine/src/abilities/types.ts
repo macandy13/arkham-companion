@@ -680,6 +680,7 @@ export type AbilityCommand =
           | 'EngageReadyEnemies'
           | 'ReadyCard'
           | 'ExhaustCard'
+          | 'ChangeFloodLevel'
           | 'MarkCard'
           | 'AddReminder'
           | 'ResolveHauntedAbilities'

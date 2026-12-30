@@ -1,4 +1,5 @@
 import type { Key, KeyPlace } from './keys';
+import type { FloodChange, FloodLevel } from './flood';
 import type { SetupRecord } from './setup';
 import type { LastingChange, LastingSetValue } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
@@ -131,6 +132,7 @@ export type Command = AskedByCard &
     | ChangeDrawer
     | DefeatEnemy
     | ExhaustCard
+    | ChangeFloodLevel
     | MarkCard
     | ResolveHauntedAbilities
     | RetreatEnemy
@@ -182,6 +184,8 @@ export interface StartingCard {
   owner?: InvestigatorId;
   /** The investigator a location starts in front of (`CardInstance.inFrontOf`), dealt by setup's `dealInFront`. */
   inFrontOf?: InvestigatorId;
+  /** The flood token a location starts with (`CardInstance.flood`), placed by setup's `flood`. */
+  flood?: Exclude<FloodLevel, 'unflooded'>;
 }
 
 /**
@@ -1797,6 +1801,19 @@ export interface RetreatEnemy {
 export interface ExhaustCard {
   type: 'ExhaustCard';
   cardId: InstanceId;
+}
+
+/**
+ * Changes the flood level of the location `locationId` (Rules Reference, "Flood Tokens"): one
+ * step up or down ("increase its flood level") or to a level ("becomes fully flooded"), as a card
+ * effect or the players by hand say. Produces `FloodLevelChanged`; nothing when the level stays
+ * (a fully flooded location increased, an unflooded one decreased); rejected for a card that is
+ * not a location in play.
+ */
+export interface ChangeFloodLevel {
+  type: 'ChangeFloodLevel';
+  locationId: InstanceId;
+  change: FloodChange;
 }
 
 /**

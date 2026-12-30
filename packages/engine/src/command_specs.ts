@@ -28,6 +28,7 @@ import { engagementsOnceFactsChange, readyEnemyEngagements } from './engagement'
 import { handleMarkCard } from './handle_card_marks';
 import { handleResolveHauntedAbilities } from './handle_haunted';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
+import { handleChangeFloodLevel } from './handle_flood';
 import { handlePickAtRandom, handleResolveAtRandom, pickedOutcome } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
 import { handleRecordCampaignStory, handleWriteNote } from './handle_story';
@@ -457,6 +458,10 @@ const COMMAND_SPECS: CommandSpecs = {
   DisengageEnemy: { handle: handleDisengageEnemy, byHand: true },
   DefeatEnemy: { handle: handleDefeatEnemy, byHand: true },
   ExhaustCard: { handle: handleExhaustCard, byHand: true },
+  ChangeFloodLevel: {
+    handle: (_ctx, state, cmd) => handleChangeFloodLevel(state, cmd),
+    byHand: true,
+  },
   MarkCard: { handle: handleMarkCard },
   ResolveHauntedAbilities: { handle: handleResolveHauntedAbilities },
   RetreatEnemy: { handle: handleRetreatEnemy },

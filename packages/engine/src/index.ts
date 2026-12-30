@@ -122,6 +122,7 @@ export {
   type PhaseStop,
   type SkillTestResult,
 } from './play_table';
+export type { FloodChange, FloodLevel, FloodedFilter } from './flood';
 export { CommandRejected, type Rejection, type RejectionCode } from './rejection';
 export { execute, type ExecuteResult } from './execute';
 export type * from './setup';
@@ -322,6 +323,7 @@ export {
   shuffleEncounterDeck,
   placeRandomKey,
   placeRandomFaceDownKey,
+  changeFloodLevel,
   placeBreachesOn,
   placeBreachesAtRandom,
   removeBreachesFromCurrentAct,

@@ -1,4 +1,5 @@
 import type { ScaledValue, TokenAmount, Trait } from '../cards';
+import type { FloodChange } from '../flood';
 import type {
   Advance,
   ChangeChaosBag,
@@ -2038,6 +2039,19 @@ export function disengageEnemy(enemy: InstanceId | RelativeCard): DisengageEnemy
  */
 export function retreatEnemy(enemy: RelativeCard): AbilityEffect {
   return { type: 'RetreatEnemy', enemyId: enemy };
+}
+
+/**
+ * A location's flood level changing (`ChangeFloodLevel`, Rules Reference "Flood Tokens"): "increase
+ * its flood level" (`'increase'`), "decrease" (`'decrease'`), or "becomes fully flooded" (`'full'`)
+ * and the other levels; the ability's own card by default. A fully flooded location increased and
+ * an unflooded one decreased stay as they are.
+ */
+export function changeFloodLevel(
+  change: FloodChange,
+  location: RelativeCard = self(),
+): AbilityEffect {
+  return { type: 'ChangeFloodLevel', locationId: location, change };
 }
 
 /**
