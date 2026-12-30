@@ -97,7 +97,7 @@ const CARD_EVENTS = [
 ] as const satisfies readonly EventType[];
 
 /** The events about what an investigator did or an enemy did to them, told by `investigatorOrEnemyLine`. */
-const INVESTIGATOR_AND_ENEMY_EVENTS = [
+const INVESTIGATOR_OR_ENEMY_EVENTS = [
   'InvestigatorMoved',
   'InvestigatorDefeated',
   'InvestigatorResigned',
@@ -129,8 +129,7 @@ export function eventLine(
 ): string | undefined {
   if (isOneOf(event, SCENARIO_EVENTS)) return scenarioLine(t, names, event);
   if (isOneOf(event, CARD_EVENTS)) return cardLine(t, names, state, event);
-  if (isOneOf(event, INVESTIGATOR_AND_ENEMY_EVENTS))
-    return investigatorOrEnemyLine(t, names, event);
+  if (isOneOf(event, INVESTIGATOR_OR_ENEMY_EVENTS)) return investigatorOrEnemyLine(t, names, event);
   switch (event.type) {
     // The players see the question in the decision dialog and its answer in the lines that follow;
     // the rest is the engine's own bookkeeping, or a notice the play screen shows by itself.
@@ -371,7 +370,7 @@ function cardLine(
 function investigatorOrEnemyLine(
   t: TFunction,
   names: Names,
-  event: EventOf<(typeof INVESTIGATOR_AND_ENEMY_EVENTS)[number]>,
+  event: EventOf<(typeof INVESTIGATOR_OR_ENEMY_EVENTS)[number]>,
 ): string | undefined {
   switch (event.type) {
     case 'InvestigatorMoved':
