@@ -788,6 +788,8 @@ function locationRestrictionText(cannot: LocationRestriction): string {
   switch (cannot) {
     case 'moveInto':
       return 'moving into';
+    case 'leave':
+      return 'leaving';
     case 'investigate':
       return 'investigating';
     case 'discoverClues':

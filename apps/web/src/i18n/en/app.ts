@@ -94,7 +94,10 @@ export const appTexts = {
     encounterDeckShuffled: 'The encounter deck is shuffled',
     scenarioDeckShuffled: 'The {{deck}} is shuffled',
     entersPlay: '{{card}} enters play',
-    intoPursuit: '{{card}} goes into the pursuit area',
+    into: {
+      pursuit: '{{card}} goes into the pursuit area',
+      theDepths: '{{card}} goes into the depths',
+    },
     spawned: '{{enemy}} spawns at {{location}}',
     enemyMoved: '{{enemy}} moves to {{location}}',
     revealed: '{{card}} is revealed',
@@ -411,6 +414,9 @@ export const appTexts = {
     pursuitArea: 'Pursuit',
     pursuit_one: 'Pursuit area, {{count}} enemy',
     pursuit_other: 'Pursuit area, {{count}} enemies',
+    theDepthsArea: 'The depths',
+    theDepths_one: 'The depths, {{count}} enemy',
+    theDepths_other: 'The depths, {{count}} enemies',
     endScenario: 'End the scenario',
     endScenarioTitle: 'End the scenario with which resolution?',
     endScenarioText:
@@ -423,6 +429,7 @@ export const appTexts = {
     drawFor: 'Draw for {{name}}',
     exploreFor: 'Explore for {{name}}',
     exploreWith: 'Explore for {{name}} · {{card}}',
+    exploreNamed: '{{action}} · {{name}}',
     exploreByCardFor: 'Explore by a card effect for {{name}}',
     drawnFor: 'Drawn for {{name}}',
     keywords: 'Keywords',
@@ -433,11 +440,14 @@ export const appTexts = {
     went: '{{card}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
+    foundPromptStays:
+      '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',
       setAside: 'set aside',
       pursuit: 'in the pursuit area',
+      theDepths: 'in the depths',
       victoryDisplay: 'victory display',
       resolving: 'still resolving',
       elsewhere: 'out of play',
@@ -457,6 +467,7 @@ export const appTexts = {
     nextToAct: 'Next to the act deck',
     nextToAgenda: 'Next to the agenda deck',
     pursuit: 'Pursuit area',
+    theDepths: 'The depths',
     pile: '{{pile}} ({{count}})',
     victoryTotal_one: '{{pile}}: {{count}} victory point',
     victoryTotal_other: '{{pile}}: {{count}} victory points',
@@ -588,6 +599,7 @@ export const appTexts = {
     cosmos: 'Cosmos',
     potentialSacrifices: 'Potential sacrifices',
     sacrificed: 'Underneath the agenda deck',
+    tidalTunnel: 'Tidal Tunnel deck',
   },
   /** What a card says to remember about a card (`CardMark`), as the log says it. */
   cardMarks: {
@@ -730,6 +742,7 @@ export const appTexts = {
     forbiddenBy: '{{card}}: {{rule}}',
     restricted: {
       moveInto: 'Nobody can move into {{location}}.',
+      leave: 'Nobody can leave {{location}}.',
       investigate: '{{location}} cannot be investigated.',
       discoverClues: 'No more clues can be discovered at {{location}} now.',
       explore: 'Nobody can explore at {{location}}.',
@@ -1365,6 +1378,7 @@ export const appTexts = {
     outOfGame: 'Out of the game',
     victoryDisplay: 'Into the victory display',
     pursuit: 'Into the pursuit area',
+    theDepths: 'Into the depths',
     beneath: { act: 'Beneath the act', agenda: 'Beneath the agenda' },
     nextToDeck: { act: 'Next to the act deck', agenda: 'Next to the agenda deck' },
     threatArea: "Into {{name}}'s threat area",
@@ -1466,6 +1480,7 @@ export const appTexts = {
       },
       cannot: {
         moveInto: 'Can’t be entered',
+        leave: 'Can’t be left',
         investigate: 'Can’t be investigated',
         discoverClues: 'No clues can be discovered here',
         explore: 'Nobody here can explore',

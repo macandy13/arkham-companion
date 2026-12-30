@@ -948,6 +948,12 @@ export interface EnemyDefeated {
    * when the app doesn't know whose damage or effect it was.
    */
   by?: InvestigatorId;
+  /**
+   * The tokens it carried, which go back to the pool as it leaves play (Rules Reference, "Leaves
+   * Play"): the only record of them for an ability on its defeat that takes them ("take control
+   * of each clue on that enemy", the `carried` quantity). Absent when it carried none.
+   */
+  carried?: Partial<Record<TokenKind, number>>;
 }
 
 /** The players are to remember `mark` about a card (`MarkCard`). */

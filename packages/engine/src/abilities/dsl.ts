@@ -48,7 +48,7 @@ import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
 import type { InvestigatorRestriction } from '../restrictions';
 import type { KeywordAttackKind } from '../forced_attacks';
-import type { AddMapStep } from '../setup';
+import type { AddMapStep } from '../setup_steps';
 import type {
   AnsweredAmount,
   ChaosBagChangeLasts,
@@ -509,6 +509,24 @@ export function whenAnInvestigatorEnters(location: CardCode, ...effects: Ability
 }
 
 /**
+ * "Each undefeated investigator is at Miskatonic Quad": someone is still in the scenario and nobody
+ * still in it is anywhere but the only copy of `location`. The condition of an objective that asks
+ * for it as soon as it is true (`whenEachInvestigatorIsAt`), or of a free action where the players
+ * "may advance" (Descent into Dark, Heart of the Elders, Part 2).
+ */
+export function eachInvestigatorIsAt(location: CardCode): AbilityCondition {
+  return {
+    kind: 'allOf',
+    conditions: [
+      // With nobody left the scenario ends with no resolution instead, even when one effect
+      // eliminates everyone (Wild Flames), so someone must still be in the scenario.
+      thereAre(eachInvestigator(), { min: 1 }),
+      thereAre(eachInvestigator({ notAt: onlyCopy(location) }), { max: 0 }),
+    ],
+  };
+}
+
+/**
  * "Objective – If each undefeated investigator is at Miskatonic Quad, advance": `effects` resolve
  * once someone is still in the scenario and nobody is elsewhere, checked as one enters the only copy
  * of `location` and as one is eliminated (`eliminated`), since the last one away from it may be
@@ -519,15 +537,7 @@ export function whenEachInvestigatorIsAt(
   location: CardCode,
   ...effects: AbilityEffect[]
 ): Ability[] {
-  // With nobody left the scenario ends with no resolution instead, even when one effect
-  // eliminates everyone (Wild Flames), so someone must still be in the scenario.
-  const condition: AbilityCondition = {
-    kind: 'allOf',
-    conditions: [
-      thereAre(eachInvestigator(), { min: 1 }),
-      thereAre(eachInvestigator({ notAt: onlyCopy(location) }), { max: 0 }),
-    ],
-  };
+  const condition = eachInvestigatorIsAt(location);
   return [
     { ...whenAnInvestigatorEnters(location, ...effects), condition },
     { window: { on: 'eliminated' }, condition, effects },
@@ -882,6 +892,20 @@ export function attachAtRandom(): AbilityEffect {
     among: eachInPlay({ typeCode: 'location' }),
     attachable: true,
     chooser: 'random',
+  });
+}
+
+/**
+ * "Attach to your location or a connecting location. Limit 1 per location.": the investigator who
+ * draws the card with the ability picks among those it may attach to (`Selector` `attachable`),
+ * nothing without one (No Turning Back).
+ */
+export function attachHereOrNextDoor(): AbilityEffect {
+  return attachTo({
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation(), orThere: true }),
+    attachable: true,
+    chooser: 'you',
   });
 }
 
@@ -2670,6 +2694,16 @@ export function vengeancePoints(): Quantity {
 }
 
 /**
+ * The `token`s the enemy a `defeated` window is about carried as it left play (`Quantity`
+ * `carried`): "If you defeat a [[Suspect]] enemy …: Take control of each clue on that enemy" is
+ * `timesValueOf(tokensItCarried('clue'), gainClues(1))`, the clues going to the investigator who
+ * defeated it.
+ */
+export function tokensItCarried(token: TokenKind): Quantity {
+  return { kind: 'carried', token };
+}
+
+/**
  * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
  * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
  * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.
@@ -3018,8 +3052,8 @@ export function leadDecides(
 /**
  * `choice` not asked again while it is still open, for a question whose words cover each time its
  * window opened: "Did an investigator who was just eliminated have the Relic of Ages …?" is about
- * a second investigator eliminated before the lead has answered, too. Any other choice asked twice
- * is refused, as one of the two would be lost.
+ * a second investigator eliminated before the lead has answered, too. Any other choice asked again
+ * while open waits for the open one's answer and is then asked in turn, so neither is lost.
  */
 export function askedOnce(choice: AbilityEffect & { type: 'RequestDecision' }): AbilityEffect {
   return { ...choice, unlessOpen: true };
@@ -3151,6 +3185,16 @@ export function putIntoPlayConnectedToYourLocation(mapId: MapId): AbilityEffect[
     { type: 'PutLocationIntoPlay', locationId: self(), mapId },
     { type: 'AddConnection', mapId, from: yourLocation(), to: self() },
   ];
+}
+
+/**
+ * "Revelation – Put Tear Through Space into play" for a single-sided location shuffled into the
+ * encounter deck: the drawn card joins map `mapId` as it was drawn, face up, with its printed clues
+ * (`PutLocationIntoPlay.withClues`); its printed symbols connect it. Spread it into the ability:
+ * `whenRevealed(...putIntoPlayAsDrawn(anotherDimension), …)`.
+ */
+export function putIntoPlayAsDrawn(mapId: MapId): AbilityEffect[] {
+  return [{ type: 'PutLocationIntoPlay', locationId: self(), mapId, withClues: true }];
 }
 
 /**

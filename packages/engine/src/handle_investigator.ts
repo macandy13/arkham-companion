@@ -50,6 +50,7 @@ import {
   cluesLeftToDiscover,
   discoverableClues,
   isClosedToEnemy,
+  requireNotRestricted,
   requireNotRestrictedFor,
 } from './restrictions';
 import type { Decision, GameState } from './state';
@@ -65,7 +66,8 @@ import { withTokenDelta } from './tokens';
  * whether the move is an action or a card effect, unless the effect avoids
  * engagement (`avoidEngagement`). Rejected into a location a card forbids moving into
  * (`isRestricted`, the Parlor's barrier), whatever the move, and for an investigator a card forbids
- * to move (`isRestrictedFor` `self`, Lost in the Wilds). An unrevealed destination's cost to
+ * to move (`isRestrictedFor` `self`, Lost in the Wilds) or to leave where they are (`isRestricted`
+ * `leave`, No Turning Back). An unrevealed destination's cost to
  * enter (`enterCostPayment`, Underground Cistern's clues as a group) is paid first, by any move.
  * A location with a test to move out of it (`CardStats.leaveTest`, Twisting Paths) asks it
  * first, after the action's cost and any attack of opportunity: a pass resumes the move
@@ -80,7 +82,10 @@ export function handleMoveInvestigator(
   // Only here, not in `investigatorMoveEvents`: being placed on the map is no move, a swap is
   // none for card effects (RR "Switch and Swap"), and an effect that removes the location moves
   // its investigators anyway, as "cannot move" never leaves one at no location (FAQ 1.21).
-  if (from !== undefined) requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self');
+  if (from !== undefined) {
+    requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self');
+    requireNotRestricted(ctx, state, requireCard(state.cards, from), 'leave', cmd.investigatorId);
+  }
   const location =
     from === undefined || cmd.leaveTested ? undefined : requireCard(state.cards, from);
   const leaveTest =
@@ -106,7 +111,8 @@ export function handleMoveInvestigator(
  * takes it along nor finds it at the destination; then it engages whoever is still at its new
  * location (`engageEvents`). The investigator's half is a card effect's move: it pays an enter cost,
  * reveals the location and opens "after you enter". Rejected where a card keeps the enemy out of
- * the investigator's location (`isClosedToEnemy`: Barricade, Handcuffs).
+ * the investigator's location (`isClosedToEnemy`: Barricade, Handcuffs) or the investigator in
+ * it (`isRestricted` `leave`).
  */
 export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: SwapPlaces): Event[] {
   const { enemy } = enemyOf(ctx, state, cmd.enemyId);
@@ -119,6 +125,7 @@ export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: Swap
   // Both halves are one move: where a card keeps the enemy out (Barricade), the swap can't happen.
   if (isClosedToEnemy(ctx, state, enemy, requireLocationInPlay(state, from)))
     throw new CommandRejected({ code: 'enemyCannotMove', cardId: enemy.id, to: from });
+  requireNotRestricted(ctx, state, requireCard(state.cards, from), 'leave', investigator.id);
   const placed = moveCardEvent(enemy, { kind: 'atLocation', locationId: from });
   // A swap isn't a move for card effects (RR "Switch" and "Swap"), so no `leaveTest` asks.
   const moved = investigatorMoveEvents(ctx, replay([placed], state), {

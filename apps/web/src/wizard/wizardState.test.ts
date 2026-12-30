@@ -94,6 +94,8 @@ describe('offeredTargets', () => {
         'the-essex-county-express',
         'blood-on-the-altar',
         'undimensioned-and-unseen',
+        'where-doom-awaits',
+        'lost-in-time-and-space',
         'the-untamed-wilds',
         'the-doom-of-eztli',
         'threads-of-fate',
@@ -132,6 +134,7 @@ describe('offeredTargets', () => {
         'return-to-union-and-disillusion',
         'return-to-in-the-clutches-of-chaos',
         'return-to-before-the-black-throne',
+        'the-pit-of-despair',
       ],
     },
     {
@@ -230,8 +233,11 @@ describe('offeredTargets', () => {
         'the-essex-county-express',
         'blood-on-the-altar',
         'undimensioned-and-unseen',
+        'where-doom-awaits',
+        'lost-in-time-and-space',
       ],
     },
+    { owned: ['tic'], scenarios: ['the-pit-of-despair'] },
     { owned: ['ptc'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);
@@ -250,6 +256,7 @@ describe('offeredTargets', () => {
         'return-to-the-forgotten-age',
         'the-circle-undone',
         'return-to-the-circle-undone',
+        'the-innsmouth-conspiracy',
       ],
     },
     { owned: ['core'], campaigns: ['night-of-the-zealot'] },
@@ -266,6 +273,7 @@ describe('offeredTargets', () => {
     },
     { owned: ['tcu'], campaigns: ['the-circle-undone'] },
     { owned: ['dwl'], campaigns: ['the-dunwich-legacy'] },
+    { owned: ['tic'], campaigns: ['the-innsmouth-conspiracy'] },
     { owned: ['ptc'], campaigns: [] },
   ])('offers the campaigns of the packs $owned', ({ owned, campaigns }) => {
     expect(ids('campaign', owned)).toEqual(campaigns);

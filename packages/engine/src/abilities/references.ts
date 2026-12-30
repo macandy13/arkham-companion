@@ -1,3 +1,4 @@
+import { isClosedToEnemy, isRestricted } from '../restrictions';
 import { matchesFlooded } from '../flood';
 import { assertNever } from '@arkham/util';
 import { comparableName, resolveAmount, type EngineContext } from '../cards';
@@ -62,9 +63,36 @@ export type WindowView = Omit<OpenedWindow, 'window' | 'scope' | 'cardId'> & {
  * The cards or investigators `picked` may stand for when `cardId`'s ability resolves: those its
  * `among` names, left out what `except` names and, with `attachable`, the locations `cardId` may
  * not attach to, and with `within` those it leaves out; with `best`, only those that measure the
- * most or fewest among the rest (`measureOf`).
+ * most or fewest among the rest (`measureOf`). With `openFor`, closed locations count only
+ * when no other is left, for the investigators first, then for each enemy that must move.
  */
 export function candidatesFor(
+  ctx: EngineContext,
+  state: GameState,
+  picked: PickedRef,
+  cardId: InstanceId,
+  refs: ResolvedRefs,
+  within?: readonly (InstanceId | InvestigatorId)[],
+): (InstanceId | InvestigatorId)[] {
+  const candidates = bestCandidates(ctx, state, picked, cardId, refs, within);
+  if (picked.openFor === undefined) return candidates;
+  const leaving = resolveRefs(picked.openFor, refs) as InstanceId;
+  const location = (id: InstanceId | InvestigatorId) => requireCard(state.cards, id as InstanceId);
+  const mayEnter: ((id: InstanceId | InvestigatorId) => boolean)[] = [
+    (id) => !isRestricted(ctx, state, location(id), 'moveInto'),
+    ...enemiesAt(ctx, state, leaving).map(
+      (enemy) => (id: InstanceId | InvestigatorId) =>
+        !isClosedToEnemy(ctx, state, enemy, location(id)),
+    ),
+  ];
+  return mayEnter.reduce((left, isOpen) => {
+    const open = left.filter(isOpen);
+    return open.length > 0 ? open : left;
+  }, candidates);
+}
+
+/** `candidatesFor` before `openFor` leaves out closed locations. */
+function bestCandidates(
   ctx: EngineContext,
   state: GameState,
   picked: PickedRef,
@@ -449,7 +477,12 @@ export function eachId(
       const connecting =
         each.connectedTo === undefined
           ? undefined
-          : connectingTo(ctx, state, resolveRefs(each.connectedTo, refs) as InstanceId | undefined);
+          : connectingTo(
+              ctx,
+              state,
+              resolveRefs(each.connectedTo, refs) as InstanceId | undefined,
+              each.orThere,
+            );
       return cardsInPlay(state)
         .filter((card) => matchesCard(ctx, state, card, each))
         .filter((card) => {
@@ -508,13 +541,18 @@ function isThreatenedBy(
   );
 }
 
-/** The locations connecting to `location` (`neighbours`); none while it names none. */
+/**
+ * The locations connecting to `location` (`neighbours`), with `orThere` that location first; none
+ * while it names none.
+ */
 function connectingTo(
   ctx: EngineContext,
   state: GameState,
   location: InstanceId | undefined,
+  orThere = false,
 ): InstanceId[] {
-  return location === undefined ? [] : neighbours(ctx, state, location);
+  if (location === undefined) return [];
+  return [...(orThere ? [location] : []), ...neighbours(ctx, state, location)];
 }
 
 /**

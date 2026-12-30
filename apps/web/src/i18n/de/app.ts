@@ -94,7 +94,10 @@ export const appTexts = {
     encounterDeckShuffled: 'Das Begegnungsdeck wird gemischt',
     scenarioDeckShuffled: 'Das {{deck}} wird gemischt',
     entersPlay: '{{card}} kommt ins Spiel',
-    intoPursuit: '{{card}} kommt in den Verfolgungsbereich',
+    into: {
+      pursuit: '{{card}} kommt in den Verfolgungsbereich',
+      theDepths: '{{card}} kommt in die Tiefe',
+    },
     spawned: '{{enemy}} erscheint in {{location}}',
     enemyMoved: '{{enemy}} bewegt sich nach {{location}}',
     revealed: '{{card}} wird aufgedeckt',
@@ -416,6 +419,9 @@ export const appTexts = {
     pursuitArea: 'Verfolgung',
     pursuit_one: 'Verfolgungsbereich, {{count}} Gegner',
     pursuit_other: 'Verfolgungsbereich, {{count}} Gegner',
+    theDepthsArea: 'Die Tiefe',
+    theDepths_one: 'Die Tiefe, {{count}} Gegner',
+    theDepths_other: 'Die Tiefe, {{count}} Gegner',
     endScenario: 'Szenario beenden',
     endScenarioTitle: 'Mit welcher Auflösung soll das Szenario enden?',
     endScenarioText:
@@ -428,6 +434,7 @@ export const appTexts = {
     drawFor: 'Für {{name}} ziehen',
     exploreFor: 'Für {{name}} erkunden',
     exploreWith: 'Für {{name}} erkunden · {{card}}',
+    exploreNamed: '{{action}} · {{name}}',
     exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',
@@ -439,11 +446,14 @@ export const appTexts = {
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
+    foundPromptStays:
+      '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel. {{name}} kann sich gerade nicht bewegen und bleibt am bisherigen Ort',
     place: {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
       setAside: 'beiseitegelegt',
       pursuit: 'im Verfolgungsbereich',
+      theDepths: 'in der Tiefe',
       victoryDisplay: 'Siegpunktanzeige',
       resolving: 'wird noch abgehandelt',
       elsewhere: 'aus dem Spiel',
@@ -463,6 +473,7 @@ export const appTexts = {
     nextToAct: 'Neben dem Aktdeck',
     nextToAgenda: 'Neben dem Agendadeck',
     pursuit: 'Verfolgungsbereich',
+    theDepths: 'Die Tiefe',
     pile: '{{pile}} ({{count}})',
     victoryTotal_one: '{{pile}}: {{count}} Siegpunkt',
     victoryTotal_other: '{{pile}}: {{count}} Siegpunkte',
@@ -592,6 +603,7 @@ export const appTexts = {
     cosmos: 'Kosmos',
     potentialSacrifices: 'Mögliche Opfer',
     sacrificed: 'Unter dem Agendadeck',
+    tidalTunnel: 'Gezeitentunnel-Deck',
   },
   cardMarks: {
     ichtacasPrey: 'Ichtacas Beute',
@@ -737,6 +749,7 @@ export const appTexts = {
     forbiddenBy: '{{card}}: {{rule}}',
     restricted: {
       moveInto: 'Niemand kann sich nach {{location}} bewegen.',
+      leave: 'Niemand kann {{location}} verlassen.',
       investigate: '{{location}} kann nicht untersucht werden.',
       discoverClues: 'An {{location}} können gerade keine Hinweise mehr entdeckt werden.',
       explore: 'An {{location}} kann niemand erkunden.',
@@ -1387,6 +1400,7 @@ export const appTexts = {
     outOfGame: 'Aus dem Spiel',
     victoryDisplay: 'In die Siegpunkteanzeige',
     pursuit: 'In den Verfolgungsbereich',
+    theDepths: 'In die Tiefe',
     beneath: { act: 'Unter den Akt', agenda: 'Unter die Agenda' },
     nextToDeck: { act: 'Neben das Aktdeck', agenda: 'Neben das Agendadeck' },
     threatArea: 'In den Bedrohungsbereich von {{name}}',
@@ -1488,6 +1502,7 @@ export const appTexts = {
       },
       cannot: {
         moveInto: 'Kann nicht betreten werden',
+        leave: 'Kann nicht verlassen werden',
         investigate: 'Hier kann nicht ermittelt werden',
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
         explore: 'Hier kann niemand erkunden',

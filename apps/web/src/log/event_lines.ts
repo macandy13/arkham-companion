@@ -1,6 +1,7 @@
 import { keyWord } from '../tokens/keyName';
 import type { TFunction } from 'i18next';
 import type {
+  PursuitArea,
   CardCode,
   CardMoved,
   EngineContext,
@@ -120,15 +121,19 @@ function isOneOf<T extends EventType>(event: Event, types: readonly T[]): event 
   return (types as readonly EventType[]).includes(event.type);
 }
 
-/** The line for one event, or none for bookkeeping. */
+/**
+ * The line for one event, or none for bookkeeping; `area` names the scenario's pursuit zone, The
+ * Depths of Yoth's pursuit area or Innsmouth's depths.
+ */
 export function eventLine(
   t: TFunction,
   names: Names,
   state: GameState,
   event: Event,
+  area: PursuitArea,
 ): string | undefined {
   if (isOneOf(event, SCENARIO_EVENTS)) return scenarioLine(t, names, event);
-  if (isOneOf(event, CARD_EVENTS)) return cardLine(t, names, state, event);
+  if (isOneOf(event, CARD_EVENTS)) return cardLine(t, names, state, event, area);
   if (isOneOf(event, INVESTIGATOR_OR_ENEMY_EVENTS)) return investigatorOrEnemyLine(t, names, event);
   switch (event.type) {
     // The players see the question in the decision dialog and its answer in the lines that follow;
@@ -252,12 +257,13 @@ function cardLine(
   names: Names,
   state: GameState,
   event: EventOf<(typeof CARD_EVENTS)[number]>,
+  area: PursuitArea,
 ): string | undefined {
   switch (event.type) {
     case 'DeckShuffled':
       return shuffledLine(t, event.zone);
     case 'CardMoved':
-      return cardMovedLine(t, names, event);
+      return cardMovedLine(t, names, event, area);
     case 'CardFlipped':
       // Agendas and acts turn over as they advance, which their own line says.
       return event.faceUp && state.cards[event.cardId]?.zone.kind === 'location'
@@ -478,9 +484,14 @@ function shuffledLine(t: TFunction, zone: Zone): string | undefined {
  * A location put into play, or an enemy spawning at or moving to a location; other moves (a card
  * discarded, set aside, attached) follow from a line of their own, such as the draw or the defeat.
  */
-function cardMovedLine(t: TFunction, names: Names, { cardId, from, to }: CardMoved) {
+function cardMovedLine(
+  t: TFunction,
+  names: Names,
+  { cardId, from, to }: CardMoved,
+  area: PursuitArea,
+) {
   if (to.kind === 'location') return t('log.entersPlay', { card: names.card(cardId) });
-  if (to.kind === 'pursuit') return t('log.intoPursuit', { card: names.card(cardId) });
+  if (to.kind === 'pursuit') return t(`log.into.${area}`, { card: names.card(cardId) });
   if (to.kind !== 'atLocation') return undefined;
   const fromPlay = from.kind === 'atLocation' || from.kind === 'engaged';
   return t(fromPlay ? 'log.enemyMoved' : 'log.spawned', {

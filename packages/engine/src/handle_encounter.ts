@@ -50,7 +50,7 @@ import { hasKeyword } from './keywords';
 import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } from './lookup';
 import { shownSymbols } from './board';
 import { coverEvents, matchesSymbolOf, uncoverEvents } from './covering';
-import { cardMoved } from './placement';
+import { cardMoved, shuffleZone } from './placement';
 import {
   allEncounterPiles,
   encounterPilesOf,
@@ -779,13 +779,6 @@ export function handleShuffleScenarioDeck(
   cmd: ShuffleScenarioDeck,
 ): DeckShuffled[] {
   return shuffleZone(state, scenarioDeck(cmd.deck));
-}
-
-function shuffleZone(state: GameState, zone: Zone): DeckShuffled[] {
-  const cards = cardsInZone(state, zone);
-  if (cards.length === 0) return [];
-  const [order, rngState] = shuffle(cards, state.meta.rngState);
-  return [{ type: 'DeckShuffled', zone, order, rngState }];
 }
 
 /**

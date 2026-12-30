@@ -1,4 +1,4 @@
-import { sum } from '@arkham/util';
+import { recordIfAny, sum } from '@arkham/util';
 import {
   cardStats,
   goesToVictoryDisplay,
@@ -321,5 +321,6 @@ export function enemyDefeatedEvent(
     enemyId: enemy.id,
     to,
     locationId: locationOf(state, enemy),
+    ...recordIfAny('carried', enemy.tokens),
   };
 }
