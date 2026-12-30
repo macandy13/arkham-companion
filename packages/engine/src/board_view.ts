@@ -796,7 +796,7 @@ export interface ChoiceView {
    * The counts the players confirm or adjust by option name, each with its default and limits:
    * `amount` (the clues a passed investigation discovers, the damage a passed fight deals) and
    * the named ones (`{ attack: { damage: { default: 1, min: 0 }, horror: … } }`). The answer
-   * carries them as `ResolveDecision.amount` and `amounts`.
+   * carries them as `ResolveDecision.amounts`.
    */
   counts?: Record<string, DecisionCounts>;
   /**
@@ -818,7 +818,7 @@ export interface ProvokingActionView {
 }
 
 /** The counts of one option of a `DecisionView`: its `amount` and its named amounts. */
-export type DecisionCounts = Partial<Record<'amount' | NamedAmount, AmountRange>>;
+export type DecisionCounts = Partial<Record<NamedAmount, AmountRange>>;
 
 /**
  * One card in an encounter pile (`EncounterPilesView`): its id and code to act on it, its printed
@@ -2455,7 +2455,6 @@ function choiceView(decision: Decision): ChoiceView {
   const counts = Object.fromEntries(
     decision.options.flatMap((option) => {
       const ranges: DecisionCounts = {
-        ...(option.amount ? { amount: option.amount } : {}),
         ...Object.fromEntries(
           NAMED_AMOUNTS.flatMap((name) => {
             const range = option.amounts?.[name];

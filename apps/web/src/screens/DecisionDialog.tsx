@@ -12,6 +12,7 @@ import {
   type DecisionView,
   type SkillTestOutcome,
   type TestDraw,
+  type NamedAmount,
 } from '@arkham/engine';
 import { assertNever, sum } from '@arkham/util';
 import { ResolvingCard } from '../encounter/ResolvingCard';
@@ -510,9 +511,6 @@ function optionKey(option: string, index: number): string {
   return String(index + 1);
 }
 
-/** The counts an option can carry, in the order the dialog shows their steppers. */
-const COUNT_NAMES = ['amount', ...NAMED_AMOUNTS] as const;
-
 /**
  * Whether an option's counts include one the game worked out (clues discovered, an attack's
  * damage), which the row marks "from the game"; the cards in hand are the players' own count.
@@ -521,8 +519,8 @@ function countsFromTheGame(ranges: DecisionCounts | undefined): boolean {
   return ranges !== undefined && Object.keys(ranges).some((name) => name !== 'cardsInHand');
 }
 
-/** One of `COUNT_NAMES`. */
-type CountName = (typeof COUNT_NAMES)[number];
+/** A count an option can carry (`NAMED_AMOUNTS`, in the order the dialog shows their steppers). */
+type CountName = NamedAmount;
 
 /** The counts the players set, by option name, each starting at the engine's default. */
 type Counts = Record<string, Partial<Record<CountName, number>>>;
@@ -532,7 +530,7 @@ function defaultCounts(ranges: Record<string, DecisionCounts> = {}): Counts {
     Object.entries(ranges).map(([option, counts]) => [
       option,
       Object.fromEntries(
-        COUNT_NAMES.flatMap((name) => {
+        NAMED_AMOUNTS.flatMap((name) => {
           const range = counts[name];
           return range ? [[name, range.default]] : [];
         }),
@@ -556,19 +554,15 @@ function keptWounds(
   );
 }
 
-/** An option's counts as the answer carries them: `amount`, and the named ones as `amounts`. */
+/** An option's counts as the answer carries them (`amounts`). */
 function countsOf(counts: Counts[string] = {}): DecisionAmounts {
-  const { amount } = counts;
   const named = Object.fromEntries(
     NAMED_AMOUNTS.flatMap((name) => {
       const value = counts[name];
       return value === undefined ? [] : [[name, value]];
     }),
   );
-  return {
-    ...(amount === undefined ? {} : { amount }),
-    ...(Object.keys(named).length > 0 ? { amounts: named } : {}),
-  };
+  return Object.keys(named).length > 0 ? { amounts: named } : {};
 }
 
 /**
@@ -591,7 +585,7 @@ function CountSteppers({
   const { t } = useTranslation();
   const ranges = choice.counts?.[option] ?? {};
   const atMost = choice.countsAtMost?.[option];
-  return COUNT_NAMES.flatMap((name) => {
+  return NAMED_AMOUNTS.flatMap((name) => {
     const range = ranges[name];
     const value = counts[option]?.[name];
     if (!range || value === undefined) return [];
@@ -624,7 +618,7 @@ function maxWithin(
   name: CountName,
 ): number | undefined {
   if (atMost === undefined) return own;
-  const others = sum(COUNT_NAMES.map((other) => (other === name ? 0 : (counts[other] ?? 0))));
+  const others = sum(NAMED_AMOUNTS.map((other) => (other === name ? 0 : (counts[other] ?? 0))));
   return Math.min(own ?? Infinity, atMost - others);
 }
 

@@ -694,17 +694,10 @@ export interface DecisionOption {
    */
   commands: AnswerableCommand[];
   /**
-   * Set when the option's consequence is a count the players confirm or
-   * adjust (clues discovered, damage dealt by an action's test): a
-   * `ResolveDecision.amount` must lie in the range, and fills in the option's
-   * `AnsweredAmount` named `amount`, `default` when it is left out.
-   */
-  amount?: AmountRange;
-  /**
-   * For an option with several counts the players confirm or adjust (a
-   * forced attack's damage and horror, less what assets soak): a
-   * `ResolveDecision.amounts` count must lie in its range, and fills in
-   * the option's `AnsweredAmount` of that name.
+   * The counts the players confirm or adjust when they pick the option: `amount` for its one count
+   * (clues discovered, damage dealt by an action's test), `damage` and `horror` for a forced
+   * attack's, less what assets soak. A `ResolveDecision.amounts` count must lie in its range, and
+   * fills in the option's `AnsweredAmount` of that name, `default` when it is left out.
    */
   amounts?: Readonly<Partial<Record<NamedAmount, AmountRange>>>;
   /**
@@ -753,11 +746,12 @@ export interface DecisionPlace {
 }
 
 /**
- * The counts an option may name (`DecisionOption.amounts`, `ResolveDecision.amounts`): a forced
- * attack's damage and horror, and the cards in the decider's hand, which the app does not track
+ * The counts an option may name (`DecisionOption.amounts`, `ResolveDecision.amounts`): `amount`,
+ * an option's one count (clues discovered, damage dealt by an action's test), a forced attack's
+ * damage and horror, and the cards in the decider's hand, which the app does not track
  * (Extraplanar Visions' difficulty).
  */
-export const NAMED_AMOUNTS = ['damage', 'horror', 'cardsInHand'] as const;
+export const NAMED_AMOUNTS = ['amount', 'damage', 'horror', 'cardsInHand'] as const;
 
 /** One of `NAMED_AMOUNTS`. */
 export type NamedAmount = (typeof NAMED_AMOUNTS)[number];
@@ -768,8 +762,8 @@ export type NamedAmount = (typeof NAMED_AMOUNTS)[number];
  * option's range default when the answer leaves it out.
  */
 export interface AnsweredAmount {
-  /** A named count (`amounts`), or `amount`, an option's one count (`DecisionOption.amount`). */
-  answer: NamedAmount | 'amount';
+  /** The count of the option's `amounts` it takes. */
+  answer: NamedAmount;
 }
 
 /**

@@ -15,7 +15,7 @@ export function answer(id: string, optionId: string, amount?: number): ResolveDe
     type: 'ResolveDecision',
     decisionId: decisionId(id),
     optionId,
-    ...(amount === undefined ? {} : { amount }),
+    ...(amount === undefined ? {} : { amounts: { amount } }),
   };
 }
 

@@ -266,7 +266,7 @@ export function handleDrawFromCosmos(
         {
           id: 'draw',
           label: 'decision.spendCluesToDraw',
-          amount: { min: 1, max: most, default: 1 },
+          amounts: { amount: { min: 1, max: most, default: 1 } },
           commands: [{ ...cmd, count: { answer: 'amount' } }],
         },
       ],
