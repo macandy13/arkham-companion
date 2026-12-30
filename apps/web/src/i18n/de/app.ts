@@ -258,6 +258,7 @@ export const appTexts = {
       test: '{{target}} erhält {{by}} {{value}} für diese Probe ({{card}})',
       turn: '{{target}} erhält {{by}} {{value}} bis zum Ende des Zuges ({{card}})',
       round: '{{target}} erhält {{by}} {{value}} bis zum Ende der Runde ({{card}})',
+      game: '{{target}} erhält für den Rest des Spiels {{by}} {{value}} ({{card}})',
     },
     valueSet: '{{target}} hat für den Rest des Spiels {{setTo}} {{value}} ({{card}})',
     modifiedValue: {

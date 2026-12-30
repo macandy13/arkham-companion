@@ -234,6 +234,34 @@ export const theForgottenAgeTexts = {
           'Jeder Ermittler mit einer Vergiftet-Schwäche in seiner Bedrohungszone nimmt sie in sein Deck. Sie zählt nicht zur Deckgröße.',
       },
     },
+    returnToHeartOfTheEldersPartTwo: {
+      ruinsOfKnYan: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        compass: 'Du hast einen Kompass: Entdecke hier 2 Hinweise',
+        none: 'Du hast keinen Kompass',
+      },
+      swampCanteen: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        canteen:
+          'Du hast eine Feldflasche: Lege 1 Verderben hierher und notiere im Kampagnenlogbuch „Klebrige Substanz“ bei deinen Vorräten',
+        none: 'Du hast keine Feldflasche',
+      },
+      swampPocketknife: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        pocketknife: 'Du hast ein Taschenmesser: Nichts passiert',
+        none: 'Du hast kein Taschenmesser: Verliere alle verbleibenden Aktionen und beende deinen Zug',
+      },
+      chthonianDepths: {
+        prompt: '{{card}}: Prüft die Vorräte der Ermittler dort',
+        torches: 'Ein Ermittler dort hat Fackeln: Nichts passiert',
+        none: 'Niemand dort hat Fackeln: Lege 1 Verderben darauf',
+      },
+      treacherousDescent: {
+        prompt: '{{card}}: Prüfe deine Vorräte',
+        pickaxe: 'Du hast eine Spitzhacke: Der Ort erhält für den Rest des Spiels -2 Schleier',
+        none: 'Du hast keine Spitzhacke',
+      },
+    },
     theCityOfArchives: {
       setup: {
         setAsideItems:

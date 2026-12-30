@@ -1,4 +1,5 @@
 import {
+  noCluesHere,
   afterEntering,
   atEndOfRound,
   cardCode,
@@ -206,13 +207,6 @@ const countYourCards = youMustEither(LOST_HUMANITY_DECISION, `${lostHumanityKey}
     effects: [{ type: 'DefeatInvestigator', investigatorId: you() }],
   },
 ]);
-
-/** "If there are no clues on [this location]:", the condition of the Orrery's and the Laboratory's actions. */
-const noCluesHere: AbilityCondition = {
-  kind: 'valueOf',
-  value: tokensOn(self(), 'clue'),
-  max: 0,
-};
 
 const sets = CITY_OF_ARCHIVES_SETS;
 const codes = CITY_OF_ARCHIVES_CODES;
@@ -499,7 +493,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     actions: [
       {
         actions: 2,
-        condition: noCluesHere,
+        condition: noCluesHere(),
         effects: [rememberThat(tasks.realizedWhatYearItIs)],
       },
     ],
@@ -515,7 +509,7 @@ const cityOfArchivesOwnCardDefs: readonly CardStats[] = [
     }),
     actions: [
       {
-        condition: noCluesHere,
+        condition: noCluesHere(),
         effects: [
           skillTest('agility', 3, {
             onPass: [rememberThat(tasks.activatedTheDevice)],

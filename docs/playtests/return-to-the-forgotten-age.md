@@ -28,6 +28,11 @@ Each scenario's own checklist holds for its Return to version too ([The Untamed 
 - [ ] With the log saying the Harbinger is still alive, the end replaces its damage with the damage on the new Harbinger now, or crosses the sentence out once it is in the victory display (also in Return to The Boundary Beyond and Return to Heart of the Elders Part 2, which set it aside with its logged damage and bring it out on agenda 1's reverse side).
 - [ ] The resolution reminds you that the act experience can't buy cards and goes to the Resupply Point first, where up to 10 experience buy supply points.
 
+**Return to Heart of the Elders, Part 2**
+
+- [ ] Ruins of K'n-yan's and Treacherous Descent's actions and Subterranean Swamp's free one ask for a compass, a pickaxe and a canteen; the pickaxe lowers the shroud for the rest of the game.
+- [ ] Failing to investigate Subterranean Swamp asks for a pocketknife, and discovering Chthonian Depths' last clue asks for torches.
+
 **Return to The City of Archives**
 
 - [ ] Cyclopean Vaults offers an action that puts "read about Earth" on the table as a reminder; take it only with an empty hand, which the app can't see.

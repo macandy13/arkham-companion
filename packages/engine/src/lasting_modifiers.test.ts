@@ -211,6 +211,16 @@ describe('how long a lasting modifier lasts', () => {
     expect(ghoulFight(table)).toBe(3);
   });
 
+  it('keeps a modifier for the rest of the game when the round ends', () => {
+    const table = ghoulWeakenedUntil('game');
+    table.endTurn(alice);
+
+    table.nextPhase();
+    table.nextPhase();
+
+    expect(ghoulFight(table)).toBe(1);
+  });
+
   it('adds nothing until the end of the turn while nobody takes a turn', () => {
     const table = PlayTable.start(aliceWithGhoul);
     table.nextPhase();

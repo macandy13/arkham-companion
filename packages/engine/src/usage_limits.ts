@@ -35,8 +35,9 @@ export type UsagePeriod = 'turn' | 'round' | 'phase' | 'game';
  * is absent for a forced ability whose window names no investigator ("When the round ends"); a
  * limit counts such uses together. `turnOf` is the investigator whose turn was in progress, absent
  * outside every turn (a free action in the mythos phase). Kept on the card instance that has the
- * ability (`CardInstance.actionUses`, `CardInstance.abilityUses`), so its uses would reset if the
- * card left play and came back; no limited card does that yet.
+ * ability (`CardInstance.actionUses`, `CardInstance.abilityUses`), so its uses reset when the
+ * card leaves play and comes back, as it is a new instance then (Rules Reference, "Limits and
+ * Maximums").
  */
 export interface AbilityUse {
   investigatorId?: InvestigatorId;
