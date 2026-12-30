@@ -10,6 +10,20 @@ export const theDunwichLegacyTexts = {
         copy: 'Yes: take 2 horror',
         noCopy: 'No',
       },
+      terrorFromBeyond: {
+        prompt:
+          '{{card}}: choose a card type. Each player discards each card of that type in their hand.',
+        asset: 'Assets',
+        event: 'Events',
+        skill: 'Skills',
+      },
+      terrorFromBeyondTwoTypes: {
+        prompt:
+          '{{card}}: not the first copy drawn this phase, so choose two card types. Each player discards each card of those types in their hand.',
+        assetEvent: 'Assets and events',
+        assetSkill: 'Assets and skills',
+        eventSkill: 'Events and skills',
+      },
     },
     theHouseAlwaysWins: {
       resolution: {

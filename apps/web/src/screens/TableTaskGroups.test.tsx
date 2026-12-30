@@ -134,6 +134,10 @@ describe('TableTaskGroups', () => {
       text: 'Choose and discard all but X cards from your hand. X is your modified skill value for this test',
     },
     {
+      command: { type: 'DiscardEachCardOfType', investigatorId: roland, types: ['asset', 'event'] },
+      text: 'Discard each of the assets and events in your hand',
+    },
+    {
       command: { type: 'DiscardFromDeck', investigatorId: roland, amount: 3 },
       text: 'Discard the top 3 cards of your deck',
     },

@@ -5,7 +5,10 @@ import {
   blankLocation,
   atLocation,
   blankTreachery,
+  drawnThisPhase,
   drawnThisRound,
+  gainSurge,
+  ifCondition,
   encounterDeck,
   encounterDiscard,
   execute,
@@ -22,7 +25,7 @@ import {
   type InstanceId,
   type Trait,
 } from './index';
-import { resolveRevelation } from '../test/utils';
+import { resolveRevelation, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -70,7 +73,7 @@ describe('the cards each investigator drew from the encounter deck this round', 
 
     const drawn = execute(context, state, aliceDraws).state;
 
-    expect(drawn.meta.encounterDraws).toEqual([
+    expect(drawn.meta.encounterDraws).toMatchObject([
       { investigatorId: alice, cardId: firstTreachery },
       { investigatorId: alice, cardId: secondTreachery },
     ]);
@@ -164,7 +167,7 @@ describe('the cards each investigator drew from the encounter deck this round', 
 
     const drawn = execute(context, bobDrawn, aliceDraws).state;
 
-    expect(drawn.meta.encounterDraws).toEqual([
+    expect(drawn.meta.encounterDraws).toMatchObject([
       { investigatorId: bob, cardId: bobsFirst },
       { investigatorId: bob, cardId: bobsSecond },
       { investigatorId: alice, cardId: alicesFirst },
@@ -200,6 +203,71 @@ describe('the cards each investigator drew from the encounter deck this round', 
 
     expect(drawn.meta.encounterDraws).toHaveLength(1);
     expect(nextRound.meta.encounterDraws).toBeUndefined();
+  });
+});
+
+describe('the copies anyone drew from the encounter deck this phase (Terror from Beyond)', () => {
+  const alicesTerror = instanceId('alices_terror');
+  const bobsTerror = instanceId('bobs_terror');
+  const filler = instanceId('filler');
+  /** "If this is not the first copy of Terror drawn this phase", here: it gains surge. */
+  const terror = blankTreachery('terror', {
+    abilities: [
+      ifCondition(
+        { kind: 'valueOf', value: drawnThisPhase({ name: 'terror' }), min: 2 },
+        whenRevealed(gainSurge()),
+      ),
+    ],
+  });
+  /** Alice and bob in the hall, the encounter deck holding alice's and bob's copies above a filler. */
+  const twoCopiesAboveAFiller = () =>
+    newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall })
+      .withCard(alicesTerror, terror, encounterDeck)
+      .withCard(bobsTerror, terror, encounterDeck)
+      .withCard(filler, blankTreachery('filler'), encounterDeck)
+      .start();
+  const draws = (investigator: typeof alice) =>
+    ({ type: 'DrawCard', investigatorId: investigator, from: encounterDeck }) as const;
+
+  it('counts alice’s copy for bob’s in the same phase, so his surges into the filler', () => {
+    const { context, state } = twoCopiesAboveAFiller();
+    const aliceDrew = stateAfter(context, state, draws(alice), resolveRevelation('alices_terror'));
+
+    const bobDrew = stateAfter(context, aliceDrew, draws(bob), resolveRevelation('bobs_terror'));
+
+    expect(bobDrew.meta.encounterDraws?.map(({ cardId }) => cardId)).toEqual([
+      alicesTerror,
+      bobsTerror,
+      filler,
+    ]);
+  });
+
+  it('leaves out alice’s copy from the mythos phase, so bob’s in the investigation phase is the first', () => {
+    const { context, state } = twoCopiesAboveAFiller();
+    const inTheMythosPhase = replay(
+      [{ type: 'PhaseChanged', ended: 'setup', phase: 'mythos', round: 1, steps: [] }],
+      state,
+    );
+    const aliceDrew = stateAfter(
+      context,
+      inTheMythosPhase,
+      draws(alice),
+      resolveRevelation('alices_terror'),
+    );
+    const nextPhase = replay(
+      [{ type: 'PhaseChanged', ended: 'mythos', phase: 'investigation', round: 1, steps: [] }],
+      aliceDrew,
+    );
+
+    const bobDrew = stateAfter(context, nextPhase, draws(bob), resolveRevelation('bobs_terror'));
+
+    expect(bobDrew.meta.encounterDraws?.map(({ cardId }) => cardId)).toEqual([
+      alicesTerror,
+      bobsTerror,
+    ]);
   });
 });
 
@@ -263,7 +331,7 @@ describe('a devourer that spawns at the farthest [[Broken]] or [[Eerie]] locatio
     const after = execute(context, state, aliceDraws).state;
 
     expect(after.cards[devourer]?.zone).toEqual(encounterDiscard);
-    expect(after.meta.encounterDraws).toEqual([
+    expect(after.meta.encounterDraws).toMatchObject([
       { investigatorId: alice, cardId: devourer },
       { investigatorId: alice, cardId: nextCard },
     ]);

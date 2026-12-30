@@ -251,7 +251,10 @@ export function apply(state: GameState, event: Event): GameState {
     case 'EncounterCardDrawn': {
       if (event.fromEncounterDeck !== true) return state;
       const { investigatorId, cardId } = event;
-      const encounterDraws = [...(state.meta.encounterDraws ?? []), { investigatorId, cardId }];
+      const encounterDraws = [
+        ...(state.meta.encounterDraws ?? []),
+        { investigatorId, cardId, phase: state.meta.phase },
+      ];
       return { ...state, meta: { ...state.meta, encounterDraws } };
     }
     case 'EnemySpawnBlocked':

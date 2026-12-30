@@ -367,6 +367,8 @@ export {
   moveIgnoringBarriers,
   rememberedOf,
   actDecksInPlay,
+  discardEachCardOfType,
+  drawnThisPhase,
   drawnThisRound,
   enemyValueOf,
   changeCounter,

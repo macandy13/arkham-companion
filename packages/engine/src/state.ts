@@ -821,10 +821,14 @@ export interface AmountRange {
   max?: number;
 }
 
-/** One card drawn from the encounter deck this round (`GameMeta.encounterDraws`): who drew which. */
+/**
+ * One card drawn from the encounter deck this round (`GameMeta.encounterDraws`): who drew which, and
+ * in which phase, as "the first copy … drawn this phase" (Terror from Beyond) counts by phase.
+ */
 export interface EncounterDraw {
   investigatorId: InvestigatorId;
   cardId: InstanceId;
+  phase: Phase;
 }
 
 /** One discovery of clues this round (`GameMeta.cluesDiscovered`): who, where and how many. */
