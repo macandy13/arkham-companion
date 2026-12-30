@@ -2090,6 +2090,7 @@ export interface HoldAgendaAdvance {
  * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`), and with a `trigger`
  * asked about each time it comes (`reminderDueDecision`). Produces
  * `ReminderAdded`; nothing when a card effect's reminder (`textIsKey`) is already on that holder.
+ * A fact the table now remembers may have ready enemies engage (`engagementsOnceFactsChange`).
  */
 export interface AddReminder {
   type: 'AddReminder';
@@ -2106,7 +2107,10 @@ export interface AddReminder {
   trigger?: ReminderTrigger;
 }
 
-/** Takes a reminder away before it ends on its own. Produces `ReminderRemoved`. */
+/**
+ * Takes a reminder away before it ends on its own. Produces `ReminderRemoved`; a remembered fact
+ * taken away may have ready enemies engage (`engagementsOnceFactsChange`).
+ */
 export interface RemoveReminder {
   type: 'RemoveReminder';
   reminderId: ReminderId;
