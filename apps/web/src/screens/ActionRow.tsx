@@ -135,12 +135,14 @@ export function cardActionLabel(
  * The short name of a card action, offered or printed: its designator ("Resign"), "Explore" for
  * one that explores a deck (`PrintedActionView.explores`, the Rules Reference's Explore
  * designator), or "Action", numbered when the card prints more than one of its kind ("Action 2",
- * `PrintedActionView.number`).
+ * `PrintedActionView.number`), unless the card's data names it ("Explore with binoculars",
+ * `PrintedActionView.label`).
  */
 export function cardActionCaption(
   t: TFunction,
-  { designator, number, explores }: PrintedActionView,
+  { designator, label, number, explores }: PrintedActionView,
 ): string {
+  if (label !== undefined) return t(label, { defaultValue: label });
   const kind = t(
     `investigators.cardAction.${designator ?? (explores === undefined ? 'plain' : 'explore')}`,
   );

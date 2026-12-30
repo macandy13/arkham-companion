@@ -1249,6 +1249,35 @@ describe('InvestigatorBar', () => {
       expect(explore.textContent).toBe('Explore');
     });
 
+    it('names an action by the name the agenda’s data gives it', () => {
+      const withBinoculars = 'scenario.heartOfTheEldersPartTwo.vastPassages.binoculars';
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withInvestigator(alder, { locationId: study })
+          .withScenarioDecks([explorationDeck])
+          .withAgenda(
+            instanceId('expedition'),
+            blankAgenda('expedition', null, {
+              actions: [{ ...exploreAction(), label: withBinoculars }],
+            }),
+          )
+          .withTurnOf(alder),
+      );
+
+      render(
+        <PlayingOn table={table}>
+          <InvestigatorBar board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(
+        within(panel('alder')).getByRole('button', {
+          name: 'Explore with binoculars · expedition',
+        }).textContent,
+      ).toBe('Explore with binoculars');
+    });
+
     it('"Resign · study" takes the study`s Resign for the investigator whose turn it is', async () => {
       const table = PlayTable.start(
         newGame()

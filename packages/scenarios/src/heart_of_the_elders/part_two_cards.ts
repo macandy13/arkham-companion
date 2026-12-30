@@ -85,11 +85,39 @@ const codes = HEART_OF_THE_ELDERS_PART_TWO_CODES;
 const build = setBuilders(KNYAN_SET);
 const ancientCave = ['Ancient', 'Cave'];
 
-/** "[action] If there are no clues on your location: Explore." */
-const exploreWithoutCluesHere: CardAction = {
-  ...exploreAction(),
-  condition: { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
-};
+/** Both agendas' "If there are no clues on your location", for an action that asks for `where` too. */
+const noCluesHereAnd = (where: AbilityCondition): AbilityCondition => ({
+  kind: 'allOf',
+  conditions: [{ kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 }, where],
+});
+
+const atVastPassages: AbilityCondition = thereAre(
+  eachInPlay({ code: codes.vastPassages, at: yourLocation() }),
+  { min: 1 },
+);
+
+/**
+ * Both agendas' "[action] If there are no clues on your location: Explore." with Vast Passages' "As
+ * an additional cost for you to explore while at Vast Passages, check your supplies. If no
+ * investigator at this location has binoculars, you must spend 1 additional action." The game reads
+ * no supplies in play, so there the action is offered twice, with binoculars for 1 action and
+ * without them for 2: a question asked as the action resolves would come after its cost and the
+ * attacks of opportunity.
+ */
+const exploreWithoutCluesHere: readonly CardAction[] = [
+  { ...exploreAction(), condition: noCluesHereAnd(not(atVastPassages)) },
+  {
+    ...exploreAction(),
+    label: 'scenario.heartOfTheEldersPartTwo.vastPassages.binoculars',
+    condition: noCluesHereAnd(atVastPassages),
+  },
+  {
+    ...exploreAction(),
+    actions: 2,
+    label: 'scenario.heartOfTheEldersPartTwo.vastPassages.none',
+    condition: noCluesHereAnd(atVastPassages),
+  },
+];
 
 /** Id of the question The Depths Beneath's action asks its taker: a map or not. */
 export const DEPTHS_BENEATH_DECISION = decisionId('heartOfTheEldersPartTwo.depthsBeneath');
@@ -191,18 +219,20 @@ const rescuedAlejandro: AbilityCondition = logSays(FORGOTTEN_AGE_STORY.rescuedAl
  * the card pictures. The Mouth of K'n-yan begins Part 2 on its other side, The Depths Beneath
  * (04206b), a card of its own here as The Winged Serpent is in Part 1. Rules are printed values,
  * keywords and:
- * - both agendas' Explore action, only for an investigator whose location has no clues; agenda 1 leaves the doom on the locations as it advances and
- *   brings back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`),
- *   and agenda 2 defeats each investigator with 1 physical trauma;
+ * - both agendas' Explore action, only for an investigator whose location has no clues; agenda 1
+ *   leaves the doom on the locations as it advances and brings back the Harbinger of Valusia while
+ *   the log says it is still alive (`harbingerReturns`), and agenda 2 defeats each investigator with 1 physical trauma;
+ * - Vast Passages' additional action to explore there without binoculars, on that Explore action;
  * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
  * - act 2, which the players may advance while each of them still in the game is at Descent to Yoth
- *   with no doom on it, ending the game with R1 when the log says the investigators rescued Alejandro, else R2;
+ *   with no doom on it, ending the game with R1 when the log says the investigators rescued
+ *   Alejandro, else R2;
  * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test;
  * - the supply checks of The Depths Beneath (its map action), Dark Hollow and Perilous Gulch;
  * - No Turning Back, which keeps everyone out of its location and in it until its action discards it.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's scout and chalk, Vast Passages' binoculars check before exploring, Descent to Yoth's doom or draw
- * as it enters play (each investigator chooses before any choice resolves, which the engine's
- * one-by-one choices can't do yet, #2822) and its reaction.
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's scout and chalk,
+ * Descent to Yoth's doom or draw as it enters play (each investigator chooses before any choice
+ * resolves, which the engine's one-by-one choices can't do yet, #2822) and its reaction.
  */
 export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -210,7 +240,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     name: 'The Lonely Caverns',
     stage: 1,
     doom: 7,
-    actions: [exploreWithoutCluesHere],
+    actions: exploreWithoutCluesHere,
     onAdvance: { keepsDoomOn: ['location'] },
     abilities: harbingerReturns(8),
   }),
@@ -219,7 +249,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     name: 'Eyes in the Dark',
     stage: 2,
     doom: { fixed: 12, perInvestigator: 1 },
-    actions: [exploreWithoutCluesHere],
+    actions: exploreWithoutCluesHere,
     abilities: [whenAdvanced(defeatEachInvestigator({ trauma: 'physical' }))],
   }),
   build.act({

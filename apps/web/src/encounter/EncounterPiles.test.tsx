@@ -759,6 +759,43 @@ describe('ScenarioDeckPile', () => {
       },
     );
 
+    it('tells two Explore actions of the agenda apart by the names they have', () => {
+      const vastPassages = 'scenario.heartOfTheEldersPartTwo.vastPassages';
+      const dialog = openExplorationDeck(
+        PlayTable.start(
+          newGame()
+            .withLocation(study, blankLocation('study'), { revealed: true })
+            .withInvestigator(alder, { locationId: study, name: 'Alder' })
+            .withScenarioDecks([explorationDeck])
+            .withAgenda(
+              instanceId('caverns'),
+              blankAgenda('The Lonely Caverns', null, {
+                actions: [
+                  { ...exploreAction(), label: `${vastPassages}.binoculars` },
+                  { ...exploreAction(), label: `${vastPassages}.none`, actions: 2 },
+                ],
+              }),
+            )
+            .withCard(
+              instanceId('river_canyon'),
+              blankLocation('River Canyon'),
+              scenarioDeck(explorationDeck),
+            )
+            .withTurnOf(alder),
+        ),
+      );
+
+      expect(
+        dialog
+          .getAllByRole('button', { name: /^Explore/ })
+          .map((button) => [button.textContent, button.dataset['actions']]),
+      ).toEqual([
+        ['Explore with binoculars · Alder', undefined],
+        ['Explore without binoculars · Alder', '2'],
+        ['Explore by a card effect for Alder', undefined],
+      ]);
+    });
+
     it('offers no Explore action and turns off Explore for Alder and Brook while Overgrowth on the study forbids it', () => {
       /** "You cannot explore at attached location." */
       const overgrowth = blankTreachery('Overgrowth', {

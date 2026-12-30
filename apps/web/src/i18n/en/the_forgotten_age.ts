@@ -199,6 +199,10 @@ export const theForgottenAgeTexts = {
         rope: 'An investigator there has rope: nothing happens',
         none: 'Nobody there has rope: place 1 doom on it',
       },
+      vastPassages: {
+        binoculars: 'Explore with binoculars',
+        none: 'Explore without binoculars',
+      },
       noTurningBack: {
         prompt: '{{card}}: test or check your supplies',
         pickaxe: 'You have a pickaxe: discard No Turning Back',
