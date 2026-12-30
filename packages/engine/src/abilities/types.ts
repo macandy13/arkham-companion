@@ -755,6 +755,7 @@ export type AbilityCommand =
           | 'DigForWeakness'
           | 'ShuffleWeaknessIntoDeck'
           | 'DiscardHandDownTo'
+          | 'DiscardEachCardOfType'
           | 'DiscardAsset'
           | 'HealAsset'
           | 'DamageAsset'
@@ -1170,6 +1171,9 @@ export type TokenX =
  * - `drawnThisRound`: the cards `filter` matches that each investigator `who` names drew from an
  *   encounter deck this round (its top, or a card searched out of it) (`GameMeta.encounterDraws`), the one just drawn included:
  *   "the first treachery you draw from the encounter deck each round" is at most 1.
+ * - `drawnThisPhase`: the cards `filter` matches that anyone drew from an encounter deck in the
+ *   current phase (`EncounterDraw.phase`), the one just drawn included: "if this is not the first
+ *   copy of Terror from Beyond drawn this phase" is at least 2.
  * - `remembered`: how many of `facts`, the i18n keys of "Remember that …" effects, the table
  *   remembers (`isRemembered`): "If an investigator has 'interviewed a subject'" is at least 1
  *   (Cruel Interrogations).
@@ -1198,6 +1202,7 @@ export type Quantity =
   | { kind: 'enemyValue'; value: 'fight' | 'evade'; of: RelativeCard }
   | { kind: 'actDecks' }
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
+  | { kind: 'drawnThisPhase'; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
   | { kind: 'chaosTokens'; token: ChaosToken }

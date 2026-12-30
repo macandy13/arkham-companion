@@ -27,7 +27,7 @@ import type {
 import type { GridCell, MapPlacement, MapSide, MapSpec } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
 import type { ReminderTrigger } from './reminders_due';
-import type { InvestigatorRestriction } from './restrictions';
+import type { InvestigatorRestriction, PlayerCardType } from './restrictions';
 import type {
   Decision,
   ChaosBagChangeKind,
@@ -80,6 +80,7 @@ export type Command = AskedByCard &
     | DigForWeakness
     | ShuffleWeaknessIntoDeck
     | DiscardHandDownTo
+    | DiscardEachCardOfType
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -746,6 +747,17 @@ export interface DiscardFromDeck {
 }
 
 /**
+ * "Each player must discard each card in his or her hand that is of the chosen cardtype" (Terror
+ * from Beyond): the investigator discards every card of `types` from their hand. The game holds no
+ * hands, so the players do it, like `DiscardFromHand`.
+ */
+export interface DiscardEachCardOfType {
+  type: 'DiscardEachCardOfType';
+  investigatorId: InvestigatorId;
+  types: readonly PlayerCardType[];
+}
+
+/**
  * "If you have 4 or more cards in your hand: Choose and discard cards from your hand until you have
  * 3 cards in your hand" (Town Hall): the investigator keeps `keep` cards. The game doesn't know how
  * many they hold, so the players check and discard, like `DiscardFromHand`.
@@ -900,6 +912,7 @@ export type PlayerCardCommand = AskedByCard &
     | DigForWeakness
     | ShuffleWeaknessIntoDeck
     | DiscardHandDownTo
+    | DiscardEachCardOfType
     | DiscardAsset
     | HealAsset
     | DamageAsset
@@ -924,6 +937,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DigForWeakness':
     case 'ShuffleWeaknessIntoDeck':
     case 'DiscardHandDownTo':
+    case 'DiscardEachCardOfType':
     case 'DiscardAsset':
     case 'HealAsset':
     case 'DamageAsset':

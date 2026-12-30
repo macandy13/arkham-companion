@@ -20,6 +20,8 @@ import {
   attachTo,
   attachToTheCurrentAgendaOrAct,
   discardSelf,
+  discardEachCardOfType,
+  drawnThisPhase,
   eachInvestigator,
   host,
   whenTheAgendaAdvances,
@@ -39,6 +41,7 @@ import {
   whenRevealed,
   you,
   type CardStats,
+  type PlayerCardType,
 } from '@arkham/engine';
 import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 
@@ -89,8 +92,38 @@ export const DUNWICH_CODES = {
 export const DUNWICH_DECISIONS = {
   /** Pushed into the Beyond: did a copy of the shuffled-in asset come up among the 3 discarded? */
   pushedIntoTheBeyond: decisionId('theDunwichLegacy.pushedIntoTheBeyond'),
+  /** Terror from Beyond, the first copy drawn this phase: which card type each player discards. */
+  terrorFromBeyond: decisionId('theDunwichLegacy.terrorFromBeyond'),
+  /** Terror from Beyond, a later copy drawn this phase: which two card types each player discards. */
+  terrorFromBeyondTwoTypes: decisionId('theDunwichLegacy.terrorFromBeyondTwoTypes'),
 } as const;
 const pushedIntoTheBeyond = decisionTextKey(DUNWICH_DECISIONS.pushedIntoTheBeyond);
+const terrorFromBeyond = decisionTextKey(DUNWICH_DECISIONS.terrorFromBeyond);
+const terrorFromBeyondTwoTypes = decisionTextKey(DUNWICH_DECISIONS.terrorFromBeyondTwoTypes);
+
+/**
+ * "If this is not the first copy of Terror from Beyond drawn this phase": the copies drawn from the
+ * encounter deck this phase, the one resolving included.
+ */
+const terrorsThisPhase = drawnThisPhase({ name: 'Terror from Beyond' });
+
+/**
+ * Terror from Beyond's option `id` of the choice whose texts are under `textKey`: each player
+ * discards each card of `types` from their hand.
+ */
+const eachDiscards = ({
+  textKey,
+  id,
+  types,
+}: {
+  textKey: string;
+  id: string;
+  types: readonly PlayerCardType[];
+}) => ({
+  id,
+  label: `${textKey}.${id}`,
+  effects: [discardEachCardOfType(types, eachInvestigator())],
+});
 
 /** Altered Beast's "[[Abomination]] enemy". */
 const abomination = { trait: trait('Abomination') };
@@ -374,11 +407,44 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     traits: ['Hex', 'Terror'],
     quantity: 2,
     keywords: [{ name: 'peril' }],
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifCondition(
+        { kind: 'valueOf', value: terrorsThisPhase, max: 1 },
+        whenRevealed(
+          youMustEither(DUNWICH_DECISIONS.terrorFromBeyond, `${terrorFromBeyond}.prompt`, [
+            eachDiscards({ textKey: terrorFromBeyond, id: 'asset', types: ['asset'] }),
+            eachDiscards({ textKey: terrorFromBeyond, id: 'event', types: ['event'] }),
+            eachDiscards({ textKey: terrorFromBeyond, id: 'skill', types: ['skill'] }),
+          ]),
+        ),
+      ),
+      ifCondition(
+        { kind: 'valueOf', value: terrorsThisPhase, min: 2 },
+        whenRevealed(
+          youMustEither(
+            DUNWICH_DECISIONS.terrorFromBeyondTwoTypes,
+            `${terrorFromBeyondTwoTypes}.prompt`,
+            [
+              eachDiscards({
+                textKey: terrorFromBeyondTwoTypes,
+                id: 'assetEvent',
+                types: ['asset', 'event'],
+              }),
+              eachDiscards({
+                textKey: terrorFromBeyondTwoTypes,
+                id: 'assetSkill',
+                types: ['asset', 'skill'],
+              }),
+              eachDiscards({
+                textKey: terrorFromBeyondTwoTypes,
+                id: 'eventSkill',
+                types: ['event', 'skill'],
+              }),
+            ],
+          ),
+        ),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.arcaneBarrier,

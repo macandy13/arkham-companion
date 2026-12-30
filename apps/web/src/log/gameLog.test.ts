@@ -328,6 +328,11 @@ describe('gameLog', () => {
     },
     {
       step: (table: PlayTable) =>
+        table.play({ type: 'DiscardEachCardOfType', investigatorId: roland, types: ['skill'] }),
+      line: 'Roland Banks discards each of their skills in hand',
+    },
+    {
+      step: (table: PlayTable) =>
         table.play({
           type: 'DiscardFromDeck',
           investigatorId: roland,

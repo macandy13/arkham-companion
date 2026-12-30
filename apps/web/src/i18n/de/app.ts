@@ -209,6 +209,7 @@ export const appTexts = {
       discard_other: '{{investigator}} wirft {{count}} Karten aus der Hand ab',
       discardAtRandom_one: '{{investigator}} wirft {{count}} zufällige Karte aus der Hand ab',
       discardAtRandom_other: '{{investigator}} wirft {{count}} zufällige Karten aus der Hand ab',
+      discardEachOfType: '{{investigator}} wirft alle {{cards}} auf der Hand ab',
       discardHandDownTo_one: '{{investigator}} wirft bis auf {{count}} Handkarte ab',
       discardHandDownTo_other: '{{investigator}} wirft bis auf {{count}} Handkarten ab',
       discardHandDownToSkillValue:
@@ -294,6 +295,7 @@ export const appTexts = {
           '{{investigator}} kann in dieser Runde keine Hinweise entdecken oder ausgeben',
       },
       cardTypes: { asset: 'Vorteile', event: 'Ereignisse', skill: 'Fertigkeiten' },
+      and: ' und ',
       anyCards: 'Karten',
       or: ' oder ',
     },
@@ -679,6 +681,7 @@ export const appTexts = {
       discard_other: 'Wähle {{count}} Karten aus deiner Hand und wirf sie ab',
       discardAtRandom_one: 'Wirf 1 zufällige Karte aus deiner Hand ab',
       discardAtRandom_other: 'Wirf {{count}} zufällige Karten aus deiner Hand ab',
+      discardEachOfType: 'Wirf alle {{cards}} auf deiner Hand ab',
       discardHandDownTo_one:
         'Wenn du mehr als 1 Karte auf der Hand hast, wähle Karten aus und wirf sie ab, bis du 1 hast',
       discardHandDownTo_other:

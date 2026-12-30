@@ -9,6 +9,7 @@ import {
   type PlayerCardCommand,
 } from '@arkham/engine';
 import { assertNever, romanNumeral } from '@arkham/util';
+import { cardTypeList } from '../catalog/card_type_list';
 import type { SkippedEffect } from '../state/gameSession';
 import { TaskRows, type TableTask } from './TaskRows';
 
@@ -96,6 +97,11 @@ export function TableTaskGroups({
             command.keep === 'testedSkillValue'
               ? t('skipped.deferred.discardHandDownToSkillValue')
               : t('skipped.deferred.discardHandDownTo', { count: command.keep }),
+        };
+      case 'DiscardEachCardOfType':
+        return {
+          kind: 'discard',
+          text: t('skipped.deferred.discardEachOfType', { cards: cardTypeList(t, command.types) }),
         };
       case 'DiscardFromDeck':
         return {

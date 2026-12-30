@@ -183,6 +183,84 @@ describe('The Dunwich Legacy shared treacheries', () => {
     });
   });
 
+  describe('Terror from Beyond', () => {
+    const bob = investigatorId('bob');
+    /**
+     * Alice and bob at the field, the encounter deck holding alice's copy of Terror from Beyond
+     * above bob's; alice draws hers and resolves it.
+     */
+    const aliceDrawsTheFirstTerror = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(field, blankLocation('field'), { revealed: true })
+          .withInvestigator(alice, { locationId: field })
+          .withInvestigator(bob, { locationId: field })
+          .withCard(
+            instanceId('alices_terror'),
+            cardOf(DUNWICH_CODES.terrorFromBeyond),
+            encounterDeck,
+          )
+          .withCard(
+            instanceId('bobs_terror'),
+            cardOf(DUNWICH_CODES.terrorFromBeyond),
+            encounterDeck,
+          )
+          .withCard(instanceId('filler'), blankTreachery('filler'), encounterDeck),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Terror from Beyond'));
+      return table;
+    };
+
+    it('has alice pick one card type for the first copy this phase, which alice and bob each discard from their hands', () => {
+      const table = aliceDrawsTheFirstTerror();
+      expect(table.state.pending[0]?.decider).toEqual({
+        kind: 'investigator',
+        investigatorId: alice,
+      });
+      expect(table.state.pending[0]?.options.map((option) => option.id)).toEqual([
+        'asset',
+        'event',
+        'skill',
+      ]);
+
+      table.answerDecision(
+        DUNWICH_DECISIONS.terrorFromBeyond,
+        'scenario.theDunwichLegacy.terrorFromBeyond.event',
+      );
+
+      expect(deferredCommands(table.events)).toMatchObject([
+        { type: 'DiscardEachCardOfType', investigatorId: alice, types: ['event'] },
+        { type: 'DiscardEachCardOfType', investigatorId: bob, types: ['event'] },
+      ]);
+    });
+
+    it('has bob pick two card types for the second copy drawn in the same phase', () => {
+      const table = aliceDrawsTheFirstTerror();
+      table.answerDecision(
+        DUNWICH_DECISIONS.terrorFromBeyond,
+        'scenario.theDunwichLegacy.terrorFromBeyond.event',
+      );
+      const alicesDiscards = deferredCommands(table.events).length;
+
+      table.drawEncounterCard(bob);
+      table.resolveRevelation(byName('Terror from Beyond'));
+      expect(table.state.pending[0]?.decider).toEqual({
+        kind: 'investigator',
+        investigatorId: bob,
+      });
+      table.answerDecision(
+        DUNWICH_DECISIONS.terrorFromBeyondTwoTypes,
+        'scenario.theDunwichLegacy.terrorFromBeyondTwoTypes.assetSkill',
+      );
+
+      expect(deferredCommands(table.events).slice(alicesDiscards)).toMatchObject([
+        { type: 'DiscardEachCardOfType', investigatorId: alice, types: ['asset', 'skill'] },
+        { type: 'DiscardEachCardOfType', investigatorId: bob, types: ['asset', 'skill'] },
+      ]);
+    });
+  });
+
   describe('Hunted Down', () => {
     const bob = investigatorId('bob');
     const road = instanceId('road');
@@ -247,31 +325,27 @@ describe('The Dunwich Legacy shared treacheries', () => {
     const act = instanceId('act');
     const lightOfAforgomon = () => cardOf(DUNWICH_CODES.lightOfAforgomon);
     /**
-     * Alice at the field draws Light of Aforgomon from above a filler treachery, with the agenda "Rising Tide" and the act
-     * "Search the Field" current and a copy of the card already attached to each card `alreadyOn`
-     * names.
+     * Alice at the field draws Light of Aforgomon from above a filler treachery, with the agenda
+     * "Rising Tide" and the act "Search the Field" current.
      */
-    const aliceDrawsTheLight = ({ alreadyOn }: { alreadyOn: readonly InstanceId[] }) => {
-      const game = alreadyOn.reduce(
-        (built, host) =>
-          built.withCard(instanceId(`light_on_${host}`), lightOfAforgomon(), attachedTo(host)),
+    const aliceDrawsTheLight = () => {
+      const table = PlayTable.start(
         newGame()
           .withLocation(field, blankLocation('field'), { revealed: true })
-          .withInvestigator(alice, { locationId: field, health: 8, sanity: 8 })
+          .withInvestigator(alice, { locationId: field })
           .withAgenda(agenda, blankAgenda('rising_tide', fixed(9), { name: 'Rising Tide' }))
           .withAct(act, blankAct('search_the_field', { name: 'Search the Field' }))
           .withCard(light, lightOfAforgomon(), encounterDeck)
           .withCard(instanceId('filler'), blankTreachery('filler'), encounterDeck)
           .withTurnOf(alice),
       );
-      const table = PlayTable.start(game);
       table.drawEncounterCard(alice);
       table.resolveRevelation(byName('Light of Aforgomon'));
       return table;
     };
 
     it('lets alice attach it to the current act rather than the agenda', () => {
-      const table = aliceDrawsTheLight({ alreadyOn: [] });
+      const table = aliceDrawsTheLight();
 
       table.answerOnly('Search the Field');
 

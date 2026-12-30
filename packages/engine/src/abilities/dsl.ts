@@ -46,7 +46,7 @@ import { isSkillName } from '../state';
 import type { CardValue } from '../modifiers';
 import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
-import type { InvestigatorRestriction } from '../restrictions';
+import type { InvestigatorRestriction, PlayerCardType } from '../restrictions';
 import type { KeywordAttackKind } from '../forced_attacks';
 import type { AddMapStep } from '../setup_steps';
 import type {
@@ -1309,6 +1309,17 @@ export function discardFromHand(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'DiscardFromHand', investigatorId: who, amount };
+}
+
+/**
+ * "Discard each card in your hand that is of the chosen cardtype", of `who`: each investigator
+ * with `eachInvestigator()` (Terror from Beyond), left to the players (`DiscardEachCardOfType`).
+ */
+export function discardEachCardOfType(
+  types: readonly PlayerCardType[],
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DiscardEachCardOfType', investigatorId: who, types };
 }
 
 /**
@@ -2878,6 +2889,16 @@ export function actDecksInPlay(): Quantity {
  */
 export function drawnThisRound(who: RelativeInvestigator, filter: CardFilter): Quantity {
   return { kind: 'drawnThisRound', who, filter };
+}
+
+/**
+ * The cards `filter` matches that anyone drew from the encounter deck in the current phase, for
+ * `ifValue`: "if this is not the first copy of Terror from Beyond drawn this phase" is
+ * `{ kind: 'valueOf', value: drawnThisPhase({ name: 'Terror from Beyond' }), min: 2 }`, as the copy
+ * just drawn counts.
+ */
+export function drawnThisPhase(filter: CardFilter): Quantity {
+  return { kind: 'drawnThisPhase', filter };
 }
 
 /**

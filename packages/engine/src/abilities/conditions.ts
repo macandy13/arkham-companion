@@ -286,6 +286,14 @@ export function quantities(
               matchesCard(ctx, state, requireCard(state.cards, cardId), quantity.filter),
           ).length,
       );
+    case 'drawnThisPhase':
+      return [
+        (state.meta.encounterDraws ?? []).filter(
+          ({ cardId, phase }) =>
+            phase === state.meta.phase &&
+            matchesCard(ctx, state, requireCard(state.cards, cardId), quantity.filter),
+        ).length,
+      ];
     case 'remembered':
       return [quantity.facts.filter((fact) => isRemembered(state.meta, fact)).length];
     case 'chaosTokens':

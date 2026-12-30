@@ -10,6 +10,20 @@ export const theDunwichLegacyTexts = {
         copy: 'Ja: Nimm 2 Horror',
         noCopy: 'Nein',
       },
+      terrorFromBeyond: {
+        prompt:
+          '{{card}}: Wähle einen Kartentyp. Jeder Spieler wirft jede Karte dieses Typs auf seiner Hand ab.',
+        asset: 'Vorteile',
+        event: 'Ereignisse',
+        skill: 'Fertigkeiten',
+      },
+      terrorFromBeyondTwoTypes: {
+        prompt:
+          '{{card}}: Nicht das erste Exemplar, das in dieser Phase gezogen wurde, also wähle zwei Kartentypen. Jeder Spieler wirft jede Karte dieser Typen auf seiner Hand ab.',
+        assetEvent: 'Vorteile und Ereignisse',
+        assetSkill: 'Vorteile und Fertigkeiten',
+        eventSkill: 'Ereignisse und Fertigkeiten',
+      },
     },
     theHouseAlwaysWins: {
       resolution: {

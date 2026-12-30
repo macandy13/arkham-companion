@@ -209,6 +209,7 @@ export const appTexts = {
       discard_other: '{{investigator}} discards {{count}} cards from their hand',
       discardAtRandom_one: '{{investigator}} discards {{count}} random card from their hand',
       discardAtRandom_other: '{{investigator}} discards {{count}} random cards from their hand',
+      discardEachOfType: '{{investigator}} discards each of their {{cards}} in hand',
       discardHandDownTo_one: '{{investigator}} discards down to {{count}} card in their hand',
       discardHandDownTo_other: '{{investigator}} discards down to {{count}} cards in their hand',
       discardHandDownToSkillValue:
@@ -290,6 +291,7 @@ export const appTexts = {
         discover_spend: '{{investigator}} cannot discover or spend clues this round',
       },
       cardTypes: { asset: 'assets', event: 'events', skill: 'skills' },
+      and: ' and ',
       anyCards: 'cards',
       or: ' or ',
     },
@@ -676,6 +678,7 @@ export const appTexts = {
       discard_other: 'Choose and discard {{count}} cards from your hand',
       discardAtRandom_one: 'Discard 1 card at random from your hand',
       discardAtRandom_other: 'Discard {{count}} cards at random from your hand',
+      discardEachOfType: 'Discard each of the {{cards}} in your hand',
       discardHandDownTo_one:
         'If you have more than 1 card in your hand, choose and discard cards until you have 1',
       discardHandDownTo_other:

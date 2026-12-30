@@ -21,6 +21,7 @@ import type {
 import { campaign, isInPlay, shownName, type StoryValue, weaknessTraits } from '@arkham/engine';
 import { assertNever, romanNumeral } from '@arkham/util';
 import { plainCardText } from '../catalog/cardText';
+import { cardTypeList } from '../catalog/card_type_list';
 import { reminderWords } from '../screens/reminder_words';
 
 /** Printed names of the cards and investigators an event refers to. */
@@ -543,6 +544,11 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
       return command.keep === 'testedSkillValue'
         ? t('log.playerCards.discardHandDownToSkillValue', { investigator })
         : t('log.playerCards.discardHandDownTo', { investigator, count: command.keep });
+    case 'DiscardEachCardOfType':
+      return t('log.playerCards.discardEachOfType', {
+        investigator,
+        cards: cardTypeList(t, command.types),
+      });
     case 'DiscardFromDeck':
       return t(
         command.removedFromGame === true
