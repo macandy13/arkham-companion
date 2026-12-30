@@ -212,7 +212,7 @@ describe('handing a drawn weakness over', () => {
 
   it('lets nobody take over the weakness foe waiting on its page: it is no encounter card yet', () => {
     const { context, state } = newGame()
-      .withDrawnEnemiesShown()
+      .atTable()
       .withLocation(hall, blankLocation('hall'))
       .withLocation(attic, blankLocation('attic'))
       .withInvestigator(alice, { locationId: hall })

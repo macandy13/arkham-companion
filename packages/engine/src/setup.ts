@@ -618,26 +618,12 @@ interface SeatedSetupOptions {
    */
   choices?: Readonly<Record<string, string>>;
   /**
-   * The players read each advancing agenda's and act's reverse side before the next card becomes
-   * current (`reverseSideDecision`): the app's games do, so the story and the instructions it
-   * leaves to them are done on the board first. Left out, an advance runs through without waiting,
-   * as engine and scenario tests and the play tester expect.
+   * Players play the game at the app's table (`GameMeta.atTable`), as every game the app starts
+   * does: each reverse side is read before the next card becomes current, the upkeep draw is
+   * confirmed before the resources, and a drawn enemy waits on its page before it spawns. Left out,
+   * nothing waits for them, as the play tester's bot expects.
    */
-  readsReverseSides?: true;
-  /**
-   * The players say they have drawn in the upkeep and give each investigator the resource they
-   * ticked (`upkeepDrawDecision`): the app's games do, as a card drawn there can matter before the
-   * resource comes and a card can skip one. Left out, the step draws and gains at once, as engine and scenario tests and
-   * the play tester expect.
-   */
-  confirmsUpkeepDraws?: true;
-  /**
-   * A drawn enemy waits on its page before it spawns (`drawnEnemyDecision`), as a treachery waits
-   * on its question: the app's games do, so every drawn card reaches its drawer the same way and
-   * may be handed over there. Left out, it spawns at once, as engine and scenario tests and the play
-   * tester expect.
-   */
-  asksDrawnEnemies?: true;
+  atTable?: true;
 }
 
 /** A standalone scenario: the players pick the difficulty, and the bag is the scenario's for it. */
@@ -786,9 +772,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     cards: draft.cards.map((card) => withRevealClues(card, env)),
     chaosBag: [...(log ? log.chaosBag : def.chaosBag[difficulty]), ...draft.chaosTokens],
     ...(log ? { campaign: log } : {}),
-    ...(options.readsReverseSides && { readsReverseSides: true }),
-    ...(options.confirmsUpkeepDraws && { confirmsUpkeepDraws: true }),
-    ...(options.asksDrawnEnemies && { asksDrawnEnemies: true }),
+    ...(options.atTable && { atTable: true }),
     ...(draft.campaignChaosTokens.length > 0 && { campaignChaosTokens: draft.campaignChaosTokens }),
     ...(draft.campaignChaosTokensRemoved.length > 0 && {
       campaignChaosTokensRemoved: draft.campaignChaosTokensRemoved,

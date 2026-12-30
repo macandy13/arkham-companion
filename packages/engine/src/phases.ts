@@ -390,7 +390,7 @@ function stepCommands(
  * Upkeep step 4.4: every investigator draws, then every one gains. The draw is deferred to the
  * players (`CommandDeferred`), as they hold the decks; it still goes through the engine so the log
  * and the step's dialog remind them of it. Where the players confirm the draw
- * (`GameMeta.confirmsUpkeepDraws`), the step stays current, marked `drawn`, then asks them
+ * (`GameMeta.atTable`), the step stays current, marked `drawn`, then asks them
  * (`upkeepDrawDecision`), marked `asked`, and the answer only goes on with it: the players give
  * each investigator's resource by hand while the question waits, after the draw, as a card can
  * skip one (the upkeep's page ticks it per investigator).
@@ -401,7 +401,7 @@ function drawAndGainPlan(
   rest: PhaseStep[],
 ): StepPlan {
   const done: PhaseStepsChanged = { type: 'PhaseStepsChanged', steps: rest };
-  if (state.meta.confirmsUpkeepDraws !== true)
+  if (state.meta.atTable !== true)
     return { events: [done], commands: [...upkeepDraws(state), ...upkeepGains(state)] };
   if (step.drawn !== true) {
     const drawn: PhaseStepsChanged = {

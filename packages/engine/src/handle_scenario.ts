@@ -355,14 +355,14 @@ function readReverseSideDecision(
  * Done lets the advance go on; Keep this card is "flip it back over" by hand (`FlipBackOver`), for a
  * reverse side that keeps the card with its doom removed, offered while nothing has kept it already.
  * None once the scenario has ended, as the resolution follows instead, and none in a game whose
- * players don't read them (`GameMeta.readsReverseSides`).
+ * players don't read them (`GameMeta.atTable`).
  */
 export function reverseSideDecision(
   ctx: EngineContext,
   state: GameState,
   cardId: InstanceId,
 ): Decision | undefined {
-  if (state.meta.readsReverseSides !== true || state.meta.ended === true) return undefined;
+  if (state.meta.atTable !== true || state.meta.ended === true) return undefined;
   const card = requireCard(state.cards, cardId);
   const deck = cardStats(ctx.cards, card.code).typeCode === 'act' ? 'act' : 'agenda';
   const bothDecks = state.agenda.current === cardId && state.act.current === cardId;

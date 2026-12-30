@@ -1935,7 +1935,7 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
     /** Alice in the hall drew the foe, at a table that sees drawn enemies first; bob is in the attic. */
     const foeDrawnByAlice = (foe: typeof foeCard) => {
       const { context, state } = aliceInHall
-        .withDrawnEnemiesShown()
+        .atTable()
         .withLocation(attic, blankLocation('attic'))
         .withInvestigator(bob, { locationId: attic })
         .withCard(instanceId('foe_card'), foe, encounterDeck)
@@ -2000,7 +2000,7 @@ describe('ChangeDrawer: another investigator is considered to have drawn the car
         abilities: [whenRevealed(searchAndDraw({ typeCode: 'enemy' }))],
       });
       const { context, state } = aliceInHall
-        .withDrawnEnemiesShown()
+        .atTable()
         .withCard(instanceId('chanting_card'), chanting, encounterDeck)
         .withCard(instanceId('foe_card'), foeCard, encounterDeck)
         .withCard(instanceId('bottom_card'), plainTreachery, encounterDeck)

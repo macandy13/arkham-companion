@@ -143,12 +143,8 @@ export interface ScenarioStarted {
   cards: CardInstance[];
   chaosBag: ChaosToken[];
   campaign?: CampaignLog;
-  /** Sets `GameMeta.readsReverseSides`. */
-  readsReverseSides?: true;
-  /** Sets `GameMeta.confirmsUpkeepDraws`. */
-  confirmsUpkeepDraws?: true;
-  /** Sets `GameMeta.asksDrawnEnemies`. */
-  asksDrawnEnemies?: true;
+  /** Sets `GameMeta.atTable`. */
+  atTable?: true;
 }
 
 /** A zone (usually the encounter deck) was shuffled using the state's RNG. */

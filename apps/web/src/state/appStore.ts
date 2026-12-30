@@ -320,11 +320,10 @@ export interface AppState {
   /**
    * Sets a scenario up as a new saved game (`startGame`) and opens it. Rejects with
    * `CommandRejected` for invalid scenario data before anything is stored. Every game the players
-   * start, standalone or of a campaign, reads each reverse side as a deck advances
-   * (`SetupOptions.readsReverseSides`), shows each drawn enemy before it spawns
-   * (`SetupOptions.asksDrawnEnemies`) and confirms the upkeep draw before the resources
-   * (`SetupOptions.confirmsUpkeepDraws`); a replayed play tester run does none of these, as its bot
-   * answered none.
+   * start, standalone or of a campaign, is played at the app's table (`SetupOptions.atTable`):
+   * it reads each reverse side as a deck advances, shows each drawn enemy before it spawns and
+   * confirms the upkeep draw before the resources; a replayed play tester run does none of these,
+   * as its bot answered none.
    */
   startScenario(start: ScenarioStart): Promise<GameId>;
   /**
@@ -784,9 +783,7 @@ export function createAppStore(
           seed,
           investigators,
           ...(choices && { choices }),
-          readsReverseSides: true as const,
-          confirmsUpkeepDraws: true as const,
-          asksDrawnEnemies: true as const,
+          atTable: true as const,
         };
         const gameId = await startGame(gameStore, title, ctx, options, { reliance });
         await get().refresh();
@@ -814,9 +811,7 @@ export function createAppStore(
           seed,
           investigators: standIns ?? investigators,
           ...(choices && { choices }),
-          readsReverseSides: true as const,
-          confirmsUpkeepDraws: true as const,
-          asksDrawnEnemies: true as const,
+          atTable: true as const,
         };
         const gameId = await startGame(gameStore, title, ctx, options, { campaignId });
         await get().refresh();
@@ -838,9 +833,7 @@ export function createAppStore(
           seed,
           investigators: seatsFor(log.investigators),
           ...(choices && { choices }),
-          readsReverseSides: true as const,
-          confirmsUpkeepDraws: true as const,
-          asksDrawnEnemies: true as const,
+          atTable: true as const,
         };
         const gameId = await startGame(gameStore, title, ctx, options, { campaignId });
         await get().refresh();
