@@ -15,6 +15,7 @@ import {
   newGame,
   PlayTable,
   type Command,
+  type InstanceId,
 } from '@arkham/engine';
 import { cardIn, codesIn, deferredCommands } from '@arkham/engine/test/utils';
 import { DUNWICH_CODES, DUNWICH_DECISIONS, dunwichEncounterCardDefs } from './encounter_sets';
@@ -161,9 +162,9 @@ describe('The Dunwich Legacy shared treacheries', () => {
     const mobster = instanceId('mobster');
     /**
      * Alice at the field draws Altered Beast from above two filler treacheries, with the enemies
-     * `enemies` lists at the field, each with 1 damage.
+     * `enemies` lists at the field, each with 1 damage and exhausted, so none engages her.
      */
-    const aliceDrawsTheBeastWith = (enemies: readonly { id: typeof thrall; code: string }[]) => {
+    const aliceDrawsTheBeastWith = (enemies: readonly { id: InstanceId; code: string }[]) => {
       const game = enemies.reduce(
         (built, { id, code }) =>
           built.withCard(id, cardOf(code), atLocation(field), { tokens: { damage: 1 } }),
