@@ -5265,6 +5265,43 @@ describe('a picked card the effect neither moves to nor attaches', () => {
   });
 });
 
+describe('a picked card put on an end of the exploration deck', () => {
+  const ruins = instanceId('ruins');
+  const swamp = instanceId('swamp');
+  const deck = scenarioDeck(explorationDeck);
+
+  it.each<{ end: 'top' | 'bottom'; prompt: string; after: InstanceId[] }>([
+    { end: 'top', prompt: 'decision.chooseCardForDeckTop', after: [swamp, ruins] },
+    { end: 'bottom', prompt: 'decision.chooseCardForDeckBottom', after: [ruins, swamp] },
+  ])('asks alice $prompt and puts the swamp on the $end', ({ end, prompt, after }) => {
+    const among = eachInZone(deck, { top: 2 });
+    const map = blankTreachery('map', {
+      abilities: [whenRevealed(move({ ref: 'pick', among, chooser: 'you' }, deck, end))],
+    });
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withScenarioDecks([explorationDeck])
+      .withCard(ruins, blankLocation('ruins'), deck)
+      .withCard(swamp, blankLocation('swamp'), deck)
+      .withCard(instanceId('map'), map, { kind: 'encounterDeck' })
+      .start();
+
+    const asked = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('map'),
+    );
+
+    expect(asked.pending).toMatchObject([
+      { kind: 'chooseCard', prompt, options: [{ target: ruins }, { target: swamp }] },
+    ]);
+    const placed = stateAfter(context, asked, answer('pick:map', swamp));
+    expect(placed.order[zoneKey(deck)]).toEqual(after);
+  });
+});
+
 describe('a pick that leaves out closed locations for those who must move there (openFor)', () => {
   const crypt = instanceId('crypt');
   const shrine = instanceId('shrine');

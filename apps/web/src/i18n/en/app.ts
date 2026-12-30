@@ -1757,6 +1757,8 @@ export const appTexts = {
     chooseEnemyFor: 'Which enemy does {{card}} affect?',
     chooseLocationFor: 'Which location does {{card}} affect?',
     chooseCardFor: 'Which card does {{card}} affect?',
+    chooseCardForDeckTop: '{{card}}: which card goes on top of the deck?',
+    chooseCardForDeckBottom: '{{card}}: which card goes on the bottom of the deck?',
     chooseSpawnLocation: 'Where does {{card}} spawn?',
     spawnByHand: 'Set it aside and do its spawn by hand',
     investigate: 'Investigate {{card}}',

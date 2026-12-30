@@ -98,6 +98,7 @@ export const MIDNIGHT_MASKS_CODES = {
   northside: cardCode('01134'),
   theMaskedHunter: cardCode('01121b'),
   wolfManDrew: cardCode('01137'),
+  huntingNightgaunt: cardCode('01172'),
   hermanCollins: cardCode('01138'),
   peterWarren: cardCode('01139'),
   victoriaDevereux: cardCode('01140'),
@@ -511,7 +512,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     ],
   }),
   build.enemy({
-    code: '01172',
+    code: MIDNIGHT_MASKS_CODES.huntingNightgaunt,
     name: 'Hunting Nightgaunt',
     set: sets.nightgaunts,
     traits: ['Monster', 'Nightgaunt'],

@@ -29,8 +29,8 @@ function deepensFor(memory: InnsmouthMemory): InterludeStep {
 /**
  * Interlude I, Puzzle Pieces, after The Pit of Despair: each memory the flashbacks recovered gives
  * every investigator 1 more experience. The guide records it under "Unspent Experience" like the
- * scenario's own, which the players keep unspent until The Syzygy, so the interlude ends with that
- * reminder once any memory gave some.
+ * scenario's own, which the players keep unspent until The Vanishing of Elina Harper's setup, so
+ * the interlude ends with that reminder once any memory gave some.
  */
 export const PUZZLE_PIECES: InterludeDefinition = {
   id: interludeId('puzzle-pieces'),

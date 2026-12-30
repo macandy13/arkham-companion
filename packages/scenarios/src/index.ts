@@ -623,6 +623,7 @@ export {
 export {
   INNSMOUTH_MEMORIES,
   INNSMOUTH_STORY,
+  outForBlood,
   type InnsmouthMemory,
 } from './the_innsmouth_conspiracy/story';
 export {
@@ -634,6 +635,25 @@ export {
   pitOfDespairOwnCardDefs,
 } from './the_pit_of_despair/cards';
 export { pitOfDespairResolutions } from './the_pit_of_despair/resolutions';
+export {
+  beneathFindingAgentHarper,
+  HIDEOUT_CELLS,
+  HIDEOUTS,
+  INNSMOUTH_STREETS,
+  kidnapperIs,
+  leadsDeck,
+  SUSPECTS,
+  VANISHING_OF_ELINA_HARPER_CODES,
+  VANISHING_OF_ELINA_HARPER_RESOLUTIONS,
+  VANISHING_OF_ELINA_HARPER_SET,
+  vanishingOfElinaHarperCardDefs,
+  vanishingOfElinaHarperCards,
+  vanishingOfElinaHarperOwnCardDefs,
+  type HideoutName,
+  type SuspectName,
+} from './the_vanishing_of_elina_harper/cards';
+export { vanishingOfElinaHarperResolutions } from './the_vanishing_of_elina_harper/resolutions';
+export { STREETS, theVanishingOfElinaHarper } from './the_vanishing_of_elina_harper/scenario';
 export {
   CHAMBER_CELL,
   FIRST_TUNNEL_CELLS,
