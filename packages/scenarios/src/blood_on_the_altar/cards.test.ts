@@ -22,7 +22,15 @@ describe('Strange Signs', () => {
    * last `defeated` of them already defeated, Strange Signs drawn
    * by her and her intellect (3) test answered with `result`.
    */
-  const resolved = (others: number, result: 'pass' | 'fail', defeated = 0): PlayTable => {
+  const resolved = ({
+    others,
+    result,
+    defeated = 0,
+  }: {
+    others: number;
+    result: 'pass' | 'fail';
+    defeated?: number;
+  }): PlayTable => {
     const seated = [bob, carol, dan].slice(0, others);
     const game = seated.reduce(
       (built, friend, seat) =>
@@ -48,7 +56,7 @@ describe('Strange Signs', () => {
   };
 
   it('adds 1 clue on a fail with 4 investigators seated, 2 of them defeated', () => {
-    const table = resolved(3, 'fail', 2);
+    const table = resolved({ others: 3, defeated: 2, result: 'fail' });
 
     expect(table.board.location(byName('schoolhouse')).clues).toBe(1);
   });
@@ -62,7 +70,7 @@ describe('Strange Signs', () => {
   ])(
     'adds $clues clues to alice’s location when she gets a $result with $investigators investigators',
     ({ investigators, result, clues }) => {
-      const table = resolved(investigators - 1, result);
+      const table = resolved({ others: investigators - 1, result });
 
       expect(table.board.location(byName('schoolhouse')).clues).toBe(clues);
     },

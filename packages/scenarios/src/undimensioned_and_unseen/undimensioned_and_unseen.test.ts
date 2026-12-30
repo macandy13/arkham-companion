@@ -508,6 +508,7 @@ describe('Undimensioned and Unseen treacheries', () => {
     const table = started();
     const deckSize = codesIn(table.state, { kind: 'encounterDeck' }).length;
     expect(table.board.investigator(tank).at).toBe('Dunwich Village');
+    expect(table.board.investigator(seeker).at).toBe('Dunwich Village');
     expect(broodLocations(table)).toEqual(['Blasted Heath', 'Cold Spring Glen']);
 
     tankDraws(table, codes.ruinAndDestruction);
@@ -532,6 +533,8 @@ describe('Undimensioned and Unseen treacheries', () => {
   it('leaves the seeker away from every Brood untested by Ruin and Destruction, and does not surge', () => {
     const table = started();
     besideTheBroodAt(table, tank, 'Cold Spring Glen');
+    expect(table.board.investigator(seeker).at).toBe('Dunwich Village');
+    expect(broodLocations(table)).toEqual(['Blasted Heath', 'Cold Spring Glen']);
     const deckSize = codesIn(table.state, { kind: 'encounterDeck' }).length;
 
     tankDraws(table, codes.ruinAndDestruction);

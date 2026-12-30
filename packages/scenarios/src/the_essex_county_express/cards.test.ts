@@ -87,7 +87,7 @@ describe('The Essex County Express treacheries', () => {
       const table = drawnByAlice(codes.brokenRails, bobsDamage);
 
       const discarded = deferredCommands(table.events).filter(
-        (command) => command.type === 'DiscardAsset',
+        (command) => command.type === 'DiscardAsset' && command.investigatorId === bob,
       );
 
       expect(discarded).toHaveLength(discards);
