@@ -12,7 +12,7 @@ import {
   investigatorId,
   nextToDeck,
   placeLocation,
-  placeResourcesOn,
+  placeTokens,
   scenario,
   scenarioDeck,
   type GameState,
@@ -162,7 +162,7 @@ describe('Return to Heart of the Elders, Part 1 Feathered Serpent', () => {
       const state = stateAfter(
         ctx,
         started(),
-        ...(pillars === 0 ? [] : [placeResourcesOn(mouth, pillars)]),
+        ...(pillars === 0 ? [] : [placeTokens(mouth, 'resource', pillars)]),
         { type: 'SpawnEnemy', enemyId: featheredSerpent, at: mouth },
         answer(`engage:${featheredSerpent}`, roland),
       );

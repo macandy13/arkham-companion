@@ -14,7 +14,7 @@ import {
   instanceId,
   investigatorId,
   PlayTable,
-  placeResourcesOn,
+  placeTokens,
   scenario,
   scenarioDeck,
   skillTestSuggestion,
@@ -207,7 +207,7 @@ describe('Heart of the Elders, Part 1 acts', () => {
     for (const line of ['consult', 'fromTheLog'])
       table.play(answer(`setupByHand:${setupKey(line)}`, 'done'));
     table.play({ type: 'Advance', deck: 'act' });
-    table.play(placeResourcesOn(mouth, pillars));
+    table.play(placeTokens(mouth, 'resource', pillars));
     table.play(gainClues(2, roland));
     table.play(gainClues(2, daisy));
     table.nextPhase();
@@ -479,7 +479,12 @@ describe('Heart of the Elders, Part 1 resolutions', () => {
 
   it('records 4 paths known and the act 2 reached, then replays, without a resolution at act 2 with 4 pillar tokens', () => {
     const state = ended(
-      stateAfter(ctx, started(), { type: 'Advance', deck: 'act' }, placeResourcesOn(mouth, 4)),
+      stateAfter(
+        ctx,
+        started(),
+        { type: 'Advance', deck: 'act' },
+        placeTokens(mouth, 'resource', 4),
+      ),
     );
 
     expect(

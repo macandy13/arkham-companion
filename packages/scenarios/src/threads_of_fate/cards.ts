@@ -67,7 +67,7 @@ import {
   afterEntering,
   discardHandDownTo,
   whenTokensOn,
-  removeTokensFrom,
+  removeTokens,
   searchDeck,
   drawCards,
   parleyAction,
@@ -511,7 +511,7 @@ function cluesOnBystander(bystander: CardCode, advance: AbilityEffect): Ability 
     bystander,
     'clue',
     perInvestigator(1),
-    removeTokensFrom('clue', onlyCopy(bystander), 'all'),
+    removeTokens(onlyCopy(bystander), 'clue', 'all'),
     advance,
   );
 }

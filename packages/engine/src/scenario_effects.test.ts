@@ -31,7 +31,6 @@ import {
   placeTokens,
   removeConnection,
   removeDoomFrom,
-  removeDoomFromAgenda,
   removeTokens,
   setAside,
   shuffleSelfIntoEncounterDeck,
@@ -416,7 +415,7 @@ describe('card effects that remove doom', () => {
     ({ removes, before, after }) => {
       /** "After you enter the attic: remove N doom from the current agenda." */
       const atticCard = blankLocation('attic', {
-        abilities: [afterEntering(removeDoomFromAgenda(removes))],
+        abilities: [afterEntering(removeTokens('currentAgenda', 'doom', removes))],
       });
       const { context, state } = newGame()
         .withAgenda(agenda, blankAgenda('agenda', fixed(5)))
@@ -480,7 +479,7 @@ describe('card effects that remove doom', () => {
       .withInvestigator(alice, { locationId: hall })
       .start();
 
-    expect(rejectionFrom(context, state, removeDoomFromAgenda(0))).toMatchObject({
+    expect(rejectionFrom(context, state, removeTokens('currentAgenda', 'doom', 0))).toMatchObject({
       code: 'invalidTokenDelta',
     });
   });
