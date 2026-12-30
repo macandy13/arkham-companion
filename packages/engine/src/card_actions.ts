@@ -77,7 +77,7 @@ export interface CardAction {
   readonly actions?: number;
   /** "(Limit once per …)", when the card prints one. */
   readonly limit?: UsageLimit;
-  /** "Spend N resources:" or "Spend N clues:", paid before the effects. */
+  /** What the card prints before the colon ("Spend N clues:", "exhaust [this card]:"), paid before the effects. */
   readonly cost?: ActionCost;
   /**
    * What the table must show, or a timing narrower than a free action's any player window,
@@ -171,8 +171,9 @@ function isDesignatorRestricted(
 
 /**
  * Whether a card forbids `investigator` to trigger [action] abilities on encounter cards
- * (`isRestrictedFor` `trigger`, Yithian Presence) and this is one: every card action is printed
- * on a scenario card, and only a [free] one costs no action.
+ * (`isRestrictedFor` `trigger`, Yithian Presence) and this is one: every card action the game knows
+ * counts as printed on an encounter card, a story asset's its controller takes included, and only a
+ * [free] one costs no action.
  */
 function isTriggerRestricted(
   ctx: EngineContext,
