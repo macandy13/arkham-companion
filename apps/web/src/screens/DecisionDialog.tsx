@@ -511,7 +511,7 @@ function optionKey(option: string, index: number): string {
 }
 
 /** The counts an option can carry, in the order the dialog shows their steppers. */
-const COUNT_NAMES = ['amount', ...NAMED_AMOUNTS] as const;
+const COUNT_NAMES = NAMED_AMOUNTS;
 
 /**
  * Whether an option's counts include one the game worked out (clues discovered, an attack's
@@ -556,19 +556,15 @@ function keptWounds(
   );
 }
 
-/** An option's counts as the answer carries them: `amount`, and the named ones as `amounts`. */
+/** An option's counts as the answer carries them (`amounts`). */
 function countsOf(counts: Counts[string] = {}): DecisionAmounts {
-  const { amount } = counts;
   const named = Object.fromEntries(
     NAMED_AMOUNTS.flatMap((name) => {
       const value = counts[name];
       return value === undefined ? [] : [[name, value]];
     }),
   );
-  return {
-    ...(amount === undefined ? {} : { amount }),
-    ...(Object.keys(named).length > 0 ? { amounts: named } : {}),
-  };
+  return Object.keys(named).length > 0 ? { amounts: named } : {};
 }
 
 /**

@@ -372,7 +372,12 @@ export type Rejection =
    * `ResolveDecision` with an `amount` (or a named one in `amounts`, then
    * `name`) for an option that has no such adjustable count.
    */
-  | { code: 'amountNotAdjustable'; decisionId: DecisionId; optionId: string; name?: NamedAmount }
+  | {
+      code: 'amountNotAdjustable';
+      decisionId: DecisionId;
+      optionId: string;
+      name?: Exclude<NamedAmount, 'amount'>;
+    }
   /** `ResolveDecision` with a `margin` for a decision that is not a skill test. */
   | { code: 'marginNotApplicable'; decisionId: DecisionId }
   /** `ResolveDecision.spend` for an option whose clues are not split (`DecisionOption.splitsClues`). */
@@ -393,7 +398,7 @@ export type Rejection =
       code: 'amountOutOfRange';
       decisionId: DecisionId;
       optionId: string;
-      name?: NamedAmount;
+      name?: Exclude<NamedAmount, 'amount'>;
       amount: number;
       min: number;
       max?: number;

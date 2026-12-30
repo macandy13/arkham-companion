@@ -132,3 +132,41 @@ describe('the migration to version 10: one table mode', () => {
     expect(log.map((e) => e.event)).toEqual([{ type: 'ScenarioStarted', seed: 7, ...migrated }]);
   });
 });
+
+describe('the migration to version 11: an option’s one count among its named counts', () => {
+  const range = { default: 1, min: 0, max: 3 };
+
+  it.each([
+    {
+      name: 'a skill test’s pass moves its count range into its amounts',
+      option: { id: 'pass', label: 'decision.pass', commands: [], amount: range },
+      migrated: { id: 'pass', label: 'decision.pass', commands: [], amounts: { amount: range } },
+    },
+    {
+      name: 'an attack’s named counts stay as they are',
+      option: { id: 'attack', label: 'decision.attack', commands: [], amounts: { damage: range } },
+      migrated: {
+        id: 'attack',
+        label: 'decision.attack',
+        commands: [],
+        amounts: { damage: range },
+      },
+    },
+  ])('$name', ({ option, migrated }) => {
+    const events = [{ type: 'DecisionRequested', decision: { id: 'test', options: [option] } }];
+
+    const log = migrateLog('game', 10, events.map(entry), LOG_MIGRATIONS);
+
+    expect(log.map((e) => e.event)).toEqual([
+      { type: 'DecisionRequested', decision: { id: 'test', options: [migrated] } },
+    ]);
+  });
+
+  it('leaves a command’s own amount alone', () => {
+    const events = [{ type: 'TokensChanged', token: 'clue', amount: 2 }];
+
+    const log = migrateLog('game', 10, events.map(entry), LOG_MIGRATIONS);
+
+    expect(log.map((e) => e.event)).toEqual(events);
+  });
+});

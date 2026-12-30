@@ -1125,7 +1125,7 @@ describe('an ally that adds damage to attacks on Monsters while someone controls
         enemyId: enemy,
       });
 
-      expect(asked.pending[0]?.options.find(({ id }) => id === 'pass')?.amount).toEqual({
+      expect(asked.pending[0]?.options.find(({ id }) => id === 'pass')?.amounts?.amount).toEqual({
         default: damage,
         min: 1,
       });
