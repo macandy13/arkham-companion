@@ -285,8 +285,21 @@ export function shortestPaths(
   from: InstanceId,
   to: InstanceId,
 ): InstanceId[][] {
+  return shortestPathsOver(state, openConnections(ctx, state), from, to);
+}
+
+/**
+ * Every shortest path from `from` to `to` along `edges`, as `shortestPaths` finds them over all
+ * open connections: for a search that leaves some out (a hunter going around barriers).
+ */
+export function shortestPathsOver(
+  state: GameState,
+  edges: readonly Edge[],
+  from: InstanceId,
+  to: InstanceId,
+): InstanceId[][] {
   if (!isLocationInPlay(state, from) || !isLocationInPlay(state, to)) return [];
-  return pathsBack(shortestPathPredecessors(ctx, state, from, to), from, to);
+  return pathsBack(shortestPathPredecessors(edges, from, to), from, to);
 }
 
 /** The distinct locations `paths` (from `shortestPaths`) go to first: where a one-step move along them can go. */
@@ -435,13 +448,10 @@ function isEmptySpaceNode(node: DistanceNode): node is EmptySpaceNode {
  * Maps each visited location to all its neighbours one step closer to `from`.
  */
 function shortestPathPredecessors(
-  ctx: EngineContext,
-  state: GameState,
+  edges: readonly Edge[],
   from: InstanceId,
   to: InstanceId,
 ): Map<InstanceId, InstanceId[]> {
-  // Derived once for the whole search, since every location in play takes part in it.
-  const edges = openConnections(ctx, state);
   const predecessors = new Map<InstanceId, InstanceId[]>([[from, []]]);
   let frontier = [from];
   while (frontier.length > 0 && !predecessors.has(to)) {
