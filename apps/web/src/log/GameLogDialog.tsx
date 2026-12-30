@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RELIANCES, type Reliance } from '@arkham/engine';
 import type { PlayerEffect } from '../state/gameActions';
-import type { GameLogSource } from '../state/appStore';
+import type { GameLogSource } from '../state/app_state';
 import { CardDialog } from '../screens/CardDialog';
 import { ConfirmDialog } from '../screens/ConfirmDialog';
 import { useBackCloses } from '../screens/useBackCloses';

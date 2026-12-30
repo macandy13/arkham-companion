@@ -17,7 +17,7 @@ import {
   type InvestigatorId,
   type Reliance,
 } from '@arkham/engine';
-import type { GameLogSource } from '../state/appStore';
+import type { GameLogSource } from '../state/app_state';
 import type { SkippedEffect } from '../state/gameSession';
 import { automaticChanges, type AutomaticChanges } from '../log/gameLog';
 import { LineText } from '../log/LineText';

@@ -34,7 +34,8 @@ import {
 } from '@arkham/scenarios';
 import { GameImportError } from '../storage/importError';
 import { IndexedDbStore, SeqConflictError } from '../storage/IndexedDbStore';
-import { createAppStore, type ImportedFile } from './appStore';
+import { createAppStore } from './appStore';
+import { type ImportedFile } from './app_state';
 import type { GameActions } from './gameActions';
 
 const started: Event = {

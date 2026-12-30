@@ -6,7 +6,7 @@ import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
 import { investigatorPictures } from '../catalog/investigatorPictures';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
-import type { AppState } from '../state/appStore';
+import type { AppState } from '../state/app_state';
 import { GameImportError } from '../storage/importError';
 import { CampaignCover } from './CampaignCover';
 import { downloadCampaignExport, downloadGameExport } from './downloadFile';

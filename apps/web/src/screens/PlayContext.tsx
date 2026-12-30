@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import type { MapPick } from '../state/appStore';
+import type { MapPick } from '../state/app_state';
 import type { GameActions } from '../state/gameActions';
 
 /**

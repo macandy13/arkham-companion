@@ -12,7 +12,7 @@ import {
 } from '@arkham/engine';
 import { CatalogFailed } from '../catalog/CatalogFailed';
 import { useCatalog, type CatalogSource } from '../catalog/useCatalog';
-import type { NextScenarioStart } from '../state/appStore';
+import type { NextScenarioStart } from '../state/app_state';
 import type { CampaignEntry, ScenarioEntry } from '../scenarios/scenarioCatalog';
 import { chosenInvestigators } from '../wizard/seating';
 import { SetupQuestions } from '../wizard/SetupQuestions';

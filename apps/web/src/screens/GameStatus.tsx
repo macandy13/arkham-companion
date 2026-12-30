@@ -4,7 +4,7 @@ import { useReturnHere } from './AppBar';
 import { NavLink } from 'react-router';
 import type { StoreApi } from 'zustand/vanilla';
 import { type BoardView, endScenario, ROUND_PHASES, writeNote } from '@arkham/engine';
-import type { AppState, OpenGame } from '../state/appStore';
+import type { AppState, OpenGame } from '../state/app_state';
 import { GameLogDialog } from '../log/GameLogDialog';
 import { EndScenarioDialog } from './EndScenarioDialog';
 import { GameExportButton } from './GameExportButton';
