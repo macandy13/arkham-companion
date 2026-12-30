@@ -160,7 +160,6 @@ export const appTexts = {
     drawerChanged: '{{card}} gilt als von {{investigator}} gezogen',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
-    locationsPickedAtRandom: 'Zufällige Orte: {{names}}',
     incursion: 'Ein Einfall wird bei {{location}} abgehandelt',
     counterAdded: 'Zähler {{name}} mit {{to}} hinzugefügt',
     keySetAside: 'Der Schlüssel {{key}} wird beiseitegelegt',
@@ -584,6 +583,7 @@ export const appTexts = {
   cardMarks: {
     ichtacasPrey: 'Ichtacas Beute',
     ichtacasDestination: 'Ichtacas Ziel',
+    noMoreParleys: 'fertig mit Reden: Ihr könnt mit diesem Gegner nicht mehr verhandeln',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1448,6 +1448,7 @@ export const appTexts = {
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
         enemiesSpawn: 'Gegner können hier nicht erscheinen',
         engaged: 'Kann nicht in einen Kampf verwickelt werden',
+        attack: 'Greift nicht an',
         ready: 'Kann nicht spielbereit gemacht werden',
         placeDoom: 'Kein Verderben kann darauf platziert werden',
         damaged: 'Kann keinen Schaden nehmen',

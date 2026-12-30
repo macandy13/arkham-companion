@@ -456,7 +456,10 @@ describe('a skill test outside any decision', () => {
       })
       .withCard(
         gaunt,
-        blankEnemy('gaunt', { evade: 3, negativeTokensDoubledWhile: 'evade' }),
+        blankEnemy('gaunt', {
+          evade: 3,
+          tokenRule: { during: 'evade', effect: { kind: 'doubleNegative' } },
+        }),
         engagedWith(alice),
       )
       .withChaosBag(['-1', '0'])

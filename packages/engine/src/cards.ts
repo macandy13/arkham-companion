@@ -1,7 +1,6 @@
 import { stripTrailingDot } from '@arkham/util';
 import type { Ability, AbilityCondition } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
-import type { PlaceBreachesAtRandom } from './commands';
 import type { CosmosInstruction } from './cosmos';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
@@ -76,8 +75,14 @@ export interface ScaledValue {
   readonly perInvestigator: number;
 }
 
-/** What an agenda does instead of taking doom (`CardStats.doomInstead`). */
-export type DoomReplacement = PlaceBreachesAtRandom;
+/**
+ * What an agenda does instead of taking doom (`CardStats.doomInstead`): 1 breach on each of
+ * `breachesOnRandomLocations` different random locations (`randomBreachEvents`), "place 1 breach on
+ * X different random locations" (The Chariot · VII).
+ */
+export interface DoomReplacement {
+  readonly breachesOnRandomLocations: TokenAmount;
+}
 
 /** The total of a `ScaledValue` for `playerCount` investigators. */
 export function resolveValue(value: ScaledValue, playerCount: number): number {
@@ -130,6 +135,81 @@ export interface AttackDiscard {
  *   since an unrevealed location has yet to get its clues.
  */
 export type VengeanceInDisplayWhile = 'enemyHere' | 'investigatorHere' | 'noClues';
+
+/**
+ * A card's rule for the chaos tokens of a test (`CardStats.tokenRule`). A location's rule applies
+ * to tests of an investigator at it, or, for `during: 'investigate'`, to tests investigating it
+ * ("while investigating this location", which In the Know puts elsewhere); an enemy's to tests
+ * against it while it has its text. `during` is the basic action whose tests it
+ * changes, every test when absent. `revealRules` reads the reveals, `skillTestSuggestion` the
+ * doubling.
+ */
+export interface TokenRule {
+  readonly during?: TestedAction;
+  readonly effect: TokenRuleEffect;
+}
+
+/**
+ * What a `TokenRule` does to the test's tokens:
+ * - `revealAdditional`: once the reveal is done, reveal and resolve one additional token, once
+ *   per test ("Forced – After you reveal a chaos token … while investigating this location: Reveal
+ *   and resolve an additional chaos token. (Limit once per test.)", Lakeside; Wooden Bridge while
+ *   evading);
+ * - `firstRevealsAnother`: the first of `tokens` revealed in the test makes the tester reveal
+ *   another ("While you are at Mu, the first [skull], [cultist], [tablet], or [elder_thing] symbol
+ *   you reveal during each skill test gains: 'Reveal another token.'");
+ * - `doubleNegative`: each revealed token's negative modifier counts twice ("While attempting to
+ *   evade Hunting Nightgaunt, double the negative modifier of each revealed chaos token").
+ */
+export type TokenRuleEffect =
+  | { readonly kind: 'revealAdditional' }
+  | { readonly kind: 'firstRevealsAnother'; readonly tokens: readonly SymbolToken[] }
+  | { readonly kind: 'doubleNegative' };
+
+/**
+ * A card's rule for how locations connect while it is in play and not blank
+ * (`CardStats.connections`, read by `openConnections` in `board.ts`); the connections it makes are
+ * derived from the board each time, so a location entering play, moving or the card leaving needs
+ * nothing kept in sync. `link` says which locations it connects to one another, both ways and
+ * whatever their symbols say:
+ * - `inFront`: the locations in front of each investigator (`CardInstance.inFrontOf`): "Locations
+ *   in front of you are connected to one another" (The Witching Hour's acts);
+ * - `adjacent`: two locations of one map one card step apart in its layout, side by side or one
+ *   above the other: "Each location is connected to each location adjacent to it" (Before the
+ *   Black Throne's agendas, The Essex County Express's train cars). Empty space between them is no
+ *   location, so it connects nothing;
+ * - `sameRow`: each location and the nearest one on its left and on its right in the same row of
+ *   its map's layout, however far apart the players laid them: "each location is connected to each
+ *   location to its left and right" (The Doom of Eztli's act 2 back, once the locations lie in a
+ *   straight line); our reading, as the line would change nothing if every location reached every
+ *   other one.
+ * With `replacesPrinted`, neither the printed connections nor those the maps declare hold, only
+ * those cards make: "Ignore all location connections. Instead, …" (Magic and Science).
+ */
+export interface ConnectionRule {
+  readonly link?: 'inFront' | 'adjacent' | 'sameRow';
+  readonly replacesPrinted?: true;
+}
+
+/**
+ * What an act or agenda does differently as it advances (`CardStats.onAdvance`, read by
+ * `handleAdvance` in `handle_scenario.ts`):
+ * - `keepsDoomOn`: the card types whose doom stays as the agenda advances ("Forced – When this
+ *   agenda advances: Do not remove doom from each location in play", The Doom of Eztli's agenda 1;
+ *   "Do not remove doom from enemies when this agenda advances", Before the Black Throne's agendas,
+ *   so the doom on Azathoth grows towards its end of the world). The doom on every other card
+ *   still goes (`doomRemoval`).
+ * - `passesOn`: the tokens it hands on ("When this act advances, move all of the breaches on it to
+ *   the next act", In the Clutches of Chaos's acts 1). They go onto the card that becomes current
+ *   in its place once its reverse side has resolved, as the next card is not in play before that;
+ *   none when no card follows. An agenda still loses its doom first, as every advancing agenda
+ *   does, so it hands on only the doom its reverse side places ("place 1 doom on agenda 2a as it
+ *   is revealed", Threads of Fate's Three Fates).
+ */
+export interface OnAdvance {
+  readonly keepsDoomOn?: readonly CardType[];
+  readonly passesOn?: readonly TokenKind[];
+}
 
 /**
  * The static card data the rules read (doom threshold, clues, shroud, enemy
@@ -217,17 +297,10 @@ export interface CardStats {
   /** Doom threshold of an agenda. */
   doom?: ScaledValue;
   /**
-   * An agenda that leaves the doom on locations as it advances: "Forced – When this agenda
-   * advances: Do not remove doom from each location in play" (The Doom of Eztli's agenda 1). The
-   * doom on every other card still goes (`doomRemoval`).
+   * What the card leaves in play or hands on as it advances, where it differs from the rule that
+   * an advancing agenda removes all doom in play and an act loses its tokens (`OnAdvance`).
    */
-  keepsLocationDoom?: true;
-  /**
-   * An agenda that leaves the doom on enemies as it advances: "Do not remove doom from enemies when
-   * this agenda advances" (Before the Black Throne's agendas, so the doom on Azathoth grows towards
-   * its end of the world). The doom on every other card still goes (`doomRemoval`).
-   */
-  keepsEnemyDoom?: true;
+  onAdvance?: OnAdvance;
   /**
    * A last agenda after which the scenario goes on: "There is no longer an agenda deck, but the
    * scenario is not over. Until the end of the scenario, doom that would be placed on the current
@@ -243,16 +316,6 @@ export interface CardStats {
    * on it. A field rather than an ability because the engine has no "would" window to trigger in.
    */
   doomInstead?: DoomReplacement;
-  /**
-   * Only on acts and agendas: the tokens it hands on as it advances ("When this act advances,
-   * move all of the breaches on it to the next act", In the Clutches of Chaos's acts 1). They go
-   * onto the card that becomes current in its place (`completeAdvance`), once its reverse side
-   * has resolved, as the next card is not in play before that; none when no card follows. An
-   * agenda still loses its doom first, as every advancing agenda does, so it hands on only the
-   * doom its reverse side places ("place 1 doom on agenda 2a as it is revealed", Threads of
-   * Fate's Three Fates).
-   */
-  passesTokensOn?: readonly TokenKind[];
   /** ArkhamDB encounter set the card belongs to; absent for player cards. */
   encounterCode?: EncounterSetCode;
   /** Number of physical copies in the product; treated as 1 when absent. */
@@ -273,25 +336,10 @@ export interface CardStats {
    */
   spawnsHere?: CardFilter;
   /**
-   * Only on locations: the basic action during which a test of an investigator here reveals and
-   * resolves one additional chaos token once its reveal is done ("Forced – After you reveal a
-   * chaos token … while investigating this location: Reveal and resolve an additional chaos token.
-   * (Limit once per test.)", Lakeside; Wooden Bridge for evading). `revealRules` reads it.
+   * How it changes the chaos tokens revealed in a test at it or against it (`TokenRule`). None
+   * when absent.
    */
-  extraTokenWhile?: TestedAction;
-  /**
-   * Only on locations: the symbols of which the first one an investigator here reveals during each
-   * skill test makes them reveal another token ("While you are at Mu, the first [skull],
-   * [cultist], [tablet], or [elder_thing] symbol you reveal during each skill test gains: 'Reveal
-   * another token.'"). `revealRules` reads it.
-   */
-  firstTokenRevealsAnother?: readonly SymbolToken[];
-  /**
-   * Only on enemies: the basic action against it during which each revealed chaos token's negative
-   * modifier counts twice ("While attempting to evade Hunting Nightgaunt, double the negative
-   * modifier of each revealed chaos token"). `skillTestSuggestion` reads it.
-   */
-  negativeTokensDoubledWhile?: TestedAction;
+  tokenRule?: TokenRule;
   /**
    * How the act advances, as its card states it (`ActAdvanceRule`). The act builders add the
    * ability or action that does it (`withAdvance`); the board shows it from here.
@@ -319,35 +367,10 @@ export interface CardStats {
    */
   restrictions?: readonly CardRestriction[];
   /**
-   * "Locations in front of you are connected to one another" (The Witching Hour's acts): while
-   * the card is in play and not blank, the locations in front of each investigator
-   * (`CardInstance.inFrontOf`) are connected to one another both ways, whatever their symbols say
-   * (`openConnections`). Their printed connections still hold besides.
+   * How locations connect while the card is in play and not blank, beside or instead of their
+   * printed symbols (`ConnectionRule`, read by `openConnections`). None when absent.
    */
-  connectsInFront?: true;
-  /**
-   * "Each location is connected to each location adjacent to it" (Before the Black Throne's
-   * agendas): while the card is in play and not blank, two locations of one map one card step
-   * apart in its layout, side by side or one above the other, are connected both ways
-   * (`openConnections`), whatever their symbols say. Empty space between them is no location, so
-   * it connects nothing.
-   */
-  connectsAdjacent?: true;
-  /**
-   * "Ignore all location connections. Instead, each location is connected to each location to its
-   * left and right" (The Doom of Eztli's act 2 back, Magic and Science): while the card is in play
-   * and not blank, neither the printed connections nor those the maps declare hold
-   * (`openConnections`), only those other cards make, such as `connectsInRow` on the same card.
-   */
-  ignoresConnections?: true;
-  /**
-   * "Each location is connected to each location to its left and right" (The Doom of Eztli's act 2
-   * back, once the locations lie in a straight line): while the card is in play and not blank,
-   * each location of a map is connected both ways to the nearest one on its left and on its right
-   * in the same layout row (`openConnections`), however far apart the players laid them; our
-   * reading, as the line would change nothing if every location reached every other one.
-   */
-  connectsInRow?: true;
+  connections?: ConnectionRule;
   /**
    * "Treat the attached location as if its printed text box were blank (except for Traits)"
    * (Primordial Gateway), "Treat Lodge Enforcer's location as …" (Lodge Enforcer): while the card is

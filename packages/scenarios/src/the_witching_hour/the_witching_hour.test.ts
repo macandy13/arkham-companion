@@ -117,7 +117,7 @@ describe('The Witching Hour acts', () => {
   ])(
     'act $stage connects the locations in front of you; cannot enter others’ is $cannotEnterOthers',
     ({ code, cannotEnterOthers }) => {
-      expect(act(code).connectsInFront).toBe(true);
+      expect(act(code).connections).toEqual({ link: 'inFront' });
       expect(act(code).restrictions ?? []).toEqual(
         cannotEnterOthers ? [{ cannot: 'moveInto', of: 'inFrontOfOthers' }] : [],
       );

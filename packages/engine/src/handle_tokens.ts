@@ -1,6 +1,6 @@
 import { isPositiveInteger } from '@arkham/util';
 import { isLocationInPlay } from './board';
-import { handlePlaceBreachesAtRandom, placeBreachEvents } from './breaches';
+import { placeBreachEvents, randomBreachEvents } from './breaches';
 import { cardStats, resolveAmount, type EngineContext } from './cards';
 import type { MoveTokens, StageDeck, TokenHolder } from './commands';
 import { doomGatheredOn, isInPlay } from './doom';
@@ -57,7 +57,8 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
     to.kind === 'card' && token === 'doom'
       ? cardStats(ctx.cards, to.card.code).doomInstead
       : undefined;
-  if (doomInstead !== undefined) return handlePlaceBreachesAtRandom(ctx, state, doomInstead);
+  if (doomInstead !== undefined)
+    return randomBreachEvents(ctx, state, doomInstead.breachesOnRandomLocations);
   if (token === 'breach' && to.kind === 'card' && isLocationInPlay(state, to.card.id))
     return [
       ...changed(from, cmd.token, -moved),

@@ -56,8 +56,11 @@ export function counterValue(state: GameState, name: CounterName): number | unde
   return state.counters?.find((counter) => counter.name === name)?.value;
 }
 
-/** One card or investigator picked at random (`PickAtRandom`, `GameMeta.lastRandomPick`). */
-export type RandomPick = { card: InstanceId } | { investigator: InvestigatorId };
+/**
+ * One card, investigator or set-aside key picked at random (`PickAtRandom`, `ResolveAtRandom`, a
+ * `MoveKey` of a `RandomKey`; `GameMeta.lastRandomPick`).
+ */
+export type RandomPick = { card: InstanceId } | { investigator: InvestigatorId } | { key: Key };
 
 /**
  * The game's latest random pick (`GameMeta.lastRandomPick`): what was picked and how many picks
@@ -142,7 +145,7 @@ export interface CardInstance {
    * The investigator a location in play lies in front of (The Witching Hour's "Lost and
    * Separated": "put it into play in front of you", `PutLocationIntoPlay.inFrontOf`). The
    * location is still on its map, connected by its symbols; what "in front of" changes comes from
-   * the cards that name it (`CardStats.connectsInFront`, a `moveInto` restriction `of:
+   * the cards that name it (`ConnectionRule` `inFront`, a `moveInto` restriction `of:
    * 'inFrontOfOthers'`). Kept on the card, not its map, so it leaves with the card when the
    * location leaves play (`moveCard`) and a location put back into play starts in front of no one.
    */
@@ -524,6 +527,11 @@ export interface SkillTest {
    * `testEnded` for its subject and says what its pass `amount` counts. Absent for a card's test.
    */
   action?: TestedAction;
+  /**
+   * Tokens whose reveal passes the test by itself ("If a [cultist] symbol is revealed during this
+   * test, you automatically succeed", Ichtaca's parley), unless it fails automatically too.
+   */
+  succeedsOn?: readonly ChaosToken[];
 }
 
 /** What one card in play changes a number by (`SkillTest.modifiedFrom`, `modifiedValue`). */
@@ -553,7 +561,7 @@ export type ModifierTarget = 'skill' | 'difficulty';
  * difficulty (`SkillTest.modifiedFrom`), the one modifier the players enter
  * (`SkillTestInput.modifier`), a revealed chaos token (with the reference
  * card's effect text, if it has one), or the rules that cap the result
- * (auto-fail, nothing below 0).
+ * (auto-fail, automatic success, nothing below 0).
  */
 export type ModifierSource =
   | { kind: 'baseSkill' }
@@ -564,6 +572,7 @@ export type ModifierSource =
   | { kind: 'playerModifier' }
   | { kind: 'chaosToken'; token: ChaosToken; effectKey?: string }
   | { kind: 'autoFail' }
+  | { kind: 'autoSuccess' }
   | { kind: 'minimumZero' };
 
 /** One line of the explanation trace: what `source` changed and the running total after it. */
@@ -585,7 +594,10 @@ export interface ModifierStep {
 export interface SkillTestSuggestion {
   skill: number;
   difficulty: number;
-  /** `pass` when the skill value reaches the difficulty and no auto-fail was revealed. */
+  /**
+   * `pass` when the skill value reaches the difficulty (0 after an automatic success) and the
+   * test did not fail automatically.
+   */
   outcome: 'pass' | 'fail';
   /**
    * How much the test succeeds or fails by (Rules Reference, "Skill Test

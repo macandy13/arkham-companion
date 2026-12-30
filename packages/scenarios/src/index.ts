@@ -484,6 +484,9 @@ export {
 } from './return_to_the_depths_of_yoth/scenario';
 export {
   CREEPING_DARKNESS_DECISION,
+  MEND_DECISION,
+  RELIC_LOST_DECISION,
+  OFFER_DECISION,
   NKAI,
   SHATTERED_AEONS_CODES,
   SHATTERED_AEONS_RESOLUTIONS,

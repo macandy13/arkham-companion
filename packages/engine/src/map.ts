@@ -33,6 +33,17 @@ export interface GridCell {
 }
 
 /**
+ * The cell `columns` card steps to the right and `rows` card steps down from the layout's top
+ * left corner, half steps included ("half a card lower"), rounded to the nearest cell.
+ */
+export function cardSteps(columns: number, rows: number): GridCell {
+  return {
+    column: Math.round(columns * GRID_CELLS_PER_CARD),
+    row: Math.round(rows * GRID_CELLS_PER_CARD),
+  };
+}
+
+/**
  * One map of the board (architecture "Game state"): a set of locations and
  * the connections between them, kept together so a map is set up, changed
  * and drawn as one unit. A scenario can have several (`Board.maps`).

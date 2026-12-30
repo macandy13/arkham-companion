@@ -87,6 +87,19 @@ describe('Arkham Woods (Lakeside and Wooden Bridge)', () => {
     expect(table.board.revealRules(alice, investigation, path).extra).toBe(0);
   });
 
+  it('has alice at the Lakeside reveal no additional token investigating another location (In the Know)', () => {
+    const path = instanceId('main_path');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(woods, cardOf(codes.arkhamWoodsLakeside), { revealed: true })
+        .withLocation(path, blankLocation('main_path'), { revealed: true })
+        .withInvestigator(alice, { locationId: woods }),
+    );
+    const investigation = { skill: 'intellect', difficulty: 2, action: 'investigate' } as const;
+
+    expect(table.board.revealRules(alice, investigation, path).extra).toBe(0);
+  });
+
   it.each([
     { woodsName: 'Wooden Bridge', code: codes.arkhamWoodsWoodenBridge, extra: 1 },
     { woodsName: 'Lakeside', code: codes.arkhamWoodsLakeside, extra: 0 },

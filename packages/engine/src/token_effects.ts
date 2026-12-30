@@ -1,7 +1,7 @@
 import { assertNever } from '@arkham/util';
 import { conditionHolds, deferredOutcomes } from './abilities/resolve';
 import type { OpenedWindow } from './abilities/windows';
-import { cardStats, type EngineContext } from './cards';
+import { cardStats, type EngineContext, type TokenRule, type TokenRuleEffect } from './cards';
 import type { RevealRules, SkillTestContext } from './skill_modifiers';
 import type { Command } from './commands';
 import { answerOutcome, applyMargin, pendingDecision } from './decisions';
@@ -171,33 +171,53 @@ function tokensRevealingAnother(
 
 /**
  * What makes `test` reveal more than one token (`RevealRules`): the symbol tokens that make the
- * tester reveal another (`tokensRevealingAnother`), and one extra reveal when the tester's location
- * adds a token to tests of the test's basic action (`CardStats.extraTokenWhile`: Lakeside while
- * investigating, Wooden Bridge while evading; once per test, so never more than one). A location can
- * also make the first of some tokens in every test of an investigator there reveal another
- * (`CardStats.firstTokenRevealsAnother`, Mu), whichever location the test is against. The draw
- * (`drawTokens`, `continueDraw`) and the odds (`skillTestOdds`) take them.
+ * tester reveal another (`tokensRevealingAnother`), and the location's `TokenRule`: one extra
+ * reveal (`revealAdditional`: Lakeside while investigating, Wooden Bridge while evading; once per
+ * test, so never more than one), or the first of some tokens revealing another
+ * (`firstRevealsAnother`, Mu in every test of an investigator there, whichever location the test
+ * is against). The draw (`drawTokens`, `continueDraw`) and the odds (`skillTestOdds`) take them.
  */
 export function revealRules(
   ctx: EngineContext,
   state: GameState,
   test: Pick<SkillTestContext, 'investigatorId' | 'locationId' | 'action' | 'subject'>,
 ): RevealRules {
-  const { investigatorId, locationId, action, subject } = test;
-  // "While investigating this location" is the location investigated, which In the Know puts
-  // elsewhere; "an evasion attempt at this location" stays where the tester is.
-  const at = action === 'investigate' ? (subject ?? locationId) : locationId;
-  const location = at === undefined ? undefined : state.cards[at];
-  const adds =
-    action !== undefined &&
-    location !== undefined &&
-    cardStats(ctx.cards, location.code).extraTokenWhile === action;
-  const testersLocation = locationId === undefined ? undefined : state.cards[locationId];
-  const firstRevealing =
-    testersLocation && cardStats(ctx.cards, testersLocation.code).firstTokenRevealsAnother;
+  const { investigatorId, locationId } = test;
+  const effects = locationTokenRules(ctx, state, test);
+  const firstRevealing = effects.flatMap((effect) =>
+    effect.kind === 'firstRevealsAnother' ? effect.tokens : [],
+  );
   return {
     revealing: tokensRevealingAnother(ctx, state, investigatorId, locationId),
-    ...(firstRevealing === undefined ? {} : { firstRevealing }),
-    extra: adds ? 1 : 0,
+    ...(firstRevealing.length === 0 ? {} : { firstRevealing }),
+    extra: effects.some((effect) => effect.kind === 'revealAdditional') ? 1 : 0,
   };
+}
+
+/**
+ * The effects of the location `TokenRule`s that hold for `test`: the investigated location's for
+ * an investigation ("while investigating this location", which In the Know puts elsewhere), the
+ * tester's location's for any other ("an evasion attempt at this location", "while you are at Mu").
+ */
+function locationTokenRules(
+  ctx: EngineContext,
+  state: GameState,
+  test: Pick<SkillTestContext, 'locationId' | 'action' | 'subject'>,
+): TokenRuleEffect[] {
+  const { locationId, action, subject } = test;
+  const investigated = action === 'investigate' ? (subject ?? locationId) : undefined;
+  const ruleOf = (at: InstanceId | undefined): TokenRule | undefined => {
+    const location = at === undefined ? undefined : state.cards[at];
+    return location && cardStats(ctx.cards, location.code).tokenRule;
+  };
+  const atInvestigated = ruleOf(investigated);
+  const atTester = ruleOf(locationId);
+  return [
+    ...(atInvestigated?.during === 'investigate' ? [atInvestigated.effect] : []),
+    ...(atTester !== undefined &&
+    atTester.during !== 'investigate' &&
+    (atTester.during === undefined || atTester.during === action)
+      ? [atTester.effect]
+      : []),
+  ];
 }

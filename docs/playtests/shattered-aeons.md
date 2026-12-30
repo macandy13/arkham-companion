@@ -1,7 +1,7 @@
 # Playtest: Shattered Aeons
 
 A checklist for playing _Shattered Aeons_ (the eighth scenario of _The Forgotten Age_) at the table with the app, and the epilogue after it.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question and the resolutions; the relic's attachments, the other act 4 objectives, and the agendas' rule for an eliminated relic holder are done by hand. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"): the app runs the setup by the chaos bag, the exploration deck, the agendas' shuffles and Formless Spawn, the acts' Pocket in Time, Shattered locations, relic, Ichtaca and Alejandro, act 4's question, the parleys with Ichtaca and Alejandro, the peace an accepted offer brings, the resolutions and the agendas' rule for an eliminated relic holder. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -30,13 +30,19 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] With tokens drawn in the app, the first skull, cultist, tablet or elder thing of each test at Mu brings out one more token; a second symbol brings none.
 - [ ] Creeping Darkness attaches to the Nexus with 1 doom, Formless Spawn has 1 more health per investigator while it is there, and two actions at the Nexus discard it with torches or a passed willpower (3) test.
 - [ ] Act 1 shuffles A Pocket in Time into the exploration deck; entering it advances act 2, which shuffles in the six Shattered locations and for each investigator the topmost Hex treachery of the discard pile and, with the relic missing, puts the Relic of Ages at A Pocket in Time.
+- [ ] With the relic at A Pocket in Time and no clues left there, act 3's action gives it to you and act 3 advances. With a relic from your own deck, advance act 3 by hand once you control it.
+- [ ] When an investigator is eliminated while others play on, the lead is asked whether they had the Relic of Ages, and "Yes" ends the game with Resolution 4. With the relic missing in the log the game knows: it ends without asking once the investigator who took the relic leaves, and asks nothing while nobody has it.
 - [ ] Act 3 spawns Ichtaca in the Nexus or Alejandro in A Pocket in Time when the log sets them against you.
 - [ ] The skull reads -4 (-5) with the encounter relic at your location; with a relic from your deck there, adjust it when you confirm the test.
-- [ ] Act 4 asks which relic you control: Repossess the Past leads to Resolution 5, another version to Resolution 1. Accepting an offer: advance to Paradise Lost or Timelock by hand and answer "Neither".
+- [ ] At a Shattered location with no clues, act 4's action tests your willpower or intellect (3); on a success the location goes beneath the act (the app's place for what is attached to the relic) and everyone there moves to A Pocket in Time.
+- [ ] Mend the Shatter advances with 1 more location attached than investigators who started; Paradise Lost ends the game with Valusia attached, Timelock with Pnakotus.
+- [ ] If the relic leaves play, shuffle the locations beneath the act into the exploration deck and go back to act 3 by hand.
+- [ ] Act 4 asks which relic you control: Repossess the Past leads to Resolution 5, another version to Resolution 1.
+- [ ] Parleying with Ichtaca or Alejandro tests intellect (5), and a passed test asks for your answer (not Ichtaca's with 16 or more tally marks under Yig's Fury). Accepting goes on with Paradise Lost or Timelock without act 4b's question; from then on Serpent (Ichtaca) or Cultist (Alejandro) enemies do not engage or attack you.
 
 **End**
 
-- [ ] Resolution 1: 2 physical and 2 mental trauma each, victory points plus 5 experience, the campaign won.
+- [ ] Resolution 1: 2 physical and 2 mental trauma each, victory points plus 5 experience, the campaign won. Resolutions 1 and 5 count the relic's locations with Victory 1 (Mu, Pnakotus, Valusia) themselves.
 - [ ] Resolutions 2 and 3: the campaign won; these investigators can't join another campaign.
 - [ ] Resolution 4 or no resolution: everyone insane, the campaign lost.
 - [ ] Resolution 5: the log notes that you turned back time, then the epilogue points to the campaign guide, and Turn Back Time comes next.

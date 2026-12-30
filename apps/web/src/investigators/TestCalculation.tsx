@@ -340,7 +340,10 @@ export function DifficultyTerms({
 }) {
   const { t } = useTranslation();
   const steps = trace.filter(
-    (step) => step.target === 'difficulty' && step.source.kind !== 'minimumZero',
+    (step) =>
+      step.target === 'difficulty' &&
+      step.source.kind !== 'minimumZero' &&
+      step.source.kind !== 'autoSuccess',
   );
   if (!steps.some((step) => step.source.kind === 'card')) return null;
   return (
@@ -372,8 +375,9 @@ function difficultyTermName(
     case 'playerModifier':
     case 'chaosToken':
     case 'autoFail':
+    case 'autoSuccess':
     case 'minimumZero':
-      // No difficulty step has these; `DifficultyTerms` leaves out the cap at 0.
+      // No difficulty step has these; `DifficultyTerms` leaves out what sets it to 0.
       return '';
     default:
       return assertNever(source);
@@ -444,6 +448,7 @@ function isSkillTerm(step: ModifierStep): step is SkillTerm {
     case 'baseDifficulty':
     case 'chaosToken':
     case 'autoFail':
+    case 'autoSuccess':
     case 'minimumZero':
       return false;
     default:

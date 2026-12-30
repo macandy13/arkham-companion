@@ -8,10 +8,11 @@ import {
   type Ability,
   type AbilityCondition,
   type ActAdvanceRule,
+  type OnAdvance,
   type AttackDiscard,
   type CardAction,
   type CardFilter,
-  type TestedAction,
+  type TokenRule,
   type VengeanceInDisplayWhile,
   type CardCode,
   type Modifier,
@@ -61,15 +62,8 @@ export interface AgendaOptions {
   modifiers?: readonly Modifier[];
   /** Its constant "cannot" abilities while it is the current agenda. */
   restrictions?: readonly CardRestriction[];
-  /** "Do not remove doom from each location in play" as it advances (`CardStats.keepsLocationDoom`). */
-  keepsLocationDoom?: true;
-  /** "Do not remove doom from enemies when this agenda advances" (`CardStats.keepsEnemyDoom`). */
-  keepsEnemyDoom?: true;
-  /**
-   * The tokens it hands on to the next agenda as it advances (`CardStats.passesTokensOn`): the doom
-   * its reverse side places "on agenda 2a as it is revealed" (Threads of Fate's Three Fates).
-   */
-  passesTokensOn?: CardStats['passesTokensOn'];
+  /** What it leaves in play or hands on as it advances (`OnAdvance`). */
+  onAdvance?: OnAdvance;
   /** The vengeance points it gains in the victory display (Shattered Aeons), as on an act. */
   vengeance?: number;
 }
@@ -86,9 +80,7 @@ function agenda({
   modifiers,
   restrictions,
   pictures,
-  keepsLocationDoom,
-  keepsEnemyDoom,
-  passesTokensOn,
+  onAdvance,
   vengeance,
 }: AgendaOptions): CardStats {
   return {
@@ -100,9 +92,7 @@ function agenda({
     ...(actions ? { actions } : {}),
     ...(modifiers ? { modifiers } : {}),
     ...(restrictions ? { restrictions } : {}),
-    ...(keepsLocationDoom ? { keepsLocationDoom } : {}),
-    ...(keepsEnemyDoom ? { keepsEnemyDoom } : {}),
-    ...(passesTokensOn ? { passesTokensOn } : {}),
+    ...(onAdvance ? { onAdvance } : {}),
     ...(vengeance === undefined ? {} : { vengeance }),
   };
 }
@@ -264,8 +254,8 @@ export interface LocationOptions {
   enterCost?: GroupClueCost;
   /** The enemies that spawn here instead of at their normal location (Your House, the Ghoul Priest). */
   spawnsHere?: CardFilter;
-  /** The action during which a test here reveals an additional chaos token (Lakeside). */
-  extraTokenWhile?: TestedAction;
+  /** How tests here change their chaos tokens (Lakeside's additional token, `CardStats.tokenRule`). */
+  tokenRule?: TokenRule;
   /** The test to move out of it, whose fail cancels the move (Arkham Woods, Twisting Paths). */
   leaveTest?: CardStats['leaveTest'];
 }
@@ -293,7 +283,7 @@ function location({
   modifiers,
   enterCost,
   spawnsHere,
-  extraTokenWhile,
+  tokenRule,
   leaveTest,
   pictures,
   singleSided,
@@ -319,7 +309,7 @@ function location({
     ...(modifiers === undefined ? {} : { modifiers }),
     ...(enterCost === undefined ? {} : { enterCost }),
     ...(spawnsHere === undefined ? {} : { spawnsHere }),
-    ...(extraTokenWhile === undefined ? {} : { extraTokenWhile }),
+    ...(tokenRule === undefined ? {} : { tokenRule }),
     ...(leaveTest === undefined ? {} : { leaveTest }),
   };
 }
@@ -357,8 +347,8 @@ export interface EnemyOptions {
   modifiers?: readonly Modifier[];
   /** The keywords it gives other cards or takes from them (Yig's alert and retaliate for the other Serpents at its location). */
   keywordGrants?: readonly KeywordGrant[];
-  /** The basic action against it during which each revealed token's negative modifier counts twice (Hunting Nightgaunt). */
-  negativeTokensDoubledWhile?: TestedAction;
+  /** How tests against it change their chaos tokens (Hunting Nightgaunt's doubled negative modifiers, `CardStats.tokenRule`). */
+  tokenRule?: TokenRule;
   /** What its attack makes you discard at random, and its bonus if you cannot (Yithian Observer). */
   attackDiscard?: AttackDiscard;
   /** "Can retaliate while exhausted" (Harbinger of Valusia, `CardStats.retaliatesWhileExhausted`). */

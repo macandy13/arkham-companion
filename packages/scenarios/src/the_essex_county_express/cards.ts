@@ -139,10 +139,13 @@ export const TRAIN_CELLS: {
 /**
  * A car of the train. It prints no connection symbol: "is connected to the locations to the left
  * and right of it" (the Engine Car: "to the left of it", which on the rightmost car is the same) is
- * `connectsAdjacent`, so the connections follow the row, also once a car has left it.
+ * `connections: { link: 'adjacent' }`, so the connections follow the row, also once a car has left it.
  */
 function trainCar(options: Omit<LocationOptions, 'set' | 'traits'>): CardStats {
-  return { ...build.location({ ...options, traits: ['Train'] }), connectsAdjacent: true };
+  return {
+    ...build.location({ ...options, traits: ['Train'] }),
+    connections: { link: 'adjacent' },
+  };
 }
 
 /** A Train Car: its unrevealed side, the same on all eight, is named Train Car. */

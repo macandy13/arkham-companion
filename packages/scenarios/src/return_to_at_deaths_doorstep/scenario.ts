@@ -11,7 +11,7 @@ import { returnToSetup } from '../return_to';
 import {
   RETURN_TO_THE_CIRCLE_UNDONE_CODES,
   RETURN_TO_THE_CIRCLE_UNDONE_SETS,
-  returnToSets,
+  RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
 } from '../return_to_the_circle_undone/encounter_sets';
 import { withWineCellar } from '../return_to_the_circle_undone/meiger_manor';
 import { RETURN_TO_DEATHS_DOORSTEP_CODES } from './cards';
@@ -52,10 +52,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
           ],
         },
       ];
-    case 'buildEncounterDeck':
-      // The Return to set's only encounter card is Dmitri Konstantinov: the Senator, both Wine
-      // Cellars and the scenario card are placed by other steps.
-      return [{ ...step, sets: [...returnToSets(step.sets), sets.returnToAtDeathsDoorstep] }];
     case 'moveInvestigators':
       return [
         step,
@@ -86,7 +82,13 @@ export const returnToAtDeathsDoorstep: ScenarioDefinition = {
   ...atDeathsDoorstep,
   id: scenarioId('return-to-at-deaths-doorstep'),
   setup: [
-    ...returnToSetup(atDeathsDoorstep.setup, returnToStep),
+    ...returnToSetup(atDeathsDoorstep.setup, {
+      setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+      // The Return to set's only encounter card is Dmitri Konstantinov: the Senator, both Wine
+      // Cellars and the scenario card are placed by other steps.
+      addedSets: [sets.returnToAtDeathsDoorstep],
+      change: returnToStep,
+    }),
     { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
   ],
 };

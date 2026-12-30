@@ -1,7 +1,7 @@
 import { setAsideHarbinger } from '../the_forgotten_age/harbinger';
 import { scenarioId, type CardCode, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { THREADS_OF_FATE_CODES } from '../threads_of_fate/cards';
 import { threadsOfFate } from '../threads_of_fate/scenario';
 import { RETURN_TO_THE_DOOM_OF_EZTLI_CODES } from '../return_to_the_doom_of_eztli/cards';
@@ -88,8 +88,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
       return step.codes.includes(THREADS_OF_FATE_CODES.townHall)
         ? [{ ...step, codes: [...step.codes, codes.vedaWhitsley] }, ghActDeck]
         : [step];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -110,6 +108,9 @@ export const returnToThreadsOfFate: ScenarioDefinition = {
     ...(threadsOfFate.furtherActDecks ?? []),
     [codes.searchForTheSource, codes.seekingTroubleHarbinger, codes.impossiblePursuit],
   ],
-  setup: returnToSetup(threadsOfFate.setup, returnToStep),
+  setup: returnToSetup(threadsOfFate.setup, {
+    setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+    change: returnToStep,
+  }),
   resolutions: returnToThreadsOfFateResolutions,
 };

@@ -21,6 +21,7 @@ import {
   whenEntersLocation,
   attachTo,
   attachedTo,
+  beneath,
   cardCode,
   cardDbFrom,
   decisionId,
@@ -51,6 +52,7 @@ import {
   shuffleDamagedAssetsIntoDeck,
   shuffleEncounterDiscard,
   skillTest,
+  skillTestOfEither,
   spawnEnemyAt,
   statOf,
   takeDamage,
@@ -59,13 +61,22 @@ import {
   whenAdvanced,
   whenAnInvestigatorEnters,
   whenEntersPlay,
+  whenVictoryDisplayHolds,
   whenRevealed,
   youMustEither,
+  playAreaOf,
+  thereAre,
+  you,
+  yourLocation,
+  type Ability,
   type CardAction,
   type CardCode,
   type CardDb,
+  type CardRestriction,
+  type AbilityCondition,
   type AbilityEffect,
   type CardStats,
+  type Trait,
   type ChaosToken,
   type Modifier,
   type RelativeCard,
@@ -80,6 +91,17 @@ import {
   victoryDisplay,
   randomCard,
   logSays,
+  cardMark,
+  disengageEnemy,
+  enemyAttacks,
+  exhaustCard,
+  not,
+  outOfGame,
+  parleyAction,
+  remember,
+  rememberedOf,
+  rememberThat,
+  replaceStageDeck,
 } from '@arkham/engine';
 import { picturesOf, setBuilders, spawn } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
@@ -217,6 +239,103 @@ export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[])
   });
 }
 
+/** Id of the question whether an investigator who was just eliminated had the Relic of Ages. */
+export const RELIC_LOST_DECISION = decisionId('shatteredAeons.relicLost');
+
+const encounterRelic = { code: codes.relicOfAgesUnleashTheTimestream };
+const someoneIsLeft = thereAre(eachInvestigator(), { min: 1 });
+/** The encounter relic leaves the game with the investigator who controls it (`investigatorLeavesEvents`). */
+const relicLeftWithItsHolder: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    logSays(story.relicIsMissing),
+    thereAre(eachInZone(outOfGame, encounterRelic), { min: 1 }),
+  ],
+};
+/** The missing relic, the only copy then, is still set aside or in play: nobody left with it. */
+const relicIsSafe: AbilityCondition = {
+  kind: 'allOf',
+  conditions: [
+    logSays(story.relicIsMissing),
+    {
+      kind: 'anyOf',
+      conditions: [
+        thereAre(eachInZone(setAside, encounterRelic), { min: 1 }),
+        thereAre(eachInPlay(encounterRelic), { min: 1 }),
+      ],
+    },
+  ],
+};
+const loseTheRelic = endScenario(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven);
+const relicLostKey = 'scenario.shatteredAeons.relicLost';
+
+/**
+ * Each agenda's "Forced - If an investigator with the Relic of Ages in his or her hand, deck,
+ * discard pile, or play area is eliminated: Immediately advance to agenda 3b", which is Resolution
+ * 4: the reverse sides of the agendas skipped don't resolve. With the relic missing in the log the
+ * game sees the only copy. Otherwise, or once that copy was discarded, it is a player card the
+ * game doesn't see, so the lead says whether it was lost. With nobody left the game ends without a
+ * resolution, which reads Resolution 4 as well.
+ */
+const endsOnceTheRelicIsLost: readonly Ability[] = [
+  {
+    window: { on: 'eliminated' },
+    condition: { kind: 'allOf', conditions: [someoneIsLeft, relicLeftWithItsHolder] },
+    effects: [loseTheRelic],
+  },
+  {
+    window: { on: 'eliminated' },
+    condition: {
+      kind: 'allOf',
+      conditions: [someoneIsLeft, not(relicLeftWithItsHolder), not(relicIsSafe)],
+    },
+    effects: [
+      leadDecides(RELIC_LOST_DECISION, `${relicLostKey}.prompt`, [
+        { id: 'lost', label: `${relicLostKey}.lost`, effects: [loseTheRelic] },
+        { id: 'safe', label: `${relicLostKey}.safe`, effects: [] },
+      ]),
+    ],
+  },
+];
+
+/** "An investigator controls the Relic of Ages": the encounter copy, the only one the game sees. */
+const relicIsControlled = thereAre(
+  eachInPlay({ code: codes.relicOfAgesUnleashTheTimestream, controlled: true }),
+  { min: 1 },
+);
+
+/**
+ * Act 3, The Yithian Relic: "[action] If the Relic of Ages is attached to your location and there
+ * are no clues on that location: Take control of the Relic of Ages."
+ */
+const takeTheRelic: CardAction = {
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      thereAre(
+        eachInPlay({
+          code: codes.relicOfAgesUnleashTheTimestream,
+          at: yourLocation(),
+          controlled: false,
+        }),
+        { min: 1 },
+      ),
+      { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
+    ],
+  },
+  effects: [move(onlyCopy(codes.relicOfAgesUnleashTheTimestream), playAreaOf(you()))],
+};
+
+/**
+ * Act 3's "Objective - If an investigator controls the Relic of Ages, advance", checked as the act
+ * becomes current and as an investigator takes control of a card. A relic from an investigator's
+ * own deck is a player card, which the game doesn't see: the players advance the act themselves.
+ */
+const advancesOnceTheRelicIsControlled: readonly Ability[] = [
+  { window: { on: 'becameCurrent' }, condition: relicIsControlled, effects: [advanceAct()] },
+  { window: { on: 'controlTaken' }, condition: relicIsControlled, effects: [advanceAct()] },
+];
+
 /**
  * Act 3b, The Relic Is the Key: whoever the log sets against the investigators joins the fight,
  * Ichtaca in the Nexus of N'kai, Alejandro in A Pocket in Time. Its lasting rule (the relic
@@ -236,9 +355,9 @@ const theRelicIsTheKey = [
 /**
  * Act 4b, It Is Done: R5 when the investigators control Relic of Ages (Repossess the Past), R1 with
  * any other version. The lead says which: the app doesn't follow who controls a player card.
- * Accepting Ichtaca's or Alejandro's offer removes Mend the Shatter and advances to a set-aside
- * act 4 instead, which the players do with "advance to" that card. The act deck still turns Mend
- * the Shatter over then, so its reverse side offers a third answer that does nothing.
+ * Accepting Ichtaca's or Alejandro's offer (`offerOf`) removes Mend the Shatter without turning it
+ * over. Players who do that by hand, with "advance to" the set-aside act 4, do turn it over, so
+ * its reverse side offers a third answer that does nothing.
  */
 const itIsDone = whenAdvanced(
   leadDecides(decisionId('itIsDone'), 'scenario.shatteredAeons.itIsDone.prompt', [
@@ -259,6 +378,168 @@ const itIsDone = whenAdvanced(
     },
   ]),
 );
+
+/** Id of the question act 4's action asks its taker: a willpower or an intellect test. */
+export const MEND_DECISION = decisionId('shatteredAeons.mend');
+
+/**
+ * The action of each act 4: "[action] If you are at a [[Shattered]] location with no clues: Test
+ * [willpower] or [intellect] (3). If you succeed, attach your location facedown to the Relic of
+ * Ages. Each investigator and enemy at that location is moved to A Pocket in Time." The location
+ * goes beneath the act instead: most Relics of Ages are player cards, which the game doesn't see,
+ * so there is often nothing to attach it to. It stays face up, so the objectives and the players
+ * can read it.
+ */
+const attachToTheRelic: CardAction = {
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      thereAre(
+        eachInPlay({ typeCode: 'location', trait: trait('Shattered'), at: yourLocation() }),
+        { min: 1 },
+      ),
+      { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
+    ],
+  },
+  effects: [
+    skillTestOfEither(MEND_DECISION, ['willpower', 'intellect'], 3, {
+      onPass: [
+        {
+          type: 'RemoveLocation',
+          locationId: yourLocation(),
+          moveTo: onlyCopy(codes.aPocketInTime),
+          to: beneath(self()),
+        },
+      ],
+    }),
+  ],
+};
+
+/** The mark of an enemy the investigators cannot parley with any more (`offerOf`). */
+const NO_MORE_PARLEYS = cardMark('noMoreParleys');
+
+/** The facts the table remembers once an offer is accepted, by whose it was (`rememberThat`). */
+const OFFERS_ACCEPTED = {
+  ichtaca: 'scenario.shatteredAeons.offer.ichtaca.accepted',
+  alejandro: 'scenario.shatteredAeons.offer.alejandro.accepted',
+} as const;
+
+/** Id of the question a successful parley asks: the offer on Ichtaca's or Alejandro's reverse side. */
+export const OFFER_DECISION = decisionId('shatteredAeons.offer');
+
+/**
+ * What Ichtaca's or Alejandro's reverse side offers: accepted, the act deck goes on with `act`,
+ * and the investigators cannot parley with `other` any more.
+ */
+interface Offer {
+  key: 'ichtaca' | 'alejandro';
+  act: CardCode;
+  other: CardCode;
+  /** The offer is made only while this holds; without it the card just turns back over. */
+  madeIf?: AbilityCondition;
+}
+
+/**
+ * The reverse side of Ichtaca and Alejandro Vela: "The investigators must decide (choose one)",
+ * which the lead answers. The card isn't turned over: refused, it is turned back at once, and
+ * accepted, it leaves the game. Nothing is asked when the offer is not made (`madeIf`). Mend the
+ * Shatter leaves without its reverse side being read (`replaceStageDeck`), so `itIsDone` isn't
+ * asked. The act replaces it last: with its location attached already it advances at once, which
+ * ends the game.
+ */
+function offerOf({ key, act, other, madeIf }: Offer): AbilityEffect {
+  const words = `scenario.shatteredAeons.offer.${key}`;
+  const when = madeIf === undefined ? {} : { when: madeIf };
+  return leadDecides(OFFER_DECISION, `${words}.prompt`, [
+    {
+      id: 'refuse',
+      label: `${words}.refuse`,
+      ...when,
+      effects: [
+        exhaustCard(self()),
+        forEachCard(eachInvestigator({ engagedWith: self() }), disengageEnemy(self())),
+        remember(self(), NO_MORE_PARLEYS),
+      ],
+    },
+    {
+      id: 'accept',
+      label: `${words}.accept`,
+      ...when,
+      effects: [
+        forEachCard(eachInPlay({ code: other }), remember(thatCard(), NO_MORE_PARLEYS)),
+        rememberThat(OFFERS_ACCEPTED[key]),
+        move(self(), outOfGame),
+        replaceStageDeck('act', setAsideCopy(act)),
+      ],
+    },
+  ]);
+}
+
+/**
+ * "[action] Parley. Test [intellect] (5) … If a [symbol] symbol is revealed during this test, you
+ * automatically succeed. If you fail, this enemy attacks you. If you succeed, flip this card over
+ * and resolve its text", until an offer rules out more parleys with it.
+ */
+const pleadForYourLife = (symbol: ChaosToken, offer: Offer): CardAction =>
+  parleyAction({
+    condition: thereAre(eachInPlay({ itself: true, marked: NO_MORE_PARLEYS }), { max: 0 }),
+    effects: [
+      skillTest('intellect', 5, {
+        succeedsOn: [symbol],
+        onPass: [offerOf(offer)],
+        onFail: [enemyAttacks()],
+      }),
+    ],
+  });
+
+/** Ichtaca refuses to talk with 16 or more tally marks under Yig's Fury. */
+const parleyWithIchtaca = pleadForYourLife('cultist', {
+  key: 'ichtaca',
+  act: codes.paradiseLost,
+  other: codes.alejandroVela,
+  madeIf: not({
+    kind: 'story',
+    story: { kind: 'atLeastCount', key: story.yigsFury, count: 16 },
+  }),
+});
+
+const parleyWithAlejandro = pleadForYourLife('tablet', {
+  key: 'alejandro',
+  act: codes.timelock,
+  other: codes.ichtaca,
+});
+
+/**
+ * "Objective - If [location] is attached to the Relic of Ages, advance" (Paradise Lost, Timelock),
+ * checked as the act becomes current too: the location may have been attached at Mend the Shatter,
+ * before the investigators accepted the offer, and then lies beneath that act.
+ */
+function advancesWithAttached(location: CardCode): readonly Ability[] {
+  const attached = eachInZone([beneath(self()), beneath(onlyCopy(codes.mendTheShatter))], {
+    code: location,
+  });
+  return [
+    {
+      window: { on: 'becameCurrent' },
+      condition: thereAre(attached, { min: 1 }),
+      effects: [advanceAct()],
+    },
+    whenVictoryDisplayHolds(attached, 1, advanceAct()),
+  ];
+}
+
+/**
+ * "For the remainder of the scenario, … [trait] enemies do not engage or attack you", once the table
+ * remembers `fact`, an accepted offer (`offerOf`). The card that says so leaves the game and the
+ * act may be reset (act 3b), so the Nexus of N'kai, which is always in play, carries it.
+ */
+const atPeaceWith = (enemies: Trait, fact: string): readonly CardRestriction[] => {
+  const accepted: AbilityCondition = { kind: 'valueOf', value: rememberedOf(fact), min: 1 };
+  return [
+    { cannot: 'engaged', of: 'eachEnemy', matching: { trait: enemies }, while: accepted },
+    { cannot: 'attack', of: 'eachEnemy', matching: { trait: enemies }, while: accepted },
+  ];
+};
 
 const otherworld = ['Otherworld'];
 
@@ -327,8 +608,13 @@ const dispelTheDarkness: CardAction = {
  *   to the victory display with Vengeance 1; agenda 3 ending the game with R4;
  * - act 1b shuffling A Pocket in Time into the exploration deck; act 2's objective, an investigator
  *   entering A Pocket in Time; act 2b's Shattered locations, Hex treacheries and missing relic
- *   (`searchForTheBrotherhood`); act 3b's Ichtaca and Alejandro (`theRelicIsTheKey`); act 4b's R5 or
- *   R1 by the relic's version (`itIsDone`); Paradise Lost's R2 and Timelock's R3;
+ *   (`searchForTheBrotherhood`); act 3's action to take control of the encounter Relic of Ages
+ *   (`takeTheRelic`) and its objective, an investigator controlling it; act 3b's Ichtaca and
+ *   Alejandro (`theRelicIsTheKey`); each act 4's action attaching a Shattered location
+ *   (`attachToTheRelic`) and its objective; act 4b's R5 or R1 by the relic's version (`itIsDone`);
+ *   Paradise Lost's R2 and Timelock's R3;
+ * - Ichtaca's and Alejandro's parleys (`pleadForYourLife`) and the offers on their reverse sides
+ *   (`offerOf`), after which Serpent or Cultist enemies neither engage nor attack (`atPeaceWith`);
  * - Shores of R'lyeh's doom as it enters play, and its +1 shroud for each doom on each card in it
  *   (`plusOnePerDoomIn`);
  * - Formless Spawn's +1 fight and +1 evade for each doom on each card in the Nexus;
@@ -351,12 +637,12 @@ const dispelTheDarkness: CardAction = {
  * - The first skull, cultist, tablet or elder thing of each test at Mu revealing another token.
  * - Pnakotus' and Valusia's actions once 3 tablet or cultist tokens are in the bag or sealed
  *   (`onceWithThreeInTheBag`).
- * By hand (`docs/tasks/README.md`, the recipe's first pass): the agendas' eliminations with the
- * relic; act 1's spawn rule, act 3's actions, objective and reset, act 4's
- * action attaching locations to the relic and the other act 4 objectives, which the players
- * advance to from the set-aside cards; Ichtaca's and Alejandro's parleys and their story sides;
- * Ruins of New York's Flying Polyps; Formless Spawn
- * staying put; the relic's ability.
+ * - The agendas' Resolution 4 as an investigator with the relic is eliminated, asked when the
+ *   relic is a player's (`endsOnceTheRelicIsLost`).
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's spawn rule, act 3's search for
+ * the relic, its objective with a relic from an investigator's deck, and its reset with the
+ * locations beneath act 4; Ruins of New York's Flying Polyps; Formless Spawn staying put; the
+ * relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -366,6 +652,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     doom: 6,
     vengeance: 1,
     abilities: [
+      ...endsOnceTheRelicIsLost,
       whenAdvanced(
         shuffleEncounterDiscard(),
         spawnEnemyAt(setAsideCopy(codes.formlessSpawn), onlyCopy(codes.nexusOfNKai)),
@@ -380,6 +667,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     doom: 7,
     vengeance: 1,
     abilities: [
+      ...endsOnceTheRelicIsLost,
       whenAdvanced(
         shuffleEncounterDiscard(),
         forEachCard(
@@ -399,7 +687,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     name: 'Snapped Threads',
     stage: 3,
     doom: 12,
-    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven))],
+    abilities: [...endsOnceTheRelicIsLost, whenAdvanced(loseTheRelic)],
   }),
   build.act({
     code: codes.worldsBeyond,
@@ -417,25 +705,43 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     code: codes.theYithianRelic,
     name: 'The Yithian Relic',
     stage: 3,
-    abilities: theRelicIsTheKey,
+    actions: [takeTheRelic],
+    abilities: [...advancesOnceTheRelicIsControlled, ...theRelicIsTheKey],
   }),
   build.act({
     code: codes.mendTheShatter,
     name: 'Mend the Shatter',
     stage: 4,
-    abilities: [itIsDone],
+    actions: [attachToTheRelic],
+    abilities: [
+      // "… equal to 1 plus the number of investigators who started the game".
+      whenVictoryDisplayHolds(
+        eachInZone(beneath(self()), { typeCode: 'location' }),
+        { fixed: 1, perInvestigator: 1 },
+        advanceAct(),
+      ),
+      itIsDone,
+    ],
   }),
   build.act({
     code: codes.paradiseLost,
     name: 'Paradise Lost',
     stage: 4,
-    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents))],
+    actions: [attachToTheRelic],
+    abilities: [
+      ...advancesWithAttached(codes.valusia),
+      whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheSerpents)),
+    ],
   }),
   build.act({
     code: codes.timelock,
     name: 'Timelock',
     stage: 4,
-    abilities: [whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheYithians))],
+    actions: [attachToTheRelic],
+    abilities: [
+      ...advancesWithAttached(codes.pnakotus),
+      whenAdvanced(endScenario(SHATTERED_AEONS_RESOLUTIONS.savedTheYithians)),
+    ],
   }),
   build.location({
     code: codes.nexusOfNKai,
@@ -443,6 +749,10 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     traits: ['Ancient', 'Ruins'],
     shroud: 4,
     cluesPerInvestigator: 1,
+    restrictions: [
+      ...atPeaceWith(trait('Serpent'), OFFERS_ACCEPTED.ichtaca),
+      ...atPeaceWith(trait('Cultist'), OFFERS_ACCEPTED.alejandro),
+    ],
     actions: [exploreAction()],
     // "After you move from Nexus of N'kai to an [[Otherworld]] location, or vice versa: Take 1
     // horror for each clue on that [[Otherworld]] location." Not for its Explore's own move.
@@ -540,7 +850,9 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       clues: 4,
       victory: 1,
     }),
-    firstTokenRevealsAnother: ['skull', 'cultist', 'tablet', 'elderThing'],
+    tokenRule: {
+      effect: { kind: 'firstRevealsAnother', tokens: ['skull', 'cultist', 'tablet', 'elderThing'] },
+    },
   },
   {
     ...shattered({
@@ -623,6 +935,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 2,
     keywords: [{ name: 'hunter' }, { name: 'retaliate' }],
+    actions: [parleyWithIchtaca],
   }),
   build.enemy({
     code: codes.alejandroVela,
@@ -636,6 +949,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     horror: 2,
     victory: 2,
     keywords: [{ name: 'alert' }, { name: 'hunter' }],
+    actions: [parleyWithAlejandro],
   }),
   build.enemy({
     code: codes.formlessSpawn,

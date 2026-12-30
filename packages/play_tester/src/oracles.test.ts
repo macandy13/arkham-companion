@@ -18,7 +18,6 @@ import {
   lead,
   loseResources,
   newGame,
-  placeBreachesAtRandom,
   PlayTable,
   takeDamage,
   whenRevealed,
@@ -131,7 +130,7 @@ describe('an agenda whose doom becomes breaches', () => {
   const atUpkeep = (doom: number) => {
     const chariot = {
       ...blankAgenda('the_chariot', fixed(7)),
-      doomInstead: placeBreachesAtRandom({ fixed: 1, perInvestigator: 1 }),
+      doomInstead: { breachesOnRandomLocations: { fixed: 1, perInvestigator: 1 } },
     };
     const table = PlayTable.start(
       newGame()

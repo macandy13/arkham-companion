@@ -253,7 +253,7 @@ function darkKnowledge(
   });
   return {
     ...act,
-    passesTokensOn: ['breach'],
+    onAdvance: { passesOn: ['breach'] },
     abilities: [
       ...(act.abilities ?? []),
       whenAdvanced(spawnEnemyAt(setAsideCopy(boss), onlyCopy(spawnAt))),
@@ -281,7 +281,7 @@ function darkKnowledge(
 export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
   {
     ...build.agenda({ code: codes.theChariot, name: 'THE CHARIOT · VII', stage: 1, doom: 7 }),
-    doomInstead: placeBreachesAtRandom({ fixed: 1, perInvestigator: 1 }),
+    doomInstead: { breachesOnRandomLocations: { fixed: 1, perInvestigator: 1 } },
     abilities: [
       ifCondition(
         ANETTE_POSSESSED,

@@ -12,7 +12,7 @@ import {
 } from '../the_city_of_archives/cards';
 import { cityOfArchivesResolutions } from '../the_city_of_archives/resolutions';
 import { theCityOfArchives } from '../the_city_of_archives/scenario';
-import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { RETURN_TO_THE_CITY_OF_ARCHIVES_CODES, RETURN_TO_THE_CITY_OF_ARCHIVES_SET } from './cards';
 
@@ -35,8 +35,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
       return step.codes.includes(original.theCustodian)
         ? [{ ...step, codes: [...step.codes, codes.cyclopeanVaults, codes.alienConservatory] }]
         : [step];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: [...returnToSets(step.sets), RETURN_TO_THE_CITY_OF_ARCHIVES_SET] }];
     default:
       return [step];
   }
@@ -84,6 +82,10 @@ export const returnToTheCityOfArchives: ScenarioDefinition = {
   actDeck: theCityOfArchives.actDeck.map((code) =>
     code === original.restrictedAccess ? codes.unrestrictedAccess : code,
   ),
-  setup: returnToSetup(theCityOfArchives.setup, returnToStep),
+  setup: returnToSetup(theCityOfArchives.setup, {
+    setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+    addedSets: [RETURN_TO_THE_CITY_OF_ARCHIVES_SET],
+    change: returnToStep,
+  }),
   resolutions: returnToTheCityOfArchivesResolutions,
 };

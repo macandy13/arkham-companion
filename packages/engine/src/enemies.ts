@@ -42,7 +42,7 @@ export interface EnemyAttack {
  */
 export function enemyAttackList(ctx: EngineContext, state: GameState): EnemyAttack[] {
   return playerOrder(state).flatMap((investigator) =>
-    readyEngagedEnemies(ctx, state, investigator).map((enemyId) => {
+    attackersOf(ctx, state, investigator).map((enemyId) => {
       return {
         enemyId,
         investigatorId: investigator.id,
@@ -53,13 +53,12 @@ export function enemyAttackList(ctx: EngineContext, state: GameState): EnemyAtta
 }
 
 /**
- * The ready enemies engaged with `investigator`: those in their `engaged`
- * zone, then ready massive enemies at their location, which count as engaged
- * with everyone there (see `enemyAttackList`). These are the enemies that
- * attack in the enemy phase and make attacks of opportunity
- * (`attackOfOpportunityDecisions`).
+ * The enemies that attack `investigator` in the enemy phase and make attacks of opportunity
+ * (`attackOfOpportunityDecisions`): the ready ones in their `engaged` zone, then ready massive
+ * enemies at their location, which count as engaged with everyone there (see `enemyAttackList`),
+ * but none a card keeps from attacking (`isEnemyRestricted` `attack`).
  */
-export function readyEngagedEnemies(
+export function attackersOf(
   ctx: EngineContext,
   state: GameState,
   { id: investigatorId, locationId }: Pick<Investigator, 'id' | 'locationId'>,
@@ -72,7 +71,10 @@ export function readyEngagedEnemies(
     if (card === undefined || ctx.cards.get(card.code)?.typeCode !== 'enemy') return false;
     return cardHasKeyword(ctx, state, card, 'massive');
   });
-  return [...engaged, ...massive].filter((id) => state.cards[id]?.exhausted === false);
+  return [...engaged, ...massive].filter((id) => {
+    const enemy = requireCard(state.cards, id);
+    return !enemy.exhausted && !isEnemyRestricted(ctx, state, enemy, 'attack');
+  });
 }
 
 /**

@@ -288,6 +288,12 @@ export const theForgottenAgeTexts = {
         torches: 'Du hast Fackeln: Wirf Schleichende Dunkelheit ab',
         test: 'Keine Fackeln: Lege eine Willenskraftprobe (3) ab und wirf sie bei Erfolg ab',
       },
+      relicLost: {
+        prompt:
+          'Hatte ein gerade ausgeschiedener Ermittler das Relikt der Zeitalter auf der Hand, in seinem Deck, in seinem Ablagestapel oder in seiner Spielzone?',
+        lost: 'Ja: Rückt zu Agenda 3b vor, Auflösung 4.',
+        safe: 'Nein: Das Spiel geht weiter.',
+      },
       itIsDone: {
         prompt:
           'Szene 4b, Es ist vollbracht: Welches Relikt der Zeitalter kontrollieren die Ermittler?',
@@ -297,9 +303,27 @@ export const theForgottenAgeTexts = {
         acceptedAnOffer:
           'Keines: Wir haben Ichtacas oder Alejandros Angebot angenommen und rücken zu „Das verlorene Paradies“ oder „Die Zeit ist angehalten“ vor.',
       },
+      offer: {
+        ichtaca: {
+          accepted:
+            'Merkt euch, dass ihr Ichtacas Angebot angenommen habt: Schlange-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
+          prompt: 'Ichtaca hört zu: Schließt ihr euch ihr an, um Valusias Ruhm wiederherzustellen?',
+          refuse:
+            'Ablehnen: Ichtaca bleibt, erschöpft und nicht in einen Kampf verwickelt, und ihr könnt nicht mehr mit ihr verhandeln.',
+          accept:
+            'Annehmen: Ichtaca und „Repariere das Zerbrochene“ verlassen das Spiel, und ihr rückt zu „Das verlorene Paradies“ vor. Ihr könnt nicht mehr mit Alejandro Vela verhandeln. Schlange-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
+        },
+        alejandro: {
+          accepted:
+            'Merkt euch, dass ihr Alejandro Velas Angebot angenommen habt: Kultist-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
+          prompt: 'Alejandro Vela macht euch ein Angebot: Schließt ihr euch ihm an?',
+          refuse:
+            'Ablehnen: Alejandro Vela bleibt, erschöpft und nicht in einen Kampf verwickelt, und ihr könnt nicht mehr mit ihm verhandeln.',
+          accept:
+            'Annehmen: Alejandro Vela und „Repariere das Zerbrochene“ verlassen das Spiel, und ihr rückt zu „Die Zeit ist angehalten“ vor. Ihr könnt nicht mehr mit Ichtaca verhandeln. Kultist-Gegner können euch nicht in einen Kampf verwickeln oder angreifen.',
+        },
+      },
       resolution: {
-        relicLocations:
-          'Legt jeden an das Relikt der Zeitalter angehängten Ort mit Sieg X in die Siegpunktezone und zählt seine Punkte zu der Erfahrung, die jeder Ermittler erhält.',
         anotherTime:
           'Diese Ermittler leben nun in einer anderen Zeit: Sie können in keiner weiteren Kampagne gespielt werden.',
       },

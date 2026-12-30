@@ -160,7 +160,6 @@ export const appTexts = {
     drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
-    locationsPickedAtRandom: 'Random locations: {{names}}',
     incursion: 'An incursion resolves at {{location}}',
     counterAdded: 'Counter {{name}} added at {{to}}',
     keySetAside: 'The {{key}} key is set aside',
@@ -581,6 +580,7 @@ export const appTexts = {
   cardMarks: {
     ichtacasPrey: "Ichtaca's prey",
     ichtacasDestination: "Ichtaca's destination",
+    noMoreParleys: 'done talking: you cannot parley with this enemy any more',
   },
   /** One investigator's supply shop in an interlude (`SupplyShopPicker`). */
   supplyShop: {
@@ -1427,6 +1427,7 @@ export const appTexts = {
         enemiesMoveIntoExcept: 'Enemies can’t move in, except {{traits}} ones',
         enemiesSpawn: 'Enemies can’t spawn here',
         engaged: 'Can’t be engaged',
+        attack: 'Makes no attacks',
         ready: 'Can’t ready',
         placeDoom: 'No doom can be placed on it',
         damaged: 'Can’t be damaged',

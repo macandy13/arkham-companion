@@ -10,11 +10,14 @@ import {
   decisionId,
   eachEnemy,
   eachInPlay,
+  encounterDeck,
   engagedWith,
   fixed,
   instanceId,
   investigatorId,
   sealChaosToken,
+  skillTest,
+  whenRevealed,
   newGame,
   threatAreaOf,
   revealsAnotherToken,
@@ -38,7 +41,7 @@ import {
   type SkillTestContext,
   type SkillTestInput,
 } from './index';
-import { rejectionFrom, stateAfter } from '../test/utils';
+import { rejectionFrom, resolveRevelation, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -828,7 +831,10 @@ describe('suggestions on skill test decisions', () => {
 describe('skillTestSuggestion: an enemy that doubles negative tokens while evaded', () => {
   const gaunt = instanceId('gaunt');
   /** Like Hunting Nightgaunt: evade 1, each revealed token's negative modifier doubled while evading it. */
-  const gauntCard = blankEnemy('gaunt', { evade: 1, negativeTokensDoubledWhile: 'evade' });
+  const gauntCard = blankEnemy('gaunt', {
+    evade: 1,
+    tokenRule: { during: 'evade', effect: { kind: 'doubleNegative' } },
+  });
   /** A reference card whose skull is -2 on Easy/Standard. */
   const skullMinusTwo: ScenarioReference = {
     easyStandard: { skull: { modifier: -2, effectKey: 'skull' } },
@@ -900,6 +906,100 @@ describe('skillTestSuggestion: an enemy that doubles negative tokens while evade
     });
 
     expect(suggestSkillTest(context, asked, asked.pending[0]!, { tokens: ['-1'] })?.skill).toBe(0);
+  });
+
+  it('doubles the -1 fighting an enemy whose rule names no action: combat 3 - 2 = 1', () => {
+    const anyTestGaunt = blankEnemy('any_test_gaunt', {
+      tokenRule: { effect: { kind: 'doubleNegative' } },
+    });
+    const { context, state } = aliceInStudy
+      .withCard(gaunt, anyTestGaunt, engagedWith(alice))
+      .start();
+    const fightGaunt: SkillTestContext = {
+      investigatorId: alice,
+      skill: 'combat',
+      difficulty: 2,
+      action: 'fight',
+      subject: gaunt,
+    };
+
+    expect(skillTestSuggestion(context, state, fightGaunt, { tokens: ['-1'] }).skill).toBe(1);
+  });
+});
+
+describe('skillTestSuggestion: a test that a revealed cultist passes automatically', () => {
+  const parley = instanceId('parley');
+  /** "Test [intellect] (5). If a [cultist] symbol is revealed during this test, you automatically succeed." */
+  const parleyCard = blankTreachery('parley', {
+    abilities: [whenRevealed(skillTest('intellect', 5, { succeedsOn: ['cultist'] }))],
+  });
+  /** Alice, intellect 4, asked for the test against 5. */
+  const { context, state } = aliceInStudy.withCard(parley, parleyCard, encounterDeck).start();
+  const asked = stateAfter(
+    context,
+    state,
+    { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+    resolveRevelation('parley'),
+  );
+
+  type Revealed = {
+    tokens: ChaosToken[];
+    name: string;
+    difficulty: number;
+    outcome: 'pass' | 'fail';
+    margin: number;
+  };
+  it.each<Revealed>([
+    {
+      tokens: ['cultist'],
+      name: 'passes by her whole skill, the difficulty being 0',
+      difficulty: 0,
+      outcome: 'pass',
+      margin: 4,
+    },
+    {
+      tokens: ['bless', 'cultist'],
+      name: 'passes on a cultist revealed after another token too',
+      difficulty: 0,
+      outcome: 'pass',
+      margin: 6,
+    },
+    {
+      tokens: ['0'],
+      name: 'fails on any other token as usual',
+      difficulty: 5,
+      outcome: 'fail',
+      margin: 1,
+    },
+    {
+      tokens: ['cultist', 'autoFail'],
+      name: 'fails with an auto-fail beside the cultist, which takes precedence',
+      difficulty: 5,
+      outcome: 'fail',
+      margin: 5,
+    },
+    {
+      tokens: ['frost', 'frost', 'cultist'],
+      name: 'fails with a second frost beside the cultist, an automatic failure too',
+      difficulty: 5,
+      outcome: 'fail',
+      margin: 5,
+    },
+  ])('$name: $tokens', ({ tokens, difficulty, outcome, margin }) => {
+    const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, { tokens });
+
+    expect(suggestion).toMatchObject({ difficulty, outcome, margin });
+  });
+
+  it('shows the automatic success as the last step of the difficulty', () => {
+    const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, { tokens: ['cultist'] });
+
+    expect(suggestion?.trace.at(-1)).toEqual({
+      target: 'difficulty',
+      source: { kind: 'autoSuccess' },
+      change: -5,
+      total: 0,
+    });
   });
 });
 

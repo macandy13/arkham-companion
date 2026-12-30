@@ -134,10 +134,10 @@ export function handleAdvance(
 
 /**
  * The tokens an advancing act loses at once: all but those it hands on to the next act
- * (`CardStats.passesTokensOn`), which wait on it until that act is current (`passedTokens`).
+ * (`OnAdvance.passesOn`), which wait on it until that act is current (`passedTokens`).
  */
 function actTokensRemoval(ctx: EngineContext, act: CardInstance): TokensChanged[] {
-  const handedOn = cardStats(ctx.cards, act.code).passesTokensOn ?? [];
+  const handedOn = cardStats(ctx.cards, act.code).onAdvance?.passesOn ?? [];
   return clearTokensEvents(
     act,
     TOKEN_KINDS.filter((token) => !handedOn.includes(token)),
@@ -388,14 +388,14 @@ export function reverseSideDecision(
   };
 }
 
-/** The tokens `card` hands on to `nextId` as it advances (`CardStats.passesTokensOn`). */
+/** The tokens `card` hands on to `nextId` as it advances (`OnAdvance.passesOn`). */
 function passedTokens(
   ctx: EngineContext,
   card: CardInstance,
   nextId: InstanceId | undefined,
 ): TokensChanged[] {
   if (nextId === undefined) return [];
-  return (cardStats(ctx.cards, card.code).passesTokensOn ?? []).flatMap((token) => {
+  return (cardStats(ctx.cards, card.code).onAdvance?.passesOn ?? []).flatMap((token) => {
     const held = heldTokens(card, token);
     return held === 0
       ? []
@@ -526,8 +526,8 @@ function deckZone({ deck, number }: DeckRef): Zone {
 /**
  * Removes all doom in play, from cards and from the investigators' counters, but that on the
  * other current agendas: Black Stars Rise's "When one agenda advances, doom on the other agenda
- * is not removed"; and that on locations when the advancing agenda says so
- * (`CardStats.keepsLocationDoom`) or on enemies (`CardStats.keepsEnemyDoom`).
+ * is not removed"; and that on the card types the advancing agenda keeps it on
+ * (`OnAdvance.keepsDoomOn`).
  */
 function doomRemoval(
   ctx: EngineContext,
@@ -535,11 +535,7 @@ function doomRemoval(
   advancing: CardInstance,
 ): TokensChanged[] {
   const otherAgendas = currentCardIds(state, 'agenda').filter((id) => id !== advancing.id);
-  const advancingStats = cardStats(ctx.cards, advancing.code);
-  const kept = new Set<CardType>([
-    ...(advancingStats.keepsLocationDoom ? (['location'] as const) : []),
-    ...(advancingStats.keepsEnemyDoom ? (['enemy'] as const) : []),
-  ]);
+  const kept = new Set<CardType>(cardStats(ctx.cards, advancing.code).onAdvance?.keepsDoomOn);
   const fromCards = cardsWithDoom(state)
     .filter((card) => !otherAgendas.includes(card.id))
     .filter((card) => !kept.has(cardStats(ctx.cards, card.code).typeCode))

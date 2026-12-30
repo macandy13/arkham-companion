@@ -6,7 +6,6 @@ import {
   encounterSetCode,
   endScenario,
   fixed,
-  GRID_CELLS_PER_CARD,
   perInvestigator,
   resignAction,
   resolutionId,
@@ -15,8 +14,8 @@ import {
   whenEnemyDefeated,
   type CardAction,
   type CardStats,
-  type GridCell,
   type LocationSymbol,
+  cardSteps,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import { CHILDREN_OF_BLOOD_SETS, childrenOfBloodCardDefs } from '../children_of_blood/cards';
@@ -91,13 +90,6 @@ export const NEW_HORIZONS_RESOLUTIONS = {
   leftToTheCultsMercy: resolutionId('R4'),
 } as const;
 
-function cardStep(columns: number, rows: number): GridCell {
-  return {
-    column: Math.round(columns * GRID_CELLS_PER_CARD),
-    row: Math.round(rows * GRID_CELLS_PER_CARD),
-  };
-}
-
 /**
  * Where each warehouse location goes, as the campaign guide's placement page draws it (p. 15):
  * the two Factory Floors on top, the Manager's Office, Loading Dock and Storage half a card lower
@@ -105,11 +97,11 @@ function cardStep(columns: number, rows: number): GridCell {
  * players put them below Storage (`PutLocationIntoPlay`).
  */
 export const WAREHOUSE_CELLS = {
-  factoryFloorWest: cardStep(1, 0),
-  factoryFloorEast: cardStep(3, 0),
-  managersOffice: cardStep(0, 1),
-  loadingDock: cardStep(2, 1),
-  storage: cardStep(4, 1),
+  factoryFloorWest: cardSteps(1, 0),
+  factoryFloorEast: cardSteps(3, 0),
+  managersOffice: cardSteps(0, 1),
+  loadingDock: cardSteps(2, 1),
+  storage: cardSteps(4, 1),
 } as const;
 
 /** The lead's question at the end of a round whether the group at Storage spends for act 1. */

@@ -6,14 +6,13 @@ import {
   encounterSetCode,
   endScenario,
   fixed,
-  GRID_CELLS_PER_CARD,
   resignAction,
   resolutionId,
   trait,
   whenAdvanced,
   whenEnemyDefeated,
   type CardStats,
-  type GridCell,
+  cardSteps,
 } from '@arkham/engine';
 import { prey, setBuilders, spawn } from '../card_builders';
 import { CHILDREN_OF_BLOOD_SETS, childrenOfBloodCardDefs } from '../children_of_blood/cards';
@@ -82,13 +81,6 @@ export const BLOOD_MONEY_RESOLUTIONS = {
   escapedTheParty: resolutionId('R2'),
 } as const;
 
-function cardStep(columns: number, rows: number): GridCell {
-  return {
-    column: Math.round(columns * GRID_CELLS_PER_CARD),
-    row: Math.round(rows * GRID_CELLS_PER_CARD),
-  };
-}
-
 /**
  * Where each starting location goes, as the campaign guide's placement page draws it (p. 24):
  * Office, Study, Dining Hall and Kitchen in a row with a gap in the middle, the Foyer in that gap
@@ -96,11 +88,11 @@ function cardStep(columns: number, rows: number): GridCell {
  * them above the gap when act 1 advances (`PutLocationIntoPlay`).
  */
 export const PENTHOUSE_CELLS = {
-  office: cardStep(0, 0),
-  study: cardStep(1, 0),
-  diningHall: cardStep(3, 0),
-  kitchen: cardStep(4, 0),
-  foyer: cardStep(2, 1),
+  office: cardSteps(0, 0),
+  study: cardSteps(1, 0),
+  diningHall: cardSteps(3, 0),
+  kitchen: cardSteps(4, 0),
+  foyer: cardSteps(2, 1),
 } as const;
 
 const sets = BLOOD_MONEY_SETS;

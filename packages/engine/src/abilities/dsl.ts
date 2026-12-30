@@ -19,7 +19,6 @@ import type {
   ShuffleEncounterDiscard,
   RequestDecision,
   MoveTokens,
-  PlaceBreachesAtRandom,
   TokenHolder,
   TokenMoveAmount,
   TakeDamageAndHorror,
@@ -471,13 +470,14 @@ export function whenEachUndefeatedInvestigatorResigned(...effects: AbilityEffect
 
 /**
  * An objective of an agenda or act on the victory display: `effects` resolve once a card entering
- * it (or beneath the act) brings the cards `cards` names to `atLeast`. "If there are 6 unique
+ * it (or beneath the act) brings the cards `cards` names to `atLeast`, which may grow with the
+ * investigators who started the game. "If there are 6 unique
  * [[Cultist]] enemies in the victory display, advance" is
  * `whenVictoryDisplayHolds(eachInZone(victoryDisplay, { trait: trait('Cultist'), unique: true }), 6, advanceAct())`.
  */
 export function whenVictoryDisplayHolds(
   cards: Extract<RelativeCard, { ref: 'eachInZone' }>,
-  atLeast: number,
+  atLeast: TokenAmount,
   ...effects: AbilityEffect[]
 ): Ability {
   return {
@@ -619,6 +619,8 @@ export interface TestOutcomes {
   onPass?: AbilityEffect[];
   onFail?: AbilityEffect[];
   difficultyChanges?: DifficultyChange[];
+  /** "If a [token] symbol is revealed during this test, you automatically succeed" (`SkillTest.succeedsOn`). */
+  succeedsOn?: readonly ChaosToken[];
 }
 
 function testOf(
@@ -630,7 +632,11 @@ function testOf(
     type: 'TestSkill',
     investigatorId: { ref: 'windowInvestigator' },
     cardId: { ref: 'self' },
-    test: { skill, difficulty },
+    test: {
+      skill,
+      difficulty,
+      ...(outcomes.succeedsOn === undefined ? {} : { succeedsOn: outcomes.succeedsOn }),
+    },
     ...(outcomes.difficultyChanges === undefined
       ? {}
       : { difficultyChanges: outcomes.difficultyChanges }),
@@ -747,10 +753,16 @@ export function attachTo(location: RelativeCard): AbilityEffect {
 
 /**
  * "Attach to a random location": the card with the ability attaches to one of the locations in
- * play it may attach to, picked with the seeded RNG (`AttachAtRandom`, Primordial Gateway).
+ * play it may attach to (`Selector` `attachable`), picked with the seeded RNG; nothing without
+ * one (Primordial Gateway).
  */
 export function attachAtRandom(): AbilityEffect {
-  return { type: 'AttachAtRandom', cardId: self() };
+  return attachTo({
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location' }),
+    attachable: true,
+    chooser: 'random',
+  });
 }
 
 /** A card a `Selector` picks, as card effects name one. */
@@ -2599,10 +2611,11 @@ export function shuffleSelfIntoEncounterDeck(): AbilityEffect[] {
 
 /**
  * "Place 1 random set-aside key on it" (For the Greater Good's Lobby, Vault, Lodge Jailor): on
- * `card`, the ability's own card by default (`PlaceRandomKey`); nothing once no key is set aside.
+ * `card`, the ability's own card by default (`MoveKey` of a `RandomKey`); nothing once no key is
+ * set aside.
  */
 export function placeRandomKey(card: RelativeCard = self()): AbilityEffect {
-  return { type: 'PlaceRandomKey', cardId: card };
+  return { type: 'MoveKey', key: { random: 'setAside' }, to: { kind: 'card', cardId: card } };
 }
 
 /**
@@ -2635,11 +2648,15 @@ export function placeBreachesForEach(token: TokenKind, card: RelativeCard): Abil
 }
 
 /**
- * "Place 1 breach on N different random locations" (`PlaceBreachesAtRandom`). It names no card, so
- * it serves card data and an agenda's `CardStats.doomInstead` alike.
+ * "Place 1 breach on N different random locations": `count` different locations in play, picked
+ * with the seeded RNG (`Selector` `random` with a `count`, `ResolveAtRandom`), all of them when
+ * fewer are in play, 1 breach on each in turn, placed as `placeBreachesOn` places them.
  */
-export function placeBreachesAtRandom(count: TokenAmount): PlaceBreachesAtRandom {
-  return { type: 'PlaceBreachesAtRandom', count };
+export function placeBreachesAtRandom(count: TokenAmount): AbilityEffect {
+  return placeBreachesOn(
+    { ref: 'pick', among: eachInPlay({ typeCode: 'location' }), chooser: 'random', count },
+    1,
+  );
 }
 
 /**

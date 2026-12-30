@@ -2,7 +2,7 @@ import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/eng
 import { GREATER_GOOD_CODES } from '../for_the_greater_good/cards';
 import { forTheGreaterGood } from '../for_the_greater_good/scenario';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_circle_undone/encounter_sets';
+import { RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS } from '../return_to_the_circle_undone/encounter_sets';
 import { RETURN_TO_FOR_THE_GREATER_GOOD_CODES } from './cards';
 
 const codes = RETURN_TO_FOR_THE_GREATER_GOOD_CODES;
@@ -28,8 +28,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
         { ...step, codes: [...step.codes, codes.relicStorage, codes.shroudedArchive] },
         { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
       ];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -47,5 +45,8 @@ function returnToStep(step: SetupStep): SetupStep[] {
 export const returnToForTheGreaterGood: ScenarioDefinition = {
   ...forTheGreaterGood,
   id: scenarioId('return-to-for-the-greater-good'),
-  setup: returnToSetup(forTheGreaterGood.setup, returnToStep),
+  setup: returnToSetup(forTheGreaterGood.setup, {
+    setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+    change: returnToStep,
+  }),
 };

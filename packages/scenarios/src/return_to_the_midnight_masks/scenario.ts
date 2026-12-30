@@ -112,6 +112,6 @@ export const returnToTheMidnightMasksResolutions = midnightMasksResolutions({
 export const returnToTheMidnightMasks: ScenarioDefinition = {
   ...theMidnightMasks,
   id: scenarioId('return-to-the-midnight-masks'),
-  setup: returnToSetup(theMidnightMasks.setup, returnToStep),
+  setup: returnToSetup(theMidnightMasks.setup, { change: returnToStep }),
   resolutions: returnToTheMidnightMasksResolutions,
 };

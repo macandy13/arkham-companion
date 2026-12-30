@@ -1,6 +1,6 @@
 import { scenarioId, type ScenarioDefinition, type SetupStep } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
-import { returnToSets } from '../return_to_the_forgotten_age/encounter_sets';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { theDoomOfEztli } from '../the_doom_of_eztli/scenario';
@@ -75,7 +75,6 @@ export function returnToTheDoomOfEztliStep(step: SetupStep): SetupStep[] {
       return [
         {
           ...step,
-          sets: returnToSets(step.sets),
           exclude: [...(step.exclude ?? []), original.harbingerOfValusia],
         },
       ];
@@ -100,7 +99,10 @@ export const returnToTheDoomOfEztli: ScenarioDefinition = {
   ...theDoomOfEztli,
   id: scenarioId('return-to-the-doom-of-eztli'),
   setup: [
-    ...returnToSetup(theDoomOfEztli.setup, returnToTheDoomOfEztliStep),
+    ...returnToSetup(theDoomOfEztli.setup, {
+      setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+      change: returnToTheDoomOfEztliStep,
+    }),
     { kind: 'nextToDeck', code: codes.scenarioCard, deck: 'agenda' },
   ],
 };

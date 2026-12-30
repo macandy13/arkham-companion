@@ -1,6 +1,7 @@
 import { scenarioId, type ScenarioDefinition } from '@arkham/engine';
 import { returnToSetup } from '../return_to';
 import { returnToTheDoomOfEztliStep } from '../return_to_the_doom_of_eztli/scenario';
+import { RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS } from '../return_to_the_forgotten_age/encounter_sets';
 import { turnBackTime } from '../turn_back_time/scenario';
 import { RETURN_TO_TURN_BACK_TIME_CODES } from './cards';
 
@@ -20,7 +21,10 @@ export const returnToTurnBackTime: ScenarioDefinition = {
   ...turnBackTime,
   id: scenarioId('return-to-turn-back-time'),
   setup: [
-    ...returnToSetup(turnBackTime.setup, returnToTheDoomOfEztliStep),
+    ...returnToSetup(turnBackTime.setup, {
+      setSwaps: RETURN_TO_THE_FORGOTTEN_AGE_SET_SWAPS,
+      change: returnToTheDoomOfEztliStep,
+    }),
     { kind: 'nextToDeck', code: RETURN_TO_TURN_BACK_TIME_CODES.scenarioCard, deck: 'agenda' },
   ],
 };

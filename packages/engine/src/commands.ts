@@ -102,8 +102,6 @@ export type Command = AskedByCard &
     | ShuffleEncounterDeck
     | ShuffleScenarioDeck
     | MoveKey
-    | PlaceRandomKey
-    | PlaceBreachesAtRandom
     | ResolveIncursion
     | TakeKeys
     | GiveKeys
@@ -123,7 +121,6 @@ export type Command = AskedByCard &
     | BlankCard
     | PickAtRandom
     | ResolveAtRandom
-    | AttachAtRandom
     | ChangeScenarioCounter
     | RecordCampaignStory
     | WriteNote
@@ -341,7 +338,7 @@ export interface PutLocationIntoPlay {
  * ("Move the placement of each location to form a straight line", The Doom of Eztli's act 2): only
  * where the map draws it changes, so its tokens, attachments and the pieces there go with it.
  * Connections follow the printed symbols and the declared edges, not the layout, so they stay
- * unless a card connects adjacent locations (`CardStats.connectsAdjacent`). A cell another location
+ * unless a card connects adjacent locations (`ConnectionRule` `adjacent`). A cell another location
  * holds is refused, and so is one holding empty space, which a location put into play would cover
  * but nothing can enter (`handleMoveLocationOnMap`). Produces `LayoutCellSet`.
  */
@@ -380,7 +377,8 @@ export interface RemoveEmptySpace {
  * active investigators there move to the location `moveTo` as a card effect moves them, ignoring
  * connections and without paying a cost to enter, the enemies there follow, every other card there
  * is discarded, and the location goes to `to` (out of the game unless given; set aside for one a
- * scenario brings back), losing its tokens and attachments as any card leaving play does. Enemies
+ * scenario brings back; beneath a card that collects locations, as Shattered Aeons' act 4 does),
+ * losing its tokens and attachments as any card leaving play does. Enemies
  * that end next to an investigator engage them. `moveTo` must be another location in play.
  * Without `moveTo`, the card leaves nobody anywhere to go: each investigator there is defeated
  * and each enemy there discarded with the other cards ("Each investigator at that location is
@@ -395,7 +393,7 @@ export interface RemoveLocation {
   type: 'RemoveLocation';
   locationId: InstanceId;
   moveTo?: InstanceId;
-  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'>;
+  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'> | ZoneOf<'beneath'>;
   victory?: true;
 }
 
@@ -1361,36 +1359,21 @@ export interface UncoverLocation {
 
 /**
  * Puts `key` at `to`: set aside at setup, on a card ("place the [skull] key on …"), or under an
- * investigator's control, as a card effect or the players by hand say. Produces `KeyMoved`;
- * rejected for a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for
- * a card not in play or an investigator out of the game.
+ * investigator's control, as a card effect or the players by hand say. With `RandomKey`, one of
+ * the set-aside keys picked with the game's RNG ("place 1 random set-aside key on it"), nothing
+ * when none is set aside. Produces `KeyMoved`, after a random pick's `PickedAtRandom`; rejected for
+ * a key the scenario has none of when `to` is not set aside (`keyNotThere`), and for a card not in
+ * play or an investigator out of the game.
  */
 export interface MoveKey {
   type: 'MoveKey';
-  key: Key;
+  key: Key | RandomKey;
   to: KeyPlace;
 }
 
-/**
- * "Place 1 random set-aside key on it": one of the set-aside keys, picked with the game's RNG, goes
- * onto `cardId`. Produces `KeyMoved` with the new RNG state; nothing when no key is set aside
- * (all four are out, so there is none to place).
- */
-export interface PlaceRandomKey {
-  type: 'PlaceRandomKey';
-  cardId: InstanceId;
-}
-
-/**
- * "Place 1 breach on a number of different random locations" (In the Clutches of Chaos): `count`
- * different locations in play are chosen at random with the game's RNG, all of them when fewer are
- * in play, and 1 breach goes on each in turn, so an incursion one of them causes resolves before
- * the next breach (`breaches.ts`). Produces `LocationsPickedAtRandom`, then the breaches'
- * `TokensChanged` and any `IncursionResolved`; nothing when no location is in play.
- */
-export interface PlaceBreachesAtRandom {
-  type: 'PlaceBreachesAtRandom';
-  count: TokenAmount;
+/** A key `MoveKey` picks at random among the set-aside ones. */
+export interface RandomKey {
+  random: 'setAside';
 }
 
 /**
@@ -1648,28 +1631,22 @@ export interface PickAtRandom {
  * agendas): a card's effect on one of several candidates that nobody chooses (`Selector` with
  * `chooser: 'random'`). The game picks one of `options` with its seeded RNG, so the pick is logged,
  * replayed and undone like any step, then the picked option's commands follow. Rejected without
- * options (`nothingToPick`). Produces `PickedAtRandom`.
+ * options (`nothingToPick`). With `count`, that many different options ("place 1 breach on 3
+ * different random locations"), all of them when there are fewer, whose commands follow in the
+ * order they were picked, so an incursion one breach causes resolves before the next breach.
+ * Produces a `PickedAtRandom` for each pick.
  */
 export interface ResolveAtRandom extends AskedByCard {
   type: 'ResolveAtRandom';
   options: readonly RandomOutcome[];
+  /** How many different options it picks; one when absent. */
+  count?: number;
 }
 
 /** One candidate of a `ResolveAtRandom`, and what the effect does to it once picked. */
 export interface RandomOutcome {
   pick: RandomPick;
   commands: readonly Command[];
-}
-
-/**
- * "Attach to a random location" (Primordial Gateway): the card attaches to one of the locations in
- * play it may attach to (within its `CardStats.limit`), picked with the game's seeded RNG, so the
- * pick is logged, replayed and undone like any step. Nothing happens when there is none. Produces
- * `PickedAtRandom`, then `CardMoved`.
- */
-export interface AttachAtRandom extends AskedByCard {
-  type: 'AttachAtRandom';
-  cardId: InstanceId;
 }
 
 /**
@@ -2113,6 +2090,7 @@ export interface HoldAgendaAdvance {
  * `cause`'s text or typed words, kept in view until it `ends` (`Reminder`), and with a `trigger`
  * asked about each time it comes (`reminderDueDecision`). Produces
  * `ReminderAdded`; nothing when a card effect's reminder (`textIsKey`) is already on that holder.
+ * A fact the table now remembers may have ready enemies engage (`engagementsOnceFactsChange`).
  */
 export interface AddReminder {
   type: 'AddReminder';
@@ -2129,7 +2107,10 @@ export interface AddReminder {
   trigger?: ReminderTrigger;
 }
 
-/** Takes a reminder away before it ends on its own. Produces `ReminderRemoved`. */
+/**
+ * Takes a reminder away before it ends on its own. Produces `ReminderRemoved`; a remembered fact
+ * taken away may have ready enemies engage (`engagementsOnceFactsChange`).
+ */
 export interface RemoveReminder {
   type: 'RemoveReminder';
   reminderId: ReminderId;

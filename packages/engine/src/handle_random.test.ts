@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachAtRandom,
   attachedTo,
   blankLocation,
   blankTreachery,
@@ -8,9 +9,12 @@ import {
   investigatorId,
   newGame,
   setAside,
+  whenRevealed,
   type PickedAtRandom,
+  type ResolveAtRandom,
 } from './index';
-import { rejectionFrom, stateAfter } from '../test/utils';
+import { encounterDraw } from './handle_encounter';
+import { rejectionFrom, resolveRevelation, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -90,13 +94,41 @@ describe('PickAtRandom', () => {
   });
 });
 
-describe('AttachAtRandom', () => {
+describe('ResolveAtRandom with a count', () => {
+  /** One option per set-aside location, each writing a note that names it. */
+  const noteEach: ResolveAtRandom = {
+    type: 'ResolveAtRandom',
+    count: 2,
+    options: [attic, cellar, parlor].map((card) => ({
+      pick: { card },
+      commands: [{ type: 'WriteNote', text: `picked ${card}` }],
+    })),
+  };
+
+  it('picks 2 different options and runs their commands in the order they were picked', () => {
+    const { context, state } = threeSetAside.start();
+
+    const { events } = execute(context, state, noteEach);
+
+    const picked = events.flatMap((event) =>
+      event.type === 'PickedAtRandom' && 'card' in event.picked ? [event.picked.card] : [],
+    );
+    const notes = events.flatMap((event) => (event.type === 'NoteWritten' ? [event.text] : []));
+    expect(new Set(picked).size).toBe(2);
+    expect(notes).toEqual(picked.map((card) => `picked ${card}`));
+  });
+});
+
+describe('a treachery that attaches to a random location (attachAtRandom)', () => {
   const study = instanceId('study');
   const gate = instanceId('gate');
   const gateInHall = instanceId('gate_in_hall');
   const gateInStudy = instanceId('gate_in_study');
-  /** A treachery that attaches to a random location, at most one copy per location. */
-  const gateCard = blankTreachery('gate', { limit: 'onePerLocation' });
+  /** "Revelation – Attach to a random location", at most one copy per location. */
+  const gateCard = blankTreachery('gate', {
+    limit: 'onePerLocation',
+    abilities: [whenRevealed(attachAtRandom())],
+  });
 
   it('attaches only to the location without a copy of the card yet', () => {
     const { context, state } = newGame()
@@ -109,7 +141,7 @@ describe('AttachAtRandom', () => {
       .withCard(gate, gateCard, { kind: 'encounterDeck' })
       .start();
 
-    const after = stateAfter(context, state, { type: 'AttachAtRandom', cardId: gate });
+    const after = stateAfter(context, state, encounterDraw(alice), resolveRevelation('gate'));
 
     expect(after.cards[gate]!.zone).toEqual(attachedTo(attic));
   });
@@ -120,10 +152,13 @@ describe('AttachAtRandom', () => {
       .withInvestigator(alice, { locationId: hall })
       .withCard(gateInHall, gateCard, attachedTo(hall))
       .withCard(gate, gateCard, { kind: 'encounterDeck' })
+      .withCard(instanceId('keeps_deck_from_reshuffling'), blankTreachery('filler'), {
+        kind: 'encounterDeck',
+      })
       .start();
 
-    const after = stateAfter(context, state, { type: 'AttachAtRandom', cardId: gate });
+    const after = stateAfter(context, state, encounterDraw(alice), resolveRevelation('gate'));
 
-    expect(after.cards[gate]!.zone).toEqual({ kind: 'encounterDeck' });
+    expect(after.cards[gate]!.zone).toEqual({ kind: 'encounterDiscard' });
   });
 });

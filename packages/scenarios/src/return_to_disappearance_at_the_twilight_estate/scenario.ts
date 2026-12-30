@@ -4,7 +4,7 @@ import { disappearanceAtTheTwilightEstate } from '../disappearance_at_the_twilig
 import { returnToSetup } from '../return_to';
 import {
   RETURN_TO_THE_CIRCLE_UNDONE_CODES,
-  returnToSets,
+  RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
 } from '../return_to_the_circle_undone/encounter_sets';
 import { withWineCellar } from '../return_to_the_circle_undone/meiger_manor';
 import { RETURN_TO_TWILIGHT_ESTATE_CODE } from './cards';
@@ -22,8 +22,6 @@ function returnToStep(step: SetupStep): SetupStep[] {
           wineCellar: RETURN_TO_THE_CIRCLE_UNDONE_CODES.spectralWineCellar,
         }),
       ];
-    case 'buildEncounterDeck':
-      return [{ ...step, sets: returnToSets(step.sets) }];
     default:
       return [step];
   }
@@ -41,7 +39,10 @@ export const returnToDisappearanceAtTheTwilightEstate: ScenarioDefinition = {
   ...disappearanceAtTheTwilightEstate,
   id: scenarioId('return-to-disappearance-at-the-twilight-estate'),
   setup: [
-    ...returnToSetup(disappearanceAtTheTwilightEstate.setup, returnToStep),
+    ...returnToSetup(disappearanceAtTheTwilightEstate.setup, {
+      setSwaps: RETURN_TO_THE_CIRCLE_UNDONE_SET_SWAPS,
+      change: returnToStep,
+    }),
     { kind: 'nextToDeck', code: RETURN_TO_TWILIGHT_ESTATE_CODE, deck: 'agenda' },
   ],
 };

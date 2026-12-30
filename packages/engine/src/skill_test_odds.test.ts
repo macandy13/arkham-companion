@@ -121,6 +121,17 @@ describe('skillTestOdds', () => {
     expect(result.unknown).toBeCloseTo(odds.unknown);
   });
 
+  it('counts the cultist, which has no number here, as a pass of a test it passes automatically', () => {
+    const bag: ChaosToken[] = ['cultist', '-3'];
+    const passedByCultist: SkillTestContext = { ...investigateStudy, succeedsOn: ['cultist'] };
+
+    expect(skillTestOdds(context, state, passedByCultist, bag)).toEqual({
+      pass: 1 / 2,
+      fail: 1 / 2,
+      unknown: 0,
+    });
+  });
+
   it('works out a bag of ten bless and ten curse tokens and a 0, its chances adding up to 1', () => {
     const bag: ChaosToken[] = [
       ...Array<ChaosToken>(10).fill('bless'),
@@ -136,9 +147,16 @@ describe('skillTestOdds', () => {
   it('reveals one more token investigating a lake that adds one: -1 and -1 fail, -1 and 0 pass', () => {
     const lake = instanceId('lake');
     const atLake = newGame()
-      .withLocation(lake, blankLocation('lake', { shroud: 3, extraTokenWhile: 'investigate' }), {
-        revealed: true,
-      })
+      .withLocation(
+        lake,
+        blankLocation('lake', {
+          shroud: 3,
+          tokenRule: { during: 'investigate', effect: { kind: 'revealAdditional' } },
+        }),
+        {
+          revealed: true,
+        },
+      )
       .withInvestigator(alice, {
         locationId: lake,
         skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
@@ -161,9 +179,15 @@ describe('skillTestOdds', () => {
   it('reveals another token after the first skull (-2) of a test at a well that says so: only two skulls (-4) fail', () => {
     const well = instanceId('well');
     const atWell = newGame()
-      .withLocation(well, blankLocation('well', { firstTokenRevealsAnother: ['skull'] }), {
-        revealed: true,
-      })
+      .withLocation(
+        well,
+        blankLocation('well', {
+          tokenRule: { effect: { kind: 'firstRevealsAnother', tokens: ['skull'] } },
+        }),
+        {
+          revealed: true,
+        },
+      )
       .withInvestigator(alice, {
         locationId: well,
         skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },

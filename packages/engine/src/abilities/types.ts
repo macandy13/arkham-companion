@@ -525,7 +525,8 @@ export type RelativeInvestigator =
  * (Rules Reference, "Choices"), the investigator the window names (`you`) for a choice the card
  * gives them. The effect then becomes a decision with an option per candidate; none when there is
  * no candidate. With `random`, nobody chooses ("choose one of them at random"): the game picks with
- * its seeded RNG (`ResolveAtRandom`).
+ * its seeded RNG (`ResolveAtRandom`), `count` different ones when given ("place 1 breach on 3
+ * different random locations"), each in turn.
  */
 interface Selector<Among> {
   ref: 'pick';
@@ -534,6 +535,8 @@ interface Selector<Among> {
   attachable?: true;
   best?: { measure: PickMeasure; extreme: 'most' | 'fewest' };
   chooser: 'lead' | 'you' | 'random';
+  /** How many different candidates a `random` chooser picks; one when absent. */
+  count?: TokenAmount;
 }
 
 /**
@@ -688,9 +691,7 @@ export type AbilityCommand =
           | 'ShuffleEncounterDeck'
           | 'ShuffleScenarioDeck'
           | 'DiscardEncounterCardsUntil'
-          | 'PlaceRandomKey'
-          | 'PlaceBreachesAtRandom'
-          | 'AttachAtRandom'
+          | 'MoveKey'
           | 'ResolveIncursion'
           | 'ResolveRevelationOf'
           | 'ChangeScenarioCounter'

@@ -4,13 +4,12 @@ import {
   encounterSetCode,
   endScenario,
   fixed,
-  GRID_CELLS_PER_CARD,
   resolutionId,
   trait,
   whenAdvanced,
   type CardStats,
-  type GridCell,
   type LocationSymbol,
+  cardSteps,
 } from '@arkham/engine';
 import { setBuilders, spawn } from '../card_builders';
 import { CHILDREN_OF_BLOOD_SETS, childrenOfBloodCardDefs } from '../children_of_blood/cards';
@@ -70,13 +69,6 @@ export const RIVER_OF_BLOOD_RESOLUTIONS = {
   juliaGotAway: resolutionId('R3'),
 } as const;
 
-function cardStep(columns: number, rows: number): GridCell {
-  return {
-    column: Math.round(columns * GRID_CELLS_PER_CARD),
-    row: Math.round(rows * GRID_CELLS_PER_CARD),
-  };
-}
-
 /**
  * Where each location goes, as the campaign guide's placement page draws it (p. 9): Waterfront
  * Warehouse on top, Garrison Street and Water Street half a card lower on either side, Unvisited
@@ -84,14 +76,14 @@ function cardStep(columns: number, rows: number): GridCell {
  * at the bottom, half a card lower again. Half a card rounds to the nearest grid cell.
  */
 export const WATERFRONT_CELLS = {
-  waterfrontWarehouse: cardStep(1, 0),
-  garrisonStreet: cardStep(0, 0.5),
-  waterStreet: cardStep(2, 0.5),
-  unvisitedIsle: cardStep(0, 1.5),
-  erwinBridge: cardStep(1, 1.5),
-  riverDocks: cardStep(0, 2.5),
-  mainStreet: cardStep(2, 2.5),
-  backAlley: cardStep(1, 3),
+  waterfrontWarehouse: cardSteps(1, 0),
+  garrisonStreet: cardSteps(0, 0.5),
+  waterStreet: cardSteps(2, 0.5),
+  unvisitedIsle: cardSteps(0, 1.5),
+  erwinBridge: cardSteps(1, 1.5),
+  riverDocks: cardSteps(0, 2.5),
+  mainStreet: cardSteps(2, 2.5),
+  backAlley: cardSteps(1, 3),
 } as const;
 
 const sets = RIVER_OF_BLOOD_SETS;

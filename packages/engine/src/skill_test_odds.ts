@@ -4,6 +4,7 @@ import { tokenCounts } from './chaos_bag';
 import {
   revealsMore,
   skillTestSuggestion,
+  succeedsAutomatically,
   type SkillTestContext,
   type SkillTestInput,
 } from './skill_modifiers';
@@ -16,7 +17,8 @@ import { revealRules } from './token_effects';
  * How likely a skill test is to pass before its tokens are drawn (`skillTestOdds`), as chances
  * from 0 to 1 that add up to 1. `unknown` is the chance of a draw whose result the engine cannot
  * tell: one with a token whose value the players work out (the elder sign by the investigator's
- * ability, a symbol token whose effect says what to do instead of a number).
+ * ability, a symbol token whose effect says what to do instead of a number). A draw that passes the
+ * test automatically (`succeedsAutomatically`) is a pass even with such a token.
  */
 export interface SkillTestOdds {
   pass: number;
@@ -54,7 +56,8 @@ export function skillTestOdds(
   const outcome = (tokens: readonly ChaosToken[]): SkillTestOdds => {
     const board = boardFor(tokens);
     const suggestion = skillTestSuggestion(ctx, board, test, { ...input, tokens });
-    if (suggestion.unknownTokens.length > 0) return { pass: 0, fail: 0, unknown: 1 };
+    if (suggestion.unknownTokens.length > 0 && !succeedsAutomatically(test, tokens))
+      return { pass: 0, fail: 0, unknown: 1 };
     return suggestion.outcome === 'pass'
       ? { pass: 1, fail: 0, unknown: 0 }
       : { pass: 0, fail: 1, unknown: 0 };
