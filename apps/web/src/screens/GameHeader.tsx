@@ -8,7 +8,7 @@ import {
   SecondEncounterPiles,
   type PileProps,
 } from '../encounter/EncounterPiles';
-import type { OpenGame } from '../state/appStore';
+import type { OpenGame } from '../state/app_state';
 import { TokenPool } from './TokenPool';
 import { ChaosBagButton } from './ChaosBagButton';
 import type { HeaderCardKind } from './useDetailView';

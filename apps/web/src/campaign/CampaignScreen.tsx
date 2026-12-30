@@ -17,7 +17,7 @@ import {
   type SupplyId,
 } from '@arkham/engine';
 import type { CatalogSource } from '../catalog/useCatalog';
-import type { AppState, GameLogSource } from '../state/appStore';
+import type { AppState, GameLogSource } from '../state/app_state';
 import { GameLogDialog } from '../log/GameLogDialog';
 import {
   findCampaign,

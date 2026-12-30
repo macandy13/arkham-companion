@@ -42,7 +42,7 @@ import { DOUBLE_TAP_MS } from '../screens/useDoubleTap';
 import { tapOnce } from '../screens/useDoubleTap.test_support';
 import type { Point } from './mapLayout';
 import { PlayingOn } from '../state/gameActions.test_support';
-import type { MapPick } from '../state/appStore';
+import type { MapPick } from '../state/app_state';
 import { boardWhere, investigatorWhere, locationWhere } from '../state/boardWhere.test_support';
 
 const study = instanceId('study');

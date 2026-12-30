@@ -16,7 +16,7 @@ import {
   type ProposedChange,
   type ScenarioOutcome,
 } from '@arkham/engine';
-import type { ResolutionOption } from '../state/appStore';
+import type { ResolutionOption } from '../state/app_state';
 import { initI18n } from '../i18n';
 import { ResolutionDialog } from './ResolutionDialog';
 
