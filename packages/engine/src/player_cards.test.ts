@@ -317,13 +317,13 @@ describe('a location closed to enemies (Barricade)', () => {
       expect(zoneOf(after, ghoul)).toEqual(zone);
     });
 
-    it('takes the ghoul along when an encounter card forbids Alice to disengage (Entombed)', () => {
-      const entombed = blankTreachery('entombed', {
+    it('takes the ghoul along when an encounter card forbids Alice to disengage', () => {
+      const shackles = blankTreachery('shackles', {
         restrictions: [{ cannot: ['disengage'], what: 'self', of: 'threatArea' }],
       });
       const { context, state } = engaged
         .withCard(ghoul, plainGhoul, engagedWith(alice))
-        .withCard(instanceId('entombed'), entombed, threatAreaOf(alice))
+        .withCard(instanceId('shackles'), shackles, threatAreaOf(alice))
         .start();
 
       const after = stateAfter(context, state, barricadeOnHall, aliceIntoHall);
