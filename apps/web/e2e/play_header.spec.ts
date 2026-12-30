@@ -123,7 +123,7 @@ test(
       await resumeImportedGame(
         page,
         'Two rounds',
-        houseOpenedExport('Two rounds', { confirmsUpkeepDraws: true }),
+        houseOpenedExport('Two rounds', { atTable: true }),
       );
       await expect(page.getByRole('heading', { name: 'Round 1' })).toBeVisible();
       await expect(currentPhase(page)).toHaveText('Investigation');

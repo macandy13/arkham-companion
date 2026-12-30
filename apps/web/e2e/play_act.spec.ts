@@ -112,7 +112,7 @@ test('read the back of the act as it advances, then turn to the next act', async
     await resumeImportedGame(
       page,
       'Reverse side',
-      studyCluesTakenExport('Reverse side', { readsReverseSides: true }),
+      studyCluesTakenExport('Reverse side', { atTable: true }),
     );
     await expect(act.getByRole('img', { name: 'Clues 2 / 2' })).toBeVisible();
   });

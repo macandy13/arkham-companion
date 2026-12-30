@@ -352,7 +352,7 @@ export type PhaseStep =
   | { id: 'resetActions' }
   | { id: 'readyExhausted' }
   /**
-   * Where the players confirm upkeep draws (`GameMeta.confirmsUpkeepDraws`), `drawn` once the
+   * Where the players confirm upkeep draws (`GameMeta.atTable`), `drawn` once the
    * investigators drew and `asked` once the step asked them so (`upkeepDrawDecision`); the
    * players give the resources by hand while it asks.
    */
@@ -831,23 +831,16 @@ export interface GameMeta {
   /** Resolution id the scenario ended with (`ScenarioEnded`); absent while it is still running. */
   resolution?: ResolutionId;
   /**
-   * The players read each advancing agenda's and act's reverse side and do what it leaves to them
-   * before the next card becomes current (`reverseSideDecision`); set by `ScenarioStarted` from
-   * `SetupOptions.readsReverseSides`.
+   * Players play the game at the app's table (`SetupOptions.atTable`), set by `ScenarioStarted`:
+   * the game waits where they act on the physical table. They read each advancing agenda's and
+   * act's reverse side and do what it leaves to them before the next card becomes current
+   * (`reverseSideDecision`), say they have drawn in the upkeep and give the resources they ticked
+   * (`upkeepDrawDecision`, as each investigator draws, then gains, Rules Reference 4.4), and see a
+   * drawn enemy on its page in `resolving` before it spawns (`drawnEnemyDecision`), as a drawn
+   * treachery waits on its question, so its drawer may hand it over. Without it (the play tester's
+   * bot) none of these wait.
    */
-  readsReverseSides?: true;
-  /**
-   * The players say they have drawn in the upkeep and give the resources they ticked
-   * (`upkeepDrawDecision`), as each investigator draws, then gains (Rules Reference 4.4); set by
-   * `ScenarioStarted` from `SetupOptions.confirmsUpkeepDraws`.
-   */
-  confirmsUpkeepDraws?: true;
-  /**
-   * A drawn enemy waits on its page in `resolving` before it spawns (`drawnEnemyDecision`), as a
-   * drawn treachery waits on its question, so its drawer sees it first and may hand it over; set by
-   * `ScenarioStarted` from `SetupOptions.asksDrawnEnemies`. Without it the enemy spawns at once.
-   */
-  asksDrawnEnemies?: true;
+  atTable?: true;
   /**
    * Set by `ScenarioEnded`, with or without a resolution. Kept apart from
    * `resolution` because a scenario in which every investigator was

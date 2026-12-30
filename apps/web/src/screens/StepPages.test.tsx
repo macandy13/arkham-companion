@@ -544,7 +544,7 @@ describe('StepPages', () => {
           .withLocation(study, blankLocation('Study'), { revealed: true })
           .withAgenda(instanceId('agenda'), blankAgenda('What Lurks Below', fixed(5)))
           .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
-          .withUpkeepDrawsConfirmed()
+          .atTable()
           .withTurnOf(roland),
       );
       table.endTurn(byName('Roland Banks'));

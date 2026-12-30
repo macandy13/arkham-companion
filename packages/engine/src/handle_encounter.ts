@@ -882,7 +882,7 @@ export function handleDrawWeakness(
  * Moves `cardId` into the `resolving` zone and reveals it as drawn by `investigator`; a treachery
  * whose revelation the app resolves asks the players first (`revelationDecision`), an enemy waits
  * on its page before it spawns where the players see it first (`drawnEnemyDecision`,
- * `GameMeta.asksDrawnEnemies`), and a card the game runs no rules of
+ * `GameMeta.atTable`), and a card the game runs no rules of
  * (`CardStats.byHand`) waits for them to do it by hand (`byHandDecision`).
  */
 function revealDrawn(
@@ -896,11 +896,11 @@ function revealDrawn(
   // A revelation the app resolves asks, and a card it runs no rules of waits on its by-hand page;
   // a treachery without a revealed ability asks nothing, its text being left to the players. An
   // enemy waits on its own page whatever its rules where the players see drawn enemies first
-  // (`GameMeta.asksDrawnEnemies`), and spawns once that is answered; any other drawn card marked
+  // (`GameMeta.atTable`), and spawns once that is answered; any other drawn card marked
   // by hand waits on its page too (a story asset shuffled into the encounter
   // deck, "Jazz" Mulligan: "Revelation – Put him into play at your location").
   const enemy = stats.typeCode === 'enemy';
-  const asksSpawn = enemy && state.meta.asksDrawnEnemies === true;
+  const asksSpawn = enemy && state.meta.atTable === true;
   const byHand = !enemy && stats.byHand === true;
   const asksRevelation =
     asksSpawn || byHand || (stats.typeCode === 'treachery' && printsAbilityOn(stats, 'revealed'));

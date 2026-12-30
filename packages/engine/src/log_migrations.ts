@@ -48,6 +48,19 @@ export const LOG_MIGRATIONS: readonly LogMigration[] = [
       return [event];
     },
   },
+  {
+    // Version 10 (MG.10): one table mode, `atTable`, replaces the three confirmations a game the app
+    // started switched on one by one (`readsReverseSides`, `confirmsUpkeepDraws`,
+    // `asksDrawnEnemies`). The app always wanted all three, so a game with any of them is played at
+    // the table and gains those it started without; a game with none stays without.
+    to: 10,
+    gameEvent: (event) => {
+      if (event.type !== 'ScenarioStarted') return [event];
+      const { readsReverseSides, confirmsUpkeepDraws, asksDrawnEnemies, ...started } = event;
+      const atTable = [readsReverseSides, confirmsUpkeepDraws, asksDrawnEnemies].includes(true);
+      return [atTable ? { ...started, atTable: true } : started];
+    },
+  },
 ];
 
 /** Which log an event list is: a game's or a campaign's (`LogMigration`). */

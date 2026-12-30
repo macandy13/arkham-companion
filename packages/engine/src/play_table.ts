@@ -616,6 +616,25 @@ export class PlayTable {
     this.answer(card, 'resolve revelation');
   }
 
+  /**
+   * The players read the reverse side of the act or agenda `card` names as it advances at the app's
+   * table (`GameMeta.atTable`): Continue on the page that shows it as it turns over, when its back
+   * runs abilities (`readReverseSideDecision`), then Done on the page after them
+   * (`reverseSideDecision`), so the next card becomes current.
+   */
+  readReverseSide(card: CardRef): void {
+    const matcher = cardMatcher(card);
+    const { id } = this.onlyOne(
+      matchingCards(this.ctx, Object.values(this.current.cards), matcher),
+      `card ${describeMatcher(matcher)}`,
+    );
+    const read = pendingDecision(this.current, decisionId(`readReverseSide:${id}`));
+    if (read) this.resolve(read, 'continue');
+    const page = pendingDecision(this.current, decisionId(`reverseSide:${id}`));
+    if (!page) throw this.error(`no reverse side of ${id} to read`);
+    this.resolve(page, 'done');
+  }
+
   /** Cancels the revelation of the drawn treachery `card` names (Ward of Protection). */
   cancelRevelation(card: CardRef): void {
     this.answer(card, 'cancel revelation');

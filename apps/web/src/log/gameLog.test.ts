@@ -1028,7 +1028,7 @@ describe('changesAsking', () => {
    * revealing the Cellar as it advances, They Are Coming next.
    */
   const lockedDoorsAhead = newGame()
-    .withReverseSidesRead()
+    .atTable()
     .withLocation(study, blankLocation('Study'), { revealed: true })
     .withLocation(cellar, blankLocation('Cellar'))
     .withInvestigator(investigatorId('roland'), { name: 'Roland Banks', locationId: study })

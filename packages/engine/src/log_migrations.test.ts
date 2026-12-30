@@ -110,3 +110,25 @@ describe('the migration to version 9: one event for every random pick', () => {
     expect(log.map((e) => e.event)).toEqual(migrated);
   });
 });
+
+describe('the migration to version 10: one table mode', () => {
+  it.each([
+    {
+      name: 'a game with all three confirmations is played at the table',
+      started: { readsReverseSides: true, confirmsUpkeepDraws: true, asksDrawnEnemies: true },
+      migrated: { atTable: true },
+    },
+    {
+      name: 'a game with only the reverse sides read is played at the table too',
+      started: { readsReverseSides: true },
+      migrated: { atTable: true },
+    },
+    { name: 'a game with none stays without', started: {}, migrated: {} },
+  ])('$name', ({ started, migrated }) => {
+    const events = [{ type: 'ScenarioStarted', seed: 7, ...started }];
+
+    const log = migrateLog('game', 9, events.map(entry), LOG_MIGRATIONS);
+
+    expect(log.map((e) => e.event)).toEqual([{ type: 'ScenarioStarted', seed: 7, ...migrated }]);
+  });
+});

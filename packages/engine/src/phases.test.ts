@@ -1179,7 +1179,7 @@ describe('upkeep phase', () => {
     /** Alice with no resources, at a table that confirms the upkeep draw before the resource. */
     const aliceConfirmingDraws = table
       .withInvestigator(alice, { locationId: hall, tokens: { resource: 0 } })
-      .withUpkeepDrawsConfirmed();
+      .atTable();
 
     it('asks once alice drew, and gives her no resource by itself (4.4)', () => {
       const { context, state } = aliceConfirmingDraws.start();
