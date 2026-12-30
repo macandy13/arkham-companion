@@ -438,7 +438,12 @@ describe('Cavern of the Forgotten Age', () => {
     if (farTunnelNextToTheMouth) game = game.withConnection(mouth, farTunnel);
     const table = PlayTable.start(game);
     table.play({ type: 'Advance', deck: 'act' });
+    expect(table.state.pending[0]?.decider).toEqual({ kind: 'lead' });
     table.play(answer('pick:cavern_of_the_forgotten_age', scout));
+    expect(table.state.pending[0]?.decider).toEqual({
+      kind: 'investigator',
+      investigatorId: scout,
+    });
     table.answerDecision(SCOUT_DECISION, `${scoutKey}.${answered}`);
     return table;
   };
@@ -466,6 +471,15 @@ describe('Cavern of the Forgotten Age', () => {
 
     expect(table.state.cards[cave]?.zone).toEqual(scenarioDeck(explorationDeck));
     expect(table.board.locationOf(bob)).toBe(nearTunnel);
+  });
+
+  it('moves bob, the scout without chalk, to the far tunnel when it is as near to the Mouth as the near one, which No Turning Back closes', () => {
+    const table = actAdvances(bob, 'none', {
+      noTurningBackOn: nearTunnel,
+      farTunnelNextToTheMouth: true,
+    });
+
+    expect(table.board.locationOf(bob)).toBe(farTunnel);
   });
 
   it('asks alice, the lead, between two tunnels next to the Mouth, and moves bob and the roaming jaguar to the one she picks', () => {

@@ -1,3 +1,4 @@
+import { isRestricted } from '../restrictions';
 import { matchesFlooded } from '../flood';
 import { assertNever } from '@arkham/util';
 import { comparableName, resolveAmount, type EngineContext } from '../cards';
@@ -61,9 +62,27 @@ export type WindowView = Omit<OpenedWindow, 'window' | 'scope' | 'cardId'> & {
  * The cards or investigators `picked` may stand for when `cardId`'s ability resolves: those its
  * `among` names, left out what `except` names and, with `attachable`, the locations `cardId` may
  * not attach to, and with `within` those it leaves out; with `best`, only those that measure the
- * most or fewest among the rest (`measureOf`).
+ * most or fewest among the rest (`measureOf`). With `enterable`, closed locations count only
+ * when no other is left.
  */
 export function candidatesFor(
+  ctx: EngineContext,
+  state: GameState,
+  picked: PickedRef,
+  cardId: InstanceId,
+  refs: ResolvedRefs,
+  within?: readonly (InstanceId | InvestigatorId)[],
+): (InstanceId | InvestigatorId)[] {
+  const candidates = bestCandidates(ctx, state, picked, cardId, refs, within);
+  if (picked.enterable === undefined) return candidates;
+  const enterable = candidates.filter(
+    (id) => !isRestricted(ctx, state, requireCard(state.cards, id as InstanceId), 'moveInto'),
+  );
+  return enterable.length > 0 ? enterable : candidates;
+}
+
+/** `candidatesFor` before `enterable` leaves out closed locations. */
+function bestCandidates(
   ctx: EngineContext,
   state: GameState,
   picked: PickedRef,

@@ -94,6 +94,7 @@ import {
   disengageFromEachEnemy,
   engageReadyEnemies,
   eachEnemy,
+  yourLocation,
   eachInPlay,
   thereAre,
   playAreaOf,
@@ -5261,6 +5262,62 @@ describe('a picked card the effect neither moves to nor attaches', () => {
     const asked = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
     expect(asked.pending).toMatchObject([{ id: decisionId('pick:omen'), kind, prompt, options }]);
+  });
+});
+
+describe('a pick that prefers locations investigators may enter (enterable)', () => {
+  const crypt = instanceId('crypt');
+  const shrine = instanceId('shrine');
+  /** "Investigators cannot enter attached location." */
+  const barricade = blankTreachery('barricade', {
+    restrictions: [{ cannot: 'moveInto', of: 'host' }],
+  });
+  /** "Revelation – Move to a location connecting to yours", one that can be entered. */
+  const tremor = blankTreachery('tremor', {
+    abilities: [
+      whenRevealed(
+        moveTo({
+          ref: 'pick',
+          among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation() }),
+          enterable: 'preferred',
+          chooser: 'lead',
+        }),
+      ),
+    ],
+  });
+  /** Alice in the hall next to the crypt and the shrine, `barred` closed, draws the tremor. */
+  const tremorWith = (barred: readonly InstanceId[]) => {
+    const game = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(crypt, blankLocation('crypt'), { revealed: true })
+      .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+      .withConnection(hall, crypt)
+      .withConnection(hall, shrine)
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(instanceId('tremor'), tremor, encounterDeck);
+    const { context, state } = barred
+      .reduce(
+        (closing, location) =>
+          closing.withCard(instanceId(`barricade_on_${location}`), barricade, attachedTo(location)),
+        game,
+      )
+      .start();
+    return stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('tremor'),
+    );
+  };
+
+  it('moves alice to the shrine without asking when the crypt is closed', () => {
+    expect(requireInvestigator(tremorWith([crypt]), alice).locationId).toBe(shrine);
+  });
+
+  it('still offers the crypt and the shrine when both are closed', () => {
+    const asked = tremorWith([crypt, shrine]).pending[0];
+
+    expect(asked?.options.map(({ id }) => id)).toEqual([crypt, shrine]);
   });
 });
 
