@@ -276,7 +276,8 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
  * investigators there, an enemy or the location itself, Templo Mayor's dig for a Serpent enemy,
  * the Canals' shroud and evade changes and resource discard, Chapultepec Hill's -2
- * [willpower], the Serpent of Tenochtitlán's changing keywords and its poison, Padma Amrita's
+ * [willpower] and its clue after a drawn Hex, Templo Mayor's clue after a defeated or evaded
+ * Serpent, the Serpent of Tenochtitlán's changing keywords and its poison, Padma Amrita's
  * lock on the Ancient locations' clues and what follows her attack, and the Hand of the
  * Brotherhood's doom and its lock on the abilities of the locations around it. By hand:
  * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);

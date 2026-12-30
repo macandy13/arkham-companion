@@ -6006,6 +6006,7 @@ describe('a reaction after you draw a Hex card, at your location, once per phase
   });
   const ratsCard = blankTreachery('rats');
   const witchCard = blankEnemy('witch', { traits: [trait('Hex')] });
+  const hexWeakness = blankTreachery('hex_weakness', { traits: [trait('Hex')] });
   /** Alice, on her turn, on the hill and bob in the hall, with `deck` as the encounter deck, top first. */
   const onTheHill = (deck: readonly (readonly [InstanceId, CardStats])[]) =>
     PlayTable.start(
@@ -6016,6 +6017,7 @@ describe('a reaction after you draw a Hex card, at your location, once per phase
           .withLocation(hall, blankLocation('hall'), { revealed: true })
           .withInvestigator(alice, { locationId: hill, tokens: { resource: 0 } })
           .withInvestigator(bob, { locationId: hall, tokens: { resource: 0 } })
+          .withCardData(hexWeakness)
           .withTurnOf(alice),
       ),
     );
@@ -6044,22 +6046,43 @@ describe('a reaction after you draw a Hex card, at your location, once per phase
     expect(table.state.cards[witch]?.zone).toEqual(engagedWith(alice));
   });
 
-  it('asks alice before the surge of the curse draws the rats', () => {
-    const surgingCurse = blankTreachery('surging_curse', {
-      traits: [trait('Hex')],
-      keywords: [{ name: 'surge' }],
-    });
+  it.each<{ surge: string; surgingCurse: CardStats }>([
+    {
+      surge: 'printed',
+      surgingCurse: blankTreachery('surging_curse', {
+        traits: [trait('Hex')],
+        keywords: [{ name: 'surge' }],
+        abilities: [whenRevealed(direct(takeHorror(1)))],
+      }),
+    },
+    {
+      surge: 'gained',
+      surgingCurse: blankTreachery('surging_curse', {
+        traits: [trait('Hex')],
+        abilities: [whenRevealed(gainSurge())],
+      }),
+    },
+  ])('asks alice before the $surge surge of the curse draws the rats', ({ surgingCurse }) => {
     const table = onTheHill([
       [curse, surgingCurse],
       [rats, ratsCard],
     ]);
 
     table.drawEncounterCard(alice);
+    table.resolveRevelation(curse);
 
     expect(askedIds(table)).toEqual(['reaction:hill:0']);
     expect(table.state.cards[rats]?.zone).toEqual(encounterDeck);
     table.answerOnly('pass reaction');
     expect(table.state.cards[rats]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('asks alice once a Hex weakness she draws is resolved', () => {
+    const table = onTheHill([]);
+
+    table.play({ type: 'DrawWeakness', investigatorId: alice, code: hexWeakness.code });
+
+    expect(askedIds(table)).toEqual(['reaction:hill:0']);
   });
 
   it('asks nobody when alice draws the rats, without the trait', () => {

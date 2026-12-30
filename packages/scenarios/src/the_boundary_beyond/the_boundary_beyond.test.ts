@@ -13,6 +13,7 @@ import {
   engagedWith,
   execute,
   explorationDeck,
+  explore,
   instanceId,
   investigatorId,
   PlayTable,
@@ -1610,6 +1611,22 @@ describe('The Boundary Beyond’s Chapultepec Hill with the Hex reaction', () =>
 
     expect(table.board.investigator(roland).clues).toBe(1);
     expect(table.board.location(chapultepecPark)).toMatchObject({ clues: 1 });
+  });
+
+  it('offers Roland a clue after he explores Timeline Destabilization, a Hex his failed test shuffles back into the exploration deck', () => {
+    const timeline = instanceId(`${codes.timelineDestabilization}#1`);
+    const table = rolandAt(chapultepecPark, codes.chapultepecHillHex);
+    table.play({ type: 'MoveCard', cardId: timeline, to: exploration, index: 0 });
+
+    // From the exploration deck itself: Chapultepec Hill prints no Explore action.
+    table.play(explore(roland, explorationDeck));
+    table.resolveRevelation(timeline);
+    table.resolveTest('fail');
+    table.takeWounds(roland);
+
+    expect(idsIn(table.state, exploration)).toContain(timeline);
+    table.answerOnly('use reaction');
+    expect(table.board.investigator(roland).clues).toBe(1);
   });
 
   it('asks Roland nothing after he draws Words of Power with no clue left there', () => {
