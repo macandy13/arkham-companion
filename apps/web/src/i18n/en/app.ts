@@ -216,6 +216,8 @@ export const appTexts = {
       play: '{{investigator}} plays a card',
       search: '{{investigator}} searches their deck',
       healAsset: '{{investigator}} heals an asset',
+      digForWeakness: '{{investigator}} discards from their deck until they draw a weakness',
+      shuffleWeakness: '{{investigator}} shuffles a weakness into their deck',
       shuffleAsset: '{{investigator}} shuffles an asset into their deck',
       shuffleDamagedAssets:
         '{{investigator}} shuffles each asset that took the damage and survived into its owner’s deck',
@@ -674,6 +676,9 @@ export const appTexts = {
         'Heal {{amount}} damage from an asset with the trait {{trait}} at your location',
       healAssetHorror:
         'Heal {{amount}} horror from an asset with the trait {{trait}} at your location',
+      digForWeakness:
+        'Shuffle your discard pile into your deck, discard from the top until a weakness turns up, then draw it',
+      shuffleWeakness: 'Shuffle a weakness from your discard pile into your deck',
       shuffleAsset:
         'Shuffle a non-story asset you control into your deck and move its damage and horror to your investigator',
       shuffleDamagedAssets:
