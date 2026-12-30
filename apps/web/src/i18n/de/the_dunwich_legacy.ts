@@ -112,6 +112,14 @@ export const theDunwichLegacyTexts = {
           'Falls das Deck eines Ermittlers die Karte Pulver von Ibn-Ghazi enthält, wird sie aus dem Deck dieses Ermittlers entfernt.',
       },
     },
+    whereDoomAwaits: {
+      setup: {
+        naomiOneClue:
+          'Naomi steht hinter euch: Der Ermittlungsleiter erhält 1 Hinweis aus dem Markervorrat.',
+        naomiTwoClues:
+          'Naomi steht hinter euch: Der Ermittlungsleiter erhält 2 Hinweise aus dem Markervorrat.',
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Aktivitäten außerhalb des Lehrplans',
@@ -120,6 +128,7 @@ export const theDunwichLegacyTexts = {
     theEssexCountyExpress: 'Der Essex-County-Express',
     bloodOnTheAltar: 'Blut auf dem Altar',
     undimensionedAndUnseen: 'Gestaltlos und unsichtbar',
+    whereDoomAwaits: 'Wo das Verderben wartet',
   },
   campaigns: { theDunwichLegacy: 'Das Vermächtnis von Dunwich' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -173,6 +182,10 @@ export const theDunwichLegacyTexts = {
       earlSawyerSurvived: { yes: 'Earl Sawyer hat Das Vermächtnis von Dunwich überlebt.' },
       calmedTheTownsfolk: { yes: 'Ihr habt die Dorfbewohner beruhigt.' },
       warnedTheTownsfolk: { yes: 'Ihr habt die Dorfbewohner gewarnt.' },
+      investigatorsEnteredTheGate: { yes: 'Ihr habt das Tor betreten.' },
+      yogSothothBecameOneWithAllReality: {
+        yes: 'Yog-Sothoth hat die Grenze zwischen den Welten niedergerissen und ist eins mit der gesamten Realität geworden.',
+      },
       noBroodEscapedIntoTheWild: { yes: 'Keine Brut ist in die Wildnis entkommen.' },
       sacrificedToYogSothoth: 'An Yog-Sothoth geopfert',
       broodEscapedIntoTheWild: 'In die Wildnis entkommene Bruten',
