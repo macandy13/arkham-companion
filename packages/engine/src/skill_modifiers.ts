@@ -43,6 +43,8 @@ export interface SkillTestContext {
   subject?: InstanceId;
   /** Tokens whose reveal passes the test by itself (`SkillTest.succeedsOn`). */
   succeedsOn?: SkillTest['succeedsOn'];
+  /** Tokens whose reveal fails the test by itself (`SkillTest.failsOn`). */
+  failsOn?: SkillTest['failsOn'];
 }
 
 /**
@@ -209,6 +211,7 @@ export function skillTestContext(
     ...(locationId === undefined ? {} : { locationId }),
     ...(test.action === undefined ? {} : { action: test.action }),
     ...(test.succeedsOn === undefined ? {} : { succeedsOn: test.succeedsOn }),
+    ...(test.failsOn === undefined ? {} : { failsOn: test.failsOn }),
     ...(decision.subject === undefined ? {} : { subject: decision.subject }),
   };
 }
@@ -264,7 +267,7 @@ export function skillTestSuggestion(
     ...tokenChanges.flatMap(({ change }) => change ?? []),
   ];
   for (const change of changes) assertWhole(change.change);
-  const autoFail = failsAutomatically(tokens);
+  const autoFail = failsAutomatically(test, tokens);
   const skill = targetTrace(
     'skill',
     investigator.skills[test.skill],
@@ -285,18 +288,30 @@ export function skillTestSuggestion(
     outcome: passes ? 'pass' : 'fail',
     margin: Math.abs(skill.total - difficulty.total),
     unknownTokens: tokenChanges
-      .filter(({ token, change }) => token !== 'autoFail' && change === undefined)
+      // A token that fails the test by itself needs no value: the test fails whatever it is.
+      .filter(
+        ({ token, change }) =>
+          token !== 'autoFail' && !test.failsOn?.includes(token) && change === undefined,
+      )
       .map(({ token }) => token),
     trace: [...skill.steps, ...difficulty.steps],
   };
 }
 
 /**
- * Whether the revealed `tokens` fail the test whatever the values: the auto-fail token, or a
- * second frost token revealed in the same test (Rules Reference, "Frost Tokens").
+ * Whether the revealed `tokens` fail the test whatever the values: the auto-fail token, a
+ * second frost token revealed in the same test (Rules Reference, "Frost Tokens"), or one the
+ * test fails on (`SkillTest.failsOn`).
  */
-function failsAutomatically(tokens: readonly ChaosToken[]): boolean {
-  return tokens.includes('autoFail') || hasSecondFrost(tokens);
+function failsAutomatically(
+  test: Pick<SkillTestContext, 'failsOn'>,
+  tokens: readonly ChaosToken[],
+): boolean {
+  return (
+    tokens.includes('autoFail') ||
+    hasSecondFrost(tokens) ||
+    tokens.some((token) => test.failsOn?.includes(token))
+  );
 }
 
 /**
@@ -305,10 +320,12 @@ function failsAutomatically(tokens: readonly ChaosToken[]): boolean {
  * on Father Mateo).
  */
 export function succeedsAutomatically(
-  test: Pick<SkillTestContext, 'succeedsOn'>,
+  test: Pick<SkillTestContext, 'succeedsOn' | 'failsOn'>,
   tokens: readonly ChaosToken[],
 ): boolean {
-  return !failsAutomatically(tokens) && tokens.some((token) => test.succeedsOn?.includes(token));
+  return (
+    !failsAutomatically(test, tokens) && tokens.some((token) => test.succeedsOn?.includes(token))
+  );
 }
 
 /**
