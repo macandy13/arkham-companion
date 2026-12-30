@@ -33,6 +33,7 @@ import {
 } from './index';
 import {
   answer,
+  deferredCommands,
   investigatorOf,
   rejectionFrom,
   rejectionOf,
@@ -678,10 +679,7 @@ describe('a location whose investigators cannot gain resources (Xochimilco)', ()
     table.nextPhase();
     table.nextPhase();
 
-    const upkeepDraws = table.entries.flatMap(({ event }) =>
-      event.type === 'CommandDeferred' ? [event.command] : [],
-    );
-    expect(upkeepDraws).toEqual([
+    expect(deferredCommands(table.events)).toEqual([
       { type: 'DrawCards', investigatorId: alice, amount: 1 },
       { type: 'DrawCards', investigatorId: bob, amount: 1 },
     ]);
