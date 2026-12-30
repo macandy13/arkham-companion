@@ -107,20 +107,23 @@ export function engagementsOnceGrantsChange(
 }
 
 /**
- * The engagements once `events` have the table remember a fact (`rememberThat`): an enemy that
- * loses aloof for it (Keeper of the Great Library, a `KeywordGrant` with `while`) is left ready
- * and unaloof next to an investigator and engages them (RR "Enemy Engagement"). `state` is the
- * state before `events`.
+ * The engagements once `events` have the table remember a fact (`rememberThat`) or forget it, its
+ * reminder taken away: an enemy that loses aloof for it (Keeper of the Great Library, a
+ * `KeywordGrant` with `while`), or that only the fact kept from engaging (Shattered Aeons' accepted
+ * offers, an `EnemyCardRestriction` with `while`), is left ready next to an investigator and
+ * engages them (RR "Enemy Engagement"). `state` is the state before `events`.
  */
-export function engagementsOnceRemembered(
+export function engagementsOnceFactsChange(
   ctx: EngineContext,
   state: GameState,
   events: readonly Event[],
 ): Event[] {
-  const remembered = events.some(
-    (event) => event.type === 'ReminderAdded' && event.reminder.textIsKey === true,
+  const changed = events.some(
+    (event) =>
+      (event.type === 'ReminderAdded' && event.reminder.textIsKey === true) ||
+      (event.type === 'ReminderRemoved' && event.textIsKey === true),
   );
-  return remembered ? readyEnemyEngagements(ctx, replay(events, state)) : [];
+  return changed ? readyEnemyEngagements(ctx, replay(events, state)) : [];
 }
 
 /**

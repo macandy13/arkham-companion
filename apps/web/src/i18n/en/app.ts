@@ -1427,6 +1427,7 @@ export const appTexts = {
         enemiesMoveIntoExcept: 'Enemies can’t move in, except {{traits}} ones',
         enemiesSpawn: 'Enemies can’t spawn here',
         engaged: 'Can’t be engaged',
+        attack: 'Makes no attacks',
         ready: 'Can’t ready',
         placeDoom: 'No doom can be placed on it',
         damaged: 'Can’t be damaged',

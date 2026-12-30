@@ -24,7 +24,7 @@ import {
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
-import { engagementsOnceRemembered, readyEnemyEngagements } from './engagement';
+import { engagementsOnceFactsChange, readyEnemyEngagements } from './engagement';
 import { handleMarkCard } from './handle_card_marks';
 import { handleResolveHauntedAbilities } from './handle_haunted';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
@@ -478,12 +478,15 @@ const COMMAND_SPECS: CommandSpecs = {
   AddReminder: {
     handle: (ctx, state, command) => {
       const added = handleAddReminder(state, command);
-      return [...added, ...engagementsOnceRemembered(ctx, state, added)];
+      return [...added, ...engagementsOnceFactsChange(ctx, state, added)];
     },
     byHand: true,
   },
   RemoveReminder: {
-    handle: (_ctx, state, command) => handleRemoveReminder(state, command),
+    handle: (ctx, state, command) => {
+      const removed = handleRemoveReminder(state, command);
+      return [...removed, ...engagementsOnceFactsChange(ctx, state, removed)];
+    },
     byHand: true,
   },
   NextPhase: {
