@@ -2,20 +2,35 @@ import {
   cardCode,
   cardDbFrom,
   defeatEachInvestigator,
+  eachInZone,
   encounterSetCode,
   endScenario,
   exploreAction,
   fixed,
+  forEachCard,
+  forEachInvestigator,
+  lead,
+  locationOf,
   resignAction,
   resolutionId,
+  setAsideCopy,
+  shuffleEncounterDiscard,
+  shuffleSetAsideIntoEncounterDeck,
+  skillTest,
+  spawnEnemyAt,
+  takeDamageAndHorror,
+  threatAreaOf,
   trait,
   whenAdvanced,
+  you,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
 import { picturesOf, setBuilders } from '../card_builders';
 import { GATHERING_SETS, theGatheringCardDefs } from '../the_gathering/cards';
 import {
+  becomePoisoned,
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_SETS,
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
@@ -55,7 +70,7 @@ export const UNTAMED_WILDS_RESOLUTIONS = {
 } as const;
 
 const sets = UNTAMED_WILDS_SETS;
-const codes = UNTAMED_WILDS_CODES;
+const codes = { ...FORGOTTEN_AGE_CODES, ...UNTAMED_WILDS_CODES };
 const build = setBuilders(sets.wilds);
 
 /**
@@ -64,15 +79,12 @@ const build = setBuilders(sets.wilds);
  * the Expedition Camp's Resign and acts 3a's advancing: their clues spent at the Ruins of Eztli,
  * each ending the scenario with its resolution. By hand:
  * - act 1's objective, as only investigators at non-Campsite locations may spend its clues when
- *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085), and
- *   its reverse side (Ichtaca into play at the lead's location, the encounter discard shuffled
- *   back);
+ *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085);
  * - act 2's objectives and its reverse side, which adds its chaos token for the campaign and
  *   advances to one of the two acts 3a with "Advance to…" (The Guarded Ruins waits set aside);
  * - acts 3a's constant texts (Eztli Guardians and Arrows from the Trees);
- * - agenda 1's reverse side and agenda 2's Poisoned weaknesses (it defeats each investigator), the
- *   camp's map check, the Ruins of Eztli's forced draw, Ichtaca's Parley and Alejandro Vela's
- *   abilities.
+ * - agenda 2's Poisoned weaknesses (it defeats each investigator), the camp's map check, the
+ *   Ruins of Eztli's forced draw, Ichtaca's Parley and Alejandro Vela's abilities.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -81,6 +93,33 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     doom: 6,
     actions: [exploreAction()],
+    abilities: [
+      whenAdvanced(
+        shuffleEncounterDiscard(),
+        ...shuffleSetAsideIntoEncounterDeck([
+          codes.broodOfYig,
+          codes.broodOfYig,
+          codes.broodOfYig,
+          codes.serpentFromYoth,
+          codes.curseOfYig,
+          codes.curseOfYig,
+        ]),
+      ),
+      forEachInvestigator(
+        whenAdvanced(
+          skillTest('willpower', 3, {
+            // The poisoned are hurt first: someone poisoned by this very test takes no wounds.
+            onFail: [
+              forEachCard(
+                eachInZone(threatAreaOf(you()), { code: codes.poisoned }),
+                takeDamageAndHorror({ damage: 1, horror: 1 }),
+              ),
+              ...becomePoisoned(),
+            ],
+          }),
+        ),
+      ),
+    ],
   }),
   build.agenda({
     code: codes.intruders,
@@ -92,7 +131,17 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     // who isn't poisoned adds a set-aside Poisoned weakness to their deck at the table.
     abilities: [whenAdvanced(defeatEachInvestigator())],
   }),
-  build.act({ code: codes.exploringTheRainforest, name: 'Exploring the Rainforest', stage: 1 }),
+  build.act({
+    code: codes.exploringTheRainforest,
+    name: 'Exploring the Rainforest',
+    stage: 1,
+    abilities: [
+      whenAdvanced(
+        spawnEnemyAt(setAsideCopy(codes.ichtaca), locationOf(lead())),
+        shuffleEncounterDiscard(),
+      ),
+    ],
+  }),
   build.act({ code: codes.huntressOfTheEztli, name: 'Huntress of the Eztli', stage: 2 }),
   build.act({
     code: codes.searchForTheRuins,

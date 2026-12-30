@@ -9,9 +9,11 @@ import {
   instanceId,
   investigatorCode,
   investigatorId,
+  PlayTable,
   scenario,
   scenarioDeck,
   skillTestSuggestion,
+  threatAreaOf,
   victoryDisplay,
   zoneKey,
   type CardCode,
@@ -23,8 +25,9 @@ import {
   type ScenarioOutcome,
   type Zone,
 } from '@arkham/engine';
-import { stateAfter, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import { answer, stateAfter, standardInvestigatorCards } from '@arkham/engine/test/utils';
 import {
+  FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
   RAINFOREST,
   theUntamedWilds,
@@ -63,6 +66,16 @@ function started(difficulty: Difficulty = 'standard'): GameState {
 function namesIn(state: GameState, zone: Zone): string[] {
   return (state.order[zoneKey(zone)] ?? []).map(
     (id) => cardStats(ctx.cards, state.cards[id]!.code).name,
+  );
+}
+
+/** The game advanced from act 1 to `act`, Ichtaca engaging the tank as act 1's reverse side puts her into play. */
+function advancedToAct(act: CardCode): GameState {
+  return stateAfter(
+    ctx,
+    started(),
+    { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) },
+    answer(`engage:${UNTAMED_WILDS_CODES.ichtaca}#1`, tank),
   );
 }
 
@@ -173,12 +186,103 @@ describe('The Untamed Wilds chaos tokens at the start, the camp the one location
   });
 });
 
+describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances, the tank poisoned', () => {
+  const tanksPoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
+  const setAsidePoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#2`);
+  const discardedPitViper = instanceId(`${FORGOTTEN_AGE_CODES.pitViper}#1`);
+
+  /** Agenda 1 advanced, a Pit Viper in the encounter discard pile and `tanksPoisoned` before the tank. */
+  function agendaOneAdvanced(): PlayTable {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.play({ type: 'MoveCard', cardId: tanksPoisoned, to: threatAreaOf(tank) });
+    table.play({ type: 'MoveCard', cardId: discardedPitViper, to: { kind: 'encounterDiscard' } });
+    table.play({ type: 'Advance', deck: 'agenda' });
+    return table;
+  }
+
+  it('shuffles the discarded Pit Viper and the six set-aside Agents of Yig into the encounter deck', () => {
+    const { state } = agendaOneAdvanced();
+    const encounterDeck = namesIn(state, { kind: 'encounterDeck' });
+
+    expect(encounterDeck.filter((name) => name.endsWith('Yig')).sort()).toEqual([
+      'Brood of Yig',
+      'Brood of Yig',
+      'Brood of Yig',
+      'Curse of Yig',
+      'Curse of Yig',
+    ]);
+    expect(encounterDeck).toContain('Serpent from Yoth');
+    expect(state.cards[discardedPitViper]?.zone).toEqual({ kind: 'encounterDeck' });
+    expect(namesIn(state, { kind: 'encounterDiscard' })).toEqual([]);
+  });
+
+  it('has the tank, then the seeker test willpower (3)', () => {
+    const table = agendaOneAdvanced();
+    const [tankTest] = table.state.pending;
+    table.resolveTest('pass', { for: tank });
+    const [seekerTest] = table.state.pending;
+
+    expect(tankTest).toMatchObject({
+      decider: { investigatorId: tank },
+      skillTest: { skill: 'willpower', difficulty: 3 },
+    });
+    expect(seekerTest).toMatchObject({
+      decider: { investigatorId: seeker },
+      skillTest: { skill: 'willpower', difficulty: 3 },
+    });
+  });
+
+  it('deals the poisoned tank 1 damage and 1 horror for a fail, and no second Poisoned', () => {
+    const table = agendaOneAdvanced();
+    table.resolveTest('fail', { for: tank });
+    table.takeWounds(tank);
+
+    expect(table.board.perInvestigator('damage')).toEqual({ tank: 1, seeker: 0 });
+    expect(table.board.perInvestigator('horror')).toEqual({ tank: 1, seeker: 0 });
+    expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
+  });
+
+  it('leaves the set-aside Poisoned where it is when the 1 damage defeats the poisoned tank', () => {
+    const table = agendaOneAdvanced();
+    const { health } = table.board.investigator(tank);
+    table.takeDamage(tank, health - 1);
+    table.resolveTest('fail', { for: tank });
+    table.takeWounds(tank);
+
+    expect(table.board.investigator(tank).status).toBe('defeated');
+    expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
+  });
+
+  it('puts a set-aside Poisoned into the threat area of the seeker, who wasn’t poisoned, for a fail, unhurt', () => {
+    const table = agendaOneAdvanced();
+    table.resolveTest('pass', { for: tank });
+    table.resolveTest('fail', { for: seeker });
+
+    expect(table.state.cards[setAsidePoisoned]?.zone).toEqual(threatAreaOf(seeker));
+    expect(table.board.perInvestigator('damage')).toEqual({ tank: 0, seeker: 0 });
+    expect(table.board.perInvestigator('horror')).toEqual({ tank: 0, seeker: 0 });
+    expect(table.state.pending).toEqual([]);
+  });
+
+  it('does nothing to either who passes', () => {
+    const table = agendaOneAdvanced();
+    table.resolveTest('pass', { for: tank });
+    table.resolveTest('pass', { for: seeker });
+
+    expect(table.state.cards[setAsidePoisoned]?.zone).toEqual({ kind: 'setAside' });
+    expect(table.board.perInvestigator('damage')).toEqual({ tank: 0, seeker: 0 });
+    expect(table.state.pending).toEqual([]);
+  });
+});
+
 describe('The Untamed Wilds agenda 2, Intruders', () => {
   it('defeats each investigator as it advances, ending the game without a resolution', () => {
     const ended = stateAfter(
       ctx,
       started(),
       { type: 'Advance', deck: 'agenda' },
+      answer(`test:${UNTAMED_WILDS_CODES.expeditionIntoTheWild}#1`, 'pass'),
+      answer(`test:${UNTAMED_WILDS_CODES.expeditionIntoTheWild}#1`, 'pass'),
       { type: 'Advance', deck: 'agenda' },
     );
 
@@ -188,17 +292,30 @@ describe('The Untamed Wilds agenda 2, Intruders', () => {
   });
 });
 
+describe('The Untamed Wilds act 1, Exploring the Rainforest, as it advances', () => {
+  it('puts Ichtaca into play engaged with the tank, the lead, away from the seeker at the camp, and shuffles the discard back', () => {
+    const ichtaca = instanceId(`${UNTAMED_WILDS_CODES.ichtaca}#1`);
+    const riverCanyon = instanceId(`${FORGOTTEN_AGE_CODES.riverCanyon}#1`);
+    const discardedPitViper = instanceId(`${FORGOTTEN_AGE_CODES.pitViper}#1`);
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.play({ type: 'PutLocationIntoPlay', locationId: riverCanyon, mapId: RAINFOREST });
+    table.moveTo(tank, riverCanyon, { free: true });
+    table.play({ type: 'MoveCard', cardId: discardedPitViper, to: { kind: 'encounterDiscard' } });
+
+    table.play({ type: 'Advance', deck: 'act' });
+
+    expect(table.state.cards[ichtaca]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
+    expect(table.state.cards[discardedPitViper]?.zone).toEqual({ kind: 'encounterDeck' });
+    expect(namesIn(table.state, { kind: 'encounterDiscard' })).toEqual([]);
+  });
+});
+
 describe('The Untamed Wilds acts 3a', () => {
   it.each([
     { name: 'Search for the Ruins', act: UNTAMED_WILDS_CODES.searchForTheRuins, resolution: 'R1' },
     { name: 'The Guarded Ruins', act: UNTAMED_WILDS_CODES.theGuardedRuins, resolution: 'R2' },
   ])('end the scenario with $resolution as $name advances', ({ act, resolution }) => {
-    const ended = stateAfter(
-      ctx,
-      started(),
-      { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) },
-      { type: 'Advance', deck: 'act' },
-    );
+    const ended = stateAfter(ctx, advancedToAct(act), { type: 'Advance', deck: 'act' });
 
     expect(ended.meta).toMatchObject({ ended: true, resolution });
   });
@@ -206,10 +323,8 @@ describe('The Untamed Wilds acts 3a', () => {
 
 describe('The Untamed Wilds resolutions', () => {
   /** The game ended by hand, with the act deck advanced to `act` first when given. */
-  function endedAt(act?: string): GameState {
-    const advanced = act
-      ? stateAfter(ctx, started(), { type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) })
-      : started();
+  function endedAt(act?: CardCode): GameState {
+    const advanced = act ? advancedToAct(act) : started();
     return { ...advanced, meta: { ...advanced.meta, ended: true } };
   }
 

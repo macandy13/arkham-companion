@@ -161,7 +161,8 @@ const ancientRuins = ['Ancient', 'Ruins'];
  * second Poisoned can't enter a threat area that holds one (Limit 1 per investigator), so this
  * changes nothing for a poisoned investigator.
  */
-const becomePoisoned = (): AbilityEffect[] => fromSetAside([codes.poisoned], threatAreaOf(you()));
+export const becomePoisoned = (): AbilityEffect[] =>
+  fromSetAside([codes.poisoned], threatAreaOf(you()));
 
 /**
  * "Forced - After [this enemy] deals you damage from its attack: If you are not poisoned, put a
