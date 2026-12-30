@@ -1,5 +1,18 @@
 import {
   afterAttacking,
+  anEnemy,
+  decisionId,
+  eachEnemy,
+  gainSurge,
+  healEnemy,
+  ifCondition,
+  not,
+  onChosen,
+  shuffleAssetIntoDeck,
+  thatCard,
+  thereAre,
+  trait,
+  youMustEither,
   atEndOfRound,
   attachTo,
   discardSelf,
@@ -23,7 +36,7 @@ import {
   you,
   type CardStats,
 } from '@arkham/engine';
-import { prey, setBuilders, spawn } from '../card_builders';
+import { decisionTextKey, prey, setBuilders, spawn } from '../card_builders';
 
 /**
  * ArkhamDB encounter set codes of The Dunwich Legacy's sets that several of its scenarios shuffle
@@ -68,6 +81,18 @@ export const DUNWICH_CODES = {
   servantOfTheLurker: cardCode('02104'),
 } as const;
 
+/** Ids of the shared sets' questions to the players, their texts under `scenario.<id>`. */
+export const DUNWICH_DECISIONS = {
+  /** Pushed into the Beyond: did a copy of the shuffled-in asset come up among the 3 discarded? */
+  pushedIntoTheBeyond: decisionId('theDunwichLegacy.pushedIntoTheBeyond'),
+} as const;
+const pushedIntoTheBeyond = decisionTextKey(DUNWICH_DECISIONS.pushedIntoTheBeyond);
+
+/** Altered Beast's "[[Abomination]] enemy". */
+const abomination = { trait: trait('Abomination') };
+/** Altered Beast's "If there are no [[Abomination]] enemies in play", negated. */
+const abominationInPlay = thereAre(eachEnemy(abomination), { min: 1 });
+
 const sets = DUNWICH_SETS;
 const codes = DUNWICH_CODES;
 const build = setBuilders(sets.sorcery);
@@ -80,7 +105,9 @@ const thrallTraits = ['Creature', 'Monster', 'Abomination'];
  * and keywords, Visions of Futures Past's discards per point failed by, Whippoorwill's -1 to each
  * skill, Eager for Death's test, Sordid and Silent's horror at round end until the agenda advances,
  * the Mobster's lost resource after it attacks and the Servant of
- * the Lurker's two cards discarded from the deck as it attacks. The other
+ * the Lurker's two cards discarded from the deck as it attacks, Altered Beast's revelation (surge,
+ * or heal and attach to an Abomination) and Pushed into the Beyond's shuffled asset and discards,
+ * with the drawer saying whether a copy was discarded. The other
  * treacheries are marked `byHand`, and the enemies' other forced and constant texts (the Wizard's
  * attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against Ranged, Firearm and Spell
  * assets, O'Bannion's Thug's ban on gaining resources and the Conglomeration's discarded Melee
@@ -260,11 +287,16 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.beastThralls,
     traits: ['Power'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    // The Forced horror as you and the attached enemy come together is played from its details.
+    abilities: [
+      ifCondition(not(abominationInPlay), whenRevealed(gainSurge())),
+      ifCondition(
+        abominationInPlay,
+        whenRevealed(
+          onChosen(anEnemy(abomination), healEnemy(thatCard(), 'all'), attachTo(thatCard())),
+        ),
+      ),
+    ],
   }),
   build.enemy({
     code: codes.oBannionsThug,
@@ -310,11 +342,18 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.theBeyond,
     traits: ['Hex'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [{ damage: 0, horror: 2 }],
-    revelationDoom: [],
+    // Which asset went in and what the 3 cards are only the players see, so the drawer says
+    // whether a copy came up once both are done.
+    abilities: [
+      whenRevealed(
+        shuffleAssetIntoDeck(),
+        discardTopOfDeck(3),
+        youMustEither(DUNWICH_DECISIONS.pushedIntoTheBeyond, `${pushedIntoTheBeyond}.prompt`, [
+          { id: 'copy', label: `${pushedIntoTheBeyond}.copy`, effects: [takeHorror(2)] },
+          { id: 'noCopy', label: `${pushedIntoTheBeyond}.noCopy`, effects: [] },
+        ]),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.terrorFromBeyond,

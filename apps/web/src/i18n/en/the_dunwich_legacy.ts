@@ -3,6 +3,14 @@ import type { CampaignTexts } from '../index';
 /** The Dunwich Legacy's English strings: its name, its scenarios and its log. */
 export const theDunwichLegacyTexts = {
   scenario: {
+    theDunwichLegacy: {
+      pushedIntoTheBeyond: {
+        prompt:
+          '{{card}}: was a copy of the asset you shuffled in among the 3 cards you discarded?',
+        copy: 'Yes: take 2 horror',
+        noCopy: 'No',
+      },
+    },
     theHouseAlwaysWins: {
       resolution: {
         cheated: {

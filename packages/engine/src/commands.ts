@@ -772,9 +772,11 @@ export interface HealAsset {
 }
 
 /**
- * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
- * asset to your investigator" (Lost in Time): the investigator does it with their own cards, so it
- * is left to the players like `DiscardAsset`, the damage and horror they move included.
+ * "Choose and shuffle a non-story asset you control into your deck" (Pushed into the Beyond): the
+ * investigator does it with their own cards, so it is left to the players like `DiscardAsset`. The
+ * asset's tokens go back to the pool as it leaves play (RR Leaves Play); with `movingTokens` they
+ * move onto the investigator instead, "moving all damage and horror from that asset to your
+ * investigator" (Lost in Time).
  *
  * With `damagedNow` it is Wracked by Time's "Each asset assigned damage by this effect that is not
  * defeated is shuffled into its owner's deck" instead: every asset of the investigator that took
@@ -785,6 +787,7 @@ export interface ShuffleAssetIntoDeck {
   type: 'ShuffleAssetIntoDeck';
   investigatorId: InvestigatorId;
   damagedNow?: true;
+  movingTokens?: true;
 }
 
 /**
