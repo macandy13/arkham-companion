@@ -5,6 +5,7 @@ import {
   cluesToShareExport,
   extraplanarVisionsExport,
   breachesOnHallwayExport,
+  colouredKeysExport,
   floodedHouseExport,
   cosmicGatePickedExport,
   cosmosDrawnExport,
@@ -559,6 +560,25 @@ test('2 breaches beside a doom on the Hallway’s foot, a violet rift on each to
       .getByRole('figure', { name: 'House' })
       .getByRole('group', { name: 'Hallway' })
       .getByRole('img', { name: '2 breaches' }),
+  ).toBeVisible();
+});
+
+test('the blue key on the Hallway, a face-down key on the Attic and the green key with Roland Banks', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(page, 'Coloured keys', colouredKeysExport('Coloured keys'));
+  const house = page.getByRole('figure', { name: 'House' });
+
+  await expect(
+    house.getByRole('group', { name: 'Hallway' }).getByRole('img', { name: 'Blue key' }),
+  ).toBeVisible();
+  await expect(
+    house.getByRole('group', { name: 'Attic' }).getByRole('img', { name: 'Face-down key' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Roland Banks' }).getByRole('img', { name: 'Green key' }),
   ).toBeVisible();
 });
 

@@ -33,6 +33,7 @@ describe('CollectionScreen', () => {
       'The Dunwich Legacy',
       'The Forgotten AgeThe Forgotten Age',
       'The Circle UndoneThe Circle Undone',
+      'The Innsmouth Conspiracy',
     ]);
   });
 

@@ -761,6 +761,39 @@ export function keysPlacedExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, with The Innsmouth Conspiracy's coloured keys (The Gathering has none):
+ * set aside at setup as The Pit of Despair sets them aside, blue and green face up, red, yellow
+ * and purple face down; then the blue key placed on the Hallway, a random face-down one on the
+ * Attic, and the green key controlled by Roland Banks.
+ */
+export function colouredKeysExport(title: string): Buffer {
+  const table = houseOpened({
+    ...theGathering,
+    setup: [
+      ...theGathering.setup,
+      { kind: 'setAsideKeys', keys: ['blue', 'green'] },
+      { kind: 'setAsideKeys', keys: ['red', 'yellow', 'purple'], faceDown: true },
+    ],
+  });
+  table.play({
+    type: 'MoveKey',
+    key: 'blue',
+    to: { kind: 'card', cardId: cardIn(table, GATHERING_CODES.hallway) },
+  });
+  table.play({
+    type: 'MoveKey',
+    key: { random: 'setAside', faceDown: true },
+    to: { kind: 'card', cardId: cardIn(table, GATHERING_CODES.attic) },
+  });
+  table.play({
+    type: 'MoveKey',
+    key: 'green',
+    to: { kind: 'investigator', investigatorId: rolandId },
+  });
+  return exportOf(title, table, 'coloured_keys');
+}
+
+/**
  * Like `houseOpenedExport`, with empty space laid by hand right of the Attic and of the Cellar, as
  * Before the Black Throne lays it in the Cosmos, so the map's right column is full.
  */

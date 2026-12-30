@@ -20,7 +20,7 @@ import { apply } from './reducer';
 import { shuffle } from './rng';
 import { engagementsOnceGrantsChange } from './engagement';
 import { discardPileOf } from './player_cards';
-import { keepsTokensIn } from './scenario';
+import { keepsTokensIn, pursuitAreaOf } from './scenario';
 import { CommandRejected, requireTokenDelta } from './rejection';
 import { TOKEN_KINDS, type CardInstance, type GameState } from './state';
 import { attachedTo, type Zone } from './zone';
@@ -75,7 +75,7 @@ export function handleMoveCard(
   // The Depths of Yoth's Pursuit rule: "Although the pursuit area is out of play, whenever an
   // enemy moves to the pursuit area, it keeps all tokens and attachments." The Innsmouth
   // Conspiracy's depths instead removes all tokens but keys, which are no tokens here (`keyPlace`).
-  const keepsAll = to.kind === 'pursuit' && keepsTokensIn(ctx.scenario?.pursuitArea ?? 'pursuit');
+  const keepsAll = to.kind === 'pursuit' && keepsTokensIn(pursuitAreaOf(ctx.scenario));
   const attachments = keepsAll
     ? []
     : cardsInZone(state, attachedTo(card.id)).flatMap((attachedId) =>
