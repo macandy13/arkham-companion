@@ -424,6 +424,13 @@ export interface CardStats {
    */
   blanksLocation?: 'exceptTraits';
   /**
+   * "Treat all damage as direct damage and all horror as direct horror" (Light of Aforgomon): while
+   * the card is in play with its abilities active, no damage or horror dealt to an investigator
+   * may be assigned to their assets (`woundsAreDirect`), so a card's wounds go on them without
+   * asking and an attack's answer may assign none.
+   */
+  makesWoundsDirect?: true;
+  /**
    * The "Cosmos –" instruction of a location of Before the Black Throne's Cosmos: where it enters
    * play when drawn from there (`DrawFromCosmos`, `cosmosPositions`). Read only then: a Cosmos
    * location put into play any other way goes where the players or the card say.
@@ -583,12 +590,13 @@ export type LocationSymbol =
   | 'blank';
 
 /**
- * "Limit 1 per location" (Obscuring Fog, attached to a location) or "Limit 1 per investigator"
- * (Unspeakable Truths, in a threat area): the location's attachments, or the investigator's threat
- * area, may hold one copy of its title (`limitReached`). A card that would come to a second copy
- * stays where it is, so a revelation that would put it there leaves it to be discarded.
+ * "Limit 1 per location" (Obscuring Fog, attached to a location), "Limit 1 per agenda/act" (Light
+ * of Aforgomon, attached to one of them) or "Limit 1 per investigator" (Unspeakable Truths, in a
+ * threat area): the card's attachments, or the investigator's threat area, may hold one copy of
+ * its title (`limitReached`). A card that would come to a second copy stays where it is, so a
+ * revelation that would put it there leaves it to be discarded.
  */
-export type CopyLimit = 'onePerLocation' | 'onePerInvestigator';
+export type CopyLimit = 'onePerLocation' | 'onePerActOrAgenda' | 'onePerInvestigator';
 
 /**
  * Read-only lookup of card definitions by code. The app backs it with the

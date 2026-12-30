@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   atLocation,
   attachedTo,
+  blankAct,
   blankAgenda,
   fixed,
   blankLocation,
@@ -237,6 +238,72 @@ describe('The Dunwich Legacy shared treacheries', () => {
       const table = aliceDrawsHuntedDown({ mobsterZone: engagedWith(alice) });
 
       expect(codesIn(table.state, { kind: 'encounterDeck' })).toEqual(['filler_two']);
+    });
+  });
+
+  describe('Light of Aforgomon', () => {
+    const light = instanceId('light');
+    const agenda = instanceId('agenda');
+    const act = instanceId('act');
+    const lightOfAforgomon = () => cardOf(DUNWICH_CODES.lightOfAforgomon);
+    /**
+     * Alice at the field draws Light of Aforgomon from above a filler treachery, with the agenda "Rising Tide" and the act
+     * "Search the Field" current and a copy of the card already attached to each card `alreadyOn`
+     * names.
+     */
+    const aliceDrawsTheLight = ({ alreadyOn }: { alreadyOn: readonly InstanceId[] }) => {
+      const game = alreadyOn.reduce(
+        (built, host) =>
+          built.withCard(instanceId(`light_on_${host}`), lightOfAforgomon(), attachedTo(host)),
+        newGame()
+          .withLocation(field, blankLocation('field'), { revealed: true })
+          .withInvestigator(alice, { locationId: field, health: 8, sanity: 8 })
+          .withAgenda(agenda, blankAgenda('rising_tide', fixed(9), { name: 'Rising Tide' }))
+          .withAct(act, blankAct('search_the_field', { name: 'Search the Field' }))
+          .withCard(light, lightOfAforgomon(), encounterDeck)
+          .withCard(instanceId('filler'), blankTreachery('filler'), encounterDeck)
+          .withTurnOf(alice),
+      );
+      const table = PlayTable.start(game);
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Light of Aforgomon'));
+      return table;
+    };
+
+    it('lets alice attach it to the current act rather than the agenda', () => {
+      const table = aliceDrawsTheLight({ alreadyOn: [] });
+
+      table.answerOnly('Search the Field');
+
+      expect(table.state.cards[light]?.zone).toEqual(attachedTo(act));
+    });
+
+    it('goes to the current act when the agenda already holds a copy, as each takes one', () => {
+      const table = aliceDrawsTheLight({ alreadyOn: [agenda] });
+
+      expect(table.state.cards[light]?.zone).toEqual(attachedTo(act));
+    });
+
+    it('is discarded when the agenda and the act each hold a copy', () => {
+      const table = aliceDrawsTheLight({ alreadyOn: [agenda, act] });
+
+      expect(table.state.cards[light]?.zone).toEqual(encounterDiscard);
+    });
+
+    it('puts a card’s 1 damage on alice at once while it is attached to the agenda, asking her nothing', () => {
+      const table = aliceDrawsTheLight({ alreadyOn: [] });
+      table.answerOnly('Rising Tide');
+
+      table.play({
+        type: 'TakeDamageAndHorror',
+        investigatorId: alice,
+        damage: 1,
+        horror: 0,
+        source: { cardId: field, window: 'revealed' },
+      });
+
+      expect(table.state.pending).toEqual([]);
+      expect(table.board.investigator(alice).damage).toBe(1);
     });
   });
 

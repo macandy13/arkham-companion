@@ -19,7 +19,7 @@ import type {
   TakeDividedWounds,
 } from './commands';
 import { investigatorLeavesEvents, woundEvents } from './elimination';
-import { assetWoundEvents } from './assets';
+import { assetWoundEvents, woundsAreDirect } from './assets';
 import { engageEvents } from './engagement';
 import type {
   CluesDiscovered,
@@ -265,7 +265,7 @@ export function handleTakeDamageAndHorror(
   // Once asked, the players may have let their assets take all of it.
   if (amounts.damage + amounts.horror === 0 && cmd.direct === undefined)
     throw new CommandRejected({ code: 'invalidWounds', ...amounts });
-  if (cmd.source !== undefined && cmd.direct === undefined)
+  if (cmd.source !== undefined && cmd.direct === undefined && !woundsAreDirect(ctx, state))
     return requestDecision(state, woundsDecision(cmd.source.cardId, investigator.id, amounts));
   return [
     ...assetWoundEvents(ctx, state, investigator.id, cmd.assets ?? []),

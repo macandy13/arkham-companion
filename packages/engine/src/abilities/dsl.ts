@@ -1011,6 +1011,21 @@ export function aLocation(filter: Omit<EachInPlayRef, 'ref' | 'typeCode'> = {}):
 }
 
 /**
+ * "You must attach [it] to either the current agenda or the current act. Limit 1 per agenda/act.":
+ * the card with the ability attaches to the current agenda or act the investigator the window
+ * names picks (`Selector` `you`), only among those it may attach to (`attachable`, its
+ * `CardStats.limit`); nowhere when neither may take it, so it is discarded (Light of Aforgomon).
+ */
+export function attachToTheCurrentAgendaOrAct(): AbilityEffect {
+  return attachTo({
+    ref: 'pick',
+    among: eachInPlay({ typeCode: ['agenda', 'act'] }),
+    attachable: true,
+    chooser: 'you',
+  });
+}
+
+/**
  * "Choose a location … Place 1 doom on that location. Each investigator at the chosen location
  * takes 1 horror.": the card `pick` names, chosen once, then `effects` for it, each naming it as
  * `thatCard()`, in turn (`AbilityOnChosen`). Written `onChosen(aLocation(…), placeDoomOn(thatCard(),

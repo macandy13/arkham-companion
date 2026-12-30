@@ -263,7 +263,8 @@ export interface CardFilter {
   withoutName?: string;
   trait?: Trait | readonly Trait[];
   withoutTrait?: Trait;
-  typeCode?: CardType;
+  /** One type, or any of a list: "the current agenda or the current act" (Light of Aforgomon). */
+  typeCode?: CardType | readonly CardType[];
   unique?: true;
   /**
    * Only cards worth at least 1 vengeance point: "a card worth vengeance points" (Time-Wracked
@@ -375,7 +376,7 @@ export function matchesStats(stats: CardStats, filter: CardFilter): boolean {
     (filter.trait === undefined ||
       [filter.trait].flat().some((each) => stats.traits.includes(each))) &&
     (filter.withoutTrait === undefined || !stats.traits.includes(filter.withoutTrait)) &&
-    (filter.typeCode === undefined || stats.typeCode === filter.typeCode) &&
+    (filter.typeCode === undefined || [filter.typeCode].flat().includes(stats.typeCode)) &&
     (filter.unique === undefined || stats.unique === true) &&
     (filter.vengeance === undefined || (stats.vengeance ?? 0) > 0)
   );

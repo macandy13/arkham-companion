@@ -426,6 +426,7 @@ export {
   locationOf,
   anyLocation,
   aLocation,
+  attachToTheCurrentAgendaOrAct,
   onChosen,
   eachInZone,
   eachInPlay,

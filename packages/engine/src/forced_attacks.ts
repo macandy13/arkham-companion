@@ -1,4 +1,5 @@
 import { assertNever } from '@arkham/util';
+import { woundsAreDirect } from './assets';
 import { cardStats, printsAbilityOn, type EngineContext } from './cards';
 import { decisionId, type DecisionId, type InstanceId, type InvestigatorId, optionId } from './ids';
 import { requireCard } from './lookup';
@@ -85,7 +86,7 @@ export function attackDecision(
 
 /**
  * The ways the enemy's attack can be taken: `attack` at its damage and horror, which the players
- * may lower. Each begins with `BeginEnemyAttack` for an enemy with a "when it attacks you" ability,
+ * may lower, assigning some to assets unless all wounds are direct (`woundsAreDirect`). Each begins with `BeginEnemyAttack` for an enemy with a "when it attacks you" ability,
  * so that ability resolves before the damage. An enemy whose "when it attacks you" effect hangs on the attacked investigator's hand
  * (`CardStats.attackDiscard`, Yithian Observer) splits it in two, as the app doesn't track hands:
  * `attack` first discards at random (left to the players), `attackHandEmpty` is the attack with
@@ -112,6 +113,8 @@ function attackOptions(
     : [];
   const { damage, horror } = enemyAttackValues(ctx, state, enemy);
   const discard = cardStats(ctx.cards, enemy.code).attackDiscard;
+  // Direct wounds can't go on assets, so the answer may then assign none.
+  const assigns = woundsAreDirect(ctx, state) ? {} : { assignsWounds: true as const };
   if (discard === undefined)
     return [
       {
@@ -119,7 +122,7 @@ function attackOptions(
         label: 'decision.attack',
         commands: [...begin, deal],
         amounts: amounts(damage, horror),
-        assignsWounds: true,
+        ...assigns,
       },
     ];
   return [
@@ -132,14 +135,14 @@ function attackOptions(
         deal,
       ],
       amounts: amounts(damage, horror),
-      assignsWounds: true,
+      ...assigns,
     },
     {
       id: optionId('attackHandEmpty'),
       label: 'decision.attackHandEmpty',
       commands: [...begin, deal],
       amounts: amounts(damage + discard.damage, horror + discard.horror),
-      assignsWounds: true,
+      ...assigns,
     },
   ];
 }

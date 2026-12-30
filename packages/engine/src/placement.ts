@@ -171,10 +171,11 @@ export function limitReached(
   );
 }
 
-/** The zone a `CopyLimit` counts copies in: a location's attachments, or a threat area. */
+/** The zone a `CopyLimit` counts copies in: a location's, agenda's or act's attachments, or a threat area. */
 function limitedZone(limit: CopyLimit): Zone['kind'] {
   switch (limit) {
     case 'onePerLocation':
+    case 'onePerActOrAgenda':
       return 'attachedTo';
     case 'onePerInvestigator':
       return 'threatArea';
