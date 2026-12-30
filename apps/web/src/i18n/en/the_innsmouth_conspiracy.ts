@@ -74,7 +74,17 @@ export const theInnsmouthConspiracyTexts = {
       barnabasMarshIsOutForBlood: { yes: 'Barnabas Marsh is out for blood.' },
       zadokAllenIsOutForBlood: { yes: 'Zadok Allen is out for blood.' },
       robertFriendlyIsOutForBlood: { yes: 'Robert Friendly is out for blood.' },
-      interludes: { 'puzzle-pieces': 'Puzzle Pieces' },
+      interludes: { 'puzzle-pieces': 'Puzzle Pieces', 'the-syzygy': 'The Syzygy' },
+      theSyzygy: {
+        elinaHarper: {
+          question:
+            'Elina Harper joins you: does any one investigator add the Elina Harper story asset to their deck? It does not count against the deck size.',
+          take: 'Yes, one investigator takes her',
+          nobody: 'No, leave her out',
+        },
+        spendExperience:
+          'Each investigator may now spend the experience recorded under Unspent Experience.',
+      },
       puzzlePieces: {
         doNotSpend:
           "Record the experience from the memories under Unspent Experience too, but don't spend any of it yet: the campaign guide tells you when.",

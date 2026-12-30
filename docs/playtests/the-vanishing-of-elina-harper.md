@@ -54,3 +54,8 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Every resolution earns the victory display's experience with a reminder not to spend it yet.
 - [ ] Resolution 1 (and no resolution) notes "The mission failed."; Resolutions 2 to 7 note "The mission was successful."
+
+**Interlude II, The Syzygy (in a campaign)**
+
+- [ ] After a successful mission the app asks whether any one investigator adds Elina Harper to their deck, and the players pick who. After a failed mission it doesn't ask.
+- [ ] It ends with a reminder that each investigator may now spend the experience under Unspent Experience.
