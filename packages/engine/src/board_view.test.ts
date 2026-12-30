@@ -1627,6 +1627,36 @@ describe('encounter piles', () => {
     });
   });
 
+  it('says that alice, who explored, stays at the camp while a treachery there lets nobody leave', () => {
+    const camp = instanceId('expedition_camp');
+    const alice = investigatorId('alice');
+    const { context, state } = newGame()
+      .withLocation(
+        camp,
+        blankLocation('expedition_camp', { symbol: 'square', connectsTo: ['circle'] }),
+        { revealed: true },
+      )
+      .withInvestigator(alice, { locationId: camp })
+      .withScenarioDecks([explorationDeck])
+      .withCard(
+        instanceId('cave_in'),
+        blankTreachery('cave_in', { restrictions: [{ cannot: 'leave', of: 'host' }] }),
+        attachedTo(camp),
+      )
+      .withCard(
+        instanceId('river_canyon'),
+        blankLocation('river_canyon', { symbol: 'circle' }),
+        scenarioDeck(explorationDeck),
+      )
+      .start();
+
+    const found = stateAfter(context, state, explore(alice, explorationDeck));
+
+    expect(boardView(context, found).encounter.explored).toMatchObject([
+      { card: { id: 'river_canyon' }, explorer: 'alice', explorerStays: true },
+    ]);
+  });
+
   it('lists a location an Explore set aside with its explorer, until the players place it', () => {
     const camp = instanceId('expedition_camp');
     const alice = investigatorId('alice');

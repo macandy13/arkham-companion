@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-  attachedTo,
   blankLocation,
-  blankTreachery,
   fixed,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
 } from '@arkham/engine';
+import { locationWhere } from '../state/boardWhere.test_support';
 import { moveAnywayReason } from './MoveAnywayDialog';
 import { moveByCardTargets } from './moveByCard';
 
@@ -39,21 +38,17 @@ describe('moveByCardTargets', () => {
     expect(moveByCardTargets(table.board, alder)).toEqual([hall, attic]);
   });
 
-  it('offers no move, by a card or as "move anyway", while a cave-in keeps everyone in the study, alder too', () => {
+  it('offers no move, by a card or as "move anyway", while nobody can leave the study, where alder is', () => {
     const table = PlayTable.start(
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
         .withLocation(attic, blankLocation('attic'), { revealed: true })
-        .withInvestigator(alder, { locationId: study })
-        .withCard(
-          instanceId('cave_in'),
-          blankTreachery('cave_in', { restrictions: [{ cannot: 'leave', of: 'host' }] }),
-          attachedTo(study),
-        ),
+        .withInvestigator(alder, { locationId: study }),
     );
+    const board = locationWhere(table.board, study, { forbidden: ['leave'] });
 
-    expect(moveByCardTargets(table.board, alder)).toEqual([]);
-    expect(moveAnywayReason(table.board, alder, attic)).toBeUndefined();
+    expect(moveByCardTargets(board, alder)).toEqual([]);
+    expect(moveAnywayReason(board, alder, attic)).toBeUndefined();
   });
 
   it('leaves out the unrevealed cistern while alder holds fewer than its 3 clues to enter', () => {

@@ -6,9 +6,7 @@ import {
   atLocation,
   blankEnemy,
   blankLocation,
-  attachedTo,
   blankTreachery,
-  setAside,
   byName,
   engagedWith,
   fixed,
@@ -31,7 +29,7 @@ import type { SkippedEffect } from '../state/gameSession';
 import type { DrawnCard } from '../encounter/drawnCards';
 import type { NewLocation } from '../map/newLocations';
 import { PlayingOn } from '../state/gameActions.test_support';
-import { investigatorWhere } from '../state/boardWhere.test_support';
+import { boardWhere, investigatorWhere } from '../state/boardWhere.test_support';
 import { StepPages } from './StepPages';
 import type { ComponentProps } from 'react';
 import type { AutomaticChanges } from '../log/gameLog';
@@ -950,7 +948,7 @@ describe('StepPages', () => {
     const camp = instanceId('expedition_camp');
     const alder = investigatorId('alder');
 
-    /** Alder at the Expedition Camp, River Canyon (circle, which the camp connects to) on top of the exploration deck, a cave-in that lets nobody leave its location set aside. */
+    /** Alder at the Expedition Camp, River Canyon (circle, which the camp connects to) on top of the exploration deck. */
     const alderExplored = () => {
       const table = PlayTable.start(
         newGame()
@@ -965,11 +963,6 @@ describe('StepPages', () => {
             instanceId('river_canyon'),
             blankLocation('River Canyon', { symbol: 'circle' }),
             scenarioDeck(explorationDeck),
-          )
-          .withCard(
-            instanceId('cave_in'),
-            blankTreachery('Cave-in', { restrictions: [{ cannot: 'leave', of: 'host' }] }),
-            setAside,
           ),
       );
       table.play(explore(alder, explorationDeck));
@@ -989,14 +982,16 @@ describe('StepPages', () => {
       expect(handed).toEqual(['River Canyon']);
     });
 
-    it("says on River Canyon's page that Alder stays while a cave-in keeps them in the camp", () => {
+    it("says on River Canyon's page that Alder stays while a card keeps them where they are", () => {
       const table = alderExplored();
-      table.play({
-        type: 'MoveCard',
-        cardId: instanceId('cave_in'),
-        to: attachedTo(camp),
+      const { encounter } = table.board;
+      const board = boardWhere(table.board, {
+        encounter: {
+          ...encounter,
+          explored: encounter.explored.map((found) => ({ ...found, explorerStays: true })),
+        },
       });
-      render(pagesFor(table));
+      render(pagesFor(table, { board }));
 
       expect(screen.getByRole('dialog', { name: 'River Canyon' }).textContent).toContain(
         'Alder found River Canyon: put it into play on the map. Alder can’t move now and stays where they are',

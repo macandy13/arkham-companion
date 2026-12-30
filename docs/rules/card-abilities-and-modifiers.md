@@ -104,7 +104,7 @@
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › shows the blank ghoul without its Elite trait`](../../packages/engine/src/blank_text_box.test.ts#L200)
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard on an Elite enemy › keeps the blank ghoul, no longer Elite, from readying in handcuffs`](../../packages/engine/src/blank_text_box.test.ts#L208)
   Test: [`packages/engine/src/blank_text_box.test.ts › BlankCard › rejects blanking a curse still in the encounter deck`](../../packages/engine/src/blank_text_box.test.ts#L124)
-  Test: [`packages/engine/src/board_view.test.ts › hostChanges › shows no trigger for a blank fog, since a blank text box has no abilities`](../../packages/engine/src/board_view.test.ts#L2849)
+  Test: [`packages/engine/src/board_view.test.ts › hostChanges › shows no trigger for a blank fog, since a blank text box has no abilities`](../../packages/engine/src/board_view.test.ts#L2879)
   Test: [`packages/engine/src/blank_text_box.test.ts › a card that blanks its location except for traits (blanksLocation) › keeps the shrine’s Arkham trait and shroud 3 while the gateway blanks it`](../../packages/engine/src/blank_text_box.test.ts#L276)
   Test: [`packages/engine/src/blank_text_box.test.ts › a card that blanks its location except for traits (blanksLocation) › gives the shrine its action back while the gateway’s own text box is blank (Roald Ellsworth)`](../../packages/engine/src/blank_text_box.test.ts#L314)
   - An effect "until the end of the turn" expires as the turn ends, before an "at the end of your turn" ability may initiate ([Lasting Effects](https://arkhamdb.com/rules#Lasting_Effects)), so the blank treachery's own Forced ability at the end of that turn still resolves.
