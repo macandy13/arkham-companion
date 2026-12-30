@@ -1,6 +1,7 @@
 import { optionId } from './ids';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  askedOnce,
   adjustStat,
   atLocation,
   blankAct,
@@ -681,6 +682,51 @@ describe('decisions raised by card abilities', () => {
     expect(answered.pending).toEqual([]);
     expect(tokensOf(answered, alice).clue).toBe(1);
     expect(tokensOf(answered, bob).clue).toBe(1);
+  });
+
+  it('asks once for bob and carol defeated before the answer, and again for dave defeated after it', () => {
+    const [carol, dave] = [investigatorId('carol'), investigatorId('dave')];
+    const { context, state } = hallWithAliceAndBob
+      .withInvestigator(carol, { locationId: hall })
+      .withInvestigator(dave, { locationId: hall })
+      .withAct(
+        firstAct,
+        blankAct('mourning_act', {
+          abilities: [{ window: { on: 'eliminated' }, effects: [askedOnce(offerResource)] }],
+        }),
+      )
+      .start();
+    /** An attack on `investigator` that defeats them, the players answering it. */
+    const attackOn = (investigator: InvestigatorId): Decision => ({
+      id: decisionId(`attack_on_${investigator}`),
+      kind: 'confirm',
+      prompt: 'attack',
+      decider: { kind: 'lead' },
+      options: [
+        {
+          id: optionId('defeated'),
+          label: 'defeated',
+          commands: [{ type: 'DefeatInvestigator', investigatorId: investigator }],
+        },
+      ],
+    });
+    const attacked = withPendingDecisions(state, attackOn(bob), attackOn(carol));
+
+    const bothDefeated = stateAfter(
+      context,
+      attacked,
+      answer('attack_on_bob', 'defeated'),
+      answer('attack_on_carol', 'defeated'),
+    );
+    const answered = stateAfter(context, bothDefeated, answer('offer_resource', 'no'));
+    const daveDefeated = stateAfter(context, answered, {
+      type: 'DefeatInvestigator',
+      investigatorId: dave,
+    });
+
+    expect(bothDefeated.pending.map((decision) => decision.id)).toEqual(['offer_resource']);
+    expect(answered.pending).toEqual([]);
+    expect(daveDefeated.pending.map((decision) => decision.id)).toEqual(['offer_resource']);
   });
 
   it('rejects an ability that raises a decision that is already pending', () => {

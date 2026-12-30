@@ -260,6 +260,7 @@ export {
   left,
   endScenario,
   leadDecides,
+  askedOnce,
   youMustEither,
   move,
   setAsideKeeping,
