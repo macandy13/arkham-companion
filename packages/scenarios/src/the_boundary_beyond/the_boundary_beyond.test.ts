@@ -446,12 +446,12 @@ describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
 
   /**
    * Agenda 2 advanced, the lead picking the first of the matching Ancient locations each
-   * Present-Day location asks for (`cover:<location>`), and Roland to dig for a weakness if asked.
+   * Present-Day location asks for (`cover:<location>`).
    */
   function advanced(): GameState {
     let state = stateAfter(ctx, atAgendaTwo(), { type: 'Advance', deck: 'agenda' });
-    for (let asked = state.pending[0]; asked !== undefined; asked = state.pending[0])
-      state = stateAfter(ctx, state, answer(asked.id, asked.options[0]!.id));
+    for (let cover = state.pending[0]; cover?.id.startsWith('cover:'); cover = state.pending[0])
+      state = stateAfter(ctx, state, answer(cover.id, cover.options[0]!.id));
     return state;
   }
 
@@ -990,8 +990,18 @@ describe('The Boundary Beyond act 2, Past and Present', () => {
       { type: 'Advance', deck: 'act' },
       { type: 'Advance', deck: 'act' },
     );
-    for (let asked = state.pending[0]; asked !== undefined; asked = state.pending[0])
-      state = stateAfter(ctx, state, answer(asked.id, asked.options[0]!.id));
+    for (
+      let cover = state.pending[0];
+      cover?.id.startsWith('cover:') || cover?.id === rolandDigsForAWeakness.decisionId;
+      cover = state.pending[0]
+    )
+      state = stateAfter(
+        ctx,
+        state,
+        cover.id === rolandDigsForAWeakness.decisionId
+          ? rolandDigsForAWeakness
+          : answer(cover.id, cover.options[0]!.id),
+      );
     return state;
   }
 
@@ -1564,6 +1574,7 @@ describe('The Boundary Beyond’s Ancient locations’ actions that discover clu
       clues: 4,
     },
     { name: 'Chapultepec Hill', at: chapultepecPark, top: codes.chapultepecHillDiscard, clues: 4 },
+    { name: 'Templo Mayor', at: templeRuins, top: codes.temploMayorWeakness, clues: 4 },
     { name: 'Sacred Woods', at: coyoacan, top: codes.sacredWoodsDeck, clues: 2 },
   ])('refuse Roland the action of $name once its $clues clues are gone', ({ at, top, clues }) => {
     const table = rolandAt(at, top);

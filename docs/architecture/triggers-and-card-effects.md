@@ -135,7 +135,7 @@ Effects are **templated commands**: a command card data may use (`AbilityCommand
 - `anyLocation(filter)`, a location in play `filter` matches, the lead's pick: "any [[Sanctum]] location",
 - `aLocation(filter)`, a location in play `filter` matches, the window investigator's pick; `eachInPlay`'s `itself` names only the card with the ability, while it fits the rest ("if there are no investigators in this location", Between Worlds, in an `onChosen` so the effects run only then); `eachInPlay`'s `investigators` range keeps those with that many investigators: "choose a location where there is at least 1 investigator" (Ill Omen); its `ready` keeps the ready ones (`thisIsReady()`, "if Hand of the Brotherhood is ready"),
 - `anInvestigator({ at })`, one investigator (at a location) the window investigator picks: Arkham Sanatorium's `heal('horror', 1, anInvestigator({ at: thisLocation() }))`,
-- `whoeverResolvesIt()`, the "you" of an ability that may have nobody to name: the window's investigator, or the one the group picks when the window names none (Templo Mayor placed by an act: `eachInvestigator({ resolving: true })`),
+- `whoeverResolvesIt()`, the "you" of an ability that may have nobody to name: the window's investigator, or the one the group picks when the window names none (Templo Mayor placed by an act or agenda: `eachInvestigator({ resolving: true })`),
 - …
 
 An `each…` reference repeats the command once per investigator or card.
