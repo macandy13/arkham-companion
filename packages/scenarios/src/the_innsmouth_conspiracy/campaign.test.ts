@@ -4,6 +4,7 @@ import {
   type CampaignLog,
   type ChaosToken,
   type Difficulty,
+  scenarioId,
 } from '@arkham/engine';
 import { campaignContext, daisy, roland } from '@arkham/engine/test/utils';
 import { describe, expect, it } from 'vitest';
@@ -36,6 +37,26 @@ function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
 }
 
 describe('The Innsmouth Conspiracy campaign definition', () => {
+  it('plays The Pit of Despair, then The Vanishing of Elina Harper', () => {
+    expect(theInnsmouthConspiracy.scenarios).toEqual([
+      scenarioId('the-pit-of-despair'),
+      scenarioId('the-vanishing-of-elina-harper'),
+    ]);
+  });
+
+  it('notes the mission’s outcome and each Suspect out for blood', () => {
+    expect(theInnsmouthConspiracy.log.notes).toEqual([
+      'theMissionFailed',
+      'theMissionWasSuccessful',
+      'brianBurnhamIsOutForBlood',
+      'otheraGilmanIsOutForBlood',
+      'joyceLittleIsOutForBlood',
+      'barnabasMarshIsOutForBlood',
+      'zadokAllenIsOutForBlood',
+      'robertFriendlyIsOutForBlood',
+    ]);
+  });
+
   it('lists the memories the flashbacks recovered as names under Memories Recovered', () => {
     expect(theInnsmouthConspiracy.log.sheets).toEqual([
       { kind: 'nameList', record: 'memoriesRecovered' },
