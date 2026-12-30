@@ -37,13 +37,13 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Agenda 1, Expedition into the Wild; agenda 2, Intruders**
 
-- [ ] Agenda 1's back (shuffle the discard and the Agents of Yig into the encounter deck, the willpower tests and Poisoned) is done by hand: "Move to" from the set-aside cards, then shuffle.
+- [ ] As agenda 1 advances, the encounter discard pile and the six set-aside Agents of Yig are shuffled into the encounter deck, then each investigator tests willpower (3). A poisoned investigator who fails takes 1 damage and 1 horror; anyone else who fails gets a set-aside Poisoned in their threat area.
 - [ ] Agenda 2's back is done by hand: each investigator is defeated, and each one not poisoned adds a set-aside Poisoned to their deck; the game ends without a resolution.
 
 **Act 1, Exploring the Rainforest**
 
 - [ ] When the round ends with 3 clues per investigator held, the lead is asked whether to spend them. Only investigators away from the camp may spend: the app counts the camp's too, so answer "spend" only if the others hold enough (follow-up #2085).
-- [ ] Its back puts Ichtaca into play at the lead investigator's location and shuffles the discard back, by hand.
+- [ ] As it advances, Ichtaca enters play at the lead investigator's location, engaging someone there, and the encounter discard pile is shuffled back.
 
 **Act 2, Huntress of the Eztli**
 
