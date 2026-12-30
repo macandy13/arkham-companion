@@ -907,6 +907,24 @@ describe('skillTestSuggestion: an enemy that doubles negative tokens while evade
 
     expect(suggestSkillTest(context, asked, asked.pending[0]!, { tokens: ['-1'] })?.skill).toBe(0);
   });
+
+  it('doubles the -1 fighting an enemy whose rule names no action: combat 3 - 2 = 1', () => {
+    const anyTestGaunt = blankEnemy('any_test_gaunt', {
+      tokenRule: { effect: { kind: 'doubleNegative' } },
+    });
+    const { context, state } = aliceInStudy
+      .withCard(gaunt, anyTestGaunt, engagedWith(alice))
+      .start();
+    const fightGaunt: SkillTestContext = {
+      investigatorId: alice,
+      skill: 'combat',
+      difficulty: 2,
+      action: 'fight',
+      subject: gaunt,
+    };
+
+    expect(skillTestSuggestion(context, state, fightGaunt, { tokens: ['-1'] }).skill).toBe(1);
+  });
 });
 
 describe('skillTestSuggestion: a test that a revealed cultist passes automatically', () => {
