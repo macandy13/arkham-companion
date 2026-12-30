@@ -1285,8 +1285,10 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
   const readyHand = instanceId(`${codes.handOfTheBrotherhood}#1`);
   const exhaustedHand = instanceId(`${codes.handOfTheBrotherhood}#2`);
   /** The doom on the ready Hand and on the exhausted one. */
-  const doomOnTheHands = ({ cards }: GameState) =>
-    [readyHand, exhaustedHand].map((id) => cards[id]?.tokens.doom ?? 0);
+  const doomOnTheHands = ({ cards }: GameState) => ({
+    ready: cards[readyHand]?.tokens.doom ?? 0,
+    exhausted: cards[exhaustedHand]?.tokens.doom ?? 0,
+  });
 
   /**
    * Roland at Xochimilco with 4 clues, those the Ancient Lake Xochimilco enters play with on top of
@@ -1312,13 +1314,13 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
     );
   }
 
-  it.each<{ clues: 3 | 4; from: string; ancient: boolean; doom: [number, number] }>([
-    { clues: 4, from: 'the Ancient Lake Xochimilco', ancient: true, doom: [1, 0] },
-    { clues: 3, from: 'the Ancient Lake Xochimilco', ancient: true, doom: [0, 0] },
-    { clues: 4, from: 'the Present-Day Xochimilco', ancient: false, doom: [0, 0] },
+  it.each<{ clues: 3 | 4; from: string; ancient: boolean; onTheReadyOne: 0 | 1 }>([
+    { clues: 4, from: 'the Ancient Lake Xochimilco', ancient: true, onTheReadyOne: 1 },
+    { clues: 3, from: 'the Ancient Lake Xochimilco', ancient: true, onTheReadyOne: 0 },
+    { clues: 4, from: 'the Present-Day Xochimilco', ancient: false, onTheReadyOne: 0 },
   ])(
-    'have $doom doom, the ready one first, after Roland discovers $clues of the 4 clues of $from',
-    ({ clues, ancient, doom }) => {
+    'have $onTheReadyOne doom on the ready one and none on the exhausted one after Roland discovers $clues of the 4 clues of $from',
+    ({ clues, ancient, onTheReadyOne }) => {
       const after = stateAfter(ctx, rolandAtXochimilco(ancient), {
         type: 'DiscoverClues',
         investigatorId: roland,
@@ -1326,7 +1328,7 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
         amount: clues,
       });
 
-      expect(doomOnTheHands(after)).toEqual(doom);
+      expect(doomOnTheHands(after)).toEqual({ ready: onTheReadyOne, exhausted: 0 });
     },
   );
 
@@ -1340,7 +1342,7 @@ describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
     });
 
     expect(after.cards[xochimilco]?.tokens.clue ?? 0).toBe(0);
-    expect(doomOnTheHands(after)).toEqual([0, 0]);
+    expect(doomOnTheHands(after)).toEqual({ ready: 0, exhausted: 0 });
   });
 
   it.each([

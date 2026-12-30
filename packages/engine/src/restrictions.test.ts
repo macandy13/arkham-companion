@@ -1025,7 +1025,7 @@ describe('an enemy that keeps the abilities of the locations at and next to it f
   /** An enemy, no location, with "[action]: Take 1 horror". */
   const ratCard = blankEnemy('rat', { actions: [{ effects: [takeHorror(1)] }] });
   /** hall – street – far street in a row, the acolyte in the hall, alice and the rat at `at`, on alice's turn. */
-  const aliceAt = (at: typeof hall, acolyteIn: Zone = atLocation(hall)) =>
+  const aliceAt = (at: typeof hall, acolyteIn: Zone) =>
     newGame()
       .withLocation(hall, busyCard('hall'), { revealed: true })
       .withLocation(street, busyCard('street'), { revealed: true })
@@ -1041,7 +1041,7 @@ describe('an enemy that keeps the abilities of the locations at and next to it f
     table.board.cardActions(alice).map(({ card, free }) => `${card} ${free ? 'free' : 'action'}`);
   /** The questions open once alice ended her turn. */
   const askedAtTheEndOfHerTurn = (table: PlayTable) => {
-    table.play({ type: 'EndTurn', investigatorId: alice });
+    table.endTurn(alice);
     return table.state.pending.map(({ id }) => id);
   };
 
@@ -1065,7 +1065,7 @@ describe('an enemy that keeps the abilities of the locations at and next to it f
   ])(
     'leaves alice $where every ability, and asks her about the reaction',
     ({ at, card, exhausted }) => {
-      const table = PlayTable.start(aliceAt(at));
+      const table = PlayTable.start(aliceAt(at, atLocation(hall)));
       if (exhausted) table.play({ type: 'ExhaustCard', cardId: acolyte });
 
       expect(offered(table)).toEqual([`${card} action`, `${card} free`, 'rat action']);
@@ -1074,7 +1074,7 @@ describe('an enemy that keeps the abilities of the locations at and next to it f
   );
 
   it('lets alice defeat it with the basic fight action', () => {
-    const table = PlayTable.start(aliceAt(hall));
+    const table = PlayTable.start(aliceAt(hall, atLocation(hall)));
 
     table.fight(alice, acolyte);
 
@@ -1084,20 +1084,21 @@ describe('an enemy that keeps the abilities of the locations at and next to it f
   it('still has alice take the 1 horror of a location’s forced ability next to it', () => {
     /** "Forced – At the end of your turn: Take 1 horror." */
     const eerieCard = blankLocation('eerie', { abilities: [atEndOfTurn(direct(takeHorror(1)))] });
-    const { context, state } = newGame()
-      .withLocation(hall, eerieCard, { revealed: true })
-      .withCard(acolyte, acolyteCard, atLocation(hall))
-      .withInvestigator(alice, { locationId: hall })
-      .withTurnOf(alice)
-      .start();
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, eerieCard, { revealed: true })
+        .withCard(acolyte, acolyteCard, atLocation(hall))
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
 
-    const after = stateAfter(context, state, { type: 'EndTurn', investigatorId: alice });
+    table.endTurn(alice);
 
-    expect(tokensOf(after, alice).horror).toBe(1);
+    expect(tokensOf(table.state, alice).horror).toBe(1);
   });
 
   it('refuses alice the action of the street next to the acolyte', () => {
-    const table = PlayTable.start(aliceAt(street));
+    const table = PlayTable.start(aliceAt(street, atLocation(hall)));
 
     expect(rejectionOf(() => table.useCardAction(alice, street))).toEqual({
       code: 'restrictedFor',

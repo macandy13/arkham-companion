@@ -53,7 +53,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Enemies**
 
 - [ ] While Padma Amrita is ready, no clue can be discovered at an Ancient location; once she is exhausted, it can. After she attacks, one of the investigator's clues turns to doom, or they take 3 horror when they have none.
-- [ ] While a Hand of the Brotherhood is ready, nobody at its location or a connecting one is offered the location's [action] abilities (Explore included) or asked about its reactions; once it is exhausted, they are. After the last clue is discovered from an Ancient location, each ready Hand gets 1 doom.
+- [ ] While a Hand of the Brotherhood is ready, nobody at its location or a connecting one is offered the location's [action] abilities (Explore included); once it is exhausted, they are. The locations' [reaction] abilities are played by hand, so the players leave them out meanwhile. After the last clue is discovered from an Ancient location, each ready Hand gets 1 doom.
 - [ ] Serpent of Tenochtitlán is alert and retaliates at an Ancient location with clues, and hunts anywhere else; its attack, when it deals damage, puts a set-aside Poisoned into the threat area of an investigator who isn't poisoned. If a reaction such as Guard Dog's defeats the enemy during its attack, move the Poisoned back to the set-aside cards by hand.
 
 **The end**

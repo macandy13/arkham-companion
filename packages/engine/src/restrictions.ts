@@ -597,7 +597,7 @@ function isAtLocationWith(
  * engine never sees the player card a `PlayCard` plays or a test is committed, so a `cards`
  * restriction holds only where it names every card (Dissonant Voices); a narrower one ("cannot
  * play Firearm assets", Languor's one card type) stays text for the players. An `actions`
- * restriction narrowed by `with` holds only for the card action of a matching card `on`
+ * or `reactions` restriction narrowed by `with` holds only for the ability of a matching card `on`
  * (Narôgath's Parley with a Cultist enemy), so `forbiddenFor`, which names no card, leaves it out.
  */
 export function isRestrictedFor<N extends RestrictedNoun>(
