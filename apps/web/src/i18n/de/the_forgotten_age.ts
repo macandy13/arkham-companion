@@ -204,6 +204,10 @@ export const theForgottenAgeTexts = {
         rope: 'Ein Ermittler dort hat ein Seil: Nichts passiert',
         none: 'Niemand dort hat ein Seil: Lege 1 Verderben darauf',
       },
+      vastPassages: {
+        binoculars: 'Erkunden (Fernglas vor Ort)',
+        none: 'Erkunden (kein Fernglas vor Ort)',
+      },
       noTurningBack: {
         prompt: '{{card}}: Probe oder prüfe deine Vorräte',
         pickaxe: 'Du hast eine Spitzhacke: Wirf Kein Zurück ab',

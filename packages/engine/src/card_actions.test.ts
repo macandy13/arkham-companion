@@ -1946,6 +1946,42 @@ describe('the agenda’s explore action', () => {
     ]);
   });
 
+  it('offers the same action by two names of their own, unnumbered, the plain one beside them too', () => {
+    const table = PlayTable.start(
+      aliceAtCampWithTheAgenda.withAct(
+        instanceId('passages'),
+        blankAct('passages', {
+          actions: [
+            exploreAction(),
+            { ...exploreAction(), label: 'with binoculars' },
+            { ...exploreAction(), label: 'without binoculars', actions: 2 },
+          ],
+        }),
+      ),
+    );
+
+    expect(
+      table.board.cardActions(alice).filter(({ cardId }) => cardId === instanceId('passages')),
+    ).toEqual([
+      { cardId: 'passages', action: 0, explores: explorationDeck, card: 'passages' },
+      {
+        cardId: 'passages',
+        action: 1,
+        label: 'with binoculars',
+        explores: explorationDeck,
+        card: 'passages',
+      },
+      {
+        cardId: 'passages',
+        action: 2,
+        actions: 2,
+        label: 'without binoculars',
+        explores: explorationDeck,
+        card: 'passages',
+      },
+    ]);
+  });
+
   it('offers alice no explore action while a treachery attached to the camp forbids exploring there', () => {
     /** "You cannot explore at attached location." */
     const brush = blankTreachery('brush', { restrictions: [{ cannot: 'explore', of: 'host' }] });

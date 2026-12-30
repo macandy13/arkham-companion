@@ -530,12 +530,29 @@ describe('RemoveLocation', () => {
     expect(idsIn(after, encounterDiscard)).toEqual(['study', 'discarded_earlier']);
   });
 
-  it('shuffles the study face down into the encounter deck without its clues, for a scenario that drew it from there', () => {
-    const { context, state } = studyAboutToGo();
+  it('shuffles the study face down into the encounter deck, holding a fire already, without its clues, for a scenario that drew it from there', () => {
+    const deckFire = instanceId('deck_fire');
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true, clues: 2 })
+      .withLocation(hall, hallCard, { revealed: true })
+      .withConnection(study, hall)
+      .withCard(deckFire, blankTreachery('fire'), encounterDeck)
+      .start();
 
-    const after = stateAfter(context, state, { ...removeStudyToHall, to: encounterDeck });
+    const after = runFrom(context, state, [{ ...removeStudyToHall, to: encounterDeck }]);
 
-    expect(after.cards[study]).toMatchObject({ zone: encounterDeck, faceUp: false, tokens: {} });
+    expect(after.state.cards[study]).toMatchObject({
+      zone: encounterDeck,
+      faceUp: false,
+      tokens: {},
+    });
+    expect(after.events).toContainEqual(
+      expect.objectContaining({
+        type: 'DeckShuffled',
+        zone: encounterDeck,
+        order: expect.arrayContaining([study, deckFire]),
+      }),
+    );
   });
 
   it('sets the study aside instead, for a scenario that brings it back', () => {

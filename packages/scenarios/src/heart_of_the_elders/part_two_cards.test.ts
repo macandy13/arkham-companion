@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   attachedTo,
+  type Command,
   blankLocation,
   blankTreachery,
   encounterDiscard,
   explorationDeck,
   instanceId,
+  type InstanceId,
   investigatorId,
   mapId,
   newGame,
@@ -245,5 +247,112 @@ describe('No Turning Back', () => {
     table.resolveTest(result);
 
     expect(table.state.cards[noTurningBack]?.zone).toEqual(zone);
+  });
+});
+
+describe('Descent into Dark', () => {
+  const descentIntoDark = instanceId('descent_into_dark');
+  const descentToYoth = instanceId('descent_to_yoth');
+  const tunnel = instanceId('tunnel');
+
+  /** Alice at Descent to Yoth, which holds `doom`, on the turn of bob, who is at `bobAt`. */
+  const aliceAtTheDescent = ({ doom, bobAt }: { doom: number; bobAt: InstanceId }) =>
+    PlayTable.start(
+      newGame()
+        .withAct(descentIntoDark, cardIn(heartOfTheEldersPartTwoCards, codes.descentIntoDark))
+        .withLocation(descentToYoth, cardIn(heartOfTheEldersPartTwoCards, codes.descentToYoth), {
+          revealed: true,
+          doom,
+        })
+        .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
+        .withConnection(tunnel, descentToYoth)
+        .withInvestigator(alice, { locationId: descentToYoth })
+        .withInvestigator(bob, { locationId: bobAt })
+        .withTurnOf(bob),
+    );
+
+  const offeredTo = (table: PlayTable) =>
+    table.board.cardActions(alice).filter(({ cardId }) => cardId === descentIntoDark);
+
+  it('offers alice to advance for free once bob joins her at the Descent, but does not advance by itself', () => {
+    const table = aliceAtTheDescent({ doom: 0, bobAt: tunnel });
+
+    table.moveTo(bob, descentToYoth, { free: true });
+
+    expect(table.board.act?.name).toBe('Descent into Dark');
+    expect(offeredTo(table)).toMatchObject([{ free: true }]);
+  });
+
+  it('advances the act, which ends the game, when alice takes the offer on bob’s turn', () => {
+    const table = aliceAtTheDescent({ doom: 0, bobAt: descentToYoth });
+
+    table.useCardAction(alice, descentIntoDark);
+
+    expect(table.state.meta.ended).toBe(true);
+  });
+
+  it.each([
+    { why: 'there is 1 doom on the Descent', doom: 1, bobAt: descentToYoth },
+    { why: 'bob is still in the tunnel', doom: 0, bobAt: tunnel },
+  ])('offers nothing while $why', ({ doom, bobAt }) => {
+    expect(offeredTo(aliceAtTheDescent({ doom, bobAt }))).toEqual([]);
+  });
+
+  it.each<{ leaves: string; command: Command }>([
+    { leaves: 'resigned', command: { type: 'Resign', investigatorId: bob } },
+    {
+      leaves: 'been defeated',
+      command: { type: 'DefeatInvestigator', investigatorId: bob },
+    },
+  ])('offers it once bob, in the tunnel, has $leaves', ({ command }) => {
+    const table = aliceAtTheDescent({ doom: 0, bobAt: tunnel });
+
+    table.play(command);
+
+    expect(offeredTo(table)).toHaveLength(1);
+  });
+});
+
+describe('Vast Passages', () => {
+  const lonelyCaverns = instanceId('the_lonely_caverns');
+  const vastPassages = instanceId('vast_passages');
+  const tunnel = instanceId('tunnel');
+  const cavern = instanceId('cavern');
+  const withBinoculars = 'scenario.heartOfTheEldersPartTwo.vastPassages.binoculars';
+  const withoutBinoculars = 'scenario.heartOfTheEldersPartTwo.vastPassages.none';
+
+  /** Alice's turn at Vast Passages, which holds `clues`, or in the tunnel, with a cavern to find. */
+  const aliceAt = (locationId: InstanceId, { clues = 0 } = {}) =>
+    PlayTable.start(
+      newGame()
+        .withAgenda(lonelyCaverns, cardIn(heartOfTheEldersPartTwoCards, codes.theLonelyCaverns))
+        .withLocation(vastPassages, cardIn(heartOfTheEldersPartTwoCards, codes.vastPassages), {
+          revealed: true,
+          clues,
+        })
+        .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
+        .withInvestigator(alice, { locationId })
+        .withScenarioDecks([explorationDeck])
+        .withCard(cavern, blankLocation('cavern'), scenarioDeck(explorationDeck))
+        .withTurnOf(alice),
+    );
+
+  /** The Explore actions the agenda offers alice, by name and cost in actions. */
+  const exploresOffered = (table: PlayTable) =>
+    table.board.cardActions(alice).map(({ label, actions = 1 }) => ({ label, actions }));
+
+  it('offers alice, who is there, to explore with binoculars for 1 action or without for 2', () => {
+    expect(exploresOffered(aliceAt(vastPassages))).toEqual([
+      { label: withBinoculars, actions: 1 },
+      { label: withoutBinoculars, actions: 2 },
+    ]);
+  });
+
+  it('leaves the plain Explore for 1 action at any other location', () => {
+    expect(exploresOffered(aliceAt(tunnel))).toEqual([{ label: undefined, actions: 1 }]);
+  });
+
+  it('offers no Explore while a clue is left on Vast Passages', () => {
+    expect(exploresOffered(aliceAt(vastPassages, { clues: 1 }))).toEqual([]);
   });
 });

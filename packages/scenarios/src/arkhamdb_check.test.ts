@@ -73,6 +73,11 @@ import {
   WHERE_DOOM_AWAITS_SETS,
   whereDoomAwaitsCardDefs,
 } from './where_doom_awaits/cards';
+import {
+  LOST_IN_TIME_AND_SPACE_CODES,
+  LOST_IN_TIME_AND_SPACE_SETS,
+  lostInTimeAndSpaceCardDefs,
+} from './lost_in_time_and_space/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -206,6 +211,11 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     'spawn: nearest [[altered]] location',
     'spawn: nearest altered location',
   ],
+  // `parseKeywords` strips the [[…]] markup from ArkhamDB's spawn line, as for the Crazed Shoggoth.
+  [LOST_IN_TIME_AND_SPACE_CODES.interstellarTraveler]: [
+    'spawn: any [[extradimensional]] location',
+    'spawn: any extradimensional location',
+  ],
   // And on Anette Mason and Carl Sanford, the backs of In the Clutches of Chaos's acts 1.
   [CLUTCHES_OF_CHAOS_CODES.anetteMason]: ['alert', 'hunter'],
   [CLUTCHES_OF_CHAOS_CODES.carlSanford]: ['hunter', 'retaliate'],
@@ -337,6 +347,7 @@ type CheckedPack =
   | 'bota'
   | 'uau'
   | 'wda'
+  | 'litas'
   | 'tic';
 
 /**
@@ -621,6 +632,13 @@ describe.each<{ campaign: string; pack: CheckedPack; cards: readonly CardStats[]
     pack: 'wda',
     cards: whereDoomAwaitsCardDefs.filter(
       (card) => card.encounterCode === WHERE_DOOM_AWAITS_SETS.whereDoomAwaits,
+    ),
+  },
+  {
+    campaign: 'Lost in Time and Space',
+    pack: 'litas',
+    cards: lostInTimeAndSpaceCardDefs.filter(
+      (card) => card.encounterCode === LOST_IN_TIME_AND_SPACE_SETS.lostInTimeAndSpace,
     ),
   },
   {

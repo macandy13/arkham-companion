@@ -236,9 +236,13 @@ export function handlePutLocationIntoPlay(
     ...moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }),
     ...(card.exploredBy !== undefined && { by: card.exploredBy }),
   };
-  const entered = [moved, ...cell, ...inFront];
+  // Turned face up before it moves, as a location turned over in play would set off its revelation
+  // again (`PutLocationIntoPlay.withClues`).
+  const turnedUp: CardFlipped[] =
+    cmd.withClues && !card.faceUp ? [{ type: 'CardFlipped', cardId: card.id, faceUp: true }] : [];
+  const entered = [...turnedUp, moved, ...cell, ...inFront];
   const placed = cmd.withClues
-    ? [...entered, ...(card.faceUp ? printedCluesPlaced(ctx, replay(entered, state), card.id) : [])]
+    ? [...entered, ...printedCluesPlaced(ctx, replay(entered, state), card.id)]
     : entered;
   if (card.exploredBy === undefined) return placed;
   const inPlay = replay(placed, state);

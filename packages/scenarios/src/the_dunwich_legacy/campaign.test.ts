@@ -22,6 +22,7 @@ const theEssexCountyExpress = scenarioId('the-essex-county-express');
 const bloodOnTheAltar = scenarioId('blood-on-the-altar');
 const undimensionedAndUnseen = scenarioId('undimensioned-and-unseen');
 const whereDoomAwaits = scenarioId('where-doom-awaits');
+const lostInTimeAndSpace = scenarioId('lost-in-time-and-space');
 
 /** A new Dunwich campaign of roland and daisy, before the prologue. */
 function newCampaign(): CampaignLog {
@@ -67,7 +68,7 @@ function played(log: CampaignLog, ending: { unconsciousForSeveralHours: boolean 
 }
 
 describe('The Dunwich Legacy campaign definition', () => {
-  it('plays Extracurricular Activity, The House Always Wins, The Miskatonic Museum, The Essex County Express, Blood on the Altar, Undimensioned and Unseen, then Where Doom Awaits', () => {
+  it('plays Extracurricular Activity, The House Always Wins, The Miskatonic Museum, The Essex County Express, Blood on the Altar, Undimensioned and Unseen, Where Doom Awaits, then Lost in Time and Space', () => {
     const start = campaign.compileStart(theDunwichLegacy, {
       campaignId: campaignId('dunwich_legacy'),
       difficulty: 'standard',
@@ -82,6 +83,7 @@ describe('The Dunwich Legacy campaign definition', () => {
       'blood-on-the-altar',
       'undimensioned-and-unseen',
       'where-doom-awaits',
+      'lost-in-time-and-space',
     ]);
   });
 
@@ -125,6 +127,7 @@ describe('The Dunwich Legacy prologue', () => {
         bloodOnTheAltar,
         undimensionedAndUnseen,
         whereDoomAwaits,
+        lostInTimeAndSpace,
       ],
     },
     {
@@ -137,6 +140,7 @@ describe('The Dunwich Legacy prologue', () => {
         bloodOnTheAltar,
         undimensionedAndUnseen,
         whereDoomAwaits,
+        lostInTimeAndSpace,
       ],
     },
   ])(

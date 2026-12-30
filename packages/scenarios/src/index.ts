@@ -600,6 +600,18 @@ export {
   whereDoomAwaitsCards,
 } from './where_doom_awaits/cards';
 export { whereDoomAwaits } from './where_doom_awaits/scenario';
+export {
+  BEYOND,
+  DIMENSIONAL_DOORWAY_DECISION,
+  LOST_IN_TIME_AND_SPACE_CODES,
+  LOST_IN_TIME_AND_SPACE_RESOLUTIONS,
+  LOST_IN_TIME_AND_SPACE_SETS,
+  TEAR_THROUGH_SPACE_DECISION,
+  lostInTimeAndSpaceCardDefs,
+  lostInTimeAndSpaceCards,
+} from './lost_in_time_and_space/cards';
+export { lostInTimeAndSpace } from './lost_in_time_and_space/scenario';
+export { lostInTimeAndSpaceResolutions } from './lost_in_time_and_space/resolutions';
 export { whereDoomAwaitsResolutions } from './where_doom_awaits/resolutions';
 export {
   INNSMOUTH_CODES,
