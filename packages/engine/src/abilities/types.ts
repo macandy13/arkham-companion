@@ -4,6 +4,7 @@ import type {
   ByMargin,
   Command,
   ForEachPoint,
+  Investigate,
   MarginTier,
   TakeDividedWounds,
   TestSkill,
@@ -773,6 +774,7 @@ export type AbilityCommand =
       }
     >
   | AbilityAdvance
+  | AbilityInvestigate
   | AbilityTest
   | AbilityDrawTogether
   | AbilityForEachPoint
@@ -789,6 +791,15 @@ export type AbilityCommand =
  */
 type AbilityAdvance = Omit<Advance, 'by'> & {
   by?: Extract<RelativeInvestigator, { ref: 'windowInvestigator' }>;
+};
+
+/**
+ * `Investigate` as card data writes it (`investigateInstead`): what a pass does instead of
+ * discovering clues are ability commands too, each resolving after the answer like a test's
+ * outcomes.
+ */
+type AbilityInvestigate = Omit<Investigate, 'instead'> & {
+  instead?: readonly AbilityCommand[];
 };
 
 /**
