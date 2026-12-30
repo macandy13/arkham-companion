@@ -260,7 +260,13 @@ export class GameBuilder {
    * Pit of Despair's setup does ("Set the blue and green keys aside, faceup. Set the red, yellow,
    * and purple keys aside, facedown").
    */
-  withSetAsideKeysFaceDown(faceDown: readonly Key[], faceUp: readonly Key[] = []): GameBuilder {
+  withSetAsideKeysFaceDown({
+    faceDown,
+    faceUp = [],
+  }: {
+    faceDown: readonly Key[];
+    faceUp?: readonly Key[];
+  }): GameBuilder {
     return this.with({ keys: [...faceUp, ...faceDown], faceDownKeys: faceDown });
   }
 

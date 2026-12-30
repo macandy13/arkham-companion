@@ -96,7 +96,7 @@ const pit = ({ faceUp, faceDown }: { faceUp: readonly Key[]; faceDown: readonly 
       .withInvestigator(alice, { locationId: lobby })
       .withInvestigator(bob, { locationId: lobby })
       .withInvestigator(carol, { locationId: vault })
-      .withSetAsideKeysFaceDown(faceDown, faceUp),
+      .withSetAsideKeysFaceDown({ faceDown, faceUp }),
   );
 
 describe('placing a random set-aside face-down key', () => {
@@ -129,7 +129,7 @@ describe('placing a random set-aside face-down key', () => {
         .withLocation(lobby, blankLocation('lobby'), { revealed: true, clues: 0 })
         .withLocation(vault, vaultCard, { revealed: false, clues: 0 })
         .withInvestigator(alice, { locationId: lobby })
-        .withSetAsideKeysFaceDown(['purple']),
+        .withSetAsideKeysFaceDown({ faceDown: ['purple'] }),
     );
 
     table.play({ type: 'RevealLocation', locationId: vault });
@@ -394,7 +394,7 @@ describe('the keys of a defeated enemy', () => {
         .withInvestigator(alice, { locationId: lobby })
         .withInvestigator(bob, { locationId: lobby })
         .withCard(lodgeJailor, blankEnemy('Lodge Jailor'), engagedWith(alice))
-        .withSetAsideKeysFaceDown(['red']),
+        .withSetAsideKeysFaceDown({ faceDown: ['red'] }),
     );
     table.play({ type: 'MoveKey', key: 'red', to: onCard(lodgeJailor) });
     table.play({ type: 'DefeatEnemy', enemyId: lodgeJailor });

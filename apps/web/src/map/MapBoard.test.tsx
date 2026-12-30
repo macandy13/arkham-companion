@@ -732,7 +732,7 @@ describe('MapBoard', () => {
     const table = PlayTable.start(
       house
         .withCard(rats, blankEnemy('rats'), atLocation(hallway))
-        .withSetAsideKeysFaceDown(['purple'], ['red']),
+        .withSetAsideKeysFaceDown({ faceDown: ['purple'], faceUp: ['red'] }),
     );
     table.play({ type: 'MoveKey', key: 'purple', to: { kind: 'card', cardId: study } });
     table.play({ type: 'MoveKey', key: 'red', to: { kind: 'card', cardId: rats } });

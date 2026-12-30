@@ -1579,13 +1579,13 @@ function withCard(
   };
 }
 
-/** The draft with the cards in `zone` in a random order; every other card keeps its place. */
 /** `keys` in a random order, each place picked from the setup's stream (`SetupEnv.pick`). */
 function shuffledKeys(keys: readonly Key[], pick: (bound: number) => number): Key[] {
   const remaining = [...keys];
   return keys.map(() => remaining.splice(pick(remaining.length), 1)[0]!);
 }
 
+/** The draft with the cards in `zone` in a random order; every other card keeps its place. */
 function withShuffled(
   draft: SetupDraft,
   zone: Zone,

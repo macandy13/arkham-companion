@@ -612,7 +612,7 @@ describe('gameLog', () => {
       line: 'Roland Banks takes control of the Red key',
     },
   ])('tells that the face-down red key was $case', ({ to, line }) => {
-    const table = PlayTable.start(rolandsTurn.withSetAsideKeysFaceDown(['red']));
+    const table = PlayTable.start(rolandsTurn.withSetAsideKeysFaceDown({ faceDown: ['red'] }));
 
     table.play({ type: 'MoveKey', key: 'red', to });
 

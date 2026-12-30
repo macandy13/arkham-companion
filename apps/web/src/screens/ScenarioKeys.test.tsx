@@ -68,7 +68,7 @@ describe('the scenario page’s keys', () => {
       newGame()
         .withLocation(lobby, blankLocation('Lobby'), { revealed: true })
         .withInvestigator(roland, { name: 'Roland Banks', locationId: lobby })
-        .withSetAsideKeysFaceDown(['red', 'yellow'], ['blue']),
+        .withSetAsideKeysFaceDown({ faceDown: ['red', 'yellow'], faceUp: ['blue'] }),
     );
     innsmouth.play(moveKey('red', { kind: 'card', cardId: lobby }));
 
