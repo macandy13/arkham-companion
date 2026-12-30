@@ -2,7 +2,7 @@ import { cardStats, type EngineContext } from '../cards';
 import type { Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
-import { cardsInZone, cardsWhoseLocationIs, locationOfCard } from '../lookup';
+import { cardsIn, cardsInZone, cardsWhoseLocationIs, locationOfCard } from '../lookup';
 import type { CardInstance, Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
 import { type WindowEvent } from './types';
 import { type OpenedWindow, openFor } from './window_listeners';
@@ -159,11 +159,9 @@ export function passMarginMatters(
   if (decision.decider.kind !== 'investigator') return false;
   const where = testLocation(state, decision.subject, decision.decider.investigatorId);
   const tester = decision.decider.investigatorId;
-  const here = [
+  const hearingSuccess = [
     ...(where === undefined ? [] : cardsWhoseLocationIs(state, where)),
-    ...cardsInZone(state, { kind: 'threatArea', investigatorId: tester }).flatMap(
-      (id) => state.cards[id] ?? [],
-    ),
+    ...cardsIn(state, { kind: 'threatArea', investigatorId: tester }),
   ];
   const tested =
     decision.subject === undefined
@@ -173,7 +171,7 @@ export function passMarginMatters(
           ...cardsInZone(state, { kind: 'attachedTo', hostId: decision.subject }),
         ].flatMap((id) => state.cards[id] ?? []);
   return (
-    here.some((card) => hasMarginAbility(ctx, card, 'succeeded')) ||
+    hearingSuccess.some((card) => hasMarginAbility(ctx, card, 'succeeded')) ||
     tested.some((card) => hasMarginAbility(ctx, card, 'tested'))
   );
 }
