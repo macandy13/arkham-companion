@@ -111,6 +111,14 @@ export const theDunwichLegacyTexts = {
           "If an investigator's deck contains the Powder of Ibn-Ghazi, remove it from that investigator's deck.",
       },
     },
+    whereDoomAwaits: {
+      setup: {
+        naomiOneClue:
+          "Naomi has the investigators' back: the lead investigator gains 1 clue from the token bank.",
+        naomiTwoClues:
+          "Naomi has the investigators' back: the lead investigator gains 2 clues from the token bank.",
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Extracurricular Activity',
@@ -119,6 +127,7 @@ export const theDunwichLegacyTexts = {
     theEssexCountyExpress: 'The Essex County Express',
     bloodOnTheAltar: 'Blood on the Altar',
     undimensionedAndUnseen: 'Undimensioned and Unseen',
+    whereDoomAwaits: 'Where Doom Awaits',
   },
   campaigns: { theDunwichLegacy: 'The Dunwich Legacy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -162,6 +171,10 @@ export const theDunwichLegacyTexts = {
       earlSawyerSurvived: { yes: 'Earl Sawyer survived The Dunwich Legacy.' },
       calmedTheTownsfolk: { yes: 'You calmed the townsfolk.' },
       warnedTheTownsfolk: { yes: 'You warned the townsfolk.' },
+      investigatorsEnteredTheGate: { yes: 'You entered the gate.' },
+      yogSothothBecameOneWithAllReality: {
+        yes: 'Yog-Sothoth tore apart the barrier between worlds and became one with all reality.',
+      },
       noBroodEscapedIntoTheWild: { yes: 'No brood escaped into the wild.' },
       sacrificedToYogSothoth: 'Sacrificed to Yog-Sothoth',
       broodEscapedIntoTheWild: 'Brood escaped into the wild',

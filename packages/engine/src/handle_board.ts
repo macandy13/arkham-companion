@@ -3,6 +3,7 @@ import {
   allConnections,
   allowsEveryMove,
   allowsSomeMove,
+  printedCluesPlaced,
   revealEvents,
   sameEdge,
   uncutPrintedConnections,
@@ -45,7 +46,7 @@ import type {
   MapLayoutShifted,
   TokensChanged,
 } from './events';
-import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
+import { clearTokensEvents, discardEncounterCard, moveCardEvent, shuffleZone } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import {
@@ -235,7 +236,10 @@ export function handlePutLocationIntoPlay(
     ...moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }),
     ...(card.exploredBy !== undefined && { by: card.exploredBy }),
   };
-  const placed = [moved, ...cell, ...inFront];
+  const entered = [moved, ...cell, ...inFront];
+  const placed = cmd.withClues
+    ? [...entered, ...(card.faceUp ? printedCluesPlaced(ctx, replay(entered, state), card.id) : [])]
+    : entered;
   if (card.exploredBy === undefined) return placed;
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
@@ -379,8 +383,14 @@ export function handleRemoveLocation(
       discardEncounterCard(ctx, current, attachedId),
     ),
     ...clearTokensEvents(removed),
-    moveCardEvent(removed, goesTo),
+    // A discarded card goes on top of its discard pile (RR "Discard Piles").
+    moveCardEvent(removed, goesTo, goesTo.kind === 'encounterDiscard' ? 0 : undefined),
   ]);
+  if (goesTo.kind === 'encounterDeck')
+    play([
+      { type: 'CardFlipped', cardId: removed.id, faceUp: false },
+      ...shuffleZone(current, goesTo),
+    ]);
   return [...events, ...readyEnemyEngagements(ctx, current)];
 }
 

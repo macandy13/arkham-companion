@@ -189,6 +189,21 @@ export const theForgottenAgeTexts = {
       },
     },
     heartOfTheEldersPartTwo: {
+      depthsBeneath: {
+        prompt: '{{card}}: check your supplies',
+        map: 'You have a map: discard each treachery among the top 2 cards of the exploration deck, then shuffle it',
+        none: 'You have no map',
+      },
+      darkHollow: {
+        prompt: '{{card}}: check the supplies of all investigators',
+        map: 'An investigator has a map: nothing happens',
+        none: 'Nobody has a map: place 1 more clue per investigator on it',
+      },
+      perilousGulch: {
+        prompt: '{{card}}: check the supplies of the investigators there',
+        rope: 'An investigator there has rope: nothing happens',
+        none: 'Nobody there has rope: place 1 doom on it',
+      },
       setup: {
         fromTheLog:
           "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",

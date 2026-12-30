@@ -288,7 +288,8 @@ export type WindowEvent =
   | { on: 'tokensPlaced'; token: TokenKind }
   /**
    * "When [this enemy] is defeated": opened by `EnemyDefeated` for the enemy,
-   * naming the location it was at and no investigator. It resolves once the
+   * naming the location it was at, the investigator who defeated it in a fight when the app knows
+   * (`EnemyDefeated.by`, else nobody) and the tokens it carried (the `carried` quantity). It resolves once the
    * enemy has left play, a stand-in for "when" (before the defeat) that
    * changes nothing while the effect only needs "its location", which the
    * event records, for every card that hears it. The cards at that location hear it next
@@ -1148,6 +1149,10 @@ export type TokenX =
  * - `chaosTokens`: the copies of `token` in the chaos bag or sealed on cards
  *   (`copiesInBagOrSealed`): "if there are at least 3 [tablet] tokens in the chaos bag or sealed on
  *   cards in play" (Pnakotus).
+ * - `carried`: the `token`s the enemy the window is about carried as it was defeated
+ *   (`EnemyDefeated.carried`), which went back to the pool as it left play: "If you defeat a
+ *   [[Suspect]] enemy …: Take control of each clue on that enemy" (The Vanishing of Elina
+ *   Harper's agendas); 0 in any other window.
  */
 export type Quantity =
   | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
@@ -1161,7 +1166,8 @@ export type Quantity =
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
-  | { kind: 'chaosTokens'; token: ChaosToken };
+  | { kind: 'chaosTokens'; token: ChaosToken }
+  | { kind: 'carried'; token: TokenKind };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

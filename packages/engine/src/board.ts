@@ -556,12 +556,26 @@ export function revealEvents(
   if (card.faceUp) throw new CommandRejected({ code: 'alreadyRevealed', cardId: card.id });
 
   const flipped: CardFlipped = { type: 'CardFlipped', cardId: card.id, faceUp: true };
-  const printed = cardStats(ctx.cards, card.code).clues;
-  const clues = printed ? resolveValue(printed, state.meta.playerCount) : 0;
-  if (clues === 0) return [flipped];
   // Read on the revealed side, so a "cannot" the location itself prints there counts too.
   const revealed = { ...card, faceUp: true };
   const after = { ...state, cards: { ...state.cards, [card.id]: revealed } };
-  if (isRestricted(ctx, after, revealed, 'placeClues')) return [flipped];
-  return [flipped, { type: 'TokensChanged', cardId: card.id, token: 'clue', delta: clues }];
+  return [flipped, ...printedCluesPlaced(ctx, after, card.id)];
+}
+
+/**
+ * The printed clues placed on a revealed location (`TokensChanged`), for the player count: none
+ * when it prints none, or when a "cannot" forbids placing clues on it. Revealing a location places
+ * them (`revealEvents`), and so does a single-sided location entering play face up
+ * (`PutLocationIntoPlay.withClues`).
+ */
+export function printedCluesPlaced(
+  ctx: EngineContext,
+  state: GameState,
+  locationId: InstanceId,
+): TokensChanged[] {
+  const card = requireCard(state.cards, locationId);
+  const printed = cardStats(ctx.cards, card.code).clues;
+  const clues = printed ? resolveValue(printed, state.meta.playerCount) : 0;
+  if (clues === 0 || isRestricted(ctx, state, card, 'placeClues')) return [];
+  return [{ type: 'TokensChanged', cardId: card.id, token: 'clue', delta: clues }];
 }

@@ -48,7 +48,7 @@ import type { EnemyFilter } from '../enemies';
 import type { CardFilter } from '../lookup';
 import type { InvestigatorRestriction } from '../restrictions';
 import type { KeywordAttackKind } from '../forced_attacks';
-import type { AddMapStep } from '../setup';
+import type { AddMapStep } from '../setup_steps';
 import type {
   AnsweredAmount,
   ChaosBagChangeLasts,
@@ -2659,6 +2659,16 @@ export function vengeancePoints(): Quantity {
 }
 
 /**
+ * The `token`s the enemy a `defeated` window is about carried as it left play (`Quantity`
+ * `carried`): "If you defeat a [[Suspect]] enemy …: Take control of each clue on that enemy" is
+ * `timesValueOf(tokensItCarried('clue'), gainClues(1))`, the clues going to the investigator who
+ * defeated it.
+ */
+export function tokensItCarried(token: TokenKind): Quantity {
+  return { kind: 'carried', token };
+}
+
+/**
  * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
  * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
  * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.
@@ -3007,8 +3017,8 @@ export function leadDecides(
 /**
  * `choice` not asked again while it is still open, for a question whose words cover each time its
  * window opened: "Did an investigator who was just eliminated have the Relic of Ages …?" is about
- * a second investigator eliminated before the lead has answered, too. Any other choice asked twice
- * is refused, as one of the two would be lost.
+ * a second investigator eliminated before the lead has answered, too. Any other choice asked again
+ * while open waits for the open one's answer and is then asked in turn, so neither is lost.
  */
 export function askedOnce(choice: AbilityEffect & { type: 'RequestDecision' }): AbilityEffect {
   return { ...choice, unlessOpen: true };
@@ -3140,6 +3150,16 @@ export function putIntoPlayConnectedToYourLocation(mapId: MapId): AbilityEffect[
     { type: 'PutLocationIntoPlay', locationId: self(), mapId },
     { type: 'AddConnection', mapId, from: yourLocation(), to: self() },
   ];
+}
+
+/**
+ * "Revelation – Put Tear Through Space into play" for a single-sided location shuffled into the
+ * encounter deck: the drawn card joins map `mapId` as it was drawn, face up, with its printed clues
+ * (`PutLocationIntoPlay.withClues`); its printed symbols connect it. Spread it into the ability:
+ * `whenRevealed(...putIntoPlayAsDrawn(anotherDimension), …)`.
+ */
+export function putIntoPlayAsDrawn(mapId: MapId): AbilityEffect[] {
+  return [{ type: 'PutLocationIntoPlay', locationId: self(), mapId, withClues: true }];
 }
 
 /**

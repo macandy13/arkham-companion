@@ -281,9 +281,7 @@ describe('The Pit of Despair act 1 advancing', () => {
     table.play(advanceAct);
 
     expect(namesIn(ctx.cards, table.state, scenarioDeck(tidalTunnelDeck))).toHaveLength(8);
-    expect(
-      namesIn(ctx.cards, table.state, setAside).filter((name) => name !== 'Blindsense'),
-    ).toEqual([]);
+    expect(namesIn(ctx.cards, table.state, setAside)).toEqual([]);
   });
 
   it('puts three Tidal Tunnels below, left and right of the revealed Fish Graveyard', () => {

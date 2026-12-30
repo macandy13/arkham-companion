@@ -812,6 +812,23 @@ describe('HeaderPile', () => {
     expect(pile.querySelector('data')?.value).toBe('4');
   });
 
+  it('names the pursuit area the depths in a scenario whose pursuit area they are, The Amalgam in it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'))
+        .withPursuitArea('theDepths')
+        .withCard(instanceId('amalgam'), blankEnemy('The Amalgam'), { kind: 'pursuit' }),
+    );
+
+    render(
+      <PlayingOn table={table}>
+        <HeaderPile pile="pursuit" board={table.board} onPutIntoPlay={() => {}} />
+      </PlayingOn>,
+    );
+
+    expect(screen.getByRole('button', { name: 'The depths, 1 enemy' })).toBeTruthy();
+  });
+
   it('shows the victory points earned on the victory display, cleared locations included', () => {
     const table = PlayTable.start(
       newGame()
