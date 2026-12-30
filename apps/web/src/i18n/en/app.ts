@@ -844,6 +844,10 @@ export const appTexts = {
     unplayable: "This game can't be played: this version of the app does not have its scenario.",
   },
   map: {
+    flood: {
+      partial: 'Partially flooded',
+      full: 'Fully flooded',
+    },
     title: 'Map',
     tabs: 'Maps',
     zoom: 'Zoom',
@@ -959,6 +963,13 @@ export const appTexts = {
       caption: 'Remove',
       ways: 'Remove {{location}}, moving what is there to…',
       to: 'Move everything to {{location}}',
+    },
+    flood: {
+      caption: 'Flood',
+      ways: 'Flood level of {{location}}',
+      unflooded: 'Unflooded',
+      partial: 'Partially flooded',
+      full: 'Fully flooded',
     },
   },
   skill: {

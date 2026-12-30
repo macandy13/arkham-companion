@@ -69,6 +69,12 @@ export interface ScenarioDefinition {
    * tokens (`BoardView.scenarioTokens`). Absent for a scenario without any.
    */
   scenarioTokens?: readonly ScenarioTokenKind[];
+  /**
+   * Whether the scenario floods locations (The Innsmouth Conspiracy, Rules Reference "Flood
+   * Tokens"), so the screen offers a flood level on each location by hand (`BoardView.floods`).
+   * Absent for a scenario without flood tokens, where a flooded location still shows its level.
+   */
+  floods?: true;
   setup: readonly SetupStep[];
   /**
    * What each resolution writes to the campaign log, which

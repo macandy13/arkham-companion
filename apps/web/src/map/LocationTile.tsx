@@ -36,6 +36,7 @@ import { useDoubleTap } from '../screens/useDoubleTap';
 import { heldTokens, type GameTokenKind } from '../tokens/GameToken';
 import { keyName } from '../tokens/keyName';
 import { SvgKey } from '../tokens/SvgKey';
+import { FloodToken } from './FloodToken';
 import { LOCATION_FACE, LocationOrnament } from './cardOrnament';
 import { HostChanges, TriggerChip } from './HostChanges';
 import { connectionGlyph } from './connectionSymbol';
@@ -167,6 +168,8 @@ export function LocationTile({
   const raised = near ? `translate(0 ${-NEAR_TILE.footLift})` : undefined;
   const grown = (centre: Point) =>
     far ? shrinkAround(centre, LOCATION_FACE.farDiscScale) : undefined;
+  // Last at the foot, after the tokens and keys, so none of them moves as it comes or goes.
+  const floodCentre = footTokenCentre(footTokens.length + (location.keys?.length ?? 0));
   const pressedAt = useRef<Point>(undefined);
   const onTap = onOpen ?? onRead;
   const tap = useDoubleTap<SVGGElement>((tile) => onDoubleTap?.(tile), onTap);
@@ -263,6 +266,15 @@ export function LocationTile({
               </g>
             );
           })}
+          {location.flood && (
+            <g transform={grown(floodCentre)}>
+              <FloodToken
+                level={location.flood}
+                centre={floodCentre}
+                radius={LOCATION_FACE.disc.radius}
+              />
+            </g>
+          )}
         </g>
       </g>
       {location.symbol && <ConnectionSymbol symbol={location.symbol} />}

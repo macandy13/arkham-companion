@@ -5,6 +5,7 @@ import {
   cluesToShareExport,
   extraplanarVisionsExport,
   breachesOnHallwayExport,
+  floodedHouseExport,
   cosmicGatePickedExport,
   cosmosDrawnExport,
   fogOnHallwayExport,
@@ -558,6 +559,22 @@ test('2 breaches beside a doom on the Hallway’s foot, a violet rift on each to
       .getByRole('figure', { name: 'House' })
       .getByRole('group', { name: 'Hallway' })
       .getByRole('img', { name: '2 breaches' }),
+  ).toBeVisible();
+});
+
+test('the Hallway fully flooded and the Attic partially, water over the whole or the lower half of each token', async ({
+  page,
+  pictureOf,
+}) => {
+  pictureOf(page.getByRole('region', { name: 'Map' }));
+  await resumeImportedGame(page, 'A flooded house', floodedHouseExport('A flooded house'));
+  const house = page.getByRole('figure', { name: 'House' });
+
+  await expect(
+    house.getByRole('group', { name: 'Hallway' }).getByRole('img', { name: 'Fully flooded' }),
+  ).toBeVisible();
+  await expect(
+    house.getByRole('group', { name: 'Attic' }).getByRole('img', { name: 'Partially flooded' }),
   ).toBeVisible();
 });
 

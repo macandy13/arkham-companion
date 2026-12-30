@@ -322,6 +322,31 @@
 }
 
 /*
+ * A location's flood token (`FloodToken`): a pale disc whose lower half (partially flooded) or
+ * whole (fully flooded) is water, waves across it, ringed like the other discs.
+ */
+#map svg [data-face] [data-flood] circle {
+  fill: var(--color-flood-dry);
+}
+
+#map svg [data-face] [data-flood] [data-part='water'] {
+  fill: var(--color-flood-water);
+}
+
+#map svg [data-face] [data-flood] [data-part='waves'] {
+  fill: none;
+  stroke: var(--color-flood-wave);
+  stroke-width: var(--face-disc-line-width);
+  stroke-linecap: round;
+}
+
+#map svg [data-face] [data-flood] [data-part='rim'] {
+  fill: none;
+  stroke: var(--color-face-ornament);
+  stroke-width: var(--face-disc-line-width);
+}
+
+/*
  * The unrevealed side's art lies in the fog the players have not yet looked through: greyed and
  * darkened, so a revealed location stands out on the map at a glance.
  */

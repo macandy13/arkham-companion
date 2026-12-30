@@ -30,6 +30,7 @@ export type ActionIcon =
   | 'move'
   | 'clue'
   | 'key'
+  | 'flood'
   | 'resign'
   | 'parley'
   | 'cardAction'

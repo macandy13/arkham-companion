@@ -845,6 +845,26 @@ export function breachesOnHallwayExport(title: string): Buffer {
 }
 
 /**
+ * Like `houseOpenedExport`, with the Hallway fully flooded and the Attic partially flooded by
+ * hand, as an Innsmouth Conspiracy card would flood them: the map shows both sides of the flood
+ * token.
+ */
+export function floodedHouseExport(title: string): Buffer {
+  const table = houseOpened(theGathering);
+  table.play({
+    type: 'ChangeFloodLevel',
+    locationId: cardIn(table, GATHERING_CODES.hallway),
+    change: 'full',
+  });
+  table.play({
+    type: 'ChangeFloodLevel',
+    locationId: cardIn(table, GATHERING_CODES.attic),
+    change: 'partial',
+  });
+  return exportOf(title, table, 'flooded_house');
+}
+
+/**
  * Like `houseOpenedExport`, but with Roland Banks threatened: the Ghoul Priest has spawned in the Hallway,
  * engaged Roland Banks and taken 2 damage, and both Dissonant Voices and both Frozen in Fear sit in
  * Roland Banks' threat area, all given by hand to keep the script short. That is five cards, one more
