@@ -12,6 +12,7 @@ import {
   campaign,
   cardCode,
   codexEntry,
+  flashbackNumber,
   counterName,
   decisionId,
   encounterDeckName,
@@ -362,6 +363,15 @@ describe('gameLog', () => {
       step: (table: PlayTable) =>
         table.play({ type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) }),
       line: 'Roland Banks reads codex entry 6',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({
+          type: 'ReadFlashback',
+          investigatorId: roland,
+          flashback: flashbackNumber(4),
+        }),
+      line: 'Roland Banks reads Flashback IV',
     },
     {
       step: (table: PlayTable) =>

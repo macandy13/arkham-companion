@@ -18,7 +18,7 @@ import type {
   Zone,
 } from '@arkham/engine';
 import { campaign, isInPlay, shownName, type StoryValue, weaknessTraits } from '@arkham/engine';
-import { assertNever } from '@arkham/util';
+import { assertNever, romanNumeral } from '@arkham/util';
 import { plainCardText } from '../catalog/cardText';
 import { reminderWords } from '../screens/reminder_words';
 
@@ -555,6 +555,11 @@ function playerCardLine(t: TFunction, names: Names, command: PlayerCardCommand):
       );
     case 'ReadCodexEntry':
       return t('log.playerCards.codex', { investigator, entry: command.entry });
+    case 'ReadFlashback':
+      return t('log.playerCards.flashback', {
+        investigator,
+        flashback: romanNumeral(command.flashback),
+      });
     case 'TakeRandomBasicWeakness':
       return t(
         command.into === 'deck'
