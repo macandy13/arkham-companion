@@ -29,6 +29,7 @@ import type {
 } from '../state';
 import type { Zone } from '../zone';
 import type { LogCondition } from '../campaign/campaign_log';
+import type { FloodedFilter } from '../flood';
 
 /**
  * The moment a card ability fires (architecture "Triggers and card effects"): the event it waits
@@ -445,6 +446,7 @@ type EachInZoneRef = {
  * `onCell`, only the location on that place of a map. With `controlled`, only those an investigator
  * controls, in a play area ("an investigator controls The Custodian"), or with `false` only those
  * no investigator controls ("if The Custodian is in play and not controlled by an investigator").
+ * With `flooded`, only locations at a flood level (The Innsmouth Conspiracy).
  */
 export type EachInPlayRef = {
   ref: 'eachInPlay';
@@ -473,6 +475,12 @@ export type EachInPlayRef = {
    * None while the place is free, so a location the players moved away is no longer found there.
    */
   onCell?: { mapId: MapId; cell: GridCell };
+  /**
+   * Only locations at this flood level (`FloodedFilter`): "each flooded location" (`'any'`), "a
+   * fully flooded location" (`'full'`). A card that isn't a location counts as unflooded. A level
+   * exists only while the location is in play, so this belongs to the table, not to `CardFilter`.
+   */
+  flooded?: FloodedFilter;
 } & CardFilter;
 
 /**
@@ -682,6 +690,7 @@ export type AbilityCommand =
           | 'EngageReadyEnemies'
           | 'ReadyCard'
           | 'ExhaustCard'
+          | 'ChangeFloodLevel'
           | 'MarkCard'
           | 'AddReminder'
           | 'ResolveHauntedAbilities'

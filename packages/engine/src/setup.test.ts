@@ -467,6 +467,32 @@ describe('compileSetup', () => {
     expect(command.cards[0]?.tokens).toEqual({ doom: 3 });
   });
 
+  it('partially floods the harbour and the slums on the map, but not the set-aside reef', () => {
+    const def = makeDefinition({
+      setup: [
+        mainMap('harbour', 'slums', 'church'),
+        { kind: 'setAside', codes: [cardCode('reef')] },
+        {
+          kind: 'flood',
+          codes: [cardCode('harbour'), cardCode('slums'), cardCode('reef')],
+          level: 'partial',
+        },
+      ],
+    });
+
+    const command = scenario.compileSetup(
+      { cards: investigatorCards, scenario: def },
+      makeSetupOptions(),
+    );
+
+    expect(command.cards.map((card) => [card.code, card.flood])).toEqual([
+      [cardCode('harbour'), 'partial'],
+      [cardCode('slums'), 'partial'],
+      [cardCode('church'), undefined],
+      [cardCode('reef'), undefined],
+    ]);
+  });
+
   it('places no tokens with onlyOnTheMap on a card that waits set aside', () => {
     const def = makeDefinition({
       setup: [

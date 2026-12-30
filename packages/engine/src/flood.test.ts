@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import { rejectionOf } from '../test/utils';
+import {
+  blankAgenda,
+  blankEnemy,
+  blankLocation,
+  changeFloodLevel,
+  eachInPlay,
+  fixed,
+  forEachCard,
+  instanceId,
+  investigatorId,
+  mapId,
+  placeDoomOn,
+  newGame,
+  PlayTable,
+  atLocation,
+  thatCard,
+  whenAdvanced,
+  whenRevealed,
+  type FloodChange,
+  type FloodedFilter,
+  type FloodLevel,
+} from './index';
+
+const harbour = instanceId('harbour');
+const slums = instanceId('slums');
+const alice = investigatorId('alice');
+
+/** Alice at the revealed Harbour, which is set to `level` by hand, directly. */
+const harbourAt = (level: FloodLevel) => {
+  const table = PlayTable.start(
+    newGame()
+      .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+      .withInvestigator(alice, { locationId: harbour }),
+  );
+  if (level !== 'unflooded')
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: level });
+  return table;
+};
+
+describe('changing a location’s flood level', () => {
+  it.each<{ from: FloodLevel; change: FloodChange; to: FloodLevel }>([
+    { from: 'unflooded', change: 'increase', to: 'partial' },
+    { from: 'partial', change: 'increase', to: 'full' },
+    { from: 'full', change: 'increase', to: 'full' },
+    { from: 'full', change: 'decrease', to: 'partial' },
+    { from: 'partial', change: 'decrease', to: 'unflooded' },
+    { from: 'unflooded', change: 'decrease', to: 'unflooded' },
+    { from: 'unflooded', change: 'full', to: 'full' },
+    { from: 'full', change: 'unflooded', to: 'unflooded' },
+  ])('leaves the Harbour $to after a $change from $from', ({ from, change, to }) => {
+    const table = harbourAt(from);
+
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change });
+
+    expect(table.board.location(harbour).flood ?? 'unflooded').toBe(to);
+  });
+
+  it('refuses to flood an enemy, which is no location', () => {
+    const ghoul = instanceId('ghoul');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+        .withInvestigator(alice, { locationId: harbour })
+        .withCard(ghoul, blankEnemy('ghoul'), atLocation(harbour)),
+    );
+
+    const rejection = rejectionOf(() =>
+      table.play({ type: 'ChangeFloodLevel', locationId: ghoul, change: 'increase' }),
+    );
+
+    expect(rejection).toEqual({ code: 'notALocation', cardId: ghoul });
+  });
+});
+
+describe('a card effect that floods', () => {
+  it('partially floods the Slums as Alice reveals it ("After it is revealed: Increase its flood level")', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+        .withLocation(
+          slums,
+          blankLocation('slums', { abilities: [whenRevealed(changeFloodLevel('increase'))] }),
+          { revealed: false },
+        )
+        .withInvestigator(alice, { locationId: harbour }),
+    );
+
+    table.play({ type: 'RevealLocation', locationId: slums });
+
+    expect(table.board.location(slums).flood).toBe('partial');
+  });
+
+  it('raises only the flooded Harbour as the agenda advances ("Increase the flood level of each flooded location")', () => {
+    const risingTide = blankAgenda('rising_tide', fixed(1), {
+      abilities: [
+        whenAdvanced(
+          forEachCard(
+            eachInPlay({ typeCode: 'location', flooded: 'any' }),
+            changeFloodLevel('increase', thatCard()),
+          ),
+        ),
+      ],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+        .withLocation(slums, blankLocation('slums'), { revealed: true })
+        .withInvestigator(alice, { locationId: harbour })
+        .withAgenda(instanceId('rising_tide'), risingTide)
+        .withAgenda(instanceId('high_tide'), blankAgenda('high_tide', fixed(9))),
+    );
+    table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: 'partial' });
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect([table.board.location(harbour).flood, table.board.location(slums).flood]).toEqual([
+      'full',
+      undefined,
+    ]);
+  });
+});
+
+describe('which locations count as flooded', () => {
+  it.each<{
+    level: FloodLevel;
+    flooded: FloodedFilter;
+    doom: number | undefined;
+    found: 'yes' | 'no';
+  }>([
+    { level: 'partial', flooded: 'any', doom: 1, found: 'yes' },
+    { level: 'full', flooded: 'any', doom: 1, found: 'yes' },
+    { level: 'unflooded', flooded: 'any', doom: undefined, found: 'no' },
+    { level: 'full', flooded: 'full', doom: 1, found: 'yes' },
+    { level: 'partial', flooded: 'full', doom: undefined, found: 'no' },
+    { level: 'partial', flooded: 'partial', doom: 1, found: 'yes' },
+    { level: 'unflooded', flooded: 'unflooded', doom: 1, found: 'yes' },
+  ])(
+    'counts a $level Harbour among the locations flooded $flooded: $found',
+    ({ level, flooded, doom }) => {
+      const highTide = blankAgenda('high_tide', fixed(1), {
+        abilities: [
+          whenAdvanced(
+            forEachCard(eachInPlay({ typeCode: 'location', flooded }), placeDoomOn(thatCard(), 1)),
+          ),
+        ],
+      });
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+          .withInvestigator(alice, { locationId: harbour })
+          .withAgenda(instanceId('high_tide'), highTide)
+          .withAgenda(instanceId('ebb_tide'), blankAgenda('ebb_tide', fixed(9))),
+      );
+      if (level !== 'unflooded')
+        table.play({ type: 'ChangeFloodLevel', locationId: harbour, change: level });
+
+      table.play({ type: 'Advance', deck: 'agenda' });
+
+      expect(table.board.location(harbour).doom).toBe(doom);
+    },
+  );
+});
+
+describe('a flooded location leaving play', () => {
+  it('takes its flood token off the Slums as it is set aside, so it comes back unflooded', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(harbour, blankLocation('harbour'), { revealed: true })
+        .withLocation(slums, blankLocation('slums'), { revealed: true })
+        .withInvestigator(alice, { locationId: harbour }),
+    );
+    table.play({ type: 'ChangeFloodLevel', locationId: slums, change: 'full' });
+    table.play({ type: 'MoveCard', cardId: slums, to: { kind: 'setAside' } });
+
+    table.play({ type: 'PutLocationIntoPlay', locationId: slums, mapId: mapId('main') });
+
+    expect(table.board.location(slums).flood).toBeUndefined();
+  });
+});

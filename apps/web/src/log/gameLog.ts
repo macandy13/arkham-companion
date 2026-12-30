@@ -455,6 +455,8 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
       });
     case 'CardBlanked':
       return t('log.blanked', { card: names.card(event.cardId) });
+    case 'FloodLevelChanged':
+      return t(`log.flooded.${event.to}`, { card: names.card(event.locationId) });
     case 'ReminderAdded': {
       const { on, blank } = event.reminder;
       const text = plainCardText(

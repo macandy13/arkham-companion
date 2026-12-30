@@ -6,10 +6,10 @@
   Test: [`apps/web/src/tokens/KeyFace.test.tsx › KeyFace › draws $case as $face`](../../apps/web/src/tokens/KeyFace.test.tsx#L28)
 
 - A scenario that uses keys sets them aside in its setup; For the Greater Good sets aside the skull, cultist, tablet and elder thing keys.
-  Test: [`packages/engine/src/setup.test.ts › compileSetup setAsideKeys › sets the four keys aside as the game starts`](../../packages/engine/src/setup.test.ts#L2288)
+  Test: [`packages/engine/src/setup.test.ts › compileSetup setAsideKeys › sets the four keys aside as the game starts`](../../packages/engine/src/setup.test.ts#L2314)
   - A scenario's setup says which keys are set aside face up and which are randomized face down (The Pit of Despair: "Set the blue and green keys aside, faceup. Set the red, yellow, and purple keys aside, facedown"). The face-down ones are shuffled, so the order the app lists them in gives nothing away.
-    Test: [`packages/engine/src/setup.test.ts › compileSetup setAsideKeys › sets the blue and green keys aside face up and the red, yellow and purple face down`](../../packages/engine/src/setup.test.ts#L2307)
-    Test: [`packages/engine/src/setup.test.ts › compileSetup setAsideKeys › shuffles the face-down red, yellow and purple keys, so the seed decides their order`](../../packages/engine/src/setup.test.ts#L2327)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup setAsideKeys › sets the blue and green keys aside face up and the red, yellow and purple face down`](../../packages/engine/src/setup.test.ts#L2333)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup setAsideKeys › shuffles the face-down red, yellow and purple keys, so the seed decides their order`](../../packages/engine/src/setup.test.ts#L2353)
 - Card effects place a random set-aside key on a location, an enemy or a story asset ("Place 1 random set-aside key on it"); with none left set aside, nothing is placed.
   Test: [`packages/engine/src/keys.test.ts › placing a random set-aside key › places $placed on the Vault with $setAside set aside`](../../packages/engine/src/keys.test.ts#L67)
   Test: [`packages/engine/src/keys.test.ts › placing a random set-aside key › places one of the two set-aside keys, leaving the other set aside`](../../packages/engine/src/keys.test.ts#L77)

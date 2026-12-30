@@ -214,6 +214,18 @@ describe('storyReadLines', () => {
     ]);
   });
 
+  it('names the locations a step starts partially flooded', () => {
+    const lines = linesOf([
+      {
+        condition: { kind: 'flag', key: 'ghoulPriestStillAlive', value: true },
+        holds: true,
+        steps: [{ kind: 'flood', codes: [theArkhamWoods], level: 'partial' }],
+      },
+    ]);
+
+    expect(lines[0]?.effects).toEqual(['The Arkham Woods starts partially flooded']);
+  });
+
   it('names the cards a step puts into the victory display', () => {
     const lines = linesOf([
       {
