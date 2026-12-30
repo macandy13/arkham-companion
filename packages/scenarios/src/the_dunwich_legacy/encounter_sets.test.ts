@@ -185,7 +185,6 @@ describe('The Dunwich Legacy shared treacheries', () => {
 
   describe('Terror from Beyond', () => {
     const bob = investigatorId('bob');
-    const terror = (key: string) => `scenario.theDunwichLegacy.${key}`;
     /**
      * Alice and bob at the field, the encounter deck holding alice's copy of Terror from Beyond
      * above bob's; alice draws hers and resolves it.
@@ -215,13 +214,20 @@ describe('The Dunwich Legacy shared treacheries', () => {
 
     it('has alice pick one card type for the first copy this phase, which alice and bob each discard from their hands', () => {
       const table = aliceDrawsTheFirstTerror();
+      expect(table.state.pending[0]?.decider).toEqual({
+        kind: 'investigator',
+        investigatorId: alice,
+      });
       expect(table.state.pending[0]?.options.map((option) => option.id)).toEqual([
         'asset',
         'event',
         'skill',
       ]);
 
-      table.answerDecision(DUNWICH_DECISIONS.terrorFromBeyond, terror('terrorFromBeyond.event'));
+      table.answerDecision(
+        DUNWICH_DECISIONS.terrorFromBeyond,
+        'scenario.theDunwichLegacy.terrorFromBeyond.event',
+      );
 
       expect(deferredCommands(table.events)).toMatchObject([
         { type: 'DiscardEachCardOfType', investigatorId: alice, types: ['event'] },
@@ -231,14 +237,21 @@ describe('The Dunwich Legacy shared treacheries', () => {
 
     it('has bob pick two card types for the second copy drawn in the same phase', () => {
       const table = aliceDrawsTheFirstTerror();
-      table.answerDecision(DUNWICH_DECISIONS.terrorFromBeyond, terror('terrorFromBeyond.event'));
+      table.answerDecision(
+        DUNWICH_DECISIONS.terrorFromBeyond,
+        'scenario.theDunwichLegacy.terrorFromBeyond.event',
+      );
       const alicesDiscards = deferredCommands(table.events).length;
 
       table.drawEncounterCard(bob);
       table.resolveRevelation(byName('Terror from Beyond'));
+      expect(table.state.pending[0]?.decider).toEqual({
+        kind: 'investigator',
+        investigatorId: bob,
+      });
       table.answerDecision(
         DUNWICH_DECISIONS.terrorFromBeyondTwoTypes,
-        terror('terrorFromBeyondTwoTypes.assetSkill'),
+        'scenario.theDunwichLegacy.terrorFromBeyondTwoTypes.assetSkill',
       );
 
       expect(deferredCommands(table.events).slice(alicesDiscards)).toMatchObject([

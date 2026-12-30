@@ -107,10 +107,21 @@ const terrorFromBeyondTwoTypes = decisionTextKey(DUNWICH_DECISIONS.terrorFromBey
  */
 const terrorsThisPhase = drawnThisPhase({ name: 'Terror from Beyond' });
 
-/** Terror from Beyond's option: each player discards each card of `types` from their hand. */
-const eachDiscards = (key: string, label: string, types: readonly PlayerCardType[]) => ({
-  id: label,
-  label: `${key}.${label}`,
+/**
+ * Terror from Beyond's option `id` of the choice whose texts are under `textKey`: each player
+ * discards each card of `types` from their hand.
+ */
+const eachDiscards = ({
+  textKey,
+  id,
+  types,
+}: {
+  textKey: string;
+  id: string;
+  types: readonly PlayerCardType[];
+}) => ({
+  id,
+  label: `${textKey}.${id}`,
   effects: [discardEachCardOfType(types, eachInvestigator())],
 });
 
@@ -401,9 +412,9 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
         { kind: 'valueOf', value: terrorsThisPhase, max: 1 },
         whenRevealed(
           youMustEither(DUNWICH_DECISIONS.terrorFromBeyond, `${terrorFromBeyond}.prompt`, [
-            eachDiscards(terrorFromBeyond, 'asset', ['asset']),
-            eachDiscards(terrorFromBeyond, 'event', ['event']),
-            eachDiscards(terrorFromBeyond, 'skill', ['skill']),
+            eachDiscards({ textKey: terrorFromBeyond, id: 'asset', types: ['asset'] }),
+            eachDiscards({ textKey: terrorFromBeyond, id: 'event', types: ['event'] }),
+            eachDiscards({ textKey: terrorFromBeyond, id: 'skill', types: ['skill'] }),
           ]),
         ),
       ),
@@ -414,9 +425,21 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
             DUNWICH_DECISIONS.terrorFromBeyondTwoTypes,
             `${terrorFromBeyondTwoTypes}.prompt`,
             [
-              eachDiscards(terrorFromBeyondTwoTypes, 'assetEvent', ['asset', 'event']),
-              eachDiscards(terrorFromBeyondTwoTypes, 'assetSkill', ['asset', 'skill']),
-              eachDiscards(terrorFromBeyondTwoTypes, 'eventSkill', ['event', 'skill']),
+              eachDiscards({
+                textKey: terrorFromBeyondTwoTypes,
+                id: 'assetEvent',
+                types: ['asset', 'event'],
+              }),
+              eachDiscards({
+                textKey: terrorFromBeyondTwoTypes,
+                id: 'assetSkill',
+                types: ['asset', 'skill'],
+              }),
+              eachDiscards({
+                textKey: terrorFromBeyondTwoTypes,
+                id: 'eventSkill',
+                types: ['event', 'skill'],
+              }),
             ],
           ),
         ),
