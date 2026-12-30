@@ -37,6 +37,7 @@ import {
   type ScenarioId,
   type ResolutionId,
   type CounterName,
+  type OptionId,
 } from './ids';
 import type { Defeat, EncounterCardDrawn } from './events';
 import type { GameMap, GridCell } from './map';
@@ -681,7 +682,7 @@ export interface Decision {
 /** One answer the players can pick for a `Decision`. */
 export interface DecisionOption {
   /** Unique within its decision. */
-  id: string;
+  id: OptionId;
   /** i18n key or plain text. */
   label: string;
   /** Optional reference to a card or investigator the option is about. */

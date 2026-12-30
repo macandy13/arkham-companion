@@ -1,3 +1,4 @@
+import { optionId } from '../ids';
 import { describe, expect, it } from 'vitest';
 import { decisionId, instanceId, investigatorId, placeDoomOn, takeHorror } from '..';
 import type { Command } from '../commands';
@@ -20,7 +21,7 @@ describe('withSource', () => {
         kind: 'chooseOption',
         prompt: 'choose',
         decider: { kind: 'investigator', investigatorId: alice },
-        options: [{ id: 'horror', label: 'horror', commands: [takeHorror(1, alice)] }],
+        options: [{ id: optionId('horror'), label: 'horror', commands: [takeHorror(1, alice)] }],
       },
     };
 

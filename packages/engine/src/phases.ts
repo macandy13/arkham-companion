@@ -3,7 +3,7 @@ import { placeDoomOnAgenda } from './abilities';
 import { cardHasKeyword } from './card_keywords';
 import type { EngineContext } from './cards';
 import type { ChoiceView } from './board_view';
-import { decisionId, type DecisionId, type InstanceId } from './ids';
+import { decisionId, type DecisionId, type InstanceId, optionId } from './ids';
 import type { Command, DealEnemyAttack } from './commands';
 import { enemyAttackEvents, enemyAttackList } from './enemies';
 import { attackDecision, attackDecisionId, attackPrompt } from './forced_attacks';
@@ -467,7 +467,7 @@ function upkeepDrawDecision(state: GameState): Decision {
     byHandWhileOpen: true,
     options: [
       {
-        id: 'drawn',
+        id: optionId('drawn'),
         label: UPKEEP_DRAWN,
         // Phase steps wait for the next Next once a decision stops them; this answer is the
         // players' go-ahead already, so it goes on with the step to the end of the round.

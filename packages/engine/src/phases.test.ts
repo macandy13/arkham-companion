@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   afterEntering,
@@ -440,7 +441,7 @@ describe('enemy phase', () => {
     const after = stateAfter(context, enemy, {
       type: 'ResolveDecision',
       decisionId: decisionId('enemyAttack:ghoul:alice'),
-      optionId: 'attack',
+      optionId: optionId('attack'),
       amounts: { damage: 1, horror: 0 },
     });
 
@@ -530,7 +531,7 @@ describe('enemy phase', () => {
       rejectionFrom(context, enemy, {
         type: 'ResolveDecision',
         decisionId: decisionId('enemyAttack:ghoul:alice'),
-        optionId: 'attack',
+        optionId: optionId('attack'),
         amounts: { damage: -1 },
       }),
     ).toMatchObject({ code: 'amountOutOfRange', name: 'damage', amount: -1, min: 0 });

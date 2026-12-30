@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  targetOption,
   campaign,
   cardCode,
   cardDbWith,
@@ -1146,7 +1147,7 @@ describe("Threads of Fate: Ichtaca joining on the backs of Ichtaca's act 3s", ()
     const handed = stateAfter(ctx, defeated, {
       type: 'ResolveDecision',
       decisionId: decisionId(`pick:${codes.theBrotherhoodIsRevealed}#1`),
-      optionId: daisy,
+      optionId: targetOption(daisy),
     });
 
     expect(defeated.pending).toMatchObject([

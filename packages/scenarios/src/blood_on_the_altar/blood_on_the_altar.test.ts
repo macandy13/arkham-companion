@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  optionId,
   advanceAct,
   beneath,
   campaign,
@@ -136,7 +137,7 @@ function agendasAdvancedWithNoAllyOfTheirs(state: GameState, count: number): Gam
     const asked = current.pending[0];
     if (asked?.id === KIDNAPPED_ALLY_DECISION) {
       const offered = asked.options.map(({ id }) => id);
-      const noAlly = offered.includes('noAlly') ? 'noAlly' : 'noAllyTooFew';
+      const noAlly = offered.includes(optionId('noAlly')) ? 'noAlly' : 'noAllyTooFew';
       current = stateAfter(ctx, current, answer(KIDNAPPED_ALLY_DECISION, noAlly));
     }
   }

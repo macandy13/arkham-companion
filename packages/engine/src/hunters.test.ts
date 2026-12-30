@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
@@ -542,14 +543,14 @@ describe('MoveHunters order', () => {
       subject: waiting,
       prompt: 'Does the waiting hunter stay?',
       decider: { kind: 'group' },
-      options: [{ id: 'yes', label: 'Yes', commands: [] }],
+      options: [{ id: optionId('yes'), label: 'Yes', commands: [] }],
     };
     const startHunting: Decision = {
       id: decisionId('start_hunting'),
       kind: 'confirm',
       prompt: 'Start hunting?',
       decider: { kind: 'group' },
-      options: [{ id: 'yes', label: 'Yes', commands: [moveHunters] }],
+      options: [{ id: optionId('yes'), label: 'Yes', commands: [moveHunters] }],
     };
     const asked = withPendingDecisions(state, aboutWaiting, startHunting);
 

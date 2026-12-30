@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   blankLocation,
@@ -83,7 +84,7 @@ const pick: Decision = {
   kind: 'chooseOption',
   prompt: 'decision.pick',
   decider: { kind: 'group' },
-  options: [{ id: 'nothing', label: 'Nothing', commands: [] }],
+  options: [{ id: optionId('nothing'), label: 'Nothing', commands: [] }],
 };
 const ask: Command = { type: 'RequestDecision', decision: pick };
 const answerPick: Command = answer(pick.id, 'nothing');

@@ -38,7 +38,7 @@ import type {
   WeaknessDrawn,
 } from './events';
 import { cardOptionLabels, requestDecision } from './decisions';
-import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type InstanceId, type InvestigatorId, optionId, targetOption } from './ids';
 import {
   activeInvestigator,
   activeInvestigators,
@@ -225,7 +225,7 @@ export function handleDrawEncounterCards(
     decider: { kind: 'investigator', investigatorId: investigator.id },
     prompt: 'decision.chooseDrawOrder',
     options: waiting.map((card, i) => ({
-      id: card,
+      id: targetOption(card),
       label: labels[i] ?? card,
       target: card,
       commands: [
@@ -473,7 +473,7 @@ export function isRevelationDecision(decision: Pick<Decision, 'id'>): boolean {
 }
 
 /** The id of `revelationDecision`'s option that cancels the revelation, which a bot looks for. */
-export const CANCEL_REVELATION_OPTION = 'cancel';
+export const CANCEL_REVELATION_OPTION = optionId('cancel');
 
 /**
  * The question a drawn treachery asks its drawer before its revelation: resolve it, or cancel
@@ -495,7 +495,7 @@ function revelationDecision(cardId: InstanceId, investigatorId: InvestigatorId):
     prompt: 'decision.revelation',
     decider: { kind: 'investigator', investigatorId },
     options: [
-      { id: 'resolve', label: 'decision.resolveRevelation', commands: [answer(false)] },
+      { id: optionId('resolve'), label: 'decision.resolveRevelation', commands: [answer(false)] },
       {
         id: CANCEL_REVELATION_OPTION,
         label: 'decision.cancelRevelation',
@@ -521,7 +521,7 @@ function byHandDecision(cardId: InstanceId, investigatorId: InvestigatorId): Dec
     decider: { kind: 'investigator', investigatorId },
     options: [
       {
-        id: 'done',
+        id: optionId('done'),
         label: 'decision.doneByHand',
         commands: [{ type: 'ResolveRevelation', cardId, investigatorId, byHand: true }],
       },
@@ -555,7 +555,7 @@ function drawnEnemyDecision(cardId: InstanceId, investigatorId: InvestigatorId):
     decider: { kind: 'investigator', investigatorId },
     options: [
       {
-        id: 'spawn',
+        id: optionId('spawn'),
         label: 'decision.spawnEnemy',
         commands: [{ type: 'ResolveRevelation', cardId, investigatorId }],
       },
@@ -747,7 +747,7 @@ export function handleCoverLocation(
       decider: { kind: 'lead' },
       prompt: 'decision.chooseCoveringLocation',
       options: choices.map((id, i) => ({
-        id,
+        id: targetOption(id),
         label: labels[i] ?? id,
         target: id,
         commands: [{ ...cmd, topId: id }],

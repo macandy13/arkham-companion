@@ -17,7 +17,7 @@ import {
 } from './keys';
 import { locationOfCard, requireCard } from './lookup';
 import { requestDecision } from './decisions';
-import { decisionId, type InstanceId } from './ids';
+import { decisionId, type InstanceId, optionId, targetOption } from './ids';
 import { CommandRejected } from './rejection';
 import { nextInt } from './rng';
 import type { AnswerableCommand, GameState } from './state';
@@ -138,13 +138,13 @@ export function keysLeftPlayEvents(state: GameState, left: KeysLeavingPlay): Eve
     decider: { kind: 'group' },
     options: [
       ...activeInvestigators(state).map((investigator) => ({
-        id: investigator.id,
+        id: targetOption(investigator.id),
         label: investigator.name,
         target: investigator.id,
         commands: moveKeysTo({ kind: 'investigator', investigatorId: investigator.id }),
       })),
       {
-        id: 'nobody',
+        id: optionId('nobody'),
         label: 'decision.keysToLocation',
         ...(left.locationId === undefined ? {} : { target: left.locationId }),
         commands: moveKeysTo(atLocation),

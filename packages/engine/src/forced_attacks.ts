@@ -1,6 +1,6 @@
 import { assertNever } from '@arkham/util';
 import { cardStats, printsAbilityOn, type EngineContext } from './cards';
-import { decisionId, type DecisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type DecisionId, type InstanceId, type InvestigatorId, optionId } from './ids';
 import { requireCard } from './lookup';
 import { enemyAttackValues } from './enemies';
 import type { AnswerableCommand, Decision, DecisionOption, GameState } from './state';
@@ -42,7 +42,10 @@ const ASKED: Readonly<Record<AttackKind, { prompt: string; skip: string }>> = {
  * for (Dodge, a card that "does not provoke"); the play tester's bots answer with it only when
  * they hold such a card.
  */
-export const ATTACK_SKIP_OPTION = 'skip';
+export const ATTACK_SKIP_OPTION = optionId('skip');
+
+/** The id of an enemy attack question's option that takes the attack at its damage and horror. */
+export const ATTACK_OPTION = optionId('attack');
 
 /**
  * The decision for one attack of `kind` of the enemy on the investigator. Its `attack` option
@@ -112,7 +115,7 @@ function attackOptions(
   if (discard === undefined)
     return [
       {
-        id: 'attack',
+        id: ATTACK_OPTION,
         label: 'decision.attack',
         commands: [...begin, deal],
         amounts: amounts(damage, horror),
@@ -121,7 +124,7 @@ function attackOptions(
     ];
   return [
     {
-      id: 'attack',
+      id: ATTACK_OPTION,
       label: 'decision.attackDiscarding',
       commands: [
         ...begin,
@@ -132,7 +135,7 @@ function attackOptions(
       assignsWounds: true,
     },
     {
-      id: 'attackHandEmpty',
+      id: optionId('attackHandEmpty'),
       label: 'decision.attackHandEmpty',
       commands: [...begin, deal],
       amounts: amounts(damage + discard.damage, horror + discard.horror),

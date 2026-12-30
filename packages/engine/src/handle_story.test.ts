@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   blankLocation,
@@ -128,7 +129,7 @@ describe('WriteNote', () => {
         kind: 'chooseOption',
         prompt: 'decision.pickReward',
         decider: { kind: 'group' },
-        options: [{ id: 'nothing', label: 'Nothing', commands: [] }],
+        options: [{ id: optionId('nothing'), label: 'Nothing', commands: [] }],
       },
     });
 

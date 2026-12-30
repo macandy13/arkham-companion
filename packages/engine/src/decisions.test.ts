@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   adjustStat,
@@ -149,8 +150,8 @@ describe('pending decisions', () => {
     prompt: 'decision.pickReward',
     decider: { kind: 'group' },
     options: [
-      { id: 'gain_resource', label: 'Gain a resource', commands: [gainResource] },
-      { id: 'nothing', label: 'Nothing', commands: [] },
+      { id: optionId('gain_resource'), label: 'Gain a resource', commands: [gainResource] },
+      { id: optionId('nothing'), label: 'Nothing', commands: [] },
     ],
   };
   let asked: GameState;
@@ -312,7 +313,7 @@ describe('pending decisions', () => {
       decision: {
         ...pickReward,
         id: decisionId('overspend'),
-        options: [{ id: 'spend_six', label: 'Spend 6 resources', commands: [overspend] }],
+        options: [{ id: optionId('spend_six'), label: 'Spend 6 resources', commands: [overspend] }],
       },
     });
 
@@ -339,8 +340,8 @@ describe('pending decisions', () => {
     {
       name: 'a repeated option id',
       options: [
-        { id: 'same', label: 'One', commands: [] },
-        { id: 'same', label: 'Two', commands: [] },
+        { id: optionId('same'), label: 'One', commands: [] },
+        { id: optionId('same'), label: 'Two', commands: [] },
       ],
     },
   ])('rejects a decision with $name', ({ options }) => {
@@ -363,7 +364,7 @@ describe('counts the answer confirms', () => {
     decider: { kind: 'investigator', investigatorId: alice },
     options: [
       {
-        id: 'take',
+        id: optionId('take'),
         label: 'Take horror',
         commands: [
           {
@@ -376,7 +377,7 @@ describe('counts the answer confirms', () => {
         amounts: { horror: { default: 2, min: 0 } },
       },
       {
-        id: 'take_unranged',
+        id: optionId('take_unranged'),
         label: 'Take horror without a range',
         commands: [
           {
@@ -398,7 +399,7 @@ describe('counts the answer confirms', () => {
     const after = stateAfter(context, asked, {
       type: 'ResolveDecision',
       decisionId: decisionId('take_horror'),
-      optionId: 'take',
+      optionId: optionId('take'),
       ...(amounts ? { amounts } : {}),
     });
 
@@ -558,7 +559,7 @@ describe('skill test outcome record', () => {
       kind: 'confirm',
       prompt: 'decision.confirm',
       decider: { kind: 'lead' },
-      options: [{ id: 'yes', label: 'decision.yes', commands: [] }],
+      options: [{ id: optionId('yes'), label: 'decision.yes', commands: [] }],
     };
     const events = handle(
       context,
@@ -578,7 +579,7 @@ describe('skill test outcome record', () => {
       kind: 'confirm',
       prompt: 'decision.confirm',
       decider: { kind: 'lead' },
-      options: [{ id: 'yes', label: 'decision.yes', commands: [] }],
+      options: [{ id: optionId('yes'), label: 'decision.yes', commands: [] }],
     };
     const doorAsked = stateAfter(context, aliceInHall, {
       type: 'RequestDecision',
@@ -599,7 +600,7 @@ describe('skill test outcome record', () => {
       kind: 'chooseOption',
       prompt: 'Open the door?',
       decider: { kind: 'lead' },
-      options: [{ id: 'yes', label: 'decision.yes', commands: [] }],
+      options: [{ id: optionId('yes'), label: 'decision.yes', commands: [] }],
     };
     const doorAsked = stateAfter(context, aliceInHall, {
       type: 'RequestDecision',
@@ -689,14 +690,20 @@ describe('decisions raised by card abilities', () => {
       kind: 'confirm',
       prompt: 'decision.applyForcedEffect',
       decider: { kind: 'lead' },
-      options: [{ id: 'yes', label: 'decision.yes', commands: [gainResource] }],
+      options: [{ id: optionId('yes'), label: 'decision.yes', commands: [gainResource] }],
     };
     const advanceFirst: Decision = {
       id: decisionId('advance_first'),
       kind: 'confirm',
       prompt: 'decision.applyForcedEffect',
       decider: { kind: 'lead' },
-      options: [{ id: 'yes', label: 'decision.yes', commands: [{ type: 'Advance', deck: 'act' }] }],
+      options: [
+        {
+          id: optionId('yes'),
+          label: 'decision.yes',
+          commands: [{ type: 'Advance', deck: 'act' }],
+        },
+      ],
     };
     const bothAsked = withPendingDecisions(state, offerResourceDecision, advanceFirst);
 
@@ -732,7 +739,7 @@ describe('pending decision invariants', () => {
         kind: 'confirm',
         prompt: 'decision.confirm',
         decider: { kind: 'group' },
-        options: [{ id: 'ok', label: 'OK', commands: [] }],
+        options: [{ id: optionId('ok'), label: 'OK', commands: [] }],
       },
     },
     {
@@ -743,8 +750,8 @@ describe('pending decision invariants', () => {
         prompt: 'decision.chooseCellar',
         decider: { kind: 'lead' },
         options: [
-          { id: 'north', label: 'North cellar', target: cellarNorth, commands: [] },
-          { id: 'south', label: 'South cellar', target: cellarSouth, commands: [] },
+          { id: optionId('north'), label: 'North cellar', target: cellarNorth, commands: [] },
+          { id: optionId('south'), label: 'South cellar', target: cellarSouth, commands: [] },
         ],
       },
     },
@@ -756,8 +763,8 @@ describe('pending decision invariants', () => {
         prompt: 'decision.chooseBoon',
         decider: { kind: 'group' },
         options: [
-          { id: 'resource', label: 'Resource', commands: [gainResource] },
-          { id: 'horror', label: 'Horror', commands: [takeHorror(1, alice)] },
+          { id: optionId('resource'), label: 'Resource', commands: [gainResource] },
+          { id: optionId('horror'), label: 'Horror', commands: [takeHorror(1, alice)] },
         ],
       },
     },
@@ -850,7 +857,9 @@ describe('who answers', () => {
           kind: 'chooseOption',
           prompt: 'decision.pickReward',
           decider,
-          options: [{ id: 'gain_resource', label: 'Gain a resource', commands: [gainResource] }],
+          options: [
+            { id: optionId('gain_resource'), label: 'Gain a resource', commands: [gainResource] },
+          ],
         },
       },
     );

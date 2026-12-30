@@ -29,6 +29,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  optionId,
   blankTreachery,
   byName,
   campaign,
@@ -960,7 +961,7 @@ describe('The Gathering end to end: Roland, Daisy and Wendy, seed 24', () => {
     table.play({
       type: 'ResolveDecision',
       decisionId: cryptChillTest!.id,
-      optionId: 'fail',
+      optionId: optionId('fail'),
       revealed: ['bless', '-2'],
     });
     expect(table.board.chaosBag).not.toContain('bless');

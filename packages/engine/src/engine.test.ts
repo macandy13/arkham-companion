@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   blankAgenda,
@@ -256,7 +257,7 @@ describe('StartScenario', () => {
         {
           type: 'ResolveDecision',
           decisionId: decisionId(`setupByHand:${pastMidnight}`),
-          optionId: 'done',
+          optionId: optionId('done'),
         },
       ]);
 

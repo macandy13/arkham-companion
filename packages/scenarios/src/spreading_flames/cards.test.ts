@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  optionId,
   atLocation,
   attachedTo,
   blankEnemy,
@@ -703,7 +704,7 @@ describe('Spreading Flames card abilities', () => {
           {
             type: 'ResolveDecision',
             decisionId: EXTRAPLANAR_VISIONS_DECISION,
-            optionId: 'intellect',
+            optionId: optionId('intellect'),
             amounts: { cardsInHand: 3 },
           },
         );
