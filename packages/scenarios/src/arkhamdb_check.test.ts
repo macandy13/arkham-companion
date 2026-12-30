@@ -194,8 +194,8 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   [SHATTERED_AEONS_CODES.temporalDevourer]: [
     'spawn: farthest [[shattered]] or [[extradimensional]] location. if there are no such locations in play, temporal devourer gains surge',
   ],
-  // ArkhamDB's text drops the brackets that mark Altered as a trait, which our spawn needs to tell
-  // a trait from a location's name.
+  // `parseKeywords` strips the [[…]] markup from ArkhamDB's spawn line, which our spawn keeps to
+  // tell the Altered trait from a location's name.
   [WHERE_DOOM_AWAITS_CODES.crazedShoggoth]: [
     'spawn: nearest [[altered]] location',
     'spawn: nearest altered location',

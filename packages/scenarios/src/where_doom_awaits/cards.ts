@@ -239,8 +239,9 @@ function path(kind: 'Diverging Path' | 'Altered Path', card: PathCard): CardStat
 /**
  * "Clues cannot be placed on non-[[Altered]] locations." (each version of act 2). Sentinel Peak is
  * left out: the act's objective, "When an investigator enters Sentinel Peak, advance", resolves
- * before the entering reveals the Peak (RR "When"), so act 2 has left play by the time the Peak's
- * clues are placed, and the only way clues reach the Peak while act 2 is current is that reveal.
+ * before the entering reveals the Peak (RR "Nested Sequences"), so act 2 has left play by the
+ * time the Peak's clues are placed, and the only way clues reach the Peak while act 2 is current
+ * is that reveal.
  */
 const noCluesOffTheAlteredPaths: readonly CardRestriction[] = [
   {
@@ -286,12 +287,12 @@ const devoteeAtThePeak = eachInPlay({ itself: true, at: onlyCopy(codes.sentinelP
  *   or putting him into play at the Peak (v. II), with 1 damage per investigator (v. III); act 3's
  *   clues spent at Sentinel Peak, ending the game with R1;
  * - Base of the Hill's and Ascending Path's investigations that put a random set-aside Diverging
- *   or Altered Path into play, once per round for each investigator, Base of the Hill's resign, Ascending Path
- *   closed while unrevealed and Sentinel Peak's 2 clues per investigator to enter while
- *   unrevealed;
- * - each path's forced effect as you reveal it (horror, damage, discards and doom by the actions
- *   you have left, Frozen Spring ending your turn, Dimensional Gap's enemy spawning there) and
- *   Destroyed Path's investigation that removes its doom;
+ *   or Altered Path into play, once per round for each investigator, Base of the Hill's resign,
+ *   Ascending Path closed while unrevealed and Sentinel Peak's 2 clues per investigator to enter
+ *   while unrevealed;
+ * - each path's forced effect as you reveal it (horror, damage and discards by the actions you
+ *   have left, doom per investigator, Frozen Spring ending your turn, Dimensional Gap's enemy
+ *   spawning there) and Destroyed Path's investigation that removes its doom;
  * - Devotee of the Key moving toward Sentinel Peak at the end of the enemy phase, or discarded
  *   there for 2 doom on the agenda; Rites Howled's discards and Vortex of Time's tests.
  *

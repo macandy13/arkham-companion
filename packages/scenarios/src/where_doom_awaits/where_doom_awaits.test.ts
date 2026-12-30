@@ -8,10 +8,12 @@ import {
   enemyMatching,
   gainClues,
   investigatorCode,
+  skillTestSuggestion,
   investigatorId,
   type CampaignLog,
   type CardCode,
   type Command,
+  type Difficulty,
   type GameState,
   type InstanceId,
   type InvestigatorSeat,
@@ -58,7 +60,7 @@ const tankAndSeeker: InvestigatorSeat[] = [
   { id: seeker, code: investigatorCode(seeker) },
 ];
 
-/** A campaign log of the tank and the seeker holding the story records `story`. */
+/** A campaign log of the tank and the seeker holding the story records `records`. */
 function logWith(records: Record<string, StoryValue>): CampaignLog {
   return makeCampaignLog({
     investigators: [
@@ -74,13 +76,20 @@ function logWith(records: Record<string, StoryValue>): CampaignLog {
 /** A story flag the log holds. */
 const flag: StoryValue = { kind: 'flag', value: true };
 
-/** A table of Where Doom Awaits with the tank and the seeker, set up with `seed` from `log`. */
-function started({ seed = 1, log }: { seed?: number; log?: CampaignLog } = {}): PlayTable {
+/**
+ * A table of Where Doom Awaits with the tank and the seeker, set up with `seed` from `log`
+ * (standalone on `difficulty` without one).
+ */
+function started({
+  seed = 1,
+  log,
+  difficulty = 'standard',
+}: { seed?: number; log?: CampaignLog; difficulty?: Difficulty } = {}): PlayTable {
   return PlayTable.setUp(
     ctx,
     log
       ? { seed, investigators: tankAndSeeker, campaign: log }
-      : { seed, investigators: tankAndSeeker, difficulty: 'standard' },
+      : { seed, investigators: tankAndSeeker, difficulty },
   );
 }
 
@@ -269,6 +278,25 @@ describe('Where Doom Awaits locations', () => {
     ).toMatchObject({ code: 'cardActionLimitReached' });
   });
 
+  it('puts a random set-aside Altered Path into play next to Ascending Path as the tank passes its investigation there, seed 1', () => {
+    const table = started();
+    // Act 1's back reveals Ascending Path, which can't be entered before.
+    table.play(actAdvances);
+    table.nextPhase();
+    table.startTurn(tank);
+    table.moveTo(tank, byName('Ascending Path'));
+
+    table.useCardAction(tank, byName('Ascending Path'), 0);
+    table.resolveTest('pass', { for: tank });
+
+    const path = table.board.locations.find(({ id }) =>
+      altered.includes(table.state.cards[id]!.code),
+    );
+    expect(path?.name).toBe('Altered Path');
+    expect(table.board.connectedTo(cardOf(table, codes.ascendingPath))).toContain(path?.id);
+    expect([setAsideOf(table, ALTERED_PATHS), setAsideOf(table, DIVERGING_PATHS)]).toEqual([2, 3]);
+  });
+
   it('keeps everyone out of Ascending Path until it is revealed', () => {
     const table = tankTurnAfterSpending(0);
 
@@ -286,6 +314,27 @@ describe('Where Doom Awaits locations', () => {
     table.takeWounds(tank, { horror: 2 });
 
     expect(table.board.investigator(tank).horror).toBe(2);
+  });
+
+  it('deals the tank 2 damage as they reveal A Tear in the Path with no actions left', () => {
+    const table = tankTurnAfterSpending(2);
+    const tear = pathNextToTheBase(table, codes.aTearInThePath);
+
+    table.moveTo(tank, tear);
+    table.takeWounds(tank, { damage: 2 });
+
+    expect(table.board.investigator(tank).damage).toBe(2);
+  });
+
+  it('discards the top 5 cards of the tank’s deck as they reveal Uprooted Woods with no actions left', () => {
+    const table = tankTurnAfterSpending(2);
+    const uprooted = pathNextToTheBase(table, codes.uprootedWoods);
+
+    table.moveTo(tank, uprooted);
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromDeck', investigatorId: tank, amount: 5 },
+    ]);
   });
 
   it('gives the tank no horror and asks nothing as they reveal Slaughtered Woods with 2 actions left', () => {
@@ -358,6 +407,22 @@ describe('Where Doom Awaits locations', () => {
 });
 
 describe('Where Doom Awaits acts and agendas', () => {
+  /**
+   * Act 3 current, Sentinel Peak still unrevealed, and the tank at Ascending Path in their turn,
+   * the tank and the seeker holding `clues`.
+   */
+  function actThreeWithTheTankAtAscendingPath(clues: { tank: number; seeker: number }) {
+    const table = started();
+    table.play(actAdvances);
+    table.play(actAdvances);
+    table.nextPhase();
+    table.startTurn(tank);
+    table.moveTo(tank, byName('Ascending Path'));
+    if (clues.tank > 0) table.play(gainClues(clues.tank, tank));
+    if (clues.seeker > 0) table.play(gainClues(clues.seeker, seeker));
+    return table;
+  }
+
   it('removes all clues from the locations and reveals Ascending Path as act 1 advances', () => {
     const table = tankTurnAfterSpending(0);
     const woods = pathNextToTheBase(table, codes.slaughteredWoods);
@@ -369,36 +434,30 @@ describe('Where Doom Awaits acts and agendas', () => {
     expect(table.board.location(byName('Ascending Path')).revealed).toBe(true);
   });
 
-  it.each<{ records: Record<string, StoryValue>; version: string; seth: string; damage: number }>([
-    {
-      records: { [story.restoredSilasBishop]: flag },
-      version: 'v. I',
-      seth: 'out of the game',
-      damage: 0,
-    },
-    {
-      records: { [story.necronomiconWasStolen]: flag },
-      version: 'v. II',
-      seth: 'at Sentinel Peak',
-      damage: 0,
-    },
-    { records: {}, version: 'v. III', seth: 'at Sentinel Peak', damage: 2 },
+  it('removes Seth Bishop from the game as act 2 (v. I) advances', () => {
+    const table = started({ log: logWith({ [story.restoredSilasBishop]: flag }) });
+    table.play(actAdvances);
+    const sethBishop = cardOf(table, codes.sethBishop);
+
+    table.play(actAdvances);
+
+    expect(table.state.cards[sethBishop]!.zone.kind).toBe('outOfGame');
+  });
+
+  it.each<{ records: Record<string, StoryValue>; version: string; damage: number }>([
+    { records: { [story.necronomiconWasStolen]: flag }, version: 'v. II', damage: 0 },
+    { records: {}, version: 'v. III', damage: 2 },
   ])(
-    'puts Seth Bishop $seth with $damage damage as act 2 ($version) advances',
-    ({ records, seth, damage }) => {
+    'spawns Seth Bishop at Sentinel Peak with $damage damage as act 2 ($version) advances',
+    ({ records, damage }) => {
       const table = started({ log: logWith(records) });
       table.play(actAdvances);
       const sethBishop = cardOf(table, codes.sethBishop);
 
       table.play(actAdvances);
 
-      const card = table.state.cards[sethBishop]!;
-      expect(
-        card.zone.kind === 'outOfGame'
-          ? 'out of the game'
-          : `at ${table.board.enemy(sethBishop).at}`,
-      ).toBe(seth);
-      expect(card.tokens.damage ?? 0).toBe(damage);
+      expect(table.board.enemy(sethBishop).at).toBe('Sentinel Peak');
+      expect(table.state.cards[sethBishop]!.tokens.damage ?? 0).toBe(damage);
     },
   );
 
@@ -438,6 +497,50 @@ describe('Where Doom Awaits acts and agendas', () => {
     expect(table.board.location(byName('Sentinel Peak')).clues).toBe(4);
   });
 
+  it('takes 4 clues from the group as the tank enters the unrevealed Sentinel Peak', () => {
+    const table = actThreeWithTheTankAtAscendingPath({ tank: 1, seeker: 3 });
+
+    table.moveTo(tank, byName('Sentinel Peak'));
+
+    expect([table.board.investigator(tank).clues, table.board.investigator(seeker).clues]).toEqual([
+      0, 0,
+    ]);
+  });
+
+  it('refuses the tank entry to the unrevealed Sentinel Peak while the group holds 3 clues', () => {
+    const table = actThreeWithTheTankAtAscendingPath({ tank: 1, seeker: 2 });
+
+    expect(rejectionOf(() => table.moveTo(tank, byName('Sentinel Peak')))).toMatchObject({
+      code: 'enterCostUnpaid',
+    });
+  });
+
+  it('refuses act 3 to the tank spending 4 clues at Ascending Path', () => {
+    const table = actThreeWithTheTankAtAscendingPath({ tank: 4, seeker: 0 });
+
+    expect(rejectionOf(() => table.spendCluesToAdvanceAct([[tank, 4]]))).toBeDefined();
+  });
+
+  it('ends the game with Resolution 1 as the tank spends 4 clues at Sentinel Peak', () => {
+    const table = actThreeWithTheTankAtAscendingPath({ tank: 8, seeker: 0 });
+    table.moveTo(tank, byName('Sentinel Peak'));
+
+    table.spendCluesToAdvanceAct([[tank, 4]]);
+
+    expect(table.state.meta.resolution).toBe(WHERE_DOOM_AWAITS_RESOLUTIONS.enteredTheGate);
+  });
+
+  it('shuffles the encounter discard pile back into the deck as agenda 1 advances', () => {
+    const table = started();
+    const vortex = cardOf(table, codes.vortexOfTime);
+    table.play({ type: 'MoveCard', cardId: vortex, to: { kind: 'encounterDiscard' } });
+
+    table.play(agendaAdvances);
+
+    expect(codesIn(table.state, { kind: 'encounterDiscard' })).toEqual([]);
+    expect(codesIn(table.state, { kind: 'encounterDeck' })).toContain(codes.vortexOfTime);
+  });
+
   it('ends the game with Resolution 2 as agenda 2 advances', () => {
     const table = started();
     table.play(agendaAdvances);
@@ -461,6 +564,7 @@ describe('Where Doom Awaits acts and agendas', () => {
 describe('Where Doom Awaits encounter cards', () => {
   it('moves a Devotee of the Key from Ascending Path to Sentinel Peak at the end of the enemy phase', () => {
     const table = started();
+    // Act 1's back reveals Ascending Path, so the Devotee stands at a revealed location.
     table.play(actAdvances);
     const devotee = cardOf(table, codes.devoteeOfTheKey);
     table.play({ type: 'SpawnEnemy', enemyId: devotee, at: cardOf(table, codes.ascendingPath) });
@@ -536,6 +640,55 @@ describe('Where Doom Awaits encounter cards', () => {
 
     expect(table.board.investigator(seeker).damage).toBe(2);
     expect(table.board.investigator(tank).damage).toBe(0);
+  });
+});
+
+describe('Where Doom Awaits reference card', () => {
+  /** The change `token` makes to the tank's intellect test (3) at `locationId`. */
+  function changeOf(table: PlayTable, token: 'skull' | 'tablet', locationId: InstanceId) {
+    const suggestion = skillTestSuggestion(
+      ctx,
+      table.state,
+      { investigatorId: tank, skill: 'intellect', difficulty: 3, locationId },
+      { tokens: [token] },
+    );
+    return suggestion.trace.find((entry) => 'token' in entry.source && entry.source.token === token)
+      ?.change;
+  }
+
+  it.each<{ difficulty: Difficulty; skull: number }>([
+    { difficulty: 'standard', skull: -1 },
+    { difficulty: 'hard', skull: -2 },
+  ])('reads the skull as $skull on $difficulty at Base of the Hill', ({ difficulty, skull }) => {
+    const table = started({ difficulty });
+
+    expect(changeOf(table, 'skull', cardOf(table, codes.baseOfTheHill))).toBe(skull);
+  });
+
+  it.each<{ difficulty: Difficulty; skull: number }>([
+    { difficulty: 'standard', skull: -3 },
+    { difficulty: 'hard', skull: -5 },
+  ])(
+    'reads the skull as $skull on $difficulty at Uprooted Woods, an Altered Path',
+    ({ difficulty, skull }) => {
+      const table = started({ difficulty });
+      table.nextPhase();
+      table.startTurn(tank);
+      const uprooted = pathNextToTheBase(table, codes.uprootedWoods);
+      table.moveTo(tank, uprooted);
+
+      expect(changeOf(table, 'skull', uprooted)).toBe(skull);
+    },
+  );
+
+  it('reads the tablet as -2 on agenda 1 and -4 on agenda 2 on Standard', () => {
+    const table = started();
+    const base = cardOf(table, codes.baseOfTheHill);
+    const onAgendaOne = changeOf(table, 'tablet', base);
+
+    table.play(agendaAdvances);
+
+    expect([onAgendaOne, changeOf(table, 'tablet', base)]).toEqual([-2, -4]);
   });
 });
 
