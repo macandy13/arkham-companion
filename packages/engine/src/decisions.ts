@@ -66,7 +66,8 @@ export function nextQuestionNumber(state: GameState, prefix: string): number {
  * A `DecisionRequested` for `decision`, unless one with this id is already open.
  * For rule modules that re-check a condition after every change (agenda
  * threshold, engagement, hunter ties) and must not ask twice; the
- * `RequestDecision` command is stricter and rejects a duplicate.
+ * `RequestDecision` command is stricter and rejects a duplicate, unless it says
+ * that the open question covers it (`unlessOpen`).
  */
 export function requestDecision(state: GameState, decision: Decision): DecisionRequested[] {
   if (state.pending.some((pending) => pending.id === decision.id)) return [];
@@ -110,8 +111,10 @@ export function handleRequestDecision(
   command: RequestDecision,
 ): DecisionRequested[] {
   const { decision } = command;
-  if (state.pending.some((pending) => pending.id === decision.id))
+  if (state.pending.some((pending) => pending.id === decision.id)) {
+    if (command.unlessOpen) return [];
     throw new CommandRejected({ code: 'duplicateDecision', decisionId: decision.id });
+  }
   const optionIds = new Set(decision.options.map((option) => option.id));
   if (decision.options.length === 0 || optionIds.size !== decision.options.length)
     throw new CommandRejected({ code: 'invalidDecisionOptions', decisionId: decision.id });

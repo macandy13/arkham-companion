@@ -2,7 +2,9 @@ import {
   decisionId,
   optionId,
   type AddReminder,
+  type Decision,
   type GameState,
+  type InvestigatorId,
   type ResolveDecision,
 } from '../../src/index';
 
@@ -59,4 +61,25 @@ export function cancelRevelation(card: string): ResolveDecision {
  */
 export function rememberFact(textKey: string): AddReminder {
   return { type: 'AddReminder', on: 'table', text: textKey, textIsKey: true, ends: 'scenario' };
+}
+
+/**
+ * An attack on `investigator` that defeats them once the players answer `defeated`
+ * (`attack_on_<investigator>`): pending beside another question (`withPendingDecisions`), it
+ * eliminates them while that one is still open.
+ */
+export function defeatingAttackOn(investigator: InvestigatorId): Decision {
+  return {
+    id: decisionId(`attack_on_${investigator}`),
+    kind: 'confirm',
+    prompt: 'attack',
+    decider: { kind: 'lead' },
+    options: [
+      {
+        id: optionId('defeated'),
+        label: 'defeated',
+        commands: [{ type: 'DefeatInvestigator', investigatorId: investigator }],
+      },
+    ],
+  };
 }
