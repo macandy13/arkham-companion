@@ -223,6 +223,7 @@ export const appTexts = {
         '{{investigator}} shuffles each asset that took the damage and survived into its owner’s deck',
       damageAsset: '{{investigator}} deals damage to an asset',
       codex: '{{investigator}} reads codex entry {{entry}}',
+      flashback: '{{investigator}} reads Flashback {{flashback}}',
       randomWeakness: '{{investigator}} takes a random basic {{trait}} weakness into their hand',
       randomWeaknessIntoDeck:
         '{{investigator}} shuffles a random basic {{trait}} weakness into their deck',
@@ -688,6 +689,7 @@ export const appTexts = {
       damageAssetDamage: 'Deal {{amount}} damage to an asset with the trait {{trait}} you control',
       damageAssetHorror: 'Deal {{amount}} horror to an asset with the trait {{trait}} you control',
       codex: 'Read codex entry {{entry}} in the campaign guide',
+      flashback: 'Read Flashback {{flashback}} in the campaign guide',
       randomWeakness:
         'Search the collection for a random basic weakness with the trait {{trait}} and add it to your hand',
       randomWeaknessIntoDeck:

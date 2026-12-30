@@ -715,6 +715,8 @@ export type AbilityCommand =
           | 'DamageAsset'
           | 'ShuffleAssetIntoDeck'
           | 'ReadCodexEntry'
+          | 'ReadFlashback'
+          | 'RecordCampaignStory'
           | 'TakeRandomBasicWeakness'
           | 'TakeDamageAndHorror'
           | 'CheckDoomThreshold'

@@ -102,6 +102,12 @@ export type ReminderId = Brand<string, 'ReminderId'>;
  * `ReadCodexEntry`. A number, not a string, because the cards print it as one.
  */
 export type CodexEntry = Brand<number, 'CodexEntry'>;
+/**
+ * Number of a flashback in a campaign guide (The Innsmouth Conspiracy's "Read Flashback II in the
+ * Campaign Guide"), read by `ReadFlashback`. The cards print it as a Roman numeral; the app keeps
+ * the number and writes it out.
+ */
+export type FlashbackNumber = Brand<number, 'FlashbackNumber'>;
 
 /** Constructors that tag a plain string with the matching ID brand. */
 export const instanceId = (id: string) => id as InstanceId;
@@ -125,3 +131,4 @@ export const optionId = (id: string) => id as OptionId;
 /** The option of a decision that picks `target`, named by the target's own ID. */
 export const targetOption = (target: InstanceId | InvestigatorId) => target as string as OptionId;
 export const codexEntry = (entry: number) => entry as CodexEntry;
+export const flashbackNumber = (flashback: number) => flashback as FlashbackNumber;

@@ -1,6 +1,6 @@
 import { shallowEqual } from '@arkham/util';
 import type { ListenerScope, WindowEvent } from './abilities/types';
-import type { OpenedWindow } from './abilities/windows';
+import type { OpenedWindow } from './abilities/window_listeners';
 import type { EngineContext } from './cards';
 import type { Event } from './events';
 import { decisionId, type InstanceId, type InvestigatorId, optionId } from './ids';

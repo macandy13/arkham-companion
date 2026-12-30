@@ -4,6 +4,7 @@ import {
   isNonNegativeInteger,
   isNonZeroInteger,
   isPositiveInteger,
+  romanNumeral,
   sum,
 } from './index';
 
@@ -64,5 +65,19 @@ describe('sum', () => {
     { values: [2, -2, -1], expected: -1 },
   ])('adds $values to $expected', ({ values, expected }) => {
     expect(sum(values)).toBe(expected);
+  });
+});
+
+describe('romanNumeral', () => {
+  it.each([
+    { value: 1, expected: 'I' },
+    { value: 4, expected: 'IV' },
+    { value: 9, expected: 'IX' },
+    { value: 14, expected: 'XIV' },
+    { value: 1994, expected: 'MCMXCIV' },
+    { value: 0, expected: '0' },
+    { value: 2.5, expected: '2.5' },
+  ])('writes $value as $expected', ({ value, expected }) => {
+    expect(romanNumeral(value)).toBe(expected);
   });
 });
