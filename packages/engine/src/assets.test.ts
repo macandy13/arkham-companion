@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachedTo,
+  blankAgenda,
   blankAsset,
   blankEnemy,
   blankLocation,
   blankPlayerAsset,
+  blankTreachery,
   boardView,
   cardCode,
   correctTokens,
@@ -18,6 +21,7 @@ import {
   placeTokens,
   playAreaOf,
   putAssetIntoPlay,
+  threatAreaOf,
   removeTokens,
   type AssetLimits,
   type Command,
@@ -364,6 +368,61 @@ describe('wounds assigned to assets (ResolveDecision.assets)', () => {
         decisionId: `attackOfOpportunity:${ghoul}`,
         optionId: 'skip',
       });
+    });
+  });
+});
+
+describe('wounds while a card in play makes them all direct (CardStats.makesWoundsDirect)', () => {
+  const light = instanceId('light');
+  const agenda = instanceId('agenda');
+  /** Light of Aforgomon: "Treat all damage as direct damage and all horror as direct horror." */
+  const directWoundsCard = blankTreachery('light', { makesWoundsDirect: true });
+  const ghoul = instanceId('ghoul');
+  /** A ghoul attacking for 1 damage and 2 horror. */
+  const ghoulCard = blankEnemy('ghoul', { damage: 1, horror: 2 });
+
+  it('puts a card’s 2 damage and 1 horror on alice at once while it is attached to the agenda, asking nobody about her assets', () => {
+    const { context, state } = newTable()
+      .withAgenda(agenda, blankAgenda('agenda', fixed(9)))
+      .withCard(light, directWoundsCard, attachedTo(agenda))
+      .start();
+
+    const after = stateAfter(context, state, {
+      type: 'TakeDamageAndHorror',
+      investigatorId: alice,
+      damage: 2,
+      horror: 1,
+      source: { cardId: hall, window: 'revealed' },
+    });
+
+    expect(after.pending).toEqual([]);
+    expect(investigatorOf(after, alice).tokens).toMatchObject({ damage: 2, horror: 1 });
+  });
+
+  it('refuses the ghoul’s horror given to alice’s Guard Dog as it attacks', () => {
+    const { context, state } = newTable()
+      .withCard(light, directWoundsCard, threatAreaOf(alice))
+      .withCard(ghoul, ghoulCard, engagedWith(alice))
+      .withTurnOf(alice)
+      .start();
+    const withDog = stateAfter(context, state, putAssetIntoPlay(alice, guardDog.code));
+    const dog = onlyAssetOfAlice(withDog);
+    const attacked = stateAfter(context, withDog, {
+      type: 'Investigate',
+      investigatorId: alice,
+      asAction: true,
+    });
+
+    const rejection = rejectionFrom(context, attacked, {
+      ...answer(`attackOfOpportunity:${ghoul}`, 'attack'),
+      amounts: { damage: 1, horror: 1 },
+      assets: [{ cardId: dog, damage: 0, horror: 1 }],
+    });
+
+    expect(rejection).toEqual({
+      code: 'woundsNotAssigned',
+      decisionId: `attackOfOpportunity:${ghoul}`,
+      optionId: 'attack',
     });
   });
 });

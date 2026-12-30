@@ -414,6 +414,8 @@ export interface TreacheryOptions {
   blanksLocation?: CardStats['blanksLocation'];
   /** Its forced abilities on tokens that would be placed (Psychopomp's Song, `CardStats.tokenReplacements`). */
   tokenReplacements?: CardStats['tokenReplacements'];
+  /** "Treat all damage as direct damage and all horror as direct horror" (Light of Aforgomon, `CardStats.makesWoundsDirect`). */
+  makesWoundsDirect?: true;
   /**
    * Set for a treachery whose text the game doesn't run yet (`CardStats.byHand`): drawn, it waits
    * for the players to do it by hand. Dropped once its abilities are written.
@@ -460,6 +462,7 @@ function treachery({
   keywordGrants,
   blanksLocation,
   tokenReplacements,
+  makesWoundsDirect,
   byHand,
   usualPlaces,
   revelationTests,
@@ -486,6 +489,7 @@ function treachery({
     ...(keywordGrants ? { keywordGrants } : {}),
     ...(blanksLocation ? { blanksLocation } : {}),
     ...(tokenReplacements ? { tokenReplacements } : {}),
+    ...(makesWoundsDirect ? { makesWoundsDirect } : {}),
     ...(byHand ? { byHand } : {}),
     ...(usualPlaces ? { usualPlaces } : {}),
     ...(revelationTests ? { revelationTests } : {}),

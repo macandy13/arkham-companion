@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   advanceAct,
+  attachedTo,
   blankAct,
   blankAgenda,
   blankLocation,
+  blankTreachery,
+  encounterDiscard,
   fixed,
   instanceId,
   move,
@@ -52,5 +55,22 @@ describe('an advanced act its reverse side placed (Turn Back Time)', () => {
 
     expect(after.cards[plainAct]?.zone).toEqual({ kind: 'outOfGame' });
     expect(after.act.current).toBe(chamber);
+  });
+});
+
+describe('a card attached to an act as it advances', () => {
+  it('goes to the encounter discard pile as the act leaves play', () => {
+    const light = instanceId('light_of_aforgomon');
+    const { context, state } = newGame()
+      .withLocation(entryway, blankLocation('entryway'), { revealed: true })
+      .withAgenda(agenda, blankAgenda('something_stirs', fixed(6)))
+      .withAct(plainAct, blankAct('plain_act'))
+      .withAct(chamber, blankAct('the_chamber_of_still_remains'))
+      .withCard(light, blankTreachery('light_of_aforgomon'), attachedTo(plainAct))
+      .start();
+
+    const after = stateAfter(context, state, advanceAct());
+
+    expect(after.cards[light]?.zone).toEqual(encounterDiscard);
   });
 });

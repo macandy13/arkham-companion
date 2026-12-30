@@ -6,6 +6,8 @@ import {
   atLocation,
   attachedTo,
   attachToLocation,
+  attachToTheCurrentAgendaOrAct,
+  blankAgenda,
   blankAct,
   beneath,
   cardCode,
@@ -205,6 +207,52 @@ describe('DrawCard', () => {
       const after = stateAfter(context, state, draw, resolveRevelation('fog_card'));
 
       expect(idsIn(after, encounterDiscard)).toEqual(['fog_card']);
+    });
+  });
+
+  describe('a treachery that attaches to the current agenda or act, limit 1 per agenda/act', () => {
+    /** "You must attach it to either the current agenda or the current act. Limit 1 per agenda/act." */
+    const onePerActOrAgenda = blankTreachery('one_per_act_or_agenda', {
+      limit: 'onePerActOrAgenda',
+      abilities: [whenRevealed(attachToTheCurrentAgendaOrAct())],
+    });
+    const agenda = instanceId('agenda');
+    const act = instanceId('act');
+    /** Alice in the hall, the agenda and the act current, the drawn copy above a plain treachery. */
+    const aliceWithAgendaAndAct = aliceInHall
+      .withAgenda(agenda, blankAgenda('agenda', fixed(9)))
+      .withAct(act, blankAct('act'))
+      .withCard(instanceId('drawn_copy'), onePerActOrAgenda, encounterDeck)
+      // Keeps the deck from running out, which would shuffle the discard back.
+      .withCard(instanceId('bottom_card'), plainTreachery, encounterDeck);
+
+    it('asks alice to pick the agenda or the act, not the hall', () => {
+      const { context, state } = aliceWithAgendaAndAct.start();
+
+      const after = stateAfter(context, state, draw, resolveRevelation('drawn_copy'));
+
+      expect(after.pending[0]?.options.map((option) => option.id)).toEqual(['agenda', 'act']);
+    });
+
+    it('attaches to the act without asking while the agenda holds a copy', () => {
+      const { context, state } = aliceWithAgendaAndAct
+        .withCard(instanceId('copy_on_agenda'), onePerActOrAgenda, attachedTo(agenda))
+        .start();
+
+      const after = stateAfter(context, state, draw, resolveRevelation('drawn_copy'));
+
+      expect(idsIn(after, attachedTo(act))).toEqual(['drawn_copy']);
+    });
+
+    it('is discarded while the agenda and the act each hold a copy', () => {
+      const { context, state } = aliceWithAgendaAndAct
+        .withCard(instanceId('copy_on_agenda'), onePerActOrAgenda, attachedTo(agenda))
+        .withCard(instanceId('copy_on_act'), onePerActOrAgenda, attachedTo(act))
+        .start();
+
+      const after = stateAfter(context, state, draw, resolveRevelation('drawn_copy'));
+
+      expect(idsIn(after, encounterDiscard)).toEqual(['drawn_copy']);
     });
   });
 

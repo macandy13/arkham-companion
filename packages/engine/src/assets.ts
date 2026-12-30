@@ -1,5 +1,6 @@
 import { cardStats, type EngineContext } from './cards';
 import type { AssetWounds, PutAssetIntoPlay } from './commands';
+import { cardsWithActiveAbilities } from './doom';
 import type { AssetDefeated, AssetPutIntoPlay, TokensChanged } from './events';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { newCardId } from './lookup';
@@ -130,6 +131,19 @@ export function assetWoundEvents(
         delta: wounds[token],
       }));
   });
+}
+
+/**
+ * Whether every damage and horror dealt to an investigator now is direct (RR "Direct Damage/Direct
+ * Horror"), so none of it may be assigned to their assets: a card in play with its abilities active
+ * says so (`CardStats.makesWoundsDirect`, Light of Aforgomon). A card's wounds then go on the
+ * investigator without asking (`handleTakeDamageAndHorror`) and an attack's answer may assign none
+ * (`attackDecision`).
+ */
+export function woundsAreDirect(ctx: EngineContext, state: GameState): boolean {
+  return cardsWithActiveAbilities(ctx, state).some(
+    (card) => cardStats(ctx.cards, card.code).makesWoundsDirect === true,
+  );
 }
 
 /** Whether a card at `limit` holding `held` can take `amount` more: none without a limit, at most what defeats it. */
