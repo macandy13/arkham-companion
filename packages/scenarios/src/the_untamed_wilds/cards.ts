@@ -1,5 +1,6 @@
 import {
   addChaosToken,
+  afterTest,
   anyInvestigator,
   cardCode,
   cardDbFrom,
@@ -309,12 +310,7 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     victory: 2,
     symbol: 'hourglass',
     connectsTo: ['triangle', 'heart'],
-    abilities: [
-      {
-        window: { on: 'tested', action: 'investigate', outcome: 'fail' },
-        effects: [drawTopEncounterCards(1)],
-      },
-    ],
+    abilities: [afterTest('investigate', 'fail', drawTopEncounterCards(1))],
   }),
 ];
 
