@@ -22,7 +22,8 @@ import type { CardInstance, GameState } from './state';
  * - `eachEnemy`: every enemy on the table, wherever it is ("Each enemy gets +1 fight and +1 evade",
  *   The Ritual Begins).
  * - `eachTreachery`: every treachery, also one still being drawn ("Each Arrows from the Trees
- *   treachery gains surge", The Guarded Ruins).
+ *   treachery gains surge", The Guarded Ruins). Surge is the only keyword a draw reads this way: no
+ *   card gives a treachery peril, which stays the printed one.
  * - `eachLocation`: every location in play, which a modifier narrows with `matching` ("while Relic
  *   of Ages is attached to a location, that location gets +2 shroud", Find the Relic).
  * - `currentAgenda`: each current agenda ("The current agenda gets +1 doom threshold").
