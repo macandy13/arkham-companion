@@ -191,11 +191,10 @@ function cardFlippedWindows(
   if (!event.faceUp) return [];
   const drawn = events.find((e) => e.type === 'EncounterCardDrawn' && e.cardId === event.cardId);
   if (drawn?.type !== 'EncounterCardDrawn') {
-    // Turned face up in an encounter pile, it is not revealed: a single-sided location an effect
-    // discarded face down turns up there on its way into play (`PutLocationIntoPlay.withClues`),
+    // Turned face up in the encounter discard pile, it is not revealed: a single-sided location an
+    // effect discarded face down turns up there on its way into play (`PutLocationIntoPlay.withClues`),
     // and its revelation is what is resolving.
-    const zone = state.cards[event.cardId]?.zone.kind;
-    if (zone === 'encounterDiscard' || zone === 'encounterDeck') return [];
+    if (state.cards[event.cardId]?.zone.kind === 'encounterDiscard') return [];
     // A location turned face up as an investigator enters it is revealed by them ("After you
     // reveal Field of Graves: Test [willpower] (4)", RR "Locations").
     const entered = events.find((e) => e.type === 'InvestigatorMoved' && e.to === event.cardId);

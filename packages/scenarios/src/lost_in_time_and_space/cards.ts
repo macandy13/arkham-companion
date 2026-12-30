@@ -1,3 +1,4 @@
+import { range } from '@arkham/util';
 import {
   advanceAct,
   atEndOfRound,
@@ -68,7 +69,7 @@ import { DUNWICH_SETS, dunwichEncounterCardDefs } from '../the_dunwich_legacy/en
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 
 /**
- * ArkhamDB encounter set codes of Lost in Time and Space, The Dunwich Legacy's Scenario VIII: its
+ * ArkhamDB encounter set codes of Lost in Time and Space, The Dunwich Legacy's Scenario VII: its
  * own set and the sets its setup gathers (Sorcery, The Beyond and Hideous Abominations from The
  * Dunwich Legacy, Agents of Yog-Sothoth from the Core Set).
  */
@@ -219,6 +220,12 @@ const aLocationForTheLead: AbilityEffect[] = [
   forEachCard(discardedLocation, resolveItsRevelation('lead')),
 ];
 
+/**
+ * The most names agenda 2 counts under "Sacrificed to Yog-Sothoth": the campaign's 5 with room for a
+ * dozen of the players' own allies, more than a game of the campaign gathers.
+ */
+const MOST_SACRIFICED = 17;
+
 /** "At least `count` names are recorded under 'Sacrificed to Yog-Sothoth'". */
 function sacrificedAtLeast(count: number): AbilityCondition {
   return {
@@ -230,22 +237,28 @@ function sacrificedAtLeast(count: number): AbilityCondition {
 /**
  * Agenda 2a's reverse side: "Each investigator tests [willpower] (X), where X is the number of
  * names recorded under 'Sacrificed to Yog-Sothoth.' For each point an investigator fails by, that
- * investigator takes 1 damage." One ability per count of names, from 1 to the 5 the campaign can
- * sacrifice (Dr. Henry Armitage, Dr. Francis Morgan, Professor Warren Rice, Zebulon Whateley and
- * Earl Sawyer); none recorded asks no test.
+ * investigator takes 1 damage." One ability per count of names, none recorded asking no test. The
+ * campaign sacrifices at most 5 of its own (Dr. Henry Armitage, Dr. Francis Morgan, Professor
+ * Warren Rice, Zebulon Whateley and Earl Sawyer), and each Kidnapped! drawn adds one of the players'
+ * own allies to the pool, so the counts run to `MOST_SACRIFICED`; a longer list is tested against
+ * that many.
  */
-const theSacrificedCallOut: Ability[] = [1, 2, 3, 4, 5].map((names) => ({
-  ...forEachInvestigator(
-    whenAdvanced(skillTest('willpower', names, { onFail: [forEachPoint(takeDamage(1))] })),
-  ),
-  condition: {
-    kind: 'allOf',
-    conditions: [
-      sacrificedAtLeast(names),
-      { kind: 'not', condition: sacrificedAtLeast(names + 1) },
-    ],
-  },
-}));
+const theSacrificedCallOut: Ability[] = range(MOST_SACRIFICED)
+  .map((index) => index + 1)
+  .map((names) => ({
+    ...forEachInvestigator(
+      whenAdvanced(skillTest('willpower', names, { onFail: [forEachPoint(takeDamage(1))] })),
+    ),
+    condition: {
+      kind: 'allOf',
+      conditions: [
+        sacrificedAtLeast(names),
+        ...(names === MOST_SACRIFICED
+          ? []
+          : [{ kind: 'not', condition: sacrificedAtLeast(names + 1) } as const]),
+      ],
+    },
+  }));
 
 /**
  * Vast Expanse: "If there are no [[Extradimensional]] locations in play, Vast Expanse gains surge.
@@ -622,7 +635,13 @@ const lostInTimeAndSpaceOwnCardDefs: readonly CardStats[] = [
     abilities: [
       whenRevealed(
         discardEncounterCardsUntil({ typeCode: 'location' }),
-        forEachCard(discardedLocation, resolveItsRevelation('you'), moveTo(thatCard())),
+        // One pick names the location for both effects, so the move waits for the revelation to
+        // have put it into play.
+        onChosen(
+          { ref: 'pick', among: discardedLocation, chooser: 'you' },
+          resolveItsRevelation('you'),
+          moveTo(thatCard()),
+        ),
       ),
     ],
   }),

@@ -7,6 +7,9 @@ import {
   investigatorId,
   neighbours,
   campaign,
+  gainClues,
+  skillTestSuggestion,
+  type Difficulty,
   type CampaignLog,
   type CardCode,
   type Command,
@@ -19,6 +22,7 @@ import {
 } from '@arkham/engine';
 import {
   codesIn,
+  deferredCommands,
   idsIn,
   makeCampaignLog,
   rolandMember,
@@ -26,6 +30,7 @@ import {
 } from '@arkham/engine/test/utils';
 import {
   DIMENSIONAL_DOORWAY_DECISION,
+  DUNWICH_CODES,
   DUNWICH_STORY,
   LOST_IN_TIME_AND_SPACE_CODES,
   LOST_IN_TIME_AND_SPACE_RESOLUTIONS,
@@ -65,12 +70,15 @@ function logWith(records: Record<string, StoryValue>): CampaignLog {
 }
 
 /** A table of Lost in Time and Space with the tank and the seeker, set up from `log` if given. */
-function started({ log }: { log?: CampaignLog } = {}): PlayTable {
+function started({
+  log,
+  difficulty = 'standard',
+}: { log?: CampaignLog; difficulty?: Difficulty } = {}): PlayTable {
   return PlayTable.setUp(
     ctx,
     log
       ? { seed: 1, investigators: tankAndSeeker, campaign: log }
-      : { seed: 1, investigators: tankAndSeeker, difficulty: 'standard' },
+      : { seed: 1, investigators: tankAndSeeker, difficulty },
   );
 }
 
@@ -173,7 +181,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
     const table = tankTurn();
     const bridge = drawnByTheTank(table, codes.endlessBridge);
     table.moveTo(tank, bridge);
-    onTopOfTheEncounterDeck(table, codes.collapsingReality);
+    const collapsing = onTopOfTheEncounterDeck(table, codes.collapsingReality);
 
     table.drawEncounterCard(tank);
     table.resolveRevelation(byName('Collapsing Reality'));
@@ -183,7 +191,7 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
       at: 'Another Dimension',
       damage: 1,
     });
-    expect(idsIn(table.state, encounterDiscard)[1]).toBe(bridge);
+    expect(idsIn(table.state, encounterDiscard).slice(0, 2)).toEqual([collapsing, bridge]);
   });
 
   it('deals the tank 2 damage when Collapsing Reality finds him in Another Dimension', () => {
@@ -242,6 +250,75 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
     expect(table.board.investigator(seeker).at).toBe('Another Dimension');
   });
 
+  it('has the tank draw Beyond the Veil, the topmost Hex treachery in the encounter discard pile, as he draws the Dimensional Doorway', () => {
+    const table = tankTurn();
+    const veil = copyOf(table, DUNWICH_CODES.beyondTheVeil);
+    table.play({ type: 'MoveCard', cardId: veil, to: encounterDiscard, index: 0 });
+
+    drawnByTheTank(table, codes.dimensionalDoorway);
+
+    expect(table.state.cards[veil]?.zone.kind).toBe('resolving');
+  });
+
+  it('has the tank discard a random card from his hand as he draws the Prismatic Cascade', () => {
+    const table = tankTurn();
+
+    drawnByTheTank(table, codes.prismaticCascade);
+
+    expect(deferredCommands(table.events)).toContainEqual(
+      expect.objectContaining({ type: 'DiscardFromHand', investigatorId: tank }),
+    );
+  });
+
+  it('moves the tank to the Endless Bridge that Wormhole discards and puts into play, costing him 2 resources once', () => {
+    const table = tankTurn();
+    const bridge = onTopOfTheEncounterDeck(table, codes.endlessBridge);
+    onTopOfTheEncounterDeck(table, codes.wormhole);
+    const resources = table.board.investigator(tank).resources;
+
+    table.drawEncounterCard(tank);
+    table.resolveRevelation(byName('Wormhole'));
+
+    expect(table.board.investigator(tank).at).toBe('Endless Bridge');
+    expect(table.state.cards[bridge]?.zone.kind).toBe('location');
+    expect(table.board.investigator(tank).resources).toBe(resources - 2);
+  });
+
+  it('gives Vast Expanse surge while no Extradimensional location is in play: the tank draws the Endless Bridge below it', () => {
+    const table = tankTurn();
+    const bridge = onTopOfTheEncounterDeck(table, codes.endlessBridge);
+    onTopOfTheEncounterDeck(table, codes.vastExpanse);
+
+    table.drawEncounterCard(tank);
+    table.resolveRevelation(byName('Vast Expanse'));
+
+    expect(table.state.cards[bridge]?.zone.kind).toBe('location');
+  });
+
+  it.each<{ rifts: CardCode[]; difficulty: number }>([
+    { rifts: [codes.endlessBridge], difficulty: 1 },
+    { rifts: [codes.endlessBridge, codes.endlessBridge], difficulty: 2 },
+  ])(
+    'tests the tank’s willpower against $difficulty with Vast Expanse when $difficulty Extradimensional locations are in play',
+    ({ rifts, difficulty }) => {
+      const table = tankTurn();
+      for (const rift of rifts) {
+        const copy = Object.values(table.state.cards).find(
+          ({ code, zone }) => code === rift && zone.kind === 'encounterDeck',
+        );
+        if (!copy) throw new Error(`no ${rift} left in the encounter deck`);
+        table.play({ type: 'MoveCard', cardId: copy.id, to: encounterDeck, index: 0 });
+        table.drawEncounterCard(tank);
+      }
+      onTopOfTheEncounterDeck(table, codes.vastExpanse);
+
+      table.drawEncounterCard(tank);
+      table.resolveRevelation(byName('Vast Expanse'));
+
+      expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'willpower', difficulty });
+    },
+  );
+
   it('shuffles the Dimensional Doorway back into the encounter deck when the tank ends his turn there and picks the shuffle', () => {
     const table = tankTurn();
     const doorway = drawnByTheTank(table, codes.dimensionalDoorway);
@@ -264,8 +341,10 @@ describe('Lost in Time and Space locations from the encounter deck', () => {
 });
 
 describe('Lost in Time and Space acts and agendas', () => {
-  it('puts the Prismatic Cascade among the top 3 encounter cards into play when the tank takes the act’s action', () => {
+  it('puts the Prismatic Cascade above Collapsing Reality and Wormhole into play when the tank takes the act’s action', () => {
     const table = tankTurn();
+    onTopOfTheEncounterDeck(table, codes.wormhole);
+    onTopOfTheEncounterDeck(table, codes.collapsingReality);
     const cascade = onTopOfTheEncounterDeck(table, codes.prismaticCascade);
 
     table.useCardAction(tank, byName('Out of this World'));
@@ -302,6 +381,79 @@ describe('Lost in Time and Space acts and agendas', () => {
     expect(table.board.investigator(seeker).horror).toBe(0);
   });
 
+  it('has the lead resolve the Endless Bridge agenda 1 turns up exactly once, losing 2 resources', () => {
+    const table = agenda1Advanced(false);
+
+    expect(table.board.investigator(tank).resources).toBe(3);
+    expect(table.board.location(copyOf(table, codes.endlessBridge)).clues).toBe(2);
+  });
+
+  it.each<{ names: number; difficulty: number | undefined }>([
+    { names: 0, difficulty: undefined },
+    { names: 2, difficulty: 2 },
+    { names: 6, difficulty: 6 },
+  ])(
+    'tests the tank’s willpower against $difficulty as agenda 2 advances with $names names sacrificed to Yog-Sothoth',
+    ({ names, difficulty }) => {
+      const sacrificed = ['Armitage', 'Morgan', 'Rice', 'Zebulon', 'Earl', 'Sefina'].slice(
+        0,
+        names,
+      );
+      const table = tankTurn(
+        logWith({ [DUNWICH_STORY.sacrificedToYogSothoth]: { kind: 'list', entries: sacrificed } }),
+      );
+      for (let agenda = 1; agenda <= 2; agenda++) {
+        const bridge = Object.values(table.state.cards).find(
+          ({ code, zone }) => code === codes.endlessBridge && zone.kind === 'encounterDeck',
+        );
+        if (!bridge) throw new Error('no Endless Bridge left in the encounter deck');
+        table.play({ type: 'MoveCard', cardId: bridge.id, to: encounterDeck, index: 0 });
+        table.play(agendaAdvances);
+      }
+
+      const test = table.state.pending.find((pending) => pending.skillTest)?.skillTest;
+      if (difficulty === undefined) expect(test).toBeUndefined();
+      else expect(test).toMatchObject({ skill: 'willpower', difficulty });
+    },
+  );
+
+  it('spawns Yog-Sothoth at The Edge of the Universe as agenda 3 advances while the Edge is in play', () => {
+    const table = tankTurn();
+    table.play(actAdvances);
+
+    throughAgenda3(table);
+
+    expect(table.board.enemy(copyOf(table, codes.yogSothoth)).at).toBe('The Edge of the Universe');
+  });
+
+  it('has Yog-Sothoth attack the tank and the seeker as agenda 4 advances, then turns agenda 4 back over', () => {
+    const table = tankTurn();
+    throughAgenda3(table);
+
+    table.play(agendaAdvances);
+    for (const investigator of [tank, seeker]) {
+      table.answer(byName('Yog-Sothoth'), 'attack', { for: investigator });
+    }
+
+    expect(table.board.investigator(tank)).toMatchObject({ damage: 1, horror: 5 });
+    expect(table.board.investigator(seeker)).toMatchObject({ damage: 1, horror: 5 });
+    expect(table.board.agenda?.name).toBe('The End of All Things');
+  });
+
+  it('advances act 2 as the tank enters The Edge of the Universe', () => {
+    const table = tankTurn();
+    table.play(actAdvances);
+
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: copyOf(table, codes.theEdgeOfTheUniverse),
+      ignoreConnections: true,
+    });
+
+    expect(table.board.act?.name).toBe('Close the Rift');
+  });
+
   it('spawns Yog-Sothoth in Another Dimension as agenda 3 advances without The Edge of the Universe in play', () => {
     const table = tankTurn();
 
@@ -329,13 +481,98 @@ describe('Lost in Time and Space acts and agendas', () => {
   });
 });
 
+describe('Lost in Time and Space act 4', () => {
+  /** The tank's turn on act 4, with the tank and the seeker in Tear Through Time. */
+  function onAct4(): PlayTable {
+    const table = tankTurn();
+    table.play(actAdvances);
+    table.play(actAdvances);
+    table.play(actAdvances);
+    const tear = copyOf(table, codes.tearThroughTime);
+    for (const investigator of [tank, seeker])
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: investigator,
+        to: tear,
+        ignoreConnections: true,
+      });
+    return table;
+  }
+
+  it('lets the tank resign at Tear Through Time by spending 2 clues', () => {
+    const table = onAct4();
+    table.play(gainClues(2, tank));
+
+    table.useCardAction(tank, byName('Tear Through Time'));
+
+    expect(table.board.investigator(tank)).toMatchObject({ clues: 0, status: 'resigned' });
+  });
+
+  it('ends the game with Resolution 1 once the tank and the seeker resigned', () => {
+    const table = onAct4();
+    table.play({ type: 'Resign', investigatorId: tank, immediately: true });
+
+    table.play({ type: 'Resign', investigatorId: seeker, immediately: true });
+
+    expect(table.state.meta.resolution).toBe(LOST_IN_TIME_AND_SPACE_RESOLUTIONS.closedTheTear);
+  });
+});
+
+describe('Lost in Time and Space reference card', () => {
+  /** The change the skull makes to the tank's willpower test (3) in Another Dimension. */
+  function skullOn(table: PlayTable) {
+    const suggestion = skillTestSuggestion(
+      ctx,
+      table.state,
+      {
+        investigatorId: tank,
+        skill: 'willpower',
+        difficulty: 3,
+        locationId: copyOf(table, codes.anotherDimension),
+      },
+      { tokens: ['skull'] },
+    );
+    return suggestion.trace.find(
+      (entry) => 'token' in entry.source && entry.source.token === 'skull',
+    )?.change;
+  }
+
+  it.each<{ difficulty: Difficulty; rifts: number; skull: number }>([
+    { difficulty: 'standard', rifts: 0, skull: 0 },
+    { difficulty: 'standard', rifts: 2, skull: -2 },
+    { difficulty: 'hard', rifts: 2, skull: -2 },
+  ])(
+    'reads the skull as $skull on $difficulty with $rifts Extradimensional locations in play',
+    ({ difficulty, rifts, skull }) => {
+      const table = started({ difficulty });
+      table.nextPhase();
+      table.startTurn(tank);
+      for (let drawn = 0; drawn < rifts; drawn++) {
+        const bridge = Object.values(table.state.cards).find(
+          ({ code, zone }) => code === codes.endlessBridge && zone.kind === 'encounterDeck',
+        );
+        if (!bridge) throw new Error('no Endless Bridge left in the encounter deck');
+        table.play({ type: 'MoveCard', cardId: bridge.id, to: encounterDeck, index: 0 });
+        table.drawEncounterCard(tank);
+      }
+
+      expect(skullOn(table)).toBe(skull);
+    },
+  );
+});
+
 describe('Lost in Time and Space resolutions', () => {
-  /** The commands a resolution proposes for `state` once the game has ended with `outcome`, by type. */
-  function commandTypes(state: GameState, outcome: ScenarioOutcome): string[] {
+  /** The commands a resolution proposes for `state` once the game has ended with `outcome`. */
+  function proposedCommands(state: GameState, outcome: ScenarioOutcome) {
     const ended: GameState = { ...state, meta: { ...state.meta, ended: true } };
     const proposal = campaign.askResolution(ctx, ended, lostInTimeAndSpaceResolutions, outcome, []);
     const changes = proposal?.kind === 'changes' ? proposal.changes : [];
-    return changes.flatMap((change) => (change.kind === 'command' ? [change.command.type] : []));
+    return changes.flatMap((change) => (change.kind === 'command' ? [change.command] : []));
+  }
+
+  /** The commands a resolution proposes, by type. */
+  function commandTypes(state: GameState, outcome: ScenarioOutcome): string[] {
+    return proposedCommands(state, outcome).map(({ type }) => type);
   }
 
   /** The table with the act deck advanced to act `act`. */
@@ -346,7 +583,9 @@ describe('Lost in Time and Space resolutions', () => {
   }
 
   it('wins the campaign without a word in the log when the game ends without a resolution on act 4', () => {
-    expect(commandTypes(onAct(4), { kind: 'noResolution' })).toEqual(['EndCampaign']);
+    expect(proposedCommands(onAct(4), { kind: 'noResolution' })).toEqual([
+      { type: 'EndCampaign', result: 'won' },
+    ]);
   });
 
   it('records Yog-Sothoth becoming one with all reality, drives both investigators insane and loses the campaign without a resolution on act 2', () => {
@@ -356,6 +595,31 @@ describe('Lost in Time and Space resolutions', () => {
       'MarkInsane',
       'EndCampaign',
     ]);
+    expect(proposedCommands(onAct(2), { kind: 'noResolution' })).toContainEqual({
+      type: 'EndCampaign',
+      result: 'lost',
+    });
+  });
+
+  it('records that the investigators closed the tear, gives each 2 physical and 2 mental trauma, 5 bonus experience and wins the campaign after Resolution 1', () => {
+    const outcome = {
+      kind: 'resolution',
+      id: LOST_IN_TIME_AND_SPACE_RESOLUTIONS.closedTheTear,
+    } as const;
+
+    expect(commandTypes(started().state, outcome)).toEqual([
+      'RecordStory',
+      'AddTrauma',
+      'AddTrauma',
+      'AddTrauma',
+      'AddTrauma',
+      'AwardXp',
+      'AwardXp',
+      'EndCampaign',
+    ]);
+    expect(proposedCommands(started().state, outcome)).toContainEqual(
+      expect.objectContaining({ type: 'AwardXp', amount: 5 }),
+    );
   });
 
   it('records that Yog-Sothoth fled, kills both investigators and wins the campaign after Resolution 3', () => {

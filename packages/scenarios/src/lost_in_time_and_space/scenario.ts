@@ -26,7 +26,7 @@ function perExtradimensionalLocation(max?: number): CountedToken {
 }
 
 /**
- * Lost in Time and Space, The Dunwich Legacy's Scenario VIII, set up as the campaign guide
+ * Lost in Time and Space, The Dunwich Legacy's Scenario VII, set up as the campaign guide
  * describes: Another Dimension in play with everyone there; The Edge of the Universe, Tear
  * Through Time and Yog-Sothoth set aside; the rest of the gathered sets, the single-sided
  * locations among them, shuffled into the encounter deck. The reference card's skull is entered;

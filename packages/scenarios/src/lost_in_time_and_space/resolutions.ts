@@ -40,7 +40,7 @@ export const lostInTimeAndSpaceResolutions: ScenarioResolutions = {
       record(story.investigatorsClosedTheTear),
       { kind: 'addTrauma', to: 'each', trauma: 'physical', amount: 2 },
       { kind: 'addTrauma', to: 'each', trauma: 'mental', amount: 2 },
-      victoryXp(),
+      victoryXp(5),
       { kind: 'endCampaign', result: 'won' },
     ],
     [resolutions.lostForever]: [{ kind: 'markKilled', to: 'defeated' }, ...lostForever],
