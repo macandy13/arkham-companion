@@ -189,24 +189,23 @@ export type CampaignStep<S extends StepSource> =
    */
   | { readonly kind: 'addVengeance'; readonly key: GameOnly<S, string> }
   /**
-   * "Write in the log that the Harbinger is still alive, with the damage on it in parentheses"
-   * (The Forgotten Age): writes the `token`s on the card `card` names, in play or set aside, as the
-   * count record `key`, none included, replacing the number an earlier scenario wrote. Nothing is
-   * written when no such card is there (defeated into the victory display, or never set out). Only
-   * a resolution has a table to read.
-   */
-  /**
    * "Record that X brood escaped into the wild. X is the total number of Brood of Yog-Sothoth
    * still in play or set aside" (Undimensioned and Unseen): writes how many copies of the card
-   * `card` names are in play, set aside or in the pursuit area as the count record `key`, none
-   * included, replacing the number an earlier scenario wrote. Only a resolution has a table to
-   * count.
+   * `card` names are in play or set aside as the count record `key`, none included, replacing the
+   * number an earlier scenario wrote. Only a resolution has a table to count.
    */
   | {
       readonly kind: 'recordCopies';
       readonly key: GameOnly<S, string>;
       readonly card: GameOnly<S, CardFilter>;
     }
+  /**
+   * "Write in the log that the Harbinger is still alive, with the damage on it in parentheses"
+   * (The Forgotten Age): writes the `token`s on the card `card` names, in play or set aside, as the
+   * count record `key`, none included, replacing the number an earlier scenario wrote. Nothing is
+   * written when no such card is there (defeated into the victory display, or never set out). Only
+   * a resolution has a table to read.
+   */
   | {
       readonly kind: 'recordTokensOn';
       readonly key: GameOnly<S, string>;

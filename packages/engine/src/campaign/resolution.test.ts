@@ -1579,7 +1579,11 @@ describe('proposeResolution recording how many broods escaped, with a cellar bes
       recorded: 2,
     },
     { where: 'one engaged with alice', zones: [engagedWith(alice)], recorded: 1 },
-    { where: 'one in the pursuit area', zones: [pursuit], recorded: 1 },
+    {
+      where: 'one set aside and two removed from the game',
+      zones: [setAside, outOfGame, outOfGame],
+      recorded: 1,
+    },
     { where: 'two in the victory display', zones: [victoryDisplay, victoryDisplay], recorded: 0 },
   ])('replaces the count with $recorded for $where', ({ zones, recorded }) => {
     const { context, state } = zones

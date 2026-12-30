@@ -351,18 +351,23 @@ function tokensOnCardAtLarge(
   filter: CardFilter,
   token: TokenKind,
 ): number | undefined {
-  const [card] = cardsAtLarge(ctx, game, filter);
+  const card = Object.values(game.cards).find(
+    (each) =>
+      (each.zone.kind === 'setAside' || each.zone.kind === 'pursuit' || isInPlay(game, each)) &&
+      matchesCard(ctx, game, each, filter),
+  );
   return card === undefined ? undefined : (card.tokens[token] ?? 0);
 }
 
 /**
- * The cards `filter` names in play, set aside or in the pursuit area of the ended `game`: still
- * at large, as a brood that escaped into the wild or a harbinger still alive.
+ * The cards `filter` names in play or set aside in the ended `game`: "the total number of Brood
+ * of Yog-Sothoth still in play or set aside" escaped into the wild, while those in the victory
+ * display or removed from the game at setup did not.
  */
 function cardsAtLarge(ctx: EngineContext, game: GameState, filter: CardFilter): CardInstance[] {
   return Object.values(game.cards).filter(
     (each) =>
-      (each.zone.kind === 'setAside' || each.zone.kind === 'pursuit' || isInPlay(game, each)) &&
+      (each.zone.kind === 'setAside' || isInPlay(game, each)) &&
       matchesCard(ctx, game, each, filter),
   );
 }
