@@ -13,13 +13,16 @@ import { BLOOD_ON_THE_ALTAR_CODES, bloodOnTheAltarCards } from './cards';
 
 describe('Strange Signs', () => {
   const alice = investigatorId('alice');
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const dan = investigatorId('dan');
   const schoolhouse = instanceId('schoolhouse');
   /**
-   * Alice at the clueless schoolhouse with `others` more investigators there, Strange Signs drawn
+   * Alice at the clueless schoolhouse with the first `others` of bob, carol and dan there, Strange Signs drawn
    * by her and her intellect (3) test answered with `result`.
    */
   const resolved = (others: number, result: 'pass' | 'fail'): PlayTable => {
-    const seated = Array.from({ length: others }, (_, seat) => investigatorId(`friend_${seat}`));
+    const seated = [bob, carol, dan].slice(0, others);
     const game = seated.reduce(
       (built, friend) => built.withInvestigator(friend, { locationId: schoolhouse }),
       newGame()

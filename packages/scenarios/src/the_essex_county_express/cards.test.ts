@@ -56,18 +56,17 @@ describe('The Essex County Express treacheries', () => {
     table.takeWounds(alice);
 
     expect(table.board.investigator(alice).damage).toBe(2);
-    expect(
-      rejectionOf(() =>
-        table.play({ type: 'MoveInvestigator', investigatorId: alice, to: backCar }),
-      ),
-    ).toMatchObject({ cannot: 'move', what: 'self' });
+    expect(rejectionOf(() => table.moveTo(alice, byName('back_car')))).toMatchObject({
+      cannot: 'move',
+      what: 'self',
+    });
   });
 
   it('leaves alice unhurt and free to move when she passes Claws of Steam', () => {
     const table = drawnByAlice(codes.clawsOfSteam);
 
     table.resolveTest('pass');
-    table.play({ type: 'MoveInvestigator', investigatorId: alice, to: backCar });
+    table.moveTo(alice, byName('back_car'));
 
     expect(table.board.investigator(alice).damage).toBe(0);
     expect(table.board.investigator(alice).at).toBe('back_car');

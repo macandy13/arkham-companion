@@ -315,6 +315,23 @@ const lastClueAdvancesTheAct = ifCondition(
   afterDiscoveringClues(advanceAct()),
 );
 
+/** "1 … (2 instead if there are 3 or 4 investigators in the game)": the smaller count. */
+const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });
+/** The larger count of the same sentence. */
+const threeOrFourInvestigators = thereAre(eachInvestigator(), { min: 3 });
+
+/**
+ * Strange Signs: "Test [intellect] (3). If you fail, add 1 clue from the token pool to your
+ * location (2 clues instead if there are 3 or 4 investigators in the game)", one ability for each
+ * count, whose conditions exclude each other.
+ */
+function strangeSigns(count: AbilityCondition, clues: 1 | 2): Ability {
+  return ifCondition(
+    count,
+    whenRevealed(skillTest('intellect', 3, { onFail: [placeCluesOn(yourLocation(), clues)] })),
+  );
+}
+
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, with the locations'
  * connection symbols read from their pictures. Rules are printed values, keywords, Village
@@ -336,23 +353,6 @@ const lastClueAdvancesTheAct = ifCondition(
  *   hold, so agendas 1 and 2 ask the lead first), Servant of Many Mouths' clue
  *   after its defeat, and Powder of Ibn-Ghazi.
  */
-/** "1 … (2 instead if there are 3 or 4 investigators in the game)": the smaller count. */
-const oneOrTwoInvestigators = thereAre(eachInvestigator(), { max: 2 });
-/** The larger count of the same sentence. */
-const threeOrFourInvestigators = thereAre(eachInvestigator(), { min: 3 });
-
-/**
- * Strange Signs: "Test [intellect] (3). If you fail, add 1 clue from the token pool to your
- * location (2 clues instead if there are 3 or 4 investigators in the game)", one ability for each
- * count, whose conditions exclude each other.
- */
-function strangeSigns(count: AbilityCondition, clues: 1 | 2): Ability {
-  return ifCondition(
-    count,
-    whenRevealed(skillTest('intellect', 3, { onFail: [placeCluesOn(yourLocation(), clues)] })),
-  );
-}
-
 const bloodOnTheAltarOwnCardDefs: readonly CardStats[] = [
   build.agenda({
     code: codes.strangeDisappearances,

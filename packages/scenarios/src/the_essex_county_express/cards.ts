@@ -210,7 +210,8 @@ function lastClueStartsTheEngine(engineCar: CardCode) {
  *   discovering them;
  * - the cars' forced abilities and actions (the Passenger Cars' discards, the Sleeping Car's
  *   luggage, the Dining Car's and an Engine Car's Grappling Horror, a leftmost Dining Car's at
- *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, Emergent Monstrosity's spawn to the right (the players name the car right of the drawer) and
+ *   setup included, the Parlor Car's clue for 3 resources), Helpless Passenger, Claws of Steam's
+ *   damage going to the drawer's assets first (the players assign it when asked), Emergent Monstrosity's spawn to the right (the players name the car right of the drawer) and
  *   its entering play exhausted, and Grappling Horror keeping the investigator engaged with it
  *   from moving.
  */

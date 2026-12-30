@@ -490,8 +490,12 @@ describe('Undimensioned and Unseen treacheries', () => {
     expect(table.board.investigator(tank).damage).toBe(1);
   });
 
-  /** The investigator `who` moved to the location named `at`, as a card effect could. */
-  function moved(table: PlayTable, who: InvestigatorId, at: string): void {
+  /**
+   * The investigator `who` moved, as a card effect could, to the location named `at`, where setup
+   * put a Brood (`broodAt` finds it or fails).
+   */
+  function besideTheBroodAt(table: PlayTable, who: InvestigatorId, at: string): void {
+    broodAt(table, at);
     table.play({
       type: 'MoveInvestigator',
       investigatorId: who,
@@ -511,8 +515,8 @@ describe('Undimensioned and Unseen treacheries', () => {
 
   it('tests each investigator at a Brood’s location as Ruin and Destruction is revealed, 1 damage per point failed', () => {
     const table = started();
-    moved(table, tank, 'Blasted Heath');
-    moved(table, seeker, 'Blasted Heath');
+    besideTheBroodAt(table, tank, 'Blasted Heath');
+    besideTheBroodAt(table, seeker, 'Blasted Heath');
 
     tankDraws(table, codes.ruinAndDestruction);
     table.resolveTest({ failedBy: 2 }, { for: tank });
@@ -525,7 +529,7 @@ describe('Undimensioned and Unseen treacheries', () => {
 
   it('leaves the seeker away from every Brood untested by Ruin and Destruction', () => {
     const table = started();
-    moved(table, tank, 'Cold Spring Glen');
+    besideTheBroodAt(table, tank, 'Cold Spring Glen');
 
     tankDraws(table, codes.ruinAndDestruction);
     table.resolveTest({ failedBy: 1 }, { for: tank });
