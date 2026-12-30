@@ -123,6 +123,31 @@ describe('a card effect that floods', () => {
   });
 });
 
+describe('a location that cannot be fully flooded', () => {
+  /** "Underground River cannot be fully flooded." */
+  const river = instanceId('river');
+  const undergroundRiver = blankLocation('river', { floodsAtMost: 'partial' });
+
+  it.each<{ from: FloodLevel; change: FloodChange; to: FloodLevel }>([
+    { from: 'unflooded', change: 'full', to: 'partial' },
+    { from: 'partial', change: 'increase', to: 'partial' },
+    { from: 'unflooded', change: 'increase', to: 'partial' },
+    { from: 'partial', change: 'decrease', to: 'unflooded' },
+  ])('leaves the river $to after a $change from $from', ({ from, change, to }) => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(river, undergroundRiver, { revealed: true })
+        .withInvestigator(alice, { locationId: river }),
+    );
+    if (from !== 'unflooded')
+      table.play({ type: 'ChangeFloodLevel', locationId: river, change: from });
+
+    table.play({ type: 'ChangeFloodLevel', locationId: river, change });
+
+    expect(table.board.location(river).flood ?? 'unflooded').toBe(to);
+  });
+});
+
 describe('the scenarios that flood', () => {
   it.each<{ scenario: string; game: GameBuilder; floods: boolean }>([
     {
