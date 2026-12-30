@@ -263,7 +263,7 @@ function explorationEndedWindows(
   );
 }
 
-/** The windows `EnemyEngaged` or `EnemyAttackBegan` or `EnemyAttacked` or `EnemyEvaded` opens (`windowsOpenedBy`). */
+/** The windows an enemy's engagement, attack or evasion opens (`windowsOpenedBy`). */
 function enemyActionWindows(
   ctx: EngineContext,
   state: GameState,
@@ -292,7 +292,7 @@ function enemyActionWindows(
   return opened;
 }
 
-/** The windows `InvestigatorDefeated` or `InvestigatorResigned` opens (`windowsOpenedBy`). */
+/** The windows an investigator's defeat or resignation opens (`windowsOpenedBy`). */
 function leftScenarioWindows(
   ctx: EngineContext,
   state: GameState,
@@ -311,7 +311,7 @@ function leftScenarioWindows(
   );
 }
 
-/** The windows `AgendaAdvanced` or `ActAdvanced` opens (`windowsOpenedBy`). */
+/** The windows an agenda or act advancing opens (`windowsOpenedBy`). */
 function advancedWindows(
   ctx: EngineContext,
   state: GameState,

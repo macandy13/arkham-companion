@@ -174,6 +174,7 @@ export function isBeneathAct(state: GameState, zone: Zone): boolean {
   return zone.kind === 'beneath' && zone.hostId === state.act.current;
 }
 
+/** The `addedToVictoryDisplay` window of the card `cardId`, for the current agenda and act. */
 export function addedToVictoryDisplay(
   ctx: EngineContext,
   state: GameState,
