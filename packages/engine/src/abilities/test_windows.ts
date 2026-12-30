@@ -2,10 +2,10 @@ import { cardStats, type EngineContext } from '../cards';
 import type { Event, SkillTestResolved } from '../events';
 import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
-import { cardsIn, cardsInZone, cardsWhoseLocationIs, locationOfCard } from '../lookup';
+import { cardsInZone, locationOfCard } from '../lookup';
 import type { CardInstance, Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
 import { defaultScope, type ListenerScope, type WindowEvent } from './types';
-import { type OpenedWindow, openFor } from './window_listeners';
+import { listeners, type Occurrence, type OpenedWindow, openFor } from './window_listeners';
 
 /** The windows `SkillTestResolved` opens (`windowsOpenedBy`). */
 export function skillTestResolvedWindows(
@@ -159,12 +159,13 @@ export function passMarginMatters(
   if (decision.decider.kind !== 'investigator') return false;
   const where = testLocation(state, decision.subject, decision.decider.investigatorId);
   const tester = decision.decider.investigatorId;
-  const testerAt = findInvestigator(state, tester)?.locationId;
-  const here = where === undefined ? [] : cardsWhoseLocationIs(state, where);
-  const yours = [
-    ...cardsIn(state, { kind: 'threatArea', investigatorId: tester }),
-    ...(testerAt === undefined ? [] : [state.cards[testerAt]].flatMap((card) => card ?? [])),
-  ];
+  const succeeded: Occurrence = {
+    window: { on: 'succeeded' },
+    investigatorId: tester,
+    ...(where && { locationId: where }),
+  };
+  const hearing = (scope: ListenerScope) =>
+    listeners(ctx, state, succeeded, scope).flatMap((id) => state.cards[id] ?? []);
   const tested =
     decision.subject === undefined
       ? []
@@ -173,8 +174,8 @@ export function passMarginMatters(
           ...cardsInZone(state, { kind: 'attachedTo', hostId: decision.subject }),
         ].flatMap((id) => state.cards[id] ?? []);
   return (
-    here.some((card) => hasMarginAbility(ctx, card, 'succeeded', 'here')) ||
-    yours.some((card) => hasMarginAbility(ctx, card, 'succeeded', 'yours')) ||
+    hearing('here').some((card) => hasMarginAbility(ctx, card, 'succeeded', 'here')) ||
+    hearing('yours').some((card) => hasMarginAbility(ctx, card, 'succeeded', 'yours')) ||
     tested.some((card) => hasMarginAbility(ctx, card, 'tested', 'self'))
   );
 }

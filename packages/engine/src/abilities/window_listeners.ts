@@ -34,7 +34,7 @@ export interface OpenedWindow {
 }
 
 /** One event as the windows see it, before it is opened for each listening card (`openFor`). */
-interface Occurrence {
+export interface Occurrence {
   window: WindowEvent;
   subjectId?: InstanceId;
   investigatorId?: InvestigatorId;
@@ -82,8 +82,11 @@ export function openFor(
   );
 }
 
-/** The cards that hear `occurrence` in `scope` (`ListenerScope`). */
-function listeners(
+/**
+ * The cards that hear `occurrence` in `scope` (`ListenerScope`); also what a skill test's margin
+ * question reads (`passMarginMatters`), so it asks only where a window would be heard.
+ */
+export function listeners(
   ctx: EngineContext,
   state: GameState,
   occurrence: Occurrence,
