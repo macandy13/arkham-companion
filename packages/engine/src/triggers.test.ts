@@ -17,7 +17,7 @@ import {
   atEndOfPhase,
   atEndOfEachTurn,
   atEndOfRound,
-  healSelf,
+  healEnemy,
   gainSurge,
   ifYouHave,
   searchAndDraw,
@@ -5416,7 +5416,7 @@ describe('enemies that heal or ready themselves', () => {
     /** "At the end of the round: heal 2 damage from it." */
     const regrowingCard = blankEnemy('regrowing_horror', {
       health: fixed(5),
-      abilities: [atEndOfRound(healSelf(2))],
+      abilities: [atEndOfRound(healEnemy(self(), 2))],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -5443,7 +5443,7 @@ describe('enemies that heal or ready themselves', () => {
     const howlingCard = blankEnemy('howling_brute', {
       health: fixed(4),
       damage: 1,
-      abilities: [afterAttacking(healSelf(1))],
+      abilities: [afterAttacking(healEnemy(self(), 1))],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
