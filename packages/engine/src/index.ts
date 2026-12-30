@@ -233,6 +233,7 @@ export {
   atEndOfPhase,
   atEndOfEachTurn,
   atEndOfRound,
+  whenEnemiesAttack,
   shuffleEncounterTopInto,
   whenTurnBegins,
   drawDiscardingUntil,

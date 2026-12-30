@@ -25,7 +25,12 @@ import {
   type ScenarioOutcome,
   type Zone,
 } from '@arkham/engine';
-import { answer, stateAfter, standardInvestigatorCards } from '@arkham/engine/test/utils';
+import {
+  answer,
+  stateAfter,
+  standardInvestigatorCards,
+  pendingIds,
+} from '@arkham/engine/test/utils';
 import {
   FORGOTTEN_AGE_CODES,
   FORGOTTEN_AGE_STORY,
@@ -465,6 +470,40 @@ describe('The Untamed Wilds acts 3a, on the tank’s turn at the camp', () => {
     table.play({ type: 'MoveCard', cardId: arrows, to: { kind: 'encounterDeck' }, index: 0 });
     table.drawEncounterCard(tank);
   }
+
+  it.each<{ during: string; act: CardCode; asks: string; asked: string[] }>([
+    {
+      during: 'Search for the Ruins',
+      act: UNTAMED_WILDS_CODES.searchForTheRuins,
+      asks: 'no attack',
+      asked: [],
+    },
+    {
+      during: 'The Guarded Ruins',
+      act: UNTAMED_WILDS_CODES.theGuardedRuins,
+      asks: 'its attack',
+      asked: [`cardAttack:${guardian}:tank`],
+    },
+  ])(
+    'asks $asks on the tank at the camp for the unengaged Eztli Guardian at River Canyon during $during',
+    ({ act, asked }) => {
+      const riverCanyon = instanceId(`${FORGOTTEN_AGE_CODES.riverCanyon}#1`);
+      const table = tanksTurnDuring(act);
+      table.play({ type: 'PutLocationIntoPlay', locationId: riverCanyon, mapId: RAINFOREST });
+      table.play({
+        type: 'MoveCard',
+        cardId: guardian,
+        to: { kind: 'atLocation', locationId: riverCanyon },
+      });
+      table.endTurn(tank);
+      table.startTurn(seeker);
+      table.endTurn(seeker);
+      table.nextPhase();
+      table.nextPhase();
+
+      expect(pendingIds(table.state)).toEqual(asked);
+    },
+  );
 
   describe('Search for the Ruins', () => {
     const { searchForTheRuins } = UNTAMED_WILDS_CODES;

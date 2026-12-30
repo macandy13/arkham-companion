@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  enemyAttacks,
+  whenEnemiesAttack,
   currentCard,
   resetStageDeck,
   direct,
@@ -217,6 +219,7 @@ import { dealDamageTo } from './abilities/dsl';
 
 const hall = instanceId('hall');
 const cellar = instanceId('cellar');
+const attic = instanceId('attic');
 const agenda1 = instanceId('agenda1');
 const agenda2 = instanceId('agenda2');
 const act1 = instanceId('act1');
@@ -789,6 +792,124 @@ describe('trigger bus', () => {
         expect(after.cards[omen]?.tokens.doom).toBe(1);
       },
     );
+  });
+
+  describe('abilities when enemies attack during the enemy phase', () => {
+    const nextPhase: Command = { type: 'NextPhase' };
+    const endTurn: Command = { type: 'EndTurn', investigatorId: alice };
+    const sentry = instanceId('sentry');
+    /** While it is ready and unengaged, it attacks each investigator at a connecting location. */
+    const sentryCard = blankEnemy('sentry', {
+      damage: 1,
+      keywords: [{ name: 'aloof' }],
+      abilities: [
+        {
+          ...whenEnemiesAttack(
+            enemyAttacks(self(), eachInvestigator({ connectedTo: thisLocation() })),
+          ),
+          condition: thereAre(eachInPlay({ itself: true, ready: true, unengaged: true }), {
+            min: 1,
+          }),
+        },
+      ],
+    });
+    /** Alice in the hall and the unengaged sentry in the cellar, on alice's turn. */
+    const sentryInCellar = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+      .withConnection(hall, cellar)
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(sentry, sentryCard, atLocation(cellar))
+      .withTurnOf(alice);
+
+    it('resolve before the attack of the ghoul engaged with alice is asked', () => {
+      const { context, state } = sentryInCellar
+        .withCard(instanceId('ghoul'), blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))
+        .start();
+
+      const enemyPhase = stateAfter(context, state, endTurn, nextPhase, nextPhase);
+      const answered = stateAfter(context, enemyPhase, answer('cardAttack:sentry:alice', 'attack'));
+      const attacks = stateAfter(context, answered, nextPhase);
+
+      expect(pendingIds(enemyPhase)).toEqual(['cardAttack:sentry:alice']);
+      expect(pendingIds(attacks)).toEqual(['enemyAttack:ghoul:alice']);
+    });
+
+    it('resolve once when no enemy is engaged with anyone', () => {
+      const { context, state } = sentryInCellar.start();
+
+      const enemyPhase = stateAfter(context, state, endTurn, nextPhase, nextPhase);
+      const answered = stateAfter(context, enemyPhase, answer('cardAttack:sentry:alice', 'attack'));
+      const next = stateAfter(context, answered, nextPhase);
+
+      expect(pendingIds(enemyPhase)).toEqual(['cardAttack:sentry:alice']);
+      expect(pendingIds(next)).toEqual([]);
+      expect(tokensOf(next, alice).damage).toBe(1);
+    });
+
+    it('wait for the player window after the hunters: exhausted there, the sentry attacks nobody', () => {
+      const { context, state } = sentryInCellar.start();
+
+      const window = stateAfter(context, state, endTurn, nextPhase);
+      const exhausted = stateAfter(context, window, { type: 'ExhaustCard', cardId: sentry });
+      const next = stateAfter(context, exhausted, nextPhase);
+
+      expect(window.meta.phase).toBe('enemy');
+      expect(pendingIds(window)).toEqual([]);
+      expect(pendingIds(next)).toEqual([]);
+      expect(tokensOf(next, alice).damage).toBe(0);
+    });
+
+    describe('with alice in the hall, bob in the cellar next to it and the attic behind the cellar', () => {
+      const bob = investigatorId('bob');
+      const aliceAndBob = newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(cellar, blankLocation('cellar'), { revealed: true })
+        .withLocation(attic, blankLocation('attic'), { revealed: true })
+        .withConnection(hall, cellar)
+        .withConnection(cellar, attic)
+        .withInvestigator(alice, { locationId: hall })
+        .withInvestigator(bob, { locationId: cellar })
+        .withTurnOf(alice);
+      const bothTurns: Command[] = [
+        endTurn,
+        { type: 'StartTurn', investigatorId: bob },
+        { type: 'EndTurn', investigatorId: bob },
+      ];
+
+      it.each([
+        { sentryAt: hall, attacked: 'bob' },
+        { sentryAt: cellar, attacked: 'alice' },
+        { sentryAt: attic, attacked: 'bob' },
+      ])(
+        'has the sentry in the $sentryAt attack only $attacked, next to it',
+        ({ sentryAt, attacked }) => {
+          const { context, state } = aliceAndBob
+            .withCard(sentry, sentryCard, atLocation(sentryAt))
+            .start();
+
+          const asked = stateAfter(context, state, ...bothTurns, nextPhase, nextPhase);
+          const answered = stateAfter(
+            context,
+            asked,
+            answer(`cardAttack:sentry:${attacked}`, 'attack'),
+          );
+
+          expect(pendingIds(asked)).toEqual([`cardAttack:sentry:${attacked}`]);
+          expect(pendingIds(answered)).toEqual([]);
+        },
+      );
+
+      it('has the sentry engaged with bob make only its engaged attack, without a pause before it', () => {
+        const { context, state } = aliceAndBob
+          .withCard(sentry, sentryCard, engagedWith(bob))
+          .start();
+
+        const enemyPhase = stateAfter(context, state, ...bothTurns, nextPhase);
+
+        expect(pendingIds(enemyPhase)).toEqual(['enemyAttack:sentry:bob']);
+      });
+    });
   });
 
   describe("abilities after a basic action's test", () => {
