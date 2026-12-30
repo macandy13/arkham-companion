@@ -697,6 +697,8 @@ export interface TestOutcomes {
   difficultyChanges?: DifficultyChange[];
   /** "If a [token] symbol is revealed during this test, you automatically succeed" (`SkillTest.succeedsOn`). */
   succeedsOn?: readonly ChaosToken[];
+  /** "If you reveal a [cultist] token during this test, you automatically fail" (`SkillTest.failsOn`). */
+  failsOn?: readonly ChaosToken[];
 }
 
 function testOf(
@@ -712,6 +714,7 @@ function testOf(
       skill,
       difficulty,
       ...(outcomes.succeedsOn === undefined ? {} : { succeedsOn: outcomes.succeedsOn }),
+      ...(outcomes.failsOn === undefined ? {} : { failsOn: outcomes.failsOn }),
     },
     ...(outcomes.difficultyChanges === undefined
       ? {}

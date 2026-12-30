@@ -540,6 +540,12 @@ export interface SkillTest {
    * test, you automatically succeed", Ichtaca's parley), unless it fails automatically too.
    */
   succeedsOn?: readonly ChaosToken[];
+  /**
+   * Tokens whose reveal fails the test by itself ("If you reveal a [cultist] token during this
+   * test, you automatically fail", Macabre Memento), like the auto-fail token; it takes precedence
+   * over `succeedsOn`.
+   */
+  failsOn?: readonly ChaosToken[];
 }
 
 /** What one card in play changes a number by (`SkillTest.modifiedFrom`, `modifiedValue`). */
