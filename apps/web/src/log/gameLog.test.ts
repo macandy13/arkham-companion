@@ -350,6 +350,15 @@ describe('gameLog', () => {
       line: 'Roland Banks shuffles each asset that took the damage and survived into its owner’s deck',
     },
     {
+      step: (table: PlayTable) => table.play({ type: 'DigForWeakness', investigatorId: roland }),
+      line: 'Roland Banks discards from their deck until they draw a weakness',
+    },
+    {
+      step: (table: PlayTable) =>
+        table.play({ type: 'ShuffleWeaknessIntoDeck', investigatorId: roland }),
+      line: 'Roland Banks shuffles a weakness into their deck',
+    },
+    {
       step: (table: PlayTable) =>
         table.play({ type: 'ReadCodexEntry', investigatorId: roland, entry: codexEntry(6) }),
       line: 'Roland Banks reads codex entry 6',

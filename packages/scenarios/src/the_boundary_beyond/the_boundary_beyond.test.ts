@@ -81,6 +81,9 @@ const xochimilco = instanceId(`${codes.xochimilco}#1`);
 const chapultepecPark = instanceId(`${codes.chapultepecPark}#1`);
 const cathedral = instanceId(`${codes.metropolitanCathedral}#1`);
 
+/** Who digs for a weakness as Templo Mayor (04175) is placed on the Temple Ruins by nobody: Roland. */
+const rolandDigsForAWeakness = answer(`pick:${templeRuins}`, roland);
+
 /**
  * The setup of Roland's and Daisy's game, Roland leading: standalone on `difficulty` without
  * `campaign`, else in a campaign whose log is `campaign`.
@@ -424,6 +427,7 @@ describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
         deck: explorationDeck,
         topId: temploMayorWithClues,
       },
+      rolandDigsForAWeakness,
       { type: 'Advance', deck: 'agenda' },
     );
     return {
@@ -442,12 +446,12 @@ describe('The Boundary Beyond agenda 2, The Barrier Is Thin', () => {
 
   /**
    * Agenda 2 advanced, the lead picking the first of the matching Ancient locations each
-   * Present-Day location asks for (`cover:<location>`).
+   * Present-Day location asks for (`cover:<location>`), and Roland to dig for a weakness if asked.
    */
   function advanced(): GameState {
     let state = stateAfter(ctx, atAgendaTwo(), { type: 'Advance', deck: 'agenda' });
-    for (let cover = state.pending[0]; cover?.id.startsWith('cover:'); cover = state.pending[0])
-      state = stateAfter(ctx, state, answer(cover.id, cover.options[0]!.id));
+    for (let asked = state.pending[0]; asked !== undefined; asked = state.pending[0])
+      state = stateAfter(ctx, state, answer(asked.id, asked.options[0]!.id));
     return state;
   }
 
@@ -729,6 +733,7 @@ describe('The Boundary Beyond Window to Another Time', () => {
         deck: explorationDeck,
         topId: temploMayor,
       });
+    if (temploMayorInPlay) table.play(rolandDigsForAWeakness);
     const window = instanceId(
       idsIn(table.state, { kind: 'encounterDeck' }).find((id) =>
         id.startsWith(codes.windowToAnotherTime),
@@ -778,6 +783,7 @@ describe('The Boundary Beyond encounter cards and Ancient locations', () => {
       deck: explorationDeck,
       topId: temploMayor,
     });
+    table.play(rolandDigsForAWeakness);
     table.nextPhase();
     table.startTurn(roland);
     return table;
@@ -973,7 +979,8 @@ describe('The Boundary Beyond act 2, Past and Present', () => {
 
   /**
    * Act 2 advanced with Templo Mayor, its clues still on it, covering the Temple Ruins; the lead
-   * picks the first matching Ancient location for each Present-Day location.
+   * picks the first matching Ancient location for each Present-Day location, and Roland to dig for
+   * the weakness of the other Templo Mayor.
    */
   function advanced(): GameState {
     let state = stateAfter(
@@ -983,8 +990,8 @@ describe('The Boundary Beyond act 2, Past and Present', () => {
       { type: 'Advance', deck: 'act' },
       { type: 'Advance', deck: 'act' },
     );
-    for (let cover = state.pending[0]; cover?.id.startsWith('cover:'); cover = state.pending[0])
-      state = stateAfter(ctx, state, answer(cover.id, cover.options[0]!.id));
+    for (let asked = state.pending[0]; asked !== undefined; asked = state.pending[0])
+      state = stateAfter(ctx, state, answer(asked.id, asked.options[0]!.id));
     return state;
   }
 
@@ -1061,8 +1068,10 @@ describe('The Boundary Beyond act 2, Past and Present, advancing on 6 cleared Te
       allCovered(),
       ancientOnTop.map(([place]) => place),
     );
+    // Act 2's reverse side places the other Templo Mayor.
+    const advanced = stateAfter(ctx, cleared, rolandDigsForAWeakness);
 
-    expect(codesIn(cleared, { kind: 'actDeck' })).toEqual([codes.theReturnTrip]);
+    expect(codesIn(advanced, { kind: 'actDeck' })).toEqual([codes.theReturnTrip]);
   });
 });
 
@@ -1091,6 +1100,7 @@ describe('The Boundary Beyond act 3, The Return Trip, spending clues in Templo M
         deck: explorationDeck,
         topId: instanceId(`${version}#1`),
       },
+      ...(version === codes.temploMayorWeakness ? [rolandDigsForAWeakness] : []),
       {
         type: 'MoveInvestigator',
         investigatorId: roland,
@@ -1377,6 +1387,7 @@ function rolandAt(place: InstanceId, top: CardCode): PlayTable {
     deck: explorationDeck,
     topId: instanceId(`${top}#1`),
   });
+  if (top === codes.temploMayorWeakness) table.play(rolandDigsForAWeakness);
   table.nextPhase();
   table.startTurn(roland);
   walkFromTheZocalo(table, roland, place);
@@ -1487,6 +1498,18 @@ describe('The Boundary Beyond’s Ancient locations’ actions that discover clu
     expect(cluesOf(table, cathedral)).toEqual({ roland: 2, left: 2 });
   });
 
+  it('tell Roland to shuffle a weakness into his deck for 2 of the 4 clues of Templo Mayor', () => {
+    const table = rolandAt(templeRuins, codes.temploMayorWeakness);
+    const before = table.events.length;
+
+    table.useCardAction(roland, templeRuins);
+
+    expect(deferredCommands(table.events.slice(before))).toMatchObject([
+      { type: 'ShuffleWeaknessIntoDeck', investigatorId: roland },
+    ]);
+    expect(cluesOf(table, templeRuins)).toEqual({ roland: 2, left: 2 });
+  });
+
   it('tell Roland to discard his hand for 2 of the 4 clues of Chapultepec Hill', () => {
     const table = rolandAt(chapultepecPark, codes.chapultepecHillDiscard);
 
@@ -1501,6 +1524,7 @@ describe('The Boundary Beyond’s Ancient locations’ actions that discover clu
   it.each([
     { name: 'Temples of Tenochtitlán', at: cathedral, top: codes.templesOfTenochtitlanDoom },
     { name: 'Chapultepec Hill', at: chapultepecPark, top: codes.chapultepecHillDiscard },
+    { name: 'Templo Mayor', at: templeRuins, top: codes.temploMayorWeakness },
   ])('refuse Daisy the action of $name in the round Roland has used it', ({ at, top }) => {
     const table = rolandAt(at, top);
     table.play({ type: 'MoveCard', cardId: serpent, to: atLocation(xochimilco) });
@@ -1698,18 +1722,75 @@ describe('The Boundary Beyond’s Ancient locations that discard player cards as
     return deferredCommands(table.events.slice(before));
   }
 
-  it('has Roland and Daisy at Chapultepec Hill each discard 2 cards at random', () => {
-    expect(
-      discardsAs(codes.chapultepecHillDiscard, chapultepecPark, [roland, daisy]),
-    ).toMatchObject([
-      { type: 'DiscardFromHand', investigatorId: roland, amount: 2, atRandom: true },
-      { type: 'DiscardFromHand', investigatorId: daisy, amount: 2, atRandom: true },
+  it.each([
+    {
+      name: 'Chapultepec Hill',
+      place: chapultepecPark,
+      top: codes.chapultepecHillDiscard,
+      who: 'Roland and Daisy, both there,',
+      there: [roland, daisy],
+      discards: [
+        { type: 'DiscardFromHand', investigatorId: roland, amount: 2, atRandom: true },
+        { type: 'DiscardFromHand', investigatorId: daisy, amount: 2, atRandom: true },
+      ],
+    },
+    {
+      name: 'Sacred Woods',
+      place: coyoacan,
+      top: codes.sacredWoodsDeck,
+      who: 'Roland, not Daisy in the Zócalo,',
+      there: [roland],
+      discards: [{ type: 'DiscardFromDeck', investigatorId: roland, amount: 10 }],
+    },
+  ])('has $who discard as $name enters play', ({ place, top, there, discards }) => {
+    expect(discardsAs(top, place, there)).toMatchObject(discards);
+  });
+});
+
+describe('The Boundary Beyond’s Templo Mayor with the weakness (04175) as it enters play', () => {
+  const temploMayor = instanceId(`${codes.temploMayorWeakness}#1`);
+
+  it('has Roland, who explored it, dig for a weakness without asking', () => {
+    const table = PlayTable.from(ctx, setupOf());
+    table.answerDecision(
+      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
+      'setup by hand done',
+    );
+    table.play({ type: 'MoveCard', cardId: temploMayor, to: exploration, index: 0 });
+    table.nextPhase();
+    table.startTurn(roland);
+    walkFromTheZocalo(table, roland, templeRuins);
+    const before = table.events.length;
+
+    table.useCardAction(roland, templeRuins);
+
+    expect(table.state.pending).toEqual([]);
+    expect(deferredCommands(table.events.slice(before))).toMatchObject([
+      { type: 'DigForWeakness', investigatorId: roland },
     ]);
   });
 
-  it('has Roland at Sacred Woods discard the top 10 cards of his deck, not Daisy in the Zócalo', () => {
-    expect(discardsAs(codes.sacredWoodsDeck, coyoacan, [roland])).toMatchObject([
-      { type: 'DiscardFromDeck', investigatorId: roland, amount: 10 },
+  it('asks the lead who digs when nobody explored it, and has Daisy do it when picked', () => {
+    const table = PlayTable.from(ctx, setupOf());
+    table.answerDecision(
+      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
+      'setup by hand done',
+    );
+    table.play({
+      type: 'CoverLocation',
+      locationId: templeRuins,
+      deck: explorationDeck,
+      topId: temploMayor,
+    });
+    const [asked] = table.state.pending;
+    const before = table.events.length;
+
+    table.play(answer(`pick:${templeRuins}`, daisy));
+
+    expect(asked).toMatchObject({ kind: 'chooseInvestigator', decider: { kind: 'lead' } });
+    expect(asked?.options.map(({ id }) => id)).toEqual(['roland', 'daisy']);
+    expect(deferredCommands(table.events.slice(before))).toMatchObject([
+      { type: 'DigForWeakness', investigatorId: daisy },
     ]);
   });
 });

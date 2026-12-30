@@ -280,7 +280,8 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * 3's resolutions, the acts' objectives (act 1's first Tenochtitlán location explored, act 2's 6
  * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
- * investigators there (the discards left to the players), an enemy or the location itself, Templo Mayor's dig for a Serpent enemy,
+ * investigators there (the discards left to the players), an enemy or the location itself, one
+ * Templo Mayor's dig for a Serpent enemy and the other's for a weakness (left to the players),
  * the Canals' shroud and evade changes and resource discard, Chapultepec Hill's -2
  * [willpower] and its clue after a drawn Hex, Templo Mayor's clue after a defeated or evaded
  * Serpent, the Serpent of Tenochtitlán's changing keywords and its poison, Padma Amrita's
