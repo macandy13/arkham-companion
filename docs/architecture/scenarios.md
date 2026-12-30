@@ -108,3 +108,4 @@ The package lists every playable scenario and campaign once, in [`registry.ts`](
 - **A new setup step:** a `SetupStep` kind in `setup.ts`, only when two scenarios need it.
 - **A new scenario deck:** a name in the definition's `scenarioDecks`, built by a `scenarioDeck` step, and its translation under `scenarioDecks` in the app's strings.
 - **A second encounter deck:** `secondEncounterDeck` in the definition, a name and a trait; `buildEncounterDeck` sorts each card into the deck of its printed trait, and draws and discards follow it ([Game state](game-state.md)).
+- **Adjacent locations connected throughout:** `connectsAdjacent` in the definition (The Pit of Despair, In Too Deep, Devil Reef, Into the Maelstrom: "adjacent locations are considered to be connected to one another"); its maps need no connections for locations laid out side by side or one above the other ([Game state](game-state.md)).

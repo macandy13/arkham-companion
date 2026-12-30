@@ -152,6 +152,7 @@ type ScenarioRules = Partial<
     | 'secondEncounterDeck'
     | 'scenarioTokens'
     | 'floods'
+    | 'connectsAdjacent'
   >
 >;
 
@@ -386,9 +387,18 @@ export class GameBuilder {
   }
 
   /**
+   * The table playing a scenario whose adjacent locations connect throughout
+   * (`ScenarioDefinition.connectsAdjacent`, The Pit of Despair).
+   */
+  withAdjacentConnections(): GameBuilder {
+    return this.withRules({ connectsAdjacent: true });
+  }
+
+  /**
    * A context whose card db holds the definition of every card on the table,
    * and a scenario when `withReferenceCard`, `withResolutions`, `withStandIns`,
-   * `withScenarioDecks`, `withSecondEncounterDeck`, `withScenarioTokens` or `withFloods` gave one.
+   * `withScenarioDecks`, `withSecondEncounterDeck`, `withScenarioTokens`, `withFloods` or `withAdjacentConnections`
+   * gave one.
    */
   context(): EngineContext {
     const { rules } = this.spec;
@@ -531,6 +541,7 @@ function scenarioOf({
   secondEncounterDeck,
   scenarioTokens,
   floods,
+  connectsAdjacent,
 }: ScenarioRules): ScenarioDefinition {
   return {
     id: CUSTOM_SCENARIO,
@@ -547,6 +558,7 @@ function scenarioOf({
     ...(secondEncounterDeck ? { secondEncounterDeck } : {}),
     ...(scenarioTokens ? { scenarioTokens } : {}),
     ...(floods ? { floods } : {}),
+    ...(connectsAdjacent ? { connectsAdjacent } : {}),
   };
 }
 
