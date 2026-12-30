@@ -387,6 +387,21 @@ describe('Shattered Aeons agendas as an investigator is eliminated, the Relic of
     expect(namesIn(state, victoryDisplay)).toEqual([]);
   });
 
+  it('ends the game with Resolution 4 at act 4 too, where the relic leaving play resets the act, as Roland is defeated with it', () => {
+    const atAct3: Command[] = [
+      { type: 'PutLocationIntoPlay', locationId: pocketInTime, mapId: NKAI },
+      advanceAct,
+      advanceAct,
+    ];
+    const state = stateAfter(ctx, started(missing), ...atAct3, rolandHasTheRelic);
+    expect(currentName(state, 'act')).toBe('Mend the Shatter');
+
+    expect(stateAfter(ctx, state, defeatRoland).meta).toMatchObject({
+      ended: true,
+      resolution: SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven,
+    });
+  });
+
   it('ends the game with Resolution 4 as Roland resigns with the relic', () => {
     const state = stateAfter(ctx, started(missing), rolandHasTheRelic, {
       type: 'Resign',
@@ -898,41 +913,46 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
     expect(currentName(table.state, 'act')).toBe('Mend the Shatter');
   });
 
-  it.each<{ act: string; code: CardCode }>([
-    { act: 'Mend the Shatter', code: codes.mendTheShatter },
-    { act: 'Paradise Lost', code: codes.paradiseLost },
-    { act: 'Timelock', code: codes.timelock },
+  it('goes from Mend the Shatter back to act 3 as the relic Roland controls is discarded, Mu attached to it shuffled into the exploration deck', () => {
+    const table = rolandsTurn({ at: nexus, clues: 0, attached: [mu] });
+    table.play({ type: 'MoveCard', cardId: relic, to: playAreaOf(roland) });
+
+    table.play({ type: 'MoveCard', cardId: relic, to: encounterDiscard });
+
+    expect(currentName(table.state, 'act')).toBe('The Yithian Relic');
+    expect(table.state.cards[mu]?.zone).toEqual(exploration);
+  });
+
+  it.each<{ act: string; actCard: InstanceId }>([
+    { act: 'Paradise Lost', actCard: paradiseLost },
+    { act: 'Timelock', actCard: timelock },
   ])(
-    'goes from $act back to act 3 as the relic Roland controls is discarded, Mu shuffled from beneath the act into the exploration deck',
-    ({ act, code }) => {
-      const table = rolandsTurn({ at: nexus, clues: 0, attached: [mu] });
-      const actCard = instanceId(`${code}#1`);
-      if (actCard !== mendTheShatter) {
-        table.play({ type: 'MoveCard', cardId: mu, to: beneathAct(actCard) });
-        table.play({ type: 'ReplaceStageDeck', deck: 'act', with: actCard });
-      }
+    'goes from $act back to act 3 as the relic Roland controls is discarded, Mu attached before the offer was accepted and Atlantis after it both shuffled into the exploration deck',
+    ({ act, actCard }) => {
+      const table = rolandsTurn({ at: atlantis, clues: 0, attached: [mu] });
       table.play({ type: 'MoveCard', cardId: relic, to: playAreaOf(roland) });
+      table.play({ type: 'ReplaceStageDeck', deck: 'act', with: actCard });
+      rolandAttaches(table, actCard);
       expect(currentName(table.state, 'act')).toBe(act);
 
       table.play({ type: 'MoveCard', cardId: relic, to: encounterDiscard });
 
       expect(currentName(table.state, 'act')).toBe('The Yithian Relic');
       expect(table.state.cards[mu]?.zone).toEqual(exploration);
-
-      table.play({ type: 'MoveCard', cardId: relic, to: playAreaOf(roland) });
-
-      expect(currentName(table.state, 'act')).toBe(act);
+      expect(table.state.cards[atlantis]?.zone).toEqual(exploration);
     },
   );
 
-  it('ends the game with Resolution 4 as Roland is defeated with the relic at act 4', () => {
-    const table = rolandsTurn({ at: nexus, clues: 0, attached: [mu] });
+  it('goes on to Paradise Lost, not to Mend the Shatter, as Roland takes the relic again after the offer was accepted and the act was reset', () => {
+    const table = rolandsTurn({ at: nexus, clues: 0 });
+    table.play({ type: 'MoveCard', cardId: relic, to: playAreaOf(roland) });
+    table.play({ type: 'ReplaceStageDeck', deck: 'act', with: paradiseLost });
+    table.play({ type: 'MoveCard', cardId: relic, to: encounterDiscard });
+    expect(currentName(table.state, 'act')).toBe('The Yithian Relic');
+
     table.play({ type: 'MoveCard', cardId: relic, to: playAreaOf(roland) });
 
-    table.play({ type: 'DefeatInvestigator', investigatorId: roland });
-    table.play(answer(RELIC_LOST_DECISION, 'lost'));
-
-    expect(table.state.meta.resolution).toBe(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven);
+    expect(currentName(table.state, 'act')).toBe('Paradise Lost');
   });
 
   it('goes back to act 3 by hand once a player’s own relic has left play, Mu shuffled from beneath the act into the exploration deck', () => {

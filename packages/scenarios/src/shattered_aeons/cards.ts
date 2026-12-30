@@ -1,5 +1,6 @@
 import {
   resetStageDeck,
+  type CardFilter,
   revealLocation,
   anyLocation,
   putLocationIntoPlay,
@@ -443,6 +444,17 @@ const attachToTheRelic: CardAction = {
 };
 
 /**
+ * The locations matching `filter` that are attached to the Relic of Ages, which the game keeps
+ * beneath the act 4 they were attached at: those attached at Mend the Shatter stay beneath it when
+ * an accepted offer replaces it.
+ */
+const attachedToTheRelic = (filter: CardFilter) =>
+  eachInZone(
+    [codes.mendTheShatter, codes.paradiseLost, codes.timelock].map((act) => beneath(onlyCopy(act))),
+    filter,
+  );
+
+/**
  * Act 3b's "For the remainder of the scenario, if the Relic of Ages leaves play for any reason,
  * shuffle each location attached to it into the exploration deck and reset the act deck to act 3a",
  * printed on each act 4 instead: one of them is current from act 3b on, and at act 3 there is
@@ -452,11 +464,7 @@ const attachToTheRelic: CardAction = {
 const resetsOnceTheRelicLeavesPlay: Ability = {
   window: { on: 'leftPlay', of: 'currentActOrAgenda', filter: encounterRelic },
   effects: [
-    move(
-      eachInZone(beneath(self()), { typeCode: 'location' }),
-      scenarioDeck(explorationDeck),
-      'shuffled',
-    ),
+    move(attachedToTheRelic({ typeCode: 'location' }), scenarioDeck(explorationDeck), 'shuffled'),
     resetStageDeck('act', onlyCopy(codes.theYithianRelic)),
   ],
 };
@@ -558,12 +566,10 @@ const parleyWithAlejandro = pleadForYourLife('tablet', {
 /**
  * "Objective - If [location] is attached to the Relic of Ages, advance" (Paradise Lost, Timelock),
  * checked as the act becomes current too: the location may have been attached at Mend the Shatter,
- * before the investigators accepted the offer, and then lies beneath that act.
+ * before the investigators accepted the offer.
  */
 function advancesWithAttached(location: CardCode): readonly Ability[] {
-  const attached = eachInZone([beneath(self()), beneath(onlyCopy(codes.mendTheShatter))], {
-    code: location,
-  });
+  const attached = attachedToTheRelic({ code: location });
   return [
     {
       window: { on: 'becameCurrent' },
