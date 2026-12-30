@@ -232,6 +232,8 @@
   - an enemy's by investigators at its location (engaged with it or not),
   - a card's in a threat area by investigators at that investigator's location,
   - a card's attached to a location (Locked Door, Arcane Lock) by investigators at that location ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities): "a scenario card that is in play and at the same location as the investigator"),
+  - a card's that an investigator controls by that investigator only (Alejandro Vela, [story assets](cards/story-assets.md)),
+    Test: [`packages/engine/src/card_actions.test.ts › UseCardAction › with an ally in the hall whose action is for its controller › refuses bob the action while $where`](../../packages/engine/src/card_actions.test.ts#L352)
   - and the current agenda's and act's by any investigator.
   - An unrevealed location offers none, as it has only its unrevealed side's text.
 - [Haunted](https://arkhamdb.com/rules#Haunted) ("Haunted – Lose 1 action"): an investigator who fails a skill test while investigating a location resolves each "Haunted –" ability on it after all results of that test are applied. A passed investigation, or a failed test at the location that isn't an investigation, resolves none. A card that says "resolve each haunted ability on your location" resolves them at once, and nothing happens at a location without one. The RR counts a gained haunted ability too; no card in the app gives one, so the app reads printed ones only. Card rulings: [Haunted](cards/haunted.md).
@@ -309,7 +311,7 @@
 - [Costs](https://arkhamdb.com/rules#Costs): the text before the colon ("Spend 5 resources:") is paid in full before the effect; an action whose cost can't be paid can't be taken.
   Test: [`packages/engine/src/card_actions.test.ts › action costs › makes alice with 5 resources pay 2 before the action scares her`](../../packages/engine/src/card_actions.test.ts#L824)
   Test: [`packages/engine/src/card_actions.test.ts › action costs › neither offers nor accepts the action from alice with 1 resource`](../../packages/engine/src/card_actions.test.ts#L832)
-  - Attacks of opportunity come after the costs are paid and before the effect ([Attack of Opportunity](https://arkhamdb.com/rules#Attack_of_Opportunity)). So the action and the card's clue, resource, hand or deck cost are spent even when an attack then defeats the investigator.
+  - Attacks of opportunity come after the costs are paid and before the effect ([Attack of Opportunity](https://arkhamdb.com/rules#Attack_of_Opportunity)). So the action and the card's clue, resource, hand, deck or exhaust cost are paid even when an attack then defeats the investigator.
     Test: [`packages/engine/src/attacks_of_opportunity.test.ts › the action that provokes attacks of opportunity › counts off the move once, before the attack, and not again when it resumes`](../../packages/engine/src/attacks_of_opportunity.test.ts#L412)
     Test: [`packages/engine/src/card_actions.test.ts › the costs of an action that provokes an attack of opportunity › leave alice $left as the ghoul attacks, $cost being paid once, before the scare`](../../packages/engine/src/card_actions.test.ts#L693)
     Test: [`packages/engine/src/card_actions.test.ts › the costs of an action that provokes an attack of opportunity › have alice told once, before the attack, to pay 2 $spend`](../../packages/engine/src/card_actions.test.ts#L724)

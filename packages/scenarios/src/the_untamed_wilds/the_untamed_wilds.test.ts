@@ -778,11 +778,17 @@ describe('Alejandro Vela, controlled by the tank on their turn', () => {
     return table;
   }
 
+  /** What Alejandro offers the tank now. */
+  const alejandrosActions = (table: PlayTable) =>
+    table.board.cardActions(tank).filter(({ cardId }) => cardId === alejandro);
+
   it('is exhausted by the tank’s action in the Ancient Ruins of Eztli to draw 2 cards, offered once until he readies', () => {
     const table = tanksTurnWithAlejandro(ruinsOfEztli);
+    expect(alejandrosActions(table)).toHaveLength(1);
 
     table.useCardAction(tank, alejandro);
 
+    expect(alejandrosActions(table)).toEqual([]);
     expect(deferredCommands(table.events)).toMatchObject([
       { type: 'DrawCards', investigatorId: tank, amount: 2 },
     ]);
@@ -795,20 +801,25 @@ describe('Alejandro Vela, controlled by the tank on their turn', () => {
   it('offers the tank no action at the camp, not Ancient', () => {
     const table = tanksTurnWithAlejandro(expeditionCamp);
 
+    expect(alejandrosActions(table)).toEqual([]);
     expect(rejectionOf(() => table.useCardAction(tank, alejandro))).toMatchObject({
       code: 'cardActionConditionUnmet',
     });
   });
 
-  it('adds 1 to the tank’s intellect as they investigate the Ancient Ruins of Eztli', () => {
-    const table = tanksTurnWithAlejandro(ruinsOfEztli);
+  it.each([{ alejandroIs: 'ready' }, { alejandroIs: 'exhausted' }])(
+    'adds 1 to the tank’s intellect as they investigate the Ancient Ruins of Eztli while he is $alejandroIs',
+    ({ alejandroIs }) => {
+      const table = tanksTurnWithAlejandro(ruinsOfEztli);
+      if (alejandroIs === 'exhausted') table.useCardAction(tank, alejandro);
 
-    table.investigate(tank, { result: 'open' });
-    const [investigation] = table.state.pending;
-    const suggestion = investigation && suggestSkillTest(ctx, table.state, investigation);
+      table.investigate(tank, { result: 'open' });
 
-    expect(suggestion?.trace.filter(({ source }) => source.kind === 'card')).toMatchObject([
-      { target: 'skill', source: { cardId: alejandro }, change: 1 },
-    ]);
-  });
+      const [investigation] = table.state.pending;
+      const suggestion = investigation && suggestSkillTest(ctx, table.state, investigation);
+      expect(suggestion?.trace.filter(({ source }) => source.kind === 'card')).toMatchObject([
+        { target: 'skill', source: { cardId: alejandro }, change: 1 },
+      ]);
+    },
+  );
 });
