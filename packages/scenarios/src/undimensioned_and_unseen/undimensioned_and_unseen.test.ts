@@ -507,6 +507,8 @@ describe('Undimensioned and Unseen treacheries', () => {
   it('surges as Ruin and Destruction is revealed with nobody at a Brood’s location, so the tank draws the card below it', () => {
     const table = started();
     const deckSize = codesIn(table.state, { kind: 'encounterDeck' }).length;
+    expect(table.board.investigator(tank).at).toBe('Dunwich Village');
+    expect(broodLocations(table)).toEqual(['Blasted Heath', 'Cold Spring Glen']);
 
     tankDraws(table, codes.ruinAndDestruction);
 
@@ -527,15 +529,17 @@ describe('Undimensioned and Unseen treacheries', () => {
     expect(table.board.investigator(seeker).damage).toBe(0);
   });
 
-  it('leaves the seeker away from every Brood untested by Ruin and Destruction', () => {
+  it('leaves the seeker away from every Brood untested by Ruin and Destruction, and does not surge', () => {
     const table = started();
     besideTheBroodAt(table, tank, 'Cold Spring Glen');
+    const deckSize = codesIn(table.state, { kind: 'encounterDeck' }).length;
 
     tankDraws(table, codes.ruinAndDestruction);
     table.resolveTest({ failedBy: 1 }, { for: tank });
     table.takeWounds(tank);
 
     expect(table.state.pending.find((each) => each.skillTest)).toBeUndefined();
+    expect(codesIn(table.state, { kind: 'encounterDeck' })).toHaveLength(deckSize - 1);
     expect(table.board.investigator(seeker).damage).toBe(0);
   });
 });

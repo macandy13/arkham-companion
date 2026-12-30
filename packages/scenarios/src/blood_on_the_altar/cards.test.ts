@@ -18,13 +18,18 @@ describe('Strange Signs', () => {
   const dan = investigatorId('dan');
   const schoolhouse = instanceId('schoolhouse');
   /**
-   * Alice at the clueless schoolhouse with the first `others` of bob, carol and dan there, Strange Signs drawn
+   * Alice at the clueless schoolhouse with the first `others` of bob, carol and dan there, the
+   * last `defeated` of them already defeated, Strange Signs drawn
    * by her and her intellect (3) test answered with `result`.
    */
-  const resolved = (others: number, result: 'pass' | 'fail'): PlayTable => {
+  const resolved = (others: number, result: 'pass' | 'fail', defeated = 0): PlayTable => {
     const seated = [bob, carol, dan].slice(0, others);
     const game = seated.reduce(
-      (built, friend) => built.withInvestigator(friend, { locationId: schoolhouse }),
+      (built, friend, seat) =>
+        built.withInvestigator(friend, {
+          locationId: schoolhouse,
+          ...(seat >= others - defeated ? { status: 'defeated' as const } : {}),
+        }),
       newGame()
         .withLocation(schoolhouse, blankLocation('schoolhouse'), { revealed: true, clues: 0 })
         .withInvestigator(alice, { locationId: schoolhouse })
@@ -41,6 +46,12 @@ describe('Strange Signs', () => {
     table.resolveTest(result, { for: alice });
     return table;
   };
+
+  it('adds 1 clue on a fail with 4 investigators seated, 2 of them defeated', () => {
+    const table = resolved(3, 'fail', 2);
+
+    expect(table.board.location(byName('schoolhouse')).clues).toBe(1);
+  });
 
   it.each<{ investigators: number; result: 'pass' | 'fail'; clues: number }>([
     { investigators: 1, result: 'fail', clues: 1 },
