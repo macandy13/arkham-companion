@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rejectionOf } from '../test/utils';
+import { heldBy, rejectionOf } from '../test/utils';
 import {
   atLocation,
   blankAgenda,
@@ -50,10 +50,6 @@ const lodge = ({ setAside, vaultClues }: { setAside: readonly Key[]; vaultClues:
   );
 
 const onCard = (cardId: InstanceId): KeyPlace => ({ kind: 'card', cardId });
-const heldBy = (investigatorId: InvestigatorId): KeyPlace => ({
-  kind: 'investigator',
-  investigatorId,
-});
 
 /** The players moving each of `keys` to `place` by hand. */
 function moveKeys(table: PlayTable, keys: readonly Key[], place: KeyPlace): void {
