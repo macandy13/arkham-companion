@@ -1098,7 +1098,10 @@ export interface ActionsReset {
   actions: number;
 }
 
-/** The investigator has taken their turn this round (`GameMeta.turnsTaken`). Produced by `EndTurn`; opens `turnEnds`. */
+/**
+ * The investigator has taken their turn this round (`GameMeta.turnsTaken`) and forfeits the actions
+ * they have left. Produced by `EndTurn`; opens `turnEnds`.
+ */
 export interface TurnEnded {
   type: 'TurnEnded';
   investigatorId: InvestigatorId;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  gainResources,
   blankAgenda,
   blankEnemy,
   blankTreachery,
@@ -11,7 +12,6 @@ import {
   newGame,
   PlayTable,
   cardName,
-  resignAction,
   type InvestigatorView,
 } from '@arkham/engine';
 import { answerStep, describeStep, playStep, type CardEffect } from './steps';
@@ -52,9 +52,17 @@ describe('playing a step', () => {
   });
 
   it.each([
-    { printed: 'a resign', action: resignAction(), actions: 2 },
-    { printed: 'a free resign', action: { ...resignAction(), free: true as const }, actions: 3 },
-    { printed: 'a two-action resign', action: { ...resignAction(), actions: 2 }, actions: 1 },
+    { printed: 'an action', action: { effects: [gainResources(1)] }, actions: 2 },
+    {
+      printed: 'a free action',
+      action: { effects: [gainResources(1)], free: true as const },
+      actions: 3,
+    },
+    {
+      printed: 'a two-action action',
+      action: { effects: [gainResources(1)], actions: 2 },
+      actions: 1,
+    },
   ])('counts off what $printed on a card costs: $actions left', ({ action, actions }) => {
     const table = PlayTable.start(
       newGame()
@@ -70,7 +78,7 @@ describe('playing a step', () => {
       action: 0,
     });
 
-    expect(table.board.investigator(alice)).toMatchObject({ status: 'resigned', actions });
+    expect(table.board.investigator(alice)).toMatchObject({ resources: 6, actions });
   });
 
   it('leaves the actions as they were when the action is refused', () => {

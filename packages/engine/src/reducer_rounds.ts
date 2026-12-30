@@ -8,12 +8,16 @@ import { type GameState, type Investigator, type PhaseStep, type QueuedStep } fr
 import { applyInvestigator } from './reducer_updates';
 
 /**
- * Ends `investigatorId`'s turn: no current turn, and they join the investigators who have taken
- * theirs this round.
+ * Ends `investigatorId`'s turn: no current turn, they join the investigators who have taken theirs
+ * this round, and the actions they didn't use are forfeited (Rules Reference, "Action";
+ * FAQ 1.31), so a later "lose 1 action" finds none.
  */
 export function endTurn(state: GameState, investigatorId: Investigator['id']): GameState {
   const meta = withoutKey(state.meta, 'turn');
-  return { ...state, meta: { ...meta, turnsTaken: [...meta.turnsTaken, investigatorId] } };
+  return {
+    ...applyInvestigator(state, { investigatorId }, (inv) => ({ ...inv, actionsRemaining: 0 })),
+    meta: { ...meta, turnsTaken: [...meta.turnsTaken, investigatorId] },
+  };
 }
 
 /** `PhaseChanged`: the state after it (`apply`). */

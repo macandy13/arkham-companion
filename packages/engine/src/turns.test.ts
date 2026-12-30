@@ -109,6 +109,17 @@ describe('EndTurn', () => {
     expect(ended.meta.turnsTaken).toEqual([alice]);
   });
 
+  it('forfeits alice’s unused actions and leaves bob, whose turn is still to come, his 3', () => {
+    const { context, state } = aliceAndBobInHall.withTurnOf(alice).start();
+
+    const ended = stateAfter(context, state, endTurn(alice));
+
+    expect(ended.investigators).toMatchObject([
+      { id: alice, actionsRemaining: 0 },
+      { id: bob, actionsRemaining: 3 },
+    ]);
+  });
+
   it('rejects ending the turn of someone else', () => {
     const { context, state } = aliceAndBobInHall.withTurnOf(alice).start();
 
