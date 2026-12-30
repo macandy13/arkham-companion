@@ -1040,6 +1040,9 @@ export type TokenX =
  *   remaining health, sanity or actions, or a skill); every one of them must be within
  *   the range, and none named (a window without an investigator) fails.
  * - `tokens`: the tokens of `token` on each card `on` names, likewise.
+ * - `discoverableClues`: the clues a card effect can have the investigator the window names
+ *   discover at each location `at` names (`discoverableClues`), 0 without one: "[action] Place 1
+ *   doom on an enemy: Discover 2 clues at this location" can't be initiated where it is 0.
  * - `groupClues`: the clues the investigators at the only copy of `location` who may spend them
  *   (`clueSpendersAt`) hold between them, so they can pay a `spendCluesAsGroup` there (The
  *   Barrier); without a location, all of them anywhere ("Where There's Smoke…").
@@ -1064,6 +1067,7 @@ export type TokenX =
 export type Quantity =
   | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
   | { kind: 'tokens'; token: TokenKind; on: RelativeCard }
+  | { kind: 'discoverableClues'; at: RelativeCard }
   | { kind: 'groupClues'; location?: CardCode }
   | { kind: 'counter'; name: CounterName }
   | { kind: 'vengeance' }

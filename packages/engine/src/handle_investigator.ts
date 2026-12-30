@@ -48,6 +48,7 @@ import { replay } from './reducer';
 import { CommandRejected, requirePositiveAmount, requireTokenDelta } from './rejection';
 import {
   cluesLeftToDiscover,
+  discoverableClues,
   isClosedToEnemy,
   isRestrictedFor,
   requireNotRestrictedFor,
@@ -437,14 +438,8 @@ function cardDiscovery(
   const investigator = activeInvestigator(state, cmd.investigatorId);
   requirePositiveAmount(cmd.amount);
   const location = requireCard(state.cards, cmd.locationId);
-  const amount = Math.min(
-    cmd.amount,
-    location.tokens.clue ?? 0,
-    cluesLeftToDiscover(ctx, state, location, investigator.id),
-  );
-  if (amount === 0 || isRestrictedFor(ctx, state, investigator.id, 'discover', 'clues', location))
-    return [];
-  return discoverCluesEvents(investigator.id, location.id, amount);
+  const amount = Math.min(cmd.amount, discoverableClues(ctx, state, location, investigator.id));
+  return amount === 0 ? [] : discoverCluesEvents(investigator.id, location.id, amount);
 }
 
 /**

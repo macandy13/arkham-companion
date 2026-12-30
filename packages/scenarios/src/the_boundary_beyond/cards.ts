@@ -3,15 +3,20 @@ import {
   afterAttacking,
   afterTheLastClueIsDiscovered,
   alsoIf,
+  amountForEach,
+  anEnemy,
   atEndOfRound,
   cardCode,
   cardDbFrom,
+  cluesToDiscoverAt,
   checkDoomThreshold,
   decisionId,
   drawCards,
   eachEnemy,
   direct,
   discardEncounterCardsUntil,
+  discardHandDownTo,
+  discoverClues,
   eachInZone,
   encounterDiscard,
   refillEncounterDeck,
@@ -32,6 +37,7 @@ import {
   ifYouHave,
   locationOf,
   not,
+  onChosen,
   onlyCopy,
   perInvestigator,
   placeDoomOn,
@@ -62,6 +68,7 @@ import {
   youMustEither,
   move,
   type Ability,
+  type AbilityCondition,
   type AbilityEffect,
   type CardAction,
   type Modifier,
@@ -151,6 +158,15 @@ const plusOnePerAncientLocation: DifficultyChange[] = [1, 2, 3, 4, 5, 6].map((co
     1,
   ),
 );
+
+/**
+ * There are clues on the location its action's taker can discover: an ability that would change
+ * nothing can't be initiated, so its cost isn't paid for nothing.
+ */
+const cluesHere: AbilityCondition = { kind: 'valueOf', value: cluesToDiscoverAt(self()), min: 1 };
+
+/** "(Group limit once per round.)" on an Ancient location's action. */
+const groupLimitOncePerRound = { limit: { per: 'round', group: true } } as const;
 
 /**
  * "While you are investigating [this location], if you have 3 or fewer remaining [health /
@@ -264,8 +280,11 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
  *   resources);
  * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
- *   for each asset), their reactions and actions, Templo Mayor's weakness draw, Chapultepec Hill's
- *   discards, Sacred Woods' deck discard.
+ *   for each asset), Templo Mayor's and Chapultepec Hill's reactions, Templo Mayor's weakness draw
+ *   and action, Chapultepec Hill's discards and Sacred Woods' deck discard as they enter play. The
+ *   actions of Chapultepec Hill ("Discard your hand of at least 3 cards") and Sacred Woods ("If you
+ *   have no cards remaining in your deck") are offered whatever the investigator holds, as the game
+ *   holds no player cards.
  */
 const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -463,6 +482,13 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
         ),
       ),
     ],
+    actions: [
+      {
+        ...groupLimitOncePerRound,
+        condition: { kind: 'allOf', conditions: [cluesHere, thereAre(eachEnemy(), { min: 1 })] },
+        effects: [onChosen(anEnemy(), placeDoomOn(thatCard(), 1), discoverClues(2, self()))],
+      },
+    ],
   }),
   ancientLocation({
     code: codes.chapultepecHillDiscard,
@@ -471,6 +497,14 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 'triangle',
     connectsTo: ['star', 'circle'],
+    // "Discard your hand of at least 3 cards": the players check their hand.
+    actions: [
+      {
+        ...groupLimitOncePerRound,
+        condition: cluesHere,
+        effects: [discardHandDownTo(0), discoverClues(2, self())],
+      },
+    ],
   }),
   ancientLocation({
     code: codes.chapultepecHillHex,
@@ -544,6 +578,13 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'star',
     connectsTo: ['heart', 'triangle'],
+    // "If you have no cards remaining in your deck": the players check their deck.
+    actions: [
+      {
+        condition: cluesHere,
+        effects: [amountForEach(tokensOn(self(), 'clue'), discoverClues(1, self()))],
+      },
+    ],
   }),
   ancientLocation({
     code: codes.sacredWoodsAssets,

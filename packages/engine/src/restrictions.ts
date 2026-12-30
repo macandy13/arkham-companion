@@ -360,6 +360,21 @@ export function cluesLeftToDiscover(
 }
 
 /**
+ * How many clues a card effect can have `by` discover at `location` now: those on it, up to what a
+ * limit each round leaves them (`cluesLeftToDiscover`), none for one who may not discover clues.
+ * Read by a card's discovery and by a card action's condition (`cluesToDiscoverAt`).
+ */
+export function discoverableClues(
+  ctx: EngineContext,
+  state: GameState,
+  location: CardInstance,
+  by: InvestigatorId,
+): number {
+  if (isRestrictedFor(ctx, state, by, 'discover', 'clues', location)) return 0;
+  return Math.min(location.tokens.clue ?? 0, cluesLeftToDiscover(ctx, state, location, by));
+}
+
+/**
  * Whether a location restriction holds for `by` now: always, unless it limits the clues each
  * investigator discovers there each round (`cluesEachRound`); such a limit holds once `by` has
  * reached it, and for nobody when no investigator is named.

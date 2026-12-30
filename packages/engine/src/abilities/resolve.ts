@@ -23,7 +23,7 @@ import { abilityWithinLimit } from '../ability_uses';
 import { enemiesAt, enemiesMatching } from '../enemies';
 import { investigatorsAt, isEmptyLocation } from '../engagement';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
-import { isRestrictedFor } from '../restrictions';
+import { discoverableClues, isRestrictedFor } from '../restrictions';
 import {
   activeInvestigators,
   findInvestigator,
@@ -551,6 +551,13 @@ function quantities(
         id === gatheredOn
           ? doomInPlay(state)
           : (state.cards[id as InstanceId]?.tokens[quantity.token] ?? 0),
+      );
+    }
+    case 'discoverableClues': {
+      const you = refs.windowInvestigator;
+      if (you === undefined) return [0];
+      return namedIds(ctx, state, quantity.at, refs).map((id) =>
+        discoverableClues(ctx, state, requireCard(state.cards, id as InstanceId), you),
       );
     }
     case 'groupClues':

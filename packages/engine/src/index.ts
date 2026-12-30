@@ -191,6 +191,7 @@ export {
   shuffleSelfIntoEncounterDeck,
   afterDiscoveringClues,
   afterTheLastClueIsDiscovered,
+  cluesToDiscoverAt,
   thisIsReady,
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,

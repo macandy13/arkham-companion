@@ -2452,6 +2452,15 @@ export function tokensOn(on: RelativeCard, token: TokenKind): Quantity {
 }
 
 /**
+ * The clues the investigator who takes an action can discover at `location`, for the condition of
+ * one whose effect discovers them: at least 1, as an ability that would change nothing can't be
+ * initiated, and its cost isn't paid for nothing (Temples of Tenochtitlán).
+ */
+export function cluesToDiscoverAt(location: RelativeCard): Quantity {
+  return { kind: 'discoverableClues', at: location };
+}
+
+/**
  * How many of `facts` the table remembers (`rememberThat`), for `ifValue`, a modifier's or a
  * keyword grant's `while` and a test's difficulty: "If an investigator has 'found the process' or
  * 'realized what year it is'" is `{ kind: 'valueOf', value: rememberedOf(foundTheProcess,
