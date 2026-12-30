@@ -38,7 +38,6 @@ import {
   waitsForStepsByHand,
   type Decision,
   type GameState,
-  type HeldAction,
   type QueuedStep,
 } from './state';
 import { cardsInZone } from './lookup';
@@ -74,7 +73,8 @@ import { afterDrawSteps, followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } 
  * A player command that is an action provoking attacks of opportunity
  * (`CommandSpec.provokes`, `attackOfOpportunityDecisions`) yields one
  * decision per attacking enemy and queues the action until all of them are
- * answered; follow-ups never provoke, which is why this happens here and not
+ * answered (a card action's own costs are paid before that, `CommandSpec.paysBeforeAttacks`, so
+ * only its effects wait); follow-ups never provoke, which is why this happens here and not
  * in `resolveCommand`.
  * Pure: the same state, command and context always yield the same events.
  * Inside, the chain grows one `Resolution`, which never leaves this call.
@@ -109,7 +109,10 @@ export function handleWithCauses(
   const state = paid.reduce(apply, before);
   const provoking = spec.provokes?.(command, ctx, state);
   const action = provoking && isOwnTurnAction(state, provoking) ? provoking : undefined;
-  const attacks = action ? attackOfOpportunityDecisions(ctx, state, action) : [];
+  const costs = action && spec.paysBeforeAttacks ? spec.handle(ctx, state, command, true) : [];
+  const attacks = action
+    ? attackOfOpportunityDecisions(ctx, costs.reduce(apply, state), action)
+    : [];
   if (action && attacks.length > 0) {
     // An illegal action must be rejected before it provokes anything; this
     // dry run gets a resolution of its own that is dropped, the action
@@ -121,8 +124,14 @@ export function handleWithCauses(
     });
     const events: Event[] = [
       ...paid,
+      ...costs,
       ...attacks,
-      { type: 'StepsQueued', steps: [{ kind: 'action', command: action }] },
+      {
+        type: 'StepsQueued',
+        steps: [
+          { kind: 'action', command: action, ...(spec.paysBeforeAttacks ? { paid: true } : {}) },
+        ],
+      },
     ];
     return { events, causes: events.map(() => PLAYER_CAUSE) };
   }
@@ -478,7 +487,7 @@ function resolveStep(resolution: Resolution, step: Step, budget: TriggerBudget):
     case 'phaseStep':
       return resolvePhaseStep(resolution, budget);
     case 'action':
-      resumeHeldAction(resolution, step.command, budget);
+      resumeHeldAction(resolution, step, budget);
       return [];
     default: {
       if (step.kind === 'command' && step.origin !== undefined) spend(budget);
@@ -788,9 +797,15 @@ function resolveSurge(resolution: Resolution, surge: DrawCard): Step[] {
  * defeated the investigator or the action has become illegal meanwhile (an
  * attack's forced effect moved them, say). Dropping rather than rejecting
  * keeps the answer that released it valid. The chain runs in a run of its
- * own, so a rejection anywhere in it drops all of it.
+ * own, so a rejection anywhere in it drops all of it. An action whose costs are
+ * `paid` is not checked again: only its effects are left, and they resolve even
+ * when its card has left play meanwhile (Rules Reference, "Initiation Sequence").
  */
-function resumeHeldAction(resolution: Resolution, held: HeldAction, budget: TriggerBudget): void {
+function resumeHeldAction(
+  resolution: Resolution,
+  { command: held, paid }: Extract<QueuedStep, { kind: 'action' }>,
+  budget: TriggerBudget,
+): void {
   const investigator = findInvestigator(resolution.state, actorOf(held));
   if (investigator?.status !== 'active') {
     emit(resolution, [
@@ -805,7 +820,10 @@ function resumeHeldAction(resolution: Resolution, held: HeldAction, budget: Trig
   const restore = checkpoint(resolution);
   try {
     emit(resolution, [{ type: 'StepResumed' }]);
-    run(resolution, [{ kind: 'command', command: held }], budget, { resumesStored: false });
+    const steps: Step[] = paid
+      ? (commandSpec(held).continueWith?.(held, [], resolution.ctx, resolution.state) ?? [])
+      : [{ kind: 'command', command: held }];
+    run(resolution, steps, budget, { resumesStored: false });
   } catch (error) {
     if (!(error instanceof CommandRejected)) throw error;
     restore();

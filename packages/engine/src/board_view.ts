@@ -1246,7 +1246,8 @@ export class BoardView {
   /**
    * The card actions the cards in play offer `investigator` (`cardActionsOfferedTo`): a revealed
    * location's where they are, an enemy's at their location, a threat area's at its owner's
-   * location, and the current agenda's and act's, leaving out an action that would change
+   * location, a controlled card's `whileControlled` ones for its controller, and the current
+   * agenda's and act's, leaving out an action that would change
    * nothing now (`changesGameState`: no damage for "Heal 3 damage"). They take one in their turn. The act's
    * spend-clues advance is left out: `act.advance` shows it, with the clues it counts, and
    * `PlayTable.spendCluesToAdvanceAct` takes it.
@@ -2003,6 +2004,7 @@ function hostChangesOf(
         case 'handSize':
         case 'cardCost':
         case 'attackDamage':
+        case 'testedSkill':
           return [];
         default:
           return assertNever(modifier);

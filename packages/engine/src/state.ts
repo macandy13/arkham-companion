@@ -970,9 +970,11 @@ type QueuedStepKind =
   /**
    * An action waiting for the attacks of opportunity it provoked. Dropped
    * (`ActionDropped`) rather than rejected if it has become illegal, so the
-   * answer that released it stays valid.
+   * answer that released it stays valid. `paid` when its own costs were paid before those
+   * attacks (`CommandSpec.paysBeforeAttacks`): only its effects are left, which
+   * are not checked for being legal again.
    */
-  | { kind: 'action'; command: HeldAction }
+  | { kind: 'action'; command: HeldAction; paid?: true }
   /**
    * The rest of `Advance` once the reverse side of
    * `cardId` has resolved (`completeAdvance`). `asked` is set when it had to
