@@ -927,6 +927,63 @@ describe('skillTestSuggestion: an enemy that doubles negative tokens while evade
   });
 });
 
+describe('skillTestSuggestion: a test that a revealed cultist fails automatically', () => {
+  const memento = instanceId('memento');
+  /**
+   * "Test [intellect] (2). If you reveal a [cultist] token during this test, you automatically
+   * fail", and, as another card could add, it succeeds on a tablet.
+   */
+  const mementoCard = blankTreachery('memento', {
+    abilities: [
+      whenRevealed(skillTest('intellect', 2, { failsOn: ['cultist'], succeedsOn: ['tablet'] })),
+    ],
+  });
+  /** Alice, intellect 4, asked for the test against 2. */
+  const { context, state } = aliceInStudy.withCard(memento, mementoCard, encounterDeck).start();
+  const asked = stateAfter(
+    context,
+    state,
+    { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+    resolveRevelation('memento'),
+  );
+
+  it.each<{ tokens: ChaosToken[]; name: string; outcome: 'pass' | 'fail' }>([
+    { tokens: ['cultist'], name: 'fails on the cultist, whatever her skill', outcome: 'fail' },
+    {
+      tokens: ['bless', 'cultist'],
+      name: 'fails on a cultist after another token',
+      outcome: 'fail',
+    },
+    { tokens: ['0'], name: 'passes on any other token as usual', outcome: 'pass' },
+    { tokens: ['tablet'], name: 'passes on the tablet it succeeds on', outcome: 'pass' },
+    {
+      tokens: ['tablet', 'cultist'],
+      name: 'fails with the cultist beside the tablet, the failure taking precedence',
+      outcome: 'fail',
+    },
+  ])('$name: $tokens', ({ tokens, outcome }) => {
+    const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, { tokens });
+
+    expect(suggestion).toMatchObject({ outcome });
+  });
+
+  it('asks for no value of the skull revealed beside the cultist, the test failing anyway', () => {
+    const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, {
+      tokens: ['skull', 'cultist'],
+    });
+
+    expect(suggestion).toMatchObject({ outcome: 'fail', unknownTokens: [] });
+  });
+
+  it('shows the automatic failure as the last step of her skill', () => {
+    const suggestion = suggestSkillTest(context, asked, asked.pending[0]!, { tokens: ['cultist'] });
+
+    expect(suggestion?.trace.filter((step) => step.target === 'skill').at(-1)).toMatchObject({
+      source: { kind: 'autoFail' },
+    });
+  });
+});
+
 describe('skillTestSuggestion: a test that a revealed cultist passes automatically', () => {
   const parley = instanceId('parley');
   /** "Test [intellect] (5). If a [cultist] symbol is revealed during this test, you automatically succeed." */

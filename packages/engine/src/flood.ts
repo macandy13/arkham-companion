@@ -39,6 +39,11 @@ export function changedFloodLevel(from: FloodLevel, change: FloodChange): FloodL
   return FLOOD_LEVELS[Math.min(Math.max(index, 0), FLOOD_LEVELS.length - 1)]!;
 }
 
+/** The drier of the flood levels `a` and `b`: a level held within a location's highest (`CardStats.floodsAtMost`). */
+export function drierFloodLevel(a: FloodLevel, b: FloodLevel): FloodLevel {
+  return FLOOD_LEVELS.indexOf(a) <= FLOOD_LEVELS.indexOf(b) ? a : b;
+}
+
 /** Whether `card`'s flood level is what `filter` asks for. */
 export function matchesFlooded(card: CardInstance, filter: FloodedFilter): boolean {
   const level = floodLevelOf(card);

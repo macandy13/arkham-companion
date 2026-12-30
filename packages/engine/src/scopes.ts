@@ -1,5 +1,5 @@
 import { assertNever } from '@arkham/util';
-import type { EngineContext } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import { enemiesAt, isEnemyCardOnTable } from './enemies';
 import { neighbours } from './board';
 import type { InstanceId, InvestigatorId } from './ids';
@@ -21,6 +21,10 @@ import type { CardInstance, GameState } from './state';
  *   included ("Each other [[Serpent]] enemy at Yig's location gains alert and retaliate").
  * - `eachEnemy`: every enemy on the table, wherever it is ("Each enemy gets +1 fight and +1 evade",
  *   The Ritual Begins).
+ * - `eachTreachery`: every treachery, also one still being drawn ("Each Arrows from the Trees
+ *   treachery gains surge", The Guarded Ruins). A draw reads only surge this way so far, peril
+ *   as printed: a card that gives it ("Each copy of Hunted Down gains peril and surge", Hired Gun)
+ *   needs `revealDrawn` and the hand-over checks to read it through `cardHasKeyword` too.
  * - `eachLocation`: every location in play, which a modifier narrows with `matching` ("while Relic
  *   of Ages is attached to a location, that location gets +2 shroud", Find the Relic).
  * - `currentAgenda`: each current agenda ("The current agenda gets +1 doom threshold").
@@ -32,6 +36,7 @@ export type CardScope =
   | 'enemiesAtHost'
   | 'otherEnemiesAtItsLocation'
   | 'eachEnemy'
+  | 'eachTreachery'
   | 'eachLocation'
   | 'currentAgenda';
 
@@ -104,6 +109,8 @@ export function namesCard(
     }
     case 'eachEnemy':
       return isEnemyCardOnTable(ctx, card);
+    case 'eachTreachery':
+      return cardStats(ctx.cards, card.code).typeCode === 'treachery';
     case 'eachLocation':
       return card.zone.kind === 'location';
     case 'currentAgenda':

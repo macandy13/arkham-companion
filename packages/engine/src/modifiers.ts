@@ -163,7 +163,7 @@ type ModifierChange =
     }
   | {
       value: EnemyValue;
-      of: Exclude<CardScope, 'eachLocation' | 'currentAgenda'>;
+      of: Exclude<CardScope, 'eachTreachery' | 'eachLocation' | 'currentAgenda'>;
       by: ModifierAmount;
       /**
        * Only the enemies of the scope this matches ("each [[Serpent]] enemy gets +1 evade",

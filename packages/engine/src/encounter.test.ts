@@ -8,6 +8,7 @@ import {
   attachToLocation,
   blankAct,
   beneath,
+  cardCode,
   blankAsset,
   blankEnemy,
   blankLocation,
@@ -23,6 +24,8 @@ import {
   victoryDisplay,
   engagedWith,
   execute,
+  explorationDeck,
+  explore,
   instanceId,
   investigatorId,
   mapId,
@@ -46,6 +49,7 @@ import {
   whenRevealed,
   searchAndDraw,
   you,
+  type CardStats,
   type Command,
   type Event,
 } from './index';
@@ -1299,6 +1303,66 @@ describe('surge after the drawn card has resolved', () => {
       'draws after_surge',
       'discards after_surge',
     ]);
+  });
+});
+
+describe('an act that says each arrows treachery gains surge', () => {
+  const arrows = instanceId('arrows');
+  const exploration = scenarioDeck(explorationDeck);
+  /** Alice in the hall with the act current, both decks still empty. */
+  const aliceUnderTheAct = aliceInHall.withScenarioDecks([explorationDeck]).withAct(
+    instanceId('act'),
+    blankAct('act', {
+      keywordGrants: [{ gains: 'surge', of: 'eachTreachery', codes: [cardCode('arrows')] }],
+    }),
+  );
+
+  it.each<{ what: string; card: CardStats; drawn: string[] }>([
+    { what: 'arrows', card: blankTreachery('arrows'), drawn: ['found', 'next_card'] },
+    {
+      what: 'arrows that print surge too',
+      card: blankTreachery('arrows', { keywords: [{ name: 'surge' }] }),
+      drawn: ['found', 'next_card'],
+    },
+    { what: 'vines', card: blankTreachery('vines'), drawn: ['found'] },
+  ])('has alice draw $drawn as she finds $what by exploring', ({ card, drawn }) => {
+    const { context, state } = aliceUnderTheAct
+      .withCard(instanceId('found'), card, exploration)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .withCard(instanceId('untouched'), foeCard, encounterDeck)
+      .start();
+
+    const { events } = execute(context, state, explore(alice, explorationDeck));
+
+    const draws = events.filter((event) => event.type === 'EncounterCardDrawn');
+    expect(draws.map((event) => event.cardId)).toEqual(drawn);
+  });
+
+  it('surges for arrows drawn from the encounter deck', () => {
+    const { context, state } = aliceUnderTheAct
+      .withCard(arrows, blankTreachery('arrows'), encounterDeck)
+      .withCard(instanceId('next_card'), plainTreachery, encounterDeck)
+      .withCard(instanceId('untouched'), foeCard, encounterDeck)
+      .start();
+
+    const { events } = execute(context, state, draw);
+
+    const draws = events.filter((event) => event.type === 'EncounterCardDrawn');
+    expect(draws.map((event) => event.cardId)).toEqual(['arrows', 'next_card']);
+  });
+
+  it('shows surge on the arrows while their revelation waits for alice', () => {
+    const { context, state } = aliceUnderTheAct
+      .withCard(
+        arrows,
+        blankTreachery('arrows', { abilities: [whenRevealed(takeDamage(1))] }),
+        exploration,
+      )
+      .start();
+
+    const after = stateAfter(context, state, explore(alice, explorationDeck));
+
+    expect(boardView(context, after).resolving?.keywords).toEqual([{ name: 'surge' }]);
   });
 });
 

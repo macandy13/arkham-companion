@@ -1,6 +1,6 @@
 import type { Key, KeyPlace } from './keys';
 import type { FloodChange, FloodLevel } from './flood';
-import type { SetupRecord } from './setup_steps';
+import type { KeyOnLocation, SetupRecord } from './setup_steps';
 import type { LastingChange, LastingSetValue } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
 import type { AbilityEffect, DifficultyChange, OpenedWindow, TimingWindow } from './abilities';
@@ -247,6 +247,8 @@ export interface StartScenario {
   keys?: readonly Key[];
   /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
   faceDownKeys?: readonly Key[];
+  /** Those of `faceDownKeys` that start on a location in play instead (`SetAsideKeysStep.oneOn`). */
+  keysOn?: readonly KeyOnLocation[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
   /** Whether players play it at the app's table (`SetupOptions.atTable`). */

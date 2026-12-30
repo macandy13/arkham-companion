@@ -163,6 +163,7 @@ export type {
   SetupRecord,
   ByHandStep,
   SetAsideKeysStep,
+  KeyOnLocation,
   StartCounterStep,
   RemoveFromGameStep,
   InvestigatorsStartWithStep,

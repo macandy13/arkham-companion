@@ -118,6 +118,9 @@ export interface EnemyLocationRestriction {
  *   Heretic).
  * - `attack`: it makes no attack of any kind ("enemies do not … attack you", Shattered Aeons'
  *   offers).
+ * - `beAttacked`: nobody fights it, with the basic action or a card's ("cannot attack or be
+ *   attacked", Search for the Ruins' Eztli Guardians); evading, engaging and damage from an effect
+ *   that is no attack stay possible.
  * - `ready`: it stays exhausted ("it cannot ready", Handcuffs).
  * - `placeDoom`: no doom is placed on it ("doom cannot be placed on it", Handcuffs).
  * - `damaged`: no damage is dealt or moved onto it ("cannot be damaged", A Gathering).
@@ -135,6 +138,7 @@ export type EnemyRestriction = (typeof ENEMY_RESTRICTIONS)[number];
 const ENEMY_RESTRICTIONS = [
   'engaged',
   'attack',
+  'beAttacked',
   'ready',
   'placeDoom',
   'damaged',

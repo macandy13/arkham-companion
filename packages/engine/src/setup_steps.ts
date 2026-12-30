@@ -3,7 +3,13 @@ import type { FloodLevel } from './flood';
 import { type LogCondition, type StoryValue } from './campaign/campaign_log';
 import { type TokenAmount } from './cards';
 import { type StageDeck } from './commands';
-import { type CardCode, type EncounterSetCode, type MapId, type CounterName } from './ids';
+import {
+  type CardCode,
+  type EncounterSetCode,
+  type InstanceId,
+  type MapId,
+  type CounterName,
+} from './ids';
 import { type GridCell } from './map';
 import type { ChaosToken, Difficulty, TokenKind } from './state';
 import { type ScenarioDeck, type Zone } from './zone';
@@ -440,10 +446,28 @@ export interface ByHandStep {
  * face down, shuffled so nobody knows which is which (The Pit of Despair: "Set the red, yellow,
  * and purple keys aside, facedown"); a scenario with both kinds takes one step for each.
  */
-export interface SetAsideKeysStep {
+export type SetAsideKeysStep = {
   kind: 'setAsideKeys';
   keys: readonly Key[];
-  faceDown?: true;
+} & (
+  | { faceDown?: undefined; oneOn?: undefined }
+  | {
+      faceDown: true;
+      /**
+       * One of the face-down keys, picked at random, goes face down onto the location in play
+       * with this code as the game starts: the starting location's "After Unfamiliar Chamber is
+       * revealed: Randomly choose 1 of the set-aside facedown keys and place it on Unfamiliar
+       * Chamber" (The Pit of Despair), which it is at setup, as the investigators begin there.
+       */
+      oneOn?: CardCode;
+    }
+);
+
+/** A key the game starts with face down on a location in play (`SetAsideKeysStep.oneOn`). */
+export interface KeyOnLocation {
+  readonly key: Key;
+  /** The location, resolved from the step's card code once every setup step has placed its cards. */
+  readonly on: InstanceId;
 }
 
 /**

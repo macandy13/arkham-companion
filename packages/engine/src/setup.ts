@@ -44,6 +44,7 @@ import {
   applyStep,
   isCodeList,
   newId,
+  targetId,
   usedCopies,
   withRevealClues,
 } from './setup_draft';
@@ -161,6 +162,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     investigatorClues: 0,
     keys: [],
     faceDownKeys: [],
+    keysOn: [],
     counters: [],
     byHand: [],
   };
@@ -196,6 +198,15 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.keys.length > 0 && { keys: draft.keys }),
     ...(draft.faceDownKeys.length > 0 && { faceDownKeys: draft.faceDownKeys }),
+    ...(draft.keysOn.length > 0 && {
+      keysOn: draft.keysOn.map(({ key, on }) => ({
+        key,
+        on: targetId(
+          draft.cards.filter((card) => card.zone.kind === 'location'),
+          on,
+        ),
+      })),
+    }),
     ...(draft.counters.length > 0 && { counters: draft.counters }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };

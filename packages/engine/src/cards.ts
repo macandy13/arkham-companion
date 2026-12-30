@@ -251,6 +251,12 @@ export interface CardStats {
   stage?: CardStage;
   shroud?: number;
   /**
+   * Only on locations: the highest flood level it can reach ("Underground River cannot be fully
+   * flooded", The Innsmouth Conspiracy): a change that would take it higher leaves it at this
+   * level (`handleChangeFloodLevel`).
+   */
+  floodsAtMost?: 'partial';
+  /**
    * Only on locations: the skill an investigation of it tests instead of the one the attempt
    * names ("This location is investigated using [willpower] instead …", the Arkham Woods' Old
    * House). A constant of its revealed side, so `investigationSkill` reads it only then.

@@ -77,6 +77,8 @@ export interface SetupDraft {
   readonly keys: readonly Key[];
   /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
   readonly faceDownKeys: readonly Key[];
+  /** The face-down keys that start on a location (`SetAsideKeysStep.oneOn`). */
+  readonly keysOn: readonly KeyOnLocationCode[];
   /** The counters `startCounter` steps start, in setup order. */
   readonly counters: readonly ScenarioCounter[];
   /** The translation keys of the `byHand` steps taken, in setup order. */
@@ -102,6 +104,12 @@ export interface SetupEnv {
  * the game, so the "remainder" the rules shuffle is only enemies and treacheries.
  */
 const ENCOUNTER_DECK_TYPES: ReadonlySet<CardType> = new Set<CardType>(['enemy', 'treachery']);
+
+/** A `KeyOnLocation` while setup still names its location by code. */
+interface KeyOnLocationCode {
+  readonly key: Key;
+  readonly on: CardCode;
+}
 
 /** The draft after one setup step. */
 export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDraft {
@@ -211,6 +219,11 @@ export function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): 
         ...draft,
         keys: [...draft.keys, ...keys],
         faceDownKeys: step.faceDown ? [...draft.faceDownKeys, ...keys] : draft.faceDownKeys,
+        // The keys are shuffled, so the first is a random one.
+        keysOn:
+          step.oneOn !== undefined && keys.length > 0
+            ? [...draft.keysOn, { key: keys[0]!, on: step.oneOn }]
+            : draft.keysOn,
       };
     }
     case 'startCounter':
@@ -484,7 +497,7 @@ export function newId(code: CardCode, existingCodes: readonly CardCode[]): Insta
 }
 
 /** The ID of the single card with `code` among `cards`. */
-function targetId(cards: readonly CodedCard[], code: CardCode): InstanceId {
+export function targetId(cards: readonly CodedCard[], code: CardCode): InstanceId {
   const matches = cards.filter((card) => card.code === code);
   const [match] = matches;
   if (!match) throw new CommandRejected({ code: 'setupTargetNotFound', cardCode: code });
