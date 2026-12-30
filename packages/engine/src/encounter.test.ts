@@ -54,6 +54,7 @@ import {
   type CardStats,
   type Command,
   type Event,
+  gainResources,
 } from './index';
 import {
   answer,
@@ -832,6 +833,27 @@ describe('DrawCard', () => {
         faceUp: true,
         tokens: { clue: 2 },
       });
+    });
+
+    it('resolves the revelation of a tear that also gives a resource only once when an effect resolves it from the encounter discard pile', () => {
+      const generousTear = blankLocation('generous_tear', {
+        clues: fixed(2),
+        abilities: [whenRevealed(...putIntoPlayAsDrawn(mapId('main')), gainResources(1))],
+      });
+      const { context, state } = aliceInHall
+        .withCard(tear, generousTear, encounterDiscard, { faceUp: false })
+        .start();
+      const resources = state.investigators.find(({ id }) => id === alice)?.tokens.resource ?? 0;
+
+      const after = stateAfter(context, state, {
+        type: 'ResolveRevelationOf',
+        cardId: tear,
+        investigatorId: alice,
+      });
+
+      expect(after.investigators.find(({ id }) => id === alice)?.tokens.resource).toBe(
+        resources + 1,
+      );
     });
 
     it('puts the tear into play without clues while the act forbids placing clues on locations', () => {

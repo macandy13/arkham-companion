@@ -59,6 +59,7 @@ import {
   type AbilityEffect,
   type CardAction,
   type CardDb,
+  type CardCode,
   type CardStats,
   type GridCell,
   type RelativeCard,
@@ -287,7 +288,7 @@ const atAnExtradimensionalLocation = eachInPlay({
 
 /** The printed values of one of the scenario's single-sided locations from the encounter deck. */
 interface RiftLocation {
-  code: string;
+  code: CardCode;
   name: string;
   quantity?: number;
   shroud: number;
