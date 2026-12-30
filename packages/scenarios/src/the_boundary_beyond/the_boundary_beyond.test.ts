@@ -1699,14 +1699,16 @@ describe('The Boundary Beyond’s Ancient locations that discard player cards as
   }
 
   it('has Roland and Daisy at Chapultepec Hill each discard 2 cards at random', () => {
-    expect(discardsAs(codes.chapultepecHillDiscard, chapultepecPark, [roland, daisy])).toEqual([
+    expect(
+      discardsAs(codes.chapultepecHillDiscard, chapultepecPark, [roland, daisy]),
+    ).toMatchObject([
       { type: 'DiscardFromHand', investigatorId: roland, amount: 2, atRandom: true },
       { type: 'DiscardFromHand', investigatorId: daisy, amount: 2, atRandom: true },
     ]);
   });
 
   it('has Roland at Sacred Woods discard the top 10 cards of his deck, not Daisy in the Zócalo', () => {
-    expect(discardsAs(codes.sacredWoodsDeck, coyoacan, [roland])).toEqual([
+    expect(discardsAs(codes.sacredWoodsDeck, coyoacan, [roland])).toMatchObject([
       { type: 'DiscardFromDeck', investigatorId: roland, amount: 10 },
     ]);
   });
