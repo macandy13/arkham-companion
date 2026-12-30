@@ -38,7 +38,8 @@ import {
 } from '../lookup';
 import { type CardInstance, type Decision, type GameState, type Investigator } from '../state';
 import { beneath, threatAreaOf, type Zone } from '../zone';
-import { locationAtCell } from '../map';
+import { locationAtCell, locationBeside } from '../map';
+import { barriersBetween, refusesBarriers } from '../barriers';
 import {
   type AbilityEffect,
   type PickedRef,
@@ -492,6 +493,23 @@ export function eachId(
               resolveRefs(each.connectedTo, refs) as InstanceId | undefined,
               each.orThere,
             );
+      const barriersToward =
+        each.barriersToward === undefined
+          ? undefined
+          : {
+              ...each.barriersToward,
+              from: resolveRefs(each.barriersToward.location, refs) as InstanceId | undefined,
+            };
+      if (barriersToward !== undefined && barriersToward.from === undefined) return [];
+      const besideOf =
+        each.beside === undefined
+          ? undefined
+          : (resolveRefs(each.beside.of, refs) as InstanceId | undefined);
+      const besideIt =
+        each.beside === undefined || besideOf === undefined
+          ? undefined
+          : locationBeside(state, besideOf, each.beside.side);
+      if (each.beside !== undefined && besideIt === undefined) return [];
       return cardsInPlay(state)
         .filter((card) => matchesCard(ctx, state, card, each))
         .filter((card) => {
@@ -528,7 +546,15 @@ export function eachId(
                 cardsInZone(state, beneath(card.id)).length,
                 each.beneathIt,
                 state.meta.playerCount,
-              ))
+              )) &&
+            (barriersToward?.from === undefined ||
+              inRange(
+                barriersBetween(state, barriersToward.from, card.id),
+                barriersToward,
+                state.meta.playerCount,
+              )) &&
+            (besideIt === undefined || card.id === besideIt) &&
+            (each.takesBarriers === undefined || !refusesBarriers(ctx, state, card.id))
           );
         })
         .map((card) => card.id);
