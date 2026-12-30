@@ -50,7 +50,6 @@ export type Event =
   | ScenarioStarted
   | DeckShuffled
   | PickedAtRandom
-  | LocationsPickedAtRandom
   | IncursionResolved
   | ScenarioCounterChanged
   | KeyMoved
@@ -163,24 +162,14 @@ export interface DeckShuffled {
 }
 
 /**
- * One card or investigator picked at random (`PickAtRandom`) with the state's RNG. Produced by
- * `PickAtRandom`; the screen shows the pick and the log names it.
+ * One card, investigator or set-aside key picked at random with the state's RNG. Produced by
+ * `PickAtRandom`, `ResolveAtRandom` (once for each pick) and a `MoveKey` of a `RandomKey`; the
+ * screen shows the pick and the log names it.
  */
 export interface PickedAtRandom {
   type: 'PickedAtRandom';
   picked: RandomPick;
   /** RNG state after the pick. */
-  rngState: RngState;
-}
-
-/**
- * Several different locations chosen at random with the state's RNG, in the order they were drawn.
- * Produced by `PlaceBreachesAtRandom` before the breaches it places on them.
- */
-export interface LocationsPickedAtRandom {
-  type: 'LocationsPickedAtRandom';
-  locationIds: InstanceId[];
-  /** RNG state after the picks. */
   rngState: RngState;
 }
 
@@ -204,8 +193,8 @@ export type ScenarioCounterChanged = { type: 'ScenarioCounterChanged'; name: Cou
 
 /**
  * A key went to `to` (`GameState.keys`): set aside at setup, placed on a card, taken or given by
- * an investigator. Produced by `MoveKey`, `PlaceRandomKey`, `TakeKeys` and `GiveKeys`. A random
- * placement carries the RNG state after its pick. `faceDown` says it lies face down at `to`
+ * an investigator. Produced by `MoveKey`, `TakeKeys` and `GiveKeys`; a random key's
+ * `PickedAtRandom` comes first. `faceDown` says it lies face down at `to`
  * (`GameState.faceDownKeys`); without it the key lies face up, as one an investigator takes
  * control of is flipped (`keyMoved`).
  */
@@ -214,7 +203,6 @@ export interface KeyMoved {
   key: Key;
   to: KeyPlace;
   faceDown?: true;
-  rngState?: RngState;
 }
 
 /** A story record written during a campaign game. Produced by `RecordCampaignStory`. */

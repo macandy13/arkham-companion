@@ -281,7 +281,7 @@ function darkKnowledge(
 export const clutchesOfChaosOwnCardDefs: readonly CardStats[] = [
   {
     ...build.agenda({ code: codes.theChariot, name: 'THE CHARIOT · VII', stage: 1, doom: 7 }),
-    doomInstead: placeBreachesAtRandom({ fixed: 1, perInvestigator: 1 }),
+    doomInstead: { breachesOnRandomLocations: { fixed: 1, perInvestigator: 1 } },
     abilities: [
       ifCondition(
         ANETTE_POSSESSED,

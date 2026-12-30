@@ -521,7 +521,7 @@ export const theMidnightMasksCardDefs: readonly CardStats[] = [
     horror: 1,
     quantity: 2,
     keywords: [{ name: 'hunter' }],
-    negativeTokensDoubledWhile: 'evade',
+    tokenRule: { during: 'evade', effect: { kind: 'doubleNegative' } },
   }),
   build.treachery({
     code: '01173',

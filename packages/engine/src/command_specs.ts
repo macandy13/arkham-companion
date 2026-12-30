@@ -1,5 +1,5 @@
-import { handlePlaceBreachesAtRandom, handleResolveIncursion } from './breaches';
-import { handleGiveKeys, handleMoveKey, handlePlaceRandomKey, handleTakeKeys } from './handle_keys';
+import { handleResolveIncursion } from './breaches';
+import { handleGiveKeys, handleMoveKey, handleTakeKeys } from './handle_keys';
 import { handleModify } from './lasting_modifiers';
 import type { EngineContext } from './cards';
 import { handleUseAbility } from './ability_uses';
@@ -24,16 +24,11 @@ import {
 import { handleMarginEntry, handleRequestDecision, handleResolveDecision } from './decisions';
 import { agendaThresholdDecision, handleHoldAgendaAdvance } from './doom';
 import { handleAddReminder, handleBlankCard, handleRemoveReminder } from './reminders';
-import { engagementsOnceRemembered, readyEnemyEngagements } from './engagement';
+import { engagementsOnceFactsChange, readyEnemyEngagements } from './engagement';
 import { handleMarkCard } from './handle_card_marks';
 import { handleResolveHauntedAbilities } from './handle_haunted';
 import { handleExhaustCard, handleReadyCard } from './handle_exhaust';
-import {
-  handleAttachAtRandom,
-  handlePickAtRandom,
-  handleResolveAtRandom,
-  pickedOutcome,
-} from './handle_random';
+import { handlePickAtRandom, handleResolveAtRandom, pickedOutcome } from './handle_random';
 import { handleConnectFromCosmos, handleDrawFromCosmos } from './cosmos';
 import { handleRecordCampaignStory, handleWriteNote } from './handle_story';
 import { handleChangeScenarioCounter, handleRemoveScenarioCounter } from './handle_counters';
@@ -206,7 +201,7 @@ export interface CommandSpec<C extends Command> {
   mustChangeState?(command: C, ctx: EngineContext, state: GameState): Continuation[];
   /**
    * Commands the command's own events (`own`) call for, run as follow-ups once those events'
-   * forced effects have: the option a random pick took (`ResolveAtRandom`).
+   * forced effects have: the options a random pick took (`ResolveAtRandom`).
    */
   followUps?(command: C, own: readonly Event[]): readonly Command[];
   /**
@@ -390,7 +385,6 @@ const COMMAND_SPECS: CommandSpecs = {
     handle: (_ctx, state, command) => handlePickAtRandom(state, command),
     byHand: true,
   },
-  AttachAtRandom: { handle: handleAttachAtRandom },
   ResolveAtRandom: {
     handle: (_ctx, state, command) => handleResolveAtRandom(command, state),
     followUps: pickedOutcome,
@@ -432,8 +426,6 @@ const COMMAND_SPECS: CommandSpecs = {
     byHand: true,
   },
   MoveKey: { handle: (_ctx, state, cmd) => handleMoveKey(state, cmd), byHand: true },
-  PlaceRandomKey: { handle: (_ctx, state, cmd) => handlePlaceRandomKey(state, cmd) },
-  PlaceBreachesAtRandom: { handle: handlePlaceBreachesAtRandom },
   ResolveIncursion: { handle: handleResolveIncursion },
   TakeKeys: { handle: (_ctx, state, cmd) => handleTakeKeys(state, cmd), byHand: true },
   GiveKeys: {
@@ -486,12 +478,15 @@ const COMMAND_SPECS: CommandSpecs = {
   AddReminder: {
     handle: (ctx, state, command) => {
       const added = handleAddReminder(state, command);
-      return [...added, ...engagementsOnceRemembered(ctx, state, added)];
+      return [...added, ...engagementsOnceFactsChange(ctx, state, added)];
     },
     byHand: true,
   },
   RemoveReminder: {
-    handle: (_ctx, state, command) => handleRemoveReminder(state, command),
+    handle: (ctx, state, command) => {
+      const removed = handleRemoveReminder(state, command);
+      return [...removed, ...engagementsOnceFactsChange(ctx, state, removed)];
+    },
     byHand: true,
   },
   NextPhase: {

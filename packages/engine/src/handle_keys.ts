@@ -1,8 +1,8 @@
-import type { GiveKeys, MoveKey, PlaceRandomKey, TakeKeys } from './commands';
+import type { GiveKeys, MoveKey, RandomKey, TakeKeys } from './commands';
 import type { EngineContext } from './cards';
 import { isInPlay } from './doom';
 import { isEnemyCardOnTable } from './enemies';
-import type { Event, KeyMoved } from './events';
+import type { Event, KeyMoved, PickedAtRandom } from './events';
 import { activeInvestigator, activeInvestigators } from './investigators';
 import {
   keyPlace,
@@ -23,21 +23,23 @@ import { nextInt } from './rng';
 import type { AnswerableCommand, GameState } from './state';
 
 /** `MoveKey`: see the command. */
-export function handleMoveKey(state: GameState, cmd: MoveKey): KeyMoved[] {
-  if (keyPlace(state, cmd.key) === undefined && cmd.to.kind !== 'setAside')
-    throw new CommandRejected({ code: 'keyNotThere', key: cmd.key });
+export function handleMoveKey(state: GameState, cmd: MoveKey): (KeyMoved | PickedAtRandom)[] {
   if (cmd.to.kind === 'card') requireCard(state.cards, cmd.to.cardId);
   if (cmd.to.kind === 'investigator') activeInvestigator(state, cmd.to.investigatorId);
+  if (isRandomKey(cmd.key)) {
+    const candidates = cmd.key.faceDown ? setAsideFaceDownKeys(state) : setAsideKeys(state);
+    if (candidates.length === 0) return [];
+    const [index, rngState] = nextInt(state.meta.rngState, candidates.length);
+    const key = candidates[index]!;
+    return [{ type: 'PickedAtRandom', picked: { key }, rngState }, keyMoved(state, key, cmd.to)];
+  }
+  if (keyPlace(state, cmd.key) === undefined && cmd.to.kind !== 'setAside')
+    throw new CommandRejected({ code: 'keyNotThere', key: cmd.key });
   return [keyMoved(state, cmd.key, cmd.to)];
 }
 
-/** `PlaceRandomKey`: see the command. */
-export function handlePlaceRandomKey(state: GameState, cmd: PlaceRandomKey): KeyMoved[] {
-  const card = requireCard(state.cards, cmd.cardId);
-  const candidates = cmd.faceDown ? setAsideFaceDownKeys(state) : setAsideKeys(state);
-  if (candidates.length === 0) return [];
-  const [index, rngState] = nextInt(state.meta.rngState, candidates.length);
-  return [keyMoved(state, candidates[index]!, { kind: 'card', cardId: card.id }, rngState)];
+function isRandomKey(key: MoveKey['key']): key is RandomKey {
+  return typeof key === 'object';
 }
 
 /** `TakeKeys`: see the command. */

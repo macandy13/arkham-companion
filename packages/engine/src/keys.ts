@@ -2,7 +2,6 @@ import { assertNever } from '@arkham/util';
 import type { InstanceId, InvestigatorId } from './ids';
 import type { SymbolToken } from './scenario';
 import type { KeyMoved } from './events';
-import type { RngState } from './rng';
 import type { GameState } from './state';
 
 /**
@@ -108,12 +107,11 @@ export function setAsideFaceDownKeys(state: GameState): Key[] {
  * hands. Rules Reference, "Keys (token)": "When an investigator takes control of a key, they flip
  * it faceup (if it is facedown)"; a card placing one keeps it as it was ("without looking at it").
  */
-export function keyMoved(state: GameState, key: Key, to: KeyPlace, rngState?: RngState): KeyMoved {
+export function keyMoved(state: GameState, key: Key, to: KeyPlace): KeyMoved {
   return {
     type: 'KeyMoved',
     key,
     to,
     ...(to.kind !== 'investigator' && isKeyFaceDown(state, key) && { faceDown: true }),
-    ...(rngState !== undefined && { rngState }),
   };
 }

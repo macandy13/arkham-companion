@@ -281,6 +281,12 @@ export const theForgottenAgeTexts = {
         torches: 'You have torches: discard Creeping Darkness',
         test: 'No torches: test willpower (3) and discard it if you succeed',
       },
+      relicLost: {
+        prompt:
+          'Did an investigator who was just eliminated have the Relic of Ages in their hand, deck, discard pile or play area?',
+        lost: 'Yes: advance to agenda 3b, Resolution 4.',
+        safe: 'No: the game goes on.',
+      },
       itIsDone: {
         prompt: 'Act 4b, It Is Done: which Relic of Ages do the investigators control?',
         repossessThePast: 'Relic of Ages (Repossess the Past): Resolution 5.',
@@ -290,18 +296,22 @@ export const theForgottenAgeTexts = {
       },
       offer: {
         ichtaca: {
+          accepted:
+            'Remember that you accepted Ichtaca’s offer: Serpent enemies do not engage or attack you.',
           prompt: 'Ichtaca listens: join her and return Valusia to glory?',
           refuse:
             'Refuse: Ichtaca stays, exhausted and unengaged, and you cannot parley with her again.',
           accept:
-            'Accept: Ichtaca and Mend the Shatter leave the game, and you advance to Paradise Lost. You cannot parley with Alejandro Vela any more. By hand: Serpent enemies do not engage or attack you.',
+            'Accept: Ichtaca and Mend the Shatter leave the game, and you advance to Paradise Lost. You cannot parley with Alejandro Vela any more. Serpent enemies do not engage or attack you.',
         },
         alejandro: {
+          accepted:
+            'Remember that you accepted Alejandro Vela’s offer: Cultist enemies do not engage or attack you.',
           prompt: 'Alejandro Vela makes you an offer: join him?',
           refuse:
             'Refuse: Alejandro Vela stays, exhausted and unengaged, and you cannot parley with him again.',
           accept:
-            'Accept: Alejandro Vela and Mend the Shatter leave the game, and you advance to Timelock. You cannot parley with Ichtaca any more. By hand: Cultist enemies do not engage or attack you.',
+            'Accept: Alejandro Vela and Mend the Shatter leave the game, and you advance to Timelock. You cannot parley with Ichtaca any more. Cultist enemies do not engage or attack you.',
         },
       },
       resolution: {

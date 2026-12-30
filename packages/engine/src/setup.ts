@@ -484,7 +484,7 @@ export interface ByHandStep {
 /**
  * Sets `keys` aside, out of play (Rules Reference, "Keys"; For the Greater Good: "Set 1 [skull]
  * token, 1 [cultist] token, 1 [tablet] token, and 1 [elder_thing] token aside … These tokens are
- * keys"). Card effects place them later (`PlaceRandomKey`). With `faceDown`, they are set aside
+ * keys"). Card effects place them later (`MoveKey` of a `RandomKey`). With `faceDown`, they are set aside
  * face down, shuffled so nobody knows which is which (The Pit of Despair: "Set the red, yellow,
  * and purple keys aside, facedown"); a scenario with both kinds takes one step for each.
  */

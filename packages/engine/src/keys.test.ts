@@ -67,7 +67,7 @@ describe('placing a random set-aside key', () => {
   ])('places $placed on the Vault with $setAside set aside', ({ setAside, placed }) => {
     const table = lodge({ setAside, vaultClues: 0 });
 
-    table.play({ type: 'PlaceRandomKey', cardId: vault });
+    table.play({ type: 'MoveKey', key: { random: 'setAside' }, to: onCard(vault) });
 
     expect(table.board.keys.filter(({ place }) => place.kind === 'card')).toEqual(
       placed.map((key) => ({ key, place: onCard(vault) })),
@@ -77,7 +77,7 @@ describe('placing a random set-aside key', () => {
   it('places one of the two set-aside keys, leaving the other set aside', () => {
     const table = lodge({ setAside: ['skull', 'tablet'], vaultClues: 0 });
 
-    table.play({ type: 'PlaceRandomKey', cardId: vault });
+    table.play({ type: 'MoveKey', key: { random: 'setAside' }, to: onCard(vault) });
 
     const places = table.board.keys.map(({ place }) => place.kind).sort();
     expect(places).toEqual(['card', 'setAside']);
@@ -103,7 +103,11 @@ describe('placing a random set-aside face-down key', () => {
   it('places the one face-down key on the Vault, still face down, and never the face-up blue one', () => {
     const table = pit({ faceUp: ['blue'], faceDown: ['red'] });
 
-    table.play({ type: 'PlaceRandomKey', cardId: vault, faceDown: true });
+    table.play({
+      type: 'MoveKey',
+      key: { random: 'setAside', faceDown: true },
+      to: { kind: 'card', cardId: vault },
+    });
 
     expect(table.board.keys).toEqual([
       { key: 'blue', place: { kind: 'setAside' } },
@@ -115,7 +119,11 @@ describe('placing a random set-aside face-down key', () => {
   it('places nothing once no key is set aside face down, though the blue one is', () => {
     const table = pit({ faceUp: ['blue'], faceDown: [] });
 
-    table.play({ type: 'PlaceRandomKey', cardId: vault, faceDown: true });
+    table.play({
+      type: 'MoveKey',
+      key: { random: 'setAside', faceDown: true },
+      to: { kind: 'card', cardId: vault },
+    });
 
     expect(table.board.keys).toEqual([{ key: 'blue', place: { kind: 'setAside' } }]);
   });

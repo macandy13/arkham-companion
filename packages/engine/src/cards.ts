@@ -1,7 +1,6 @@
 import { stripTrailingDot } from '@arkham/util';
 import type { Ability, AbilityCondition } from './abilities';
 import type { CardAction, GroupClueCost } from './card_actions';
-import type { PlaceBreachesAtRandom } from './commands';
 import type { CosmosInstruction } from './cosmos';
 import type { Modifier } from './modifiers';
 import type { CardRestriction } from './restrictions';
@@ -76,8 +75,14 @@ export interface ScaledValue {
   readonly perInvestigator: number;
 }
 
-/** What an agenda does instead of taking doom (`CardStats.doomInstead`). */
-export type DoomReplacement = PlaceBreachesAtRandom;
+/**
+ * What an agenda does instead of taking doom (`CardStats.doomInstead`): 1 breach on each of
+ * `breachesOnRandomLocations` different random locations (`randomBreachEvents`), "place 1 breach on
+ * X different random locations" (The Chariot · VII).
+ */
+export interface DoomReplacement {
+  readonly breachesOnRandomLocations: TokenAmount;
+}
 
 /** The total of a `ScaledValue` for `playerCount` investigators. */
 export function resolveValue(value: ScaledValue, playerCount: number): number {
@@ -130,6 +135,36 @@ export interface AttackDiscard {
  *   since an unrevealed location has yet to get its clues.
  */
 export type VengeanceInDisplayWhile = 'enemyHere' | 'investigatorHere' | 'noClues';
+
+/**
+ * A card's rule for the chaos tokens of a test (`CardStats.tokenRule`). A location's rule applies
+ * to tests of an investigator at it, or, for `during: 'investigate'`, to tests investigating it
+ * ("while investigating this location", which In the Know puts elsewhere); an enemy's to tests
+ * against it while it has its text. `during` is the basic action whose tests it
+ * changes, every test when absent. `revealRules` reads the reveals, `skillTestSuggestion` the
+ * doubling.
+ */
+export interface TokenRule {
+  readonly during?: TestedAction;
+  readonly effect: TokenRuleEffect;
+}
+
+/**
+ * What a `TokenRule` does to the test's tokens:
+ * - `revealAdditional`: once the reveal is done, reveal and resolve one additional token, once
+ *   per test ("Forced – After you reveal a chaos token … while investigating this location: Reveal
+ *   and resolve an additional chaos token. (Limit once per test.)", Lakeside; Wooden Bridge while
+ *   evading);
+ * - `firstRevealsAnother`: the first of `tokens` revealed in the test makes the tester reveal
+ *   another ("While you are at Mu, the first [skull], [cultist], [tablet], or [elder_thing] symbol
+ *   you reveal during each skill test gains: 'Reveal another token.'");
+ * - `doubleNegative`: each revealed token's negative modifier counts twice ("While attempting to
+ *   evade Hunting Nightgaunt, double the negative modifier of each revealed chaos token").
+ */
+export type TokenRuleEffect =
+  | { readonly kind: 'revealAdditional' }
+  | { readonly kind: 'firstRevealsAnother'; readonly tokens: readonly SymbolToken[] }
+  | { readonly kind: 'doubleNegative' };
 
 /**
  * A card's rule for how locations connect while it is in play and not blank
@@ -301,25 +336,10 @@ export interface CardStats {
    */
   spawnsHere?: CardFilter;
   /**
-   * Only on locations: the basic action during which a test of an investigator here reveals and
-   * resolves one additional chaos token once its reveal is done ("Forced – After you reveal a
-   * chaos token … while investigating this location: Reveal and resolve an additional chaos token.
-   * (Limit once per test.)", Lakeside; Wooden Bridge for evading). `revealRules` reads it.
+   * How it changes the chaos tokens revealed in a test at it or against it (`TokenRule`). None
+   * when absent.
    */
-  extraTokenWhile?: TestedAction;
-  /**
-   * Only on locations: the symbols of which the first one an investigator here reveals during each
-   * skill test makes them reveal another token ("While you are at Mu, the first [skull],
-   * [cultist], [tablet], or [elder_thing] symbol you reveal during each skill test gains: 'Reveal
-   * another token.'"). `revealRules` reads it.
-   */
-  firstTokenRevealsAnother?: readonly SymbolToken[];
-  /**
-   * Only on enemies: the basic action against it during which each revealed chaos token's negative
-   * modifier counts twice ("While attempting to evade Hunting Nightgaunt, double the negative
-   * modifier of each revealed chaos token"). `skillTestSuggestion` reads it.
-   */
-  negativeTokensDoubledWhile?: TestedAction;
+  tokenRule?: TokenRule;
   /**
    * How the act advances, as its card states it (`ActAdvanceRule`). The act builders add the
    * ability or action that does it (`withAdvance`); the board shows it from here.

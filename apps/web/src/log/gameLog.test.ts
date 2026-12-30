@@ -675,17 +675,44 @@ describe('gameLog', () => {
     ]);
   });
 
-  it('names the locations a random breach placement picks, the only one in play here', () => {
+  it('names the key a random key placement picks, the only one set aside here', () => {
     const table = PlayTable.start(
       newGame()
-        .withScenarioTokens(['breach'])
         .withLocation(study, blankLocation('Study'), { revealed: true })
-        .withInvestigator(roland, { name: 'Roland Banks', locationId: study }),
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+        .withSetAsideKeys(['skull']),
     );
 
-    table.play({ type: 'PlaceBreachesAtRandom', count: fixed(2) });
+    table.play({
+      type: 'MoveKey',
+      key: { random: 'setAside' },
+      to: { kind: 'card', cardId: study },
+    });
 
-    expect(lastStepOf(t, table)).toEqual(['Random locations: Study', '1 breach on Study']);
+    expect(lastStepOf(t, table)).toEqual([
+      'Skull picked at random',
+      'The Skull key is placed on Study',
+    ]);
+  });
+
+  it('keeps the colour of a face-down key a random placement picks unnamed', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+        .withSetAsideKeysFaceDown({ faceDown: ['red'] }),
+    );
+
+    table.play({
+      type: 'MoveKey',
+      key: { random: 'setAside', faceDown: true },
+      to: { kind: 'card', cardId: study },
+    });
+
+    expect(lastStepOf(t, table)).toEqual([
+      'Face-down key picked at random',
+      'A face-down key is placed on Study',
+    ]);
   });
 
   it('names the only investigator a random pick could pick', () => {
