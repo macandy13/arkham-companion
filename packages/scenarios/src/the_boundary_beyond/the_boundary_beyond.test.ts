@@ -1243,7 +1243,11 @@ describe('The Boundary Beyond’s Padma Amrita', () => {
       const { state } = afterHerAttackOnRoland(clues);
 
       const { tokens } = requireInvestigator(state, roland);
-      expect([tokens.clue ?? 0, tokens.doom, tokens.horror ?? 0]).toEqual([left, 1, 0]);
+      expect({ clue: tokens.clue ?? 0, doom: tokens.doom, horror: tokens.horror ?? 0 }).toEqual({
+        clue: left,
+        doom: 1,
+        horror: 0,
+      });
       expect(state.pending).toEqual([]);
     },
   );
@@ -1253,7 +1257,7 @@ describe('The Boundary Beyond’s Padma Amrita', () => {
     table.takeWounds(roland);
 
     const { tokens } = requireInvestigator(table.state, roland);
-    expect([tokens.doom ?? 0, tokens.horror]).toEqual([0, 3]);
+    expect({ doom: tokens.doom ?? 0, horror: tokens.horror }).toEqual({ doom: 0, horror: 3 });
   });
 
   it('keeps the clues of the Ancient Lake Xochimilco from being discovered while she is ready, not once she is exhausted', () => {
@@ -1275,4 +1279,73 @@ describe('The Boundary Beyond’s Padma Amrita', () => {
     const exhausted = stateAfter(ctx, herInTheZocalo, { type: 'ExhaustCard', cardId: padma });
     expect(forbiddenAtTheLake(exhausted)).toBeUndefined();
   });
+});
+
+describe('The Boundary Beyond’s Hands of the Brotherhood', () => {
+  const readyHand = instanceId(`${codes.handOfTheBrotherhood}#1`);
+  const exhaustedHand = instanceId(`${codes.handOfTheBrotherhood}#2`);
+  /** The doom on the ready Hand and on the exhausted one. */
+  const doomOnTheHands = ({ cards }: GameState) => ({
+    ready: cards[readyHand]?.tokens.doom ?? 0,
+    exhausted: cards[exhaustedHand]?.tokens.doom ?? 0,
+  });
+
+  /**
+   * Roland at Xochimilco with 4 clues, those the Ancient Lake Xochimilco enters play with on top of
+   * it if `ancient`, else 4 from the pool; a ready and an exhausted Hand in the Chapultepec Park.
+   */
+  function rolandAtXochimilco(ancient: boolean): GameState {
+    const fourClues: Command = ancient
+      ? {
+          type: 'CoverLocation',
+          locationId: xochimilco,
+          deck: explorationDeck,
+          topId: instanceId(`${codes.lakeXochimilcoHorror}#1`),
+        }
+      : { type: 'MoveTokens', token: 'clue', amount: 4, from: 'pool', to: { card: xochimilco } };
+    return stateAfter(
+      ctx,
+      started(),
+      fourClues,
+      { type: 'MoveInvestigator', investigatorId: roland, to: xochimilco, ignoreConnections: true },
+      { type: 'MoveCard', cardId: readyHand, to: atLocation(chapultepecPark) },
+      { type: 'MoveCard', cardId: exhaustedHand, to: atLocation(chapultepecPark) },
+      { type: 'ExhaustCard', cardId: exhaustedHand },
+    );
+  }
+
+  it.each<{ from: string; ancient: boolean; onTheReadyOne: 0 | 1 }>([
+    { from: 'the Ancient Lake Xochimilco', ancient: true, onTheReadyOne: 1 },
+    { from: 'the Present-Day Xochimilco', ancient: false, onTheReadyOne: 0 },
+  ])(
+    'have $onTheReadyOne doom on the ready one and none on the exhausted one after Roland discovers all 4 clues of $from',
+    ({ ancient, onTheReadyOne }) => {
+      const after = stateAfter(ctx, rolandAtXochimilco(ancient), {
+        type: 'DiscoverClues',
+        investigatorId: roland,
+        locationId: xochimilco,
+        amount: 4,
+      });
+
+      expect(doomOnTheHands(after)).toEqual({ ready: onTheReadyOne, exhausted: 0 });
+    },
+  );
+
+  it.each([
+    { where: 'the connecting Coyoacán', at: coyoacan, explores: false },
+    { where: 'the Chapultepec Park two locations away', at: chapultepecPark, explores: true },
+  ])(
+    'let Roland in the Zócalo explore with a ready one in $where: $explores',
+    ({ at, explores }) => {
+      const table = PlayTable.from(ctx, setupOf());
+      table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
+      table.play({ type: 'MoveCard', cardId: readyHand, to: atLocation(at) });
+      table.nextPhase();
+      table.startTurn(roland);
+
+      expect(table.board.cardActions(roland).some(({ cardId }) => cardId === zocalo)).toBe(
+        explores,
+      );
+    },
+  );
 });

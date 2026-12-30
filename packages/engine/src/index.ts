@@ -190,6 +190,8 @@ export {
   shuffleSetAsideIntoEncounterDeck,
   shuffleSelfIntoEncounterDeck,
   afterDiscoveringClues,
+  afterTheLastClueIsDiscovered,
+  thisIsReady,
   afterSuccessfulExploration,
   afterYouExploreSuccessfully,
   afterAttacking,

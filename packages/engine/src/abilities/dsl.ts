@@ -380,6 +380,27 @@ export function afterDiscoveringClues(...effects: AbilityEffect[]): Ability {
 }
 
 /**
+ * "Forced – After the last clue is discovered from an [[Ancient]] location: …", on any card in play
+ * (Hand of the Brotherhood): the discovery that leaves a location `from` matches without a clue,
+ * wherever it is. Clues a card effect moves or removes are not discovered, so they don't count.
+ */
+export function afterTheLastClueIsDiscovered(
+  from: CardFilter,
+  ...effects: AbilityEffect[]
+): Ability {
+  return {
+    window: { on: 'cluesDiscovered', of: 'inPlay', filter: { typeCode: 'location', ...from } },
+    condition: { kind: 'valueOf', value: tokensOn(itsLocation(), 'clue'), max: 0 },
+    effects,
+  };
+}
+
+/** "If [this card] is ready", for `alsoIf` or `ifCondition`: false while it is exhausted. */
+export function thisIsReady(): AbilityCondition {
+  return thereAre(eachInPlay({ itself: true, ready: true }), { min: 1 });
+}
+
+/**
  * A forced ability "after a successful exploration ends" (`ExplorationEnded`), written
  * `afterSuccessfulExploration(shuffleEncounterTopInto(explorationDeck, 1))` on a Return to The
  * Forgotten Age scenario card.

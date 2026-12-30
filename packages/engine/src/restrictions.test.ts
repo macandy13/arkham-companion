@@ -6,7 +6,10 @@ import {
   blankEnemy,
   blankLocation,
   blankTreachery,
+  atEndOfTurn,
+  direct,
   discardSelf,
+  encounterDiscard,
   engagedWith,
   perInvestigator,
   takeHorror,
@@ -16,6 +19,7 @@ import {
   investigatorId,
   newGame,
   parleyAction,
+  reaction,
   resignAction,
   removeLocation,
   explore,
@@ -985,5 +989,123 @@ describe('a treachery that keeps its investigator from investigating their locat
     table.useCardAction(bob, hall);
 
     expect(table.state.pending).toMatchObject([{ decider: { investigatorId: bob } }]);
+  });
+});
+
+describe('an enemy that keeps the abilities of the locations at and next to it from being triggered while ready (Hand of the Brotherhood)', () => {
+  const street = instanceId('street');
+  const farStreet = instanceId('far_street');
+  const acolyte = instanceId('acolyte');
+  const rat = instanceId('rat');
+  /** "While ready, [action] and [reaction] abilities on its location and connecting locations cannot be triggered." */
+  const acolyteCard = blankEnemy('acolyte', {
+    restrictions: [
+      {
+        cannot: ['trigger'],
+        what: 'actions',
+        of: 'investigatorsHereOrConnecting',
+        with: { typeCode: 'location' },
+        whileReady: true,
+      },
+      {
+        cannot: ['trigger'],
+        what: 'reactions',
+        of: 'investigatorsHereOrConnecting',
+        with: { typeCode: 'location' },
+        whileReady: true,
+      },
+    ],
+  });
+  /** A location with an [action], a [free] ability and "[reaction] At the end of your turn: Take 1 horror." */
+  const busyCard = (name: string) =>
+    blankLocation(name, {
+      actions: [{ effects: [takeHorror(1)] }, { free: true, effects: [takeHorror(1)] }],
+      abilities: [reaction(atEndOfTurn(takeHorror(1)))],
+    });
+  /** An enemy, no location, with "[action]: Take 1 horror". */
+  const ratCard = blankEnemy('rat', { actions: [{ effects: [takeHorror(1)] }] });
+  /** hall – street – far street in a row, the acolyte in the hall, alice and the rat at `at`, on alice's turn. */
+  const aliceAt = (at: typeof hall, acolyteIn: Zone) =>
+    newGame()
+      .withLocation(hall, busyCard('hall'), { revealed: true })
+      .withLocation(street, busyCard('street'), { revealed: true })
+      .withLocation(farStreet, busyCard('far_street'), { revealed: true })
+      .withConnection(hall, street)
+      .withConnection(street, farStreet)
+      .withCard(acolyte, acolyteCard, acolyteIn)
+      .withCard(rat, ratCard, atLocation(at))
+      .withInvestigator(alice, { locationId: at })
+      .withTurnOf(alice);
+  /** The card actions offered to alice, by card and whether they are free. */
+  const offered = (table: PlayTable) =>
+    table.board.cardActions(alice).map(({ card, free }) => `${card} ${free ? 'free' : 'action'}`);
+  /** The questions open once alice ended her turn. */
+  const askedAtTheEndOfHerTurn = (table: PlayTable) => {
+    table.endTurn(alice);
+    return table.state.pending.map(({ id }) => id);
+  };
+
+  it.each([
+    { where: 'in the hall with it', at: hall, card: 'hall', acolyteIn: atLocation(hall) },
+    { where: 'engaged with it', at: farStreet, card: 'far_street', acolyteIn: engagedWith(alice) },
+    { where: 'in the connecting street', at: street, card: 'street', acolyteIn: atLocation(hall) },
+  ])(
+    'leaves alice $where only the location’s free ability and the rat’s action, and asks no reaction',
+    ({ at, card, acolyteIn }) => {
+      const table = PlayTable.start(aliceAt(at, acolyteIn));
+
+      expect(offered(table)).toEqual([`${card} free`, 'rat action']);
+      expect(askedAtTheEndOfHerTurn(table)).toEqual([]);
+    },
+  );
+
+  it.each([
+    { where: 'two locations away from it', at: farStreet, card: 'far_street', exhausted: false },
+    { where: 'in the hall with it exhausted', at: hall, card: 'hall', exhausted: true },
+  ])(
+    'leaves alice $where every ability, and asks her about the reaction',
+    ({ at, card, exhausted }) => {
+      const table = PlayTable.start(aliceAt(at, atLocation(hall)));
+      if (exhausted) table.play({ type: 'ExhaustCard', cardId: acolyte });
+
+      expect(offered(table)).toEqual([`${card} action`, `${card} free`, 'rat action']);
+      expect(askedAtTheEndOfHerTurn(table)).toEqual([`reaction:${card}:0`]);
+    },
+  );
+
+  it('lets alice defeat it with the basic fight action', () => {
+    const table = PlayTable.start(aliceAt(hall, atLocation(hall)));
+
+    table.fight(alice, acolyte);
+
+    expect(table.state.cards[acolyte]?.zone).toEqual(encounterDiscard);
+  });
+
+  it('still has alice take the 1 horror of a location’s forced ability next to it', () => {
+    /** "Forced – At the end of your turn: Take 1 horror." */
+    const eerieCard = blankLocation('eerie', { abilities: [atEndOfTurn(direct(takeHorror(1)))] });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, eerieCard, { revealed: true })
+        .withCard(acolyte, acolyteCard, atLocation(hall))
+        .withInvestigator(alice, { locationId: hall })
+        .withTurnOf(alice),
+    );
+
+    table.endTurn(alice);
+
+    expect(tokensOf(table.state, alice).horror).toBe(1);
+  });
+
+  it('refuses alice the action of the street next to the acolyte', () => {
+    const table = PlayTable.start(aliceAt(street, atLocation(hall)));
+
+    expect(rejectionOf(() => table.useCardAction(alice, street))).toEqual({
+      code: 'restrictedFor',
+      cannot: 'trigger',
+      what: 'actions',
+      investigatorId: alice,
+      cardId: acolyte,
+    });
   });
 });

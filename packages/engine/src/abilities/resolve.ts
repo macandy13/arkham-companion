@@ -23,6 +23,7 @@ import { abilityWithinLimit } from '../ability_uses';
 import { enemiesAt, enemiesMatching } from '../enemies';
 import { investigatorsAt, isEmptyLocation } from '../engagement';
 import { effectiveValue, investigatorMeasure } from '../modifiers';
+import { isRestrictedFor } from '../restrictions';
 import {
   activeInvestigators,
   findInvestigator,
@@ -121,7 +122,7 @@ export function abilitySteps(
     )
     .flatMap(({ ability, index }) =>
       ability.reaction
-        ? reactionOffer(state, card, ability, index, opened)
+        ? reactionOffer(ctx, state, card, ability, index, opened)
         : forcedSteps(ctx, state, card, ability, index, opened),
     )
     .map(({ effect, opened: each }) => abilityStep(effect, each));
@@ -218,10 +219,12 @@ export function effectOrigin(effect: AbilityEffect): Command['type'] {
 /**
  * A reaction's question as its window opens (`Ability.reaction`): the investigator the window
  * names uses it, which records the use (`UseAbility`) and resolves its effects, or passes. None
- * when the window names no active investigator, one away from the card's location, or one whose
- * limit for the reaction is used up.
+ * when the window names no active investigator, one away from the card's location, one a card
+ * forbids to trigger the reaction (`isRestrictedFor`, Hand of the Brotherhood), or one whose limit
+ * for it is used up.
  */
 function reactionOffer(
+  ctx: EngineContext,
   state: GameState,
   card: CardInstance,
   ability: Ability,
@@ -233,6 +236,7 @@ function reactionOffer(
   // Rules Reference, "Triggered Abilities": a scenario card's ability is theirs only at its location.
   const at = locationOfCard(state, card);
   if (at !== undefined && requireInvestigator(state, investigatorId).locationId !== at) return [];
+  if (isRestrictedFor(ctx, state, investigatorId, 'trigger', 'reactions', card)) return [];
   if (!abilityWithinLimit(state, card, index, ability.limit, investigatorId)) return [];
   const use: AbilityEffect = {
     type: 'UseAbility',
@@ -1379,6 +1383,7 @@ function eachId(
             (connecting === undefined ||
               (location !== undefined && connecting.includes(location))) &&
             (each.revealed === undefined || card.faceUp === each.revealed) &&
+            (each.ready === undefined || !card.exhausted) &&
             (each.flooded === undefined || matchesFlooded(card, each.flooded)) &&
             (each.itself === undefined || card.id === resolveRefs({ ref: 'self' }, refs)) &&
             (each.controlled === undefined ||

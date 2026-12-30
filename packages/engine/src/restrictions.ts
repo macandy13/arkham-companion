@@ -54,13 +54,16 @@ export const LOCATION_RESTRICTIONS = [
  * cannot investigate that location or trigger [action] abilities on encounter cards" is `self:
  * investigate` (their own location only; a card effect that investigates another one still does)
  * and `actions: trigger` (every card action that costs an action, `UseCardAction`; [free] ones
- * and the basic actions stay). A new "cannot" (healing horror, gaining resources)
+ * and the basic actions stay). Hand of the Brotherhood's "[action] and [reaction] abilities on
+ * [these locations] cannot be triggered" adds `reactions: trigger`, which leaves a reaction
+ * unasked (`reactionOffer`). A new "cannot" (healing horror, gaining resources)
  * adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
   cards: ['play', 'commit'],
   actions: ['draw', 'parley', 'trigger'],
+  reactions: ['trigger'],
   self: ['move', 'explore', 'disengage', 'investigate'],
   enemies: ['damage'],
 } as const;
@@ -218,13 +221,15 @@ export interface PlayerCardFilter {
  * What an investigator cannot do: verbs and the noun they act on. `{ cannot: ['discover',
  * 'spend'], what: 'clues' }` is The Masked Hunter's, `{ cannot: ['play'], what: 'cards', cards: {
  * types: ['asset', 'event'] } }` Dissonant Voices'; `cards` narrows which cards, and an `actions`
- * restriction's `with` the cards whose actions it forbids (Narôgath's Cultist enemies). A card's text
+ * or `reactions` restriction's `with` the cards whose abilities it forbids (Narôgath's Cultist
+ * enemies, the Hand of the Brotherhood's locations). A card's text
  * holds it as an `InvestigatorCardRestriction`, an effect for a while as a `LastingRestriction`.
  */
 export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
   | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
   | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter }
+  | { cannot: readonly RestrictedVerbs['reactions'][]; what: 'reactions'; with?: CardFilter }
   | { cannot: readonly RestrictedVerbs['self'][]; what: 'self' }
   | { cannot: readonly RestrictedVerbs['enemies'][]; what: 'enemies' };
 
@@ -592,7 +597,7 @@ function isAtLocationWith(
  * engine never sees the player card a `PlayCard` plays or a test is committed, so a `cards`
  * restriction holds only where it names every card (Dissonant Voices); a narrower one ("cannot
  * play Firearm assets", Languor's one card type) stays text for the players. An `actions`
- * restriction narrowed by `with` holds only for the card action of a matching card `on`
+ * or `reactions` restriction narrowed by `with` holds only for the ability of a matching card `on`
  * (Narôgath's Parley with a Cultist enemy), so `forbiddenFor`, which names no card, leaves it out.
  */
 export function isRestrictedFor<N extends RestrictedNoun>(
@@ -673,7 +678,7 @@ export function requireNotRestrictedFor<N extends RestrictedNoun>(
 
 /**
  * Whether `restriction` forbids `cannot` to `what` (`isRestrictedFor`), whoever it binds: a
- * `cards` one only where it names every card, an `actions` one narrowed by `with` only for a
+ * `cards` one only where it names every card, an `actions` or `reactions` one narrowed by `with` only for a
  * matching card `on`.
  */
 function forbidsStep<N extends RestrictedNoun>(
@@ -688,7 +693,7 @@ function forbidsStep<N extends RestrictedNoun>(
     restriction.what === what &&
     restriction.cannot.some((verb) => verb === cannot) &&
     (restriction.what !== 'cards' || namesEveryCard(restriction.cards, cannot)) &&
-    (restriction.what !== 'actions' ||
+    ((restriction.what !== 'actions' && restriction.what !== 'reactions') ||
       restriction.with === undefined ||
       (on !== undefined && matchesCard(ctx, state, on, restriction.with)))
   );
@@ -750,6 +755,7 @@ export function forbiddenFor(
     clues: verbs('clues'),
     cards: verbs('cards'),
     actions: verbs('actions'),
+    reactions: verbs('reactions'),
     self: verbs('self'),
     enemies: verbs('enemies'),
   };
