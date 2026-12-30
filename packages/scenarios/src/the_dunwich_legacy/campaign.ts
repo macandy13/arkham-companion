@@ -17,6 +17,7 @@ import { theMiskatonicMuseum } from '../the_miskatonic_museum/scenario';
 import { theEssexCountyExpress } from '../the_essex_county_express/scenario';
 import { undimensionedAndUnseen } from '../undimensioned_and_unseen/scenario';
 import { whereDoomAwaits } from '../where_doom_awaits/scenario';
+import { lostInTimeAndSpace } from '../lost_in_time_and_space/scenario';
 import { DUNWICH_STORY } from './story';
 import { DUNWICH_STORY_CARD_CODES } from './story_cards';
 
@@ -188,14 +189,14 @@ export const THE_SURVIVORS: InterludeDefinition = {
 };
 
 /**
- * The Dunwich Legacy, as far as it is imported: the prologue, where the players choose which of
- * Extracurricular Activity and The House Always Wins to play first, both scenarios, Interlude I,
- * The Miskatonic Museum, The Essex County Express, Blood on the Altar, Interlude II,
- * Undimensioned and Unseen and Where Doom Awaits. The fixed
+ * The Dunwich Legacy: the prologue, where the players choose which of Extracurricular Activity and
+ * The House Always Wins to play first, both scenarios, Interlude I, The Miskatonic Museum, The
+ * Essex County Express, Blood on the Altar, Interlude II, Undimensioned and Unseen, Where Doom
+ * Awaits and Lost in Time and Space, whose winning resolutions point to the epilogue. The fixed
  * order lists Extracurricular Activity first; the prologue's choice moves The House Always Wins
  * ahead of it. Its bag is the campaign guide's, the same in every scenario. The log shows who was
- * sacrificed to Yog-Sothoth as a list of names
- * and how many brood escaped into the wild as a tally.
+ * sacrificed to Yog-Sothoth as a list of names and how many brood escaped into the wild as a
+ * tally.
  */
 export const theDunwichLegacy: CampaignDefinition = {
   id: campaignDefinitionId('the-dunwich-legacy'),
@@ -207,6 +208,7 @@ export const theDunwichLegacy: CampaignDefinition = {
     bloodOnTheAltar.id,
     undimensionedAndUnseen.id,
     whereDoomAwaits.id,
+    lostInTimeAndSpace.id,
   ],
   chaosBag: extracurricularActivity.chaosBag,
   interludes: [DUNWICH_PROLOGUE, ARMITAGES_FATE, THE_SURVIVORS],
@@ -243,6 +245,8 @@ export const theDunwichLegacy: CampaignDefinition = {
       story.noBroodEscapedIntoTheWild,
       story.investigatorsEnteredTheGate,
       story.yogSothothBecameOneWithAllReality,
+      story.investigatorsClosedTheTear,
+      story.yogSothothFled,
     ],
     sheets: [
       { kind: 'nameList', record: story.sacrificedToYogSothoth },

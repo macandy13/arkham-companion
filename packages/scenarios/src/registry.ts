@@ -104,6 +104,8 @@ import { undimensionedAndUnseenCards } from './undimensioned_and_unseen/cards';
 import { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
 import { whereDoomAwaitsCards } from './where_doom_awaits/cards';
 import { whereDoomAwaits } from './where_doom_awaits/scenario';
+import { lostInTimeAndSpaceCards } from './lost_in_time_and_space/cards';
+import { lostInTimeAndSpace } from './lost_in_time_and_space/scenario';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -225,6 +227,11 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     textKey: 'undimensionedAndUnseen',
   },
   { definition: whereDoomAwaits, cards: whereDoomAwaitsCards, textKey: 'whereDoomAwaits' },
+  {
+    definition: lostInTimeAndSpace,
+    cards: lostInTimeAndSpaceCards,
+    textKey: 'lostInTimeAndSpace',
+  },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },

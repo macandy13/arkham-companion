@@ -1,12 +1,34 @@
-import { record, victoryXp, type ResolutionStep, type ScenarioResolutions } from '@arkham/engine';
+import {
+  byHand,
+  logSays,
+  record,
+  victoryXp,
+  type ResolutionStep,
+  type ScenarioResolutions,
+} from '@arkham/engine';
 import { DUNWICH_STORY } from '../the_dunwich_legacy/story';
 import { LOST_IN_TIME_AND_SPACE_RESOLUTIONS } from './cards';
 
 const story = DUNWICH_STORY;
 const resolutions = LOST_IN_TIME_AND_SPACE_RESOLUTIONS;
 
+/**
+ * The campaign's epilogue, read after a won campaign only (losing it skips the epilogue): Epilogue
+ * 1 when the investigators calmed the townsfolk in Undimensioned and Unseen, else Epilogue 2. Its
+ * story is the campaign guide's, so the players read it there.
+ */
+const epilogue: ResolutionStep = {
+  kind: 'when',
+  condition: logSays(story.calmedTheTownsfolk),
+  then: [byHand('story.theDunwichLegacy.epilogueOne')],
+  otherwise: [byHand('story.theDunwichLegacy.epilogueTwo')],
+};
+
+/** "The investigators win the campaign", then the epilogue. */
+const won: readonly ResolutionStep[] = [epilogue, { kind: 'endCampaign', result: 'won' }];
+
 /** Resolution 2: "The investigators win the campaign… and are never seen or heard from again." */
-const lostForever: readonly ResolutionStep[] = [{ kind: 'endCampaign', result: 'won' }];
+const lostForever: readonly ResolutionStep[] = won;
 
 /**
  * Resolution 4: "Yog-Sothoth tore apart the barriers between worlds, and became one with all
@@ -41,14 +63,14 @@ export const lostInTimeAndSpaceResolutions: ScenarioResolutions = {
       { kind: 'addTrauma', to: 'each', trauma: 'physical', amount: 2 },
       { kind: 'addTrauma', to: 'each', trauma: 'mental', amount: 2 },
       victoryXp(5),
-      { kind: 'endCampaign', result: 'won' },
+      ...won,
     ],
     [resolutions.lostForever]: [{ kind: 'markKilled', to: 'defeated' }, ...lostForever],
     [resolutions.yogSothothFled]: [
       { kind: 'markKilled', to: 'defeated' },
       record(story.yogSothothFled),
       { kind: 'markKilled', to: 'each' },
-      { kind: 'endCampaign', result: 'won' },
+      ...won,
     ],
     [resolutions.yogSothothBecameOneWithReality]: [
       { kind: 'markKilled', to: 'defeated' },
