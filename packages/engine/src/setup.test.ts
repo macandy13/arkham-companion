@@ -493,6 +493,43 @@ describe('compileSetup', () => {
     ]);
   });
 
+  it('starts the game with 2 barriers between the harbour and the slums and 1 between the slums and the church', () => {
+    const ctx = {
+      cards: cardDbFrom([
+        blankLocation('harbour'),
+        blankLocation('slums'),
+        blankLocation('church'),
+        ...standardInvestigatorCards,
+      ]),
+    };
+    const def = makeDefinition({
+      setup: [
+        {
+          ...mainMap('harbour', 'slums', 'church'),
+          connections: [
+            { from: cardCode('harbour'), to: cardCode('slums') },
+            { from: cardCode('slums'), to: cardCode('church') },
+          ],
+        },
+        {
+          kind: 'placeBarriers',
+          barriers: [
+            { between: [cardCode('harbour'), cardCode('slums')], count: 2 },
+            { between: [cardCode('slums'), cardCode('church')], count: 1 },
+          ],
+        },
+      ],
+    });
+    const command = scenario.compileSetup({ ...ctx, scenario: def }, makeSetupOptions());
+
+    const { state } = execute({ ...ctx, scenario: def }, emptyState(), command);
+
+    expect(state.board.barriers).toEqual([
+      { between: ['harbour#1', 'slums#1'], count: 2 },
+      { between: ['slums#1', 'church#1'], count: 1 },
+    ]);
+  });
+
   it('places no tokens with onlyOnTheMap on a card that waits set aside', () => {
     const def = makeDefinition({
       setup: [

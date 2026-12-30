@@ -1,6 +1,6 @@
 import { keyWord } from '../tokens/keyName';
 import type { TFunction } from 'i18next';
-import { assertNever, unique } from '@arkham/util';
+import { assertNever, sum, unique } from '@arkham/util';
 import {
   isKeyColour,
   resolveAmount,
@@ -126,6 +126,12 @@ function stepWords(t: TFunction, log: CampaignLog, step: SetupStep): string[] {
         t(`nextScenario.steps.flooded_${step.level}`, {
           cards: cardNames(step.codes),
           count: step.codes.length,
+        }),
+      ];
+    case 'placeBarriers':
+      return [
+        t('nextScenario.steps.barriers', {
+          count: sum(step.barriers.map(({ count }) => count)),
         }),
       ];
     case 'spawn':

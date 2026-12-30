@@ -1,5 +1,6 @@
 import type { ChoiceView } from './board_view';
-import type { KeyMoved } from './events';
+import type { BarriersChanged, KeyMoved } from './events';
+import { barriersChangedEvents } from './barriers';
 import { setAsideKey } from './keys';
 import { cardStats, type EngineContext } from './cards';
 import type { StartScenario, StartingCard, StartingInvestigator } from './commands';
@@ -124,6 +125,18 @@ export function handleStartScenario(
     to: { kind: 'card', cardId: on },
     faceDown: true,
   }));
+  const opened = replay(shuffled, state);
+  const barriers = (cmd.barriers ?? []).reduce<BarriersChanged[]>(
+    (placed, { between, count }) => [
+      ...placed,
+      ...barriersChangedEvents(ctx, replay(placed, opened), {
+        type: 'ChangeBarriers',
+        between,
+        delta: count,
+      }),
+    ],
+    [],
+  );
   const counters = (cmd.counters ?? []).map(({ name, value }): ScenarioCounterChanged => ({
     type: 'ScenarioCounterChanged',
     name,
@@ -140,6 +153,7 @@ export function handleStartScenario(
     ...records,
     ...keys,
     ...placedKeys,
+    ...barriers,
     ...counters,
     ...readyEnemyEngagements(ctx, replay(shuffled, state)),
     ...byHand,

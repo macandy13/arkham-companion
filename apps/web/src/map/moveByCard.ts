@@ -2,13 +2,16 @@ import type { BoardView, InstanceId, InvestigatorId } from '@arkham/engine';
 
 /**
  * Whether a card stops every move from `from` to `to`, a card effect's too: one that keeps anyone
- * out of `to` (the Parlor's barrier) or in `from` (No Turning Back), `LocationView.forbidden`.
- * `from` is undefined for an investigator not on the map yet.
+ * out of `to` (the Parlor's barrier) or in `from` (No Turning Back), `LocationView.forbidden`, or a
+ * barrier between the two (In Too Deep, `BoardView.barriersBetween`). `from` is undefined for an
+ * investigator not on the map yet.
  */
 export function isWayBarred(board: BoardView, from: InstanceId | undefined, to: InstanceId) {
   return (
     board.location(to).forbidden?.includes('moveInto') === true ||
-    (from !== undefined && board.location(from).forbidden?.includes('leave') === true)
+    (from !== undefined &&
+      (board.location(from).forbidden?.includes('leave') === true ||
+        board.barriersBetween(from, to) > 0))
   );
 }
 

@@ -2725,6 +2725,15 @@ export function tokensItCarried(token: TokenKind): Quantity {
 }
 
 /**
+ * The barriers between the location `around` names and all its connecting locations (`Quantity`
+ * `barriers`): In Too Deep's elder thing, "-X. X is the number of barriers between your location
+ * and all connecting locations", is `minusX({ kind: 'sum', of: barriersAround(yourLocation()) })`.
+ */
+export function barriersAround(around: RelativeCard): Quantity {
+  return { kind: 'barriers', around };
+}
+
+/**
  * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
  * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
  * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.

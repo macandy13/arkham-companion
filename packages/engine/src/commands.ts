@@ -1,4 +1,5 @@
 import type { Key, KeyPlace } from './keys';
+import type { Barriers } from './barriers';
 import type { FloodChange, FloodLevel } from './flood';
 import type { KeyOnLocation, SetupRecord } from './setup_steps';
 import type { LastingChange, LastingSetValue } from './lasting_modifiers';
@@ -139,6 +140,7 @@ export type Command = AskedByCard &
     | DefeatEnemy
     | ExhaustCard
     | ChangeFloodLevel
+    | ChangeBarriers
     | MarkCard
     | ResolveHauntedAbilities
     | RetreatEnemy
@@ -249,6 +251,8 @@ export interface StartScenario {
   faceDownKeys?: readonly Key[];
   /** Those of `faceDownKeys` that start on a location in play instead (`SetAsideKeysStep.oneOn`). */
   keysOn?: readonly KeyOnLocation[];
+  /** The barriers between locations in play as the game starts (`PlaceBarriersStep`). */
+  barriers?: readonly Barriers[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
   /** Whether players play it at the app's table (`SetupOptions.atTable`). */
@@ -561,8 +565,16 @@ export interface MoveInvestigator extends ActionCommand {
   type: 'MoveInvestigator';
   investigatorId: InvestigatorId;
   to: InstanceId;
-  /** Skip the connection check (card effects). Default false. */
+  /**
+   * Skip the connection check (card effects). Default false. Barriers still stop the move: they
+   * block "even if they are connected", whatever moves the investigator.
+   */
   ignoreConnections?: boolean;
+  /**
+   * The move goes past barriers between the two locations (`Board.barriers`), as an effect says
+   * ("move to the connecting location to the east, ignoring all barriers", In Too Deep).
+   */
+  ignoreBarriers?: true;
   /**
    * The enemies at the destination do not engage (card effects that move
    * "without being engaged"; they stay unengaged there until a rule engages
@@ -1929,6 +1941,19 @@ export interface ExhaustCard {
    * which holds for a card that was exhausted already, too.
    */
   throughUpkeep?: true;
+}
+
+/**
+ * Places (`delta` above 0) or removes (below 0) barriers between two locations (In Too Deep's
+ * barriers, `Board.barriers`), as a card effect or the players by hand say; moving one is a
+ * removal and a placement. A barrier goes only between connected locations, so placing one
+ * between two that aren't is rejected, as is a pair that isn't two locations in play. Removing
+ * more than there are leaves none. Produces `BarriersChanged`, or nothing when the count stays.
+ */
+export interface ChangeBarriers {
+  type: 'ChangeBarriers';
+  between: readonly [InstanceId, InstanceId];
+  delta: number;
 }
 
 /**

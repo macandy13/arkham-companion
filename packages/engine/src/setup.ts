@@ -163,6 +163,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     keys: [],
     faceDownKeys: [],
     keysOn: [],
+    barriers: [],
     counters: [],
     byHand: [],
   };
@@ -206,6 +207,12 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
           on,
         ),
       })),
+    }),
+    ...(draft.barriers.length > 0 && {
+      barriers: draft.barriers.map(({ between: [a, b], count }) => {
+        const locations = draft.cards.filter((card) => card.zone.kind === 'location');
+        return { between: [targetId(locations, a), targetId(locations, b)] as const, count };
+      }),
     }),
     ...(draft.counters.length > 0 && { counters: draft.counters }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
@@ -396,6 +403,7 @@ export function storyReadsOfSetup(
       case 'dealBeneath':
       case 'placeTokens':
       case 'flood':
+      case 'placeBarriers':
       case 'spawn':
       case 'nextToDeck':
       case 'moveInvestigators':
@@ -596,6 +604,7 @@ export function setupChoicesOf(
         case 'dealInFront':
         case 'placeTokens':
         case 'flood':
+        case 'placeBarriers':
         case 'spawn':
         case 'nextToDeck':
         case 'moveInvestigators':
@@ -736,6 +745,14 @@ function renamed(step: PlacingStep, picked: (code: CardCode) => CardCode): Placi
       return { ...step, target: picked(step.target) };
     case 'flood':
       return { ...step, codes: step.codes.map(picked) };
+    case 'placeBarriers':
+      return {
+        ...step,
+        barriers: step.barriers.map(({ between: [a, b], count }) => ({
+          between: [picked(a), picked(b)] as const,
+          count,
+        })),
+      };
     case 'spawn':
       return { ...step, at: picked(step.at) };
     case 'moveInvestigators':

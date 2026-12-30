@@ -252,6 +252,22 @@ export interface FloodStep {
 }
 
 /**
+ * Places barriers between pairs of locations in play (In Too Deep: "Place 24 barriers … between
+ * these locations, as shown"), `count` between the two each entry names by card code
+ * (`Board.barriers`). Each pair must be connected once the game starts.
+ */
+export interface PlaceBarriersStep {
+  kind: 'placeBarriers';
+  barriers: readonly BarriersByCode[];
+}
+
+/** The barriers a `PlaceBarriersStep` puts between two locations named by code. */
+export interface BarriersByCode {
+  between: readonly [CardCode, CardCode];
+  count: number;
+}
+
+/**
  * "It enters play with damage on it equal to the amount of damage recorded in parentheses in your
  * Campaign Log" (the Harbinger of Valusia): the number the count record `loggedCount` holds, none
  * before it is written or in a standalone game. Setup reads it off the log (`placingSteps`).
@@ -547,6 +563,7 @@ export type PlacingStep =
   | DealBeneathStep
   | PlacedTokensStep
   | FloodStep
+  | PlaceBarriersStep
   | SpawnStep
   | NextToDeckStep
   | MoveInvestigatorsStep

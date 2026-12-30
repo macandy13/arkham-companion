@@ -64,8 +64,8 @@
   Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends with the ghoul leaving play`](../../packages/engine/src/lasting_modifiers.test.ts#L112)
   Test: [`packages/engine/src/lasting_modifiers.test.ts › Modify › ends with the ghoul defeated`](../../packages/engine/src/lasting_modifiers.test.ts#L125)
   - A revealed location set aside or put into a scenario deck or the encounter deck is no longer revealed: put into play again, it is revealed anew and gets its clues again (The Depths of Yoth's levels reuse the same locations). In the victory display it stays as it was.
-    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › is revealed: $revealed once $where`](../../packages/engine/src/triggers.test.ts#L7019)
-    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › gets its 2 clues again when it is set aside, put back into play and revealed`](../../packages/engine/src/triggers.test.ts#L7027)
+    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › is revealed: $revealed once $where`](../../packages/engine/src/triggers.test.ts#L7059)
+    Test: [`packages/engine/src/triggers.test.ts › the revealed cellar, holding 2 clues, leaving play › gets its 2 clues again when it is set aside, put back into play and revealed`](../../packages/engine/src/triggers.test.ts#L7067)
   - Cards enter play ready ([Ready](https://arkhamdb.com/rules#Ready)), so a Servant of Flame evaded before it was set aside engages again when act 3 puts it into play.
     Test: [`packages/engine/src/engine.test.ts › MoveCard out of play › readies an exhausted ghoul it sets aside, as cards enter play ready`](../../packages/engine/src/engine.test.ts#L586)
   - A blank on a card ends as it leaves play, so a blank treachery shuffled back into the encounter deck comes back with its text.
@@ -154,7 +154,7 @@
   Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › refuses $what, with Time at 1`](../../packages/engine/src/handle_counters.test.ts#L109)
   Test: [`packages/engine/src/handle_counters.test.ts › scenario counters › raises and lowers Time, logging where it came from`](../../packages/engine/src/handle_counters.test.ts#L34)
   - A scenario's setup can start such a count at a value: The Depths of Yoth puts 1 resource under "Current Depth". Card text then reads it ("X is the current depth level", 0 while there is no count) and changes it (act 1b adds 1 as it advances).
-    Test: [`packages/engine/src/setup.test.ts › compileSetup startCounter (Current Depth, The Depths of Yoth) › starts the game with the counter Current Depth at 1`](../../packages/engine/src/setup.test.ts#L2421)
+    Test: [`packages/engine/src/setup.test.ts › compileSetup startCounter (Current Depth, The Depths of Yoth) › starts the game with the counter Current Depth at 1`](../../packages/engine/src/setup.test.ts#L2458)
     Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › gives the Abandoned Site shroud 3 with Current Depth at 3`](../../packages/engine/src/handle_counters.test.ts#L142)
     Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › gives the Abandoned Site shroud 0 while the game keeps no Current Depth`](../../packages/engine/src/handle_counters.test.ts#L136)
     Test: [`packages/engine/src/handle_counters.test.ts › Current Depth on the scenario card (The Depths of Yoth) › adds 1 to Current Depth as act 1 advances`](../../packages/engine/src/handle_counters.test.ts#L150)

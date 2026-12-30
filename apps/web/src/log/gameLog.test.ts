@@ -686,6 +686,23 @@ describe('gameLog', () => {
     expect(lastStepOf(t, table)).toEqual([line]);
   });
 
+  it.each<{ placed: number; delta: number; line: string }>([
+    { placed: 0, delta: 2, line: 'Now 2 barriers stand between Study and Hallway' },
+    { placed: 2, delta: -1, line: 'Now 1 barrier stands between Study and Hallway' },
+    { placed: 1, delta: -1, line: 'No barrier stands between Study and Hallway any more' },
+  ])(
+    'tells that $delta barriers on $placed changed the path to the Hallway',
+    ({ placed, delta, line }) => {
+      const table = PlayTable.start(
+        placed === 0 ? rolandsTurn : rolandsTurn.withBarriers([study, hallway], placed),
+      );
+
+      table.play({ type: 'ChangeBarriers', between: [study, hallway], delta });
+
+      expect(lastStepOf(t, table)).toEqual([line]);
+    },
+  );
+
   it('tells that the Time counter was removed', () => {
     const table = PlayTable.start(rolandsTurn);
     table.play({ type: 'ChangeScenarioCounter', name: counterName('Time'), by: 1 });

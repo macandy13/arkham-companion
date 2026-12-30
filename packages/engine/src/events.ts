@@ -59,6 +59,7 @@ export type Event =
   | CardMoved
   | TokensChanged
   | FloodLevelChanged
+  | BarriersChanged
   | ChaosBagChanged
   | ChaosTokenSealed
   | PlayerCardAttached
@@ -962,6 +963,17 @@ export interface CardMarked {
   type: 'CardMarked';
   cardId: InstanceId;
   mark: CardMark;
+}
+
+/**
+ * The barriers between the two locations `between` went from `from` to `to` (`Board.barriers`).
+ * Produced by `ChangeBarriers` and, for those the setup places, `StartScenario`.
+ */
+export interface BarriersChanged {
+  type: 'BarriersChanged';
+  between: readonly [InstanceId, InstanceId];
+  from: number;
+  to: number;
 }
 
 /**

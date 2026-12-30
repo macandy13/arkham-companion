@@ -1,4 +1,5 @@
 import { mapValues, withoutKey } from '@arkham/util';
+import { withBarriers } from './barriers';
 import { sameEdge } from './board';
 import type {
   ConnectionChanged,
@@ -9,6 +10,7 @@ import type {
   LocationPutInFrontOf,
   LocationExplored,
   FloodLevelChanged,
+  BarriersChanged,
   MapAdded,
 } from './events';
 import { sameCell, type GameMap, type GridCell } from './map';
@@ -104,6 +106,11 @@ export function applyFloodLevelChanged(state: GameState, e: FloodLevelChanged): 
   return updateCard(state, e.locationId, (card) =>
     e.to === 'unflooded' ? withoutKey(card, 'flood') : { ...card, flood: e.to },
   );
+}
+
+/** The barriers between two locations changed: the state after `BarriersChanged` (`apply`). */
+export function applyBarriersChanged(state: GameState, e: BarriersChanged): GameState {
+  return { ...state, board: withBarriers(state.board, e.between, e.to) };
 }
 
 /** A location found by exploring: the state after `LocationExplored` (`apply`). */
