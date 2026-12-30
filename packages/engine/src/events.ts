@@ -718,7 +718,8 @@ export interface RevelationResolved {
  * The drawn card `cardId` is drawn by `investigatorId` from now on, instead of `from`
  * (`ChangeDrawer`): `decision`, its question (a treachery's revelation, an enemy's page before it
  * spawns) or by-hand page asked of them, replaces the pending one of the same id, and the queued
- * placement of the card and its printed surge draw are theirs (`GameMeta.queue`). The `EncounterCardDrawn` before it still names who turned it over.
+ * placement of the card, its printed surge draw and what follows its draw are theirs
+ * (`GameMeta.queue`). The `EncounterCardDrawn` before it still names who turned it over.
  */
 export interface DrawerChanged {
   type: 'DrawerChanged';

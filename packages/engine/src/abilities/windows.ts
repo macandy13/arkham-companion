@@ -555,7 +555,7 @@ export function windowsOpenedBy(
   }
 }
 
-/** The `drawResolved` windows of the drawn card `drawn`, once it is placed. */
+/** The `drawResolved` windows of the drawn card `drawn`, once its whole draw is over. */
 export function drawResolvedWindows(
   ctx: EngineContext,
   state: GameState,

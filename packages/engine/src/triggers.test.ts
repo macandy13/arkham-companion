@@ -6122,6 +6122,49 @@ describe('a reaction after you draw a Hex card, at your location, once per phase
     expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 1 });
   });
 
+  /** The hill with "[action] Parley. Draw the top 2 cards of the encounter deck. Then, take 1 direct horror." */
+  const hillDrawingTwo = {
+    ...hillCard,
+    actions: [
+      parleyAction({ effects: [drawTopEncounterCards(2, { then: [direct(takeHorror(1))] })] }),
+    ],
+  };
+
+  it('asks alice about the witch, the first of 2 cards drawn together, once the rats and the “Then” are resolved', () => {
+    const table = onTheHill(
+      [
+        [witch, witchCard],
+        [rats, ratsCard],
+      ],
+      hillDrawingTwo,
+    );
+
+    table.useCardAction(alice, hill);
+    table.answerOnly('witch');
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.state.cards[rats]?.zone).toEqual(encounterDiscard);
+    expect(table.board.perInvestigator('horror')).toMatchObject({ alice: 1 });
+  });
+
+  it('asks alice about the witch, the first of 2 cards drawn together, once the rats’ own question is answered', () => {
+    const table = onTheHill(
+      [
+        [witch, witchCard],
+        [rats, bitingRatsCard],
+      ],
+      hillDrawingTwo,
+    );
+
+    table.useCardAction(alice, hill);
+    table.answerOnly('witch');
+    expect(pendingIds(table.state)).toEqual(['revelation:rats']);
+    table.resolveRevelation(rats);
+
+    expect(pendingIds(table.state)).toEqual(['reaction:hill:0']);
+    expect(table.board.perInvestigator('damage')).toMatchObject({ alice: 1 });
+  });
+
   it.each<{ drawer: InvestigatorId; taker: InvestigatorId; asks: string[] }>([
     { drawer: bob, taker: alice, asks: ['reaction:hill:0'] },
     { drawer: alice, taker: bob, asks: [] },

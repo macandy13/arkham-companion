@@ -784,10 +784,14 @@ function applyDrawerChanged(state: GameState, e: DrawerChanged): GameState {
     (step) => step.kind === 'placeDrawnCard' && step.drawn.cardId === e.cardId,
   );
   if (placing === -1) return { ...state, pending };
+  const following = queue.findIndex(
+    (step, index) =>
+      index > placing && step.kind === 'drawResolved' && step.drawn.cardId === e.cardId,
+  );
   const changed = queue.map((step, index) => {
     if (
-      (step.kind === 'placeDrawnCard' || step.kind === 'drawResolved') &&
-      step.drawn.cardId === e.cardId
+      (index === placing && step.kind === 'placeDrawnCard') ||
+      (index === following && step.kind === 'drawResolved')
     )
       return { ...step, drawn: { ...step.drawn, investigatorId: e.investigatorId } };
     if (index === placing + 1 && step.kind === 'surge' && step.draw.investigatorId === e.from)

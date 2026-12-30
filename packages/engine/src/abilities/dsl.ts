@@ -438,7 +438,7 @@ export function afterEnemyDefeatedHere(filter: CardFilter, ...effects: AbilityEf
 
 /**
  * "After you draw a [[Hex]] card" (Chapultepec Hill), for a drawn encounter card or weakness
- * `filter` matches, once it is resolved and placed (`drawResolved`), written
+ * `filter` matches, once its whole draw is over (`drawResolved`), written
  * `reaction(afterYouDraw({ trait: trait('Hex') }, discoverClues(1, self())), { per: 'phase',
  * group: true })`. It hears only cards the app draws, not player cards the players draw from their decks.
  */

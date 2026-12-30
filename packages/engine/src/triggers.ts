@@ -67,7 +67,11 @@ export function triggeredSteps(
     );
     state = next;
   }
-  const steps = pending.flatMap((trigger) => trigger(state));
+  return forcedFirst(pending.flatMap((trigger) => trigger(state)));
+}
+
+/** Forced abilities on a timing point resolve before the reactions to it are asked. */
+function forcedFirst(steps: readonly TriggeredStep[]): TriggeredStep[] {
   return [
     ...steps.filter((step) => !isReactionOffer(step)),
     ...steps.filter((step) => isReactionOffer(step)),
@@ -84,8 +88,8 @@ export function afterDrawSteps(
   drawn: EncounterCardDrawn,
 ): TriggeredStep[] {
   if (state.meta.ended) return [];
-  return drawResolvedWindows(ctx, state, drawn).flatMap((opened) =>
-    abilitySteps(ctx, state, opened),
+  return forcedFirst(
+    drawResolvedWindows(ctx, state, drawn).flatMap((opened) => abilitySteps(ctx, state, opened)),
   );
 }
 
