@@ -848,7 +848,9 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
       clues: 4,
       victory: 1,
     }),
-    firstTokenRevealsAnother: ['skull', 'cultist', 'tablet', 'elderThing'],
+    tokenRule: {
+      effect: { kind: 'firstRevealsAnother', tokens: ['skull', 'cultist', 'tablet', 'elderThing'] },
+    },
   },
   {
     ...shattered({
