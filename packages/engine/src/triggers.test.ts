@@ -17,7 +17,7 @@ import {
   atEndOfPhase,
   atEndOfEachTurn,
   atEndOfRound,
-  healSelf,
+  healEnemy,
   gainSurge,
   ifYouHave,
   searchAndDraw,
@@ -36,7 +36,7 @@ import {
   setAsideCopy,
   locationOf,
   shuffleEncounterDeck,
-  readySelf,
+  readyCard,
   atEndOfTurn,
   advanceAct,
   afterAttacking,
@@ -84,7 +84,7 @@ import {
   describeDecision,
   defeatEachInvestigator,
   killInvestigator,
-  discardEachEnemyAt,
+  discardEachEnemy,
   discardSelf,
   disengageFromEachEnemy,
   engageReadyEnemies,
@@ -123,7 +123,7 @@ import {
   PlayTable,
   setAside,
   shuffleEncounterDiscard,
-  leadDrawsDiscardingUntil,
+  drawDiscardingUntil,
   onlyCopy,
   parleyAction,
   drawTopEncounterCards,
@@ -2586,7 +2586,7 @@ describe('trigger bus', () => {
       abilities: [
         whenAdvanced(
           ...putMapIntoPlay(atticStep),
-          discardEachEnemyAt(onlyCopy(cardCode('hall'))),
+          discardEachEnemy({ at: onlyCopy(cardCode('hall')) }),
           moveEachInvestigatorTo(onlyCopy(cardCode('attic'))),
           move(onlyCopy(cardCode('hall')), outOfGame),
         ),
@@ -2744,7 +2744,7 @@ describe('trigger bus', () => {
     /** "Shuffle the encounter discard pile into the deck, then discard until an enemy is discarded; the lead draws it." */
     const drawingAct = blankAct('drawing_act', {
       abilities: [
-        whenAdvanced(shuffleEncounterDiscard(), leadDrawsDiscardingUntil({ typeCode: 'enemy' })),
+        whenAdvanced(shuffleEncounterDiscard(), drawDiscardingUntil({ typeCode: 'enemy' }, lead())),
       ],
     });
     /** Alice and bob in the hall; alice leads unless a test makes bob the lead. */
@@ -5466,7 +5466,7 @@ describe('enemies that heal or ready themselves', () => {
     /** "At the end of the round: heal 2 damage from it." */
     const regrowingCard = blankEnemy('regrowing_horror', {
       health: fixed(5),
-      abilities: [atEndOfRound(healSelf(2))],
+      abilities: [atEndOfRound(healEnemy(self(), 2))],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -5493,7 +5493,7 @@ describe('enemies that heal or ready themselves', () => {
     const howlingCard = blankEnemy('howling_brute', {
       health: fixed(4),
       damage: 1,
-      abilities: [afterAttacking(healSelf(1))],
+      abilities: [afterAttacking(healEnemy(self(), 1))],
     });
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall'), { revealed: true })
@@ -5524,7 +5524,7 @@ describe('enemies that heal or ready themselves', () => {
       const restless = instanceId('restless_titan');
       /** "At the end of each investigator's turn: ready it." */
       const restlessCard = blankEnemy('restless_titan', {
-        abilities: [atEndOfEachTurn(readySelf())],
+        abilities: [atEndOfEachTurn(readyCard(self()))],
       });
       const { context, state } = newGame()
         .withLocation(hall, blankLocation('hall'), { revealed: true })

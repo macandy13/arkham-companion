@@ -24,7 +24,8 @@ import {
   shuffleEncounterDeck,
   shuffleEncounterDiscard,
   discardEncounterCardsUntil,
-  leadDrawsDiscardingUntil,
+  drawDiscardingUntil,
+  lead,
   shuffleSelfIntoEncounterDeck,
   whenAdvanced,
   blankAgenda,
@@ -428,7 +429,7 @@ describe("card effects on the drawer's encounter deck", () => {
     'has the lead, $lead, discard off the spectral deck until an enemy that $revealer at $at revealed',
     ({ revealer }) => {
       const callsTheLead = blankTreachery('calls_the_lead', {
-        abilities: [whenRevealed(leadDrawsDiscardingUntil({ typeCode: 'enemy' }))],
+        abilities: [whenRevealed(drawDiscardingUntil({ typeCode: 'enemy' }, lead()))],
       });
       const own = revealer === alice ? spectralDeck : encounterDeck;
       const table = PlayTable.start(
