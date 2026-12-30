@@ -8,16 +8,12 @@ import { type GameState, type Investigator, type PhaseStep, type QueuedStep } fr
 import { applyInvestigator } from './reducer_updates';
 
 /**
- * Ends `investigatorId`'s turn: no current turn, they join the investigators who have taken theirs
- * this round, and the actions they didn't use are forfeited (Rules Reference, "Action";
- * FAQ 1.31), so a later "lose 1 action" finds none.
+ * Ends `investigatorId`'s turn: no current turn, and they join the investigators who have taken
+ * theirs this round.
  */
 export function endTurn(state: GameState, investigatorId: Investigator['id']): GameState {
   const meta = withoutKey(state.meta, 'turn');
-  return {
-    ...applyInvestigator(state, { investigatorId }, (inv) => ({ ...inv, actionsRemaining: 0 })),
-    meta: { ...meta, turnsTaken: [...meta.turnsTaken, investigatorId] },
-  };
+  return { ...state, meta: { ...meta, turnsTaken: [...meta.turnsTaken, investigatorId] } };
 }
 
 /** `PhaseChanged`: the state after it (`apply`). */
@@ -91,13 +87,15 @@ export function applyActionsSpent(state: GameState, event: ActionsSpent): GameSt
 export function applyTurnEnded(state: GameState, event: TurnEnded): GameState {
   // RR "Lasting Effects": an effect "until the end of the turn" expires at that timing point,
   // before an "at the end of your turn" ability may initiate.
-  return endTurn(
-    {
-      ...state,
-      meta: withoutModifiersEndingAt(withoutRemindersEndingAt(state.meta, 'turn'), 'turn'),
-    },
-    event.investigatorId,
-  );
+  const expired: GameState = {
+    ...state,
+    meta: withoutModifiersEndingAt(withoutRemindersEndingAt(state.meta, 'turn'), 'turn'),
+  };
+  const forfeited = applyInvestigator(expired, event, (inv) => ({
+    ...inv,
+    actionsRemaining: inv.actionsRemaining - (event.forfeitedActions ?? 0),
+  }));
+  return endTurn(forfeited, event.investigatorId);
 }
 
 /** `StepsQueued`: the state after it (`apply`). */

@@ -47,6 +47,7 @@ export function handleStartTurn(state: GameState, cmd: StartTurn): TurnStarted[]
 
 /**
  * `EndTurn`: ends the turn in progress, which must be the investigator's.
+ * Their unused actions are forfeited (Rules Reference, "Gaining, Spending, and Forfeiting Actions").
  * `TurnEnded` opens the `turnEnds` window for the cards in their threat
  * area (Frozen in Fear's test) and for the location they end it at (Flooded Crypt).
  */
@@ -54,7 +55,14 @@ export function handleEndTurn(state: GameState, cmd: EndTurn, strict: boolean): 
   if (!strict && state.meta.turn?.investigatorId !== cmd.investigatorId) return [];
   requirePhase(state, 'investigation');
   requireTurnOf(state, cmd.investigatorId);
-  return [{ type: 'TurnEnded', investigatorId: cmd.investigatorId }];
+  const unused = remainingActions(state, cmd.investigatorId);
+  return [
+    {
+      type: 'TurnEnded',
+      investigatorId: cmd.investigatorId,
+      ...(unused > 0 && { forfeitedActions: unused }),
+    },
+  ];
 }
 
 /**
@@ -115,9 +123,10 @@ export function handleSpendActions(state: GameState, cmd: SpendActions): Actions
 
 /**
  * The `ActionsAdjusted` of an `AdjustActions` a card asked for: a loss stops at zero remaining
- * actions, so it is none at all once they are gone. Outside the investigator's turn it takes from
+ * actions, so it is none at all once they are gone. Before the investigator's turn it takes from
  * the actions upkeep gave them for this round (Rules Reference, "Action"), so "lose all remaining
- * actions" in the mythos phase leaves them none for their turn.
+ * actions" in the mythos phase leaves them none for their turn; after it, until upkeep, there are
+ * none left to take.
  */
 function cardActionsAdjusted(
   state: GameState,

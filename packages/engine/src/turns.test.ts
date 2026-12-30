@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  apply,
   direct,
   atEndOfTurn,
   blankLocation,
@@ -118,6 +119,17 @@ describe('EndTurn', () => {
       { id: alice, actionsRemaining: 0 },
       { id: bob, actionsRemaining: 3 },
     ]);
+  });
+
+  it('leaves alice the 3 actions of a turn saved without its forfeited ones, so a later loss of 1 still replays', () => {
+    const { state } = aliceAndBobInHall.withTurnOf(alice).start();
+
+    const replayed = [
+      { type: 'TurnEnded', investigatorId: alice } as const,
+      { type: 'ActionsAdjusted', investigatorId: alice, delta: -1 } as const,
+    ].reduce(apply, state);
+
+    expect(investigatorOf(replayed, alice).actionsRemaining).toBe(2);
   });
 
   it('rejects ending the turn of someone else', () => {

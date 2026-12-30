@@ -221,7 +221,7 @@ export interface Investigator {
    * effect while player cards are not modelled, so it does not count actions
    * itself. Set to `BASE_ACTIONS_PER_TURN` by the scenario start and by
    * upkeep step 4.2 (`ActionsReset`), and to 0 as the investigator's turn ends
-   * (`TurnEnded`), which forfeits what is left; never negative. There is deliberately no
+   * (`TurnEnded.forfeitedActions`); never negative. There is deliberately no
    * separate count of extra actions: an investigator whose cards grant one
    * more action gets it by the players adjusting this counter after the reset.
    */

@@ -1098,13 +1098,16 @@ export interface ActionsReset {
   actions: number;
 }
 
-/**
- * The investigator has taken their turn this round (`GameMeta.turnsTaken`) and forfeits the actions
- * they have left. Produced by `EndTurn`; opens `turnEnds`.
- */
+/** The investigator has taken their turn this round (`GameMeta.turnsTaken`). Produced by `EndTurn`; opens `turnEnds`. */
 export interface TurnEnded {
   type: 'TurnEnded';
   investigatorId: InvestigatorId;
+  /**
+   * The unused actions they forfeit with it (`Investigator.actionsRemaining`), absent when none are
+   * left. The event names them, as a game saved before the engine forfeited them may take actions
+   * away later that round: its turns must replay with the actions they left then.
+   */
+  forfeitedActions?: number;
 }
 
 /**

@@ -44,12 +44,12 @@ In a window the players use free abilities and play fast cards, and a reaction i
 ## Investigation
 
 - Investigators pick among themselves who goes next. A turn runs to completion before the next one starts, and each investigator takes exactly one turn.
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › starts the turn of the investigator the group picks, in any order`](../../packages/engine/src/turns.test.ts#L51)
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a second turn in the same round`](../../packages/engine/src/turns.test.ts#L82)
-  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a turn while another one is in progress`](../../packages/engine/src/turns.test.ts#L73)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › starts the turn of the investigator the group picks, in any order`](../../packages/engine/src/turns.test.ts#L52)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a second turn in the same round`](../../packages/engine/src/turns.test.ts#L83)
+  Test: [`packages/engine/src/turns.test.ts › StartTurn › rejects a turn while another one is in progress`](../../packages/engine/src/turns.test.ts#L74)
 - A turn has 3 actions, in any order and repeatable: investigate, move, draw, resource, play, activate an [action] ability, fight, engage, evade.
-  Test: [`packages/engine/src/turns.test.ts › remaining actions › start at 3 for every investigator when the scenario starts`](../../packages/engine/src/turns.test.ts#L247)
-  Test: [`packages/engine/src/turns.test.ts › remaining actions › count down as the players spend actions in the turn`](../../packages/engine/src/turns.test.ts#L254)
+  Test: [`packages/engine/src/turns.test.ts › remaining actions › start at 3 for every investigator when the scenario starts`](../../packages/engine/src/turns.test.ts#L259)
+  Test: [`packages/engine/src/turns.test.ts › remaining actions › count down as the players spend actions in the turn`](../../packages/engine/src/turns.test.ts#L266)
   - Play: the investigator pays the card's resource cost in full to play it ([Play](https://arkhamdb.com/rules#Play), [Costs](https://arkhamdb.com/rules#Costs)), so a cost above the resources they hold can't be paid. The app spends the cost the players tap (`PlayCard.cost`), after any attacks of opportunity for now, although costs come before them; the action itself is paid before them.
     Test: [`packages/engine/src/investigators.test.ts › PlayCard › spends a cost of $cost of her 3 resources, leaving $left`](../../packages/engine/src/investigators.test.ts#L333)
     Test: [`packages/engine/src/investigators.test.ts › PlayCard › rejects a cost of 4, more than her 3 resources`](../../packages/engine/src/investigators.test.ts#L348)
@@ -65,12 +65,12 @@ In a window the players use free abilities and play fast cards, and a reaction i
     Test: [`apps/web/src/investigators/InvestigatorBar.test.tsx › InvestigatorBar › the turn controls › names the agenda's Explore action by what it does`](../../apps/web/src/investigators/InvestigatorBar.test.tsx#L1229)
     Test: [`apps/web/src/encounter/EncounterPiles.test.tsx › ScenarioDeckPile › with the agenda's Explore action on Alder's turn, Brook beside him › takes the action for Alder, counting off one of his three actions`](../../apps/web/src/encounter/EncounterPiles.test.tsx#L720)
   - Effects that grant or take away actions change the actions left; the players correct them by hand as such an effect does, which is no action spent and provokes nothing.
-    Test: [`packages/engine/src/turns.test.ts › remaining actions › change through a manual adjustment as well`](../../packages/engine/src/turns.test.ts#L268)
+    Test: [`packages/engine/src/turns.test.ts › remaining actions › change through a manual adjustment as well`](../../packages/engine/src/turns.test.ts#L280)
     Test: [`apps/web/src/investigators/TurnDock.test.tsx › TurnDock › the bubble on alder's action pips › "$button" leaves alder $after actions`](../../apps/web/src/investigators/TurnDock.test.tsx#L58)
 - An investigator may end the turn early.
-  Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L104)
-  - Actions left when the turn ends are forfeited, so an effect that takes an action from the investigator later that round finds none ([Gaining, Spending, and Forfeiting Actions](https://arkhamdb.com/rules#Gaining_Spending_And_Forfeiting_Actions), FAQ 1.31).
-    Test: [`packages/engine/src/turns.test.ts › EndTurn › forfeits alice’s unused actions and leaves bob, whose turn is still to come, his 3`](../../packages/engine/src/turns.test.ts#L112)
+  Test: [`packages/engine/src/turns.test.ts › EndTurn › ends the turn and marks it taken for the round`](../../packages/engine/src/turns.test.ts#L105)
+  - Actions left when the turn ends are forfeited, so an effect that takes an action from the investigator after that, before upkeep gives them new ones, finds none ([Gaining, Spending, and Forfeiting Actions](https://arkhamdb.com/rules#Gaining_Spending_And_Forfeiting_Actions), FAQ 1.31).
+    Test: [`packages/engine/src/turns.test.ts › EndTurn › forfeits alice’s unused actions and leaves bob, whose turn is still to come, his 3`](../../packages/engine/src/turns.test.ts#L113)
     Test: [`packages/scenarios/src/union_and_disillusion/cards.test.ts › Union and Disillusion Forbidding Shore, alice there without an action and two Shadow Hounds engaged with her in the enemy phase › offers $second for the second attack once the first answer took 2 of her $resources resources, when both attacks come first`](../../packages/scenarios/src/union_and_disillusion/cards.test.ts#L110)
   - A card's "end your turn" resolved outside that investigator's turn (mythos phase) does nothing ([Rite of Seeking FAQ](https://arkhamdb.com/card/02028)).
     Test: [`packages/engine/src/investigator_effects.test.ts › a card effect that ends your turn › ends the turn of the investigator who entered`](../../packages/engine/src/investigator_effects.test.ts#L117)
@@ -79,8 +79,8 @@ In a window the players use free abilities and play fast cards, and a reaction i
   Test: [`packages/engine/src/investigator_effects.test.ts › card effects that take actions away › lets the players take all remaining actions too, but not from an investigator with none`](../../packages/engine/src/investigator_effects.test.ts#L92)
   - "Lose all remaining actions" takes every action left this round, outside the turn too: drawn in the mythos phase, it leaves the investigator none for their turn, as upkeep has already refilled the round's 3.
   - "At the end of your turn" forced abilities (Frozen in Fear) resolve when the turn ends (framework step 2.2.2).
-    Test: [`packages/engine/src/turns.test.ts › the end of a turn › asks the investigator for the willpower test of Frozen in Fear in their threat area`](../../packages/engine/src/turns.test.ts#L178)
-    Test: [`packages/engine/src/turns.test.ts › the end of a turn › does not test at the end of another investigator's turn`](../../packages/engine/src/turns.test.ts#L207)
+    Test: [`packages/engine/src/turns.test.ts › the end of a turn › asks the investigator for the willpower test of Frozen in Fear in their threat area`](../../packages/engine/src/turns.test.ts#L190)
+    Test: [`packages/engine/src/turns.test.ts › the end of a turn › does not test at the end of another investigator's turn`](../../packages/engine/src/turns.test.ts#L219)
   - A turn cut short by defeat or resignation triggers none: elimination has already discarded the threat area.
   - "When your turn begins" forced abilities resolve as the turn starts (2.2).
   - Broken Rails takes 1 action from each investigator at the drawer's location, also from those whose turn it isn't; each of them with 4 or more damage also discards an asset, handed to the players.
