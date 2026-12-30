@@ -48,7 +48,7 @@ export const theForgottenAgeTexts = {
       expeditionCamp: {
         prompt: '{{card}}: check your supplies',
         map: 'You have a map: look at the top 3 cards of the exploration deck, place 1 on the bottom and the other 2 on top, in any order',
-        none: 'You have no map',
+        none: 'You have no map, or the exploration deck is empty',
       },
       actTwo: {
         ichtacaLeadsTheWay: 'Remember that “Ichtaca is leading the way”.',
@@ -56,7 +56,7 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         poisoned:
-          'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
+          'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). If agenda 2, Intruders, ended the game, that is everyone. It does not count toward deck size.',
       },
     },
     theDoomOfEztli: {

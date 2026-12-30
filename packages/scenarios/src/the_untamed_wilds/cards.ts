@@ -171,12 +171,13 @@ const build = setBuilders(sets.wilds);
 /**
  * The scenario's own cards as printed, entered by hand from ArkhamDB, the connection symbols
  * read from the card pictures. Rules are printed values, keywords, the agendas' Explore action,
- * the Expedition Camp's Resign, the reverse sides of agenda 1 (the Agents of Yig, the willpower
- * tests) and act 1 (Ichtaca entering play), Ichtaca's Parley, act 2's two objectives with their
+ * the Expedition Camp's Resign and map check, the reverse sides of agenda 1 (the Agents of Yig,
+ * the willpower tests), agenda 2 (the Poisoned weaknesses, everyone defeated) and act 1 (Ichtaca
+ * entering play), Ichtaca's Parley, act 2's two objectives with their
  * reverse side (each adds its chaos token for the campaign and leads to its act 3a, of which The
  * Guarded Ruins waits set aside), and acts 3a's advancing: their clues spent at the Ruins of
  * Eztli, each ending the scenario with its resolution, with what they do to the Eztli Guardians
- * and Arrows from the Trees, the camp's map check included. By hand:
+ * and Arrows from the Trees. By hand:
  * - act 1's objective, as only investigators at non-Campsite locations may spend its clues when
  *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085);
  * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins.
@@ -224,8 +225,8 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     actions: [exploreAction()],
     // "Each investigator is defeated. Each investigator who is not poisoned adds a set-aside
     // Poisoned weakness to his or her deck." The app holds no decks, so the weakness goes to their
-    // threat area first and leaves the game with them; the end of the scenario then has everyone
-    // with a Poisoned add it to their deck, as after any other ending.
+    // threat area first and leaves the game with them; the scenario's last page then has everyone
+    // who left the game with a Poisoned add it to their deck.
     abilities: [
       forEachInvestigator(whenAdvanced(...becomePoisoned())),
       whenAdvanced(defeatEachInvestigator()),

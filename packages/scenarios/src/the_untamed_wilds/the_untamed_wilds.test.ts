@@ -346,6 +346,23 @@ describe('The Untamed Wilds agenda 2, Intruders', () => {
       namesIn(table.state, { kind: 'setAside' }).filter((name) => name === 'Poisoned'),
     ).toEqual(['Poisoned', 'Poisoned']);
   });
+
+  it('has the last page ask for the Poisoned weaknesses once it has ended the game', () => {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.play({ type: 'Advance', deck: 'agenda' });
+    table.resolveTest('pass', { for: tank });
+    table.resolveTest('pass', { for: seeker });
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    expect(
+      campaign.proposeResolution(ctx, table.state, untamedWildsResolutions, {
+        kind: 'noResolution',
+      }),
+    ).toContainEqual({
+      kind: 'byHand',
+      textKey: 'scenario.theUntamedWilds.resolution.poisoned',
+    });
+  });
 });
 
 describe('The Untamed Wilds act 1, Exploring the Rainforest, as it advances', () => {
