@@ -9,7 +9,8 @@
 - Forced abilities on a timing point resolve before reactions to it. The engine asks a reaction only after the forced effects of the whole command that triggered it, which the players see as one timing point.
   Test: [`packages/engine/src/triggers.test.ts › a reaction the investigator may use or pass › resolves a forced ability on the same discovery before it asks about the reaction`](../../packages/engine/src/triggers.test.ts#L4734)
 - A forced ability that causes a new trigger opens a nested sequence. It finishes, choices included, before the sequence it interrupted goes on (last in, first out).
-  Test: [`packages/engine/src/decisions.test.ts › decisions raised by card abilities › asks a decision an ability raises again once its open copy is answered`](../../packages/engine/src/decisions.test.ts#L720)
+  - A forced ability's question asked again while the same question is still open is asked once the open one is answered, so neither resolution is lost (each forced ability must resolve).
+    Test: [`packages/engine/src/decisions.test.ts › decisions raised by card abilities › asks a decision an ability raises again once its open copy is answered`](../../packages/engine/src/decisions.test.ts#L720)
 - Once an ability starts, as much of it as possible resolves, in order, before the next one starts ([Triggered Abilities](https://arkhamdb.com/rules#Triggered_Abilities)).
   Test: [`packages/engine/src/timing.test.ts › a forced effect that asks two questions › asks the second question only once the first is answered`](../../packages/engine/src/timing.test.ts#L274)
   - A choice that is part of an effect is part of that effect, so it comes before "after" triggers on it.
