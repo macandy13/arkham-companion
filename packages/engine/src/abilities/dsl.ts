@@ -1711,11 +1711,18 @@ export function spendClues(amount: number): AbilityEffect {
   };
 }
 
-/** "Move to Rivertown": the investigator the window names goes straight there, as card effects move. */
-export function moveTo(location: RelativeCard): AbilityEffect {
+/**
+ * "Move to Rivertown": the investigator the window names, or `who`, goes straight there, ignoring
+ * connections as card effects move. "Each investigator moves to the Hallway" (What Have You Done?)
+ * is `moveTo(onlyCopy(codes.hallway), eachInvestigator())`.
+ */
+export function moveTo(
+  location: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
   return {
     type: 'MoveInvestigator',
-    investigatorId: { ref: 'windowInvestigator' },
+    investigatorId: who,
     to: location,
     ignoreConnections: true,
   };
@@ -2054,28 +2061,28 @@ export function removeDoomFrom(card: InstanceId | RelativeCard, amount: number |
 
 /**
  * "Move all doom from each [[Cultist]] enemy to the current agenda" or "move all damage on that
- * enemy to Mother" (`MoveTokens`): `amount` tokens, or `'all'`, from `from` to `to`, by default
+ * enemy to Mother" (`MoveTokens`): `amount` tokens, or `'all'`, from `from` to `to` (the order `removeTokens` takes), by default
  * the current agenda, as many as each card holds:
- * `moveTokens('doom', 'all', eachEnemy({ trait: trait('Cultist') }))`. `to` may be the current act
+ * `moveTokens(eachEnemy({ trait: trait('Cultist') }), 'doom', 'all')`. `to` may be the current act
  * too: "move 1 breach from this location to the current act" (In the Clutches of Chaos) is
- * `moveTokens('breach', 1, self(), 'currentAct')`.
+ * `moveTokens(self(), 'breach', 1, 'currentAct')`.
  */
 export function moveTokens(
+  from: InstanceId,
   token: TokenKind,
   amount: number | 'all',
-  from: InstanceId,
   to?: InstanceId | 'currentAgenda' | 'currentAct',
 ): MoveTokens;
 export function moveTokens(
+  from: RelativeCard,
   token: TokenKind,
   amount: number | 'all',
-  from: RelativeCard,
   to?: RelativeCard | 'currentAgenda' | 'currentAct',
 ): AbilityEffect;
 export function moveTokens(
+  from: InstanceId | RelativeCard,
   token: TokenKind,
   amount: number | 'all',
-  from: InstanceId | RelativeCard,
   to: TokenCard = 'currentAgenda',
 ): TokenMove {
   return tokenMove(token, amount, { card: from }, heldBy(to));
@@ -2276,16 +2283,6 @@ export function putMapIntoPlay(step: AddMapStep): AbilityEffect[] {
     .filter(({ faceUp }) => faceUp === true)
     .map(({ code }) => revealLocation(onlyCopy(code)));
   return [addMap, ...reveals];
-}
-
-/** "Each investigator moves to the Hallway", ignoring connections as card effects do. */
-export function moveEachInvestigatorTo(location: RelativeCard): AbilityEffect {
-  return {
-    type: 'MoveInvestigator',
-    investigatorId: { ref: 'eachInvestigator' },
-    to: location,
-    ignoreConnections: true,
-  };
 }
 
 /**
@@ -3046,19 +3043,6 @@ export function putIntoPlayConnectedToYourLocation(mapId: MapId): AbilityEffect[
 }
 
 /**
- * "Spawn each set-aside [[Cultist]] enemy at the Main Path": each set-aside
- * card with `trait` spawns at `location` (`SpawnEnemy`); nothing when none is
- * set aside.
- */
-export function spawnEachSetAsideAt(trait: Trait, location: RelativeCard): AbilityEffect {
-  return {
-    type: 'SpawnEnemy',
-    enemyId: eachInZone(setAside, { trait, typeCode: 'enemy' }),
-    at: location,
-  };
-}
-
-/**
  * "Attach 1 set-aside copy of Fire! to Your Friend's Room": one set-aside copy of each of `codes`
  * (a code listed twice takes two) moves to `to`, written
  * `...fromSetAside([codes.fire], attachedTo(onlyCopy(codes.yourFriendsRoom)))`.
@@ -3089,7 +3073,10 @@ export function setAsideCopy(code: CardCode): Extract<RelativeCard, { ref: 'setA
 
 /**
  * "Spawn the Ghoul Priest in the Hallway": the enemy spawns at the location
- * named, engaging like any spawn (`SpawnEnemy`).
+ * named, engaging like any spawn (`SpawnEnemy`). "Spawn each set-aside [[Cultist]] enemy at the
+ * Main Path" (The Devourer Below) is
+ * `spawnEnemyAt(eachInZone(setAside, { trait: trait('Cultist'), typeCode: 'enemy' }), mainPath)`;
+ * nothing spawns when none is set aside.
  */
 export function spawnEnemyAt(enemy: InstanceId, location: InstanceId): SpawnEnemy;
 export function spawnEnemyAt(enemy: RelativeCard, location: RelativeCard): AbilityEffect;

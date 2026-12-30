@@ -32,7 +32,7 @@ import {
   endScenario,
   leadDecides,
   mapId,
-  moveEachInvestigatorTo,
+  moveTo,
   moveEnemyTowards,
   onlyCopy,
   parleyAction,
@@ -276,7 +276,7 @@ export const theGatheringCardDefs: readonly CardStats[] = [
       whenAdvanced(
         ...putMapIntoPlay(theGatheringHouse),
         discardEachEnemy({ at: onlyCopy(codes.study) }),
-        moveEachInvestigatorTo(onlyCopy(codes.hallway)),
+        moveTo(onlyCopy(codes.hallway), eachInvestigator()),
         move(onlyCopy(codes.study), outOfGame),
       ),
     ],

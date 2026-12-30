@@ -48,7 +48,7 @@ import {
   placeCluesOnSelfUpTo,
   discardSelf,
   discardFromHand,
-  spawnEachSetAsideAt,
+  setAside,
   takeDamageAndHorror,
   takeHorror,
   trait,
@@ -273,7 +273,10 @@ export const theDevourerBelowCardDefs: readonly CardStats[] = [
     abilities: [
       whenAdvanced(
         ...putLocationIntoPlay(codes.ritualSite, WOODS_MAP, { at: RITUAL_SITE_CELL }),
-        spawnEachSetAsideAt(trait('Cultist'), onlyCopy(codes.mainPath)),
+        spawnEnemyAt(
+          eachInZone(setAside, { trait: trait('Cultist'), typeCode: 'enemy' }),
+          onlyCopy(codes.mainPath),
+        ),
       ),
     ],
   }),
