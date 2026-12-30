@@ -1431,6 +1431,14 @@ export class BoardView {
   }
 
   /**
+   * Whether the players change flood levels on this scenario's locations
+   * (`ScenarioDefinition.floods`, The Innsmouth Conspiracy); false in most.
+   */
+  get floods(): boolean {
+    return this.ctx.scenario?.floods === true;
+  }
+
+  /**
    * The scenario's keys and where each is (`GameState.keys`), in the order they were first
    * placed; none in a scenario without keys.
    */

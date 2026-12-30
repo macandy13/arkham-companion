@@ -19,6 +19,7 @@ import {
   whenAdvanced,
   whenRevealed,
   type FloodChange,
+  type GameBuilder,
   type FloodedFilter,
   type FloodLevel,
 } from './index';
@@ -119,6 +120,25 @@ describe('a card effect that floods', () => {
       'full',
       undefined,
     ]);
+  });
+});
+
+describe('the scenarios that flood', () => {
+  it.each<{ scenario: string; game: GameBuilder; floods: boolean }>([
+    {
+      scenario: 'an Innsmouth scenario',
+      game: newGame().withLocation(harbour, blankLocation('harbour')).withFloods(),
+      floods: true,
+    },
+    {
+      scenario: 'a scenario without flood tokens',
+      game: newGame().withLocation(harbour, blankLocation('harbour')),
+      floods: false,
+    },
+  ])('offers flood levels by hand in $scenario: $floods', ({ game, floods }) => {
+    const table = PlayTable.start(game.withInvestigator(alice, { locationId: harbour }));
+
+    expect(table.board.floods).toBe(floods);
   });
 });
 

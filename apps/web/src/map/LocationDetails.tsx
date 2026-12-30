@@ -9,6 +9,8 @@ import {
   type Key,
   connectLocations,
   disconnectLocations,
+  setFloodLevel,
+  FLOOD_LEVELS,
   type LocationView,
   removeLocation,
   revealLocation,
@@ -42,7 +44,6 @@ import { drawingBox, viewBoxOf } from './mapLayout';
 import { LocationCardText } from './LocationCardText';
 import { usePlay } from '../screens/PlayContext';
 import { CardStats } from '../screens/CardStats';
-
 /**
  * One location in full, opened by a tap on its tile or its details button on a tablet or wider,
  * on the card shell (`DetailsDialog`): the location drawn as its portrait card beside the page
@@ -154,7 +155,7 @@ export function LocationContent({
  * card's details share (`CardAdjustments`, MU.8, without Move to): Reveal for an unrevealed one,
  * Reposition for one not in front of an investigator, which asks for a free place of its map
  * (the `moveLocation` map pick, `MoveLocationOnMap`), as a card can have the players move the
- * placement of locations (The Doom of Eztli's act 2, Magic and Science), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
+ * placement of locations (The Doom of Eztli's act 2, Magic and Science), Flood, whose menu sets the location's flood level (`ChangeFloodLevel`; in a scenario that floods, `BoardView.floods`, or on a flooded location), and Remove, whose menu names the other locations, connected ones first, where what stands there goes
  * as the location leaves play (`removeLocation`, MH.3c), then Turn over for one with a back of its own and Swap for
  * one with set-aside versions, and Remind (MH.4c, listed above the row by `CardReminders`), all as a
  * card can tell the players to
@@ -263,6 +264,15 @@ function LocationPage({
       void actions.perform(removeLocation({ location: location.id, moveTo: id }));
     },
   }));
+  const floodLevel = location.flood ?? 'unflooded';
+  const floodWays =
+    board.floods || location.flood !== undefined
+      ? FLOOD_LEVELS.filter((level) => level !== floodLevel).map((level) => ({
+          key: level,
+          name: t(`location.flood.${level}`),
+          onPick: () => void actions.perform(setFloodLevel(location.id, level)),
+        }))
+      : [];
   const give = giveWays(
     board,
     location,
@@ -358,6 +368,15 @@ function LocationPage({
                     location: { id: location.id, name: location.name },
                   });
                 }}
+              />
+            )}
+            {floodWays.length > 0 && (
+              <SplitAction
+                icon="flood"
+                caption={t('location.flood.caption')}
+                waysName={t('location.flood.ways', { location: location.name })}
+                ways={floodWays}
+                disabled={busy}
               />
             )}
             {removal.length > 0 && (
