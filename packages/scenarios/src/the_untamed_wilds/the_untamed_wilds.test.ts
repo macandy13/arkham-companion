@@ -347,6 +347,22 @@ describe('The Untamed Wilds agenda 2, Intruders', () => {
     ).toEqual(['Poisoned', 'Poisoned']);
   });
 
+  it('gives no Poisoned to the seeker, who resigned at the camp before it advanced', () => {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.nextPhase();
+    table.startTurn(seeker);
+    table.play({ type: 'Resign', investigatorId: seeker });
+    table.play({ type: 'Advance', deck: 'agenda' });
+    table.resolveTest('pass', { for: tank });
+
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    const poisoned = table.events.flatMap((event) =>
+      event.type === 'CardMoved' && event.to.kind === 'threatArea' ? [event.to] : [],
+    );
+    expect(poisoned).toEqual([threatAreaOf(tank)]);
+  });
+
   it('has the last page ask for the Poisoned weaknesses once it has ended the game', () => {
     const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
     table.play({ type: 'Advance', deck: 'agenda' });
@@ -853,6 +869,17 @@ describe('The Expedition Camp’s map check, taken by the tank on their turn', (
 
     expect(table.state.pending).toEqual([]);
     expect(deckOf(table)).toEqual([riverCanyon, ropeBridge]);
+  });
+
+  it('offers only the answer without cards to look at while the exploration deck is empty', () => {
+    const table = tankChecksTheMap([]);
+
+    expect(table.state.pending).toMatchObject([
+      {
+        id: EXPEDITION_CAMP_DECISION,
+        options: [{ label: 'scenario.theUntamedWilds.expeditionCamp.none' }],
+      },
+    ]);
   });
 
   it('leaves the deck as it is for the tank without a map, who spent the action', () => {

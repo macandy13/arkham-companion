@@ -56,7 +56,7 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         poisoned:
-          'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). If agenda 2, Intruders, ended the game, that is everyone. It does not count toward deck size.',
+          'Each investigator who had a Poisoned weakness in their threat area at the end, or as they left the game, adds it to their deck (limit 1 per deck). If agenda 2, Intruders, ended the game, that includes everyone it defeated. It does not count toward deck size.',
       },
     },
     theDoomOfEztli: {

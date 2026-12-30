@@ -42,7 +42,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Agenda 1, Expedition into the Wild; agenda 2, Intruders**
 
 - [ ] As agenda 1 advances, the encounter discard pile and the six set-aside Agents of Yig are shuffled into the encounter deck, then each investigator tests willpower (3). A poisoned investigator who fails takes 1 damage and 1 horror; anyone else who fails gets a set-aside Poisoned in their threat area.
-- [ ] Agenda 2's back defeats each investigator, after giving a set-aside Poisoned to each one who isn't poisoned; the game ends without a resolution, and its last page has everyone with a Poisoned add it to their deck.
+- [ ] Agenda 2's back defeats each investigator, after giving a set-aside Poisoned to each one who isn't poisoned; the game ends without a resolution, and its last page has everyone with a Poisoned add it to their deck. An investigator who resigned healthy at the camp before that gets none.
 
 **Act 1, Exploring the Rainforest**
 

@@ -61,7 +61,7 @@ export const theForgottenAgeTexts = {
       },
       resolution: {
         poisoned:
-          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Hat Agenda 2 das Spiel beendet, sind das alle. Sie zählt nicht zur Deckgröße.',
+          'Jeder Ermittler, der am Ende oder beim Ausscheiden eine Vergiftet-Schwäche in seiner Bedrohungszone hatte, nimmt sie in sein Deck (Limit 1 pro Deck). Hat Agenda 2 das Spiel beendet, gehören alle dazu, die sie besiegt hat. Sie zählt nicht zur Deckgröße.',
       },
     },
     theDoomOfEztli: {
