@@ -9,11 +9,18 @@ import {
 } from '@arkham/engine';
 import { thePitOfDespair } from '../the_pit_of_despair/scenario';
 import {
+  HIDEOUTS,
   VANISHING_OF_ELINA_HARPER_CODES,
   type SuspectName,
 } from '../the_vanishing_of_elina_harper/cards';
 import { theVanishingOfElinaHarper } from '../the_vanishing_of_elina_harper/scenario';
-import { INNSMOUTH_MEMORIES, INNSMOUTH_STORY, outForBlood, type InnsmouthMemory } from './story';
+import {
+  INNSMOUTH_MEMORIES,
+  INNSMOUTH_STORY,
+  outForBlood,
+  underlinedHideout,
+  type InnsmouthMemory,
+} from './story';
 
 /** "If <memory> is listed under 'Memories Recovered'". */
 function recovered(memory: InnsmouthMemory): LogCondition {
@@ -114,8 +121,8 @@ const OUT_FOR_BLOOD = (
  * The Innsmouth Conspiracy, as far as it is imported: The Pit of Despair, Interlude I, Puzzle
  * Pieces, The Vanishing of Elina Harper and Interlude II, The Syzygy. Its bag is the campaign guide's, the same in every
  * scenario. The log lists the memories the flashbacks recovered ("Memories Recovered"), which
- * later scenarios count and read by name, and notes the mission's outcome and each Suspect out for
- * blood.
+ * later scenarios count and read by name, and notes the mission's outcome, each Suspect out for
+ * blood and the Hideout underlined under "Possible Hideouts".
  */
 export const theInnsmouthConspiracy: CampaignDefinition = {
   id: campaignDefinitionId('the-innsmouth-conspiracy'),
@@ -127,6 +134,7 @@ export const theInnsmouthConspiracy: CampaignDefinition = {
       INNSMOUTH_STORY.theMissionFailed,
       INNSMOUTH_STORY.theMissionWasSuccessful,
       ...OUT_FOR_BLOOD,
+      ...HIDEOUTS.map(({ name }) => underlinedHideout(name)),
     ],
     sheets: [{ kind: 'nameList', record: INNSMOUTH_STORY.memoriesRecovered }],
   },

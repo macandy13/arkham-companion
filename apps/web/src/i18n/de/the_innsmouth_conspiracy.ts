@@ -74,6 +74,24 @@ export const theInnsmouthConspiracyTexts = {
       barnabasMarshIsOutForBlood: { yes: 'Barnabas Marsh will Blut sehen.' },
       zadokAllenIsOutForBlood: { yes: 'Zadok Allen will Blut sehen.' },
       robertFriendlyIsOutForBlood: { yes: 'Robert Friendly will Blut sehen.' },
+      innsmouthJailIsUnderlined: {
+        yes: 'Mögliche Verstecke: Innsmouth Jail ist unterstrichen, dort wurde Elina Harper festgehalten.',
+      },
+      shorewardSlumsIsUnderlined: {
+        yes: 'Mögliche Verstecke: Shoreward Slums ist unterstrichen, dort wurde Elina Harper festgehalten.',
+      },
+      sawboneAlleyIsUnderlined: {
+        yes: 'Mögliche Verstecke: Sawbone Alley ist unterstrichen, dort wurde Elina Harper festgehalten.',
+      },
+      theHouseOnWaterStreetIsUnderlined: {
+        yes: 'Mögliche Verstecke: The House on Water Street ist unterstrichen, dort wurde Elina Harper festgehalten.',
+      },
+      esotericOrderOfDagonIsUnderlined: {
+        yes: 'Mögliche Verstecke: Esoterischer Orden von Dagon ist unterstrichen, dort wurde Elina Harper festgehalten.',
+      },
+      newChurchGreenIsUnderlined: {
+        yes: 'Mögliche Verstecke: Neuer Kirchplatz ist unterstrichen, dort wurde Elina Harper festgehalten.',
+      },
       interludes: { 'puzzle-pieces': 'Puzzleteile', 'the-syzygy': 'Das Syzygium' },
       theSyzygy: {
         elinaHarper: {

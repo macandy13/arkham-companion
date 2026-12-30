@@ -52,7 +52,7 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
     ]);
   });
 
-  it('notes the mission’s outcome and each Suspect out for blood', () => {
+  it('notes the mission’s outcome, each Suspect out for blood and the underlined Hideout', () => {
     expect(theInnsmouthConspiracy.log.notes).toEqual([
       'theMissionFailed',
       'theMissionWasSuccessful',
@@ -62,6 +62,12 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       'barnabasMarshIsOutForBlood',
       'zadokAllenIsOutForBlood',
       'robertFriendlyIsOutForBlood',
+      'innsmouthJailIsUnderlined',
+      'shorewardSlumsIsUnderlined',
+      'sawboneAlleyIsUnderlined',
+      'theHouseOnWaterStreetIsUnderlined',
+      'esotericOrderOfDagonIsUnderlined',
+      'newChurchGreenIsUnderlined',
     ]);
   });
 
