@@ -6,6 +6,7 @@ import {
   tokensOn,
   type ChaosToken,
   direct,
+  discard,
   eachInPlay,
   eachInvestigator,
   yourLocation,
@@ -49,6 +50,7 @@ import {
   youMustEither,
   investigateInstead,
   gainResources,
+  type ActionCost,
   type UsageLimit,
   type Command,
   type CardAction,
@@ -62,6 +64,7 @@ import {
   cluesAndDoomOn,
   deferredCommands,
   investigatorOf,
+  pendingIds,
   rejectionFrom,
   stateAfter,
   tokensOf,
@@ -604,6 +607,79 @@ describe('actions that would change nothing', () => {
     expect(table.board.cardActions(alice)).toMatchObject([{ cardId: hall, action: 0 }]);
     table.play(useCardAction(alice, hall));
     expect(table.board.investigator(alice).damage).toBe(0);
+  });
+});
+
+describe('the costs of an action that provokes an attack of opportunity', () => {
+  /** Alice in the hall on her turn with 1 health left, 2 resources and 2 clues, bob beside her, and a ready ghoul engaged with her that deals `damage`. */
+  const aliceWithGhoulAndAction = (cost: ActionCost, damage: number) =>
+    PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall', { actions: [{ ...scareAction, cost }] }), {
+          revealed: true,
+        })
+        .withInvestigator(alice, {
+          locationId: hall,
+          health: 1,
+          tokens: { resource: 2, clue: 2 },
+        })
+        .withInvestigator(bob, { locationId: hall })
+        .withCard(ghoul, blankEnemy('ghoul', { damage, horror: 1 }), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+  it.each<{ cost: ActionCost; left: { resources: number; clues: number } }>([
+    { cost: { spend: 'resources', amount: 2 }, left: { resources: 0, clues: 2 } },
+    { cost: { spend: 'clues', amount: 2 }, left: { resources: 2, clues: 0 } },
+    { cost: { spend: 'groupClues', amount: fixed(2) }, left: { resources: 2, clues: 0 } },
+  ])(
+    'leave alice $left as the ghoul attacks, $cost being paid once, before the scare',
+    ({ cost, left }) => {
+      const table = aliceWithGhoulAndAction(cost, 0);
+
+      table.useCardAction(alice, hall);
+
+      expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${ghoul}`]);
+      expect(table.board.investigator(alice)).toMatchObject({ ...left, horror: 0 });
+      table.answerDecision(decisionId(`attackOfOpportunity:${ghoul}`), 'attack');
+      // 1 horror from the ghoul, then 1 from the action.
+      expect(table.board.investigator(alice)).toMatchObject({ ...left, horror: 2 });
+    },
+  );
+
+  it('stay paid when the attack defeats alice, whose action then scares nobody', () => {
+    const table = aliceWithGhoulAndAction({ spend: 'clues', amount: 2 }, 1);
+    table.useCardAction(alice, hall);
+
+    table.answerDecision(decisionId(`attackOfOpportunity:${ghoul}`), 'attack');
+
+    expect(investigatorOf(table.state, alice)).toMatchObject({ status: 'defeated' });
+    expect(tokensOf(table.state, alice).horror).toBe(1);
+    expect(table.board.location(hall)?.clues).toBe(0);
+  });
+
+  it('buy alice the scare of her trap although the ghoul’s attack discards the trap', () => {
+    const trap = instanceId('trap');
+    const trapCard = blankTreachery('trap', {
+      actions: [{ ...scareAction, cost: { spend: 'resources', amount: 2 } }],
+    });
+    const trapDiscardingGhoul = blankEnemy('ghoul', {
+      abilities: [{ window: { on: 'attacked' }, effects: [discard(onlyCopy(cardCode('trap')))] }],
+    });
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall, tokens: { resource: 2 } })
+        .withCard(trap, trapCard, threatAreaOf(alice))
+        .withCard(ghoul, trapDiscardingGhoul, engagedWith(alice))
+        .withTurnOf(alice),
+    );
+    table.useCardAction(alice, trap);
+
+    table.answerDecision(decisionId(`attackOfOpportunity:${ghoul}`), 'attack');
+
+    expect(table.state.cards[trap]?.zone).toEqual({ kind: 'encounterDiscard' });
+    expect(table.board.investigator(alice)).toMatchObject({ resources: 0, horror: 1 });
   });
 });
 
