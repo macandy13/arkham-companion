@@ -2,7 +2,7 @@ import { assetDefeatEvents } from './assets';
 import { keysLeavingPlay, keysLeftPlayEvents, type KeysLeavingPlay } from './handle_keys';
 import { actionPayment } from './action_costs';
 import { findInvestigator, isActiveInvestigator } from './investigators';
-import { effectOrigin, missingCopies, resolveEffect } from './abilities';
+import { effectOrigin, isUsedUpReaction, missingCopies, resolveEffect } from './abilities';
 import type { EngineContext } from './cards';
 import { commandSpec, type CommandSpec, type Continuation, type Step } from './command_specs';
 import type { Command, DrawCard } from './commands';
@@ -537,6 +537,7 @@ function resolveQueuedStep(
     case 'exhaustAfterAttack':
       return emitWithEffects(resolution, exhaustAfterAttack(ctx, state, step.enemyId));
     case 'ability': {
+      if (isUsedUpReaction(ctx, state, step)) return [];
       const commands = resolveEffect(ctx, state, step.effect, step.opened).flatMap((command) =>
         withResolvableOptions(resolution, command),
       );

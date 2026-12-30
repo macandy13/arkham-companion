@@ -285,6 +285,26 @@ export function isReactionOffer(step: { kind: string; effect?: AbilityEffect }):
 }
 
 /**
+ * Whether `step` is a reaction's question whose limit was used up while it waited: one defeat asks
+ * each investigator there in turn (`defeatedOrEvaded`), and the first to use a group's reaction
+ * leaves nothing to ask the others.
+ */
+export function isUsedUpReaction(
+  ctx: EngineContext,
+  state: GameState,
+  { effect, opened }: Pick<AbilityStep, 'effect' | 'opened'>,
+): boolean {
+  if (effect.type !== 'RequestDecision') return false;
+  const use = effect.decision.options.flatMap(({ commands }) => commands)[0];
+  if (use?.type !== 'UseAbility') return false;
+  const card = state.cards[opened.cardId];
+  if (card === undefined) return false;
+  const ability = cardStats(ctx.cards, card.code).abilities?.[use.ability];
+  if (ability?.reaction !== true) return false;
+  return !abilityWithinLimit(state, card, use.ability, ability.limit, opened.investigatorId);
+}
+
+/**
  * The windows `ability` resolves in: `opened` itself, or with `forEach` one copy for each
  * investigator or card it names, naming that investigator or binding that card as `thatCard`.
  */

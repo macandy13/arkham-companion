@@ -180,6 +180,7 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
               amount: { answer: 'amount' },
               from: 'pool',
               to: { card: enemy.id },
+              by: investigator.id,
             },
           ],
       onFail: [

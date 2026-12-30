@@ -937,6 +937,11 @@ export interface EnemyDefeated {
    * enemy] is defeated" ability.
    */
   locationId: InstanceId;
+  /**
+   * The investigator who defeated it in a fight (`MoveTokens.by`), for "after you defeat …"; absent
+   * when the app doesn't know whose damage or effect it was.
+   */
+  by?: InvestigatorId;
 }
 
 /** The players are to remember `mark` about a card (`MarkCard`). */

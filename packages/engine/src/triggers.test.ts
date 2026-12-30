@@ -57,6 +57,7 @@ import {
   afterTest,
   afterSucceedingHere,
   afterEnemyDefeatedHere,
+  afterYouDefeatOrEvadeHere,
   afterNthTokenPlaced,
   afterTheLastClueIsDiscovered,
   thisIsReady,
@@ -5882,6 +5883,100 @@ describe('abilities after an enemy is defeated at their location', () => {
     table.play({ type: 'DefeatEnemy', enemyId: victim });
 
     expect(table.state.cards[watcher]?.zone).toEqual(victoryDisplay);
+  });
+});
+
+describe('a reaction after you defeat or evade a Serpent at its location, once per phase for the group', () => {
+  const bob = investigatorId('bob');
+  const carol = investigatorId('carol');
+  const temple = instanceId('temple');
+  const jungle = instanceId('jungle');
+  const viper = instanceId('viper');
+  const cobra = instanceId('cobra');
+  const ghoul = instanceId('ghoul');
+  const serpentCard = blankEnemy('serpent', { traits: [trait('Serpent')], health: fixed(1) });
+  /** "[reaction] After you defeat or evade a [[Serpent]] enemy here: Gain 1 resource. (Group limit once per phase.)" */
+  const templeCard = blankLocation('temple', {
+    abilities: [
+      reaction(afterYouDefeatOrEvadeHere({ trait: trait('Serpent') }, gainResources(1)), {
+        per: 'phase',
+        group: true,
+      }),
+    ],
+  });
+  /** Alice, on her turn, and bob in the temple with a viper and a ghoul, carol in the jungle with a cobra. */
+  const atTheTemple = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(temple, templeCard, { revealed: true })
+        .withLocation(jungle, blankLocation('jungle'), { revealed: true })
+        .withInvestigator(alice, { locationId: temple, tokens: { resource: 0 } })
+        .withInvestigator(bob, { locationId: temple, tokens: { resource: 0 } })
+        .withInvestigator(carol, { locationId: jungle, tokens: { resource: 0 } })
+        .withCard(viper, serpentCard, engagedWith(alice))
+        .withCard(ghoul, blankEnemy('ghoul', { health: fixed(1) }), engagedWith(alice))
+        .withCard(cobra, serpentCard, engagedWith(carol))
+        .withTurnOf(alice),
+    );
+  /** The investigators asked about the temple's reaction now. */
+  const asked = ({ state }: PlayTable) =>
+    state.pending
+      .filter(({ id }) => id === 'reaction:temple:0')
+      .map(({ decider }) => (decider.kind === 'investigator' ? decider.investigatorId : 'group'));
+
+  it.each<{ does: string; act: (table: PlayTable) => void; who: InvestigatorId[] }>([
+    { does: 'defeats the viper in a fight', act: (t) => t.fight(alice, viper), who: [alice] },
+    { does: 'evades the viper', act: (t) => t.evade(alice, viper), who: [alice] },
+    { does: 'defeats the ghoul in a fight', act: (t) => t.fight(alice, ghoul), who: [] },
+    { does: 'evades the ghoul', act: (t) => t.evade(alice, ghoul), who: [] },
+  ])('asks $who, not bob, after alice $does', ({ act, who }) => {
+    const table = atTheTemple();
+
+    act(table);
+
+    expect(asked(table)).toEqual(who);
+  });
+
+  it('asks alice and, after she passes, bob when an effect of no known investigator defeats the viper', () => {
+    const table = atTheTemple();
+
+    table.play({ type: 'DefeatEnemy', enemyId: viper });
+    expect(asked(table)).toEqual([alice]);
+    table.answerOnly('pass reaction');
+    expect(asked(table)).toEqual([bob]);
+    table.answerOnly('use reaction');
+
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 0, bob: 1, carol: 0 });
+    expect(asked(table)).toEqual([]);
+  });
+
+  it('does not ask bob any more once alice used it for that defeat', () => {
+    const table = atTheTemple();
+    table.play({ type: 'DefeatEnemy', enemyId: viper });
+
+    table.answerOnly('use reaction');
+
+    expect(asked(table)).toEqual([]);
+    expect(table.board.perInvestigator('resources')).toEqual({ alice: 1, bob: 0, carol: 0 });
+  });
+
+  it('asks nobody after carol’s cobra is defeated in the jungle', () => {
+    const table = atTheTemple();
+
+    table.play({ type: 'DefeatEnemy', enemyId: cobra });
+
+    expect(asked(table)).toEqual([]);
+  });
+
+  it('is used up for an evasion too once alice used it for a defeat this phase', () => {
+    const table = atTheTemple();
+    table.play({ type: 'MoveCard', cardId: cobra, to: engagedWith(alice) });
+    table.fight(alice, viper);
+    table.answerOnly('use reaction');
+
+    table.evade(alice, cobra);
+
+    expect(asked(table)).toEqual([]);
   });
 });
 

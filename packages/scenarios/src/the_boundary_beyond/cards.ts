@@ -2,6 +2,7 @@ import {
   advanceAct,
   afterAttacking,
   afterTheLastClueIsDiscovered,
+  afterYouDefeatOrEvadeHere,
   alsoIf,
   amountForEach,
   anEnemy,
@@ -34,7 +35,9 @@ import {
   flipYourCluesToDoom,
   loseActions,
   forEachCard,
+  ifCondition,
   ifYouHave,
+  reaction,
   locationOf,
   not,
   onChosen,
@@ -280,7 +283,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  *   at the Zócalo) and their constant texts (Chapultepec Park's forced horror, Xochimilco's
  *   resources);
  * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
- *   for each asset), Templo Mayor's and Chapultepec Hill's reactions, Templo Mayor's weakness draw
+ *   for each asset), Chapultepec Hill's reaction, Templo Mayor's weakness draw
  *   and action, Chapultepec Hill's discards and Sacred Woods' deck discard as they enter play. The
  *   actions of Chapultepec Hill ("Discard your hand of at least 3 cards") and Sacred Woods ("If you
  *   have no cards remaining in your deck") are offered whatever the investigator holds, as the game
@@ -441,7 +444,16 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'circle',
     connectsTo: ['square', 'triangle'],
-    abilities: [serpentSpawnsInTemploMayor()],
+    abilities: [
+      serpentSpawnsInTemploMayor(),
+      reaction(
+        ifCondition(
+          cluesHere,
+          afterYouDefeatOrEvadeHere({ trait: trait('Serpent') }, discoverClues(1, self())),
+        ),
+        { per: 'phase', group: true },
+      ),
+    ],
   }),
   ancientLocation({
     code: codes.temploMayorWeakness,

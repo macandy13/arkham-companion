@@ -267,18 +267,21 @@ export function isEnemyCardOnTable(ctx: EngineContext, card: CardInstance): bool
 
 /**
  * The enemy's defeat once `added` damage gives it as much as its health, whether dealt
- * or moved onto it (`MoveTokens`); nothing for an enemy without health.
+ * or moved onto it (`MoveTokens`), by the investigator `by` when known (`EnemyDefeated.by`); nothing
+ * for an enemy without health.
  */
 export function defeatedByDamage(
   ctx: EngineContext,
   state: GameState,
   enemy: CardInstance,
   added: number,
+  by?: InvestigatorId,
 ): EnemyDefeated[] {
   const stats = cardStats(ctx.cards, enemy.code);
   const health = enemyHealth(ctx, state, enemy);
   if (health === undefined || (enemy.tokens.damage ?? 0) + added < health) return [];
-  return [enemyDefeatedEvent(ctx, state, enemy, stats)];
+  const defeated = enemyDefeatedEvent(ctx, state, enemy, stats);
+  return [by === undefined ? defeated : { ...defeated, by }];
 }
 
 /**

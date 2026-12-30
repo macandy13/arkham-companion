@@ -209,6 +209,7 @@ export {
   flipCluesToDoom,
   flipYourCluesToDoom,
   afterEnemyDefeatedHere,
+  afterYouDefeatOrEvadeHere,
   becomeActAndAgenda,
   replaceStageDeck,
   resetStageDeck,

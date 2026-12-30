@@ -271,6 +271,14 @@ export type WindowEvent =
    */
   | { on: 'defeated' }
   /**
+   * "After you defeat or evade a [[Serpent]] enemy at this location" (Templo Mayor): opened by
+   * `EnemyEvaded` for the cards at the enemy's location, naming the evader, and by `EnemyDefeated`
+   * for the cards where it was, naming who defeated it in a fight (`EnemyDefeated.by`). When the
+   * app doesn't know who did, it opens once for each investigator there: each is asked in player
+   * order, and only the one who did uses it. One window for both, so the ability has one limit.
+   */
+  | { on: 'defeatedOrEvaded' }
+  /**
    * "When an enemy attempts to spawn at a location that is not in play" (the Study of Return to
    * the Gathering): opened by `EnemySpawnBlocked` for every card in play, about the set-aside
    * location (`filter` matches it, `windowLocation` names it), with the enemy as `thatCard` and
@@ -337,6 +345,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'succeeded':
     case 'tokenRevealed':
     case 'leftPlay':
+    case 'defeatedOrEvaded':
       return 'here';
     default:
       return 'self';

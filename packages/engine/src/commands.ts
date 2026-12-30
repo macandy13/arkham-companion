@@ -1041,6 +1041,12 @@ export interface MoveTokens {
    * it as a new placement and the ability cannot feed itself.
    */
   additional?: true;
+  /**
+   * The investigator who deals this damage, for a passed fight: an enemy it defeats is defeated by
+   * them (`EnemyDefeated.by`). Absent for damage the app knows no dealer of, such as damage the
+   * players put on an enemy by hand.
+   */
+  by?: InvestigatorId;
 }
 /** The two decks of stage cards a scenario advances through (`Advance`). */
 export type StageDeck = 'agenda' | 'act';

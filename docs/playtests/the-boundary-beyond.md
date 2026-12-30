@@ -27,7 +27,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Exploring passes over Ancient locations until one matches the symbol of the location explored from (or a treachery turns up); that one goes on top of the explored location, which moves underneath with everything on it.
 - [ ] Coyoacán's action asks whether to take 1 damage or 1 horror, then explores.
-- [ ] Templo Mayor with the Serpents (04174) shuffles the encounter discard pile into the deck as it enters play, discards down to the first Serpent enemy and spawns it there.
+- [ ] Templo Mayor with the Serpents (04174) shuffles the encounter discard pile into the deck as it enters play, discards down to the first Serpent enemy and spawns it there. After you defeat or evade a Serpent there, the app offers you 1 of its clues, once per phase for the group; when a card or damage put by hand defeats it, each investigator there is asked in turn and only the one who did it answers yes.
 - [ ] Canals of Tenochtitlán gives the enemies there +2 evade and loses 3 shroud while one of them is exhausted; the other Canals shows 1 more shroud per resource on it and drops a resource as each round ends.
 - [ ] Investigating the Temples of Tenochtitlán with 3 or fewer health left, or Lake Xochimilco (shroud 4) with 3 or fewer sanity left, tests against 2 less; the other Lake Xochimilco (shroud 2) against 2 more for each action left after the one spent.
 - [ ] Temples of Tenochtitlán (doom on an enemy you pick) and Chapultepec Hill (discard your hand) each offer an action that discovers 2 clues, once per round for the group; Sacred Woods (4 shroud) one that discovers all of its clues. Check your hand (at least 3 cards) or your empty deck yourselves. None is offered without a clue you can discover there.
@@ -55,7 +55,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Enemies**
 
 - [ ] While Padma Amrita is ready, no clue can be discovered at an Ancient location; once she is exhausted, it can. After she attacks, one of the investigator's clues turns to doom, or they take 3 horror when they have none.
-- [ ] While a Hand of the Brotherhood is ready, nobody at its location or a connecting one is offered the location's [action] abilities (Explore included); once it is exhausted, they are. The locations' [reaction] abilities are played by hand, so the players leave them out meanwhile. After the last clue is discovered from an Ancient location, each ready Hand gets 1 doom.
+- [ ] While a Hand of the Brotherhood is ready, nobody at its location or a connecting one is offered the location's [action] and [reaction] abilities (Explore included); once it is exhausted, they are. Chapultepec Hill's reaction (draw a Hex card) is played by hand, so the players leave it out meanwhile. After the last clue is discovered from an Ancient location, each ready Hand gets 1 doom.
 - [ ] Serpent of Tenochtitlán is alert and retaliates at an Ancient location with clues, and hunts anywhere else; its attack, when it deals damage, puts a set-aside Poisoned into the threat area of an investigator who isn't poisoned. If a reaction such as Guard Dog's defeats the enemy during its attack, move the Poisoned back to the set-aside cards by hand.
 
 **The end**
