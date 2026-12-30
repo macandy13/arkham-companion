@@ -117,13 +117,13 @@ describe('The Dunwich Legacy shared treacheries', () => {
   });
 
   describe('Pushed into the Beyond', () => {
-    it('hands over the asset alice shuffles in and the 3 cards she discards, then asks whether a copy came up', () => {
+    it('hands over the asset alice shuffles in, moving none of its tokens onto her, and the 3 cards she discards, then asks whether a copy came up', () => {
       const table = aliceDraws(DUNWICH_CODES.pushedIntoTheBeyond);
 
-      expect(deferredCommands(table.events)).toMatchObject([
-        { type: 'ShuffleAssetIntoDeck', investigatorId: alice },
-        { type: 'DiscardFromDeck', investigatorId: alice, amount: 3 },
-      ]);
+      const [shuffle, discard] = deferredCommands(table.events);
+      expect(shuffle).toMatchObject({ type: 'ShuffleAssetIntoDeck', investigatorId: alice });
+      expect(shuffle).not.toHaveProperty('movingTokens');
+      expect(discard).toMatchObject({ type: 'DiscardFromDeck', investigatorId: alice, amount: 3 });
       expect(table.state.pending).toMatchObject([
         { id: DUNWICH_DECISIONS.pushedIntoTheBeyond, decider: { investigatorId: alice } },
       ]);

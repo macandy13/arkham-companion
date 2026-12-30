@@ -1329,17 +1329,28 @@ export function removeTopOfDeckFromGame(
 }
 
 /**
- * "Shuffle a non-story asset you control into your deck, moving all damage and horror from that
- * asset to your investigator" (Lost in Time), of `who`, left to the players
- * (`ShuffleAssetIntoDeck`). With `damagedNow`, the assets the damage just before it was assigned
- * to instead: "each asset assigned damage by this effect that is not defeated is shuffled into its
- * owner's deck" (Wracked by Time, `shuffleAssetIntoDeck({ damagedNow: true })`).
+ * "Choose and shuffle a non-story asset you control into your deck" (Pushed into the Beyond), of
+ * `who`, left to the players (`ShuffleAssetIntoDeck`); with `movingTokens`, "moving all damage and
+ * horror from that asset to your investigator" (Lost in Time). With `damagedNow`, the assets the
+ * damage just before it was assigned to instead: "each asset assigned damage by this effect that
+ * is not defeated is shuffled into its owner's deck" (Wracked by Time,
+ * `shuffleAssetIntoDeck({ damagedNow: true })`).
  */
 export function shuffleAssetIntoDeck({
   damagedNow = false,
+  movingTokens = false,
   who = { ref: 'windowInvestigator' },
-}: { damagedNow?: boolean; who?: RelativeInvestigator } = {}): AbilityEffect {
-  return { type: 'ShuffleAssetIntoDeck', investigatorId: who, ...(damagedNow && { damagedNow }) };
+}: {
+  damagedNow?: boolean;
+  movingTokens?: boolean;
+  who?: RelativeInvestigator;
+} = {}): AbilityEffect {
+  return {
+    type: 'ShuffleAssetIntoDeck',
+    investigatorId: who,
+    ...(damagedNow && { damagedNow }),
+    ...(movingTokens && { movingTokens }),
+  };
 }
 
 /**

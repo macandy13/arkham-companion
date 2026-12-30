@@ -6,6 +6,7 @@ import {
   gainSurge,
   healEnemy,
   ifCondition,
+  not,
   onChosen,
   shuffleAssetIntoDeck,
   thatCard,
@@ -87,8 +88,10 @@ export const DUNWICH_DECISIONS = {
 } as const;
 const pushedIntoTheBeyond = decisionTextKey(DUNWICH_DECISIONS.pushedIntoTheBeyond);
 
-/** Every [[Abomination]] enemy in play, for Altered Beast's "If there are no [[Abomination]] enemies". */
-const abominations = eachEnemy({ trait: trait('Abomination') });
+/** Altered Beast's "[[Abomination]] enemy". */
+const abomination = { trait: trait('Abomination') };
+/** Altered Beast's "If there are no [[Abomination]] enemies in play", negated. */
+const abominationInPlay = thereAre(eachEnemy(abomination), { min: 1 });
 
 const sets = DUNWICH_SETS;
 const codes = DUNWICH_CODES;
@@ -286,15 +289,11 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     quantity: 2,
     // The Forced horror as you and the attached enemy come together is played from its details.
     abilities: [
-      ifCondition(thereAre(abominations, { max: 0 }), whenRevealed(gainSurge())),
+      ifCondition(not(abominationInPlay), whenRevealed(gainSurge())),
       ifCondition(
-        thereAre(abominations, { min: 1 }),
+        abominationInPlay,
         whenRevealed(
-          onChosen(
-            anEnemy({ trait: trait('Abomination') }),
-            healEnemy(thatCard(), 'all'),
-            attachTo(thatCard()),
-          ),
+          onChosen(anEnemy(abomination), healEnemy(thatCard(), 'all'), attachTo(thatCard())),
         ),
       ),
     ],

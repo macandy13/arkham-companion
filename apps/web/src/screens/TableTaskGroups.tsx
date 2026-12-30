@@ -119,7 +119,9 @@ export function TableTaskGroups({
           text: t(
             command.damagedNow === true
               ? 'skipped.deferred.shuffleDamagedAssets'
-              : 'skipped.deferred.shuffleAsset',
+              : command.movingTokens === true
+                ? 'skipped.deferred.shuffleAssetMovingTokens'
+                : 'skipped.deferred.shuffleAsset',
           ),
         };
       case 'HealAsset':

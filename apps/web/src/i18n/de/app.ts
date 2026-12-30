@@ -701,6 +701,8 @@ export const appTexts = {
         'Mische deinen Ablagestapel in dein Deck, lege oberste Karten ab, bis eine Schwäche kommt, und ziehe sie',
       shuffleWeakness: 'Mische eine Schwäche aus deinem Ablagestapel in dein Deck',
       shuffleAsset:
+        'Wähle eine Nicht-Story-Vorteilskarte, die du kontrollierst, und mische sie in dein Deck',
+      shuffleAssetMovingTokens:
         'Mische eine Nicht-Story-Vorteilskarte, die du kontrollierst, in dein Deck und verschiebe ihren Schaden und Horror auf deinen Ermittler',
       shuffleDamagedAssets:
         'Mische jede Vorteilskarte, die einen Teil dieses Schadens genommen hat und nicht besiegt wurde, in das Deck ihres Besitzers',
