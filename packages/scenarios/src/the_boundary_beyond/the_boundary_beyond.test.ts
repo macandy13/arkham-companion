@@ -61,11 +61,15 @@ import {
 } from '../index';
 import { DOOM_OF_EZTLI_CODES } from '../the_doom_of_eztli/cards';
 import { FORGOTTEN_AGE_CODES } from '../the_forgotten_age/encounter_sets';
-import { handcuffs } from '../player_cards';
+import { handcuffs, laboratoryAssistant } from '../player_cards';
 import { daisyWalker, rolandBanks, zealotInvestigatorCards } from '../investigators';
 
 const ctx: ScenarioContext = {
-  cards: cardDbWith(boundaryBeyondCards, [...zealotInvestigatorCards, handcuffs]),
+  cards: cardDbWith(boundaryBeyondCards, [
+    ...zealotInvestigatorCards,
+    handcuffs,
+    laboratoryAssistant,
+  ]),
   scenario: theBoundaryBeyond,
 };
 const codes = BOUNDARY_BEYOND_CODES;
@@ -1443,7 +1447,7 @@ function rolandAt(place: InstanceId, top: CardCode): PlayTable {
   return table;
 }
 
-describe('The Boundary Beyond’s Ancient locations while Roland investigates them', () => {
+describe('The Boundary Beyond’s Ancient locations while Roland is there', () => {
   it.each([
     { damage: 6, left: 3, difficulty: 1 },
     { damage: 5, left: 4, difficulty: 3 },
@@ -1476,14 +1480,17 @@ describe('The Boundary Beyond’s Ancient locations while Roland investigates th
     expect(investigationDifficulty(table, roland)).toBe(6);
   });
 
-  it('test the printed 6 at the Sacred Woods that lose shroud for each asset, which the players subtract', () => {
+  it('test the printed 6 at the Sacred Woods that lose shroud for each asset though Roland controls the Laboratory Assistant, as the players subtract it', () => {
     const table = rolandAt(coyoacan, codes.sacredWoodsAssets);
+    table.play({
+      type: 'PutAssetIntoPlay',
+      investigatorId: roland,
+      code: laboratoryAssistant.code,
+    });
 
     expect(investigationDifficulty(table, roland)).toBe(6);
   });
-});
 
-describe('The Boundary Beyond’s Ancient locations while Roland is there', () => {
   it('make each card he plays cost 2 more at the Sacred Woods with shroud 6', () => {
     const { board } = rolandAt(coyoacan, codes.sacredWoodsAssets);
 

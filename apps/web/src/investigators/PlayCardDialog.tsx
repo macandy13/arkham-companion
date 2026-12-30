@@ -19,7 +19,8 @@ export function paysAfterTap(pays: number, token: number): number {
  * dialog shell's `actor`), their resources lie on it as tokens to tap, as the clue payment's
  * clues do, and its foot plays the card without paying or, the brass primary, pays what is tapped
  * (`onPlay` with the cost; `GameActions.playCard`). The players hold the card, so the sheet never
- * knows its cost and only names what the cards in play add to it (Sacred Woods). The × leaves without playing, so no action is spent.
+ * knows its cost and only names what the cards in play add to it (Sacred Woods). The × leaves
+ * without playing, so no action is spent.
  */
 export function PlayCardDialog({
   investigator,
