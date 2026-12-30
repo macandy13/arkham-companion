@@ -11,6 +11,8 @@ import {
   engagedWith,
   checkInvariants,
   emptyState,
+  encounterDeck,
+  encounterDiscard,
   fixed,
   instanceId,
   investigatorId,
@@ -29,7 +31,7 @@ import {
   type Rejection,
   type Zone,
 } from './index';
-import { edge, rejectionFrom, rejectionOf, runFrom, stateAfter } from '../test/utils';
+import { edge, idsIn, rejectionFrom, rejectionOf, runFrom, stateAfter } from '../test/utils';
 
 const main = mapId('main');
 const annex = mapId('annex');
@@ -508,6 +510,32 @@ describe('RemoveLocation', () => {
     expect(after.cards[study]).toMatchObject({ zone: { kind: 'outOfGame' }, tokens: {} });
     expect(after.cards[fire]?.zone).toEqual({ kind: 'encounterDiscard' });
     expect(checkInvariants(after)).toEqual([]);
+  });
+
+  it('discards the study on top of the encounter discard pile without its clues, for a scenario that drew it from the encounter deck', () => {
+    const { context, state } = newGame()
+      .withLocation(study, studyCard, { revealed: true, clues: 2 })
+      .withLocation(hall, hallCard, { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(
+        instanceId('discarded_earlier'),
+        blankTreachery('discarded_earlier'),
+        encounterDiscard,
+      )
+      .start();
+
+    const after = stateAfter(context, state, { ...removeStudyToHall, to: encounterDiscard });
+
+    expect(after.cards[study]?.tokens).toEqual({});
+    expect(idsIn(after, encounterDiscard)).toEqual(['study', 'discarded_earlier']);
+  });
+
+  it('shuffles the study face down into the encounter deck without its clues, for a scenario that drew it from there', () => {
+    const { context, state } = studyAboutToGo();
+
+    const after = stateAfter(context, state, { ...removeStudyToHall, to: encounterDeck });
+
+    expect(after.cards[study]).toMatchObject({ zone: encounterDeck, faceUp: false, tokens: {} });
   });
 
   it('sets the study aside instead, for a scenario that brings it back', () => {

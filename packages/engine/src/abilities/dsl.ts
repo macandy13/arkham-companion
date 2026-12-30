@@ -3153,6 +3153,16 @@ export function putIntoPlayConnectedToYourLocation(mapId: MapId): AbilityEffect[
 }
 
 /**
+ * "Revelation – Put Tear Through Space into play" for a single-sided location shuffled into the
+ * encounter deck: the drawn card joins map `mapId` as it was drawn, face up, with its printed clues
+ * (`PutLocationIntoPlay.withClues`); its printed symbols connect it. Spread it into the ability:
+ * `whenRevealed(...putIntoPlayAsDrawn(anotherDimension), …)`.
+ */
+export function putIntoPlayAsDrawn(mapId: MapId): AbilityEffect[] {
+  return [{ type: 'PutLocationIntoPlay', locationId: self(), mapId, withClues: true }];
+}
+
+/**
  * "Put locations from the top of the Tidal Tunnel deck into play below, to the left, and to the
  * right of that location" (The Pit of Despair's act 2): one top card of `deck` for each free
  * place on those `sides` of `location` (`PutLocationsBeside`), written

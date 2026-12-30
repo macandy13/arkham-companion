@@ -1,7 +1,8 @@
 import { assertNever } from '@arkham/util';
 import { cardStats, type CopyLimit, type EngineContext } from './cards';
-import type { CardMoved, Event, TokenHolderRef, TokensChanged } from './events';
-import { requireCard } from './lookup';
+import type { CardMoved, DeckShuffled, Event, TokenHolderRef, TokensChanged } from './events';
+import { cardsInZone, requireCard } from './lookup';
+import { shuffle } from './rng';
 import { discardPileOf } from './player_cards';
 import { CommandRejected } from './rejection';
 import type { InstanceId } from './ids';
@@ -180,4 +181,12 @@ function limitedZone(limit: CopyLimit): Zone['kind'] {
     default:
       return assertNever(limit);
   }
+}
+
+/** The whole `zone` shuffled with the state's RNG; nothing for an empty zone. */
+export function shuffleZone(state: GameState, zone: Zone): DeckShuffled[] {
+  const cards = cardsInZone(state, zone);
+  if (cards.length === 0) return [];
+  const [order, rngState] = shuffle(cards, state.meta.rngState);
+  return [{ type: 'DeckShuffled', zone, order, rngState }];
 }

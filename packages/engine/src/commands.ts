@@ -341,6 +341,13 @@ export interface PutLocationIntoPlay {
    * Hour), who must be in the game; `CardInstance.inFrontOf`.
    */
   inFrontOf?: InvestigatorId;
+  /**
+   * A single-sided location a card puts into play from the encounter deck as it is drawn ("Revelation
+   * – Put Tear Through Space into play", Lost in Time and Space): it is already face up, so it enters
+   * revealed, and its printed clues are placed on it then (`TokensChanged`), as on any revealed
+   * location. Turning it over instead would set off its revelation again.
+   */
+  withClues?: true;
 }
 
 /**
@@ -423,7 +430,18 @@ export interface RemoveLocation {
   type: 'RemoveLocation';
   locationId: InstanceId;
   moveTo?: InstanceId;
-  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'> | ZoneOf<'beneath'>;
+  /**
+   * Where the location goes: out of the game by default. The encounter discard pile ("discard it")
+   * and the encounter deck, which is then shuffled ("shuffle it into the encounter deck"), take a
+   * location that came from the encounter deck (Lost in Time and Space), so drawing it again
+   * resolves its revelation anew; the deck takes it face down.
+   */
+  to?:
+    | ZoneOf<'outOfGame'>
+    | ZoneOf<'setAside'>
+    | ZoneOf<'beneath'>
+    | ZoneOf<'encounterDiscard'>
+    | ZoneOf<'encounterDeck'>;
   victory?: true;
 }
 

@@ -334,6 +334,7 @@ export {
   host,
   nearestLocation,
   leftmostLocation,
+  putIntoPlayAsDrawn,
   putIntoPlayConnectedToYourLocation,
   putTopLocationsBeside,
   afterALocationIsRevealed,
