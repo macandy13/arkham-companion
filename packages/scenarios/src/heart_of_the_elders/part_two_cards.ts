@@ -1,5 +1,11 @@
 import {
   advanceAct,
+  anyInvestigator,
+  forEachCard,
+  onChosen,
+  onlyCopy,
+  placeCluesOn,
+  thatCard,
   eachInPlay,
   eachInvestigatorIsAt,
   thereAre,
@@ -136,6 +142,10 @@ export const PERILOUS_GULCH_DECISION = decisionId('heartOfTheEldersPartTwo.peril
 /** Id of the question No Turning Back's action asks its taker: a pickaxe or the test. */
 export const NO_TURNING_BACK_DECISION = decisionId('heartOfTheEldersPartTwo.noTurningBack');
 
+/** Id of the question act 1's reverse side asks the group's scout: chalk or not. */
+export const SCOUT_DECISION = decisionId('heartOfTheEldersPartTwo.scout');
+
+const scoutKey = `${partTwoKey}.scout`;
 const darkHollowKey = `${partTwoKey}.darkHollow`;
 const perilousGulchKey = `${partTwoKey}.perilousGulch`;
 const noTurningBackKey = `${partTwoKey}.noTurningBack`;
@@ -166,6 +176,51 @@ const perilousGulchWithoutRope: Ability = afterTest(
   youMustEither(PERILOUS_GULCH_DECISION, `${perilousGulchKey}.prompt`, [
     { id: 'rope', label: `${perilousGulchKey}.rope`, effects: [] },
     { id: 'none', label: `${perilousGulchKey}.none`, effects: [placeDoomOnSelf(1)] },
+  ]),
+);
+
+/**
+ * Act 1's reverse side, once Descent to Yoth is shuffled in: "The lead investigator chooses one
+ * investigator to be the group's scout. That investigator checks his or her supplies. If the scout
+ * has chalk, you are able to avoid traveling in circles. … If the scout does not have chalk, place 1
+ * clue on each location in play. Then, if the scout is on a single-sided location, shuffle that
+ * location back into the exploration deck. Move each enemy and investigator that was at that
+ * location to a connecting location nearest to the Mouth of K'n-yan." Every location of Part 2 but
+ * the Mouth itself is single-sided, so that is what the condition asks.
+ */
+const theScoutChecksForChalk = onChosen(
+  anyInvestigator(),
+  youMustEither(SCOUT_DECISION, `${scoutKey}.prompt`, [
+    { id: 'chalk', label: `${scoutKey}.chalk`, effects: [] },
+    {
+      id: 'none',
+      label: `${scoutKey}.none`,
+      effects: [
+        forEachCard(eachInPlay({ typeCode: 'location' }), placeCluesOn(thatCard(), 1)),
+        forEachCard(
+          eachInPlay({
+            typeCode: 'location',
+            at: yourLocation(),
+            withoutName: "Mouth of K'n-yan",
+          }),
+          {
+            type: 'RemoveLocation',
+            locationId: thatCard(),
+            moveTo: {
+              ref: 'pick',
+              among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation() }),
+              best: {
+                measure: { kind: 'distanceTo', card: onlyCopy(codes.theDepthsBeneath) },
+                extreme: 'fewest',
+              },
+              openFor: yourLocation(),
+              chooser: 'lead',
+            },
+            to: scenarioDeck(explorationDeck),
+          },
+        ),
+      ],
+    },
   ]),
 );
 
@@ -227,15 +282,16 @@ const rescuedAlejandro: AbilityCondition = logSays(FORGOTTEN_AGE_STORY.rescuedAl
  *   leaves the doom on the locations as it advances and brings back the Harbinger of Valusia while
  *   the log says it is still alive (`harbingerReturns`), and agenda 2 defeats each investigator with 1 physical trauma;
  * - Vast Passages' additional action to explore there without binoculars, on that Explore action;
- * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
+ * - act 1 shuffling Descent to Yoth into the exploration deck as it advances, and its scout, who
+ *   without chalk puts clues on every location and loses the one they are at;
  * - act 2, which the players may advance while each of them still in the game is at Descent to Yoth
  *   with no doom on it, ending the game with R1 when the log says the investigators rescued
  *   Alejandro, else R2;
  * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test;
  * - the supply checks of The Depths Beneath (its map action), Dark Hollow and Perilous Gulch;
  * - No Turning Back, which keeps everyone out of its location and in it until its action discards it.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's scout and chalk,
- * Descent to Yoth's doom or draw as it enters play (each investigator chooses before any choice
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): Descent to Yoth's doom or draw as it
+ * enters play (each investigator chooses before any choice
  * resolves, which the engine's one-by-one choices can't do yet, #2822) and its reaction.
  */
 export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
@@ -264,6 +320,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     abilities: [
       whenAdvanced(
         move(setAsideCopy(codes.descentToYoth), scenarioDeck(explorationDeck), 'shuffled'),
+        theScoutChecksForChalk,
       ),
     ],
   }),

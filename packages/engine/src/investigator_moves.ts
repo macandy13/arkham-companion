@@ -16,12 +16,16 @@ import type { GameState } from './state';
  * investigator as part of something bigger (`RemoveLocation`), so every move pays an unrevealed
  * destination's cost to enter unless `paidAtTable` (a mandatory instruction pays none), leaves
  * behind an engaged enemy a card keeps out (Barricade FAQ) and reveals the destination the same
- * way. See `handleMoveInvestigator` for the rules.
+ * way. See `handleMoveInvestigator` for the rules. With `despiteClosure`, no card keeps the
+ * investigator or an enemy engaged with them out of the destination: the location they leave is
+ * leaving play, and an effect that would put them at no location is ignored (RR "Being at No
+ * Location", FAQ 1.21).
  */
 export function investigatorMoveEvents(
   ctx: EngineContext,
   state: GameState,
   cmd: MoveInvestigator,
+  { despiteClosure = false }: { despiteClosure?: boolean } = {},
 ): Event[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
   const destination = requireLocationInPlay(state, cmd.to);
@@ -38,7 +42,7 @@ export function investigatorMoveEvents(
     !neighbours(ctx, state, investigator.locationId).includes(cmd.to)
   )
     throw new CommandRejected({ code: 'notConnected', from: investigator.locationId, to: cmd.to });
-  requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
+  if (!despiteClosure) requireNotRestricted(ctx, state, destination, 'moveInto', investigator.id);
 
   const paid = cmd.paidAtTable
     ? []
@@ -49,7 +53,9 @@ export function investigatorMoveEvents(
   // the player card (Rules Reference, "The Silver Rule"), so the enemy comes along. Against an
   // encounter card's closure the lead should decide; not asked yet (#2726).
   const leftBehind: Event[] =
-    from === undefined || isRestrictedFor(ctx, state, investigator.id, 'disengage', 'self')
+    from === undefined ||
+    despiteClosure ||
+    isRestrictedFor(ctx, state, investigator.id, 'disengage', 'self')
       ? []
       : cardsInZone(state, { kind: 'engaged', investigatorId: investigator.id })
           .map((id) => requireCard(state.cards, id))

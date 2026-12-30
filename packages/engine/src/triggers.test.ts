@@ -94,6 +94,7 @@ import {
   disengageFromEachEnemy,
   engageReadyEnemies,
   eachEnemy,
+  yourLocation,
   eachInPlay,
   thereAre,
   playAreaOf,
@@ -5261,6 +5262,91 @@ describe('a picked card the effect neither moves to nor attaches', () => {
     const asked = stateAfter(context, state, aliceDraws, resolveRevelation('omen'));
 
     expect(asked.pending).toMatchObject([{ id: decisionId('pick:omen'), kind, prompt, options }]);
+  });
+});
+
+describe('a pick that leaves out closed locations for those who must move there (openFor)', () => {
+  const crypt = instanceId('crypt');
+  const shrine = instanceId('shrine');
+  const rat = instanceId('rat');
+  /** "Investigators cannot enter attached location." */
+  const caveIn = blankTreachery('cave_in', {
+    restrictions: [{ cannot: 'moveInto', of: 'host' }],
+  });
+  /** "Enemies cannot move into attached location." */
+  const barricade = blankTreachery('barricade', {
+    restrictions: [{ cannot: 'enemiesMoveInto', of: 'host' }],
+  });
+  /**
+   * "Revelation – Remove your location from the game. Move each enemy and investigator there to a
+   * connecting location."
+   */
+  const collapse = blankTreachery('collapse', {
+    abilities: [
+      whenRevealed({
+        type: 'RemoveLocation',
+        locationId: yourLocation(),
+        moveTo: {
+          ref: 'pick',
+          among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation() }),
+          openFor: yourLocation(),
+          chooser: 'lead',
+        },
+      }),
+    ],
+  });
+
+  /**
+   * Where the lead may send alice and the rat engaged with her, as the hall next to the crypt and
+   * the shrine collapses with `closing` attached to these: the only place, or the options asked.
+   */
+  const placesOffered = (closing: { crypt?: CardStats; shrine?: CardStats }) => {
+    let game = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(crypt, blankLocation('crypt'), { revealed: true })
+      .withLocation(shrine, blankLocation('shrine'), { revealed: true })
+      .withConnection(hall, crypt)
+      .withConnection(hall, shrine)
+      .withInvestigator(alice, { locationId: hall })
+      .withCard(rat, blankEnemy('rat'), engagedWith(alice))
+      .withCard(instanceId('collapse'), collapse, encounterDeck);
+    if (closing.crypt)
+      game = game.withCard(instanceId('on_crypt'), closing.crypt, attachedTo(crypt));
+    if (closing.shrine)
+      game = game.withCard(instanceId('on_shrine'), closing.shrine, attachedTo(shrine));
+    const { context, state } = game.start();
+    const after = stateAfter(
+      context,
+      state,
+      { type: 'DrawCard', investigatorId: alice, from: encounterDeck },
+      resolveRevelation('collapse'),
+    );
+    const asked = after.pending[0];
+    return asked === undefined
+      ? [requireInvestigator(after, alice).locationId]
+      : asked.options.map(({ id }) => id);
+  };
+
+  it.each([
+    { closed: 'nothing is closed', closing: {}, places: [crypt, shrine] },
+    {
+      closed: 'the crypt is closed to investigators',
+      closing: { crypt: caveIn },
+      places: [shrine],
+    },
+    { closed: 'the crypt is closed to enemies', closing: { crypt: barricade }, places: [shrine] },
+    {
+      closed: 'both are closed to investigators',
+      closing: { crypt: caveIn, shrine: caveIn },
+      places: [crypt, shrine],
+    },
+    {
+      closed: 'the crypt is closed to investigators and the shrine to enemies',
+      closing: { crypt: caveIn, shrine: barricade },
+      places: [shrine],
+    },
+  ])('moves alice and the rat to one of $places when $closed', ({ closing, places }) => {
+    expect(placesOffered(closing)).toEqual(places);
   });
 });
 

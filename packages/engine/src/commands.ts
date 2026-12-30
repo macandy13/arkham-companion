@@ -415,7 +415,7 @@ export interface RemoveEmptySpace {
  * Takes a location off the map as a card says, moving what stands there to another location
  * first, since investigators and enemies are never at no location (RR "Being at No Location"): the
  * active investigators there move to the location `moveTo` as a card effect moves them, ignoring
- * connections and without paying a cost to enter, the enemies there follow, every other card there
+ * connections and any card that keeps them out, and without paying a cost to enter, the enemies there follow the same way, every other card there
  * is discarded, and the location goes to `to` (out of the game unless given; set aside for one a
  * scenario brings back; beneath a card that collects locations, as Shattered Aeons' act 4 does),
  * losing its tokens and attachments as any card leaving play does. Enemies
@@ -437,14 +437,17 @@ export interface RemoveLocation {
    * Where the location goes: out of the game by default. The encounter discard pile ("discard it")
    * and the encounter deck, which is then shuffled ("shuffle it into the encounter deck"), take a
    * location that came from the encounter deck (Lost in Time and Space), so drawing it again
-   * resolves its revelation anew; the deck takes it face down.
+   * resolves its revelation anew; the deck takes it face down. A scenario deck takes one that came
+   * from it the same way, shuffled ("shuffle that location back into the exploration deck", Heart
+   * of the Elders, Part 2).
    */
   to?:
     | ZoneOf<'outOfGame'>
     | ZoneOf<'setAside'>
     | ZoneOf<'beneath'>
     | ZoneOf<'encounterDiscard'>
-    | ZoneOf<'encounterDeck'>;
+    | ZoneOf<'encounterDeck'>
+    | ZoneOf<'scenarioDeck'>;
   victory?: true;
 }
 

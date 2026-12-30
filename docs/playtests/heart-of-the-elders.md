@@ -45,6 +45,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] Agenda 1 keeps the doom on locations and, with the log saying the Harbinger is still alive, spawns it with its logged damage at the location farthest from all investigators (the lead investigator's location with 8 or more marks under Yig's Fury); agenda 2 advancing defeats each investigator with 1 physical trauma.
 - [ ] At Vast Passages, Explore is offered with binoculars for 1 action and without them for 2.
 - [ ] Act 1 advancing shuffles Descent to Yoth into the exploration deck.
+- [ ] Act 1 advancing asks the lead for a scout, then the scout about chalk; without it every location gets a clue and the scout's location, unless the Mouth, goes back into the exploration deck.
 - [ ] Exploring Hall of Idolatry draws 1 encounter card with 5 or more marks under Yig's Fury, 2 with 10 or more.
 - [ ] Entering Crystal Pillars tests willpower (1), +1 for each vengeance point in the victory display; a failure deals 1 damage and 1 horror.
 - [ ] The Depths Beneath's action, Dark Hollow entering play and a failed investigation of Perilous Gulch ask for a map, a map and rope.

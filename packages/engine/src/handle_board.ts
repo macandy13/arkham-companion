@@ -31,7 +31,7 @@ import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
 import { activeInvestigator, isActiveInvestigator } from './investigators';
-import { isClosedToEnemy, isKeptInPlace } from './restrictions';
+import { isKeptInPlace } from './restrictions';
 import type {
   Event,
   CardFlipped,
@@ -322,11 +322,10 @@ function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance)
 /**
  * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
- * revealed, an engaged enemy a card keeps out of `moveTo` stays behind as the Barricade FAQ has
- * it), without paying its cost to enter, as the removal is a mandatory instruction (RR
- * "Additional Costs"). Then each enemy still there is placed at `moveTo`, so neither is left at no
- * location (RR "Being at No Location"); an enemy a card keeps out of `moveTo` (Barricade) has
- * nowhere to go and is discarded with the location's other cards (our ruling). Every other card
+ * revealed), without paying its cost to enter, as the removal is a mandatory instruction (RR
+ * "Additional Costs"). Then each enemy still there is placed at `moveTo`. A card that keeps
+ * investigators (No Turning Back) or enemies (Barricade) out of `moveTo` is ignored, since they
+ * would be at no location otherwise (RR "Being at No Location"). Every other card
  * at the location (a story asset) is discarded, as each card that removes a location says. Then
  * the location leaves play as any card does (RR "Leaves Play"): its attachments are discarded and
  * its tokens returned. Engagement waits until everything has moved, so each enemy engages by the
@@ -362,23 +361,24 @@ export function handleRemoveLocation(
               investigatorId: id,
               cause: 'cardEffect',
             })
-          : investigatorMoveEvents(ctx, current, {
-              type: 'MoveInvestigator',
-              investigatorId: id,
-              to: destination.id,
-              ignoreConnections: true,
-              avoidEngagement: true,
-              paidAtTable: true,
-            }),
+          : investigatorMoveEvents(
+              ctx,
+              current,
+              {
+                type: 'MoveInvestigator',
+                investigatorId: id,
+                to: destination.id,
+                ignoreConnections: true,
+                avoidEngagement: true,
+                paidAtTable: true,
+              },
+              { despiteClosure: true },
+            ),
       );
   play(
     cardsInZone(current, atLocation(location.id)).flatMap((cardId) => {
       const card = requireCard(current.cards, cardId);
-      if (
-        destination === undefined ||
-        cardStats(ctx.cards, card.code).typeCode !== 'enemy' ||
-        isClosedToEnemy(ctx, current, card, requireCard(current.cards, destination.id))
-      )
+      if (destination === undefined || cardStats(ctx.cards, card.code).typeCode !== 'enemy')
         return discardEncounterCard(ctx, current, card.id);
       return [moveCardEvent(card, atLocation(destination.id))];
     }),
@@ -392,7 +392,7 @@ export function handleRemoveLocation(
     // A discarded card goes on top of its discard pile (RR "Discard Piles").
     moveCardEvent(removed, goesTo, goesTo.kind === 'encounterDiscard' ? 0 : undefined),
   ]);
-  if (goesTo.kind === 'encounterDeck')
+  if (goesTo.kind === 'encounterDeck' || goesTo.kind === 'scenarioDeck')
     play([
       { type: 'CardFlipped', cardId: removed.id, faceUp: false },
       ...shuffleZone(current, goesTo),
