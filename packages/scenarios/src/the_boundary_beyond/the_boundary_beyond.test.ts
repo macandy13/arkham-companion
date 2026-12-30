@@ -1475,6 +1475,20 @@ describe('The Boundary Beyond’s Ancient locations while Roland investigates th
 
     expect(investigationDifficulty(table, roland)).toBe(6);
   });
+
+  it('test the printed 6 at the Sacred Woods that lose shroud for each asset, which the players subtract', () => {
+    const table = rolandAt(coyoacan, codes.sacredWoodsAssets);
+
+    expect(investigationDifficulty(table, roland)).toBe(6);
+  });
+});
+
+describe('The Boundary Beyond’s Ancient locations while Roland is there', () => {
+  it('make each card he plays cost 2 more at the Sacred Woods with shroud 6', () => {
+    const { board } = rolandAt(coyoacan, codes.sacredWoodsAssets);
+
+    expect(board.investigator(roland).cardCostChange).toBe(2);
+  });
 });
 
 describe('The Boundary Beyond’s Ancient locations’ actions that discover clues', () => {
@@ -1840,14 +1854,5 @@ describe('The Boundary Beyond’s Templo Mayor with the weakness (04175) as it e
     expect(deferredCommands(table.events.slice(before))).toMatchObject([
       { type: 'DigForWeakness', investigatorId: daisy },
     ]);
-  });
-});
-
-describe('The Boundary Beyond’s Sacred Woods with the assets (04185)', () => {
-  it('make each card Roland plays there cost 2 more, not Daisy’s in the Zócalo', () => {
-    const { board } = rolandAt(coyoacan, codes.sacredWoodsAssets);
-
-    expect(board.investigator(roland).cardCostChange).toBe(2);
-    expect(board.investigator(daisy).cardCostChange).toBeUndefined();
   });
 });

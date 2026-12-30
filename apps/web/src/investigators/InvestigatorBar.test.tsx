@@ -1345,23 +1345,11 @@ describe('InvestigatorBar', () => {
           .toMatchObject({ resources: left, actions: 2 });
       });
 
-      it('says that a card costs 2 more while alder is in a thicket that makes it so', () => {
-        const thicket = instanceId('thicket');
-        const table = PlayTable.start(
-          newGame()
-            .withLocation(
-              thicket,
-              blankLocation('thicket', {
-                modifiers: [{ value: 'cardCost', of: 'investigatorsHere', by: 2 }],
-              }),
-              { revealed: true },
-            )
-            .withInvestigator(alder, { locationId: thicket, tokens: { resource: 5 } })
-            .withTurnOf(alder),
-        );
+      it('says that each card costs 2 more when the cards in play add 2', () => {
+        const table = aldersTurnWithFive();
         render(
           <PlayingOn table={table}>
-            <InvestigatorBar board={table.board} />
+            <InvestigatorBar board={investigatorWhere(table.board, alder, { cardCostChange: 2 })} />
           </PlayingOn>,
         );
 

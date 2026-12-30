@@ -259,7 +259,7 @@ export interface InvestigatorView {
   handSize?: number;
   /**
    * What the cards in play add to the cost of each card they play (`cardCostChange`), left out
-   * while they change nothing.
+   * while they change nothing. No card lowers it yet, so the play sheet words an increase only.
    */
   cardCostChange?: number;
   /** The printed willpower, intellect, combat and agility, the base of their skill tests. */
