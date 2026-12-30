@@ -14,6 +14,7 @@ import {
   instanceId,
   investigatorId,
   PlayTable,
+  placeLocation,
   placeTokens,
   scenario,
   scenarioDeck,
@@ -263,6 +264,19 @@ describe('Heart of the Elders, Part 1 acts', () => {
     table.endTurn(daisy);
     while (table.state.meta.round === 1) table.nextPhase();
     expect(table.state.cards[theWingedSerpent]?.exhausted).toBe(true);
+  });
+
+  it('exhausts The Winged Serpent away from the Mouth too as a pillar token is placed there', () => {
+    const table = atActTwo(2);
+    table.play(placeLocation(timeWrackedWoods, PILLARS_OF_JUDGMENT, { column: 0, row: 4 }));
+    table.moveEnemy(theWingedSerpent, timeWrackedWoods);
+
+    table.play(placeTokens(mouth, 'resource', 1));
+
+    expect(table.state.cards[theWingedSerpent]).toMatchObject({
+      zone: atLocation(timeWrackedWoods),
+      exhausted: true,
+    });
   });
 
   it('leaves The Winged Serpent at the Mouth after 8 damage, as it cannot be defeated', () => {

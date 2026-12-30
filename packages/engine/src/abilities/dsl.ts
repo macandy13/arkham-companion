@@ -2282,8 +2282,10 @@ export function exhaustCard(card: InstanceId | RelativeCard): ExhaustCard & Abil
  * "Exhaust [it]. It does not ready during the upkeep phase this round." (`ExhaustCard`), written
  * `exhaustThroughUpkeep(self())` (The Winged Serpent). A card effect can still ready it.
  */
-export function exhaustThroughUpkeep(card: RelativeCard): AbilityEffect {
-  return { type: 'ExhaustCard', cardId: card, throughUpkeep: true };
+export function exhaustThroughUpkeep(card: InstanceId): ExhaustCard;
+export function exhaustThroughUpkeep(card: RelativeCard): AbilityEffect;
+export function exhaustThroughUpkeep(card: InstanceId | RelativeCard): ExhaustCard & AbilityEffect {
+  return { type: 'ExhaustCard', cardId: card, throughUpkeep: true } as ExhaustCard & AbilityEffect;
 }
 
 /**

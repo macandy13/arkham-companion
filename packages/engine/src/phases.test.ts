@@ -23,6 +23,7 @@ import {
   gainResources,
   onlyCopy,
   exhaustCard,
+  exhaustThroughUpkeep,
   execute,
   blankPlayerAsset,
   fixed,
@@ -1150,11 +1151,7 @@ describe('upkeep phase', () => {
       .withCard(lita, blankAsset('lita'), playAreaOf(alice))
       .start();
     const wholeRound = [next, ...turnsOf(alice), next, next, next];
-    const state = stateAfter(context, started, {
-      type: 'ExhaustCard',
-      cardId: lita,
-      throughUpkeep: true,
-    });
+    const state = stateAfter(context, started, exhaustThroughUpkeep(lita));
 
     const secondRound = stateAfter(context, state, ...wholeRound);
     const thirdRound = stateAfter(context, secondRound, ...wholeRound);

@@ -11,6 +11,7 @@ import {
   instanceId,
   investigatorId,
   nextToDeck,
+  PlayTable,
   placeLocation,
   placeTokens,
   scenario,
@@ -188,6 +189,30 @@ describe('Return to Heart of the Elders, Part 1 act 1, A Familiar Pattern', () =
       expect(state.cards[theWingedSerpent]?.exhausted).toBe(exhausted);
     },
   );
+});
+
+describe('Return to Heart of the Elders, Part 1 The Winged Serpent, through a round', () => {
+  const theWingedSerpent = instanceId(`${returnTo.theWingedSerpent}#1`);
+
+  it.each<{ after: string; command: Command }>([
+    { after: '5 damage', command: dealDamageTo(theWingedSerpent, 5) },
+    { after: 'a pillar token on the Mouth', command: placeTokens(mouth, 'resource', 1) },
+  ])('stays exhausted through the upkeep phase of the round that saw $after', ({ command }) => {
+    const table = PlayTable.setUp(ctx, { seed: 1, difficulty: 'standard', investigators });
+    const byHand = table.state.pending.map(({ id }) => id);
+    for (const id of byHand) table.play(answer(id, 'done'));
+    table.play({ type: 'Advance', deck: 'act' });
+    table.nextPhase();
+    table.play(command);
+
+    for (const investigator of [roland, daisy]) {
+      table.startTurn(investigator);
+      table.endTurn(investigator);
+    }
+    while (table.state.meta.round === 1) table.nextPhase();
+
+    expect(table.state.cards[theWingedSerpent]?.exhausted).toBe(true);
+  });
 });
 
 describe('Return to Heart of the Elders, Part 1 Feathered Serpent', () => {

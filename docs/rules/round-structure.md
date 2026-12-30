@@ -2,9 +2,9 @@
 
 [Phase sequence](https://arkhamdb.com/rules#Phase_Sequence_Timing), [framework details](https://arkhamdb.com/rules#Framework_Event_Details).
 A round is mythos → investigation → enemy → upkeep.
-Test: [`packages/engine/src/phases.test.ts › NextPhase › walks investigation, enemy and upkeep within a round, then starts the next with mythos`](../../packages/engine/src/phases.test.ts#L135)
+Test: [`packages/engine/src/phases.test.ts › NextPhase › walks investigation, enemy and upkeep within a round, then starts the next with mythos`](../../packages/engine/src/phases.test.ts#L136)
 **The mythos phase is skipped in round 1.**
-Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with the investigation phase, skipping its mythos phase`](../../packages/engine/src/phases.test.ts#L123)
+Test: [`packages/engine/src/phases.test.ts › NextPhase › starts round 1 with the investigation phase, skipping its mythos phase`](../../packages/engine/src/phases.test.ts#L124)
 
 ## Player windows
 
@@ -12,31 +12,31 @@ The [timing chart](https://arkhamdb.com/rules#Phase_Sequence_Timing) opens a pla
 In a window the players use free abilities and play fast cards, and a reaction is used whenever its condition is met ([Free triggered abilities](https://arkhamdb.com/rules#Ability)); those can do anything to the board, so the app takes every step on the board there.
 
 - The board is open wherever the app waits without a question: after the mythos draws, through the investigation phase, after the hunters moved while a "when enemies attack" ability is about to resolve ([Enemy](#enemy)), and after the last enemy attack.
-  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › leaves the board open $pause`](../../packages/engine/src/phases.test.ts#L969)
+  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › leaves the board open $pause`](../../packages/engine/src/phases.test.ts#L970)
 - A question that stands at a window leaves the board open as well: the enemy phase's attacks and a skill test until its result. A step taken as an action, an encounter draw, a turn and the next phase wait for the answer.
-  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks both attacks at a player window (3.3)`](../../packages/engine/src/phases.test.ts#L597)
-  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › refuses $step while the attacks are asked`](../../packages/engine/src/phases.test.ts#L1075)
+  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks both attacks at a player window (3.3)`](../../packages/engine/src/phases.test.ts#L598)
+  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › refuses $step while the attacks are asked`](../../packages/engine/src/phases.test.ts#L1076)
 - A question asked inside a resolution (a spawn location, a hunter's move, the doom threshold, a revelation's choice) keeps the board waiting: the rules open no window there.
   Test: [`packages/engine/src/decisions.test.ts › pending decision invariants › refuses a board step while $name is asked`](../../packages/engine/src/decisions.test.ts#L834)
 - A question raised while others wait belongs to what resolves now, so it is asked before them, and what it holds back goes on with its answer.
-  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks the test of bob’s fight against the rat before the attacks, and deals its damage on a pass`](../../packages/engine/src/phases.test.ts#L1000)
-  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › finishes what bob’s move started once its own question is answered, alice’s attack still asked`](../../packages/engine/src/phases.test.ts#L1020)
-  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks what the defeat of the first attacker raises before the attacks left`](../../packages/engine/src/phases.test.ts#L715)
+  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks the test of bob’s fight against the rat before the attacks, and deals its damage on a pass`](../../packages/engine/src/phases.test.ts#L1001)
+  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › finishes what bob’s move started once its own question is answered, alice’s attack still asked`](../../packages/engine/src/phases.test.ts#L1021)
+  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks what the defeat of the first attacker raises before the attacks left`](../../packages/engine/src/phases.test.ts#L716)
 - A step taken in a window may not defeat an investigator while a question is open; the players answer first (an app limitation: the rules defeat at once).
-  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › refuses damage from a card that would defeat bob while the attacks are asked`](../../packages/engine/src/phases.test.ts#L1085)
+  Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › refuses damage from a card that would defeat bob while the attacks are asked`](../../packages/engine/src/phases.test.ts#L1086)
 - Upkeep runs from 4.1 to 4.6 on one tap, so its window (4.1) is the pause after the last enemy attack: only the end of the enemy phase and the beginning of upkeep lie between (our simplification).
-  Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1275)
+  Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1272)
 
 ## Mythos
 
 1. The round begins.
 2. Put 1 doom on the current agenda.
-   Test: [`packages/engine/src/phases.test.ts › mythos phase › places 1 doom on the agenda (1.2) and lets each investigator draw in player order (1.4)`](../../packages/engine/src/phases.test.ts#L215)
+   Test: [`packages/engine/src/phases.test.ts › mythos phase › places 1 doom on the agenda (1.2) and lets each investigator draw in player order (1.4)`](../../packages/engine/src/phases.test.ts#L216)
 3. Check the doom threshold (see [Agenda](agenda-and-doom.md)).
-   Test: [`packages/engine/src/phases.test.ts › mythos phase › asks to advance the agenda at the threshold check (1.3) and draws only after the answer`](../../packages/engine/src/phases.test.ts#L293)
+   Test: [`packages/engine/src/phases.test.ts › mythos phase › asks to advance the agenda at the threshold check (1.3) and draws only after the answer`](../../packages/engine/src/phases.test.ts#L294)
 4. In player order, each investigator draws and resolves one encounter card (see [Encounter draws](encounter-draws.md)).
-   Test: [`packages/engine/src/phases.test.ts › mythos phase › starts the draws with the lead investigator, then follows the seats`](../../packages/engine/src/phases.test.ts#L257)
-   Test: [`packages/engine/src/phases.test.ts › mythos phase › skips the draw of an investigator defeated before their turn to draw`](../../packages/engine/src/phases.test.ts#L348)
+   Test: [`packages/engine/src/phases.test.ts › mythos phase › starts the draws with the lead investigator, then follows the seats`](../../packages/engine/src/phases.test.ts#L258)
+   Test: [`packages/engine/src/phases.test.ts › mythos phase › skips the draw of an investigator defeated before their turn to draw`](../../packages/engine/src/phases.test.ts#L349)
 5. Player window, then the phase ends (framework step 1.5): "at the end of the mythos phase" forced abilities resolve (Wizard of the Order).
    Test: [`packages/scenarios/src/the_midnight_masks/cards.test.ts › The Midnight Masks card abilities › places 1 doom on Wizard of the Order as the mythos phase ends`](../../packages/scenarios/src/the_midnight_masks/cards.test.ts#L560)
    Test: [`packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts › The Devourer's Cult › places 1 doom on the Corpse-Taker as the mythos phase of round 2 ends`](../../packages/scenarios/src/return_to_the_midnight_masks/cards.test.ts#L458)
@@ -81,13 +81,13 @@ In a window the players use free abilities and play fast cards, and a reaction i
   - A turn cut short by defeat or resignation triggers none: elimination has already discarded the threat area.
   - "When your turn begins" forced abilities resolve as the turn starts (2.2).
 - The phase ends once every investigator has taken a turn (2.3): "at the end of the investigation phase" forced abilities resolve.
-  Test: [`packages/engine/src/phases.test.ts › NextPhase › does not leave the investigation phase before every active investigator had a turn`](../../packages/engine/src/phases.test.ts#L169)
+  Test: [`packages/engine/src/phases.test.ts › NextPhase › does not leave the investigation phase before every active investigator had a turn`](../../packages/engine/src/phases.test.ts#L170)
   Test: [`packages/engine/src/elimination.test.ts › an investigator who leaves › is not waited for at the end of the investigation phase`](../../packages/engine/src/elimination.test.ts#L165)
 
 ## Enemy
 
 1. [Hunter](hunter.md) enemies move (also [patrol](https://arkhamdb.com/rules#Patrol) enemies).
-   Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L368)
+   Test: [`packages/engine/src/phases.test.ts › enemy phase › moves the hunters (3.2), then lists the attacks of the ready engaged enemies (3.3)`](../../packages/engine/src/phases.test.ts#L369)
 2. "When enemies attack during the enemy phase" ([Eztli Guardian](https://arkhamdb.com/card/04086)) resolves as the attack step begins, before the first engaged enemy attacks, and whether or not another enemy attacks ([its FAQ](https://arkhamdb.com/card/04086)).
    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve before the attack of the ghoul engaged with alice is asked`](../../packages/engine/src/triggers.test.ts#L825)
    Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities when enemies attack during the enemy phase › resolve once when no enemy is engaged with anyone`](../../packages/engine/src/triggers.test.ts#L838)
@@ -101,28 +101,28 @@ In a window the players use free abilities and play fast cards, and a reaction i
 3. In player order, each investigator resolves the attacks of all ready enemies engaged with them, in an order the investigator chooses, before the next investigator's.
    Test: [`packages/engine/src/enemies.test.ts › enemyAttackList › lists ready engaged enemies per investigator in seat order, with their damage and horror`](../../packages/engine/src/enemies.test.ts#L1247)
    - An attack deals its damage and horror at the same time.
-     Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L485)
+     Test: [`packages/engine/src/phases.test.ts › enemy phase › defeats an investigator once from damage and horror dealt together`](../../packages/engine/src/phases.test.ts#L486)
    - The enemy exhausts after its attack and any triggered abilities resolve.
-     Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L426)
+     Test: [`packages/engine/src/phases.test.ts › enemy phase › deals the printed damage and horror of an attack, exhausts the enemy and ends the step`](../../packages/engine/src/phases.test.ts#L427)
      Test: [`packages/engine/src/triggers.test.ts › trigger bus › abilities after an enemy attack › exhausts the ghast in the enemy phase only after its ability has resolved`](../../packages/engine/src/triggers.test.ts#L1686)
    - A cancelled attack (Dodge) has no further consequences, but the enemy still exhausts ([Dodge FAQ](https://arkhamdb.com/card/01023)).
-     Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L471)
+     Test: [`packages/engine/src/phases.test.ts › enemy phase › deals nothing for a cancelled attack, but the ghoul still exhausts`](../../packages/engine/src/phases.test.ts#L472)
    - The app asks about all of the step's attacks at once and leaves their order, across investigators too, to the players at the table.
    - Before each investigator's attacks the step returns to its [player window](#player-windows): an enemy evaded, defeated or taken out of its engagement there no longer attacks, and one that left its engagement ready stays ready. A ready enemy that engages an investigator there, before their attacks are resolved, attacks as well ("each ready, engaged enemy"): as long as an attack on them is open, or no attack on them or on a later investigator has been made. A [massive](enemy-keywords.md) enemy's attacks, once made, pass nobody's place, as they happen "outside the standard timing"; while one is still open on an investigator, new enemies still attack them (our reading). Once no attack is left, the pause is the window before 3.4, so an enemy that engages then, also through an ability the last attack triggers, no longer attacks (our reading: the players choose the window they act in).
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks nothing about a lurker that bob moves to once the last attack is gone, before 3.4`](../../packages/engine/src/phases.test.ts#L674)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks the attack of a lurker that alice moves to before bob’s, in player order`](../../packages/engine/src/phases.test.ts#L654)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks alice about a lurker she moves to after bob’s attack was answered first, her own still open`](../../packages/engine/src/phases.test.ts#L762)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › with a massive giant in the hall, engaged with alice and bob › asks about a lurker met by $case, another attack on them still open`](../../packages/engine/src/phases.test.ts#L836)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › with a massive giant in the hall, engaged with alice and bob › passes nobody with its attacks: alice, engaged only with it, is asked about a lurker after both`](../../packages/engine/src/phases.test.ts#L853)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › with a massive giant in the hall, engaged with alice and bob › asks about an aloof lurker alice engages while the giant’s attack is the only one left on her`](../../packages/engine/src/phases.test.ts#L873)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › leaves the ghoul ready when it attacked alice, was readied, engaged bob and left him again`](../../packages/engine/src/phases.test.ts#L778)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks nothing about a lurker that bob moves to once the last attack is gone, before 3.4`](../../packages/engine/src/phases.test.ts#L675)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks the attack of a lurker that alice moves to before bob’s, in player order`](../../packages/engine/src/phases.test.ts#L655)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › asks alice about a lurker she moves to after bob’s attack was answered first, her own still open`](../../packages/engine/src/phases.test.ts#L763)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › with a massive giant in the hall, engaged with alice and bob › asks about a lurker met by $case, another attack on them still open`](../../packages/engine/src/phases.test.ts#L837)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › with a massive giant in the hall, engaged with alice and bob › passes nobody with its attacks: alice, engaged only with it, is asked about a lurker after both`](../../packages/engine/src/phases.test.ts#L854)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › with a massive giant in the hall, engaged with alice and bob › asks about an aloof lurker alice engages while the giant’s attack is the only one left on her`](../../packages/engine/src/phases.test.ts#L874)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › leaves the ghoul ready when it attacked alice, was readied, engaged bob and left him again`](../../packages/engine/src/phases.test.ts#L779)
      Test: [`packages/engine/src/timing.test.ts › enemy attacks after one of them defeated the investigator › has both enemies engage bob in the hall, whom the rat, still ready, attacks instead of her`](../../packages/engine/src/timing.test.ts#L342)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › does not ask alice again when bob’s defeat frees an enemy that engages her`](../../packages/engine/src/phases.test.ts#L698)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › does not ask alice about a lurker she moves to once her attacks are over`](../../packages/engine/src/phases.test.ts#L739)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › lets bob evade the rat by a fast card before its attack, which is no longer asked`](../../packages/engine/src/phases.test.ts#L608)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › leaves the rat ready when a card takes bob out of its engagement before it attacks`](../../packages/engine/src/phases.test.ts#L622)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › defeats the rat with 2 damage from a reaction, so that only alice’s attack is left`](../../packages/engine/src/phases.test.ts#L984)
-     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › moves bob to the cellar as a card does, the rat along, while alice’s attack is asked`](../../packages/engine/src/phases.test.ts#L638)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › does not ask alice again when bob’s defeat frees an enemy that engages her`](../../packages/engine/src/phases.test.ts#L699)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › does not ask alice about a lurker she moves to once her attacks are over`](../../packages/engine/src/phases.test.ts#L740)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › lets bob evade the rat by a fast card before its attack, which is no longer asked`](../../packages/engine/src/phases.test.ts#L609)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › leaves the rat ready when a card takes bob out of its engagement before it attacks`](../../packages/engine/src/phases.test.ts#L623)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › defeats the rat with 2 damage from a reaction, so that only alice’s attack is left`](../../packages/engine/src/phases.test.ts#L985)
+     Test: [`packages/engine/src/phases.test.ts › the player windows of the enemy phase › moves bob to the cellar as a card does, the rat along, while alice’s attack is asked`](../../packages/engine/src/phases.test.ts#L639)
    - An attack a card makes outside this step ("it attacks you") deals the enemy's printed damage and horror the same way, can go to assets and be cancelled, and counts as an enemy attack for "after it attacks you". It needs no engagement and doesn't exhaust the enemy unless the text says "as if it were the enemy phase" ([As if…](https://arkhamdb.com/rules#As_If) FAQ). It needs no ready enemy either unless the text says so (our reading). "Attacks each investigator at its location" attacks them one at a time; the lead investigator picks the order, which the app leaves to the table and asks in player order.
      Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › asks alice to take the printed attack, lowered by what her assets soak`](../../packages/engine/src/enemy_effects.test.ts#L152)
      Test: [`packages/engine/src/enemy_effects.test.ts › card effects that make an enemy attack › lets alice cancel the attack`](../../packages/engine/src/enemy_effects.test.ts#L211)
@@ -132,22 +132,24 @@ In a window the players use free abilities and play fast cards, and a reaction i
 ## Upkeep
 
 1. Reset actions.
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › resets the remaining actions of each active investigator to 3 (4.2)`](../../packages/engine/src/phases.test.ts#L1098)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › resets the remaining actions of each active investigator to 3 (4.2)`](../../packages/engine/src/phases.test.ts#L1099)
 2. Ready every exhausted card simultaneously.
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L1117)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies exhausted enemies (4.3), which engage investigators at their location`](../../packages/engine/src/phases.test.ts#L1118)
    The app tracks only the encounter side's cards, so it readies the enemies and assets in play it holds (a story asset an investigator controls, a player card attached to an enemy); the players ready the cards they keep at the table.
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies an exhausted story asset an investigator controls (4.3)`](../../packages/engine/src/phases.test.ts#L1136)
-   A card that "does not ready during the upkeep phase this round" ([The Winged Serpent](https://arkhamdb.com/card/04209)) stays exhausted then and readies in the next round's upkeep phase. A card effect can still ready it before.
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › leaves an asset exhausted that does not ready this round, and readies it in the next upkeep phase (4.3)`](../../packages/engine/src/phases.test.ts#L1147)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › readies an exhausted story asset an investigator controls (4.3)`](../../packages/engine/src/phases.test.ts#L1137)
+   A card that "does not ready during the upkeep phase this round" ([The Winged Serpent](https://arkhamdb.com/card/04209)) stays exhausted then and readies in the next round's upkeep phase. A card effect can still ready it before. This holds for a card exhausted already too, and ends when the card leaves play.
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › leaves an asset exhausted that does not ready this round, and readies it in the next upkeep phase (4.3)`](../../packages/engine/src/phases.test.ts#L1148)
    Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › lets a card effect ready an asset that does not ready in the upkeep phase`](../../packages/engine/src/handle_exhaust.test.ts#L63)
+   Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › notes once that an asset exhausted already does not ready in the upkeep phase`](../../packages/engine/src/handle_exhaust.test.ts#L71)
+   Test: [`packages/engine/src/handle_exhaust.test.ts › ExhaustCard and ReadyCard on a story asset › forgets that an asset does not ready once it leaves play`](../../packages/engine/src/handle_exhaust.test.ts#L86)
 3. In player order each investigator draws 1 card, then each gains 1 resource. In the app's games the players tick each investigator's resource on the upkeep page once they drew, and the app gives it with their Done, as a card can skip one ([Dark Horse](https://arkhamdb.com/card/02234)).
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › has each investigator draw 1 card at the table, then each gain 1 resource (4.4)`](../../packages/engine/src/phases.test.ts#L1182)
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › at a table whose players confirm the upkeep draw › takes the resource the players give alice while it asks, before the answer (4.4)`](../../packages/engine/src/phases.test.ts#L1222)
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › at a table whose players confirm the upkeep draw › asks once alice drew, and gives her no resource by itself (4.4)`](../../packages/engine/src/phases.test.ts#L1205)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › has each investigator draw 1 card at the table, then each gain 1 resource (4.4)`](../../packages/engine/src/phases.test.ts#L1179)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › at a table whose players confirm the upkeep draw › takes the resource the players give alice while it asks, before the answer (4.4)`](../../packages/engine/src/phases.test.ts#L1219)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › at a table whose players confirm the upkeep draw › asks once alice drew, and gives her no resource by itself (4.4)`](../../packages/engine/src/phases.test.ts#L1202)
    Test: [`apps/web/src/state/gameActions.test.ts › gameActions › gives alder the upkeep resource the players ticked while the draw's question waits, then answers it`](../../apps/web/src/state/gameActions.test.ts#L188)
    Test: [`apps/web/src/screens/StepPages.test.tsx › StepPages › at a table whose players say they drew in the upkeep › lists his readying, draw, resource and discard to hand size, and gives the resource he ticked with Done`](../../apps/web/src/screens/StepPages.test.tsx#L561)
    Test: [`apps/web/src/screens/StepPages.test.tsx › StepPages › at a table whose players say they drew in the upkeep › warns once on Done with Roland's resource unticked, and goes on without it with the second`](../../apps/web/src/screens/StepPages.test.tsx#L602)
 4. In player order, anyone holding more than 8 cards discards down to 8. A card can change that hand size ([modified values](card-abilities-and-modifiers.md)); the players discard themselves, and an investigator's panel shows the changed size.
 5. The upkeep phase and the round end together (framework step 4.6): "until the end of the round" effects expire and "at the end of the round" forced abilities resolve (Dissonant Voices is discarded), then a round-end objective that is not forced, such as The Barrier's clue spend ([objectives](cards/objectives.md)).
-   Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1275)
+   Test: [`packages/engine/src/phases.test.ts › upkeep phase › ends the round (4.6) by discarding the cards that last until the end of the round`](../../packages/engine/src/phases.test.ts#L1272)
    Test: [`packages/engine/src/card_actions.test.ts › advancing the act by spending clues at the end of the round › asks as the round ends with alice and bob in the hall, and both pay a clue to advance`](../../packages/engine/src/card_actions.test.ts#L1544)
