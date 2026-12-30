@@ -9,6 +9,8 @@ import {
   enemyValueOf,
   plusDifficultyPer,
   tokensOn,
+  tokensItCarried,
+  timesValueOf,
   eachInZone,
   encounterDeck,
   encounterDiscard,
@@ -7677,4 +7679,51 @@ describe('a hub that deals 1 horror per clue on the far location for a move betw
       expect(tokensOf(after, alice).horror).toBe(horror);
     },
   );
+});
+
+describe('an agenda that takes the clues a defeated Suspect carried', () => {
+  const street = instanceId('street');
+  const suspect = instanceId('suspect');
+  /** "If you defeat a [[Suspect]] enemy: Take control of each clue on that enemy." */
+  const suspicionAgenda = blankAgenda('suspicion', fixed(6), {
+    abilities: [
+      {
+        window: { on: 'defeated', of: 'currentActOrAgenda', filter: { trait: trait('Suspect') } },
+        effects: [timesValueOf(tokensItCarried('clue'), gainClues(1))],
+      },
+    ],
+  });
+  /** Alice in the street on her turn, with no clues; the suspect there, engaged with her, carries 2. */
+  const suspectInTheStreet = () =>
+    PlayTable.start(
+      newGame()
+        .withAgenda(agenda1, suspicionAgenda)
+        .withAct(act1, firstActCard)
+        .withLocation(street, blankLocation('street'), { revealed: true })
+        .withInvestigator(alice, { locationId: street, tokens: { clue: 0 } })
+        .withCard(
+          suspect,
+          blankEnemy('suspect', { traits: [trait('Suspect')], health: fixed(1) }),
+          engagedWith(alice),
+          { tokens: { clue: 2 } },
+        )
+        .withTurnOf(alice),
+    );
+
+  it('gives alice the 2 clues of the suspect she defeats in a fight', () => {
+    const table = suspectInTheStreet();
+
+    table.fight(alice, suspect);
+
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 2 });
+    expect(table.state.cards[suspect]?.tokens).toEqual({});
+  });
+
+  it('gives nobody the clues when a card effect defeats the suspect, as no one defeated it', () => {
+    const table = suspectInTheStreet();
+
+    table.play({ type: 'DefeatEnemy', enemyId: suspect });
+
+    expect(table.board.perInvestigator('clues')).toEqual({ alice: 0 });
+  });
 });

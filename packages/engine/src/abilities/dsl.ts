@@ -2659,6 +2659,16 @@ export function vengeancePoints(): Quantity {
 }
 
 /**
+ * The `token`s the enemy a `defeated` window is about carried as it left play (`Quantity`
+ * `carried`): "If you defeat a [[Suspect]] enemy …: Take control of each clue on that enemy" is
+ * `timesValueOf(tokensItCarried('clue'), gainClues(1))`, the clues going to the investigator who
+ * defeated it.
+ */
+export function tokensItCarried(token: TokenKind): Quantity {
+  return { kind: 'carried', token };
+}
+
+/**
  * The act decks still in play, for `ifValue`: "if there are only 2 act decks in play, place 1 doom
  * on agenda 2a as it is revealed" (Threads of Fate's Three Fates) is
  * `ifValue(actDecksInPlay(), { min: 2, max: 2 }, whenAdvanced(placeDoomOnAgenda(1)))`.
