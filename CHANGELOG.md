@@ -2,6 +2,41 @@
 
 The sections dated up to 2026-10-22 were released as 1.0.0 to 1.8.0 by mistake: Release Please starts at 1.0.0 by default. Versioning restarted at 0.1.0 (see "Versions" in docs/product.md).
 
+## [0.1.85](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.84...arkham-companion-v0.1.85) (2026-12-30)
+
+
+### Features
+
+* **engine:** a test that a revealed symbol passes automatically (MF.25dn) ([#2984](https://github.com/macandy13/arkham-companion/issues/2984)) ([579888c](https://github.com/macandy13/arkham-companion/commit/579888c483d3c12ab4b89897649d4b47d7a08838))
+* **scenarios:** act 3's relic action and objective in Shattered Aeons (MF.25dj) ([#2973](https://github.com/macandy13/arkham-companion/issues/2973)) ([18647d7](https://github.com/macandy13/arkham-companion/commit/18647d7ac6054d9cf66832460aa0273c05f35999))
+* **scenarios:** act 4's action and objectives in Shattered Aeons (MF.25dk) ([#2977](https://github.com/macandy13/arkham-companion/issues/2977)) ([43912e2](https://github.com/macandy13/arkham-companion/commit/43912e20c176bb7a0119519b5e7b6e3d2fcdb000))
+* **scenarios:** count the relic's locations in Shattered Aeons' resolutions (MF.25dl) ([#2979](https://github.com/macandy13/arkham-companion/issues/2979)) ([fb6ffa9](https://github.com/macandy13/arkham-companion/commit/fb6ffa917570e5af0ac53db1ef5ef6ebfc6ff230))
+* **scenarios:** Hex treacheries as Shattered Aeons' act 2 advances (MF.25di) ([#2970](https://github.com/macandy13/arkham-companion/issues/2970)) ([41a570e](https://github.com/macandy13/arkham-companion/commit/41a570e0b6daf4f3486d853ae1edd1172490fc35))
+* **scenarios:** parley with Ichtaca and Alejandro in Shattered Aeons (MF.25dm) ([#2987](https://github.com/macandy13/arkham-companion/issues/2987)) ([6ccec91](https://github.com/macandy13/arkham-companion/commit/6ccec91877a99f25cf2e0b92dad94adc79d09814))
+* **scenarios:** reverse sides of Shattered Aeons' agendas 1 and 2 (MF.25dh) ([#2966](https://github.com/macandy13/arkham-companion/issues/2966)) ([8e7eed2](https://github.com/macandy13/arkham-companion/commit/8e7eed24e1bf63766f00dadd1b3baf08fd16bb4a))
+* **web:** a pawn's dragged move as a page of the step's dialog (MO.4c) ([#2937](https://github.com/macandy13/arkham-companion/issues/2937)) ([ff8543d](https://github.com/macandy13/arkham-companion/commit/ff8543d85e91363bcfcce4aa28a6c879352ad28a))
+* **web:** grey out an exhausted enemy's picture ([#2948](https://github.com/macandy13/arkham-companion/issues/2948)) ([e601062](https://github.com/macandy13/arkham-companion/commit/e601062a73075bf9f5715f826b493fe788a8b0b7))
+* **web:** refused action as a small centred page with OK (MO.5) ([#2952](https://github.com/macandy13/arkham-companion/issues/2952)) ([fbbf18e](https://github.com/macandy13/arkham-companion/commit/fbbf18ec716545e9c5904a7ba901f884b6f1a80c))
+
+
+### Bug fixes
+
+* **engine:** farthest skips locations nobody can reach (MF.25df) ([#2949](https://github.com/macandy13/arkham-companion/issues/2949)) ([6b21b71](https://github.com/macandy13/arkham-companion/commit/6b21b7186c8eb0858f039ae911fa7fa96ebfa059))
+* **engine:** leave closed locations out before nearest or farthest is measured (MF.25dg) ([#2968](https://github.com/macandy13/arkham-companion/issues/2968)) ([2c30284](https://github.com/macandy13/arkham-companion/commit/2c302845a4218c84369fea54e2ca13ee0667e378))
+
+
+### Refactoring
+
+* **engine:** one advance rule for what an agenda or act keeps (MG.3) ([#2981](https://github.com/macandy13/arkham-companion/issues/2981)) ([2a05b15](https://github.com/macandy13/arkham-companion/commit/2a05b15247548a718491ad243c11b0ec9b0aa881))
+* **engine:** one connection rule for locations (MG.4) ([#2983](https://github.com/macandy13/arkham-companion/issues/2983)) ([2c7a37f](https://github.com/macandy13/arkham-companion/commit/2c7a37f79880fea257a371639e1dffa50aef5a9a))
+* **scenarios:** Return to setups apply their box's set swaps (MG.2) ([#2975](https://github.com/macandy13/arkham-companion/issues/2975)) ([d6a8ae7](https://github.com/macandy13/arkham-companion/commit/d6a8ae7571e32a2c496907f26bd68f9bc7161c1d))
+* **scenarios:** step factories for setup, resolution and interlude steps (MG.1) ([#2972](https://github.com/macandy13/arkham-companion/issues/2972)) ([e0b8d87](https://github.com/macandy13/arkham-companion/commit/e0b8d875a713b2935438d64c1944424a3dc1d718))
+
+
+### Documentation
+
+* plan milestone MG, special cases into card data ([#2967](https://github.com/macandy13/arkham-companion/issues/2967)) ([94a14b1](https://github.com/macandy13/arkham-companion/commit/94a14b10cc008008015e6b46c18b713a1394ed24))
+
 ## [0.1.84](https://github.com/macandy13/arkham-companion/compare/arkham-companion-v0.1.83...arkham-companion-v0.1.84) (2026-12-29)
 
 
