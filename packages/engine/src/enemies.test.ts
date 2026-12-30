@@ -1152,9 +1152,10 @@ describe('damage and defeat', () => {
 });
 
 describe('healing', () => {
-  it.each([
+  it.each<{ damage: number; heal: number | 'all'; left: object }>([
     { damage: 2, heal: 1, left: { damage: 1 } },
     { damage: 1, heal: 2, left: {} },
+    { damage: 3, heal: 'all', left: {} },
   ])('heals $heal of $damage damage from an enemy', ({ damage, heal, left }) => {
     const { context, state } = aliceInHall
       .withCard(ghoul, ghoulCard, engagedWith(alice), { tokens: { damage } })

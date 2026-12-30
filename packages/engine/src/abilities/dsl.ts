@@ -2116,7 +2116,7 @@ export function dealDamageTo(enemy: InstanceId | RelativeCard, amount: TokenAmou
 /**
  * "Heal N damage from it", or `'all'` ("heal all damage from each …"): up to `amount` of the enemy's
  * damage back to the pool (`MoveTokens`), as much as it holds. The enemy with the ability heals
- * itself as `healEnemy(self(), 2)` (Umôrdhoth's end of round).
+ * itself as `healEnemy(self(), 2)` (Relentless Dark Young's end of round).
  */
 export function healEnemy(enemy: InstanceId, amount: number | 'all'): MoveTokens;
 export function healEnemy(enemy: RelativeCard, amount: number | 'all'): AbilityEffect;
