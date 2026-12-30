@@ -504,7 +504,7 @@ export function handleEndScenario(cmd: EndScenario): ScenarioEnded[] {
  */
 function reverseSide(
   state: GameState,
-  cmd: Pick<Advance, 'deck' | 'number' | 'to' | 'resolution'>,
+  cmd: Pick<Advance, 'deck' | 'number' | 'to' | 'resolution' | 'by'>,
 ): (CardFlipped | AgendaAdvanced | ActAdvanced)[] {
   const { deck, to, resolution } = cmd;
   const card = requireCurrentCard(state, deck, cmd.number);
@@ -512,7 +512,11 @@ function reverseSide(
     throw new CommandRejected({ code: 'unexpectedResolution', deck });
   return [
     { type: 'CardFlipped', cardId: card.id, faceUp: false },
-    { type: deck === 'agenda' ? 'AgendaAdvanced' : 'ActAdvanced', cardId: card.id },
+    {
+      type: deck === 'agenda' ? 'AgendaAdvanced' : 'ActAdvanced',
+      cardId: card.id,
+      ...(cmd.by === undefined ? {} : { investigatorId: cmd.by }),
+    },
   ];
 }
 

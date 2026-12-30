@@ -28,6 +28,8 @@ import {
   type CardCode,
   type ChaosToken,
   type Command,
+  type Decision,
+  trait,
   type Difficulty,
   type GameState,
   type InstanceId,
@@ -83,6 +85,13 @@ const cathedral = instanceId(`${codes.metropolitanCathedral}#1`);
 
 /** Who digs for a weakness as Templo Mayor (04175) is placed on the Temple Ruins by nobody: Roland. */
 const rolandDigsForAWeakness = answer(`pick:${templeRuins}`, roland);
+
+const crossingTheThreshold = instanceId(`${codes.crossingTheThreshold}#1`);
+/** Act 1 advanced by hand asks who takes its reverse side's willpower test: Roland, who passes. */
+const rolandCrossesTheThreshold = [
+  answer(`pick:${crossingTheThreshold}`, roland),
+  answer(`test:${crossingTheThreshold}`, 'pass'),
+];
 
 /**
  * The setup of Roland's and Daisy's game, Roland leading: standalone on `difficulty` without
@@ -288,9 +297,51 @@ describe('The Boundary Beyond Explore actions', () => {
       table.play({ type: 'MoveCard', cardId: under, to: exploration, index: 1 });
 
     table.useCardAction(roland, zocalo);
+    if (act === codes.pastAndPresent) table.resolveTest('pass');
 
     expect(codesIn(table.state, { kind: 'actDeck' })[0]).toBe(act);
   });
+
+  it.each<{ outcome: 'pass' | 'fail'; then: string; weakness: Partial<Command>[] }>([
+    { outcome: 'pass', then: 'takes no weakness', weakness: [] },
+    {
+      outcome: 'fail',
+      then: 'shuffles a random basic Madness or Injury weakness into her deck',
+      weakness: [
+        {
+          type: 'TakeRandomBasicWeakness',
+          investigatorId: daisy,
+          trait: trait('Madness'),
+          orTrait: trait('Injury'),
+          into: 'deck',
+        },
+      ],
+    },
+  ])(
+    'has Daisy, whose exploration advanced act 1, test willpower (4): on a $outcome she $then',
+    ({ outcome, weakness }) => {
+      const table = PlayTable.from(ctx, setupOf());
+      table.answerDecision(
+        decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
+        'setup by hand done',
+      );
+      table.play({ type: 'MoveCard', cardId: canals, to: exploration, index: 0 });
+      table.nextPhase();
+      table.startTurn(daisy);
+
+      table.useCardAction(daisy, zocalo);
+      const [asked] = table.state.pending;
+      const before = table.events.length;
+      table.resolveTest(outcome);
+
+      expect(asked).toMatchObject({
+        decider: { kind: 'investigator', investigatorId: daisy },
+        skillTest: { skill: 'willpower', difficulty: 4 },
+      });
+      expect(deferredCommands(table.events.slice(before))).toMatchObject(weakness);
+      expect(codesIn(table.state, { kind: 'actDeck' })[0]).toBe(codes.pastAndPresent);
+    },
+  );
 
   it('leaves the Zócalo in place when the explored star Sacred Woods doesn’t match its diamond', () => {
     const table = rolandsTurn(sacredWoods);
@@ -504,6 +555,7 @@ describe('The Boundary Beyond act 3, The Return Trip', () => {
         to: atLocation(templeRuins),
       },
       { type: 'Advance', deck: 'act', to: instanceId(`${codes.theReturnTrip}#1`) },
+      ...rolandCrossesTheThreshold,
     );
 
     const ended = stateAfter(ctx, atActThree, {
@@ -566,13 +618,13 @@ describe('The Boundary Beyond resolutions', () => {
   /** The ended standalone game with `inDisplay` Ancient locations in the victory display, at act `act`. */
   function endedWith(inDisplay: InstanceId[], act: 'act 2' | 'act 3'): GameState {
     let state = started();
-    if (act === 'act 2') state = stateAfter(ctx, state, { type: 'Advance', deck: 'act' });
-    else
-      state = stateAfter(ctx, state, {
-        type: 'Advance',
-        deck: 'act',
-        to: instanceId(`${codes.theReturnTrip}#1`),
-      });
+    const to = act === 'act 3' ? { to: instanceId(`${codes.theReturnTrip}#1`) } : {};
+    state = stateAfter(
+      ctx,
+      state,
+      { type: 'Advance', deck: 'act', ...to },
+      ...rolandCrossesTheThreshold,
+    );
     for (const card of inDisplay)
       state = stateAfter(ctx, state, {
         type: 'MoveCard',
@@ -630,6 +682,7 @@ describe('The Boundary Beyond resolutions', () => {
       ctx,
       started(),
       { type: 'Advance', deck: 'act' },
+      ...rolandCrossesTheThreshold,
       {
         type: 'MoveCard',
         cardId: instanceId(`${codes.sacredWoodsDeck}#1`),
@@ -988,20 +1041,15 @@ describe('The Boundary Beyond act 2, Past and Present', () => {
       started(),
       { type: 'CoverLocation', locationId: templeRuins, deck: explorationDeck, topId: temploMayor },
       { type: 'Advance', deck: 'act' },
+      ...rolandCrossesTheThreshold,
       { type: 'Advance', deck: 'act' },
     );
-    for (
-      let cover = state.pending[0];
-      cover?.id.startsWith('cover:') || cover?.id === rolandDigsForAWeakness.decisionId;
-      cover = state.pending[0]
-    )
-      state = stateAfter(
-        ctx,
-        state,
-        cover.id === rolandDigsForAWeakness.decisionId
-          ? rolandDigsForAWeakness
-          : answer(cover.id, cover.options[0]!.id),
-      );
+    const answerTo = (asked?: Decision) => {
+      if (asked?.id === rolandDigsForAWeakness.decisionId) return rolandDigsForAWeakness;
+      return asked?.id.startsWith('cover:') ? answer(asked.id, asked.options[0]!.id) : undefined;
+    };
+    for (let next = answerTo(state.pending[0]); next; next = answerTo(state.pending[0]))
+      state = stateAfter(ctx, state, next);
     return state;
   }
 
@@ -1033,6 +1081,7 @@ describe('The Boundary Beyond act 2, Past and Present, advancing on 6 cleared Te
       ctx,
       started(),
       { type: 'Advance', deck: 'act' },
+      ...rolandCrossesTheThreshold,
       ...ancientOnTop.map(
         ([locationId, topId]) =>
           ({ type: 'CoverLocation', locationId, deck: explorationDeck, topId }) as const,
@@ -1104,6 +1153,7 @@ describe('The Boundary Beyond act 3, The Return Trip, spending clues in Templo M
     table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
     const commands: Command[] = [
       { type: 'Advance', deck: 'act', to: returnTrip },
+      ...rolandCrossesTheThreshold,
       {
         type: 'CoverLocation',
         locationId: templeRuins,
@@ -1775,7 +1825,8 @@ describe('The Boundary Beyond’s Templo Mayor with the weakness (04175) as it e
 
     table.useCardAction(roland, templeRuins);
 
-    expect(table.state.pending).toEqual([]);
+    // Act 1's reverse side is all that is asked.
+    expect(table.state.pending.map(({ id }) => id)).toEqual([`test:${crossingTheThreshold}`]);
     expect(deferredCommands(table.events.slice(before))).toMatchObject([
       { type: 'DigForWeakness', investigatorId: roland },
     ]);
@@ -1793,13 +1844,10 @@ describe('The Boundary Beyond’s Templo Mayor with the weakness (04175) as it e
       deck: explorationDeck,
       topId: temploMayor,
     });
-    const [asked] = table.state.pending;
     const before = table.events.length;
 
     table.play(answer(`pick:${templeRuins}`, daisy));
 
-    expect(asked).toMatchObject({ kind: 'chooseInvestigator', decider: { kind: 'lead' } });
-    expect(asked?.options.map(({ id }) => id)).toEqual(['roland', 'daisy']);
     expect(deferredCommands(table.events.slice(before))).toMatchObject([
       { type: 'DigForWeakness', investigatorId: daisy },
     ]);

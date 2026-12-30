@@ -568,6 +568,8 @@ export interface DecisionWithdrawn {
 export interface AgendaAdvanced {
   type: 'AgendaAdvanced';
   cardId: InstanceId;
+  /** Whose doing it was, the "you" of its reverse side (`Advance.by`). */
+  investigatorId?: InvestigatorId;
 }
 
 /**
@@ -611,6 +613,8 @@ export interface ReminderRemoved {
 export interface ActAdvanced {
   type: 'ActAdvanced';
   cardId: InstanceId;
+  /** Whose doing it was, the "you" of its reverse side (`Advance.by`). */
+  investigatorId?: InvestigatorId;
 }
 
 /**

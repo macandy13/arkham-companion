@@ -186,6 +186,7 @@ export { formatBoard } from './format_board';
 export { victoryPoints } from './victory';
 export {
   advanceAct,
+  advanceActByYou,
   advanceAgenda,
   removeConnection,
   shuffleSetAsideIntoEncounterDeck,
@@ -397,6 +398,7 @@ export {
   removeTopOfDeckFromGame,
   codex,
   takeRandomBasicWeakness,
+  shuffleRandomBasicWeaknessIntoDeck,
   discardAtRandom,
   discardFromHand,
   discardHandDownTo,

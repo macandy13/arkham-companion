@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import {
   cannotGainResources,
+  weaknessTraits,
   PRINTED_HAND_SIZE,
   type BoardView,
   type InvestigatorId,
@@ -131,7 +132,12 @@ export function TableTaskGroups({
       case 'TakeRandomBasicWeakness':
         return {
           kind: 'search',
-          text: t('skipped.deferred.randomWeakness', { trait: command.trait }),
+          text: t(
+            command.into === 'deck'
+              ? 'skipped.deferred.randomWeaknessIntoDeck'
+              : 'skipped.deferred.randomWeakness',
+            { trait: weaknessTraits(command).join(t('skipped.deferred.or')) },
+          ),
         };
       case 'SearchDeck':
         return {
