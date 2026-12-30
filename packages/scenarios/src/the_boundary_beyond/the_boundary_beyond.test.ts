@@ -7,6 +7,7 @@ import {
   cardCode,
   cardDbWith,
   cardStats,
+  decisionId,
   effectiveValue,
   emptyState,
   engagedWith,
@@ -1355,21 +1356,19 @@ describe('The Boundary Beyond’s Ancient locations while Roland investigates th
   /** Roland in `place` with the Ancient `top` on it, on his turn with 3 actions. */
   function rolandAt(place: InstanceId, top: CardCode): PlayTable {
     const table = PlayTable.from(ctx, setupOf());
-    table.play(answer(`setupByHand:${setupKey('zocaloOrCoyoacan')}`, 'done'));
+    table.answerDecision(
+      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
+      'setup by hand done',
+    );
     table.play({
       type: 'CoverLocation',
       locationId: place,
       deck: explorationDeck,
       topId: instanceId(`${top}#1`),
     });
-    table.play({
-      type: 'MoveInvestigator',
-      investigatorId: roland,
-      to: place,
-      ignoreConnections: true,
-    });
     table.nextPhase();
     table.startTurn(roland);
+    table.moveTo(roland, place, { free: true });
     return table;
   }
 
