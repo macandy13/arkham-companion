@@ -3,7 +3,7 @@ import { cardStats, type EngineContext } from './cards';
 import { hasActiveAbilities } from './doom';
 import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator, requireInvestigator } from './investigators';
-import { skillChanges } from './modifiers';
+import { skillChanges, testedSkillChanges } from './modifiers';
 import { countedTokenValue } from './abilities/conditions';
 import { CommandRejected } from './rejection';
 import { isSymbolToken, pickReferenceSide } from './scenario';
@@ -259,6 +259,7 @@ export function skillTestSuggestion(
   const changes = [
     ...boostChanges(investigator, test.skill),
     ...cardSkillChanges(ctx, state, investigator, test.skill),
+    ...investigationChanges(ctx, state, test),
     ...addedSkillChanges(investigator.skills, input.addedSkill),
     ...(input.addedSkill ? boostChanges(investigator, input.addedSkill) : []),
     ...(input.addedSkill ? cardSkillChanges(ctx, state, investigator, input.addedSkill) : []),
@@ -372,11 +373,22 @@ function cardSkillChanges(
   investigator: Investigator,
   skill: SkillName,
 ): Change[] {
-  return skillChanges(ctx, state, investigator.id, skill).map(({ cardId, by }) => ({
-    target: 'skill',
-    source: { kind: 'card', cardId },
-    change: by,
-  }));
+  return skillChanges(ctx, state, investigator.id, skill).map(cardChangeOfSkill);
+}
+
+/** One step per card in play that changes the skill value of an investigation (`testedSkillChanges`). */
+function investigationChanges(
+  ctx: EngineContext,
+  state: GameState,
+  { action, subject, investigatorId }: SkillTestContext,
+): Change[] {
+  const location = subject === undefined ? undefined : state.cards[subject];
+  if (action !== 'investigate' || location === undefined) return [];
+  return testedSkillChanges(ctx, state, investigatorId, location).map(cardChangeOfSkill);
+}
+
+function cardChangeOfSkill({ cardId, by }: CardChange): Change {
+  return { target: 'skill', source: { kind: 'card', cardId }, change: by };
 }
 
 function addedSkillChanges(skills: SkillValues, added: SkillName | undefined): Change[] {

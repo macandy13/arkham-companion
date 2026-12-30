@@ -2003,6 +2003,7 @@ function hostChangesOf(
         case 'handSize':
         case 'cardCost':
         case 'attackDamage':
+        case 'testedSkill':
           return [];
         default:
           return assertNever(modifier);

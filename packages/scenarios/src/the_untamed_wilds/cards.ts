@@ -5,12 +5,15 @@ import {
   cardCode,
   cardDbFrom,
   defeatEachInvestigator,
+  drawCards,
   drawTopEncounterCards,
   eachInPlay,
   eachInZone,
+  eachInvestigator,
   encounterSetCode,
   endScenario,
   enemyAttacks,
+  exhaustCard,
   explorationDeck,
   exploreAction,
   fixed,
@@ -32,6 +35,7 @@ import {
   resignAction,
   resolutionId,
   scenarioDeck,
+  self,
   setAsideCopy,
   shuffleEncounterDiscard,
   shuffleSetAsideIntoEncounterDeck,
@@ -39,6 +43,8 @@ import {
   spawnEnemyAt,
   takeDamageAndHorror,
   thatCard,
+  thisIsReady,
+  thereAre,
   threatAreaOf,
   trait,
   victoryDisplay,
@@ -126,8 +132,7 @@ const build = setBuilders(sets.wilds);
  * - act 1's objective, as only investigators at non-Campsite locations may spend its clues when
  *   the round ends, and the engine can't yet leave out the camp's (follow-up MC6.6c, #2085);
  * - advancing act 2 by hand: its chaos token, its reminder, Alejandro Vela and The Guarded Ruins;
- * - agenda 2's Poisoned weaknesses (it defeats each investigator), the camp's map check and
- *   Alejandro Vela's abilities.
+ * - agenda 2's Poisoned weaknesses (it defeats each investigator) and the camp's map check.
  */
 const untamedWildsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -273,6 +278,34 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
     health: fixed(2),
     encounterCode: sets.wilds,
     quantity: 1,
+    modifiers: [
+      {
+        value: 'testedSkill',
+        of: 'controller',
+        investigating: { trait: trait('Ancient') },
+        by: 1,
+      },
+    ],
+    actions: [
+      {
+        whileControlled: true,
+        // Only a ready ally can pay "exhaust Alejandro Vela", which nothing can prevent.
+        condition: {
+          kind: 'allOf',
+          conditions: [
+            thisIsReady(),
+            thereAre(
+              eachInvestigator({
+                controlling: self(),
+                atLocationWith: { trait: trait('Ancient') },
+              }),
+              { min: 1 },
+            ),
+          ],
+        },
+        effects: [exhaustCard(self()), drawCards(2)],
+      },
+    ],
     ...picturesOf(codes.alejandroVela, 'front'),
   },
   build.enemy({

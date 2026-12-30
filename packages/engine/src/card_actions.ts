@@ -63,6 +63,12 @@ export interface CardAction {
    */
   readonly free?: true;
   /**
+   * The investigator who controls the card takes it, from their play area, and nobody else
+   * (Alejandro Vela's "exhaust Alejandro Vela: Draw 2 cards"). Absent for an action that a card
+   * offers where it lies, which it stops doing once somebody controls it (Lita Chantler's Parley).
+   */
+  readonly whileControlled?: true;
+  /**
    * How many actions it costs when more than one ("[action][action]:", Orne Library): the players
    * count them all off (`OfferedCardAction.actions`), as they count one for a plain action.
    * Absent for a one-action or free ability.
@@ -499,24 +505,25 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
 }
 
 /**
- * Whether `investigator` may take the action abilities of `card` (Rules Reference, "Abilities"):
+ * Whether `investigator` may take `action`, an action ability of `card` (Rules Reference, "Abilities"):
  * a revealed location's at that location, an enemy's at its location (engaged with them or not),
  * a card's in a threat area at its owner's location, a card's attached to a location at that
  * location (Locked Door), and the current agenda's and act's anyone.
  * An unrevealed location has only its unrevealed side's text, so it offers none. A card an
- * investigator controls (`playArea`) offers none either: its abilities are its controller's to
- * use by hand, like a player card's, and the one story asset that comes there, Lita Chantler,
- * has an action only while nobody controls her.
+ * investigator controls (`playArea`) offers its controller the actions marked `whileControlled`,
+ * which it offers nowhere else.
  */
 function offersActionsTo(
   ctx: EngineContext,
   state: GameState,
   card: CardInstance,
+  { whileControlled }: Pick<CardAction, 'whileControlled'>,
   investigator: Investigator,
 ): boolean {
   const { zone } = card;
   const here = investigator.locationId;
-  if (isBlank(ctx, state, card)) return false;
+  if (isBlank(ctx, state, card) || (whileControlled ?? false) !== (zone.kind === 'playArea'))
+    return false;
   switch (zone.kind) {
     case 'location':
       return (
@@ -533,7 +540,7 @@ function offersActionsTo(
     case 'attachedTo':
       return here === zone.hostId;
     case 'playArea':
-      return false;
+      return zone.investigatorId === investigator.id;
     default:
       return (
         currentCardIds(state, 'agenda').includes(card.id) ||
@@ -598,35 +605,35 @@ export function cardActionsOfferedTo(
 ): OfferedCardAction[] {
   return Object.values(state.cards).flatMap((card) => {
     const actions = cardStats(ctx.cards, card.code).actions ?? [];
-    if (actions.length === 0 || !offersActionsTo(ctx, state, card, investigator)) return [];
+    if (actions.length === 0) return [];
     const advance = advanceActionOf(ctx, card);
-    return actions.flatMap(
-      ({ designator, free, actions: actionCost, limit, cost, condition, effects }, action) => {
-        const explores = exploredDeckOf(effects);
-        return !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
-          !isTriggerRestricted(ctx, state, investigator.id, free, card) &&
-          !(explores !== undefined && cannotExploreHere(ctx, state, investigator)) &&
-          actionWithinLimit(state, card, action, limit, investigator.id) &&
-          canPay(ctx, state, investigator, cost) &&
-          actionConditionHolds(ctx, state, investigator, card.id, condition)
-          ? [
-              {
-                cardId: card.id,
-                action,
-                ...(designator === undefined ? {} : { designator }),
-                ...(free === undefined ? {} : { free }),
-                ...(actionCost === undefined ? {} : { actions: actionCost }),
-                ...(cost?.spend === 'groupClues'
-                  ? { groupClues: groupClueAmount(state, cost.amount) }
-                  : {}),
-                ...(cost?.spend === 'clues' ? { clues: ownAmount(state, cost.amount) } : {}),
-                ...numberOfKind(actions, action, advance),
-                ...(explores === undefined ? {} : { explores }),
-              },
-            ]
-          : [];
-      },
-    );
+    return actions.flatMap((printed, action) => {
+      const { designator, free, actions: actionCost, limit, cost, condition, effects } = printed;
+      const explores = exploredDeckOf(effects);
+      return offersActionsTo(ctx, state, card, printed, investigator) &&
+        !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
+        !isTriggerRestricted(ctx, state, investigator.id, free, card) &&
+        !(explores !== undefined && cannotExploreHere(ctx, state, investigator)) &&
+        actionWithinLimit(state, card, action, limit, investigator.id) &&
+        canPay(ctx, state, investigator, cost) &&
+        actionConditionHolds(ctx, state, investigator, card.id, condition)
+        ? [
+            {
+              cardId: card.id,
+              action,
+              ...(designator === undefined ? {} : { designator }),
+              ...(free === undefined ? {} : { free }),
+              ...(actionCost === undefined ? {} : { actions: actionCost }),
+              ...(cost?.spend === 'groupClues'
+                ? { groupClues: groupClueAmount(state, cost.amount) }
+                : {}),
+              ...(cost?.spend === 'clues' ? { clues: ownAmount(state, cost.amount) } : {}),
+              ...numberOfKind(actions, action, advance),
+              ...(explores === undefined ? {} : { explores }),
+            },
+          ]
+        : [];
+    });
   });
 }
 
@@ -726,10 +733,11 @@ export function handleUseCardAction(
   cmd: UseCardAction,
 ): (CardActionUsed | TokensChanged | CommandDeferred)[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
-  const { designator, free, limit, cost, condition } = cardActionOf(ctx, state, cmd);
+  const action = cardActionOf(ctx, state, cmd);
+  const { designator, free, limit, cost, condition } = action;
   if (!free) requireTurnOf(state, investigator.id);
   const card = requireCard(state.cards, cmd.cardId);
-  if (!offersActionsTo(ctx, state, card, investigator))
+  if (!offersActionsTo(ctx, state, card, action, investigator))
     throw new CommandRejected({
       code: 'cardActionUnavailable',
       cardId: cmd.cardId,

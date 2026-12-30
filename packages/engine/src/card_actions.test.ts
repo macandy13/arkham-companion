@@ -311,6 +311,45 @@ describe('UseCardAction', () => {
     });
   });
 
+  describe('with an ally in the hall whose action is for its controller', () => {
+    const ally = instanceId('ally');
+    const allyCard = blankAsset('scary_ally', {
+      actions: [{ ...scareAction, whileControlled: true }],
+    });
+    const aliceAndBobInHall = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall });
+
+    it('lets alice, who controls it, take the action for 1 of her 3 actions', () => {
+      const { context, state } = aliceAndBobInHall
+        .withCard(ally, allyCard, playAreaOf(alice))
+        .withTurnOf(alice)
+        .start();
+
+      const after = stateAfter(context, state, useCardAction(alice, ally));
+
+      expect(tokensOf(after, alice).horror).toBe(1);
+      expect(investigatorOf(after, alice).actionsRemaining).toBe(2);
+    });
+
+    it.each([
+      { where: 'alice controls it', zone: playAreaOf(alice) },
+      { where: 'nobody controls it', zone: atLocation(hall) },
+    ])('refuses bob the action while $where', ({ zone }) => {
+      const { context, state } = aliceAndBobInHall
+        .withCard(ally, allyCard, zone)
+        .withTurnOf(bob)
+        .start();
+
+      expect(rejectionFrom(context, state, useCardAction(bob, ally))).toEqual({
+        code: 'cardActionUnavailable',
+        cardId: ally,
+        investigatorId: bob,
+      });
+    });
+  });
+
   it('rejects an action outside the investigator`s turn', () => {
     const { context, state } = newGame()
       .withLocation(hall, blankLocation('hall', { actions: [scareAction] }), { revealed: true })
