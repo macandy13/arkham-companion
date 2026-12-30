@@ -33,7 +33,8 @@
   - An enemy that "cannot be attacked" (Search for the Ruins' Eztli Guardians) can't be chosen for a fight, by the basic action or a card's; it can still be evaded or engaged, and an effect that is no attack still damages it ([Cannot](https://arkhamdb.com/rules#Cannot)).
     Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be attacked › refuses alice a fight against the guardian, also with a weapon`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L176)
     Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be attacked › offers alice only to evade the guardian, but to fight and evade the rat`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L195)
-    Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be attacked › deals the guardian the 1 damage of a card effect, which is no attack`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L202)
+    Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be attacked › offers alice to engage a guardian that is in the hall with her unengaged`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L202)
+    Test: [`packages/engine/src/enemy_damage_restrictions.test.ts › an enemy that cannot be attacked › deals the guardian the 1 damage of a card effect, which is no attack`](../../packages/engine/src/enemy_damage_restrictions.test.ts#L209)
 - [Evade](https://arkhamdb.com/rules#Evade_Action): only against an enemy engaged with you; agility test against its evade value.
   Test: [`packages/engine/src/skill_tests.test.ts › Evade › asks alice for an agility test against the evade value`](../../packages/engine/src/skill_tests.test.ts#L676)
   Test: [`packages/engine/src/skill_tests.test.ts › Evade › rejects an enemy that is not engaged with the investigator`](../../packages/engine/src/skill_tests.test.ts#L751)

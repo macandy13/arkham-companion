@@ -244,19 +244,9 @@ const untamedWildsOwnCardDefs: readonly CardStats[] = [
       stage: 3,
       cluesPerInvestigator: 2,
       spentAt: codes.ruinsOfEztli,
-      abilities: [
-        // "Each Arrows from the Trees treachery gains surge."
-        {
-          window: {
-            on: 'drawn',
-            of: 'currentActOrAgenda',
-            filter: { code: codes.arrowsFromTheTrees },
-          },
-          effects: [{ type: 'GainSurge', cardId: thatCard() }],
-        },
-        whenAdvanced(endScenario(UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca)),
-      ],
+      abilities: [whenAdvanced(endScenario(UNTAMED_WILDS_RESOLUTIONS.foughtIchtaca))],
     }),
+    keywordGrants: [{ gains: 'surge', of: 'eachTreachery', codes: [codes.arrowsFromTheTrees] }],
     modifiers: [
       { value: 'fight', of: 'eachEnemy', by: 1, matching: { code: codes.eztliGuardian } },
       { value: 'evade', of: 'eachEnemy', by: 1, matching: { code: codes.eztliGuardian } },

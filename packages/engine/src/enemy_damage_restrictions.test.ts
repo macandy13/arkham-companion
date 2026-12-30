@@ -199,6 +199,13 @@ describe('an enemy that cannot be attacked', () => {
     expect(board.enemyActions(alice, rat)).toEqual(['fight', 'evade']);
   });
 
+  it('offers alice to engage a guardian that is in the hall with her unengaged', () => {
+    const table = aliceEngagedWithGuardianAndRat();
+    table.play({ type: 'MoveCard', cardId: guardian, to: atLocation(hall) });
+
+    expect(table.board.enemyActions(alice, guardian)).toEqual(['engage']);
+  });
+
   it('deals the guardian the 1 damage of a card effect, which is no attack', () => {
     const table = aliceEngagedWithGuardianAndRat();
 

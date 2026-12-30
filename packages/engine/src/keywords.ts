@@ -60,7 +60,7 @@ export interface KeywordGrantScope {
   traits?: readonly Trait[];
   /**
    * Only a card with one of these codes ("Each copy of Yithian Observer gains aloof", The
-   * City of Archives' act 1a), narrowing `of: 'eachEnemy'`. A copy is defined by title (RR "Copy"),
+   * City of Archives' act 1a), narrowing `of: 'eachEnemy'` or `'eachTreachery'`. A copy is defined by title (RR "Copy"),
    * so a scenario lists every code that prints the title it names. Any card when absent.
    */
   codes?: readonly CardCode[];

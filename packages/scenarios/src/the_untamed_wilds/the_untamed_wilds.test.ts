@@ -529,6 +529,28 @@ describe('The Untamed Wilds acts 3a, on the tank’s turn at the camp', () => {
       expect(table.state.cards[arrows]?.zone).toEqual({ kind: 'encounterDiscard' });
       expect(table.state.cards[pitViper]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
     });
+
+    it('has the tank draw the Pit Viper from the encounter deck too after they find Arrows from the Trees by exploring', () => {
+      const table = tanksTurnDuring(theGuardedRuins, { kind: 'outOfGame' });
+      table.play({ type: 'MoveCard', cardId: pitViper, to: { kind: 'encounterDeck' }, index: 0 });
+      table.play({
+        type: 'MoveCard',
+        cardId: arrows,
+        to: scenarioDeck(explorationDeck),
+        index: 0,
+      });
+      table.play({ type: 'Explore', investigatorId: tank, deck: explorationDeck });
+      table.resolveRevelation(arrows);
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees,
+        'scenario.theForgottenAge.arrowsFromTheTrees.allies0',
+      );
+      table.takeWounds(tank);
+
+      expect(table.board.perInvestigator('damage')).toEqual({ tank: 1, seeker: 0 });
+      expect(table.state.cards[arrows]?.zone).toEqual({ kind: 'encounterDiscard' });
+      expect(table.state.cards[pitViper]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
+    });
   });
 });
 
