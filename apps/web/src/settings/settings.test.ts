@@ -27,6 +27,7 @@ describe('settings storage', () => {
       reliance: 'auto',
       screen: 'deviceTimeout',
       pagesClose: 'after30',
+      smallPages: 'leaveBoardFree',
     } as const;
 
     saveSettings(settings);

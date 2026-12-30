@@ -550,6 +550,7 @@ export const appTexts = {
       'Die Bewegung selbst kostet dann keine Aktion und provoziert keinen Gelegenheitsangriff. Was die Karte vorher verlangt (sie zu spielen, ihre Probe), ist ein eigener Schritt.',
     confirm: 'Durch einen Karteneffekt bewegen',
   },
+  smallPages: { leaveBoardFree: 'Als Benachrichtigung zeigen' },
   moveNotice: {
     label: 'Bewegen',
     moved_one: '{{name}} hat sich nach {{location}} bewegt, für {{count}} Aktion.',
@@ -1616,6 +1617,13 @@ export const appTexts = {
     pageClosings: { never: 'Nie', after10: 'Nach 10 s', after30: 'Nach 30 s' },
     pagesCloseNote:
       'Eine Seite, die nur erzählt, was das Spiel tat, schließt nach dieser Zeit von selbst. Aufgaben am Tisch und gezogene Karten warten immer auf Fertig.',
+    smallPages: 'Kleine Seiten',
+    smallPagesModes: {
+      blockBoard: 'Als Seite zeigen',
+      leaveBoardFree: 'Als Benachrichtigung zeigen',
+    },
+    smallPagesNote:
+      'Eine Bewegung, eine abgelehnte Aktion oder was das Spiel tat kann als Benachrichtigung am Fuß der Karte erscheinen, sodass das Spielfeld frei bleibt. Aufgaben am Tisch, gezogene Karten und Fragen liegen immer über dem Spielfeld.',
     chaosDrawNote:
       'Mit eurem eigenen Beutel zeigt die Fertigkeitsprobe keinen Ziehen-Knopf, nur euren Wert für den Marker, den ihr zieht.',
     tokenSet: 'Markerset',
