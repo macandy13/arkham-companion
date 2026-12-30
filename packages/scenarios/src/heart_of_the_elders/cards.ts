@@ -209,7 +209,7 @@ const putAVengeanceCardBack: CardAction = {
 /**
  * Apex Strangleweed's "Check your supplies. If you do not have a pocket knife, lose all remaining
  * actions and end your turn." The app asks, as the Entryway does for torches. The action that
- * provoked the attack still takes effect before the turn ends (`endYourTurn`).
+ * provoked the attack still takes effect after the turn has ended (`endYourTurn`).
  */
 const checkForAPocketknife = youMustEither(STRANGLEWEED_DECISION, `${strangleweedKey}.prompt`, [
   { id: 'pocketknife', label: `${strangleweedKey}.pocketknife`, effects: [] },

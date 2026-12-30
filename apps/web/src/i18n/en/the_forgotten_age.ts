@@ -184,7 +184,7 @@ export const theForgottenAgeTexts = {
         prompt:
           '{{card}} made an attack of opportunity: check your supplies. Do you have a pocketknife?',
         pocketknife: 'A pocketknife: nothing happens',
-        none: 'None: lose all remaining actions. Your turn ends once this action is done',
+        none: 'None: lose all remaining actions and end your turn. This action still takes effect',
       },
       stoneAltar: {
         prompt:

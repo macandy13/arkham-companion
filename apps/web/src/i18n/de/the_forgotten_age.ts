@@ -189,7 +189,7 @@ export const theForgottenAgeTexts = {
         prompt:
           '{{card}} hat einen Gelegenheitsangriff durchgeführt: Überprüfe deine Vorräte. Hast du ein Taschenmesser?',
         pocketknife: 'Ein Taschenmesser: Nichts passiert',
-        none: 'Keines: Verliere alle übrigen Aktionen. Dein Zug endet, sobald diese Aktion abgeschlossen ist',
+        none: 'Keines: Verliere alle übrigen Aktionen und beende deinen Zug. Diese Aktion wird noch ausgeführt',
       },
       stoneAltar: {
         prompt:

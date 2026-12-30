@@ -336,8 +336,8 @@ export function afterDealingAttackDamage(...effects: AbilityEffect[]): Ability {
 
 /**
  * A forced ability "after [this enemy] makes an attack of opportunity against you", written
- * `afterAttackOfOpportunity(…)`. The action that provoked the attack has yet to take effect then;
- * an `endYourTurn()` here ends the turn once it has.
+ * `afterAttackOfOpportunity(…)`. The action that provoked the attack has yet to take effect then,
+ * and still does after an `endYourTurn()` here.
  */
 export function afterAttackOfOpportunity(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'attacked', opportunity: true }, effects };
@@ -1598,7 +1598,7 @@ export function setForTheGame(card: RelativeCard, value: CardValue, setTo: numbe
 
 /**
  * "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names.
- * After an attack of opportunity the turn ends once the action that provoked it is done.
+ * What is still resolving goes on after it, as does the action that provoked an attack of opportunity.
  */
 export function endYourTurn(): AbilityEffect {
   return { type: 'EndTurn', investigatorId: { ref: 'windowInvestigator' } };
