@@ -51,6 +51,22 @@ describe('moveByCardTargets', () => {
     expect(moveAnywayReason(board, alder, attic)).toBeUndefined();
   });
 
+  it('leaves out the hall while a barrier stands between it and the study, where alder is', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withLocation(attic, blankLocation('attic'), { revealed: true })
+        .withConnection(study, hall)
+        .withConnection(study, attic)
+        .withBarriers([study, hall], 1)
+        .withInvestigator(alder, { locationId: study }),
+    );
+
+    expect(moveByCardTargets(table.board, alder)).toEqual([attic]);
+    expect(moveAnywayReason(table.board, alder, hall)).toBeUndefined();
+  });
+
   it('leaves out the unrevealed cistern while alder holds fewer than its 3 clues to enter', () => {
     const cistern = instanceId('cistern');
     const table = PlayTable.start(

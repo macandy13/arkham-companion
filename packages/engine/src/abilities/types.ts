@@ -1166,6 +1166,9 @@ export type TokenX =
  *   (`EnemyDefeated.carried`), which went back to the pool as it left play: "If you defeat a
  *   [[Suspect]] enemy …: Take control of each clue on that enemy" (The Vanishing of Elina
  *   Harper's agendas); 0 in any other window.
+ * - `barriers`: the barriers between each location `around` names and all its connecting
+ *   locations (`barrierCountAround`): "X is the number of barriers between your location and all
+ *   connecting locations" (In Too Deep's elder thing).
  */
 export type Quantity =
   | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
@@ -1180,7 +1183,8 @@ export type Quantity =
   | { kind: 'remembered'; facts: readonly string[] }
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
   | { kind: 'chaosTokens'; token: ChaosToken }
-  | { kind: 'carried'; token: TokenKind };
+  | { kind: 'carried'; token: TokenKind }
+  | { kind: 'barriers'; around: RelativeCard };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):
