@@ -591,6 +591,13 @@ describe('gameLog', () => {
       line: 'Study gets -1 shroud until the end of the round (Dark Ritual)',
     },
     {
+      what: "the Study's shroud for the rest of the game",
+      target: { cardId: study, value: 'shroud' as const },
+      by: -2,
+      until: 'game' as const,
+      line: 'Study gets -2 shroud for the rest of the game (Dark Ritual)',
+    },
+    {
       what: "Roland's willpower for this test",
       target: { investigatorId: roland, value: 'willpower' as const },
       by: 2,

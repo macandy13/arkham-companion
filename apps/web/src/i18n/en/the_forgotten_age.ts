@@ -224,6 +224,34 @@ export const theForgottenAgeTexts = {
           'Each investigator with a Poisoned weakness in their threat area adds it to their deck. It does not count toward deck size.',
       },
     },
+    returnToHeartOfTheEldersPartTwo: {
+      ruinsOfKnYan: {
+        prompt: '{{card}}: check your supplies',
+        compass: 'You have a compass: discover 2 clues here',
+        none: 'You have no compass',
+      },
+      swampCanteen: {
+        prompt: '{{card}}: check your supplies',
+        canteen:
+          'You have a canteen: place 1 doom here, and write “sticky goop” under your supplies in the campaign log',
+        none: 'You have no canteen',
+      },
+      swampPocketknife: {
+        prompt: '{{card}}: check your supplies',
+        pocketknife: 'You have a pocketknife: nothing happens',
+        none: 'You have no pocketknife: lose all remaining actions and end your turn',
+      },
+      chthonianDepths: {
+        prompt: '{{card}}: check the supplies of the investigators there',
+        torches: 'An investigator there has torches: nothing happens',
+        none: 'Nobody there has torches: place 1 doom on it',
+      },
+      treacherousDescent: {
+        prompt: '{{card}}: check your supplies',
+        pickaxe: 'You have a pickaxe: it gets -2 shroud for the rest of the game',
+        none: 'You have no pickaxe',
+      },
+    },
     theCityOfArchives: {
       setup: {
         setAsideItems:
