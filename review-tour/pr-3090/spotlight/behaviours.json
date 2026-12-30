@@ -1,0 +1,25 @@
+{
+  "head": "075bff0951adf02b652a41139c29659c6b222a6a",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_explore.spec.ts_explore-the-jungle-from-the-Expedition-Camp.png",
+        "after": "after-golden-flow-picture_play_explore.spec.ts_explore-the-jungle-from-the-Expedition-Camp.png"
+      },
+      "phone": {}
+    },
+    {
+      "texts": [],
+      "test": "game_screen.spec.ts › the victory display in The Untamed Wilds with … r in it its 1 vengeance point on a second disc",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-screenshot_shots_game_screen.spec.ts_the-victory-display-in-The-Untamed-Wilds-with--2b6b7-r-in-it-its-1-vengeance-point-on-a-second-disc.png",
+        "after": "after-golden-screenshot_shots_game_screen.spec.ts_the-victory-display-in-The-Untamed-Wilds-with--2b6b7-r-in-it-its-1-vengeance-point-on-a-second-disc.png"
+      },
+      "phone": {}
+    }
+  ]
+}
