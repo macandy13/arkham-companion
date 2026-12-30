@@ -275,10 +275,18 @@ export type WindowEvent =
    */
   | { on: 'spawnBlocked' }
   /**
+   * "When an enemy would spawn at an empty location and there are no empty locations in play"
+   * (Shattered Aeons' Worlds Beyond): opened by `EnemySpawnBlocked` for every card in play, with the
+   * enemy as `thatCard` and naming the drawer, if any. Like `spawnBlocked` it resolves once the
+   * enemy is discarded.
+   */
+  | { on: 'noEmptyLocation' }
+  /**
    * An investigator was eliminated (`InvestigatorDefeated` or `InvestigatorResigned`), naming
    * them: the current agenda and act hear it for an objective the investigators still in the
    * scenario may now meet ("If each undefeated investigator is at Miskatonic Quad, advance",
-   * `whenEachInvestigatorIsAt`).
+   * `whenEachInvestigatorIsAt`), or for a loss the elimination brings (Shattered Aeons' agendas, once
+   * the Relic of Ages left with its holder).
    */
   | { on: 'eliminated' }
   /**
@@ -314,6 +322,7 @@ export function defaultScope(on: WindowEvent['on']): ListenerScope {
     case 'roundEnds':
     case 'explored':
     case 'spawnBlocked':
+    case 'noEmptyLocation':
       return 'inPlay';
     case 'addedToVictoryDisplay':
     case 'eliminated':

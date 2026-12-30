@@ -158,6 +158,7 @@ export const appTexts = {
     cardMarked: 'Remember: {{card}} is {{mark}}',
     haunted: '{{investigator}} resolves each haunted ability on {{location}}',
     drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
+    noEmptyLocation: '{{enemy}} finds no empty location to spawn at',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
     incursion: 'An incursion resolves at {{location}}',

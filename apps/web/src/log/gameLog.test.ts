@@ -135,6 +135,24 @@ describe('gameLog', () => {
     );
   });
 
+  it('says that an Acolyte finds no empty location with Roland in the only one in play', () => {
+    const acolyte = instanceId('acolyte');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('Study'), { revealed: true })
+        .withInvestigator(roland, { name: 'Roland Banks', locationId: study })
+        .withCard(
+          acolyte,
+          blankEnemy('Acolyte', { keywords: [{ name: 'spawn', detail: 'Any empty location' }] }),
+          setAside,
+        ),
+    );
+
+    table.play({ type: 'SpawnEnemy', enemyId: acolyte, investigatorId: roland });
+
+    expect(lastStepOf(t, table)).toContain('Acolyte finds no empty location to spawn at');
+  });
+
   it('starts with the scenario', () => {
     const table = PlayTable.start(newGame());
 

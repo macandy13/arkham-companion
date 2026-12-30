@@ -158,6 +158,7 @@ export const appTexts = {
     cardMarked: 'Merkt euch: {{card}} ist {{mark}}',
     haunted: '{{investigator}} handelt jede Heimgesucht-Fähigkeit auf {{location}} ab',
     drawerChanged: '{{card}} gilt als von {{investigator}} gezogen',
+    noEmptyLocation: '{{enemy}} findet keinen leeren Ort, um zu erscheinen',
     spawnBlocked: '{{enemy}} versucht, in {{location}} zu erscheinen, der Ort ist nicht im Spiel',
     pickedAtRandom: '{{name}} zufällig gewählt',
     incursion: 'Ein Einfall wird bei {{location}} abgehandelt',

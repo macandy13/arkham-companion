@@ -436,6 +436,8 @@ function eventLine(t: TFunction, names: Names, state: GameState, event: Event): 
         card: names.card(event.cardId),
       });
     case 'EnemySpawnBlocked':
+      if (event.locationId === undefined)
+        return t('log.noEmptyLocation', { enemy: names.card(event.enemyId) });
       return t('log.spawnBlocked', {
         enemy: names.card(event.enemyId),
         location: names.card(event.locationId),

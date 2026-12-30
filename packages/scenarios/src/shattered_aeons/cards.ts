@@ -1,4 +1,6 @@
 import {
+  anyLocation,
+  putLocationIntoPlay,
   advanceAct,
   afterRevealingAt,
   afterTokensPlacedHere,
@@ -234,6 +236,27 @@ export function searchForTheBrotherhood(shatteredLocations: readonly CardCode[])
     ],
   });
 }
+
+const nextLocation = eachInZone(scenarioDeck(explorationDeck), {
+  typeCode: 'location',
+  first: fixed(1),
+});
+
+/**
+ * Act 1, Worlds Beyond: "Forced - When an enemy would spawn at an empty location and there are no
+ * empty locations in play: Reveal cards from the exploration deck until a location is revealed. Put
+ * that location into play and spawn that enemy there. Shuffle the exploration deck." The location is
+ * then the only empty one. A deck without a location left leaves the enemy discarded and is
+ * shuffled all the same, as its cards were revealed.
+ */
+const findsAPlaceForTheEnemy: Ability = {
+  window: { on: 'noEmptyLocation' },
+  effects: [
+    ...putLocationIntoPlay(nextLocation, NKAI),
+    spawnEnemyAt(thatCard(), anyLocation({ empty: true })),
+    { type: 'ShuffleScenarioDeck', deck: explorationDeck },
+  ],
+};
 
 /** Id of the question whether an investigator who was just eliminated had the Relic of Ages. */
 export const RELIC_LOST_DECISION = decisionId('shatteredAeons.relicLost');
@@ -614,11 +637,11 @@ const dispelTheDarkness: CardAction = {
  *   (`onceWithThreeInTheBag`).
  * - The agendas' Resolution 4 as an investigator with the relic is eliminated, asked when the
  *   relic is a player's (`endsOnceTheRelicIsLost`).
- * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's spawn rule, act 3's search for
- * the relic, its objective with a relic from an investigator's deck, and its reset with the
- * locations beneath act 4; after an accepted offer, the [[Serpent]] or [[Cultist]] enemies that no
- * longer engage or attack; Ruins of New York's Flying Polyps; Formless Spawn staying put; the
- * relic's ability.
+ * - Act 1 putting a location of the exploration deck into play for an enemy that finds no empty one.
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): act 3's search for the relic, its
+ * objective with a relic from an investigator's deck, and its reset with the locations beneath act
+ * 4; after an accepted offer, the [[Serpent]] or [[Cultist]] enemies that no longer engage or
+ * attack; Ruins of New York's Flying Polyps; Formless Spawn staying put; the relic's ability.
  */
 export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -671,6 +694,7 @@ export const shatteredAeonsOwnCardDefs: readonly CardStats[] = [
     stage: 1,
     cluesPerInvestigator: 2,
     abilities: [
+      findsAPlaceForTheEnemy,
       whenAdvanced(
         move(setAsideCopy(codes.aPocketInTime), scenarioDeck(explorationDeck), 'shuffled'),
       ),
