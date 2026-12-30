@@ -87,6 +87,31 @@ export const theDunwichLegacyTexts = {
         },
       },
     },
+    undimensionedAndUnseen: {
+      setup: {
+        townsfolk: 'In Dunwich herrscht Panik. Was tust du?',
+        calm: 'Du versuchst die Dorfbewohner zu beruhigen, um mehr zu erfahren.',
+        warn: 'Du versuchst die Dorfbewohner zu warnen, damit sie den Ort verlassen.',
+        powder:
+          'Ein Ermittler mit dem Pulver von Ibn-Ghazi im Deck darf sein Deck danach durchsuchen und es ins Spiel bringen.',
+        weakness:
+          'Jeder Ermittler durchsucht die Sammlung nach einer zufälligen Wahnsinns-, Verletzungs- oder Pakt-Grundschwäche und fügt sie für den Rest der Kampagne seinem Deck hinzu.',
+      },
+      toweringBeasts: {
+        prompt: 'Hängt die Karte an der Brut von Yog-Sothoth an deinem Ort?',
+        here: 'Ja: nimm 1 Schaden',
+        elsewhere: 'Nein: sie hängt an einer Brut an einem anderen Ort',
+      },
+      creaturesTracks: {
+        prompt: 'Was tust du?',
+        horror: 'Nimm 2 Horror',
+        spawn: 'Eine beiseitegelegte Brut von Yog-Sothoth erscheint an einem zufälligen Ort',
+      },
+      resolution: {
+        removePowder:
+          'Falls das Deck eines Ermittlers die Karte Pulver von Ibn-Ghazi enthält, wird sie aus dem Deck dieses Ermittlers entfernt.',
+      },
+    },
   },
   scenarios: {
     extracurricularActivity: 'Aktivitäten außerhalb des Lehrplans',
@@ -94,6 +119,7 @@ export const theDunwichLegacyTexts = {
     theMiskatonicMuseum: 'Das Miskatonic-Museum',
     theEssexCountyExpress: 'Der Essex-County-Express',
     bloodOnTheAltar: 'Blut auf dem Altar',
+    undimensionedAndUnseen: 'Gestaltlos und unsichtbar',
   },
   campaigns: { theDunwichLegacy: 'Das Vermächtnis von Dunwich' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -145,7 +171,11 @@ export const theDunwichLegacyTexts = {
         yes: 'Zebulon Whateley hat Das Vermächtnis von Dunwich überlebt.',
       },
       earlSawyerSurvived: { yes: 'Earl Sawyer hat Das Vermächtnis von Dunwich überlebt.' },
+      calmedTheTownsfolk: { yes: 'Ihr habt die Dorfbewohner beruhigt.' },
+      warnedTheTownsfolk: { yes: 'Ihr habt die Dorfbewohner gewarnt.' },
+      noBroodEscapedIntoTheWild: { yes: 'Keine Brut ist in die Wildnis entkommen.' },
       sacrificedToYogSothoth: 'An Yog-Sothoth geopfert',
+      broodEscapedIntoTheWild: 'In die Wildnis entkommene Bruten',
     },
   },
 } satisfies CampaignTexts;

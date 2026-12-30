@@ -2966,8 +2966,18 @@ export function leadDecides(
   id: DecisionId,
   prompt: string,
   options: readonly ChoiceOption[],
-): AbilityEffect {
+): AbilityEffect & { type: 'RequestDecision' } {
   return choice(id, prompt, { kind: 'lead' }, options);
+}
+
+/**
+ * `choice` not asked again while it is still open, for a question whose words cover each time its
+ * window opened: "Did an investigator who was just eliminated have the Relic of Ages …?" is about
+ * a second investigator eliminated before the lead has answered, too. Any other choice asked twice
+ * is refused, as one of the two would be lost.
+ */
+export function askedOnce(choice: AbilityEffect & { type: 'RequestDecision' }): AbilityEffect {
+  return { ...choice, unlessOpen: true };
 }
 
 /**
@@ -2995,7 +3005,7 @@ function choice(
   prompt: string,
   decider: Templated<AbilityChoice['decision']['decider']>,
   options: readonly ChoiceOption[],
-): AbilityEffect {
+): AbilityEffect & { type: 'RequestDecision' } {
   return {
     type: 'RequestDecision',
     decision: {
@@ -3166,6 +3176,11 @@ export function spawnEnemyEngagedWith(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'SpawnEnemy', enemyId: enemy, engagedWith: who };
+}
+
+/** "The set-aside [key] key": holds while `key` is still set aside (Altar to Dagon). */
+export function keyIsSetAside(key: Key): AbilityCondition {
+  return { kind: 'keySetAside', key };
 }
 
 /**

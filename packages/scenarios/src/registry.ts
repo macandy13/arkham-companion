@@ -100,6 +100,8 @@ import { theEssexCountyExpressCards } from './the_essex_county_express/cards';
 import { theEssexCountyExpress } from './the_essex_county_express/scenario';
 import { bloodOnTheAltarCards } from './blood_on_the_altar/cards';
 import { bloodOnTheAltar } from './blood_on_the_altar/scenario';
+import { undimensionedAndUnseenCards } from './undimensioned_and_unseen/cards';
+import { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -212,6 +214,11 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     textKey: 'theEssexCountyExpress',
   },
   { definition: bloodOnTheAltar, cards: bloodOnTheAltarCards, textKey: 'bloodOnTheAltar' },
+  {
+    definition: undimensionedAndUnseen,
+    cards: undimensionedAndUnseenCards,
+    textKey: 'undimensionedAndUnseen',
+  },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },

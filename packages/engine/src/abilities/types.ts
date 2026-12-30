@@ -930,6 +930,8 @@ export interface AbilityChoice {
     kind: 'chooseOption';
     options: AbilityOption[];
   };
+  /** An open copy of the question covers this ask too (`askedOnce`). */
+  unlessOpen?: true;
 }
 
 /**
@@ -1026,6 +1028,11 @@ export type AbilityCondition =
    * the players.
    */
   | { kind: 'revealedToken'; tokens: readonly ChaosToken[] }
+  /**
+   * `key` is still set aside, out of play ("Take control of the set-aside green key", Altar to
+   * Dagon): once anyone holds it or it lies on a card, the effect has nothing to take.
+   */
+  | { kind: 'keySetAside'; key: Key }
   /**
    * An investigator's turn is in progress: anyone's ("during any investigator's turn", the act's
    * group clue spend), or with `of` that of the investigator it names ("during your turn").

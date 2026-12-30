@@ -20,6 +20,7 @@ const theHouseAlwaysWins = scenarioId('the-house-always-wins');
 const theMiskatonicMuseum = scenarioId('the-miskatonic-museum');
 const theEssexCountyExpress = scenarioId('the-essex-county-express');
 const bloodOnTheAltar = scenarioId('blood-on-the-altar');
+const undimensionedAndUnseen = scenarioId('undimensioned-and-unseen');
 
 /** A new Dunwich campaign of roland and daisy, before the prologue. */
 function newCampaign(): CampaignLog {
@@ -65,7 +66,7 @@ function played(log: CampaignLog, ending: { unconsciousForSeveralHours: boolean 
 }
 
 describe('The Dunwich Legacy campaign definition', () => {
-  it('plays Extracurricular Activity, The House Always Wins, The Miskatonic Museum, The Essex County Express, then Blood on the Altar', () => {
+  it('plays Extracurricular Activity, The House Always Wins, The Miskatonic Museum, The Essex County Express, Blood on the Altar, then Undimensioned and Unseen', () => {
     const start = campaign.compileStart(theDunwichLegacy, {
       campaignId: campaignId('dunwich_legacy'),
       difficulty: 'standard',
@@ -78,12 +79,14 @@ describe('The Dunwich Legacy campaign definition', () => {
       'the-miskatonic-museum',
       'the-essex-county-express',
       'blood-on-the-altar',
+      'undimensioned-and-unseen',
     ]);
   });
 
-  it('shows the names sacrificed to Yog-Sothoth as a list on the campaign log', () => {
+  it('shows the names sacrificed to Yog-Sothoth as a list and the brood escaped as a tally on the campaign log', () => {
     expect(theDunwichLegacy.log.sheets).toEqual([
       { kind: 'nameList', record: 'sacrificedToYogSothoth' },
+      { kind: 'tally', record: 'broodEscapedIntoTheWild' },
     ]);
   });
 
@@ -118,6 +121,7 @@ describe('The Dunwich Legacy prologue', () => {
         theMiskatonicMuseum,
         theEssexCountyExpress,
         bloodOnTheAltar,
+        undimensionedAndUnseen,
       ],
     },
     {
@@ -128,6 +132,7 @@ describe('The Dunwich Legacy prologue', () => {
         theMiskatonicMuseum,
         theEssexCountyExpress,
         bloodOnTheAltar,
+        undimensionedAndUnseen,
       ],
     },
   ])(

@@ -2019,12 +2019,14 @@ export interface MoveHunters {
 
 /**
  * Raises a decision, for rule modules and card effects ("choose one: …", `leadDecides`).
- * The id must not be pending, there must be at least one option and option
+ * The id must not be pending (unless `unlessOpen`), there must be at least one option and option
  * ids must be unique. Produces `DecisionRequested`.
  */
 export interface RequestDecision {
   type: 'RequestDecision';
   decision: Decision;
+  /** While this very question is open already, it covers this ask too and nothing happens (`askedOnce`). */
+  unlessOpen?: true;
 }
 
 /**
