@@ -136,6 +136,7 @@ describe('offeredTargets', () => {
         'return-to-before-the-black-throne',
         'the-pit-of-despair',
         'the-vanishing-of-elina-harper',
+        'in-too-deep',
       ],
     },
     {
@@ -238,7 +239,10 @@ describe('offeredTargets', () => {
         'lost-in-time-and-space',
       ],
     },
-    { owned: ['tic'], scenarios: ['the-pit-of-despair', 'the-vanishing-of-elina-harper'] },
+    {
+      owned: ['tic'],
+      scenarios: ['the-pit-of-despair', 'the-vanishing-of-elina-harper', 'in-too-deep'],
+    },
     { owned: ['ptc'], scenarios: [] },
   ])('offers the scenarios of the packs $owned', ({ owned, scenarios }) => {
     expect(ids('quick', owned)).toEqual(scenarios);

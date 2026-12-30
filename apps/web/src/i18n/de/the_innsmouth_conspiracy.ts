@@ -56,10 +56,29 @@ export const theInnsmouthConspiracyTexts = {
         robertFriendly: 'Robert Friendly ist der Entführer.',
       },
     },
+    inTooDeep: {
+      resolution: {
+        doNotSpend:
+          'Notiert die Erfahrung unter „Nicht ausgegebene Erfahrung“, gebt aber noch nichts davon aus: Der Kampagnenleitfaden sagt euch, wann.',
+      },
+      jailbreak: {
+        prompt: 'Welchen Marker entfernt ihr für den Rest der Kampagne aus dem Chaosbeutel?',
+        cultist: 'Einen Kultisten-Marker entfernen',
+        tablet: 'Einen Steintafel-Marker entfernen',
+        elderThing: 'Einen Älteres-Wesen-Marker entfernen',
+      },
+      teachings: {
+        prompt:
+          'Nimmt ein Ermittler „Die Lehren des Ordens“ in sein Deck auf und bringt die Karte sofort unter seiner Kontrolle ins Spiel? Sie zählt nicht zur Deckgröße.',
+        take: 'Ja, ein Ermittler nimmt sie in sein Deck auf',
+        leave: 'Nein, sie bleibt draußen',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'Die Grube der Verzweiflung',
     theVanishingOfElinaHarper: 'Das Verschwinden der Elina Harper',
+    inTooDeep: 'Zu tief drin',
   },
   campaigns: { theInnsmouthConspiracy: 'Die Innsmouth-Verschwörung' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -91,6 +110,12 @@ export const theInnsmouthConspiracyTexts = {
       },
       newChurchGreenIsUnderlined: {
         yes: 'Mögliche Verstecke: Neuer Kirchplatz ist unterstrichen, dort wurde Elina Harper festgehalten.',
+      },
+      madeItSafelyToTheirVehicles: {
+        yes: 'Die Ermittler haben es sicher bis zu ihren Fahrzeugen geschafft.',
+      },
+      innsmouthWasConsumedByTheRisingTide: {
+        yes: 'Innsmouth wurde durch die steigende Flut verzehrt.',
       },
       interludes: { 'puzzle-pieces': 'Puzzleteile', 'the-syzygy': 'Das Syzygium' },
       theSyzygy: {

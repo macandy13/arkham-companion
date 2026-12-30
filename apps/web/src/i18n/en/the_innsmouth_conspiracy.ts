@@ -56,10 +56,29 @@ export const theInnsmouthConspiracyTexts = {
         robertFriendly: 'Robert Friendly is the kidnapper.',
       },
     },
+    inTooDeep: {
+      resolution: {
+        doNotSpend:
+          'Record the experience under Unspent Experience, but do not spend any of it yet: the campaign guide tells you when.',
+      },
+      jailbreak: {
+        prompt: 'Which token do you remove from the chaos bag for the rest of the campaign?',
+        cultist: 'Remove a cultist token',
+        tablet: 'Remove a tablet token',
+        elderThing: 'Remove an elder thing token',
+      },
+      teachings: {
+        prompt:
+          'Does any one investigator add Teachings of the Order to their deck, putting it into play under their control at once? It does not count against the deck size.',
+        take: 'Yes, one investigator takes it and adds it to their deck',
+        leave: 'No, leave it out',
+      },
+    },
   },
   scenarios: {
     thePitOfDespair: 'The Pit of Despair',
     theVanishingOfElinaHarper: 'The Vanishing of Elina Harper',
+    inTooDeep: 'In Too Deep',
   },
   campaigns: { theInnsmouthConspiracy: 'The Innsmouth Conspiracy' },
   // The campaign notes in our own words, not the campaign guide's.
@@ -92,6 +111,8 @@ export const theInnsmouthConspiracyTexts = {
       newChurchGreenIsUnderlined: {
         yes: 'Possible Hideouts: New Church Green is underlined, where Elina Harper was held.',
       },
+      madeItSafelyToTheirVehicles: { yes: 'The investigators made it safely to their vehicles.' },
+      innsmouthWasConsumedByTheRisingTide: { yes: 'Innsmouth was consumed by the rising tide.' },
       interludes: { 'puzzle-pieces': 'Puzzle Pieces', 'the-syzygy': 'The Syzygy' },
       theSyzygy: {
         elinaHarper: {

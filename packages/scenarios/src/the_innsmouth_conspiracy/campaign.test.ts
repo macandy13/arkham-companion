@@ -45,14 +45,15 @@ function afterThePit(memories: readonly InnsmouthMemory[]): CampaignLog {
 }
 
 describe('The Innsmouth Conspiracy campaign definition', () => {
-  it('plays The Pit of Despair, then The Vanishing of Elina Harper', () => {
+  it('plays The Pit of Despair, The Vanishing of Elina Harper, then In Too Deep', () => {
     expect(theInnsmouthConspiracy.scenarios).toEqual([
       scenarioId('the-pit-of-despair'),
       scenarioId('the-vanishing-of-elina-harper'),
+      scenarioId('in-too-deep'),
     ]);
   });
 
-  it('notes the mission’s outcome, each Suspect out for blood and the underlined Hideout', () => {
+  it('notes the mission’s outcome, each Suspect out for blood, the underlined Hideout and how In Too Deep ended', () => {
     expect(theInnsmouthConspiracy.log.notes).toEqual([
       'theMissionFailed',
       'theMissionWasSuccessful',
@@ -68,6 +69,8 @@ describe('The Innsmouth Conspiracy campaign definition', () => {
       'theHouseOnWaterStreetIsUnderlined',
       'esotericOrderOfDagonIsUnderlined',
       'newChurchGreenIsUnderlined',
+      'madeItSafelyToTheirVehicles',
+      'innsmouthWasConsumedByTheRisingTide',
     ]);
   });
 
