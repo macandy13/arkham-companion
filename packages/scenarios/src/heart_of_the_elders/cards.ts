@@ -16,8 +16,11 @@ import {
   forEachInvestigator,
   fromSetAside,
   host,
+  move,
   takeHorror,
   threatAreaOf,
+  trait,
+  victoryDisplay,
   you,
   yourLocation,
   cardCode,
@@ -47,6 +50,7 @@ import {
   eachInvestigatorResigns,
   whenAdvanced,
   type Ability,
+  type CardAction,
   type CardDb,
   type CardStats,
 } from '@arkham/engine';
@@ -168,16 +172,36 @@ const sporesAtRoundEnd: readonly Ability[] = [
 ];
 
 /**
+ * Time-Wracked Woods' "[action][action]: Choose a non-[[Elite]] card worth vengeance points in the
+ * victory display. Place that card in the encounter discard pile. (Group limit once per game.)"
+ * The investigator taking the action picks between several.
+ */
+const putAVengeanceCardBack: CardAction = {
+  actions: 2,
+  effects: [
+    move(
+      {
+        ref: 'pick',
+        among: eachInZone(victoryDisplay, { vengeance: true, withoutTrait: trait('Elite') }),
+        chooser: 'you',
+      },
+      encounterDiscard,
+    ),
+  ],
+  limit: { per: 'game', group: true },
+};
+
+/**
  * Part 1's own cards as printed, entered by hand from ArkhamDB, the connection symbols read from
  * the card pictures. The pillar tokens are resources on the Mouth of K'n-yan. Rules are printed
  * values, keywords, The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion
  * after a pillar token, the agendas' Explore action, agenda 1 shuffling the encounter discard pile
  * back and having the lead choose a lookout as it advances, agenda 2 making each investigator
  * resign, the Mouth's Resign and compass check, act 1 turning over into The Winged Serpent at the
- * Mouth, act 2's pillar action (1 [per_investigator] clues from the investigators at the Mouth) and
- * its objective, which leads to Resolution 1. By hand, from the cards' details: the Basilisks'
- * forced ability after a pillar token, Apex Strangleweed's pocket knife, Time-Wracked Woods'
- * action, Stone Altar's chaos token, and the treacheries but Ants! and Poisonous Spores, which are
+ * Mouth, Time-Wracked Woods' action, act 2's pillar action (1 [per_investigator] clues from the
+ * investigators at the Mouth) and its objective, which leads to Resolution 1. By hand, from the
+ * cards' details: the Basilisks' forced ability after a pillar token, Apex Strangleweed's pocket
+ * knife, Stone Altar's chaos token, and the treacheries but Ants! and Poisonous Spores, which are
  * marked `byHand`.
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
@@ -279,6 +303,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'circle',
     connectsTo: ['square', 'diamond', 'moon'],
+    actions: [putAVengeanceCardBack],
   }),
   build.location({
     code: codes.stoneAltar,
