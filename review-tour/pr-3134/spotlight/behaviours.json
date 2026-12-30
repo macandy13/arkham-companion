@@ -1,0 +1,15 @@
+{
+  "head": "ce1e9eed6952708fd6518b97c67077824bc65134",
+  "behaviours": [
+    {
+      "texts": [],
+      "test": "play_explore.spec.ts › explore the jungle from the Expedition Camp",
+      "goldens": 1,
+      "tablet": {
+        "before": "before-golden-flow-picture_play_explore.spec.ts_explore-the-jungle-from-the-Expedition-Camp.png",
+        "after": "after-golden-flow-picture_play_explore.spec.ts_explore-the-jungle-from-the-Expedition-Camp.png"
+      },
+      "phone": {}
+    }
+  ]
+}
