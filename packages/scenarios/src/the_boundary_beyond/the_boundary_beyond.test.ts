@@ -287,7 +287,6 @@ describe('The Boundary Beyond Explore actions', () => {
     });
 
     table.useCardAction(roland, zocalo);
-    if (act === codes.pastAndPresent) table.resolveTest('pass');
 
     expect(codesIn(table.state, { kind: 'actDeck' })[0]).toBe(codes.crossingTheThreshold);
   });
