@@ -45,6 +45,7 @@ import {
   isActiveInvestigator,
   findInvestigator,
 } from './investigators';
+import { cardHasKeyword } from './card_keywords';
 import { hasKeyword } from './keywords';
 import { cardsInZone, matchesStats, newCardId, requireCard, type CardFilter } from './lookup';
 import { shownSymbols } from './board';
@@ -909,7 +910,7 @@ function revealDrawn(
     investigatorId: investigator.id,
     cardId,
     peril: hasKeyword(stats, 'peril'),
-    surge: hasKeyword(stats, 'surge'),
+    surge: cardHasKeyword(ctx, state, card, 'surge'),
     ...(card.zone.kind === 'encounterDeck' && { fromEncounterDeck: true }),
     ...(asksRevelation && { asksRevelation: true }),
   };

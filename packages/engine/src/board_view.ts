@@ -971,8 +971,8 @@ export interface ReferenceRowView extends SymbolTokenEffect {
 /**
  * The encounter card being resolved (`BoardView.resolving`): a drawn card waits in the `resolving`
  * zone while its revelation asks the players something. `drawnBy` is the investigator it was drawn
- * for (from its queued placement), and `keywords` its printed keywords plus surge when it gained
- * surge while resolving.
+ * for (from its queued placement), and `keywords` the keywords it has now (`cardKeywords`), plus
+ * surge when it gained surge while resolving.
  */
 export interface ResolvingCardView extends EncounterCardView {
   drawnBy?: InvestigatorId;
@@ -1498,13 +1498,13 @@ export class BoardView {
    */
   resolvingCard(id: InstanceId): ResolvingCardView {
     const card = requireCard(this.state.cards, id);
-    const printed = cardStats(this.ctx.cards, card.code).keywords ?? [];
-    const surged = card.gainedSurge && !printed.some(({ name }) => name === 'surge');
+    const keywords = cardKeywords(this.ctx, this.state, card);
+    const surged = card.gainedSurge && !keywords.some(({ name }) => name === 'surge');
     const placement = queuedPlacementOf(this.state, id);
     return {
       ...encounterCardView(this.ctx, card),
       ...(placement ? { drawnBy: placement.drawn.investigatorId } : {}),
-      keywords: surged ? [...printed, { name: 'surge' }] : printed,
+      keywords: surged ? [...keywords, { name: 'surge' }] : keywords,
     };
   }
 
