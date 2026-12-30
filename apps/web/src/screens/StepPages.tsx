@@ -9,12 +9,13 @@ import {
 } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import type {
-  BoardView,
-  EncounterCardView,
-  ExploredLocationView,
-  InvestigatorId,
-  Reliance,
+import {
+  cannotGainResources,
+  type BoardView,
+  type EncounterCardView,
+  type ExploredLocationView,
+  type InvestigatorId,
+  type Reliance,
 } from '@arkham/engine';
 import type { GameLogSource } from '../state/appStore';
 import type { SkippedEffect } from '../state/gameSession';
@@ -28,7 +29,7 @@ import { CardDialog } from './CardDialog';
 import { FreeBoardBox } from './FreeBoardBox';
 import { ModalDialog } from './ModalDialog';
 import { TaskRows } from './TaskRows';
-import { cannotGainResources, TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
+import { TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
 import './step_pages.css';
 
 /**

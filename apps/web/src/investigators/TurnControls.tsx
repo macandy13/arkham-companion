@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BASE_ACTIONS_PER_TURN,
+  cannotGainResources,
   correctActions,
   type ActView,
   type BoardView,
@@ -78,7 +79,7 @@ export function TurnControls({
   const isOff = (action: (typeof BASIC_ACTIONS)[number]) =>
     (action === 'investigate' && cannotInvestigate) ||
     (action === 'playCard' && investigator.forbidden?.cards?.includes('play') === true) ||
-    (action === 'takeResource' && investigator.forbidden?.resources?.includes('gain') === true) ||
+    (action === 'takeResource' && cannotGainResources(investigator)) ||
     (action === 'drawCard' && investigator.forbidden?.actions?.includes('draw') === true);
   return (
     <div role="group" aria-label={t('investigators.turn')}>

@@ -91,6 +91,48 @@ describe('the round structure', () => {
     });
   });
 
+  describe('with alice in a market where nobody can gain resources', () => {
+    const market = instanceId('market');
+    const marketCard = blankLocation('market', {
+      restrictions: [{ cannot: ['gain'], what: 'resources', of: 'investigatorsHere' }],
+    });
+    /** Alice in the market with 5 resources, at the end of round 1's enemy phase. */
+    const inTheMarket = () => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(market, marketCard, { revealed: true })
+          .withInvestigator(alice, { locationId: market, tokens: { resource: 5 } })
+          .withAgenda(instanceId('agenda'), blankAgenda('agenda', fixed(10))),
+      );
+      table.nextPhase();
+      table.startTurn(alice);
+      table.endTurn(alice);
+      table.nextPhase();
+      return table;
+    };
+
+    it('lets the upkeep give her none', () => {
+      const table = inTheMarket();
+      const enemyPhase = table.board;
+      table.nextPhase();
+
+      expect(table.board.investigator(alice).resources).toBe(5);
+      expect(brokenRule(enemyPhase, table.board, next)).toBeUndefined();
+    });
+
+    it('catches an upkeep that gives her 1', () => {
+      const table = inTheMarket();
+      const enemyPhase = table.board;
+      table.nextPhase();
+      table.gainResources(alice, 1);
+
+      expect(brokenRule(enemyPhase, table.board, next)).toMatchObject({
+        oracle: { id: 'upkeep' },
+        message: 'alice went from 5 to 6 resources in the upkeep',
+      });
+    });
+  });
+
   it('lets an enemy that readies and engages in the upkeep take the resource alice gains', () => {
     const gangster = instanceId('gangster');
     const gangsterCard = blankEnemy('gangster', { abilities: [afterEngaging(loseResources(1))] });

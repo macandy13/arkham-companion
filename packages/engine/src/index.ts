@@ -75,6 +75,7 @@ export {
   type PrintedActionView,
   type CardFaceView,
   type HostChange,
+  cannotGainResources,
   type CardPlaceView,
   type CardTokens,
   type DecisionCounts,
