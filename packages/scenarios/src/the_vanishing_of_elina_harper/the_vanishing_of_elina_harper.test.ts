@@ -6,6 +6,7 @@ import {
   cardsInZones,
   decisionId,
   encounterDeck,
+  encounterDiscard,
   instanceId,
   investigatorId,
   PlayTable,
@@ -13,6 +14,7 @@ import {
   setAside,
   skillTestSuggestion,
   victoryDisplay,
+  type ChaosToken,
   type Command,
   type Difficulty,
   type InstanceId,
@@ -313,7 +315,7 @@ describe('The Vanishing of Elina Harper accusation', () => {
     return table;
   };
 
-  it('starts the rescue at New Church Green with Barnabas Marsh, the kidnapper, there and Elina beneath it', () => {
+  it('starts the rescue at New Church Green, with its 2 clues per investigator and 1 more, Barnabas Marsh, the kidnapper, there and Elina beneath it', () => {
     const table = accuse('barnabasMarsh', 'newChurchGreen');
 
     expect(table.board.act?.name).toBe('The Rescue');
@@ -353,8 +355,42 @@ describe('The Vanishing of Elina Harper accusation', () => {
     table.answerOnly('scenario.theVanishingOfElinaHarper.suspect.zadokAllen');
     const hideouts = table.state.pending[0]?.options.map(({ id }) => id);
 
-    expect(suspects).not.toContain('robertFriendly.wrong');
-    expect(hideouts).not.toContain('innsmouthJail.wrong');
+    expect(suspects).toEqual([
+      'brianBurnham.wrong',
+      'otheraGilman.wrong',
+      'joyceLittle.wrong',
+      'barnabasMarsh.right',
+      'zadokAllen.wrong',
+    ]);
+    expect(hideouts).toEqual([
+      'shorewardSlums.wrong',
+      'sawboneAlley.wrong',
+      'theHouseOnWaterStreet.wrong',
+      'esotericOrderOfDagon.wrong',
+      'newChurchGreen.right',
+    ]);
+  });
+
+  it('offers no accusation of Robert Friendly once he is in the victory display', () => {
+    const table = started();
+    drawnFromTheLeads(table, robertFriendly);
+    table.play({ type: 'MoveCard', cardId: robertFriendly, to: victoryDisplay });
+
+    table.play(advanceAct);
+
+    expect(table.state.pending[0]?.options.map(({ id }) => id)).toEqual([
+      'brianBurnham.wrong',
+      'otheraGilman.wrong',
+      'joyceLittle.wrong',
+      'barnabasMarsh.right',
+      'zadokAllen.wrong',
+    ]);
+  });
+
+  it('skips agenda 1’s back as agenda 3 replaces it, leaving the Winged One set aside (our reading)', () => {
+    const table = accuse('barnabasMarsh', 'newChurchGreen');
+
+    expect(namesIn(ctx.cards, table.state, setAside)).toContain('Winged One');
   });
 
   it('removes the doom on each card in play as agenda 3 replaces the agenda', () => {
@@ -458,6 +494,32 @@ describe('The Vanishing of Elina Harper act 2', () => {
     expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.barnabasMarsh);
   });
 
+  it('ends in R5 for Roland alone as he discovers the last clue at New Church Green, Barnabas Marsh still in play', () => {
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      investigators: [{ id: roland, code: rolandBanks.code }],
+    });
+    table.answerDecision(spendExperience, 'setup by hand done');
+    table.play(advanceAct);
+    table.answerOnly('scenario.theVanishingOfElinaHarper.suspect.barnabasMarsh');
+    table.answerOnly('scenario.theVanishingOfElinaHarper.hideout.newChurchGreen');
+    table.play({
+      type: 'MoveTokens',
+      token: 'clue',
+      amount: 2,
+      from: { card: newChurchGreen },
+      to: 'pool',
+    });
+    rolandsTurn(table);
+    rolandAt(table, newChurchGreen);
+
+    table.investigate(roland, { result: 'open' });
+    table.takeAttackOfOpportunity(barnabasMarsh);
+    table.resolveTest('pass');
+
+    expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.barnabasMarsh);
+  });
+
   it('ends in R5 once Barnabas Marsh is defeated and New Church Green holds no clues', () => {
     const table = rescueBegun();
     table.play({
@@ -491,6 +553,16 @@ describe('The Vanishing of Elina Harper agenda 1', () => {
       'Frantic Pursuit',
       'Thomas Dawson',
     ]);
+  });
+
+  it('shuffles the encounter discard pile back into the encounter deck as it advances', () => {
+    const table = started();
+    const [discarded] = cardsIn(table, encounterDeck);
+    if (discarded) table.play({ type: 'MoveCard', cardId: discarded, to: encounterDiscard });
+
+    table.play(advanceAgenda);
+
+    expect(discarded && table.state.cards[discarded]?.zone).toEqual(encounterDeck);
   });
 
   it('gives Thomas Dawson to the investigator the lead picks as it advances, with a decision to stick together recovered', () => {
@@ -610,6 +682,56 @@ describe('The Vanishing of Elina Harper chaos tokens', () => {
     'reads the skull as $change on $difficulty at agenda $agenda',
     ({ difficulty, agendaAdvances, change }) => {
       expect(skullChange(difficulty, agendaAdvances)).toBe(change);
+    },
+  );
+
+  /** Roland's test at Innsmouth Square with `token` drawn, on `difficulty`, Robert Friendly the only enemy and Roland holding 2 clues. */
+  function testedWith(
+    difficulty: Difficulty,
+    token: ChaosToken,
+    result: 'pass' | 'fail',
+  ): PlayTable {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators, difficulty });
+    table.answerDecision(spendExperience, 'setup by hand done');
+    drawnFromTheLeads(table, robertFriendly);
+    giveClues(table, roland, 2);
+    table.play({
+      type: 'TestSkill',
+      investigatorId: roland,
+      cardId: square,
+      test: { skill: 'intellect', difficulty: 3 },
+      onPass: [],
+      onFail: [],
+    });
+    table.resolveTest(result, { revealed: [token] });
+    return table;
+  }
+
+  it.each<{ difficulty: Difficulty; result: 'pass' | 'fail'; doom: number | undefined }>([
+    { difficulty: 'standard', result: 'pass', doom: undefined },
+    { difficulty: 'standard', result: 'fail', doom: 1 },
+    { difficulty: 'hard', result: 'pass', doom: 1 },
+    { difficulty: 'hard', result: 'fail', doom: 2 },
+  ])(
+    'places $doom doom on Robert Friendly, the nearest enemy, for the cultist on $difficulty as Roland’s test is a $result',
+    ({ difficulty, result, doom }) => {
+      expect(
+        testedWith(difficulty, 'cultist', result).state.cards[robertFriendly]?.tokens.doom,
+      ).toBe(doom);
+    },
+  );
+
+  it.each<{ difficulty: Difficulty; result: 'pass' | 'fail'; clues: number }>([
+    { difficulty: 'standard', result: 'pass', clues: 2 },
+    { difficulty: 'standard', result: 'fail', clues: 3 },
+    { difficulty: 'hard', result: 'pass', clues: 3 },
+    { difficulty: 'hard', result: 'fail', clues: 4 },
+  ])(
+    'leaves $clues clues on Innsmouth Square, which held 2, for the elder thing on $difficulty as Roland’s test is a $result',
+    ({ difficulty, result, clues }) => {
+      expect(testedWith(difficulty, 'elderThing', result).state.cards[square]?.tokens.clue).toBe(
+        clues,
+      );
     },
   );
 
