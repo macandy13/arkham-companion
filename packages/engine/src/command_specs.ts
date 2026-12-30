@@ -476,7 +476,7 @@ const COMMAND_SPECS: CommandSpecs = {
   DefeatEnemy: { handle: handleDefeatEnemy, byHand: true },
   ExhaustCard: { handle: handleExhaustCard, byHand: true },
   ChangeFloodLevel: {
-    handle: (_ctx, state, cmd) => handleChangeFloodLevel(state, cmd),
+    handle: (ctx, state, cmd) => handleChangeFloodLevel(ctx, state, cmd),
     byHand: true,
   },
   MarkCard: { handle: handleMarkCard },

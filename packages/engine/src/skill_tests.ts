@@ -153,6 +153,8 @@ export function handleFight(ctx: EngineContext, state: GameState, cmd: Fight): D
     });
   if (!cmd.ignoreAloof && isUnengagedAloof(ctx, state, enemy))
     throw new CommandRejected({ code: 'aloofNotEngaged', cardId: enemy.id });
+  if (isEnemyRestricted(ctx, state, enemy, 'beAttacked'))
+    throw new CommandRejected({ code: 'enemyCannotBeAttacked', cardId: enemy.id });
   const damage = cmd.damage ?? 1;
   requirePositiveAmount(damage);
   const dealt = damage + attackDamageBonus(ctx, state, investigator, enemy);

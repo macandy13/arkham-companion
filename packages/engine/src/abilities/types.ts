@@ -919,6 +919,8 @@ export interface AbilityChoice {
     kind: 'chooseOption';
     options: AbilityOption[];
   };
+  /** An open copy of the question covers this ask too (`askedOnce`). */
+  unlessOpen?: true;
 }
 
 /**

@@ -20,7 +20,7 @@ import {
 } from '@arkham/engine';
 import { CardTextsContext } from '../catalog/cardTexts';
 import { initI18n } from '../i18n';
-import type { MapPick } from '../state/appStore';
+import type { MapPick } from '../state/app_state';
 import { PlayingOn } from '../state/gameActions.test_support';
 import { DecisionDialog } from './DecisionDialog';
 

@@ -794,6 +794,7 @@ export const appTexts = {
     massiveNotEngageable:
       '{{card}} ist massiv, mit ihm kann man sich nicht in einen Kampf verwickeln.',
     enemyCannotBeEngaged: 'Mit {{card}} kann man sich gerade nicht in einen Kampf verwickeln.',
+    enemyCannotBeAttacked: '{{card}} kann gerade nicht angegriffen werden.',
     enemyCannotMove: '{{card}} kann sich nicht nach {{to}} bewegen.',
     enemyNotInPlay: '{{card}} ist nicht im Spiel.',
     cardNotInPlay: '{{card}} ist nicht im Spiel.',
@@ -1497,6 +1498,7 @@ export const appTexts = {
         damaged: 'Kann keinen Schaden nehmen',
         move: 'Kann sich nicht bewegen',
         attackOfOpportunity: 'Macht keine Gelegenheitsangriffe',
+        beAttacked: 'Kann nicht angegriffen werden',
         moreThan1DamagePerAttack: 'Erleidet höchstens 1 Schaden pro Angriff',
       },
     },

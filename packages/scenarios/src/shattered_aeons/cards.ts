@@ -1,4 +1,5 @@
 import {
+  askedOnce,
   resetStageDeck,
   type CardFilter,
   revealLocation,
@@ -302,8 +303,8 @@ const relicLostKey = 'scenario.shatteredAeons.relicLost';
  * discard pile, or play area is eliminated: Immediately advance to agenda 3b", which is Resolution
  * 4: the reverse sides of the agendas skipped don't resolve. With the relic missing in the log the
  * game sees the only copy. Otherwise, or once that copy was discarded, it is a player card the
- * game doesn't see, so the lead says whether it was lost. With nobody left the game ends without a
- * resolution, which reads Resolution 4 as well.
+ * game doesn't see, so the lead says whether it was lost, once for everyone eliminated before the
+ * answer. With nobody left the game ends without a resolution, which reads Resolution 4 as well.
  */
 const endsOnceTheRelicIsLost: readonly Ability[] = [
   {
@@ -318,10 +319,12 @@ const endsOnceTheRelicIsLost: readonly Ability[] = [
       conditions: [someoneIsLeft, not(relicLeftWithItsHolder), not(relicIsSafe)],
     },
     effects: [
-      leadDecides(RELIC_LOST_DECISION, `${relicLostKey}.prompt`, [
-        { id: 'lost', label: `${relicLostKey}.lost`, effects: [loseTheRelic] },
-        { id: 'safe', label: `${relicLostKey}.safe`, effects: [] },
-      ]),
+      askedOnce(
+        leadDecides(RELIC_LOST_DECISION, `${relicLostKey}.prompt`, [
+          { id: 'lost', label: `${relicLostKey}.lost`, effects: [loseTheRelic] },
+          { id: 'safe', label: `${relicLostKey}.safe`, effects: [] },
+        ]),
+      ),
     ],
   },
 ];

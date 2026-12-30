@@ -1,6 +1,7 @@
 import { optionId } from './ids';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  askedOnce,
   adjustStat,
   atLocation,
   blankAct,
@@ -36,7 +37,9 @@ import {
 import { cardOptionLabels, sameDecider } from './decisions';
 import {
   answer,
+  defeatingAttackOn,
   investigatorOf,
+  pendingIds,
   rejectionFrom,
   stateAfter,
   tokensOf,
@@ -681,6 +684,37 @@ describe('decisions raised by card abilities', () => {
     expect(answered.pending).toEqual([]);
     expect(tokensOf(answered, alice).clue).toBe(1);
     expect(tokensOf(answered, bob).clue).toBe(1);
+  });
+
+  it('asks once for bob and carol defeated before the answer, and again for dave defeated after it', () => {
+    const [carol, dave] = [investigatorId('carol'), investigatorId('dave')];
+    const { context, state } = hallWithAliceAndBob
+      .withInvestigator(carol, { locationId: hall })
+      .withInvestigator(dave, { locationId: hall })
+      .withAct(
+        firstAct,
+        blankAct('mourning_act', {
+          abilities: [{ window: { on: 'eliminated' }, effects: [askedOnce(offerResource)] }],
+        }),
+      )
+      .start();
+    const attacked = withPendingDecisions(state, defeatingAttackOn(bob), defeatingAttackOn(carol));
+
+    const bothDefeated = stateAfter(
+      context,
+      attacked,
+      answer('attack_on_bob', 'defeated'),
+      answer('attack_on_carol', 'defeated'),
+    );
+    const answered = stateAfter(context, bothDefeated, answer('offer_resource', 'no'));
+    const daveDefeated = stateAfter(context, answered, {
+      type: 'DefeatInvestigator',
+      investigatorId: dave,
+    });
+
+    expect(pendingIds(bothDefeated)).toEqual(['offer_resource']);
+    expect(answered.pending).toEqual([]);
+    expect(pendingIds(daveDefeated)).toEqual(['offer_resource']);
   });
 
   it('rejects an ability that raises a decision that is already pending', () => {

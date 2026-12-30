@@ -36,6 +36,7 @@ import {
   untamedWildsCards,
   untamedWildsResolutions,
 } from '../index';
+import { FORGOTTEN_AGE_DECISIONS } from '../the_forgotten_age/encounter_sets';
 
 const ctx: ScenarioContext = {
   cards: cardDbWith(untamedWildsCards, standardInvestigatorCards),
@@ -433,6 +434,127 @@ describe('The Untamed Wilds acts 3a', () => {
     const ended = stateAfter(ctx, advancedToAct(act), { type: 'Advance', deck: 'act' });
 
     expect(ended.meta).toMatchObject({ ended: true, resolution });
+  });
+});
+
+describe('The Untamed Wilds acts 3a, on the tank’s turn at the camp', () => {
+  const guardian = instanceId(`${FORGOTTEN_AGE_CODES.eztliGuardian}#1`);
+  const arrows = instanceId(`${FORGOTTEN_AGE_CODES.arrowsFromTheTrees}#1`);
+  const pitViper = instanceId(`${FORGOTTEN_AGE_CODES.pitViper}#1`);
+  const camp: Zone = { kind: 'atLocation', locationId: expeditionCamp };
+
+  /** The tank's turn at the camp with `act` current, reached by hand, Ichtaca out of the game and an Eztli Guardian in `zone`. */
+  function tanksTurnDuring(act: CardCode, zone: Zone = camp): PlayTable {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.play({ type: 'Advance', deck: 'act', to: instanceId(`${act}#1`) });
+    table.answerOnly('tank');
+    table.play({
+      type: 'MoveCard',
+      cardId: instanceId(`${UNTAMED_WILDS_CODES.ichtaca}#1`),
+      to: { kind: 'outOfGame' },
+    });
+    table.play({ type: 'MoveCard', cardId: guardian, to: zone });
+    table.nextPhase();
+    table.startTurn(tank);
+    return table;
+  }
+
+  /** The tank draws Arrows from the Trees, a Pit Viper below it on the encounter deck. */
+  function tankDrawsArrows(table: PlayTable): void {
+    table.play({ type: 'MoveCard', cardId: pitViper, to: { kind: 'encounterDeck' }, index: 0 });
+    table.play({ type: 'MoveCard', cardId: arrows, to: { kind: 'encounterDeck' }, index: 0 });
+    table.drawEncounterCard(tank);
+  }
+
+  describe('Search for the Ruins', () => {
+    const { searchForTheRuins } = UNTAMED_WILDS_CODES;
+
+    it('lets the tank evade the Eztli Guardian engaged with them, not fight it, and it doesn’t attack in the enemy phase', () => {
+      const table = tanksTurnDuring(searchForTheRuins, {
+        kind: 'engaged',
+        investigatorId: tank,
+      });
+      const actions = table.board.enemyActions(tank, guardian);
+      table.endTurn(tank);
+      table.startTurn(seeker);
+      table.endTurn(seeker);
+      table.nextPhase();
+
+      expect(actions).toEqual(['evade']);
+      expect(table.board.phase).toBe('enemy');
+      expect(table.state.pending).toEqual([]);
+      expect(table.board.perInvestigator('damage')).toEqual({ tank: 0, seeker: 0 });
+    });
+
+    it('discards Arrows from the Trees as the tank draws it, hurting neither them nor the seeker in the Ancient Ruins of Eztli', () => {
+      const ruinsOfEztli = instanceId(`${UNTAMED_WILDS_CODES.ruinsOfEztli}#1`);
+      const table = tanksTurnDuring(searchForTheRuins);
+      table.play({ type: 'PutLocationIntoPlay', locationId: ruinsOfEztli, mapId: RAINFOREST });
+      table.play({
+        type: 'MoveInvestigator',
+        investigatorId: seeker,
+        to: ruinsOfEztli,
+        ignoreConnections: true,
+      });
+      tankDrawsArrows(table);
+      table.resolveRevelation(arrows);
+
+      expect(table.state.pending).toEqual([]);
+      expect(table.state.cards[arrows]?.zone).toEqual({ kind: 'encounterDiscard' });
+      expect(table.state.cards[pitViper]?.zone).toEqual({ kind: 'encounterDeck' });
+      expect(table.board.perInvestigator('damage')).toEqual({ tank: 0, seeker: 0 });
+    });
+  });
+
+  describe('The Guarded Ruins', () => {
+    const { theGuardedRuins } = UNTAMED_WILDS_CODES;
+
+    it('gives the Eztli Guardian 5 fight and 3 evade, its 4 and 2 with 1 more each', () => {
+      const { board } = tanksTurnDuring(theGuardedRuins);
+
+      expect(board.enemyStats(guardian)).toMatchObject({ fight: 5, evade: 3 });
+    });
+
+    it('has the tank draw the Pit Viper after Arrows from the Trees, which surges', () => {
+      const table = tanksTurnDuring(theGuardedRuins);
+      tankDrawsArrows(table);
+      table.resolveRevelation(arrows);
+      table.answerDecision(
+        FORGOTTEN_AGE_DECISIONS.arrowsFromTheTrees,
+        'scenario.theForgottenAge.arrowsFromTheTrees.allies0',
+      );
+      table.takeWounds(tank);
+
+      expect(table.board.perInvestigator('damage')).toEqual({ tank: 1, seeker: 0 });
+      expect(table.state.cards[arrows]?.zone).toEqual({ kind: 'encounterDiscard' });
+      expect(table.state.cards[pitViper]?.zone).toEqual({ kind: 'engaged', investigatorId: tank });
+    });
+  });
+});
+
+describe('The Untamed Wilds’ Ruins of Eztli, the tank investigating there', () => {
+  const ruinsOfEztli = instanceId(`${UNTAMED_WILDS_CODES.ruinsOfEztli}#1`);
+  const pitViper = instanceId(`${FORGOTTEN_AGE_CODES.pitViper}#1`);
+
+  it.each<{ result: 'pass' | 'fail'; drawn: string; viperIn: Zone }>([
+    { result: 'fail', drawn: 'draws', viperIn: { kind: 'engaged', investigatorId: tank } },
+    { result: 'pass', drawn: 'leaves', viperIn: { kind: 'encounterDeck' } },
+  ])('$drawn the Pit Viper on top of the encounter deck after a $result', ({ result, viperIn }) => {
+    const table = PlayTable.setUp(ctx, { seed: 1, investigators: tankAndSeeker });
+    table.play({ type: 'PutLocationIntoPlay', locationId: ruinsOfEztli, mapId: RAINFOREST });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: tank,
+      to: ruinsOfEztli,
+      ignoreConnections: true,
+    });
+    table.play({ type: 'MoveCard', cardId: pitViper, to: { kind: 'encounterDeck' }, index: 0 });
+    table.nextPhase();
+    table.startTurn(tank);
+
+    table.investigate(tank, { result });
+
+    expect(table.state.cards[pitViper]?.zone).toEqual(viperIn);
   });
 });
 

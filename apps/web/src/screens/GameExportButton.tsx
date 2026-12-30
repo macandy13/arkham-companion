@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useMatch } from 'react-router';
 import { useStore } from 'zustand';
 import type { StoreApi } from 'zustand/vanilla';
-import type { AppState } from '../state/appStore';
+import type { AppState } from '../state/app_state';
 import { downloadGameExport } from './downloadFile';
 import { untitledLabel } from './GameCover';
 

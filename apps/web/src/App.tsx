@@ -13,7 +13,7 @@ import { CollectionScreen } from './screens/CollectionScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { useKeepScreenOn } from './settings/screenWakeLock';
 import { Startup, type StartupTasks } from './screens/Startup';
-import type { AppState } from './state/appStore';
+import type { AppState } from './state/app_state';
 // The app's fonts, self-hosted so the PWA has them offline: only the Latin subsets and the
 // weights the stylesheets use.
 import '@fontsource/im-fell-english-sc/latin-400.css';

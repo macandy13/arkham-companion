@@ -100,6 +100,7 @@ export const FORGOTTEN_AGE_CODES = {
   broodOfYig: cardCode('04083'),
   serpentFromYoth: cardCode('04084'),
   curseOfYig: cardCode('04085'),
+  eztliGuardian: cardCode('04086'),
   arrowsFromTheTrees: cardCode('04087'),
   finalMistake: cardCode('04088'),
   entombed: cardCode('04089'),
@@ -443,7 +444,7 @@ export const forgottenAgeEncounterCardDefs: readonly CardStats[] = [
     ],
   }),
   build.enemy({
-    code: '04086',
+    code: codes.eztliGuardian,
     name: 'Eztli Guardian',
     set: sets.guardiansOfTime,
     traits: ['Humanoid', 'Eztli'],

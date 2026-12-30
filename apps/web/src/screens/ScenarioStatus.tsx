@@ -11,7 +11,7 @@ import type { CardCatalog, ReferenceSideTexts } from '@arkham/carddata';
 import type { ShownCard } from '../catalog/cardFace';
 import { useCardPicture } from '../catalog/cardImages';
 import { cardText } from '../catalog/cardText';
-import type { OpenGame } from '../state/appStore';
+import type { OpenGame } from '../state/app_state';
 import { CardDialog } from './CardDialog';
 import { ScenarioFace } from './ScenarioFace';
 import { ScenarioActions } from './ScenarioActions';

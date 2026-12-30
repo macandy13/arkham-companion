@@ -697,6 +697,8 @@ export interface TestOutcomes {
   difficultyChanges?: DifficultyChange[];
   /** "If a [token] symbol is revealed during this test, you automatically succeed" (`SkillTest.succeedsOn`). */
   succeedsOn?: readonly ChaosToken[];
+  /** "If you reveal a [cultist] token during this test, you automatically fail" (`SkillTest.failsOn`). */
+  failsOn?: readonly ChaosToken[];
 }
 
 function testOf(
@@ -712,6 +714,7 @@ function testOf(
       skill,
       difficulty,
       ...(outcomes.succeedsOn === undefined ? {} : { succeedsOn: outcomes.succeedsOn }),
+      ...(outcomes.failsOn === undefined ? {} : { failsOn: outcomes.failsOn }),
     },
     ...(outcomes.difficultyChanges === undefined
       ? {}
@@ -2954,8 +2957,18 @@ export function leadDecides(
   id: DecisionId,
   prompt: string,
   options: readonly ChoiceOption[],
-): AbilityEffect {
+): AbilityEffect & { type: 'RequestDecision' } {
   return choice(id, prompt, { kind: 'lead' }, options);
+}
+
+/**
+ * `choice` not asked again while it is still open, for a question whose words cover each time its
+ * window opened: "Did an investigator who was just eliminated have the Relic of Ages …?" is about
+ * a second investigator eliminated before the lead has answered, too. Any other choice asked twice
+ * is refused, as one of the two would be lost.
+ */
+export function askedOnce(choice: AbilityEffect & { type: 'RequestDecision' }): AbilityEffect {
+  return { ...choice, unlessOpen: true };
 }
 
 /**
@@ -2983,7 +2996,7 @@ function choice(
   prompt: string,
   decider: Templated<AbilityChoice['decision']['decider']>,
   options: readonly ChoiceOption[],
-): AbilityEffect {
+): AbilityEffect & { type: 'RequestDecision' } {
   return {
     type: 'RequestDecision',
     decision: {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { WrittenKind } from '../state/appStore';
+import type { WrittenKind } from '../state/app_state';
 import { Notice } from '../screens/Notice';
 
 /**

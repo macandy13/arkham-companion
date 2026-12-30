@@ -500,10 +500,34 @@ export interface ByHandStep {
  * face down, shuffled so nobody knows which is which (The Pit of Despair: "Set the red, yellow,
  * and purple keys aside, facedown"); a scenario with both kinds takes one step for each.
  */
-export interface SetAsideKeysStep {
+export type SetAsideKeysStep = {
   kind: 'setAsideKeys';
   keys: readonly Key[];
-  faceDown?: true;
+} & (
+  | { faceDown?: undefined; oneOn?: undefined }
+  | {
+      faceDown: true;
+      /**
+       * One of the face-down keys, picked at random, goes face down onto the location in play
+       * with this code as the game starts: the starting location's "After Unfamiliar Chamber is
+       * revealed: Randomly choose 1 of the set-aside facedown keys and place it on Unfamiliar
+       * Chamber" (The Pit of Despair), which it is at setup, as the investigators begin there.
+       */
+      oneOn?: CardCode;
+    }
+);
+
+/** A key the game starts with face down on a location in play (`SetAsideKeysStep.oneOn`). */
+export interface KeyOnLocation {
+  readonly key: Key;
+  /** The location, resolved from the step's card code once every setup step has placed its cards. */
+  readonly on: InstanceId;
+}
+
+/** A `KeyOnLocation` while setup still names its location by code. */
+interface KeyOnLocationCode {
+  readonly key: Key;
+  readonly on: CardCode;
 }
 
 /**
@@ -681,6 +705,8 @@ interface SetupDraft {
   readonly keys: readonly Key[];
   /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
   readonly faceDownKeys: readonly Key[];
+  /** The face-down keys that start on a location (`SetAsideKeysStep.oneOn`). */
+  readonly keysOn: readonly KeyOnLocationCode[];
   /** The counters `startCounter` steps start, in setup order. */
   readonly counters: readonly ScenarioCounter[];
   /** The translation keys of the `byHand` steps taken, in setup order. */
@@ -758,6 +784,7 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     investigatorClues: 0,
     keys: [],
     faceDownKeys: [],
+    keysOn: [],
     counters: [],
     byHand: [],
   };
@@ -793,6 +820,15 @@ export function compileSetup(ctx: ScenarioContext, options: SetupOptions): Start
     ...(draft.records.length > 0 && { records: draft.records }),
     ...(draft.keys.length > 0 && { keys: draft.keys }),
     ...(draft.faceDownKeys.length > 0 && { faceDownKeys: draft.faceDownKeys }),
+    ...(draft.keysOn.length > 0 && {
+      keysOn: draft.keysOn.map(({ key, on }) => ({
+        key,
+        on: targetId(
+          draft.cards.filter((card) => card.zone.kind === 'location'),
+          on,
+        ),
+      })),
+    }),
     ...(draft.counters.length > 0 && { counters: draft.counters }),
     ...(draft.byHand.length > 0 && { byHand: draft.byHand }),
   };
@@ -1464,6 +1500,11 @@ function applyStep(draft: SetupDraft, step: PlacingStep, env: SetupEnv): SetupDr
         ...draft,
         keys: [...draft.keys, ...keys],
         faceDownKeys: step.faceDown ? [...draft.faceDownKeys, ...keys] : draft.faceDownKeys,
+        // The keys are shuffled, so the first is a random one.
+        keysOn:
+          step.oneOn !== undefined && keys.length > 0
+            ? [...draft.keysOn, { key: keys[0]!, on: step.oneOn }]
+            : draft.keysOn,
       };
     }
     case 'startCounter':

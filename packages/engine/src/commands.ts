@@ -1,6 +1,6 @@
 import type { Key, KeyPlace } from './keys';
 import type { FloodChange, FloodLevel } from './flood';
-import type { SetupRecord } from './setup';
+import type { KeyOnLocation, SetupRecord } from './setup';
 import type { LastingChange, LastingSetValue } from './lasting_modifiers';
 import type { BasicAction } from './action_costs';
 import type { AbilityEffect, DifficultyChange, OpenedWindow, TimingWindow } from './abilities';
@@ -247,6 +247,8 @@ export interface StartScenario {
   keys?: readonly Key[];
   /** Those of `keys` set aside face down (`SetAsideKeysStep.faceDown`). */
   faceDownKeys?: readonly Key[];
+  /** Those of `faceDownKeys` that start on a location in play instead (`SetAsideKeysStep.oneOn`). */
+  keysOn?: readonly KeyOnLocation[];
   /** The counters the scenario card starts with (`StartCounterStep`), in setup order. */
   counters?: readonly ScenarioCounter[];
   /** Whether players play it at the app's table (`SetupOptions.atTable`). */
@@ -2017,12 +2019,14 @@ export interface MoveHunters {
 
 /**
  * Raises a decision, for rule modules and card effects ("choose one: …", `leadDecides`).
- * The id must not be pending, there must be at least one option and option
+ * The id must not be pending (unless `unlessOpen`), there must be at least one option and option
  * ids must be unique. Produces `DecisionRequested`.
  */
 export interface RequestDecision {
   type: 'RequestDecision';
   decision: Decision;
+  /** While this very question is open already, it covers this ask too and nothing happens (`askedOnce`). */
+  unlessOpen?: true;
 }
 
 /**
