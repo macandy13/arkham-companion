@@ -1,5 +1,7 @@
 import {
   afterAttacking,
+  afterYouSucceed,
+  putIntoThreatArea,
   anEnemy,
   decisionId,
   eachEnemy,
@@ -107,7 +109,8 @@ const thrallTraits = ['Creature', 'Monster', 'Abomination'];
  * the Mobster's lost resource after it attacks and the Servant of
  * the Lurker's two cards discarded from the deck as it attacks, Altered Beast's revelation (surge,
  * or heal and attach to an Abomination) and Pushed into the Beyond's shuffled asset and discards,
- * with the drawer saying whether a copy was discarded. The other
+ * with the drawer saying whether a copy was discarded, and Cursed Luck's -1 during the skill tests
+ * of the investigator who holds it until they succeed by 1 or more. The other
  * treacheries are marked `byHand`, and the enemies' other forced and constant texts (the Wizard's
  * attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against Ranged, Firearm and Spell
  * assets, O'Bannion's Thug's ban on gaining resources and the Conglomeration's discarded Melee
@@ -234,11 +237,8 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.badLuck,
     traits: ['Omen'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: true, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [whenRevealed(putIntoThreatArea()), afterYouSucceed({ by: 1 }, discardSelf())],
+    modifiers: [{ value: 'testedSkill', of: 'threatArea', by: -1 }],
   }),
   build.treachery({
     code: codes.twistOfFate,

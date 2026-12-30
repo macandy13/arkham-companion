@@ -87,17 +87,19 @@ export interface AttackDamageModifier {
 }
 
 /**
- * Changes the skill value an investigator tests with while they investigate, whichever skill the
- * investigation tests: Alejandro Vela's "You get +1 skill value while investigating an
- * [[Ancient]] location" is `{ value: 'testedSkill', of: 'controller', investigating: { trait:
- * trait('Ancient') }, by: 1 }`. Only a test's suggestion reads it (`testedSkillChanges`); the
- * investigator's skills on the table stay as they are.
+ * Changes the skill value an investigator tests with, whichever skill the test is of: Cursed
+ * Luck's "You get -1 skill value during skill tests" is `{ value: 'testedSkill', of:
+ * 'threatArea', by: -1 }`. With `investigating`, only while they investigate a matching location:
+ * Alejandro Vela's "You get +1 skill value while investigating an [[Ancient]] location" is `{
+ * value: 'testedSkill', of: 'controller', investigating: { trait: trait('Ancient') }, by: 1 }`.
+ * Only a test's suggestion reads it (`testedSkillChanges`); the investigator's skills on the table
+ * stay as they are, so Prey and other comparisons outside a test don't see it.
  */
 export interface TestedSkillModifier {
   value: 'testedSkill';
   of: InvestigatorScope;
-  /** The investigated location matches this. */
-  investigating: CardFilter;
+  /** The investigated location matches this; any test when absent. */
+  investigating?: CardFilter;
   by: ModifierAmount;
 }
 
@@ -366,20 +368,24 @@ export function skillChanges(
 }
 
 /**
- * What the cards in play change the skill value of `investigator`'s investigation of `location` by
- * (`TestedSkillModifier`), each with its card; once per test, also when a card adds a second skill.
+ * The `testedSkill` changes on `investigator` for a test they make now: each without
+ * `investigating`, and each whose `investigating` matches `investigated`, the location they
+ * investigate in this test (none for any other test); each with its card, once per test, also
+ * when a card adds a second skill.
  */
 export function testedSkillChanges(
   ctx: EngineContext,
   state: GameState,
   investigator: InvestigatorId,
-  location: CardInstance,
+  investigated: CardInstance | undefined,
 ): CardChange[] {
   return modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator })
     .filter(
       ({ modifier }) =>
         modifier.value === 'testedSkill' &&
-        matchesCard(ctx, state, location, modifier.investigating),
+        (modifier.investigating === undefined ||
+          (investigated !== undefined &&
+            matchesCard(ctx, state, investigated, modifier.investigating))),
     )
     .map(({ source, by }) => ({ cardId: source.id, by }));
 }
