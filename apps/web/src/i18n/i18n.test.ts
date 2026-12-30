@@ -16,7 +16,10 @@ function keys(strings: object, prefix = ''): string[] {
 /** The engine's source files, without its tests, which may make up prompts of their own. */
 const ENGINE_SOURCE = new URL('../../../../packages/engine/src/', import.meta.url);
 
-/** Every `decision.…` key the engine's code writes as a prompt or option label. */
+/**
+ * Every `decision.…` key the engine's code writes whole as a prompt or option label. A key it builds
+ * from parts (the cosmos sides, the token holder questions) is left to the tests of its dialog.
+ */
 function engineDecisionKeys(): string[] {
   const files = readdirSync(ENGINE_SOURCE, { recursive: true, encoding: 'utf8' }).filter(
     (file) => file.endsWith('.ts') && !file.includes('.test'),
