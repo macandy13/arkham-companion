@@ -29,6 +29,7 @@ import {
   type ActionIcon,
 } from '../screens/ActionRow';
 import { useCluePayment } from '../screens/CluePaymentDialog';
+import { isWayBarred } from './moveByCard';
 import { MoveAnywayDialog, moveAnywayReason, type MoveAnywayReason } from './MoveAnywayDialog';
 import { SplitAction, type ActionWay } from '../screens/SplitAction';
 import { keyName } from '../tokens/keyName';
@@ -566,7 +567,7 @@ function locationActions(
     ];
   const from = board.locationOf(turn);
   if (from === undefined || !board.connectedTo(from).includes(location.id)) return [];
-  if (location.forbidden?.includes('moveInto')) return [];
+  if (isWayBarred(board, from, location.id)) return [];
   const groupClues = board.enterCost(location.id);
   const enterable = board.canEnter(location.id);
   const costs = groupClues === undefined ? {} : { groupClues };

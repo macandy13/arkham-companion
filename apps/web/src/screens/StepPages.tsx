@@ -416,7 +416,7 @@ export function StepPages({
   }
 
   if (page.kind === 'found') {
-    const { card, explorer } = page.found;
+    const { card, explorer, explorerStays } = page.found;
     return (
       <CardDialog
         key={`found-${card.id}`}
@@ -432,7 +432,7 @@ export function StepPages({
           tasks={[
             {
               kind: 'effect',
-              text: t('encounter.foundPrompt', {
+              text: t(explorerStays ? 'encounter.foundPromptStays' : 'encounter.foundPrompt', {
                 card: card.name,
                 name: board.investigator(explorer).name,
               }),

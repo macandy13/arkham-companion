@@ -253,6 +253,30 @@ describe('UseCardAction', () => {
   });
 
   it.each([
+    { cellar: 'connecting to the hall', connected: true, offered: 1 },
+    { cellar: 'not connected to the hall', connected: false, offered: 0 },
+  ])(
+    'offers bob in a cellar $cellar $offered actions of a treachery attached to the hall that investigators at a connecting location may take too',
+    ({ connected, offered }) => {
+      const hallAndCellar = newGame()
+        .withLocation(hall, blankLocation('hall'))
+        .withLocation(cellar, blankLocation('cellar'));
+      const table = PlayTable.start(
+        (connected ? hallAndCellar.withConnection(hall, cellar) : hallAndCellar)
+          .withInvestigator(bob, { locationId: cellar })
+          .withCard(
+            instanceId('cave_in'),
+            blankTreachery('cave_in', { actions: [{ ...scareAction, alsoFromConnecting: true }] }),
+            attachedTo(hall),
+          )
+          .withTurnOf(bob),
+      );
+
+      expect(table.board.cardActions(bob)).toHaveLength(offered);
+    },
+  );
+
+  it.each([
     {
       name: 'a location bob is not at',
       setup: () =>

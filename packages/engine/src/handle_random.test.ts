@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   attachAtRandom,
   attachedTo,
+  attachHereOrNextDoor,
+  PlayTable,
   blankLocation,
   blankTreachery,
   execute,
@@ -14,7 +16,7 @@ import {
   type ResolveAtRandom,
 } from './index';
 import { encounterDraw } from './handle_encounter';
-import { rejectionFrom, resolveRevelation, stateAfter } from '../test/utils';
+import { answer, rejectionFrom, resolveRevelation, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const bob = investigatorId('bob');
@@ -116,6 +118,42 @@ describe('ResolveAtRandom with a count', () => {
     const notes = events.flatMap((event) => (event.type === 'NoteWritten' ? [event.text] : []));
     expect(new Set(picked).size).toBe(2);
     expect(notes).toEqual(picked.map((card) => `picked ${card}`));
+  });
+});
+
+describe('a treachery that attaches to your location or a connecting one (attachHereOrNextDoor)', () => {
+  const study = instanceId('study');
+  const caveIn = instanceId('cave_in');
+  /** "Attach to your location or a connecting location. Limit 1 per location." */
+  const caveInCard = blankTreachery('cave_in', {
+    limit: 'onePerLocation',
+    abilities: [whenRevealed(attachHereOrNextDoor())],
+  });
+
+  it('offers alice in the hall the hall and the study next to it, not the attic beyond nor the cellar with a copy', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'))
+        .withLocation(study, blankLocation('study'))
+        .withLocation(attic, blankLocation('attic'))
+        .withLocation(cellar, blankLocation('cellar'))
+        .withConnection(hall, study)
+        .withConnection(study, attic)
+        .withConnection(hall, cellar)
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(instanceId('cave_in_cellar'), caveInCard, attachedTo(cellar))
+        .withCard(caveIn, caveInCard, { kind: 'encounterDeck' }),
+    );
+    table.play(encounterDraw(alice));
+    table.play(resolveRevelation('cave_in'));
+
+    expect(table.state.pending[0]).toMatchObject({
+      decider: { investigatorId: alice },
+      options: [{ id: hall }, { id: study }],
+    });
+    table.play(answer('pick:cave_in', 'study'));
+
+    expect(table.state.cards[caveIn]?.zone).toEqual(attachedTo(study));
   });
 });
 

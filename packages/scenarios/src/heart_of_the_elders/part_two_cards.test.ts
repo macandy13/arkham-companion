@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachedTo,
   blankLocation,
   blankTreachery,
   encounterDiscard,
@@ -11,11 +12,12 @@ import {
   PlayTable,
   scenarioDeck,
 } from '@arkham/engine';
-import { cardIn } from '@arkham/engine/test/utils';
+import { answer, cardIn } from '@arkham/engine/test/utils';
 import {
   DARK_HOLLOW_DECISION,
   DEPTHS_BENEATH_DECISION,
   HEART_OF_THE_ELDERS_PART_TWO_CODES,
+  NO_TURNING_BACK_DECISION,
   heartOfTheEldersPartTwoCards,
   PERILOUS_GULCH_DECISION,
 } from './part_two_cards';
@@ -167,5 +169,81 @@ describe('Perilous Gulch', () => {
     const table = aliceInvestigates('pass');
 
     expect(table.state.pending).toEqual([]);
+  });
+});
+
+describe('No Turning Back', () => {
+  const cave = instanceId('cave');
+  const tunnel = instanceId('tunnel');
+  const noTurningBack = instanceId('no_turning_back');
+
+  /** Alice in the tunnel, No Turning Back attached to the cave it connects to. */
+  const aliceNextToIt = () =>
+    PlayTable.start(
+      newGame()
+        .withLocation(cave, blankLocation('cave'), { revealed: true })
+        .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
+        .withConnection(cave, tunnel)
+        .withInvestigator(alice, { locationId: tunnel })
+        .withInvestigator(bob, { locationId: cave })
+        .withCard(
+          noTurningBack,
+          cardIn(heartOfTheEldersPartTwoCards, codes.noTurningBack),
+          attachedTo(cave),
+        )
+        .withTurnOf(alice),
+    );
+
+  it('lets alice draw it onto the tunnel or the cave next to it', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(cave, blankLocation('cave'), { revealed: true })
+        .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
+        .withConnection(cave, tunnel)
+        .withInvestigator(alice, { locationId: tunnel })
+        .withCard(noTurningBack, cardIn(heartOfTheEldersPartTwoCards, codes.noTurningBack), {
+          kind: 'encounterDeck',
+        }),
+    );
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(noTurningBack);
+    expect(table.state.pending[0]?.options.map(({ id }) => id)).toEqual([cave, tunnel]);
+
+    table.play(answer('pick:no_turning_back', 'cave'));
+
+    expect(table.state.cards[noTurningBack]?.zone).toEqual(attachedTo(cave));
+  });
+
+  it('keeps alice out of the cave and bob in it', () => {
+    expect(aliceNextToIt().board.location(cave).forbidden).toEqual(['moveInto', 'leave']);
+  });
+
+  it('is discarded when alice, from the tunnel, answers that she has a pickaxe', () => {
+    const table = aliceNextToIt();
+    table.useCardAction(alice, noTurningBack);
+
+    table.answerDecision(
+      NO_TURNING_BACK_DECISION,
+      'scenario.heartOfTheEldersPartTwo.noTurningBack.pickaxe',
+    );
+
+    expect(table.state.cards[noTurningBack]?.zone).toEqual(encounterDiscard);
+  });
+
+  it.each([
+    { result: 'pass' as const, zone: encounterDiscard },
+    { result: 'fail' as const, zone: attachedTo(cave) },
+  ])('ends in $zone.kind after alice’s combat (3) test: $result', ({ result, zone }) => {
+    const table = aliceNextToIt();
+    table.useCardAction(alice, noTurningBack);
+    table.answerDecision(
+      NO_TURNING_BACK_DECISION,
+      'scenario.heartOfTheEldersPartTwo.noTurningBack.test',
+    );
+    expect(table.state.pending[0]?.skillTest).toMatchObject({ skill: 'combat', difficulty: 3 });
+
+    table.resolveTest(result);
+
+    expect(table.state.cards[noTurningBack]?.zone).toEqual(zone);
   });
 });

@@ -14,7 +14,7 @@ import {
   type AbilityStep,
   type OpenedWindow,
 } from './abilities';
-import { isLocationInPlay } from './board';
+import { isLocationInPlay, neighbours } from './board';
 import {
   cardStats,
   resolveAmount,
@@ -69,6 +69,12 @@ export interface CardAction {
    * offers where it lies, which it stops doing once somebody controls it (Lita Chantler's Parley).
    */
   readonly whileControlled?: true;
+  /**
+   * "Any investigator at a connecting location may activate this ability" (No Turning Back), on a
+   * card attached to a location: those at a location connecting to it may take the action, besides
+   * those at it.
+   */
+  readonly alsoFromConnecting?: true;
   /**
    * How many actions it costs when more than one ("[action][action]:", Orne Library): the players
    * count them all off (`OfferedCardAction.actions`), as they count one for a plain action.
@@ -518,7 +524,7 @@ export function parleyAction(action: Omit<CardAction, 'designator'>): CardAction
  * Whether `investigator` may take `action`, an action ability of `card` (Rules Reference, "Abilities"):
  * a revealed location's at that location, an enemy's at its location (engaged with them or not),
  * a card's in a threat area at its owner's location, a card's attached to a location at that
- * location (Locked Door), and the current agenda's and act's anyone.
+ * location (Locked Door) or, marked `alsoFromConnecting`, at one connecting to it, and the current agenda's and act's anyone.
  * An unrevealed location has only its unrevealed side's text, so it offers none. A card an
  * investigator controls (`playArea`) offers its controller the actions marked `whileControlled`,
  * which it offers nowhere else.
@@ -527,7 +533,10 @@ function offersActionsTo(
   ctx: EngineContext,
   state: GameState,
   card: CardInstance,
-  { whileControlled }: Pick<CardAction, 'whileControlled'>,
+  {
+    whileControlled,
+    alsoFromConnecting,
+  }: Pick<CardAction, 'whileControlled' | 'alsoFromConnecting'>,
   investigator: Investigator,
 ): boolean {
   const { zone } = card;
@@ -548,7 +557,12 @@ function offersActionsTo(
       return here === findInvestigator(state, ownerId)?.locationId;
     }
     case 'attachedTo':
-      return here === zone.hostId;
+      return (
+        here === zone.hostId ||
+        (alsoFromConnecting === true &&
+          here !== undefined &&
+          neighbours(ctx, state, zone.hostId).includes(here))
+      );
     case 'playArea':
       return zone.investigatorId === investigator.id;
     default:

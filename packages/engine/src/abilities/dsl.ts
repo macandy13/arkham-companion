@@ -885,6 +885,20 @@ export function attachAtRandom(): AbilityEffect {
   });
 }
 
+/**
+ * "Attach to your location or a connecting location. Limit 1 per location.": the investigator who
+ * draws the card with the ability picks among those it may attach to (`Selector` `attachable`),
+ * nothing without one (No Turning Back).
+ */
+export function attachHereOrNextDoor(): AbilityEffect {
+  return attachTo({
+    ref: 'pick',
+    among: eachInPlay({ typeCode: 'location', connectedTo: yourLocation(), orThere: true }),
+    attachable: true,
+    chooser: 'you',
+  });
+}
+
 /** A card a `Selector` picks, as card effects name one. */
 type PickedCard = Extract<RelativeCard, { ref: 'pick' }>;
 

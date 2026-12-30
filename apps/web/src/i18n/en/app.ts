@@ -439,6 +439,8 @@ export const appTexts = {
     went: '{{card}}: {{place}}',
     foundLabel: 'Location found',
     foundPrompt: '{{name}} found {{card}}: put it into play on the map, then {{name}} moves there',
+    foundPromptStays:
+      '{{name}} found {{card}}: put it into play on the map. {{name}} can’t move now and stays where they are',
     place: {
       encounterDeck: 'back in the encounter deck',
       encounterDiscard: 'discard pile',
@@ -739,6 +741,7 @@ export const appTexts = {
     forbiddenBy: '{{card}}: {{rule}}',
     restricted: {
       moveInto: 'Nobody can move into {{location}}.',
+      leave: 'Nobody can leave {{location}}.',
       investigate: '{{location}} cannot be investigated.',
       discoverClues: 'No more clues can be discovered at {{location}} now.',
       explore: 'Nobody can explore at {{location}}.',
@@ -1475,6 +1478,7 @@ export const appTexts = {
       },
       cannot: {
         moveInto: 'Can’t be entered',
+        leave: 'Can’t be left',
         investigate: 'Can’t be investigated',
         discoverClues: 'No clues can be discovered here',
         explore: 'Nobody here can explore',
