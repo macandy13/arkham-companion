@@ -131,9 +131,17 @@ export function handleSwapPlaces(ctx: EngineContext, state: GameState, cmd: Swap
   return [...swapped, ...engageEvents(ctx, replay(swapped, state), enemy.id)];
 }
 
-/** `GainResources`: adds the resources, rejecting an amount that is not a positive integer. */
-export function handleGainResources(state: GameState, cmd: GainResources): TokensChanged[] {
+/**
+ * `GainResources`: adds the resources, rejecting an amount that is not a positive integer and an
+ * investigator a card forbids to gain any (`isRestrictedFor`, Xochimilco), so no action is lost.
+ */
+export function handleGainResources(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: GainResources,
+): TokensChanged[] {
   const investigator = activeInvestigator(state, cmd.investigatorId);
+  requireNotRestrictedFor(ctx, state, investigator.id, 'gain', 'resources');
   requirePositiveAmount(cmd.amount);
   return [investigatorTokensChanged(investigator.id, 'resource', cmd.amount)];
 }

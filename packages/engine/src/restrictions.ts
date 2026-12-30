@@ -56,11 +56,13 @@ export const LOCATION_RESTRICTIONS = [
  * and `actions: trigger` (every card action that costs an action, `UseCardAction`; [free] ones
  * and the basic actions stay). Hand of the Brotherhood's "[action] and [reaction] abilities on
  * [these locations] cannot be triggered" adds `reactions: trigger`, which leaves a reaction
- * unasked (`reactionOffer`). A new "cannot" (healing horror, gaining resources)
- * adds its verb, or its noun and verbs, here and a check in the handler that does it.
+ * unasked (`reactionOffer`). Xochimilco's "you cannot gain resources" is `resources: gain`: the
+ * resource action is refused, while the upkeep's resource and a card effect give none. A new
+ * "cannot" (healing horror) adds its verb, or its noun and verbs, here and a check in the handler that does it.
  */
 const RESTRICTED_VERBS = {
   clues: ['discover', 'spend'],
+  resources: ['gain'],
   cards: ['play', 'commit'],
   actions: ['draw', 'parley', 'trigger'],
   reactions: ['trigger'],
@@ -227,6 +229,7 @@ export interface PlayerCardFilter {
  */
 export type InvestigatorRestriction =
   | { cannot: readonly RestrictedVerbs['clues'][]; what: 'clues' }
+  | { cannot: readonly RestrictedVerbs['resources'][]; what: 'resources' }
   | { cannot: readonly RestrictedVerbs['cards'][]; what: 'cards'; cards?: PlayerCardFilter }
   | { cannot: readonly RestrictedVerbs['actions'][]; what: 'actions'; with?: CardFilter }
   | { cannot: readonly RestrictedVerbs['reactions'][]; what: 'reactions'; with?: CardFilter }
@@ -768,6 +771,7 @@ export function forbiddenFor(
   // Every key required, so a noun added to RESTRICTED_VERBS can't be missed here.
   const byNoun: { [N in RestrictedNoun]: RestrictedVerbs[N][] } = {
     clues: verbs('clues'),
+    resources: verbs('resources'),
     cards: verbs('cards'),
     actions: verbs('actions'),
     reactions: verbs('reactions'),

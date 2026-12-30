@@ -29,6 +29,7 @@ import type { SkippedEffect } from '../state/gameSession';
 import type { DrawnCard } from '../encounter/drawnCards';
 import type { NewLocation } from '../map/newLocations';
 import { PlayingOn } from '../state/gameActions.test_support';
+import { investigatorWhere } from '../state/boardWhere.test_support';
 import { StepPages } from './StepPages';
 import type { ComponentProps } from 'react';
 import type { AutomaticChanges } from '../log/gameLog';
@@ -44,6 +45,7 @@ const roland = investigatorId('roland');
 const pagesFor = (
   table: PlayTable,
   {
+    board = table.board,
     reliance = 'display' as Reliance,
     drawn = [] as readonly DrawnCard[],
     skipped = [] as readonly SkippedEffect[],
@@ -69,7 +71,7 @@ const pagesFor = (
 ) => (
   <PlayingOn table={table}>
     <StepPages
-      board={table.board}
+      board={board}
       log={{
         ctx: table.ctx,
         state: table.state,
@@ -614,6 +616,28 @@ describe('StepPages', () => {
         'Roland Banks gains no resource this round. Tick it, or press Done again to go on without it.',
       );
       expect(answeredAtFirst).toBe(0);
+      expect(onAnswer).toHaveBeenCalledExactlyOnceWith([]);
+    });
+
+    it('offers him no resource while a card forbids him to gain any, and takes the first Done', () => {
+      const table = rolandBeforeTheUpkeep();
+      const onAnswer = vi.fn();
+      const { rerender } = render(pagesFor(table));
+      table.nextPhase();
+      rerender(
+        pagesFor(table, {
+          skipped: rolandsDraw,
+          onAnswer,
+          board: investigatorWhere(table.board, roland, { forbidden: { resources: ['gain'] } }),
+        }),
+      );
+      const upkeep = screen.getByRole('dialog', { name: 'Upkeep phase' });
+
+      expect(within(upkeep).queryByRole('checkbox', { name: 'Gain 1 resource' })).toBeNull();
+      expect(
+        within(upkeep).getByRole('checkbox', { name: 'Gain no resource: a card forbids it' }),
+      ).toHaveProperty('disabled', true);
+      fireEvent.click(within(upkeep).getByRole('button', { name: 'Done' }));
       expect(onAnswer).toHaveBeenCalledExactlyOnceWith([]);
     });
   });

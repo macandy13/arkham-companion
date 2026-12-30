@@ -1648,3 +1648,36 @@ describe('The Boundary Beyond’s Chapultepec Hill with the Hex reaction', () =>
     expect(table.state.pending).toEqual([]);
   });
 });
+
+describe('The Boundary Beyond’s Xochimilco, where nobody can gain resources', () => {
+  it('refuses Roland a resource action there, not in the Zócalo', () => {
+    const table = PlayTable.from(ctx, setupOf());
+    table.answerDecision(
+      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
+      'setup by hand done',
+    );
+    table.nextPhase();
+    table.startTurn(roland);
+    const before = table.board.investigator(roland).resources;
+
+    table.takeResource(roland);
+    walkFromTheZocalo(table, roland, xochimilco);
+
+    expect(table.board.investigator(roland).resources).toBe(before + 1);
+    expect(rejectionOf(() => table.takeResource(roland))).toMatchObject({
+      code: 'restrictedFor',
+      cannot: 'gain',
+      what: 'resources',
+      cardId: xochimilco,
+    });
+  });
+
+  it('gives Roland a resource there again once Lake Xochimilco is on top of it', () => {
+    const table = rolandAt(xochimilco, codes.lakeXochimilcoHorror);
+    const before = table.board.investigator(roland).resources;
+
+    table.takeResource(roland);
+
+    expect(table.board.investigator(roland).resources).toBe(before + 1);
+  });
+});

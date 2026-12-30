@@ -329,7 +329,7 @@ const COMMAND_SPECS: CommandSpecs = {
     provokes: asAction,
   },
   GainResources: {
-    handle: (_ctx, state, command) => handleGainResources(state, command),
+    handle: handleGainResources,
     inPlayerWindow: true,
     provokes: asAction,
   },

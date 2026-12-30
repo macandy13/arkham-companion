@@ -279,11 +279,12 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * the Canals' shroud and evade changes and resource discard, Chapultepec Hill's -2
  * [willpower] and its clue after a drawn Hex, Templo Mayor's clue after a defeated or evaded
  * Serpent, the Serpent of Tenochtitlán's changing keywords and its poison, Padma Amrita's
- * lock on the Ancient locations' clues and what follows her attack, and the Hand of the
- * Brotherhood's doom and its lock on the abilities of the locations around it. By hand:
+ * lock on the Ancient locations' clues and what follows her attack, the Hand of the
+ * Brotherhood's doom and its lock on the abilities of the locations around it, and Xochimilco's
+ * ban on gaining resources. By hand:
  * - act 1's reverse side's [willpower] test (its explorer is no longer known as the act advances);
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
- *   at the Zócalo) and their constant texts (Xochimilco's resources);
+ *   at the Zócalo);
  * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
  *   for each asset), Templo Mayor's weakness draw
  *   and action, Chapultepec Hill's discards and Sacred Woods' deck discard as they enter play. The
@@ -411,6 +412,8 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 0,
     symbol: 'heart',
     connectsTo: ['diamond', 'star'],
+    // "While you are at Xochimilco, you cannot gain resources."
+    restrictions: [{ cannot: ['gain'], what: 'resources', of: 'investigatorsHere' }],
     actions: [{ ...exploreOnTop(), cost: { spend: 'resources', amount: fixed(3) } }],
   }),
   build.location({

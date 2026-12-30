@@ -706,6 +706,7 @@ export const appTexts = {
     upkeep: 'Unterhaltsphase',
     ready: 'Mache deine erschöpften Karten spielbereit',
     resource: 'Nimm 1 Ressource',
+    noResource: 'Nimm keine Ressource: Eine Karte verbietet es',
     handSize: 'Wirf bis auf dein Handkartenlimit von {{count}} Karten ab',
     cardText: 'Handelt ihren Text am Tisch ab',
     cardTextNote: 'mit euren Karten und auf dem Spielplan',
@@ -732,6 +733,7 @@ export const appTexts = {
     restrictedFor: {
       discover: '{{investigator}} kann keine Hinweise entdecken.',
       spend: '{{investigator}} kann keine Hinweise ausgeben.',
+      gain: '{{investigator}} kann keine Ressourcen erhalten.',
       play: '{{investigator}} kann keine Karten spielen.',
       commit: '{{investigator}} kann keine Karten einsetzen.',
       draw: '{{investigator}} kann keine Ziehen-Aktionen durchführen.',

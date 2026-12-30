@@ -20,6 +20,7 @@ import { activeInvestigator, playerOrder } from './investigators';
 import { canDrawEncounter, encounterDraw } from './handle_encounter';
 import { cardsInPlay } from './doom';
 import { CommandRejected } from './rejection';
+import { isRestrictedFor } from './restrictions';
 import type { Decision, DueAttack, GameState, Phase, PhaseStep, PhaseStepId } from './state';
 import { actionsResetEvents, assertTurnsTaken } from './turns';
 
@@ -121,7 +122,7 @@ export function nextStepPlan(ctx: EngineContext, state: GameState): StepPlan | u
       return { events: [done, ended], commands: [] };
     }
     case 'drawAndGain':
-      return drawAndGainPlan(state, step, rest);
+      return drawAndGainPlan(ctx, state, step, rest);
     default:
       return { events: [done], commands: stepCommands(ctx, state, step) };
   }
@@ -396,13 +397,14 @@ function stepCommands(
  * skip one (the upkeep's page ticks it per investigator).
  */
 function drawAndGainPlan(
+  ctx: EngineContext,
   state: GameState,
   step: Extract<PhaseStep, { id: 'drawAndGain' }>,
   rest: PhaseStep[],
 ): StepPlan {
   const done: PhaseStepsChanged = { type: 'PhaseStepsChanged', steps: rest };
   if (state.meta.atTable !== true)
-    return { events: [done], commands: [...upkeepDraws(state), ...upkeepGains(state)] };
+    return { events: [done], commands: [...upkeepDraws(state), ...upkeepGains(ctx, state)] };
   if (step.drawn !== true) {
     const drawn: PhaseStepsChanged = {
       type: 'PhaseStepsChanged',
@@ -429,14 +431,19 @@ function upkeepDraws(state: GameState): Command[] {
   }));
 }
 
-/** Each investigator's upkeep resource, in player order. */
-function upkeepGains(state: GameState): Command[] {
-  return playerOrder(state).map((inv) => ({
-    type: 'AdjustInvestigator',
-    investigatorId: inv.id,
-    token: 'resource',
-    delta: 1,
-  }));
+/**
+ * Each investigator's upkeep resource, in player order, none for one a card forbids to gain any
+ * (`isRestrictedFor`, Xochimilco).
+ */
+function upkeepGains(ctx: EngineContext, state: GameState): Command[] {
+  return playerOrder(state)
+    .filter((inv) => !isRestrictedFor(ctx, state, inv.id, 'gain', 'resources'))
+    .map((inv) => ({
+      type: 'AdjustInvestigator',
+      investigatorId: inv.id,
+      token: 'resource',
+      delta: 1,
+    }));
 }
 
 /** The label of the one answer of the upkeep draw's question: the investigators drew. */

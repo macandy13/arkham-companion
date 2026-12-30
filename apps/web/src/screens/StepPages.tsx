@@ -28,7 +28,7 @@ import { CardDialog } from './CardDialog';
 import { FreeBoardBox } from './FreeBoardBox';
 import { ModalDialog } from './ModalDialog';
 import { TaskRows } from './TaskRows';
-import { TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
+import { cannotGainResources, TableTaskGroups, tableTasksKicker } from './TableTaskGroups';
 import './step_pages.css';
 
 /**
@@ -230,7 +230,10 @@ export function StepPages({
       setGaining({ told, ids });
     },
   };
-  const withoutResource = upkeeps.filter(({ investigatorId }) => !ticked.has(investigatorId));
+  const withoutResource = upkeeps.filter(
+    ({ investigatorId }) =>
+      !ticked.has(investigatorId) && !cannotGainResources(board.investigator(investigatorId)),
+  );
   // Done with a resource left unticked warns once, as forgetting it is likelier than a card
   // skipping it; a second Done goes on without it.
   const [warned, setWarned] = useState<number>();
