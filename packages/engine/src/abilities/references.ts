@@ -280,7 +280,8 @@ export function randomPick(
 
 /**
  * How a decision for `picked` asks: by what `among` names, and for a location by what `effect`
- * does there: the investigator moves there, or the card attaches to it.
+ * does there: the investigator moves there, or the card attaches to it. A card put on an end of a
+ * scenario deck is asked for by that end, as a card may ask for both in turn (Expedition Camp).
  */
 function pickQuestion(picked: PickedRef, effect: AbilityEffect): Pick<Decision, 'kind' | 'prompt'> {
   const { among } = picked;
@@ -291,6 +292,14 @@ function pickQuestion(picked: PickedRef, effect: AbilityEffect): Pick<Decision, 
       return { kind: 'chooseCard', prompt: 'decision.chooseEnemyFor' };
     case 'eachInZone':
     case 'eachInPlay':
+      if (effect.type === 'MoveCard' && effect.to.kind === 'scenarioDeck' && !effect.shuffled)
+        return {
+          kind: 'chooseCard',
+          prompt:
+            effect.index === 0
+              ? 'decision.chooseCardForDeckTop'
+              : 'decision.chooseCardForDeckBottom',
+        };
       if (among.typeCode !== 'location')
         return { kind: 'chooseCard', prompt: 'decision.chooseCardFor' };
       if (effect.type === 'MoveInvestigator')

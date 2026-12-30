@@ -141,7 +141,7 @@ flowchart TD
   IN["command from the players"] --> ACC{"accepted now?<br/>ended / decision pending"}
   ACC -- no --> REJ["CommandRejected"]
   ACC -- yes --> PROV{"the turn investigator's action<br/>(asAction) engaged with ready enemies?"}
-  PROV -- yes --> HOLD["dry run rejects an illegal action;<br/>else one attack decision per enemy<br/>+ StepsQueued: the held action"]
+  PROV -- yes --> HOLD["dry run rejects an illegal action;<br/>else a card action's own costs are paid,<br/>one attack decision per enemy<br/>+ StepsQueued: the held action"]
   PROV -- no --> Q["queue = [command]"]
   Q --> NEXT{"new decision raised?"}
   NEXT -- yes --> SUSP["StepsQueued: rest of the queue<br/>stored in meta.queue"]
