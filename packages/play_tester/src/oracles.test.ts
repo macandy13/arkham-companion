@@ -10,7 +10,8 @@ import {
   blankTreachery,
   eachInvestigator,
   direct,
-  drawFromEncounterDiscard,
+  drawCard,
+  encounterDiscard,
   engagedWith,
   fixed,
   instanceId,
@@ -325,7 +326,12 @@ describe('advancing the agenda', () => {
   it('waits for the doom check while a forced ability on the placed doom draws a treachery first', () => {
     // "Forced – After doom is placed on this agenda: the lead draws a Fire! from the discard."
     const burningAgenda = blankAgenda('burning_agenda', fixed(1), {
-      abilities: [afterTokensPlaced('doom', drawFromEncounterDiscard({ name: 'Fire!' }, lead()))],
+      abilities: [
+        afterTokensPlaced(
+          'doom',
+          drawCard(encounterDiscard, { match: { name: 'Fire!' }, who: lead() }),
+        ),
+      ],
     });
     /** "Revelation – Take 1 damage." */
     const fire = blankTreachery('fire', {

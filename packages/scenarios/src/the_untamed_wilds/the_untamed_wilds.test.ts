@@ -186,7 +186,7 @@ describe('The Untamed Wilds chaos tokens at the start, the camp the one location
   });
 });
 
-describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances, the tank poisoned', () => {
+describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances', () => {
   const tanksPoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#1`);
   const setAsidePoisoned = instanceId(`${FORGOTTEN_AGE_CODES.poisoned}#2`);
   const discardedPitViper = instanceId(`${FORGOTTEN_AGE_CODES.pitViper}#1`);
@@ -216,7 +216,7 @@ describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances, 
     expect(namesIn(state, { kind: 'encounterDiscard' })).toEqual([]);
   });
 
-  it('has the tank, then the seeker test willpower (3)', () => {
+  it('has the poisoned tank, then the seeker test willpower (3)', () => {
     const table = agendaOneAdvanced();
     const [tankTest] = table.state.pending;
     table.resolveTest('pass', { for: tank });
@@ -262,6 +262,21 @@ describe('The Untamed Wilds agenda 1, Expedition into the Wild, as it advances, 
     expect(table.board.perInvestigator('damage')).toEqual({ tank: 0, seeker: 0 });
     expect(table.board.perInvestigator('horror')).toEqual({ tank: 0, seeker: 0 });
     expect(table.state.pending).toEqual([]);
+  });
+
+  it('gives the seeker and the rogue, neither poisoned, a Poisoned each when both fail', () => {
+    const rogue = investigatorId('rogue');
+    const table = PlayTable.setUp(ctx, {
+      seed: 1,
+      investigators: [...tankAndSeeker, { id: rogue, code: investigatorCode(rogue) }],
+    });
+    table.play({ type: 'Advance', deck: 'agenda' });
+    table.resolveTest('pass', { for: tank });
+    table.resolveTest('fail', { for: seeker });
+    table.resolveTest('fail', { for: rogue });
+
+    expect(namesIn(table.state, threatAreaOf(seeker))).toEqual(['Poisoned']);
+    expect(namesIn(table.state, threatAreaOf(rogue))).toEqual(['Poisoned']);
   });
 
   it('does nothing to either who passes', () => {
