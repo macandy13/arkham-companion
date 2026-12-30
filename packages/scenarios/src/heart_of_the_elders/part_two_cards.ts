@@ -1,5 +1,13 @@
 import {
   afterEntering,
+  afterTest,
+  decisionId,
+  leadDecides,
+  perInvestigator,
+  placeCluesOnSelf,
+  placeDoomOnSelf,
+  whenEntersPlay,
+  youMustEither,
   cardCode,
   drawTopEncounterCards,
   plusDifficultyPer,
@@ -32,6 +40,7 @@ import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/c
 import { harbingerReturns } from '../the_forgotten_age/harbinger';
 import { setBuilders } from '../card_builders';
 import { forgottenAgeEncounterCardDefs } from '../the_forgotten_age/encounter_sets';
+import { discardTopTreacheriesWith } from '../the_forgotten_age/treachery_check';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { HEART_OF_THE_ELDERS_SETS, heartOfTheEldersOwnCardDefs } from './cards';
 
@@ -73,6 +82,48 @@ const exploreWithoutCluesHere: CardAction = {
   condition: { kind: 'valueOf', value: tokensOn(yourLocation(), 'clue'), max: 0 },
 };
 
+/** Id of the question The Depths Beneath's action asks its taker: a map or not. */
+export const DEPTHS_BENEATH_DECISION = decisionId('heartOfTheEldersPartTwo.depthsBeneath');
+
+/** Id of the question Dark Hollow asks as it enters play: whether anyone has a map. */
+export const DARK_HOLLOW_DECISION = decisionId('heartOfTheEldersPartTwo.darkHollow');
+
+/** Id of the question Perilous Gulch asks after a failed investigation: whether anyone there has rope. */
+export const PERILOUS_GULCH_DECISION = decisionId('heartOfTheEldersPartTwo.perilousGulch');
+
+const partTwoKey = 'scenario.heartOfTheEldersPartTwo';
+const darkHollowKey = `${partTwoKey}.darkHollow`;
+const perilousGulchKey = `${partTwoKey}.perilousGulch`;
+
+/**
+ * Dark Hollow's "Forced - After Dark Hollow enters play, check your supplies. If no investigator
+ * has a map: Place 1 [per_investigator] additional clues on Dark Hollow." The question is about the
+ * whole group, wherever they are, so the lead investigator answers it.
+ */
+const darkHollowWithoutAMap: Ability = whenEntersPlay(
+  leadDecides(DARK_HOLLOW_DECISION, `${darkHollowKey}.prompt`, [
+    { id: 'map', label: `${darkHollowKey}.map`, effects: [] },
+    {
+      id: 'none',
+      label: `${darkHollowKey}.none`,
+      effects: [placeCluesOnSelf(perInvestigator(1))],
+    },
+  ]),
+);
+
+/**
+ * Perilous Gulch's "Forced - After you fail a skill test while investigating Perilous Gulch: Check
+ * your supplies. If no investigator at this location has rope, place 1 doom on Perilous Gulch."
+ */
+const perilousGulchWithoutRope: Ability = afterTest(
+  'investigate',
+  'fail',
+  youMustEither(PERILOUS_GULCH_DECISION, `${perilousGulchKey}.prompt`, [
+    { id: 'rope', label: `${perilousGulchKey}.rope`, effects: [] },
+    { id: 'none', label: `${perilousGulchKey}.none`, effects: [placeDoomOnSelf(1)] },
+  ]),
+);
+
 /** "If there are N or more tally marks under 'Yig's Fury'", read from the game's copy of the log. */
 function yigsFuryAtLeast(count: number): AbilityCondition {
   return {
@@ -112,10 +163,11 @@ const rescuedAlejandro: AbilityCondition = logSays(FORGOTTEN_AGE_STORY.rescuedAl
  *   and agenda 2 defeats each investigator with 1 physical trauma;
  * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
  * - act 2 ending the game with R1 when the log says the investigators rescued Alejandro, else R2;
- * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test.
+ * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test;
+ * - the supply checks of The Depths Beneath (its map action), Dark Hollow and Perilous Gulch.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's scout and chalk, act 2's objective
  * (each surviving investigator at Descent to Yoth with no doom on it: the players may advance),
- * The Depths Beneath's map action, the locations' supply checks, Descent to Yoth's doom or draw
+ * Vast Passages' binoculars check before exploring, Descent to Yoth's doom or draw
  * as it enters play (each investigator chooses before any choice resolves, which the engine's
  * one-by-one choices can't do yet, #2822) and its reaction, and every treachery.
  */
@@ -172,6 +224,9 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'double_slash',
     connectsTo: ['circle', 'triangle', 'diamond'],
+    actions: [
+      discardTopTreacheriesWith('map', DEPTHS_BENEATH_DECISION, `${partTwoKey}.depthsBeneath`),
+    ],
   }),
   build.location({
     code: codes.vastPassages,
@@ -205,6 +260,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'triangle',
     connectsTo: ['double_slash', 'circle', 'square'],
+    abilities: [darkHollowWithoutAMap],
   }),
   build.location({
     code: codes.perilousGulch,
@@ -216,6 +272,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     victory: 1,
     symbol: 'diamond',
     connectsTo: ['double_slash', 'circle', 'moon'],
+    abilities: [perilousGulchWithoutRope],
   }),
   build.location({
     code: codes.crystalPillars,
