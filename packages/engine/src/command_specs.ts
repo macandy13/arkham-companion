@@ -197,7 +197,8 @@ export interface CommandSpec<C extends Command> {
    * Set when `handle` checks the action and pays the card's own costs, and its effects are all in
    * `continueWith`. Attacks of opportunity are made once all costs are paid (Rules Reference,
    * "Attack of Opportunity"), so these events come before them, and only the effects wait. The
-   * payment's events must open no windows: nothing resolves between it and the attacks.
+   * payment's events must open no windows, as nothing resolves between it and the attacks, and
+   * `continueWith` must not read them: the resumed action passes it none.
    */
   paysBeforeAttacks?: true;
   /**

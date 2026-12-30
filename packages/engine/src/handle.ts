@@ -73,7 +73,8 @@ import { afterDrawSteps, followUpStep, MAX_TRIGGERED_COMMANDS, triggeredSteps } 
  * A player command that is an action provoking attacks of opportunity
  * (`CommandSpec.provokes`, `attackOfOpportunityDecisions`) yields one
  * decision per attacking enemy and queues the action until all of them are
- * answered; follow-ups never provoke, which is why this happens here and not
+ * answered (a card action's own costs are paid before that, `CommandSpec.paysBeforeAttacks`, so
+ * only its effects wait); follow-ups never provoke, which is why this happens here and not
  * in `resolveCommand`.
  * Pure: the same state, command and context always yield the same events.
  * Inside, the chain grows one `Resolution`, which never leaves this call.

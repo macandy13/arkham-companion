@@ -41,6 +41,7 @@ import {
   blankAsset,
   cardCode,
   onlyCopy,
+  optionId,
   decisionId,
   drawCards,
   gainClues,
@@ -84,6 +85,12 @@ const scareAction: CardAction = { effects: [direct(takeHorror(1))] };
  * opportunity, so an enemy engaged with them can offer it without attacking first.
  */
 const scaryParley = parleyAction({ effects: [direct(takeHorror(1))] });
+
+/** An ally with 1 health: "[action] Exhaust this card: Take 1 horror", for its controller. */
+const exhaustingAlly = blankAsset('ally', {
+  health: fixed(1),
+  actions: [{ ...scareAction, whileControlled: true, cost: { spend: 'exhaust' } }],
+});
 
 /** Hall and cellar, connected, with alice in the hall and bob in the cellar. */
 const aliceInHallBobInCellar = newGame()
@@ -314,6 +321,45 @@ describe('UseCardAction', () => {
       code: 'cardActionUnavailable',
       cardId,
       investigatorId: bob,
+    });
+  });
+
+  describe('with an ally in the hall whose action is for its controller', () => {
+    const ally = instanceId('ally');
+    const allyCard = blankAsset('scary_ally', {
+      actions: [{ ...scareAction, whileControlled: true }],
+    });
+    const aliceAndBobInHall = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withInvestigator(alice, { locationId: hall })
+      .withInvestigator(bob, { locationId: hall });
+
+    it('lets alice, who controls it, take the action for 1 of her 3 actions', () => {
+      const { context, state } = aliceAndBobInHall
+        .withCard(ally, allyCard, playAreaOf(alice))
+        .withTurnOf(alice)
+        .start();
+
+      const after = stateAfter(context, state, useCardAction(alice, ally));
+
+      expect(tokensOf(after, alice).horror).toBe(1);
+      expect(investigatorOf(after, alice).actionsRemaining).toBe(2);
+    });
+
+    it.each([
+      { where: 'alice controls it', zone: playAreaOf(alice) },
+      { where: 'nobody controls it', zone: atLocation(hall) },
+    ])('refuses bob the action while $where', ({ zone }) => {
+      const { context, state } = aliceAndBobInHall
+        .withCard(ally, allyCard, zone)
+        .withTurnOf(bob)
+        .start();
+
+      expect(rejectionFrom(context, state, useCardAction(bob, ally))).toEqual({
+        code: 'cardActionUnavailable',
+        cardId: ally,
+        investigatorId: bob,
+      });
     });
   });
 
@@ -710,6 +756,32 @@ describe('the costs of an action that provokes an attack of opportunity', () => 
     });
   });
 
+  it('buy alice the scare of the ally she exhausted, although she has the ghoul’s attack defeat him', () => {
+    const ally = instanceId('ally');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(ally, exhaustingAlly, playAreaOf(alice))
+        .withCard(ghoul, blankEnemy('ghoul', { damage: 1 }), engagedWith(alice))
+        .withTurnOf(alice),
+    );
+
+    table.useCardAction(alice, ally);
+
+    expect(pendingIds(table.state)).toEqual([`attackOfOpportunity:${ghoul}`]);
+    expect(table.state.cards[ally]?.exhausted).toBe(true);
+    table.play({
+      type: 'ResolveDecision',
+      decisionId: decisionId(`attackOfOpportunity:${ghoul}`),
+      optionId: optionId('attack'),
+      amounts: { damage: 0, horror: 0 },
+      assets: [{ cardId: ally, damage: 1, horror: 0 }],
+    });
+    expect(table.state.cards[ally]?.zone.kind).not.toBe('playArea');
+    expect(table.board.investigator(alice)).toMatchObject({ damage: 0, horror: 1 });
+  });
+
   it('buy alice the scare of her trap although the ghoul’s attack discards the trap', () => {
     const trap = instanceId('trap');
     const trapCard = blankTreachery('trap', {
@@ -766,6 +838,23 @@ describe('action costs', () => {
       cardId: hall,
       action: 0,
       investigatorId: alice,
+    });
+  });
+
+  it('neither offers nor accepts the action of an ally that is already exhausted for "exhaust this card"', () => {
+    const ally = instanceId('ally');
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withCard(ally, exhaustingAlly, playAreaOf(alice))
+        .withTurnOf(alice),
+    );
+    table.play({ type: 'ExhaustCard', cardId: ally });
+
+    expect(table.board.cardActions(alice)).toEqual([]);
+    expect(rejectionFrom(table.ctx, table.state, useCardAction(alice, ally))).toMatchObject({
+      code: 'cardActionCostUnpaid',
     });
   });
 

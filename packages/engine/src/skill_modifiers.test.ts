@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CommandRejected,
   blankAct,
+  blankAsset,
   blankAgenda,
   blankEnemy,
   blankLocation,
@@ -19,6 +20,7 @@ import {
   skillTest,
   whenRevealed,
   newGame,
+  playAreaOf,
   threatAreaOf,
   revealsAnotherToken,
   skillTestDecision,
@@ -97,6 +99,73 @@ describe('skillTestSuggestion: cards in play that change the tested skill', () =
     });
 
     expect(suggestion.trace.filter((step) => step.source.kind === 'card')).toEqual([]);
+  });
+});
+
+describe('skillTestSuggestion: an ally that raises the skill value of an investigation of an Ancient location', () => {
+  const guide = instanceId('guide');
+  const temple = instanceId('temple');
+  /** Like Alejandro Vela: "You get +1 skill value while investigating an [[Ancient]] location." */
+  const guideCard = blankAsset('guide', {
+    modifiers: [
+      {
+        value: 'testedSkill',
+        of: 'controller',
+        investigating: { trait: trait('Ancient') },
+        by: 1,
+      },
+    ],
+  });
+  /** Alice, who controls the guide, and bob in the Ancient temple, the study next to it. */
+  const { context, state } = aliceInStudy
+    .withLocation(temple, blankLocation('temple', { traits: [trait('Ancient')] }), {
+      revealed: true,
+    })
+    .withInvestigator(bob, {
+      locationId: temple,
+      skills: { willpower: 2, intellect: 4, combat: 3, agility: 1 },
+    })
+    .withCard(guide, guideCard, playAreaOf(alice))
+    .start();
+  const investigateTemple: SkillTestContext = {
+    ...investigateStudy,
+    action: 'investigate',
+    subject: temple,
+    locationId: temple,
+  };
+
+  it.each<{ test: string; context: SkillTestContext; skill: number }>([
+    { test: 'alice’s intellect at the temple', context: investigateTemple, skill: 5 },
+    {
+      test: 'alice’s willpower at the temple, for a card that investigates with it',
+      context: { ...investigateTemple, skill: 'willpower' },
+      skill: 3,
+    },
+    {
+      test: 'alice’s intellect at the study, not Ancient',
+      context: { ...investigateTemple, subject: study, locationId: study },
+      skill: 4,
+    },
+    {
+      test: 'alice’s intellect for an ability of the temple, no investigation',
+      context: { ...investigateStudy, subject: temple, locationId: temple },
+      skill: 4,
+    },
+    {
+      test: 'bob’s intellect at the temple, who doesn’t control the guide',
+      context: { ...investigateTemple, investigatorId: bob },
+      skill: 4,
+    },
+  ])('reads $skill for $test', ({ context: test, skill }) => {
+    expect(skillTestSuggestion(context, state, test).skill).toBe(skill);
+  });
+
+  it('adds 1 once when a card adds a second skill: intellect 4 + willpower 2 + 1', () => {
+    const suggestion = skillTestSuggestion(context, state, investigateTemple, {
+      addedSkill: 'willpower',
+    });
+
+    expect(suggestion.skill).toBe(7);
   });
 });
 

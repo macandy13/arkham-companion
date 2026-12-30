@@ -50,6 +50,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] Ichtaca's Parley tests intellect (4): a pass places a clue from the bank on her, a fail has her attack if she is ready.
 - [ ] With 1 clue per investigator on her, she goes to the victory display, a cultist token joins the bag for the campaign and Search for the Ruins becomes current.
 - [ ] If you defeat her, the lead chooses who takes Alejandro Vela, a tablet token joins the bag for the campaign and The Guarded Ruins becomes current.
+- [ ] Whoever controls Alejandro Vela gets +1 in the suggestion of an investigation at an [[Ancient]] location, and there his action exhausts him to draw 2 cards (drawn at the table).
 - [ ] Either way the three Ruins are shuffled into the exploration deck, and the table shows the "Remember that …" reminder. Advancing the act by hand only shuffles the Ruins in: pick The Guarded Ruins with "Advance to…" if you fought her, and add the token and Alejandro yourselves.
 
 **Act 3a, Search for the Ruins or The Guarded Ruins**
