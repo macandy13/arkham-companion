@@ -160,6 +160,7 @@ type ScenarioRules = Partial<
     | 'secondEncounterDeck'
     | 'scenarioTokens'
     | 'floods'
+    | 'hasBarriers'
     | 'connectsAdjacent'
   >
 >;
@@ -407,6 +408,11 @@ export class GameBuilder {
     return this.withRules({ floods: true });
   }
 
+  /** The table playing a scenario with barriers between its locations (`ScenarioDefinition.hasBarriers`). */
+  withBarrierRules(): GameBuilder {
+    return this.withRules({ hasBarriers: true });
+  }
+
   /**
    * The table playing a scenario whose adjacent locations connect throughout
    * (`ScenarioDefinition.connectsAdjacent`, The Pit of Despair).
@@ -563,6 +569,7 @@ function scenarioOf({
   secondEncounterDeck,
   scenarioTokens,
   floods,
+  hasBarriers,
   connectsAdjacent,
 }: ScenarioRules): ScenarioDefinition {
   return {
@@ -580,6 +587,7 @@ function scenarioOf({
     ...(secondEncounterDeck ? { secondEncounterDeck } : {}),
     ...(scenarioTokens ? { scenarioTokens } : {}),
     ...(floods ? { floods } : {}),
+    ...(hasBarriers ? { hasBarriers } : {}),
     ...(connectsAdjacent ? { connectsAdjacent } : {}),
   };
 }

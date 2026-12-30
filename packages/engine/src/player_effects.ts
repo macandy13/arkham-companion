@@ -2,6 +2,7 @@ import type { AbilityEffect } from './abilities/types';
 import type { StoryValue } from './campaign/campaign_log';
 import type { FloodLevel } from './flood';
 import type {
+  ChangeBarriers,
   ChangeFloodLevel,
   AddConnection,
   AssetWounds,
@@ -468,6 +469,15 @@ export function placeLocationInFrontOf(
 /** The game picks one of `among` at random with its seeded RNG (`PickAtRandom`). */
 export function pickAtRandom(among: RandomPickSet): PickAtRandom {
   return { type: 'PickAtRandom', among };
+}
+
+/**
+ * The players placing (`delta` above 0) or removing barriers between two connected locations by
+ * hand (`ChangeBarriers`), as a card that places or removes them would, written
+ * `changeBarriersBetween(station, bookshop, -1)`.
+ */
+export function changeBarriersBetween(a: InstanceId, b: InstanceId, delta: number): ChangeBarriers {
+  return { type: 'ChangeBarriers', between: [a, b], delta };
 }
 
 /**

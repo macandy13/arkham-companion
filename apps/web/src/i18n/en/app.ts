@@ -943,6 +943,8 @@ export const appTexts = {
     onTurn: 'their turn',
     damage: '$t(terms.damageCount)',
     exhausted: 'exhausted',
+    barriers_one: '1 barrier between {{from}} and {{to}}',
+    barriers_other: '{{count}} barriers between {{from}} and {{to}}',
     connection: '{{from}} – {{to}}',
     oneWay: '{{from}} to {{to}}, one way',
     details: 'Details of {{location}}',
@@ -1003,6 +1005,12 @@ export const appTexts = {
       caption: 'Remove',
       ways: 'Remove {{location}}, moving what is there to…',
       to: 'Move everything to {{location}}',
+    },
+    barriers: {
+      caption: 'Barriers',
+      ways: 'Barriers around {{location}}',
+      place: 'Place one toward {{location}}',
+      remove: 'Remove one toward {{location}} ({{count}} there)',
     },
     flood: {
       caption: 'Flood',

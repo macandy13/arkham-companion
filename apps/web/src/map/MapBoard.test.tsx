@@ -748,6 +748,68 @@ describe('MapBoard', () => {
     expect(within(tile('hallway')).getByRole('img', { name: 'rats, Red key' })).toBeTruthy();
   });
 
+  describe('barriers between locations', () => {
+    const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+    it('shows the 2 barriers between the study and the hallway on their connection', () => {
+      const table = PlayTable.start(house.withBarriers([study, hallway], 2));
+
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+
+      expect(
+        screen.getByRole('img', { name: '2 barriers between study and hallway' }),
+      ).toBeTruthy();
+    });
+
+    it('lets the players place a barrier toward the hallway by hand in a scenario with barriers', async () => {
+      const table = PlayTable.start(house.withBarrierRules());
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      tap('Barriers around study');
+      tap('Place one toward hallway');
+      await act(async () => {});
+
+      expect(table.board.barriersBetween(study, hallway)).toBe(1);
+    });
+
+    it('offers to remove one of the 2 barriers toward the hallway', async () => {
+      const table = PlayTable.start(house.withBarriers([study, hallway], 2));
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      tap('Barriers around study');
+      tap('Remove one toward hallway (2 there)');
+      await act(async () => {});
+
+      expect(table.board.barriersBetween(study, hallway)).toBe(1);
+    });
+
+    it('offers no barriers on the study in a scenario without them', () => {
+      const table = PlayTable.start(house);
+      render(
+        <PlayingOn table={table}>
+          <MapBoard board={table.board} />
+        </PlayingOn>,
+      );
+      tapOnce(tile('study'));
+
+      expect(screen.queryByRole('button', { name: 'Barriers around study' })).toBeNull();
+    });
+  });
+
   describe('a location’s flood level', () => {
     const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 

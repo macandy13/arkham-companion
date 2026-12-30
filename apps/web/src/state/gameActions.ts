@@ -59,6 +59,7 @@ export type PlayerEffect = Extract<
       | 'EndScenario'
       | 'EvadeEnemy'
       | 'ExhaustCard'
+      | 'ChangeBarriers'
       | 'ChangeFloodLevel'
       | 'FlipCard'
       | 'GiveKeys'

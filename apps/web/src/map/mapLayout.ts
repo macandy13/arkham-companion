@@ -612,6 +612,24 @@ export function connectionEnds(from: GridCell, to: GridCell): [Point, Point] {
   ];
 }
 
+/** The radius of the resource token that stands for the barriers on a connection (`barrierCentre`). */
+export const BARRIER_RADIUS = 14;
+
+/**
+ * Where the token of a connection's barriers lies on its line (`connectionEnds`): halfway along
+ * a line between tiles side by side, and just above the lower tile on a line between rows (its radius and 2 away), as the
+ * strips of the cards attached to the upper tile hang into that gap (`stripsBox`).
+ */
+export function barrierCentre([start, end]: [Point, Point]): Point {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  if (Math.abs(dy) <= Math.abs(dx)) return { x: start.x + dx / 2, y: start.y + dy / 2 };
+  const [upper, lower] = dy > 0 ? [start, end] : [end, start];
+  const length = Math.hypot(dx, dy);
+  const back = Math.min(length / 2, BARRIER_RADIUS + 2) / length;
+  return { x: lower.x - (lower.x - upper.x) * back, y: lower.y - (lower.y - upper.y) * back };
+}
+
 function centre(cell: GridCell): Point {
   const { x, y } = tileOrigin(cell);
   return { x: x + TILE.width / 2, y: y + TILE.height / 2 };

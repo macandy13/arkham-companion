@@ -130,6 +130,10 @@
   stroke-width: var(--map-line-width);
 }
 
+#map svg line[data-barred] {
+  stroke-dasharray: var(--map-barred-dash);
+}
+
 #map svg marker path {
   fill: var(--color-text-muted);
 }

@@ -412,6 +412,24 @@
   mask-image: url('./icons/flood.svg');
 }
 
+/* Barriers between locations by hand (In Too Deep). */
+#board
+  :is(
+    :is(
+        dialog,
+        dialog > article,
+        dialog > article > [role='tabpanel'],
+        [data-mode='location'] > [data-part='sheet'],
+        header > section,
+        [data-investigator]
+      )
+      > footer:has(> section > h3),
+    [data-bubble='tray'] > div
+  )
+  button[data-icon='barrier']::before {
+  mask-image: url('./icons/barrier.svg');
+}
+
 #board
   :is(
     :is(
