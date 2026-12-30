@@ -27,6 +27,8 @@ const QUESTIONS: Readonly<Record<string, (subject: string) => string>> = {
   'decision.chooseCosmosLocation': () => 'Which drawn location do you put into play?',
   'decision.chooseCosmosNeighbour': (subject) => `Next to which location does ${subject} connect?`,
   'decision.chooseCosmosSide': (subject) => `Where does ${subject} connect?`,
+  'decision.choosePlaceBeside': (subject) =>
+    `Where next to ${subject} does the deck's top location go?`,
   'decision.chooseHunterTarget': (subject) => `Whom does ${subject} hunt?`,
   'decision.choosePrey': (subject) => `Whom does the prey of ${subject} pick?`,
   'decision.chooseEnemyDestination': (subject) => `Where does ${subject} move?`,

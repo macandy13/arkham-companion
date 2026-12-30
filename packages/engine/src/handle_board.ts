@@ -147,8 +147,8 @@ export function handlePutLocationsBeside(
   );
   const left = cardsInZone(state, cmd.from).length;
   if (left === 0 || free.length === 0) return [];
-  // The card names places, not an order: when the deck can't fill them all, which ones get a card
-  // is the lead's choice (Rules Reference, "Priority of Simultaneous Resolution"), one at a time.
+  // The card names places, not an order, and no one to choose: when the deck can't fill them all,
+  // the lead decides which get a card (Rules Reference, "Choices, and the Grim Rule").
   if (left < free.length) return whichPlaceBeside(state, cmd, location.id, free);
   const events: Event[] = [];
   let current = state;
