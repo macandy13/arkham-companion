@@ -493,7 +493,7 @@ describe('StepPages', () => {
       rerender(pagesFor(table, { freeBoard }));
       const box = within(screen.getByRole('dialog', { name: 'What the game did' })).getByRole(
         'checkbox',
-        { name: 'Keep the board free' },
+        { name: 'Show as notification' },
       );
       const tickedAtFirst = (box as HTMLInputElement).checked;
 
@@ -513,7 +513,7 @@ describe('StepPages', () => {
       rerender(pagesFor(table, { freeBoard }));
       const page = screen.getByRole('dialog', { name: 'What the game did' });
 
-      fireEvent.click(within(page).getByRole('checkbox', { name: 'Keep the board free' }));
+      fireEvent.click(within(page).getByRole('checkbox', { name: 'Show as notification' }));
 
       expect(showModal).toHaveBeenCalledOnce();
       expect(freeBoard.onFree).toHaveBeenCalledWith(true);
@@ -531,7 +531,7 @@ describe('StepPages', () => {
       rerender(pagesFor(table, { freeBoard, skipped: rolandsDraw }));
       const page = screen.getByRole('dialog', { name: 'Upkeep phase' });
 
-      expect(within(page).queryByRole('checkbox', { name: 'Keep the board free' })).toBeNull();
+      expect(within(page).queryByRole('checkbox', { name: 'Show as notification' })).toBeNull();
       expect(showModal).toHaveBeenCalledOnce();
     });
   });

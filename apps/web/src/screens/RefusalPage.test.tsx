@@ -166,7 +166,7 @@ describe('RefusalPage', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Keep the board free' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Show as notification' }));
 
     expect(show).toHaveBeenCalledOnce();
     expect(freeBoard.onFree).toHaveBeenCalledWith(false);

@@ -172,12 +172,12 @@ describe('SettingsScreen', () => {
   it('lets the small pages block the board by default and saves keeping it free', () => {
     renderSettings();
     const smallPages = screen.getByRole('group', { name: 'Small pages' });
-    expect(within(smallPages).getByRole('radio', { name: 'Over the board' })).toHaveProperty(
+    expect(within(smallPages).getByRole('radio', { name: 'Show as page' })).toHaveProperty(
       'checked',
       true,
     );
 
-    fireEvent.click(within(smallPages).getByRole('radio', { name: 'Keep the board free' }));
+    fireEvent.click(within(smallPages).getByRole('radio', { name: 'Show as notification' }));
 
     expect(loadSettings().smallPages).toBe('leaveBoardFree');
   });

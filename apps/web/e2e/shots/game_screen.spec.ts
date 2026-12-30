@@ -777,12 +777,12 @@ test('the refusal at the foot of the map once the players keep the board free', 
   await page.getByRole('button', { name: 'Next' }).click();
   const refusal = page.getByRole('dialog', { name: 'Not possible' });
 
-  await refusal.getByRole('checkbox', { name: 'Keep the board free' }).check();
+  await refusal.getByRole('checkbox', { name: 'Show as notification' }).check();
 
   // Beside the board, the map's controls take a tap again.
   // A trial tap fails while a modal page covers the board.
   await page.getByRole('button', { name: 'Next' }).click({ trial: true });
-  await expect(refusal.getByRole('checkbox', { name: 'Keep the board free' })).toBeChecked();
+  await expect(refusal.getByRole('checkbox', { name: 'Show as notification' })).toBeChecked();
 });
 
 test('the decision dialog asking for the result of an investigation, a token drawn', async ({
