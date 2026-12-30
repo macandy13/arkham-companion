@@ -1,12 +1,9 @@
 import { isInPlay } from './doom';
 import { withoutModifiersEndingAt, withoutModifiersOn } from './lasting_modifiers';
 import { currentUse } from './usage_limits';
-import { takenNow } from './action_costs';
-import { attackDecisionId, attackPrompt } from './forced_attacks';
-import { mapValues, withoutFirst, withoutKey } from '@arkham/util';
-import { sameEdge } from './board';
+import { attackPrompt } from './forced_attacks';
+import { withoutFirst, withoutKey } from '@arkham/util';
 import {
-  withoutRemindersEndingAt,
   withoutRemindersOn,
   withoutRemindersOnCardOutOfPlay,
   withReminderAdded,
@@ -19,10 +16,8 @@ import type {
   ChaosTokenReleased,
   ChaosTokenSealed,
   CardMoved,
-  ConnectionChanged,
   DeckShuffled,
   DecisionRequested,
-  StepsQueued,
   DrawerChanged,
   Defeat,
   EnemyDefeated,
@@ -30,14 +25,6 @@ import type {
   EnemyEngaged,
   InvestigatorDefeated,
   Event,
-  LayoutCellSet,
-  EmptySpacePlaced,
-  MapLayoutShifted,
-  EmptySpaceRemoved,
-  LocationPutInFrontOf,
-  LocationExplored,
-  FloodLevelChanged,
-  MapAdded,
   PlayerCardAttached,
   AssetPutIntoPlay,
   AssetDefeated,
@@ -46,9 +33,14 @@ import type {
   ScenarioStarted,
   TokensChanged,
   CurrentCardChanged,
+  CampaignStoryRecorded,
+  InvestigatorRestricted,
+  KeyMoved,
+  ModifierAdded,
+  PickedAtRandom,
+  ScenarioCounterChanged,
 } from './events';
 import type { CardCode, InstanceId } from './ids';
-import { sameCell, type GameMap, type GridCell } from './map';
 import { seedRng } from './rng';
 import { withTokenDelta } from './tokens';
 import {
@@ -58,13 +50,33 @@ import {
   type CardInstance,
   type GameState,
   type Investigator,
-  type PhaseStep,
-  type QueuedStep,
   type SkillName,
   type StageDeckState,
 } from './state';
 import { zoneKey, type Zone, type ZoneKey } from './zone';
 import { DECK_NUMBERS } from './commands';
+import {
+  applyActionsSpent,
+  applyPhaseChanged,
+  applyPhaseSteps,
+  applyRoundEnded,
+  applyStepsQueued,
+  applyTurnEnded,
+  applyTurnStarted,
+  endTurn,
+  withoutFirstQueuedStep,
+} from './reducer_rounds';
+import { applyInvestigator, updateCard } from './reducer_updates';
+import {
+  applyConnectionChanged,
+  applyEmptySpace,
+  applyFloodLevelChanged,
+  applyLayoutCellSet,
+  applyLocationExplored,
+  applyLocationPutInFrontOf,
+  applyMapAdded,
+  applyMapLayoutShifted,
+} from './reducer_map';
 
 /**
  * A defeated or resigned investigator is out of the scenario; if it happens
@@ -104,11 +116,6 @@ function defeatOf(event: InvestigatorDefeated): Defeat {
   };
 }
 
-function endTurn(state: GameState, investigatorId: Investigator['id']): GameState {
-  const meta = withoutKey(state.meta, 'turn');
-  return { ...state, meta: { ...meta, turnsTaken: [...meta.turnsTaken, investigatorId] } };
-}
-
 /** Pure reducer: applies one event and returns the next state. Never mutates `state`. */
 export function apply(state: GameState, event: Event): GameState {
   switch (event.type) {
@@ -117,55 +124,18 @@ export function apply(state: GameState, event: Event): GameState {
     case 'DeckShuffled':
       return applyDeckShuffled(state, event);
     case 'PickedAtRandom':
-      return {
-        ...state,
-        meta: {
-          ...state.meta,
-          rngState: event.rngState,
-          lastRandomPick: {
-            pick: event.picked,
-            sequence: (state.meta.lastRandomPick?.sequence ?? 0) + 1,
-          },
-        },
-      };
+      return applyPickedAtRandom(state, event);
     case 'IncursionResolved':
       return {
         ...state,
         meta: { ...state.meta, incursions: [...(state.meta.incursions ?? []), event.locationId] },
       };
-    case 'ScenarioCounterChanged': {
-      const others = (state.counters ?? []).filter(({ name }) => name !== event.name);
-      const counters =
-        event.to === undefined
-          ? others
-          : event.from === undefined
-            ? [...others, { name: event.name, value: event.to }]
-            : (state.counters ?? []).map((counter) =>
-                counter.name === event.name ? { ...counter, value: event.to } : counter,
-              );
-      return { ...state, counters };
-    }
-    case 'KeyMoved': {
-      const others = (state.faceDownKeys ?? []).filter((key) => key !== event.key);
-      const faceDownKeys = event.faceDown ? [...others, event.key] : others;
-      return {
-        ...state,
-        keys: { ...state.keys, [event.key]: event.to },
-        ...(faceDownKeys.length > 0 || state.faceDownKeys !== undefined ? { faceDownKeys } : {}),
-      };
-    }
-    case 'CampaignStoryRecorded': {
-      if (state.campaign === undefined) return state;
-      const written = state.storyRecordedInGame ?? [];
-      return {
-        ...state,
-        campaign: {
-          ...state.campaign,
-          story: { ...state.campaign.story, [event.key]: event.value },
-        },
-        storyRecordedInGame: written.includes(event.key) ? written : [...written, event.key],
-      };
-    }
+    case 'ScenarioCounterChanged':
+      return applyScenarioCounterChanged(state, event);
+    case 'KeyMoved':
+      return applyKeyMoved(state, event);
+    case 'CampaignStoryRecorded':
+      return applyCampaignStoryRecorded(state, event);
     case 'NoteWritten':
       // A note only speaks in the game log, which reads it from the stored events.
       return state;
@@ -302,18 +272,7 @@ export function apply(state: GameState, event: Event): GameState {
         flags: { ...card.flags, [event.mark]: true },
       }));
     case 'PhaseChanged':
-      return {
-        ...state,
-        meta: {
-          ...withoutRemindersEndingAt(
-            withoutKey(withoutKey(state.meta, 'agendaAdvanceHeld'), 'incursions'),
-            'phase',
-          ),
-          phase: event.phase,
-          round: event.round,
-          steps: event.steps,
-        },
-      };
+      return applyPhaseChanged(state, event);
     case 'CluesDiscovered': {
       const { investigatorId, locationId, amount } = event;
       const discovered = [
@@ -325,46 +284,13 @@ export function apply(state: GameState, event: Event): GameState {
     case 'PhaseStepsChanged':
       return applyPhaseSteps(state, event.steps);
     case 'RoundEnded':
-      return {
-        ...state,
-        meta: {
-          ...withoutModifiersEndingAt(
-            withoutRemindersEndingAt(
-              withoutKey(
-                withoutKey(
-                  withoutKey(withoutKey(state.meta, 'actionsTaken'), 'lastingRestrictions'),
-                  'cluesDiscovered',
-                ),
-                'encounterDraws',
-              ),
-              'round',
-            ),
-            'round',
-          ),
-          turnsTaken: [],
-        },
-      };
+      return applyRoundEnded(state);
     case 'ModifierAdded':
-      return {
-        ...state,
-        meta: {
-          ...state.meta,
-          lastingModifiers: [...(state.meta.lastingModifiers ?? []), event.modifier],
-        },
-      };
+      return applyModifierAdded(state, event);
     case 'SkillTestEnded':
       return { ...state, meta: withoutModifiersEndingAt(state.meta, 'test') };
-    case 'InvestigatorRestricted': {
-      const { investigatorId, restriction, until } = event;
-      const lasting = { investigatorId, restriction, until };
-      return {
-        ...state,
-        meta: {
-          ...state.meta,
-          lastingRestrictions: [...(state.meta.lastingRestrictions ?? []), lasting],
-        },
-      };
-    }
+    case 'InvestigatorRestricted':
+      return applyInvestigatorRestricted(state, event);
     case 'ReminderAdded':
       return { ...state, meta: withReminderAdded(state.meta, event.reminder) };
     case 'ReminderRemoved':
@@ -375,30 +301,14 @@ export function apply(state: GameState, event: Event): GameState {
       return { ...state, meta: withReminderAdded(state.meta, blank) };
     }
     case 'TurnStarted':
-      return {
-        ...state,
-        meta: {
-          ...state.meta,
-          turn: { investigatorId: event.investigatorId },
-        },
-      };
+      return applyTurnStarted(state, event);
     case 'ActionsAdjusted':
       return applyInvestigator(state, event, (inv) => ({
         ...inv,
         actionsRemaining: inv.actionsRemaining + event.delta,
       }));
-    case 'ActionsSpent': {
-      const spent = applyInvestigator(state, event, (inv) => ({
-        ...inv,
-        actionsRemaining: inv.actionsRemaining - event.amount,
-      }));
-      if (event.for.kind !== 'basic') return spent;
-      const taken = takenNow(state, event.investigatorId, event.for.action);
-      return {
-        ...spent,
-        meta: { ...spent.meta, actionsTaken: [...(spent.meta.actionsTaken ?? []), taken] },
-      };
-    }
+    case 'ActionsSpent':
+      return applyActionsSpent(state, event);
     case 'SkillBoostChanged':
       return applyInvestigator(state, event, (inv) =>
         withSkillBoost(inv, event.skill, event.delta),
@@ -416,34 +326,91 @@ export function apply(state: GameState, event: Event): GameState {
         actionsRemaining: event.actions,
       }));
     case 'TurnEnded':
-      // RR "Lasting Effects": an effect "until the end of the turn" expires at that timing point,
-      // before an "at the end of your turn" ability may initiate.
-      return endTurn(
-        {
-          ...state,
-          meta: withoutModifiersEndingAt(withoutRemindersEndingAt(state.meta, 'turn'), 'turn'),
-        },
-        event.investigatorId,
-      );
+      return applyTurnEnded(state, event);
     case 'StepsQueued':
-      return {
-        ...state,
-        meta: {
-          ...state.meta,
-          queue: [...storedSteps(event), ...(state.meta.queue ?? [])],
-        },
-      };
+      return applyStepsQueued(state, event);
     case 'StepResumed':
     case 'ActionDropped':
       return withoutFirstQueuedStep(state);
   }
 }
 
-/** Takes the step that resolves now off `GameMeta.queue`, dropping the queue once it is empty. */
-function withoutFirstQueuedStep(state: GameState): GameState {
-  const rest = state.meta.queue?.slice(1) ?? [];
-  const meta = withoutKey(state.meta, 'queue');
-  return { ...state, meta: rest.length > 0 ? { ...meta, queue: rest } : meta };
+/** `PickedAtRandom`: the state after it (`apply`). */
+function applyPickedAtRandom(state: GameState, event: PickedAtRandom): GameState {
+  return {
+    ...state,
+    meta: {
+      ...state.meta,
+      rngState: event.rngState,
+      lastRandomPick: {
+        pick: event.picked,
+        sequence: (state.meta.lastRandomPick?.sequence ?? 0) + 1,
+      },
+    },
+  };
+}
+
+/** `ScenarioCounterChanged`: the state after it (`apply`). */
+function applyScenarioCounterChanged(state: GameState, event: ScenarioCounterChanged): GameState {
+  const others = (state.counters ?? []).filter(({ name }) => name !== event.name);
+  const counters =
+    event.to === undefined
+      ? others
+      : event.from === undefined
+        ? [...others, { name: event.name, value: event.to }]
+        : (state.counters ?? []).map((counter) =>
+            counter.name === event.name ? { ...counter, value: event.to } : counter,
+          );
+  return { ...state, counters };
+}
+
+/** `KeyMoved`: the state after it (`apply`). */
+function applyKeyMoved(state: GameState, event: KeyMoved): GameState {
+  const others = (state.faceDownKeys ?? []).filter((key) => key !== event.key);
+  const faceDownKeys = event.faceDown ? [...others, event.key] : others;
+  return {
+    ...state,
+    keys: { ...state.keys, [event.key]: event.to },
+    ...(faceDownKeys.length > 0 || state.faceDownKeys !== undefined ? { faceDownKeys } : {}),
+  };
+}
+
+/** `CampaignStoryRecorded`: the state after it (`apply`). */
+function applyCampaignStoryRecorded(state: GameState, event: CampaignStoryRecorded): GameState {
+  if (state.campaign === undefined) return state;
+  const written = state.storyRecordedInGame ?? [];
+  return {
+    ...state,
+    campaign: {
+      ...state.campaign,
+      story: { ...state.campaign.story, [event.key]: event.value },
+    },
+    storyRecordedInGame: written.includes(event.key) ? written : [...written, event.key],
+  };
+}
+
+/** `ModifierAdded`: the state after it (`apply`). */
+function applyModifierAdded(state: GameState, event: ModifierAdded): GameState {
+  return {
+    ...state,
+    meta: {
+      ...state.meta,
+      lastingModifiers: [...(state.meta.lastingModifiers ?? []), event.modifier],
+    },
+  };
+}
+
+/** `InvestigatorRestricted`: the state after it (`apply`). */
+function applyInvestigatorRestricted(state: GameState, event: InvestigatorRestricted): GameState {
+  const { investigatorId, restriction, until } = event;
+  const lasting = { investigatorId, restriction, until };
+  return {
+    ...state,
+    meta: {
+      ...state.meta,
+      lastingRestrictions: [...(state.meta.lastingRestrictions ?? []), lasting],
+    },
+  };
 }
 
 /** Folds a list of events over an initial state (default: empty state). */
@@ -574,19 +541,6 @@ function withNewCard(state: GameState, card: CardInstance): GameState {
   };
 }
 
-/** The phase's outstanding steps change: an enemy phase attack no longer listed is no longer asked. */
-function applyPhaseSteps(state: GameState, steps: PhaseStep[]): GameState {
-  const [step] = steps;
-  const listed = step?.id === 'enemiesAttack' ? (step.attacks ?? []) : [];
-  const ids = listed.map(({ enemyId, investigatorId }) =>
-    attackDecisionId('enemyPhase', enemyId, investigatorId),
-  );
-  const pending = state.pending.filter(
-    (d) => d.prompt !== attackPrompt('enemyPhase') || ids.includes(d.id),
-  );
-  return { ...state, pending, meta: { ...state.meta, steps } };
-}
-
 /**
  * Engagement changes: the enemy moves and any open question about it is answered, but a skill test
  * against it, which a card may interrupt in its player windows, still gets its result.
@@ -607,17 +561,6 @@ function applyEnemyDefeated(state: GameState, e: EnemyDefeated): GameState {
     tokens: {},
   }));
   return withoutLastingOnCardOutOfPlay(withoutDecisionsAbout(cleared, e.enemyId), e.enemyId);
-}
-
-/** Replaces one card with `update(card)`; unknown cards leave the state as is. */
-function updateCard(
-  state: GameState,
-  cardId: InstanceId,
-  update: (card: CardInstance) => CardInstance,
-): GameState {
-  const card = state.cards[cardId];
-  if (!card) return state;
-  return { ...state, cards: { ...state.cards, [cardId]: update(card) } };
 }
 
 function applyChaosBagChanged(state: GameState, e: ChaosBagChanged): GameState {
@@ -668,27 +611,6 @@ function applyCardFlipped(state: GameState, e: CardFlipped): GameState {
   return { ...state, cards: { ...state.cards, [e.cardId]: { ...card, faceUp: e.faceUp } } };
 }
 
-function applyConnectionChanged(state: GameState, e: ConnectionChanged): GameState {
-  const map = state.board.maps[e.mapId];
-  if (!map) return state;
-  let changed: GameMap;
-  switch (e.change) {
-    case 'added':
-      changed = { ...map, connections: [...map.connections, e.edge] };
-      break;
-    case 'removed':
-      changed = { ...map, connections: map.connections.filter((edge) => !sameEdge(edge, e.edge)) };
-      break;
-    case 'cut':
-      changed = { ...map, cutConnections: [...(map.cutConnections ?? []), e.edge] };
-      break;
-  }
-  return {
-    ...state,
-    board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: changed } },
-  };
-}
-
 function applyDecisionRequested(state: GameState, e: DecisionRequested): GameState {
   const at = e.before === undefined ? -1 : state.pending.findIndex((d) => d.id === e.before);
   if (at === -1) return { ...state, pending: [...state.pending, e.decision] };
@@ -696,75 +618,6 @@ function applyDecisionRequested(state: GameState, e: DecisionRequested): GameSta
     ...state,
     pending: [...state.pending.slice(0, at), e.decision, ...state.pending.slice(at)],
   };
-}
-
-/** The steps of `e` as they are stored, each knowing the decisions it does not wait for. */
-function storedSteps(e: StepsQueued): QueuedStep[] {
-  const { over } = e;
-  return over === undefined ? e.steps : e.steps.map((step) => ({ ...step, over }));
-}
-
-function applyMapAdded(state: GameState, e: MapAdded): GameState {
-  return { ...state, board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: e.map } } };
-}
-
-function applyLayoutCellSet(state: GameState, e: LayoutCellSet): GameState {
-  const map = state.board.maps[e.mapId];
-  if (!map) return state;
-  const layout = { ...map.layout, [e.cardId]: e.at };
-  return {
-    ...state,
-    board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, layout } } },
-  };
-}
-
-function applyEmptySpace(state: GameState, e: EmptySpacePlaced | EmptySpaceRemoved): GameState {
-  const map = state.board.maps[e.mapId];
-  if (!map) return state;
-  const others = (map.emptySpace ?? []).filter((cell) => !sameCell(cell, e.at));
-  const emptySpace = e.type === 'EmptySpacePlaced' ? [...others, e.at] : others;
-  return {
-    ...state,
-    board: { ...state.board, maps: { ...state.board.maps, [e.mapId]: { ...map, emptySpace } } },
-  };
-}
-
-function applyMapLayoutShifted(state: GameState, e: MapLayoutShifted): GameState {
-  const map = state.board.maps[e.mapId];
-  if (!map) return state;
-  const shifted = (cell: GridCell): GridCell => ({
-    column: cell.column + e.by.column,
-    row: cell.row + e.by.row,
-  });
-  const layout = mapValues(map.layout, shifted);
-  return {
-    ...state,
-    board: {
-      ...state.board,
-      maps: {
-        ...state.board.maps,
-        [e.mapId]: {
-          ...map,
-          layout,
-          ...(map.emptySpace === undefined ? {} : { emptySpace: map.emptySpace.map(shifted) }),
-        },
-      },
-    },
-  };
-}
-
-function applyFloodLevelChanged(state: GameState, e: FloodLevelChanged): GameState {
-  return updateCard(state, e.locationId, (card) =>
-    e.to === 'unflooded' ? withoutKey(card, 'flood') : { ...card, flood: e.to },
-  );
-}
-
-function applyLocationExplored(state: GameState, e: LocationExplored): GameState {
-  return updateCard(state, e.cardId, (card) => ({ ...card, exploredBy: e.investigatorId }));
-}
-
-function applyLocationPutInFrontOf(state: GameState, e: LocationPutInFrontOf): GameState {
-  return updateCard(state, e.cardId, (card) => ({ ...card, inFrontOf: e.investigatorId }));
 }
 
 function applyScenarioEnded(state: GameState, e: ScenarioEnded): GameState {
@@ -809,20 +662,6 @@ function withoutDecisionsAbout(state: GameState, cardId: InstanceId): GameState 
     ? withoutModifiersEndingAt(state.meta, 'test')
     : state.meta;
   return { ...state, pending, meta };
-}
-
-/** Replaces the event's investigator with `update(investigator)`; unknown IDs leave the state as is. */
-function applyInvestigator(
-  state: GameState,
-  event: { investigatorId: Investigator['id'] },
-  update: (investigator: Investigator) => Investigator,
-): GameState {
-  return {
-    ...state,
-    investigators: state.investigators.map((inv) =>
-      inv.id === event.investigatorId ? update(inv) : inv,
-    ),
-  };
 }
 
 /** Sets a zone's order; empty zones are removed so the state has one canonical form. */
