@@ -130,6 +130,7 @@ import { attacksStillDue } from './phases';
 import {
   SYMBOL_TOKENS,
   pickReferenceSide,
+  type PursuitArea,
   type ReferenceSide,
   type SymbolToken,
   type SymbolTokenEffect,
@@ -901,6 +902,12 @@ export interface EncounterPilesView {
    */
   pursuit?: readonly EncounterCardView[];
   /**
+   * Which area `pursuit` is, for the screen to name it: The Depths of Yoth's pursuit area or The
+   * Innsmouth Conspiracy's depths (`ScenarioDefinition.pursuitArea`); the pursuit area for a
+   * scenario that declares none.
+   */
+  pursuitArea?: PursuitArea;
+  /**
    * The scenario's second encounter deck (`ScenarioDefinition.secondEncounterDeck`, The Wages of
    * Sin's spectral deck) with its own discard pile, which the screen shows beside the standard
    * ones; none in a scenario with one encounter deck.
@@ -1395,6 +1402,7 @@ export class BoardView {
       })),
       ...((this.ctx.scenario?.pursuitArea || cardsInZone(this.state, pursuit).length > 0) && {
         pursuit: cardsIn(pursuit),
+        pursuitArea: this.ctx.scenario?.pursuitArea ?? 'pursuit',
       }),
       ...(second && {
         secondDeck: {

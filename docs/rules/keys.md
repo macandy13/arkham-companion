@@ -57,6 +57,9 @@
   Test: [`packages/engine/src/keys.test.ts › the keys of a defeated enemy › asks too when the players discard the Lodge Jailor by hand`](../../packages/engine/src/keys.test.ts#L415)
   Test: [`packages/engine/src/keys.test.ts › the keys of a defeated enemy › asks for the Lodge Jailor when one effect defeats every enemy at once`](../../packages/engine/src/keys.test.ts#L424)
   Test: [`packages/engine/src/keys.test.ts › the keys of a defeated enemy › asks nothing for an enemy without keys`](../../packages/engine/src/keys.test.ts#L446)
+  - An enemy moved into The Pit of Despair's depths keeps its keys and nobody is asked ("Key tokens are not removed from The Amalgam when it enters the depths unless it was defeated by an investigator, in which case that investigator takes control of each of its keys"). Defeated into the depths, the group says who defeated it, or that nobody did, and then the keys stay on it.
+    Test: [`packages/engine/src/the_depths.test.ts › The Amalgam moved into the depths by a card › loses its damage but keeps the blue key, asking nobody`](../../packages/engine/src/the_depths.test.ts#L48)
+    Test: [`packages/engine/src/the_depths.test.ts › The Amalgam defeated ("When The Amalgam is defeated: Place it in the depths") › leaves the blue key $where when the group answers who defeated it: $answer`](../../packages/engine/src/the_depths.test.ts#L94)
   - The rules don't say where the keys of another card that leaves play go (the Puzzle Box, a story asset); the app puts them on its location.
     Test: [`packages/engine/src/keys.test.ts › the keys of a story asset that leaves play › puts the key on the Puzzle Box back on the Lobby as the box is discarded`](../../packages/engine/src/keys.test.ts#L457)
 - An eliminated investigator's keys go to their location, face up, as every key an investigator controls is face up.

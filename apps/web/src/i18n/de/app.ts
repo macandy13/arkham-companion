@@ -1753,6 +1753,7 @@ export const appTexts = {
     chooseLeadInvestigator: 'Wer wird Ermittlungsleiter?',
     chooseKeyTaker: 'Wer hat {{card}} aus dem Spiel gebracht und übernimmt die Schlüssel?',
     keysToLocation: 'Niemand: Die Schlüssel bleiben an seinem Ort',
+    keysStayOnIt: 'Niemand: Die Schlüssel bleiben auf ihm',
     chooseLocationToMove: 'Wohin bewegst du dich für {{card}}?',
     chooseLocationToAttach: 'Wo wird {{card}} angehängt?',
     chooseInvestigatorFor: 'Welchen Ermittler betrifft {{card}}?',

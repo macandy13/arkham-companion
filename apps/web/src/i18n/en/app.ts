@@ -1728,6 +1728,7 @@ export const appTexts = {
     chooseLeadInvestigator: 'Who becomes the lead investigator?',
     chooseKeyTaker: 'Who caused {{card}} to leave play and takes its keys?',
     keysToLocation: 'Nobody: the keys stay at its location',
+    keysStayOnIt: 'Nobody: the keys stay on it',
     chooseLocationToMove: 'Where do you move for {{card}}?',
     chooseLocationToAttach: 'Where does {{card}} attach?',
     chooseInvestigatorFor: 'Which investigator does {{card}} affect?',
