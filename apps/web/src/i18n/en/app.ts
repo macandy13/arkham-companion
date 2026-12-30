@@ -739,6 +739,7 @@ export const appTexts = {
     forbiddenBy: '{{card}}: {{rule}}',
     restricted: {
       moveInto: 'Nobody can move into {{location}}.',
+      leave: 'Nobody can leave {{location}}.',
       investigate: '{{location}} cannot be investigated.',
       discoverClues: 'No more clues can be discovered at {{location}} now.',
       explore: 'Nobody can explore at {{location}}.',
@@ -1475,6 +1476,7 @@ export const appTexts = {
       },
       cannot: {
         moveInto: 'Can’t be entered',
+        leave: 'Can’t be left',
         investigate: 'Can’t be investigated',
         discoverClues: 'No clues can be discovered here',
         explore: 'Nobody here can explore',

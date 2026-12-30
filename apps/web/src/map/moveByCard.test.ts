@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachedTo,
   blankLocation,
+  blankTreachery,
   fixed,
   instanceId,
   investigatorId,
@@ -34,6 +36,22 @@ describe('moveByCardTargets', () => {
     );
 
     expect(moveByCardTargets(table.board, alder)).toEqual([hall, attic]);
+  });
+
+  it('offers nothing while a cave-in keeps everyone in the study, alder too', () => {
+    const table = PlayTable.start(
+      newGame()
+        .withLocation(study, blankLocation('study'), { revealed: true })
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alder, { locationId: study })
+        .withCard(
+          instanceId('cave_in'),
+          blankTreachery('cave_in', { restrictions: [{ cannot: 'leave', of: 'host' }] }),
+          attachedTo(study),
+        ),
+    );
+
+    expect(moveByCardTargets(table.board, alder)).toEqual([]);
   });
 
   it('leaves out the unrevealed cistern while alder holds fewer than its 3 clues to enter', () => {

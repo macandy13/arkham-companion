@@ -328,7 +328,8 @@ export type Adjustment =
  * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`. A cell
  * another location of the map holds is refused ("a new location cannot enter play in a position
  * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
- * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it,
+ * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it
+ * unless a card keeps them where they are (No Turning Back),
  * and `ExplorationEnded` comes last.
  */
 export interface PutLocationIntoPlay {

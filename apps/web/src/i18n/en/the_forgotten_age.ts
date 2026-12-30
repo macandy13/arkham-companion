@@ -199,6 +199,11 @@ export const theForgottenAgeTexts = {
         rope: 'An investigator there has rope: nothing happens',
         none: 'Nobody there has rope: place 1 doom on it',
       },
+      noTurningBack: {
+        prompt: '{{card}}: test or check your supplies',
+        pickaxe: 'You have a pickaxe: discard No Turning Back',
+        test: 'No pickaxe: test combat (3) and discard it if you succeed',
+      },
       setup: {
         fromTheLog:
           "A Poisoned weakness already in an investigator's deck stays there: take that copy out of the set-aside ones.",

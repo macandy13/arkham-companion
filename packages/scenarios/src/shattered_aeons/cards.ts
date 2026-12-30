@@ -69,7 +69,6 @@ import {
   whenEntersPlay,
   whenVictoryDisplayHolds,
   whenRevealed,
-  youMustEither,
   playAreaOf,
   thereAre,
   you,
@@ -117,6 +116,7 @@ import {
   forgottenAgeEncounterCardDefs,
 } from '../the_forgotten_age/encounter_sets';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
+import { discardSelfWith } from '../the_forgotten_age/treachery_check';
 
 /**
  * ArkhamDB encounter set codes of Shattered Aeons, The Forgotten Age's finale: its own set, the
@@ -630,21 +630,12 @@ const wrackedByTimeTest = skillTest('willpower', 3, {
 
 /**
  * Creeping Darkness's "[action][action]: Test [willpower] (3) or check your supplies. If you
- * succeed, or if you have torches, discard Creeping Darkness." The app doesn't know who carries
- * what, so the torches are an answer, as on The Doom of Eztli's Entryway; without them the
- * investigator takes the test.
+ * succeed, or if you have torches, discard Creeping Darkness." (`discardSelfWith`).
  */
 const dispelTheDarkness: CardAction = {
   actions: 2,
   effects: [
-    youMustEither(CREEPING_DARKNESS_DECISION, `${creepingDarknessKey}.prompt`, [
-      { id: 'torches', label: `${creepingDarknessKey}.torches`, effects: [discardSelf()] },
-      {
-        id: 'test',
-        label: `${creepingDarknessKey}.test`,
-        effects: [skillTest('willpower', 3, { onPass: [discardSelf()] })],
-      },
-    ]),
+    discardSelfWith('torches', 'willpower', CREEPING_DARKNESS_DECISION, creepingDarknessKey),
   ],
 };
 

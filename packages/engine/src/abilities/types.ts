@@ -479,7 +479,8 @@ type EachInZoneRef = {
  * (`locationOfCard`: the location itself, a card placed there, and what an investigator there
  * is engaged with, controls or has in their threat area): "if Lita Chantler is at your location".
  * With `connectedTo`, only those at a location connecting to the one it names (`neighbours`):
- * "a connecting location"; none while it names none. With `empty`, only those at a location with
+ * "a connecting location"; none while it names none. With `orThere` too, the location it names
+ * counts as well: "your location or a connecting location". With `empty`, only those at a location with
  * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `investigators`,
  * only those at a location with that many investigators. With `holding`, only
  * those holding a number of tokens in range: "the number of locations with doom on them" (The
@@ -501,6 +502,7 @@ export type EachInPlayRef = {
   controlled?: boolean;
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
+  orThere?: true;
   empty?: true;
   /** Only those at a location with a number of investigators in range ("where there is at least 1 investigator"). */
   investigators?: StatRange;

@@ -1,6 +1,8 @@
 import {
   afterEntering,
   afterTest,
+  attachHereOrNextDoor,
+  whenRevealed,
   decisionId,
   leadDecides,
   perInvestigator,
@@ -40,7 +42,7 @@ import { DOOM_OF_EZTLI_CODES, doomOfEztliCardDefs } from '../the_doom_of_eztli/c
 import { harbingerReturns } from '../the_forgotten_age/harbinger';
 import { setBuilders } from '../card_builders';
 import { forgottenAgeEncounterCardDefs } from '../the_forgotten_age/encounter_sets';
-import { discardTopTreacheriesWith } from '../the_forgotten_age/treachery_check';
+import { discardSelfWith, discardTopTreacheriesWith } from '../the_forgotten_age/treachery_check';
 import { FORGOTTEN_AGE_STORY } from '../the_forgotten_age/story';
 import { HEART_OF_THE_ELDERS_SETS, heartOfTheEldersOwnCardDefs } from './cards';
 
@@ -91,9 +93,13 @@ export const DARK_HOLLOW_DECISION = decisionId('heartOfTheEldersPartTwo.darkHoll
 /** Id of the question Perilous Gulch asks after a failed investigation: whether anyone there has rope. */
 export const PERILOUS_GULCH_DECISION = decisionId('heartOfTheEldersPartTwo.perilousGulch');
 
+/** Id of the question No Turning Back's action asks its taker: a pickaxe or the test. */
+export const NO_TURNING_BACK_DECISION = decisionId('heartOfTheEldersPartTwo.noTurningBack');
+
 const partTwoKey = 'scenario.heartOfTheEldersPartTwo';
 const darkHollowKey = `${partTwoKey}.darkHollow`;
 const perilousGulchKey = `${partTwoKey}.perilousGulch`;
+const noTurningBackKey = `${partTwoKey}.noTurningBack`;
 
 /**
  * Dark Hollow's "Forced - After Dark Hollow enters play, check your supplies. If no investigator
@@ -164,12 +170,13 @@ const rescuedAlejandro: AbilityCondition = logSays(FORGOTTEN_AGE_STORY.rescuedAl
  * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
  * - act 2 ending the game with R1 when the log says the investigators rescued Alejandro, else R2;
  * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test;
- * - the supply checks of The Depths Beneath (its map action), Dark Hollow and Perilous Gulch.
+ * - the supply checks of The Depths Beneath (its map action), Dark Hollow and Perilous Gulch;
+ * - No Turning Back, which nobody at its location or a connecting one gets past before it is discarded.
  * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's scout and chalk, act 2's objective
  * (each surviving investigator at Descent to Yoth with no doom on it: the players may advance),
  * Vast Passages' binoculars check before exploring, Descent to Yoth's doom or draw
  * as it enters play (each investigator chooses before any choice resolves, which the engine's
- * one-by-one choices can't do yet, #2822) and its reaction, and every treachery.
+ * one-by-one choices can't do yet, #2822) and its reaction.
  */
 export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -310,11 +317,18 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     name: 'No Turning Back',
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: true },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    limit: 'onePerLocation',
+    abilities: [whenRevealed(attachHereOrNextDoor())],
+    restrictions: [
+      { cannot: 'moveInto', of: 'host' },
+      { cannot: 'leave', of: 'host' },
+    ],
+    actions: [
+      {
+        alsoFromConnecting: true,
+        effects: [discardSelfWith('pickaxe', 'combat', NO_TURNING_BACK_DECISION, noTurningBackKey)],
+      },
+    ],
   }),
 ];
 

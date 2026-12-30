@@ -22,6 +22,9 @@ import type { CardInstance, GameState, TokenKind } from './state';
 /**
  * What a constant "cannot" ability forbids at a location (`LocationCardRestriction.cannot`):
  * - `moveInto`: no investigator may move into it ("You cannot move into the Parlor").
+ * - `leave`: no investigator there may leave it ("Investigators cannot enter or leave attached
+ *   location", No Turning Back), by a move of any kind; one eliminated or whose location is removed
+ *   still goes.
  * - `investigate`: no investigator may investigate it ("The attached location cannot be
  *   investigated").
  * - `discoverClues`: no clue is discovered there, by an investigation, a card or taking one ("Clues
@@ -37,6 +40,7 @@ export type LocationRestriction = (typeof LOCATION_RESTRICTIONS)[number];
 /** Every `LocationRestriction`, in the order a `LocationView.forbidden` lists them. */
 export const LOCATION_RESTRICTIONS = [
   'moveInto',
+  'leave',
   'investigate',
   'discoverClues',
   'explore',

@@ -363,6 +363,7 @@ export {
   alsoIf,
   afterNthTokenPlaced,
   attachAtRandom,
+  attachHereOrNextDoor,
   enemyWithMost,
   placeBreachesForEach,
   takeDividedWounds,

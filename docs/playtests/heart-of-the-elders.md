@@ -47,6 +47,7 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 - [ ] Exploring Hall of Idolatry draws 1 encounter card with 5 or more marks under Yig's Fury, 2 with 10 or more.
 - [ ] Entering Crystal Pillars tests willpower (1), +1 for each vengeance point in the victory display; a failure deals 1 damage and 1 horror.
 - [ ] The Depths Beneath's action, Dark Hollow entering play and a failed investigation of Perilous Gulch ask for a map, a map and rope.
+- [ ] No Turning Back attaches to your location or a connecting one; nobody moves in or out until its action, a pickaxe or combat (3), discards it, also from a connecting location.
 - [ ] Descent to Yoth entering play is by hand: each investigator chooses doom on it or 2 encounter cards before anything resolves.
 - [ ] Act 2 advancing ends the game with Resolution 1 when you rescued Alejandro, else with Resolution 2.
 

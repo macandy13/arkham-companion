@@ -204,6 +204,11 @@ export const theForgottenAgeTexts = {
         rope: 'Ein Ermittler dort hat ein Seil: Nichts passiert',
         none: 'Niemand dort hat ein Seil: Lege 1 Verderben darauf',
       },
+      noTurningBack: {
+        prompt: '{{card}}: Probe oder prüfe deine Vorräte',
+        pickaxe: 'Du hast eine Spitzhacke: Wirf Kein Zurück ab',
+        test: 'Keine Spitzhacke: Lege eine Kampfprobe (3) ab und wirf die Karte bei Erfolg ab',
+      },
       setup: {
         fromTheLog:
           'Eine Vergiftet-Schwäche, die schon im Deck eines Ermittlers ist, bleibt dort: Nehmt diese Kopie aus den beiseitegelegten.',
