@@ -541,7 +541,7 @@ test('the Ghoul Minion drawn for Roland Banks, handed over to Daisy Walker befor
   await resumeImportedGame(
     page,
     'Two ghouls',
-    twoGhoulsOnTopExport('Two ghouls', { asksDrawnEnemies: true }),
+    twoGhoulsOnTopExport('Two ghouls', { atTable: true }),
   );
   await page.getByRole('button', { name: 'Next' }).click();
   // The mythos phase's doom comes first, on a page of its own.

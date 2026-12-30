@@ -84,15 +84,15 @@ const rolandId = investigatorId('roland');
 /**
  * A solo game of `scenario` (The Gathering or a variant of it), played until act 1 opens the
  * house: Roland Banks takes the Study's two clues and spends them. `replaced` stand in for the
- * scenario's cards of the same code. With `confirmsUpkeepDraws`, the players say they drew in the
- * upkeep before the resources come, as in a game started in the app
- * (`SetupOptions.confirmsUpkeepDraws`).
+ * scenario's cards of the same code. With `atTable`, as in a game started in the app, the players
+ * say they drew in the upkeep before the resources come
+ * (`SetupOptions.atTable`).
  */
 function houseOpened(
   scenario: ScenarioDefinition,
   replaced: readonly CardStats[] = [],
   difficulty: Difficulty = 'standard',
-  { confirmsUpkeepDraws = false }: { confirmsUpkeepDraws?: boolean } = {},
+  { atTable = false }: { atTable?: boolean } = {},
 ): PlayTable {
   const table = PlayTable.setUp(
     {
@@ -103,7 +103,7 @@ function houseOpened(
       investigators: [{ id: rolandId, code: roland.code }],
       seed: 3,
       difficulty,
-      ...(confirmsUpkeepDraws && { confirmsUpkeepDraws: true }),
+      ...(atTable && { atTable: true }),
     },
   );
   table.nextPhase();
@@ -111,6 +111,7 @@ function houseOpened(
   table.investigate(rolandId);
   table.investigate(rolandId);
   table.spendCluesToAdvanceAct([[rolandId, 2]]);
+  if (atTable) table.readReverseSide(byName('Trapped'));
   // The investigations only set the scene: the scenes built on it open on Roland Banks' full
   // turn, as their goldens show, so the two actions they cost are given back by hand.
   table.adjustActions(rolandId, 2);
@@ -265,29 +266,25 @@ function exportOf(title: string, table: PlayTable, commandId?: string): Buffer {
  * An export file of a solo game of The Gathering titled `title`, played until act 1 opens the
  * house. Played through the engine rather than kept as a file, so it always matches the current
  * event format. The screen has no actions for this yet, so flows that need the house import it.
- * With `confirmsUpkeepDraws`, the upkeep asks the players to draw before it gives the resources,
+ * With `atTable`, the upkeep asks the players to draw before it gives the resources,
  * as in a game started in the app.
  */
 export function houseOpenedExport(
   title: string,
-  { confirmsUpkeepDraws = false }: { confirmsUpkeepDraws?: boolean } = {},
+  { atTable = false }: { atTable?: boolean } = {},
 ): Buffer {
-  return exportOf(
-    title,
-    houseOpened(theGathering, [], 'standard', { confirmsUpkeepDraws }),
-    'house_opened',
-  );
+  return exportOf(title, houseOpened(theGathering, [], 'standard', { atTable }), 'house_opened');
 }
 
 /**
  * An export file of a solo game of The Gathering titled `title`, on Roland Banks' first turn, once he
  * has taken the Study's two clues: the 2 act 1 (Trapped) needs, not spent yet. With
- * `readsReverseSides`, the players read Trapped's back before The Barrier comes, as in a game
- * started in the app (`SetupOptions.readsReverseSides`).
+ * `atTable`, the players read Trapped's back before The Barrier comes, as in a game
+ * started in the app (`SetupOptions.atTable`).
  */
 export function studyCluesTakenExport(
   title: string,
-  { readsReverseSides = false }: { readsReverseSides?: boolean } = {},
+  { atTable = false }: { atTable?: boolean } = {},
 ): Buffer {
   const table = PlayTable.setUp(
     {
@@ -297,7 +294,7 @@ export function studyCluesTakenExport(
     {
       investigators: [{ id: rolandId, code: roland.code }],
       seed: 3,
-      ...(readsReverseSides && { readsReverseSides: true }),
+      ...(atTable && { atTable: true }),
     },
   );
   table.nextPhase();
@@ -472,12 +469,12 @@ export function gatheringStartedForTwoExport(title: string): Buffer {
  * Roland Banks and Daisy Walker having ended their turns, with a Ghoul Minion and then the Ravenous
  * Ghoul moved by hand to the top of the encounter deck: the next phase, the mythos, draws the Ghoul
  * Minion for Roland Banks and the Ravenous Ghoul for Daisy Walker, and both spawn engaged with
- * them without a question. With `asksDrawnEnemies`, as in a game started in the app
- * (`SetupOptions.asksDrawnEnemies`), each waits on its page for Done before it spawns instead.
+ * them without a question. With `atTable`, as in a game started in the app
+ * (`SetupOptions.atTable`), each waits on its page for Done before it spawns instead.
  */
 export function twoGhoulsOnTopExport(
   title: string,
-  { asksDrawnEnemies = false }: { asksDrawnEnemies?: boolean } = {},
+  { atTable = false }: { atTable?: boolean } = {},
 ): Buffer {
   const table = PlayTable.setUp(
     {
@@ -493,7 +490,7 @@ export function twoGhoulsOnTopExport(
         { id: daisyId, code: daisy.code },
       ],
       seed: 3,
-      ...(asksDrawnEnemies && { asksDrawnEnemies: true }),
+      ...(atTable && { atTable: true }),
     },
   );
   table.nextPhase();
@@ -517,6 +514,12 @@ export function twoGhoulsOnTopExport(
   // The Ravenous Ghoul goes first, so the Ghoul Minion moved after it lies on top.
   moveToTop(ravenousGhoul);
   moveToTop(GATHERING_CODES.ghoulMinion);
+  if (atTable) {
+    // At the table the upkeep waits for the players' draw and resources: given here as its page
+    // does, so the game stands where the bot's upkeep ends.
+    for (const investigator of [rolandId, daisyId]) table.gainResources(investigator, 1);
+    table.answerDecision(decisionId('upkeepDraw:1'), 'upkeep drawn');
+  }
   return exportOf(title, table, 'two_ghouls_on_top');
 }
 

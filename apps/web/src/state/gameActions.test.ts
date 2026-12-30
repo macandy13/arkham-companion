@@ -190,7 +190,7 @@ describe('gameActions', () => {
       newGame()
         .withLocation(study, blankLocation('study'), { revealed: true })
         .withInvestigator(alder, { locationId: study, tokens: { resource: 0 } })
-        .withUpkeepDrawsConfirmed()
+        .atTable()
         .withTurnOf(alder),
     );
     const actions = actionsOn(table);

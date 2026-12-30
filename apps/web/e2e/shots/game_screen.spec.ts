@@ -649,7 +649,7 @@ test("the upkeep on one page: Roland Banks' readying, draw, resource and hand si
   await resumeImportedGame(
     page,
     'The house is open',
-    houseOpenedExport('The house is open', { confirmsUpkeepDraws: true }),
+    houseOpenedExport('The house is open', { atTable: true }),
   );
 
   await page.getByRole('button', { name: 'End turn' }).click();
@@ -673,7 +673,7 @@ test("the upkeep's warning on Done with Roland Banks' resource unticked", async 
   await resumeImportedGame(
     page,
     'The house is open',
-    houseOpenedExport('The house is open', { confirmsUpkeepDraws: true }),
+    houseOpenedExport('The house is open', { atTable: true }),
   );
   await page.getByRole('button', { name: 'End turn' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
@@ -1185,7 +1185,7 @@ test(
     await resumeImportedGame(
       page,
       'Two ghouls',
-      twoGhoulsOnTopExport('Two ghouls', { asksDrawnEnemies: true }),
+      twoGhoulsOnTopExport('Two ghouls', { atTable: true }),
     );
 
     await page.getByRole('button', { name: 'Next' }).click();
@@ -1378,7 +1378,7 @@ test('Trapped’s back as it advances, with Done and Keep this card', async ({
   await resumeImportedGame(
     page,
     'Reverse side',
-    studyCluesTakenExport('Reverse side', { readsReverseSides: true }),
+    studyCluesTakenExport('Reverse side', { atTable: true }),
   );
   // A phone's compact header hides the act's plate; its detail view shows the act in full.
   if (isMobile) await page.getByRole('region', { name: 'Act' }).click();
@@ -1404,7 +1404,7 @@ test('Trapped’s back to read as it turns over, before the game runs it', async
   await resumeImportedGame(
     page,
     'Reverse side',
-    studyCluesTakenExport('Reverse side', { readsReverseSides: true }),
+    studyCluesTakenExport('Reverse side', { atTable: true }),
   );
   // A phone's compact header hides the act's plate; its detail view shows the act in full.
   if (isMobile) await page.getByRole('region', { name: 'Act' }).click();

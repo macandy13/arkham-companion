@@ -882,7 +882,7 @@ describe('DecisionDialog', () => {
       const hall = instanceId('hall');
       const table = PlayTable.start(
         newGame()
-          .withDrawnEnemiesShown()
+          .atTable()
           .withLocation(study, blankLocation('study', { name: 'Study' }), { revealed: true })
           .withLocation(hall, blankLocation('hall', { name: 'Hall' }), { revealed: true })
           .withInvestigator(alder, { name: 'Alder', locationId: study })

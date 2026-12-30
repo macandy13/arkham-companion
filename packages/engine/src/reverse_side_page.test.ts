@@ -3,6 +3,7 @@ import {
   blankAct,
   blankAgenda,
   blankLocation,
+  byName,
   cardCode,
   type Command,
   decisionId,
@@ -14,6 +15,7 @@ import {
   leadDecides,
   newGame,
   onlyCopy,
+  PlayTable,
   resolutionId,
   revealLocation,
   whenAdvanced,
@@ -36,7 +38,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
    * the Hall, the Attic not revealed yet.
    */
   const game = newGame()
-    .withReverseSidesRead()
+    .atTable()
     .withLocation(hall, blankLocation('hall'), { revealed: true })
     .withLocation(cellar, blankLocation('cellar'))
     .withLocation(attic, blankLocation('attic'))
@@ -55,6 +57,16 @@ describe("an advancing agenda's reverse side, read by the players", () => {
     { type: 'Advance', deck: 'agenda' },
     answer('readReverseSide:locked_doors', 'continue'),
   ];
+
+  it("makes They Are Coming current once the players read Locked Doors' back through both pages", () => {
+    const table = PlayTable.start(game);
+    table.play({ type: 'Advance', deck: 'agenda' });
+
+    table.readReverseSide(byName('locked_doors'));
+
+    expect(table.state.pending).toEqual([]);
+    expect(table.board.agenda?.id).toBe(theyAreComing);
+  });
 
   it('keeps Locked Doors current and face down once its reverse side has resolved', () => {
     const { context, state } = game.start();
@@ -214,7 +226,7 @@ describe("an advancing agenda's reverse side, read before the game runs it", () 
    * waits behind it; Alder in the Hall.
    */
   const game = newGame()
-    .withReverseSidesRead()
+    .atTable()
     .withLocation(hall, blankLocation('hall'), { revealed: true })
     .withInvestigator(alder, { locationId: hall })
     .withAgenda(
@@ -279,7 +291,7 @@ describe("an advancing agenda's reverse side, read before the game runs it", () 
 
   it('opens only the page of a back the game runs nothing of', () => {
     const { context, state } = newGame()
-      .withReverseSidesRead()
+      .atTable()
       .withAgenda(lockedDoors, blankAgenda('locked_doors', fixed(3)))
       .withAgenda(theyAreComing, blankAgenda('they_are_coming', fixed(5)))
       .start();
@@ -291,7 +303,7 @@ describe("an advancing agenda's reverse side, read before the game runs it", () 
 
   it('runs the back of the last agenda at once, as its abilities decide how the scenario ends', () => {
     const { context, state } = newGame()
-      .withReverseSidesRead()
+      .atTable()
       .withAgenda(
         theyAreComing,
         blankAgenda('they_are_coming', fixed(5), {
@@ -310,7 +322,7 @@ describe("an advancing agenda's reverse side, read before the game runs it", () 
 describe('a reverse side that decides the outcome itself', () => {
   it('shows no page when the reverse side ended the scenario', () => {
     const { context, state } = newGame()
-      .withReverseSidesRead()
+      .atTable()
       .withAgenda(lockedDoors, blankAgenda('locked_doors', fixed(3)))
       .withAct(
         trapped,
@@ -326,7 +338,7 @@ describe('a reverse side that decides the outcome itself', () => {
 
   it('offers only Done when the reverse side flipped the act back over, which stays current', () => {
     const { context, state } = newGame()
-      .withReverseSidesRead()
+      .atTable()
       .withAgenda(lockedDoors, blankAgenda('locked_doors', fixed(3)))
       .withAct(trapped, blankAct('trapped', { abilities: [whenAdvanced(flipBackOver())] }))
       .start();
@@ -342,7 +354,7 @@ describe('a reverse side that decides the outcome itself', () => {
 
   it('refuses advancing the last act without a resolution before any page opens', () => {
     const { context, state } = newGame()
-      .withReverseSidesRead()
+      .atTable()
       .withAgenda(lockedDoors, blankAgenda('locked_doors', fixed(3)))
       .withAct(trapped, blankAct('trapped'))
       .start();
@@ -354,7 +366,7 @@ describe('a reverse side that decides the outcome itself', () => {
 
   it('ends the scenario with the fallback resolution once the players are done with the last act', () => {
     const { context, state } = newGame()
-      .withReverseSidesRead()
+      .atTable()
       .withAgenda(lockedDoors, blankAgenda('locked_doors', fixed(3)))
       .withAct(trapped, blankAct('trapped'))
       .start();

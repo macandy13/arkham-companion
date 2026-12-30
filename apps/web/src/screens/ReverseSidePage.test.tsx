@@ -34,7 +34,7 @@ const lockedDoorsBack = {
 const lockedDoorsAdvanced = () => {
   const table = PlayTable.start(
     newGame()
-      .withReverseSidesRead()
+      .atTable()
       .withLocation(study, blankLocation('Study'), { revealed: true })
       .withInvestigator(investigatorId('alder'), { locationId: study })
       .withAgenda(lockedDoors, blankAgenda('Locked Doors', fixed(3)))
@@ -173,7 +173,7 @@ describe('ReadReverseSidePage', () => {
   const lockedDoorsTurned = () => {
     const table = PlayTable.start(
       newGame()
-        .withReverseSidesRead()
+        .atTable()
         .withLocation(study, blankLocation('Study'), { revealed: true })
         .withLocation(instanceId('cellar'), blankLocation('Cellar'))
         .withInvestigator(investigatorId('alder'), { locationId: study })

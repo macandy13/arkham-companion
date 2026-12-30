@@ -118,9 +118,7 @@ interface GameSpec {
   readonly difficulty: Difficulty;
   readonly seed: number;
   readonly shuffleEncounterDeck: boolean;
-  readonly readsReverseSides: boolean;
-  readonly confirmsUpkeepDraws: boolean;
-  readonly asksDrawnEnemies: boolean;
+  readonly atTable: boolean;
   readonly chaosBag: readonly ChaosToken[];
   /** The text keys of the setup instructions the players carry out by hand (`StartScenario.byHand`). */
   readonly byHand: readonly string[];
@@ -166,9 +164,7 @@ const EMPTY_SPEC: GameSpec = {
   difficulty: 'standard',
   seed: 1,
   shuffleEncounterDeck: false,
-  readsReverseSides: false,
-  confirmsUpkeepDraws: false,
-  asksDrawnEnemies: false,
+  atTable: false,
   chaosBag: [],
   byHand: [],
   keys: [],
@@ -280,19 +276,13 @@ export class GameBuilder {
     return this.with({ shuffleEncounterDeck: true });
   }
 
-  /** The table whose players read each reverse side as a deck advances (`GameMeta.readsReverseSides`). */
-  withReverseSidesRead(): GameBuilder {
-    return this.with({ readsReverseSides: true });
-  }
-
-  /** The table whose players confirm the upkeep draw before they gain resources (`GameMeta.confirmsUpkeepDraws`). */
-  withUpkeepDrawsConfirmed(): GameBuilder {
-    return this.with({ confirmsUpkeepDraws: true });
-  }
-
-  /** The table whose drawn enemies wait on their page before they spawn (`GameMeta.asksDrawnEnemies`). */
-  withDrawnEnemiesShown(): GameBuilder {
-    return this.with({ asksDrawnEnemies: true });
+  /**
+   * The game players play at the app's table (`GameMeta.atTable`): they read each reverse side as a
+   * deck advances, confirm the upkeep draw before they gain resources, and see a drawn enemy on its
+   * page before it spawns.
+   */
+  atTable(): GameBuilder {
+    return this.with({ atTable: true });
   }
 
   /** The table with an investigator (`blankInvestigator` stats unless `options` sets them). */
@@ -422,9 +412,7 @@ export class GameBuilder {
       ...(this.spec.byHand.length > 0 ? { byHand: [...this.spec.byHand] } : {}),
       ...(this.spec.keys.length > 0 ? { keys: [...this.spec.keys] } : {}),
       ...(this.spec.faceDownKeys.length > 0 ? { faceDownKeys: [...this.spec.faceDownKeys] } : {}),
-      ...(this.spec.readsReverseSides && { readsReverseSides: true as const }),
-      ...(this.spec.confirmsUpkeepDraws && { confirmsUpkeepDraws: true as const }),
-      ...(this.spec.asksDrawnEnemies && { asksDrawnEnemies: true as const }),
+      ...(this.spec.atTable && { atTable: true as const }),
     };
   }
 
