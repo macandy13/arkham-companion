@@ -582,6 +582,30 @@ describe('an enemy whose attack of opportunity takes alice’s actions and ends 
     expect(table.board.investigator(alice)).toMatchObject({ clues: 1 });
   });
 
+  it('has her investigate without the +2 intellect that lasted until the end of her turn', () => {
+    const table = PlayTable.start(
+      hallAndCellar
+        .withInvestigator(alice, {
+          locationId: hall,
+          skills: { willpower: 3, intellect: 4, combat: 3, agility: 3 },
+        })
+        .withCard(ghoul, vineCard, engagedWith(alice))
+        .withTurnOf(alice),
+    );
+    table.play({
+      type: 'Modify',
+      investigatorId: alice,
+      value: 'intellect',
+      by: 2,
+      until: 'turn',
+      source: { cardId: hall, window: 'revealed' },
+    });
+    table.investigate(alice, { result: 'open' });
+    table.play(answer(ghoulAttack, 'attack'));
+
+    expect(table.state.pending[0]?.suggestion).toMatchObject({ skill: 4 });
+  });
+
   it('has a second enemy still attack her before the move, with her turn over', () => {
     const { context, state } = vineOnAlice
       .withCard(rat, ratCard, engagedWith(alice))
