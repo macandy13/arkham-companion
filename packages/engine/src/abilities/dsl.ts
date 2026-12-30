@@ -35,6 +35,7 @@ import {
   type InvestigatorId,
   type MapId,
   type ResolutionId,
+  optionId,
 } from '../ids';
 import type { GridCell } from '../map';
 import type { UsageLimit } from '../usage_limits';
@@ -2833,6 +2834,7 @@ export function eachInvestigatorResigns(): AbilityEffect {
 
 /** One answer of a choice in card data: its label and what it does once picked. */
 export interface ChoiceOption {
+  /** Card data's name for the answer, unique within its choice; it becomes the option's `OptionId`. */
   id: string;
   /** i18n key. A part the engine does not track (player cards) is in the label only, for the players. */
   label: string;
@@ -2895,7 +2897,7 @@ function choice(
       prompt,
       decider,
       options: options.map((option) => ({
-        id: option.id,
+        id: optionId(option.id),
         label: option.label,
         ...(option.amounts ? { amounts: option.amounts } : {}),
         ...(option.when ? { when: option.when } : {}),

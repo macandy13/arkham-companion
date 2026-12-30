@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   afterEntering,
@@ -2190,8 +2191,8 @@ describe("a fail's choice", () => {
               prompt: 'card.graveyard.either',
               decider: choice.decider,
               options: [
-                { id: 'horror', label: 'card.graveyard.horror', commands: [] },
-                { id: 'rivertown', label: 'card.graveyard.rivertown', commands: [] },
+                { id: optionId('horror'), label: 'card.graveyard.horror', commands: [] },
+                { id: optionId('rivertown'), label: 'card.graveyard.rivertown', commands: [] },
               ],
             },
           },
@@ -2254,11 +2255,11 @@ describe('a decision whose options pick locations', () => {
         prompt: 'decision.chooseSpawnLocation',
         decider: { kind: 'lead' },
         options: [
-          { id: 'study', label: 'Study', target: study, commands: [] },
-          { id: 'hallway', label: 'Hallway', target: hallway, commands: [] },
-          { id: 'ghoul', label: 'Ghoul', target: instanceId('ghoul'), commands: [] },
-          { id: 'alice', label: 'Alice', target: alice, commands: [] },
-          { id: 'nowhere', label: 'Nowhere', commands: [] },
+          { id: optionId('study'), label: 'Study', target: study, commands: [] },
+          { id: optionId('hallway'), label: 'Hallway', target: hallway, commands: [] },
+          { id: optionId('ghoul'), label: 'Ghoul', target: instanceId('ghoul'), commands: [] },
+          { id: optionId('alice'), label: 'Alice', target: alice, commands: [] },
+          { id: optionId('nowhere'), label: 'Nowhere', commands: [] },
         ],
       },
     });
@@ -2285,7 +2286,7 @@ describe('a decision with one adjustable amount', () => {
         decider: { kind: 'lead' },
         options: [
           {
-            id: 'discover',
+            id: optionId('discover'),
             label: 'discover',
             commands: [],
             amounts: { amount: { default: 2, min: 0, max: 3 } },

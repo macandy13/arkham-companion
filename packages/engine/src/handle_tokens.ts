@@ -8,7 +8,7 @@ import { defeatedByDamage } from './enemies';
 import { woundEvents } from './elimination';
 import type { DecisionRequested, Event } from './events';
 import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisions';
-import { decisionId, type InstanceId } from './ids';
+import { decisionId, type InstanceId, optionId } from './ids';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
 import { CommandRejected, requirePositiveAmount } from './rejection';
@@ -130,7 +130,7 @@ function whichCurrent(
     prompt: `decision.${kind}`,
     decider: { kind: 'group' },
     options: cards.map((id, index) => ({
-      id: `${deck}:${id}`,
+      id: optionId(`${deck}:${id}`),
       label: labels[index] ?? id,
       target: id,
       commands: [{ ...cmd, from: named(cmd.from, id), to: named(cmd.to, id) }],

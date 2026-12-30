@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   byName,
@@ -1218,7 +1219,7 @@ describe('test of either skill against a count the drawer enters', () => {
       const picked = stateAfter(context, state, draw, resolveRevelation('visions'), {
         type: 'ResolveDecision',
         decisionId: visionsChoice,
-        optionId: 'intellect',
+        optionId: optionId('intellect'),
         ...(cardsInHand === undefined ? {} : { amounts: { cardsInHand } }),
       });
 
@@ -1235,7 +1236,7 @@ describe('test of either skill against a count the drawer enters', () => {
     const rejection = rejectionFrom(context, drawn, {
       type: 'ResolveDecision',
       decisionId: visionsChoice,
-      optionId: 'willpower',
+      optionId: optionId('willpower'),
       amounts: { cardsInHand: -1 },
     });
 

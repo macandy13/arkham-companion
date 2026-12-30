@@ -24,7 +24,7 @@ import type {
   DecisionResolved,
   SkillTestResolved,
 } from './events';
-import type { DecisionId, InstanceId, InvestigatorId } from './ids';
+import { type DecisionId, type InstanceId, type InvestigatorId, optionId } from './ids';
 import { isActiveInvestigator } from './investigators';
 import { printableCardName, requireCard } from './lookup';
 import { CommandRejected } from './rejection';
@@ -212,7 +212,7 @@ function checkMargin(state: GameState, command: ResolveDecision): void {
 
 /** The outcome an answer to a `skillTestResult` decision reports: anything but `pass` is a fail. */
 export function answerOutcome(command: ResolveDecision): SkillTestOutcome {
-  return command.optionId === 'pass' ? 'pass' : 'fail';
+  return command.optionId === PASS_OPTION ? 'pass' : 'fail';
 }
 
 /**
@@ -578,11 +578,15 @@ export function sameDecider(one: Decider, other: Decider): boolean {
   }
 }
 
+/** The answers of a `skillTestDecision`: the players passed or failed the test. */
+export const PASS_OPTION = optionId('pass');
+export const FAIL_OPTION = optionId('fail');
+
 /** The yes/no options of a `confirm` decision: "yes" runs `onYes`, "no" does nothing. */
 export function confirmOptions(onYes: Command[], target?: InstanceId): DecisionOption[] {
   return [
-    { id: 'yes', label: 'decision.yes', ...(target ? { target } : {}), commands: onYes },
-    { id: 'no', label: 'decision.no', commands: [] },
+    { id: optionId('yes'), label: 'decision.yes', ...(target ? { target } : {}), commands: onYes },
+    { id: optionId('no'), label: 'decision.no', commands: [] },
   ];
 }
 
@@ -608,8 +612,8 @@ export function skillTestDecision(
     kind: 'skillTestResult',
     skillTest: test,
     options: [
-      { id: 'pass', label: 'decision.pass', commands: outcomes.onPass },
-      { id: 'fail', label: 'decision.fail', commands: outcomes.onFail },
+      { id: PASS_OPTION, label: 'decision.pass', commands: outcomes.onPass },
+      { id: FAIL_OPTION, label: 'decision.fail', commands: outcomes.onFail },
     ],
   };
 }

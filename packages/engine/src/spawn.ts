@@ -6,7 +6,7 @@ import { chooseInvestigator, chooseLocation, engageEvents, isEmptyLocation } fro
 import type { Event } from './events';
 import { enemyOf, isEnemyOnTable } from './enemies';
 import { activeInvestigator, activeInvestigators, findInvestigator } from './investigators';
-import type { InstanceId, InvestigatorId } from './ids';
+import { type InstanceId, type InvestigatorId, optionId } from './ids';
 import { cardsNamed, locationOfCard, matchesStats, requireCard } from './lookup';
 import { cardMoved } from './placement';
 import { discardPileOf } from './player_cards';
@@ -126,7 +126,7 @@ export function spawnEvents(
  */
 function spawnByHand(enemyId: InstanceId): DecisionOption {
   return {
-    id: 'byHand',
+    id: optionId('byHand'),
     label: 'decision.spawnByHand',
     commands: [{ type: 'MoveCard', cardId: enemyId, to: { kind: 'setAside' } }],
   };

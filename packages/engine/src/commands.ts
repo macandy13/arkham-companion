@@ -20,6 +20,7 @@ import type {
   ReminderId,
   ResolutionId,
   ScenarioId,
+  OptionId,
 } from './ids';
 import type { GridCell, MapPlacement, MapSpec } from './map';
 import type { ReminderEnd, ReminderHolder } from './reminders';
@@ -2017,7 +2018,7 @@ export interface ResolveEffect {
 export interface ResolveDecision {
   type: 'ResolveDecision';
   decisionId: DecisionId;
-  optionId: string;
+  optionId: OptionId;
   /**
    * The counts the players confirmed for an option's `amounts` (clues discovered, an attack's
    * damage and horror), filled into the option's commands where they name it (`AnsweredAmount`).
