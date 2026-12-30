@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { instanceId, investigatorId, newGame, PlayTable, type InstanceId } from '@arkham/engine';
+import {
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+  type CardCode,
+  type InstanceId,
+} from '@arkham/engine';
 import { cardIn, rejectionOf } from '@arkham/engine/test/utils';
 import {
   CHTHONIAN_DEPTHS_DECISION,
+  RETURN_TO_HEART_OF_THE_ELDERS_PART_TWO_CODES as codes,
   returnToHeartOfTheEldersPartTwoCards,
   RUINS_OF_KN_YAN_DECISION,
   SWAMP_CANTEEN_DECISION,
@@ -15,7 +23,7 @@ const bob = investigatorId('bob');
 const key = 'scenario.returnToHeartOfTheEldersPartTwo';
 
 /** Alice's turn at the location printed as `code`, which holds `clues`, with bob there too. */
-const aliceAt = (location: InstanceId, code: string, { clues }: { clues: number }) =>
+const aliceAt = (location: InstanceId, code: CardCode, { clues }: { clues: number }) =>
   PlayTable.start(
     newGame()
       .withLocation(location, cardIn(returnToHeartOfTheEldersPartTwoCards, code), {
@@ -73,7 +81,7 @@ describe("Ruins of K'n-yan", () => {
   ])(
     'has $cluesLeft of its 3 clues left after alice took its action and answered $answered',
     ({ answered, cluesLeft }) => {
-      const table = aliceAt(ruins, '53049', { clues: 3 });
+      const table = aliceAt(ruins, codes.ruinsOfKnYan, { clues: 3 });
 
       table.useCardAction(alice, ruins);
       table.answerDecision(RUINS_OF_KN_YAN_DECISION, `${key}.ruinsOfKnYan.${answered}`);
@@ -83,8 +91,16 @@ describe("Ruins of K'n-yan", () => {
     },
   );
 
+  it('refuses alice its action while it holds no clue to discover', () => {
+    const table = aliceAt(ruins, codes.ruinsOfKnYan, { clues: 0 });
+
+    expect(rejectionOf(() => table.useCardAction(alice, ruins))).toMatchObject({
+      code: 'cardActionConditionUnmet',
+    });
+  });
+
   it('refuses bob its action once alice has taken it', () => {
-    const table = aliceAt(ruins, '53049', { clues: 3 });
+    const table = aliceAt(ruins, codes.ruinsOfKnYan, { clues: 3 });
     table.useCardAction(alice, ruins);
     table.answerDecision(RUINS_OF_KN_YAN_DECISION, `${key}.ruinsOfKnYan.none`);
     table.endTurn(alice);
@@ -105,7 +121,7 @@ describe('Subterranean Swamp', () => {
   ])(
     'has $doom doom after alice used its free action and answered $answered',
     ({ answered, doom }) => {
-      const table = aliceAt(swamp, '53050', { clues: 0 });
+      const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 0 });
 
       table.useCardAction(alice, swamp);
       table.answerDecision(SWAMP_CANTEEN_DECISION, `${key}.swampCanteen.${answered}`);
@@ -116,7 +132,7 @@ describe('Subterranean Swamp', () => {
   );
 
   it('refuses its free action while it holds a clue', () => {
-    const table = aliceAt(swamp, '53050', { clues: 1 });
+    const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 1 });
 
     expect(rejectionOf(() => table.useCardAction(alice, swamp))).toMatchObject({
       code: 'cardActionConditionUnmet',
@@ -124,7 +140,7 @@ describe('Subterranean Swamp', () => {
   });
 
   it('refuses bob its free action once alice has used it', () => {
-    const table = aliceAt(swamp, '53050', { clues: 0 });
+    const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 0 });
     table.useCardAction(alice, swamp);
     table.answerDecision(SWAMP_CANTEEN_DECISION, `${key}.swampCanteen.none`);
 
@@ -139,7 +155,7 @@ describe('Subterranean Swamp', () => {
   ])(
     'leaves alice $actions actions after she failed to investigate it and answered $answered, still her turn: $stillHerTurn',
     ({ answered, actions, stillHerTurn }) => {
-      const table = aliceAt(swamp, '53050', { clues: 1 });
+      const table = aliceAt(swamp, codes.subterraneanSwamp, { clues: 1 });
 
       table.investigate(alice, { result: 'fail' });
       table.answerDecision(SWAMP_POCKETKNIFE_DECISION, `${key}.swampPocketknife.${answered}`);
@@ -159,7 +175,7 @@ describe('Chthonian Depths', () => {
   ])(
     'has $doom doom after alice discovered its last clue and answered $answered',
     ({ answered, doom }) => {
-      const table = aliceAt(depths, '53051', { clues: 1 });
+      const table = aliceAt(depths, codes.chthonianDepths, { clues: 1 });
 
       table.investigate(alice, { result: 'pass' });
       table.answerDecision(CHTHONIAN_DEPTHS_DECISION, `${key}.chthonianDepths.${answered}`);
@@ -169,7 +185,7 @@ describe('Chthonian Depths', () => {
   );
 
   it('asks nothing while a clue is left on it', () => {
-    const table = aliceAt(depths, '53051', { clues: 2 });
+    const table = aliceAt(depths, codes.chthonianDepths, { clues: 2 });
 
     table.investigate(alice, { result: 'pass' });
 
@@ -181,7 +197,7 @@ describe('Treacherous Descent', () => {
   const descent = instanceId('descent');
 
   it('has shroud 2 instead of 6 for the rest of the game after alice used it twice with a pickaxe and once without', () => {
-    const table = aliceAt(descent, '53052', { clues: 1 });
+    const table = aliceAt(descent, codes.treacherousDescent, { clues: 1 });
     for (const answered of ['pickaxe', 'none', 'pickaxe']) {
       table.useCardAction(alice, descent);
       table.answerDecision(TREACHEROUS_DESCENT_DECISION, `${key}.treacherousDescent.${answered}`);
@@ -196,7 +212,7 @@ describe('Treacherous Descent', () => {
   });
 
   it('refuses bob a fourth use after alice’s three', () => {
-    const table = aliceAt(descent, '53052', { clues: 1 });
+    const table = aliceAt(descent, codes.treacherousDescent, { clues: 1 });
     for (const use of [1, 2, 3]) {
       table.useCardAction(alice, descent);
       table.answerDecision(TREACHEROUS_DESCENT_DECISION, `${key}.treacherousDescent.none`);

@@ -42,7 +42,7 @@ import {
   spawnEnemyEngagedWith,
   takeHorror,
   thatCard,
-  tokensOn,
+  noCluesHere,
   whenAdvanced,
   whenEachUndefeatedInvestigatorResigned,
   whenRevealed,
@@ -134,9 +134,6 @@ const youControl = (key: Key): AbilityCondition => ({
   min: 1,
 });
 
-/** "If there are no clues on [this location]." */
-const noCluesHere: AbilityCondition = { kind: 'valueOf', value: tokensOn(self(), 'clue'), max: 0 };
-
 /**
  * A location's "[fast] If there are no clues on [it] and you control the [key] key: … Read
  * Flashback [n] in the Campaign Guide.", with what the flashback does: its memory under "Memories
@@ -151,7 +148,7 @@ const flashbackAction = (
 ): CardAction => ({
   free: true,
   limit: { per: 'game', group: true },
-  condition: { kind: 'allOf', conditions: [noCluesHere, youControl(key)] },
+  condition: { kind: 'allOf', conditions: [noCluesHere(), youControl(key)] },
   effects: [
     readFlashback(flashback),
     addToStoryList(story.memoriesRecovered, [memory]),

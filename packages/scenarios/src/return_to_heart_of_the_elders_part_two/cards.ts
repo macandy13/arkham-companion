@@ -7,7 +7,8 @@ import {
   modify,
   placeDoomOnSelf,
   self,
-  tokensOn,
+  cluesHere,
+  noCluesHere,
   youMustEither,
   afterSuccessfulExploration,
   cardCode,
@@ -74,6 +75,7 @@ const key = 'scenario.returnToHeartOfTheEldersPartTwo';
 const discoverWithACompass: CardAction = {
   actions: 2,
   limit: { per: 'game', group: true },
+  condition: cluesHere(),
   effects: [
     youMustEither(RUINS_OF_KN_YAN_DECISION, `${key}.ruinsOfKnYan.prompt`, [
       { id: 'compass', label: `${key}.ruinsOfKnYan.compass`, effects: [discoverClues(2)] },
@@ -86,12 +88,12 @@ const discoverWithACompass: CardAction = {
  * Subterranean Swamp's "[free] If there are no clues on Subterranean Swamp: Check your supplies. If
  * you have a canteen, place 1 doom on this location and record 'sticky goop' in your supplies.
  * (Group limit once per game.)" The players write the goop in the campaign log, as the answer says:
- * a game changes no supplies.
+ * a game changes no supplies (#2440).
  */
 const fillACanteen: CardAction = {
   free: true,
   limit: { per: 'game', group: true },
-  condition: { kind: 'valueOf', value: tokensOn(self(), 'clue'), max: 0 },
+  condition: noCluesHere(),
   effects: [
     youMustEither(SWAMP_CANTEEN_DECISION, `${key}.swampCanteen.prompt`, [
       { id: 'canteen', label: `${key}.swampCanteen.canteen`, effects: [placeDoomOnSelf(1)] },
@@ -124,7 +126,7 @@ const stuckWithoutAPocketknife: Ability = afterTest(
  */
 const darkWithoutTorches: Ability = {
   window: { on: 'cluesDiscovered' },
-  condition: { kind: 'valueOf', value: tokensOn(self(), 'clue'), max: 0 },
+  condition: noCluesHere(),
   effects: [
     youMustEither(CHTHONIAN_DEPTHS_DECISION, `${key}.chthonianDepths.prompt`, [
       { id: 'torches', label: `${key}.chthonianDepths.torches`, effects: [] },
