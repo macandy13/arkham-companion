@@ -1,4 +1,4 @@
-import type { SuspectName } from '../the_vanishing_of_elina_harper/cards';
+import type { HideoutName, SuspectName } from '../the_vanishing_of_elina_harper/cards';
 
 /**
  * The story record keys of The Innsmouth Conspiracy's campaign log, shared by the scenario that
@@ -21,6 +21,13 @@ export const INNSMOUTH_STORY = {
  * wasn't the kidnapper, keyed by its name as the scenario's texts write it (`brianBurnham`).
  */
 export const outForBlood = (suspect: SuspectName): string => `${suspect}IsOutForBlood`;
+
+/**
+ * "Possible Hideouts", with the Hideout The Vanishing of Elina Harper's accusation revealed
+ * underlined: the location where In Too Deep's setup places the black key. Keyed by the Hideout's
+ * name as the scenario's texts write it (`newChurchGreen`).
+ */
+export const underlinedHideout = (hideout: HideoutName): string => `${hideout}IsUnderlined`;
 
 /** The memories each flashback records under "Memories Recovered", as the campaign guide writes them. */
 export const INNSMOUTH_MEMORIES = {

@@ -42,6 +42,7 @@ import {
   leadsDeck,
   outForBlood,
   theVanishingOfElinaHarper,
+  underlinedHideout,
   vanishingOfElinaHarperResolutions,
   VANISHING_OF_ELINA_HARPER_CODES,
   vanishingOfElinaHarperCards,
@@ -418,6 +419,26 @@ describe('The Vanishing of Elina Harper accusation', () => {
 
     expect(table.state.meta.resolution).toBe(VANISHING_OF_ELINA_HARPER_RESOLUTIONS.missionFailed);
   });
+
+  it.each<{ suspect: string; hideout: string; outcome: string }>([
+    { suspect: 'barnabasMarsh', hideout: 'newChurchGreen', outcome: 'both right' },
+    { suspect: 'barnabasMarsh', hideout: 'innsmouthJail', outcome: 'half right' },
+    { suspect: 'robertFriendly', hideout: 'innsmouthJail', outcome: 'both wrong' },
+  ])(
+    'underlines New Church Green, the hidden Hideout, under Possible Hideouts for accusing $suspect at $hideout, $outcome',
+    ({ suspect, hideout }) => {
+      const table = inTheCampaign([]);
+      table.answerDecision(spendExperience, 'setup by hand done');
+      table.play(advanceAct);
+      table.answerOnly(`scenario.theVanishingOfElinaHarper.suspect.${suspect}`);
+      table.answerOnly(`scenario.theVanishingOfElinaHarper.hideout.${hideout}`);
+
+      const underlined = Object.keys(table.state.campaign?.story ?? {}).filter((key) =>
+        key.endsWith('IsUnderlined'),
+      );
+      expect(underlined).toEqual([underlinedHideout('newChurchGreen')]);
+    },
+  );
 });
 
 describe('The Vanishing of Elina Harper act 2', () => {
