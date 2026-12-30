@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   afterEngaging,
   afterTokensPlaced,
+  atLocation,
   atEndOfPhase,
   blankAct,
   blankAgenda,
@@ -12,6 +13,8 @@ import {
   direct,
   drawCard,
   encounterDiscard,
+  exhaustCard,
+  exhaustThroughUpkeep,
   engagedWith,
   fixed,
   instanceId,
@@ -23,6 +26,7 @@ import {
   takeDamage,
   whenRevealed,
   type CardStats,
+  type Command,
 } from '@arkham/engine';
 import { brokenRule } from './oracles';
 
@@ -161,6 +165,41 @@ describe('the round structure', () => {
 
     expect(table.board.investigator(alice).resources).toBe(5);
     expect(brokenRule(enemyPhase, table.board, next)).toBeUndefined();
+  });
+
+  describe('with an exhausted ghoul at the study', () => {
+    const ghoul = instanceId('ghoul');
+    /** `game` with the ready ghoul at the study, at the end of round 1's enemy phase once `exhaust` ran. */
+    const atEnemyPhaseAfter = (exhaust: Command) => {
+      const table = PlayTable.start(game.withCard(ghoul, blankEnemy('ghoul'), atLocation(study)));
+      table.nextPhase();
+      table.startTurn(alice);
+      table.endTurn(alice);
+      table.nextPhase();
+      table.play(exhaust);
+      return table;
+    };
+
+    it('lets the ghoul stay exhausted when a card keeps it so through the upkeep', () => {
+      const table = atEnemyPhaseAfter(exhaustThroughUpkeep(ghoul));
+      const enemyPhase = table.board;
+      table.nextPhase();
+
+      expect(table.board.enemies).toMatchObject([{ name: 'ghoul', exhausted: true }]);
+      expect(brokenRule(enemyPhase, table.board, next)).toBeUndefined();
+    });
+
+    it('catches an upkeep that leaves it exhausted without such a card', () => {
+      const table = atEnemyPhaseAfter(exhaustCard(ghoul));
+      const enemyPhase = table.board;
+      table.nextPhase();
+      table.play(exhaustCard(ghoul));
+
+      expect(brokenRule(enemyPhase, table.board, next)).toMatchObject({
+        oracle: { id: 'upkeep' },
+        message: 'ghoul is still exhausted after the upkeep',
+      });
+    });
   });
 
   it('catches a mythos phase that places no doom on the agenda', () => {

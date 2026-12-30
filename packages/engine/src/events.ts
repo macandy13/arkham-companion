@@ -973,6 +973,8 @@ export interface ExhaustChanged {
   type: 'ExhaustChanged';
   cardId: InstanceId;
   exhausted: boolean;
+  /** The upkeep phase of this round doesn't ready it (`ExhaustCard.throughUpkeep`). */
+  throughUpkeep?: true;
 }
 
 /**

@@ -1894,6 +1894,11 @@ export interface RetreatEnemy {
 export interface ExhaustCard {
   type: 'ExhaustCard';
   cardId: InstanceId;
+  /**
+   * "It does not ready during the upkeep phase this round" (`GameMeta.exhaustedThroughUpkeep`),
+   * which holds for a card that was exhausted already, too.
+   */
+  throughUpkeep?: true;
 }
 
 /**
