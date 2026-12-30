@@ -178,9 +178,10 @@ export type WindowEvent =
   | { on: 'drawn' }
   /**
    * "After you draw a [[Hex]] card" (Chapultepec Hill): the draw is over, the card's revelation
-   * resolved and the card placed, spawned or discarded (Rules Reference, "After"), before a surge
-   * draws the next one. Heard by the drawer's own cards (`yours`), naming the drawer and the card.
-   * No event marks that moment: the step that places a drawn card opens it (`afterDrawSteps`).
+   * resolved, the card placed, spawned or discarded, and its surge and any "Then" of the draw
+   * resolved (Rules Reference, "After" and "Then"). Heard by the drawer's own cards (`yours`),
+   * naming the drawer and the card. No event marks that moment: the queued step of the same name
+   * opens it (`afterDrawSteps`).
    */
   | { on: 'drawResolved' }
   /**

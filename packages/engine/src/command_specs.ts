@@ -242,7 +242,8 @@ function finishAdvance(command: Advance, own: readonly Event[]): Continuation[] 
 
 /**
  * `DrawCard`, `DrawWeakness` and the last card of `DrawEncounterCards`, continued: the drawn card
- * is placed once its revelation has resolved, then a surge draws the next card.
+ * is placed once its revelation has resolved, then a surge draws the next card, and once that is
+ * resolved too the abilities "after you draw" it follow (`drawResolved`).
  */
 function placeDrawnCard(
   _command: DrawCard | DrawWeakness | DrawEncounterCards | Explore,
@@ -253,12 +254,14 @@ function placeDrawnCard(
   return [
     ...(drawn ? [{ kind: 'placeDrawnCard' as const, drawn }] : []),
     ...(surge ? [{ kind: 'surge' as const, draw: surge }] : []),
+    ...(drawn ? [{ kind: 'drawResolved' as const, drawn }] : []),
   ];
 }
 
 /**
  * `DrawEncounterCards`, continued: its last card is placed like any draw (`placeDrawnCard`), and
- * once no drawn card waits any more, its "Then" effects follow (`thenAfterDraw`).
+ * once no drawn card waits any more, its "Then" effects follow (`thenAfterDraw`), before what
+ * comes "after you draw" that last card (Rules Reference, "Then").
  */
 function continueDrawnTogether(
   command: DrawEncounterCards,
@@ -273,7 +276,16 @@ function continueDrawnTogether(
   const then = short ? [] : (command.then ?? []);
   const stillWaiting = cardsInZone(replay(own, state), drawnZone).length > 0;
   if (then.length === 0 || stillWaiting) return placed;
-  return [...placed, { kind: 'thenAfterDraw', investigatorId: command.investigatorId, then }];
+  const thenAfterDraw = {
+    kind: 'thenAfterDraw' as const,
+    investigatorId: command.investigatorId,
+    then,
+  };
+  return [
+    ...placed.filter(({ kind }) => kind !== 'drawResolved'),
+    thenAfterDraw,
+    ...placed.filter(({ kind }) => kind === 'drawResolved'),
+  ];
 }
 
 /** `provokes` of the action commands: the command when the players took it as an action. */

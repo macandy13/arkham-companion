@@ -773,8 +773,9 @@ function applyScenarioEnded(state: GameState, e: ScenarioEnded): GameState {
 }
 
 /**
- * The new drawer's question replaces the old one, and the card's queued placement and the printed
- * surge queued right after it (`placeDrawnCard`'s continuations) are theirs.
+ * The new drawer's question replaces the old one, and the card's queued placement, the printed
+ * surge queued right after it and what follows its draw (`placeDrawnCard`'s continuations) are
+ * theirs.
  */
 function applyDrawerChanged(state: GameState, e: DrawerChanged): GameState {
   const pending = state.pending.map((d) => (d.id === e.decision.id ? e.decision : d));
@@ -784,7 +785,10 @@ function applyDrawerChanged(state: GameState, e: DrawerChanged): GameState {
   );
   if (placing === -1) return { ...state, pending };
   const changed = queue.map((step, index) => {
-    if (index === placing && step.kind === 'placeDrawnCard')
+    if (
+      (step.kind === 'placeDrawnCard' || step.kind === 'drawResolved') &&
+      step.drawn.cardId === e.cardId
+    )
       return { ...step, drawn: { ...step.drawn, investigatorId: e.investigatorId } };
     if (index === placing + 1 && step.kind === 'surge' && step.draw.investigatorId === e.from)
       return { ...step, draw: { ...step.draw, investigatorId: e.investigatorId } };

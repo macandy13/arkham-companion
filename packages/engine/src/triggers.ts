@@ -76,13 +76,14 @@ export function triggeredSteps(
 
 /**
  * The steps of the abilities that wait for the draw of `drawn` to be over ("after you draw a
- * [[Hex]] card", `drawResolved`): they follow what placing the card triggers.
+ * [[Hex]] card", `drawResolved`); none once the scenario has ended, like `triggeredSteps`.
  */
 export function afterDrawSteps(
   ctx: EngineContext,
   state: GameState,
   drawn: EncounterCardDrawn,
 ): TriggeredStep[] {
+  if (state.meta.ended) return [];
   return drawResolvedWindows(ctx, state, drawn).flatMap((opened) =>
     abilitySteps(ctx, state, opened),
   );

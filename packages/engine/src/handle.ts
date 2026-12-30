@@ -513,7 +513,6 @@ function resolveQueuedStep(
         (state.cards[drawn.cardId]?.gainedSurge === true ||
           events.some(({ type }) => type === 'SurgeGained'));
       const placed = emitWithEffects(resolution, events);
-      placed.push(...afterDrawSteps(ctx, resolution.state, drawn));
       if (!gained) return placed;
       // Counted as before the draw, like a printed surge: the drawn card is still resolving.
       budget.encounterCards ??= encounterCardCount(ctx, state) + 1;
@@ -533,6 +532,8 @@ function resolveQueuedStep(
       }));
     case 'surge':
       return resolveSurge(resolution, step.draw);
+    case 'drawResolved':
+      return afterDrawSteps(ctx, state, step.drawn);
     case 'newLeadInvestigator':
       return emitWithEffects(resolution, newLeadInvestigatorEvents(state));
     case 'exhaustAfterAttack':
