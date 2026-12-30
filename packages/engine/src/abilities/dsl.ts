@@ -1713,19 +1713,22 @@ export function anEnemy(filter: { at?: RelativeCard } & EnemyFilter = {}): Picke
  * `moveEnemyTowards(eachEnemy({ trait: trait('Ghoul'), unengaged: true }), onlyCopy(codes.parlor))`.
  * With `forced`, an engaged enemy disengages and moves too ("Forced – When the round ends: each
  * [[Cultist]] enemy moves once toward Underground Cistern"); with `attacksIfItEngages`, an enemy
- * that engages an investigator where it arrives attacks them (Aerial Pursuit).
+ * that engages an investigator where it arrives attacks them (Aerial Pursuit), or with
+ * `attacksIfItEngages: you()` only when it engages you (Hunted Down).
  */
 export function moveEnemyTowards(
   enemy: RelativeCard,
   location: RelativeCard,
-  options: { forced?: true; attacksIfItEngages?: true } = {},
+  options: { forced?: true; attacksIfItEngages?: true | RelativeInvestigator } = {},
 ): AbilityEffect {
   return {
     type: 'MoveEnemy',
     enemyId: enemy,
     toward: location,
     ...(options.forced === true ? { forced: true } : {}),
-    ...(options.attacksIfItEngages === true ? { attacksIfItEngages: true } : {}),
+    ...(options.attacksIfItEngages === undefined
+      ? {}
+      : { attacksIfItEngages: options.attacksIfItEngages }),
   };
 }
 

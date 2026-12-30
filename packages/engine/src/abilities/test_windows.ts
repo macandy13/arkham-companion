@@ -4,7 +4,7 @@ import type { InstanceId, InvestigatorId } from '../ids';
 import { findInvestigator } from '../investigators';
 import { cardsIn, cardsInZone, cardsWhoseLocationIs, locationOfCard } from '../lookup';
 import type { CardInstance, Decision, GameState, SkillTestOutcome, TestedAction } from '../state';
-import { type WindowEvent } from './types';
+import { defaultScope, type ListenerScope, type WindowEvent } from './types';
 import { type OpenedWindow, openFor } from './window_listeners';
 
 /** The windows `SkillTestResolved` opens (`windowsOpenedBy`). */
@@ -159,9 +159,11 @@ export function passMarginMatters(
   if (decision.decider.kind !== 'investigator') return false;
   const where = testLocation(state, decision.subject, decision.decider.investigatorId);
   const tester = decision.decider.investigatorId;
-  const hearingSuccess = [
-    ...(where === undefined ? [] : cardsWhoseLocationIs(state, where)),
+  const testerAt = findInvestigator(state, tester)?.locationId;
+  const here = where === undefined ? [] : cardsWhoseLocationIs(state, where);
+  const yours = [
     ...cardsIn(state, { kind: 'threatArea', investigatorId: tester }),
+    ...(testerAt === undefined ? [] : [state.cards[testerAt]].flatMap((card) => card ?? [])),
   ];
   const tested =
     decision.subject === undefined
@@ -171,19 +173,23 @@ export function passMarginMatters(
           ...cardsInZone(state, { kind: 'attachedTo', hostId: decision.subject }),
         ].flatMap((id) => state.cards[id] ?? []);
   return (
-    hearingSuccess.some((card) => hasMarginAbility(ctx, card, 'succeeded')) ||
-    tested.some((card) => hasMarginAbility(ctx, card, 'tested'))
+    here.some((card) => hasMarginAbility(ctx, card, 'succeeded', 'here')) ||
+    yours.some((card) => hasMarginAbility(ctx, card, 'succeeded', 'yours')) ||
+    tested.some((card) => hasMarginAbility(ctx, card, 'tested', 'self'))
   );
 }
 
+/** Whether `card` has an ability on `on`, heard in `scope`, that a margin condition limits. */
 function hasMarginAbility(
   ctx: EngineContext,
   card: CardInstance,
   on: 'succeeded' | 'tested',
+  scope: ListenerScope,
 ): boolean {
   return (cardStats(ctx.cards, card.code).abilities ?? []).some(
     ({ window, condition }) =>
       window.on === on &&
+      (window.of ?? defaultScope(window.on)) === scope &&
       (window.on !== 'tested' || window.outcome === 'pass') &&
       condition?.kind === 'margin',
   );

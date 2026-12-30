@@ -150,7 +150,7 @@ function stepToward(
     enemyId: enemy.id,
     ...move,
     ...(cmd.forced === true ? { forced: true } : {}),
-    ...(cmd.attacksIfItEngages === true ? { attacksIfItEngages: true } : {}),
+    ...(cmd.attacksIfItEngages === undefined ? {} : { attacksIfItEngages: cmd.attacksIfItEngages }),
   });
   if (cmd.to !== undefined) {
     if (!steps.includes(cmd.to))
@@ -192,17 +192,34 @@ function arrive(
   const moved = moveCardEvent(enemy, { kind: 'atLocation', locationId: to });
   const arrived = replay([moved], state);
   const engaging = engageEvents(ctx, arrived, enemy.id);
-  return [moved, ...(attacksIfItEngages ? withAttackOnEngaging(ctx, arrived, engaging) : engaging)];
+  return [
+    moved,
+    ...(attacksIfItEngages === undefined
+      ? engaging
+      : withAttackOnEngaging(
+          ctx,
+          arrived,
+          engaging,
+          attacksIfItEngages === true ? undefined : attacksIfItEngages,
+        )),
+  ];
 }
 
 /**
  * `engaging` (from `engageEvents`) with the enemy's immediate attack on the investigator it
  * engages: the attack decision after an `EnemyEngaged`, and an `EnemyAttacks` after the
- * `EngageEnemy` of each option when the players choose whom it engages.
+ * `EngageEnemy` of each option when the players choose whom it engages; only when it engages
+ * `only`, where given (`MoveEnemy.attacksIfItEngages`).
  */
-function withAttackOnEngaging(ctx: EngineContext, state: GameState, engaging: Event[]): Event[] {
+function withAttackOnEngaging(
+  ctx: EngineContext,
+  state: GameState,
+  engaging: Event[],
+  only: InvestigatorId | undefined,
+): Event[] {
+  const attacks = (investigatorId: InvestigatorId) => only === undefined || investigatorId === only;
   return engaging.flatMap((event): Event[] => {
-    if (event.type === 'EnemyEngaged') {
+    if (event.type === 'EnemyEngaged' && attacks(event.investigatorId)) {
       const { enemyId, investigatorId } = event;
       return [
         event,
@@ -217,7 +234,7 @@ function withAttackOnEngaging(ctx: EngineContext, state: GameState, engaging: Ev
     const options = event.decision.options.map((option) => ({
       ...option,
       commands: option.commands.flatMap((command): AnswerableCommand[] =>
-        command.type === 'EngageEnemy'
+        command.type === 'EngageEnemy' && attacks(command.investigatorId)
           ? [
               command,
               {

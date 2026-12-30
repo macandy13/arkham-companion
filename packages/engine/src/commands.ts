@@ -2021,9 +2021,11 @@ export type MoveEnemy = {
   /**
    * "If it engages an investigator, it makes an immediate attack" (Aerial Pursuit): the
    * `EnemyAttacks` decision follows the engagement, or each option of the players' choice of whom
-   * it engages attacks the one it names.
+   * it engages attacks the one it names. With an investigator, only an engagement with them: "Each
+   * [[Criminal]] enemy that engages you as a result of this effect makes an immediate attack"
+   * (Hunted Down), so an enemy that engages someone else on its way attacks nobody.
    */
-  attacksIfItEngages?: true;
+  attacksIfItEngages?: true | InvestigatorId;
 } & (
   | { to: InstanceId; toward?: never }
   | {

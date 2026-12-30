@@ -1,5 +1,6 @@
 import {
   afterAttacking,
+  moveEnemyTowards,
   afterYouSucceed,
   putIntoThreatArea,
   anEnemy,
@@ -95,6 +96,11 @@ const abomination = { trait: trait('Abomination') };
 /** Altered Beast's "If there are no [[Abomination]] enemies in play", negated. */
 const abominationInPlay = thereAre(eachEnemy(abomination), { min: 1 });
 
+/** Hunted Down's "unengaged [[Criminal]] enemies". */
+const unengagedCriminal = { trait: trait('Criminal'), unengaged: true } as const;
+/** Hunted Down's "If there are 1 or more unengaged [[Criminal]] enemies in play". */
+const unengagedCriminalInPlay = thereAre(eachEnemy(unengagedCriminal), { min: 1 });
+
 const sets = DUNWICH_SETS;
 const codes = DUNWICH_CODES;
 const build = setBuilders(sets.sorcery);
@@ -110,7 +116,8 @@ const thrallTraits = ['Creature', 'Monster', 'Abomination'];
  * the Lurker's two cards discarded from the deck as it attacks, Altered Beast's revelation (surge,
  * or heal and attach to an Abomination) and Pushed into the Beyond's shuffled asset and discards,
  * with the drawer saying whether a copy was discarded, and Cursed Luck's -1 during the skill tests
- * of the investigator who holds it until they succeed by 1 or more. The other
+ * of the investigator who holds it until they succeed by 1 or more, and Hunted Down's step of each
+ * unengaged Criminal toward its drawer, attacking them if it engages them. The other
  * treacheries are marked `byHand`, and the enemies' other forced and constant texts (the Wizard's
  * attack on a drawn Hex or Pact, the Avian Thrall's -3 fight against Ranged, Firearm and Spell
  * assets, O'Bannion's Thug's ban on gaining resources and the Conglomeration's discarded Melee
@@ -330,11 +337,17 @@ export const dunwichEncounterCardDefs: readonly CardStats[] = [
     set: sets.naomisCrew,
     traits: ['Tactic'],
     quantity: 2,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifCondition(not(unengagedCriminalInPlay), whenRevealed(gainSurge())),
+      ifCondition(
+        unengagedCriminalInPlay,
+        whenRevealed(
+          moveEnemyTowards(eachEnemy(unengagedCriminal), yourLocation(), {
+            attacksIfItEngages: you(),
+          }),
+        ),
+      ),
+    ],
   }),
   build.treachery({
     code: codes.pushedIntoTheBeyond,
