@@ -2,7 +2,7 @@ import { assertNever } from '@arkham/util';
 import type { ScenarioResolutions } from './campaign/resolution';
 import type { Trait } from './cards';
 import type { CardCode, InvestigatorCode, ScenarioId } from './ids';
-import type { SetupStep } from './setup';
+import type { SetupStep } from './setup_steps';
 import type { ChaosToken, Difficulty, ScenarioTokenKind } from './state';
 import type { EncounterDeckName, ScenarioDeck } from './zone';
 import type { AbilityCondition, AbilityEffect, CountedToken } from './abilities/types';
