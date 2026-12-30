@@ -2,7 +2,7 @@ import { assertNever } from '@arkham/util';
 import type { ScenarioResolutions } from './campaign/resolution';
 import type { Trait } from './cards';
 import type { CardCode, InvestigatorCode, ScenarioId } from './ids';
-import type { SetupStep } from './setup';
+import type { SetupStep } from './setup_steps';
 import type { ChaosToken, Difficulty, ScenarioTokenKind } from './state';
 import type { EncounterDeckName, ScenarioDeck } from './zone';
 import type { AbilityCondition, AbilityEffect, CountedToken } from './abilities/types';
@@ -31,6 +31,17 @@ export interface SecondEncounterDeck {
  *   Amalgam moves from play to the depths, remove all tokens from it except for its key tokens."
  */
 export type PursuitArea = 'pursuit' | 'theDepths';
+
+/**
+ * Which area the pursuit zone is for a scenario or a board view that may name none: the pursuit
+ * area unless it names Innsmouth's depths (`ScenarioDefinition.pursuitArea`,
+ * `BoardView.encounter.pursuitArea`).
+ */
+export function pursuitAreaOf(
+  named: { readonly pursuitArea?: PursuitArea } | undefined,
+): PursuitArea {
+  return named?.pursuitArea ?? 'pursuit';
+}
 
 /**
  * Whether an enemy moved into `area` keeps its tokens and attachments (The Depths of Yoth's

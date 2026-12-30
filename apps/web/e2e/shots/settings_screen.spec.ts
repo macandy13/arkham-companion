@@ -3,11 +3,14 @@ import { expect, SAME_ON_A_PHONE, test } from '../fixtures/test';
 // Situations on the settings screen, each photographed as it ends; corner cases are in
 // `e2e/states/` (coding guidelines §3).
 
-test('the settings with nothing owned yet', async ({ page, isMobile }) => {
+test('the settings with nothing owned yet', async ({ page, pictureOf, isMobile }) => {
   test.skip(isMobile, SAME_ON_A_PHONE);
   await page.goto('/#/settings');
 
-  await expect(page.getByRole('link', { name: /campaign/ })).toContainText('Nothing ticked yet');
+  const nothingOwned = page.getByRole('link', { name: /campaign/ }).getByText('Nothing ticked yet');
+  await expect(nothingOwned).toBeVisible();
+  // Not the campaign count beside it, so a campaign added later changes no picture.
+  pictureOf(nothingOwned);
 });
 
 test('the collection, the Core Set ticked', async ({ page, pictureOf, isMobile }) => {

@@ -58,9 +58,11 @@ export function SettingsScreen({ packs = [] }: SettingsScreenProps) {
       <section aria-labelledby="settings-collection">
         <h2 id="settings-collection">{t('settings.collection')}</h2>
         <Link to="/settings/collection" state={here}>
-          {owned.length > 0
-            ? owned.map((pack) => pack.name).join(', ')
-            : t('settings.nothingOwned')}
+          <span>
+            {owned.length > 0
+              ? owned.map((pack) => pack.name).join(', ')
+              : t('settings.nothingOwned')}
+          </span>
           <span>
             {t('settings.campaignsOwned', {
               count: collectionCampaigns.length,

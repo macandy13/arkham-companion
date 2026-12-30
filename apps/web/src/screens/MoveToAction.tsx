@@ -1,3 +1,4 @@
+import { pursuitAreaOf } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
 import type { BoardView, CardName, InstanceId } from '@arkham/engine';
 import { assertNever } from '@arkham/util';
@@ -104,8 +105,9 @@ export function useDestinationName(
         return t(`moveTo.scenarioDeck.${destination.end}`, {
           deck: t(`encounterDecks.${destination.deck}.deck`),
         });
-      case 'setAside':
       case 'pursuit':
+        return t(`moveTo.${pursuitAreaOf(board.encounter)}`);
+      case 'setAside':
       case 'outOfGame':
       case 'victoryDisplay':
         return t(`moveTo.${destination.to}`);
