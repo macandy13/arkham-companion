@@ -886,7 +886,7 @@ describe("Union and Disillusion Psychopomp's Song and Death Approaches, drawn by
    * Round 1's investigation phase, tank drawing `card` from the top of the encounter deck and
    * resolving it, then adding it to the threat area of `holder`.
    */
-  function tankDraws(card: InstanceId, holder: InvestigatorId = tank): PlayTable {
+  function tankDraws(card: InstanceId, holder: InvestigatorId): PlayTable {
     const setup = scenario.compileSetup(ctx, {
       seed: 1,
       difficulty: 'standard',
@@ -915,7 +915,7 @@ describe("Union and Disillusion Psychopomp's Song and Death Approaches, drawn by
     { name: "Psychopomp's Song", card: psychopompsSong, dealt: 'damage' },
     { name: 'Death Approaches', card: deathApproaches, dealt: 'horror' },
   ])('turns 1 $dealt on tank into 3 and discards $name', ({ card, dealt }) => {
-    const table = tankDraws(card);
+    const table = tankDraws(card, tank);
 
     if (dealt === 'damage') table.takeDamage(tank, 1);
     else table.takeHorror(tank, 1);
