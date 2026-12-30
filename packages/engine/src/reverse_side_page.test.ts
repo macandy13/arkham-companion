@@ -58,7 +58,7 @@ describe("an advancing agenda's reverse side, read by the players", () => {
     answer('readReverseSide:locked_doors', 'continue'),
   ];
 
-  it("reads Locked Doors' back through both pages on a PlayTable, so They Are Coming becomes current", () => {
+  it("makes They Are Coming current once the players read Locked Doors' back through both pages", () => {
     const table = PlayTable.start(game);
     table.play({ type: 'Advance', deck: 'agenda' });
 
