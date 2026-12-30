@@ -60,6 +60,7 @@ Each topic page links to its section on [ArkhamDB's copy of the Rules Reference]
 - [Resolution order](rules/cards/resolution-order.md)
 - [Children of Blood](rules/cards/children-of-blood.md)
 - [The Cosmos](rules/cards/cosmos.md)
+- [Tidal Tunnels](rules/cards/tidal-tunnels.md)
 - [Bless and curse tokens](rules/cards/bless-and-curse.md)
 - [Haunted](rules/cards/haunted.md)
 - [Poison](rules/cards/poison.md)

@@ -75,6 +75,13 @@ export interface ScenarioDefinition {
    * Absent for a scenario without flood tokens, where a flooded location still shows its level.
    */
   floods?: true;
+  /**
+   * "During this scenario, adjacent locations are considered to be connected to one another"
+   * (The Pit of Despair, In Too Deep, Devil Reef, Into the Maelstrom): every two locations of a map one card
+   * step apart in its layout connect, for the whole scenario, as a card with the `adjacent`
+   * connection rule connects them while it is in play (Before the Black Throne's agendas).
+   */
+  connectsAdjacent?: true;
   setup: readonly SetupStep[];
   /**
    * What each resolution writes to the campaign log, which

@@ -158,10 +158,12 @@ function inFrontConnections(ctx: EngineContext, state: GameState): Edge[] {
 }
 
 /**
- * Whether adjacent locations connect (`ConnectionRule` `adjacent`): a card in play, not blank,
- * says so, or the last agenda that said so has gone on (`agendaGoneOn`).
+ * Whether adjacent locations connect: the scenario says so for its whole length
+ * (`ScenarioDefinition.connectsAdjacent`), a card in play, not blank, says so (`ConnectionRule`
+ * `adjacent`), or the last agenda that said so has gone on (`agendaGoneOn`).
  */
 function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolean {
+  if (ctx.scenario?.connectsAdjacent) return true;
   const goneOn = agendaGoneOn(ctx, state);
   // Our reading: "the scenario is not over" keeps the last agenda's adjacency, as the Cosmos's
   // locations print no symbols and would otherwise leave the investigators stranded.
