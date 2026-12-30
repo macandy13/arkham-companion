@@ -107,6 +107,22 @@ export function cellBeside(cell: GridCell, side: MapSide): GridCell {
   return { column: cell.column + SIDE_STEPS[side].column, row: cell.row + SIDE_STEPS[side].row };
 }
 
+/**
+ * The location one card step to `side` of `location` on its map's layout (`cellBeside`): "the
+ * connecting location to the east" is the one to its right. None for a location off the map or
+ * without a cell, or a free place there.
+ */
+export function locationBeside(
+  state: GameState,
+  location: InstanceId,
+  side: MapSide,
+): InstanceId | undefined {
+  const zone = state.cards[location]?.zone;
+  if (zone?.kind !== 'location') return undefined;
+  const cell = state.board.maps[zone.mapId]?.layout[location];
+  return cell === undefined ? undefined : locationAtCell(state, zone.mapId, cellBeside(cell, side));
+}
+
 /** True when `a` and `b` are one card step apart, side by side or one above the other. */
 export function adjacentCells(a: GridCell, b: GridCell): boolean {
   const across = Math.abs(a.column - b.column);

@@ -1854,6 +1854,25 @@ export function moveTo(
 }
 
 /**
+ * "Move to the connecting location to the east, ignoring all barriers" (In Too Deep's cultist
+ * token, Pulled Back): `moveTo` past any barrier between the two (`MoveInvestigator.ignoreBarriers`),
+ * written `moveIgnoringBarriers(aLocation({ connectedTo: yourLocation(), beside: { of:
+ * yourLocation(), side: 'right' } }))`.
+ */
+export function moveIgnoringBarriers(
+  location: RelativeCard,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return {
+    type: 'MoveInvestigator',
+    investigatorId: who,
+    to: location,
+    ignoreConnections: true,
+    ignoreBarriers: true,
+  };
+}
+
+/**
  * "Add 1 [token] token to the chaos bag": until the end of the scenario, or for the rest of the
  * campaign ("permanently", `lasts: 'campaign'`).
  */
@@ -2332,6 +2351,59 @@ export function changeFloodLevel(
   location: RelativeCard = self(),
 ): AbilityEffect {
   return { type: 'ChangeFloodLevel', locationId: location, change };
+}
+
+/**
+ * Barriers between the locations `a` and `b` name change by `delta` (`ChangeBarriers`, In Too
+ * Deep): one placed (`1`) or removed (`-1`). The effects below write the cards' wordings with it.
+ */
+export function changeBarriers(a: RelativeCard, b: RelativeCard, delta: number): AbilityEffect {
+  return { type: 'ChangeBarriers', between: [a, b], delta };
+}
+
+/**
+ * "Remove 1 barrier between this location and a connecting location": the investigator the window
+ * names picks one of the connecting locations with a barrier toward `from` (the ability's own
+ * location by default; `yourLocation()` for act 1a's "your location"), and nothing happens while
+ * none has one.
+ */
+export function removeBarrier(from: RelativeCard = self()): AbilityEffect {
+  return changeBarriers(
+    from,
+    aLocation({ connectedTo: from, barriersToward: { location: from, min: 1 } }),
+    -1,
+  );
+}
+
+/**
+ * "Place 1 barrier between your location and …": one barrier between `from` (your location by
+ * default) and the location `toward` names, such as "a connecting location with no barriers
+ * between it and your location" (the tablet token), `aLocation({ connectedTo: yourLocation(),
+ * barriersToward: { location: yourLocation(), max: 0 }, takesBarriers: true })`. Next to a
+ * location that refuses barriers it places none (`CardStats.refusesBarriers`).
+ */
+export function placeBarrier(
+  toward: RelativeCard,
+  from: RelativeCard = yourLocation(),
+): AbilityEffect {
+  return changeBarriers(from, toward, 1);
+}
+
+/**
+ * "Move 1 barrier between this location and a connecting location so it is between this location
+ * and a different connecting location" (Innsmouth Square): the investigator the window names picks
+ * a connecting location with a barrier, which loses one, then another connecting location that
+ * may take one, which gets it. Nothing moves while no path holds a barrier.
+ */
+export function moveBarrier(from: RelativeCard = self()): AbilityEffect {
+  return onChosen(
+    aLocation({ connectedTo: from, barriersToward: { location: from, min: 1 } }),
+    changeBarriers(from, thatCard(), -1),
+    placeBarrier(
+      { ...aLocation({ connectedTo: from, takesBarriers: true }), except: thatCard() },
+      from,
+    ),
+  );
 }
 
 /**

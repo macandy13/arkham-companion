@@ -389,13 +389,13 @@ export type LocationView = LocationViewBase &
     | { revealed: false }
   );
 
-/** What a `LocationView` shows on either side of the card. */
 /** The barriers on the path from a location to the connecting location `to` (`LocationView.barriers`). */
 interface BarriersView {
   to: InstanceId;
   count: number;
 }
 
+/** What a `LocationView` shows on either side of the card. */
 interface LocationViewBase {
   id: InstanceId;
   name: CardName;
@@ -2260,7 +2260,7 @@ function locationView(ctx: EngineContext, state: GameState, location: CardInstan
     ...(location.flood === undefined ? {} : { flood: location.flood }),
     ...listIfAny(
       'barriers',
-      barriersOfLocation(state, location.id).map((barriers) => ({
+      barriersOfLocation(state.board, location.id).map((barriers) => ({
         to: acrossBarriers(barriers, location.id),
         count: barriers.count,
       })),

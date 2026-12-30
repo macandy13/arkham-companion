@@ -1,10 +1,11 @@
 import { sum, withoutKey } from '@arkham/util';
 
 import { neighbours, requireLocationInPlay } from './board';
-import type { EngineContext } from './cards';
-import type { ChangeBarriers } from './commands';
+import { cardStats, type EngineContext } from './cards';
+import type { AskedByCard, ChangeBarriers } from './commands';
 import type { BarriersChanged } from './events';
 import type { InstanceId } from './ids';
+import { requireCard } from './lookup';
 import { CommandRejected } from './rejection';
 import type { Board, GameState } from './state';
 
@@ -34,8 +35,8 @@ export function barriersBetween(state: GameState, a: InstanceId, b: InstanceId):
  * The barriers between `location` and each location it shares barriers with, which are its
  * connecting locations, as only a connection takes a barrier (`ChangeBarriers`).
  */
-export function barriersOfLocation(state: GameState, location: InstanceId): Barriers[] {
-  return barriersOnBoardAround(state.board, location);
+export function barriersOfLocation(board: Board, location: InstanceId): Barriers[] {
+  return (board.barriers ?? []).filter(({ between }) => between.includes(location));
 }
 
 /**
@@ -43,7 +44,7 @@ export function barriersOfLocation(state: GameState, location: InstanceId): Barr
  * elder thing): the barriers of `location` added up.
  */
 export function barrierCountAround(state: GameState, location: InstanceId): number {
-  return sum(barriersOfLocation(state, location).map(({ count }) => count));
+  return sum(barriersOfLocation(state.board, location).map(({ count }) => count));
 }
 
 /** The location on the other side of `barriers` from `location`. */
@@ -68,26 +69,24 @@ export function withBarriers(
 
 /** `board` without the barriers around `location`, which has left play and takes none with it. */
 export function withoutBarriersAround(board: Board, location: InstanceId): Board {
-  return barriersOnBoardAround(board, location).reduce(
+  return barriersOfLocation(board, location).reduce(
     (changed, { between }) => withBarriers(changed, between, 0),
     board,
   );
-}
-
-function barriersOnBoardAround(board: Board, location: InstanceId): Barriers[] {
-  return (board.barriers ?? []).filter(({ between }) => between.includes(location));
 }
 
 /**
  * The events of `ChangeBarriers`, which the setup's barriers go through too: the count between
  * the two locations moves by `delta`, never below none. A barrier is "placed between two
  * locations" along their connection, so placing one needs a connection either way; removing one
- * does not, as it only clears what is there.
+ * does not, as it only clears what is there. A card effect (one with a `source`) places none next
+ * to a location that refuses them (`CardStats.refusesBarriers`, Desolate Coastline); the players
+ * by hand still can, as a correction.
  */
 export function barriersChangedEvents(
   ctx: EngineContext,
   state: GameState,
-  cmd: ChangeBarriers,
+  cmd: ChangeBarriers & AskedByCard,
 ): BarriersChanged[] {
   const [a, b] = cmd.between;
   requireLocationInPlay(state, a);
@@ -101,7 +100,25 @@ export function barriersChangedEvents(
     !neighbours(ctx, state, b).includes(a)
   )
     throw new CommandRejected({ code: 'notConnected', from: a, to: b });
+  if (
+    cmd.delta > 0 &&
+    cmd.source !== undefined &&
+    [a, b].some((end) => refusesBarriers(ctx, state, end))
+  )
+    return [];
   const from = barriersBetween(state, a, b);
   const to = Math.max(0, from + cmd.delta);
   return from === to ? [] : [{ type: 'BarriersChanged', between: [a, b], from, to }];
+}
+
+/**
+ * Whether card effects cannot place barriers next to `location`: "Card effects cannot place
+ * barriers between Desolate Coastline and connecting locations" (`CardStats.refusesBarriers`).
+ */
+export function refusesBarriers(
+  ctx: EngineContext,
+  state: GameState,
+  location: InstanceId,
+): boolean {
+  return cardStats(ctx.cards, requireCard(state.cards, location).code).refusesBarriers === true;
 }

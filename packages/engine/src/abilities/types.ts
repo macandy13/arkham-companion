@@ -10,7 +10,7 @@ import type {
   TestSkill,
 } from '../commands';
 import type { CardCode, CounterName, InstanceId, InvestigatorId, MapId } from '../ids';
-import type { GridCell } from '../map';
+import type { GridCell, MapSide } from '../map';
 import type { Key } from '../keys';
 import type { UsageLimit } from '../usage_limits';
 import type { EnemyFilter } from '../enemies';
@@ -532,6 +532,21 @@ export type EachInPlayRef = {
    * exists only while the location is in play, so this belongs to the table, not to `CardFilter`.
    */
   flooded?: FloodedFilter;
+  /**
+   * Only locations with a number of barriers in range between them and the location `location`
+   * names (`barriersBetween`, In Too Deep): "a connecting location with no barriers between it and
+   * your location" is `{ location: yourLocation(), max: 0 }` with `connectedTo`. None while it
+   * names none.
+   */
+  barriersToward?: { location: RelativeCard } & StatRange;
+  /**
+   * Only the location one card step to `side` of the location `of` names on its map
+   * (`cellBeside`): "the connecting location to the east" is `{ of: yourLocation(), side: 'right' }`
+   * with `connectedTo`. None while it names none or has no place on a map.
+   */
+  beside?: { of: RelativeCard; side: MapSide };
+  /** Only locations card effects may place barriers next to, not Desolate Coastline (`CardStats.refusesBarriers`). */
+  takesBarriers?: true;
 } & CardFilter;
 
 /**
@@ -764,6 +779,7 @@ export type AbilityCommand =
           | 'ReadyCard'
           | 'ExhaustCard'
           | 'ChangeFloodLevel'
+          | 'ChangeBarriers'
           | 'MarkCard'
           | 'AddReminder'
           | 'ResolveHauntedAbilities'
