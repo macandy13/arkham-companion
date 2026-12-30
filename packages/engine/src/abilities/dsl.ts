@@ -609,6 +609,20 @@ export function afterNthTokenPlaced(
 }
 
 /**
+ * A forced ability of a card in play "after a [token] is placed on [another card]", which is
+ * `on`, written `afterTokensPlacedOn(codes.mouthOfKnYan, 'resource', exhaustThroughUpkeep(self()))`
+ * (The Winged Serpent, for the pillar tokens), wherever the two cards are. It hears each placement
+ * by the game once, not corrections made by hand.
+ */
+export function afterTokensPlacedOn(
+  on: CardCode,
+  token: TokenKind,
+  ...effects: AbilityEffect[]
+): Ability {
+  return { window: { on: 'tokensPlaced', token, of: 'inPlay', filter: { code: on } }, effects };
+}
+
+/**
  * `ability` with `condition` on top of the one it has: `ifThereAre`, `ifNoCandidate` and the
  * other `if…` helpers set an ability's only condition, so an ability that brings its own
  * (`afterNthTokenPlaced`, `whenTokensOnSelf`) takes a second one this way.
@@ -2262,6 +2276,14 @@ export function exhaustCard(card: InstanceId): ExhaustCard;
 export function exhaustCard(card: RelativeCard): AbilityEffect;
 export function exhaustCard(card: InstanceId | RelativeCard): ExhaustCard & AbilityEffect {
   return { type: 'ExhaustCard', cardId: card } as ExhaustCard & AbilityEffect;
+}
+
+/**
+ * "Exhaust [it]. It does not ready during the upkeep phase this round." (`ExhaustCard`), written
+ * `exhaustThroughUpkeep(self())` (The Winged Serpent). A card effect can still ready it.
+ */
+export function exhaustThroughUpkeep(card: RelativeCard): AbilityEffect {
+  return { type: 'ExhaustCard', cardId: card, throughUpkeep: true };
 }
 
 /**

@@ -884,6 +884,12 @@ export interface GameMeta {
    */
   cluesDiscovered?: ClueDiscovery[];
   /**
+   * The cards that don't ready in this round's upkeep phase ("It does not ready during the upkeep
+   * phase this round", The Winged Serpent; `ExhaustCard.throughUpkeep`). A card effect still
+   * readies them. Cleared as the round ends, and for a card that leaves play.
+   */
+  exhaustedThroughUpkeep?: readonly InstanceId[];
+  /**
    * The cards drawn from an encounter deck (its top, or a card searched out of it) this round, oldest first
    * (`EncounterCardDrawn.fromEncounterDeck`), so "the first treachery you draw from the encounter
    * deck each round" (Strange Occurrences) knows whether one came before (`drawnThisRound`);

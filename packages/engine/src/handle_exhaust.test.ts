@@ -11,6 +11,7 @@ import {
   readyCard,
   setAside,
   threatAreaOf,
+  type Command,
 } from './index';
 import { rejectionFrom, stateAfter } from '../test/utils';
 
@@ -57,6 +58,38 @@ describe('ExhaustCard and ReadyCard on a story asset', () => {
     expect(
       stateAfter(context, state, exhaustCard(frozenInFear)).cards[frozenInFear]!.exhausted,
     ).toBe(true);
+  });
+
+  it('lets a card effect ready an asset that does not ready in the upkeep phase', () => {
+    const { context, state } = aliceWithLita.start();
+    const throughUpkeep: Command = { type: 'ExhaustCard', cardId: lita, throughUpkeep: true };
+
+    const readied = stateAfter(context, state, throughUpkeep, readyCard(lita));
+
+    expect(readied.cards[lita]!.exhausted).toBe(false);
+  });
+
+  it('notes once that an asset exhausted already does not ready in the upkeep phase', () => {
+    const { context, state } = aliceWithLita.start();
+    const throughUpkeep: Command = { type: 'ExhaustCard', cardId: lita, throughUpkeep: true };
+
+    const noted = stateAfter(context, state, exhaustCard(lita), throughUpkeep, throughUpkeep);
+
+    expect(noted.cards[lita]!.exhausted).toBe(true);
+    expect(noted.meta.exhaustedThroughUpkeep).toEqual([lita]);
+  });
+
+  it('forgets that an asset does not ready once it leaves play', () => {
+    const { context, state } = aliceWithLita.start();
+
+    const gone = stateAfter(
+      context,
+      state,
+      { type: 'ExhaustCard', cardId: lita, throughUpkeep: true },
+      { type: 'MoveCard', cardId: lita, to: setAside },
+    );
+
+    expect(gone.meta.exhaustedThroughUpkeep).toBeUndefined();
   });
 
   it('refuses to exhaust an asset out of play', () => {

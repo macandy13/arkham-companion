@@ -15,6 +15,7 @@ import {
   placeTokens,
   scenario,
   scenarioDeck,
+  type Command,
   type GameState,
 } from '@arkham/engine';
 import { answer, copiesOf, namesIn, stateAfter } from '@arkham/engine/test/utils';
@@ -152,6 +153,41 @@ describe('Return to Heart of the Elders, Part 1 act 1, A Familiar Pattern', () =
 
     expect(state.cards[theWingedSerpent]?.zone).toEqual(atLocation(mouth));
   });
+
+  it.each<{ after: string; command: Command; damage: number; exhausted: boolean }>([
+    {
+      after: 'a fifth damage',
+      command: dealDamageTo(theWingedSerpent, 1),
+      damage: 0,
+      exhausted: true,
+    },
+    {
+      after: 'a pillar token on the Mouth',
+      command: placeTokens(mouth, 'resource', 1),
+      damage: 0,
+      exhausted: true,
+    },
+    {
+      after: 'a clue on the Mouth',
+      command: placeTokens(mouth, 'clue', 1),
+      damage: 4,
+      exhausted: false,
+    },
+  ])(
+    'leaves the new Winged Serpent, which had 4 damage, with $damage damage and exhausted: $exhausted after $after',
+    ({ command, damage, exhausted }) => {
+      const state = stateAfter(
+        ctx,
+        started(),
+        { type: 'Advance', deck: 'act' },
+        dealDamageTo(theWingedSerpent, 4),
+        command,
+      );
+
+      expect(state.cards[theWingedSerpent]?.tokens.damage ?? 0).toBe(damage);
+      expect(state.cards[theWingedSerpent]?.exhausted).toBe(exhausted);
+    },
+  );
 });
 
 describe('Return to Heart of the Elders, Part 1 Feathered Serpent', () => {
