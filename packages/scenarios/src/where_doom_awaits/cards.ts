@@ -173,12 +173,13 @@ export const ALTERED_PATHS: readonly CardCode[] = [
  * "[action]: Investigate. If you succeed, instead of discovering clues, put a random set-aside
  * Diverging Path into play. (Limit once per round.)" (Base of the Hill; Ascending Path with the
  * Altered Paths): the path enters connected to `from`, as `from` prints "is connected to each copy
- * of …" and the path's unrevealed side prints no connection. The limit is the location's, shared
- * by all investigators (RR "Limits and Maximums").
+ * of …" and the path's unrevealed side prints no connection. The limit is each investigator's own
+ * (RR "Limits and Maximums": limits are player specific unless they say "group limit"), and a
+ * failed test uses it up too (ArkhamDB FAQ on Base of the Hill).
  */
 function findAPath(from: CardCode, paths: CardFilter): CardAction {
   return {
-    limit: { per: 'round', group: true },
+    limit: { per: 'round' },
     effects: [
       investigateInstead(
         onChosen(
@@ -235,9 +236,18 @@ function path(kind: 'Diverging Path' | 'Altered Path', card: PathCard): CardStat
   });
 }
 
-/** "Clues cannot be placed on non-[[Altered]] locations." (each version of act 2) */
+/**
+ * "Clues cannot be placed on non-[[Altered]] locations." (each version of act 2). Sentinel Peak is
+ * left out: the act's objective, "When an investigator enters Sentinel Peak, advance", resolves
+ * before the entering reveals the Peak (RR "When"), so act 2 has left play by the time the Peak's
+ * clues are placed, and the only way clues reach the Peak while act 2 is current is that reveal.
+ */
 const noCluesOffTheAlteredPaths: readonly CardRestriction[] = [
-  { cannot: 'placeClues', of: 'eachLocation', matching: { withoutTrait: altered } },
+  {
+    cannot: 'placeClues',
+    of: 'eachLocation',
+    matching: { withoutTrait: altered, withoutName: 'Sentinel Peak' },
+  },
 ];
 
 /**
@@ -270,13 +280,13 @@ const devoteeAtThePeak = eachInPlay({ itself: true, at: onlyCopy(codes.sentinelP
  * connection symbols read from their pictures. Rules are printed values, keywords and:
  * - agenda 1's reverse side shuffling the encounter discard pile into the deck, agenda 2's ending
  *   the game with R2;
- * - act 1's clues and its reverse side removing all clues from the locations and revealing
+ * - act 1's clues, spent as soon as the group holds them, and its reverse side removing all clues from the locations and revealing
  *   Ascending Path; act 2 (setup picks one of three versions) keeping clues off non-Altered
  *   locations, advancing as an investigator enters Sentinel Peak, and removing Seth Bishop (v. I)
  *   or putting him into play at the Peak (v. II), with 1 damage per investigator (v. III); act 3's
  *   clues spent at Sentinel Peak, ending the game with R1;
  * - Base of the Hill's and Ascending Path's investigations that put a random set-aside Diverging
- *   or Altered Path into play, once per round each, Base of the Hill's resign, Ascending Path
+ *   or Altered Path into play, once per round for each investigator, Base of the Hill's resign, Ascending Path
  *   closed while unrevealed and Sentinel Peak's 2 clues per investigator to enter while
  *   unrevealed;
  * - each path's forced effect as you reveal it (horror, damage, discards and doom by the actions
@@ -309,6 +319,7 @@ const whereDoomAwaitsOwnCardDefs: readonly CardStats[] = [
     name: 'The Path to the Hill',
     stage: 1,
     cluesPerInvestigator: 2,
+    atOnce: true,
     abilities: [
       whenAdvanced(
         removeTokens(eachInPlay({ typeCode: 'location' }), 'clue', 'all'),
@@ -497,7 +508,7 @@ const whereDoomAwaitsOwnCardDefs: readonly CardStats[] = [
     damage: 2,
     horror: 2,
     victory: 1,
-    keywords: [spawn('Nearest Altered location')],
+    keywords: [spawn('Nearest [[Altered]] location')],
   }),
   build.treachery({
     code: codes.ritesHowled,

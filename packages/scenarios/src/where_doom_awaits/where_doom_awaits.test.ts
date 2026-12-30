@@ -242,7 +242,7 @@ describe('Where Doom Awaits locations', () => {
     expect(setAsideOf(table, DIVERGING_PATHS)).toBe(2);
   });
 
-  it('refuses the seeker a second search for a path from Base of the Hill in the same round', () => {
+  it('lets the seeker search for a path from Base of the Hill after the tank failed theirs in the same round', () => {
     const table = started();
     table.nextPhase();
     table.startTurn(tank);
@@ -251,8 +251,21 @@ describe('Where Doom Awaits locations', () => {
     table.endTurn(tank);
     table.startTurn(seeker);
 
+    table.useCardAction(seeker, byName('Base of the Hill'), 0);
+    table.resolveTest('pass', { for: seeker });
+
+    expect(setAsideOf(table, DIVERGING_PATHS)).toBe(2);
+  });
+
+  it('refuses the tank a second search for a path from Base of the Hill in the same round, even after a failed one', () => {
+    const table = started();
+    table.nextPhase();
+    table.startTurn(tank);
+    table.useCardAction(tank, byName('Base of the Hill'), 0);
+    table.resolveTest('fail', { for: tank });
+
     expect(
-      rejectionOf(() => table.useCardAction(seeker, byName('Base of the Hill'), 0)),
+      rejectionOf(() => table.useCardAction(tank, byName('Base of the Hill'), 0)),
     ).toMatchObject({ code: 'cardActionLimitReached' });
   });
 
@@ -265,21 +278,24 @@ describe('Where Doom Awaits locations', () => {
     });
   });
 
-  it.each([
-    { spent: 2, left: 0, horror: 2 },
-    { spent: 0, left: 2, horror: 0 },
-  ])(
-    'gives the tank $horror horror as they reveal Slaughtered Woods with $left actions left',
-    ({ spent, horror }) => {
-      const table = tankTurnAfterSpending(spent);
-      const woods = pathNextToTheBase(table, codes.slaughteredWoods);
+  it('gives the tank 2 horror as they reveal Slaughtered Woods with no actions left', () => {
+    const table = tankTurnAfterSpending(2);
+    const woods = pathNextToTheBase(table, codes.slaughteredWoods);
 
-      table.moveTo(tank, woods);
-      if (horror > 0) table.takeWounds(tank, { horror });
+    table.moveTo(tank, woods);
+    table.takeWounds(tank, { horror: 2 });
 
-      expect(table.board.investigator(tank).horror).toBe(horror);
-    },
-  );
+    expect(table.board.investigator(tank).horror).toBe(2);
+  });
+
+  it('gives the tank no horror and asks nothing as they reveal Slaughtered Woods with 2 actions left', () => {
+    const table = tankTurnAfterSpending(0);
+    const woods = pathNextToTheBase(table, codes.slaughteredWoods);
+
+    table.moveTo(tank, woods);
+
+    expect([table.board.investigator(tank).horror, table.state.pending]).toEqual([0, []]);
+  });
 
   it.each([
     { spent: 0, left: 2, horror: 2 },
@@ -386,7 +402,28 @@ describe('Where Doom Awaits acts and agendas', () => {
     },
   );
 
-  it('advances act 2 as the tank enters Sentinel Peak, which gets none of its clues', () => {
+  it('advances act 1 as soon as the tank and the seeker hold 2 clues each', () => {
+    const table = started();
+
+    table.play(gainClues(2, tank));
+    table.play(gainClues(2, seeker));
+
+    expect(codesIn(table.state, { kind: 'actDeck' })[0]).toBe(codes.ascendingTheHillV3);
+  });
+
+  it('keeps clues off a Diverging Path revealed while act 2 is current', () => {
+    const table = started();
+    table.play(actAdvances);
+    table.nextPhase();
+    table.startTurn(tank);
+    const woods = pathNextToTheBase(table, codes.slaughteredWoods);
+
+    table.moveTo(tank, woods);
+
+    expect(table.board.location(woods).clues).toBe(0);
+  });
+
+  it('advances act 2 as the tank enters Sentinel Peak, which then gets its 4 clues', () => {
     const table = started();
     table.play(actAdvances);
     table.nextPhase();
@@ -398,7 +435,7 @@ describe('Where Doom Awaits acts and agendas', () => {
     table.moveTo(tank, byName('Sentinel Peak'));
 
     expect(codesIn(table.state, { kind: 'actDeck' })).toEqual([codes.theGateOpens]);
-    expect(table.board.location(byName('Sentinel Peak')).clues).toBe(0);
+    expect(table.board.location(byName('Sentinel Peak')).clues).toBe(4);
   });
 
   it('ends the game with Resolution 2 as agenda 2 advances', () => {
@@ -455,6 +492,33 @@ describe('Where Doom Awaits encounter cards', () => {
 
     expect(table.state.cards[devotee]?.zone.kind).toBe('encounterDiscard');
     expect(table.board.agenda?.doom).toBe(doom + 2);
+  });
+
+  it('spawns a Crazed Shoggoth drawn by the seeker at the Altered Path in play', () => {
+    const table = tankTurnAfterSpending(0);
+    const uprooted = pathNextToTheBase(table, codes.uprootedWoods);
+    table.endTurn(tank);
+    const shoggoth = cardOf(table, codes.crazedShoggoth);
+    table.play({ type: 'MoveCard', cardId: shoggoth, to: { kind: 'encounterDeck' }, index: 0 });
+
+    table.drawEncounterCard(seeker);
+
+    expect(table.board.enemy(shoggoth).at).toBe(table.board.location(uprooted).name);
+  });
+
+  it('discards the top 3 cards of each investigator’s deck as Rites Howled is revealed', () => {
+    const table = tankTurnAfterSpending(0);
+    table.endTurn(tank);
+    const rites = cardOf(table, codes.ritesHowled);
+    table.play({ type: 'MoveCard', cardId: rites, to: { kind: 'encounterDeck' }, index: 0 });
+
+    table.drawEncounterCard(seeker);
+    table.resolveRevelation(byName('Rites Howled'));
+
+    expect(deferredCommands(table.events)).toMatchObject([
+      { type: 'DiscardFromDeck', investigatorId: tank, amount: 3 },
+      { type: 'DiscardFromDeck', investigatorId: seeker, amount: 3 },
+    ]);
   });
 
   it('tests only the investigators at Sentinel Hill locations as Vortex of Time is revealed', () => {

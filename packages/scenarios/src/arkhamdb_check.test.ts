@@ -64,7 +64,11 @@ import {
   UNDIMENSIONED_AND_UNSEEN_SETS,
   undimensionedAndUnseenCardDefs,
 } from './undimensioned_and_unseen/cards';
-import { WHERE_DOOM_AWAITS_SETS, whereDoomAwaitsCardDefs } from './where_doom_awaits/cards';
+import {
+  WHERE_DOOM_AWAITS_CODES,
+  WHERE_DOOM_AWAITS_SETS,
+  whereDoomAwaitsCardDefs,
+} from './where_doom_awaits/cards';
 import { dunwichEncounterCardDefs } from './the_dunwich_legacy/encounter_sets';
 import {
   THREADS_OF_FATE_CODES,
@@ -189,6 +193,12 @@ const UNCHECKED_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // A spawn instruction of two sentences, which `parseKeywords` drops.
   [SHATTERED_AEONS_CODES.temporalDevourer]: [
     'spawn: farthest [[shattered]] or [[extradimensional]] location. if there are no such locations in play, temporal devourer gains surge',
+  ],
+  // ArkhamDB's text drops the brackets that mark Altered as a trait, which our spawn needs to tell
+  // a trait from a location's name.
+  [WHERE_DOOM_AWAITS_CODES.crazedShoggoth]: [
+    'spawn: nearest [[altered]] location',
+    'spawn: nearest altered location',
   ],
   // And on Anette Mason and Carl Sanford, the backs of In the Clutches of Chaos's acts 1.
   [CLUTCHES_OF_CHAOS_CODES.anetteMason]: ['alert', 'hunter'],

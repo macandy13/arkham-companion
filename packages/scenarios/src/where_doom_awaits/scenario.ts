@@ -144,7 +144,7 @@ function onAgenda2(otherwise: number, onIt: number): CountedToken {
  * 1 doom on agenda 1 for each brood that escaped into the wild; Silas's remnants when he was put
  * out of his misery. Naomi's clues are by hand. The reference card's skull and tablet values are
  * entered; the cultist's cancelled skill cards, the elder thing's discards and Hard/Expert's
- * automatic fail on agenda 2 are the players'. The bag is the campaign's.
+ * tablet, which fails automatically on agenda 2, are the players'. The bag is the campaign's.
  */
 export const whereDoomAwaits: ScenarioDefinition = {
   id: WHERE_DOOM_AWAITS_ID,
@@ -160,7 +160,9 @@ export const whereDoomAwaits: ScenarioDefinition = {
     hardExpert: {
       skull: alteredHere(-2, -5),
       cultist: { value: null, revealsAnother: revealAnother() },
-      tablet: -3,
+      // "-3. If it is Agenda 2, you automatically fail instead": no value can say that, so the
+      // players read the card (follow-up for a conditional automatic fail).
+      tablet: null,
       elderThing: null,
     },
   }),
