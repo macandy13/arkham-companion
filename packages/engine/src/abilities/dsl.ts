@@ -27,6 +27,7 @@ import type {
 import type { TraumaKind } from '../campaign/campaign_log';
 import {
   codexEntry,
+  flashbackNumber,
   type CardCode,
   type CardMark,
   type CounterName,
@@ -1353,6 +1354,18 @@ export function codex(
   who: RelativeInvestigator = { ref: 'windowInvestigator' },
 ): AbilityEffect {
   return { type: 'ReadCodexEntry', investigatorId: who, entry: codexEntry(entry) };
+}
+
+/**
+ * "Read Flashback II in the Campaign Guide": the investigator the window names reads that flashback
+ * (`ReadFlashback`), left to the players; written `readFlashback(2)` beside the flashback's own
+ * effects, `addToStoryList(…)` and `removeChaosToken(…, 'campaign')`.
+ */
+export function readFlashback(
+  flashback: number,
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'ReadFlashback', investigatorId: who, flashback: flashbackNumber(flashback) };
 }
 
 /**

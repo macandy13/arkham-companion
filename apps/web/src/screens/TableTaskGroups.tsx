@@ -8,7 +8,7 @@ import {
   type InvestigatorView,
   type PlayerCardCommand,
 } from '@arkham/engine';
-import { assertNever } from '@arkham/util';
+import { assertNever, romanNumeral } from '@arkham/util';
 import type { SkippedEffect } from '../state/gameSession';
 import { TaskRows, type TableTask } from './TaskRows';
 
@@ -129,6 +129,11 @@ export function TableTaskGroups({
         };
       case 'ReadCodexEntry':
         return { kind: 'codex', text: t('skipped.deferred.codex', { entry: command.entry }) };
+      case 'ReadFlashback':
+        return {
+          kind: 'codex',
+          text: t('skipped.deferred.flashback', { flashback: romanNumeral(command.flashback) }),
+        };
       case 'TakeRandomBasicWeakness':
         return {
           kind: 'search',

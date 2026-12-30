@@ -12,6 +12,7 @@ import type {
   CardCode,
   CardMark,
   CodexEntry,
+  FlashbackNumber,
   CounterName,
   DecisionId,
   InstanceId,
@@ -83,6 +84,7 @@ export type Command = AskedByCard &
     | DamageAsset
     | ShuffleAssetIntoDeck
     | ReadCodexEntry
+    | ReadFlashback
     | TakeRandomBasicWeakness
     | PlayCard
     | SpendCluesAsGroup
@@ -826,8 +828,21 @@ export interface ReadCodexEntry {
 }
 
 /**
+ * "Read Flashback II in the Campaign Guide" (The Innsmouth Conspiracy): the investigator reads
+ * flashback `flashback` in the campaign guide. Its text is not in the app, so it is left to the
+ * players like `ReadCodexEntry`; what the flashback records or changes in the bag are effects of
+ * their own beside it (`RecordCampaignStory`, `ChangeChaosBag`).
+ */
+export interface ReadFlashback {
+  type: 'ReadFlashback';
+  investigatorId: InvestigatorId;
+  flashback: FlashbackNumber;
+}
+
+/**
  * The commands the engine defers to the players (`CommandDeferred`): those on player cards, reading
- * a codex entry in the campaign guide and taking a random basic weakness from the collection.
+ * a codex entry or a flashback in the campaign guide and taking a random basic weakness from the
+ * collection.
  */
 export type PlayerCardCommand = AskedByCard &
   (
@@ -844,6 +859,7 @@ export type PlayerCardCommand = AskedByCard &
     | DamageAsset
     | ShuffleAssetIntoDeck
     | ReadCodexEntry
+    | ReadFlashback
     | TakeRandomBasicWeakness
   );
 
@@ -867,6 +883,7 @@ export function takenAsAction(command: PlayerCardCommand): boolean {
     case 'DamageAsset':
     case 'ShuffleAssetIntoDeck':
     case 'ReadCodexEntry':
+    case 'ReadFlashback':
     case 'TakeRandomBasicWeakness':
       return false;
   }
@@ -1754,6 +1771,12 @@ export interface RecordCampaignStory {
   type: 'RecordCampaignStory';
   key: string;
   value: StoryValue;
+  /**
+   * For a `list` value: its names join those the record holds already, each once, instead of
+   * replacing them ("under 'Memories Recovered,' record a battle with a horrifying devil", where
+   * earlier memories stay). Written `addToStoryList(key, names)`.
+   */
+  adds?: true;
 }
 
 /**

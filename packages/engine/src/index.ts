@@ -395,6 +395,7 @@ export {
   shuffleAssetIntoDeck,
   removeTopOfDeckFromGame,
   codex,
+  readFlashback,
   takeRandomBasicWeakness,
   shuffleRandomBasicWeaknessIntoDeck,
   discardAtRandom,

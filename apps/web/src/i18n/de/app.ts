@@ -225,6 +225,7 @@ export const appTexts = {
         '{{investigator}} mischt jede Vorteilskarte, die den Schaden genommen und überstanden hat, in das Deck ihres Besitzers',
       damageAsset: '{{investigator}} fügt einer Vorteilskarte Schaden zu',
       codex: '{{investigator}} liest Codex-Eintrag {{entry}}',
+      flashback: '{{investigator}} liest Rückblende {{flashback}}',
       randomWeakness:
         '{{investigator}} nimmt eine zufällige Basis-Schwäche ({{trait}}) auf die Hand',
       randomWeaknessIntoDeck:
@@ -693,6 +694,7 @@ export const appTexts = {
       damageAssetHorror:
         'Füge einer Vorteilskarte mit dem Merkmal {{trait}}, die du kontrollierst, {{amount}} Horror zu',
       codex: 'Lies Codex-Eintrag {{entry}} im Kampagnenbuch',
+      flashback: 'Lies Rückblende {{flashback}} im Kampagnenbuch',
       randomWeakness:
         'Suche in der Sammlung eine zufällige Basis-Schwäche mit dem Merkmal {{trait}} und nimm sie auf die Hand',
       randomWeaknessIntoDeck:
