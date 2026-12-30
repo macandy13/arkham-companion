@@ -11,12 +11,18 @@ import {
 import { type EngineContext, type ScenarioContext } from './cards';
 import { placeDoomOnAgenda, takeDamage, takeHorror } from './abilities';
 import type { ClueSpend, Command } from './commands';
-import { pendingDecision } from './decisions';
+import { pendingDecision, FAIL_OPTION, PASS_OPTION } from './decisions';
 import { describeDecision, optionNamed } from './describe_decision';
 import type { ChangeCause } from './change_cause';
 import type { Event } from './events';
 import { formatBoard } from './format_board';
-import { decisionId, type DecisionId, type InstanceId, type InvestigatorId } from './ids';
+import {
+  decisionId,
+  type DecisionId,
+  type InstanceId,
+  type InvestigatorId,
+  type OptionId,
+} from './ids';
 import { checkInvariants } from './invariants';
 import { requireCard } from './lookup';
 import { advanceActionOf } from './card_actions';
@@ -37,7 +43,9 @@ import {
 } from './state';
 import { encounterDraw } from './handle_encounter';
 import { attacksStillDue } from './phases';
-import { attackDecisionId } from './forced_attacks';
+import { ATTACK_OPTION, attackDecisionId } from './forced_attacks';
+import { TAKE_WOUNDS_OPTION } from './handle_investigator';
+import { REVERSE_SIDE_CONTINUE, REVERSE_SIDE_DONE } from './handle_scenario';
 import { undoLastGroup } from './undo';
 import type { GameBuilder } from './game_builder';
 
@@ -500,7 +508,7 @@ export class PlayTable {
     this.play({
       type: 'ResolveDecision',
       decisionId: decisionId(`attackOfOpportunity:${this.board.enemyId(enemy)}`),
-      optionId: 'attack',
+      optionId: ATTACK_OPTION,
       amounts,
     });
   }
@@ -519,7 +527,12 @@ export class PlayTable {
       asked,
       `damage or horror for ${this.board.investigator(investigator).name}`,
     );
-    this.play({ type: 'ResolveDecision', decisionId: decision.id, optionId: 'take', amounts });
+    this.play({
+      type: 'ResolveDecision',
+      decisionId: decision.id,
+      optionId: TAKE_WOUNDS_OPTION,
+      amounts,
+    });
   }
 
   /**
@@ -537,7 +550,7 @@ export class PlayTable {
         this.play({
           type: 'ResolveDecision',
           decisionId: attackDecisionId('enemyPhase', next.enemyId, next.investigatorId),
-          optionId: 'attack',
+          optionId: ATTACK_OPTION,
         });
         [next] = attacksStillDue(this.ctx, this.current);
       }
@@ -629,10 +642,10 @@ export class PlayTable {
       `card ${describeMatcher(matcher)}`,
     );
     const read = pendingDecision(this.current, decisionId(`readReverseSide:${id}`));
-    if (read) this.resolve(read, 'continue');
+    if (read) this.resolve(read, REVERSE_SIDE_CONTINUE);
     const page = pendingDecision(this.current, decisionId(`reverseSide:${id}`));
     if (!page) throw this.error(`no reverse side of ${id} to read`);
-    this.resolve(page, 'done');
+    this.resolve(page, REVERSE_SIDE_DONE);
   }
 
   /** Cancels the revelation of the drawn treachery `card` names (Ward of Protection). */
@@ -856,10 +869,10 @@ export class PlayTable {
       type: 'ResolveDecision',
       decisionId: decision.id,
       ...(typeof result === 'string'
-        ? { optionId: result }
+        ? { optionId: result === 'pass' ? PASS_OPTION : FAIL_OPTION }
         : 'failedBy' in result
-          ? { optionId: 'fail', margin: result.failedBy }
-          : { optionId: 'pass', margin: result.succeededBy }),
+          ? { optionId: FAIL_OPTION, margin: result.failedBy }
+          : { optionId: PASS_OPTION, margin: result.succeededBy }),
       ...(amount === undefined ? {} : { amounts: { amount } }),
       ...(revealed === undefined ? {} : { revealed }),
     });
@@ -874,11 +887,11 @@ export class PlayTable {
     this.resolve(decision, chosen.id, amount);
   }
 
-  private resolve(decision: Decision, optionId: string, amount?: number): void {
+  private resolve(decision: Decision, option: OptionId, amount?: number): void {
     this.play({
       type: 'ResolveDecision',
       decisionId: decision.id,
-      optionId,
+      optionId: option,
       ...(amount === undefined ? {} : { amounts: { amount } }),
     });
   }

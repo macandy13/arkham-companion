@@ -16,7 +16,7 @@ import type {
 } from './events';
 import { sameStoryValue } from './campaign/campaign_log';
 import { validateConnections, validateLayout } from './board';
-import { decisionId, instanceId, type InstanceId, type MapId } from './ids';
+import { decisionId, instanceId, type InstanceId, type MapId, optionId } from './ids';
 import { requireCard } from './lookup';
 import { createMap, type GameMap, type MapSpec } from './map';
 import { validateZone, type ZoneRefs } from './placement';
@@ -168,7 +168,7 @@ function setupByHandDecision(textKey: string): Decision {
     kind: 'confirm',
     prompt: textKey,
     decider: { kind: 'group' },
-    options: [{ id: 'done', label: SETUP_BY_HAND_DONE, commands: [] }],
+    options: [{ id: optionId('done'), label: SETUP_BY_HAND_DONE, commands: [] }],
   };
 }
 

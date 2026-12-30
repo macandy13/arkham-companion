@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
+  optionId,
   atLocation,
   blankAct,
   blankEnemy,
@@ -846,12 +847,12 @@ describe('DecisionDialog', () => {
               decider: { kind: 'investigator', investigatorId: alder },
               options: [
                 {
-                  id: 'horror',
+                  id: optionId('horror'),
                   label: 'Take 2 horror',
                   commands: [takeHorror(2, alder)],
                 },
                 {
-                  id: 'damage',
+                  id: optionId('damage'),
                   label: 'Take 2 damage',
                   commands: [takeDamage(2, alder)],
                 },

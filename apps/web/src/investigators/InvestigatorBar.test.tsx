@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  optionId,
   addReminder,
   blankAct,
   blankAgenda,
@@ -839,7 +840,7 @@ describe('InvestigatorBar', () => {
             kind: 'chooseOption',
             prompt: 'Pick a reward',
             decider: { kind: 'investigator', investigatorId: alder },
-            options: [{ id: 'nothing', label: 'Nothing', commands: [] }],
+            options: [{ id: optionId('nothing'), label: 'Nothing', commands: [] }],
           },
         });
         render(

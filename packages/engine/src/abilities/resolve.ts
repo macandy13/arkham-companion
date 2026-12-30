@@ -16,7 +16,14 @@ import type { Event } from '../events';
 import { cardsInPlay, doomGatheredOn, doomInPlay } from '../doom';
 import { isBlank } from '../doom';
 import { cardOptionLabels } from '../decisions';
-import { decisionId, type CardCode, type InstanceId, type InvestigatorId } from '../ids';
+import {
+  decisionId,
+  type CardCode,
+  type InstanceId,
+  type InvestigatorId,
+  optionId,
+  targetOption,
+} from '../ids';
 import { distance, neighbours } from '../board';
 import { limitReached } from '../placement';
 import { abilityWithinLimit } from '../ability_uses';
@@ -253,8 +260,8 @@ function reactionOffer(
       subject: { ref: 'self' },
       decider: { kind: 'investigator', investigatorId: { ref: 'windowInvestigator' } },
       options: [
-        { id: 'use', label: 'decision.useReaction', commands: [use, ...ability.effects] },
-        { id: 'pass', label: 'decision.passReaction', commands: [] },
+        { id: optionId('use'), label: 'decision.useReaction', commands: [use, ...ability.effects] },
+        { id: optionId('pass'), label: 'decision.passReaction', commands: [] },
       ],
     },
   };
@@ -1190,7 +1197,7 @@ function pickDecision(
           ? { kind: 'lead' }
           : { kind: 'investigator', investigatorId },
       options: candidates.map((id, i) => ({
-        id,
+        id: targetOption(id),
         label: labels[i] ?? id,
         target: id,
         commands: commandsFor(id),

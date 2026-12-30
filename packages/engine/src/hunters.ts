@@ -5,7 +5,7 @@ import type { MoveEnemy, MoveHunters } from './commands';
 import { cardOptionLabels, requestDecision } from './decisions';
 import type { Event } from './events';
 import { handleMoveEnemy } from './handle_enemy';
-import { decisionId, type InstanceId } from './ids';
+import { decisionId, type InstanceId, targetOption } from './ids';
 import { cardsOfType } from './lookup';
 import { replay } from './reducer';
 import type { CardInstance, GameState } from './state';
@@ -63,7 +63,7 @@ export function handleMoveHunters(
     decider: { kind: 'lead' },
     prompt: 'decision.chooseHunterOrder',
     options: movers.map(({ hunter }, i) => ({
-      id: hunter.id,
+      id: targetOption(hunter.id),
       label: labels[i] ?? hunter.id,
       target: hunter.id,
       commands: [

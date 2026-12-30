@@ -2,7 +2,7 @@ import { cardStats, type EngineContext } from './cards';
 import { type Advance, type DeckNumber, type HoldAgendaAdvance } from './commands';
 import type { AgendaAdvanceHeld, DecisionRequested } from './events';
 import { cardOptionLabels, confirmOptions, requestDecision } from './decisions';
-import { decisionId, type InstanceId } from './ids';
+import { decisionId, type InstanceId, optionId } from './ids';
 import { activeInvestigators } from './investigators';
 import { sum } from '@arkham/util';
 import { currentCardId, currentCards, isBlankedByReminder, locationOfCard } from './lookup';
@@ -190,7 +190,7 @@ export function agendaThresholdDecision(ctx: EngineContext, state: GameState): D
   const [only] = due;
   if (only === undefined) return [];
   const held: DecisionOption = {
-    id: 'held',
+    id: optionId('held'),
     label: 'decision.agendaHeld',
     commands: [{ type: 'HoldAgendaAdvance', until: 'phase' }],
   };
@@ -216,12 +216,12 @@ export function agendaThresholdDecision(ctx: EngineContext, state: GameState): D
     decider: { kind: 'group' },
     options: [
       ...due.map(({ card, number }, index) => ({
-        id: `advance:${card.id}`,
+        id: optionId(`advance:${card.id}`),
         label: labels[index] ?? card.id,
         target: card.id,
         commands: [advanceOf(number), { type: 'CheckDoomThreshold' as const }],
       })),
-      { id: 'no', label: 'decision.no', commands: [] },
+      { id: optionId('no'), label: 'decision.no', commands: [] },
       held,
     ],
   });

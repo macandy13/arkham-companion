@@ -1,5 +1,6 @@
 import {
   CommandRejected,
+  optionId,
   optionNamed,
   type Adjustment,
   type Command,
@@ -339,7 +340,7 @@ function resolve(
     type: 'ResolveDecision',
     decisionId: decision.id,
     // A name no option has goes on as an id, so the engine refuses it as `unknownOption`.
-    optionId: optionNamed(decision, option)?.id ?? option,
+    optionId: optionNamed(decision, option)?.id ?? optionId(option),
     ...amounts,
     ...(spend === undefined
       ? {}

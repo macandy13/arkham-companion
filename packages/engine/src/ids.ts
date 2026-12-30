@@ -89,6 +89,12 @@ export type CampaignId = Brand<string, 'CampaignId'>;
 export type MapId = Brand<string, 'MapId'>;
 /** ID of a pending `Decision`. */
 export type DecisionId = Brand<string, 'DecisionId'>;
+/**
+ * ID of one answer of a `Decision` (`DecisionOption.id`), unique within it; `ResolveDecision.optionId`
+ * names the answer picked. A fixed answer another module reads is a constant (`PASS_OPTION`), an
+ * answer per card or investigator takes the target's ID (`targetOption`), and card data names its own.
+ */
+export type OptionId = Brand<string, 'OptionId'>;
 /** ID of a `Reminder` in `GameMeta.reminders`, numbered by the engine as it adds one. */
 export type ReminderId = Brand<string, 'ReminderId'>;
 /**
@@ -115,4 +121,7 @@ export const gameId = (id: string) => id as GameId;
 export const campaignId = (id: string) => id as CampaignId;
 export const mapId = (id: string) => id as MapId;
 export const decisionId = (id: string) => id as DecisionId;
+export const optionId = (id: string) => id as OptionId;
+/** The option of a decision that picks `target`, named by the target's own ID. */
+export const targetOption = (target: InstanceId | InvestigatorId) => target as string as OptionId;
 export const codexEntry = (entry: number) => entry as CodexEntry;

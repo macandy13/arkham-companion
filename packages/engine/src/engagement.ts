@@ -1,7 +1,7 @@
 import { cardStats, type EngineContext } from './cards';
 import type { Command } from './commands';
 import type { DecisionRequested, EnemyEngaged, Event } from './events';
-import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type InstanceId, type InvestigatorId, targetOption } from './ids';
 import { enemiesAt } from './enemies';
 import { activeInvestigators } from './investigators';
 import { cardOptionLabels, requestDecision } from './decisions';
@@ -191,7 +191,7 @@ export function chooseInvestigator<Chosen extends Investigator>(
     prompt,
     decider: { kind: 'lead' },
     options: options.map((inv) => ({
-      id: inv.id,
+      id: targetOption(inv.id),
       label: inv.name,
       target: inv.id,
       commands: [answer(inv)],
@@ -225,7 +225,7 @@ export function chooseLocation(
     decider,
     options: [
       ...locations.map((locationId, i) => ({
-        id: locationId,
+        id: targetOption(locationId),
         label: labels[i] ?? locationId,
         target: locationId,
         commands: [answer(locationId)],

@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   atLocation,
@@ -329,7 +330,7 @@ describe('bless and curse tokens', () => {
         {
           type: 'ResolveDecision',
           decisionId: decisionId('test_of_alice'),
-          optionId: 'pass',
+          optionId: optionId('pass'),
           revealed,
         },
       );

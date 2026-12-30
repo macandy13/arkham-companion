@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  optionId,
   campaign,
   cardDbWith,
   cardStats,
@@ -273,7 +274,7 @@ describe('River of Blood reference card', () => {
       const setupDone: Command[] = setUp.pending.map(({ id }) => ({
         type: 'ResolveDecision',
         decisionId: id,
-        optionId: 'done',
+        optionId: optionId('done'),
       }));
       const advances: Command[] = Array.from({ length: agenda - 1 }, () => ({
         type: 'Advance',

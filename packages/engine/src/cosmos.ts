@@ -5,7 +5,14 @@ import { cardOptionLabels, requestDecision } from './decisions';
 import type { Event, MapLayoutShifted, TokensChanged } from './events';
 import { handlePutLocationIntoPlay } from './handle_board';
 import { handleShuffleScenarioDeck } from './handle_encounter';
-import { decisionId, type CardCode, type InstanceId, type MapId } from './ids';
+import {
+  decisionId,
+  type CardCode,
+  type InstanceId,
+  type MapId,
+  optionId,
+  targetOption,
+} from './ids';
 import { investigatorMoveEvents } from './investigator_moves';
 import { activeInvestigator, isActiveInvestigator } from './investigators';
 import { cardsInZone, requireCard } from './lookup';
@@ -264,7 +271,7 @@ export function handleDrawFromCosmos(
       prompt: 'decision.drawFromCosmos',
       options: [
         {
-          id: 'draw',
+          id: optionId('draw'),
           label: 'decision.spendCluesToDraw',
           amounts: { amount: { min: 1, max: most, default: 1 } },
           commands: [{ ...cmd, count: { answer: 'amount' } }],
@@ -301,7 +308,7 @@ export function handleDrawFromCosmos(
       decider: { kind: 'investigator', investigatorId: investigator.id },
       prompt: 'decision.chooseCosmosLocation',
       options: drawn.map((id, i) => ({
-        id,
+        id: targetOption(id),
         label: labels[i] ?? id,
         target: id,
         commands: [connect(id)],
@@ -368,7 +375,7 @@ export function handleConnectFromCosmos(
       decider: { kind: 'investigator', investigatorId: investigator.id },
       prompt: 'decision.chooseCosmosNeighbour',
       options: neighbours.map((id, i) => ({
-        id,
+        id: targetOption(id),
         label: labels[i] ?? id,
         target: id,
         commands: [{ ...cmd, nextTo: id }],
@@ -382,7 +389,7 @@ export function handleConnectFromCosmos(
     decider: { kind: 'investigator', investigatorId: investigator.id },
     prompt: 'decision.chooseCosmosSide',
     options: positions.map((position) => ({
-      id: position.direction,
+      id: optionId(position.direction),
       label: `decision.cosmosSide.${position.direction}${position.atCost ? 'AtCost' : ''}`,
       target: position.nextTo,
       place: { mapId: position.mapId, at: position.at, ...(position.atCost && { priced: true }) },

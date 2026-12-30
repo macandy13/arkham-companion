@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   blankEnemy,
@@ -280,7 +281,7 @@ describe('an enemy attack decision', () => {
       decider: { kind: 'investigator', investigatorId: alice },
       options: [
         {
-          id: 'pass',
+          id: optionId('pass'),
           label: 'decision.pass',
           commands: [{ type: 'EndTurn', investigatorId: alice }],
         },

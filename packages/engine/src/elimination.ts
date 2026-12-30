@@ -4,7 +4,7 @@ import type { AssetWounds } from './commands';
 import { keyMoved, keysControlledBy, setAsideKey, type KeyPlace } from './keys';
 import type { EngineContext } from './cards';
 import { arrivalEngagements } from './engagement';
-import { decisionId, type InstanceId } from './ids';
+import { decisionId, type InstanceId, targetOption } from './ids';
 import { cardsInPlay } from './doom';
 import { requestDecision } from './decisions';
 import type {
@@ -316,7 +316,7 @@ export function newLeadInvestigatorEvents(state: GameState): Event[] {
     prompt: 'decision.chooseLeadInvestigator',
     decider: { kind: 'group' },
     options: remaining.map((inv) => ({
-      id: inv.id,
+      id: targetOption(inv.id),
       label: inv.name,
       target: inv.id,
       commands: [{ type: 'SetLeadInvestigator', investigatorId: inv.id }],
