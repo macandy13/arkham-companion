@@ -87,13 +87,15 @@ export function applyActionsSpent(state: GameState, event: ActionsSpent): GameSt
 export function applyTurnEnded(state: GameState, event: TurnEnded): GameState {
   // RR "Lasting Effects": an effect "until the end of the turn" expires at that timing point,
   // before an "at the end of your turn" ability may initiate.
-  return endTurn(
-    {
-      ...state,
-      meta: withoutModifiersEndingAt(withoutRemindersEndingAt(state.meta, 'turn'), 'turn'),
-    },
-    event.investigatorId,
-  );
+  const expired: GameState = {
+    ...state,
+    meta: withoutModifiersEndingAt(withoutRemindersEndingAt(state.meta, 'turn'), 'turn'),
+  };
+  const forfeited = applyInvestigator(expired, event, (inv) => ({
+    ...inv,
+    actionsRemaining: inv.actionsRemaining - (event.forfeitedActions ?? 0),
+  }));
+  return endTurn(forfeited, event.investigatorId);
 }
 
 /** `StepsQueued`: the state after it (`apply`). */

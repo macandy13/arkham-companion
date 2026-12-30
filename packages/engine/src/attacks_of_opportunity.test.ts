@@ -358,12 +358,8 @@ describe('attacks of opportunity', () => {
     expect(after.pending).toEqual([]);
   });
 
-  it('does not ask for a move outside the investigator turn', () => {
-    const { context, state: started } = ghoulOnAlice.withTurnOf(alice).start();
-    const state = stateAfter(context, started, {
-      type: 'EndTurn',
-      investigatorId: alice,
-    });
+  it('does not ask for a move before the investigator’s turn', () => {
+    const { context, state } = ghoulOnAlice.start();
 
     const after = stateAfter(context, state, moveToCellar);
 
