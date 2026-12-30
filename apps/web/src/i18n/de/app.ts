@@ -445,6 +445,8 @@ export const appTexts = {
     foundLabel: 'Ort gefunden',
     foundPrompt:
       '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel, dann geht {{name}} dorthin',
+    foundPromptStays:
+      '{{name}} hat {{card}} gefunden: bringe den Ort auf der Karte ins Spiel. {{name}} kann sich gerade nicht bewegen und bleibt am bisherigen Ort',
     place: {
       encounterDeck: 'zurück im Begegnungsdeck',
       encounterDiscard: 'Ablagestapel',
@@ -746,6 +748,7 @@ export const appTexts = {
     forbiddenBy: '{{card}}: {{rule}}',
     restricted: {
       moveInto: 'Niemand kann sich nach {{location}} bewegen.',
+      leave: 'Niemand kann {{location}} verlassen.',
       investigate: '{{location}} kann nicht untersucht werden.',
       discoverClues: 'An {{location}} können gerade keine Hinweise mehr entdeckt werden.',
       explore: 'An {{location}} kann niemand erkunden.',
@@ -1496,6 +1499,7 @@ export const appTexts = {
       },
       cannot: {
         moveInto: 'Kann nicht betreten werden',
+        leave: 'Kann nicht verlassen werden',
         investigate: 'Hier kann nicht ermittelt werden',
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
         explore: 'Hier kann niemand erkunden',

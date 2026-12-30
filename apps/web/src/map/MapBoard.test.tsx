@@ -2811,11 +2811,21 @@ describe('MapBoard', () => {
       );
     });
 
-    it('offers no move into the hallway while it bars moving in', () => {
+    it.each([
+      {
+        barred: 'the hallway bars moving in',
+        board: (table: PlayTable) =>
+          locationWhere(table.board, hallway, { forbidden: ['moveInto'] }),
+      },
+      {
+        barred: 'nobody can leave the study',
+        board: (table: PlayTable) => locationWhere(table.board, study, { forbidden: ['leave'] }),
+      },
+    ])('offers no move into the hallway while $barred', ({ board }) => {
       const table = aldersTurn();
       render(
         <PlayingOn table={table}>
-          <MapBoard board={locationWhere(table.board, hallway, { forbidden: ['moveInto'] })} />
+          <MapBoard board={board(table)} />
         </PlayingOn>,
       );
 

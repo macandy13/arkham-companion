@@ -38,6 +38,7 @@ const ACTION_SYMBOL = {
 /** The symbol each "cannot" crosses out on its chip. */
 const CANNOT_SYMBOL = {
   moveInto: 'enter',
+  leave: 'move',
   investigate: 'intellect',
   discoverClues: 'clue',
   placeClues: 'clue',
