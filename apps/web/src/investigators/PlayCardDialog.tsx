@@ -19,7 +19,8 @@ export function paysAfterTap(pays: number, token: number): number {
  * dialog shell's `actor`), their resources lie on it as tokens to tap, as the clue payment's
  * clues do, and its foot plays the card without paying or, the brass primary, pays what is tapped
  * (`onPlay` with the cost; `GameActions.playCard`). The players hold the card, so the sheet never
- * knows its cost. The × leaves without playing, so no action is spent.
+ * knows its cost and only names what the cards in play add to it (Sacred Woods). The × leaves
+ * without playing, so no action is spent.
  */
 export function PlayCardDialog({
   investigator,
@@ -32,7 +33,7 @@ export function PlayCardDialog({
 }) {
   const { t } = useTranslation();
   const [pays, setPays] = useState(0);
-  const held = investigator.resources;
+  const { resources: held, cardCostChange: costChange } = investigator;
   return (
     <CardDialog
       name="play-card"
@@ -43,6 +44,7 @@ export function PlayCardDialog({
       onClose={onClose}
     >
       <p>{held > 0 ? t('playCard.tapResources') : t('playCard.noResources')}</p>
+      {costChange !== undefined && <p>{t('playCard.costsMore', { count: costChange })}</p>}
       <ul aria-label={t('playCard.resources', { count: held })}>
         {range(held).map((token) => (
           <li key={token}>

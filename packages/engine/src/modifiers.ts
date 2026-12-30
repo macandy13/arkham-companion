@@ -1,4 +1,4 @@
-import { assertNever } from '@arkham/util';
+import { assertNever, sum } from '@arkham/util';
 import type { BasicAction } from './action_costs';
 import {
   cardStats,
@@ -58,10 +58,12 @@ export type InvestigatorLimit = 'health' | 'sanity';
 
 /**
  * Other investigator values a modifier may change: the hand size the upkeep phase checks
- * ("Your maximum hand size is reduced by 2" is `{ value: 'handSize', of: 'threatArea', by: -2 }`).
- * The players hold their hands, so the engine only shows it (`handSize`).
+ * ("Your maximum hand size is reduced by 2" is `{ value: 'handSize', of: 'threatArea', by: -2 }`),
+ * and the cost of each card they play ("While you are at Sacred Woods, increase the cost of each
+ * card you play by 2" is `{ value: 'cardCost', of: 'investigatorsHere', by: 2 }`).
+ * The players hold their hands, so the engine only shows them (`handSize`, `cardCostChange`).
  */
-export type InvestigatorValue = 'handSize';
+export type InvestigatorValue = 'handSize' | 'cardCost';
 
 /**
  * The hand size an investigator discards down to in the upkeep phase, unless a card changes it
@@ -412,16 +414,34 @@ export function withModifiedLimits(
  * their hands, so only the investigator's view shows it (`InvestigatorView.handSize`).
  */
 export function handSize(ctx: EngineContext, state: GameState, investigator: Investigator): number {
-  const changes = modifiersOn(ctx, state, {
-    kind: 'investigator',
-    investigatorId: investigator.id,
-  });
-  return Math.max(
-    0,
-    changes.reduce(
-      (total, { modifier, by }) => (modifier.value === 'handSize' ? total + by : total),
-      PRINTED_HAND_SIZE + (investigator.handSizeChange ?? 0),
-    ),
+  const change = changeOf(ctx, state, investigator, 'handSize');
+  return Math.max(0, PRINTED_HAND_SIZE + (investigator.handSizeChange ?? 0) + change);
+}
+
+/**
+ * What the cards in play add to the cost of each card `investigator` plays (`cardCost` modifiers).
+ * The players hold the card and pay its cost, so it is only shown as they do
+ * (`InvestigatorView.cardCostChange`).
+ */
+export function cardCostChange(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+): number {
+  return changeOf(ctx, state, investigator, 'cardCost');
+}
+
+/** What every active modifier of `value` changes for `investigator` together. */
+function changeOf(
+  ctx: EngineContext,
+  state: GameState,
+  investigator: Investigator,
+  value: InvestigatorValue,
+): number {
+  return sum(
+    modifiersOn(ctx, state, { kind: 'investigator', investigatorId: investigator.id })
+      .filter(({ modifier }) => modifier.value === value)
+      .map(({ by }) => by),
   );
 }
 
@@ -505,6 +525,7 @@ function names(
     case 'agility':
     case 'sanity':
     case 'handSize':
+    case 'cardCost':
     case 'attackDamage':
       return (
         subject.kind === 'investigator' &&

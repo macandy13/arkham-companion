@@ -1140,6 +1140,7 @@ export const appTexts = {
     title: 'Karte spielen',
     tapResources: 'Tippe die Ressourcen an, die die Karte kostet.',
     noResources: 'Keine Ressourcen zum Bezahlen.',
+    costsMore: 'Jede Karte, die du spielst, kostet gerade {{count}} mehr.',
     resources_one: '{{count}} Ressource vorhanden',
     resources_other: '{{count}} Ressourcen vorhanden',
     resource: 'Ressource {{number}}',

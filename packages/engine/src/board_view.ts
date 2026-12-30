@@ -39,6 +39,7 @@ import {
   effectiveValue,
   modifiedValue,
   handSize,
+  cardCostChange,
   isLocationCost,
   modifiersOn,
   PRINTED_HAND_SIZE,
@@ -256,6 +257,11 @@ export interface InvestigatorView {
    * cards in play leave it at the printed 8.
    */
   handSize?: number;
+  /**
+   * What the cards in play add to the cost of each card they play (`cardCostChange`), left out
+   * while they change nothing. No card lowers it yet, so the play sheet words an increase only.
+   */
+  cardCostChange?: number;
   /** The printed willpower, intellect, combat and agility, the base of their skill tests. */
   skills: SkillValues;
   /** The lasting boosts of their skills (`Investigator.skillBoosts`), left out while there are none. */
@@ -1979,6 +1985,7 @@ function hostChangesOf(
         case 'agility':
         case 'sanity':
         case 'handSize':
+        case 'cardCost':
         case 'attackDamage':
           return [];
         default:
@@ -2054,6 +2061,7 @@ function freshInvestigatorView(
   const at = nameOfId(ctx, state, investigator.locationId);
   const limits = withModifiedLimits(ctx, state, investigator);
   const hand = handSize(ctx, state, investigator);
+  const costChange = cardCostChange(ctx, state, investigator);
   return {
     id: investigator.id,
     code: investigator.code,
@@ -2070,6 +2078,7 @@ function freshInvestigatorView(
     ...(investigator.tokens.doom === undefined ? {} : { doom: investigator.tokens.doom }),
     ...listIfAny('keys', keysControlledBy(state, investigator.id)),
     ...(hand === PRINTED_HAND_SIZE ? {} : { handSize: hand }),
+    ...(costChange === 0 ? {} : { cardCostChange: costChange }),
     skills: investigator.skills,
     ...(investigator.skillBoosts === undefined ? {} : { boosts: investigator.skillBoosts }),
     skillValues: skillValues(ctx, state, investigator),

@@ -1345,6 +1345,19 @@ describe('InvestigatorBar', () => {
           .toMatchObject({ resources: left, actions: 2 });
       });
 
+      it('says that each card costs 2 more when the cards in play add 2', () => {
+        const table = aldersTurnWithFive();
+        render(
+          <PlayingOn table={table}>
+            <InvestigatorBar board={investigatorWhere(table.board, alder, { cardCostChange: 2 })} />
+          </PlayingOn>,
+        );
+
+        fireEvent.click(within(panel('alder')).getByRole('button', { name: 'Play a card' }));
+
+        expect(within(playSheet()).getByText('Each card you play costs 2 more now.')).toBeTruthy();
+      });
+
       it('closes with × without playing, so alder keeps all three actions', () => {
         const table = aldersTurnWithFive();
         render(

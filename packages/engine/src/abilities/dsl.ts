@@ -1666,8 +1666,8 @@ export function anyInvestigator(): PickedInvestigator {
  * explored Templo Mayor), or, in a window that names none (an act or agenda placed it), the one
  * the group picks, the lead investigator being asked: "whenever it is unclear who is resolving an
  * ability, the investigators may choose who is resolving it" (FAQ on Templo Mayor). The same FAQ
- * has the investigator who advanced the act resolve it; the game doesn't know who that was, so the
- * players pick them.
+ * has the investigator who advanced the act resolve it; unless the act's objective names them
+ * (`advanceActByYou`), the game doesn't know who that was, so the players pick them.
  */
 export function whoeverResolvesIt(): PickedInvestigator {
   return { ref: 'pick', among: { ref: 'eachInvestigator', resolving: true }, chooser: 'lead' };
