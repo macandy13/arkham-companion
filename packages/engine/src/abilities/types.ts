@@ -549,6 +549,12 @@ export type EachInvestigatorRef = {
    * Trees' "Each other investigator at an [[Ancient]] location must also resolve that effect".
    */
   others?: true;
+  /**
+   * Only the investigator the window names, or each of them in a window that names nobody: who
+   * may resolve a "you" of an ability nobody set off, such as a location an act places
+   * (`whoeverResolvesIt`).
+   */
+  resolving?: true;
 };
 
 /**
@@ -696,6 +702,8 @@ export type AbilityCommand =
           | 'SearchDeck'
           | 'DiscardFromHand'
           | 'DiscardFromDeck'
+          | 'DigForWeakness'
+          | 'ShuffleWeaknessIntoDeck'
           | 'DiscardHandDownTo'
           | 'DiscardAsset'
           | 'HealAsset'

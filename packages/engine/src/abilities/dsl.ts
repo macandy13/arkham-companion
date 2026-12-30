@@ -1215,6 +1215,25 @@ export function discardTopOfDeck(
 }
 
 /**
+ * "Shuffle your discard pile into your deck. Discard cards from the top of your deck until a
+ * weakness is discarded. Draw that weakness", of `who` (Templo Mayor), left to the players
+ * (`DigForWeakness`).
+ */
+export function digForWeakness(
+  who: RelativeInvestigator = { ref: 'windowInvestigator' },
+): AbilityEffect {
+  return { type: 'DigForWeakness', investigatorId: who };
+}
+
+/**
+ * "Shuffle a weakness from your discard pile into your deck" (Templo Mayor), left to the players
+ * (`ShuffleWeaknessIntoDeck`).
+ */
+export function shuffleWeaknessIntoDeck(): AbilityEffect {
+  return { type: 'ShuffleWeaknessIntoDeck', investigatorId: { ref: 'windowInvestigator' } };
+}
+
+/**
  * "Remove the top N cards of your deck from the game", of `who` (Lost Humanity, once per point
  * failed by), left to the players like `discardTopOfDeck` (`DiscardFromDeck.removedFromGame`).
  */
@@ -1615,6 +1634,7 @@ export function eachInvestigator(
     | 'maySpendClues'
     | 'atLocationWith'
     | 'others'
+    | 'resolving'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
   return { ref: 'eachInvestigator', ...filter };
@@ -1627,6 +1647,16 @@ export function eachInvestigator(
  */
 export function anyInvestigator(): Extract<RelativeInvestigator, { ref: 'pick' }> {
   return { ref: 'pick', among: eachInvestigator(), chooser: 'lead' };
+}
+
+/**
+ * The "you" of an ability that may have nobody to name: the investigator the window names (who
+ * explored Templo Mayor), or, in a window that names none (an act placed it), the one the group
+ * picks, the lead investigator being asked ("whenever it is unclear who is resolving an ability,
+ * the investigators may choose who is resolving it", FAQ on Templo Mayor).
+ */
+export function whoeverResolvesIt(): Extract<RelativeInvestigator, { ref: 'pick' }> {
+  return { ref: 'pick', among: eachInvestigator({ resolving: true }), chooser: 'lead' };
 }
 
 /**

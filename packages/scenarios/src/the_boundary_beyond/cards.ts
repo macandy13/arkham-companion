@@ -20,7 +20,10 @@ import {
   discardEncounterCardsUntil,
   discardAtRandom,
   discardHandDownTo,
+  digForWeakness,
   discardTopOfDeck,
+  shuffleWeaknessIntoDeck,
+  whoeverResolvesIt,
   discoverClues,
   eachInZone,
   encounterDiscard,
@@ -288,8 +291,9 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo);
  * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
- *   for each asset), Templo Mayor's weakness draw and action. The
- *   actions of Chapultepec Hill ("Discard your hand of at least 3 cards") and Sacred Woods ("If you
+ *   for each asset). The
+ *   actions of Templo Mayor ("Shuffle a weakness from your discard pile into your deck"),
+ *   Chapultepec Hill ("Discard your hand of at least 3 cards") and Sacred Woods ("If you
  *   have no cards remaining in your deck") are offered whatever the investigator holds, as the game
  *   holds no player cards.
  */
@@ -469,6 +473,15 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 'circle',
     connectsTo: ['square', 'triangle'],
+    abilities: [whenEntersPlay(digForWeakness(whoeverResolvesIt()))],
+    // "Shuffle a weakness from your discard pile into your deck": the players check their pile.
+    actions: [
+      {
+        ...groupLimitOncePerRound,
+        condition: cluesHere,
+        effects: [shuffleWeaknessIntoDeck(), discoverClues(2, self())],
+      },
+    ],
   }),
   ancientLocation({
     code: codes.templesOfTenochtitlanDamage,
