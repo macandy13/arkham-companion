@@ -18,7 +18,9 @@ import {
   eachEnemy,
   direct,
   discardEncounterCardsUntil,
+  discardAtRandom,
   discardHandDownTo,
+  discardTopOfDeck,
   discoverClues,
   eachInZone,
   encounterDiscard,
@@ -275,7 +277,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * 3's resolutions, the acts' objectives (act 1's first Tenochtitlán location explored, act 2's 6
  * cleared Tenochtitlán locations, act 3's clue spend in either Templo Mayor), Window to Another
  * Time, Timeline Destabilization and the Ancient locations' "after it enters play" effects on the
- * investigators there, an enemy or the location itself, Templo Mayor's dig for a Serpent enemy,
+ * investigators there (the discards left to the players), an enemy or the location itself, Templo Mayor's dig for a Serpent enemy,
  * the Canals' shroud and evade changes and resource discard, Chapultepec Hill's -2
  * [willpower] and its clue after a drawn Hex, Templo Mayor's clue after a defeated or evaded
  * Serpent, the Serpent of Tenochtitlán's changing keywords and its poison, Padma Amrita's
@@ -286,8 +288,7 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * - the Present-Day locations' costs on player cards (6 cards in hand at the Cathedral, discards
  *   at the Zócalo);
  * - the other Ancient locations' constant texts (Sacred Woods' costs and its shroud change
- *   for each asset), Templo Mayor's weakness draw
- *   and action, Chapultepec Hill's discards and Sacred Woods' deck discard as they enter play. The
+ *   for each asset), Templo Mayor's weakness draw and action. The
  *   actions of Chapultepec Hill ("Discard your hand of at least 3 cards") and Sacred Woods ("If you
  *   have no cards remaining in your deck") are offered whatever the investigator holds, as the game
  *   holds no player cards.
@@ -524,6 +525,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 2,
     symbol: 'triangle',
     connectsTo: ['star', 'circle'],
+    abilities: [whenEntersPlay(discardAtRandom(2, eachInvestigator({ at: self() })))],
     // "Discard your hand of at least 3 cards": the players check their hand.
     actions: [
       {
@@ -611,6 +613,7 @@ const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
     cluesPerInvestigator: 1,
     symbol: 'star',
     connectsTo: ['heart', 'triangle'],
+    abilities: [whenEntersPlay(discardTopOfDeck(10, eachInvestigator({ at: self() })))],
     // "If you have no cards remaining in your deck": the players check their deck.
     actions: [
       {

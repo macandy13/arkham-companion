@@ -1677,3 +1677,37 @@ describe('The Boundary Beyond’s Xochimilco, where nobody can gain resources', 
     expect(table.board.investigator(roland).resources).toBe(before + 1);
   });
 });
+
+describe('The Boundary Beyond’s Ancient locations that discard player cards as they enter play', () => {
+  /** What the players discard as `top` covers `place`, `there` having walked in from the Zócalo. */
+  function discardsAs(top: CardCode, place: InstanceId, there: InvestigatorId[]): Command[] {
+    const table = PlayTable.from(ctx, setupOf());
+    table.answerDecision(
+      decisionId(`setupByHand:${setupKey('zocaloOrCoyoacan')}`),
+      'setup by hand done',
+    );
+    table.nextPhase();
+    there.forEach((who) => walkFromTheZocalo(table, who, place));
+    const before = table.events.length;
+    table.play({
+      type: 'CoverLocation',
+      locationId: place,
+      deck: explorationDeck,
+      topId: instanceId(`${top}#1`),
+    });
+    return deferredCommands(table.events.slice(before));
+  }
+
+  it('has Roland and Daisy at Chapultepec Hill each discard 2 cards at random', () => {
+    expect(discardsAs(codes.chapultepecHillDiscard, chapultepecPark, [roland, daisy])).toEqual([
+      { type: 'DiscardFromHand', investigatorId: roland, amount: 2, atRandom: true },
+      { type: 'DiscardFromHand', investigatorId: daisy, amount: 2, atRandom: true },
+    ]);
+  });
+
+  it('has Roland at Sacred Woods discard the top 10 cards of his deck, not Daisy in the Zócalo', () => {
+    expect(discardsAs(codes.sacredWoodsDeck, coyoacan, [roland])).toEqual([
+      { type: 'DiscardFromDeck', investigatorId: roland, amount: 10 },
+    ]);
+  });
+});
