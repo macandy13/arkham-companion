@@ -717,7 +717,7 @@ describe('decisions raised by card abilities', () => {
     expect(pendingIds(daveDefeated)).toEqual(['offer_resource']);
   });
 
-  it('rejects an ability that raises a decision that is already pending', () => {
+  it('asks a decision an ability raises again once its open copy is answered', () => {
     const { context, state } = offeringTable(offerResource).start();
     const offerResourceDecision: Decision = {
       id: decisionId('offer_resource'),
@@ -741,13 +741,14 @@ describe('decisions raised by card abilities', () => {
     };
     const bothAsked = withPendingDecisions(state, offerResourceDecision, advanceFirst);
 
-    const rejection = rejectionFrom(context, bothAsked, answer('advance_first', 'yes'));
+    const advanced = stateAfter(context, bothAsked, answer('advance_first', 'yes'));
+    const firstAnswered = stateAfter(context, advanced, answer('offer_resource', 'yes'));
+    const bothAnswered = stateAfter(context, firstAnswered, answer('offer_resource', 'yes'));
 
-    expect(rejection).toEqual({
-      code: 'triggeredCommandRejected',
-      command: 'RequestDecision',
-      reason: { code: 'duplicateDecision', decisionId: 'offer_resource' },
-    });
+    expect(pendingIds(advanced)).toEqual(['offer_resource']);
+    expect(pendingIds(firstAnswered)).toEqual(['offer_resource']);
+    expect(bothAnswered.pending).toEqual([]);
+    expect(tokensOf(bothAnswered, alice).resource - tokensOf(bothAsked, alice).resource).toBe(2);
   });
 });
 

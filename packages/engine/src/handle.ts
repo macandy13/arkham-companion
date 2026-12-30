@@ -378,6 +378,18 @@ function run(
       return;
     }
     const step = queue.shift();
+    const repeated = step && askedAgain(resolution.state, step);
+    if (step && repeated) {
+      // The same question asked again while open: it waits for the open one's answer instead of
+      // being refused, so both are answered in turn (two attacks each setting off a haunted
+      // choice). Every other open decision is let through, as the stored steps would be.
+      suspend(
+        resolution,
+        [step, ...queue],
+        resolution.state.pending.flatMap(({ id }) => (id === repeated ? [] : [id])),
+      );
+      return;
+    }
     if (
       step?.kind === 'drawResolved' &&
       letDrawnTogetherResolve(resolution, step, queue, resumesStored)
@@ -386,6 +398,17 @@ function run(
     if (step) queue.unshift(...resolveCausedStep(resolution, step, budget));
     else if (!resumesStored || !resumeStored(resolution, queue)) return;
   }
+}
+
+/**
+ * The id of the decision `step` asks again while it is still open, or `undefined`: a
+ * `RequestDecision` whose id is pending, unless it is asked only once (`unlessOpen`).
+ */
+function askedAgain(state: GameState, step: Step): DecisionId | undefined {
+  if (step.kind !== 'command' || step.command.type !== 'RequestDecision') return undefined;
+  const { decision, unlessOpen } = step.command;
+  if (unlessOpen) return undefined;
+  return state.pending.some(({ id }) => id === decision.id) ? decision.id : undefined;
 }
 
 /**
@@ -526,6 +549,13 @@ function resolveQueuedStep(
         const { effect, opened } = step.command;
         return [{ kind: 'ability', effect, opened, origin: effectOrigin(effect) }];
       }
+      if (step.checksOptions)
+        return resolveAbilityCommands(
+          resolution,
+          withResolvableOptions(resolution, step.command),
+          step.origin,
+          budget,
+        );
       return resolveCommand(resolution, step.command, step.origin, budget);
     case 'finishAdvance': {
       const page = step.shown ? undefined : reverseSideDecision(ctx, state, step.cardId);
@@ -579,19 +609,21 @@ function resolveQueuedStep(
       return emitWithEffects(resolution, exhaustAfterAttack(ctx, state, step.enemyId));
     case 'ability': {
       if (isUsedUpReaction(ctx, state, step)) return [];
-      const commands = resolveEffect(ctx, state, step.effect, step.opened).flatMap((command) =>
+      const effectCommands = resolveEffect(ctx, state, step.effect, step.opened);
+      const [asked, ...others] = effectCommands;
+      // Held as its own step, so `run` keeps a question asked again until the open one is answered;
+      // its options are checked once it is asked.
+      if (asked && others.length === 0 && askedAgain(state, followUpStep(asked)))
+        return [{ kind: 'command', command: asked, origin: asked.type, checksOptions: true }];
+      const commands = effectCommands.flatMap((command) =>
         withResolvableOptions(resolution, command),
       );
       // An effect deferred to resolve after the ones before it (`OnChosen` naming one card) is
       // queued in order, so each reads the state the one before it left.
       if (commands.some((command) => command.type === 'ResolveEffect'))
         return commands.map(followUpStep);
-      const [command, ...more] = commands;
-      if (command && more.length === 0) {
-        spend(budget);
-        return resolveCommand(resolution, command, step.origin, budget);
-      }
-      if (command) return resolveAtOnce(resolution, commands, step.origin, budget);
+      if (commands.length > 0)
+        return resolveAbilityCommands(resolution, commands, step.origin, budget);
       // A drawer who has left names nobody by the rules; a missing scenario card is for the players to
       // fix, even when the effect also names such a drawer: they should know the data is off.
       const missing = missingCopies(state, step.effect);
@@ -604,6 +636,20 @@ function resolveQueuedStep(
       return [];
     }
   }
+}
+
+/** An ability's commands, one on its own, several at once (`resolveAtOnce`). */
+function resolveAbilityCommands(
+  resolution: Resolution,
+  commands: readonly Command[],
+  origin: Command['type'] | undefined,
+  budget: TriggerBudget,
+): Step[] {
+  const [command, ...more] = commands;
+  if (!command) return [];
+  if (more.length > 0) return resolveAtOnce(resolution, commands, origin, budget);
+  spend(budget);
+  return resolveCommand(resolution, command, origin, budget);
 }
 
 /**

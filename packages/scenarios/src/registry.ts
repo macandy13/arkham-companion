@@ -102,6 +102,8 @@ import { bloodOnTheAltarCards } from './blood_on_the_altar/cards';
 import { bloodOnTheAltar } from './blood_on_the_altar/scenario';
 import { undimensionedAndUnseenCards } from './undimensioned_and_unseen/cards';
 import { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
+import { whereDoomAwaitsCards } from './where_doom_awaits/cards';
+import { whereDoomAwaits } from './where_doom_awaits/scenario';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -222,6 +224,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     cards: undimensionedAndUnseenCards,
     textKey: 'undimensionedAndUnseen',
   },
+  { definition: whereDoomAwaits, cards: whereDoomAwaitsCards, textKey: 'whereDoomAwaits' },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },

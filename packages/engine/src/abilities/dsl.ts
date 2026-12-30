@@ -3007,8 +3007,8 @@ export function leadDecides(
 /**
  * `choice` not asked again while it is still open, for a question whose words cover each time its
  * window opened: "Did an investigator who was just eliminated have the Relic of Ages …?" is about
- * a second investigator eliminated before the lead has answered, too. Any other choice asked twice
- * is refused, as one of the two would be lost.
+ * a second investigator eliminated before the lead has answered, too. Any other choice asked again
+ * while open waits for the open one's answer and is then asked in turn, so neither is lost.
  */
 export function askedOnce(choice: AbilityEffect & { type: 'RequestDecision' }): AbilityEffect {
   return { ...choice, unlessOpen: true };
