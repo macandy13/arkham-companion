@@ -288,6 +288,12 @@ export const theForgottenAgeTexts = {
         torches: 'Du hast Fackeln: Wirf Schleichende Dunkelheit ab',
         test: 'Keine Fackeln: Lege eine Willenskraftprobe (3) ab und wirf sie bei Erfolg ab',
       },
+      relicLost: {
+        prompt:
+          'Hatte ein gerade ausgeschiedener Ermittler das Relikt der Zeitalter auf der Hand, in seinem Deck, in seinem Ablagestapel oder in seiner Spielzone?',
+        lost: 'Ja: Rückt zu Agenda 3b vor, Auflösung 4.',
+        safe: 'Nein: Das Spiel geht weiter.',
+      },
       itIsDone: {
         prompt:
           'Szene 4b, Es ist vollbracht: Welches Relikt der Zeitalter kontrollieren die Ermittler?',

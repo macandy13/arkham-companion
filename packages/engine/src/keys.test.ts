@@ -65,7 +65,7 @@ describe('placing a random set-aside key', () => {
   ])('places $placed on the Vault with $setAside set aside', ({ setAside, placed }) => {
     const table = lodge({ setAside, vaultClues: 0 });
 
-    table.play({ type: 'PlaceRandomKey', cardId: vault });
+    table.play({ type: 'MoveKey', key: { random: 'setAside' }, to: onCard(vault) });
 
     expect(table.board.keys.filter(({ place }) => place.kind === 'card')).toEqual(
       placed.map((key) => ({ key, place: onCard(vault) })),
@@ -75,7 +75,7 @@ describe('placing a random set-aside key', () => {
   it('places one of the two set-aside keys, leaving the other set aside', () => {
     const table = lodge({ setAside: ['skull', 'tablet'], vaultClues: 0 });
 
-    table.play({ type: 'PlaceRandomKey', cardId: vault });
+    table.play({ type: 'MoveKey', key: { random: 'setAside' }, to: onCard(vault) });
 
     const places = table.board.keys.map(({ place }) => place.kind).sort();
     expect(places).toEqual(['card', 'setAside']);

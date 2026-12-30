@@ -281,6 +281,12 @@ export const theForgottenAgeTexts = {
         torches: 'You have torches: discard Creeping Darkness',
         test: 'No torches: test willpower (3) and discard it if you succeed',
       },
+      relicLost: {
+        prompt:
+          'Did an investigator who was just eliminated have the Relic of Ages in their hand, deck, discard pile or play area?',
+        lost: 'Yes: advance to agenda 3b, Resolution 4.',
+        safe: 'No: the game goes on.',
+      },
       itIsDone: {
         prompt: 'Act 4b, It Is Done: which Relic of Ages do the investigators control?',
         repossessThePast: 'Relic of Ages (Repossess the Past): Resolution 5.',

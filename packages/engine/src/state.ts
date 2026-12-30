@@ -56,8 +56,11 @@ export function counterValue(state: GameState, name: CounterName): number | unde
   return state.counters?.find((counter) => counter.name === name)?.value;
 }
 
-/** One card or investigator picked at random (`PickAtRandom`, `GameMeta.lastRandomPick`). */
-export type RandomPick = { card: InstanceId } | { investigator: InvestigatorId };
+/**
+ * One card, investigator or set-aside key picked at random (`PickAtRandom`, `ResolveAtRandom`, a
+ * `MoveKey` of a `RandomKey`; `GameMeta.lastRandomPick`).
+ */
+export type RandomPick = { card: InstanceId } | { investigator: InvestigatorId } | { key: Key };
 
 /**
  * The game's latest random pick (`GameMeta.lastRandomPick`): what was picked and how many picks

@@ -16,6 +16,7 @@ import type {
   ResolveDecision,
 } from './commands';
 import type { AbilityEffect } from './abilities/types';
+import { withRandomCountTimes } from './abilities/resolve';
 import { isPoolToken } from './chaos_bag';
 import type {
   ChaosBagChanged,
@@ -303,7 +304,10 @@ function withMargin(entry: Command, margin: number): Command[] {
  */
 function timesMargin(command: Command, margin: number): Command | undefined {
   if (command.type === 'ResolveEffect') {
-    if (command.picks) return undefined;
+    if (command.picks) {
+      const effect = withRandomCountTimes(command.effect, margin);
+      return effect && { ...command, effect };
+    }
     const effect = timesMargin(command.effect as Command, margin);
     // A scaled effect keeps its templated references: only the number changed.
     return effect && { ...command, effect: effect as typeof command.effect };
@@ -321,12 +325,6 @@ function timesMargin(command: Command, margin: number): Command | undefined {
     // so the players get one task, not N.
     case 'DiscardFromDeck':
       return { ...command, amount: command.amount * margin };
-    // "Place 1 breach on X different random locations": one pick of X, never X picks of one,
-    // which could land on the same location twice.
-    case 'PlaceBreachesAtRandom':
-      return typeof command.count === 'number'
-        ? { ...command, count: command.count * margin }
-        : undefined;
     default:
       return undefined;
   }

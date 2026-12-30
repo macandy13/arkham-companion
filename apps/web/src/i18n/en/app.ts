@@ -160,7 +160,6 @@ export const appTexts = {
     drawerChanged: '{{investigator}} takes over {{card}}, as if they had drawn it',
     spawnBlocked: '{{enemy}} attempts to spawn at {{location}}, which is not in play',
     pickedAtRandom: '{{name}} picked at random',
-    locationsPickedAtRandom: 'Random locations: {{names}}',
     incursion: 'An incursion resolves at {{location}}',
     counterAdded: 'Counter {{name}} added at {{to}}',
     keySetAside: 'The {{key}} key is set aside',
