@@ -205,8 +205,8 @@ export const theForgottenAgeTexts = {
         none: 'Niemand dort hat ein Seil: Lege 1 Verderben darauf',
       },
       vastPassages: {
-        binoculars: 'Mit Fernglas erkunden',
-        none: 'Ohne Fernglas erkunden',
+        binoculars: 'Erkunden (Fernglas vor Ort)',
+        none: 'Erkunden (kein Fernglas vor Ort)',
       },
       noTurningBack: {
         prompt: '{{card}}: Probe oder prüfe deine Vorräte',

@@ -83,8 +83,8 @@ export interface CardAction {
   readonly actions?: number;
   /**
    * The text key of a name of its own, as a decision option's `label`: one printed action offered
-   * as several, because the players' answer changes its cost before it is paid ("Explore with
-   * binoculars", "Explore without binoculars", Vast Passages). Absent for every other action, which
+   * as several, because the players' answer changes its cost before it is paid ("Explore
+   * (binoculars here)", "Explore (no binoculars here)", Vast Passages). Absent for every other action, which
    * the screen names by its kind.
    */
   readonly label?: string;
@@ -695,7 +695,7 @@ function cannotExploreHere(ctx: EngineContext, state: GameState, investigator: I
 
 /**
  * One action ability as its card prints it (`LocationView.printedActions`): its designator, whether
- * it is free, and its `number` among the card's actions of the same kind (`OfferedCardAction`).
+ * it is free, the name of its own if it has one, and its `number` among the card's actions of the same kind (`OfferedCardAction`).
  */
 export type PrintedActionView = Pick<
   OfferedCardAction,
@@ -704,7 +704,7 @@ export type PrintedActionView = Pick<
 
 /**
  * How a card prints its `actions`, whoever may take them (`LocationView.printedActions`): each
- * one's designator, whether it is free, the actions it costs, its number among the actions of its kind, as
+ * one's designator, whether it is free, the actions it costs, its own name if it has one, its number among the actions of its kind, as
  * `cardActionsOfferedTo` numbers them, and the deck it explores.
  */
 export function printedActions(actions: readonly CardAction[]): PrintedActionView[] {

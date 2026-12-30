@@ -200,8 +200,8 @@ export const theForgottenAgeTexts = {
         none: 'Nobody there has rope: place 1 doom on it',
       },
       vastPassages: {
-        binoculars: 'Explore with binoculars',
-        none: 'Explore without binoculars',
+        binoculars: 'Explore (binoculars here)',
+        none: 'Explore (no binoculars here)',
       },
       noTurningBack: {
         prompt: '{{card}}: test or check your supplies',

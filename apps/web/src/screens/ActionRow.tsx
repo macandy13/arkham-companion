@@ -135,7 +135,7 @@ export function cardActionLabel(
  * The short name of a card action, offered or printed: its designator ("Resign"), "Explore" for
  * one that explores a deck (`PrintedActionView.explores`, the Rules Reference's Explore
  * designator), or "Action", numbered when the card prints more than one of its kind ("Action 2",
- * `PrintedActionView.number`), unless the card's data names it ("Explore with binoculars",
+ * `PrintedActionView.number`), unless the card's data names it ("Explore (binoculars here)",
  * `PrintedActionView.label`).
  */
 export function cardActionCaption(

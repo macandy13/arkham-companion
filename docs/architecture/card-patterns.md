@@ -46,7 +46,7 @@ An objective is an ability of its act or agenda, with a window that opens only w
 - "If the Ghoul Priest is defeated, advance": `whenEnemyDefeated(codes.ghoulPriest, advanceAct())`.
 - "If an investigator enters the Ritual Site, advance": `whenAnInvestigatorEnters(codes.ritualSite, advanceAct())`.
 - "If each undefeated investigator is at Miskatonic Quad, advance": `...whenEachInvestigatorIsAt(codes.miskatonicQuad, advanceAct())`, checked as one enters the Quad and as one is eliminated.
-- "If each surviving investigator is at the Descent to Yoth and there is no doom on it, you may advance" (Descent into Dark): an offer, not an objective that fires by itself, so a free action of the act with the condition `eachInvestigatorIsAt(codes.descentToYoth)` and the effect `advanceAct()`.
+- "If each surviving investigator is at the Descent to Yoth and there is no doom on it, you may advance" (Descent into Dark): an offer, not an objective that fires by itself, so a free action of the act with the condition `allOf` `eachInvestigatorIsAt(codes.descentToYoth)` and `thereAre(eachInPlay({ code: codes.descentToYoth, holding: { token: 'doom', max: 0 } }), { min: 1 })`, and the effect `advanceAct()`.
 - "If each undefeated investigator has resigned, advance": `whenEachUndefeatedInvestigatorResigned(advanceAct())`, met as the last investigator leaves once someone resigned; the act's back then names the resolution (The Doom of Eztli's act 3).
 - "Put the set-aside Dr. Henry Armitage story asset into play under any investigator's control": `move(setAsideCopy(codes.drHenryArmitage), playAreaOf(anyInvestigator()))`; the lead picks, as for any choice the group can't agree on.
 - "If there are 6 unique Cultist enemies in the victory display, advance":
