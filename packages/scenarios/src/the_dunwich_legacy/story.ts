@@ -87,6 +87,13 @@ export const DUNWICH_STORY = {
   broodEscapedIntoTheWild: 'broodEscapedIntoTheWild',
   /** "No brood escaped into the wild." (Undimensioned and Unseen, R2). */
   noBroodEscapedIntoTheWild: 'noBroodEscapedIntoTheWild',
+  /** "The investigators entered the gate." (Where Doom Awaits, R1). */
+  investigatorsEnteredTheGate: 'investigatorsEnteredTheGate',
+  /**
+   * "Yog-Sothoth tore apart the barrier between worlds and became one with all reality." (Where
+   * Doom Awaits, R2 and no resolution), which loses the campaign.
+   */
+  yogSothothBecameOneWithAllReality: 'yogSothothBecameOneWithAllReality',
 } as const;
 
 /** A flag of The Dunwich Legacy's story. */

@@ -13,7 +13,8 @@ import type { CardInstance, GameState } from './state';
 
 /**
  * `ExhaustCard`: an exhausted card stays as it is, so "exhaust each enemy at your location"
- * resolves whether or not some of them are exhausted.
+ * resolves whether or not some of them are exhausted. One that doesn't ready in this round's
+ * upkeep phase (`throughUpkeep`) is told so even when it is exhausted already.
  */
 export function handleExhaustCard(
   ctx: EngineContext,
@@ -21,6 +22,8 @@ export function handleExhaustCard(
   cmd: ExhaustCard,
 ): ExhaustChanged[] {
   const { card } = exhaustingCard(ctx, state, cmd.cardId);
+  if (cmd.throughUpkeep && !state.meta.exhaustedThroughUpkeep?.includes(card.id))
+    return [{ ...exhaustChange(card.id, true), throughUpkeep: true }];
   return card.exhausted ? [] : [exhaustChange(card.id, true)];
 }
 

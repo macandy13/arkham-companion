@@ -23,6 +23,7 @@ import {
   gainResources,
   onlyCopy,
   exhaustCard,
+  exhaustThroughUpkeep,
   execute,
   blankPlayerAsset,
   fixed,
@@ -1142,6 +1143,22 @@ describe('upkeep phase', () => {
     const upkeep = stateAfter(context, state, next, ...turnsOf(alice), next, next);
 
     expect(upkeep.cards[instanceId('lita')]!.exhausted).toBe(false);
+  });
+
+  it('leaves an asset exhausted that does not ready this round, and readies it in the next upkeep phase (4.3)', () => {
+    const lita = instanceId('lita');
+    const { context, state: started } = aliceInHall
+      .withCard(lita, blankAsset('lita'), playAreaOf(alice))
+      .start();
+    const wholeRound = [next, ...turnsOf(alice), next, next, next];
+    const state = stateAfter(context, started, exhaustThroughUpkeep(lita));
+
+    const secondRound = stateAfter(context, state, ...wholeRound);
+    const thirdRound = stateAfter(context, secondRound, ...wholeRound);
+
+    expect([secondRound.meta.round, thirdRound.meta.round]).toEqual([2, 3]);
+    expect(secondRound.cards[lita]!.exhausted).toBe(true);
+    expect(thirdRound.cards[lita]!.exhausted).toBe(false);
   });
 
   it('gives each active investigator 1 resource (4.4)', () => {

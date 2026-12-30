@@ -357,10 +357,10 @@ describe('The Untamed Wilds agenda 2, Intruders', () => {
 
     table.play({ type: 'Advance', deck: 'agenda' });
 
-    const poisoned = table.events.flatMap((event) =>
+    const cardsPutIntoThreatAreas = table.events.flatMap((event) =>
       event.type === 'CardMoved' && event.to.kind === 'threatArea' ? [event.to] : [],
     );
-    expect(poisoned).toEqual([threatAreaOf(tank)]);
+    expect(cardsPutIntoThreatAreas).toEqual([threatAreaOf(tank)]);
   });
 
   it('has the last page ask for the Poisoned weaknesses once it has ended the game', () => {
