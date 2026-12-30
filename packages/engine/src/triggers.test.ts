@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  currentCard,
+  resetStageDeck,
   direct,
   investigatorNearestTo,
   enemyValueOf,
@@ -1641,6 +1643,53 @@ describe('trigger bus', () => {
       const after = stateAfter(context, state, command);
 
       expect(after.cards[ruins]?.tokens.doom ?? 0).toBe(doom);
+    });
+  });
+
+  describe('an act that resets its deck to act 1 when a relic leaves play', () => {
+    const relic = instanceId('relic');
+    const lantern = instanceId('lantern');
+    const act1 = instanceId('act1');
+    const act2 = instanceId('act2');
+    /** "If the relic leaves play, reset the act deck to act 1a." */
+    const act2Card = blankAct('act2', {
+      stage: { number: 2 },
+      abilities: [
+        {
+          window: { on: 'leftPlay', of: 'currentActOrAgenda', filter: { name: 'relic' } },
+          effects: [resetStageDeck('act', onlyCopy(cardCode('act1')))],
+        },
+      ],
+    });
+
+    it.each<{ name: string; command: Command; act: InstanceId }>([
+      {
+        name: 'alice discards the relic she controls',
+        command: { type: 'MoveCard', cardId: relic, to: encounterDiscard },
+        act: act1,
+      },
+      {
+        name: 'the relic goes from alice to the hall',
+        command: { type: 'MoveCard', cardId: relic, to: atLocation(hall) },
+        act: act2,
+      },
+      {
+        name: 'alice discards her lantern',
+        command: { type: 'MoveCard', cardId: lantern, to: encounterDiscard },
+        act: act2,
+      },
+    ])('has $act current once $name', ({ command, act }) => {
+      const { context, state } = newGame()
+        .withLocation(hall, blankLocation('hall'), { revealed: true })
+        .withInvestigator(alice, { locationId: hall })
+        .withAct(act1, blankAct('act1'))
+        .withAct(act2, act2Card)
+        .withCard(relic, blankAsset('relic'), playAreaOf(alice))
+        .withCard(lantern, blankAsset('lantern'), playAreaOf(alice))
+        .start();
+      const atAct2 = stateAfter(context, state, { type: 'Advance', deck: 'act' });
+
+      expect(currentCard(stateAfter(context, atAct2, command), 'act')?.id).toBe(act);
     });
   });
 

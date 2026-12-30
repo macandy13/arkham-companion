@@ -152,27 +152,32 @@ function controlTaken(ctx: EngineContext, state: GameState, moved: CardMoved): O
 }
 
 /**
- * The `leftPlay` window of a card `moved` from in play to out of play, for the cards at the
- * location it was at (`here`); nothing for a move within play or outside it, or a card that was
- * at no location.
+ * The `leftPlay` window of a card `moved` from in play to out of play; nothing for a move within
+ * play or outside it.
  */
 function leftPlay(ctx: EngineContext, state: GameState, moved: CardMoved): OpenedWindow[] {
   const card = state.cards[moved.cardId];
   if (card === undefined || isInPlay(state, card)) return [];
   const before = { ...card, zone: moved.from };
   if (!isInPlay(state, before)) return [];
-  const locationId = locationOfCard(state, before);
-  return locationId === undefined ? [] : leftPlayFrom(ctx, state, card.id, locationId);
+  return leftPlayFrom(ctx, state, card.id, locationOfCard(state, before));
 }
 
-/** The `leftPlay` window of the card `cardId`, which left play from `locationId`. */
+/**
+ * The `leftPlay` window of the card `cardId`, for the cards at `locationId`, which it left play
+ * from (`here`, if it was at one), then for the current agenda and act.
+ */
 function leftPlayFrom(
   ctx: EngineContext,
   state: GameState,
   cardId: InstanceId,
-  locationId: InstanceId,
+  locationId: InstanceId | undefined,
 ): OpenedWindow[] {
-  return openFor(ctx, state, { window: { on: 'leftPlay' }, subjectId: cardId, locationId }, 'here');
+  const left = { window: { on: 'leftPlay' }, subjectId: cardId } as const;
+  return [
+    ...(locationId === undefined ? [] : openFor(ctx, state, { ...left, locationId }, 'here')),
+    ...openFor(ctx, state, left, 'currentActOrAgenda'),
+  ];
 }
 
 /**

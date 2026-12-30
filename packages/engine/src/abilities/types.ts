@@ -218,9 +218,11 @@ export type WindowEvent =
    */
   | { on: 'enteredPlay' }
   /**
-   * A card at a location left play (`CardMoved` from in play to out of play: discarded, set aside,
-   * shuffled away, into the victory display; or `EnemyDefeated`), heard by the cards at that
-   * location, the location card included (`here`), naming it: "Forced – After an enemy in
+   * A card left play (`CardMoved` from in play to out of play: discarded, set aside,
+   * shuffled away, into the victory display; or `EnemyDefeated`), heard by the cards at the
+   * location it was at, the location card included (`here`), naming it, and by the current agenda
+   * and act that ask for it (`currentActOrAgenda`: "if the Relic of Ages leaves play", Shattered
+   * Aeons' act 4): "Forced – After an enemy in
    * Underground Ruins leaves play: Place 1 doom on Underground Ruins", with `filter` for the
    * enemy. An engaged enemy leaves from its investigator's location.
    */
@@ -695,6 +697,7 @@ export type AbilityCommand =
           | 'Advance'
           | 'BecomeActAndAgenda'
           | 'ReplaceStageDeck'
+          | 'ResetDeck'
           | 'FlipBackOver'
           | 'ShuffleEncounterDiscard'
           | 'ShuffleEncounterDeck'

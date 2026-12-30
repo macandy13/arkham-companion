@@ -203,6 +203,7 @@ export {
   afterEnemyDefeatedHere,
   becomeActAndAgenda,
   replaceStageDeck,
+  resetStageDeck,
   flipBackOver,
   playingInCampaignMode,
   nextAgendaBecomesActAndAgenda,

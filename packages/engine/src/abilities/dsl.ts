@@ -2188,6 +2188,15 @@ export function replaceStageDeck(deck: StageDeck, card: RelativeCard): AbilityEf
 }
 
 /**
+ * "Reset the act deck to act 3a" (`ResetDeck`): `card`, the current card or one that left the game,
+ * is current again with the later ones behind it, written
+ * `resetStageDeck('act', onlyCopy(codes.theYithianRelic))`.
+ */
+export function resetStageDeck(deck: StageDeck, card: RelativeCard): AbilityEffect {
+  return { type: 'ResetDeck', deck, to: card };
+}
+
+/**
  * "Flip this act back over" on an agenda's or act's reverse side (`FlipBackOver`): the card stays
  * current as it advances.
  */

@@ -897,7 +897,44 @@ describe('Shattered Aeons act 4, attaching Shattered locations to the relic', ()
     expect(currentName(table.state, 'act')).toBe('Mend the Shatter');
   });
 
-  it('goes back to act 3 by hand once the relic has left play, Mu shuffled from beneath the act into the exploration deck', () => {
+  it.each<{ act: string; code: CardCode }>([
+    { act: 'Mend the Shatter', code: codes.mendTheShatter },
+    { act: 'Paradise Lost', code: codes.paradiseLost },
+    { act: 'Timelock', code: codes.timelock },
+  ])(
+    'goes from $act back to act 3 as the relic Roland controls is discarded, Mu shuffled from beneath the act into the exploration deck',
+    ({ act, code }) => {
+      const table = rolandsTurn({ at: nexus, clues: 0, attached: [mu] });
+      const actCard = instanceId(`${code}#1`);
+      if (actCard !== mendTheShatter) {
+        table.play({ type: 'MoveCard', cardId: mu, to: beneathAct(actCard) });
+        table.play({ type: 'ReplaceStageDeck', deck: 'act', with: actCard });
+      }
+      table.play({ type: 'MoveCard', cardId: relic, to: playAreaOf(roland) });
+      expect(currentName(table.state, 'act')).toBe(act);
+
+      table.play({ type: 'MoveCard', cardId: relic, to: encounterDiscard });
+
+      expect(currentName(table.state, 'act')).toBe('The Yithian Relic');
+      expect(table.state.cards[mu]?.zone).toEqual(exploration);
+
+      table.play({ type: 'MoveCard', cardId: relic, to: playAreaOf(roland) });
+
+      expect(currentName(table.state, 'act')).toBe(act);
+    },
+  );
+
+  it('ends the game with Resolution 4 as Roland is defeated with the relic at act 4', () => {
+    const table = rolandsTurn({ at: nexus, clues: 0, attached: [mu] });
+    table.play({ type: 'MoveCard', cardId: relic, to: playAreaOf(roland) });
+
+    table.play({ type: 'DefeatInvestigator', investigatorId: roland });
+    table.play(answer(RELIC_LOST_DECISION, 'lost'));
+
+    expect(table.state.meta.resolution).toBe(SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven);
+  });
+
+  it('goes back to act 3 by hand once a player’s own relic has left play, Mu shuffled from beneath the act into the exploration deck', () => {
     const table = rolandsTurn({ at: nexus, clues: 0, attached: [mu] });
 
     table.play({ type: 'MoveCard', cardId: mu, to: exploration });

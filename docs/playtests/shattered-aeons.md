@@ -37,7 +37,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - [ ] The skull reads -4 (-5) with the encounter relic at your location; with a relic from your deck there, adjust it when you confirm the test.
 - [ ] At a Shattered location with no clues, act 4's action tests your willpower or intellect (3); on a success the location goes beneath the act (the app's place for what is attached to the relic) and everyone there moves to A Pocket in Time.
 - [ ] Mend the Shatter advances with 1 more location attached than investigators who started; Paradise Lost ends the game with Valusia attached, Timelock with Pnakotus.
-- [ ] If the relic leaves play, shuffle the locations beneath the act into the exploration deck and go back to act 3 by hand.
+- [ ] If the relic from A Pocket in Time leaves play, the game shuffles the locations beneath the act into the exploration deck and goes back to act 3. For a relic from your own deck, do both by hand.
 - [ ] Act 4 asks which relic you control: Repossess the Past leads to Resolution 5, another version to Resolution 1.
 - [ ] Parleying with Ichtaca or Alejandro tests intellect (5), and a passed test asks for your answer. Accepting goes on with Paradise Lost or Timelock without act 4b's question; from then on Serpent (Ichtaca) or Cultist (Alejandro) enemies do not engage or attack you, by hand.
 
