@@ -1,7 +1,7 @@
 import { assertNever } from '@arkham/util';
 import { deferredOutcomes } from './abilities/resolve';
 import { conditionHolds } from './abilities/conditions';
-import type { OpenedWindow } from './abilities/windows';
+import type { OpenedWindow } from './abilities/window_listeners';
 import { cardStats, type EngineContext, type TokenRule, type TokenRuleEffect } from './cards';
 import type { RevealRules, SkillTestContext } from './skill_modifiers';
 import type { Command } from './commands';
