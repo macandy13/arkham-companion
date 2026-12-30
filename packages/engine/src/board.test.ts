@@ -12,6 +12,8 @@ import {
   checkInvariants,
   emptyState,
   encounterDeck,
+  explorationDeck,
+  scenarioDeck,
   encounterDiscard,
   fixed,
   instanceId,
@@ -536,6 +538,21 @@ describe('RemoveLocation', () => {
     const after = stateAfter(context, state, { ...removeStudyToHall, to: encounterDeck });
 
     expect(after.cards[study]).toMatchObject({ zone: encounterDeck, faceUp: false, tokens: {} });
+  });
+
+  it('shuffles the study face down into the exploration deck without its clues, for a scenario that explored it', () => {
+    const { context, state } = studyAboutToGo();
+
+    const after = stateAfter(context, state, {
+      ...removeStudyToHall,
+      to: scenarioDeck(explorationDeck),
+    });
+
+    expect(after.cards[study]).toMatchObject({
+      zone: scenarioDeck(explorationDeck),
+      faceUp: false,
+      tokens: {},
+    });
   });
 
   it('sets the study aside instead, for a scenario that brings it back', () => {

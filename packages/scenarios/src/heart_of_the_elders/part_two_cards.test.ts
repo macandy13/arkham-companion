@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
   attachedTo,
+  blankEnemy,
   type Command,
   blankLocation,
   blankTreachery,
   encounterDiscard,
+  engagedWith,
   explorationDeck,
   instanceId,
   type InstanceId,
   investigatorId,
+  type InvestigatorId,
   mapId,
   newGame,
   PlayTable,
@@ -22,6 +25,7 @@ import {
   NO_TURNING_BACK_DECISION,
   heartOfTheEldersPartTwoCards,
   PERILOUS_GULCH_DECISION,
+  SCOUT_DECISION,
 } from './part_two_cards';
 
 const alice = investigatorId('alice');
@@ -354,5 +358,83 @@ describe('Vast Passages', () => {
 
   it('offers no Explore while a clue is left on Vast Passages', () => {
     expect(exploresOffered(aliceAt(vastPassages, { clues: 1 }))).toEqual([]);
+  });
+});
+
+describe('Cavern of the Forgotten Age', () => {
+  const cavernOfTheForgottenAge = instanceId('cavern_of_the_forgotten_age');
+  const mouth = instanceId('mouth');
+  const nearTunnel = instanceId('near_tunnel');
+  const farTunnel = instanceId('far_tunnel');
+  const cave = instanceId('cave');
+  const serpent = instanceId('serpent');
+  const key = 'scenario.heartOfTheEldersPartTwo.scout';
+
+  /**
+   * Act 1 advances with alice, the lead, at the Mouth, and bob in the cave, engaged with a
+   * serpent; the lead chooses `scout`, who gives `answered`. The cave connects to the near tunnel,
+   * next to the Mouth, and to the far one behind it. No location holds a clue before.
+   */
+  const actAdvances = (scout: InvestigatorId, answered: 'chalk' | 'none') => {
+    const table = PlayTable.start(
+      newGame()
+        .withAct(
+          cavernOfTheForgottenAge,
+          cardIn(heartOfTheEldersPartTwoCards, codes.cavernOfTheForgottenAge),
+        )
+        .withAct(
+          instanceId('descent_into_dark'),
+          cardIn(heartOfTheEldersPartTwoCards, codes.descentIntoDark),
+        )
+        .withLocation(mouth, cardIn(heartOfTheEldersPartTwoCards, codes.theDepthsBeneath), {
+          revealed: true,
+          clues: 0,
+        })
+        .withLocation(nearTunnel, blankLocation('near_tunnel'), { revealed: true })
+        .withLocation(farTunnel, blankLocation('far_tunnel'), { revealed: true })
+        .withLocation(cave, blankLocation('cave'), { revealed: true })
+        .withConnection(mouth, nearTunnel)
+        .withConnection(nearTunnel, farTunnel)
+        .withConnection(nearTunnel, cave)
+        .withConnection(farTunnel, cave)
+        .withInvestigator(alice, { locationId: mouth })
+        .withInvestigator(bob, { locationId: cave })
+        .withCard(serpent, blankEnemy('serpent'), engagedWith(bob))
+        .withScenarioDecks([explorationDeck])
+        .withCard(
+          instanceId('descent_to_yoth'),
+          cardIn(heartOfTheEldersPartTwoCards, codes.descentToYoth),
+          { kind: 'setAside' },
+        ),
+    );
+    table.play({ type: 'Advance', deck: 'act' });
+    table.play(answer('pick:cavern_of_the_forgotten_age', scout));
+    table.answerDecision(SCOUT_DECISION, `${key}.${answered}`);
+    return table;
+  };
+  const cluesOn = (table: PlayTable, ...locations: InstanceId[]) =>
+    locations.map((location) => table.state.cards[location]?.tokens.clue ?? 0);
+
+  it('does nothing to bob, the scout, who has chalk', () => {
+    const table = actAdvances(bob, 'chalk');
+
+    expect(cluesOn(table, mouth, nearTunnel, farTunnel, cave)).toEqual([0, 0, 0, 0]);
+    expect(table.board.locationOf(bob)).toBe(cave);
+  });
+
+  it('shuffles the cave of bob, the scout without chalk, into the exploration deck after placing the clues, and moves him with the serpent engaged with him to the near tunnel', () => {
+    const table = actAdvances(bob, 'none');
+
+    expect(cluesOn(table, mouth, nearTunnel, farTunnel, cave)).toEqual([1, 1, 1, 0]);
+    expect(table.state.cards[cave]?.zone).toEqual(scenarioDeck(explorationDeck));
+    expect(table.board.locationOf(bob)).toBe(nearTunnel);
+    expect(table.state.cards[serpent]?.zone).toEqual(engagedWith(bob));
+  });
+
+  it('only places the clues with alice, at the double-sided Mouth, as the scout without chalk', () => {
+    const table = actAdvances(alice, 'none');
+
+    expect(cluesOn(table, mouth, nearTunnel, farTunnel, cave)).toEqual([1, 1, 1, 1]);
+    expect(table.board.locationOf(alice)).toBe(mouth);
   });
 });

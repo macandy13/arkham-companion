@@ -435,14 +435,17 @@ export interface RemoveLocation {
    * Where the location goes: out of the game by default. The encounter discard pile ("discard it")
    * and the encounter deck, which is then shuffled ("shuffle it into the encounter deck"), take a
    * location that came from the encounter deck (Lost in Time and Space), so drawing it again
-   * resolves its revelation anew; the deck takes it face down.
+   * resolves its revelation anew; the deck takes it face down. A scenario deck takes one that came
+   * from it the same way, shuffled ("shuffle that location back into the exploration deck", Heart
+   * of the Elders, Part 2).
    */
   to?:
     | ZoneOf<'outOfGame'>
     | ZoneOf<'setAside'>
     | ZoneOf<'beneath'>
     | ZoneOf<'encounterDiscard'>
-    | ZoneOf<'encounterDeck'>;
+    | ZoneOf<'encounterDeck'>
+    | ZoneOf<'scenarioDeck'>;
   victory?: true;
 }
 

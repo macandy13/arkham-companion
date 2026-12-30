@@ -388,7 +388,7 @@ export function handleRemoveLocation(
     // A discarded card goes on top of its discard pile (RR "Discard Piles").
     moveCardEvent(removed, goesTo, goesTo.kind === 'encounterDiscard' ? 0 : undefined),
   ]);
-  if (goesTo.kind === 'encounterDeck')
+  if (goesTo.kind === 'encounterDeck' || goesTo.kind === 'scenarioDeck')
     play([
       { type: 'CardFlipped', cardId: removed.id, faceUp: false },
       ...shuffleZone(current, goesTo),

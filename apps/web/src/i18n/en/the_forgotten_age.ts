@@ -203,6 +203,11 @@ export const theForgottenAgeTexts = {
         binoculars: 'Explore with binoculars',
         none: 'Explore without binoculars',
       },
+      scout: {
+        prompt: 'You are the group’s scout: check your supplies',
+        chalk: 'You have chalk: nothing happens to you',
+        none: 'You have no chalk: place 1 clue on each location; then, unless you are at the Mouth of K’n-yan, shuffle your location into the exploration deck and move everyone there to a connecting location nearest to the Mouth',
+      },
       noTurningBack: {
         prompt: '{{card}}: test or check your supplies',
         pickaxe: 'You have a pickaxe: discard No Turning Back',
