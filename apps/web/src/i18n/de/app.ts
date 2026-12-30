@@ -434,6 +434,7 @@ export const appTexts = {
     drawFor: 'Für {{name}} ziehen',
     exploreFor: 'Für {{name}} erkunden',
     exploreWith: 'Für {{name}} erkunden · {{card}}',
+    exploreNamed: '{{action}} · {{name}}',
     exploreByCardFor: 'Für {{name}} durch einen Karteneffekt erkunden',
     drawnFor: 'Gezogen für {{name}}',
     keywords: 'Schlüsselwörter',

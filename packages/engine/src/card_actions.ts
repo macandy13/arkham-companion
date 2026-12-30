@@ -81,6 +81,13 @@ export interface CardAction {
    * Absent for a one-action or free ability.
    */
   readonly actions?: number;
+  /**
+   * The text key of a name of its own, as a decision option's `label`: one printed action offered
+   * as several, because the players' answer changes its cost before it is paid ("Explore
+   * (binoculars here)", "Explore (no binoculars here)", Vast Passages). Absent for every other action, which
+   * the screen names by its kind.
+   */
+  readonly label?: string;
   /** "(Limit once per …)", when the card prints one. */
   readonly limit?: UsageLimit;
   /** What the card prints before the colon ("Spend N clues:", "exhaust [this card]:"), paid before the effects. */
@@ -603,6 +610,8 @@ export interface OfferedCardAction {
    * a used-up action drops out. Absent when the card prints only one of its kind.
    */
   readonly number?: number;
+  /** The text key of the action's own name (`CardAction.label`); it then has no `number`. */
+  readonly label?: string;
   /**
    * The scenario deck the action explores ("[action]: Explore.", `exploreAction`), so the deck's
    * own Explore button can take it as the action it is; absent for an action that explores nothing.
@@ -632,7 +641,16 @@ export function cardActionsOfferedTo(
     if (actions.length === 0) return [];
     const advance = advanceActionOf(ctx, card);
     return actions.flatMap((printed, action) => {
-      const { designator, free, actions: actionCost, limit, cost, condition, effects } = printed;
+      const {
+        designator,
+        free,
+        actions: actionCost,
+        label,
+        limit,
+        cost,
+        condition,
+        effects,
+      } = printed;
       const explores = exploredDeckOf(effects);
       return offersActionsTo(ctx, state, card, printed, investigator) &&
         !isDesignatorRestricted(ctx, state, investigator.id, designator, card) &&
@@ -652,6 +670,7 @@ export function cardActionsOfferedTo(
                 ? { groupClues: groupClueAmount(state, cost.amount) }
                 : {}),
               ...(cost?.spend === 'clues' ? { clues: ownAmount(state, cost.amount) } : {}),
+              ...(label === undefined ? {} : { label }),
               ...numberOfKind(actions, action, advance),
               ...(explores === undefined ? {} : { explores }),
             },
@@ -676,25 +695,26 @@ function cannotExploreHere(ctx: EngineContext, state: GameState, investigator: I
 
 /**
  * One action ability as its card prints it (`LocationView.printedActions`): its designator, whether
- * it is free, and its `number` among the card's actions of the same kind (`OfferedCardAction`).
+ * it is free, the name of its own if it has one, and its `number` among the card's actions of the same kind (`OfferedCardAction`).
  */
 export type PrintedActionView = Pick<
   OfferedCardAction,
-  'designator' | 'free' | 'actions' | 'number' | 'explores'
+  'designator' | 'free' | 'actions' | 'label' | 'number' | 'explores'
 >;
 
 /**
  * How a card prints its `actions`, whoever may take them (`LocationView.printedActions`): each
- * one's designator, whether it is free, the actions it costs, its number among the actions of its kind, as
+ * one's designator, whether it is free, the actions it costs, its own name if it has one, its number among the actions of its kind, as
  * `cardActionsOfferedTo` numbers them, and the deck it explores.
  */
 export function printedActions(actions: readonly CardAction[]): PrintedActionView[] {
-  return actions.map(({ designator, free, actions: actionCost, effects }, action) => {
+  return actions.map(({ designator, free, actions: actionCost, label, effects }, action) => {
     const explores = exploredDeckOf(effects);
     return {
       ...(designator === undefined ? {} : { designator }),
       ...(free === undefined ? {} : { free }),
       ...(actionCost === undefined ? {} : { actions: actionCost }),
+      ...(label === undefined ? {} : { label }),
       ...numberOfKind(actions, action),
       ...(explores === undefined ? {} : { explores }),
     };
@@ -705,16 +725,19 @@ export function printedActions(actions: readonly CardAction[]): PrintedActionVie
  * `OfferedCardAction.number` of the printed action at index `action` among `actions`: its place
  * among the actions with its designator, when there is more than one of them. An act's
  * spend-clues advance, at index `advance`, doesn't count: the board shows it apart
- * (`BoardView.act`).
+ * (`BoardView.act`). Nor does an action with a name of its own (`CardAction.label`).
  */
 function numberOfKind(
   actions: readonly CardAction[],
   action: number,
   advance = -1,
 ): { number?: number } {
-  const designator = actions[action]?.designator;
+  const { designator, label } = actions[action] ?? {};
+  if (label !== undefined) return {};
   const sameKind = actions.flatMap((printed, index) =>
-    printed.designator === designator && index !== advance ? [index] : [],
+    printed.designator === designator && printed.label === undefined && index !== advance
+      ? [index]
+      : [],
   );
   return sameKind.length > 1 ? { number: sameKind.indexOf(action) + 1 } : {};
 }

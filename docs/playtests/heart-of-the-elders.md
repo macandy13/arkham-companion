@@ -43,12 +43,14 @@ Both parts were imported by the recipe of `docs/tasks/README.md` ("Recipe per ne
 
 - [ ] Explore is offered only when your location has no clues.
 - [ ] Agenda 1 keeps the doom on locations and, with the log saying the Harbinger is still alive, spawns it with its logged damage at the location farthest from all investigators (the lead investigator's location with 8 or more marks under Yig's Fury); agenda 2 advancing defeats each investigator with 1 physical trauma.
+- [ ] At Vast Passages, Explore is offered with binoculars for 1 action and without them for 2.
 - [ ] Act 1 advancing shuffles Descent to Yoth into the exploration deck.
 - [ ] Exploring Hall of Idolatry draws 1 encounter card with 5 or more marks under Yig's Fury, 2 with 10 or more.
 - [ ] Entering Crystal Pillars tests willpower (1), +1 for each vengeance point in the victory display; a failure deals 1 damage and 1 horror.
 - [ ] The Depths Beneath's action, Dark Hollow entering play and a failed investigation of Perilous Gulch ask for a map, a map and rope.
 - [ ] No Turning Back attaches to your location or a connecting one; nobody moves in or out until its action, a pickaxe or combat (3), discards it, also from a connecting location.
 - [ ] Descent to Yoth entering play is by hand: each investigator chooses doom on it or 2 encounter cards before anything resolves.
+- [ ] With everyone at Descent to Yoth and no doom on it, act 2 offers a free action to advance and doesn't advance by itself.
 - [ ] Act 2 advancing ends the game with Resolution 1 when you rescued Alejandro, else with Resolution 2.
 
 **Part 2 end**

@@ -312,3 +312,47 @@ describe('Descent into Dark', () => {
     expect(offeredTo(table)).toHaveLength(1);
   });
 });
+
+describe('Vast Passages', () => {
+  const lonelyCaverns = instanceId('the_lonely_caverns');
+  const vastPassages = instanceId('vast_passages');
+  const tunnel = instanceId('tunnel');
+  const cavern = instanceId('cavern');
+  const withBinoculars = 'scenario.heartOfTheEldersPartTwo.vastPassages.binoculars';
+  const withoutBinoculars = 'scenario.heartOfTheEldersPartTwo.vastPassages.none';
+
+  /** Alice's turn at Vast Passages, which holds `clues`, or in the tunnel, with a cavern to find. */
+  const aliceAt = (locationId: InstanceId, { clues = 0 } = {}) =>
+    PlayTable.start(
+      newGame()
+        .withAgenda(lonelyCaverns, cardIn(heartOfTheEldersPartTwoCards, codes.theLonelyCaverns))
+        .withLocation(vastPassages, cardIn(heartOfTheEldersPartTwoCards, codes.vastPassages), {
+          revealed: true,
+          clues,
+        })
+        .withLocation(tunnel, blankLocation('tunnel'), { revealed: true })
+        .withInvestigator(alice, { locationId })
+        .withScenarioDecks([explorationDeck])
+        .withCard(cavern, blankLocation('cavern'), scenarioDeck(explorationDeck))
+        .withTurnOf(alice),
+    );
+
+  /** The Explore actions the agenda offers alice, by name and cost in actions. */
+  const exploresOffered = (table: PlayTable) =>
+    table.board.cardActions(alice).map(({ label, actions = 1 }) => ({ label, actions }));
+
+  it('offers alice, who is there, to explore with binoculars for 1 action or without for 2', () => {
+    expect(exploresOffered(aliceAt(vastPassages))).toEqual([
+      { label: withBinoculars, actions: 1 },
+      { label: withoutBinoculars, actions: 2 },
+    ]);
+  });
+
+  it('leaves the plain Explore for 1 action at any other location', () => {
+    expect(exploresOffered(aliceAt(tunnel))).toEqual([{ label: undefined, actions: 1 }]);
+  });
+
+  it('offers no Explore while a clue is left on Vast Passages', () => {
+    expect(exploresOffered(aliceAt(vastPassages, { clues: 1 }))).toEqual([]);
+  });
+});
