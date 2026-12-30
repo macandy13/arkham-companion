@@ -759,7 +759,7 @@ export interface CardActionUsed {
  * Triggered ability number `ability` (its index among the card's abilities) of the card `cardId`
  * fired: a `reaction` the investigator used, or a limited forced ability, for the investigator its
  * window names if any. The reducer records the use (`CardInstance.abilityUses`) for the ability's
- * limit. Produced by `UseAbility`.
+ * limit; with `max`, a limit for all copies of the card (`UsageLimit.max`). Produced by `UseAbility`.
  */
 export interface AbilityUsed {
   type: 'AbilityUsed';
@@ -767,6 +767,7 @@ export interface AbilityUsed {
   ability: number;
   investigatorId?: InvestigatorId;
   reaction?: true;
+  max?: true;
 }
 
 /**

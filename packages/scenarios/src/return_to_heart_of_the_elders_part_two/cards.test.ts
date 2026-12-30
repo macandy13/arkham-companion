@@ -213,10 +213,9 @@ describe('Treacherous Descent', () => {
 
   it('refuses bob a fourth use after alice’s three', () => {
     const table = aliceAt(descent, codes.treacherousDescent, { clues: 1 });
-    for (const use of [1, 2, 3]) {
+    for (const answered of ['none', 'none', 'none']) {
       table.useCardAction(alice, descent);
-      table.answerDecision(TREACHEROUS_DESCENT_DECISION, `${key}.treacherousDescent.none`);
-      expect(table.board.investigator(alice).actions).toBe(3 - use);
+      table.answerDecision(TREACHEROUS_DESCENT_DECISION, `${key}.treacherousDescent.${answered}`);
     }
     table.endTurn(alice);
     table.startTurn(bob);

@@ -154,7 +154,11 @@ export function apply(state: GameState, event: Event): GameState {
       }));
     }
     case 'AbilityUsed': {
-      const use = { ability: event.ability, ...currentUse(state, event.investigatorId) };
+      const use = {
+        ability: event.ability,
+        ...(event.max && { max: true as const }),
+        ...currentUse(state, event.investigatorId),
+      };
       return updateCard(state, event.cardId, (card) => ({
         ...card,
         abilityUses: [...(card.abilityUses ?? []), use],
@@ -461,8 +465,9 @@ function applyDeckShuffled(state: GameState, e: DeckShuffled): GameState {
 
 /**
  * `state` without the lasting effects on the card `cardId` once it is out of play, its reminders
- * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated. It also
- * readies in the upkeep phase again, should it come back this round.
+ * and its lasting modifiers (RR "Leaves Play"), whichever way it left: moved or defeated. Should it
+ * come back, it readies in the upkeep phase again this round and its limited abilities start afresh,
+ * as they are new instances (RR "Limits and Maximums").
  */
 function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): GameState {
   const reminded = withoutRemindersOnCardOutOfPlay(state, cardId);
@@ -471,9 +476,16 @@ function withoutLastingOnCardOutOfPlay(state: GameState, cardId: InstanceId): Ga
   const { exhaustedThroughUpkeep, ...meta } = withoutModifiersOn(reminded.meta, { cardId });
   const kept = without(exhaustedThroughUpkeep ?? [], cardId);
   return {
-    ...reminded,
+    ...updateCard(reminded, cardId, withFreshUses),
     meta: kept.length > 0 ? { ...meta, exhaustedThroughUpkeep: kept } : meta,
   };
+}
+
+/** `card` without the uses of its limited abilities, but those of a "Max", which count for every copy. */
+function withFreshUses(card: CardInstance): CardInstance {
+  const max = (card.abilityUses ?? []).filter((use) => use.max);
+  const fresh = withoutKey(withoutKey(card, 'actionUses'), 'abilityUses');
+  return max.length > 0 ? { ...fresh, abilityUses: max } : fresh;
 }
 
 function applyExhaustChanged(state: GameState, e: ExhaustChanged): GameState {

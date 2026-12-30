@@ -12,6 +12,7 @@ import {
   heal,
   instanceId,
   investigatorId,
+  mapId,
   limited,
   newGame,
   nextToDeck,
@@ -52,6 +53,27 @@ describe('a forced ability with a limit', () => {
     table.moveTo(alice, attic);
 
     expect(table.board.investigator(alice).horror).toBe(1);
+  });
+
+  it('fires again for alice after the attic has left play and come back', () => {
+    const table = bothInHallNextTo({ per: 'game' });
+    table.moveTo(alice, attic);
+
+    table.play({
+      type: 'RemoveLocation',
+      locationId: attic,
+      moveTo: hall,
+      to: { kind: 'setAside' },
+    });
+    table.play({ type: 'PutLocationIntoPlay', locationId: attic, mapId: mapId('main') });
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: attic,
+      ignoreConnections: true,
+    });
+
+    expect(table.board.investigator(alice).horror).toBe(2);
   });
 
   it.each([
