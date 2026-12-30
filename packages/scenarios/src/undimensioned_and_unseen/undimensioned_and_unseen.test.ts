@@ -17,6 +17,7 @@ import {
   type Difficulty,
   type GameState,
   type InstanceId,
+  type InvestigatorId,
   type InvestigatorSeat,
   type ScenarioContext,
   type ScenarioOutcome,
@@ -487,6 +488,51 @@ describe('Undimensioned and Unseen treacheries', () => {
 
     expect(asked).toEqual(['here', 'elsewhere']);
     expect(table.board.investigator(tank).damage).toBe(1);
+  });
+
+  /** The investigator `who` moved to the location named `at`, as a card effect could. */
+  function moved(table: PlayTable, who: InvestigatorId, at: string): void {
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: who,
+      to: locationId(table, at),
+      ignoreConnections: true,
+    });
+  }
+
+  it('surges as Ruin and Destruction is revealed with nobody at a Brood’s location, so the tank draws the card below it', () => {
+    const table = started();
+    const deckSize = codesIn(table.state, { kind: 'encounterDeck' }).length;
+
+    tankDraws(table, codes.ruinAndDestruction);
+
+    expect(codesIn(table.state, { kind: 'encounterDeck' })).toHaveLength(deckSize - 2);
+  });
+
+  it('tests each investigator at a Brood’s location as Ruin and Destruction is revealed, 1 damage per point failed', () => {
+    const table = started();
+    moved(table, tank, 'Blasted Heath');
+    moved(table, seeker, 'Blasted Heath');
+
+    tankDraws(table, codes.ruinAndDestruction);
+    table.resolveTest({ failedBy: 2 }, { for: tank });
+    table.takeWounds(tank);
+    table.resolveTest('pass', { for: seeker });
+
+    expect(table.board.investigator(tank).damage).toBe(2);
+    expect(table.board.investigator(seeker).damage).toBe(0);
+  });
+
+  it('leaves the seeker away from every Brood untested by Ruin and Destruction', () => {
+    const table = started();
+    moved(table, tank, 'Cold Spring Glen');
+
+    tankDraws(table, codes.ruinAndDestruction);
+    table.resolveTest({ failedBy: 1 }, { for: tank });
+    table.takeWounds(tank);
+
+    expect(table.state.pending.find((each) => each.skillTest)).toBeUndefined();
+    expect(table.board.investigator(seeker).damage).toBe(0);
   });
 });
 

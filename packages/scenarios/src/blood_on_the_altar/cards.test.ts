@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import {
+  blankLocation,
+  byName,
+  encounterDeck,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+} from '@arkham/engine';
+import { cardIn } from '@arkham/engine/test/utils';
+import { BLOOD_ON_THE_ALTAR_CODES, bloodOnTheAltarCards } from './cards';
+
+describe('Strange Signs', () => {
+  const alice = investigatorId('alice');
+  const schoolhouse = instanceId('schoolhouse');
+  /**
+   * Alice at the clueless schoolhouse with `others` more investigators there, Strange Signs drawn
+   * by her and her intellect (3) test answered with `result`.
+   */
+  const resolved = (others: number, result: 'pass' | 'fail'): PlayTable => {
+    const seated = Array.from({ length: others }, (_, seat) => investigatorId(`friend_${seat}`));
+    const game = seated.reduce(
+      (built, friend) => built.withInvestigator(friend, { locationId: schoolhouse }),
+      newGame()
+        .withLocation(schoolhouse, blankLocation('schoolhouse'), { revealed: true, clues: 0 })
+        .withInvestigator(alice, { locationId: schoolhouse })
+        .withCard(
+          instanceId('strange_signs'),
+          cardIn(bloodOnTheAltarCards, BLOOD_ON_THE_ALTAR_CODES.strangeSigns),
+          encounterDeck,
+        )
+        .withTurnOf(alice),
+    );
+    const table = PlayTable.start(game);
+    table.drawEncounterCard(alice);
+    table.resolveRevelation(byName('Strange Signs'));
+    table.resolveTest(result, { for: alice });
+    return table;
+  };
+
+  it.each<{ investigators: number; result: 'pass' | 'fail'; clues: number }>([
+    { investigators: 1, result: 'fail', clues: 1 },
+    { investigators: 2, result: 'fail', clues: 1 },
+    { investigators: 3, result: 'fail', clues: 2 },
+    { investigators: 4, result: 'fail', clues: 2 },
+    { investigators: 2, result: 'pass', clues: 0 },
+  ])(
+    'adds $clues clues to alice’s location when she gets a $result with $investigators investigators',
+    ({ investigators, result, clues }) => {
+      const table = resolved(investigators - 1, result);
+
+      expect(table.board.location(byName('schoolhouse')).clues).toBe(clues);
+    },
+  );
+});

@@ -1,7 +1,7 @@
 # Playtest: Undimensioned and Unseen
 
 A checklist for playing _Undimensioned and Unseen_ (Scenario V of _The Dunwich Legacy_) at the table with the app, from the setup to the resolution.
-The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the countryside, where the Brood of Yog-Sothoth start and how they move and spawn, the agendas, both acts, the Esoteric Formulas handed out by act 1, the skull and cultist, Towering Beasts, Attracting Attention and The Creatures' Tracks. Done by hand: that only Esoteric Formula can damage or attack a Brood, the locations' clue actions, Ruin and Destruction, Cold Spring Glen's reaction, the tablet and the elder thing, the Powder of Ibn-Ghazi and the new weakness. Note what felt fiddly, so the automation picks the right cards first.
+The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per new scenario"). The app runs the countryside, where the Brood of Yog-Sothoth start and how they move and spawn, the agendas, both acts, the Esoteric Formulas handed out by act 1, the skull and cultist, Towering Beasts, Attracting Attention, The Creatures' Tracks and Ruin and Destruction. Done by hand: that only Esoteric Formula can damage or attack a Brood, the locations' clue actions, Cold Spring Glen's reaction, the tablet and the elder thing, the Powder of Ibn-Ghazi and the new weakness. Note what felt fiddly, so the automation picks the right cards first.
 
 ## Before the game
 
@@ -39,6 +39,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 **Encounter cards**
 
 - [ ] Towering Beasts attaches to the Brood you pick and gives it +1 fight and +1 health. While a Brood is at your location the app asks whether it was that one, and you take 1 damage if so.
+- [ ] Ruin and Destruction surges when nobody is at a Brood's location; otherwise each investigator at a Brood's location tests agility (3) and takes 1 damage per point failed.
 - [ ] Attracting Attention moves each Brood once toward you, then surges.
 - [ ] The Creatures' Tracks offers 2 horror or a spawn while a Brood is set aside; with none, it deals the 2 horror without asking.
 

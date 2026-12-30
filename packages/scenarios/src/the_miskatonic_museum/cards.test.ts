@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { LocationSymbol } from '@arkham/engine';
+import {
+  blankLocation,
+  byName,
+  encounterDeck,
+  instanceId,
+  investigatorId,
+  newGame,
+  PlayTable,
+  type LocationSymbol,
+} from '@arkham/engine';
 import { cardIn } from '@arkham/engine/test/utils';
 import { MISKATONIC_MUSEUM_CODES, theMiskatonicMuseumCards } from './cards';
 
@@ -69,6 +78,38 @@ describe('The Miskatonic Museum card data', () => {
         unrevealedSymbol: 'blank',
         unrevealedConnectsTo: ['square'],
       });
+    },
+  );
+});
+
+describe('Ephemeral Exhibits', () => {
+  const alice = investigatorId('alice');
+  const gallery = instanceId('gallery');
+
+  it.each<{ failedBy: number; actionsLeft: number }>([
+    { failedBy: 1, actionsLeft: 2 },
+    { failedBy: 2, actionsLeft: 1 },
+    { failedBy: 4, actionsLeft: 0 },
+  ])(
+    'leaves alice $actionsLeft of her 3 actions when she fails its intellect (3) test by $failedBy',
+    ({ failedBy, actionsLeft }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(gallery, blankLocation('gallery'), { revealed: true })
+          .withInvestigator(alice, { locationId: gallery })
+          .withCard(
+            instanceId('ephemeral_exhibits'),
+            cardIn(theMiskatonicMuseumCards, codes.ephemeralExhibits),
+            encounterDeck,
+          )
+          .withTurnOf(alice),
+      );
+      table.drawEncounterCard(alice);
+      table.resolveRevelation(byName('Ephemeral Exhibits'));
+
+      table.resolveTest({ failedBy });
+
+      expect(table.board.investigator(alice).actions).toBe(actionsLeft);
     },
   );
 });

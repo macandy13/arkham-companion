@@ -12,6 +12,10 @@ import {
   fixed,
   forEachCard,
   forEachInvestigator,
+  forEachPoint,
+  gainSurge,
+  ifCondition,
+  eachInvestigator,
   ifThereAre,
   lead,
   locationOf,
@@ -148,6 +152,9 @@ export const COUNTRYSIDE_CELLS = {
 
 /** Every Brood of Yog-Sothoth in play. */
 const eachBrood = eachEnemy({ code: codes.broodOfYogSothoth });
+
+/** "Each investigator at the same location as a Brood of Yog-Sothoth" (Ruin and Destruction). */
+const nearABrood = { withEnemy: { code: codes.broodOfYogSothoth } } as const;
 
 /** Every set-aside Brood of Yog-Sothoth. */
 const setAsideBrood = eachInZone(setAside, { code: codes.broodOfYogSothoth });
@@ -337,8 +344,7 @@ const creaturesTracks = decisionTextKey(CREATURES_TRACKS_DECISION);
  * - the locations' actions that place clues on an Abomination, Ten-Acre Meadow's clue on an
  *   enemy, Blasted Heath's damage at the end of a turn, the second Dunwich Village's and Whateley
  *   Ruins' Brood moves and the second Cold Spring Glen's test when it is drawn as the random
- *   location;
- * - Ruin and Destruction.
+ *   location.
  */
 const undimensionedAndUnseenOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -475,11 +481,13 @@ const undimensionedAndUnseenOwnCardDefs: readonly CardStats[] = [
     name: 'Ruin and Destruction',
     traits: ['Hazard'],
     quantity: 3,
-    byHand: true,
-    usualPlaces: { threatArea: false, location: false },
-    revelationTests: [{ skill: 'agility', difficulty: 3 }],
-    revelationWounds: [],
-    revelationDoom: [],
+    abilities: [
+      ifCondition(thereAre(eachInvestigator(nearABrood), { max: 0 }), whenRevealed(gainSurge())),
+      forEachInvestigator(
+        whenRevealed(skillTest('agility', 3, { onFail: [forEachPoint(takeDamage(1))] })),
+        nearABrood,
+      ),
+    ],
   }),
   build.treachery({
     code: codes.attractingAttention,

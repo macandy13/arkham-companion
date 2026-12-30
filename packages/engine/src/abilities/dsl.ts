@@ -1714,7 +1714,8 @@ export function loseClues(
  * elsewhere; with `connectedTo`, each one at a location connecting to that one; with `holding`, each one with that many tokens: `takeHorror(2, eachInvestigator({
  * holding: { token: 'clue', min: 2 } }))` (Masked Horrors); with `maySpendClues`, only those who may pay a
  * group clue spend; with `threatenedBy`, each one with such a card in their threat area: `takeDamage(1,
- * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison).
+ * eachInvestigator({ threatenedBy: { code: codes.poisoned } }))` (Creeping Poison); with `withEnemy`,
+ * each one at the same location as such an enemy (Ruin and Destruction).
  */
 export function eachInvestigator(
   filter: Pick<
@@ -1729,6 +1730,7 @@ export function eachInvestigator(
     | 'threatenedBy'
     | 'maySpendClues'
     | 'atLocationWith'
+    | 'withEnemy'
     | 'others'
   > = {},
 ): Extract<RelativeInvestigator, { ref: 'eachInvestigator' }> {
