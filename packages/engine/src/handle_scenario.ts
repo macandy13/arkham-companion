@@ -29,7 +29,7 @@ import type {
   StageCardFlippedBack,
   TokensChanged,
 } from './events';
-import { decisionId, type InstanceId } from './ids';
+import { decisionId, type InstanceId, optionId } from './ids';
 import { heldTokens } from './tokens';
 import {
   cardsInZone,
@@ -321,6 +321,10 @@ export function completeAdvance(
   return [...replaced, { type: 'ScenarioEnded', resolution }];
 }
 
+/** The answers on the reverse side's pages: Continue past the page it turns over on, then Done. */
+export const REVERSE_SIDE_CONTINUE = optionId('continue');
+export const REVERSE_SIDE_DONE = optionId('done');
+
 /**
  * The reverse side of an advancing agenda or act, shown to the players as it turns over, before
  * the game runs the abilities it prints (`CardStats.abilities` on the `advanced` window): those
@@ -343,7 +347,7 @@ function readReverseSideDecision(
     subject: cardId,
     prompt: page.prompt,
     decider: { kind: 'lead' },
-    options: [{ id: 'continue', label: 'decision.reverseSideContinue', commands: [] }],
+    options: [{ id: REVERSE_SIDE_CONTINUE, label: 'decision.reverseSideContinue', commands: [] }],
   };
 }
 
@@ -374,12 +378,12 @@ export function reverseSideDecision(
     prompt: deck === 'act' ? 'decision.actReverseSide' : 'decision.agendaReverseSide',
     decider: { kind: 'lead' },
     options: [
-      { id: 'done', label: 'decision.reverseSideDone', commands: [] },
+      { id: REVERSE_SIDE_DONE, label: 'decision.reverseSideDone', commands: [] },
       ...(kept
         ? []
         : [
             {
-              id: 'keep',
+              id: optionId('keep'),
               label: 'decision.keepStageCard',
               commands: [{ type: 'FlipBackOver' as const, cardId }],
             },

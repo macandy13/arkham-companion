@@ -8,7 +8,7 @@ import { defeatedByDamage } from './enemies';
 import { woundEvents } from './elimination';
 import type { DecisionRequested, Event } from './events';
 import { cardOptionLabels, nextQuestionNumber, requestDecision } from './decisions';
-import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type InstanceId, type InvestigatorId, optionId } from './ids';
 import { isActiveInvestigator, requireInvestigator } from './investigators';
 import { currentCardIds, requireCard } from './lookup';
 import { CommandRejected, requirePositiveAmount } from './rejection';
@@ -77,7 +77,7 @@ export function handleMoveTokens(ctx: EngineContext, state: GameState, cmd: Move
       cmd.additional ? { ...event, additional: true as const } : event,
     ),
     ...replaced.after,
-    ...defeatOf(ctx, state, to, token, replaced.amount, cmd.by),
+    ...defeatOf(ctx, state, to, token, { moved: replaced.amount, by: cmd.by }),
   ];
 }
 
@@ -130,7 +130,7 @@ function whichCurrent(
     prompt: `decision.${kind}`,
     decider: { kind: 'group' },
     options: cards.map((id, index) => ({
-      id: `${deck}:${id}`,
+      id: optionId(`${deck}:${id}`),
       label: labels[index] ?? id,
       target: id,
       commands: [{ ...cmd, from: named(cmd.from, id), to: named(cmd.to, id) }],
@@ -259,8 +259,7 @@ function defeatOf(
   state: GameState,
   to: ResolvedHolder,
   token: TokenKind,
-  moved: number,
-  by: InvestigatorId | undefined,
+  { moved, by }: { moved: number; by: InvestigatorId | undefined },
 ): Event[] {
   if (to.kind !== 'card' || token !== 'damage') return [];
   const stats = cardStats(ctx.cards, to.card.code);

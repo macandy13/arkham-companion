@@ -3,7 +3,7 @@ import type { ListenerScope, WindowEvent } from './abilities/types';
 import type { OpenedWindow } from './abilities/windows';
 import type { EngineContext } from './cards';
 import type { Event } from './events';
-import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type InstanceId, type InvestigatorId, optionId } from './ids';
 import { discardPileOf } from './player_cards';
 import type { Reminder } from './reminders';
 import type { Decider, Decision, DecisionOption, GameState } from './state';
@@ -169,11 +169,11 @@ export function reminderDueDecision(
   const decider: Decider =
     investigatorId === undefined ? { kind: 'lead' } : { kind: 'investigator', investigatorId };
   const options: DecisionOption[] = !kept
-    ? [{ id: 'done', label: 'decision.doneByHand', commands: [] }]
+    ? [{ id: optionId('done'), label: 'decision.doneByHand', commands: [] }]
     : [
-        { id: 'again', label: 'decision.reminderAgain', commands: [] },
+        { id: optionId('again'), label: 'decision.reminderAgain', commands: [] },
         {
-          id: 'remove',
+          id: optionId('remove'),
           label: 'decision.reminderRemove',
           commands: [{ type: 'RemoveReminder', reminderId: reminder.id }],
         },
@@ -181,7 +181,7 @@ export function reminderDueDecision(
           ? []
           : [
               {
-                id: 'discard',
+                id: optionId('discard'),
                 label: 'decision.reminderDiscard',
                 target: card.id,
                 commands: [

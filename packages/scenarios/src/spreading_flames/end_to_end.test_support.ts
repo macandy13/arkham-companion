@@ -15,6 +15,7 @@
  */
 import { expect } from 'vitest';
 import {
+  optionId,
   byName,
   campaign,
   cardDbWith,
@@ -167,7 +168,7 @@ export function playSpreadingFlames(start: CampaignLog): CampaignLog {
   table.play({
     type: 'ResolveDecision',
     decisionId: EXTRAPLANAR_VISIONS_DECISION,
-    optionId: 'intellect',
+    optionId: optionId('intellect'),
     amounts: { cardsInHand: 4 },
   });
   expect(table.board.decisions).toMatchObject([{ test: { skill: 'intellect', difficulty: 4 } }]);

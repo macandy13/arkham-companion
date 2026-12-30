@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  optionId,
   atLocation,
   blankEnemy,
   blankLocation,
@@ -317,7 +318,7 @@ describe('The Devourer Below card abilities', () => {
     const failedByTwo: Command = {
       type: 'ResolveDecision',
       decisionId: decisionId('test:umordhoths_wrath'),
-      optionId: 'fail',
+      optionId: optionId('fail'),
       margin: 2,
     };
 

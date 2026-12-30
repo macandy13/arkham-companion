@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   apply,
@@ -137,7 +138,7 @@ describe('attacks of opportunity', () => {
     const after = stateAfter(context, state, moveToCellar, {
       type: 'ResolveDecision',
       decisionId: ghoulAttack,
-      optionId: 'attack',
+      optionId: optionId('attack'),
       amounts: { horror: 0 },
     });
 
@@ -152,7 +153,7 @@ describe('attacks of opportunity', () => {
       rejectionFrom(context, state, {
         type: 'ResolveDecision',
         decisionId: ghoulAttack,
-        optionId: 'attack',
+        optionId: optionId('attack'),
         amounts: { damage: -1 },
       }),
     ).toEqual({
@@ -173,7 +174,7 @@ describe('attacks of opportunity', () => {
       rejectionFrom(context, state, {
         type: 'ResolveDecision',
         decisionId: ghoulAttack,
-        optionId: 'skip',
+        optionId: optionId('skip'),
         amounts: { horror: 0 },
       }),
     ).toEqual({
@@ -383,7 +384,7 @@ describe('attacks of opportunity', () => {
           kind: 'confirm',
           prompt: 'take the secret passage',
           decider: { kind: 'lead' },
-          options: [{ id: 'yes', label: 'decision.yes', commands: [moveToCellar] }],
+          options: [{ id: optionId('yes'), label: 'decision.yes', commands: [moveToCellar] }],
         },
       },
       answer(offer, 'yes'),

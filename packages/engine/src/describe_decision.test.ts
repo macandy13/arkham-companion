@@ -1,3 +1,4 @@
+import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
   blankEnemy,
@@ -22,8 +23,8 @@ const engage: Decision = {
   prompt: 'decision.chooseEngagement',
   decider: { kind: 'lead' },
   options: [
-    { id: 'roland', label: 'Roland Banks', commands: [] },
-    { id: 'daisy', label: 'Daisy Walker', commands: [] },
+    { id: optionId('roland'), label: 'Roland Banks', commands: [] },
+    { id: optionId('daisy'), label: 'Daisy Walker', commands: [] },
   ],
 };
 
@@ -55,12 +56,12 @@ describe('describeDecision', () => {
       skillTest: { skill: 'combat', difficulty: 1 },
       options: [
         {
-          id: 'pass',
+          id: optionId('pass'),
           label: 'decision.pass',
           amounts: { amount: { default: 1, min: 1 } },
           commands: [],
         },
-        { id: 'fail', label: 'decision.fail', commands: [] },
+        { id: optionId('fail'), label: 'decision.fail', commands: [] },
       ],
     };
 
@@ -76,7 +77,7 @@ describe('describeDecision', () => {
       prompt: 'decision.investigate',
       options: [
         {
-          id: 'pass',
+          id: optionId('pass'),
           label: 'decision.pass',
           amounts: { amount: { default: 1, min: 1, max: 3 } },
           commands: [],
@@ -96,12 +97,12 @@ describe('describeDecision', () => {
       prompt: 'decision.attackOfOpportunity',
       options: [
         {
-          id: 'attack',
+          id: optionId('attack'),
           label: 'decision.attack',
           amounts: { damage: { default: 1, min: 0 }, horror: { default: 0, min: 0 } },
           commands: [],
         },
-        { id: 'skip', label: 'decision.doesNotProvoke', commands: [] },
+        { id: optionId('skip'), label: 'decision.doesNotProvoke', commands: [] },
       ],
     };
 
@@ -119,7 +120,7 @@ describe('describeDecision', () => {
       ...engage,
       kind: 'confirm',
       prompt,
-      options: [{ id: 'skip', label: 'decision.attackCancelled', commands: [] }],
+      options: [{ id: optionId('skip'), label: 'decision.attackCancelled', commands: [] }],
     };
 
     expect(describeDecision(context, state, attack)).toEqual(
@@ -141,8 +142,8 @@ describe('describeDecision', () => {
       kind: 'chooseLocation',
       prompt,
       options: [
-        { id: 'cellar', label: 'Cellar', commands: [] },
-        { id: 'attic', label: 'Attic', commands: [] },
+        { id: optionId('cellar'), label: 'Cellar', commands: [] },
+        { id: optionId('attic'), label: 'Attic', commands: [] },
       ],
     };
 
@@ -164,8 +165,8 @@ describe('describeDecision', () => {
       kind: 'chooseCard',
       prompt,
       options: [
-        { id: 'left', label: 'Left', commands: [] },
-        { id: 'right', label: 'Right', commands: [] },
+        { id: optionId('left'), label: 'Left', commands: [] },
+        { id: optionId('right'), label: 'Right', commands: [] },
       ],
     };
 

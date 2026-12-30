@@ -53,7 +53,7 @@ import {
   requireNotRestrictedFor,
 } from './restrictions';
 import type { Decision, GameState } from './state';
-import { decisionId, type InstanceId, type InvestigatorId } from './ids';
+import { decisionId, type InstanceId, type InvestigatorId, optionId } from './ids';
 import { requestDecision } from './decisions';
 import { withTokenDelta } from './tokens';
 
@@ -256,6 +256,9 @@ export function handleTakeDamageAndHorror(
   ];
 }
 
+/** The answer to a `woundsDecision`: the investigator takes the damage and horror. */
+export const TAKE_WOUNDS_OPTION = optionId('take');
+
 /**
  * The question a card's damage or horror asks the investigator it hits (`TakeDamageAndHorror`):
  * its one option places the amounts the players leave on them once their assets took their
@@ -277,7 +280,7 @@ function woundsDecision(
     decider: { kind: 'investigator', investigatorId },
     options: [
       {
-        id: 'take',
+        id: TAKE_WOUNDS_OPTION,
         label: 'decision.takeWounds',
         commands: [
           {
@@ -330,7 +333,7 @@ function dividedWoundsDecision(
     decider: { kind: 'investigator', investigatorId },
     options: [
       {
-        id: 'take',
+        id: TAKE_WOUNDS_OPTION,
         label: 'decision.takeWounds',
         commands: [
           {

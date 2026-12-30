@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  targetOption,
   campaign,
   cardDbWith,
   emptyState,
@@ -242,7 +243,7 @@ describe("For the Greater Good's locations being revealed", () => {
       ]).state;
       const question = asked.pending[0];
       const state = runFrom(ctx, asked, [
-        { type: 'ResolveDecision', decisionId: question!.id, optionId: wizard },
+        { type: 'ResolveDecision', decisionId: question!.id, optionId: targetOption(wizard) },
       ]).state;
 
       expect(question?.decider).toEqual({ kind: 'lead' });
@@ -267,7 +268,7 @@ describe("For the Greater Good's locations being revealed", () => {
       },
     ]).state;
     const state = runFrom(ctx, asked, [
-      { type: 'ResolveDecision', decisionId: asked.pending[0]!.id, optionId: wizard },
+      { type: 'ResolveDecision', decisionId: asked.pending[0]!.id, optionId: targetOption(wizard) },
     ]).state;
     const deckWithoutWizard = (of: GameState) =>
       codesIn(of, { kind: 'encounterDeck' }).filter((code) => code !== codes.wizardOfTheOrder);
@@ -492,7 +493,7 @@ describe("For the Greater Good's agenda 2 advancing to The Greater Good", () => 
       {
         type: 'ResolveDecision',
         decisionId: question!.id,
-        optionId: onlyCopyOf(initial, codes.holdingCells),
+        optionId: targetOption(onlyCopyOf(initial, codes.holdingCells)),
       },
     ]).state;
 
