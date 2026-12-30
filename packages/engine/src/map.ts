@@ -123,6 +123,32 @@ export function locationBeside(
   return cell === undefined ? undefined : locationAtCell(state, zone.mapId, cellBeside(cell, side));
 }
 
+/**
+ * The locations further to `side` of `location` on its map's layout, in the same row for `left`
+ * and `right`, in the same column for `above` and `below`, at any distance: "each location to the
+ * east of your location (on the same row)" (In Too Deep) is `locationsBeyond(state, yours, 'right')`.
+ * None for a location off the map or without a cell.
+ */
+export function locationsBeyond(
+  state: GameState,
+  location: InstanceId,
+  side: MapSide,
+): InstanceId[] {
+  const zone = state.cards[location]?.zone;
+  if (zone?.kind !== 'location') return [];
+  const layout = state.board.maps[zone.mapId]?.layout ?? {};
+  const from = layout[location];
+  if (from === undefined) return [];
+  const step = SIDE_STEPS[side];
+  return (Object.entries(layout) as [InstanceId, GridCell][])
+    .filter(([, cell]) =>
+      step.row === 0
+        ? cell.row === from.row && Math.sign(cell.column - from.column) === Math.sign(step.column)
+        : cell.column === from.column && Math.sign(cell.row - from.row) === Math.sign(step.row),
+    )
+    .map(([id]) => id);
+}
+
 /** True when `a` and `b` are one card step apart, side by side or one above the other. */
 export function adjacentCells(a: GridCell, b: GridCell): boolean {
   const across = Math.abs(a.column - b.column);
