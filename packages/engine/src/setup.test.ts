@@ -2365,6 +2365,58 @@ describe('compileSetup setAsideKeys', () => {
   });
 });
 
+describe('compileSetup setAsideKeys with one key on the starting location', () => {
+  /** "After Unfamiliar Chamber is revealed: Randomly choose 1 of the set-aside facedown keys and place it on Unfamiliar Chamber." */
+  const def = makeDefinition({
+    setup: [
+      mainMap('chamber'),
+      {
+        kind: 'setAsideKeys',
+        keys: ['red', 'yellow', 'purple'],
+        faceDown: true,
+        oneOn: cardCode('chamber'),
+      },
+    ],
+  });
+  const ctx = {
+    cards: cardDbFrom([blankLocation('chamber'), ...standardInvestigatorCards]),
+    scenario: def,
+  };
+
+  it('starts the game with one of the three face-down keys on the chamber, still face down, the other two set aside', () => {
+    const { state } = execute(ctx, emptyState(), scenario.compileSetup(ctx, makeSetupOptions()));
+    const places = Object.values(state.keys ?? {});
+
+    expect(places.filter((place) => place.kind === 'setAside')).toHaveLength(2);
+    expect(places.filter((place) => place.kind === 'card')).toEqual([
+      { kind: 'card', cardId: instanceId('chamber#1') },
+    ]);
+    expect([...(state.faceDownKeys ?? [])].sort()).toEqual(['purple', 'red', 'yellow']);
+  });
+
+  it('puts a key the seed decides on the chamber', () => {
+    const keyOnTheChamber = (seed: number) =>
+      scenario.compileSetup(ctx, makeSetupOptions({ seed })).keysOn?.[0]?.key;
+
+    expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map(keyOnTheChamber)).size).toBeGreaterThan(1);
+  });
+
+  it('rejects a key for a cellar that no step put on the map', () => {
+    const keyOnTheCellar = makeDefinition({
+      setup: [
+        mainMap('chamber'),
+        { kind: 'setAsideKeys', keys: ['red'], faceDown: true, oneOn: cardCode('cellar') },
+      ],
+    });
+
+    const rejection = rejectionOf(() =>
+      scenario.compileSetup({ ...ctx, scenario: keyOnTheCellar }, makeSetupOptions()),
+    );
+
+    expect(rejection).toEqual({ code: 'setupTargetNotFound', cardCode: 'cellar' });
+  });
+});
+
 describe('compileSetup startCounter (Current Depth, The Depths of Yoth)', () => {
   it('starts the game with the counter Current Depth at 1', () => {
     const def = makeDefinition({

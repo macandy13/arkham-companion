@@ -118,6 +118,12 @@ export function handleStartScenario(
     to: setAsideKey,
     ...(cmd.faceDownKeys?.includes(key) && { faceDown: true }),
   }));
+  const placedKeys = (cmd.keysOn ?? []).map(({ key, on }): KeyMoved => ({
+    type: 'KeyMoved',
+    key,
+    to: { kind: 'card', cardId: on },
+    faceDown: true,
+  }));
   const counters = (cmd.counters ?? []).map(({ name, value }): ScenarioCounterChanged => ({
     type: 'ScenarioCounterChanged',
     name,
@@ -133,6 +139,7 @@ export function handleStartScenario(
     ...tokens,
     ...records,
     ...keys,
+    ...placedKeys,
     ...counters,
     ...readyEnemyEngagements(ctx, replay(shuffled, state)),
     ...byHand,
