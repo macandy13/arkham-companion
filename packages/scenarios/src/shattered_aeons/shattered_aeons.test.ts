@@ -8,7 +8,6 @@ import {
   cardStats,
   currentCard,
   dealDamageTo,
-  decisionId,
   emptyState,
   encounterDeck,
   encounterDiscard,
@@ -16,7 +15,6 @@ import {
   explorationDeck,
   instanceId,
   investigatorId,
-  optionId,
   neighbours,
   placeDoomOn,
   playAreaOf,
@@ -29,7 +27,6 @@ import {
   type CardCode,
   type ChaosToken,
   type Command,
-  type Decision,
   type Difficulty,
   type GameState,
   type InstanceId,
@@ -44,7 +41,9 @@ import {
   answer,
   codesIn,
   daisyMember,
+  defeatingAttackOn,
   makeCampaignLog,
+  pendingIds,
   resolutionSummary,
   rejectionFrom,
   rejectionOf,
@@ -112,7 +111,7 @@ function byHandLines(log: CampaignLog): readonly string[] {
   return scenario.compileSetup(ctx, { seed: 1, investigators, campaign: log }).byHand ?? [];
 }
 
-/** Roland's and Daisy's game once setup has run with seed 1 in a campaign whose log is `log`. */
+/** The game of `team`, Roland and Daisy unless given, once setup has run with seed 1 in a campaign whose log is `log`. */
 function started(log: CampaignLog, team: InvestigatorSeat[] = investigators): GameState {
   const setup = scenario.compileSetup(ctx, { seed: 1, investigators: team, campaign: log });
   return stateAfter(
@@ -503,20 +502,6 @@ describe('Shattered Aeons agendas as Roland, the lead, is eliminated, the Relic 
 describe('Shattered Aeons agendas as Daisy and Wendy are defeated before Roland answers, the Relic of Ages perhaps in a deck', () => {
   it('asks Roland once about both and ends the game with Resolution 4 when either had it', () => {
     const wendy = investigatorId('wendy');
-    /** An attack on `investigator` that defeats them, the players answering it. */
-    const attackOn = (investigator: InvestigatorId): Decision => ({
-      id: decisionId(`attack_on_${investigator}`),
-      kind: 'confirm',
-      prompt: 'attack',
-      decider: { kind: 'lead' },
-      options: [
-        {
-          id: optionId('defeated'),
-          label: 'defeated',
-          commands: [{ type: 'DefeatInvestigator', investigatorId: investigator }],
-        },
-      ],
-    });
     const three = started(
       { ...logWith({}), investigators: [rolandMember, daisyMember, wendyMember] },
       [...investigators, { id: wendy, code: wendyAdams.code }],
@@ -524,13 +509,13 @@ describe('Shattered Aeons agendas as Daisy and Wendy are defeated before Roland 
 
     const bothDefeated = stateAfter(
       ctx,
-      withPendingDecisions(three, attackOn(daisy), attackOn(wendy)),
+      withPendingDecisions(three, defeatingAttackOn(daisy), defeatingAttackOn(wendy)),
       answer('attack_on_daisy', 'defeated'),
       answer('attack_on_wendy', 'defeated'),
     );
     const lost = stateAfter(ctx, bothDefeated, answer(RELIC_LOST_DECISION, 'lost'));
 
-    expect(bothDefeated.pending.map(({ id }) => id)).toEqual([RELIC_LOST_DECISION]);
+    expect(pendingIds(bothDefeated)).toEqual([RELIC_LOST_DECISION]);
     expect(lost.meta).toMatchObject({
       ended: true,
       resolution: SHATTERED_AEONS_RESOLUTIONS.fabricOfTimeUnwoven,

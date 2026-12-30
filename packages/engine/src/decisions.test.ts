@@ -37,7 +37,9 @@ import {
 import { cardOptionLabels, sameDecider } from './decisions';
 import {
   answer,
+  defeatingAttackOn,
   investigatorOf,
+  pendingIds,
   rejectionFrom,
   stateAfter,
   tokensOf,
@@ -696,21 +698,7 @@ describe('decisions raised by card abilities', () => {
         }),
       )
       .start();
-    /** An attack on `investigator` that defeats them, the players answering it. */
-    const attackOn = (investigator: InvestigatorId): Decision => ({
-      id: decisionId(`attack_on_${investigator}`),
-      kind: 'confirm',
-      prompt: 'attack',
-      decider: { kind: 'lead' },
-      options: [
-        {
-          id: optionId('defeated'),
-          label: 'defeated',
-          commands: [{ type: 'DefeatInvestigator', investigatorId: investigator }],
-        },
-      ],
-    });
-    const attacked = withPendingDecisions(state, attackOn(bob), attackOn(carol));
+    const attacked = withPendingDecisions(state, defeatingAttackOn(bob), defeatingAttackOn(carol));
 
     const bothDefeated = stateAfter(
       context,
@@ -724,9 +712,9 @@ describe('decisions raised by card abilities', () => {
       investigatorId: dave,
     });
 
-    expect(bothDefeated.pending.map((decision) => decision.id)).toEqual(['offer_resource']);
+    expect(pendingIds(bothDefeated)).toEqual(['offer_resource']);
     expect(answered.pending).toEqual([]);
-    expect(daveDefeated.pending.map((decision) => decision.id)).toEqual(['offer_resource']);
+    expect(pendingIds(daveDefeated)).toEqual(['offer_resource']);
   });
 
   it('rejects an ability that raises a decision that is already pending', () => {

@@ -304,8 +304,7 @@ const relicLostKey = 'scenario.shatteredAeons.relicLost';
  * 4: the reverse sides of the agendas skipped don't resolve. With the relic missing in the log the
  * game sees the only copy. Otherwise, or once that copy was discarded, it is a player card the
  * game doesn't see, so the lead says whether it was lost, once for everyone eliminated before the
- * answer. With nobody left the game ends without a
- * resolution, which reads Resolution 4 as well.
+ * answer. With nobody left the game ends without a resolution, which reads Resolution 4 as well.
  */
 const endsOnceTheRelicIsLost: readonly Ability[] = [
   {
