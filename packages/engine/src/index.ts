@@ -477,6 +477,7 @@ export {
   whenDefeated,
   whenEnemyDefeated,
   whenAnInvestigatorEnters,
+  eachInvestigatorIsAt,
   whenEachInvestigatorIsAt,
   whenEachUndefeatedInvestigatorResigned,
   whenVictoryDisplayHolds,

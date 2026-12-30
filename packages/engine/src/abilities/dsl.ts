@@ -509,6 +509,24 @@ export function whenAnInvestigatorEnters(location: CardCode, ...effects: Ability
 }
 
 /**
+ * "Each undefeated investigator is at Miskatonic Quad": someone is still in the scenario and nobody
+ * still in it is anywhere but the only copy of `location`. The condition of an objective that asks
+ * for it as soon as it is true (`whenEachInvestigatorIsAt`), or of a free action where the players
+ * "may advance" (Descent into Dark, Heart of the Elders, Part 2).
+ */
+export function eachInvestigatorIsAt(location: CardCode): AbilityCondition {
+  return {
+    kind: 'allOf',
+    conditions: [
+      // With nobody left the scenario ends with no resolution instead, even when one effect
+      // eliminates everyone (Wild Flames), so someone must still be in the scenario.
+      thereAre(eachInvestigator(), { min: 1 }),
+      thereAre(eachInvestigator({ notAt: onlyCopy(location) }), { max: 0 }),
+    ],
+  };
+}
+
+/**
  * "Objective – If each undefeated investigator is at Miskatonic Quad, advance": `effects` resolve
  * once someone is still in the scenario and nobody is elsewhere, checked as one enters the only copy
  * of `location` and as one is eliminated (`eliminated`), since the last one away from it may be
@@ -519,15 +537,7 @@ export function whenEachInvestigatorIsAt(
   location: CardCode,
   ...effects: AbilityEffect[]
 ): Ability[] {
-  // With nobody left the scenario ends with no resolution instead, even when one effect
-  // eliminates everyone (Wild Flames), so someone must still be in the scenario.
-  const condition: AbilityCondition = {
-    kind: 'allOf',
-    conditions: [
-      thereAre(eachInvestigator(), { min: 1 }),
-      thereAre(eachInvestigator({ notAt: onlyCopy(location) }), { max: 0 }),
-    ],
-  };
+  const condition = eachInvestigatorIsAt(location);
   return [
     { ...whenAnInvestigatorEnters(location, ...effects), condition },
     { window: { on: 'eliminated' }, condition, effects },

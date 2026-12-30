@@ -1,4 +1,8 @@
 import {
+  advanceAct,
+  eachInPlay,
+  eachInvestigatorIsAt,
+  thereAre,
   afterEntering,
   afterTest,
   attachHereOrNextDoor,
@@ -160,6 +164,26 @@ const hallOfIdolatryDraws: Ability[] = [
   },
 ];
 
+/**
+ * Act 2's "Objective - If each surviving investigator is at the Descent to Yoth and there is no doom
+ * on it, you may advance.": the players choose the moment, so it is an offer on the act and not an
+ * objective that advances by itself. It costs no action and asks for no turn, as the card names
+ * neither.
+ */
+const mayDescend: CardAction = {
+  free: true,
+  condition: {
+    kind: 'allOf',
+    conditions: [
+      eachInvestigatorIsAt(codes.descentToYoth),
+      thereAre(eachInPlay({ code: codes.descentToYoth, holding: { token: 'doom', max: 0 } }), {
+        min: 1,
+      }),
+    ],
+  },
+  effects: [advanceAct()],
+};
+
 const rescuedAlejandro: AbilityCondition = logSays(FORGOTTEN_AGE_STORY.rescuedAlejandro);
 
 /**
@@ -171,13 +195,12 @@ const rescuedAlejandro: AbilityCondition = logSays(FORGOTTEN_AGE_STORY.rescuedAl
  *   brings back the Harbinger of Valusia while the log says it is still alive (`harbingerReturns`),
  *   and agenda 2 defeats each investigator with 1 physical trauma;
  * - act 1 shuffling Descent to Yoth into the exploration deck as it advances;
- * - act 2 ending the game with R1 when the log says the investigators rescued Alejandro, else R2;
+ * - act 2, which the players may advance while each of them still in the game is at Descent to Yoth
+ *   with no doom on it, ending the game with R1 when the log says the investigators rescued Alejandro, else R2;
  * - Hall of Idolatry's draws for Yig's Fury and Crystal Pillars' willpower test;
  * - the supply checks of The Depths Beneath (its map action), Dark Hollow and Perilous Gulch;
  * - No Turning Back, which keeps everyone out of its location and in it until its action discards it.
- * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's scout and chalk, act 2's objective
- * (each surviving investigator at Descent to Yoth with no doom on it: the players may advance),
- * Vast Passages' binoculars check before exploring, Descent to Yoth's doom or draw
+ * By hand (`docs/tasks/README.md`, the recipe's first pass): act 1's scout and chalk, Vast Passages' binoculars check before exploring, Descent to Yoth's doom or draw
  * as it enters play (each investigator chooses before any choice resolves, which the engine's
  * one-by-one choices can't do yet, #2822) and its reaction.
  */
@@ -214,6 +237,7 @@ export const heartOfTheEldersPartTwoOwnCardDefs: readonly CardStats[] = [
     code: codes.descentIntoDark,
     name: 'Descent into Dark',
     stage: 2,
+    actions: [mayDescend],
     abilities: [
       ifCondition(
         rescuedAlejandro,
