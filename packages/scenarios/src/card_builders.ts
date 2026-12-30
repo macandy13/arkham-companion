@@ -400,7 +400,7 @@ export interface TreacheryOptions {
   abilities?: readonly Ability[];
   /** "Limit 1 per location / investigator" (Obscuring Fog, attached to the drawer's location). */
   limit?: CopyLimit;
-  /** Set for a weakness of the set (Poisoned, `CardStats.weakness`): it leaves play out of the game. */
+  /** Set for a weakness of the set (Poisoned, `CardStats.weakness`): when discarded, it leaves the game instead of going to the encounter discard. */
   weakness?: true;
   /** Its constant abilities (Obscuring Fog's +2 shroud on its location, Frozen in Fear's action cost). */
   modifiers?: readonly Modifier[];

@@ -98,17 +98,20 @@ describe('a weakness of an encounter set in alice’s threat area', () => {
   it.each<{ how: string; leave: Command }>([
     { how: 'is defeated', leave: defeat(alice) },
     { how: 'resigns', leave: resign(alice) },
-  ])('leaves the game, not for the encounter discard, as alice $how', ({ leave }) => {
-    const { context, state } = threeInvestigators
-      .withCard(poison, encounterSetWeakness, threatAreaOf(alice))
-      .withTurnOf(alice)
-      .start();
+  ])(
+    'leaves the game as alice $how, while her Frozen in Fear goes to the encounter discard',
+    ({ leave }) => {
+      const { context, state } = threeInvestigators
+        .withCard(poison, encounterSetWeakness, threatAreaOf(alice))
+        .withTurnOf(alice)
+        .start();
 
-    const after = stateAfter(context, state, leave);
+      const after = stateAfter(context, state, leave);
 
-    expect(after.cards[poison]?.zone).toEqual({ kind: 'outOfGame' });
-    expect(idsIn(after, { kind: 'encounterDiscard' })).toEqual([frozenInFear]);
-  });
+      expect(after.cards[poison]?.zone).toEqual({ kind: 'outOfGame' });
+      expect(idsIn(after, { kind: 'encounterDiscard' })).toEqual([frozenInFear]);
+    },
+  );
 });
 
 describe.each([

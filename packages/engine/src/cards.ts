@@ -366,9 +366,9 @@ export interface CardStats {
   limit?: CopyLimit;
   /**
    * A weakness of an encounter set (Poisoned): once an effect puts it into a threat area it
-   * belongs to that investigator's deck (Rules Reference, "Weakness"), so it leaves play out of
-   * the scenario like the weakness enemies and treacheries drawn from a player deck
-   * (`CardInstance.owner`), never to an encounter discard.
+   * belongs to that investigator's deck (Rules Reference, "Weakness"). When discarded it leaves
+   * the game instead of going to an encounter discard, like a weakness drawn from a player deck
+   * (`CardInstance.owner`).
    */
   weakness?: true;
   /**
