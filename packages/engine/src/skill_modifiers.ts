@@ -4,7 +4,7 @@ import { hasActiveAbilities } from './doom';
 import type { InstanceId, InvestigatorId } from './ids';
 import { findInvestigator, requireInvestigator } from './investigators';
 import { skillChanges } from './modifiers';
-import { countedTokenValue } from './abilities/resolve';
+import { countedTokenValue } from './abilities/conditions';
 import { CommandRejected } from './rejection';
 import { isSymbolToken, pickReferenceSide } from './scenario';
 import type {
