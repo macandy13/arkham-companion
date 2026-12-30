@@ -18,7 +18,7 @@ export type FloodChange = 'increase' | 'decrease' | FloodLevel;
 const FLOOD_LEVELS: readonly FloodLevel[] = ['unflooded', 'partial', 'full'];
 
 /**
- * Which locations a card condition asks for by their flood level (`CardFilter.flooded`): `any`
+ * Which locations a card condition asks for by their flood level (`EachInPlayRef.flooded`): `any`
  * is "flooded", partially or fully ("both partially flooded locations and fully flooded locations
  * are considered to be 'flooded'"), the others one level.
  */
