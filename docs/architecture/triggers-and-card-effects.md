@@ -28,7 +28,7 @@ An `Ability` is:
   - One matcher (`hears`) fires an ability when the event matches (with its phase, action, outcome or token), the scope matches, and the filter matches the event's card (`OpenedWindow.subjectId`).
   - The objectives are scoped windows: `whenEnemyDefeated(code)` is `{ on: 'defeated', of: 'currentActOrAgenda', filter: { code } }`, `whenAnInvestigatorEnters(code)` the same on `entered`, `whenEachInvestigatorIsAt(code)` the pair of `entered` there and `eliminated`, both on the condition that someone is still in the scenario and nobody is elsewhere (`eachInvestigator({ notAt })`), so an elimination that leaves nobody ends the scenario instead. `whenEachUndefeatedInvestigatorResigned()` is `eliminated` on the condition that nobody is still in and someone resigned (`left`); it is the one objective an elimination that leaves nobody meets, so `investigatorLeavesEvents` holds back `ScenarioEnded` when the departure opens an ability of the current act or agenda that fires, and the act's back ends the game with its resolution. Investigators one effect eliminates together open `eliminated` once, after the last of them, so an objective advances once. `atEndOfEachTurn` is `{ on: 'turnEnds', of: 'inPlay' }` (Umôrdhoth).
   - The events:
-    - `revealed`,
+    - `revealed`, for the card turned face up; a revealed location is heard by every card in play too (`of: 'inPlay'`), naming it as the window's location (`afterALocationIsRevealed`, The Pit of Despair's acts), while the location's own window names no location, so its "it" stays as before,
     - `entered`,
     - `turnBegins`,
     - `turnEnds`,
