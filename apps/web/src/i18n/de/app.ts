@@ -749,6 +749,7 @@ export const appTexts = {
       investigate: '{{location}} kann nicht untersucht werden.',
       discoverClues: 'An {{location}} können gerade keine Hinweise mehr entdeckt werden.',
       explore: 'An {{location}} kann niemand erkunden.',
+      placeClues: 'Auf {{location}} können keine Hinweise platziert werden.',
     },
     restrictedFor: {
       discover: '{{investigator}} kann keine Hinweise entdecken.',
@@ -1498,6 +1499,7 @@ export const appTexts = {
         investigate: 'Hier kann nicht ermittelt werden',
         discoverClues: 'Hier können keine Hinweise entdeckt werden',
         explore: 'Hier kann niemand erkunden',
+        placeClues: 'Hier können keine Hinweise platziert werden',
         enemiesMoveInto: 'Gegner können sich nicht hineinbewegen',
         enemiesMoveIntoExcept: 'Gegner können sich nicht hineinbewegen, außer {{traits}}',
         enemiesSpawn: 'Gegner können hier nicht erscheinen',

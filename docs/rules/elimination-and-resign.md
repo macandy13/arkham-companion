@@ -27,7 +27,7 @@ Card rulings: [Story assets and earned cards](cards/story-assets.md).
   - Cards they control and all their out-of-play cards are removed from the game.
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › removes the cards they control from the game`](../../packages/engine/src/elimination.test.ts#L150)
   - Cards they own but don't control stay until they leave play, and are then removed.
-  - Their clues go to their location, and their resources return to the pool.
+  - Their clues go to their location, and their resources return to the pool. Where a card forbids placing clues on that location, the clues return to the pool too ([Where Doom Awaits' act 2](cards/restrictions.md)).
     Test: [`packages/engine/src/elimination.test.ts › an investigator who %s › puts their clues on their location`](../../packages/engine/src/elimination.test.ts#L128)
   - Their keys go to their location too ([Keys](keys.md)).
     Test: [`packages/engine/src/keys.test.ts › the keys of an eliminated investigator › puts the skull key Alice held on the Lobby as she is defeated`](../../packages/engine/src/keys.test.ts#L472)

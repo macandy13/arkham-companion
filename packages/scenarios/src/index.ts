@@ -590,6 +590,18 @@ export {
 export { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
 export { undimensionedAndUnseenResolutions } from './undimensioned_and_unseen/resolutions';
 export {
+  ALTERED_PATHS,
+  DIVERGING_PATHS,
+  SENTINEL_HILL,
+  WHERE_DOOM_AWAITS_CODES,
+  WHERE_DOOM_AWAITS_RESOLUTIONS,
+  WHERE_DOOM_AWAITS_SETS,
+  whereDoomAwaitsCardDefs,
+  whereDoomAwaitsCards,
+} from './where_doom_awaits/cards';
+export { whereDoomAwaits } from './where_doom_awaits/scenario';
+export { whereDoomAwaitsResolutions } from './where_doom_awaits/resolutions';
+export {
   INNSMOUTH_CODES,
   INNSMOUTH_SETS,
   TIDAL_TUNNEL,

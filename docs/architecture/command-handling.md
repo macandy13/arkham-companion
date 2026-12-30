@@ -19,7 +19,7 @@ A player's action command first pays what it costs (`actionPayment`, a `SpendAct
    - surge.
 
 A step that raises a decision stops the queue and stores the rest in `GameMeta.queue`; the answer resumes it, whatever older decisions still wait (`QueuedStep.over`).
-An action that provokes attacks of opportunity is held until those are answered; it has paid already, so it doesn't pay again when it resumes.
+An action that provokes attacks of opportunity is held until those are answered; it has paid already, so it doesn't pay again when it resumes. A card action pays its own costs (`CardAction.cost`) and records its use before the attacks too (`CommandSpec.paysBeforeAttacks`); the held step is then `paid`, so only its effects are left and nothing is checked again: they resolve even when the card has left play.
 A refused follow-up refuses the whole command, and so does a trigger loop, so bad card data cannot hang the app or leave half an effect behind.
 
 Every command type has one entry in [`COMMAND_SPECS`](../../packages/engine/src/command_specs.ts): its handler (in a `handle_<area>.ts` file or a rule module) plus its policies:

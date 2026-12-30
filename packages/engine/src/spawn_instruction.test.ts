@@ -81,6 +81,20 @@ describe('parseSpawn', () => {
       reads: [{ select: { among: { ...location, empty: true } } }, { select: { among: location } }],
     },
     {
+      text: 'Any empty location ([[Ancient]], if able)',
+      reads: [
+        { select: { among: { ...location, empty: true, trait: trait('Ancient') } } },
+        { select: { among: { ...location, empty: true } } },
+      ],
+    },
+    {
+      text: 'Any empty location (Ancient, if able)',
+      reads: [
+        { select: { among: { ...location, empty: true, trait: trait('Ancient') } } },
+        { select: { among: { ...location, empty: true } } },
+      ],
+    },
+    {
       text: "If Yig is in play, spawn Pit Warden at Yig's location. Otherwise, place Pit Warden in the pursuit area",
       reads: [{ kind: 'locationOfEnemy', name: 'Yig' }, { kind: 'pursuit' }],
     },
