@@ -340,7 +340,6 @@ export {
   afterALocationIsRevealed,
   randomCard,
   removeLocationOutright,
-  discardLocation,
   nearestToIt,
   thisLocation,
   gainSurge,

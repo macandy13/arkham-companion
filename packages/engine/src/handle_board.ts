@@ -3,6 +3,7 @@ import {
   allConnections,
   allowsEveryMove,
   allowsSomeMove,
+  printedCluesPlaced,
   revealEvents,
   sameEdge,
   uncutPrintedConnections,
@@ -12,7 +13,7 @@ import {
   validateLayout,
   validateLocationCard,
 } from './board';
-import { cardStats, type EngineContext, resolveValue } from './cards';
+import { cardStats, type EngineContext } from './cards';
 import { isNonNegativeInteger } from '@arkham/util';
 import type {
   AddConnection,
@@ -30,7 +31,7 @@ import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
 import { activeInvestigator, isActiveInvestigator } from './investigators';
-import { isClosedToEnemy, isRestricted } from './restrictions';
+import { isClosedToEnemy } from './restrictions';
 import type {
   Event,
   CardFlipped,
@@ -237,7 +238,7 @@ export function handlePutLocationIntoPlay(
   };
   const entered = [moved, ...cell, ...inFront];
   const placed = cmd.withClues
-    ? [...entered, ...printedCluesOf(ctx, replay(entered, state), card.id)]
+    ? [...entered, ...(card.faceUp ? printedCluesPlaced(ctx, replay(entered, state), card.id) : [])]
     : entered;
   if (card.exploredBy === undefined) return placed;
   const inPlay = replay(placed, state);
@@ -313,22 +314,6 @@ function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance)
 }
 
 /**
- * The printed clues of `card`, a location entering play face up (`PutLocationIntoPlay.withClues`),
- * placed on it; none on a face-down one, which gets them as it is revealed.
- */
-function printedCluesOf(
-  ctx: EngineContext,
-  state: GameState,
-  locationId: InstanceId,
-): TokensChanged[] {
-  const card = requireCard(state.cards, locationId);
-  const printed = cardStats(ctx.cards, card.code).clues;
-  const clues = card.faceUp && printed ? resolveValue(printed, state.meta.playerCount) : 0;
-  if (clues === 0 || isRestricted(ctx, state, card, 'placeClues')) return [];
-  return [{ type: 'TokensChanged', cardId: card.id, token: 'clue', delta: clues }];
-}
-
-/**
  * `RemoveLocation`: each active investigator at the location moves to `moveTo` as a card effect
  * moves them (`investigatorMoveEvents`, ignoring connections: an unrevealed destination is
  * revealed, an engaged enemy a card keeps out of `moveTo` stays behind as the Barricade FAQ has
@@ -398,7 +383,8 @@ export function handleRemoveLocation(
       discardEncounterCard(ctx, current, attachedId),
     ),
     ...clearTokensEvents(removed),
-    moveCardEvent(removed, goesTo),
+    // A discarded card goes on top of its discard pile (RR "Discard Piles").
+    moveCardEvent(removed, goesTo, goesTo.kind === 'encounterDiscard' ? 0 : undefined),
   ]);
   if (goesTo.kind === 'encounterDeck')
     play([

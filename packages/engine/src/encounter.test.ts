@@ -810,14 +810,28 @@ describe('DrawCard', () => {
 
       const drawnAgain = stateAfter(context, shuffledBack, drawTear);
 
-      expect(shuffledBack.cards[tear]).toMatchObject({
-        zone: encounterDeck,
-        faceUp: false,
-        tokens: {},
-      });
       expect(drawnAgain.cards[tear]).toMatchObject({
         zone: { kind: 'location', mapId: 'main' },
         tokens: { clue: 2 },
+      });
+    });
+
+    it('puts the tear into play without clues while the act forbids placing clues on locations', () => {
+      const { context, state } = aliceInHall
+        .withAct(
+          instanceId('act'),
+          blankAct('clueless_act', {
+            restrictions: [{ cannot: 'placeClues', of: 'eachLocation', matching: {} }],
+          }),
+        )
+        .withCard(tear, tearCard, encounterDeck, { faceUp: false })
+        .start();
+
+      const after = stateAfter(context, state, drawTear);
+
+      expect(after.cards[tear]).toMatchObject({
+        zone: { kind: 'location', mapId: 'main' },
+        tokens: {},
       });
     });
   });

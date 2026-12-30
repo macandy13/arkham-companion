@@ -2397,26 +2397,6 @@ export function removeLocationOutright(
 }
 
 /**
- * "Discard it" for a location that came from the encounter deck (Lost in Time and Space's Tear
- * Through Space): `RemoveLocation` into the encounter discard pile, each investigator and enemy
- * there moving to `moveTo` (Another Dimension's "When a location leaves play: move each investigator
- * and unengaged enemy at that location to Another Dimension"). `shuffled` sends it into the
- * encounter deck instead, shuffled ("shuffle Dimensional Doorway into the encounter deck").
- */
-export function discardLocation(
-  location: RelativeCard,
-  moveTo: RelativeCard,
-  { shuffled }: { shuffled?: true } = {},
-): AbilityEffect {
-  return {
-    type: 'RemoveLocation',
-    locationId: location,
-    moveTo,
-    to: shuffled ? encounterDeck : encounterDiscard,
-  };
-}
-
-/**
  * "[Location] is no longer connected to [location]" (`RemoveConnection`): removes the connection
  * the map declares or cuts the one the cards print, written
  * `removeConnection(onlyCopy(codes.hallway), onlyCopy(codes.parlor))`.
