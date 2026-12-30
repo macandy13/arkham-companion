@@ -562,7 +562,7 @@ export interface ActionCommand {
  * a `chooseInvestigator` decision) for each ready enemy waiting there, unless
  * `avoidEngagement` is set.
  */
-export interface MoveInvestigator extends ActionCommand {
+export interface MoveInvestigator extends ActionCommand, AskedByCard {
   type: 'MoveInvestigator';
   investigatorId: InvestigatorId;
   to: InstanceId;

@@ -88,7 +88,11 @@ export function handleMoveInvestigator(
     requireNotRestrictedFor(ctx, state, cmd.investigatorId, 'move', 'self');
     requireNotRestricted(ctx, state, requireCard(state.cards, from), 'leave', cmd.investigatorId);
   }
-  const costTest = from === undefined ? undefined : moveCostTestCard(ctx, state, from, cmd);
+  // A card's instruction to move is mandatory, so it pays no additional cost (RR "Additional Costs").
+  const costTest =
+    from === undefined || cmd.source !== undefined
+      ? undefined
+      : moveCostTestCard(ctx, state, from, cmd);
   if (costTest !== undefined) {
     // Checked now, so a move the rules refuse is refused before the test rather than after it.
     investigatorMoveEvents(ctx, state, cmd);

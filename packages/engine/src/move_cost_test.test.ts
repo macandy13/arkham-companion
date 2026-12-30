@@ -39,10 +39,10 @@ describe('a test as an additional cost to move into or out of the attached locat
     );
 
   it.each([
-    { into: 'out of the hall', barrierOn: hall },
-    { into: 'into the study', barrierOn: study },
+    { direction: 'out of the hall', barrierOn: hall },
+    { direction: 'into the study', barrierOn: study },
   ])(
-    'asks alice for a willpower (4) test about the barrier as she moves $into',
+    'asks alice for a willpower (4) test about the barrier as she moves $direction',
     ({ barrierOn }) => {
       const table = aliceInTheHallWithTheBarrierOn(barrierOn);
 
@@ -95,12 +95,66 @@ describe('a test as an additional cost to move into or out of the attached locat
     expect(table.state.cards[barrier]?.zone).toEqual(attachedTo(study));
   });
 
-  it('asks the test when a card effect moves alice out too', () => {
+  it('asks the test of a move alice makes without an action too', () => {
     const table = aliceInTheHallWithTheBarrierOn(hall);
 
     table.play({ type: 'MoveInvestigator', investigatorId: alice, to: study });
 
     expect(table.board.decisions).toEqual([expect.objectContaining({ about: 'barrier' })]);
+  });
+
+  it('asks nothing as a card’s revelation moves alice out, a mandatory instruction paying no cost', () => {
+    const table = aliceInTheHallWithTheBarrierOn(hall);
+
+    table.play({
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: study,
+      source: { cardId: instanceId('wormhole'), window: 'revealed' },
+    });
+
+    expect(table.board.investigator(alice).at).toBe('study');
+    expect(table.board.decisions).toEqual([]);
+  });
+
+  describe('with a barrier on the hall and another on the study', () => {
+    const studyBarrier = instanceId('study_barrier');
+    /** Alice in the hall next to the study, on her turn, a barrier attached to each. */
+    const betweenTwoBarriers = () =>
+      PlayTable.start(
+        newGame()
+          .withLocation(hall, blankLocation('hall'), { revealed: true })
+          .withLocation(study, blankLocation('study'), { revealed: true })
+          .withConnection(hall, study)
+          .withInvestigator(alice, { locationId: hall })
+          .withCard(barrier, arcaneBarrier, attachedTo(hall))
+          .withCard(studyBarrier, arcaneBarrier, attachedTo(study))
+          .withTurnOf(alice),
+      );
+
+    it('asks the study’s test after alice passes the hall’s, and moves her once she passes both', () => {
+      const table = betweenTwoBarriers();
+      table.moveTo(alice, study);
+
+      table.resolveTest('pass');
+      const second = table.board.decisions.map(({ about }) => about);
+      table.resolveTest('pass');
+
+      expect(second).toEqual(['barrier']);
+      expect(table.state.cards[studyBarrier]?.zone).toEqual(encounterDiscard);
+      expect(table.board.investigator(alice)).toMatchObject({ at: 'study', actions: 2 });
+    });
+
+    it('asks no second test once alice fails the hall’s and cancels the move (ArkhamDB FAQ)', () => {
+      const table = betweenTwoBarriers();
+      table.moveTo(alice, study);
+      table.resolveTest('fail');
+
+      table.answerOnly('cancel move');
+
+      expect(table.board.investigator(alice).at).toBe('hall');
+      expect(table.board.decisions).toEqual([]);
+    });
   });
 
   it('asks nothing as alice moves between two other locations', () => {
