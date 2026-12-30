@@ -16,6 +16,7 @@ import {
   placeTokens,
   PlayTable,
   removeTokens,
+  revealLocation,
   self,
   takeHorror,
   takeOneClue,
@@ -363,7 +364,7 @@ describe('an act that bans placing clues on locations without the Altered trait'
     { path: 'the Altered twisted path', at: twistedPath, clues: 1 },
   ])('leaves $clues clues on $path when a card places 1 there', ({ at, clues }) => {
     const table = PlayTable.start(aliceInTheHall());
-    table.play({ type: 'RevealLocation', locationId: at });
+    table.play(revealLocation(at));
     table.play(removeTokens(at, 'clue', 'all'));
 
     table.play(placeTokens(at, 'clue', 1));
