@@ -328,7 +328,8 @@ export type Adjustment =
  * `CardMoved`, then `LayoutCellSet` with a cell and `LocationPutInFrontOf` with `inFrontOf`. A cell
  * another location of the map holds is refused ("a new location cannot enter play in a position
  * already occupied by a location"); one holding empty space loses it first (`EmptySpaceRemoved`).
- * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it,
+ * A location an Explore found (`CardInstance.exploredBy`) is revealed, its explorer moves to it
+ * unless a card keeps them where they are (No Turning Back),
  * and `ExplorationEnded` comes last.
  */
 export interface PutLocationIntoPlay {
@@ -341,6 +342,13 @@ export interface PutLocationIntoPlay {
    * Hour), who must be in the game; `CardInstance.inFrontOf`.
    */
   inFrontOf?: InvestigatorId;
+  /**
+   * A single-sided location a card puts into play from the encounter deck as it is drawn ("Revelation
+   * – Put Tear Through Space into play", Lost in Time and Space): it is already face up, so it enters
+   * revealed, and its printed clues are placed on it then (`TokensChanged`), as on any revealed
+   * location. Turning it over instead would set off its revelation again.
+   */
+  withClues?: true;
 }
 
 /**
@@ -423,7 +431,18 @@ export interface RemoveLocation {
   type: 'RemoveLocation';
   locationId: InstanceId;
   moveTo?: InstanceId;
-  to?: ZoneOf<'outOfGame'> | ZoneOf<'setAside'> | ZoneOf<'beneath'>;
+  /**
+   * Where the location goes: out of the game by default. The encounter discard pile ("discard it")
+   * and the encounter deck, which is then shuffled ("shuffle it into the encounter deck"), take a
+   * location that came from the encounter deck (Lost in Time and Space), so drawing it again
+   * resolves its revelation anew; the deck takes it face down.
+   */
+  to?:
+    | ZoneOf<'outOfGame'>
+    | ZoneOf<'setAside'>
+    | ZoneOf<'beneath'>
+    | ZoneOf<'encounterDiscard'>
+    | ZoneOf<'encounterDeck'>;
   victory?: true;
 }
 
@@ -1334,7 +1353,8 @@ export interface ShuffleEncounterDeck {
  * is a connecting location"), or one `CardFilter` matches. Any other location drawn is placed
  * next to the deck and shuffled back in once the exploration ends. A found location is set aside
  * for the players to put into play where they choose (`exploredBy`), and its explorer then moves
- * to it ("put it into play and move to it", `PutLocationIntoPlay`); a treachery is drawn and
+ * to it ("put it into play and move to it", `PutLocationIntoPlay`) unless a card keeps them where
+ * they are (No Turning Back); a treachery is drawn and
  * resolves as an encounter card (`DrawCard`), discarded to the encounter discard pile, since the
  * exploration deck has none. A deck that runs out ends the exploration with nothing found.
  * Rejected for an empty deck, as exploring would change nothing (`nothingToDraw`). Produces the

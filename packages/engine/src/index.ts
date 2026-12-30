@@ -7,6 +7,7 @@ export * from './state';
 export * from './map';
 export * from './spawn';
 export type * from './scenario';
+export { pursuitAreaOf } from './scenario';
 export * from './cards';
 export * from './modifiers';
 export * from './scopes';
@@ -333,6 +334,7 @@ export {
   host,
   nearestLocation,
   leftmostLocation,
+  putIntoPlayAsDrawn,
   putIntoPlayConnectedToYourLocation,
   putTopLocationsBeside,
   afterALocationIsRevealed,
@@ -351,6 +353,7 @@ export {
   counterOf,
   chaosTokensInBagOrSealed,
   vengeancePoints,
+  tokensItCarried,
   rememberedOf,
   actDecksInPlay,
   drawnThisRound,
@@ -362,6 +365,7 @@ export {
   alsoIf,
   afterNthTokenPlaced,
   attachAtRandom,
+  attachHereOrNextDoor,
   enemyWithMost,
   placeBreachesForEach,
   takeDividedWounds,

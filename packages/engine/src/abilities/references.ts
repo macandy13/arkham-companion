@@ -448,7 +448,12 @@ export function eachId(
       const connecting =
         each.connectedTo === undefined
           ? undefined
-          : connectingTo(ctx, state, resolveRefs(each.connectedTo, refs) as InstanceId | undefined);
+          : connectingTo(
+              ctx,
+              state,
+              resolveRefs(each.connectedTo, refs) as InstanceId | undefined,
+              each.orThere,
+            );
       return cardsInPlay(state)
         .filter((card) => matchesCard(ctx, state, card, each))
         .filter((card) => {
@@ -519,13 +524,18 @@ function isThreatenedBy(
   );
 }
 
-/** The locations connecting to `location` (`neighbours`); none while it names none. */
+/**
+ * The locations connecting to `location` (`neighbours`), with `orThere` that location first; none
+ * while it names none.
+ */
 function connectingTo(
   ctx: EngineContext,
   state: GameState,
   location: InstanceId | undefined,
+  orThere = false,
 ): InstanceId[] {
-  return location === undefined ? [] : neighbours(ctx, state, location);
+  if (location === undefined) return [];
+  return [...(orThere ? [location] : []), ...neighbours(ctx, state, location)];
 }
 
 /**

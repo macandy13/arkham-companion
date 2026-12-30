@@ -102,6 +102,8 @@ import { bloodOnTheAltarCards } from './blood_on_the_altar/cards';
 import { bloodOnTheAltar } from './blood_on_the_altar/scenario';
 import { undimensionedAndUnseenCards } from './undimensioned_and_unseen/cards';
 import { undimensionedAndUnseen } from './undimensioned_and_unseen/scenario';
+import { whereDoomAwaitsCards } from './where_doom_awaits/cards';
+import { whereDoomAwaits } from './where_doom_awaits/scenario';
 import { returnToTheForgottenAge, theForgottenAge } from './the_forgotten_age/campaign';
 import { doomOfEztliCards } from './the_doom_of_eztli/cards';
 import { theDoomOfEztli } from './the_doom_of_eztli/scenario';
@@ -121,6 +123,9 @@ import { shatteredAeons } from './shattered_aeons/scenario';
 import { turnBackTimeCards } from './turn_back_time/cards';
 import { turnBackTime } from './turn_back_time/scenario';
 import { theBoundaryBeyond } from './the_boundary_beyond/scenario';
+import { theInnsmouthConspiracy } from './the_innsmouth_conspiracy/campaign';
+import { pitOfDespairCards } from './the_pit_of_despair/cards';
+import { thePitOfDespair } from './the_pit_of_despair/scenario';
 import { threadsOfFateCards } from './threads_of_fate/cards';
 import { threadsOfFate } from './threads_of_fate/scenario';
 
@@ -219,6 +224,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     cards: undimensionedAndUnseenCards,
     textKey: 'undimensionedAndUnseen',
   },
+  { definition: whereDoomAwaits, cards: whereDoomAwaitsCards, textKey: 'whereDoomAwaits' },
   { definition: theUntamedWilds, cards: untamedWildsCards, textKey: 'theUntamedWilds' },
   { definition: theDoomOfEztli, cards: doomOfEztliCards, textKey: 'theDoomOfEztli' },
   { definition: threadsOfFate, cards: threadsOfFateCards, textKey: 'threadsOfFate' },
@@ -378,6 +384,7 @@ export const SCENARIOS: readonly PlayableScenario[] = [
     textKey: 'returnToBeforeTheBlackThrone',
     packCodes: ['rttcu'],
   },
+  { definition: thePitOfDespair, cards: pitOfDespairCards, textKey: 'thePitOfDespair' },
 ];
 
 /** Every playable campaign, in play order. */
@@ -424,5 +431,11 @@ export const CAMPAIGNS: readonly PlayableCampaign[] = [
       textKey: 'returnToTheCircleUndone',
       packCodes: ['rttcu'],
     },
+  },
+  {
+    definition: theInnsmouthConspiracy,
+    textKey: 'theInnsmouthConspiracy',
+    // The Innsmouth Conspiracy's deluxe box and its six Mythos packs; its campaign expansion reprints them.
+    packCodes: ['tic', 'itd', 'def', 'hhg', 'lif', 'lod', 'itm', 'ticc'],
   },
 ];

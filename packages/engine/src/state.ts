@@ -972,7 +972,17 @@ export type QueuedStep = QueuedStepKind & {
 
 /** The kinds of `QueuedStep`, before their cause. */
 type QueuedStepKind =
-  | { kind: 'command'; command: Command; origin?: CommandType }
+  | {
+      kind: 'command';
+      command: Command;
+      origin?: CommandType;
+      /**
+       * An ability's choice held until its open copy is answered: its options are checked against
+       * the state when it is asked (`withResolvableOptions`), not when the ability resolved, as the
+       * first answer may have left only one of them able to change the game state.
+       */
+      checksOptions?: true;
+    }
   /**
    * An action waiting for the attacks of opportunity it provoked. Dropped
    * (`ActionDropped`) rather than rejected if it has become illegal, so the

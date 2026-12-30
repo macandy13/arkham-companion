@@ -332,6 +332,78 @@ describe('a treachery whose investigator cannot play assets or events (Dissonant
   });
 });
 
+describe('a treachery whose attached location nobody can leave (No Turning Back)', () => {
+  const caveIn = instanceId('cave_in');
+  const caveInCard = blankTreachery('cave_in', {
+    restrictions: [{ cannot: 'leave', of: 'host' }],
+  });
+  /** Alice in the hall next to the parlor, both revealed, the cave-in attached to the hall. */
+  const aliceBlockedInHall = aliceNextToParlor(true).withCard(caveIn, caveInCard, attachedTo(hall));
+  const cannotLeaveTheHall = {
+    code: 'restricted',
+    cannot: 'leave',
+    locationId: hall,
+    cardId: caveIn,
+  };
+
+  it.each([
+    { move: 'the move action', command: { asAction: true } as const },
+    { move: 'a card effect that ignores connections', command: { ignoreConnections: true } },
+  ])('rejects $move for alice', ({ command }) => {
+    const { context, state } = aliceBlockedInHall.start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'MoveInvestigator',
+        investigatorId: alice,
+        to: parlor,
+        ...command,
+      }),
+    ).toEqual(cannotLeaveTheHall);
+  });
+
+  it('rejects swapping alice with a ghoul in the parlor', () => {
+    const ghoul = instanceId('ghoul');
+    const { context, state } = aliceBlockedInHall
+      .withCard(ghoul, blankEnemy('ghoul'), atLocation(parlor))
+      .start();
+
+    expect(
+      rejectionFrom(context, state, {
+        type: 'SwapPlaces',
+        investigatorId: alice,
+        enemyId: ghoul,
+      }),
+    ).toEqual(cannotLeaveTheHall);
+  });
+
+  it('moves alice to the parlor anyway when a card removes the hall', () => {
+    const { context, state } = aliceBlockedInHall.start();
+
+    const moved = stateAfter(context, state, removeLocation({ location: hall, moveTo: parlor }));
+
+    expect(investigatorOf(moved, alice).locationId).toBe(parlor);
+  });
+
+  it('lets alice go into the hall while the cave-in is attached to it, only not out again', () => {
+    const { context, state } = newGame()
+      .withLocation(hall, blankLocation('hall'), { revealed: true })
+      .withLocation(parlor, blankLocation('parlor'), { revealed: true })
+      .withConnection(hall, parlor)
+      .withInvestigator(alice, { locationId: parlor })
+      .withCard(caveIn, caveInCard, attachedTo(hall))
+      .start();
+
+    const moved = stateAfter(context, state, {
+      type: 'MoveInvestigator',
+      investigatorId: alice,
+      to: hall,
+    });
+
+    expect(investigatorOf(moved, alice).locationId).toBe(hall);
+  });
+});
+
 describe('a treachery whose investigator cannot move (Lost in the Wilds)', () => {
   const bob = investigatorId('bob');
   /** A treachery that forbids the investigator whose threat area holds it to move or explore. */

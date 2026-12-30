@@ -33,6 +33,17 @@ export interface SecondEncounterDeck {
 export type PursuitArea = 'pursuit' | 'theDepths';
 
 /**
+ * Which area the pursuit zone is for a scenario or a board view that may name none: the pursuit
+ * area unless it names Innsmouth's depths (`ScenarioDefinition.pursuitArea`,
+ * `BoardView.encounter.pursuitArea`).
+ */
+export function pursuitAreaOf(
+  named: { readonly pursuitArea?: PursuitArea } | undefined,
+): PursuitArea {
+  return named?.pursuitArea ?? 'pursuit';
+}
+
+/**
  * Whether an enemy moved into `area` keeps its tokens and attachments (The Depths of Yoth's
  * "keeps all tokens and attachments") or leaves them as any card leaving play does, keeping only
  * its keys (The Innsmouth Conspiracy's depths).

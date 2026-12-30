@@ -288,7 +288,8 @@ export type WindowEvent =
   | { on: 'tokensPlaced'; token: TokenKind }
   /**
    * "When [this enemy] is defeated": opened by `EnemyDefeated` for the enemy,
-   * naming the location it was at and no investigator. It resolves once the
+   * naming the location it was at, the investigator who defeated it in a fight when the app knows
+   * (`EnemyDefeated.by`, else nobody) and the tokens it carried (the `carried` quantity). It resolves once the
    * enemy has left play, a stand-in for "when" (before the defeat) that
    * changes nothing while the effect only needs "its location", which the
    * event records, for every card that hears it. The cards at that location hear it next
@@ -479,7 +480,8 @@ type EachInZoneRef = {
  * (`locationOfCard`: the location itself, a card placed there, and what an investigator there
  * is engaged with, controls or has in their threat area): "if Lita Chantler is at your location".
  * With `connectedTo`, only those at a location connecting to the one it names (`neighbours`):
- * "a connecting location"; none while it names none. With `empty`, only those at a location with
+ * "a connecting location"; none while it names none. With `orThere` too, the location it names
+ * counts as well: "your location or a connecting location". With `empty`, only those at a location with
  * no investigators and no enemies (`isEmptyLocation`): "any empty location". With `investigators`,
  * only those at a location with that many investigators. With `holding`, only
  * those holding a number of tokens in range: "the number of locations with doom on them" (The
@@ -501,6 +503,7 @@ export type EachInPlayRef = {
   controlled?: boolean;
   at?: RelativeCard | readonly RelativeCard[];
   connectedTo?: RelativeCard;
+  orThere?: true;
   empty?: true;
   /** Only those at a location with a number of investigators in range ("where there is at least 1 investigator"). */
   investigators?: StatRange;
@@ -1148,6 +1151,10 @@ export type TokenX =
  * - `chaosTokens`: the copies of `token` in the chaos bag or sealed on cards
  *   (`copiesInBagOrSealed`): "if there are at least 3 [tablet] tokens in the chaos bag or sealed on
  *   cards in play" (Pnakotus).
+ * - `carried`: the `token`s the enemy the window is about carried as it was defeated
+ *   (`EnemyDefeated.carried`), which went back to the pool as it left play: "If you defeat a
+ *   [[Suspect]] enemy …: Take control of each clue on that enemy" (The Vanishing of Elina
+ *   Harper's agendas); 0 in any other window.
  */
 export type Quantity =
   | { kind: 'stat'; stat: InvestigatorMeasure; who: RelativeInvestigator }
@@ -1161,7 +1168,8 @@ export type Quantity =
   | { kind: 'drawnThisRound'; who: RelativeInvestigator; filter: CardFilter }
   | { kind: 'remembered'; facts: readonly string[] }
   | { kind: 'keys'; who: RelativeInvestigator; key?: Key; together?: true }
-  | { kind: 'chaosTokens'; token: ChaosToken };
+  | { kind: 'chaosTokens'; token: ChaosToken }
+  | { kind: 'carried'; token: TokenKind };
 
 /**
  * What the table adds to a card's skill test difficulty (`TestSkill.difficultyChanges`):

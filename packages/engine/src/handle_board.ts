@@ -3,6 +3,7 @@ import {
   allConnections,
   allowsEveryMove,
   allowsSomeMove,
+  printedCluesPlaced,
   revealEvents,
   sameEdge,
   uncutPrintedConnections,
@@ -30,7 +31,7 @@ import { isInPlay } from './doom';
 import { readyEnemyEngagements } from './engagement';
 import { investigatorMoveEvents } from './investigator_moves';
 import { activeInvestigator, isActiveInvestigator } from './investigators';
-import { isClosedToEnemy } from './restrictions';
+import { isClosedToEnemy, isKeptInPlace } from './restrictions';
 import type {
   Event,
   CardFlipped,
@@ -45,7 +46,7 @@ import type {
   MapLayoutShifted,
   TokensChanged,
 } from './events';
-import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
+import { clearTokensEvents, discardEncounterCard, moveCardEvent, shuffleZone } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import {
@@ -235,7 +236,10 @@ export function handlePutLocationIntoPlay(
     ...moveCardEvent(card, { kind: 'location', mapId: cmd.mapId }),
     ...(card.exploredBy !== undefined && { by: card.exploredBy }),
   };
-  const placed = [moved, ...cell, ...inFront];
+  const entered = [moved, ...cell, ...inFront];
+  const placed = cmd.withClues
+    ? [...entered, ...(card.faceUp ? printedCluesPlaced(ctx, replay(entered, state), card.id) : [])]
+    : entered;
   if (card.exploredBy === undefined) return placed;
   const inPlay = replay(placed, state);
   const revealed = card.faceUp ? [] : revealEvents(ctx, inPlay, card.id);
@@ -294,11 +298,13 @@ export function handleRemoveEmptySpace(state: GameState, cmd: RemoveEmptySpace):
  * it", `CardInstance.exploredBy`), as the explore's own instruction: past any connection, since the
  * players chose where it lies, and paying no cost to enter. It is revealed with its clues first
  * (the guide places them as it is put into play), so an explorer who has left the game meanwhile
- * still leaves the location as it should be. A new location holds no enemy to engage.
+ * still leaves the location as it should be. A new location holds no enemy to engage. An explorer a
+ * card keeps where they are (`isKeptInPlace`: No Turning Back, Entombed) stays, as "cannot" outranks the instruction; the location is in play all the same.
  */
 function explorerMoves(ctx: EngineContext, state: GameState, card: CardInstance): Event[] {
   const explorer = card.exploredBy;
   if (explorer === undefined || !isActiveInvestigator(state, explorer)) return [];
+  if (isKeptInPlace(ctx, state, activeInvestigator(state, explorer))) return [];
   return investigatorMoveEvents(ctx, state, {
     type: 'MoveInvestigator',
     investigatorId: explorer,
@@ -379,8 +385,14 @@ export function handleRemoveLocation(
       discardEncounterCard(ctx, current, attachedId),
     ),
     ...clearTokensEvents(removed),
-    moveCardEvent(removed, goesTo),
+    // A discarded card goes on top of its discard pile (RR "Discard Piles").
+    moveCardEvent(removed, goesTo, goesTo.kind === 'encounterDiscard' ? 0 : undefined),
   ]);
+  if (goesTo.kind === 'encounterDeck')
+    play([
+      { type: 'CardFlipped', cardId: removed.id, faceUp: false },
+      ...shuffleZone(current, goesTo),
+    ]);
   return [...events, ...readyEnemyEngagements(ctx, current)];
 }
 

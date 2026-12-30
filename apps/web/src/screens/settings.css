@@ -37,7 +37,9 @@
   font-size: var(--font-size-field);
 }
 
-/* The collection's line opens its page: the owned boxes, how many campaigns, and a chevron. */
+/* The collection's line opens its page: the owned boxes, how many campaigns, and a chevron. The
+   boxes stand in a span of their own, so a picture of them leaves out the campaign count, which
+   every new campaign changes. */
 #settings > section > a {
   display: flex;
   align-items: center;
@@ -45,7 +47,7 @@
   text-decoration: none;
 }
 
-#settings > section > a > span {
+#settings > section > a > span:last-of-type {
   margin-left: auto;
   color: var(--color-text-muted);
   font-family: inherit;

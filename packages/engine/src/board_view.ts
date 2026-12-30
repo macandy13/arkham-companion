@@ -130,6 +130,7 @@ import { attacksStillDue } from './phases';
 import {
   SYMBOL_TOKENS,
   pickReferenceSide,
+  pursuitAreaOf,
   type PursuitArea,
   type ReferenceSide,
   type SymbolToken,
@@ -142,6 +143,7 @@ import { CommandRejected } from './rejection';
 import {
   forbiddenFor,
   hostRestrictions,
+  isKeptInPlace,
   isRestricted,
   lastingRestrictionsOf,
   LOCATION_RESTRICTIONS,
@@ -852,11 +854,13 @@ export interface EncounterCardView {
 
 /**
  * A location an Explore found that waits set aside (`EncounterPilesView.explored`): the card and
- * the investigator whose Explore found it, who moves to it once the players place it.
+ * the investigator whose Explore found it, who moves to it once the players place it,
+ * unless a card keeps them where they are (`explorerStays`, No Turning Back).
  */
 export interface ExploredLocationView {
   card: EncounterCardView;
   explorer: InvestigatorId;
+  explorerStays?: true;
 }
 
 /**
@@ -1385,9 +1389,20 @@ export class BoardView {
       setAside: cardsIn(setAside),
       explored: cardsInZone(this.state, setAside).flatMap((id) => {
         const card = requireCard(this.state.cards, id);
-        return card.exploredBy === undefined
-          ? []
-          : [{ card: encounterCardView(this.ctx, card), explorer: card.exploredBy }];
+        const { exploredBy } = card;
+        if (exploredBy === undefined) return [];
+        const stays = isKeptInPlace(
+          this.ctx,
+          this.state,
+          requireInvestigator(this.state, exploredBy),
+        );
+        return [
+          {
+            card: encounterCardView(this.ctx, card),
+            explorer: exploredBy,
+            ...(stays && { explorerStays: true as const }),
+          },
+        ];
       }),
       victoryDisplay: cardsIn(victoryDisplay),
       clearedLocations: clearedLocations(this.ctx, this.state).map((card) =>
@@ -1405,7 +1420,7 @@ export class BoardView {
       })),
       ...((this.ctx.scenario?.pursuitArea || cardsInZone(this.state, pursuit).length > 0) && {
         pursuit: cardsIn(pursuit),
-        pursuitArea: this.ctx.scenario?.pursuitArea ?? 'pursuit',
+        pursuitArea: pursuitAreaOf(this.ctx.scenario),
       }),
       ...(second && {
         secondDeck: {

@@ -1,3 +1,4 @@
+import { pursuitAreaOf } from '@arkham/engine';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -7,7 +8,7 @@ import type {
   ScenarioDeckView,
   SecondEncounterPilesView,
 } from '@arkham/engine';
-import { encounterDeck } from '@arkham/engine';
+import { encounterDeck, type PursuitArea } from '@arkham/engine';
 import { Token } from '../screens/Token';
 import { useCardPicture } from '../catalog/cardImages';
 import { EncounterBack } from './EncounterBack';
@@ -190,7 +191,7 @@ export function HeaderPile({ pile, ...props }: PileProps & { pile: HeaderPileKin
   const cards = board.encounter[pile] ?? [];
   const value = pile === 'victoryDisplay' ? board.victoryPoints : cards.length;
   const vengeance = pile === 'victoryDisplay' ? board.vengeancePoints : 0;
-  const label = pileLabel(pile, cards, value, vengeance, t);
+  const label = pileLabel(pile, cards, value, vengeance, t, pursuitAreaOf(board.encounter));
   return (
     <>
       <PileFan
@@ -216,6 +217,7 @@ function pileLabel(
   value: number,
   vengeance: number,
   t: TFunction,
+  area: PursuitArea,
 ): string {
   switch (pile) {
     case 'discard': {
@@ -232,7 +234,8 @@ function pileLabel(
     case 'beneathAct':
     case 'nextToAct':
     case 'nextToAgenda':
-    case 'pursuit':
       return t(`header.${pile}`, { count: value });
+    case 'pursuit':
+      return t(`header.${area}`, { count: value });
   }
 }
