@@ -242,7 +242,8 @@ const sixTenochtitlanCleared: readonly Ability[] = (() => {
  * - the other Ancient locations' constant texts (the shroud changes while investigating, Sacred
  *   Woods' costs), their reactions and actions, Templo Mayor's weakness draw, Chapultepec Hill's
  *   discards, Sacred Woods' deck discard;
- * - the enemies' texts beyond their keywords (Padma Amrita's clue lock and attack, the Hand of the Brotherhood's spawn and ability lock).
+ * - the enemies' texts beyond their keywords (Padma Amrita's clue lock and attack, the Hand of the
+ *   Brotherhood's doom and ability lock).
  */
 const boundaryBeyondOwnCardDefs: readonly CardStats[] = [
   build.agenda({

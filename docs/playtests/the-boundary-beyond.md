@@ -52,7 +52,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 **Enemies**
 
-- [ ] Serpent of Tenochtitlán is alert and retaliates at an Ancient location with clues, and hunts anywhere else; its attack, when it deals damage, puts a set-aside Poisoned into the threat area of an investigator who isn't poisoned.
+- [ ] Serpent of Tenochtitlán is alert and retaliates at an Ancient location with clues, and hunts anywhere else; its attack, when it deals damage, puts a set-aside Poisoned into the threat area of an investigator who isn't poisoned. If a reaction such as Guard Dog's defeats the enemy during its attack, move the Poisoned back to the set-aside cards by hand.
 
 **The end**
 
