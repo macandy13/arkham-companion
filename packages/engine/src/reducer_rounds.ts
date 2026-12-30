@@ -98,11 +98,13 @@ export function applyTurnEnded(state: GameState, event: TurnEnded): GameState {
 
 /** `StepsQueued`: the state after it (`apply`). */
 export function applyStepsQueued(state: GameState, event: StepsQueued): GameState {
+  const waiting = state.meta.queue ?? [];
+  const at = event.behindHeldAction ? waiting.findIndex(({ kind }) => kind === 'action') + 1 : 0;
   return {
     ...state,
     meta: {
       ...state.meta,
-      queue: [...storedSteps(event), ...(state.meta.queue ?? [])],
+      queue: [...waiting.slice(0, at), ...storedSteps(event), ...waiting.slice(at)],
     },
   };
 }

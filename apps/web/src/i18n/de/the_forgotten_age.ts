@@ -169,6 +169,12 @@ export const theForgottenAgeTexts = {
         hand: 'Wirf eine zufällige Karte aus deiner Hand ab',
         playArea: 'Wähle eine Karte aus deinem Spielbereich und wirf sie ab',
       },
+      strangleweed: {
+        prompt:
+          '{{card}} hat einen Gelegenheitsangriff durchgeführt: Überprüfe deine Vorräte. Hast du ein Taschenmesser?',
+        pocketknife: 'Ein Taschenmesser: Nichts passiert',
+        none: 'Keines: Verliere alle übrigen Aktionen. Dein Zug endet, sobald diese Aktion abgeschlossen ist',
+      },
       stoneAltar: {
         prompt:
           '{{card}}: Enthülle einen zufälligen Chaosmarker aus dem Chaosbeutel, eurem eigenen oder dem der App (zieh diese Seite nach unten, um ihn zu erreichen). Welcher Marker ist es?',

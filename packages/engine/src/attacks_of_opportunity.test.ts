@@ -1,6 +1,7 @@
 import { optionId } from './ids';
 import { describe, expect, it } from 'vitest';
 import {
+  afterAttackOfOpportunity,
   apply,
   atLocation,
   attachedTo,
@@ -9,11 +10,14 @@ import {
   blankTreachery,
   decisionId,
   encounterDeck,
+  endYourTurn,
   engagedWith,
   execute,
   instanceId,
   investigatorId,
+  loseActions,
   newGame,
+  PlayTable,
   type Command,
   type DecisionId,
   type GameState,
@@ -531,6 +535,72 @@ describe('the action that provokes attacks of opportunity', () => {
       investigatorId: alice,
       locationId: hall,
     });
+  });
+});
+
+describe('an enemy whose attack of opportunity takes alice’s actions and ends her turn', () => {
+  /** "Forced - After [this enemy] makes an attack of opportunity against you: Lose all remaining actions and end your turn." */
+  const vineCard = blankEnemy('ghoul', {
+    damage: 1,
+    abilities: [afterAttackOfOpportunity(loseActions('all'), endYourTurn())],
+  });
+  const vineOnAlice = aliceInHall.withCard(ghoul, vineCard, engagedWith(alice));
+
+  it('lets the move that provoked it happen, then ends her turn with no action left', () => {
+    const { context, state } = vineOnAlice.withTurnOf(alice).start();
+
+    const after = stateAfter(context, state, moveToCellar, answer(ghoulAttack, 'attack'));
+
+    expect(investigatorOf(after, alice)).toMatchObject({ locationId: cellar, actionsRemaining: 0 });
+    expect(after.meta.turn).toBeUndefined();
+    expect(after.meta.queue).toBeUndefined();
+  });
+
+  it('ends her turn only once the test of the investigation that provoked it is over', () => {
+    const table = PlayTable.start(vineOnAlice.withTurnOf(alice));
+    table.investigate(alice, { result: 'open' });
+    table.play(answer(ghoulAttack, 'attack'));
+    const duringTheTest = table.state.meta.turn;
+    table.resolveTest('fail');
+
+    expect(duringTheTest?.investigatorId).toBe(alice);
+    expect(table.state.meta.turn).toBeUndefined();
+  });
+
+  it('ends her turn after a second enemy’s attack of opportunity too', () => {
+    const { context, state } = vineOnAlice
+      .withCard(rat, ratCard, engagedWith(alice))
+      .withTurnOf(alice)
+      .start();
+
+    const asked = stateAfter(context, state, moveToCellar, answer(ghoulAttack, 'attack'));
+    const after = stateAfter(context, asked, answer(`attackOfOpportunity:${rat}`, 'attack'));
+
+    expect(asked.meta.turn?.investigatorId).toBe(alice);
+    expect(wounds(after).damage).toBe(2);
+    expect(after.meta.turn).toBeUndefined();
+  });
+
+  it.each<{ attack: string; commands: Command[] }>([
+    {
+      attack: 'a skipped attack of opportunity',
+      commands: [moveToCellar, answer(ghoulAttack, 'skip')],
+    },
+    {
+      attack: 'an attack a card has it make',
+      commands: [
+        { type: 'EnemyAttacks', enemyId: ghoul, investigatorId: alice },
+        answer(`cardAttack:${ghoul}:${alice}`, 'attack'),
+      ],
+    },
+  ])('leaves her turn and actions alone after $attack', ({ commands }) => {
+    const { context, state } = vineOnAlice.withTurnOf(alice).start();
+    const actionsBefore = investigatorOf(stateAfter(context, state, commands[0]!), alice);
+
+    const after = stateAfter(context, state, ...commands);
+
+    expect(investigatorOf(after, alice).actionsRemaining).toBe(actionsBefore.actionsRemaining);
+    expect(after.meta.turn?.investigatorId).toBe(alice);
   });
 });
 

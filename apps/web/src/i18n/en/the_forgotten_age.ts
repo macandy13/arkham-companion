@@ -164,6 +164,12 @@ export const theForgottenAgeTexts = {
         hand: 'Discard a random card from your hand',
         playArea: 'Choose and discard a card from your play area',
       },
+      strangleweed: {
+        prompt:
+          '{{card}} made an attack of opportunity: check your supplies. Do you have a pocketknife?',
+        pocketknife: 'A pocketknife: nothing happens',
+        none: 'None: lose all remaining actions. Your turn ends once this action is done',
+      },
       stoneAltar: {
         prompt:
           '{{card}}: reveal a random chaos token from the chaos bag, your own or the app’s (lower this page to reach it). Which token is it?',

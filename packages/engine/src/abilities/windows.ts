@@ -286,11 +286,11 @@ function enemyActionWindows(
     { window: { on }, subjectId: enemyId, investigatorId },
     'self',
   );
-  const narrower = narrowerEnemyWindow(event);
-  if (narrower !== undefined)
-    opened.push(
-      ...openFor(ctx, state, { window: narrower, subjectId: enemyId, investigatorId }, 'self'),
-    );
+  opened.push(
+    ...narrowerEnemyWindows(event).flatMap((window) =>
+      openFor(ctx, state, { window, subjectId: enemyId, investigatorId }, 'self'),
+    ),
+  );
   const enemy = state.cards[enemyId];
   const locationId = enemy && locationOfCard(state, enemy);
   if (event.type === 'EnemyEvaded' && locationId !== undefined)
@@ -493,15 +493,20 @@ function defeatedOrEvaded(
 }
 
 /**
- * The window an attack or evasion opens besides its plain one, for the abilities that ask for more:
- * an attack that dealt damage, an evasion by a passed test.
+ * The windows an attack or evasion opens besides its plain one, for the abilities that ask for more:
+ * an attack that dealt damage, an attack of opportunity, an evasion by a passed test.
  */
-function narrowerEnemyWindow(
+function narrowerEnemyWindows(
   event: EnemyEngaged | EnemyAttackBegan | EnemyAttacked | EnemyEvaded,
-): WindowEvent | undefined {
-  if (event.type === 'EnemyAttacked' && event.damaged) return { on: 'attacked', damaged: true };
-  if (event.type === 'EnemyEvaded' && event.successful) return { on: 'evaded', successful: true };
-  return undefined;
+): WindowEvent[] {
+  if (event.type === 'EnemyAttacked')
+    return [
+      ...(event.damaged ? [{ on: 'attacked', damaged: true } as const] : []),
+      ...(event.opportunity ? [{ on: 'attacked', opportunity: true } as const] : []),
+    ];
+  return event.type === 'EnemyEvaded' && event.successful
+    ? [{ on: 'evaded', successful: true }]
+    : [];
 }
 
 /** The window each enemy event opens for the enemy. */

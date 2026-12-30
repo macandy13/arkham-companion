@@ -334,6 +334,15 @@ export function afterDealingAttackDamage(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'attacked', damaged: true }, effects };
 }
 
+/**
+ * A forced ability "after [this enemy] makes an attack of opportunity against you", written
+ * `afterAttackOfOpportunity(…)`. The action that provoked the attack has yet to take effect then;
+ * an `endYourTurn()` here ends the turn once it has.
+ */
+export function afterAttackOfOpportunity(...effects: AbilityEffect[]): Ability {
+  return { window: { on: 'attacked', opportunity: true }, effects };
+}
+
 /** A forced ability "after [this enemy] is evaded", written `afterEvaded(move(self(), victoryDisplay))`. */
 export function afterEvaded(...effects: AbilityEffect[]): Ability {
   return { window: { on: 'evaded' }, effects };
@@ -1523,7 +1532,10 @@ export function setForTheGame(card: RelativeCard, value: CardValue, setTo: numbe
   return { type: 'Modify', cardId: card, value, setTo, until: 'game' };
 }
 
-/** "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names. */
+/**
+ * "End your turn" (`EndTurn`): does nothing outside the turn of the investigator the window names.
+ * After an attack of opportunity the turn ends once the action that provoked it is done.
+ */
 export function endYourTurn(): AbilityEffect {
   return { type: 'EndTurn', investigatorId: { ref: 'windowInvestigator' } };
 }

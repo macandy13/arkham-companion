@@ -3,17 +3,25 @@ import {
   blankLocation,
   byName,
   encounterDeck,
+  engagedWith,
   instanceId,
   investigatorId,
   newGame,
   PlayTable,
 } from '@arkham/engine';
-import { cardIn, deferredCommands, pendingIds, takeWounds } from '@arkham/engine/test/utils';
+import {
+  answer,
+  cardIn,
+  deferredCommands,
+  pendingIds,
+  takeWounds,
+} from '@arkham/engine/test/utils';
 import {
   ANTS_DECISION,
   HEART_OF_THE_ELDERS_CODES,
   heartOfTheEldersCards,
   STONE_ALTAR_DECISION,
+  STRANGLEWEED_DECISION,
 } from './cards';
 
 describe('Ants!', () => {
@@ -105,4 +113,39 @@ describe('Stone Altar', () => {
 
     expect(table.state.pending[0]?.options.map(({ id }) => id)).toEqual(offered);
   });
+});
+
+describe('Apex Strangleweed', () => {
+  const alice = investigatorId('alice');
+  const jungle = instanceId('jungle');
+  const strangleweed = instanceId('strangleweed');
+
+  it.each([
+    { knife: 'with a pocketknife', reply: 'pocketknife', actions: 2, turnOf: alice },
+    { knife: 'without one', reply: 'none', actions: 0, turnOf: undefined },
+  ])(
+    'leaves alice $actions actions $knife after its attack of opportunity on her resource action',
+    ({ reply, actions, turnOf }) => {
+      const table = PlayTable.start(
+        newGame()
+          .withLocation(jungle, blankLocation('jungle'), { revealed: true })
+          .withInvestigator(alice, { locationId: jungle, tokens: { resource: 0 } })
+          .withCard(
+            strangleweed,
+            cardIn(heartOfTheEldersCards, HEART_OF_THE_ELDERS_CODES.apexStrangleweed),
+            engagedWith(alice),
+          )
+          .withTurnOf(alice),
+      );
+      table.takeResource(alice);
+      table.play(answer(`attackOfOpportunity:${strangleweed}`, 'attack'));
+      table.answerDecision(
+        STRANGLEWEED_DECISION,
+        `scenario.heartOfTheEldersPartOne.strangleweed.${reply}`,
+      );
+
+      expect(table.board.investigator(alice)).toMatchObject({ actions, resources: 1 });
+      expect(table.state.meta.turn?.investigatorId).toBe(turnOf);
+    },
+  );
 });

@@ -138,8 +138,10 @@ export type WindowEvent =
    * of opportunity opens it too, being an attack; an investigator the attack
    * defeated is nobody by then. With `damaged`, "after [this enemy] deals you damage from its
    * attack" (Pit Viper): opened once more only when the attack dealt damage (`EnemyAttacked.damaged`).
+   * With `opportunity`, "after [this enemy] makes an attack of opportunity against you" (Apex
+   * Strangleweed): opened once more only for such an attack (`EnemyAttacked.opportunity`).
    */
-  | { on: 'attacked'; damaged?: true }
+  | { on: 'attacked'; damaged?: true; opportunity?: true }
   /**
    * "When [this enemy] attacks you": opened by `EnemyAttackBegan` for the enemy, naming the
    * investigator, before the attack's damage and horror (Servant of the Lurker). The attack

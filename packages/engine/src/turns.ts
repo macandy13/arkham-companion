@@ -6,6 +6,7 @@ import type {
   ActionsReset,
   ActionsSpent,
   Event,
+  StepsQueued,
   TurnEnded,
   TurnStarted,
 } from './events';
@@ -50,8 +51,22 @@ export function handleStartTurn(state: GameState, cmd: StartTurn): TurnStarted[]
  * `TurnEnded` opens the `turnEnds` window for the cards in their threat
  * area (Frozen in Fear's test) and for the location they end it at (Flooded Crypt).
  */
-export function handleEndTurn(state: GameState, cmd: EndTurn, strict: boolean): TurnEnded[] {
+export function handleEndTurn(
+  state: GameState,
+  cmd: EndTurn,
+  strict: boolean,
+): (TurnEnded | StepsQueued)[] {
   if (!strict && state.meta.turn?.investigatorId !== cmd.investigatorId) return [];
+  // The action that provoked an attack of opportunity is paid for and yet to take effect. No ruling
+  // says that "end your turn" takes that effect away, so the turn ends once the action is done.
+  if (!strict && state.meta.queue?.some(({ kind }) => kind === 'action'))
+    return [
+      {
+        type: 'StepsQueued',
+        steps: [{ kind: 'command', command: cmd, origin: cmd.type }],
+        behindHeldAction: true,
+      },
+    ];
   requirePhase(state, 'investigation');
   requireTurnOf(state, cmd.investigatorId);
   return [{ type: 'TurnEnded', investigatorId: cmd.investigatorId }];

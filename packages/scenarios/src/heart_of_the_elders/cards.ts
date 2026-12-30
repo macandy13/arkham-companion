@@ -1,5 +1,7 @@
 import {
   advanceAct,
+  afterAttackOfOpportunity,
+  endYourTurn,
   afterEntering,
   loseActions,
   statOf,
@@ -99,6 +101,11 @@ export const STONE_ALTAR_DECISION = decisionId('heartOfTheEldersPartOne.stoneAlt
 
 const stoneAltarKey = 'scenario.heartOfTheEldersPartOne.stoneAltar';
 
+/** Id of the question Apex Strangleweed asks after its attack of opportunity: a pocketknife or not. */
+export const STRANGLEWEED_DECISION = decisionId('heartOfTheEldersPartOne.strangleweed');
+
+const strangleweedKey = 'scenario.heartOfTheEldersPartOne.strangleweed';
+
 /** Part 1's resolution: R1 once the six pillars open the way into K'n-yan (act 2). */
 export const HEART_OF_THE_ELDERS_RESOLUTIONS = {
   enteredKnYan: resolutionId('R1'),
@@ -154,6 +161,16 @@ const putAVengeanceCardBack: CardAction = {
   limit: { per: 'game', group: true },
 };
 
+/**
+ * Apex Strangleweed's "Check your supplies. If you do not have a pocket knife, lose all remaining
+ * actions and end your turn." The app asks, as the Entryway does for torches. The action that
+ * provoked the attack still takes effect before the turn ends (`endYourTurn`).
+ */
+const checkForAPocketknife = youMustEither(STRANGLEWEED_DECISION, `${strangleweedKey}.prompt`, [
+  { id: 'pocketknife', label: `${strangleweedKey}.pocketknife`, effects: [] },
+  { id: 'none', label: `${strangleweedKey}.none`, effects: [loseActions('all'), endYourTurn()] },
+]);
+
 const actionsRemaining = statOf(you(), 'remainingActions');
 
 /**
@@ -181,14 +198,20 @@ const revealAtTheAltar = youMustEither(STONE_ALTAR_DECISION, `${stoneAltarKey}.p
 /**
  * Part 1's own cards as printed, entered by hand from ArkhamDB, the connection symbols read from
  * the card pictures. The pillar tokens are resources on the Mouth of K'n-yan. Rules are printed
- * values, keywords, The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion after a pillar token, the agendas' Explore action, agenda 1 shuffling the encounter discard pile back
- * as it advances, agenda 2 making each investigator resign, the Mouth's Resign, act 1 turning
- * over into The Winged Serpent at the Mouth, Time-Wracked Woods' action, Stone Altar's chaos token (which the players reveal), act 2's pillar action (1 [per_investigator] clues
- * from the investigators at the Mouth) and its objective, which leads to Resolution 1. By hand,
- * from the cards' details: agenda 1's lookout and the Mouth's compass action ("check your
- * supplies"), the Basilisks' forced ability after a pillar token,
- * Apex Strangleweed's pocket knife, and
- * the treacheries but Ants! and Poisonous Spores, which are marked `byHand`.
+ * values, keywords and:
+ * - the agendas' Explore action, agenda 1 shuffling the encounter discard pile back as it advances
+ *   and agenda 2 making each investigator resign;
+ * - act 1 turning over into The Winged Serpent at the Mouth, act 2's pillar action (1
+ *   [per_investigator] clues from the investigators at the Mouth) and its objective, which leads to
+ *   Resolution 1;
+ * - the Mouth's Resign, Time-Wracked Woods' action and Stone Altar's chaos token, which the players
+ *   reveal;
+ * - The Winged Serpent's "cannot make attacks of opportunity" and its exhaustion after a pillar
+ *   token, and Apex Strangleweed's check for a pocketknife.
+ *
+ * By hand, from the cards' details: agenda 1's lookout and the Mouth's compass action ("check your
+ * supplies"), the Basilisks' forced ability after a pillar token, and the treacheries but Ants! and
+ * Poisonous Spores, which are marked `byHand`.
  */
 export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
   build.agenda({
@@ -308,6 +331,7 @@ export const heartOfTheEldersOwnCardDefs: readonly CardStats[] = [
     horror: 1,
     victory: 1,
     keywords: [{ name: 'alert' }, { name: 'retaliate' }],
+    abilities: [afterAttackOfOpportunity(checkForAPocketknife)],
   }),
   build.enemy({
     code: codes.basilisk,

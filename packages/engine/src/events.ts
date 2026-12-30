@@ -904,6 +904,8 @@ export interface EnemyAttacked {
   investigatorId: InvestigatorId;
   /** The attack dealt at least 1 damage, to the investigator or to assets that took it for them. */
   damaged?: true;
+  /** It was an attack of opportunity. */
+  opportunity?: true;
 }
 
 /**
@@ -1115,6 +1117,11 @@ export interface StepsQueued {
    * attacks are asked resolves with the fight's answer, not after the last attack.
    */
   over?: readonly DecisionId[];
+  /**
+   * The steps go right behind the held action instead of in front of everything: what an attack of
+   * opportunity's "end your turn" leaves for after the action that provoked it (`handleEndTurn`).
+   */
+  behindHeldAction?: true;
 }
 
 /**

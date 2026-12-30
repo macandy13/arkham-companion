@@ -2277,7 +2277,8 @@ export interface StartTurn {
  * Rules Reference 2.2.2: the investigator whose turn is in progress ends it,
  * whether or not they used all their actions; sets the per-round "turn
  * taken" flag (`GameMeta.turnsTaken`). Asked by a card (`source`, "end your turn") outside
- * that investigator's turn, it does nothing. Produces `TurnEnded`.
+ * that investigator's turn, it does nothing, and after an attack of opportunity it waits until the
+ * action that provoked it is done. Produces `TurnEnded`, or `StepsQueued` while it waits.
  */
 export interface EndTurn {
   type: 'EndTurn';
