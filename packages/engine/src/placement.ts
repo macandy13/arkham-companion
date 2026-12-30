@@ -1,6 +1,6 @@
 import { assertNever } from '@arkham/util';
 import { cardStats, type CopyLimit, type EngineContext } from './cards';
-import type { CardMoved, DeckShuffled, Event, TokenHolderRef, TokensChanged } from './events';
+import type { CardMoved, DeckShuffled, TokenHolderRef, TokensChanged } from './events';
 import { cardsInZone, requireCard } from './lookup';
 import { shuffle } from './rng';
 import { discardPileOf } from './player_cards';
@@ -138,7 +138,7 @@ export function discardEncounterCard(
   ctx: EngineContext,
   state: GameState,
   cardId: InstanceId,
-): Event[] {
+): (TokensChanged | CardMoved)[] {
   const card = state.cards[cardId];
   if (!card) return [];
   const attachments = (state.order[zoneKey({ kind: 'attachedTo', hostId: cardId })] ?? []).flatMap(

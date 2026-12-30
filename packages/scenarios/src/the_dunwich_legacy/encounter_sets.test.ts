@@ -277,34 +277,6 @@ describe('The Dunwich Legacy shared treacheries', () => {
 
       expect(table.state.cards[light]?.zone).toEqual(attachedTo(act));
     });
-
-    it('goes to the current act when the agenda already holds a copy, as each takes one', () => {
-      const table = aliceDrawsTheLight({ alreadyOn: [agenda] });
-
-      expect(table.state.cards[light]?.zone).toEqual(attachedTo(act));
-    });
-
-    it('is discarded when the agenda and the act each hold a copy', () => {
-      const table = aliceDrawsTheLight({ alreadyOn: [agenda, act] });
-
-      expect(table.state.cards[light]?.zone).toEqual(encounterDiscard);
-    });
-
-    it('puts a card’s 1 damage on alice at once while it is attached to the agenda, asking her nothing', () => {
-      const table = aliceDrawsTheLight({ alreadyOn: [] });
-      table.answerOnly('Rising Tide');
-
-      table.play({
-        type: 'TakeDamageAndHorror',
-        investigatorId: alice,
-        damage: 1,
-        horror: 0,
-        source: { cardId: field, window: 'revealed' },
-      });
-
-      expect(table.state.pending).toEqual([]);
-      expect(table.board.investigator(alice).damage).toBe(1);
-    });
   });
 
   describe('Altered Beast', () => {

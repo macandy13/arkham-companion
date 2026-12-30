@@ -39,8 +39,8 @@ import {
   requireCard,
   requireCurrentCard,
 } from './lookup';
-import { sameZone, setAside, type Zone } from './zone';
-import { clearTokensEvents, moveCardEvent } from './placement';
+import { attachedTo, sameZone, setAside, type Zone } from './zone';
+import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
 import { CommandRejected } from './rejection';
 import {
   sameSealHolder,
@@ -305,6 +305,10 @@ export function completeAdvance(
   // Time's acts): it stays there instead of leaving the game.
   const placed = !sameZone(card.zone, deckZone(cmd));
   const replaced: (TokensChanged | CardMoved | CurrentCardChanged)[] = [
+    // RR "Leaves Play": all attachments on the card are discarded (Light of Aforgomon).
+    ...cardsInZone(state, attachedTo(card.id)).flatMap((id) =>
+      discardEncounterCard(ctx, state, id),
+    ),
     ...passedTokens(ctx, card, nextId),
     ...(placed ? [] : [moveCardEvent(card, { kind: 'outOfGame' })]),
     ...(to === undefined ? [] : toTopOfDeck(ctx, state, cmd, card.id, to)),

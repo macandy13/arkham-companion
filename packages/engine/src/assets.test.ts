@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attachedTo,
+  blankAgenda,
   blankAsset,
   blankEnemy,
   blankLocation,
@@ -372,15 +374,17 @@ describe('wounds assigned to assets (ResolveDecision.assets)', () => {
 
 describe('wounds while a card in play makes them all direct (CardStats.makesWoundsDirect)', () => {
   const light = instanceId('light');
+  const agenda = instanceId('agenda');
   /** Light of Aforgomon: "Treat all damage as direct damage and all horror as direct horror." */
   const directWoundsCard = blankTreachery('light', { makesWoundsDirect: true });
   const ghoul = instanceId('ghoul');
   /** A ghoul attacking for 1 damage and 2 horror. */
   const ghoulCard = blankEnemy('ghoul', { damage: 1, horror: 2 });
 
-  it('puts a card’s 2 damage and 1 horror on alice at once, asking nobody about her assets', () => {
+  it('puts a card’s 2 damage and 1 horror on alice at once while it is attached to the agenda, asking nobody about her assets', () => {
     const { context, state } = newTable()
-      .withCard(light, directWoundsCard, threatAreaOf(alice))
+      .withAgenda(agenda, blankAgenda('agenda', fixed(9)))
+      .withCard(light, directWoundsCard, attachedTo(agenda))
       .start();
 
     const after = stateAfter(context, state, {
