@@ -316,10 +316,12 @@ export function enemyDefeatedEvent(
       : goesToVictoryDisplay(stats)
         ? victoryDisplay
         : discardPileOf(ctx, enemy);
+  const carried = Object.keys(enemy.tokens).length > 0 ? { carried: enemy.tokens } : {};
   return {
     type: 'EnemyDefeated',
     enemyId: enemy.id,
     to,
     locationId: locationOf(state, enemy),
+    ...carried,
   };
 }

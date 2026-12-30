@@ -439,7 +439,7 @@ function enemyDefeatedWindows(
   state: GameState,
   event: Extract<Event, { type: 'EnemyDefeated' }>,
 ): OpenedWindow[] {
-  const { enemyId, locationId } = event;
+  const { enemyId, locationId, by, carried } = event;
   // The enemy's own ability, then those of the cards where it was defeated (Billy Cooper),
   // before the objectives: a fixed stand-in, as the rules let the lead order simultaneous
   // forced effects (M1V).
@@ -447,7 +447,13 @@ function enemyDefeatedWindows(
     ...openFor(
       ctx,
       state,
-      { window: { on: 'defeated' }, subjectId: enemyId, locationId },
+      {
+        window: { on: 'defeated' },
+        subjectId: enemyId,
+        locationId,
+        ...(by && { investigatorId: by }),
+        ...(carried && { carried }),
+      },
       'self',
       'here',
       'currentActOrAgenda',

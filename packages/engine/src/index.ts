@@ -352,6 +352,7 @@ export {
   counterOf,
   chaosTokensInBagOrSealed,
   vengeancePoints,
+  tokensItCarried,
   rememberedOf,
   actDecksInPlay,
   drawnThisRound,
