@@ -10,6 +10,7 @@ import {
   investigatorCode,
   skillTestSuggestion,
   investigatorId,
+  scenario,
   type CampaignLog,
   type CardCode,
   type Command,
@@ -204,6 +205,21 @@ describe('Where Doom Awaits setup', () => {
     },
   );
 
+  it.each<{ difficulty: Difficulty; token: string }>([
+    { difficulty: 'easy', token: '-3' },
+    { difficulty: 'standard', token: '-5' },
+    { difficulty: 'hard', token: '-6' },
+    { difficulty: 'expert', token: '-7' },
+  ])('adds a $token token for the campaign on $difficulty', ({ difficulty, token }) => {
+    const setup = scenario.compileSetup(ctx, {
+      seed: 1,
+      difficulty,
+      investigators: tankAndSeeker,
+    });
+
+    expect(setup.campaignChaosTokens).toEqual([token]);
+  });
+
   it('puts a Conglomeration of Spheres at Ascending Path and shuffles the rest of its set in when Silas was put out of his misery', () => {
     const table = started({ log: logWith({ [story.putSilasBishopOutOfHisMisery]: flag }) });
     const deck = codesIn(table.state, { kind: 'encounterDeck' });
@@ -295,6 +311,14 @@ describe('Where Doom Awaits locations', () => {
     expect(path?.name).toBe('Altered Path');
     expect(table.board.connectedTo(cardOf(table, codes.ascendingPath))).toContain(path?.id);
     expect([setAsideOf(table, ALTERED_PATHS), setAsideOf(table, DIVERGING_PATHS)]).toEqual([2, 3]);
+  });
+
+  it('lets the tank resign with the action of Base of the Hill', () => {
+    const table = tankTurnAfterSpending(0);
+
+    table.useCardAction(tank, byName('Base of the Hill'), 1);
+
+    expect(table.board.investigator(tank).status).toBe('resigned');
   });
 
   it('keeps everyone out of Ascending Path until it is revealed', () => {
@@ -427,10 +451,11 @@ describe('Where Doom Awaits acts and agendas', () => {
     const table = tankTurnAfterSpending(0);
     const woods = pathNextToTheBase(table, codes.slaughteredWoods);
     table.moveTo(tank, woods);
+    const before = table.board.location(woods).clues;
 
     table.play(actAdvances);
 
-    expect(table.board.location(woods).clues).toBe(0);
+    expect([before, table.board.location(woods).clues]).toEqual([2, 0]);
     expect(table.board.location(byName('Ascending Path')).revealed).toBe(true);
   });
 
@@ -518,7 +543,9 @@ describe('Where Doom Awaits acts and agendas', () => {
   it('refuses act 3 to the tank spending 4 clues at Ascending Path', () => {
     const table = actThreeWithTheTankAtAscendingPath({ tank: 4, seeker: 0 });
 
-    expect(rejectionOf(() => table.spendCluesToAdvanceAct([[tank, 4]]))).toBeDefined();
+    expect(rejectionOf(() => table.spendCluesToAdvanceAct([[tank, 4]]))).toMatchObject({
+      code: 'cardActionCostUnpaid',
+    });
   });
 
   it('ends the game with Resolution 1 as the tank spends 4 clues at Sentinel Peak', () => {
@@ -548,16 +575,6 @@ describe('Where Doom Awaits acts and agendas', () => {
     table.play(agendaAdvances);
 
     expect(table.state.meta.resolution).toBe(WHERE_DOOM_AWAITS_RESOLUTIONS.yogSothothEscaped);
-  });
-
-  it('ends the game with Resolution 1 as act 3 advances', () => {
-    const table = started();
-    table.play(actAdvances);
-    table.play(actAdvances);
-
-    table.play(actAdvances);
-
-    expect(table.state.meta.resolution).toBe(WHERE_DOOM_AWAITS_RESOLUTIONS.enteredTheGate);
   });
 });
 
@@ -680,6 +697,13 @@ describe('Where Doom Awaits reference card', () => {
       expect(changeOf(table, 'skull', uprooted)).toBe(skull);
     },
   );
+
+  it.each<{ side: 'easyStandard' | 'hardExpert' }>([
+    { side: 'easyStandard' },
+    { side: 'hardExpert' },
+  ])('has the cultist reveal another token on $side', ({ side }) => {
+    expect(whereDoomAwaits.reference![side].cultist?.revealsAnother).toEqual({});
+  });
 
   it('reads the tablet as -2 on agenda 1 and -4 on agenda 2 on Standard', () => {
     const table = started();
