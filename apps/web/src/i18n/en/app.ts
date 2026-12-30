@@ -94,7 +94,10 @@ export const appTexts = {
     encounterDeckShuffled: 'The encounter deck is shuffled',
     scenarioDeckShuffled: 'The {{deck}} is shuffled',
     entersPlay: '{{card}} enters play',
-    intoPursuit: '{{card}} goes into the pursuit area',
+    into: {
+      pursuit: '{{card}} goes into the pursuit area',
+      theDepths: '{{card}} goes into the depths',
+    },
     spawned: '{{enemy}} spawns at {{location}}',
     enemyMoved: '{{enemy}} moves to {{location}}',
     revealed: '{{card}} is revealed',
@@ -411,6 +414,9 @@ export const appTexts = {
     pursuitArea: 'Pursuit',
     pursuit_one: 'Pursuit area, {{count}} enemy',
     pursuit_other: 'Pursuit area, {{count}} enemies',
+    theDepthsArea: 'The depths',
+    theDepths_one: 'The depths, {{count}} enemy',
+    theDepths_other: 'The depths, {{count}} enemies',
     endScenario: 'End the scenario',
     endScenarioTitle: 'End the scenario with which resolution?',
     endScenarioText:
@@ -438,6 +444,7 @@ export const appTexts = {
       encounterDiscard: 'discard pile',
       setAside: 'set aside',
       pursuit: 'in the pursuit area',
+      theDepths: 'in the depths',
       victoryDisplay: 'victory display',
       resolving: 'still resolving',
       elsewhere: 'out of play',
@@ -457,6 +464,7 @@ export const appTexts = {
     nextToAct: 'Next to the act deck',
     nextToAgenda: 'Next to the agenda deck',
     pursuit: 'Pursuit area',
+    theDepths: 'The depths',
     pile: '{{pile}} ({{count}})',
     victoryTotal_one: '{{pile}}: {{count}} victory point',
     victoryTotal_other: '{{pile}}: {{count}} victory points',
@@ -588,6 +596,7 @@ export const appTexts = {
     cosmos: 'Cosmos',
     potentialSacrifices: 'Potential sacrifices',
     sacrificed: 'Underneath the agenda deck',
+    tidalTunnel: 'Tidal Tunnel deck',
   },
   /** What a card says to remember about a card (`CardMark`), as the log says it. */
   cardMarks: {
@@ -1363,6 +1372,7 @@ export const appTexts = {
     outOfGame: 'Out of the game',
     victoryDisplay: 'Into the victory display',
     pursuit: 'Into the pursuit area',
+    theDepths: 'Into the depths',
     beneath: { act: 'Beneath the act', agenda: 'Beneath the agenda' },
     nextToDeck: { act: 'Next to the act deck', agenda: 'Next to the agenda deck' },
     threatArea: "Into {{name}}'s threat area",

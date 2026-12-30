@@ -130,6 +130,7 @@ import { attacksStillDue } from './phases';
 import {
   SYMBOL_TOKENS,
   pickReferenceSide,
+  pursuitAreaOf,
   type PursuitArea,
   type ReferenceSide,
   type SymbolToken,
@@ -1402,7 +1403,7 @@ export class BoardView {
       })),
       ...((this.ctx.scenario?.pursuitArea || cardsInZone(this.state, pursuit).length > 0) && {
         pursuit: cardsIn(pursuit),
-        pursuitArea: this.ctx.scenario?.pursuitArea ?? 'pursuit',
+        pursuitArea: pursuitAreaOf(this.ctx.scenario),
       }),
       ...(second && {
         secondDeck: {

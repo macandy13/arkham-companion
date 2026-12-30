@@ -1,3 +1,4 @@
+import { pursuitAreaOf } from '@arkham/engine';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { BoardView, CardPlaceView, EncounterCardView } from '@arkham/engine';
@@ -52,8 +53,9 @@ function placeName(t: TFunction, board: BoardView, place: CardPlaceView): string
       return place.deck === undefined
         ? t('encounter.place.encounterDiscard')
         : t(`encounterDecks.${place.deck}.discard`);
-    case 'setAside':
     case 'pursuit':
+      return t(`encounter.place.${pursuitAreaOf(board.encounter)}`);
+    case 'setAside':
     case 'victoryDisplay':
     case 'resolving':
     case 'elsewhere':

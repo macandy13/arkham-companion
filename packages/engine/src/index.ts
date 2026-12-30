@@ -7,6 +7,7 @@ export * from './state';
 export * from './map';
 export * from './spawn';
 export type * from './scenario';
+export { pursuitAreaOf } from './scenario';
 export * from './cards';
 export * from './modifiers';
 export * from './scopes';
