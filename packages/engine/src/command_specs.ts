@@ -40,6 +40,7 @@ import {
   handleAddConnection,
   handleAddMap,
   handlePutLocationIntoPlay,
+  handlePutLocationsBeside,
   handleMoveLocationOnMap,
   handlePlaceEmptySpace,
   handleRemoveEmptySpace,
@@ -308,6 +309,7 @@ const COMMAND_SPECS: CommandSpecs = {
   MoveCard: { handle: (ctx, state, command) => handleMoveCard(ctx, state, command), byHand: true },
   AddMap: { handle: handleAddMap },
   PutLocationIntoPlay: { handle: handlePutLocationIntoPlay, byHand: true },
+  PutLocationsBeside: { handle: handlePutLocationsBeside },
   // The map's layout and connections are the players' to fix whenever they are wrong, as a card
   // says or a misread one needs, also while the game asks them something (an enemy phase attack).
   MoveLocationOnMap: {

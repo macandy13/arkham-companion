@@ -21,6 +21,7 @@ import type {
   PlaceEmptySpace,
   RemoveEmptySpace,
   PutLocationIntoPlay,
+  PutLocationsBeside,
   RemoveConnection,
   RemoveLocation,
   RevealLocation,
@@ -40,12 +41,14 @@ import type {
   LayoutCellSet,
   LocationPutInFrontOf,
   MapAdded,
+  MapLayoutShifted,
   TokensChanged,
 } from './events';
 import { clearTokensEvents, discardEncounterCard, moveCardEvent } from './placement';
 import { cardsInZone, requireCard } from './lookup';
 import { replay } from './reducer';
 import {
+  cellBeside,
   createMap,
   hasEmptySpace,
   layoutOf,
@@ -54,7 +57,7 @@ import {
   type GridCell,
 } from './map';
 import { CommandRejected } from './rejection';
-import type { MapId } from './ids';
+import type { InstanceId, MapId } from './ids';
 import type { CardInstance, GameState } from './state';
 import { atLocation, attachedTo, outOfGame, victoryDisplay } from './zone';
 import { isCleared } from './victory';
@@ -99,6 +102,57 @@ export function handleAddMap(
   validateConnections(ctx, state.cards, { ...state.board.maps, [cmd.mapId]: map });
   validateLayout(cmd.mapId, map, new Set(locationIds));
   return [{ type: 'MapAdded', mapId: cmd.mapId, map }, ...moves];
+}
+
+/**
+ * `locationId` entering play at cell `at` of map `mapId`, as `PutLocationIntoPlay` puts it: the
+ * map shifted first when the cell lies left of the first column or above the first row, so every
+ * cell stays a whole number of 0 or more (the Cosmos and the Tidal Tunnels have no edge).
+ */
+export function putLocationIntoPlayAt(
+  ctx: EngineContext,
+  state: GameState,
+  locationId: InstanceId,
+  mapId: MapId,
+  at: GridCell,
+): Event[] {
+  const by = { column: Math.max(0, -at.column), row: Math.max(0, -at.row) };
+  const shift: MapLayoutShifted[] =
+    by.column === 0 && by.row === 0 ? [] : [{ type: 'MapLayoutShifted', mapId, by }];
+  const placed = handlePutLocationIntoPlay(ctx, replay(shift, state), {
+    type: 'PutLocationIntoPlay',
+    locationId,
+    mapId,
+    at: { column: at.column + by.column, row: at.row + by.row },
+  });
+  return [...shift, ...placed];
+}
+
+/** `PutLocationsBeside`: see the command. */
+export function handlePutLocationsBeside(
+  ctx: EngineContext,
+  state: GameState,
+  cmd: PutLocationsBeside,
+): Event[] {
+  const location = requireLocationInPlay(state, cmd.locationId);
+  const mapId = location.zone.kind === 'location' ? location.zone.mapId : undefined;
+  if (mapId === undefined || state.board.maps[mapId]?.layout[location.id] === undefined)
+    throw new CommandRejected({ code: 'notALocation', cardId: location.id });
+  const events: Event[] = [];
+  let current = state;
+  for (const side of cmd.sides) {
+    const top = cardsInZone(current, cmd.from)[0];
+    if (top === undefined) break;
+    // Read afresh: a shift for an earlier side has moved the location's own cell.
+    const at = current.board.maps[mapId]?.layout[location.id];
+    if (at === undefined) break;
+    const cell = cellBeside(at, side);
+    if (locationAtCell(current, mapId, cell) !== undefined) continue;
+    const placed = putLocationIntoPlayAt(ctx, current, top, mapId, cell);
+    events.push(...placed);
+    current = replay(placed, current);
+  }
+  return events;
 }
 
 /**

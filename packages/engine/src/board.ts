@@ -176,7 +176,8 @@ function connectsAdjacentLocations(ctx: EngineContext, state: GameState): boolea
  * The connections a card such as Before the Black Throne's agendas makes between adjacent
  * locations (`ConnectionRule` `adjacent`): one two-way edge for each pair of locations of one map
  * one card step apart in its layout, none while no such card is in play or has gone on as the
- * last agenda (`agendaGoneOn`). Derived from the layout, so a location entering play next to
+ * last agenda (`agendaGoneOn`) and the scenario doesn't connect them throughout
+ * (`ScenarioDefinition.connectsAdjacent`, The Innsmouth Conspiracy's grids). Derived from the layout, so a location entering play next to
  * another needs nothing kept in sync.
  */
 function adjacentConnections(ctx: EngineContext, state: GameState): Edge[] {
