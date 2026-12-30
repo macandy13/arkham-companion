@@ -9,7 +9,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 - Before you set up, each investigator may spend the experience recorded under Unspent Experience. The app shows this as a by-hand step.
 - Set up the physical table as the app shows it: the seven streets of Innsmouth, unrevealed, with everyone at Innsmouth Square, and six free places for the Hideouts.
 - One random Suspect and one random Hideout lie face down beneath Finding Agent Harper. The other ten form the Leads deck, shown as "Leads deck" in the header.
-- Agenda 3, Finding Agent Harper, Elina Harper, Thomas Dawson, the Winged One and both Hunting Nightgaunts are set aside.
+- Finding Agent Harper lies next to the scenario reference card (the app keeps it out of play until the accusation). Agenda 3, Elina Harper, Thomas Dawson, the Winged One and both Hunting Nightgaunts are set aside.
 
 ## What to check, in game order
 
@@ -23,7 +23,7 @@ The scenario was imported by the recipe of `docs/tasks/README.md` ("Recipe per n
 
 - [ ] Act 1's free Parley asks how many Leads to reveal (1 to 3, each 1 clue per investigator, as a group), lets you draw one of them, and shuffles the rest and the top encounter card back into the Leads deck. Once per round for the group.
 - [ ] A drawn Suspect enters play at its location with 1 clue per investigator and stays aloof. A drawn Hideout enters play revealed at its place with its clues.
-- [ ] A Suspect's Parley takes 1 of its clues, and it goes to the victory display once it has none. Othera Gilman's costs 3 resources.
+- [ ] A Suspect's Parley takes 1 of its clues (after its test, if it has one), and it goes to the victory display once it has none. Othera Gilman's costs 3 resources.
 - [ ] At the end of each round the lead is asked whether to make the accusation now.
 
 **Locations**
