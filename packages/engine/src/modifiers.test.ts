@@ -29,7 +29,6 @@ import {
   playAreaOf,
   self,
   PlayTable,
-  type InvestigatorId,
   statOf,
   thereAre,
   tokensOn,
@@ -39,7 +38,7 @@ import {
 import { dealDamageTo } from './abilities/dsl';
 import { requireInvestigator } from './investigators';
 import { requireCard } from './lookup';
-import { investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
+import { investigationDifficulty, investigatorOf, rejectionFrom, stateAfter } from '../test/utils';
 
 const alice = investigatorId('alice');
 const study = instanceId('study');
@@ -1031,11 +1030,6 @@ describe('a location whose shroud changes only while someone investigates it', (
       },
     ],
   });
-  /** The difficulty of `investigator`'s investigation, its test left open. */
-  const difficultyFor = (table: PlayTable, investigator: InvestigatorId) => {
-    table.investigate(investigator, { result: 'open' });
-    return table.state.pending[0]?.skillTest?.difficulty;
-  };
 
   it.each([
     { spentBefore: 0, afterPaying: 2, difficulty: 6 },
@@ -1052,7 +1046,7 @@ describe('a location whose shroud changes only while someone investigates it', (
       if (spentBefore > 0) table.spendAction(alice, spentBefore);
 
       expect(table.board.location(lake)).toMatchObject({ shroud: 2 });
-      expect(difficultyFor(table, alice)).toBe(difficulty);
+      expect(investigationDifficulty(table, alice)).toBe(difficulty);
     },
   );
 
@@ -1071,7 +1065,7 @@ describe('a location whose shroud changes only while someone investigates it', (
       );
 
       expect(table.board.location(temple)).toMatchObject({ shroud: 4 });
-      expect(difficultyFor(table, investigator)).toBe(difficulty);
+      expect(investigationDifficulty(table, investigator)).toBe(difficulty);
     },
   );
 });

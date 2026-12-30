@@ -36,6 +36,7 @@ import {
   answer,
   codesIn,
   idsIn,
+  investigationDifficulty,
   daisyMember,
   makeCampaignLog,
   rejectionOf,
@@ -1371,11 +1372,6 @@ describe('The Boundary Beyond’s Ancient locations while Roland investigates th
     table.startTurn(roland);
     return table;
   }
-  /** The difficulty of Roland's investigation, its test left open. */
-  const difficultyFor = (table: PlayTable) => {
-    table.investigate(roland, { result: 'open' });
-    return table.state.pending[0]?.skillTest?.difficulty;
-  };
 
   it.each([
     { damage: 6, left: 3, difficulty: 1 },
@@ -1386,7 +1382,7 @@ describe('The Boundary Beyond’s Ancient locations while Roland investigates th
       const table = rolandAt(cathedral, codes.templesOfTenochtitlanDamage);
       table.takeDamage(roland, damage);
 
-      expect(difficultyFor(table)).toBe(difficulty);
+      expect(investigationDifficulty(table, roland)).toBe(difficulty);
     },
   );
 
@@ -1399,13 +1395,13 @@ describe('The Boundary Beyond’s Ancient locations while Roland investigates th
       const table = rolandAt(xochimilco, codes.lakeXochimilcoHorror);
       table.takeHorror(roland, horror);
 
-      expect(difficultyFor(table)).toBe(difficulty);
+      expect(investigationDifficulty(table, roland)).toBe(difficulty);
     },
   );
 
   it('test 6 at the other Lake Xochimilco (shroud 2) with 2 actions left after the investigation’s', () => {
     const table = rolandAt(xochimilco, codes.lakeXochimilcoActions);
 
-    expect(difficultyFor(table)).toBe(6);
+    expect(investigationDifficulty(table, roland)).toBe(6);
   });
 });
