@@ -108,7 +108,9 @@ export function useMapPick(
       : pickingLocations && decision !== undefined
         ? {
             pickable: Object.values(decision.locations ?? {}),
+            // A tap on a tile the decision doesn't offer raises its dialog again.
             onPick: (location) => {
+              setPickingFor(undefined);
               const option = keyOf(decision.locations ?? {}, location);
               if (option !== undefined) answer(option);
             },
