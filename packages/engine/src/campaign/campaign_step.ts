@@ -189,6 +189,17 @@ export type CampaignStep<S extends StepSource> =
    */
   | { readonly kind: 'addVengeance'; readonly key: GameOnly<S, string> }
   /**
+   * "Record that X brood escaped into the wild. X is the total number of Brood of Yog-Sothoth
+   * still in play or set aside" (Undimensioned and Unseen): writes how many copies of the card
+   * `card` names are in play or set aside as the count record `key`, none included, replacing the
+   * number an earlier scenario wrote. Only a resolution has a table to count.
+   */
+  | {
+      readonly kind: 'recordCopies';
+      readonly key: GameOnly<S, string>;
+      readonly card: GameOnly<S, CardFilter>;
+    }
+  /**
    * "Write in the log that the Harbinger is still alive, with the damage on it in parentheses"
    * (The Forgotten Age): writes the `token`s on the card `card` names, in play or set aside, as the
    * count record `key`, none included, replacing the number an earlier scenario wrote. Nothing is
@@ -308,6 +319,8 @@ export interface StepReader<S extends StepSource> {
    * there, or without a table.
    */
   tokensOn(card: CardFilter, token: TokenKind): number | undefined;
+  /** The copies of the card `card` names in play or set aside; none without a table. */
+  copiesAtLarge(card: CardFilter): number;
   /** The count record `key` holds; 0 before it is written. */
   storyCount(key: string): number;
   /** The names the list record `key` holds, none when it holds no list. */
@@ -391,6 +404,15 @@ export function proposeSteps<S extends StepSource>(
         return undefined;
       case 'addToCount':
         raise(step.key, step.amount);
+        return undefined;
+      case 'recordCopies':
+        changes.push(
+          command({
+            type: 'RecordStory',
+            key: step.key,
+            value: { kind: 'count', value: reader.copiesAtLarge(step.card) },
+          }),
+        );
         return undefined;
       case 'recordTokensOn': {
         const tokens = reader.tokensOn(step.card, step.token);
@@ -498,6 +520,7 @@ function proposeStep<S extends StepSource>(
         | 'useSupplies'
         | 'addVengeance'
         | 'recordTokensOn'
+        | 'recordCopies'
         | 'addToCount'
         | 'addToList';
     }
