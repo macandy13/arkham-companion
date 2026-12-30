@@ -128,6 +128,47 @@ export type { FloodChange, FloodLevel, FloodedFilter } from './flood';
 export { CommandRejected, type Rejection, type RejectionCode } from './rejection';
 export { execute, type ExecuteResult } from './execute';
 export type * from './setup';
+// PlacingStep and PlacedTokensStep stay internal: only compiling the setup uses them.
+export type {
+  MapLocation,
+  MapConnection,
+  AddMapStep,
+  TopOfDeckLocations,
+  RandomMapLocations,
+  VictoryDisplayStep,
+  SetAsideStep,
+  BuildEncounterDeckStep,
+  ScenarioDeckStep,
+  ShuffleStep,
+  ReplaceDeckCardStep,
+  AttachStep,
+  DealBeneathStep,
+  ShuffleIntoEncounterDeckStep,
+  PlaceTokensStep,
+  FloodStep,
+  LoggedCount,
+  SpawnStep,
+  NextToDeckStep,
+  MoveInvestigatorsStep,
+  MapCell,
+  DealInFrontStep,
+  SetupCondition,
+  WhenStep,
+  ChooseStep,
+  SetupChoiceOption,
+  OneAtRandomStep,
+  AddChaosTokensStep,
+  RemoveChaosTokensStep,
+  RecordStep,
+  SetupRecord,
+  ByHandStep,
+  SetAsideKeysStep,
+  StartCounterStep,
+  RemoveFromGameStep,
+  InvestigatorsStartWithStep,
+  SpawnAtRandomStep,
+  SetupStep,
+} from './setup_steps';
 // Scenario functions are reached as `scenario.compileSetup` and so on, like
 // the `campaign` namespace below.
 export * as scenario from './scenario_api';
