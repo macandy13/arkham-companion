@@ -4,7 +4,14 @@ import { cardStats, type EngineContext } from '../cards';
 import { isInPlay } from '../doom';
 import type { InvestigatorCode, ResolutionId } from '../ids';
 import { matchesCard, type CardFilter } from '../lookup';
-import type { ChaosBagChange, ChaosToken, GameState, Investigator, TokenKind } from '../state';
+import type {
+  CardInstance,
+  ChaosBagChange,
+  ChaosToken,
+  GameState,
+  Investigator,
+  TokenKind,
+} from '../state';
 import { vengeancePoints, victoryPoints } from '../victory';
 import type { CampaignCommand } from './campaign_commands';
 import {
@@ -322,6 +329,7 @@ function gameReader(
     teamSize: () => game.investigators.length,
     vengeance: () => vengeancePoints(ctx, game),
     tokensOn: (card, token) => tokensOnCardAtLarge(ctx, game, card, token),
+    copiesAtLarge: (card) => cardsAtLarge(ctx, game, card).length,
     storyCount: (key) => countRecord(game.campaign?.story[key]),
     storyNames: (key) => listRecord(game.campaign?.story[key]),
     // The game's copy of the log, which the players' records during the game have changed.
@@ -343,12 +351,20 @@ function tokensOnCardAtLarge(
   filter: CardFilter,
   token: TokenKind,
 ): number | undefined {
-  const card = Object.values(game.cards).find(
+  const [card] = cardsAtLarge(ctx, game, filter);
+  return card === undefined ? undefined : (card.tokens[token] ?? 0);
+}
+
+/**
+ * The cards `filter` names in play, set aside or in the pursuit area of the ended `game`: still
+ * at large, as a brood that escaped into the wild or a harbinger still alive.
+ */
+function cardsAtLarge(ctx: EngineContext, game: GameState, filter: CardFilter): CardInstance[] {
+  return Object.values(game.cards).filter(
     (each) =>
       (each.zone.kind === 'setAside' || each.zone.kind === 'pursuit' || isInPlay(game, each)) &&
       matchesCard(ctx, game, each, filter),
   );
-  return card === undefined ? undefined : (card.tokens[token] ?? 0);
 }
 
 function targetInvestigators(game: GameState, target: StepTarget): Investigator[] {

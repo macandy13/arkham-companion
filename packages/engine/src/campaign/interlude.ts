@@ -209,8 +209,9 @@ function logReader(log: CampaignLog): StepReader<'log'> {
     teamSize: () => log.investigators.length,
     // An interlude has no `addVengeance` step, as it has no victory display.
     vengeance: () => 0,
-    // An interlude has no `recordTokensOn` step either: it has no table.
+    // An interlude has no `recordTokensOn` or `recordCopies` step either: it has no table.
     tokensOn: () => undefined,
+    copiesAtLarge: () => 0,
     storyCount: (key) => countRecord(log.story[key]),
     storyNames: (key) => listRecord(log.story[key]),
     carried: (code, supply) => {
